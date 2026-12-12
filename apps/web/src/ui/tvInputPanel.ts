@@ -5,7 +5,7 @@
  * Retour ou Échap ferme sans rien changer. Les textes venus du téléphone sont posés en textContent. */
 import { qrSvg } from './qrcode';
 import { pushLayer } from './backStack';
-import { ask, fieldLabel, focusQuietly, loadScreen, onlinePhones, release, setPanelOpen, setValue, submit, useTvKeyboard, watch } from './tvInput';
+import { ask, fieldLabel, focusQuietly, loadScreen, onlinePhones, release, scopeField, setPanelOpen, setValue, submit, useTvKeyboard, watch } from './tvInput';
 import { t } from '../i18n';
 import type { ScreenView } from '../remote/screen';
 
@@ -39,8 +39,11 @@ export function shownText(f: Field): string {
 
 let openOne: (() => void) | null = null;
 
-/** Ouvre le panneau pour ce champ ; une seule fois à la fois. */
-export function openTvInputPanel(field: Field): void {
+/**
+ * Ouvre le panneau pour ce champ ; une seule fois à la fois. `back` : élément qui reprend le focus à la fermeture, pour un
+ * champ hors du parcours de la télécommande (recherche TV) ; sinon le champ lui-même.
+ */
+export function openTvInputPanel(field: Field, back?: HTMLElement): void {
   if (openOne) return;
   const root = document.createElement('div');
   root.className = 'tvin-root';
@@ -79,10 +82,11 @@ export function openTvInputPanel(field: Field): void {
   };
 
   const stopWatch = watch(() => paint());
-  const onDone = (): void => { close(false); focusQuietly(field); };
+  const refocus = (): void => { if (back) back.focus(); else focusQuietly(field); };
+  const onDone = (): void => { close(false); refocus(); };
   window.addEventListener('tvinput:done', onDone);
   let dropLayer = (): void => {};
-  function close(refocus: boolean): void {
+  function close(again: boolean): void {
     if (!root.isConnected) return;
     openOne = null;
     stopWatch();
@@ -92,8 +96,9 @@ export function openTvInputPanel(field: Field): void {
     dropLayer();
     setPanelOpen(false);
     root.remove();
-    if (refocus) field.focus();
-    if (document.activeElement !== field) release();
+    if (again) (back ?? field).focus();
+    const a = document.activeElement;
+    if (a !== field && scopeField(a) !== field) release();
   }
   openOne = () => close(true);
   dropLayer = pushLayer(() => close(true));
@@ -103,7 +108,7 @@ export function openTvInputPanel(field: Field): void {
     if (!tg) return;
     if (tg.closest('[data-tvin-close]')) close(true);
     else if (tg.closest('[data-tvin-tvkb]')) { close(false); useTvKeyboard(field); }
-    else if (tg.closest('[data-tvin-ok]')) { close(false); focusQuietly(field); submit(field); }
+    else if (tg.closest('[data-tvin-ok]')) { close(false); refocus(); submit(field); }
     else if (tg.closest('[data-tvin-clear]')) { setValue(field, ''); ask(field); paint(); }
   });
   root.addEventListener('keydown', (e) => {

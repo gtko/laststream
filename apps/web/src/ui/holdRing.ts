@@ -1,14 +1,20 @@
 /* Contour qui se remplit pendant un appui maintenu (variante A, choisie par gregoire le 2026-12-12) : OK maintenu à la
  * télécommande (ui/tvHold.ts), appui long au doigt (ui/ctxmenu.ts). Le menu s'ouvre quand le tour est complet ; lâcher
  * avant garde l'action normale. Tracé en SVG (trait pointillé animé), sans @property ni masque : les vieilles TV LG
- * (Chromium 68) l'affichent aussi. Styles en ligne : le module est dans le démarrage, sans feuille à charger. */
+ * (Chromium 68) l'affichent aussi. Styles en ligne : le module est dans le démarrage, sans feuille à charger.
+ * Le contour n'apparaît qu'après RING_DELAY_MS d'appui : un toucher ou un OK bref (≈ 100 ms) ne fait plus clignoter de cercle
+ * blanc puis orange (gregoire, 2026-12-12). Il se remplit ensuite sur le temps restant : le menu s'ouvre toujours au même moment. */
 
 const SVG = 'http://www.w3.org/2000/svg';
 /** Écart entre la carte et le contour, épaisseur du trait (px). */
 const GAP = 5;
 const STROKE = 4;
 
+/** Appui minimal avant d'afficher le contour (ms) : au-delà d'un toucher ou d'un clic bref. Exporté pour les tests. */
+export const RING_DELAY_MS = 200;
+
 let ring: SVGSVGElement | null = null;
+let pending: ReturnType<typeof setTimeout> | undefined;
 
 /** Longueur d'un rectangle arrondi : côtés droits + quatre quarts de cercle. Exportée pour les tests. */
 export function roundRectLength(w: number, h: number, r: number): number {
@@ -29,9 +35,15 @@ function rect(w: number, h: number, rx: number, stroke: string): SVGRectElement 
   return el;
 }
 
-/** Pose le contour autour de `el` et le remplit en `ms`. */
+/** Pose le contour autour de `el` après RING_DELAY_MS d'appui ; il est plein au bout de `ms` (comptés depuis l'appui). */
 export function showHoldRing(el: Element, ms: number): void {
   hideHoldRing();
+  const delay = Math.min(RING_DELAY_MS, ms);
+  pending = setTimeout(() => { pending = undefined; draw(el, ms - delay); }, delay);
+}
+
+function draw(el: Element, ms: number): void {
+  if (!el.isConnected || ms <= 0) return;
   const r = el.getBoundingClientRect();
   if (!r.width || !r.height) return;
   const w = r.width + GAP * 2;
@@ -60,6 +72,8 @@ export function showHoldRing(el: Element, ms: number): void {
 }
 
 export function hideHoldRing(): void {
+  clearTimeout(pending);
+  pending = undefined;
   if (ring) ring.remove();
   ring = null;
 }

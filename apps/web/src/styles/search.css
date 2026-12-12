@@ -207,6 +207,8 @@
   font: inherit; font-size: clamp(14px, 2.1vh, 19px); font-weight: 600;
 }
 .tvs-voice svg { width: 20px; height: 20px; flex: none; }
+/* « Taper sur mon téléphone » : juste sous le champ, teinté accent pour qu'on le voie du canapé. */
+.tvs-phone { border-color: var(--accent); color: var(--text-hi); }
 /* Touche choisie : pastille blanche, comme le rail et les boutons de l'interface TV. */
 .tvs-key:is(:focus, :focus-visible), .tvs-voice:is(:focus, :focus-visible) {
   outline: none; background: var(--text-hi); color: var(--bg); border-color: transparent; transform: scale(1.06);

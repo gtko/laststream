@@ -66,6 +66,10 @@ function takeHint() {
   } catch (_) { return false; }
 }
 let pressTimer: ReturnType<typeof setTimeout> | undefined;
+/** Point de l'appui long en cours : un doigt qui tremble de moins de PRESS_SLOP_PX ne l'annule pas. */
+let pressX = 0;
+let pressY = 0;
+const PRESS_SLOP_PX = 10;
 
 /** Autres modules (suivis, notes…) ajoutent leurs entrées : (cible) => [{ id, label, icon, run }]. */
 const extrasOf = () => state.ctxExtras || [];
@@ -560,6 +564,8 @@ document.addEventListener('pointerdown', (e) => {
   if (!t) return;
   const x = e.clientX;
   const y = e.clientY;
+  pressX = x;
+  pressY = y;
   showHoldRing(t.el, LONG_PRESS_MS); // le contour se remplit sous le doigt, comme OK maintenu en TV
   pressTimer = setTimeout(() => {
     hideHoldRing();
@@ -569,7 +575,8 @@ document.addEventListener('pointerdown', (e) => {
   }, LONG_PRESS_MS);
 });
 ['pointerup', 'pointercancel', 'pointermove'].forEach((ev) => document.addEventListener(ev, (e: Event) => {
-  if (ev === 'pointermove' && (e as PointerEvent).pointerType === 'mouse') return;
+  const p = e as PointerEvent;
+  if (ev === 'pointermove' && (p.pointerType === 'mouse' || Math.hypot(p.clientX - pressX, p.clientY - pressY) < PRESS_SLOP_PX)) return;
   clearTimeout(pressTimer);
   hideHoldRing();
 }));
