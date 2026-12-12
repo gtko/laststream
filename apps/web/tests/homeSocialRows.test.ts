@@ -173,23 +173,19 @@ describe('sections sociales de l’accueil', () => {
     expect(cards).toHaveLength(2); // l'item sans titre est écarté
     expect(cards[0]!.getAttribute('href')).toBe('#/tv/42');
     expect(cards[0]!.textContent).toContain('S3·E6');
-    expect(cards[0]!.querySelector('.hsr-live')?.textContent).toBe('En cours');
+    expect(cards[0]!.querySelector('.hsr-livetag')?.textContent).toBe('En cours');
+    expect(cards[0]!.querySelector('.hsr-fpill > span:last-child')!.textContent).toBe('Tom');
+    expect(cards[0]!.querySelector<HTMLElement>('.hsr-pbar i')!.style.width).toBe('10%');
     expect(cards[0]!.querySelector('b')).toBeNull(); // le titre n’injecte pas de balise
     expect(cards[1]!.getAttribute('href')).toBe('#/movie/7');
     expect(cards[1]!.textContent).toContain('25 %');
   });
 
-  it('ce que regardent les amis : une ou deux activités en cartes compactes, trois et plus en rangée', async () => {
+  it('ce que regardent les amis : même une seule activité reste une affiche de rangée', async () => {
     const one = (n: number) => ({ friend: friend('Ami ' + n), media: { type: 'movie', tmdbId: 100 + n, title: 'Film ' + n }, pos: 1, duration: 10, finished: false, live: false, updatedAt: 1 });
     api.homeWatching.mockResolvedValue({ items: [one(1)] });
-    let slot = await mountWith();
-    expect(slot.querySelector('#amis-regardent')!.classList.contains('is-few')).toBe(true);
-    expect(slot.querySelector('#amis-regardent .hsr-few a.hsr-po')).not.toBeNull();
-    expect(slot.querySelector('#amis-regardent .row')).toBeNull();
-    api.homeWatching.mockResolvedValue({ items: [one(1), one(2), one(3)] });
-    slot = await mountWith();
-    expect(slot.querySelector('#amis-regardent')!.classList.contains('is-few')).toBe(false);
-    expect(slot.querySelectorAll('#amis-regardent .row a.hsr-po')).toHaveLength(3);
+    const slot = await mountWith();
+    expect(slot.querySelectorAll('#amis-regardent .row a.hsr-wpo')).toHaveLength(1);
   });
 
   it('coups de cœur : mot de l’ami échappé, mot vide écarté', async () => {

@@ -60,6 +60,57 @@ describe('notes en étoiles', () => {
     expect(document.querySelector('.rate-pop')).not.toBeNull();
     vi.restoreAllMocks();
   });
+
+  it('télécommande : un seul curseur, ← → pour l’aperçu, OK pour valider, sortie sans valider = note d’avant', async () => {
+    const { LocalUserStore, setUserStore } = await import('../src/data/userStore');
+    const store = new LocalUserStore();
+    let rating: number | null = 3;
+    vi.spyOn(store, 'isWatched').mockReturnValue(true);
+    vi.spyOn(store, 'getRating').mockImplementation(() => rating);
+    const setRating = vi.spyOn(store, 'setRating').mockImplementation(async (_m, r) => { rating = r; return true; });
+    setUserStore(store);
+    const { ficheRateHTML } = await import('../src/ui/rate');
+    document.documentElement.dataset.device = 'tv';
+    try {
+      state.model = { key: 'movie:7', name: 'Alien', year: '1979' };
+      const detail = document.getElementById('detail') as HTMLElement;
+      detail.hidden = false;
+      detail.innerHTML = '<div class="f-rate" id="f-rate">' + ficheRateHTML({ key: 'movie:7' }) + '</div>';
+      const box = () => detail.querySelector<HTMLElement>('#f-rate [data-stars]')!;
+      expect(box().getAttribute('role')).toBe('slider');
+      expect(box().tabIndex).toBe(0);
+      box().focus();
+      expect(document.activeElement).toBe(box());
+      const press = (key: string) => { const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }); box().dispatchEvent(e); return e; };
+      expect(press('ArrowRight').defaultPrevented).toBe(true); // la navigation spatiale ne bouge pas
+      expect(box().getAttribute('aria-valuenow')).toBe('3.5');
+      expect(detail.querySelector('.f-rate-value')!.textContent).toContain('OK');
+      expect(detail.querySelectorAll('.star.is-full').length).toBe(3);
+      expect(detail.querySelectorAll('.star.is-half').length).toBe(1);
+      for (let i = 0; i < 4; i++) press('ArrowRight');
+      expect(box().getAttribute('aria-valuenow')).toBe('5'); // borné à 5
+      press('Enter');
+      await settle();
+      expect(setRating).toHaveBeenCalledWith(expect.objectContaining({ id: 7 }), 5);
+      expect(document.activeElement).toBe(box()); // le focus suit le nouveau rendu
+      press('Enter'); // même note : rien (OK ne retire pas la note)
+      expect(setRating).toHaveBeenCalledTimes(1);
+      press('ArrowLeft');
+      box().blur();
+      expect(box().getAttribute('aria-valuenow')).toBe('5');
+      expect(detail.querySelector('.f-rate-value')!.textContent).toBe('5,0 / 5');
+      // Rien de noté : ← n'est pas prise (sortie vers le menu).
+      rating = null;
+      detail.innerHTML = '<div class="f-rate" id="f-rate">' + ficheRateHTML({ key: 'movie:7' }) + '</div>';
+      box().focus();
+      expect(press('ArrowLeft').defaultPrevented).toBe(false);
+      press('Enter');
+      expect(setRating).toHaveBeenCalledTimes(1);
+    } finally {
+      delete document.documentElement.dataset.device;
+      vi.restoreAllMocks();
+    }
+  });
 });
 
 describe('teinte de l’interface', () => {

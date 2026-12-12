@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.0.230 – 2026-12-12
+
+- TV : note et épisodes à la télécommande, profils, onglets, rangées (#327) — @gtko
+
+## v1.0.229 – 2026-12-12
+
+- Panneau Épisodes pilotable à la télécommande (mode TV) (#325) — @gtko
+
+## v1.0.228 – 2026-12-12
+
+- Accueil : rangée « Avec tes amis, maintenant » (#317) — @gtko
+
 ## v1.0.227 – 2026-12-12
 
 - Bande-annonce pilotable à la télécommande (mode TV) (#320) — @gtko

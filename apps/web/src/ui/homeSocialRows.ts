@@ -2,7 +2,7 @@
  * polling), /home/watching et /home/recommendations (LAST-191), soirées proposées de data/homeSocial.ts (vides tant que le
  * serveur n'en sert pas). Une section sans donnée n'est pas écrite ; un échec réseau la fait disparaître sans bruit. Tout texte
  * venant du serveur passe par esc(). */
-import { getState, subscribe } from '../data/socialStore';
+import { getState, requestJoin, subscribe } from '../data/socialStore';
 import { homeRecommendations, homeWatching } from '../data/socialV3Api';
 import { listParties } from '../data/socialApi';
 import { userStore } from '../data/userStore';
@@ -10,6 +10,7 @@ import { connectHomeEvenings, loadHomeEvenings } from '../data/eveningsHome';
 import { subscribeEvenings } from '../data/eveningsStore';
 import { openEveningForm } from './eveningForm';
 import { circleOf, friendName, eveningDay, eveningTime, hasEveningJoin, joinEvening, upcomingEvenings } from '../data/homeSocial';
+import { nowHTML } from './homeSocialNow';
 import { toast } from './dom.js';
 import { socialAvailable } from './socialButton';
 import { posterSrc } from './socialFmt';
@@ -25,8 +26,6 @@ type Media = WatchItem['media'];
 type Face = Pick<FriendV3, 'avatarColor' | 'nickname' | 'handle'>;
 
 const WATCH_MAX = 12;
-/** En dessous, les activités des amis s'affichent en cartes horizontales compactes. */
-const WATCH_FEW = 3;
 const RECO_MAX = 12;
 const MOBILE_LIVE_MAX = 3;
 const colorOf = (c: unknown) => (typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#3b3750');
@@ -108,22 +107,23 @@ function watchCard(it: WatchItem | null | undefined) {
   if (!m || !m.title || !href || !it.friend) return '';
   const ep = epCode(m);
   const dur = Number(it.duration);
-  const pct = dur > 0 ? Math.min(100, Math.round((it.pos / dur) * 100)) : 0;
-  const state = it.live ? '<span class="hsr-live"><i aria-hidden="true">' + t('</i>En cours') + '</span>' : it.finished ? t('Terminé') : pct ? pct + ' %' : '';
-  const meta = [ep, state].filter(Boolean).map((x) => (x.startsWith('<') ? x : esc(x))).join(' · ');
+  const pct = it.finished ? 100 : dur > 0 ? Math.min(100, Math.round((it.pos / dur) * 100)) : 0;
+  const meta = [ep, it.finished ? t('Terminé') : pct ? pct + ' %' : ''].filter(Boolean).join(' · ');
   const name = friendName(it.friend);
-  return '<a class="hsr-po" href="' + href + '" data-go aria-label="' + esc(name + ' : ' + m.title + (ep ? ', ' + ep : '') + (it.live ? t(', en cours') : '')) + '">' +
-    posterHTML(m.poster, m.title) + '<span class="hsr-who-tag">' + avatar(it.friend) + esc(name) + '</span>' +
-    '<span class="hsr-pt">' + esc(m.title) + '</span><span class="hsr-pm">' + meta + '</span></a>';
+  // Affiche comme les autres rangées, l'ami en pastille par-dessus (variante V1 de la maquette), « En direct » s'il regarde maintenant.
+  return '<a class="hsr-po hsr-wpo" href="' + href + '" data-go aria-label="' + esc(name + ' : ' + m.title + (ep ? ', ' + ep : '') + (it.live ? t(', en cours') : '')) + '">' +
+    '<span class="hsr-pwrap">' + posterHTML(m.poster, m.title) + '<span class="hsr-fpill">' + avatar(it.friend) + '<span>' + esc(name) + '</span></span>' +
+    (it.live ? '<span class="hsr-live hsr-livetag">' + t('En cours') + '</span>' : '') +
+    (pct ? '<span class="hsr-pbar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' : '') + '</span>' +
+    '<span class="hsr-pt">' + esc(m.title) + '</span><span class="hsr-pm">' + esc(meta) + '</span></a>';
 }
 
-export function watchingHTML(items: readonly WatchItem[] | null | undefined) {
-  const cards = (items || []).map(watchCard).filter(Boolean).slice(0, WATCH_MAX);
+/** « Ce que regardent tes amis » ; `skipLive` : les lectures en cours sont déjà dans « Avec tes amis, maintenant ». */
+export function watchingHTML(items: readonly WatchItem[] | null | undefined, skipLive = false) {
+  const cards = (items || []).filter((it) => !(skipLive && it && it.live)).map(watchCard).filter(Boolean).slice(0, WATCH_MAX);
   if (!cards.length) return '';
-  // Une ou deux activités : cartes horizontales compactes plutôt qu'une rangée presque vide (moins de vide à l'écran).
-  const few = cards.length < WATCH_FEW;
-  return '<section class="row-section hsr-sec' + (few ? ' is-few' : '') + '" id="amis-regardent" aria-labelledby="h-amis-regardent"><div class="hsr-head">' +
-    '<h2 class="row-title" id="h-amis-regardent">' + t('Ce que regardent tes amis') + '</h2></div><div class="' + (few ? 'hsr-few' : 'row') + '">' + cards.join('') + '</div></section>';
+  return '<section class="row-section hsr-sec" id="amis-regardent" aria-labelledby="h-amis-regardent"><div class="hsr-head">' +
+    '<h2 class="row-title" id="h-amis-regardent">' + t('Ce que regardent tes amis') + '</h2></div><div class="row">' + cards.join('') + '</div></section>';
 }
 
 // ---------- Coups de cœur ----------
@@ -157,16 +157,23 @@ let lastTop: HTMLElement | null = null;
 let lastMobile = '';
 let subscribed = false;
 
-/** Écrit les sections à partir du modèle chargé et de l'état du store ; sans effet si rien n'a changé. */
-export function renderSlot(s = getState(), now = Date.now()) {
-  const el = document.getElementById('social-slot');
-  const top = document.getElementById('social-mobile');
-  if (!el && !top) return;
-  const friends = circleOf(s);
-  const rooms = friendRooms(model.rooms, friends);
-  const on = socialAvailable();
-  const html = on ? tonightHTML(rooms, upcomingEvenings(now), friends) + watchingHTML(model.watching) + recommendationsHTML(model.recos) : '';
-  const mobile = on ? mobileLiveHTML(rooms) : '';
+let nowEl: HTMLElement | null = null;
+let nowHtml = '';
+/** Écrit la rangée « maintenant » si elle a changé ; le focus télécommande reste sur le même bouton (présence qui bouge). */
+function paintNow(el: HTMLElement | null, html: string) {
+  if (!el || (el === nowEl && html === nowHtml)) return;
+  const cur = document.activeElement;
+  const key = cur instanceof HTMLElement && el.contains(cur) ? cur.outerHTML : '';
+  nowEl = el;
+  nowHtml = html;
+  // eslint-disable-next-line laststream/no-html-sink -- données serveur échappées par esc (nowHTML)
+  el.innerHTML = html;
+  const same = key ? Array.from(el.querySelectorAll<HTMLElement>('a, button')).find((b) => b.outerHTML === key) : null;
+  if (same) same.focus({ preventScroll: true });
+}
+
+/** Écrit les sections du bas et la carte mobile si elles ont changé. */
+function paintSlots(el: HTMLElement | null, top: HTMLElement | null, html: string, mobile: string) {
   if (el === lastEl && top === lastTop && html === lastHtml && mobile === lastMobile) return;
   lastEl = el;
   lastTop = top;
@@ -176,6 +183,20 @@ export function renderSlot(s = getState(), now = Date.now()) {
   if (el) el.innerHTML = html;
   // eslint-disable-next-line laststream/no-html-sink -- données serveur échappées par esc (mobileLiveHTML)
   if (top) top.innerHTML = mobile;
+}
+
+/** Écrit les sections à partir du modèle chargé et de l'état du store ; sans effet si rien n'a changé. */
+export function renderSlot(s = getState(), at = Date.now()) {
+  const el = document.getElementById('social-slot');
+  const top = document.getElementById('social-mobile');
+  const now = document.getElementById('social-now');
+  if (!el && !top && !now) return;
+  const friends = circleOf(s);
+  const rooms = friendRooms(model.rooms, friends);
+  if (!socialAvailable()) { paintNow(now, ''); paintSlots(el, top, '', ''); return; }
+  paintNow(now, nowHTML(s, rooms));
+  // Les salons passent dans « Avec tes amis, maintenant » quand elle est posée : « Ensemble, ce soir » ne les répète pas.
+  paintSlots(el, top, tonightHTML(now ? [] : rooms, upcomingEvenings(at), friends) + watchingHTML(model.watching, !!now) + recommendationsHTML(model.recos), mobileLiveHTML(rooms));
 }
 
 /** Charge les trois sources en parallèle puis dessine ; les amis qui arrivent plus tard redessinent sans nouvelle requête. */
@@ -205,8 +226,21 @@ document.addEventListener('click', (e) => {
     if (!openEveningForm({ opener: plan })) location.hash = '#/ensemble';
     return;
   }
+  const join = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-hsn-join]') : null;
+  if (join) {
+    e.preventDefault();
+    askJoin(join.dataset.hsnJoin as string);
+    return;
+  }
   const b = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-hsr-evening]') : null;
   if (!b) return;
   e.preventDefault();
   void joinEvening(b.dataset.hsrEvening as string).then((ok) => { if (!ok) toast(t('Cette soirée n’est plus disponible.')); });
 });
+
+/** « Rejoindre » un ami qui regarde seul : lui demande une watch party synchronisée (il accepte depuis sa notification). */
+function askJoin(pid: string) {
+  const f = circleOf(getState()).find((x) => x.pid === pid);
+  const name = f ? friendName(f) : t('Ton ami');
+  void requestJoin(pid).then(() => toast(t('Demande envoyée à {f}', { f: name })), () => toast(t('{name} ne peut pas t’accueillir pour le moment.', { name })));
+}
