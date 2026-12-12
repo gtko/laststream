@@ -4,7 +4,7 @@
 import { isDemo } from '../data/demo';
 import { DEMO_FREE_ONLY_MSG, demoFilmFor, demoMediaUrl } from '../data/demoMedia';
 import { getBase } from '../data/config';
-import { toast } from '../ui/dom.js';
+import { toast } from '../ui/dom';
 import { getAutoplay } from '../data/prefs';
 import { measureBandwidthKbps } from '../data/sources';
 import { userStore } from '../data/userStore';

@@ -6,7 +6,7 @@ import { getState as socialState } from '../data/socialStore';
 import { UserApiError } from '../data/userApi';
 import { initialsOf } from '../party/lobbyModel';
 import { avatarAttrs } from './avatar-art';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { avatarHTML, nameOf, SEEN_LABEL } from './socialFmt';
 import { esc } from './util';
 import { t, intlLocale } from '../i18n';

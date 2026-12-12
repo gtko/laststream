@@ -18,7 +18,7 @@ vi.mock('../src/ui/hidden', () => {
   throw new Error('chunk introuvable');
 });
 
-type Router = typeof import('../src/ui/router.js');
+type Router = typeof import('../src/ui/router');
 let router: Router;
 
 beforeAll(() => {
@@ -35,7 +35,7 @@ beforeEach(async () => {
   statsGate = new Promise<void>((r) => { releaseStats = r; });
   location.hash = '';
   document.getElementById('detail')!.innerHTML = '';
-  router = await import('../src/ui/router.js');
+  router = await import('../src/ui/router');
 });
 
 const flush = () => new Promise((r) => setTimeout(r, 20));

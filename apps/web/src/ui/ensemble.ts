@@ -5,7 +5,7 @@
  * Compte connecté hors profil enfant seulement (le routeur renvoie un profil enfant à l'accueil). */
 import { canAdmin, isKidProfile, isServerMode } from '../data/auth';
 import { parseJoinHash } from '../party/join';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { mountEnsembleHome } from './ensembleHome';
 import { mountEnsembleSide } from './ensembleSide';
 import { ENSEMBLE_TABS, ensembleHash, ensembleTabOf } from './ensembleTabs';

@@ -6,7 +6,7 @@
  */
 import { userStore } from '../data/userStore';
 import { clockAt, endsAt, seriesPlan } from '../data/endTime';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { state } from './state.js';
 import { fmtMin } from './util';
 import { t as tr, tn } from '../i18n';

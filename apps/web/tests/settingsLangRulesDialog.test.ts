@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const detail = vi.hoisted(() => ({ el: null as HTMLElement | null }));
 const memory = vi.hoisted(() => ({ count: 2, forget: vi.fn() }));
-vi.mock('../src/ui/dom.js', () => ({
+vi.mock('../src/ui/dom', () => ({
   get detailEl() { return detail.el; },
   toast: vi.fn(),
 }));

@@ -12,7 +12,7 @@ vi.mock('../src/data/userStore', () => ({
     getProgress: (key: string, s: number, e: number) => (e === 2 ? { position: 600, duration: 2400 } : null),
   },
 }));
-vi.mock('../src/ui/dom.js', () => ({ get detailEl() { return detail.el; } }));
+vi.mock('../src/ui/dom', () => ({ get detailEl() { return detail.el; } }));
 
 import { movieEndsText, refreshFicheEnds, setFicheSeason } from '../src/ui/ficheEnds';
 import { state } from '../src/ui/state.js';

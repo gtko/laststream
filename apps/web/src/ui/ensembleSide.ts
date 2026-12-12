@@ -9,7 +9,7 @@ import { activityText } from './socialActivity';
 import { ago, avatarHTML, SEEN_LABEL, shortName } from './socialFmt';
 import { inviteToParty } from './socialHooks';
 import { state } from './state.js';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { esc, rewriteKeepingFocus } from './util';
 import { t } from '../i18n';
 

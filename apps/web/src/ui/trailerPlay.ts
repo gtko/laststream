@@ -4,7 +4,7 @@ import { isKidProfile } from '../data/auth';
 import { getTrailerAutoplay } from '../data/prefs';
 import { prefetchSources, type SourceRequest } from '../sources/load';
 import { isPlayerOpen, playBest } from '../player/sessionLoader';
-import { detailEl, modal } from './dom.js';
+import { detailEl, modal } from './dom';
 import { watchPlayback } from './playback';
 import { postYT } from './preview';
 import { t } from '../i18n';

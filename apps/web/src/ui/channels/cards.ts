@@ -1,7 +1,7 @@
 /* Chaînes YouTube et Twitch (LAST-1738) : cartes 16:9 partagées par l'accueil, Ma liste et le mode TV. */
 import './channels.css';
 import { avatarOf, isLaterVideo, toggleLaterVideo, type Feed, type LaterVideo } from '../../data/channels';
-import { toast, toastError } from '../dom.js';
+import { toast, toastError } from '../dom';
 import { isVideoSeen } from '../../data/videoSeen';
 import { seenButtonHTML, seenThumbHTML } from './seenMarks';
 import { intlLocale, t as tr } from '../../i18n';

@@ -84,6 +84,25 @@ export function tvKeyAction(key: string) {
 }
 
 /**
+ * Télécommande (mode TV) : ce que fait une touche selon que l'interface est masquée ou visible, avant `tvKeyAction`.
+ * - Interface masquée : haut / bas zappent (comme une TV), gauche / droite et OK font seulement revenir l'interface
+ *   (OK ne doit pas activer à l'aveugle le bouton focalisé, la croix par exemple).
+ * - Interface visible : les flèches passent d'un bouton à l'autre (barre du bas, croix, infos), OK active le bouton.
+ * Chaîne + / − zappent toujours. null : touche laissée à `tvKeyAction`.
+ */
+export function tvRemoteAction(key: string, uiHidden: boolean): 'wake' | 'move' | 'prev' | 'next' | null {
+  if (key === 'ChannelUp' || key === 'PageUp') return 'prev';
+  if (key === 'ChannelDown' || key === 'PageDown') return 'next';
+  const arrow = key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight';
+  if (uiHidden) {
+    if (key === 'ArrowUp') return 'prev';
+    if (key === 'ArrowDown') return 'next';
+    return arrow || key === 'Enter' ? 'wake' : null;
+  }
+  return arrow ? 'move' : null;
+}
+
+/**
  * Badge « DIRECT » : seulement quand l'image avance (lecture réussie) et que la lecture ne fait pas une pause (une pause
  * n'est plus du direct) ; jamais pendant la connexion, le son seul ou un échec.
  */

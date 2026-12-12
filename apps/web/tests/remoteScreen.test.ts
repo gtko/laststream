@@ -9,9 +9,9 @@ vi.mock('../src/data/config', () => ({ requireBase: () => 'https://app.test' }))
 vi.mock('../src/player/sessionLoader', () => ({
   closePlayer: vi.fn(), isPlayerFull: () => false, isPlayerOpen: () => false, leavePlayer: vi.fn(), loadedPlayer: () => null,
 }));
-vi.mock('../src/ui/dom.js', () => ({ toast: vi.fn() }));
+vi.mock('../src/ui/dom', () => ({ toast: vi.fn() }));
 vi.mock('../src/ui/backStack', () => ({ hasLayers: () => false }));
-vi.mock('../src/ui/router.js', () => ({ goBack: vi.fn() }));
+vi.mock('../src/ui/router', () => ({ goBack: vi.fn() }));
 vi.mock('../src/ui/state.js', () => ({ state: { inDetail: false } }));
 const openTitle = vi.fn(async () => true);
 vi.mock('../src/ui/remoteBrowse', () => ({
