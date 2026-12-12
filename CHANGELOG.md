@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.245 – 2026-12-12
+
+- Scènes cultes : retrouver la scène dans la copie disponible, aperçu au survol, plus de film lancé d'office (#339) — @gtko
+
 ## v1.0.244 – 2026-12-12
 
 - TV : la cloche « Suivi » des épisodes à venir ne casse plus la télécommande (#349) — @gtko
