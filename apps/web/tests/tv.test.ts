@@ -97,7 +97,7 @@ describe('TV en direct', () => {
   });
 
   it('ensureEpg attend aussi la requête de guide déjà partie pour la même chaîne', async () => {
-    const tvMod = await import('../src/ui/tv.js');
+    const tvMod = await import('../src/ui/tv');
     tvMod.tv.epg.clear();
     tvMod.tv.epgReq.clear();
     tvMod.tv.epgPending.clear();
@@ -109,7 +109,7 @@ describe('TV en direct', () => {
   });
 
   it('retombe sur la liste complète si le serveur refuse quand même le filtre de langue', async () => {
-    const tvMod = await import('../src/ui/tv.js');
+    const tvMod = await import('../src/ui/tv');
     const r = await tvMod.fetchChannels({ country: 'FR', language: 'fr', page: 1, limit: 500 }, { country: 'FR', language: 'fra', reliable: true }, 'Toutes');
     expect(r.channels.map((c: { name: string }) => c.name)).not.toContain('Persiana');
     expect(r.channels.length).toBeGreaterThan(0);
@@ -136,7 +136,7 @@ describe('TV en direct', () => {
     };
     (globalThis as unknown as { Capacitor: unknown }).Capacitor = { isNativePlatform: () => true, Plugins: { LaststreamPlayer: plugin } };
     const { openPlayer, closePlayer } = await import('../src/ui/player.js');
-    const { tv } = await import('../src/ui/tv.js');
+    const { tv } = await import('../src/ui/tv');
     const c = tv.byId.get('fr:M6.fr');
     openPlayer(c, [c], null);
     await settle(200);
@@ -164,7 +164,7 @@ describe('TV en direct', () => {
     const { resetShell } = await import('../src/player/shell');
     resetShell();
     const { openPlayer, closePlayer } = await import('../src/ui/player.js');
-    const { tv } = await import('../src/ui/tv.js');
+    const { tv } = await import('../src/ui/tv');
     const c = tv.byId.get('fr:TF1.fr');
     openPlayer(c, [c], null);
     await settle(900);
@@ -186,7 +186,7 @@ describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
   });
 
   it('demande au serveur de filtrer les chaînes qui exigent le relais (page web)', async () => {
-    const tvMod = await import('../src/ui/tv.js');
+    const tvMod = await import('../src/ui/tv');
     calls.length = 0;
     await tvMod.fetchChannels({ country: 'FR', page: 1, limit: 60 }, { country: 'FR', reliable: false }, 'Toutes');
     expect(calls.filter((c) => c.includes('/lt/tv/channels?')).every((c) => c.includes('direct=1'))).toBe(true);
@@ -194,7 +194,7 @@ describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
 
   it('page web : hls.js lit directement l’URL du flux lisible, en écartant celui qui exige le relais', async () => {
     const { openPlayer, closePlayer } = await import('../src/ui/player.js');
-    const { normChannel } = await import('../src/ui/tv.js');
+    const { normChannel } = await import('../src/ui/tv');
     hlsLoads.length = 0;
     const c = normChannel(noProxy());
     openPlayer(c, [c], null);
@@ -214,7 +214,7 @@ describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
     };
     (globalThis as unknown as { Capacitor: unknown }).Capacitor = { isNativePlatform: () => true, Plugins: { LaststreamPlayer: plugin } };
     const { openPlayer, closePlayer } = await import('../src/ui/player.js');
-    const { normChannel } = await import('../src/ui/tv.js');
+    const { normChannel } = await import('../src/ui/tv');
     const c = normChannel(noProxy());
     openPlayer(c, [c], null);
     await settle(200);
