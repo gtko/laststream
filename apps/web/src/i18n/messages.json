@@ -371,7 +371,7 @@
   "src/ui/referral-join.ts"
  ],
  "<strong>Profil enfant</strong>": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "<strong>Tout le serveur répondra « 503 »</strong> à tous les utilisateurs sauf à l’administration. Tu devras confirmer avec ton mot de passe.": [
   "src/ui/admin-palette.ts",
@@ -484,7 +484,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Accès": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Accès au dossier « {name} » refusé : le navigateur enregistre le fichier dans son dossier de téléchargements.": [
   "src/ui/deviceSave.ts"
@@ -871,7 +871,7 @@
   "src/ui/admin/reco.ts"
  ],
  "Affiché sur l'écran « Qui regarde ? ».": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Agenda": [
   "src/ui/calendarPage.ts"
@@ -1253,7 +1253,7 @@
   "src/ui/homeprefs.ts",
   "src/ui/migration.ts",
   "src/ui/partylobby.js",
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/reset-ui.ts",
   "src/ui/settings-downloads.ts",
   "src/ui/settings-media.js",
@@ -1358,7 +1358,7 @@
   "src/player/clipView.ts"
  ],
  "Aperçu du profil": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Aperçu sur la barre": [
   "src/player/panels.ts"
@@ -1393,7 +1393,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "Apparence": [
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/settings-ui.ts"
  ],
  "Appels": [
@@ -2190,7 +2190,7 @@
   "src/ui/avatar-picker.ts",
   "src/ui/avatar-studio.js",
   "src/ui/partyjoin.ts",
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/socialProfile.js"
  ],
  "Avatar généré": [
@@ -2866,7 +2866,7 @@
   "src/ui/household.ts"
  ],
  "Ce profil a déjà un code. Saisis-en un nouveau pour le changer.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Ce profil est déjà rattaché à un identifiant.": [
   "src/ui/foyer-join.ts"
@@ -3055,7 +3055,7 @@
   "src/ui/settings-push.ts"
  ],
  "Cet avatar n'est pas disponible pour un profil enfant : choisis-en un autre.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Cet avatar n’est pas autorisé sur un profil enfant : choisis-en un autre.": [
   "src/ui/auth-ui.ts"
@@ -3259,7 +3259,7 @@
   "src/ui/socialProfile.js"
  ],
  "Changer d'avatar": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Changer de dossier": [
   "src/ui/downloads.ts"
@@ -3651,7 +3651,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Choisir un avatar enfant": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Choisir un dossier": [
   "src/ui/downloads.ts"
@@ -3707,7 +3707,7 @@
   "src/ui/settings-media.js"
  ],
  "Choisis un code parental à 4 chiffres : il protège la sortie du profil enfant.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Choisis un début et une fin (5 min max)": [
   "src/ui/shareDialog.js"
@@ -4009,7 +4009,7 @@
   "src/ui/forum.js"
  ],
  "Code PIN du profil": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Code affiché sur l’appareil": [
   "src/ui/deviceApprove.ts"
@@ -4038,7 +4038,7 @@
  ],
  "Code parental": [
   "src/ui/auth-ui.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Code parental (4 chiffres)": [
   "src/ui/settings.ts"
@@ -4442,13 +4442,13 @@
   "src/ui/pickSwipe.ts"
  ],
  "Continuer l'édition": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Continuer le film": [
   "src/ui/scenes.ts"
  ],
  "Contrôle parental": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Conversion": [
   "src/player/sessionActions.ts"
@@ -4587,7 +4587,7 @@
  ],
  "Couleur": [
   "src/player/panels.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Couleur de l’avatar": [
   "src/ui/socialProfile.js"
@@ -4602,7 +4602,7 @@
   "src/ui/settings-appearance.ts"
  ],
  "Couleur {v}": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Couleurs et formes de l’app, propres à ton profil.": [
   "src/ui/featureCatalog.ts"
@@ -4727,7 +4727,7 @@
   "src/ui/socialConvList.ts"
  ],
  "Créer le profil": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Créer le salon": [
   "src/ui/partypanel.js"
@@ -5370,11 +5370,11 @@
   "src/sources/badges.ts"
  ],
  "Donne un nom au profil pour pouvoir le créer.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Donne un nom au profil.": [
   "src/ui/foyer-join.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Donne un prénom, choisis un avatar, coche « Enfant » si besoin.": [
   "src/ui/onboardingSteps.ts"
@@ -6147,7 +6147,7 @@
   "src/ui/eveningForm.ts",
   "src/ui/forum.js",
   "src/ui/friendNotes.ts",
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/settings.ts",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.ts",
@@ -6510,7 +6510,7 @@
   "src/ui/settings-media.js"
  ],
  "Facultatif. Ces 4 chiffres seront demandés pour ouvrir ce profil.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Facultative.": [
   "src/ui/admin/services.ts"
@@ -6855,7 +6855,7 @@
   "src/ui/migration.ts"
  ],
  "Films, séries et dessins animés dans la langue du profil. Décoche pour un enfant qui regarde aussi en version originale.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Films, séries, personnalités…": [
   "src/ui/search.js"
@@ -7096,7 +7096,7 @@
   "src/ui/socialProfile.js"
  ],
  "Garder le code": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Garder le message": [
   "src/ui/forum.js"
@@ -7462,7 +7462,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Identité": [
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/socialProfile.js"
  ],
  "Idée": [
@@ -7520,7 +7520,7 @@
   "src/player/appDownload.ts"
  ],
  "Il protège la sortie du profil enfant : c'est le code du profil principal. Choisis-le maintenant (4 chiffres).": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Il te reste {freeTickets}": [
   "src/ui/ensembleSide.ts"
@@ -7877,7 +7877,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Initiale sur la couleur du profil": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Inscription retirée.": [
   "src/ui/forum.js"
@@ -8711,7 +8711,7 @@
   "src/player/clipView.ts"
  ],
  "Le code PIN compte 4 chiffres.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Le code a expiré. Recommence.": [
   "src/ui/syncTrakt.ts"
@@ -8729,7 +8729,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Le code sera retiré à l'enregistrement.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Le compte <strong>{u}</strong>, tous ses profils, sa bibliothèque et ses salons seront supprimés définitivement. Cette action est irréversible.": [
   "src/ui/admin/account-drawer.ts"
@@ -8908,7 +8908,7 @@
   "src/downloads/webMessages.ts"
  ],
  "Le nom ne peut pas être vide.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Le nom ou l’adresse du NAS, avec le port et le dossier si besoin, par exemple 192.168.1.10:21/video.": [
   "src/ui/settings-media.js"
@@ -10817,7 +10817,7 @@
   "src/player/sessionSocial.ts"
  ],
  "Modifications non enregistrées": [
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/socialProfile.js"
  ],
  "Modifier": [
@@ -10842,7 +10842,7 @@
   "src/ui/eveningForm.ts"
  ],
  "Modifier le profil": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Modifier l’annonce": [
   "src/ui/admin/system.ts"
@@ -11201,7 +11201,7 @@
  ],
  "Nom du profil": [
   "src/ui/foyer-join.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Nom d’utilisateur": [
   "src/ui/auth-ui.ts",
@@ -11396,7 +11396,7 @@
  ],
  "Nouveau profil": [
   "src/ui/foyer-join.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Nouveau sondage": [
   "src/ui/socialConvThread.js"
@@ -12571,7 +12571,7 @@
   "src/ui/settings-sources.ts"
  ],
  "Pour confirmer, saisis le nom du profil : <strong>{name}</strong>": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Pour confirmer, tape « <strong>{expect}</strong> »": [
   "src/ui/admin-dialog.ts"
@@ -12736,7 +12736,7 @@
   "src/ui/admin/reco.ts",
   "src/ui/constants.ts",
   "src/ui/featuresPage.ts",
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/stats.ts",
   "src/ui/taste.ts"
  ],
@@ -12767,7 +12767,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Profil enfant, protégé": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Profil enregistré": [
   "src/ui/socialProfile.js"
@@ -13155,7 +13155,7 @@
  ],
  "Qui regarde ?": [
   "src/ui/auth-ui.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Qui voit ce que je regarde": [
   "src/ui/socialProfile.js"
@@ -13196,10 +13196,10 @@
   "src/ui/partylobby.js"
  ],
  "Quitter sans enregistrer": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Quitter sans enregistrer ?": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Quitter sans enregistrer tes modifications ?": [
   "src/ui/socialProfile.js"
@@ -13918,7 +13918,7 @@
   "src/ui/socialProfile.js"
  ],
  "Retirer le code": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Retirer ma playlist": [
   "src/ui/tv.ts"
@@ -13989,7 +13989,7 @@
   "src/ui/keyLegend.ts",
   "src/ui/migration.ts",
   "src/ui/pickSwipe.ts",
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/referral-join.ts",
   "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
@@ -14214,7 +14214,7 @@
   "src/ui/discover.ts"
  ],
  "Rubriques autorisées": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Rubriques de la fiche": [
   "src/ui/admin/account-drawer.ts"
@@ -14374,7 +14374,7 @@
   "src/ui/socialCard.ts"
  ],
  "Récemment utilisés": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Récemment vus": [
   "src/ui/libraryPage.ts"
@@ -14758,7 +14758,7 @@
   "src/ui/referral-join.ts"
  ],
  "Sa bibliothèque, sa progression et ses réglages seront effacés. C'est définitif.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Sable": [
   "src/data/avatars.ts"
@@ -14960,7 +14960,7 @@
   "src/ui/downloads.ts"
  ],
  "Sans nom": [
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/search.js"
  ],
  "Sans son": [
@@ -15351,7 +15351,7 @@
   "src/ui/admin/system.ts"
  ],
  "Seuls les avatars et les contenus pour enfants sont proposés. Le code parental est demandé pour quitter ce profil.</small>": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Seuls les hébergeurs qui l’autorisent fonctionnent (pas AllDebrid)": [
   "src/ui/downloads.ts"
@@ -15911,7 +15911,7 @@
   "src/ui/settings-downloads.ts"
  ],
  "Supprimer ce profil efface sa bibliothèque, sa progression et ses réglages. Les autres profils ne changent pas.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Supprimer cette note ?": [
   "src/ui/friendNotes.ts"
@@ -15922,7 +15922,7 @@
  "Supprimer définitivement": [
   "src/ui/account-delete.ts",
   "src/ui/admin/account-drawer.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Supprimer la note sur {title}": [
   "src/ui/friendNotes.ts"
@@ -15935,10 +15935,10 @@
   "src/ui/admin/community.ts"
  ],
  "Supprimer le profil": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Supprimer le profil « {name} » ?": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Supprimer le téléchargement": [
   "src/ui/downloadBtn.js"
@@ -16633,7 +16633,7 @@
   "src/data/retro.ts"
  ],
  "Tes modifications seront perdues.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Tes soirées records": [
   "src/ui/retro.js"
@@ -17083,7 +17083,7 @@
   "src/ui/settings-langrules.ts"
  ],
  "Toujours en version doublée (VF)": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Tour {n} sur {total}": [
   "src/ui/pickDuel.ts"
@@ -18621,7 +18621,7 @@
   "src/data/featured.ts"
  ],
  "Zone de danger": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Zone sensible": [
   "src/ui/admin/account-drawer.ts"
@@ -19767,7 +19767,7 @@
   "src/ui/words.ts"
  ],
  "{a} ans": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "{a} et {b}": [
   "src/ui/homeSocialNow.ts"
@@ -19916,7 +19916,7 @@
   "src/ui/shareDialog.js"
  ],
  "{label}, chiffre {v} sur 4": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "{label}, {votes} vote": [
   "src/ui/socialConvDom.ts"
@@ -20885,7 +20885,7 @@
   "src/data/migration/types.ts"
  ],
  "Âge maximal": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Âme curieuse": [
   "src/data/retro.ts"

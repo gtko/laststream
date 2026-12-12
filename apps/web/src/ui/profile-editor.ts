@@ -16,6 +16,7 @@ import { closeAvatarStudio, describeAvatar, describeAvatarSync, openAvatarStudio
 import { openHouseholdPanel, paintProfileInviteRow, profileInviteRowHTML } from './household';
 import { ICON } from './icons';
 import { esc } from './util';
+import type { Json } from '../data/lt';
 import { t as tr } from '../i18n';
 
 /** Les 8 couleurs de profil (fond de l'initiale ou de l'avatar). */
@@ -25,16 +26,16 @@ const NAME_MAX = 20;
 /** Autres fenêtres ouvertes au-dessus de la page (studio, panneau d'invitation, clavier PIN) : elles gèrent le clavier. */
 const OVERLAYS = '.as-overlay, .hh-back, .pin-back';
 
-const initialOf = (name) => (name || '').trim().slice(0, 1).toUpperCase() || '?';
+const initialOf = (name: string | null | undefined) => (name || '').trim().slice(0, 1).toUpperCase() || '?';
 
 /** Un profil enfant sans code parental défini : le profil principal doit en choisir un. */
-function needsParentalCode(profile) {
+function needsParentalCode(profile: { isKid?: boolean }) {
   const m = parentalProfile();
   return !!profile.isKid && !!m && !m.hasPin;
 }
 
 /** Quatre cases d'un code à 4 chiffres ; la valeur complète reste en mémoire (state[name]), jamais dans le DOM. */
-function pinBoxesHTML(name, label, help) {
+function pinBoxesHTML(name: string, label: string, help: string) {
   return '<fieldset class="pfe-pin" data-pfe-pin="' + name + '"><legend class="pfe-h3">' + label + '</legend>' +
     '<p class="pfe-help" data-pfe-pin-help="' + name + '">' + help + '</p>' +
     '<div class="pfe-pin-boxes">' + [0, 1, 2, 3].map((i) =>
@@ -44,14 +45,14 @@ function pinBoxesHTML(name, label, help) {
 }
 
 /** Page ouverte (une seule à la fois). */
-let current = null;
+let current: { close: () => void } | null = null;
 
 /** Flèche en mode TV : laissée à la navigation à la télécommande (ui/tvNav.ts, sur window).
  * @param {KeyboardEvent} e */
-const tvArrow = (e) => e.key.startsWith('Arrow') && document.documentElement.dataset.device === 'tv';
+const tvArrow = (e: KeyboardEvent) => e.key.startsWith('Arrow') && document.documentElement.dataset.device === 'tv';
 /** Touches gardées dans la page (le clavier global d'events.js ne les voit pas), sauf les flèches en mode TV.
  * @param {KeyboardEvent} e */
-const shield = (e) => { if (!tvArrow(e)) e.stopPropagation(); };
+const shield = (e: KeyboardEvent) => { if (!tvArrow(e)) e.stopPropagation(); };
 
 /**
  * Ouvre la page d'édition (`p` = null : création). `onDone()` est appelé après un enregistrement ou une suppression
@@ -59,25 +60,26 @@ const shield = (e) => { if (!tvArrow(e)) e.stopPropagation(); };
  * @param {any} p
  * @param {{ onDone: () => void, errorText: (err: unknown) => string }} opts
  */
-export function openProfileEditor(p, opts) {
+export function openProfileEditor(p: Json, opts: { onDone: () => void, errorText: (err: unknown) => string }) {
   if (isProfileLocked()) return;
   if (current) current.close();
   const isNew = !p;
   const cur = p || { name: '', avatarColor: PROFILE_COLORS[0], isKid: false, kidMaxAge: 12, hasPin: false };
-  const state = { avatar: isValidAvatar(cur.avatar) ? cur.avatar : null, color: cur.avatarColor || PROFILE_COLORS[0], removePin: false, busy: false, pin: '', parental: '' };
+  const state: { avatar: string | null; color: string; removePin: boolean; busy: boolean; pin: string; parental: string; [k: string]: Json } = { avatar: isValidAvatar(cur.avatar) ? cur.avatar : null, color: cur.avatarColor || PROFILE_COLORS[0], removePin: false, busy: false, pin: '', parental: '' };
   // Le profil principal (porteur du code parental) ne se supprime pas d'ici : pas de zone de danger.
   const isMain = !isNew && (!!cur.isMainProfile || cur.id === parentalProfile()?.id);
   const saveLabel = isNew ? tr('Créer le profil') : tr('Enregistrer');
   const dirtyHTML = '<span class="pfe-dirty" data-pfe-dirty role="status" hidden><span class="pfe-dot" aria-hidden="true"></span>' + tr('Modifications non enregistrées') + '</span>';
   const others = auth.profiles.filter((x) => x.id !== cur.id).slice(0, 3);
   const inviteRow = profileInviteRowHTML(p);
-  const prevFocus = document.activeElement;
+  const prevFocus = document.activeElement as HTMLElement | null;
 
   const node = document.createElement('div');
   node.className = 'pf-back pfe-page';
   node.setAttribute('role', 'dialog');
   node.setAttribute('aria-modal', 'true');
   node.setAttribute('aria-labelledby', 'pfe-title');
+  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
   node.innerHTML = '<form class="pf-editor pfe" novalidate>' +
     '<header class="pfe-head"><div class="pfe-head-in">' +
     '<button type="button" class="pfe-icon-btn" data-pfe-cancel aria-label="' + tr('Retour') + '">' + ICON.back + '</button>' +
@@ -156,23 +158,23 @@ export function openProfileEditor(p, opts) {
   document.body.appendChild(node);
   if (inviteRow) void paintProfileInviteRow(node.querySelector('[data-hh-row]'), p);
 
-  const form = node.querySelector('form');
-  const f = form.elements;
-  const msg = node.querySelector('#pfe-msg');
+  const form = node.querySelector('form')!;
+  const f = form.elements as Json;
+  const msg = node.querySelector<HTMLElement>('#pfe-msg')!;
   const kidBox = f.kid;
-  const $ = (sel) => node.querySelector(sel);
-  const $$ = (sel) => [...node.querySelectorAll(sel)];
+  const $ = (sel: string) => node.querySelector<HTMLElement>(sel)!;
+  const $$ = (sel: string) => [...node.querySelectorAll<HTMLElement>(sel)];
 
   // ---------- Fenêtres de confirmation ----------
-  let dialog = null;
-  function openDialog(html, focusSel) {
+  let dialog: { back: HTMLElement; prev: Element | null } | null = null;
+  function openDialog(html: string, focusSel: string) {
     const back = document.createElement('div');
     back.className = 'pfe-dialog-back';
-    back.innerHTML = html;
+    back.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- gabarits locaux de confirmation, noms échappés par esc
     form.setAttribute('inert', '');
     node.appendChild(back);
     dialog = { back, prev: document.activeElement };
-    back.querySelector(focusSel)?.focus();
+    back.querySelector<HTMLElement>(focusSel)?.focus();
     return back;
   }
   function closeDialog() {
@@ -181,11 +183,11 @@ export function openProfileEditor(p, opts) {
     dialog = null;
     back.remove();
     form.removeAttribute('inert');
-    if (prev && prev.isConnected && typeof prev.focus === 'function') prev.focus();
+    if (prev && prev.isConnected && typeof (prev as HTMLElement).focus === 'function') (prev as HTMLElement).focus();
   }
 
   // ---------- État modifié ----------
-  const secs = () => [...form.querySelectorAll('input[name="sec"]:checked')].map((x) => x.value).join(',');
+  const secs = () => [...form.querySelectorAll<HTMLInputElement>('input[name="sec"]:checked')].map((x) => x.value).join(',');
   const snapshot = () => JSON.stringify([
     f.name.value.trim(), state.avatar, String(state.color).toLowerCase(), kidBox.checked,
     kidBox.checked ? f.age.value : '', kidBox.checked ? secs() : '', kidBox.checked ? f.dubonly.checked : '', state.pin, kidBox.checked && needsParentalCode({ isKid: true }) ? state.parental : '', state.removePin,
@@ -228,15 +230,15 @@ export function openProfileEditor(p, opts) {
       '<p class="pin-msg pfe-msg" role="alert" data-pfe-delmsg></p>' +
       '<div class="pfe-dialog-actions"><button type="button" class="btn btn-ghost pfe-btn" data-pfe-delcancel>' + tr('Annuler') + '</button>' +
       '<button type="submit" class="btn pfe-btn pfe-danger-btn" data-pfe-delok disabled>' + tr('Supprimer définitivement') + '</button></div></form>', '[data-pfe-delcancel]');
-    const input = back.querySelector('[data-pfe-delname]');
-    const ok = back.querySelector('[data-pfe-delok]');
+    const input = back.querySelector<HTMLInputElement>('[data-pfe-delname]')!;
+    const ok = back.querySelector<HTMLButtonElement>('[data-pfe-delok]')!;
     const matches = () => input.value.trim() === String(cur.name).trim();
     input.addEventListener('input', () => { ok.disabled = !matches(); });
     back.addEventListener('click', (e) => {
       const t = e.target instanceof Element ? e.target : null;
       if (t && (t.closest('[data-pfe-delcancel]') || t === back)) closeDialog();
     });
-    back.querySelector('form').addEventListener('submit', async (e) => {
+    back.querySelector('form')!.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!matches() || ok.dataset.busy) return;
       ok.dataset.busy = '1';
@@ -249,7 +251,7 @@ export function openProfileEditor(p, opts) {
       } catch (err) {
         delete ok.dataset.busy;
         ok.disabled = !matches();
-        back.querySelector('[data-pfe-delmsg]').textContent = opts.errorText(err);
+        back.querySelector('[data-pfe-delmsg]')!.textContent = opts.errorText(err);
       }
     });
   }
@@ -263,12 +265,12 @@ export function openProfileEditor(p, opts) {
     const key = state.avatar + '|' + state.color + '|' + (state.avatar ? '' : initial);
     if (key !== heroKey) {
       heroKey = key;
-      const art = (cls) => '<span class="pfe-art ' + cls + '"' + avatarAttrs(state.avatar, state.color) + '>' + (state.avatar ? '' : esc(initial)) + '</span>';
-      $('[data-pfe-hero]').innerHTML = art('pfe-hero-art');
-      $('[data-pfe-mini-me]').innerHTML = art('pfe-mini-art') + '<span class="pfe-mini-name" data-pfe-mini-name></span>';
+      const art = (cls: string) => '<span class="pfe-art ' + cls + '"' + avatarAttrs(state.avatar, state.color) + '>' + (state.avatar ? '' : esc(initial)) + '</span>';
+      $('[data-pfe-hero]').innerHTML = art('pfe-hero-art'); // eslint-disable-line laststream/no-html-sink -- avatar local, initiale échappée
+      $('[data-pfe-mini-me]').innerHTML = art('pfe-mini-art') + '<span class="pfe-mini-name" data-pfe-mini-name></span>'; // eslint-disable-line laststream/no-html-sink -- avatar local, initiale échappée
       hydrateAvatars(node);
     }
-    const init = $('button[data-pfe-pick=""] .pfe-art');
+    const init = node.querySelector('button[data-pfe-pick=""] .pfe-art');
     if (init && init.textContent !== initial) init.textContent = initial;
     $('[data-pfe-hero-name]').textContent = name || (isNew ? tr('Nouveau profil') : tr('Sans nom'));
     $('[data-pfe-hero-name]').classList.toggle('is-empty', !name);
@@ -281,7 +283,7 @@ export function openProfileEditor(p, opts) {
     $('[data-pfe-avname]').textContent = sync.name;
     $('[data-pfe-avsub]').textContent = sync.sub;
     const wanted = state.avatar;
-    void describeAvatar(wanted).then((d) => {
+    void describeAvatar(wanted).then((d: Json) => {
       if (state.avatar !== wanted || !node.isConnected) return;
       $('[data-pfe-avname]').textContent = d.name;
       $('[data-pfe-avsub]').textContent = d.sub;
@@ -293,10 +295,10 @@ export function openProfileEditor(p, opts) {
       const v = b.dataset.pfePick !== undefined ? (b.dataset.pfePick || null) : b.dataset.pfeRecent;
       b.setAttribute('aria-pressed', String(v === state.avatar));
     });
-    $$('[data-pfe-color]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pfeColor.toLowerCase() === String(state.color).toLowerCase())));
+    $$('[data-pfe-color]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pfeColor!.toLowerCase() === String(state.color).toLowerCase())));
   };
 
-  const tileHTML = (v, recent) => {
+  const tileHTML = (v: string | null, recent: boolean) => {
     const label = v ? describeAvatarSync(v).name : tr('Initiale sur la couleur du profil');
     return '<button type="button" class="pfe-tile" ' + (recent ? 'data-pfe-recent="' + esc(v) + '"' : 'data-pfe-pick="' + esc(v || '') + '"') +
       ' aria-pressed="false" aria-label="' + esc(label) + '"><span class="pfe-art"' + avatarAttrs(v, state.color) + '>' +
@@ -305,24 +307,26 @@ export function openProfileEditor(p, opts) {
 
   // Récemment utilisés : les derniers choix de ce profil (rien pour un profil nouveau). Profil enfant : seulement les
   // avatars autorisés ; catalogue indisponible, ils sont masqués.
-  const recents = isNew ? [] : recentAvatars(cur.id);
+  const recents: string[] = isNew ? [] : recentAvatars(cur.id);
   let tilesToken = 0;
   async function renderTiles() {
     const token = ++tilesToken;
-    let allow = () => true;
+    let allow: (v: string) => boolean = () => true;
     if (kidBox.checked) {
-      let cat = null;
+      let cat: Json = null;
       try { cat = await loadCatalog(); } catch { cat = null; }
       if (!node.isConnected || token !== tilesToken) return;
       if (kidBox.checked) allow = cat ? (v) => isKidAllowed(cat, v) : () => false;
     }
     const shown = recents.filter(allow);
-    const quick = [null];
+    const quick: (string | null)[] = [null];
     const own = isValidAvatar(cur.avatar) ? cur.avatar : null;
     if (own && allow(own) && !shown.includes(own)) quick.push(own);
     if (state.avatar && !quick.includes(state.avatar) && !shown.includes(state.avatar)) quick.push(state.avatar);
+    // eslint-disable-next-line laststream/no-html-sink -- vignettes locales, valeurs échappées par esc
     $('[data-pfe-quick]').innerHTML = quick.map((v) => tileHTML(v, false)).join('');
     $('[data-pfe-recent]').hidden = shown.length === 0;
+    // eslint-disable-next-line laststream/no-html-sink -- vignettes locales, valeurs échappées par esc
     $('[data-pfe-recent-list]').innerHTML = shown.map((v) => tileHTML(v, true)).join('');
     hydrateAvatars(node);
     paintPressed();
@@ -332,7 +336,7 @@ export function openProfileEditor(p, opts) {
   async function checkKid() {
     const warn = $('[data-pfe-kidwarn]');
     if (!kidBox.checked || !state.avatar) { warn.hidden = true; return; }
-    let cat = null;
+    let cat: Json = null;
     try { cat = await loadCatalog(); } catch { cat = null; }
     if (!node.isConnected) return;
     warn.hidden = !kidBox.checked || !state.avatar || (cat ? isKidAllowed(cat, state.avatar) : !parseColAvatar(state.avatar));
@@ -344,7 +348,7 @@ export function openProfileEditor(p, opts) {
     const name = raw.trim();
     const dirty = snapshot() !== initial;
     const can = !state.busy && name !== '' && (isNew || dirty);
-    $$('[data-pfe-save]').forEach((b) => { b.disabled = !can; });
+    $$('[data-pfe-save]').forEach((b) => { (b as HTMLButtonElement).disabled = !can; });
     $$('[data-pfe-dirty]').forEach((d) => { d.hidden = !dirty; });
     $('[data-pfe-count]').textContent = raw.length + '/' + NAME_MAX;
     $('[data-pfe-name-help]').textContent = name ? tr('Affiché sur l\'écran « Qui regarde ? ».')
@@ -359,19 +363,19 @@ export function openProfileEditor(p, opts) {
   }
 
   // ---------- Cases du code ----------
-  const pinBoxes = (fs) => [...fs.querySelectorAll('[data-pfe-digit]')];
-  function syncPin(fs) {
-    state[fs.dataset.pfePin] = pinBoxes(fs).map((b) => b.value).join('');
+  const pinBoxes = (fs: Element) => [...fs.querySelectorAll<HTMLInputElement>('[data-pfe-digit]')];
+  function syncPin(fs: HTMLElement) {
+    state[fs.dataset.pfePin!] = pinBoxes(fs).map((b) => b.value).join('');
     refresh();
   }
-  function fillPin(fs, from, digits) {
+  function fillPin(fs: HTMLElement, from: number, digits: string) {
     const boxes = pinBoxes(fs);
     let i = from;
-    for (const d of digits) { if (i > 3) break; boxes[i].value = d; i += 1; }
-    boxes[Math.min(i, 3)].focus();
+    for (const d of digits) { if (i > 3) break; boxes[i]!.value = d; i += 1; }
+    boxes[Math.min(i, 3)]!.focus();
     syncPin(fs);
   }
-  function setRemovePin(on) {
+  function setRemovePin(on: boolean) {
     state.removePin = on;
     const fs = $('[data-pfe-pin="pin"]');
     for (const b of pinBoxes(fs)) { b.disabled = on; if (on) b.value = ''; }
@@ -383,12 +387,12 @@ export function openProfileEditor(p, opts) {
   }
 
   // ---------- Studio d'avatars ----------
-  const openStudio = (kidMode) => openAvatarStudio({
+  const openStudio = (kidMode: boolean) => openAvatarStudio({
     profile: { id: cur.id, name: f.name.value.trim() },
     kid: kidMode,
     current: state.avatar,
     color: state.color,
-    onPick: (value, color) => {
+    onPick: (value: string | null, color?: string) => {
       state.avatar = value;
       if (color) state.color = color;
       void renderTiles();
@@ -404,8 +408,8 @@ export function openProfileEditor(p, opts) {
     if (t instanceof HTMLInputElement && t.dataset.pfeDigit !== undefined) {
       const d = t.value.replace(/\D/g, '');
       t.value = d.slice(-1);
-      const fs = t.closest('[data-pfe-pin]');
-      if (t.value && Number(t.dataset.pfeDigit) < 3) pinBoxes(fs)[Number(t.dataset.pfeDigit) + 1].focus();
+      const fs = t.closest<HTMLElement>('[data-pfe-pin]')!;
+      if (t.value && Number(t.dataset.pfeDigit) < 3) pinBoxes(fs)[Number(t.dataset.pfeDigit) + 1]!.focus();
       syncPin(fs);
       return;
     }
@@ -414,11 +418,11 @@ export function openProfileEditor(p, opts) {
   form.addEventListener('keydown', (e) => {
     const t = e.target;
     if (!(t instanceof HTMLInputElement) || t.dataset.pfeDigit === undefined) return;
-    const boxes = pinBoxes(t.closest('[data-pfe-pin]'));
+    const boxes = pinBoxes(t.closest('[data-pfe-pin]')!);
     const i = Number(t.dataset.pfeDigit);
-    if (e.key === 'Backspace' && !t.value && i > 0) { e.preventDefault(); boxes[i - 1].value = ''; boxes[i - 1].focus(); syncPin(t.closest('[data-pfe-pin]')); }
-    else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); boxes[i - 1].focus(); }
-    else if (e.key === 'ArrowRight' && i < 3) { e.preventDefault(); boxes[i + 1].focus(); }
+    if (e.key === 'Backspace' && !t.value && i > 0) { e.preventDefault(); boxes[i - 1]!.value = ''; boxes[i - 1]!.focus(); syncPin(t.closest<HTMLElement>('[data-pfe-pin]')!); }
+    else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); boxes[i - 1]!.focus(); }
+    else if (e.key === 'ArrowRight' && i < 3) { e.preventDefault(); boxes[i + 1]!.focus(); }
   });
   form.addEventListener('paste', (e) => {
     const t = e.target;
@@ -426,7 +430,7 @@ export function openProfileEditor(p, opts) {
     const digits = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').slice(0, 4);
     if (!digits) return;
     e.preventDefault();
-    fillPin(t.closest('[data-pfe-pin]'), Number(t.dataset.pfeDigit), digits);
+    fillPin(t.closest<HTMLElement>('[data-pfe-pin]')!, Number(t.dataset.pfeDigit), digits);
   });
   form.addEventListener('change', (e) => {
     if (e.target !== kidBox) { refresh(); return; }
@@ -437,7 +441,7 @@ export function openProfileEditor(p, opts) {
   node.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t || dialog) return;
-    const inviteBtn = t.closest('[data-hh-invite]');
+    const inviteBtn = t.closest<HTMLElement>('[data-hh-invite]');
     if (inviteBtn) {
       openHouseholdPanel(cur, { opener: inviteBtn, onChange: () => void paintProfileInviteRow(node.querySelector('[data-hh-row]'), cur) });
       return;
@@ -447,21 +451,21 @@ export function openProfileEditor(p, opts) {
     if (t.closest('[data-pfe-kidpick]')) { openStudio(true); return; }
     if (t.closest('[data-pfe-nopin]')) { setRemovePin(!state.removePin); return; }
     if (t.closest('[data-pfe-delete]')) { requestDelete(); return; }
-    const tile = t.closest('button[data-pfe-pick], button[data-pfe-recent]');
+    const tile = t.closest<HTMLElement>('button[data-pfe-pick], button[data-pfe-recent]');
     if (tile) {
-      state.avatar = tile.dataset.pfePick !== undefined ? (tile.dataset.pfePick || null) : tile.dataset.pfeRecent;
+      state.avatar = tile.dataset.pfePick !== undefined ? (tile.dataset.pfePick || null) : tile.dataset.pfeRecent!;
       paintPressed();
       paintAvatarLine();
       void checkKid();
       refresh();
       return;
     }
-    const pc = t.closest('[data-pfe-color]');
-    if (pc) { state.color = pc.dataset.pfeColor; void renderTiles(); paintPressed(); refresh(); }
+    const pc = t.closest<HTMLElement>('[data-pfe-color]');
+    if (pc) { state.color = pc.dataset.pfeColor!; void renderTiles(); paintPressed(); refresh(); }
   });
 
   /** Échap = retour (ou ferme la confirmation) ; Tab reste dans la page ou dans la confirmation. */
-  function onKey(e) {
+  function onKey(e: KeyboardEvent) {
     // Écouteur posé sur la page : les touches n'atteignent pas le clavier global (events.js : retour, navigation).
     // Sauf les flèches en mode TV : la navigation à la télécommande (ui/tvNav.ts, sur window) doit les recevoir.
     shield(e);
@@ -473,11 +477,11 @@ export function openProfileEditor(p, opts) {
     }
     if (e.key !== 'Tab' || document.querySelector(OVERLAYS)) return;
     const scope = dialog ? dialog.back : form;
-    const items = [...scope.querySelectorAll('button, input:not([type="hidden"]), select, a[href]')]
+    const items = [...scope.querySelectorAll<HTMLButtonElement>('button, input:not([type="hidden"]), select, a[href]')]
       .filter((x) => !x.disabled && !x.closest('[hidden]') && x.getClientRects().length > 0);
     if (!items.length) return;
-    const first = items[0];
-    const last = items[items.length - 1];
+    const first = items[0]!;
+    const last = items[items.length - 1]!;
     const a = document.activeElement;
     if (e.shiftKey && (a === first || !scope.contains(a))) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && (a === last || !scope.contains(a))) { e.preventDefault(); first.focus(); }
@@ -486,20 +490,20 @@ export function openProfileEditor(p, opts) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (state.busy) return;
-    const input = { name: f.name.value.trim(), avatarColor: state.color, isKid: kidBox.checked };
+    const input: Json = { name: f.name.value.trim(), avatarColor: state.color, isKid: kidBox.checked };
     if (!input.name) { msg.textContent = tr('Donne un nom au profil.'); f.name.focus(); return; }
     if (!isNew && snapshot() === initial) return;
     msg.textContent = '';
     if (input.isKid) {
       input.kidMaxAge = Number(f.age.value);
-      const chosen = [...form.querySelectorAll('input[name="sec"]:checked')].map((x) => x.value);
+      const chosen = [...form.querySelectorAll<HTMLInputElement>('input[name="sec"]:checked')].map((x) => x.value);
       // Défaut (toutes les rubriques sauf la TV jeunesse) = liste vide.
       const isDefault = chosen.length === KID_SECTIONS.length - 1 && !chosen.includes('tv');
       input.allowedCatalogs = isDefault ? [] : chosen;
     }
     // Profil enfant : un avatar « collection » doit être autorisé (catalogue requis) ; sinon on bloque et on propose le studio enfant.
     if (input.isKid && parseColAvatar(state.avatar)) {
-      let cat = null;
+      let cat: Json = null;
       try { cat = await loadCatalog(); } catch { cat = null; }
       if (!cat || !isKidAllowed(cat, state.avatar)) {
         $('[data-pfe-kidwarn]').hidden = false;
@@ -509,7 +513,7 @@ export function openProfileEditor(p, opts) {
     }
     if (state.avatar !== (cur.avatar || null)) input.avatar = state.avatar;
     const pin = state.pin;
-    const fail = (text, sel) => { msg.textContent = text; if (sel) $(sel)?.focus(); msg.scrollIntoView?.({ block: 'nearest' }); };
+    const fail = (text: string, sel: string | null) => { msg.textContent = text; if (sel) $(sel)?.focus(); msg.scrollIntoView?.({ block: 'nearest' }); };
     if (pin && !/^\d{4}$/.test(pin)) { fail(tr('Le code PIN compte 4 chiffres.'), '[data-pfe-pin="pin"] [data-pfe-digit]'); return; }
     const mustSetParental = input.isKid && needsParentalCode({ isKid: true });
     const parental = state.parental;
@@ -525,8 +529,8 @@ export function openProfileEditor(p, opts) {
       // Pas encore de code parental : le profil principal en reçoit un avant que l'enfant soit créé ou modifié.
       // Le PIN tout juste posé verrouille le principal : on le déverrouille aussitôt pour que la création de l'enfant passe.
       if (mustSetParental) {
-        await saveProfile(parentalProfile().id, { pin: parental });
-        await unlock(parentalProfile().id, parental);
+        await saveProfile(parentalProfile()!.id, { pin: parental });
+        await unlock(parentalProfile()!.id, parental);
       }
       const saved = await saveProfile(isNew ? null : cur.id, input);
       // « Toujours en version doublée » : réglage du profil enfant, écrit seulement s'il change (un échec ne bloque pas le reste).
