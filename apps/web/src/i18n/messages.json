@@ -53,7 +53,7 @@
   "src/ui/socialConvThread.js"
  ],
  "+ Ajouter une source": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "+ Ma liste": [
   "src/ui/socialConvDom.ts"
@@ -742,7 +742,7 @@
   "src/ui/admin/services.ts",
   "src/ui/admin/shell.ts",
   "src/ui/admin/users.ts",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRailProfile.ts"
  ],
@@ -760,18 +760,18 @@
   "src/ui/settings-media.js"
  ],
  "Adresse : <b>{laststream}</b>. Le catalogue, les notes et les sources passent par ce serveur.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Adresse de la vidéo ou lien magnet": [
   "src/ui/settings-media.js"
  ],
  "Adresse de mon serveur": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Adresse du serveur": [
   "src/ui/server-setup.ts",
   "src/ui/settings-media.js",
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Adresse du serveur invalide.": [
   "src/ui/settings-media.js"
@@ -1890,7 +1890,7 @@
   "src/ui/admin-palette.ts"
  ],
  "Aucune configuration enregistrée : renseigne l’adresse du serveur (Plus de réglages) puis enregistre.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Aucune connexion : le streaming n’est pas disponible.": [
   "src/player/offlinePlay.ts"
@@ -1932,7 +1932,7 @@
   "src/ui/household.ts"
  ],
  "Aucune limite": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Aucune note pour l’instant.": [
   "src/ui/friendNotes.ts"
@@ -2548,7 +2548,7 @@
   "src/sources/picker.ts"
  ],
  "Cache vidé": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Cacher": [
   "src/ui/settingsPanels.ts"
@@ -3268,7 +3268,7 @@
   "src/player/externalScreen.ts"
  ],
  "Changer de profil": [
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRailProfile.ts"
  ],
@@ -3322,7 +3322,7 @@
   "src/ui/eveningCard.ts"
  ],
  "Chargement de la configuration…": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Chargement de la fiche": [
   "src/ui/fiche.ts"
@@ -4041,10 +4041,10 @@
   "src/ui/profile-editor.js"
  ],
  "Code parental (4 chiffres)": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Code parental défini": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Code parental, scènes sensibles": [
   "src/ui/settings-ui.ts"
@@ -4159,7 +4159,7 @@
   "src/ui/admin/users.ts",
   "src/ui/deviceApprove.ts",
   "src/ui/settings-ui.ts",
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Compte Stremio": [
   "src/ui/migration.ts"
@@ -4168,7 +4168,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Compte et profils": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Compte introuvable": [
   "src/ui/invites.js"
@@ -4221,7 +4221,7 @@
   "src/ui/admin/users.ts"
  ],
  "Comptes, performance, caches, modération et réglages du serveur.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Comédie": [
   "src/data/collections/catalog.ts",
@@ -4247,10 +4247,10 @@
   "src/ui/addonConfig.ts"
  ],
  "Configuration enregistrée": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Configuration enregistrée.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Configuration lastAddon invalide : enregistre-la d’abord dans les réglages.": [
   "src/ui/auth-ui.ts"
@@ -4343,7 +4343,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "Connecté en tant que": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Connecté à ton serveur Laststream.": [
   "src/data/serverTest.ts"
@@ -4376,7 +4376,7 @@
  "Connexion en cours…": [
   "src/ui/auth-ui.ts",
   "src/ui/server-setup.ts",
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Connexion impossible.": [
   "src/ui/settings-media.js"
@@ -4426,7 +4426,7 @@
   "src/ui/search.js"
  ],
  "Console d’administration": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Contenu de la fiche": [
   "src/ui/socialCard.ts"
@@ -5500,7 +5500,7 @@
   "src/sources/badges.ts"
  ],
  "Débit mesuré : {v} Mb/s (gardé 24 h).": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Débit réseau sur la dernière minute": [
   "src/ui/downloads.ts"
@@ -5616,10 +5616,10 @@
   "src/ui/admin/users.ts"
  ],
  "Définir le code": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Définis un code parental": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Dégradé": [
   "src/data/adminModel.ts"
@@ -5846,7 +5846,7 @@
   "src/ui/settings-media.js"
  ],
  "Elles ne servent pas aux films et séries : elles remplissent l’onglet TV.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Ember": [
   "src/data/avatars.ts"
@@ -6128,12 +6128,12 @@
   "src/ui/rate.ts"
  ],
  "Enregistrement refusé :": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Enregistrement…": [
   "src/ui/admin/services.ts",
   "src/ui/admin/system.ts",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/socialProfile.js"
  ],
  "Enregistrement… {p}": [
@@ -6148,7 +6148,7 @@
   "src/ui/forum.js",
   "src/ui/friendNotes.ts",
   "src/ui/profile-editor.js",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialConvThread.js",
@@ -6162,10 +6162,10 @@
   "src/ui/deviceSave.ts"
  ],
  "Enregistré tout seul : pas besoin de bouton « Enregistrer ».": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Enregistré.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Enregistrée": [
   "src/ui/admin/services.ts",
@@ -6313,7 +6313,7 @@
   "src/ui/socialFmt.ts"
  ],
  "Erreur : serveur injoignable, ou ce n’est pas lastAddon. Vérifie l’adresse et que lastAddon tourne.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Erreur : {label}, réessayer ou voir le détail": [
   "src/ui/downloads.ts"
@@ -7700,7 +7700,7 @@
   "src/ui/channels/seenMarks.ts"
  ],
  "Impossible de lire la configuration enregistrée (serveur injoignable ou clé de chiffrement différente).": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Impossible de marquer la série : {err}": [
   "src/ui/ctxmenu.ts"
@@ -8330,7 +8330,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "La bibliothèque et la progression restent dans ce navigateur. Un compte lastAddon les garde sur ton serveur, avec des profils.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "La bio fait {BIO_MAX} caractères au plus.": [
   "src/ui/socialProfileModel.ts"
@@ -8616,7 +8616,7 @@
   "src/player/trackgroups.ts"
  ],
  "Langue mise à jour : rechargement…": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Langue originale": [
   "src/ui/fiche.ts"
@@ -8720,7 +8720,7 @@
   "src/ui/remoteDialog.ts"
  ],
  "Le code compte 4 chiffres.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Le code compte 8 lettres ou chiffres, comme ABCD-EFGH.": [
   "src/ui/deviceApprove.ts"
@@ -9010,10 +9010,10 @@
   "src/mediaServers/jellyfin.ts"
  ],
  "Le serveur qui fournit le catalogue, les notes, la TV et les sources.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Le serveur qui fournit le catalogue, les notes, la TV et les sources. Les clés des services se règlent dans l’administration.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Le serveur redevient accessible à tous les utilisateurs.": [
   "src/ui/admin-palette.ts"
@@ -9341,7 +9341,7 @@
   "src/ui/admin/services.ts"
  ],
  "Les clés sont chiffrées par le serveur ; ce navigateur ne garde que la configuration chiffrée.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Les collections d'avatars ne sont pas disponibles pour le moment.": [
   "src/ui/avatar-studio.js"
@@ -9531,7 +9531,7 @@
   "src/ui/calendarPage.ts"
  ],
  "Les sources au-dessus de cette qualité sont masquées.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Les sources n’ont pas pu être chargées. Vérifie que lastAddon répond, puis réessaie.": [
   "src/sources/picker.ts"
@@ -10536,7 +10536,7 @@
   "src/player/notesView.ts"
  ],
  "Mes sources": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Message": [
   "src/ui/admin/platform.ts",
@@ -10638,13 +10638,13 @@
   "src/sources/picker.ts"
  ],
  "Mesure en cours (3 s au plus)…": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Mesure en cours…": [
   "src/sources/picker.ts"
  ],
  "Mesure impossible : vérifie ta connexion.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Mesurer ma connexion": [
   "src/sources/picker.ts"
@@ -10946,7 +10946,7 @@
   "src/ui/socialProfile.js"
  ],
  "Mon propre serveur": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Mon statut": [
   "src/ui/socialSidebar.js",
@@ -11514,7 +11514,7 @@
   "src/ui/downloads.ts"
  ],
  "OK : lastAddon répond à cette adresse.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "OK pour cocher un titre": [
   "src/ui/hidden.ts"
@@ -12744,7 +12744,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Profil actif": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Profil actif invalide : change de profil.": [
   "src/ui/admin/common.ts"
@@ -12756,7 +12756,7 @@
   "src/ui/socialCard.ts"
  ],
  "Profil enfant": [
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/topnav.ts"
  ],
  "Profil enfant : salon privé uniquement": [
@@ -12889,7 +12889,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Préférences de lecture": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Préparation de la connexion…": [
   "src/ui/settings-media.js"
@@ -13058,7 +13058,7 @@
   "src/ui/tvPanels.ts"
  ],
  "Qualité maximale": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Qualité par défaut": [
   "src/ui/settings-downloads.ts"
@@ -14145,7 +14145,7 @@
   "src/ui/words.ts"
  ],
  "Rien à tester.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Rien à traiter.": [
   "src/ui/admin/pilotage.ts"
@@ -14463,7 +14463,7 @@
   "src/ui/settings-media.js"
  ],
  "Région mise à jour : rechargement…": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Réglage non enregistré.": [
   "src/ui/syncTrakt.ts"
@@ -14473,7 +14473,7 @@
   "src/ui/admin/system.ts",
   "src/ui/home.ts",
   "src/ui/settings-ui.ts",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRail.ts"
  ],
@@ -14499,7 +14499,7 @@
   "src/ui/settings-ui.ts"
  ],
  "Réglages · Laststream": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Régler": [
   "src/ui/keyLegend.ts"
@@ -14793,10 +14793,10 @@
  ],
  "Saisis l’adresse de ton serveur, par exemple http://192.168.1.20:7000.": [
   "src/data/serverTest.ts",
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Saisis l’adresse de ton serveur.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Saisis un titre pour lancer la recherche.": [
   "src/ui/addonCatalogPage.ts"
@@ -15110,14 +15110,14 @@
   "src/ui/auth-ui.ts"
  ],
  "Se connecter ou créer un compte": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Se connecter pour participer": [
   "src/ui/forum.js"
  ],
  "Se déconnecter": [
   "src/ui/auth-ui.ts",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/subscribe-ui.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRailProfile.ts"
@@ -15180,7 +15180,7 @@
   "src/ui/tv.js"
  ],
  "Serveur Laststream (par défaut)": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Serveur Laststream injoignable. Vérifie ta connexion puis réessaie.": [
   "src/ui/auth-ui.ts"
@@ -15236,7 +15236,7 @@
   "src/ui/deviceApprove.ts"
  ],
  "Serveur lastAddon": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Serveur à lire": [
   "src/ui/migration.ts"
@@ -15271,7 +15271,7 @@
   "src/ui/socialCard.ts"
  ],
  "Session": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Session expirée : reconnecte-toi.": [
   "src/ui/admin/common.ts"
@@ -15904,7 +15904,7 @@
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
   "src/ui/friendNotes.ts",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/settingsThemeEditor.ts"
  ],
  "Supprimer après visionnage": [
@@ -15929,7 +15929,7 @@
  ],
  "Supprimer le compte": [
   "src/ui/admin/account-drawer.ts",
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Supprimer le message": [
   "src/ui/admin/community.ts"
@@ -16312,7 +16312,7 @@
   "src/ui/tv.js"
  ],
  "TV et chaînes": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "TV jeunesse": [
   "src/data/kid.ts",
@@ -16365,7 +16365,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Ta médiathèque (dossier, NAS, Plex, Jellyfin…) et tes extensions Stremio. Ton débrideur se règle dans l’extension elle-même.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Ta note": [
   "src/ui/rate.ts"
@@ -16647,21 +16647,21 @@
  "Test en cours…": [
   "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/tv.js"
  ],
  "Test impossible : vérifie l’adresse et la configuration.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Tester": [
   "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts",
   "src/ui/server-setup.ts",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/tv.js"
  ],
  "Tester l’adresse": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Tester ma connexion": [
   "src/ui/settingsPanels.ts"
@@ -17006,7 +17006,7 @@
   "src/ui/referral-join.ts"
  ],
  "Ton propre lastAddon : par exemple http://192.168.1.20:7000 sur le réseau local, ou une adresse https.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Ton propre mot de passe": [
   "src/ui/foyer-join.ts"
@@ -17154,7 +17154,7 @@
   "src/ui/onboardingSteps.ts"
  ],
  "Tout est enregistré tout seul.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Tout garder privé": [
   "src/ui/libshare.ts"
@@ -17795,7 +17795,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Télécommande indisponible.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Téléfilm": [
   "src/data/homeFilters.ts",
@@ -17930,7 +17930,7 @@
   "src/data/retro.ts"
  ],
  "Un profil enfant existe, mais rien n’empêche de le quitter. Choisis un code à 4 chiffres : il sera demandé pour sortir d’un profil enfant, changer de profil ou ouvrir les réglages.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Un profil enfant ne crée que des salons privés.": [
   "src/party/createError.ts"
@@ -18503,7 +18503,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Vérifier les sources": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Vérifier à nouveau": [
   "src/ui/subscribe-ui.ts"
@@ -18847,7 +18847,7 @@
   "src/ui/admin/reco.ts"
  ],
  "configuration manquante": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "connecté": [
   "src/ui/remoteDialog.ts",
@@ -19210,10 +19210,10 @@
   "src/ui/ctxmenu.ts"
  ],
  "lastAddon est injoignable : la bibliothèque et la progression restent dans ce navigateur.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "lastAddon est injoignable à cette adresse.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "lastAddon est injoignable.": [
   "src/data/socialText.ts",
@@ -19537,7 +19537,7 @@
   "src/ui/ctxmenu.ts"
  ],
  "serveur injoignable": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "serveur injoignable (réseau)": [
   "src/ui/ctxmenu.ts"
@@ -21112,7 +21112,7 @@
   "src/player/failover.ts",
   "src/ui/admin/users.ts",
   "src/ui/settings-sources.ts",
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "échoué": [
   "src/ui/migrationReport.ts"
