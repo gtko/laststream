@@ -181,7 +181,6 @@ button.st-ava-b:hover .st-ring { border-color: var(--line-2); }
 .st-ava-b[aria-pressed="true"] .st-ava-n { color: var(--text); font-weight: 700; }
 .st-ava-b:focus-visible { outline: none; }
 .st-ava-b:focus-visible .st-ring { outline: var(--focus-ring-key); outline-offset: 2px; }
-[data-device="tv"] .st-avas { padding: 10px 8px 12px; margin-inline: -8px; }
 [data-device="tv"] .st-ava-b { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 [data-device="tv"] .st-ava-b:focus-visible { transform: scale(1.1); }
 [data-device="tv"] .st-ava-b:focus-visible .st-ava-n { color: var(--text); }
