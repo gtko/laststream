@@ -178,3 +178,32 @@ describe('masquage automatique de la barre et du cartouche', () => {
     expect(isIdle()).toBe(true);
   });
 });
+
+describe('télécommande (mode TV)', () => {
+  afterEach(() => { delete document.documentElement.dataset.device; });
+
+  it('interface masquée : OK la fait revenir sans activer le bouton focalisé (la croix ne ferme pas le lecteur)', () => {
+    document.documentElement.dataset.device = 'tv';
+    vi.useFakeTimers();
+    player.openPlayer(chan, [chan], null);
+    ($('.player-top [data-pclose]') as HTMLButtonElement).focus();
+    vi.advanceTimersByTime(3500);
+    expect(isIdle()).toBe(true);
+    const ok = new KeyboardEvent('keydown', { key: 'Enter' });
+    Object.defineProperty(ok, 'target', { value: document.activeElement });
+    expect(player.playerKey(ok)).toBe(true); // traitée : events.js empêche le clic du bouton
+    expect(isIdle()).toBe(false);
+    expect(playerEl().hidden).toBe(false);
+  });
+
+  it('interface visible : les flèches restent dans le lecteur (pas de zapping), Chaîne + zappe toujours', () => {
+    document.documentElement.dataset.device = 'tv';
+    const other = { ...chan, id: 'fr2', name: 'France 2', num: 2 };
+    player.openPlayer(chan, [chan, other], null);
+    expect(isIdle()).toBe(false);
+    expect(key('ArrowDown')).toBe(true);
+    expect($('#player-chname').textContent).toBe('TF1');
+    expect(key('ChannelDown')).toBe(true);
+    expect($('#player-chname').textContent).toBe('France 2');
+  });
+});
