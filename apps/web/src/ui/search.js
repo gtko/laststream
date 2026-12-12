@@ -13,7 +13,7 @@ import { postLt, tmdb } from '../data/lt';
 import { register, toItem } from './catalog';
 import { IMG } from './constants';
 import { detailEl, modal, toast } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { brand } from './fragments';
 import { tabbar } from './home.js';
 import { ICON } from './icons';

@@ -3397,6 +3397,12 @@
  "Rechercher dans sa bibliothèque": "Search their library",
  "Rechercher d’autres sous-titres": "Search for other subtitles",
  "Rechercher parmi les titres masqués": "Search hidden titles",
+ "Ces titres ne sont plus proposés sur l’accueil. Coche ceux qui te manquent, puis réaffiche-les en une fois.": "These titles are no longer suggested on the home screen. Check the ones you miss, then show them again all at once.",
+ "OK pour cocher un titre": "Press OK to check a title",
+ "{n} titre sélectionné\u0005{n} titres sélectionnés": {
+  "one": "{n} title selected",
+  "other": "{n} titles selected"
+ },
  "Rechercher sur l’écran": "Search on the screen",
  "Rechercher sur l’écran…": "Search on the screen…",
  "Rechercher un avatar": "Search for an avatar",
@@ -6611,12 +6617,9 @@
  "Tu y vas": "You’re going",
  "{length} confirmé{v}": "{length} confirmed",
  "Une nouvelle version de Laststream est disponible.": "A new version of Laststream is available.",
- "Ces titres ne sont plus proposés sur l’accueil. Coche ceux qui te manquent, puis réaffiche-les en une fois.": "These titles are no longer suggested on the home screen. Check the ones you miss, then show them again all at once.",
- "OK pour cocher un titre": "Press OK to check a title",
- "{n} titre sélectionné\u0005{n} titres sélectionnés": {
-  "one": "{n} title selected",
-  "other": "{n} titles selected"
- },
+ "Activité de tes amis": "Friends activity",
+ "Billets": "Tickets",
+ "Favori": "Favourite",
  "Vidéos de {name}": "Videos from {name}",
  "Nouvelles vidéos de {name}": "New videos from {name}",
  "Pas de nouvelle vidéo de {name} pour le moment.": "No new video from {name} yet."

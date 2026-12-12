@@ -10,7 +10,7 @@ import { badgeOf, buildLogoIndex, findLogo } from '../data/tvLogos';
 import { getRegion, getVideoLang } from '../data/prefs';
 import { channelNumber, langCode3, rankChannels, sameLang } from '../data/tvRank';
 import { detailEl } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { row, svcError, topBar } from './fragments';
 import { externalKind } from './tvExternal';
 import { tvTabsHTML } from './hubTabs';

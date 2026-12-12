@@ -13,7 +13,7 @@ import { DAYPARTS, WEEKDAYS, isFreshMeta, metaFromTmdb, readMetaCache, writeMeta
 import { bestDaypart, bestMonth, bestWeekday, clockLabel, computeRetro, personaText, playsOfYear, retroDetailTargets, retroYearFor } from '../data/retro';
 import { IMG } from './constants';
 import { detailEl, toast } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { state } from './state.js';
 import { esc } from './util';

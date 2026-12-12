@@ -10,7 +10,7 @@ import { playBest } from '../player/sessionLoader';
 import { register, toItem } from './catalog';
 import { GENRE_FR, IMG } from './constants';
 import { detailEl } from './dom';
-import { ficheHeroShell, ficheSkeleton, teardownFiche } from './fiche.js';
+import { ficheHeroShell, ficheSkeleton, teardownFiche } from './fiche';
 import { STATUS_FR } from './ficheModel';
 import { followBtn } from './follows';
 import { svcError, topBar } from './fragments';

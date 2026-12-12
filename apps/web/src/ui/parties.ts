@@ -7,7 +7,7 @@ import { canJoinRoom, partyBridge } from '../party/bridge';
 import { openLogin } from './auth-ui.js';
 import { IMG } from './constants';
 import { detailEl, toast } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { ICON } from './icons';
 import { sortedFriends } from './partyfriends';

@@ -41,7 +41,7 @@ beforeAll(async () => {
   ({ topBar } = await import('../src/ui/fragments'));
   ({ tabbar } = await import('../src/ui/home.js'));
   // Enregistre le délégué de clics (events.js) : le lien Accueil passe par go().
-  await import('../src/ui/events.js');
+  await import('../src/ui/events');
 });
 
 beforeEach(() => {

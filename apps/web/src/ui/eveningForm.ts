@@ -12,6 +12,7 @@ import { createEvening, inviteToEvening, removeEveningGuest, updateEvening, type
 import type { EveningFormInput, FormProblem } from '../data/eveningForm';
 import { getState as socialState } from '../data/socialStore';
 import { toast } from './dom';
+import { bindFormSteps, syncFormSteps } from './formTvStep';
 import { openSheet } from './sheet';
 import { avatarHTML } from './socialFmt';
 import { esc } from './util';
@@ -97,6 +98,9 @@ export function openEveningForm(o: { evening?: Evening | null; title?: string; o
   });
   const form = sheet.el.querySelector('[data-evf]');
   if (!(form instanceof HTMLFormElement)) return sheet;
+  // Télécommande : date, heure et répétition en boutons « ◀ valeur ▶ », OK coche les invités.
+  const tv = document.documentElement.dataset.device === 'tv';
+  if (tv) bindFormSteps(form);
   const $ = (sel: string) => form.querySelector(sel);
   const val = (name: string) => { const el = form.elements.namedItem(name); return el instanceof HTMLInputElement || el instanceof HTMLSelectElement ? el.value : ''; };
   const picked = () => Array.from(form.querySelectorAll('input[name="guest"]:checked')).map((i) => (i as HTMLInputElement).value);
@@ -134,6 +138,7 @@ export function openEveningForm(o: { evening?: Evening | null; title?: string; o
     form.querySelectorAll('input, select').forEach((el) => { if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement) el.disabled = on; });
     if (on) sheet.el.focus({ preventScroll: true });
     else count();
+    if (tv) syncFormSteps(form);
   };
   count();
 
