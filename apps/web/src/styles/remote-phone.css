@@ -177,3 +177,17 @@
   .rp-panel-play { gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .rp-sheet { animation: none; } .rp-pad-k, .rp-pad-ok { transition: none; } }
+/* Onglet « Saisie » : la TV demande un texte, le clavier du téléphone l'écrit (remote/phoneType.ts). */
+.rp-panel-type { justify-content: flex-start; align-items: stretch; gap: 12px; }
+.rp-type-eyebrow { margin: 0; color: var(--dim); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.rp-type-label { margin: 0; font-family: var(--ff-title); font-size: 21px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.rp-type-form { display: grid; gap: 10px; }
+.rp-type-in {
+  min-height: 58px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--surface); color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--accent); font: inherit; font-size: 20px; font-weight: 700; letter-spacing: 0.04em;
+  -webkit-user-select: text; user-select: text; outline: none;
+}
+.rp-type-row { display: flex; gap: 10px; }
+.rp-type-row > * { flex: 1; }
+.rp-type-row > [hidden] { display: none; }
+.rp-panel-type .rp-hint { text-align: left; }

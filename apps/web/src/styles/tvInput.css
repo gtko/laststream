@@ -1,0 +1,43 @@
+/* Saisie au clavier du téléphone en mode TV (ui/tvInput.ts, ui/tvInputPanel.ts) : panneau « Saisir » à droite, lisible
+ * du canapé, et bandeau du bas quand un téléphone déjà connecté écrit dans le champ. */
+.tvin-root { position: fixed; inset: 0; z-index: 90; }
+.tvin-veil { position: absolute; inset: 0; background: rgba(var(--bg-rgb), 0.62); }
+.tvin {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(470px, 40vw); padding: 44px 40px; overflow: auto;
+  display: flex; flex-direction: column; gap: 18px;
+  background: var(--surface-low); border-left: 1px solid rgba(var(--ink-rgb), 0.1); box-shadow: -30px 0 80px rgba(var(--bg-rgb), 0.5);
+}
+.tvin-eyebrow { margin: 0; color: var(--dim); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.tvin-title { margin: 0; font-family: var(--ff-title); font-size: 30px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.tvin-wait, .tvin-live { display: flex; flex-direction: column; gap: 16px; }
+.tvin-wait[hidden], .tvin-live[hidden] { display: none; }
+.tvin-qr { align-self: center; width: min(230px, 32vh); aspect-ratio: 1; padding: 12px; border-radius: 14px; background: var(--text-hi); }
+.tvin-qr svg { display: block; width: 100%; height: 100%; }
+.tvin-qr.is-empty { background: var(--surface-2); animation: tvin-pulse 1.4s ease-in-out infinite; }
+.tvin-qr[hidden] { display: none; }
+@keyframes tvin-pulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .tvin-qr.is-empty { animation: none; } }
+.tvin-steps { margin: 0; padding-left: 26px; display: grid; gap: 8px; font-size: 17px; }
+.tvin-steps li::marker { color: var(--accent); font-weight: 800; }
+.tvin-status { margin: 0; color: var(--muted); }
+.tvin-status:empty { display: none; }
+.tvin-or { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--dim); font-size: 14px; }
+.tvin-or::before, .tvin-or::after { content: ''; flex: 1; height: 1px; background: rgba(var(--ink-rgb), 0.12); }
+.tvin-pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 14px; border-radius: 999px; background: rgba(var(--ink-rgb), 0.08); color: var(--success); font-weight: 700; font-size: 15px; }
+.tvin-pill i { width: 9px; height: 9px; border-radius: 50%; background: var(--success); }
+.tvin-text {
+  margin: 8px 0 0; min-height: 110px; padding: 18px; display: flex; align-items: center; justify-content: center; text-align: center;
+  border-radius: 18px; background: var(--bg); box-shadow: inset 0 0 0 2px var(--accent);
+  font-family: var(--ff-title); font-size: 38px; font-weight: 800; letter-spacing: 0.06em; overflow-wrap: anywhere;
+}
+.tvin-hint { margin: 0; color: var(--muted); }
+.tvin-row { display: flex; gap: 12px; margin-top: auto; }
+.tvin-row .btn { flex: 1; justify-content: center; }
+.tvin-tvkb { justify-content: center; }
+/* Bandeau du bas : un téléphone déjà connecté écrit dans le champ focalisé. */
+.tvin-banner {
+  position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 80; max-width: 80vw;
+  display: grid; gap: 2px; padding: 14px 22px; border-radius: 18px; pointer-events: none;
+  background: var(--surface-3); box-shadow: 0 20px 60px rgba(var(--bg-rgb), 0.55); font-size: 17px;
+}
+.tvin-banner span { color: var(--muted); font-size: 14px; }

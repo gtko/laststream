@@ -6,7 +6,7 @@ import '../styles/dialog-search.css';
 import { dialogClock, parseSubtitles } from '@laststream/protocol/dialog';
 import { wantedSubLang } from '../data/langPrefs';
 import { findInSources, highlightHtml, pickDialogTracks } from './dialogFind';
-import { refinedAt, refinedWindow, sceneLaunchOf } from './sceneRefine';
+import { refinedAt, refinedWindow, sceneLaunchOf, type SceneLaunch } from './sceneRefine';
 import { isOfflineView } from './offlinePlay';
 import { serverAlive, serverBase, subtitlesVttUrl } from './server';
 import { normalizeLang } from './tracks';
@@ -179,20 +179,48 @@ function render(p: PlayerSession): void {
   list.innerHTML = d.results.map((r) => hitHtml(r, many)).join('');
 }
 
+/** Recherche dans toute la copie : essais au plus, et attente entre deux (pistes du fichier et sous-titres externes encore en route). */
+const SEARCH_TRIES = 3;
+const SEARCH_RETRY_MS = 5000;
+
 /**
  * Scène culte (LAST-1728) : cherche la réplique dans les sous-titres de la copie lue et recale la scène (début, arrêt) si
- * le moment estimé depuis une autre copie était décalé. Sans réplique sûre, rien ne bouge.
+ * le moment estimé depuis une autre copie était décalé. Sans réplique sûre, rien ne bouge. Moment inconnu (introuvable
+ * dans les sous-titres en ligne) : la réplique est cherchée dans toute la copie ; retrouvée, on y saute ; sinon le film
+ * continue depuis le début, avec un message.
  */
 export async function refineScene(p: PlayerSession): Promise<void> {
   const scene = sceneLaunchOf(p.launchOpts);
   if (!scene) return;
-  const sources = await ensureSources(p);
-  if (S.P !== p || p.stopAt === undefined) return;
-  const w = refinedWindow(scene, refinedAt(sources, scene));
-  if (!w) return;
-  p.stopFrom = w.start;
-  p.stopAt = w.stop;
+  const search = scene.at === null;
+  if (search) ui().toast(tr('Je cherche la réplique dans cette copie du film…'), 4000);
+  const at = await sceneAtInCopy(p, scene);
+  if (at === undefined) return;
+  const w = refinedWindow(scene, at);
+  if (!w) {
+    if (search) { p.stopAt = undefined; ui().toast(tr('Réplique introuvable dans cette copie : le film continue depuis le début.'), 6000); }
+    return;
+  }
+  if (scene.open) p.stopAt = undefined;
+  else { p.stopFrom = w.start; p.stopAt = w.stop; }
   p.clipArmed = false;
   const m = await import('./sessionActions.js');
-  if (S.P === p) m.seekTo(w.start);
+  if (S.P !== p) return;
+  m.seekTo(w.start);
+  if (search) ui().toast(tr('Réplique retrouvée dans cette copie.'), 3000);
+}
+
+/** Moment de la réplique dans les sous-titres de la copie lue (null : introuvable ; undefined : session finie ou scène
+ * abandonnée). Moment inconnu : plusieurs essais, les pistes du fichier et les sous-titres externes arrivant après coup. */
+async function sceneAtInCopy(p: PlayerSession, scene: SceneLaunch): Promise<number | null | undefined> {
+  const tries = scene.at === null ? SEARCH_TRIES : 1;
+  for (let i = 0; ; i++) {
+    const sources = await ensureSources(p);
+    if (S.P !== p || p.stopAt === undefined) return undefined;
+    const at = refinedAt(sources, scene);
+    if (at !== null || i >= tries - 1) return at;
+    await new Promise((r) => setTimeout(r, SEARCH_RETRY_MS));
+    if (S.P !== p || p.stopAt === undefined) return undefined;
+    stateOf(p).loadedFor = null; // relit les pistes : celles du fichier ont pu arriver entre-temps
+  }
 }
