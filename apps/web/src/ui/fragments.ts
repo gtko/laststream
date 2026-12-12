@@ -6,7 +6,7 @@ import { t } from '../i18n';
 
 /** Titre affiché (nom, clé de la fiche) et détail chargé (logo, bande-annonce). */
 type NamedItem = { name: string; key?: string };
-type TitleDetail = { logo?: string | null; trailer?: unknown };
+type TitleDetail = { logo?: string | null; trailer?: unknown; name?: string | null };
 
 // ---------- Fragments communs (accueil) ----------
 export const brandMark = () =>
@@ -19,11 +19,12 @@ export const brand = () => '<a href="#/" data-noop class="brand" aria-label="' +
 export const homeLink = () => '<a href="#/" data-go class="brand f-home" aria-label="' + t('Laststream, accueil') + '">' + brandWord() + '</a>';
 
 export function titleEl(it: NamedItem, d: TitleDetail, cls: string) {
+  const name = d.name || it.name; // titre du pays du profil (détail), sinon celui de la liste
   if (d.logo) {
-    return '<h1 class="' + cls + '"><img class="logo-img" src="' + esc(d.logo) + '" alt="' + esc(it.name) +
-      '" data-logo="' + esc(it.name) + '"></h1>';
+    return '<h1 class="' + cls + '"><img class="logo-img" src="' + esc(d.logo) + '" alt="' + esc(name) +
+      '" data-logo="' + esc(name) + '"></h1>';
   }
-  return '<h1 class="' + cls + '"><span class="title-text">' + esc(it.name) + '</span></h1>';
+  return '<h1 class="' + cls + '"><span class="title-text">' + esc(name) + '</span></h1>';
 }
 export const trailerBtn = (it: { key: string }, d: TitleDetail) =>
   d.trailer

@@ -4,8 +4,8 @@ import { dayDiff, todayStr } from './dates';
 import { completeVideos, includeVideoLanguages, pickTrailers, trailerLang } from '../data/trailers';
 import { isTrailerFailed } from '../data/trailerHealth';
 import { api, tmdb } from '../data/lt';
-import { getOriginalTitles, getRegion } from '../data/prefs';
-import { displayTitle, IMAGE_LANGS, logoRank } from '../data/titles';
+import { getOriginalTitles, getRegion, getVideoLang } from '../data/prefs';
+import { displayTitle, IMAGE_LANGS, logoRank, showsOriginal, type TitleContext } from '../data/titles';
 import { EMPTY_DETAIL, GENRE_FR, IMG } from './constants';
 import { fetchProviders } from './providers';
 import { state } from './state.js';
@@ -25,7 +25,7 @@ export function toItem(raw: Json, forcedType?: string) {
     key: type + ':' + raw.id,
     id: raw.id,
     type,
-    name: displayTitle(raw, getOriginalTitles()) || tr('Sans titre'),
+    name: displayTitle(raw, titleContext()) || tr('Sans titre'),
     poster: IMG('w342', raw.poster_path),
     posterPath: raw.poster_path || '',
     backdropPath: raw.backdrop_path || '',
@@ -53,14 +53,32 @@ export function listOf(json: Json, forcedType?: string) {
   return json.results.filter((r: Json) => r.media_type !== 'person').map((r: Json) => toItem(r, forcedType));
 }
 
-/** Logo du titre : langue d'origine d'abord quand les titres originaux sont choisis (`origLang`), sinon français. */
-export function pickLogo(logos: readonly TmdbLogo[] | null | undefined, size?: string, origLang?: string) {
+/** Langue, pays et réglage « titres originaux » du profil, pour choisir le titre et le logo (data/titles.ts). */
+export function titleContext(): TitleContext {
+  const vl = getVideoLang();
+  return { lang: vl.lang, region: vl.country, preferOriginal: getOriginalTitles() };
+}
+
+/**
+ * Logo qui montre le titre affiché : langue d'origine pour un titre original, langue du profil pour un titre traduit.
+ * Aucun logo ne convient : chaîne vide, le titre s'affiche en texte.
+ */
+export function pickLogo(logos: readonly TmdbLogo[] | null | undefined, size: string, origLang: string | undefined, original: boolean) {
   if (!logos || !logos.length) return '';
-  const original = getOriginalTitles();
-  const rank = (l: TmdbLogo) => logoRank(l.iso_639_1, origLang, original);
-  const png = logos.filter((l) => !/\.svg$/i.test(l.file_path));
-  const pool = (png.length ? png : logos).slice().sort((a, b) => rank(a) - rank(b) || (b.vote_average || 0) - (a.vote_average || 0));
-  return IMG(size || 'w500', pool[0]!.file_path);
+  const lang = getVideoLang().lang;
+  const ranked = logos
+    .map((l) => ({ l, r: logoRank(l.iso_639_1, origLang, original, lang) }))
+    .filter((x): x is { l: TmdbLogo; r: number } => x.r !== null);
+  if (!ranked.length) return '';
+  const png = ranked.filter((x) => !/\.svg$/i.test(x.l.file_path));
+  const pool = (png.length ? png : ranked).sort((a, b) => a.r - b.r || (b.l.vote_average || 0) - (a.l.vote_average || 0));
+  return IMG(size, pool[0]!.l.file_path);
+}
+
+/** Titre du pays du profil et logo assorti, d'après un détail TMDB demandé avec `images,translations`. */
+export function titleAndLogo(raw: Json, size: string): { name: string; logo: string } {
+  const name = displayTitle(raw, titleContext());
+  return { name, logo: pickLogo(raw.images && raw.images.logos, size, raw.original_language, showsOriginal(raw, name)) };
 }
 
 /** Champs « bande-annonce » d'un détail : clé YouTube, et vrai si elle n'est pas doublée dans la langue choisie (VO). */
@@ -172,7 +190,7 @@ const withRatings = (item: ItemRef, d: Json) => ratingsOf(item, d.imdbId).then((
 
 /** `ratings` : appelle aussi MDBList ; sinon `ratings` reste vide. */
 export async function fetchDetail(item: ItemRef, { ratings = false } = {}) {
-  const append = item.type === 'tv' ? 'videos,images,external_ids,content_ratings' : 'videos,images,external_ids,release_dates,watch/providers';
+  const append = (item.type === 'tv' ? 'videos,images,external_ids,content_ratings' : 'videos,images,external_ids,release_dates,watch/providers') + ',translations';
   const raw = await tmdb(item.type + '/' + item.id, { append_to_response: append, include_image_language: IMAGE_LANGS, include_video_language: videoLanguages() });
   let overview = raw.overview || '';
   if (!overview) {
@@ -187,13 +205,14 @@ export async function fetchDetail(item: ItemRef, { ratings = false } = {}) {
     providers = (await fetchProviders(item.type, item.id)).flatrate.slice(0, 3);
   } catch (_) { /* pas de pastilles */ }
   const runtime = item.type === 'movie' ? Number(raw.runtime) || 0 : Number((raw.episode_run_time || [])[0]) || 0;
+  const tl = titleAndLogo(raw, 'w500');
   return {
     providers,
     seasons: raw.number_of_seasons || 0,
-    name: displayTitle(raw, getOriginalTitles()) || item.name,
+    name: tl.name || item.name,
+    logo: tl.logo,
     overview,
     tagline: raw.tagline || '',
-    logo: pickLogo(raw.images && raw.images.logos, 'w500', raw.original_language),
     // Fond du titre : les éléments compacts (recommandations IA) n'en portent pas, l'aperçu le reprend d'ici.
     backdrop: IMG('w780', raw.backdrop_path),
     ...trailerFields(await videosOf(raw, item.type, item.id)),

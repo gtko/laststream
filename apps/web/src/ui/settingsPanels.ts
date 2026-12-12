@@ -58,7 +58,7 @@ function videoLangCard(): string {
   return card(tr('Bandes-annonces et synopsis'), fieldRow(tr('Langue'), tr('Les vidéos dans cette langue passent en premier, puis l’anglais.'), (id) =>
     '<select class="set-input" id="' + id + '" data-set-pref="videolang"><option value="auto"' + (vl === 'auto' ? ' selected' : '') + '>' + tr('Automatique (selon la région)') + '</option>' +
     VIDEO_LANGS.map(([c, l]) => '<option value="' + c + '"' + (vl === c ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>') +
-    switchRow(tr('Titres originaux'), tr('« See » plutôt que « Jour noir » : titre et logo d’origine quand ils s’écrivent en alphabet latin. Le titre traduit reste dans les infos de la fiche.'), getOriginalTitles(), 'data-set-pref="original-titles"'));
+    switchRow(tr('Titres originaux'), tr('Titre et logo en version originale (alphabet latin) au lieu du titre utilisé dans ton pays. Le titre traduit reste dans les infos de la fiche.'), getOriginalTitles(), 'data-set-pref="original-titles"'));
 }
 
 /** Libellés du plafond de résolution (ODY-236). */

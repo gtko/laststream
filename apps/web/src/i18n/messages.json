@@ -16766,6 +16766,9 @@
  "Titre d’un film ou d’une série": [
   "src/ui/shareDialog.js"
  ],
+ "Titre et logo en version originale (alphabet latin) au lieu du titre utilisé dans ton pays. Le titre traduit reste dans les infos de la fiche.": [
+  "src/ui/settingsPanels.ts"
+ ],
  "Titre indisponible": [
   "src/ui/libraryPage.ts"
  ],
@@ -20631,9 +20634,6 @@
  ],
  "« Remontée de bugs »": [
   "src/ui/feedback.ts"
- ],
- "« See » plutôt que « Jour noir » : titre et logo d’origine quand ils s’écrivent en alphabet latin. Le titre traduit reste dans les infos de la fiche.": [
-  "src/ui/settingsPanels.ts"
  ],
  "« Service tiers » : panne d’un service extérieur (TMDB, OpenRouter…), pas de notre serveur ; non comptée dans le taux d’erreurs 5xx.": [
   "src/ui/admin/platform.ts"

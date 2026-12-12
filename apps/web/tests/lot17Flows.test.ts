@@ -27,14 +27,17 @@ const key = (target: Element | null, k: string) => ({ key: k, target }) as unkno
 const active = () => document.activeElement as HTMLElement;
 
 describe('catalogue', () => {
-  it('logo : PNG d’abord, français puis anglais puis sans langue', () => {
-    const url = catalog.pickLogo([
+  it('logo : celui qui montre le titre affiché, PNG d’abord, sinon aucun', () => {
+    const logos = [
       { iso_639_1: 'de', file_path: '/de.png' },
       { iso_639_1: null, file_path: '/none.png' },
       { iso_639_1: 'en', file_path: '/en.png' },
       { iso_639_1: 'fr', file_path: '/fr.svg' },
-    ] as never);
-    expect(url).toContain('/en.png');
+      { iso_639_1: 'fr', file_path: '/fr.png' },
+    ] as never;
+    expect(catalog.pickLogo(logos, 'w500', 'en', true)).toContain('/en.png'); // titre original : logo de la VO
+    expect(catalog.pickLogo(logos, 'w500', 'en', false)).toContain('/fr.png'); // titre traduit : logo français
+    expect(catalog.pickLogo([{ iso_639_1: 'es', file_path: '/es.png' }] as never, 'w500', 'es', false)).toBe(''); // titre en texte
   });
   it('classification d’un film : première certification non vide de la région', () => {
     const raw = { release_dates: { results: [{ iso_3166_1: region, release_dates: [{ certification: '' }, { certification: '12' }] }] } };
