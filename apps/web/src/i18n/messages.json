@@ -359,7 +359,7 @@
   "src/ui/hidden.ts"
  ],
  "<strong>En cours</strong> {title} · {start} – {stop}": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "<strong>En direct</strong> jusqu’à {stop}": [
   "src/ui/shows.js"
@@ -371,7 +371,7 @@
   "src/ui/referral-join.ts"
  ],
  "<strong>Profil enfant</strong>": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "<strong>Tout le serveur répondra « 503 »</strong> à tous les utilisateurs sauf à l’administration. Tu devras confirmer avec ton mot de passe.": [
   "src/ui/admin-palette.ts",
@@ -484,7 +484,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Accès": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Accès au dossier « {name} » refusé : le navigateur enregistre le fichier dans son dossier de téléchargements.": [
   "src/ui/deviceSave.ts"
@@ -626,7 +626,7 @@
  ],
  "Activer le son": [
   "src/ui/fragments.ts",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/preview.ts",
   "src/ui/scenes.ts",
   "src/ui/tvPeek.ts"
@@ -871,7 +871,7 @@
   "src/ui/admin/reco.ts"
  ],
  "Affiché sur l'écran « Qui regarde ? ».": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Agenda": [
   "src/ui/calendarPage.ts"
@@ -1111,7 +1111,8 @@
   "src/ui/shareDialog.js",
   "src/ui/socialButton.ts",
   "src/ui/socialProfileModel.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.js",
+  "src/ui/tvRail.ts"
  ],
  "Amis depuis {v}": [
   "src/ui/socialCard.ts"
@@ -1253,7 +1254,7 @@
   "src/ui/homeprefs.ts",
   "src/ui/migration.ts",
   "src/ui/partylobby.js",
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/reset-ui.ts",
   "src/ui/settings-downloads.ts",
   "src/ui/settings-media.js",
@@ -1358,7 +1359,7 @@
   "src/player/clipView.ts"
  ],
  "Aperçu du profil": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Aperçu sur la barre": [
   "src/player/panels.ts"
@@ -1393,7 +1394,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "Apparence": [
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/settings-ui.ts"
  ],
  "Appels": [
@@ -2046,7 +2047,7 @@
   "src/player/panels.ts",
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/tvPanels.ts"
  ],
  "Audio, sous-titres, pays": [
@@ -2190,7 +2191,7 @@
   "src/ui/avatar-picker.ts",
   "src/ui/avatar-studio.js",
   "src/ui/partyjoin.ts",
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/socialProfile.js"
  ],
  "Avatar généré": [
@@ -2275,7 +2276,7 @@
   "src/ui/fiche.ts",
   "src/ui/ficheModel.ts",
   "src/ui/fragments.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Bande-annonce : {name}": [
   "src/ui/fiche.ts",
@@ -2866,7 +2867,7 @@
   "src/ui/household.ts"
  ],
  "Ce profil a déjà un code. Saisis-en un nouveau pour le changer.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Ce profil est déjà rattaché à un identifiant.": [
   "src/ui/foyer-join.ts"
@@ -3055,7 +3056,7 @@
   "src/ui/settings-push.ts"
  ],
  "Cet avatar n'est pas disponible pour un profil enfant : choisis-en un autre.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Cet avatar n’est pas autorisé sur un profil enfant : choisis-en un autre.": [
   "src/ui/auth-ui.ts"
@@ -3245,7 +3246,7 @@
   "src/ui/pick.ts"
  ],
  "Change d’humeur ou de durée, une autre pile t’attend.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Change la langue ou les sous-titres pendant un épisode : les épisodes suivants les reprennent, sur tous tes appareils.": [
   "src/ui/settings-langrules.ts"
@@ -3259,7 +3260,7 @@
   "src/ui/socialProfile.js"
  ],
  "Changer d'avatar": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Changer de dossier": [
   "src/ui/downloads.ts"
@@ -3277,7 +3278,7 @@
  ],
  "Changer de sélection": [
   "src/ui/pickDuel.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Changer de tag : une fois par mois, tes amis restent tes amis.": [
   "src/ui/socialProfile.js"
@@ -3456,7 +3457,7 @@
  ],
  "Chaîne": [
   "src/ui/addonRows.ts",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/tv.ts"
  ],
  "Chaîne TV : pas de correspondance dans la bibliothèque": [
@@ -3482,7 +3483,7 @@
   "src/ui/tv.ts"
  ],
  "Chaîne {number}": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Chaîne {num},": [
   "src/ui/tvPanels.ts"
@@ -3495,7 +3496,7 @@
   "src/ui/admin/platform.ts",
   "src/ui/channels/page.ts",
   "src/ui/fiche.ts",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/settings-sources.ts",
   "src/ui/tvPanels.ts"
  ],
@@ -3651,7 +3652,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Choisir un avatar enfant": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Choisir un dossier": [
   "src/ui/downloads.ts"
@@ -3707,7 +3708,7 @@
   "src/ui/settings-media.js"
  ],
  "Choisis un code parental à 4 chiffres : il protège la sortie du profil enfant.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Choisis un début et une fin (5 min max)": [
   "src/ui/shareDialog.js"
@@ -4009,7 +4010,7 @@
   "src/ui/forum.js"
  ],
  "Code PIN du profil": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Code affiché sur l’appareil": [
   "src/ui/deviceApprove.ts"
@@ -4038,7 +4039,7 @@
  ],
  "Code parental": [
   "src/ui/auth-ui.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Code parental (4 chiffres)": [
   "src/ui/settings.ts"
@@ -4439,16 +4440,16 @@
  ],
  "Continuer": [
   "src/ui/deviceApprove.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Continuer l'édition": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Continuer le film": [
   "src/ui/scenes.ts"
  ],
  "Contrôle parental": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Conversion": [
   "src/player/sessionActions.ts"
@@ -4587,7 +4588,7 @@
  ],
  "Couleur": [
   "src/player/panels.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Couleur de l’avatar": [
   "src/ui/socialProfile.js"
@@ -4602,7 +4603,7 @@
   "src/ui/settings-appearance.ts"
  ],
  "Couleur {v}": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Couleurs et formes de l’app, propres à ton profil.": [
   "src/ui/featureCatalog.ts"
@@ -4613,7 +4614,7 @@
  "Couper le son": [
   "index.html",
   "src/remote/phoneView.ts",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/preview.ts",
   "src/ui/scenes.ts",
   "src/ui/tvPeek.ts"
@@ -4727,7 +4728,7 @@
   "src/ui/socialConvList.ts"
  ],
  "Créer le profil": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Créer le salon": [
   "src/ui/partypanel.js"
@@ -4828,7 +4829,7 @@
   "src/player/whoView.ts"
  ],
  "C’est un match !": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "D'après ce que tu regardes": [
   "src/ui/avatar-studio.js"
@@ -5373,11 +5374,11 @@
   "src/sources/badges.ts"
  ],
  "Donne un nom au profil pour pouvoir le créer.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Donne un nom au profil.": [
   "src/ui/foyer-join.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Donne un prénom, choisis un avatar, coche « Enfant » si besoin.": [
   "src/ui/onboardingSteps.ts"
@@ -5689,7 +5690,7 @@
   "src/ui/partylobby.js"
  ],
  "Départage-les en duel : deux à la fois, jusqu’au bon.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Déplacer": [
   "src/ui/keyLegend.ts"
@@ -5941,7 +5942,7 @@
   "src/ui/admin/platform.ts"
  ],
  "En cours · {start} – {stop} · {left} min restantes": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "En cours, {p}mettre en pause : {ep}": [
   "src/ui/downloadBtn.js"
@@ -6150,7 +6151,7 @@
   "src/ui/eveningForm.ts",
   "src/ui/forum.js",
   "src/ui/friendNotes.ts",
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/settings.ts",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.ts",
@@ -6194,14 +6195,14 @@
   "src/ui/homeSocialRows.ts"
  ],
  "Ensuite": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Ensuite : {title}": [
   "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  "Ensuite : {title} · {start}": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Entraide, bugs, idées, guides, cinéma et watch parties : l’espace des membres qui font vivre Laststream.": [
   "src/ui/forum.js"
@@ -6513,7 +6514,7 @@
   "src/ui/settings-media.js"
  ],
  "Facultatif. Ces 4 chiffres seront demandés pour ouvrir ce profil.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Facultative.": [
   "src/ui/admin/services.ts"
@@ -6655,7 +6656,7 @@
   "src/ui/partylobby.js"
  ],
  "Fermer les infos": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Fermer les inscriptions": [
   "src/ui/admin/system.ts"
@@ -6755,6 +6756,7 @@
   "src/ui/home.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/hover.ts",
+  "src/ui/offlineEntries.ts",
   "src/ui/parties.ts",
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
@@ -6858,7 +6860,7 @@
   "src/ui/migration.ts"
  ],
  "Films, séries et dessins animés dans la langue du profil. Décoche pour un enfant qui regarde aussi en version originale.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Films, séries, personnalités…": [
   "src/ui/search.js"
@@ -7095,11 +7097,11 @@
  ],
  "Garder": [
   "src/ui/eveningActions.ts",
-  "src/ui/pickSwipe.js",
+  "src/ui/pickSwipe.ts",
   "src/ui/socialProfile.js"
  ],
  "Garder le code": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Garder le message": [
   "src/ui/forum.js"
@@ -7109,10 +7111,10 @@
  ],
  "Garder ou passer": [
   "src/ui/pick.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Gardé": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Gardé (swipe)": [
   "src/data/recoAdmin.ts"
@@ -7121,10 +7123,10 @@
   "src/ui/admin/services.ts"
  ],
  "Gardé par {names}": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Gardés ({n})": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Gauche": [
   "src/remote/phoneView.ts"
@@ -7465,7 +7467,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Identité": [
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/socialProfile.js"
  ],
  "Idée": [
@@ -7514,7 +7516,7 @@
   "src/ui/shareModel.ts"
  ],
  "Il n’en reste qu’un : c’est lui.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Il n’est plus valable. Demande à {who} d’en générer un nouveau : ça prend deux secondes.": [
   "src/ui/foyer-join.ts"
@@ -7523,7 +7525,7 @@
   "src/player/appDownload.ts"
  ],
  "Il protège la sortie du profil enfant : c'est le code du profil principal. Choisis-le maintenant (4 chiffres).": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Il te reste {freeTickets}": [
   "src/ui/ensembleSide.ts"
@@ -7880,7 +7882,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Initiale sur la couleur du profil": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Inscription retirée.": [
   "src/ui/forum.js"
@@ -8428,7 +8430,7 @@
   "src/ui/addonConfig.ts"
  ],
  "La pile n’a pas pu être préparée.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "La piste utilisée en priorité. Dans cette langue, seuls les sous-titres forcés restent affichés.": [
   "src/ui/settingsPanels.ts"
@@ -8486,7 +8488,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "La séance est terminée": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "La sélection de la semaine": [
   "src/ui/homeEditorial.ts"
@@ -8701,6 +8703,9 @@
  "Le 1er de chaque mois au soir, sur cet appareil, même app fermée.": [
   "src/ui/settings-push.ts"
  ],
+ "Le catalogue ne répond pas": [
+  "src/ui/offlineHome.ts"
+ ],
  "Le chat officiel s’affiche à côté du live : touche C pour le masquer.": [
   "src/ui/channels/streaming.ts"
  ],
@@ -8714,7 +8719,7 @@
   "src/player/clipView.ts"
  ],
  "Le code PIN compte 4 chiffres.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Le code a expiré. Recommence.": [
   "src/ui/syncTrakt.ts"
@@ -8732,7 +8737,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Le code sera retiré à l'enregistrement.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Le compte <strong>{u}</strong>, tous ses profils, sa bibliothèque et ses salons seront supprimés définitivement. Cette action est irréversible.": [
   "src/ui/admin/account-drawer.ts"
@@ -8911,7 +8916,7 @@
   "src/downloads/webMessages.ts"
  ],
  "Le nom ne peut pas être vide.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Le nom ou l’adresse du NAS, avec le port et le dossier si besoin, par exemple 192.168.1.10:21/video.": [
   "src/ui/settings-media.js"
@@ -9141,7 +9146,7 @@
   "src/ui/fiche.ts",
   "src/ui/hero.ts",
   "src/ui/hover.ts",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/settings-ui.ts",
   "src/ui/tvPeek.ts"
  ],
@@ -9370,7 +9375,7 @@
   "src/data/reset.ts"
  ],
  "Les départager": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Les explosions moins fortes, les voix plus claires : idéal quand tout le monde dort.": [
   "src/ui/featureCatalog.ts"
@@ -9424,7 +9429,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Les matchs arrivent au fur et à mesure que les autres swipent.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Les mieux notés": [
   "src/data/featured.ts",
@@ -10719,6 +10724,9 @@
  "Mirage": [
   "src/data/avatars.ts"
  ],
+ "Mis en pause à {heure} sur un autre appareil": [
+  "src/player/remoteResume.ts"
+ ],
  "Mis à jour": [
   "src/ui/admin/platform.ts",
   "src/ui/admin/reco.ts"
@@ -10817,7 +10825,7 @@
   "src/player/sessionSocial.ts"
  ],
  "Modifications non enregistrées": [
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/socialProfile.js"
  ],
  "Modifier": [
@@ -10842,7 +10850,7 @@
   "src/ui/eveningForm.ts"
  ],
  "Modifier le profil": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Modifier l’annonce": [
   "src/ui/admin/system.ts"
@@ -11200,7 +11208,7 @@
  ],
  "Nom du profil": [
   "src/ui/foyer-join.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Nom d’utilisateur": [
   "src/ui/auth-ui.ts",
@@ -11395,7 +11403,7 @@
  ],
  "Nouveau profil": [
   "src/ui/foyer-join.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Nouveau sondage": [
   "src/ui/socialConvThread.js"
@@ -11459,7 +11467,7 @@
   "src/ui/shareDialog.js"
  ],
  "Nouvelle pile": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Nouvelle saison": [
   "src/ui/tiles.ts"
@@ -11552,7 +11560,7 @@
   "src/ui/pickDuel.ts"
  ],
  "On prépare ta pile…": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "On rembobine ton année…": [
   "src/ui/retro.js"
@@ -11715,7 +11723,7 @@
   "src/ui/admin-palette.ts",
   "src/ui/calendarPage.ts",
   "src/ui/pickDuel.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Ouvrir la fiche : {title}": [
   "src/ui/sharedList.ts"
@@ -11935,6 +11943,9 @@
  "Pas de certitude. Les personnages qui lui ressemblent le plus (choisis-le une fois, je le retiens pour la suite) :": [
   "src/player/whoView.ts"
  ],
+ "Pas de connexion internet": [
+  "src/ui/offlineHome.ts"
+ ],
  "Pas de connexion. Vérifie le réseau puis scanne à nouveau.": [
   "src/remote/phone.ts"
  ],
@@ -12101,7 +12112,7 @@
  ],
  "Passer": [
   "src/remote/phoneView.ts",
-  "src/ui/pickSwipe.js",
+  "src/ui/pickSwipe.ts",
   "src/ui/previously.ts"
  ],
  "Passer la scène post-générique": [
@@ -12138,7 +12149,7 @@
  ],
  "Passé": [
   "src/player/sessionActions.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Passé (swipe)": [
   "src/data/recoAdmin.ts"
@@ -12157,7 +12168,7 @@
   "src/player/miniview.ts",
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Pause (Espace)": [
   "index.html",
@@ -12373,7 +12384,7 @@
  ],
  "Plein écran": [
   "index.html",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/scenes.ts"
  ],
  "Plein écran (F)": [
@@ -12573,7 +12584,7 @@
   "src/ui/settings-sources.ts"
  ],
  "Pour confirmer, saisis le nom du profil : <strong>{name}</strong>": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Pour confirmer, tape « <strong>{expect}</strong> »": [
   "src/ui/admin-dialog.ts"
@@ -12644,7 +12655,7 @@
   "src/ui/shareDialog.js"
  ],
  "Presque : un seul n’a pas gardé": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Prime Video": [
   "src/ui/services.ts"
@@ -12738,7 +12749,7 @@
   "src/ui/admin/reco.ts",
   "src/ui/constants.ts",
   "src/ui/featuresPage.ts",
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/stats.ts",
   "src/ui/taste.ts"
  ],
@@ -12769,7 +12780,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Profil enfant, protégé": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Profil enregistré": [
   "src/ui/socialProfile.js"
@@ -12804,7 +12815,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Programme": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Programme TV": [
   "src/data/homeLayout.ts"
@@ -12816,7 +12827,7 @@
   "src/ui/tv.ts"
  ],
  "Programme non communiqué": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Programmes EPG": [
   "src/ui/admin/platform.ts"
@@ -13118,7 +13129,7 @@
   "src/ui/socialConvModel.ts"
  ],
  "Quelqu’un l’a fermée ou en a lancé une autre.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Quelqu’un sans compte peut s’inscrire avec ce lien. Il devient ton ami automatiquement.": [
   "src/ui/shareDialog.js"
@@ -13160,7 +13171,7 @@
  ],
  "Qui regarde ?": [
   "src/ui/auth-ui.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Qui voit ce que je regarde": [
   "src/ui/socialProfile.js"
@@ -13192,7 +13203,7 @@
   "src/ui/channels/page.ts"
  ],
  "Quitter le plein écran": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Quitter le plein écran (F)": [
   "src/ui/guestplayer.ts"
@@ -13201,10 +13212,10 @@
   "src/ui/partylobby.js"
  ],
  "Quitter sans enregistrer": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Quitter sans enregistrer ?": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Quitter sans enregistrer tes modifications ?": [
   "src/ui/socialProfile.js"
@@ -13788,6 +13799,9 @@
  "Reprendre le téléchargement": [
   "src/ui/downloadBtn.js"
  ],
+ "Reprendre là": [
+  "src/player/remoteResume.ts"
+ ],
  "Reprendre mon abonnement": [
   "src/ui/subscribe-ui.ts"
  ],
@@ -13923,7 +13937,7 @@
   "src/ui/socialProfile.js"
  ],
  "Retirer le code": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Retirer ma playlist": [
   "src/ui/tv.ts"
@@ -13993,8 +14007,8 @@
   "src/ui/homeCreate.ts",
   "src/ui/keyLegend.ts",
   "src/ui/migration.ts",
-  "src/ui/pickSwipe.js",
-  "src/ui/profile-editor.js",
+  "src/ui/pickSwipe.ts",
+  "src/ui/profile-editor.ts",
   "src/ui/referral-join.ts",
   "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
@@ -14100,7 +14114,10 @@
   "src/ui/shows.js"
  ],
  "Rien ne t’a plu ?": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
+ ],
+ "Rien n’est disponible hors connexion pour l’instant. Télécharge des films ou ajoute un dossier, un NAS ou un serveur de la maison dans Sources.": [
+  "src/ui/offlineHome.ts"
  ],
  "Rien n’est modifié sur ton compte Stremio.": [
   "src/ui/migration.ts"
@@ -14222,7 +14239,7 @@
   "src/ui/discover.ts"
  ],
  "Rubriques autorisées": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Rubriques de la fiche": [
   "src/ui/admin/account-drawer.ts"
@@ -14376,7 +14393,7 @@
   "src/ui/socialCard.ts"
  ],
  "Récemment utilisés": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Récemment vus": [
   "src/ui/libraryPage.ts"
@@ -14433,10 +14450,11 @@
   "src/ui/infinite.ts",
   "src/ui/invites.js",
   "src/ui/model-combobox.ts",
+  "src/ui/offlineHome.ts",
   "src/ui/parties.ts",
   "src/ui/partyjoin.ts",
   "src/ui/partylobby.js",
-  "src/ui/pickSwipe.js",
+  "src/ui/pickSwipe.ts",
   "src/ui/publicTitle.ts",
   "src/ui/retro.js",
   "src/ui/router.ts",
@@ -14474,6 +14492,7 @@
   "src/player/panels.ts",
   "src/ui/admin/system.ts",
   "src/ui/home.ts",
+  "src/ui/offlineHome.ts",
   "src/ui/settings-ui.ts",
   "src/ui/settings.ts",
   "src/ui/topnav.ts",
@@ -14760,7 +14779,7 @@
   "src/ui/referral-join.ts"
  ],
  "Sa bibliothèque, sa progression et ses réglages seront effacés. C'est définitif.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Sable": [
   "src/data/avatars.ts"
@@ -14962,7 +14981,7 @@
   "src/ui/downloads.ts"
  ],
  "Sans nom": [
-  "src/ui/profile-editor.js",
+  "src/ui/profile-editor.ts",
   "src/ui/search.js"
  ],
  "Sans son": [
@@ -15295,6 +15314,9 @@
  "Sessions révoquées.": [
   "src/ui/admin/account-drawer.ts"
  ],
+ "Seul ce qui se lit sans internet est affiché : tes téléchargements et ta médiathèque de la maison.": [
+  "src/ui/offlineHome.ts"
+ ],
  "Seul le créateur de la liste peut faire ça.": [
   "src/ui/sharedList.ts"
  ],
@@ -15353,7 +15375,7 @@
   "src/ui/admin/system.ts"
  ],
  "Seuls les avatars et les contenus pour enfants sont proposés. Le code parental est demandé pour quitter ce profil.</small>": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Seuls les hébergeurs qui l’autorisent fonctionnent (pas AllDebrid)": [
   "src/ui/downloads.ts"
@@ -15913,7 +15935,7 @@
   "src/ui/settings-downloads.ts"
  ],
  "Supprimer ce profil efface sa bibliothèque, sa progression et ses réglages. Les autres profils ne changent pas.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Supprimer cette note ?": [
   "src/ui/friendNotes.ts"
@@ -15924,7 +15946,7 @@
  "Supprimer définitivement": [
   "src/ui/account-delete.ts",
   "src/ui/admin/account-drawer.ts",
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Supprimer la note sur {title}": [
   "src/ui/friendNotes.ts"
@@ -15937,10 +15959,10 @@
   "src/ui/admin/community.ts"
  ],
  "Supprimer le profil": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Supprimer le profil « {name} » ?": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Supprimer le téléchargement": [
   "src/ui/downloadBtn.js"
@@ -15989,13 +16011,16 @@
   "src/ui/settingsPanels.ts"
  ],
  "Sur les autres téléphones du foyer, ouvre Explorer puis Choisir pour moi : la séance apparaît, il suffit de la rejoindre.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Sur l’accueil, touche « Personnaliser l’accueil ».": [
   "src/ui/featureCatalog.ts"
  ],
  "Sur l’appareil": [
   "src/player/session.ts"
+ ],
+ "Sur ta médiathèque": [
+  "src/ui/offlineHome.ts"
  ],
  "Sur ton réseau": [
   "src/ui/settingsTv.ts"
@@ -16136,6 +16161,7 @@
  ],
  "S{s} · É{e}": [
   "src/ui/ctxTv.ts",
+  "src/ui/offlineEntries.ts",
   "src/ui/retro.js"
  ],
  "S{s} É{e}": [
@@ -16534,7 +16560,7 @@
   "src/ui/retro.js"
  ],
  "Terminer la séance": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Terminer le salon pour tous les participants ?": [
   "src/ui/partypanel.js"
@@ -16638,7 +16664,7 @@
   "src/data/retro.ts"
  ],
  "Tes modifications seront perdues.": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Tes soirées records": [
   "src/ui/retro.js"
@@ -16914,7 +16940,7 @@
   "src/ui/settings-appearance.ts"
  ],
  "Ton choix n’a pas pu être envoyé.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Ton clip est prêt": [
   "src/player/clipView.ts"
@@ -17042,6 +17068,7 @@
   "src/ui/home.ts"
  ],
  "Top 10 cette semaine, numéro {rank}": [
+  "src/ui/offlineHome.ts",
   "src/ui/tiles.ts"
  ],
  "Top 10 des émissions": [
@@ -17088,7 +17115,7 @@
   "src/ui/settings-langrules.ts"
  ],
  "Toujours en version doublée (VF)": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Tour {n} sur {total}": [
   "src/ui/pickDuel.ts"
@@ -17171,7 +17198,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Tout le monde a fini.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Tout le monde est prêt": [
   "src/party/lobbyModel.ts"
@@ -17466,7 +17493,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Tu as gardé {n} titre\u0005Tu as gardé {n} titres": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Tu as lancé une séance à plusieurs": [
   "src/ui/pick.ts"
@@ -17506,7 +17533,7 @@
   "src/player/whoView.ts"
  ],
  "Tu as vu toute la pile": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Tu as été exclu de ce salon.": [
   "src/data/socialText.ts"
@@ -17782,7 +17809,8 @@
  "Téléchargé": [
   "src/downloads/viewModel.ts",
   "src/player/session.ts",
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.js",
+  "src/ui/offlineEntries.ts"
  ],
  "Téléchargé : {ep}, ouvrir le menu": [
   "src/ui/downloadBtn.js"
@@ -17792,7 +17820,8 @@
   "src/player/session.ts"
  ],
  "Téléchargés": [
-  "src/ui/home.ts"
+  "src/ui/home.ts",
+  "src/ui/offlineHome.ts"
  ],
  "Télécommande": [
   "src/remote/phone.ts",
@@ -17929,7 +17958,7 @@
   "src/ui/settings-media.js"
  ],
  "Un peu de tout": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Un peu de tout, beaucoup de bons moments.": [
   "src/data/retro.ts"
@@ -18342,7 +18371,7 @@
  "Voir la fiche": [
   "src/ui/ctxmenu.ts",
   "src/ui/keyLegend.ts",
-  "src/ui/pickSwipe.js",
+  "src/ui/pickSwipe.ts",
   "src/ui/settings-appearance.ts",
   "src/ui/shows.js"
  ],
@@ -18368,6 +18397,9 @@
  ],
  "Voir les sources": [
   "src/ui/ctxmenu.ts"
+ ],
+ "Voir les téléchargements": [
+  "src/ui/offlineHome.ts"
  ],
  "Voir les {length}": [
   "src/ui/collections.ts"
@@ -18443,7 +18475,7 @@
   "src/data/avatars.ts"
  ],
  "Vos matchs": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Vote du titre": [
   "src/ui/partylobby.js"
@@ -18626,7 +18658,7 @@
   "src/data/featured.ts"
  ],
  "Zone de danger": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Zone sensible": [
   "src/ui/admin/account-drawer.ts"
@@ -18787,7 +18819,7 @@
   "src/ui/scenes.ts"
  ],
  "carte": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "catalogue : {pays}": [
   "src/ui/collections.ts"
@@ -19772,7 +19804,7 @@
   "src/ui/words.ts"
  ],
  "{a} ans": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "{a} et {b}": [
   "src/ui/homeSocialNow.ts"
@@ -19921,7 +19953,7 @@
   "src/ui/shareDialog.js"
  ],
  "{label}, chiffre {v} sur 4": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "{label}, {votes} vote": [
   "src/ui/socialConvDom.ts"
@@ -20000,7 +20032,7 @@
   "src/ui/socialFmt.ts"
  ],
  "{name} : {n} sur {total}": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "{name} ? {pct} %": [
   "src/player/whoView.ts"
@@ -20285,7 +20317,7 @@
   "src/ui/forum.js"
  ],
  "{n} sur {total}": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "{n} sur {total} · Voir mes badges": [
   "src/ui/featureToast.ts"
@@ -20847,7 +20879,7 @@
  "À plusieurs": [
   "src/ui/featureCatalog.ts",
   "src/ui/pick.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "À regarder avec le son à fond": [
   "src/ui/scenes.ts"
@@ -20890,7 +20922,7 @@
   "src/data/migration/types.ts"
  ],
  "Âge maximal": [
-  "src/ui/profile-editor.js"
+  "src/ui/profile-editor.ts"
  ],
  "Âme curieuse": [
   "src/data/retro.ts"
@@ -21228,7 +21260,7 @@
   "src/ui/homeEdit.ts"
  ],
  "◀ Passer · OK : la fiche · Garder ▶": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "◀ ▶ pour hésiter, OK pour choisir": [
   "src/ui/pickDuel.ts"

@@ -4961,5 +4961,7 @@
  "catalogue : {pays}": "Katalog: {pays}",
  "Derniers films sortis": "Neueste Filme",
  "Séries en cours de diffusion": "Aktuell laufende Serien",
- "Tous les genres": "Alle Genres"
+ "Tous les genres": "Alle Genres",
+ "Mis en pause à {heure} sur un autre appareil": "Auf einem anderen Gerät bei {heure} pausiert",
+ "Reprendre là": "Dort fortsetzen"
 }

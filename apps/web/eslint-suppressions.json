@@ -24,16 +24,6 @@
       "count": 6
     }
   },
-  "src/ui/player.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
-  "src/ui/profile-editor.js": {
-    "laststream/no-html-sink": {
-      "count": 6
-    }
-  },
   "src/ui/search.js": {
     "laststream/no-html-sink": {
       "count": 9

@@ -191,13 +191,26 @@ describe('contour qui se remplit pendant l’appui', () => {
     const { el } = tile();
     el.getBoundingClientRect = () => box;
     press(el);
+    vi.advanceTimersByTime(ring.RING_DELAY_MS);
     const svg = document.querySelector('svg.hold-ring') as SVGSVGElement;
     expect(svg).not.toBeNull();
     expect(svg.style.left).toBe('93px'); // 100 - écart 5 - moitié du trait 2
     expect(svg.getAttribute('aria-hidden')).toBe('true');
     const bar = svg.querySelectorAll('rect')[1] as SVGRectElement;
-    expect(bar.style.transition).toContain('500ms');
+    expect(bar.style.transition).toContain(`${500 - ring.RING_DELAY_MS}ms`); // plein au moment où le menu s'ouvre
     hold.onHoldUp(key('keyup'));
+    expect(document.querySelector('svg.hold-ring')).toBeNull();
+  });
+
+  it('appui bref : aucun contour ne clignote', () => {
+    const { el } = tile();
+    el.getBoundingClientRect = () => box;
+    press(el);
+    expect(document.querySelector('svg.hold-ring')).toBeNull();
+    vi.advanceTimersByTime(ring.RING_DELAY_MS - 50);
+    expect(document.querySelector('svg.hold-ring')).toBeNull();
+    hold.onHoldUp(key('keyup'));
+    vi.advanceTimersByTime(600);
     expect(document.querySelector('svg.hold-ring')).toBeNull();
   });
 
