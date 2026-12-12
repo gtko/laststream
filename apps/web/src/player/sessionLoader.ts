@@ -71,6 +71,16 @@ async function launch<K extends Launch>(name: K, args: Parameters<SessionModule[
 }
 
 export const playBest = (...args: Parameters<SessionModule['playBest']>) => launch('playBest', args);
+
+/**
+ * Lancement anticipé (player/prelaunch.ts) sur une vraie intention de lecture : charge le lecteur en avance et prépare sources,
+ * choix et lien de `req`. Silencieux : ni message ni rejet si le lecteur ne se charge pas (le clic réessaiera).
+ */
+export function prelaunch(...args: Parameters<SessionModule['prelaunch']>): void {
+  const run = (m: SessionModule | null) => { if (m) void m.prelaunch(...args); };
+  if (mod) { run(mod); return; }
+  import('./session').then(run).catch(() => undefined);
+}
 export const playSource = (...args: Parameters<SessionModule['playSource']>) => launch('playSource', args);
 
 // Salon (watch party) : le pont lance les épisodes demandés par l'hôte avec la source la plus proche de son empreinte.
