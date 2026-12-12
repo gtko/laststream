@@ -6,7 +6,7 @@
 export const FRAME_FALLBACK_MS = 10000;
 const RETRY_MS = 1000;
 /** Avancée de lecture (s) qui prouve que mpv affiche des images. */
-export const FRAME_PROOF_S = 1;
+const FRAME_PROOF_S = 1;
 
 /** Vrai si la lecture a avancé d'au moins FRAME_PROOF_S depuis `from`, hors attente du tampon. */
 export const playbackMoved = (from: number, pos: number, stalled: boolean): boolean => pos - from >= FRAME_PROOF_S && !stalled;
