@@ -103,7 +103,7 @@
   "src/ui/tvHub.ts"
  ],
  ", gratuitement.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  ", la tienne": [
   "src/ui/socialConvDom.ts"
@@ -365,7 +365,7 @@
   "src/ui/shows.js"
  ],
  "<strong>Invité par un ami :</strong> ta première année est à moitié prix, {money} au lieu de {amount}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "<strong>Offert par {handle}</strong>": [
   "src/ui/referral-join.ts"
@@ -435,13 +435,13 @@
   "src/ui/admin/reco.ts"
  ],
  "Abonnement actif, renouvelé le {paidUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Abonnement de soutien": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Abonnement résilié : ton accès reste ouvert jusqu’au {paidUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Absent": [
   "src/ui/socialFmt.ts",
@@ -493,16 +493,16 @@
   "src/ui/foyer-join.ts"
  ],
  "Accès inactif": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Accès limité au profil {name}, pas aux autres": [
   "src/ui/household.js"
  ],
  "Accès offert jusqu’au {compUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Accès offert à tous jusqu’au {freeUntil}, pendant le lancement de l’abonnement.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Accès retiré.": [
   "src/ui/household.js"
@@ -635,10 +635,10 @@
   "src/ui/downloads.js"
  ],
  "Activer mon accès": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Activer ton accès": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Activité": [
   "src/ui/admin/account-drawer.ts",
@@ -1530,7 +1530,7 @@
   "src/ui/socialStatusEditor.ts"
  ],
  "Aucun abonnement en cours sur ce compte.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Aucun abonnement trouvé dans ce fichier.": [
   "src/ui/channels/page.js"
@@ -1673,7 +1673,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Aucun mois gagné": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Aucun passage enregistré.": [
   "src/ui/admin/platform.ts"
@@ -2502,7 +2502,7 @@
   "src/ui/socialProfile.js"
  ],
  "Bêta : accès offert pendant toute la phase de test.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Bêtisier": [
   "src/ui/ficheModel.ts"
@@ -2612,7 +2612,7 @@
   "src/ui/taste.ts"
  ],
  "Carte et factures": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Caster": [
   "src/player/ui.ts"
@@ -2701,7 +2701,7 @@
   "src/ui/settings-media.js"
  ],
  "Ce compte n’a pas d’accès actif à Laststream en ligne. L’accès ne peut pas être activé depuis cette application.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ce compte n’est pas premium : sa bibliothèque n’est pas lisible.": [
   "src/mediaServers/debridLibrary.ts"
@@ -2812,7 +2812,7 @@
   "src/ui/shareDialog.js"
  ],
  "Ce montant n’est pas accepté : choisis un nombre entier d’euros.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ce mot de passe est trop faible. Choisis-en un plus long.": [
   "src/ui/foyer-join.ts"
@@ -3283,7 +3283,7 @@
   "src/player/panels.ts"
  ],
  "Chaque ami qui s’abonne avec un de tes billets t’offre {rewardMonths} mois, et paie sa première année à moitié prix.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Chaque fonction te donne un badge la première fois que tu t’en sers. Combien en as-tu découvert ?": [
   "src/ui/featuresPage.ts"
@@ -4147,7 +4147,7 @@
   "src/data/migration/plex.ts"
  ],
  "Compte propriétaire du serveur : accès sans abonnement.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Compte relié. Première synchro en cours…": [
   "src/ui/syncTrakt.ts"
@@ -4248,7 +4248,7 @@
   "src/ui/admin-dialog.ts"
  ],
  "Confirmer la résiliation": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Confirmer la suppression": [
   "src/ui/forum.js"
@@ -4792,7 +4792,7 @@
   "src/ui/settings-push.ts"
  ],
  "C’est résilié : plus aucun prélèvement. Ton accès reste ouvert jusqu’au {paidUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": [
   "src/player/whoView.ts"
@@ -6340,13 +6340,13 @@
   "src/data/retro.ts"
  ],
  "Essai de {hours} h pour {money}. Le premier prélèvement annuel a lieu à la fin de l’essai : résilie avant pour ne rien payer de plus.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Essai de {next}{twin}{v} ({attempt}/{max})": [
   "src/player/failover.ts"
  ],
  "Essai en cours : premier prélèvement annuel le {paidUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Essaie de décrire autrement : l’histoire, un personnage, l’époque, le genre.": [
   "src/ui/search.js"
@@ -7063,7 +7063,7 @@
   "src/ui/forum.js"
  ],
  "Garder mon abonnement": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Garder ou passer": [
   "src/ui/pick.ts",
@@ -7227,7 +7227,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Gérer mon abonnement": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "HD · 720p": [
   "src/data/sources.ts"
@@ -8142,7 +8142,7 @@
   "src/player/whoView.ts"
  ],
  "Je suis le titulaire du compte": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Je veux pleurer": [
   "src/data/pick.ts",
@@ -8241,7 +8241,7 @@
   "src/ui/referral-join.ts"
  ],
  "J’ai payé, vérifier": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "J’ai un lien d’invitation": [
   "src/ui/auth-ui.js"
@@ -8396,7 +8396,7 @@
   "src/player/whoView.ts"
  ],
  "La remise du billet de parrainage vaut pour le tarif de base.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "La rétrospective compte les films et les épisodes lus dans Laststream cette année. Les titres seulement marqués « vu » n’y figurent pas.": [
   "src/ui/retro.js"
@@ -8602,13 +8602,13 @@
   "src/ui/cloud-promo.ts"
  ],
  "Laststream en ligne est financé par celles et ceux qui l’utilisent. L’abonnement de soutien garde les serveurs allumés.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Laststream lit les titres vus et leurs dates, rien d’autre.": [
   "src/ui/migration.js"
  ],
  "Laststream ne fournit ni n’installe aucune extension Stremio : tu ajoutes toi-même les sources que tu utilises.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Laststream utilise le serveur Laststream par défaut. Pour ton propre lastAddon, saisis son adresse : sur le réseau local (par exemple <b>http://192.168.1.20:7000</b>), le téléphone et le PC doivent être sur le même Wi-Fi.": [
   "src/ui/server-setup.ts"
@@ -8669,7 +8669,7 @@
   "src/ui/deviceApprove.ts"
  ],
  "Le code est public : tu peux aussi": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Le code sera retiré à l'enregistrement.": [
   "src/ui/profile-editor.js"
@@ -8693,7 +8693,7 @@
   "src/ui/account-delete.ts"
  ],
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": [
   "src/downloads/viewModel.ts"
@@ -8857,10 +8857,10 @@
   "src/ui/settings-media.js"
  ],
  "Le paiement est en cours de confirmation. Réessaie « J’ai payé, vérifier » dans une minute.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Le paiement est momentanément indisponible. Réessaie dans un instant.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Le partage a refusé l’accès : vérifie l’identifiant et le mot de passe.": [
   "src/mediaServers/ftp.ts",
@@ -8992,7 +8992,7 @@
   "src/downloads/webMessages.ts"
  ],
  "Le tarif « J’adore » commence au prix de base.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Le texte sera difficile à lire": [
   "src/ui/settings-appearance.ts"
@@ -9801,7 +9801,7 @@
   "src/ui/search.js"
  ],
  "Lire le forum de la communauté": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Lire le résumé": [
   "src/ui/previously.ts"
@@ -9964,7 +9964,7 @@
   "src/player/whoView.ts"
  ],
  "L’abonnement de soutien couvre tout ton foyer. Laststream ne fournit aucune extension Stremio : tes sources restent les tiennes. Le code est public sur": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "L’accueil de l’écran est vide pour l’instant.": [
   "src/remote/phoneBrowse.ts"
@@ -11570,7 +11570,7 @@
   "src/ui/partyjoin.ts"
  ],
  "Ouverture du paiement…": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ouverture…": [
   "src/ui/settings-media.js"
@@ -11706,10 +11706,10 @@
   "src/ui/admin/common.ts"
  ],
  "Paiement annulé : rien n’a été prélevé.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Paiement reçu, activation de ton accès…": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Palette de commandes": [
   "src/ui/admin-palette.ts"
@@ -11755,7 +11755,7 @@
   "src/ui/admin/users.ts"
  ],
  "Parrainage": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Partage Android : WhatsApp, SMS…": [
   "src/ui/shareDialog.js"
@@ -11919,7 +11919,7 @@
   "src/ui/providers.ts"
  ],
  "Pas d’abonnement en cours.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Pas d’idée ? Choisir pour moi": [
   "src/ui/discover.ts"
@@ -11980,7 +11980,7 @@
   "src/player/sessionActions.ts"
  ],
  "Pas encore d’abonnement actif sur ce compte.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Pas encore d’ami. Ajoute quelqu’un avec son Nom#TAG, ou invite-le ci-dessous.": [
   "src/ui/socialSidebar.js"
@@ -12324,7 +12324,7 @@
   "src/ui/libraryPage.ts"
  ],
  "Plus aucun prélèvement. Tu peux changer d’avis jusqu’au {paidUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Plus besoin de laisser un ordinateur allumé jour et nuit pour regarder depuis le canapé. Laststream en ligne tourne pour toi.": [
   "src/ui/cloud-promo.ts"
@@ -12382,7 +12382,7 @@
   "src/ui/featureHome.ts"
  ],
  "Plus rien ne sera prélevé. Ton accès reste ouvert jusqu’au {paidUntil}, puis l’app te proposera de te réabonner. Tes profils et ta bibliothèque sont gardés.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Plus récents": [
   "src/ui/admin/users.ts"
@@ -12707,7 +12707,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Profils, bibliothèque et progression synchronisés sur tous tes écrans, pour tout ton foyer.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Programme": [
   "src/ui/player.js"
@@ -13686,7 +13686,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Reprendre mon abonnement": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Reprendre {label}": [
   "src/ui/downloads.js"
@@ -13710,7 +13710,7 @@
   "src/player/session.ts"
  ],
  "Reprise de l’abonnement…": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Reprise enregistrée à {position}": [
   "src/player/externalScreen.ts"
@@ -14505,16 +14505,16 @@
   "src/ui/cloud-promo.ts"
  ],
  "Résiliation": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Résiliation…": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Résilier": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Résilier ?": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Résolution": [
   "src/player/sessionActions.ts",
@@ -14817,7 +14817,7 @@
   "src/ui/admin/system.ts"
  ],
  "Sans engagement : tu arrêtes quand tu veux, l’accès reste ouvert jusqu’à la fin de la période payée.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Sans invitation": [
   "src/ui/admin/users.ts",
@@ -14990,7 +14990,7 @@
  "Se déconnecter": [
   "src/ui/auth-ui.js",
   "src/ui/settings.js",
-  "src/ui/subscribe-ui.js",
+  "src/ui/subscribe-ui.ts",
   "src/ui/topnav.ts"
  ],
  "Se lit dans le navigateur sans conversion": [
@@ -15171,10 +15171,10 @@
   "src/ui/socialChat.ts"
  ],
  "Seul le titulaire du compte peut activer l’abonnement. Il couvre tout le foyer : demande-lui de le renouveler.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Seul le titulaire du compte peut gérer l’abonnement.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Seul l’historique de visionnage est lu.": [
   "src/ui/migration.js"
@@ -15509,13 +15509,13 @@
   "src/ui/settingsPanels.ts"
  ],
  "Soutenir": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Soutenir Laststream": [
   "src/ui/forum.js"
  ],
  "Soutenir, J’adore": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Spam": [
   "src/ui/socialCard.js"
@@ -16143,7 +16143,7 @@
   "src/data/rows.ts"
  ],
  "S’abonner": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "S’ouvre chez eux à {pos}": [
   "src/ui/shareDialog.js"
@@ -16313,7 +16313,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Tarif": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Taux de hit": [
   "src/ui/admin/platform.ts"
@@ -16369,7 +16369,7 @@
   "src/ui/search.js"
  ],
  "Termine le paiement dans ton navigateur, puis reviens ici.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Terminer": [
   "src/player/sessionPicture.ts",
@@ -16702,16 +16702,16 @@
   "src/ui/settingsTv.ts"
  ],
  "Ton abonnement de soutien est arrivé à échéance. Renouvelle-le pour retrouver tes profils et ta bibliothèque.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ton abonnement est déjà actif.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ton abonnement est résilié mais encore en cours : réactive-le depuis les réglages (« Reprendre mon abonnement »).": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ton abonnement reprend : il sera renouvelé le {paidUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ton accès en écriture au forum est suspendu jusqu’au {until}.": [
   "src/ui/forum.js"
@@ -16813,7 +16813,7 @@
   "src/ui/retro.js"
  ],
  "Ton montant par {interval}": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ton mot de passe Plex n’est jamais saisi ici.": [
   "src/ui/migration.js"
@@ -16828,7 +16828,7 @@
   "src/ui/deviceSave.ts"
  ],
  "Ton prix, dès {base}": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ton profil de l’année": [
   "src/ui/retro.js"
@@ -17837,7 +17837,7 @@
  ],
  "Une erreur est survenue. Réessaie dans un instant.": [
   "src/ui/account-delete.ts",
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Une erreur est survenue. Réessaie.": [
   "src/ui/foyer-join.ts"
@@ -18312,7 +18312,7 @@
   "src/ui/admin/shell.ts",
   "src/ui/homeCreate.ts",
   "src/ui/settings-sources.js",
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Vérifie l’orthographe ou essaie le titre original.": [
   "src/ui/search.js"
@@ -18333,7 +18333,7 @@
   "src/ui/settings.js"
  ],
  "Vérifier à nouveau": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "WEB · source web": [
   "src/sources/badges.ts"
@@ -18532,7 +18532,7 @@
   "src/player/sessionState.ts"
  ],
  "année": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "années d’activité": [
   "src/ui/person.ts"
@@ -18990,7 +18990,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "installer Laststream sur ton propre serveur": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "intro passée": [
   "src/ui/settingsPreview.ts"
@@ -19161,7 +19161,7 @@
   "src/ui/model-combobox.ts"
  ],
  "moitié prix la 1re année avec ton billet": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "monstre": [
   "src/player/sessionSensitive.ts"
@@ -19221,7 +19221,7 @@
   "src/ui/auth-ui.js"
  ],
  "par {interval}": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "pause": [
   "src/ui/channels/page.js"
@@ -19236,7 +19236,7 @@
   "src/ui/previously.ts"
  ],
  "pour aller plus loin, sans plafond": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "pour {ESTIMATE_RUNS} recommandations": [
   "src/data/openrouterModels.ts"
@@ -19387,7 +19387,7 @@
   "src/ui/retro.js"
  ],
  "soit {money} par mois": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "son indisponible : délai dépassé": [
   "src/player/webaudio/engine.ts"
@@ -19581,7 +19581,7 @@
   "src/data/eveningForm.ts"
  ],
  "{SPIN} Un instant…": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{TITLE_MAX} caractères au maximum.": [
   "src/ui/eveningForm.ts"
@@ -19599,10 +19599,10 @@
   "src/ui/homeSocialNow.ts"
  ],
  "{base} minimum, en euros entiers. Le même montant est prélevé chaque {v}, résiliable quand tu veux.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{base} par {interval}": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{by} a avancé de {d}": [
   "src/party/lobbyModel.ts"
@@ -19656,7 +19656,7 @@
   "src/ui/pickTonight.ts"
  ],
  "{earnedMonths} mois gagnés": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{ev} · pour tout le monde": [
   "src/ui/partypanel.js"
@@ -20194,13 +20194,13 @@
   "src/player/externalScreen.ts"
  ],
  "{prefix} · choisis ton montant": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{prefix} · essai {hours} h pour {money}": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{prefix} · {money} par {interval}": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{reason} · aucune source en {label} ou moins, la plus proche est proposée": [
   "src/sources/rank.ts"
@@ -20890,7 +20890,7 @@
  "État": [
   "src/ui/admin/platform.ts",
   "src/ui/admin/system.ts",
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "États des billets": [
   "src/ui/invites.js"
