@@ -87,7 +87,7 @@ export function onTvArrow(e: KeyboardEvent): void {
   if (backToFocus(dir)) return;
   if (spatialMove(dir)) return;
   // Plus rien à gauche (début d'une rangée, bouton du bord) : le rail du menu s'ouvre.
-  if (dir === 'left') { if (railOn && !topLayer()) openTvRail(); return; }
+  if (dir === 'left') { if (!topLayer()) openTvRail(); return; }
   // Plus rien à choisir en haut / bas (texte, infos sous les boutons de la fiche) : la page défile pour le lire.
   if (dir !== 'up' && dir !== 'down') return;
   const page = document.scrollingElement ?? document.documentElement;
