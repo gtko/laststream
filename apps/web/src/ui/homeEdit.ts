@@ -12,7 +12,7 @@ import { isKidProfile } from '../data/auth';
 import { availableBlocks } from './homeBlocks';
 import { mountAddPanel } from './homeAdd';
 import { detailEl as detailNode, toast } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { socialAvailable } from './socialButton';
 import { state } from './state.js';

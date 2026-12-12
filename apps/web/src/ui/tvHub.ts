@@ -11,7 +11,7 @@ import { type Guide, type ShowEntry, loadGuide, loadShows } from '../data/showsA
 import { intlLocale, t as tr } from '../i18n';
 import { IMG } from './constants';
 import { detailEl } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { svcError, topBar } from './fragments';
 import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';

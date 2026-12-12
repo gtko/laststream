@@ -6,7 +6,7 @@ import { refreshRatingUI, showRatePrompt } from './rate';
 import { refreshNewBadges } from './tiles';
 import { userStore } from '../data/userStore';
 import { notifyHomeChange, setSeriesCompleted } from '../data/homeFilters';
-import { markNext, updatePlayLabel } from './fiche.js';
+import { markNext, updatePlayLabel } from './fiche';
 import { detailEl, toast } from './dom';
 import { ICON } from './icons';
 import { progressResume } from './resume';

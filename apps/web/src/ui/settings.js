@@ -33,7 +33,7 @@ import { syncSteps } from './settingsTvStep';
 import { isTvDevice, setTvMode } from './device';
 import { detailEl, toast, toastError } from './dom';
 import { esc } from './util';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { applyDownloadToggle } from './settings-downloads';
 import { state } from './state.js';

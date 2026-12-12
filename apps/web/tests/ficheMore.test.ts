@@ -20,7 +20,7 @@ beforeAll(async () => {
   homeFilters = await import('../src/data/homeFilters');
   icons = await import('../src/ui/icons');
   busy = await import('../src/ui/busy');
-  await import('../src/ui/events.js');
+  await import('../src/ui/events');
 });
 
 afterEach(() => {

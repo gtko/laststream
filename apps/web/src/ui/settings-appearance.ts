@@ -7,7 +7,7 @@ import { readCustomPalettes } from '../data/theme';
 import { customBar, onPalettesChanged } from './settingsThemeEditor';
 import { AA_TEXT, brightenForText, formatRatio, hexToHsl, hslToHex, textContrast } from '../data/color';
 import { isServerMode, pushPrefs } from '../data/auth';
-import { onNavKey } from './events.js';
+import { onNavKey } from './events';
 import { spatialMove } from '../remote/spatial';
 import { card } from './settings-ui';
 import { detailEl } from './dom';

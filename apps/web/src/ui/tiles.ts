@@ -13,7 +13,7 @@ import { IMG } from './constants';
 import { moreButtonHTML, removeButtonHTML } from './tileActions';
 import { scoreText } from './ratings';
 import { countdown, dayDiff, fmtShort, todayStr } from './dates';
-import { getRemind } from './fiche.js';
+import { getRemind } from './fiche';
 import { ICON } from './icons';
 import { progressResume, resumePillHTML } from './resume';
 import { state } from './state.js';
