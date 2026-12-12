@@ -45,8 +45,10 @@ export function pickNext(from: Box, candidates: readonly Box[], dir: Dir): numbe
     switch (dir) {
       case 'right': along = b.left - (from.left + from.width); across = Math.abs(by - cy); if (bx <= cx + 1) return; break;
       case 'left': along = from.left - (b.left + b.width); across = Math.abs(by - cy); if (bx >= cx - 1) return; break;
-      case 'down': along = b.top - (from.top + from.height); across = Math.abs(bx - cx); if (by <= cy + 1) return; break;
-      default: along = from.top - (b.top + b.height); across = Math.abs(bx - cx); if (by >= cy - 1) return; break;
+      // Haut / bas : la cible commence au-delà du milieu de l'élément actuel. Une voisine de la même rangée un peu plus
+      // haute (nom sur deux lignes au casting) n'est pas « dessous » : bas filait sur l'acteur d'à côté.
+      case 'down': along = b.top - (from.top + from.height); across = Math.abs(bx - cx); if (by <= cy + 1 || b.top < cy) return; break;
+      default: along = from.top - (b.top + b.height); across = Math.abs(bx - cx); if (by >= cy - 1 || b.top + b.height > cy) return; break;
     }
     scored.push({ i, along: Math.max(0, along), across });
   });
@@ -290,23 +292,36 @@ function firstOnScreen(all: HTMLElement[], auto = false): HTMLElement | undefine
   return (onScreen.length ? onScreen : all).sort((a, b) => { const ra = a.getBoundingClientRect(); const rb = b.getBoundingClientRect(); return ra.top - rb.top || ra.left - rb.left; })[0];
 }
 
+/**
+ * Pas vertical en cours (haut / bas) : une rangée où l'on entre ne glisse pas de côté si l'élément y est déjà entier.
+ * Sinon chaque aller-retour entre deux rangées recentrait l'une puis l'autre, et les rangées avançaient toutes seules
+ * (gregoire, 2026-12-12 : « juste en faisant haut bas, il fait avancer de beaucoup les lignes »).
+ */
+let holdX = false;
+
+type Mover = (box: Element, axis: 'left' | 'top', v: number) => void;
+
+/** Centre `el` dans la zone qui défile `p` (sur chaque axe où elle défile). */
+function centerIn(el: Element, p: HTMLElement, move: Mover): void {
+  const x = scrollsX(p) && p.scrollWidth > p.clientWidth + 1;
+  const y = scrollsY(p) && p.scrollHeight > p.clientHeight + 1;
+  if (!x && !y) return;
+  const r = el.getBoundingClientRect();
+  const pr = p.getBoundingClientRect();
+  const whole = r.left >= pr.left + p.clientLeft - 1 && r.right <= pr.left + p.clientLeft + p.clientWidth + 1;
+  if (x && !(holdX && whole)) move(p, 'left', centeredScroll({ scroll: p.scrollLeft, start: r.left - pr.left - p.clientLeft, size: r.width, view: p.clientWidth, max: p.scrollWidth - p.clientWidth }));
+  if (y) move(p, 'top', centeredScroll({ scroll: p.scrollTop, start: r.top - pr.top - p.clientTop, size: r.height, view: p.clientHeight, max: p.scrollHeight - p.clientHeight }));
+}
+
 /** Centre `el` dans chaque zone qui défile autour de lui, puis dans la page, avec un défilement doux. */
 export function revealCentered(el: Element, behavior: ScrollBehavior = 'smooth'): void {
   // Défilement doux : glideTo (remote/glide.ts) suit une cible qui change sans repartir de l'arrêt (touche maintenue).
-  const move = (box: Element, axis: 'left' | 'top', v: number): void => {
+  const move: Mover = (box, axis, v) => {
     if (behavior === 'smooth') glideTo(box, axis, v);
     else if (axis === 'top') box.scrollTop = v;
     else box.scrollLeft = v;
   };
-  for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
-    const x = scrollsX(p) && p.scrollWidth > p.clientWidth + 1;
-    const y = scrollsY(p) && p.scrollHeight > p.clientHeight + 1;
-    if (!x && !y) continue;
-    const r = el.getBoundingClientRect();
-    const pr = p.getBoundingClientRect();
-    if (x) move(p, 'left', centeredScroll({ scroll: p.scrollLeft, start: r.left - pr.left - p.clientLeft, size: r.width, view: p.clientWidth, max: p.scrollWidth - p.clientWidth }));
-    if (y) move(p, 'top', centeredScroll({ scroll: p.scrollTop, start: r.top - pr.top - p.clientTop, size: r.height, view: p.clientHeight, max: p.scrollHeight - p.clientHeight }));
-  }
+  for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) centerIn(el, p, move);
   const page = document.scrollingElement ?? document.documentElement;
   const r = el.getBoundingClientRect();
   // Élément fixé à l'écran (barre du haut, fenêtre) : la page ne bouge pas.
@@ -345,9 +360,14 @@ export function spatialMove(dir: Dir): boolean {
   // à l'élément revenu à la même place, sinon au premier élément à l'écran.
   const target = cur ? nextFrom(cur, all, dir) : replacementOf(all) ?? firstOnScreen(all);
   if (!target) return false;
-  // Focus « visible » : l'anneau s'affiche même si le dernier geste sur l'écran était un clic (voir visibleFocus.ts).
-  target.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
-  rememberInRow(target);
-  revealCentered(target);
+  holdX = !!cur && (dir === 'up' || dir === 'down');
+  try {
+    // Focus « visible » : l'anneau s'affiche même si le dernier geste sur l'écran était un clic (voir visibleFocus.ts).
+    target.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
+    rememberInRow(target);
+    revealCentered(target);
+  } finally {
+    holdX = false;
+  }
   return true;
 }
