@@ -14,7 +14,7 @@ export const TV_QUERY_MAX = 100;
 /** Caractères acceptés au clavier physique sur la page (lettres, chiffres, espace, apostrophe, tiret). */
 const TYPABLE = /^[\p{L}\p{N} '-]$/u;
 
-export const isTvSearch = (): boolean => document.documentElement.dataset.device === 'tv';
+const isTvSearch = (): boolean => document.documentElement.dataset.device === 'tv';
 
 /** Nouvelle requête après une touche du clavier à l'écran : lettre ou chiffre, `space`, `back`, `clear`. */
 export function applyTvKey(value: string, key: string): string {
