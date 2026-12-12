@@ -6,7 +6,7 @@ import { refreshWatchedUI } from './watched';
 import { api, tmdb, vibe } from '../data/lt';
 import { register, toItem } from './catalog';
 import { episodeImage, focusEpisode, hasResume, inProgressRef, scrollToCard } from './epFocus';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { markNext, nextToWatch } from './fiche.js';
 import { ratingList } from './ratings';
 import { summarize } from '../data/ratingSummary';

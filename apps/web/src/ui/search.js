@@ -12,7 +12,7 @@ import { kidGenreOk } from '../data/kid';
 import { postLt, tmdb } from '../data/lt';
 import { register, toItem } from './catalog';
 import { IMG } from './constants';
-import { detailEl, modal, toast } from './dom.js';
+import { detailEl, modal, toast } from './dom';
 import { teardownFiche } from './fiche.js';
 import { brand } from './fragments';
 import { tabbar } from './home.js';

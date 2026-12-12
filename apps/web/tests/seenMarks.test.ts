@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const dom = vi.hoisted(() => ({ toast: vi.fn(), toastError: vi.fn() }));
-vi.mock('../src/ui/dom.js', () => dom);
+vi.mock('../src/ui/dom', () => dom);
 
 import { followChannel, resetChannelsForTests } from '../src/data/channels';
 import { saveVideoResume } from '../src/data/videoResume';

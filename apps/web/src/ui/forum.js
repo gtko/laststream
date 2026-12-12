@@ -11,7 +11,7 @@ import { auth } from '../data/auth';
 import { isStoreBuild } from '../data/distribution';
 import { defaultStart, parseLocal } from '../data/eveningForm';
 import { listParties } from '../data/socialApi';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { topBar } from './fragments';
 import { go } from './router.js';
 import { teardownFiche } from './fiche.js';

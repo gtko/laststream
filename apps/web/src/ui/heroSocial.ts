@@ -4,7 +4,7 @@
 import { getState, subscribe, type SocialState } from '../data/socialStore';
 import type { MediaKind } from '@laststream/protocol/social';
 import { eveningFor, eveningTime, friendName, hasEveningJoin, joinEvening, wantNames, wantVerb, wantersOf } from '../data/homeSocial';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { ICON } from './icons';
 import { socialAvailable } from './socialButton';
 import { esc } from './util';

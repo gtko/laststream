@@ -12,7 +12,7 @@ import { fetchFull } from './ficheModel';
 import { getDetail } from './catalog';
 import { isFuture } from './dates';
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
-import { toast, toastError } from './dom.js';
+import { toast, toastError } from './dom';
 import { downloadsAllowed, ficheDownloadMenuItems, startDownload } from './downloadBtn.js';
 import { platformAvailability } from '../downloads/service';
 import { nextToWatch, partyKind } from './fiche.js';

@@ -8,7 +8,7 @@ import { personWhy, tmdb } from '../data/lt';
 import { register, toItem } from './catalog';
 import { IMG } from './constants';
 import { todayStr } from './dates';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { teardownFiche } from './fiche.js';
 import { row, section, svcError, topBar } from './fragments';
 import { applyRestore } from './router.js';

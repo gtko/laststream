@@ -14,7 +14,7 @@ vi.mock('../src/downloads/service', () => ({
     return h.resolve!();
   },
 }));
-vi.mock('../src/ui/dom.js', () => ({ toast: (msg: string) => h.toasts.push(msg) }));
+vi.mock('../src/ui/dom', () => ({ toast: (msg: string) => h.toasts.push(msg) }));
 
 import { saveToDevice } from '../src/ui/deviceSave';
 import { DownloadError } from '../src/downloads/types';

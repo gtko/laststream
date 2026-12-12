@@ -7,7 +7,7 @@
 import { isPlayerFull, leavePlayer } from '../player/sessionLoader';
 import { hasLayers } from './backStack';
 import { isWebOs } from './device';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { goBack } from './router.js';
 import { state } from './state.js';
 import { t } from '../i18n';

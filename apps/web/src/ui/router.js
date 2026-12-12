@@ -5,7 +5,7 @@ import { joinRouteOf } from '../party/join';
 import { canAdmin, hasCommunity, isForumVisitor, isKidProfile, kidSection } from '../data/auth';
 import { channelsOn } from '../data/flags';
 import { browseAllowed, showBrowse } from './registry.js';
-import { app, detailEl, toastError } from './dom.js';
+import { app, detailEl, toastError } from './dom';
 import { showFiche, teardownFiche } from './fiche.js';
 import { ensembleTabOf } from './ensembleTabs';
 import { ficheHash, parseFicheHash } from './ficheRoute';

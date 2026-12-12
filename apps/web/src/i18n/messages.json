@@ -15242,7 +15242,7 @@
   "src/ui/admin/pilotage.ts"
  ],
  "Signaler": [
-  "src/ui/dom.js",
+  "src/ui/dom.ts",
   "src/ui/forum.js",
   "src/ui/partypanel.js"
  ],

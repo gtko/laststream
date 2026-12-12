@@ -7,7 +7,7 @@ import { recoSignal } from '../data/recoApi';
 import { trailersAllowed } from '../player/playerState';
 import { getDetail } from './catalog';
 import { GENRE_FR, IMG, REDUCE, STILL } from './constants';
-import { detailEl, toastError } from './dom.js';
+import { detailEl, toastError } from './dom';
 import { ficheHash } from './ficheRoute';
 import { topBar } from './fragments';
 import { ICON } from './icons';

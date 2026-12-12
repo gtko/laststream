@@ -4,7 +4,7 @@
 import { decodeTheme, type PaletteDef } from '../data/palettes';
 import { upsertCustomPalette } from '../data/theme';
 import { pushPrefs } from '../data/auth';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { t as tr } from '../i18n';
 
 /** Retire ?theme= de l'adresse et renvoie l'ambiance qu'il décrit (null si le code est abîmé). */

@@ -48,7 +48,7 @@ import { applyTheme, readTheme } from './data/theme';
 import { applyDeviceMode, isTvDevice } from './ui/device';
 import { resetToken, runResetFlow } from './ui/reset-ui';
 import { ensureServerSetup } from './ui/server-setup';
-import { app as appNode, detailEl as detailNode, toast } from './ui/dom.js';
+import { app as appNode, detailEl as detailNode, toast } from './ui/dom';
 import { state } from './ui/state.js';
 import { load } from './ui/home.js';
 import { parseRoute, showView } from './ui/router.js';

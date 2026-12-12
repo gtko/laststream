@@ -11,7 +11,7 @@ import { getInvites, markInviteSent, revokeInvite, setInviteQuota, updateInvite 
 import { UserApiError } from '../data/userApi';
 import { userStore } from '../data/userStore';
 import { card } from './settings-ui';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { fmtShort } from './dates';
 import { IMG } from './constants';
 import { state } from './state.js';

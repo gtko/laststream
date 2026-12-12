@@ -10,7 +10,7 @@ import { watchedBefore } from '../data/prevDue';
 import { getRegion } from '../data/prefs';
 import { IMG, REDUCE } from './constants';
 import { countdown, isFuture } from './dates';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { fetchFull } from './ficheModel';
 import { inProgressRef } from './epFocus';
 import { fillCollection, fillNext, fillRatings, loadSeason } from './ficheSections';

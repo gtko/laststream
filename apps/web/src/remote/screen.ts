@@ -8,7 +8,7 @@
 import { call, UserApiError } from '../data/userApi';
 import { requireBase } from '../data/config';
 import { closePlayer, isPlayerFull, isPlayerOpen, leavePlayer, loadedPlayer } from '../player/sessionLoader';
-import { toast } from '../ui/dom.js';
+import { toast } from '../ui/dom';
 import { hasLayers } from '../ui/backStack';
 import { goBack } from '../ui/router.js';
 import { state } from '../ui/state.js';

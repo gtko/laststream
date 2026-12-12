@@ -17,7 +17,7 @@ import { idleBars, lpBtn } from './watchChrome';
 import { mountYoutubeWatch } from './ytWatch';
 import { importWatchHistory } from './seenMarks';
 import { Discover } from './discover';
-import { detailEl, toastError } from '../dom.js';
+import { detailEl, toastError } from '../dom';
 import { teardownFiche } from '../fiche.js';
 import { topBar } from '../fragments';
 import { streamingTabsHTML } from '../hubTabs';
