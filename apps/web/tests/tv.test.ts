@@ -235,3 +235,61 @@ describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
     expect(localStorage.getItem('laststream.tvPlaylist')).toBeNull();
   });
 });
+
+describe('TV en direct : guide, filtres et logos', () => {
+  it('un logo qui ne charge pas laisse place à la pastille', async () => {
+    const { logoHTML } = await import('../src/ui/tv');
+    const host = document.createElement('div');
+    host.innerHTML = logoHTML({ id: 'x', name: 'Canal Test', logo: 'https://logo.test/x.png' });
+    document.body.appendChild(host);
+    host.querySelector('img')!.dispatchEvent(new Event('error'));
+    const wrap = host.querySelector('.chlogo')!;
+    expect(wrap.classList.contains('is-fb')).toBe(true);
+    expect(wrap.querySelector('img')).toBeNull();
+    host.remove();
+  });
+
+  it('filtre par catégorie et normalise des facettes sans libellé', async () => {
+    const { matchesFilters, normFacets } = await import('../src/ui/tv');
+    const c = { id: 'a', categories: [{ id: 'sport', label: 'Sport' }] };
+    expect(matchesFilters(c, {}, 'Sport')).toBe(true);
+    expect(matchesFilters(c, {}, 'Info')).toBe(false);
+    const f = normFacets({ categories: { sport: 3 }, sources: [{ code: 'iptv', count: 2 }] })!;
+    expect(f.categories).toEqual([{ id: 'sport', label: 'sport', count: 3 }]);
+    expect(f.sources).toEqual([{ id: 'iptv', label: 'iptv', count: 2 }]);
+  });
+
+  it('page du guide : détail d’un programme, catégorie « Ma box », recherche différée', async () => {
+    const tvMod = await import('../src/ui/tv');
+    await tvMod.showTvLive();
+    await settle(300);
+    await vi.waitFor(() => expect(document.querySelector('#detail .epg-cell[data-tvprog]')).not.toBeNull());
+    const [chId, start] = document.querySelector<HTMLElement>('#detail .epg-cell[data-tvprog]')!.dataset.tvprog!.split('|');
+    tvMod.showProg(chId, start);
+    expect(document.querySelector('#tv-detail .tvd-title')!.textContent).toBe('Journal de test');
+    await tvMod.setCategory('Ma box');
+    expect(tvMod.tv.cat).toBe('Ma box');
+    expect(tvMod.tvFilter()).toEqual([]);
+    await tvMod.setCategory('Toutes');
+    expect(document.activeElement?.getAttribute('data-tvcat')).toBe('Toutes');
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    const q = document.querySelector<HTMLInputElement>('#tv-filters input[name="q"]')!;
+    q.value = 'TF1';
+    q.dispatchEvent(new Event('input', { bubbles: true }));
+    vi.advanceTimersByTime(300);
+    vi.useRealTimers();
+    expect(tvMod.initFilters().q).toBe('TF1');
+    tvMod.initFilters().q = '';
+    tvMod.saveFilters();
+  });
+
+  it('guide injoignable : message d’erreur', async () => {
+    const tvMod = await import('../src/ui/tv');
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('hors ligne'); }));
+    tvMod.initFilters().country = 'ZZ'; // adresse jamais demandée : pas de réponse en cache
+    await tvMod.showTvLive();
+    expect(document.querySelector('#detail')!.textContent).toContain('La TV en direct n’a pas pu être chargée.');
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => mockFetch(String(url))));
+    tvMod.initFilters().country = 'FR';
+  });
+});
