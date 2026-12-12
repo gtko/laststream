@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.227 – 2026-12-12
+
+- Bande-annonce pilotable à la télécommande (mode TV) (#320) — @gtko
+
 ## v1.0.226 – 2026-12-11
 
 - Page d'un service : genres dans la même vue, plus de page « Nouveautés et genres » en doublon (#319) — @gtko
