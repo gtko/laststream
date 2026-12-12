@@ -70,6 +70,16 @@ describe('aperçu du haut à la place de la carte', () => {
     expect(document.getElementById('hovercard')).not.toBeNull();
   });
 
+  it('mode TV, pas la place pour l’aperçu : jamais la carte de survol du bureau', () => {
+    hook.open = false;
+    document.documentElement.dataset.device = 'tv';
+    const { a } = setup();
+    over(a);
+    vi.advanceTimersByTime(H.HOVER_OPEN_MS);
+    delete document.documentElement.dataset.device;
+    expect(document.getElementById('hovercard')).toBeNull();
+  });
+
   it('reste ouvert sur lui-même et sur l’affiche, suit l’affiche voisine, se ferme en sortant', () => {
     const { a, b, inside, out } = setup();
     over(a);

@@ -321,8 +321,11 @@ export function showPeek(tile: HTMLElement, mouse = false): boolean {
   return true;
 }
 
-/** Ordinateur : l'aperçu ne s'ouvre au survol qu'avec le menu en rail (écran large, hors profil enfant). */
-const deskOpen = (tile: HTMLElement): boolean => document.documentElement.classList.contains('has-tv-rail') && !isTv() && showPeek(tile, true);
+/**
+ * Survol à la souris : sur ordinateur, seulement avec le menu en rail (écran large, hors profil enfant) ; en mode TV
+ * (souris d'un PC en interface TV, pointeur de la télécommande LG), toujours : c'est le même aperçu que la télécommande.
+ */
+const deskOpen = (tile: HTMLElement): boolean => (isTv() || document.documentElement.classList.contains('has-tv-rail')) && showPeek(tile, true);
 
 /** Focus sur une vignette : l'aperçu s'ouvre après un temps d'arrêt, ou suit le titre s'il est déjà ouvert. */
 export function onPeekFocus(e: FocusEvent): void {
@@ -382,6 +385,7 @@ export function startDeskPeek(): void {
 export function startTvPeek(): void {
   if (started) return;
   started = true;
+  startDeskPeek(); // souris ou pointeur en mode TV : l'aperçu au survol, jamais la carte de survol du bureau
   document.addEventListener('focusin', onPeekFocus);
   window.addEventListener('keydown', onPeekKey, true);
   window.addEventListener('hashchange', closePeek);
