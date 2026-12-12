@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.255 – 2026-12-12
+
+- Aperçu : image de fond nette en grande taille (#367) — @gtko
+- Release quotidienne à 9 h au lieu d'une release par fusion (#357) — @gtko
+
 ## v1.0.254 – 2026-12-12
 
 - Fiche : badge « Prêt » en pastille, sans élargir le bouton (#366) — @gtko
