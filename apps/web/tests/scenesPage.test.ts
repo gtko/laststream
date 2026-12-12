@@ -7,6 +7,9 @@ import { SCENES } from '../src/data/scenesCatalog';
 
 const played: Array<{ request: Record<string, unknown>; opts: Record<string, unknown> }> = [];
 const QUOTE_AT = 600;
+/** Réplique introuvable dans les sous-titres en ligne (/lt/quote rend {}). */
+let quoteEmpty = false;
+const quoteBodies: Array<{ query?: string; language?: string }> = [];
 const idOf = (imdb: string) => Number(imdb.slice(2));
 
 function mockFetch(url: string): Response {
@@ -37,7 +40,9 @@ beforeAll(async () => {
     const url = typeof input === 'string' ? input : input.url;
     const method = init?.method ?? (typeof input === 'string' ? 'GET' : input.method);
     if (method === 'POST' && url.endsWith('/lt/quote')) {
-      const body = JSON.parse(String(init?.body ?? '{}')) as { candidates?: Array<{ id: number }> };
+      const body = JSON.parse(String(init?.body ?? '{}')) as { query?: string; language?: string; candidates?: Array<{ id: number }> };
+      quoteBodies.push(body);
+      if (quoteEmpty) return new Response('{}', { status: 200 });
       return new Response(JSON.stringify({ item: { id: body.candidates?.[0]?.id }, at: QUOTE_AT }), { status: 200 });
     }
     return mockFetch(url);
@@ -194,11 +199,87 @@ describe('page Scènes cultes', () => {
       location.hash = '#/scenes/jaws-boat';
       await vi.waitFor(() => expect(calls.length).toBeGreaterThan(n), { timeout: 5000 });
       await settle(100);
-      // Rien de lisible dans la fenêtre : le film s'ouvre quand même au moment de la scène, dans le lecteur complet.
+      // Rien de lisible dans la fenêtre : un message, jamais le film complet ouvert d'office.
       played.length = 0;
       calls.at(-1)?.onFail('Aucune copie légère lisible ici : lance la scène en plein écran.');
+      await settle(100);
+      expect(played).toHaveLength(0);
+      expect($('.sc-live-note')?.textContent).toContain('Aucune copie légère');
+      expect($('#sc-ov')?.hidden).toBe(false);
+    } finally {
+      page.sceneDeps.preview = real;
+    }
+  });
+
+  it('fenêtre ouverte : le focus est sur la fenêtre, pas sur un bouton (Entrée ne lance pas le film complet)', async () => {
+    location.hash = '#/scenes/jaws-boat-z';
+    location.hash = '#/scenes/jaws-boat';
+    await vi.waitFor(() => expect($('#sc-ov')?.hidden).toBe(false), { timeout: 5000 });
+    expect(document.activeElement?.classList.contains('sc-box')).toBe(true);
+    await settle(100);
+    expect((document.activeElement as HTMLElement | null)?.dataset.scplay).toBeUndefined();
+  });
+
+  it('réplique introuvable en ligne : traduction essayée, puis recherche dans la copie de la fenêtre ; plein écran = recherche dans la copie du lecteur', async () => {
+    const page = await import('../src/ui/scenes');
+    const { resetSceneCaches } = await import('../src/data/scenes');
+    const real = page.sceneDeps.preview;
+    const calls: Array<Parameters<typeof real>[1]> = [];
+    page.sceneDeps.preview = (_host, o) => { calls.push(o); return { stop: () => undefined, position: () => null, video: () => null }; };
+    quoteEmpty = true;
+    resetSceneCaches();
+    try {
+      quoteBodies.length = 0;
+      location.hash = '#/scenes/shrek-onions';
+      await vi.waitFor(() => expect(calls).toHaveLength(1), { timeout: 5000 });
+      expect(quoteBodies.filter((q) => /ogres/i.test(q.query ?? ''))).toMatchObject([{ query: 'Ogres are like onions.', language: 'en-US' }, { query: 'Les ogres, c’est comme les oignons.', language: 'fr-FR' }]);
+      expect(calls[0]).toMatchObject({ start: null, stop: null, find: { imdb: 'tt0126029', lines: ['Ogres are like onions.', 'Les ogres, c’est comme les oignons.'], before: 25, after: 35 } });
+      expect($('#sc-ov-status')?.textContent).toContain('copie disponible');
+      expect(($('[data-scplay="scene"]') as HTMLButtonElement).disabled).toBe(false);
+      // Sans moment : le lecteur complet part du début et cherche la réplique dans sa copie.
+      played.length = 0;
+      $('.sc-ov-main [data-scplay="scene"]')?.click();
       await vi.waitFor(() => expect(played).toHaveLength(1));
-      expect(played[0]?.opts).toMatchObject({ startAt: QUOTE_AT - 25, stopAt: QUOTE_AT + 35, scene: { at: QUOTE_AT } });
+      expect(played[0]?.opts).toMatchObject({ resume: 'none', startAt: 0, scene: { at: null, lines: ['Ogres are like onions.', 'Les ogres, c’est comme les oignons.'] } });
+      // Retrouvée dans la copie de la fenêtre : moment affiché, et le plein écran part de là.
+      location.hash = '#/scenes/shrek-onions-x';
+      location.hash = '#/scenes/shrek-onions';
+      await vi.waitFor(() => expect(calls.filter((c) => !c.muted).length).toBeGreaterThan(1), { timeout: 5000 });
+      calls.filter((c) => !c.muted).at(-1)?.onLocated?.(1669);
+      expect($('#sc-ov-status')?.textContent).toBe('Réplique retrouvée à 0 h 27.');
+      played.length = 0;
+      $('.sc-ov-main [data-scplay="scene"]')?.click();
+      await vi.waitFor(() => expect(played).toHaveLength(1));
+      expect(played[0]?.opts).toMatchObject({ startAt: 1669 - 25, stopAt: 1669 + 35, scene: { at: 1669 } });
+    } finally {
+      quoteEmpty = false;
+      page.sceneDeps.preview = real;
+    }
+  });
+
+  it('carte choisie un moment : la scène s’y lit en aperçu muet ; on la quitte, l’aperçu s’arrête', async () => {
+    const page = await import('../src/ui/scenes');
+    const real = page.sceneDeps.preview;
+    const calls: Array<{ host: HTMLElement; o: Parameters<typeof real>[1] }> = [];
+    let stopped = 0;
+    page.sceneDeps.preview = (host, o) => { calls.push({ host, o }); return { stop: () => { stopped++; }, position: () => null, video: () => null }; };
+    try {
+      location.hash = '#/scenes';
+      await vi.waitFor(() => expect($$('#sc-tr-rire .sc-card:not(.is-spoil)').length).toBeGreaterThan(1), { timeout: 5000 });
+      await settle(500); // rangées redessinées une fois toutes les fiches reçues
+      const [a, b] = $$('#sc-tr-rire .sc-card:not(.is-spoil)') as [HTMLElement, HTMLElement];
+      a.focus();
+      await settle(400);
+      b.focus(); // passée trop vite : rien ne se lance
+      await settle(1900);
+      expect(calls).toHaveLength(1);
+      expect(calls[0]?.host.closest('.sc-card')).toBe(b);
+      expect(calls[0]?.o.muted).toBe(true);
+      calls[0]?.o.onPlaying();
+      expect(b.classList.contains('is-peek')).toBe(true);
+      $('.pill')?.focus();
+      expect(b.classList.contains('is-peek')).toBe(false);
+      expect(stopped).toBeGreaterThan(0);
     } finally {
       page.sceneDeps.preview = real;
     }

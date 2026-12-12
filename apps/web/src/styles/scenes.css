@@ -25,7 +25,8 @@
 .sc-acts .btn svg, .sc-ov-acts .btn svg { width: 18px; height: 18px; }
 
 .sc-strip { position: relative; display: flex; align-items: center; gap: 16px; padding: 34px var(--gutter) 8px; min-width: 0; }
-.sc-thumbs { display: flex; gap: 12px; overflow-x: auto; padding: 6px 4px; margin: -6px -4px; scrollbar-width: none; flex: 1; min-width: 0; }
+/* Marge intérieure assez large pour l'anneau de focus et le léger soulèvement (sinon rogné par le défilement). */
+.sc-thumbs { display: flex; gap: 12px; overflow-x: auto; padding: 12px 10px; margin: -12px -10px; scroll-padding-inline: 10px; scrollbar-width: none; flex: 1; min-width: 0; }
 .sc-thumbs::-webkit-scrollbar { display: none; }
 .sc-th {
   position: relative; flex: 1 1 0; min-width: 84px; max-width: 160px; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 10px; overflow: hidden;
@@ -55,7 +56,7 @@
 .sc-moods { margin-top: 28px; }
 .sc-row { margin-top: 30px; }
 .sc-row .row-title small { font-family: var(--ff-body); font-size: 13px; font-weight: 500; color: var(--dim); }
-.sc-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 4px 16px; margin: 0 -4px; scrollbar-width: none; }
+.sc-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 12px 18px; margin: 0 -12px; scroll-padding-inline: 12px; scrollbar-width: none; }
 .sc-track::-webkit-scrollbar { display: none; }
 .sc-row.is-grid .sc-track { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); overflow: visible; }
 .sc-card {
@@ -66,6 +67,11 @@
 .sc-card:hover, .sc-card:focus-visible { transform: translateY(-3px); border-color: var(--accent); }
 .sc-thumb { position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center; padding: 14px; overflow: hidden; background: var(--surface-2); margin-bottom: 8px; }
 .sc-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.55); }
+/* Aperçu muet sur la carte (survol ou focus prolongé) : la vidéo remplace l'image et la réplique s'efface. */
+.sc-thumb .sc-ov-video { z-index: 1; object-fit: cover; opacity: 0; transition: opacity 0.35s; }
+.sc-card.is-peek .sc-thumb .sc-ov-video { opacity: 1; }
+.sc-card-q { transition: opacity 0.35s; }
+.sc-card.is-peek .sc-card-q { opacity: 0; }
 .sc-card-q {
   position: relative; font-family: var(--ff-title); font-weight: 700; font-size: 17px; line-height: 1.2; text-align: center; color: var(--on-media);
   quotes: "« " " »"; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
@@ -151,6 +157,8 @@ html.sc-ov-open { overflow: hidden; }
 /* Télécommande : focus bien visible sur les cartes. */
 /* Télécommande : les vignettes suffisent (flèches et pause sont pour la souris). */
 [data-device="tv"] .sc-ctl { display: none; }
+[data-device="tv"] .sc-track { padding: 22px 24px 26px; margin: -10px -24px 0; scroll-padding-inline: 24px; }
+[data-device="tv"] .sc-thumbs { padding: 14px 14px; margin: -14px -14px; scroll-padding-inline: 14px; }
 [data-device="tv"] .sc-card:focus-visible { transform: scale(1.05); outline: 3px solid var(--accent); outline-offset: 2px; }
 
 @media (min-width: 861px) {
