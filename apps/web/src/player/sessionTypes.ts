@@ -168,6 +168,10 @@ export interface PlayerSession {
   reopening?: boolean;
   videoReady?: boolean;
   memStart?: boolean;
+  /** Étapes du chargeur pour une source connue d'avance (mémorisée ou préparée avant le clic). */
+  knownSteps?: string[];
+  /** Épisode suivant déjà préparé pendant le générique (« saison:épisode »). */
+  nextPrelaunched?: string;
   autoNexting?: boolean;
   noLaunchCache?: boolean;
   manualPick?: boolean;

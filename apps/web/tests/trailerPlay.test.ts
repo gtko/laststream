@@ -1,11 +1,9 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isKidProfile } from '../src/data/auth';
-import { isPlayerOpen, playBest } from '../src/player/sessionLoader';
-import { prefetchSources } from '../src/sources/load';
+import { isPlayerOpen, playBest, prelaunch } from '../src/player/sessionLoader';
 
 // Modules lourds remplacés : seuls les appels de lecture et de recherche comptent ici.
-vi.mock('../src/player/sessionLoader', () => ({ playBest: vi.fn(() => Promise.resolve()), isPlayerOpen: vi.fn(() => false) }));
-vi.mock('../src/sources/load', () => ({ prefetchSources: vi.fn() }));
+vi.mock('../src/player/sessionLoader', () => ({ playBest: vi.fn(() => Promise.resolve()), isPlayerOpen: vi.fn(() => false), prelaunch: vi.fn() }));
 vi.mock('../src/data/auth', () => ({ isKidProfile: vi.fn(() => false) }));
 
 let createTrailerPlay: typeof import('../src/ui/trailerPlay').createTrailerPlay;
@@ -59,10 +57,10 @@ describe('fiche : recherche silencieuse des sources à 10 s', () => {
     const { p } = setup();
     p.start();
     vi.advanceTimersByTime(9999);
-    expect(prefetchSources).not.toHaveBeenCalled();
+    expect(prelaunch).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
-    expect(prefetchSources).toHaveBeenCalledTimes(1);
-    expect(prefetchSources).toHaveBeenCalledWith(REQUEST);
+    expect(prelaunch).toHaveBeenCalledTimes(1);
+    expect(prelaunch).toHaveBeenCalledWith(REQUEST);
     expect(playBest).not.toHaveBeenCalled();
     p.stop();
   });
@@ -72,7 +70,7 @@ describe('fiche : recherche silencieuse des sources à 10 s', () => {
     alive.mockReturnValue(false);
     p.start();
     vi.advanceTimersByTime(10000);
-    expect(prefetchSources).not.toHaveBeenCalled();
+    expect(prelaunch).not.toHaveBeenCalled();
     p.stop();
   });
 
@@ -81,7 +79,7 @@ describe('fiche : recherche silencieuse des sources à 10 s', () => {
     const { p } = setup();
     p.start();
     vi.advanceTimersByTime(10000);
-    expect(prefetchSources).not.toHaveBeenCalled();
+    expect(prelaunch).not.toHaveBeenCalled();
     p.stop();
   });
 });
@@ -191,7 +189,7 @@ describe('fiche : compte à rebours puis lecture', () => {
     p.stop();
     expect(countdownText()).toBeNull();
     vi.advanceTimersByTime(10000);
-    expect(prefetchSources).not.toHaveBeenCalled();
+    expect(prelaunch).not.toHaveBeenCalled();
     emit({ playerState: 0, currentTime: 120, duration: 120 }, win);
     vi.advanceTimersByTime(1000);
     expect(playBest).not.toHaveBeenCalled();
