@@ -11401,6 +11401,9 @@
   "src/ui/channels/homeRows.ts",
   "src/ui/channels/streaming.ts"
  ],
+ "Nouvelles vidéos de {name}": [
+  "src/ui/channels/streaming.ts"
+ ],
  "Nova": [
   "src/data/avatars.ts"
  ],
@@ -11877,6 +11880,9 @@
  ],
  "Pas de mot de passe à taper : ton téléphone, déjà connecté à Laststream, connecte cet appareil.": [
   "src/ui/auth-ui.js"
+ ],
+ "Pas de nouvelle vidéo de {name} pour le moment.": [
+  "src/ui/channels/streaming.ts"
  ],
  "Pas de nouvelle vidéo pour le moment.": [
   "src/ui/channels/streaming.ts"
@@ -18093,6 +18099,9 @@
   "src/ui/channels/laterRow.ts",
   "src/ui/channels/streaming.ts",
   "src/ui/hubTabs.ts"
+ ],
+ "Vidéos de {name}": [
+  "src/ui/channels/streaming.ts"
  ],
  "Vidéos à regarder plus tard": [
   "src/ui/channels/page.js"

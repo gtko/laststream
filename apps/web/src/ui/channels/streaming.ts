@@ -52,8 +52,11 @@ function heroHTML(l: FeedLive) {
 
 const headHTML = (title: string, lead?: string) => '<header class="st-head"><h1 class="st-h1" id="st-h1" tabindex="-1">' + esc(title) + '</h1>' + (lead ? '<p class="st-lead">' + esc(lead) + '</p>' : '') + '</header>';
 
-/** Tes chaînes : une pastille par chaîne, anneau rouge et lien vers le live quand elle est en direct. */
-function avatarsHTML(feed: Feed) {
+/**
+ * Tes chaînes : une pastille par chaîne, anneau rouge et lien vers le live quand elle est en direct ; sinon un bouton qui
+ * filtre « Nouvelles vidéos » sur cette chaîne (`pick`, id de la chaîne ; même bouton pour revenir à toutes).
+ */
+function avatarsHTML(feed: Feed, pick: string) {
   const list = getChannels();
   if (!list.length) return '';
   const live = new Map(feed.lives.map((l) => [l.login, l]));
@@ -64,7 +67,7 @@ function avatarsHTML(feed: Feed) {
       const inner = '<span class="st-ring' + (on ? ' is-live' : '') + '">' + avatarHTML(c.id, c.n, 'ch-ava st-ava-lg') + '</span><span class="st-ava-n">' + esc(c.n) + '</span>';
       return on
         ? '<a class="st-ava-b" href="#/live/tw/' + esc(c.id) + '" data-go aria-label="' + esc(tr('{name} est en direct', { name: c.n })) + '">' + inner + '</a>'
-        : '<span class="st-ava-b">' + inner + '</span>';
+        : '<button type="button" class="st-ava-b" data-st-ch="' + esc(c.id) + '" aria-pressed="' + (pick === c.id) + '" aria-label="' + esc(tr('Vidéos de {name}', { name: c.n })) + '">' + inner + '</button>';
     }).join('') +
     '<a class="st-ava-b st-add" href="#/chaines" data-hubtab><span class="st-ring"><span class="ch-ava st-ava-lg st-plus">' + ICON.plus + '</span></span><span class="st-ava-n">' + tr('Ajouter') + '</span></a></div></section>';
 }
@@ -148,21 +151,30 @@ const videosHTML = (list: FeedVideo[]) => headHTML(title('videos')) +
     : voidHTML({ icon: ICON.play, title: tr('Pas de nouvelle vidéo pour le moment.'), text: tr('Les prochaines vidéos de tes chaînes arriveront ici.'), actions: voidBtn('#/chaines', tr('Ajouter des chaînes'), true) })) +
   '<p class="row-msg st-pad st-more" role="status" aria-live="polite"></p>';
 
+/** Nouvelles vidéos (toutes les chaînes, ou celle choisie dans « Tes chaînes ») : rangée en TV, grille ailleurs. */
+function freshHTML(fresh: FeedVideo[], pick: string) {
+  const name = pick ? getChannels().find((c) => c.id === pick)?.n ?? '' : '';
+  const head = name ? tr('Nouvelles vidéos de {name}', { name }) : tr('Nouvelles vidéos de tes chaînes');
+  if (!fresh.length) return name ? '<p class="row-msg st-pad">' + esc(tr('Pas de nouvelle vidéo de {name} pour le moment.', { name })) + '</p>' : '';
+  const cards = fresh.slice(0, pick ? 30 : 12).map((v) => videoCardHTML(v)).join('');
+  return document.documentElement.dataset.device === 'tv' ? rowHTML('st-new-h', esc(head), cards) : gridHTML('st-new-h', esc(head), cards);
+}
+
 /**
  * Onglet « Pour toi » : live à la une, tes chaînes, lives, prochaines diffusions, nouvelles vidéos, mode TV, plus tard.
  * `up` : prochaines diffusions (null tant qu'elles n'ont pas répondu).
  */
-function pourToiHTML(feed: Feed, themes: TvTheme[], up: UpcomingItem[] | null) {
+function pourToiHTML(feed: Feed, themes: TvTheme[], up: UpcomingItem[] | null, pick: string) {
   const later = getLaterVideos();
-  const fresh = withoutUpcoming(feed.videos, up);
+  const fresh = withoutUpcoming(feed.videos, up).filter((v) => !pick || v.channelId === pick);
   const lives = feed.lives.slice().sort((a, b) => b.viewers - a.viewers);
   const top = lives[0];
   return (top ? heroHTML(top) : headHTML(tr('Streaming'), tr('Les nouvelles vidéos et les lives de tes chaînes YouTube et Twitch.'))) +
-    avatarsHTML(feed) +
+    avatarsHTML(feed, pick) +
     (!lives.length && !fresh.length && !up?.length ? voidHTML({ icon: ICON.play, title: tr('Rien de neuf pour le moment'), text: tr('Les nouvelles vidéos et les lives de tes chaînes apparaîtront ici. Suis-en d’autres pour avoir plus à regarder.'), actions: voidBtn('#/chaines', tr('Ajouter des chaînes'), true), compact: true }) : '') +
     (lives.length > 1 ? rowHTML('st-live-h', '<span class="ch-dot" aria-hidden="true"></span> ' + tr('En direct maintenant'), lives.slice(1).map(liveCardHTML).join('')) : '') +
     upcomingRowHTML(up) +
-    (fresh.length ? gridHTML('st-new-h', tr('Nouvelles vidéos de tes chaînes'), fresh.slice(0, 12).map((v) => videoCardHTML(v)).join('')) : '') +
+    freshHTML(fresh, pick) +
     tvBlockHTML(themes) +
     (later.length ? rowHTML('st-later-h', tr('À regarder plus tard'), later.map(laterCardHTML).join(''), '<a class="row-link" href="#/streaming/plus-tard" data-hubtab>' + tr('Tout voir') + '</a>') : '');
 }
@@ -170,7 +182,7 @@ function pourToiHTML(feed: Feed, themes: TvTheme[], up: UpcomingItem[] | null) {
 /**
  * `extra` : lives populaires (En direct) ; vidéos de l'onglet Vidéos (défilement infini) ; prochaines diffusions (Pour toi, En direct).
  */
-function bodyHTML(tab: string, feed: Feed | null, themes: TvTheme[], { popular, videos, up }: { popular: Popular; videos: FeedVideo[] | null; up: UpcomingItem[] | null }) {
+function bodyHTML(tab: string, feed: Feed | null, themes: TvTheme[], { popular, videos, up, pick }: { popular: Popular; videos: FeedVideo[] | null; up: UpcomingItem[] | null; pick: string }) {
   const later = getLaterVideos();
   if (tab === 'plus-tard') {
     return headHTML(title(tab), tr('Les vidéos mises de côté, aussi dans Ma liste.')) +
@@ -183,7 +195,7 @@ function bodyHTML(tab: string, feed: Feed | null, themes: TvTheme[], { popular, 
   if (!feed) return headHTML(title(tab)) + '<p class="st-wait st-pad" role="status">' + tr('Chargement de tes chaînes…') + '</p>';
   if (tab === 'live') return liveBodyHTML(feed, popular) + (feed.twitch ? upcomingGridHTML(up) : '');
   if (tab === 'videos') return videosHTML(videos ?? feed.videos);
-  return pourToiHTML(feed, themes, up);
+  return pourToiHTML(feed, themes, up, pick);
 }
 
 /**
@@ -218,6 +230,7 @@ export function showStreaming(tab: string, tvChannels: (feed: Feed) => TvTheme[]
   let up: UpcomingItem[] | null = null;
   let token = 0;
   let more: MoreVideos | null = null;
+  let pick = ''; // chaîne choisie dans « Tes chaînes » (Pour toi)
   const setMore = (f: Feed) => {
     more?.stop();
     more = id === 'videos' ? new MoreVideos(new VideoPager(f.videos), { root, card: (v) => videoCardHTML(v), repaint: () => paint(false) }) : null;
@@ -232,7 +245,7 @@ export function showStreaming(tab: string, tvChannels: (feed: Feed) => TvTheme[]
   };
   const paint = (focus: boolean) => {
     // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, ce fichier)
-    root.innerHTML = topBar(false, streamingTabsHTML(id, twitchOff ? ['live'] : [])) + '<article class="st-page" aria-labelledby="st-h1">' + bodyHTML(id, feed, feed ? tvChannels(feed) : [], { popular, videos: more ? more.videos : null, up }) + '</article>';
+    root.innerHTML = topBar(false, streamingTabsHTML(id, twitchOff ? ['live'] : [])) + '<article class="st-page" aria-labelledby="st-h1">' + bodyHTML(id, feed, feed ? tvChannels(feed) : [], { popular, videos: more ? more.videos : null, up, pick }) + '</article>';
     if (focus) root.querySelector<HTMLElement>('#st-h1')?.focus({ preventScroll: true });
     more?.attach();
   };
@@ -254,7 +267,15 @@ export function showStreaming(tab: string, tvChannels: (feed: Feed) => TvTheme[]
     void loadAvatars().then((got) => { if (got && root.querySelector('.st-page')) paintAvatars(root); });
   });
   const unsub = onChannelsChange(() => refresh(true));
-  const onClick = followClick(() => popular);
+  const follow = followClick(() => popular);
+  const onClick = (e: Event) => {
+    const ch = e.target instanceof Element ? e.target.closest('[data-st-ch]') : null;
+    if (!ch) { follow(e); return; }
+    const cid = ch.getAttribute('data-st-ch') || '';
+    pick = pick === cid ? '' : cid;
+    paint(false);
+    root.querySelector<HTMLElement>('[data-st-ch="' + CSS.escape(cid) + '"]')?.focus({ preventScroll: true });
+  };
   root.addEventListener('click', onClick);
   return () => { token++; unsub(); more?.stop(); root.removeEventListener('click', onClick); };
 }
