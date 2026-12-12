@@ -18,7 +18,7 @@ import { ICON } from './icons';
 import { fetchProviders, type Providers } from './providers';
 import { favoriteAirings, showCard, tonightTile } from './shows.js';
 import { state } from './state.js';
-import { playerEl } from './tv.js';
+import { playerEl } from './tv';
 import { startLivePreview, stopLivePreview } from './tvLivePreview.js';
 import { fallbackHTML } from './typo';
 import { esc, fmtMin } from './util';

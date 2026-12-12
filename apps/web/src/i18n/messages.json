@@ -53,7 +53,7 @@
   "src/ui/socialConvThread.js"
  ],
  "+ Ajouter une source": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "+ Ma liste": [
   "src/ui/socialConvDom.ts"
@@ -87,7 +87,7 @@
  ],
  ", en cours": [
   "src/ui/homeSocialRows.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  ", en cours : {title}": [
   "src/ui/tvPanels.ts"
@@ -96,10 +96,10 @@
   "src/ui/shows.js"
  ],
  ", en direct : {title}": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  ", ensuite : {title}": [
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  ", gratuitement.": [
@@ -614,7 +614,7 @@
  "Activer": [
   "src/ui/admin/system.ts",
   "src/ui/settings-downloads.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/settingsTv.ts"
  ],
  "Activer la maintenance": [
@@ -672,7 +672,7 @@
   "src/player/panels.ts",
   "src/ui/admin/system.ts",
   "src/ui/settings-media.js",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Activés": [
   "src/player/panels.ts"
@@ -717,7 +717,7 @@
   "src/ui/addonFiche.ts"
  ],
  "Addon amont": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Addon installé sur l’ancien appareil (adresse locale) : injoignable depuis celui-ci.": [
   "src/data/migration/addons.ts"
@@ -742,7 +742,7 @@
   "src/ui/admin/services.ts",
   "src/ui/admin/shell.ts",
   "src/ui/admin/users.ts",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRailProfile.ts"
  ],
@@ -760,18 +760,18 @@
   "src/ui/settings-media.js"
  ],
  "Adresse : <b>{laststream}</b>. Le catalogue, les notes et les sources passent par ce serveur.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Adresse de la vidéo ou lien magnet": [
   "src/ui/settings-media.js"
  ],
  "Adresse de mon serveur": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Adresse du serveur": [
   "src/ui/server-setup.ts",
   "src/ui/settings-media.js",
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Adresse du serveur invalide.": [
   "src/ui/settings-media.js"
@@ -910,7 +910,7 @@
   "src/ui/onboardingSteps.ts"
  ],
  "Ajoute tes films (un dossier, un NAS, Plex, Jellyfin…) ou une extension Stremio avec « Ajouter une source ».": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Ajoute un membre du foyer dans les réglages.": [
   "src/ui/featureCatalog.ts"
@@ -929,7 +929,7 @@
   "src/ui/ctxmenu.ts"
  ],
  "Ajouter aux favoris :": [
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvPanels.ts"
  ],
  "Ajouter des amis": [
@@ -1153,10 +1153,10 @@
   "src/player/sessionTracks.ts"
  ],
  "Ancienne source": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Ancienne source (inactive) ·": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Anglais": [
   "src/data/langPrefs.ts",
@@ -1189,7 +1189,7 @@
  ],
  "Animés": [
   "src/ui/settings-langrules.ts",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Animés jeunesse": [
   "src/data/rows.ts"
@@ -1613,7 +1613,7 @@
   "src/player/sessionPlay.ts"
  ],
  "Aucun favori pour le moment : clique sur l’étoile d’une chaîne.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Aucun favori pour le moment : touche l’étoile d’une chaîne pour la garder ici.": [
   "src/ui/tvPanels.ts"
@@ -1849,13 +1849,13 @@
   "src/data/migration/nuvio.ts"
  ],
  "Aucune chaîne : ajoute une playlist avec le bouton « Ma playlist ».": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Aucune chaîne ne correspond{v}.": [
   "src/ui/tvPanels.ts"
  ],
  "Aucune chaîne pour ces filtres : élargis le pays, la langue ou la recherche.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Aucune chaîne pour l’instant.": [
   "src/ui/channels/page.ts"
@@ -1891,7 +1891,7 @@
   "src/ui/admin-palette.ts"
  ],
  "Aucune configuration enregistrée : renseigne l’adresse du serveur (Plus de réglages) puis enregistre.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Aucune connexion : le streaming n’est pas disponible.": [
   "src/player/offlinePlay.ts"
@@ -1899,7 +1899,7 @@
  "Aucune connexion : seul le fichier téléchargé est disponible": [
   "src/player/sessionFailover.ts"
  ],
- "Aucune copie légère lisible ici : lance la scène en plein écran.": [
+ "Aucune copie prête pour ce film pour l’instant.": [
   "src/ui/scenePreview.ts"
  ],
  "Aucune couleur exploitable dans ce contenu.": [
@@ -1933,7 +1933,7 @@
   "src/ui/household.ts"
  ],
  "Aucune limite": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Aucune note pour l’instant.": [
   "src/ui/friendNotes.ts"
@@ -1990,7 +1990,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Aucune source pour l’instant": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Aucune source trouvée": [
   "src/party/lobbyModel.ts"
@@ -2472,7 +2472,7 @@
   "src/data/tvChannelList.ts"
  ],
  "Box</em>": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Boîte": [
   "src/player/panels.ts"
@@ -2549,7 +2549,7 @@
   "src/sources/picker.ts"
  ],
  "Cache vidé": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Cacher": [
   "src/ui/settingsPanels.ts"
@@ -2653,7 +2653,7 @@
  ],
  "Catégorie": [
   "src/ui/forum.js",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Catégorie introuvable.": [
   "src/ui/forum.js"
@@ -2661,7 +2661,7 @@
  "Catégories": [
   "src/ui/forum.js",
   "src/ui/homeAdd.ts",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvPanels.ts"
  ],
  "Catégories de collections": [
@@ -3269,7 +3269,7 @@
   "src/player/externalScreen.ts"
  ],
  "Changer de profil": [
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRailProfile.ts"
  ],
@@ -3323,7 +3323,7 @@
   "src/ui/eveningCard.ts"
  ],
  "Chargement de la configuration…": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Chargement de la fiche": [
   "src/ui/fiche.ts"
@@ -3361,7 +3361,7 @@
   "src/ui/invites.js"
  ],
  "Chargement des chaînes…": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Chargement des fiches TMDB : les chiffres se mettent à jour.": [
   "src/ui/stats.ts"
@@ -3423,7 +3423,7 @@
   "src/ui/socialActivity.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialSidebar.js",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Charger les messages précédents": [
   "src/ui/socialChat.ts"
@@ -3458,7 +3458,7 @@
  "Chaîne": [
   "src/ui/addonRows.ts",
   "src/ui/player.js",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Chaîne TV : pas de correspondance dans la bibliothèque": [
   "src/data/migration/stremio.ts"
@@ -3480,7 +3480,7 @@
   "index.html"
  ],
  "Chaîne {c},": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Chaîne {number}": [
   "src/ui/player.js"
@@ -3497,7 +3497,7 @@
   "src/ui/channels/page.ts",
   "src/ui/fiche.ts",
   "src/ui/player.js",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/tvPanels.ts"
  ],
  "Chaînes TV": [
@@ -3507,7 +3507,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Chaînes gratuites, FAST et ta playlist": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Chaînes gratuites, déjà incluses dans l’onglet TV.": [
   "src/ui/settingsTv.ts"
@@ -3801,7 +3801,7 @@
  "Cinéma": [
   "src/data/tvChannelList.ts",
   "src/ui/channels/discover.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Cinéma chinois": [
   "src/data/homeFilters.ts"
@@ -3935,7 +3935,7 @@
   "src/ui/partylobby.js"
  ],
  "Clé API": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Clé API TMDB (v3)": [
   "src/ui/admin/services.ts"
@@ -4042,10 +4042,10 @@
   "src/ui/profile-editor.js"
  ],
  "Code parental (4 chiffres)": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Code parental défini": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Code parental, scènes sensibles": [
   "src/ui/settings-ui.ts"
@@ -4160,7 +4160,7 @@
   "src/ui/admin/users.ts",
   "src/ui/deviceApprove.ts",
   "src/ui/settings-ui.ts",
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Compte Stremio": [
   "src/ui/migration.ts"
@@ -4169,7 +4169,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Compte et profils": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Compte introuvable": [
   "src/ui/invites.js"
@@ -4222,7 +4222,7 @@
   "src/ui/admin/users.ts"
  ],
  "Comptes, performance, caches, modération et réglages du serveur.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Comédie": [
   "src/data/collections/catalog.ts",
@@ -4248,22 +4248,22 @@
   "src/ui/addonConfig.ts"
  ],
  "Configuration enregistrée": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Configuration enregistrée.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Configuration lastAddon invalide : enregistre-la d’abord dans les réglages.": [
   "src/ui/auth-ui.ts"
  ],
  "Configurer": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Configurer l’addon": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Configurer l’addon {name}": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Configurer {name}": [
   "src/ui/addonConfig.ts"
@@ -4344,7 +4344,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "Connecté en tant que": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Connecté à ton serveur Laststream.": [
   "src/data/serverTest.ts"
@@ -4377,7 +4377,7 @@
  "Connexion en cours…": [
   "src/ui/auth-ui.ts",
   "src/ui/server-setup.ts",
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Connexion impossible.": [
   "src/ui/settings-media.js"
@@ -4427,7 +4427,7 @@
   "src/ui/search.js"
  ],
  "Console d’administration": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Contenu de la fiche": [
   "src/ui/socialCard.ts"
@@ -4475,7 +4475,7 @@
  "Copie impossible": [
   "src/player/externalScreen.ts",
   "src/ui/events.ts",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Copie impossible : ouvre le lien et copie-le": [
   "src/ui/shareDialog.js"
@@ -4530,7 +4530,7 @@
   "src/ui/migration.ts"
  ],
  "Copier l’URL": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Copier mon Nom#TAG": [
   "src/ui/socialSidebar.js"
@@ -5141,7 +5141,7 @@
  "Descendre": [
   "src/ui/homeRowMenu.ts",
   "src/ui/settings-media.js",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Descendre {label} dans la file": [
   "src/ui/downloads.ts"
@@ -5279,7 +5279,7 @@
   "src/ui/hero.ts"
  ],
  "Disponible mais sans ressource « stream »": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Disponible quand l’historique du compte a des dates de lecture.": [
   "src/ui/stats.ts"
@@ -5318,7 +5318,7 @@
  "Divertissement": [
   "src/data/tvChannelList.ts",
   "src/ui/shows.js",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Docu-séries": [
   "src/data/rows.ts"
@@ -5340,7 +5340,7 @@
   "src/ui/settings-langrules.ts",
   "src/ui/shows.js",
   "src/ui/topnav.ts",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvRail.ts"
  ],
  "Documentaires français": [
@@ -5457,6 +5457,9 @@
   "src/ui/admin/platform.ts",
   "src/ui/pick.ts"
  ],
+ "Durée de la vidéo incohérente : ce n’est pas le film": [
+  "src/player/durationCheck.ts"
+ ],
  "Durée du titre {duration}": [
   "src/ui/shareDialog.js"
  ],
@@ -5498,7 +5501,7 @@
   "src/sources/badges.ts"
  ],
  "Débit mesuré : {v} Mb/s (gardé 24 h).": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Débit réseau sur la dernière minute": [
   "src/ui/downloads.ts"
@@ -5614,10 +5617,10 @@
   "src/ui/admin/users.ts"
  ],
  "Définir le code": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Définis un code parental": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Dégradé": [
   "src/data/adminModel.ts"
@@ -5693,7 +5696,7 @@
   "src/ui/forum.js"
  ],
  "Déplacer la source {name} (flèches haut et bas)": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Déplacer vers": [
   "src/ui/forum.js"
@@ -5706,7 +5709,7 @@
  ],
  "Désactiver": [
   "src/ui/admin/system.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/settingsTv.ts"
  ],
  "Désactiver la maintenance": [
@@ -5721,7 +5724,7 @@
  "Désactivée": [
   "src/player/panels.ts",
   "src/ui/admin/system.ts",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Désactivés": [
   "src/player/panels.ts",
@@ -5844,7 +5847,7 @@
   "src/ui/settings-media.js"
  ],
  "Elles ne servent pas aux films et séries : elles remplissent l’onglet TV.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Ember": [
   "src/data/avatars.ts"
@@ -5954,7 +5957,7 @@
   "src/ui/forum.js",
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts",
   "src/ui/tvStatus.ts"
  ],
@@ -5969,7 +5972,7 @@
   "src/data/homeLayout.ts",
   "src/ui/channels/homeRows.ts",
   "src/ui/channels/streaming.ts",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  "En direct sur Twitch": [
@@ -6126,12 +6129,12 @@
   "src/ui/rate.ts"
  ],
  "Enregistrement refusé :": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Enregistrement…": [
   "src/ui/admin/services.ts",
   "src/ui/admin/system.ts",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/socialProfile.js"
  ],
  "Enregistrement… {p}": [
@@ -6146,7 +6149,7 @@
   "src/ui/forum.js",
   "src/ui/friendNotes.ts",
   "src/ui/profile-editor.js",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialConvThread.js",
@@ -6154,26 +6157,26 @@
   "src/ui/socialStatusEditor.ts"
  ],
  "Enregistrer et charger": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Enregistré dans « {name} » : {name2}": [
   "src/ui/deviceSave.ts"
  ],
  "Enregistré tout seul : pas besoin de bouton « Enregistrer ».": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Enregistré.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Enregistrée": [
   "src/ui/admin/services.ts",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Enregistrée ({last4})": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Enregistrée uniquement dans ce navigateur. Les identifiants sont transmis à ton serveur local pour lire la playlist, sans être enregistrés ni journalisés.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Ensemble": [
   "src/data/homeLayout.ts",
@@ -6192,7 +6195,7 @@
   "src/ui/player.js"
  ],
  "Ensuite : {title}": [
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  "Ensuite : {title} · {start}": [
@@ -6311,7 +6314,7 @@
   "src/ui/socialFmt.ts"
  ],
  "Erreur : serveur injoignable, ou ce n’est pas lastAddon. Vérifie l’adresse et que lastAddon tourne.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Erreur : {label}, réessayer ou voir le détail": [
   "src/ui/downloads.ts"
@@ -6468,7 +6471,7 @@
   "src/ui/admin/users.ts"
  ],
  "Extension Stremio": [
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/sourceCatalog.ts"
  ],
  "Extensions du foyer incluses": [
@@ -6566,7 +6569,7 @@
   "src/data/tvChannelList.ts",
   "src/ui/migration.ts",
   "src/ui/socialProfileModel.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Façon de remplir": [
   "src/ui/homeCreate.ts"
@@ -6663,7 +6666,7 @@
   "src/ui/constants.ts"
  ],
  "Fiable": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Fiche": [
   "src/ui/pickTonight.ts"
@@ -6819,7 +6822,7 @@
   "src/ui/recs-ui.ts",
   "src/ui/search.js",
   "src/ui/services.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRail.ts"
  ],
@@ -6865,7 +6868,7 @@
   "src/ui/recs-ui.ts"
  ],
  "Filtrer les chaînes": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Filtrer les comptes": [
   "src/ui/admin/users.ts"
@@ -7163,7 +7166,7 @@
   "src/ui/libraryPage.ts"
  ],
  "Glisser pour changer la priorité": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Go": [
   "src/downloads/viewModel.ts",
@@ -7222,7 +7225,7 @@
  "Guide TV": [
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  "Guide TV complet": [
@@ -7291,7 +7294,7 @@
   "src/data/openrouterModels.ts",
   "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Halloween jeunesse": [
   "src/data/rows.ts"
@@ -7430,7 +7433,7 @@
  ],
  "Identifiant": [
   "src/data/adminModel.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Identifiant de connexion (e-mail ou pseudo)": [
   "src/ui/foyer-join.ts"
@@ -7698,7 +7701,7 @@
   "src/ui/channels/seenMarks.ts"
  ],
  "Impossible de lire la configuration enregistrée (serveur injoignable ou clé de chiffrement différente).": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Impossible de marquer la série : {err}": [
   "src/ui/ctxmenu.ts"
@@ -7843,7 +7846,7 @@
  ],
  "Info": [
   "src/data/tvChannelList.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Information": [
   "src/ui/admin/system.ts",
@@ -8222,7 +8225,7 @@
  ],
  "Jeunesse": [
   "src/data/tvChannelList.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Jeux vidéo": [
   "src/ui/channels/discover.ts"
@@ -8316,7 +8319,7 @@
   "src/ui/settingsTv.ts"
  ],
  "La TV en direct n’a pas pu être chargée.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "La TV n’a pas pu être chargée.": [
   "src/ui/tvHub.ts"
@@ -8328,7 +8331,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "La bibliothèque et la progression restent dans ce navigateur. Un compte lastAddon les garde sur ton serveur, avec des profils.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "La bio fait {BIO_MAX} caractères au plus.": [
   "src/ui/socialProfileModel.ts"
@@ -8508,7 +8511,7 @@
   "src/ui/settings-media.js"
  ],
  "Laisse vide pour garder la clé enregistrée.": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Lance la lecture : le décalage est cherché en comparant la parole aux sous-titres.": [
   "src/player/panels.ts"
@@ -8577,7 +8580,7 @@
   "src/sources/picker.ts",
   "src/ui/parties.ts",
   "src/ui/settingsPanels.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Langue : {name}": [
   "src/data/recoAdmin.ts"
@@ -8614,7 +8617,7 @@
   "src/player/trackgroups.ts"
  ],
  "Langue mise à jour : rechargement…": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Langue originale": [
   "src/ui/fiche.ts"
@@ -8718,7 +8721,7 @@
   "src/ui/remoteDialog.ts"
  ],
  "Le code compte 4 chiffres.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Le code compte 8 lettres ou chiffres, comme ABCD-EFGH.": [
   "src/ui/deviceApprove.ts"
@@ -8860,7 +8863,7 @@
   "src/data/migration/addons.ts"
  ],
  "Le manifest est lu à la saisie : nom, logo et état s’affichent.": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Le membre pourra encore lire le forum, mais plus y écrire.": [
   "src/ui/forum.js"
@@ -9008,10 +9011,10 @@
   "src/mediaServers/jellyfin.ts"
  ],
  "Le serveur qui fournit le catalogue, les notes, la TV et les sources.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Le serveur qui fournit le catalogue, les notes, la TV et les sources. Les clés des services se règlent dans l’administration.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Le serveur redevient accessible à tous les utilisateurs.": [
   "src/ui/admin-palette.ts"
@@ -9327,7 +9330,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Les chaînes n’ont pas pu être chargées.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Les classiques d’ici": [
   "src/ui/scenes.ts"
@@ -9339,7 +9342,7 @@
   "src/ui/admin/services.ts"
  ],
  "Les clés sont chiffrées par le serveur ; ce navigateur ne garde que la configuration chiffrée.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Les collections d'avatars ne sont pas disponibles pour le moment.": [
   "src/ui/avatar-studio.js"
@@ -9351,6 +9354,9 @@
  ],
  "Les comptes sélectionnés ne pourront plus se connecter et leurs sessions seront révoquées immédiatement. Le propriétaire ne peut pas être suspendu.": [
   "src/ui/admin/users.ts"
+ ],
+ "Les copies disponibles ne sont pas le film : lance la scène en plein écran.": [
+  "src/ui/scenePreview.ts"
  ],
  "Les dates prévues viennent d’une recherche web (une estimation). L’app vérifie aussi tes sources toutes les 12 h et inscrit le jour où le doublage apparaît vraiment.": [
   "src/ui/vfWatch.ts"
@@ -9526,7 +9532,7 @@
   "src/ui/calendarPage.ts"
  ],
  "Les sources au-dessus de cette qualité sont masquées.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Les sources n’ont pas pu être chargées. Vérifie que lastAddon répond, puis réessaie.": [
   "src/sources/picker.ts"
@@ -9632,7 +9638,7 @@
   "src/ui/shareModel.ts"
  ],
  "Lien M3U": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Lien TMDB illisible.": [
   "src/ui/settings-media.js"
@@ -10160,7 +10166,7 @@
   "src/ui/socialProfile.js"
  ],
  "Ma box": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Ma collection": [
   "src/ui/homeCreate.ts"
@@ -10176,7 +10182,7 @@
   "src/ui/libraryPage.ts"
  ],
  "Ma playlist": [
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvControls.ts"
  ],
  "Ma présence (invisible)": [
@@ -10531,7 +10537,7 @@
   "src/player/notesView.ts"
  ],
  "Mes sources": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Message": [
   "src/ui/admin/platform.ts",
@@ -10633,13 +10639,13 @@
   "src/sources/picker.ts"
  ],
  "Mesure en cours (3 s au plus)…": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Mesure en cours…": [
   "src/sources/picker.ts"
  ],
  "Mesure impossible : vérifie ta connexion.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Mesurer ma connexion": [
   "src/sources/picker.ts"
@@ -10821,7 +10827,7 @@
   "src/ui/eveningCard.ts",
   "src/ui/forum.js",
   "src/ui/friendNotes.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/settingsThemeEditor.ts"
  ],
  "Modifier la note": [
@@ -10941,7 +10947,7 @@
   "src/ui/socialProfile.js"
  ],
  "Mon propre serveur": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Mon statut": [
   "src/ui/socialSidebar.js",
@@ -10961,7 +10967,7 @@
  "Monter": [
   "src/ui/homeRowMenu.ts",
   "src/ui/settings-media.js",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Monter le volume": [
   "src/remote/phoneView.ts"
@@ -10994,7 +11000,7 @@
   "src/ui/foyer-join.ts",
   "src/ui/referral-join.ts",
   "src/ui/settings-media.js",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Mot de passe : 8 caractères minimum.": [
   "src/ui/referral-join.ts"
@@ -11054,7 +11060,7 @@
   "src/ui/channels/discover.ts",
   "src/ui/constants.ts",
   "src/ui/discover.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Mystère": [
   "src/data/homeFilters.ts",
@@ -11137,7 +11143,7 @@
   "src/ui/remoteDialog.ts"
  ],
  "Ne renvoie que des torrents : aucune source lisible": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Netflix jeunesse": [
   "src/data/rows.ts"
@@ -11158,7 +11164,7 @@
  "Nom": [
   "src/ui/homeCreate.ts",
   "src/ui/model-combobox.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/settingsTv.ts"
  ],
@@ -11175,7 +11181,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Nom de la chaîne": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Nom de la liste": [
   "src/ui/shareDialog.js",
@@ -11232,7 +11238,7 @@
  ],
  "Non définie": [
   "src/ui/admin/services.ts",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Non identifié": [
   "src/player/whoView.ts"
@@ -11509,7 +11515,7 @@
   "src/ui/downloads.ts"
  ],
  "OK : lastAddon répond à cette adresse.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "OK pour cocher un titre": [
   "src/ui/hidden.ts"
@@ -11699,7 +11705,7 @@
   "src/player/externalScreen.ts"
  ],
  "Ouvrir la configuration": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Ouvrir la discussion": [
   "src/player/messageBubble.ts"
@@ -11962,7 +11968,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Pas de ressource « stream »": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Pas de résumé disponible pour cette série.": [
   "src/ui/previously.ts"
@@ -12078,7 +12084,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Pas encore testée": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Pas encore vus par moi": [
   "src/ui/friendLibrary.ts"
@@ -12168,7 +12174,7 @@
  "Pays": [
   "src/ui/fiche.ts",
   "src/ui/settingsPanels.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Pays : {name}": [
   "src/data/recoAdmin.ts"
@@ -12358,7 +12364,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Playlist inaccessible ou refusée. Vérifie l’adresse et tes identifiants.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Playlist retirée.": [
   "src/ui/events.ts",
@@ -12437,7 +12443,7 @@
  ],
  "Plus d’actions pour {name}": [
   "src/ui/settings-media.js",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Plus d’actions pour {title}": [
   "src/ui/tileActions.ts"
@@ -12563,7 +12569,7 @@
   "src/ui/settings-media.js"
  ],
  "Pour chaque titre, on cherche dans cet ordre. Glisse une ligne ou passe par « … » pour la déplacer ; ce qui est placé sous une extension passe après les extensions.": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Pour confirmer, saisis le nom du profil : <strong>{name}</strong>": [
   "src/ui/profile-editor.js"
@@ -12653,7 +12659,7 @@
   "src/ui/search.js"
  ],
  "Priorité {pos}": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Privé": [
   "src/ui/admin/community.ts",
@@ -12739,7 +12745,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Profil actif": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Profil actif invalide : change de profil.": [
   "src/ui/admin/common.ts"
@@ -12751,7 +12757,7 @@
   "src/ui/socialCard.ts"
  ],
  "Profil enfant": [
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/topnav.ts"
  ],
  "Profil enfant : salon privé uniquement": [
@@ -12806,7 +12812,7 @@
   "src/ui/migration.ts"
  ],
  "Programme indisponible": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Programme non communiqué": [
   "src/ui/player.js"
@@ -12884,7 +12890,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Préférences de lecture": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Préparation de la connexion…": [
   "src/ui/settings-media.js"
@@ -13053,7 +13059,7 @@
   "src/ui/tvPanels.ts"
  ],
  "Qualité maximale": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Qualité par défaut": [
   "src/ui/settings-downloads.ts"
@@ -13306,7 +13312,7 @@
  "Recherche": [
   "src/ui/search.js",
   "src/ui/searchTv.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Recherche TMDB impossible : {message}": [
   "src/data/migration/runner.ts"
@@ -13576,7 +13582,7 @@
   "src/ui/keyLegend.ts",
   "src/ui/settings-appearance.ts",
   "src/ui/shows.js",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/vfWatch.ts"
  ],
  "Regarder avec {f}": [
@@ -13592,7 +13598,7 @@
  ],
  "Regarder en direct": [
   "src/ui/shows.js",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  "Regarder le film depuis ici": [
@@ -13615,7 +13621,7 @@
   "src/ui/homeSocialNow.ts"
  ],
  "Regarder {name}": [
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  "Regardez ensemble, maintenant": [
@@ -13765,7 +13771,7 @@
   "src/player/ui.ts"
  ],
  "Reprendre la dernière chaîne": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Reprendre la lecture": [
   "src/data/homeLayout.ts",
@@ -13872,7 +13878,7 @@
   "src/ui/migrationReport.ts",
   "src/ui/partylobby.js",
   "src/ui/settings-media.js",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/settingsTv.ts",
   "src/ui/sharedList.ts",
   "src/ui/socialCard.ts",
@@ -13903,7 +13909,7 @@
   "src/ui/socialCard.ts"
  ],
  "Retirer des favoris :": [
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvPanels.ts"
  ],
  "Retirer du carnet": [
@@ -13916,7 +13922,7 @@
   "src/ui/profile-editor.js"
  ],
  "Retirer ma playlist": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Retirer son accès": [
   "src/ui/household.ts"
@@ -14140,7 +14146,7 @@
   "src/ui/words.ts"
  ],
  "Rien à tester.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Rien à traiter.": [
   "src/ui/admin/pilotage.ts"
@@ -14458,7 +14464,7 @@
   "src/ui/settings-media.js"
  ],
  "Région mise à jour : rechargement…": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Réglage non enregistré.": [
   "src/ui/syncTrakt.ts"
@@ -14468,7 +14474,7 @@
   "src/ui/admin/system.ts",
   "src/ui/home.ts",
   "src/ui/settings-ui.ts",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRail.ts"
  ],
@@ -14494,7 +14500,7 @@
   "src/ui/settings-ui.ts"
  ],
  "Réglages · Laststream": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Régler": [
   "src/ui/keyLegend.ts"
@@ -14788,10 +14794,10 @@
  ],
  "Saisis l’adresse de ton serveur, par exemple http://192.168.1.20:7000.": [
   "src/data/serverTest.ts",
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Saisis l’adresse de ton serveur.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Saisis un titre pour lancer la recherche.": [
   "src/ui/addonCatalogPage.ts"
@@ -15105,14 +15111,14 @@
   "src/ui/auth-ui.ts"
  ],
  "Se connecter ou créer un compte": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Se connecter pour participer": [
   "src/ui/forum.js"
  ],
  "Se déconnecter": [
   "src/ui/auth-ui.ts",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/subscribe-ui.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRailProfile.ts"
@@ -15172,10 +15178,10 @@
   "src/ui/settingsPanels.ts"
  ],
  "Serveur": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Serveur Laststream (par défaut)": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Serveur Laststream injoignable. Vérifie ta connexion puis réessaie.": [
   "src/ui/auth-ui.ts"
@@ -15231,7 +15237,7 @@
   "src/ui/deviceApprove.ts"
  ],
  "Serveur lastAddon": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Serveur à lire": [
   "src/ui/migration.ts"
@@ -15266,7 +15272,7 @@
   "src/ui/socialCard.ts"
  ],
  "Session": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Session expirée : reconnecte-toi.": [
   "src/ui/admin/common.ts"
@@ -15541,8 +15547,8 @@
  "Source": [
   "src/player/panels.ts",
   "src/player/sessionState.ts",
-  "src/ui/settings-sources.js",
-  "src/ui/tv.js",
+  "src/ui/settings-sources.ts",
+  "src/ui/tv.ts",
   "src/ui/tvControls.ts"
  ],
  "Source choisie dans le salon…": [
@@ -15552,19 +15558,19 @@
   "src/party/sourceChoice.ts"
  ],
  "Source disponible": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Source en erreur": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Source indisponible, essai de la suivante : {v} · hors langue du salon": [
   "src/party/sourceChoice.ts"
  ],
  "Source injoignable": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Source retirée : {v}": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Source retrouvée": [
   "src/player/session.ts"
@@ -15581,7 +15587,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Sources, par ordre de priorité": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Sous-titres": [
   "index.html",
@@ -15670,7 +15676,7 @@
   "src/data/featured.ts",
   "src/data/tvChannelList.ts",
   "src/ui/channels/discover.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Spécial Halloween": [
   "src/data/rows.ts"
@@ -15899,7 +15905,7 @@
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
   "src/ui/friendNotes.ts",
-  "src/ui/settings.js",
+  "src/ui/settings.ts",
   "src/ui/settingsThemeEditor.ts"
  ],
  "Supprimer après visionnage": [
@@ -15924,7 +15930,7 @@
  ],
  "Supprimer le compte": [
   "src/ui/admin/account-drawer.ts",
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Supprimer le message": [
   "src/ui/admin/community.ts"
@@ -16239,7 +16245,7 @@
   "src/ui/search.js",
   "src/ui/services.ts",
   "src/ui/settings-langrules.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/settingsPanels.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRail.ts"
@@ -16301,13 +16307,13 @@
  ],
  "TV en direct": [
   "src/ui/sourceCatalog.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "TV en direct · Laststream": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "TV et chaînes": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "TV jeunesse": [
   "src/data/kid.ts",
@@ -16360,7 +16366,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Ta médiathèque (dossier, NAS, Plex, Jellyfin…) et tes extensions Stremio. Ton débrideur se règle dans l’extension elle-même.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Ta note": [
   "src/ui/rate.ts"
@@ -16456,6 +16462,9 @@
  ],
  "Tape, le texte s’affiche ici": [
   "src/ui/tvInputPanel.ts"
+ ],
+ "Taper sur mon téléphone": [
+  "src/ui/searchTv.ts"
  ],
  "Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.": [
   "src/ui/settingsPanels.ts"
@@ -16642,21 +16651,21 @@
  "Test en cours…": [
   "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts",
-  "src/ui/settings.js",
-  "src/ui/tv.js"
+  "src/ui/settings.ts",
+  "src/ui/tv.ts"
  ],
  "Test impossible : vérifie l’adresse et la configuration.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Tester": [
   "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts",
   "src/ui/server-setup.ts",
-  "src/ui/settings.js",
-  "src/ui/tv.js"
+  "src/ui/settings.ts",
+  "src/ui/tv.ts"
  ],
  "Tester l’adresse": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Tester ma connexion": [
   "src/ui/settingsPanels.ts"
@@ -17001,7 +17010,7 @@
   "src/ui/referral-join.ts"
  ],
  "Ton propre lastAddon : par exemple http://192.168.1.20:7000 sur le réseau local, ou une adresse https.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Ton propre mot de passe": [
   "src/ui/foyer-join.ts"
@@ -17050,7 +17059,7 @@
   "src/data/rows.ts"
  ],
  "Torznab": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Touche l’horloge d’une vidéo YouTube : elle se range ici, et dans Ma liste, pour la regarder quand tu as le temps.": [
   "src/ui/channels/streaming.ts"
@@ -17105,7 +17114,7 @@
   "src/ui/collections.ts"
  ],
  "Tous les pays": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Tous les statuts": [
   "src/ui/admin/users.ts"
@@ -17149,7 +17158,7 @@
   "src/ui/onboardingSteps.ts"
  ],
  "Tout est enregistré tout seul.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Tout garder privé": [
   "src/ui/libshare.ts"
@@ -17237,7 +17246,7 @@
   "src/ui/discover.ts",
   "src/ui/featuresPage.ts",
   "src/ui/parties.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Toutes les 2 semaines": [
   "src/ui/eveningForm.ts"
@@ -17249,7 +17258,7 @@
   "src/ui/settings-langrules.ts"
  ],
  "Toutes les catégories": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Toutes les collections": [
   "src/ui/avatar-studio.js",
@@ -17260,13 +17269,13 @@
   "src/ui/admin/platform.ts"
  ],
  "Toutes les langues": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Toutes les sessions de <strong>{u}</strong> seront fermées : il devra se reconnecter sur chaque appareil.": [
   "src/ui/admin/account-drawer.ts"
  ],
  "Toutes les sources": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Toutes les émissions": [
   "src/ui/shows.js",
@@ -17646,7 +17655,7 @@
   "src/ui/feedback.ts"
  ],
  "Type de playlist": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Type de segment": [
   "src/player/markbar.ts"
@@ -17790,7 +17799,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Télécommande indisponible.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Téléfilm": [
   "src/data/homeFilters.ts",
@@ -17814,16 +17823,16 @@
   "src/ui/shows.js"
  ],
  "URL Torznab (baseUrl)": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "URL copiée": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "URL de la playlist M3U": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "URL de l’addon amont": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Ultra HD 4K": [
   "src/ui/tvControls.ts"
@@ -17925,7 +17934,7 @@
   "src/data/retro.ts"
  ],
  "Un profil enfant existe, mais rien n’empêche de le quitter. Choisis un code à 4 chiffres : il sera demandé pour sortir d’un profil enfant, changer de profil ou ouvrir les réglages.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Un profil enfant ne crée que des salons privés.": [
   "src/party/createError.ts"
@@ -18092,7 +18101,7 @@
  ],
  "Utiliser {name}": [
   "src/ui/settings-media.js",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Utiliser « {q} » comme identifiant": [
   "src/ui/model-combobox.ts"
@@ -18479,7 +18488,7 @@
  "Vérification…": [
   "src/ui/admin/shell.ts",
   "src/ui/homeCreate.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/subscribe-ui.ts"
  ],
  "Vérifie l’orthographe ou essaie le titre original.": [
@@ -18498,7 +18507,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Vérifier les sources": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "Vérifier à nouveau": [
   "src/ui/subscribe-ui.ts"
@@ -18592,7 +18601,7 @@
   "src/data/avatars.ts"
  ],
  "Xtream Codes": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Yara": [
   "src/data/avatars.ts"
@@ -18842,7 +18851,7 @@
   "src/ui/admin/reco.ts"
  ],
  "configuration manquante": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "connecté": [
   "src/ui/remoteDialog.ts",
@@ -18951,7 +18960,7 @@
   "src/ui/admin/services.ts"
  ],
  "déplacée en position {v} sur {length}": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "désactivée": [
   "src/ui/settingsTv.ts"
@@ -19119,7 +19128,7 @@
   "src/ui/remoteDialog.ts"
  ],
  "https://addon.exemple/manifest.json ou stremio://…": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "https://… ou stremio://…/manifest.json": [
   "src/ui/addonConfig.ts"
@@ -19205,10 +19214,10 @@
   "src/ui/ctxmenu.ts"
  ],
  "lastAddon est injoignable : la bibliothèque et la progression restent dans ce navigateur.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "lastAddon est injoignable à cette adresse.": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "lastAddon est injoignable.": [
   "src/data/socialText.ts",
@@ -19505,7 +19514,7 @@
   "src/player/sessionSensitive.ts"
  ],
  "sans adresse": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "sans compte : {slots} place{v}, 12 h": [
   "src/ui/partylobby.js"
@@ -19517,7 +19526,7 @@
   "src/ui/forum.js"
  ],
  "sans nom": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "scène d’environ 1 min": [
   "src/ui/scenes.ts"
@@ -19532,7 +19541,7 @@
   "src/ui/ctxmenu.ts"
  ],
  "serveur injoignable": [
-  "src/ui/settings.js"
+  "src/ui/settings.ts"
  ],
  "serveur injoignable (réseau)": [
   "src/ui/ctxmenu.ts"
@@ -19804,7 +19813,7 @@
   "src/sources/picker.ts"
  ],
  "{count} chaîne{v} trouvée{v}.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "{ctx} de contexte": [
   "src/ui/model-combobox.ts"
@@ -20423,7 +20432,7 @@
   "src/ui/shareModel.ts"
  ],
  "{start} – {stop} · {v} min": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "{streak} · record : {best}": [
   "src/ui/stats.ts"
@@ -20494,7 +20503,7 @@
   "src/ui/admin/users.ts"
  ],
  "{total} source(s) · {on} activée(s)": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "{total} élément(s)": [
   "src/ui/admin/pilotage.ts"
@@ -20661,7 +20670,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "· <strong>En cours</strong>": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "· HTTP {v}": [
   "src/data/feedbackSend.ts"
@@ -21106,8 +21115,8 @@
  "échec": [
   "src/player/failover.ts",
   "src/ui/admin/users.ts",
-  "src/ui/settings-sources.js",
-  "src/ui/settings.js"
+  "src/ui/settings-sources.ts",
+  "src/ui/settings.ts"
  ],
  "échoué": [
   "src/ui/migrationReport.ts"

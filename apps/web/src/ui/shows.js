@@ -21,7 +21,7 @@ import { fetchProviders, providersHTML } from './providers';
 import { go } from './router';
 import { state } from './state.js';
 import { fallbackHTML } from './typo';
-import { ensureEpg, epgKey, favSnaps, getFavs, logoOf, normChannel, snapChannel, tv } from './tv.js';
+import { ensureEpg, epgKey, favSnaps, getFavs, logoOf, normChannel, snapChannel, tv } from './tv';
 import { esc, fmtMin } from './util';
 import { t as tr, intlLocale } from '../i18n';
 

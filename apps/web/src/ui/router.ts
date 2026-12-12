@@ -24,7 +24,7 @@ import { parseAddonHash, resolveAddonSlug } from './addonRoutes';
 import { showService, showServices } from './services';
 import { state } from './state.js';
 import { showShow, showShowsPage, renderTvRows } from './shows.js';
-import { renderLive, showTvLive } from './tv.js';
+import { renderLive, showTvLive } from './tv';
 import { t as tr } from '../i18n';
 import { motionHooks } from './motionHooks';
 import type { Json } from '../data/lt';
@@ -60,7 +60,7 @@ const lazy = {
   addonCatalog: lazyView('addonCatalog', () => import('./addonCatalogPage')),
   addonFiche: lazyView('addonFiche', () => import('./addonFiche')),
   hubs: lazyView('hubs', () => import('./hubs')),
-  settings: lazyView('settings', () => import('./settings.js')),
+  settings: lazyView('settings', () => import('./settings')),
   calendar: lazyView('calendar', () => import('./calendarPage')),
   forum: lazyView('forum', () => import('./forum.js')),
   pick: lazyView('pick', () => import('./pick')),

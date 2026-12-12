@@ -183,7 +183,7 @@ Code quality is enforced by deterministic rules, not written guidelines: every r
 architecture guards covering [10 concepts](scripts/arch) (domains, short functions, typed contracts, hexagonal, pure core,
 CQRS, TDD, test pyramid, mutation, formal proof). Existing exceptions are frozen in
 [`scripts/arch/baselines.json`](scripts/arch/baselines.json) and can only shrink in a pull request; a pre-commit hook runs
-the fast checks. Every pull request merged into `main` publishes a release ([docs/releases.md](docs/releases.md)). Code,
+the fast checks. A release is published every day at 9 am Paris time when `main` has new commits; `gh workflow run release.yml --ref main` publishes one right away ([docs/releases.md](docs/releases.md)). Code,
 docs and commit messages are written in French.
 
 ## License

@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Runners hébergés par GitHub (ubuntu-latest) : machine neuve à chaque job, cache npm de setup-node.
-# Suites complètes sur chaque PR comme sur main : chaque merge part en release, une PR ne teste pas que ses fichiers.
+# Suites complètes sur chaque PR comme sur main : main part en release chaque matin, une PR ne teste pas que ses fichiers.
 jobs:
   test:
     name: Typecheck, lint, knip, tests Node
@@ -123,13 +123,14 @@ jobs:
 
   # Concept 10 : TLC explore tous les états des modèles TLA+ (services/core/spec/) et prouve leurs invariants.
   # tla2tools.jar épinglé (version + SHA-256) ; Java est préinstallé sur ubuntu-latest.
+  # Version stable seulement : la release v1.8.0 de tlaplus est une préversion reconstruite chaque nuit (empreinte changeante).
   formal:
     name: Preuve formelle (TLA+ / TLC)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      TLA_VERSION: v1.8.0
-      TLA_SHA256: f2f243b0a8207e164e7291ef14d0c1fae7be9c7ff00f3b613a72fc407ac4e22a
+      TLA_VERSION: v1.7.4
+      TLA_SHA256: 936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:

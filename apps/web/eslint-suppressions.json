@@ -39,19 +39,9 @@
       "count": 9
     }
   },
-  "src/ui/settings-sources.js": {
-    "laststream/no-html-sink": {
-      "count": 5
-    }
-  },
   "src/ui/settings-tv.js": {
     "laststream/no-html-sink": {
       "count": 1
-    }
-  },
-  "src/ui/settings.js": {
-    "laststream/no-html-sink": {
-      "count": 4
     }
   },
   "src/ui/shareDialog.js": {
@@ -77,11 +67,6 @@
   "src/ui/socialSidebar.js": {
     "laststream/no-html-sink": {
       "count": 11
-    }
-  },
-  "src/ui/tv.js": {
-    "laststream/no-html-sink": {
-      "count": 9
     }
   }
 }

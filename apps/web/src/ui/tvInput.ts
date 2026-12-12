@@ -7,6 +7,7 @@
  * Chargé à part, seulement en mode TV (tvNav.ts). */
 import type { InputRequest, RemotePhone } from '../remote/screen';
 import { t } from '../i18n';
+import { auth } from '../data/auth';
 import '../styles/tvInput.css';
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
@@ -16,12 +17,24 @@ const TEXT_TYPES = new Set(['text', 'search', 'url', 'email', 'password', 'numbe
 /** Appairage de cet écran (même clé que remote/link.ts, sans charger le module). */
 const SCREEN_KEY = 'laststream.remote.screen';
 
-/** Champ de texte où le téléphone peut écrire (pas les champs en lecture seule, ni la recherche TV et son clavier à elle). */
+/** Champ de texte où le téléphone peut écrire au focus (pas les champs en lecture seule ; la recherche TV passe par scopeField). */
 export function isTextField(el: EventTarget | null): el is Field {
   if (el instanceof HTMLTextAreaElement) return !el.readOnly && !el.disabled;
   if (!(el instanceof HTMLInputElement) || !TEXT_TYPES.has(el.type) || el.readOnly || el.disabled) return false;
   return el.id !== 'search-input' && !el.closest('[data-tv-native-input]');
 }
+
+/**
+ * Champ à clavier à l'écran (recherche TV) : le champ reste en lecture seule et hors du parcours, la télécommande se promène
+ * sur les touches de sa zone (data-tv-input-scope). Un téléphone connecté écrit dans ce champ tant que le focus est dans la zone.
+ */
+export function scopeField(el: EventTarget | null): HTMLInputElement | null {
+  if (!(el instanceof Element)) return null;
+  return el.closest('[data-tv-input-scope]')?.querySelector<HTMLInputElement>('input[data-tv-input-target]') ?? null;
+}
+
+/** Le clavier du téléphone demande un compte connecté (appairage de l'écran) : pas sur l'écran de connexion. */
+const signedIn = (): boolean => auth.status === 'ready' || auth.status === 'needs-profile';
 
 /** Nom du champ montré sur le téléphone et en titre du panneau : libellé, aria-label, sinon texte d'aide. */
 export function fieldLabel(f: Field): string {
@@ -64,7 +77,7 @@ export async function loadScreen(): Promise<Screen> {
 
 /** Valeur posée comme une frappe : les vues qui écoutent « input » (filtre, bouton activé) suivent. */
 export function setValue(f: Field, v: string): void {
-  f.value = v;
+  f.value = f.maxLength > 0 ? v.slice(0, f.maxLength) : v;
   f.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
@@ -120,6 +133,11 @@ export const setPanelOpen = (on: boolean): void => { panelOpen = on; if (on) { l
 
 /** Mode « Clavier de la TV » : le clavier système s'ouvre sur ce champ jusqu'à ce qu'il perde le focus. */
 export function useTvKeyboard(f: Field): void {
+  if (f.readOnly) {
+    // Champ à clavier à l'écran : modifiable le temps de la saisie système.
+    f.readOnly = false;
+    f.addEventListener('blur', () => { f.readOnly = true; }, { once: true });
+  }
   f.dataset.tvNative = '1';
   f.removeAttribute('inputmode');
   if (f.dataset.tvInputmode) f.setAttribute('inputmode', f.dataset.tvInputmode);
@@ -133,9 +151,17 @@ export function focusQuietly(f: Field): void {
   try { f.focus(); } finally { quiet = null; }
 }
 
+/** Focus dans une zone à clavier à l'écran (ou ailleurs) : le téléphone connecté y écrit, ou la lâche en la quittant. */
+function onScopeFocus(target: EventTarget | null): void {
+  const sf = scopeField(target);
+  if (sf && onlinePhones().length && signedIn() && cur?.field !== sf) ask(sf);
+  else if (!sf && !panelOpen && cur?.field.hasAttribute('data-tv-input-target')) release();
+}
+
 function onFocusIn(e: FocusEvent): void {
   const f = e.target;
-  if (!isTextField(f) || f.dataset.tvNative === '1') return;
+  if (!isTextField(f)) { onScopeFocus(f); return; }
+  if (f.dataset.tvNative === '1' || !signedIn()) return;
   // Clavier système fermé au focus : il ne recouvre plus la page à chaque passage de la télécommande.
   if (f.getAttribute('inputmode') !== 'none') {
     if (f.hasAttribute('inputmode')) f.dataset.tvInputmode = f.getAttribute('inputmode') as string;
@@ -153,15 +179,18 @@ function onFocusOut(e: FocusEvent): void {
   release();
 }
 
-async function openPanel(f: Field): Promise<void> {
+async function openPanel(f: Field, back?: HTMLElement): Promise<void> {
   const m = await import('./tvInputPanel');
-  m.openTvInputPanel(f);
+  m.openTvInputPanel(f, back);
 }
+
+/** « Taper sur mon téléphone » d'une zone à clavier à l'écran : panneau QR, le focus revient sur `back` à la fermeture. */
+export function openPhonePanel(f: Field, back: HTMLElement): Promise<void> { return openPanel(f, back); }
 
 function onKey(e: KeyboardEvent): void {
   if (passing || e.key !== 'Enter' || e.defaultPrevented || document.documentElement.dataset.device !== 'tv') return;
   const f = e.target;
-  if (!isTextField(f) || f.dataset.tvNative === '1') return;
+  if (!isTextField(f) || f.dataset.tvNative === '1' || !signedIn()) return;
   e.preventDefault();
   e.stopImmediatePropagation();
   void openPanel(f);
@@ -169,7 +198,7 @@ function onKey(e: KeyboardEvent): void {
 
 function onClick(e: MouseEvent): void {
   const f = e.target;
-  if (document.documentElement.dataset.device !== 'tv' || !isTextField(f) || f.dataset.tvNative === '1' || panelOpen) return;
+  if (document.documentElement.dataset.device !== 'tv' || !isTextField(f) || f.dataset.tvNative === '1' || panelOpen || !signedIn()) return;
   void openPanel(f);
 }
 
@@ -183,6 +212,8 @@ export function startTvInput(): void {
   // Capture : avant les vues qui valident le champ à Entrée.
   document.addEventListener('keydown', onKey, true);
   document.addEventListener('click', onClick);
+  // Page quittée sans focus déplacé (zone à clavier à l'écran retirée) : le téléphone lâche la saisie.
+  window.addEventListener('hashchange', () => setTimeout(() => { if (cur && !cur.field.isConnected) release(); }, 0));
   // Écran déjà appairé : la liste des téléphones est suivie dès maintenant (saisie directe sans panneau).
   try { if (localStorage.getItem(SCREEN_KEY)) void loadScreen(); } catch (_) { /* stockage indisponible */ }
 }

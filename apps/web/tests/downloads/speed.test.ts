@@ -13,8 +13,8 @@ describe('SpeedMeter', () => {
     m.sample(new Map([['a', 2 * MB]]), 1000);
     m.sample(new Map([['a', 6 * MB]]), 2000);
     expect(m.rate('a')).toBe(3 * MB);
-    expect(m.current()).toBe(4 * MB);
-    expect(m.peak()).toBe(4 * MB);
+    expect(m.current()).toBe(3 * MB);
+    expect(m.peak()).toBe(3 * MB);
     m.sample(new Map(), 3000);
     expect(m.rate('a')).toBeNull();
     expect(m.current()).toBe(0);
@@ -32,6 +32,27 @@ describe('SpeedMeter', () => {
     expect(m.history).toHaveLength(GRAPH_POINTS);
     // Fenêtre de 10 s : le débit reflète les dernières mesures.
     expect(m.rate('a')).toBe(MB);
+  });
+});
+
+describe('courbe de débit', () => {
+  it('octets reçus par morceaux : courbe lisse au débit moyen, pas de pics suivis de zéros', () => {
+    const m = new SpeedMeter();
+    // 8 Mo toutes les 2 s, rien entre deux : 4 Mo/s en moyenne.
+    for (let s = 0; s <= 40; s++) m.sample(new Map([['a', Math.floor(s / 2) * 8 * MB]]), s * 1000);
+    const steady = m.history.slice(-20);
+    for (const v of steady) {
+      expect(v).toBeGreaterThan(3.3 * MB);
+      expect(v).toBeLessThan(4.7 * MB);
+    }
+    expect(m.peak()).toBeLessThan(5 * MB);
+    expect(m.current()).toBeGreaterThan(3 * MB);
+  });
+
+  it('deux téléchargements : la courbe additionne leurs débits', () => {
+    const m = new SpeedMeter();
+    for (let s = 0; s <= 12; s++) m.sample(new Map([['a', s * MB], ['b', s * 2 * MB]]), s * 1000);
+    expect(m.current()).toBe(3 * MB);
   });
 });
 

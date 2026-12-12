@@ -21,7 +21,7 @@ import { fieldRow } from './settings-ui';
 import { detailEl } from './dom';
 import { esc } from './util';
 import { logoOf, soonDetail, sourceCatalog } from './sourceCatalog';
-import { addSource, renderSources, setMediaRowRenderer } from './settings-sources.js';
+import { addSource, renderSources, setMediaRowRenderer } from './settings-sources';
 import { intlLocale, t as tr } from '../i18n';
 
 const PLEX_POLL_MS = 2000;

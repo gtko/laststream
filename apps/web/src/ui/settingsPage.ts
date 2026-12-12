@@ -1,6 +1,6 @@
 /* Déplacements dans la page des Réglages : un seul panneau affiché, adresse #/settings/<catégorie>, menu seul sur
  * téléphone tant qu'aucune catégorie n'est ouverte, « Plus de réglages », et parcours à la télécommande.
- * Le contenu des panneaux est rendu par ui/settings.js ; ce module ne fait que montrer, masquer et déplacer le focus. */
+ * Le contenu des panneaux est rendu par ui/settings.ts ; ce module ne fait que montrer, masquer et déplacer le focus. */
 import { isTvDevice } from './device';
 import { detailEl } from './dom';
 import { bindSettingsNav, syncNav } from './settings-nav';

@@ -257,4 +257,20 @@ describe('suivis et notes', () => {
     await c.setRating({ type: 'tv', id: 9, title: 'Z', year: '2020' }, 5);
     expect(sent).toEqual(['PUT http://localhost:7000/user/profiles/p/follows/series/9', 'PUT http://localhost:7000/user/profiles/p/ratings/series/9']);
   });
+
+  it('serveur : la photo d’une personne suivie part en adresse complète (le serveur refuse un chemin brut)', async () => {
+    localStorage.clear();
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'x' }));
+    reloadSettings();
+    setSession('T'.repeat(30), new Date(Date.now() + 1e9).toISOString(), 'greg');
+    const { ServerUserStore } = await import('../src/data/serverUserStore');
+    const bodies: unknown[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => { bodies.push(JSON.parse(String(init?.body))); return new Response(null, { status: 204 }); }));
+    const s = new ServerUserStore([{ id: 'p', name: 'Greg' }], { id: 'p', name: 'Greg' });
+    expect(await s.setFollow({ type: 'person', id: 117642, title: 'Jason Momoa', poster: '/momoa.jpg' }, true)).toBe(true);
+    await s.setFollow({ type: 'person', id: 6193, title: 'Leonardo DiCaprio', poster: 'https://image.tmdb.org/t/p/w342/leo.jpg' }, true);
+    await s.setFollow({ type: 'person', id: 1, title: 'Sans photo', poster: '' }, true);
+    expect(bodies.map((b) => (b as { poster: unknown }).poster)).toEqual(['https://image.tmdb.org/t/p/w342/momoa.jpg', 'https://image.tmdb.org/t/p/w342/leo.jpg', null]);
+    expect(s.isFollowing('person:117642')).toBe(true);
+  });
 });

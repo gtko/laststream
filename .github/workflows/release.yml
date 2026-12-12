@@ -1,8 +1,9 @@
 name: Release
 
-# Release automatique a chaque merge de PR sur main : bump de version (labels release:minor / release:major, sinon patch),
-# CHANGELOG.md, commit "release: vX.Y.Z" + tag annote vX.Y.Z, app Tauri (apps/tauri) pour toutes les plateformes, puis
-# release GitHub publiee (banniere, changelog, assets).
+# Release quotidienne a 9 h (heure de Paris), seulement s'il y a eu des commits sur main depuis la derniere release :
+# bump de version (labels release:minor / release:major sur une des PR du jour, sinon patch), CHANGELOG.md (une ligne par
+# PR fusionnee depuis la derniere release), commit "release: vX.Y.Z" + tag annote vX.Y.Z, app Tauri (apps/tauri) pour
+# toutes les plateformes, puis release GitHub publiee (banniere, changelog, assets).
 #  - Windows, Linux : tauri-release.yml (fichiers et flux signes tauri-<plateforme>-latest.json, lus par
 #    laststream-edge sous app.laststream.app/app/tauri/<plateforme>/ : site et mises a jour de l'app) ;
 #  - Android : APK Tauri (job android), meme identifiant, cle et versionCode que l'ancien APK Capacitor, qu'il remplace par
@@ -10,19 +11,31 @@ name: Release
 #  - Google Play : AAB Tauri sans mise a jour integree (job android-play, facultatif : secrets PLAY_UPLOAD_*) ;
 #  - TV et projecteurs LG : paquet webOS Laststream-X.Y.Z-webos.ipk (job webos, apps/webos), installe en mode developpeur.
 # L'ancienne app Windows (retiree du depot) recoit encore latest.json (installeur NSIS Tauri) pour passer a l'app Tauri.
-# Label release:skip sur la PR : aucune release.
-# workflow_dispatch(tag) : relance les builds et la publication d'un tag vX.Y.Z existant, sans nouveau bump.
-# Prerequis du depot : voir README.md, section "Releases automatiques" (secrets, permissions d'ecriture, protection de main).
+# Label release:skip sur une PR : elle ne compte pas (ni changelog, ni declenchement a elle seule).
+# Les crons GitHub sont en UTC : deux crons (9 h l'ete, 9 h l'hiver), scripts/release/daily.mjs ne garde que celui qui
+# tombe a 9 h a Paris ce jour-la.
+# Release a la main (workflow_dispatch) :
+#  - sans tag : nouvelle release tout de suite, meme regle (rien a publier = rien), bump auto|patch|minor|major ;
+#    gh workflow run release.yml --repo gtko/laststream --ref main
+#  - tag vX.Y.Z existant : relance les builds et la publication de ce tag, sans nouveau bump.
+# Prerequis du depot : voir docs/releases.md, section "Releases automatiques" (secrets, permissions d'ecriture, protection de main).
 on:
-  pull_request:
-    types: [closed]
-    branches: [main]
+  schedule:
+  - cron: '0 7 * * *' # 9 h a Paris a l'heure d'ete (UTC+2)
+  - cron: '0 8 * * *' # 9 h a Paris a l'heure d'hiver (UTC+1)
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag vX.Y.Z existant dont il faut relancer les builds et la publication (aucun nouveau bump)'
-        required: true
+        description: 'Vide : nouvelle release maintenant. vX.Y.Z existant : relance ses builds et sa publication (aucun bump)'
+        required: false
+        default: ''
         type: string
+      bump:
+        description: 'Nouvelle release : auto (labels release:* des PR), patch, minor ou major'
+        required: false
+        default: auto
+        type: choice
+        options: [auto, patch, minor, major]
 
 # Lecture seule par defaut ; chaque job declare ce dont il a besoin.
 permissions:
@@ -35,8 +48,6 @@ concurrency:
 
 jobs:
   prepare:
-    # PR venant d'un fork : pas de release (la branche n'est pas dans le depot, pas de secrets). workflow_dispatch reste autorise.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && !contains(github.event.pull_request.labels.*.name, 'release:skip') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -52,7 +63,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TZ: UTC
     steps:
-    # main (et non le sha de merge de la PR) : les releases precedentes y sont deja, et le push doit etre un fast-forward.
+    # main : les releases precedentes y sont deja, et le push doit etre un fast-forward.
     - name: checkout main
       uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
@@ -69,50 +80,52 @@ jobs:
     # resvg-js livre son binaire precompile par optionalDependencies : aucun script d'installation a executer.
     - name: Install the release scripts
       run: bun install --frozen-lockfile --ignore-scripts
-    - name: Guard against a release commit on top of main
+    # Mode du run : redo (tag existant a rebuilder), new (nouvelle release) ou skip (mauvais cron du jour, rien a publier).
+    - name: Decide what to release
       id: guard
-      run: |
-        subject="$(git log -1 --format=%s)"
-        if [ "${GITHUB_EVENT_NAME}" != "workflow_dispatch" ] && [[ "$subject" == release:\ v* ]]; then
-          echo "HEAD de main est deja un commit de release ($subject) : rien a faire."
-          echo "skip=true" >> "$GITHUB_OUTPUT"
-        else
-          echo "skip=false" >> "$GITHUB_OUTPUT"
-        fi
-
-    # --- Mode merge de PR : bump, changelog, banniere, commit, tag, release brouillon -------------------------------
-    - name: Collect the merged PRs since the last tag
-      id: prs
-      if: ${{ steps.guard.outputs.skip != 'true' && github.event_name != 'workflow_dispatch' }}
       env:
-        # Titre, auteur et labels viennent de l'evenement : passes par l'environnement, jamais interpoles dans le script.
-        PR_NUMBER: ${{ github.event.pull_request.number }}
-        PR_TITLE: ${{ github.event.pull_request.title }}
-        PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        INPUT_TAG: ${{ inputs.tag }}
+        INPUT_BUMP: ${{ inputs.bump }}
+        SCHEDULE: ${{ github.event.schedule }}
       run: |
         set -euo pipefail
+        skip() { echo "::notice::Pas de release : $1"; echo "mode=skip" >> "$GITHUB_OUTPUT"; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0; }
+        if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] && [ -n "$INPUT_TAG" ]; then
+          echo "mode=redo" >> "$GITHUB_OUTPUT"; echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0
+        fi
+        if [ "${GITHUB_EVENT_NAME}" = "schedule" ] && [ "$(node scripts/release/daily.mjs slot --cron "$SCHEDULE")" != "true" ]; then
+          skip "le cron '$SCHEDULE' ne tombe pas a 9 h a Paris aujourd'hui (l'autre cron s'en charge)"
+        fi
         last_tag="$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n 1)"
         echo "last_tag=$last_tag" >> "$GITHUB_OUTPUT"
         echo "Dernier tag : ${last_tag:-aucun}"
+        # Une ligne par commit de main (premier parent) depuis le dernier tag et par PR associee (pr = null sans PR).
         : > raw.jsonl
-        if [ -n "$last_tag" ]; then
-          for sha in $(git rev-list --first-parent "$last_tag..HEAD"); do
-            gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/pulls" \
-              --jq '.[] | select(.merged_at != null and .base.ref == "main") | {number, title, author: .user.login}' >> raw.jsonl
-          done
-        fi
-        # La PR courante est toujours incluse (premiere release, ou API en retard) ; doublons retires, plus recentes d'abord.
-        jq -n --arg n "$PR_NUMBER" --arg t "$PR_TITLE" --arg a "$PR_AUTHOR" \
-          '{number: ($n | tonumber), title: $t, author: $a}' >> raw.jsonl
-        jq -s 'unique_by(.number) | sort_by(.number) | reverse' raw.jsonl > prs.json
-        jq '[.[:5][].title]' prs.json > highlights.json
-        echo "PR incluses : $(jq 'length' prs.json)"
+        for sha in $(git rev-list --first-parent "${last_tag:+$last_tag..}HEAD"); do
+          subject="$(git log -1 --format=%s "$sha")"
+          pulls="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "main") | {number, title, author: .user.login, labels: [.labels[].name]}]')"
+          jq -c -n --arg sha "$sha" --arg subject "$subject" --argjson pulls "$pulls" \
+            'if ($pulls | length) == 0 then {sha: $sha, subject: $subject, pr: null} else ($pulls[] | {sha: $sha, subject: $subject, pr: .}) end' >> raw.jsonl
+        done
+        node scripts/release/daily.mjs plan --commits raw.jsonl --bump "${INPUT_BUMP:-auto}" > plan.json
+        cat plan.json
+        if [ "$(jq -r '.release' plan.json)" != "true" ]; then skip "$(jq -r '.reason' plan.json)"; fi
+        jq '.prs' plan.json > prs.json
+        jq '[.prs[:5][].title]' plan.json > highlights.json
+        {
+          echo "mode=new"
+          echo "skip=false"
+          echo "labels=$(jq -r '.labels' plan.json)"
+        } >> "$GITHUB_OUTPUT"
+
+    # --- Nouvelle release : bump, changelog, banniere, commit, tag, release brouillon -------------------------------
     - name: Bump version, changelog and banner
       id: bump
-      if: ${{ steps.guard.outputs.skip != 'true' && github.event_name != 'workflow_dispatch' }}
+      if: ${{ steps.guard.outputs.mode == 'new' }}
       env:
-        PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        LAST_TAG: ${{ steps.prs.outputs.last_tag }}
+        PR_LABELS: ${{ steps.guard.outputs.labels }}
+        LAST_TAG: ${{ steps.guard.outputs.last_tag }}
       run: |
         set -euo pipefail
         date_utc="$(date -u +%F)"
@@ -129,7 +142,7 @@ jobs:
           echo "version_code=$version_code"
         } >> "$GITHUB_OUTPUT"
     - name: Commit, push main and tag
-      if: ${{ steps.guard.outputs.skip != 'true' && github.event_name != 'workflow_dispatch' }}
+      if: ${{ steps.guard.outputs.mode == 'new' }}
       env:
         VERSION: ${{ steps.bump.outputs.version }}
       run: |
@@ -145,14 +158,14 @@ jobs:
           git pull --rebase origin main
         done
         if [ "$pushed" != "true" ]; then
-          echo "::error::Push sur main impossible apres 3 essais (main protegee ? voir README, Releases automatiques)."
+          echo "::error::Push sur main impossible apres 3 essais (main protegee ? voir docs/releases.md, Releases automatiques)."
           exit 1
         fi
         # Le tag est pose apres le push : un rebase aurait change le sha du commit.
         git tag -a "v${VERSION}" -m "Laststream v${VERSION}"
         git push origin "v${VERSION}"
     - name: Create the draft release
-      if: ${{ steps.guard.outputs.skip != 'true' && github.event_name != 'workflow_dispatch' }}
+      if: ${{ steps.guard.outputs.mode == 'new' }}
       env:
         VERSION: ${{ steps.bump.outputs.version }}
       run: |
@@ -166,10 +179,10 @@ jobs:
         } > body.md
         gh release create "v${VERSION}" banner.png --draft --verify-tag --title "Laststream v${VERSION}" --notes-file body.md
 
-    # --- Mode workflow_dispatch : tag existant, aucun bump ----------------------------------------------------------
+    # --- Relance a la main d'un tag existant, aucun bump ----------------------------------------------------------
     - name: Reuse an existing tag
       id: redo
-      if: ${{ steps.guard.outputs.skip != 'true' && github.event_name == 'workflow_dispatch' }}
+      if: ${{ steps.guard.outputs.mode == 'redo' }}
       env:
         INPUT_TAG: ${{ inputs.tag }}
       run: |

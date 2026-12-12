@@ -68,7 +68,7 @@ beforeAll(async () => {
 
 describe('manifest', () => {
   it('normalise les adresses (stremio://, sans manifest.json)', async () => {
-    const { normalizeManifestUrl, manifestInfo } = await import('../src/ui/settings-sources.js');
+    const { normalizeManifestUrl, manifestInfo } = await import('../src/ui/settings-sources');
     expect(normalizeManifestUrl('stremio://addon.example/abc/manifest.json')).toBe('https://addon.example/abc/manifest.json');
     expect(normalizeManifestUrl('https://addon.example/abc/')).toBe('https://addon.example/abc/manifest.json');
     expect(normalizeManifestUrl('addon.example')).toBe('https://addon.example/manifest.json');
@@ -125,7 +125,7 @@ describe('cartes de sources', () => {
   });
 
   it('désactive une source (interrupteur et menu) sans la perdre, et enregistre tout seul', async () => {
-    const { serializeSources } = await import('../src/ui/settings-sources.js');
+    const { serializeSources } = await import('../src/ui/settings-sources');
     const cards = () => Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
     expect(cards()[2]!.classList.contains('is-off')).toBe(true); // enabled:false du serveur
     const sw = cards()[0]!.querySelector('[data-src-enabled]') as HTMLElement;
@@ -148,7 +148,7 @@ describe('cartes de sources', () => {
   });
 
   it('réordonne par le menu et au clavier ; l’ordre est enregistré comme priorité', async () => {
-    const { serializeSources } = await import('../src/ui/settings-sources.js');
+    const { serializeSources } = await import('../src/ui/settings-sources');
     const cards = () => Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
     (cards()[0]!.querySelector('[data-src-menu]') as HTMLElement).click();
     (cards()[0]!.querySelector('[data-src-down]') as HTMLElement).click();
@@ -163,6 +163,38 @@ describe('cartes de sources', () => {
     expect(out.map((s) => s.type)).toEqual(['torznab', 'upstream', 'upstream']);
     expect(out[0]).toMatchObject({ name: 'Prowlarr', apiKey: { set: true } }); // la clé masquée est conservée
     expect(out.every((s) => !('id' in s) && !('open' in s))).toBe(true);
+  });
+
+  it('réordonne au glisser-déposer par la poignée', () => {
+    const cards = () => Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
+    const before = names();
+    const first = cards()[0]!;
+    first.querySelector('[data-src-handle]')!.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(first.draggable).toBe(true);
+    first.dispatchEvent(new Event('dragstart', { bubbles: true }));
+    expect(first.classList.contains('is-drag')).toBe(true);
+    const last = cards()[2]!;
+    const over = new Event('dragover', { bubbles: true, cancelable: true });
+    last.dispatchEvent(over);
+    expect(over.defaultPrevented).toBe(true);
+    expect(last.classList.contains('is-over')).toBe(true);
+    last.dispatchEvent(new Event('drop', { bubbles: true, cancelable: true }));
+    expect(names()).toEqual([before[1], before[2], before[0]]);
+    document.getElementById('detail')!.dispatchEvent(new Event('dragend'));
+    expect(cards().every((c) => !c.draggable && !c.classList.contains('is-drag'))).toBe(true);
+  });
+
+  it('« Modifier » du menu ouvre puis referme le panneau d’édition', () => {
+    const card = () => document.querySelectorAll('#detail .src-card')[0] as HTMLElement;
+    (card().querySelector('[data-src-menu]') as HTMLElement).click();
+    (card().querySelector('[data-src-edit]') as HTMLElement).click();
+    expect(card().classList.contains('is-open')).toBe(true);
+    expect((card().querySelector('.src-edit') as HTMLElement).hidden).toBe(false);
+    expect(card().querySelector('.src-edit [data-sf="name"]')).not.toBeNull();
+    (card().querySelector('[data-src-menu]') as HTMLElement).click();
+    (card().querySelector('[data-src-edit]') as HTMLElement).click();
+    expect(card().classList.contains('is-open')).toBe(false);
+    expect((card().querySelector('.src-edit') as HTMLElement).hidden).toBe(true);
   });
 
   it('modifier ouvre l’édition ; une nouvelle URL relit le manifest et préremplit le nom', async () => {
@@ -189,7 +221,7 @@ describe('configuration de l’addon', () => {
   const clip = { readText: vi.fn(async () => 'stremio://configurable.example/cfg456/manifest.json'), writeText: vi.fn(async () => undefined) };
 
   it('calcule la page /configure (préfixe de config et query gardés) et convertit stremio://', async () => {
-    const { configureUrl, toHttpsUrl, manifestInfo } = await import('../src/ui/settings-sources.js');
+    const { configureUrl, toHttpsUrl, manifestInfo } = await import('../src/ui/settings-sources');
     expect(configureUrl('https://addon.example/manifest.json')).toBe('https://addon.example/configure');
     expect(configureUrl('stremio://addon.example/eyJhIjoxfQ/manifest.json')).toBe('https://addon.example/eyJhIjoxfQ/configure');
     expect(configureUrl('https://addon.example/eyJhIjoxfQ/manifest.json?lang=fr')).toBe('https://addon.example/eyJhIjoxfQ/configure?lang=fr');
@@ -276,7 +308,7 @@ describe('avertissement « torrents seulement » (diagnostic quotidien)', () => 
     (globalThis.fetch as unknown as { mock: { calls: unknown[][] } }).mock.calls.filter(([u]) => String(u).includes(marker)).length;
   // Ouverture de la page : relit les sources (diagnostic en arrière-plan), puis rend la liste.
   const openPage = async (sources: Array<Record<string, unknown>>): Promise<void> => {
-    const { initSources, sourcesHTML } = await import('../src/ui/settings-sources.js');
+    const { initSources, sourcesHTML } = await import('../src/ui/settings-sources');
     initSources(sources);
     const fresh = new DOMParser().parseFromString(sourcesHTML(), 'text/html').getElementById('set-sources')!;
     document.getElementById('set-sources')!.replaceWith(document.importNode(fresh, true));

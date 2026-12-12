@@ -21,8 +21,20 @@ import { cellFlags, guideHint, watchGuideFocus } from './tvGuideRemote';
 import { state } from './state.js';
 import { esc, names, store } from './util';
 import { N_, t as tr, intlLocale } from '../i18n';
+import type { Json } from '../data/lt';
 
-export const tv = {
+/** État de la page TV et du lecteur (partagé avec tvPlayer, tvHub, etc.) : chaînes et guide restent des données JSON libres. */
+interface TvState {
+  user: Json[]; epg: Map<string, Json[]>; epgReq: Set<string>; epgPending: Map<string, Promise<unknown>>; w0: number;
+  cat: string; list: Json[]; shown: number; homeList: Json[]; favHome: Json[]; play: Json;
+  hls: Json; hlsPromise: Json; bannerTimer: Json; stallTimer: Json; playToken: number; attempt: number; info: boolean; opener: Json; io: Json;
+  status: Json; statusTimer: Json; failed: Set<string>;
+  byId: Map<string, Json>; pageList: Json[]; page: number; hasMore: boolean; fetching: boolean; total: number | null;
+  facets: Json; catFacets: Json; filters: Json; qTimer: Json;
+  boxOnly: Json[]; boxCats: string[];
+}
+
+export const tv: TvState = {
   user: [], epg: new Map(), epgReq: new Set(), epgPending: new Map(), w0: 0,
   cat: 'Toutes', list: [], shown: 0, homeList: [], favHome: [], play: null,
   hls: null, hlsPromise: null, bannerTimer: null, stallTimer: null, playToken: 0, attempt: 0, info: false, opener: null, io: null,
@@ -52,9 +64,9 @@ export const getFavs = () => {
 export const allChannels = () => Array.from(tv.byId.values()).concat(tv.user, tv.boxOnly);
 
 // ---------- Logos : celui de la chaîne, sinon celui du catalogue (nom, guide, numéro), sinon une pastille ----------
-const logoIdx = { n: -1, map: null };
+const logoIdx: { n: number; map: ReturnType<typeof buildLogoIndex> | null } = { n: -1, map: null };
 /** Adresse du logo d'une chaîne (le sien ou celui du catalogue), ou chaîne vide : `logoHTML` dessine alors la pastille. */
-export function logoOf(c) {
+export function logoOf(c: Json) {
   if (!c) return '';
   if (c.logo) return c.logo;
   if (!logoIdx.map || logoIdx.n !== tv.byId.size) {
@@ -63,9 +75,9 @@ export function logoOf(c) {
   }
   return findLogo(c, logoIdx.map);
 }
-const fbInner = (text, num) => '<span class="chlogo-t">' + esc(text) + '</span>' + (num ? '<i class="chlogo-n">' + esc(num) + '</i>' : '');
+const fbInner = (text: string, num: string) => '<span class="chlogo-t">' + esc(text) + '</span>' + (num ? '<i class="chlogo-n">' + esc(num) + '</i>' : '');
 /** Logo d'une chaîne, jamais vide : image si connue (pastille si elle ne charge pas), sinon initiales + numéro sur une couleur dérivée du nom. */
-export function logoHTML(c, cls) {
+export function logoHTML(c: Json, cls?: string) {
   const b = badgeOf(c || {});
   const url = logoOf(c);
   const attrs = ' data-fb="' + esc(b.text) + '" data-fbn="' + esc(b.num) + '" style="--fb:' + b.bg + '"';
@@ -81,7 +93,7 @@ document.addEventListener('error', (e) => {
   if (!wrap || !wrap.classList.contains('chlogo')) return;
   wrap.classList.remove('has-img');
   wrap.classList.add('is-fb');
-  wrap.innerHTML = fbInner(wrap.dataset.fb || '?', wrap.dataset.fbn || '');
+  wrap.innerHTML = fbInner(wrap.dataset.fb || '?', wrap.dataset.fbn || ''); // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
 }, true);
 
 /**
@@ -104,7 +116,7 @@ export function syncBox() {
   const q = getBoxQuality();
   const catalog = Array.from(tv.byId.values());
   catalog.forEach((c) => { delete c.box; });
-  const matched = box.length ? mergeBox(catalog, box, q) : new Set();
+  const matched = box.length ? mergeBox(catalog, box, q) : new Set<string>();
   tv.boxOnly = box.length ? boxOnlyChannels(box, matched, q) : [];
   tv.boxCats = boxGroups(box).map(boxCat);
   SPECIAL_CATS.length = BASE_CATS.length;
@@ -112,11 +124,11 @@ export function syncBox() {
 }
 
 /** Chaîne uniquement présente dans une playlist et illisible ici (navigateur, hors du réseau de la box) : { ok, note }. */
-export function boxStatus(c) {
+export function boxStatus(c: Json) {
   if (!c || !c.boxOnly || !c.box) return { ok: true, note: '' };
   return boxAccess(!!externalKind(), getBoxReach(c.box.list), c.box);
 }
-export const boxLocked = (c) => !boxStatus(c).ok;
+export const boxLocked = (c: Json) => !boxStatus(c).ok;
 const FAV_SNAP_KEY = 'ls_tv_favch';
 const FILTERS_KEY = 'laststream.tvFilters';
 const PAGE_LIMIT = 500; // maximum accepté par le serveur : la liste est classée ici, il faut donc tout le catalogue du pays
@@ -126,7 +138,7 @@ const SPECIAL_CATS = BASE_CATS.slice();
 export const favSnaps = () => store(FAV_SNAP_KEY) || {};
 export { FAV_SNAP_KEY };
 /** Chaîne reconstruite depuis un instantané (favori, dernière chaîne) ; null s'il n'a ni URL, ni source de rechange, ni box. */
-export const snapChannel = (s) => (isPlayableSnapshot(s) ? normChannel(s) : null);
+export const snapChannel = (s: Json) => (isPlayableSnapshot(s) ? normChannel(s) : null);
 
 /** Filtres par défaut : pays de la région choisie, français, chaînes fiables. */
 export const defaultFilters = () => ({ country: getRegion().code, language: langCode3(getVideoLang().lang) || 'fra', source: '', q: '', reliable: true });
@@ -142,40 +154,40 @@ export function initFilters() {
 export const saveFilters = () => store(FILTERS_KEY, tv.filters);
 
 /** Chaîne du catalogue étendu ou de l'ancien format : champs absents tolérés. */
-export function normChannel(c) {
+export function normChannel(c: Json) {
   const cats = Array.isArray(c.categories) ? c.categories : [];
   const low = c.reliability === 'low' || (c.reliability == null && !!c.flaky);
   return Object.assign({}, c, {
     cat: c.cat || (cats[0] && (cats[0].label || cats[0].id)) || '',
     lowRel: low,
     flaky: low,
-    alternatives: Array.isArray(c.alternatives) ? c.alternatives.filter((a) => a && a.url) : [],
+    alternatives: Array.isArray(c.alternatives) ? c.alternatives.filter((a: Json) => a && a.url) : [],
   });
 }
 
 /** Un filtre n'écarte une chaîne que si elle porte le champ concerné (ancien serveur : rien n'est écarté). */
 /** TV jeunesse : seulement les chaînes classées jeunesse ou animation. */
-export const isKidChannel = (c) => (Array.isArray(c.categories) && c.categories.some((k) => /^(kids?|animation|children|jeunesse|enfants?)$/i.test(k.id || k.label || '')))
+export const isKidChannel = (c: Json) => (Array.isArray(c.categories) && c.categories.some((k: Json) => /^(kids?|animation|children|jeunesse|enfants?)$/i.test(k.id || k.label || '')))
   || /jeunesse|enfant|kids|anim|cartoon/i.test(c.cat || '');
-const isKidCat = (k) => /^(kids?|animation|children|jeunesse|enfants?)$/i.test(k.id || k.label || '');
+const isKidCat = (k: Json) => /^(kids?|animation|children|jeunesse|enfants?)$/i.test(k.id || k.label || '');
 
-export function matchesFilters(c, f, cat) {
+export function matchesFilters(c: Json, f: Json, cat?: string) {
   if (isKidProfile() && !isKidChannel(c)) return false;
   if (f.country && c.country && String(c.country).toUpperCase() !== String(f.country).toUpperCase()) return false;
-  if (f.language && Array.isArray(c.languages) && c.languages.length && !c.languages.some((l) => sameLang(l.code, f.language))) return false;
+  if (f.language && Array.isArray(c.languages) && c.languages.length && !c.languages.some((l: Json) => sameLang(l.code, f.language))) return false;
   if (f.source && c.source && c.source !== 'user' && c.source !== 'box' && c.source !== f.source) return false;
   if (f.q && !String(c.name || '').toLowerCase().includes(f.q.toLowerCase())) return false;
   if (f.reliable && c.lowRel) return false;
   if (cat && !SPECIAL_CATS.includes(cat)) {
-    if (Array.isArray(c.categories) && c.categories.length) return c.categories.some((k) => k.id === cat || k.label === cat);
+    if (Array.isArray(c.categories) && c.categories.length) return c.categories.some((k: Json) => k.id === cat || k.label === cat);
     return !c.cat || c.cat === cat;
   }
   return true;
 }
 // Chaîne de playlist : guide local (XMLTV de l'utilisateur, clé = id de la chaîne) sinon identifiant de guide du catalogue.
 // Chaîne du catalogue : guide du serveur, clé = id de la chaîne.
-export const epgKey = (c) => (c.source === 'box' ? (hasLocalGuide(c.id) ? c.id : c.epgId || '') : c.source === 'user' ? c.epgId || '' : c.id);
-export const fmtHM = (sec) => new Date(sec * 1000).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
+export const epgKey = (c: Json): string => (c.source === 'box' ? (hasLocalGuide(c.id) ? c.id : c.epgId || '') : c.source === 'user' ? c.epgId || '' : c.id);
+export const fmtHM = (sec: number) => new Date(sec * 1000).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 
 export function tvWindow() {
   const now = Math.floor(Date.now() / 1000);
@@ -201,21 +213,21 @@ export async function loadTvChannels() {
 }
 
 /** Une page de chaînes (serveur paginé) ou toute la liste (ancien serveur : filtrée ici, découpée à l'affichage). */
-export async function fetchChannels(params, filters, cat) {
-  const q = {};
+export async function fetchChannels(params: Record<string, unknown>, filters: Json, cat: string) {
+  const q: Json = {};
   Object.entries(params).forEach(([k, v]) => { if (v !== '' && v != null) q[k] = v; });
   // Page web : les chaînes qui exigent le relais HLS (absent sur Workers) sont filtrées côté serveur ; mpv et libVLC les gardent.
   if (!externalKind()) q.direct = 1;
-  let res;
+  let res: Json;
   try {
     res = await tvChannels(q);
   } catch (e) {
     // Filtre de langue refusé par le serveur : on le retire (il reste appliqué ici, chaîne par chaîne).
-    if (!(q.language && e && e.status === 400)) throw e;
+    if (!(q.language && e && (e as Json).status === 400)) throw e;
     delete q.language;
     res = await tvChannels(q);
   }
-  const raw = Array.isArray(res) ? res : (res && (res.channels || res.items)) || [];
+  const raw: Json[] = Array.isArray(res) ? res : (res && (res.channels || res.items)) || [];
   const limit = Number(params.limit) || PAGE_LIMIT;
   const all = raw.map(normChannel);
   all.forEach((c) => tv.byId.set(c.id, c));
@@ -227,12 +239,12 @@ export async function fetchChannels(params, filters, cat) {
   return { channels, hasMore, total, legacy };
 }
 
-function serverParams(page) {
+function serverParams(page: number) {
   const f = initFilters();
   return { country: f.country, language: langCode3(f.language), source: f.source, q: f.q, page, limit: PAGE_LIMIT, category: SPECIAL_CATS.includes(tv.cat) ? '' : tv.cat };
 }
 
-export async function loadChannelsPage(reset) {
+export async function loadChannelsPage(reset: boolean) {
   if (reset) { tv.page = 0; tv.pageList = []; tv.hasMore = false; tv.total = null; }
   if (SPECIAL_CATS.includes(tv.cat) && tv.cat !== 'Toutes') return;
   if (tv.fetching) return;
@@ -249,21 +261,21 @@ export async function loadChannelsPage(reset) {
   }
 }
 
-function normFacet(x, labelOf) {
+function normFacet(x: Json, labelOf: (id: string) => string) {
   if (!x) return [];
   const arr = Array.isArray(x)
-    ? x.map((e) => ({ id: String(e.id != null ? e.id : e.code != null ? e.code : e.value != null ? e.value : ''), label: e.label || e.name || '', count: Number(e.count != null ? e.count : e.n) || 0 }))
-    : Object.entries(x).map(([k, v]) => (typeof v === 'number' ? { id: k, label: '', count: v } : { id: k, label: (v && (v.label || v.name)) || '', count: Number(v && v.count) || 0 }));
+    ? x.map((e: Json) => ({ id: String(e.id != null ? e.id : e.code != null ? e.code : e.value != null ? e.value : ''), label: e.label || e.name || '', count: Number(e.count != null ? e.count : e.n) || 0 }))
+    : Object.entries(x as Record<string, Json>).map(([k, v]) => (typeof v === 'number' ? { id: k, label: '', count: v } : { id: k, label: (v && (v.label || v.name)) || '', count: Number(v && v.count) || 0 }));
   return arr.filter((e) => e.id).map((e) => Object.assign(e, { label: e.label || labelOf(e.id) })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, intlLocale()));
 }
 
-export function normFacets(raw) {
+export function normFacets(raw: Json) {
   if (!raw || typeof raw !== 'object') return null;
   const f = {
-    countries: normFacet(raw.countries || raw.country, (id) => names('region', id.toUpperCase())),
-    languages: normFacet(raw.languages || raw.language, (id) => names('language', id)),
-    categories: normFacet(raw.categories || raw.category, (id) => id),
-    sources: normFacet(raw.sources || raw.source, (id) => id),
+    countries: normFacet(raw.countries || raw.country, (id: string) => names('region', id.toUpperCase())),
+    languages: normFacet(raw.languages || raw.language, (id: string) => names('language', id)),
+    categories: normFacet(raw.categories || raw.category, (id: string) => id),
+    sources: normFacet(raw.sources || raw.source, (id: string) => id),
   };
   return f.countries.length || f.languages.length || f.categories.length || f.sources.length ? f : null;
 }
@@ -274,9 +286,9 @@ export async function loadFacets() {
   tv.catFacets = normFacets(await tvFacets({ country: f.country, language: langCode3(f.language) })) || tv.facets;
 }
 
-export async function ensureEpg(chs) {
+export async function ensureEpg(chs: Json[]) {
   const w0 = tvWindow();
-  const wanted = Array.from(new Set(chs.map(epgKey).filter(Boolean)));
+  const wanted: string[] = Array.from(new Set(chs.map(epgKey).filter(Boolean)));
   const all = wanted.filter((k) => !tv.epgReq.has(k));
   all.forEach((k) => tv.epgReq.add(k));
   // Guide XMLTV de l'utilisateur : lu sur l'appareil, jamais demandé au serveur.
@@ -285,13 +297,13 @@ export async function ensureEpg(chs) {
     tv.epg.set(k, localProgs(k, w0, w0 + EPG_H * 3600));
     return false;
   });
-  const jobs = [];
+  const jobs: Promise<unknown>[] = [];
   for (let i = 0; i < keys.length; i += 40) {
     const part = keys.slice(i, i + 40);
     const job = tvEpg(part, w0, w0 + EPG_H * 3600)
-      .then((list) => {
+      .then((list: Json[]) => {
         part.forEach((k) => { if (!tv.epg.has(k)) tv.epg.set(k, []); });
-        list.forEach((p) => tv.epg.get(p.channelId) && tv.epg.get(p.channelId).push(p));
+        list.forEach((p) => tv.epg.get(p.channelId) && tv.epg.get(p.channelId)!.push(p));
       }).catch(() => { part.forEach((k) => tv.epgReq.delete(k)); })
       .finally(() => { part.forEach((k) => { if (tv.epgPending.get(k) === job) tv.epgPending.delete(k); }); });
     part.forEach((k) => tv.epgPending.set(k, job));
@@ -302,7 +314,7 @@ export async function ensureEpg(chs) {
   await Promise.all(jobs);
 }
 
-export function nowNext(c, now) {
+export function nowNext(c: Json, now: number) {
   const arr = tv.epg.get(epgKey(c)) || [];
   const cur = arr.find((p) => p.start <= now && now < p.stop) || null;
   const next = arr.find((p) => p.start >= (cur ? cur.stop : now)) || null;
@@ -310,8 +322,8 @@ export function nowNext(c, now) {
 }
 
 // Rangée d'accueil « En direct maintenant »
-export const numHTML = (c) => (channelNumber(c) ? '<b class="ch-num" aria-hidden="true">' + channelNumber(c) + '</b> ' : '');
-export function liveTile(c, nn, now) {
+export const numHTML = (c: Json) => (channelNumber(c) ? '<b class="ch-num" aria-hidden="true">' + channelNumber(c) + '</b> ' : '');
+export function liveTile(c: Json, nn: Json, now: number) {
   const pct = Math.max(0, Math.min(100, Math.round(((now - nn.cur.start) / (nn.cur.stop - nn.cur.start)) * 100)));
   return '<button type="button" class="live-tile" data-tvplay="' + esc(c.id) + '" data-tvctx="home" aria-label="' + esc((channelNumber(c) ? tr('Chaîne {c},', { c: channelNumber(c) }) + ' ' : '') + c.name + tr(', en direct : {title}', { title: nn.cur.title }) + (nn.next ? tr(', ensuite : {title}', { title: nn.next.title }) : '')) + '">' +
     '<span class="lt-top">' + logoHTML(c, 'lt-logo') +
@@ -335,7 +347,7 @@ export async function renderLive() {
     const slot = document.getElementById('live-slot');
     if (!slot || !pick.length) return;
     tv.homeList = pick.map((x) => x.c);
-    slot.innerHTML = '<section class="row-section" id="direct" aria-labelledby="h-direct"><h2 class="row-title" id="h-direct">' + tr('En direct maintenant') + ' ' +
+    slot.innerHTML = '<section class="row-section" id="direct" aria-labelledby="h-direct"><h2 class="row-title" id="h-direct">' + tr('En direct maintenant') + ' ' + // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
       '<a class="row-link" href="#/tv-live" data-tvlive>' + tr('Guide TV') + '</a></h2>' + row(pick.map((x) => liveTile(x.c, x.nn, now)).join('')) + '</section>';
   } catch (_) { /* rangée absente */ }
 }
@@ -343,15 +355,15 @@ export async function renderLive() {
 export function tvFilter() {
   const favs = getFavs();
   const cat = tv.cat;
-  let l;
+  let l: Json[];
   if (cat === 'Favoris') {
     const snaps = favSnaps();
-    l = favs.map((id) => tv.byId.get(id) || tv.user.find((c) => c.id === id) || snapChannel(snaps[id])).filter(Boolean);
+    l = favs.map((id: string) => tv.byId.get(id) || tv.user.find((c) => c.id === id) || snapChannel(snaps[id])).filter(Boolean);
   } else if (cat === 'Ma playlist') {
     l = tv.user.slice();
   } else if (cat === 'Ma box' || tv.boxCats.includes(cat)) {
     // Toutes les chaînes des playlists : celles rapprochées du catalogue (une seule fois par chaîne de la box), puis les autres.
-    const seen = new Set();
+    const seen = new Set<string>();
     const merged = Array.from(tv.byId.values()).filter((c) => c.box && !seen.has(c.box.id) && seen.add(c.box.id));
     l = merged.concat(tv.boxOnly).filter((c) => cat === 'Ma box' || (c.boxOnly ? c.cat === cat : false))
       .sort((a, b) => ((a.box.num || 1e9) - (b.box.num || 1e9)));
@@ -364,15 +376,15 @@ export function tvFilter() {
   return l.map((c, i) => ({ c, i })).sort((a, b) => (favs.includes(b.c.id) ? 1 : 0) - (favs.includes(a.c.id) ? 1 : 0) || a.i - b.i).map((x) => x.c);
 }
 
-export function catCount(cat) {
+export function catCount(cat: string) {
   if (cat === 'Favoris') {
     const snaps = favSnaps();
-    return getFavs().filter((id) => tv.byId.get(id) || tv.user.find((c) => c.id === id) || snapChannel(snaps[id])).length;
+    return getFavs().filter((id: string) => tv.byId.get(id) || tv.user.find((c) => c.id === id) || snapChannel(snaps[id])).length;
   }
   if (cat === 'Ma playlist') return tv.user.length;
   if (cat === 'Ma box') return activeBoxChannels().length;
   if (tv.boxCats.includes(cat)) return tv.boxOnly.filter((c) => c.cat === cat).length;
-  const fx = tv.catFacets && tv.catFacets.categories.find((k) => k.id === cat || k.label === cat);
+  const fx = tv.catFacets && tv.catFacets.categories.find((k: Json) => k.id === cat || k.label === cat);
   if (fx) return fx.count;
   if (cat === 'Toutes') return tv.total != null ? tv.total : '';
   return tv.catFacets ? '' : tv.pageList.filter((c) => c.cat === cat).length;
@@ -380,7 +392,7 @@ export function catCount(cat) {
 
 export function catsHTML() {
   const kid = isKidProfile();
-  const server = tv.catFacets && tv.catFacets.categories.length ? tv.catFacets.categories.filter((k) => !kid || isKidCat(k)).map((k) => ({ id: k.id, label: k.label })) : null;
+  const server = tv.catFacets && tv.catFacets.categories.length ? tv.catFacets.categories.filter((k: Json) => !kid || isKidCat(k)).map((k: Json) => ({ id: k.id, label: k.label })) : null;
   // i18n: N_ (TV_CATS) : les catégories restent des identifiants français, traduits à l'affichage.
   const list = ['Toutes', 'Favoris'].map((c) => ({ id: c, label: tr(c) }))
     .concat(server || TV_CATS.filter((c) => !SPECIAL_CATS.includes(c) && (!kid || /jeunesse/i.test(c))).map((c) => ({ id: c, label: c === 'FAST' ? c : tr(c) })))
@@ -393,18 +405,18 @@ export function catsHTML() {
   }).join('');
 }
 
-const optHTML = (list, cur, allLabel, same) => '<option value="">' + esc(allLabel) + '</option>' + list.map((o) =>
-  '<option value="' + esc(o.id) + '"' + ((same || ((a, b) => a.toLowerCase() === b.toLowerCase()))(o.id, String(cur || '')) ? ' selected' : '') + '>' + esc(o.label) + (o.count ? ' (' + o.count + ')' : '') + '</option>').join('');
+const optHTML = (list: Json[], cur: string, allLabel: string, same?: (a: string, b: string) => boolean) => '<option value="">' + esc(allLabel) + '</option>' + list.map((o) =>
+  '<option value="' + esc(o.id) + '"' + ((same || ((a: string, b: string) => a.toLowerCase() === b.toLowerCase()))(o.id, String(cur || '')) ? ' selected' : '') + '>' + esc(o.label) + (o.count ? ' (' + o.count + ')' : '') + '</option>').join('');
 
 /** Barre de filtres : pays, langue, catégorie, source, recherche et « Fiable ». */
 export function filtersHTML() {
   const f = initFilters();
   const fx = tv.facets;
-  const withCur = (list, cur, label, same) => {
-    const eq = same || ((a, b) => a.toLowerCase() === b.toLowerCase());
+  const withCur = (list: Json[], cur: string, label: string, same?: (a: string, b: string) => boolean) => {
+    const eq = same || ((a: string, b: string) => a.toLowerCase() === b.toLowerCase());
     return cur && !list.some((o) => eq(o.id, cur)) ? [{ id: cur, label, count: 0 }].concat(list) : list;
   };
-  const countries = fx ? fx.countries.map((o) => Object.assign({}, o, { label: o.label + ' · ' + o.id.toUpperCase() })) : [];
+  const countries = fx ? fx.countries.map((o: Json) => Object.assign({}, o, { label: o.label + ' · ' + o.id.toUpperCase() })) : [];
   const cList = withCur(countries, f.country, names('region', f.country) + ' · ' + f.country);
   const lList = withCur(fx ? fx.languages : [], f.language, names('language', f.language), sameLang);
   const catList = (tv.catFacets && tv.catFacets.categories) || [];
@@ -421,7 +433,7 @@ export function filtersHTML() {
 export function settingsHTML() {
   const cfg = store('laststream.tvPlaylist') || { type: 'm3u' };
   const x = cfg.type === 'xtream';
-  const v = (k) => esc(cfg[k] || '');
+  const v = (k: string) => esc(cfg[k] || '');
   return '<form id="tv-form" class="tv-form" autocomplete="off"><h2 class="f-sub">' + tr('Ma playlist') + '</h2>' +
     '<div class="tv-radios" role="radiogroup" aria-label="' + tr('Type de playlist') + '"><label><input type="radio" name="ttype" value="m3u"' + (x ? '' : ' checked') + '> ' + tr('Lien M3U') + '</label>' +
     '<label><input type="radio" name="ttype" value="xtream"' + (x ? ' checked' : '') + '> ' + tr('Xtream Codes') + '</label></div>' +
@@ -461,14 +473,14 @@ export function epgShell() {
 }
 
 /** Chaîne en échec pendant cette session : grisée dans la liste (ses lignes déjà affichées sont mises à jour aussi). Redevient normale dès qu'elle repart. */
-export function setChannelDown(id, down) {
+export function setChannelDown(id: string, down: boolean) {
   if (!id) return;
   if (down) tv.failed.add(id); else tv.failed.delete(id);
   const row = detailEl.querySelector('.epg-row[data-chid="' + String(id).replace(/"/g, '\\"') + '"]');
   if (row) row.classList.toggle('is-down', !!down);
 }
 
-export function epgRowHTML(c) {
+export function epgRowHTML(c: Json) {
   const fav = getFavs().includes(c.id);
   return '<div class="epg-row' + (tv.failed.has(c.id) ? ' is-down' : '') + (boxLocked(c) ? ' is-box-off' : '') + '" data-nav data-chid="' + esc(c.id) + '"><div class="epg-chcol">' +
     '<button type="button" class="epg-ch" data-tvplay="' + esc(c.id) + '" data-tvctx="page" aria-label="' + tr('Regarder {name}', { name: esc(c.name) }) + '">' +
@@ -478,7 +490,7 @@ export function epgRowHTML(c) {
     '<div class="epg-line" style="width:' + EPG_H * 60 * PX_MIN + 'px"><span class="epg-load">' + tr('Chargement…') + '</span></div></div>';
 }
 
-export function fillEpgRow(c) {
+export function fillEpgRow(c: Json) {
   const line = detailEl.querySelector('.epg-row[data-chid="' + c.id.replace(/"/g, '\\"') + '"] .epg-line');
   if (!line) return;
   const w0 = tv.w0;
@@ -494,7 +506,7 @@ export function fillEpgRow(c) {
     return '<button type="button" class="epg-cell' + (isNow ? ' is-now' : '') + '"' + cellFlags(p.stop, width, now) + ' style="left:' + left + 'px;width:' + width + 'px" data-tvprog="' + esc(c.id) + '|' + p.start +
       '" aria-label="' + esc(p.title + ', ' + fmtHM(p.start) + ' à ' + fmtHM(p.stop) + (isNow ? tr(', en cours') : '')) + '"><span class="ec-t">' + esc(p.title) + '</span><span class="ec-h">' + fmtHM(p.start) + '</span></button>';
   });
-  line.innerHTML = cells.length ? cells.join('') :
+  line.innerHTML = cells.length ? cells.join('') : // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
     '<button type="button" class="epg-cell epg-none" style="left:0;width:' + (EPG_H * 60 * PX_MIN - 3) + 'px" data-tvplay="' + esc(c.id) + '" data-tvctx="page"><span class="ec-t">' +
     tr('Programme indisponible') + '</span><span class="ec-h">' + tr('Regarder en direct') + '</span></button>';
 }
@@ -508,10 +520,10 @@ export function renderEpgGrid() {
     epg.innerHTML = '<p class="row-msg">' + (tv.cat === 'Favoris' ? tr('Aucun favori pour le moment : clique sur l’étoile d’une chaîne.') : tv.cat === 'Ma playlist' ? tr('Aucune chaîne : ajoute une playlist avec le bouton « Ma playlist ».') : tr('Aucune chaîne pour ces filtres : élargis le pays, la langue ou la recherche.')) + '</p>';
     return;
   }
-  epg.innerHTML = epgShell();
+  epg.innerHTML = epgShell(); // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
   const token = state.token;
   infiniteList({
-    host: epg.querySelector('#epg-rows'),
+    host: epg.querySelector<HTMLElement>('#epg-rows')!,
     anchor: epg.querySelector('.epg-scroll'),
     skeleton: '<div class="epg-row epg-sk" aria-hidden="true"><div class="sk sk-line"></div></div>',
     skeletons: 3,
@@ -533,7 +545,7 @@ export function renderEpgGrid() {
 
 export function refreshCats() {
   const nav = detailEl.querySelector('#tv-cats');
-  if (nav) nav.innerHTML = catsHTML();
+  if (nav) nav.innerHTML = catsHTML(); // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
 }
 
 /** Guide TV (#/tv-live) ; `fav` : #/tele/chaines (lien « Gérer » des favoris), le guide ouvert sur les favoris. */
@@ -543,23 +555,23 @@ export async function showTvLive({ fav = false } = {}) {
   state.kind = 'tvlive';
   if (fav) tv.cat = 'Favoris';
   document.title = tr('TV en direct · Laststream');
-  detailEl.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>';
+  detailEl.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
   try {
     initFilters();
     await Promise.all([loadChannelsPage(true), loadFacets().catch(() => {}), loadUserPlaylist()]);
     refreshAll(); // playlists de l'utilisateur : test de la box, actualisation du jour (évènement BOX_CHANGED ensuite)
   } catch (_) {
-    if (token === state.token) detailEl.innerHTML = svcError(tr('La TV en direct n’a pas pu être chargée.'));
+    if (token === state.token) detailEl.innerHTML = svcError(tr('La TV en direct n’a pas pu être chargée.')); // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
     return;
   }
   if (token !== state.token) return;
-  detailEl.innerHTML = tvPageHTML();
+  detailEl.innerHTML = tvPageHTML(); // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
   const h1 = detailEl.querySelector('#tv-title');
-  if (h1) h1.focus({ preventScroll: true });
+  if (h1) (h1 as HTMLElement).focus({ preventScroll: true });
   renderEpgGrid();
 }
 
-export function showProg(chId, start) {
+export function showProg(chId: Json, start?: string | number) {
   const c = allChannels().find((x) => x.id === chId);
   if (!c) return;
   const p = (tv.epg.get(epgKey(c)) || []).find((x) => x.start === Number(start));
@@ -569,18 +581,18 @@ export function showProg(chId, start) {
   const cell = detailEl.querySelector('[data-tvprog="' + chId.replace(/"/g, '\\"') + '|' + start + '"]');
   if (cell) cell.classList.add('is-sel');
   const now = Math.floor(Date.now() / 1000);
-  box.innerHTML = (p.icon ? '<img class="tvd-img" src="' + esc(p.icon) + '" alt="" loading="lazy">' : '') +
+  box.innerHTML = (p.icon ? '<img class="tvd-img" src="' + esc(p.icon) + '" alt="" loading="lazy">' : '') + // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
     '<div class="tvd-t"><p class="tvd-ch">' + esc(c.name) + '</p><h2 class="tvd-title">' + esc(p.title) + '</h2>' +
     '<p class="tvd-time">' + tr('{start} – {stop} · {v} min', { start: fmtHM(p.start), stop: fmtHM(p.stop), v: Math.round((p.stop - p.start) / 60) }) + (p.start <= now && now < p.stop ? ' ' + tr('· <strong>En cours</strong>') : '') + (p.category ? ' · ' + esc(p.category) : '') + '</p>' +
     (p.desc ? '<p class="tvd-desc">' + esc(p.desc) + '</p>' : '') +
     '<button type="button" class="btn btn-primary" data-tvplay="' + esc(c.id) + '" data-tvctx="page">' + ICON.play + '<span>' + tr('Regarder') + '</span></button></div>';
 }
 
-export async function tvTest(save) {
-  const form = detailEl.querySelector('#tv-form');
+export async function tvTest(save?: boolean) {
+  const form = detailEl.querySelector<HTMLFormElement>('#tv-form');
   const msg = detailEl.querySelector('#tv-form-msg');
   if (!form || !msg) return;
-  const f = form.elements;
+  const f = form.elements as Json;
   const type = f.ttype.value;
   const cfg = type === 'xtream'
     ? { type, server: f.server.value.trim(), username: f.username.value.trim(), password: f.password.value }
@@ -601,15 +613,15 @@ export async function tvTest(save) {
 }
 
 /** Choix d'une catégorie (navigation latérale ou liste déroulante) : nouvelle requête au serveur. */
-export async function setCategory(cat) {
+export async function setCategory(cat?: string) {
   tv.cat = cat || 'Toutes';
   await reloadList();
-  const nb = detailEl.querySelector('[data-tvcat="' + tv.cat.replace(/"/g, '\\"') + '"]');
+  const nb = detailEl.querySelector<HTMLElement>('[data-tvcat="' + tv.cat.replace(/"/g, '\\"') + '"]');
   if (nb) nb.focus({ preventScroll: true });
 }
 
 /** Ajoute ou retire une chaîne des favoris ; garde un instantané pour l'afficher hors du filtre courant. */
-export function toggleFav(id) {
+export function toggleFav(id: Json) {
   const { list, on } = toggleId(getFavs(), id);
   const snaps = favSnaps();
   if (on) {
@@ -635,7 +647,7 @@ export async function reloadList() {
   renderEpgGrid();
 }
 
-function applyFilterField(t) {
+function applyFilterField(t: HTMLInputElement) {
   const f = initFilters();
   if (t.name === 'category') { setCategory(t.value); return; }
   if (t.name === 'reliable') f.reliable = t.checked;
@@ -648,17 +660,17 @@ function applyFilterField(t) {
 }
 
 detailEl.addEventListener('change', (e) => {
-  const t = e.target;
+  const t = e.target as HTMLInputElement;
   if (t instanceof HTMLElement && t.closest('#tv-filters') && t.name && t.name !== 'q') applyFilterField(t);
 });
 detailEl.addEventListener('input', (e) => {
   const t = e.target;
   if (!(t instanceof HTMLInputElement) || t.name !== 'q' || !t.closest('#tv-filters')) return;
   clearTimeout(tv.qTimer);
-  tv.qTimer = setTimeout(() => applyFilterField(t), 300);
+  tv.qTimer = window.setTimeout(() => applyFilterField(t), 300);
 });
 detailEl.addEventListener('submit', (e) => {
-  if (e.target && e.target.id === 'tv-filters') e.preventDefault();
+  if (e.target && (e.target as Element).id === 'tv-filters') e.preventDefault();
 });
 watchGuideFocus(detailEl, showProg);
 

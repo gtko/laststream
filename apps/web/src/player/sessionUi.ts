@@ -130,8 +130,11 @@ export function ensureUI() {
 
 // ---------- Mini-lecteur ----------
 
-/** Réduction possible : une source est en lecture, moteur web ou mpv (le lecteur natif Android a son image dans l'image système). */
-export const canMinimize = () => !!S.P && !!S.P.view && !!S.P.engine && !(S.shell && S.shellPip);
+/**
+ * Réduction possible : une source est en lecture, moteur web ou mpv (le lecteur natif Android a son image dans l'image système).
+ * Jamais en mode TV : la vignette flottante ne se pilote pas à la télécommande ; Retour ferme le lecteur.
+ */
+export const canMinimize = () => !!S.P && !!S.P.view && !!S.P.engine && !(S.shell && S.shellPip) && !isTvDevice();
 
 export function minimizePlayer() {
   if (!canMinimize()) return false;
@@ -153,7 +156,7 @@ export const isPlayerFull = () => !!(S.P && S.P.view && !miniState.mini);
 
 /**
  * Retour (flèche, Échap, retour du navigateur ou du téléphone) : une lecture en cours se réduit en miniature, sans clic
- * préalable sur « Réduire » ; en pause, terminée, sans source ou réglage désactivé, le lecteur se ferme.
+ * préalable sur « Réduire » ; en pause, terminée, sans source, réglage désactivé ou en mode TV, le lecteur se ferme.
  */
 export function leavePlayer() {
   if (!S.P) return;
