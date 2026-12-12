@@ -28,9 +28,12 @@ function followMeta(key: string, btn: HTMLElement | null) {
 /** Bouton « Suivre » : rond (icône) ou avec libellé selon la classe. */
 export function followBtn(key: string, cls: string, extra?: string, offLabel?: string) {
   const on = userStore.isFollowing(key);
+  const labelled = /(^|\s)btn(\s|$)/.test(cls);
+  // Info-bulle pour l'icône seule : posée sur un bouton à libellé, elle cachait « Suivre » / « Suivi ».
+  const tip = labelled ? '' : ' data-tip="' + (on ? tr('Suivi') : tr('Suivre')) + '"';
   return '<button type="button" class="' + cls + (on ? ' is-on' : '') + '" data-follow="' + key + '" aria-pressed="' + on + '"' + (extra || '') +
-    (offLabel ? ' data-off-label="' + esc(offLabel) + '"' : '') + ' data-tip="' + (on ? tr('Suivi') : tr('Suivre')) + '" aria-label="' + (on ? tr('Suivi (ne plus suivre)') : tr('Suivre')) + '">' + (on ? ICON.bellOn : ICON.bell) +
-    (/(^|\s)btn(\s|$)/.test(cls) ? '<span class="f-follow-label">' + (on ? tr('Suivi') : offLabel || tr('Suivre')) + '</span>' : '') + '</button>';
+    (offLabel ? ' data-off-label="' + esc(offLabel) + '"' : '') + tip + ' aria-label="' + (on ? tr('Suivi (ne plus suivre)') : tr('Suivre')) + '">' + (on ? ICON.bellOn : ICON.bell) +
+    (labelled ? '<span class="f-follow-label">' + (on ? tr('Suivi') : offLabel || tr('Suivre')) + '</span>' : '') + '</button>';
 }
 
 function refreshFollowUI() {
@@ -38,7 +41,7 @@ function refreshFollowUI() {
     const on = userStore.isFollowing(b.dataset.follow as string);
     b.setAttribute('aria-pressed', String(on));
     b.classList.toggle('is-on', on);
-    b.dataset.tip = on ? tr('Suivi') : tr('Suivre');
+    if (b.dataset.tip) b.dataset.tip = on ? tr('Suivi') : tr('Suivre');
     b.setAttribute('aria-label', on ? tr('Suivi (ne plus suivre)') : tr('Suivre'));
     const off = b.dataset.offLabel;
     const label = b.classList.contains('btn') || off ? '<span class="f-follow-label">' + (on ? tr('Suivi') : off || tr('Suivre')) + '</span>' : '';

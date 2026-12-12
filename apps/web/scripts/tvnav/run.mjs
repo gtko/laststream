@@ -128,17 +128,24 @@ function below(y) {
 /** Même élément : même description et même place dans la page (deux interrupteurs sans texte se ressemblent). */
 const same = (a, b) => a.none === b.none && a.id === b.id && a.x === b.x && a.y === b.y;
 
-async function walk(page, key, rule) {
+async function walk(page, key, rule, through = []) {
   const issues = [];
   const path = [];
+  const hit = new Set();
+  const mark = async () => { for (const sel of through) if (await page.evaluate((q) => document.activeElement?.matches(q) ?? false, sel)) hit.add(sel); };
+  await mark(); // point de départ compris
   let prev = await page.evaluate(probe);
   let still = 0;
   for (let i = 0; i < MAX_STEPS; i++) {
     await page.keyboard.press(key);
     const vertical = key === 'ArrowDown' || key === 'ArrowUp';
+    // Haut / bas toujours pris par l'appli : sinon la WebView d'Android TV déplace (ou bloque) le focus elle-même.
+    const loose = vertical && !prev.none && await page.evaluate(() => window.__tvArrowFree === true);
+    if (loose) issues.push(`${key} n°${i + 1} : flèche laissée au navigateur sur ${prev.id} (bloquée sur Android TV)`);
     const drift = vertical && !prev.none && !prev.pinned ? await page.evaluate(driftOf, prev.cx) : null;
     await page.waitForTimeout(SETTLE_MS);
     const cur = await page.evaluate(probe);
+    await mark();
     // Anneau de l'élément choisi entier (jamais rogné par une rangée ou un panneau), une fois le glissement fini.
     for (const msg of await page.evaluate(focusRingIssues, { active: true })) if (msg.startsWith('anneau')) issues.push(`${key} n°${i + 1} : ${msg}`);
     path.push(cur.none ? '(rien)' : cur.id + ' @' + cur.y);
@@ -151,6 +158,7 @@ async function walk(page, key, rule) {
     prev = cur;
     if (still >= 2) break;
   }
+  for (const sel of through) if (!hit.has(sel)) issues.push(`${key} ne passe jamais par ${sel}`);
   return { issues, path, last: prev };
 }
 
@@ -200,17 +208,22 @@ try {
     // Écrans ouverts depuis un autre (ex. « Modifier le profil ») : clics successifs, puis attente du sélecteur final.
     for (const c of s.clicks ?? []) { await page.locator(c).first().click(); await page.waitForTimeout(SETTLE_MS * 2); }
     if (s.readyAfter) await page.locator(s.readyAfter).first().waitFor({ state: 'visible', timeout: 15_000 });
-    await page.evaluate((skip) => { window.__tvSkip = skip; }, REMOTE_SKIP);
+    await page.evaluate((skip) => {
+      window.__tvSkip = skip;
+      // Posé après ceux de l'appli : dit si la dernière flèche haut / bas a été prise (preventDefault).
+      addEventListener('keydown', (e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') window.__tvArrowFree = !e.defaultPrevented; });
+    }, REMOTE_SKIP);
     const issues = [...errors.map((e) => 'erreur JS : ' + e)];
     // À l'ouverture, le focus est sur un élément de l'écran, jamais sur le titre de la page (focalisé par la vue).
     const onTitle = await page.evaluate(() => { const a = document.activeElement; return a && a.matches('h1, h2, h3, [role="heading"]') ? a.textContent.trim().slice(0, 40) : ''; });
     if (onTitle) issues.push(`focus laissé sur le titre de la page à l'ouverture : « ${onTitle} »`);
     for (const k of s.start ?? []) { await page.keyboard.press(k); await page.waitForTimeout(SETTLE_MS); }
-    const down = await walk(page, 'ArrowDown', downRule);
+    // `through` : éléments que Bas doit traverser (ex. la note en étoiles, d'où il faut pouvoir ressortir).
+    const down = await walk(page, 'ArrowDown', downRule, s.through);
     issues.push(...down.issues);
     const left = await page.evaluate(below, down.last.none ? -1 : down.last.y);
     if (left.length) issues.push(`Bas bloqué sur ${down.last.id} alors qu'il reste ${left.length} élément(s) plus bas : ${left.slice(0, 4).join(' | ')}`);
-    const up = await walk(page, 'ArrowUp', upRule);
+    const up = await walk(page, 'ArrowUp', upRule, s.through);
     issues.push(...up.issues);
     for (const r of s.rows ?? []) {
       const ok = await page.evaluate((sel) => { const el = document.querySelector(sel); if (!(el instanceof HTMLElement)) return false; el.focus(); return true; }, r);

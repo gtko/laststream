@@ -188,6 +188,28 @@ describe('flèches en mode TV', () => {
     expect(n.defaultPrevented).toBe(true);
   });
 
+  it('curseur horizontal (note en étoiles) : gauche / droite lui restent, haut / bas en sortent', () => {
+    document.documentElement.dataset.device = 'tv';
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const above = at(document.body, 0, 100);
+    const stars = at(document.body, 0, 300);
+    stars.setAttribute('role', 'slider');
+    const below = at(document.body, 0, 500);
+    const press = (key: string) => {
+      const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      stars.focus();
+      Object.defineProperty(e, 'target', { value: stars });
+      onTvArrow(e);
+      return e.defaultPrevented;
+    };
+    expect(press('ArrowRight')).toBe(false); // la note change, la navigation ne touche à rien
+    expect(document.activeElement).toBe(stars);
+    expect(press('ArrowDown')).toBe(true);
+    expect(document.activeElement).toBe(below);
+    expect(press('ArrowUp')).toBe(true);
+    expect(document.activeElement).toBe(above);
+  });
+
   it('fenêtre plein écran ouverte (éditeur de profil) : la télécommande reste dedans', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     const behind = at(document.body, 0, 300);

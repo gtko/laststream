@@ -21,7 +21,9 @@ const isTv = (): boolean => document.documentElement.dataset.device === 'tv';
 /** Champ où les flèches servent au texte ou au choix (gauche / droite dans un champ, toutes dans une liste). */
 function keepsArrows(t: EventTarget | null, dir: Dir): boolean {
   if (!(t instanceof Element)) return false;
-  if (t.matches('select, textarea, [contenteditable="true"], [role="slider"], input[type="range"]')) return true;
+  if (t.matches('select, textarea, [contenteditable="true"]')) return true;
+  // Curseur horizontal (note en étoiles, volume) : ← → règlent la valeur, haut / bas en sortent.
+  if (t.matches('[role="slider"]:not([aria-orientation="vertical"]), input[type="range"]')) return dir === 'left' || dir === 'right';
   if (!(t instanceof HTMLInputElement) || (dir !== 'left' && dir !== 'right')) return false;
   // Champ de texte : ← → déplacent le curseur, sauf au bord du texte, où ils passent au voisin (case de code PIN, champ
   // vide, fin du nom) — sinon la télécommande restait coincée dans le champ.
