@@ -21,8 +21,7 @@
   "cross-package-relative-imports": [],
   "css-scroller-without-ring-room": [
     "apps/web/src/styles/admin.css: .adm-table-wrap",
-    "apps/web/src/styles/forum.css: .fm-pre",
-    "apps/web/src/styles/hidden.css: .hid-pills"
+    "apps/web/src/styles/forum.css: .fm-pre"
   ],
   "debrid-legacy": [],
   "disabled-tests": {},
