@@ -4,7 +4,7 @@ import { getParty, listParties, type PartyListItem, type PartyRoom } from '../da
 import { socialErrorText } from '../data/socialText';
 import { userStore } from '../data/userStore';
 import { canJoinRoom, partyBridge } from '../party/bridge';
-import { openLogin } from './auth-ui.js';
+import { openLogin } from './auth-ui';
 import { IMG } from './constants';
 import { detailEl, toast } from './dom';
 import { teardownFiche } from './fiche';

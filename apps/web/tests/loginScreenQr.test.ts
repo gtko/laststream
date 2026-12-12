@@ -11,7 +11,7 @@ vi.mock('../src/ui/qrLogin', () => qr);
 const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const $ = (sel: string) => document.querySelector('#auth ' + sel) as HTMLElement | null;
 
-let ui: typeof import('../src/ui/auth-ui.js');
+let ui: typeof import('../src/ui/auth-ui');
 
 beforeAll(async () => {
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'x' }));
@@ -21,7 +21,7 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'not_found' }), { status: 404 })));
   const { auth } = await import('../src/data/auth');
   auth.status = 'needs-login';
-  ui = await import('../src/ui/auth-ui.js');
+  ui = await import('../src/ui/auth-ui');
 });
 
 describe('connexion avec un téléphone', () => {

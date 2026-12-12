@@ -17,14 +17,14 @@ import { detectPlatform, isExternalChoice, playerOptions } from '../player/exter
 import { getLangPrefs, setLangPrefs } from '../data/langPrefs';
 import { langRulesChange, langRulesClick, langRulesToggle } from './settings-langrules';
 import { auth, canAdmin, isKidProfile, isMainProfile, isProfileLocked, isServerMode, parentalCodeMissing, pushConfig, pushPrefs, saveProfile, signOut } from '../data/auth';
-import { errorText, openLogin, openPicker } from './auth-ui.js';
+import { errorText, openLogin, openPicker } from './auth-ui';
 import { creditsLinkHTML } from './credits';
 import { homePanelHTML } from './homeprefs';
 import { tvPanelHTML } from './settingsTv';
 import { appearancePanel } from './settings-appearance';
 import { invitesCard, refreshInvites } from './invites.js';
-import { migrationCard } from './migration.js';
-import { householdInvitesCard, refreshHouseholdInvites, resetHouseholdList } from './household.js';
+import { migrationCard } from './migration';
+import { householdInvitesCard, refreshHouseholdInvites, resetHouseholdList } from './household';
 import { CATEGORIES, card, fieldRow, flip, isOn, moreHTML, navHTML, panelHTML, rowHTML, setSeg } from './settings-ui';
 import { backToMenu, goCategory, openedMore, reopenMore, showMenu, toggleMore, view } from './settingsPage';
 import { audioPanel, capStatus, devicePanel, ENGINE_CHOICES, msgP, playbackPanel, preferredCardHTML, sensitiveCard, showPreferredPlayer, startDesc } from './settingsPanels';

@@ -219,7 +219,7 @@ describe('éditeur de profil : sélecteur d’avatars (dans le studio)', () => {
 
   async function openEditor() {
     const a = await import('../src/data/auth');
-    const ui = await import('../src/ui/auth-ui.js');
+    const ui = await import('../src/ui/auth-ui');
     a.auth.profiles = [profile('gtko', { isMainProfile: true })];
     a.auth.profile = a.auth.profiles[0]!;
     a.auth.status = 'ready';
