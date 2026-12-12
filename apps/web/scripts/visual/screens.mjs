@@ -26,9 +26,29 @@ const SETTINGS = ['playback', 'audio', 'appearance', 'home', 'family', 'sources'
  * @property {string[]} [viewports] formats (tous par défaut)
  * @property {string} [profile] profil de démo (alex par défaut)
  * @property {string} [shot] sélecteur de l'élément capturé (sinon la fenêtre)
+ * @property {Record<string, string>} [storage] entrées localStorage posées avant le chargement
  * @property {Array<{click?: string, optional?: boolean, expandAll?: string, hash?: string, wait?: string, key?: string}>} [steps]
  *   actions avant la capture
  */
+
+/** Filtres d'accueil du profil de démo avec des titres masqués (catalogue factice, apps/site/guides-capture/mock-catalog.mjs). */
+const HIDDEN_SEED = JSON.stringify({
+  genres: [], completed: [],
+  hidden: [
+    ['movie', 1019, "La Maison des brumes", 'horreur'],
+    ['tv', 2002, "Station Orion", 'scifi'],
+    ['movie', 1020, "Le Silence du marché", 'noir'],
+    ['tv', 2004, "Les Ombres de Brume", 'horreur'],
+    ['movie', 1015, "Pépite et le dragon", 'fantasy'],
+    ['tv', 2006, "Le Ranch des Sept Vents", 'western'],
+    ['movie', 1013, "Le Bâtisseur d’étoiles", 'anime'],
+    ['tv', 2005, "Ruelles de Lyon", 'noir'],
+    ['movie', 1010, "Kiko et le dragon de papier", 'anime'],
+    ['tv', 2001, "La Côte des Murmures", 'ocean'],
+    ['movie', 1014, "Lou et la baleine bleue", 'ocean'],
+    ['movie', 1099, "Un titre sans affiche", ''],
+  ].map(([type, id, title, theme], n) => ({ key: `${type}:${id}`, title, poster: theme ? `/${theme}-${id}.jpg` : '', addedAt: 1765400000000 - n * 3600000 })),
+});
 
 /** @type {Screen[]} */
 export const SCREENS = [
@@ -52,10 +72,13 @@ export const SCREENS = [
   { id: 'scenes-cultes', hash: '#/scenes', route: 'scenes', ready: '#detail h1', viewports: ['desktop', 'mobile'] },
   { id: 'connecter-appareil', hash: '#/appareil', route: 'device', ready: '#detail h1', viewports: ['desktop', 'mobile'] },
   { id: 'telechargements', hash: '#/downloads', route: 'downloads', ready: '#detail h1', viewports: ['desktop'] },
+  // Titres masqués : 12 titres du catalogue factice posés dans les filtres d'accueil du profil, l'un sans affiche.
+  { id: 'masques', hash: '#/hidden', route: 'hidden', ready: '#hid-grid .hid-tile', storage: { 'laststream.homeFilters.demo-alex': HIDDEN_SEED } },
+  { id: 'masques-vide', hash: '#/hidden', route: 'hidden', ready: '#hid-grid .hid-empty', viewports: ['desktop'] },
   { id: 'fonctions', hash: '#/fonctions', route: 'features', ready: '#detail .feat-card', viewports: ['desktop', 'mobile'] },
   // Autres pages, au format bureau seulement (temps de CI) : la mise en page commune est déjà couverte sur mobile et TV.
   ...[
-    ['collections', '#/collections', 'collections'], ['masques', '#/hidden', 'hidden'], ['statistiques', '#/stats', 'stats'],
+    ['collections', '#/collections', 'collections'], ['statistiques', '#/stats', 'stats'],
     ['gout', '#/gout', 'taste'], ['mots', '#/mots', 'words'], ['retrospective', '#/retro', 'retro'],
     ['emissions', '#/emissions', 'shows'], ['ensemble', '#/ensemble', 'ensemble'],
   ].map(([id, hash, route]) => ({ id, hash, route, ready: '#detail h1', viewports: ['desktop'] })),

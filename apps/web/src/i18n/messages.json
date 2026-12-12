@@ -3015,6 +3015,9 @@
  "Ces réglages s’appliquent à tout le serveur et à tous les comptes.": [
   "src/ui/admin/system.ts"
  ],
+ "Ces titres ne sont plus proposés sur l’accueil. Coche ceux qui te manquent, puis réaffiche-les en une fois.": [
+  "src/ui/hidden.ts"
+ ],
  "Ces titres ne sont plus proposés sur l’accueil. Sélectionne-les pour les réafficher en une fois, ou survole une affiche pour la réafficher seule.": [
   "src/ui/hidden.ts"
  ],
@@ -11476,6 +11479,9 @@
  "OK : lastAddon répond à cette adresse.": [
   "src/ui/settings.js"
  ],
+ "OK pour cocher un titre": [
+  "src/ui/hidden.ts"
+ ],
  "OK sur une rangée pour la prendre": [
   "src/ui/homeEdit.ts"
  ],
@@ -17126,9 +17132,7 @@
   "src/ui/settings-downloads.ts"
  ],
  "Tout sélectionner": [
-  "src/ui/admin/users.ts"
- ],
- "Tout sélectionner (filtre courant)": [
+  "src/ui/admin/users.ts",
   "src/ui/hidden.ts"
  ],
  "Tout voir": [
@@ -20222,6 +20226,9 @@
   "src/ui/settings-langrules.ts"
  ],
  "{n} titre réaffiché\u0005{n} titres réaffichés": [
+  "src/ui/hidden.ts"
+ ],
+ "{n} titre sélectionné\u0005{n} titres sélectionnés": [
   "src/ui/hidden.ts"
  ],
  "{n} titre trouvé d’après ta description\u0005{n} titres trouvés d’après ta description": [

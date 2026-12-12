@@ -150,6 +150,20 @@ async function capture(context, screen, viewport) {
   });
   try {
     await page.clock.setFixedTime(FIXED_TIME);
+    if (screen.storage) {
+      // En démo, localStorage est remplacé par un stockage en mémoire (src/demoBoot.ts) : les entrées sont posées dans ce
+      // stockage au moment où l'app l'installe (et dans le vrai, au cas où la démo ne démarre pas).
+      await page.addInitScript((entries) => {
+        const fill = (st) => { for (const [k, v] of Object.entries(entries)) st.setItem(k, v); };
+        try { fill(localStorage); } catch { /* stockage indisponible */ }
+        const define = Object.defineProperty;
+        Object.defineProperty = function (obj, key, desc) {
+          const out = define.call(this, obj, key, desc);
+          if (obj === globalThis && key === 'localStorage' && desc && desc.value && typeof desc.value.setItem === 'function') fill(desc.value);
+          return out;
+        };
+      }, screen.storage);
+    }
     await page.goto(`${base}/?demo=1&clean=1&whoauto=0&profile=${screen.profile ?? 'alex'}${screen.hash}`, { waitUntil: 'domcontentloaded' });
     await page.locator(screen.ready).first().waitFor({ state: 'attached', timeout: READY_TIMEOUT_MS });
     await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
