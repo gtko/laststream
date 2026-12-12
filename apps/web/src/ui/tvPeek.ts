@@ -365,6 +365,9 @@ export function onPeekKey(e: KeyboardEvent): void {
 let started = false;
 let deskStarted = false;
 
+/** Aperçu ouvert au survol de la souris (et non au focus de la télécommande). */
+const byMouse = (): boolean => !!pk.el && pk.el.classList.contains('is-mouse');
+
 function onSoundClick(e: MouseEvent): void {
   if (!(e.target instanceof Element) || !e.target.closest('#tv-peek [data-tpsound]')) return;
   e.preventDefault();
@@ -376,7 +379,9 @@ function onSoundClick(e: MouseEvent): void {
 export function startDeskPeek(): void {
   if (deskStarted) return;
   deskStarted = true;
-  setPeekHook({ open: deskOpen, close: closePeek, owns: (t) => !!pk.el && t instanceof Node && pk.el.contains(t), isOpen: () => !!pk.el, follows: followsRow });
+  // La carte de survol ne pilote que l'aperçu ouvert à la souris : en mode TV, celui de la télécommande glisse la page
+  // (défilement) et hover.ts ferme tout au défilement, il se refermait donc aussitôt ouvert.
+  setPeekHook({ open: deskOpen, close: () => { if (byMouse()) closePeek(); }, owns: (t) => byMouse() && t instanceof Node && !!pk.el?.contains(t), isOpen: byMouse, follows: followsRow });
   window.addEventListener('hashchange', closePeek);
   // Bouton son de l'aperçu : avant les clics de la page (ouverture de la fiche au clic sur l'aperçu).
   document.addEventListener('click', onSoundClick, true);
