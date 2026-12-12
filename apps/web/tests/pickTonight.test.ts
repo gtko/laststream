@@ -143,7 +143,7 @@ describe('Tonight : proposer, Un autre, Lire', () => {
     tmdb.mockResolvedValue({ results: [], total_pages: 1 });
     expect(await deps.deck({ media: 'movie' })).toEqual([]);
     const playTitle = vi.fn();
-    vi.doMock('../src/ui/ctxmenu.js', () => ({ playTitle }));
+    vi.doMock('../src/ui/ctxmenu', () => ({ playTitle }));
     const b = document.createElement('button');
     deps.play('movie:9', b);
     await vi.waitFor(() => expect(playTitle).toHaveBeenCalledWith('movie:9', b, false));

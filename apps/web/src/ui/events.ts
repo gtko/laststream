@@ -4,7 +4,7 @@ import { toggleEpisode } from './watched';
 import { isKidProfile } from '../data/auth';
 import { IMG, REDUCE } from './constants';
 import { elKey, PLAY_COOLDOWN_MS, runOnce, TOGGLE_COOLDOWN_MS } from './busy';
-import { closeCtx } from './ctxmenu.js';
+import { closeCtx } from './ctxmenu';
 import { detailEl, modal, modalClose, toast } from './dom';
 import { getRemind, scrollToSection, showFiche } from './fiche';
 import { fetchFull } from './ficheModel';

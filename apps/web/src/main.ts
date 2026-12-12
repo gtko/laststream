@@ -66,7 +66,7 @@ import './ui/focusRing';
 // Mouvement (onde au clic, apparitions, transitions) : chargé à part, sans attendre, hors du budget du démarrage.
 void import('./ui/motion').catch(() => undefined);
 import './ui/rows';
-import './ui/ctxmenu.js';
+import './ui/ctxmenu';
 import './ui/hover';
 import './ui/follows';
 import './ui/rate';

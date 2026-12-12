@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const ctx = vi.hoisted(() => ({ cancelLongPress: vi.fn(), ctxTarget: vi.fn((el: Element) => ({ kind: 'title', el })), openCtx: vi.fn() }));
-vi.mock('../src/ui/ctxmenu.js', () => ctx);
+vi.mock('../src/ui/ctxmenu', () => ctx);
 
 import { arrowTarget, cellsOf, columnsOf, enableReorder, HOLD_KEY_MS, HOLD_TOUCH_MS, keysOf } from '../src/ui/listReorder';
 import { state } from '../src/ui/state.js';

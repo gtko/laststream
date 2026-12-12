@@ -7,7 +7,7 @@
  * Les voisines glissent à leur nouvelle place (animation FLIP). Chaque case est un enfant direct de la grille qui contient
  * une affiche `[data-tile]`.
  */
-import { cancelLongPress, ctxTarget, openCtx } from './ctxmenu.js';
+import { cancelLongPress, ctxTarget, openCtx } from './ctxmenu';
 import { state } from './state.js';
 import { t as tr } from '../i18n';
 

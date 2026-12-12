@@ -27,7 +27,8 @@ export const state = {
   seasonEps: /** @type {{ n: number, eps: import('./ficheSections').SeasonEp[] } | null} */ (null), // saison affichée dans la fiche
   svcIO: /** @type {IntersectionObserver | null} */ (null), // observateur des rangées de la page service
   svc: /** @type {{ sv: import('./services').StreamingService, type: string } | null} */ (null), // service affiché (page service) et type choisi
-  ctxMenu: null, // menu contextuel ouvert
+  ctxMenu: /** @type {any} */ (null), // menu contextuel ouvert (ctxmenu.ts CtxMenu)
+  ctxExtras: /** @type {Array<(t: any) => any[]> | undefined} */ (undefined), // entrées ajoutées au menu contextuel (registerCtxItems)
   dragRow: /** @type {{ r: HTMLElement & { _wt?: unknown }, x: number, sl: number, moved: boolean } | null} */ (null), // rangée en cours de glisser
   reordering: false, // affiche de « Ma liste » soulevée pour être déplacée (pas d'aperçu au survol)
   suppressClick: false,

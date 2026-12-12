@@ -1,6 +1,7 @@
 /* Menu contextuel de toute l'application : titres, épisodes, chaînes, personnes.
  * Ouverture : clic droit, appui long (500 ms), bouton « … » des tuiles, Maj+F10 / touche Menu.
  * Hors de nos éléments, le menu natif du navigateur reste disponible (sélection de texte, champs de saisie). */
+import type { Json } from '../data/lt';
 import { userStore } from '../data/userStore';
 import { isHiddenKey } from '../data/homeFilters';
 import { isKidProfile, isServerMode } from '../data/auth';
@@ -37,6 +38,14 @@ import { pushLayer } from './backStack';
 import { t as tr } from '../i18n';
 
 const LONG_PRESS_MS = 500;
+/** Cible du menu : titre, émission, épisode, chaîne, personne ou fiche ouverte (champs selon `kind`). */
+type Target = Json;
+type CtxItem = { id: string; label: string; icon?: string; run: () => unknown; group?: string };
+/** Menu ouvert : élément du DOM et son état (ouvreur, bouton « … », voile, retour du téléphone). */
+type CtxMenu = HTMLDivElement & {
+  _opener?: Element | null; _more?: Element; _releaseBack?: () => void; _scrim?: HTMLElement; _at?: number; _x?: number; _y?: number;
+};
+
 const HINT_KEY = 'laststream.ctxHintSeen';
 
 /** Téléchargement proposé dans le menu (ODY-238) : profil adulte et appareil compatible seulement. */
@@ -52,14 +61,13 @@ function takeHint() {
     return true;
   } catch (_) { return false; }
 }
-/** @type {ReturnType<typeof setTimeout> | undefined} */
-let pressTimer;
+let pressTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** Autres modules (suivis, notes…) ajoutent leurs entrées : (cible) => [{ id, label, icon, run }]. */
 const extrasOf = () => state.ctxExtras || [];
 
-export function closeCtx(restoreFocus) {
-  const m = state.ctxMenu;
+export function closeCtx(restoreFocus?: boolean) {
+  const m: CtxMenu | null = state.ctxMenu;
   if (!m) return;
   const opener = m._opener;
   if (m._more) setOpenState(m._more, false);
@@ -67,7 +75,7 @@ export function closeCtx(restoreFocus) {
   if (m._scrim) m._scrim.remove();
   m.remove();
   state.ctxMenu = null;
-  if (restoreFocus && opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true });
+  if (restoreFocus && opener && opener.isConnected && (opener as HTMLElement).focus) (opener as HTMLElement).focus({ preventScroll: true });
 }
 
 const isTvUi = () => document.documentElement.dataset.device === 'tv';
@@ -76,45 +84,46 @@ const isTvUi = () => document.documentElement.dataset.device === 'tv';
 /** Clé d'un titre : `movie:<id>` ou `tv:<id>`. */
 const TITLE_KEY = /^(movie|tv):\d+$/;
 
-export function ctxTarget(el) {
+export function ctxTarget(el: unknown): Target | null {
   if (!(el instanceof Element) || el.closest('.ctxmenu, input, textarea, select, [contenteditable="true"]')) return null;
-  const ep = el.closest('.ep[data-ep]');
+  const ep = el.closest<HTMLElement>('.ep[data-ep]');
   if (ep && state.model) {
-    const [s, e] = ep.dataset.ep.split(':').map(Number);
+    const [s, e] = (ep.dataset.ep as string).split(':').map(Number);
     return { kind: 'episode', el: ep, season: s, episode: e, model: state.model };
   }
   const hc = el.closest('#hovercard');
   if (hc && state.byKey.get(hv.key || '')) return { kind: 'title', el: hc, key: hv.key, inContinue: false };
-  const ch = el.closest('[data-tvplay], .epg-row[data-chid]');
+  const ch = el.closest<HTMLElement>('[data-tvplay], .epg-row[data-chid]');
   if (ch) return { kind: 'channel', el: ch, id: ch.dataset.tvplay || ch.dataset.chid };
-  const person = el.closest('[data-person]');
+  const person = el.closest<HTMLElement>('[data-person]');
   if (person) return { kind: 'person', el: person, id: person.dataset.person };
-  const t = el.closest('[data-tile], [data-open]');
+  const t = el.closest<HTMLElement>('[data-tile], [data-open]');
   if (t) {
     const key = t.dataset.tile || t.dataset.open;
     // Clé de titre (movie:/tv:) hors catalogue chargé : résolue à l'action (minimalItem).
     if (key && (state.byKey.get(key) || TITLE_KEY.test(key))) return { kind: 'title', el: t, key, inContinue: !!t.closest('#cont-slot') };
   }
   // Bannière de la mise en avant (et ses boutons), rangée à venir, émission : titre résolu même hors catalogue chargé.
-  const slide = el.closest('[data-slide-key]');
+  const slide = el.closest<HTMLElement>('[data-slide-key]');
   if (slide && slide.dataset.slideKey) return { kind: 'title', el: slide, key: slide.dataset.slideKey, inContinue: false };
-  const soon = el.closest('[data-play-key]');
+  const soon = el.closest<HTMLElement>('[data-play-key]');
   if (soon && soon.dataset.playKey) return { kind: 'title', el: soon, key: soon.dataset.playKey, inContinue: false };
-  const show = el.closest('[data-showopen]');
-  if (show && /^\d+$/.test(show.dataset.showopen)) return { kind: 'show', el: show, key: 'tv:' + show.dataset.showopen, inContinue: false };
+  const show = el.closest<HTMLElement>('[data-showopen]');
+  if (show && /^\d+$/.test(show.dataset.showopen as string)) return { kind: 'show', el: show, key: 'tv:' + show.dataset.showopen, inContinue: false };
   // Affiche de fond et logo de la fiche ouverte.
   if (state.kind === 'fiche' && state.model && el.matches('.f-bg img, img.f-logo')) return { kind: 'fiche', el, model: state.model };
   return null;
 }
 
 // ---------- Actions ----------
-const resumeEntry = (key) => userStore.continueWatching().find((p) => p.key === key) || null;
+const resumeEntry = (key: string) => userStore.continueWatching().find((p) => p.key === key) || null;
 
-export async function playTitle(key, opener, fromStart) {
+export async function playTitle(rawKey: string | undefined, opener: Element | null, fromStart: boolean) {
+  const key = rawKey as string;
   const it = state.byKey.get(key);
   const [type, id] = key.split(':');
-  let season = null;
-  let episode = null;
+  let season: number | null | undefined = null;
+  let episode: number | null | undefined = null;
   if (type === 'tv') {
     const p = resumeEntry(key);
     if (p && p.season != null) {
@@ -138,7 +147,7 @@ export async function playTitle(key, opener, fromStart) {
 }
 
 /** Retire un titre de « Reprendre la lecture » (la progression est conservée), avec annulation possible. */
-export async function removeFromContinue(key) {
+export async function removeFromContinue(key: string) {
   if (key.startsWith('yt:')) {
     // Vidéo YouTube : la position est oubliée (pas de liste masquée à part).
     removeVideoResume(key.slice(3));
@@ -157,7 +166,7 @@ export async function removeFromContinue(key) {
 }
 
 /** Raison lisible d'un échec (ni URL, ni jeton, ni valeur de réglage). */
-export function reasonOf(err) {
+export function reasonOf(err: unknown) {
   if (err instanceof LastAddonError) {
     if (err.kind === 'network') return tr('lastAddon est injoignable (réseau)');
     if (err.kind === 'not_configured') return tr('lastAddon n’est pas configuré');
@@ -171,10 +180,10 @@ export function reasonOf(err) {
     if (err.code === 'unauthorized') return tr('session expirée, reconnecte-toi');
     return tr('serveur : {code} (HTTP {status})', { code: err.code, status: err.status });
   }
-  return (err && err.message) || tr('erreur inconnue');
+  return (err as Error | null)?.message || tr('erreur inconnue');
 }
 
-async function toggleSeriesWatched(key) {
+async function toggleSeriesWatched(key: string) {
   const [type, id] = key.split(':');
   const on = !userStore.watchedTitle(key);
   toast(on ? tr('Marquage de la série…') : tr('Série marquée comme non vue…'));
@@ -192,51 +201,51 @@ async function toggleSeriesWatched(key) {
 /** Bascules (bibliothèque, vu, favori, masquer) : un second choix dans le délai de redéclenchement ne les annule pas. */
 const LOCKED_ITEMS = new Set(['lib', 'seen', 'upto', 'fav', 'hide', 'remove']);
 /** Une clé par cible et par action : l'action tourne une fois à la fois, même si le menu est rouvert aussitôt. */
-export const ctxLockKey = (t, id) => 'ctx:' + t.kind + ':' + (t.key || (t.model && t.model.key) || t.id || '') + (t.season != null ? ':' + t.season + ':' + t.episode : '') + ':' + id;
+export const ctxLockKey = (t: Target, id: string) => 'ctx:' + t.kind + ':' + (t.key || (t.model && t.model.key) || t.id || '') + (t.season != null ? ':' + t.season + ':' + t.episode : '') + ':' + id;
 
 // ---------- Titres hors catalogue chargé ----------
 /** Titre dont la clé n'est pas dans state.byKey (émission, rangée à venir, mise en avant hors liste) : nom et affiche viennent de la fiche, à l'action. */
-function minimalItem(key) {
+function minimalItem(key: string) {
   const [type, id] = key.split(':');
   return { key, type, id: Number(id), name: '', posterPath: null };
 }
-const itemOf = (t) => state.byKey.get(t.key) || minimalItem(t.key);
+const itemOf = (t: Target): Json => state.byKey.get(t.key) || minimalItem(t.key);
 
 /** Nom et affiche : ceux du catalogue, ou ceux de la fiche chargée à la demande (mise en cache). */
-async function named(it) {
+async function named(it: Json) {
   if (it.name) return it;
   const m = await fetchFull(it.type, it.id);
   return { ...it, name: m.name, posterPath: m.posterPath };
 }
 /** Lance `fn` avec nom et affiche : tout de suite quand le catalogue les connaît (action synchrone), sinon après la fiche. */
-const withNamed = (it, fn) => (it.name ? fn(it) : named(it).then(fn));
+const withNamed = (it: Json, fn: (x: Json) => unknown) => (it.name ? fn(it) : named(it).then(fn));
 
-const shareMedia = (m) => ({ type: m.type === 'tv' ? 'series' : 'movie', tmdbId: Number(m.id), title: m.name, poster: m.posterPath || undefined });
+const shareMedia = (m: Json) => ({ type: m.type === 'tv' ? 'series' : 'movie', tmdbId: Number(m.id), title: m.name, poster: m.posterPath || undefined });
 
 /** Suite de `v` : tout de suite quand la valeur est là (fiche ouverte), sinon après son chargement. */
-const whenLoaded = (v, fn) => (v && typeof v.then === 'function' ? v.then(fn) : fn(v));
+const whenLoaded = (v: unknown, fn: (x: Json) => unknown) => (v && typeof (v as Promise<Json>).then === 'function' ? (v as Promise<Json>).then(fn) : fn(v));
 
 /** Watch party : refusée pour un titre pas encore sorti ou au cinéma, comme le bouton de la fiche. `key` : titre du menu d'une affiche
  * ou d'une émission (sans fiche ouverte) ; sa série est « vue » chargée avant la fenêtre, sans quoi l'épisode proposé serait le premier. */
-function partyFor(el, m, key = null) {
+function partyFor(el: Element, m: Json, key: string | null = null) {
   if (isFuture(m.releaseFR) || m.cinemaSince) { toast(tr('Watch party indisponible pour ce titre')); return; }
   const seen = key && key.startsWith('tv:') && userStore.loadWatched ? Promise.resolve(userStore.loadWatched(key)).catch(() => undefined) : null;
   whenLoaded(seen, () => openPartyDialog(el, m));
 }
 
 /** « Partager » (compte connecté, profil adulte) et « Proposer une watch party » (compte connecté). `load()` rend la fiche complète, ou une promesse de celle-ci ; l'action reste synchrone quand la fiche est déjà là. */
-function socialItems(el, load, key = null) {
-  const items = [];
+function socialItems(el: Element, load: () => unknown, key: string | null = null) {
+  const items: CtxItem[] = [];
   if (socialAvailable()) items.push({ id: 'share', label: tr('Partager'), icon: ICON.share, run: () => whenLoaded(load(), (m) => openShareDialog({ media: shareMedia(m) })) });
   if (isServerMode()) items.push({ id: 'party', label: tr('Proposer une watch party'), icon: ICON.users, run: () => whenLoaded(load(), (m) => partyFor(el, m, key)) });
   return items;
 }
 
-function titleItems(t) {
+function titleItems(t: Target) {
   const it = itemOf(t);
   const [type, id] = t.key.split(':');
   const resume = resumeEntry(t.key);
-  const items = [];
+  const items: CtxItem[] = [];
   if (!it.cinema) items.push({ id: 'play', label: resume || (type === 'tv' && userStore.watchedEpisodes(t.key).length) ? tr('Reprendre') : tr('Lecture'), icon: ICON.play, run: () => playTitle(t.key, t.el, false) });
   items.push({ id: 'info', label: tr('Plus d’infos'), icon: ICON.info, run: () => go('#/' + type + '/' + id, t.el) });
   items.push({
@@ -277,16 +286,16 @@ function titleItems(t) {
 }
 
 /** Émission (guide, « Émissions ») : « Plus d’infos » vers sa page, partage et watch party, suivre et noter. Pas de « vu » ni de bibliothèque : une émission n’est pas une série du catalogue. */
-function showItems(t) {
+function showItems(t: Target) {
   const id = t.key.split(':')[1];
-  const items = [{ id: 'info', label: tr('Plus d’infos'), icon: ICON.info, run: () => go('#/emission/' + id, t.el) }];
+  const items: CtxItem[] = [{ id: 'info', label: tr('Plus d’infos'), icon: ICON.info, run: () => go('#/emission/' + id, t.el) }];
   socialItems(t.el, () => fetchFull('tv', id), t.key).forEach((x) => items.push(x));
   extrasOf().forEach((fn) => fn(t).forEach((x) => items.push(x)));
   return items;
 }
 
 /** Copie l'adresse de la fiche ouverte sur cet épisode (web, page servie par lastAddon, sinon le serveur Laststream). */
-async function copyEpisodeLink(m, season, episode) {
+async function copyEpisodeLink(m: Json, season: number, episode: number) {
   const url = shareBase() + '/' + ficheHash('tv', m.id, { season, episode });
   try {
     await navigator.clipboard.writeText(url);
@@ -296,7 +305,7 @@ async function copyEpisodeLink(m, season, episode) {
   }
 }
 
-function episodeItems(t) {
+function episodeItems(t: Target): CtxItem[] {
   const m = t.model;
   const seen = userStore.isWatched(m.key, t.season, t.episode);
   const dl = canDownload()
@@ -314,29 +323,29 @@ function episodeItems(t) {
   ];
 }
 
-function channelItems(t) {
+function channelItems(t: Target): CtxItem[] {
   const fav = getFavs().includes(t.id);
   return [
     { id: 'watch', label: tr('Regarder'), icon: ICON.play, run: () => { const b = t.el.matches('[data-tvplay]') ? t.el : t.el.querySelector('[data-tvplay]'); if (b) b.click(); } },
     {
       id: 'fav', label: fav ? tr('Retirer des favoris') : tr('Ajouter aux favoris'), icon: fav ? ICON.starOn : ICON.star,
-      run: () => { const b = document.querySelector('[data-tvfav="' + t.id.replace(/"/g, '\\"') + '"]'); if (b) b.click(); else toast(tr('Ouvre le guide TV pour gérer tes favoris')); },
+      run: () => { const b = document.querySelector<HTMLElement>('[data-tvfav="' + t.id.replace(/"/g, '\\"') + '"]'); if (b) b.click(); else toast(tr('Ouvre le guide TV pour gérer tes favoris')); },
     },
   ];
 }
 
-function personItems(t) {
-  const items = [{ id: 'person', label: tr('Voir la fiche'), icon: ICON.info, run: () => go('#/person/' + t.id, t.el) }];
+function personItems(t: Target) {
+  const items: CtxItem[] = [{ id: 'person', label: tr('Voir la fiche'), icon: ICON.info, run: () => go('#/person/' + t.id, t.el) }];
   extrasOf().forEach((fn) => fn(t).forEach((x) => items.push(x)));
   return items;
 }
 
 /** Menu de la fiche (« … » et affiche) : bande-annonce, bibliothèque, vu (film), sources (au cinéma), « Partager », watch party, suivre,
  * « Ne plus proposer sur l'accueil » (ou « Proposer à nouveau » quand le titre est masqué). Profil enfant : pas de « Partager » ni de « Ne plus proposer ». */
-function ficheItems(t) {
+function ficheItems(t: Target) {
   const m = t.model;
   if (!m) return [];
-  const items = [];
+  const items: CtxItem[] = [];
   // Groupes séparés par un filet : le titre, son téléchargement, le social, l'accueil (LAST-500).
   if (m.trailer) items.push({ id: 'trailer', label: tr('Bande-annonce'), icon: ICON.film, run: () => openVideo(m.trailer, tr('Bande-annonce'), t.el, !!m.trailerVO) });
   const lb = libButton(inLib(m.key));
@@ -362,7 +371,7 @@ function ficheItems(t) {
   return items;
 }
 
-export function ctxItems(t) {
+export function ctxItems(t: Target): CtxItem[] {
   if (t.kind === 'fiche') return ficheItems(t);
   if (t.kind === 'title') return titleItems(t);
   if (t.kind === 'show') return showItems(t);
@@ -376,13 +385,13 @@ export function ctxItems(t) {
 const DUP_MS = 1000;
 const DUP_PX = 24;
 
-export function openCtx(t, x, y) {
-  const open = state.ctxMenu;
-  if (open && open._opener === t.el && Date.now() - open._at < DUP_MS && Math.abs(open._x - x) < DUP_PX && Math.abs(open._y - y) < DUP_PX) return;
+export function openCtx(t: Target, x: number, y: number) {
+  const open: CtxMenu | null = state.ctxMenu;
+  if (open && open._opener === t.el && Date.now() - open._at! < DUP_MS && Math.abs(open._x! - x) < DUP_PX && Math.abs(open._y! - y) < DUP_PX) return;
   closeCtx();
   const items = ctxItems(t);
   if (!items.length) return;
-  const menu = document.createElement('div');
+  const menu: CtxMenu = document.createElement('div');
   menu.className = 'ctxmenu glass';
   menu.setAttribute('role', 'menu');
   menu.dataset.kind = t.kind;
@@ -392,12 +401,12 @@ export function openCtx(t, x, y) {
   menu._y = y;
   // Fiche sur téléphone : feuille basse avec le titre, sur un voile (LAST-500).
   const sheet = t.kind === 'fiche' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 640px)').matches;
-  menu.innerHTML = (sheet ? '<div class="ctx-sheet-h" aria-hidden="true"><span class="ctx-grip"></span><strong>' + esc(t.model.name || '') + '</strong></div>' : '') +
+  menu.innerHTML = (sheet ? '<div class="ctx-sheet-h" aria-hidden="true"><span class="ctx-grip"></span><strong>' + esc(t.model.name || '') + '</strong></div>' : '') + // eslint-disable-line laststream/no-html-sink -- libellés passés par esc(), icônes fixes
     items.map((it, i) => (i && it.group && items[i - 1].group && it.group !== items[i - 1].group ? '<div class="ctx-sep" role="separator"></div>' : '') +
       '<button type="button" role="menuitem" data-ctx="' + esc(it.id) + '">' + (it.icon || '') + '<span>' + esc(it.label) + '</span></button>').join('');
   // Mode TV : ni clic droit ni « … » ; l'astuce est déjà sous les épisodes (« Maintiens OK… »).
   if ((t.kind === 'title' || t.kind === 'episode') && !isTvUi() && takeHint()) {
-    menu.insertAdjacentHTML('beforeend', '<p class="ctx-hint" aria-hidden="true">' + tr('Astuce : clic droit, appui long ou « … » sur une affiche ouvre ce menu.') + '</p>');
+    menu.insertAdjacentHTML('beforeend', '<p class="ctx-hint" aria-hidden="true">' + tr('Astuce : clic droit, appui long ou « … » sur une affiche ouvre ce menu.') + '</p>'); // eslint-disable-line laststream/no-html-sink -- libellés passés par esc(), icônes fixes
   }
   menu._opener = t.el;
   if (sheet) {
@@ -420,7 +429,7 @@ export function openCtx(t, x, y) {
   }
   const buttons = Array.from(menu.querySelectorAll('button'));
   menu.addEventListener('click', (e) => {
-    const b = e.target instanceof Element && e.target.closest('[data-ctx]');
+    const b = e.target instanceof Element && e.target.closest<HTMLElement>('[data-ctx]');
     if (!b) return;
     e.preventDefault();
     e.stopPropagation();
@@ -432,7 +441,7 @@ export function openCtx(t, x, y) {
     });
   });
   menu.addEventListener('keydown', (e) => {
-    const i = buttons.indexOf(document.activeElement);
+    const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (e.key === 'ArrowDown') buttons[(i + 1) % buttons.length].focus();
     else if (e.key === 'ArrowUp') buttons[(i - 1 + buttons.length) % buttons.length].focus();
     else if (e.key === 'Home') buttons[0].focus();
@@ -445,7 +454,7 @@ export function openCtx(t, x, y) {
   buttons[0].focus();
 }
 
-const pointOf = (el, e) => {
+const pointOf = (el: Element, e: MouseEvent | null) => {
   if (e && (e.clientX || e.clientY)) return [e.clientX, e.clientY];
   const r = el.getBoundingClientRect();
   return [r.left + Math.min(40, r.width / 2), r.top + Math.min(40, r.height / 2)];
@@ -499,11 +508,11 @@ document.addEventListener('click', (e) => {
     if (state.ctxMenu) { state.ctxMenu._more = fm; setOpenState(fm, true); }
     return;
   }
-  const rm = el.closest('[data-continue-remove]');
+  const rm = el.closest<HTMLElement>('[data-continue-remove]');
   if (rm) {
     e.preventDefault();
     e.stopPropagation();
-    removeFromContinue(rm.dataset.continueRemove);
+    removeFromContinue(rm.dataset.continueRemove as string);
     return;
   }
   if (state.ctxMenu && !el.closest('.ctxmenu')) closeCtx(false);
@@ -528,8 +537,8 @@ document.addEventListener('pointerdown', (e) => {
     openCtx(t, x, y);
   }, LONG_PRESS_MS);
 });
-['pointerup', 'pointercancel', 'pointermove'].forEach((ev) => document.addEventListener(ev, (e) => {
-  if (ev === 'pointermove' && e.pointerType === 'mouse') return;
+['pointerup', 'pointercancel', 'pointermove'].forEach((ev) => document.addEventListener(ev, (e: Event) => {
+  if (ev === 'pointermove' && (e as PointerEvent).pointerType === 'mouse') return;
   clearTimeout(pressTimer);
 }));
 

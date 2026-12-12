@@ -12,7 +12,7 @@ const BASE = 'http://localhost:7000';
 const PROFILE = { id: 'p', name: 'Greg' };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-let ctx: typeof import('../src/ui/ctxmenu.js');
+let ctx: typeof import('../src/ui/ctxmenu');
 let busy: typeof import('../src/ui/busy');
 let watched: typeof import('../src/ui/watched');
 let state: typeof import('../src/ui/state.js').state;
@@ -26,7 +26,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
-  ctx = await import('../src/ui/ctxmenu.js');
+  ctx = await import('../src/ui/ctxmenu');
   busy = await import('../src/ui/busy');
   watched = await import('../src/ui/watched');
   ({ state } = await import('../src/ui/state.js'));
