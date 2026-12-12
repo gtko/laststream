@@ -3,11 +3,14 @@
  * toute la page, et la télécommande devait remonter tout en haut pour y revenir.
  * Maintenant : on tape lettre par lettre à la télécommande, les résultats se mettent à jour à droite (droite = résultats,
  * gauche = retour au clavier). Le champ reste en lecture seule ; « Dicter ou clavier de la TV » ouvre le clavier système
- * (micro de la télécommande sur Android TV et LG). Un vrai clavier tape aussi directement (essai sur ordinateur). */
+ * (micro de la télécommande sur Android TV et LG), « Taper sur mon téléphone » le QR code du clavier du téléphone. Un vrai
+ * clavier tape aussi directement (essai sur ordinateur). */
 import { t as tr } from '../i18n';
 
 /** Micro (dictée). */
 const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+/** Téléphone (clavier du téléphone par QR code). */
+const PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg>';
 const KEYS = 'abcdefghijklmnopqrstuvwxyz1234567890';
 /** Longueur maximale de la requête tapée à l'écran. */
 export const TV_QUERY_MAX = 100;
@@ -38,9 +41,14 @@ const SUGG = '<div class="tvs-sugg" id="srch-sugg" role="group" aria-label="' + 
 const key = (k: string, label: string, cls = '', aria = ''): string =>
   '<button type="button" class="tvs-key' + cls + '" data-tvs-key="' + k + '"' + (aria ? ' aria-label="' + aria + '"' : '') + '>' + label + '</button>';
 
-/** Colonne de gauche : champ (lecture seule), grille de lettres et chiffres, Espace / Effacer, puis clavier de la TV. */
+/**
+ * Colonne de gauche : champ (lecture seule), « Taper sur mon téléphone » (panneau QR, tvInputPanel.ts), grille de lettres
+ * et chiffres, Espace / Effacer, puis clavier de la TV. data-tv-input-scope : un téléphone déjà connecté écrit dans le champ
+ * dès que la télécommande est dans la colonne (tvInput.ts), comme sur tout autre champ en mode TV.
+ */
 function tvKeyboardHTML(field: string): string {
-  return '<aside class="tvs-kb" aria-label="' + tr('Clavier') + '">' + field + SUGG +
+  return '<aside class="tvs-kb" aria-label="' + tr('Clavier') + '" data-tv-input-scope>' + field +
+    '<button type="button" class="tvs-voice tvs-phone" data-tvs-phone>' + PHONE + '<span>' + tr('Taper sur mon téléphone') + '</span></button>' + SUGG +
     '<div class="tvs-keys" role="group" aria-label="' + tr('Lettres et chiffres') + '">' + Array.from(KEYS, (c) => key(c, c)).join('') +
     key('space', tr('Espace'), ' tvs-space') + key('back', '⌫', ' tvs-act', tr('Effacer la dernière lettre')) + key('clear', tr('Effacer'), ' tvs-clear tvs-act') + '</div>' +
     '<button type="button" class="tvs-voice" data-tvs-voice>' + MIC + '<span>' + tr('Dicter ou clavier de la TV') + '</span></button>' +
@@ -48,7 +56,7 @@ function tvKeyboardHTML(field: string): string {
 }
 
 /** Attributs du champ en mode TV : lecture seule, hors du parcours de la télécommande (le clavier à l'écran tape dedans). */
-export const tvInputAttrs = (tv: boolean): string => (tv ? ' readonly tabindex="-1" maxlength="' + TV_QUERY_MAX + '"' : '');
+export const tvInputAttrs = (tv: boolean): string => (tv ? ' readonly tabindex="-1" data-tv-input-target maxlength="' + TV_QUERY_MAX + '"' : '');
 
 /** Largeur à partir de laquelle l'ordinateur prend la même mise en page que la TV (en dessous : champ dans la barre du haut). */
 const DESK_SIDE_MIN = '(min-width: 900px)';
@@ -96,6 +104,8 @@ export function wireTvSearch(root: HTMLElement | null, active: () => boolean): v
     if (btn) { type(btn.dataset.tvsKey ?? ''); return; }
     const inp = field();
     if (t.closest('[data-tvs-voice]') && inp) openSystemKeyboard(inp);
+    const phone = t.closest<HTMLElement>('[data-tvs-phone]');
+    if (phone && inp) void import('./tvInput').then((m) => m.openPhonePanel(inp, phone), () => {});
   });
   // Hors du champ : un vrai clavier tape dans la recherche ; Retour arrière efface tant qu'il reste du texte (sinon : page précédente).
   root.addEventListener('keydown', (e) => {
