@@ -6,11 +6,15 @@ import { registerCtxItems, state } from './state.js';
 import { esc, fmtNum } from './util';
 import { t as tr } from '../i18n';
 
+const isTvUi = (): boolean => document.documentElement.dataset.device === 'tv';
+
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>';
 
 /** Étoiles cliquables par demi-étoile. `value` : note actuelle (ou null). */
 function starsHTML(value: number | null, key: string): string {
-  let out = '<span class="stars" role="radiogroup" aria-label="' + tr('Ta note') + '" data-stars="' + esc(key) + '">';
+  // Télécommande : les dix demi-étoiles deviennent un seul curseur (← → pour choisir, OK pour valider, voir onTvStars).
+  const role = isTvUi() ? 'role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="5" aria-valuenow="' + (value ?? 0) + '"' : 'role="radiogroup"';
+  let out = '<span class="stars" ' + role + ' aria-label="' + tr('Ta note') + '" data-stars="' + esc(key) + '">';
   for (let i = 1; i <= 5; i++) {
     const v = value ?? 0;
     const fill = v >= i ? 'full' : v >= i - 0.5 ? 'half' : '';
@@ -70,11 +74,15 @@ export function ficheRateHTML(m: { key: string }): string {
 export function refreshRatingUI(): void {
   const m = state.model;
   const box = (detailEl as HTMLElement).querySelector('#f-rate');
+  // Curseur de note focalisé (télécommande) : le focus le suit dans le nouveau rendu.
+  const held = document.activeElement instanceof HTMLElement && document.activeElement.matches('[data-stars]') ? document.activeElement : null;
+  const inPop = !!held && !!held.closest('.rate-pop');
   if (m && box) box.innerHTML = ficheRateHTML(m); // eslint-disable-line laststream/no-html-sink -- gabarit des étoiles, clé échappée
   document.querySelectorAll<HTMLElement>('.rate-pop [data-stars]').forEach((s) => {
     const key = s.dataset.stars as string;
     s.outerHTML = starsHTML(userStore.getRating(key), key); // eslint-disable-line laststream/no-html-sink -- gabarit des étoiles, clé échappée
   });
+  if (held) document.querySelector<HTMLElement>((inPop ? '.rate-pop' : '#f-rate') + ' [data-stars]')?.focus();
   document.querySelectorAll('[data-tile] .t-rating').forEach((n) => n.remove());
   paintTileRatings(document);
 }
@@ -125,12 +133,57 @@ document.addEventListener('click', (e) => {
   }
 }, true);
 
+/** Étoiles allumées pour `v` (aperçu pendant le choix à la télécommande). */
+function paintStars(box: HTMLElement, v: number, preview = true): void {
+  box.querySelectorAll('.star').forEach((st, i) => {
+    st.classList.toggle('is-full', v >= i + 1);
+    st.classList.toggle('is-half', v === i + 0.5);
+  });
+  box.setAttribute('aria-valuenow', String(v));
+  const value = box.closest('.f-rate')?.querySelector('.f-rate-value');
+  if (!value) return;
+  const n = fmtNum(v, 1);
+  value.textContent = !v ? tr('Pas encore noté') : preview ? tr('{v} / 5 · OK pour valider', { v: n }) : n + ' / 5';
+}
+
+/**
+ * Télécommande : ← → choisit la note par demi-étoile (aperçu immédiat), OK l'enregistre. La flèche est prise
+ * (la navigation spatiale ne quitte pas le curseur de côté) ; haut / bas en sortent normalement.
+ */
+export function onTvStars(e: KeyboardEvent): void {
+  const box = e.target instanceof HTMLElement ? e.target.closest<HTMLElement>('[data-stars][role="slider"]') : null;
+  if (!box || e.target !== box) return;
+  const key = box.dataset.stars as string;
+  const cur = Number(box.getAttribute('aria-valuenow')) || 0;
+  // Rien de choisi : ← sort du curseur (rail du menu), comme ailleurs.
+  if ((e.key === 'ArrowLeft' && cur > 0) || e.key === 'ArrowRight') {
+    e.preventDefault();
+    e.stopPropagation();
+    paintStars(box, Math.min(5, Math.max(0.5, cur + (e.key === 'ArrowRight' ? 0.5 : -0.5))));
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (cur && cur !== userStore.getRating(key)) void rate(key, cur).then(() => { if (box.closest('.rate-pop')) setTimeout(closeRatePrompt, 900); });
+  }
+}
+document.addEventListener('keydown', onTvStars);
+// Sortie du curseur sans valider : l'aperçu revient à la note enregistrée.
+document.addEventListener('focusout', (e) => {
+  const box = e.target instanceof HTMLElement && e.target.matches('[data-stars][role="slider"]') ? e.target : null;
+  if (box && box.isConnected) paintStars(box, userStore.getRating(box.dataset.stars as string) ?? 0, false);
+});
+
+/** « Noter… » d'un menu : l'invite de note, ou pourquoi ce n'est pas encore possible. */
+export function rateFromMenu(key: string): void {
+  if (canRate(key)) showRatePrompt(key, { force: true, question: tr('Ta note') });
+  else toast(tr('Regarde au moins la moitié pour pouvoir noter'));
+}
+
 // Menu contextuel : « Noter… » sur les titres.
 registerCtxItems((t: { kind: string; key: string }) => {
   if (t.kind !== 'title' && t.kind !== 'show') return [];
   const v = userStore.getRating(t.key);
   return [{
     id: 'rate', label: v ? tr('Modifier ma note ({v} ★)', { v: fmtNum(v, 1) }) : tr('Noter…'), icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>',
-    run: () => { if (canRate(t.key)) showRatePrompt(t.key, { force: true, question: tr('Ta note') }); else toast(tr('Regarde au moins la moitié pour pouvoir noter')); },
+    run: () => rateFromMenu(t.key),
   }];
 });

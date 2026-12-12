@@ -15,7 +15,7 @@ const FOCUSABLE = 'button:not([disabled]), a[href], details > summary, input:not
  * directement à ses boutons). Elles restent cliquables.
  */
 import { glideTo } from './glide';
-export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a, .sc-seg, .sc-ctl .sc-arrow';
+export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a, .sc-seg, .stars[role="slider"] .half, .auth-brand a, .sc-ctl .sc-arrow';
 
 export interface Box { left: number; top: number; width: number; height: number }
 
@@ -64,15 +64,15 @@ export function pickNext(from: Box, candidates: readonly Box[], dir: Dir): numbe
 }
 
 /**
- * Entrée dans une rangée : l'indice de l'élément visible (dans la fenêtre [viewLeft, viewRight] de la rangée) dont le centre
- * est le plus proche de `x` ; à défaut, le plus proche tout court. -1 si la rangée est vide. Fonction pure, testée.
+ * Entrée dans une rangée jamais visitée (façon Netflix) : la première affiche entièrement à l'écran, à gauche — pas celle
+ * qui se trouve sous le bouton d'où l'on vient (bas depuis « ••• » tombait au milieu du casting). Index, -1 si vide.
  */
-export function pickEntry(x: number, items: readonly Box[], view: { left: number; right: number }): number {
+export function pickEntry(items: readonly Box[], view: { left: number; right: number }): number {
   let best = -1;
   let bestScore = Infinity;
   items.forEach((b, i) => {
     const inView = b.left >= view.left - 2 && b.left + b.width <= view.right + 2;
-    const score = Math.abs(b.left + b.width / 2 - x) + (inView ? 0 : 1e6);
+    const score = b.left + (inView ? 0 : 1e6);
     if (score < bestScore) { bestScore = score; best = i; }
   });
   return best;
@@ -100,10 +100,18 @@ export function pageScroll(a: ScrollArea): number {
   return centeredScroll(a);
 }
 
-/** Couche active : fenêtre modale ouverte, sinon la page. */
-function scope(): ParentNode {
+/** Couche posée sur la page : fenêtre modale, fenêtre plein écran (éditeur de profil) ou écran « Qui regarde ? », sinon null. */
+export function topLayer(): HTMLElement | null {
   const modal = document.getElementById('modal');
   if (modal && !modal.hidden) return modal;
+  const dialogs = Array.from(document.querySelectorAll<HTMLElement>('[aria-modal="true"], #auth')).filter((d) => !d.closest('[hidden]') && d.getClientRects().length > 0);
+  return dialogs.filter((d) => d.matches('[aria-modal="true"]')).pop() ?? dialogs[0] ?? null; // la dernière ouverte est au-dessus
+}
+
+/** Couche active : la couche du dessus (la télécommande reste dedans, jamais derrière), sinon la page. */
+function scope(): ParentNode {
+  const top = topLayer();
+  if (top) return top;
   const veil = document.querySelector('.sh-veil');
   return veil ?? document;
 }
@@ -208,22 +216,31 @@ const SELECTED = '.pill[aria-pressed="true"], [role="tab"][aria-selected="true"]
 
 const visibleIn = (el: Element, r: DOMRect): boolean => { const b = el.getBoundingClientRect(); return b.left >= r.left - 2 && b.right <= r.right + 2; };
 
-function entryOf(row: HTMLElement, items: HTMLElement[], from: Box): HTMLElement | undefined {
+function entryOf(row: HTMLElement, items: HTMLElement[]): HTMLElement | undefined {
   const last = lastInRow.get(row);
   if (last && last.isConnected && items.includes(last)) return last;
   const r = row.getBoundingClientRect();
   // Choix en cours de la rangée (saison affichée, filtre actif) s'il est à l'écran.
   const chosen = items.find((el) => el.matches(SELECTED) && visibleIn(el, r));
   if (chosen) return chosen;
-  const i = pickEntry(from.left + from.width / 2, items.map((el) => el.getBoundingClientRect()), { left: r.left, right: r.right });
+  const i = pickEntry(items.map((el) => el.getBoundingClientRect()), { left: r.left, right: r.right });
   return items[i];
 }
 
 /** Choix exclusif (segments des Réglages, onglets) : en y arrivant d'en haut ou d'en bas, le choix en cours. */
 function chosenIn(target: HTMLElement, cur: HTMLElement, others: HTMLElement[]): HTMLElement | undefined {
-  const group = target.closest('[role="radiogroup"], [role="tablist"]');
-  if (!group || group.contains(cur)) return undefined;
-  return others.find((el) => group.contains(el) && el.matches('[aria-checked="true"], [aria-selected="true"]'));
+  const group = target.closest('[role="radiogroup"], [role="tablist"], [role="group"]');
+  const chosen = group && !group.contains(cur) ? others.find((el) => group.contains(el) && el.matches('[aria-checked="true"], [aria-selected="true"], [aria-pressed="true"]')) : undefined;
+  return chosen ?? firstBox(target, cur, others);
+}
+
+/** Cases d'un code (une case par chiffre, côte à côte) : on y entre par la première case vide, sinon la première. */
+function firstBox(target: HTMLElement, cur: HTMLElement, others: HTMLElement[]): HTMLElement | undefined {
+  const box = target.parentElement;
+  if (!(target instanceof HTMLInputElement) || !box || box.contains(cur)) return undefined;
+  const boxes = others.filter((el): el is HTMLInputElement => el.parentElement === box && el instanceof HTMLInputElement);
+  if (boxes.length < 2) return undefined;
+  return boxes.find((el) => !el.value) ?? boxes[0];
 }
 
 function nextFrom(cur: HTMLElement, all: HTMLElement[], dir: Dir): HTMLElement | undefined {
@@ -246,7 +263,7 @@ function nextFrom(cur: HTMLElement, all: HTMLElement[], dir: Dir): HTMLElement |
   const chosen = chosenIn(target, cur, others);
   if (chosen) return chosen;
   const into = rowOf(target);
-  return into && into !== row ? entryOf(into, others.filter((el) => into.contains(el)), from) ?? target : target;
+  return into && into !== row ? entryOf(into, others.filter((el) => into.contains(el))) ?? target : target;
 }
 
 /** Rien de choisi : le bouton principal visible, sinon le premier élément visible en haut à gauche, hors barre du haut. */
@@ -290,7 +307,9 @@ const shown = (el: Element): boolean => { const r = el.getBoundingClientRect(); 
 
 /** Donne le focus au bouton principal de l'écran (sortie du rail TV, page qui vient de s'ouvrir) ; vrai si un élément l'a reçu. */
 export function focusFirstOnScreen(): boolean {
-  const target = firstOnScreen(candidates());
+  const all = candidates();
+  // Focus perdu dans un nouveau rendu : l'élément revenu à la même place d'abord, sinon le premier de l'écran.
+  const target = replacementOf(all) ?? firstOnScreen(all);
   if (!target) return false;
   target.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
   rememberInRow(target);

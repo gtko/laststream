@@ -23,10 +23,17 @@ function json(route, body) {
   return true;
 }
 
+/** Compte factice à 11 profils (écrans « Qui regarde ? » et « Modifier le profil », hors mode démo). */
+const NAMES = ['Grégoire', 'Alex', 'Léo', 'Camille', 'Sam', 'Nina', 'Hugo', 'Lou', 'Jade', 'Tom', 'Zoé'];
+const COLORS = ['#ff5a36', '#3fa9f5', '#7ac943', '#ff7bac', '#ffd400', '#9b59b6', '#1abc9c', '#e67e22', '#e74c3c', '#2ecc71', '#34495e'];
+const profiles = NAMES.map((name, i) => ({ id: 'p' + i, name, avatarColor: COLORS[i], avatar: null, isKid: i === 2, kidMaxAge: i === 2 ? 12 : null, hasPin: false, allowedCatalogs: [], isMainProfile: i === 0, createdAt: '2024-01-01T00:00:00Z' }));
+
 export const tvScreens = {
   /** Réponses en plus : appelée avant le réseau factice ; vrai si la requête est traitée. */
   extra(route, url) {
     const p = url.pathname;
+    if (p === '/user/me') return json(route, { account: { id: 'a1', username: 'gregoire', role: 'owner' }, lockedProfileId: null });
+    if (p === '/user/profiles') return json(route, { profiles });
     if (/\/lt\/tmdb\/tv\/\d+\/season\/\d+$/.test(p)) {
       const n = Number(p.split('/').at(-1));
       const episodes = [1, 2, 3, 4, 5, 6].map((e) => ({ episode_number: e, season_number: n, name: 'Épisode ' + e, overview: 'Résumé de l’épisode ' + e, air_date: '2024-01-0' + e, runtime: 48, still_path: '/s' + e + '.jpg' }));
@@ -58,7 +65,10 @@ export const tvScreens = {
     { id: 'scenes-cultes', hash: '#/scenes', ready: '#detail' },
     { id: 'telechargements', hash: '#/downloads', ready: '#detail' },
     { id: 'fonctions', hash: '#/fonctions', ready: '#detail' },
+    // Compte factice (hors démo) : « Qui regarde ? » à 11 profils, puis « Modifier le profil » via Gérer les profils.
+    { id: 'qui-regarde', query: '?whoauto=0', hash: '#/', ready: '.pf-grid .pf' },
+    { id: 'profil-modifier', query: '?whoauto=0', hash: '#/', ready: '[data-pf-manage]', clicks: ['[data-pf-manage]', '.pf'], readyAfter: '#pfe-name' },
     // Réglages : la page s'ouvre sur le menu de gauche ; le 1er Droite y pose le focus, le 2e entre dans le panneau, que Bas parcourt jusqu'en bas.
-    ...SETTINGS.map((c) => ({ id: 'reglages-' + c, hash: '#/settings/' + c, ready: '#detail', start: ['ArrowRight', 'ArrowRight'] })),
+    ...SETTINGS.map((c) => ({ id: 'reglages-' + c, hash: '#/settings/' + c, ready: '#detail', start: ['ArrowRight'] })),
   ],
 };
