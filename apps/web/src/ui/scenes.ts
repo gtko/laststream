@@ -379,7 +379,7 @@ function startInline(o: OpenScene): void {
     request: { type: 'movie', id: String(o.film.tmdbId), name: o.film.title, key: keyOf(o.film), imdb: o.film.def.imdb },
     start: w ? w.start : null,
     stop: w ? w.stop : null,
-    ...(w ? {} : { find: sceneFindOf(o.film) }),
+    find: sceneFindOf(o.film),
     onLocated: (at) => { if (open === o) { o.at = at; o.copyAt = true; paintActions(); } },
     onPlaying: () => {
       if (open !== o) return;
@@ -549,7 +549,7 @@ async function startPeek(card: HTMLElement, film: SceneFilm): Promise<void> {
     request: { type: 'movie', id: String(film.tmdbId), name: film.title, key: keyOf(film), imdb: film.def.imdb },
     start: w ? w.start : null,
     stop: w ? w.stop : null,
-    ...(w ? {} : { find: sceneFindOf(film) }),
+    find: sceneFindOf(film),
     muted: true,
     onPlaying: () => { if (peek && peek.card === card) card.classList.add('is-peek'); },
     onEnd: () => { if (peek && peek.card === card) stopPeek(); },

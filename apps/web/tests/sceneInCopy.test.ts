@@ -29,6 +29,15 @@ describe('réplique cherchée dans la copie disponible', () => {
     expect(query).toHaveBeenCalledWith({ type: 'movie', id: 'tt0126029', hash: 'abc', size: 123, filename: 'Shrek.2001.1080p.mkv' });
   });
 
+  it('moment estimé (`near`) : réplique retenue seulement à quelques minutes de lui', async () => {
+    copyDeps.serverAlive = async () => false;
+    copyDeps.fetchExternalSubtitles = async () => [{ id: 'x', lang: 'fre', url: 'https://subs.test/fr.srt' }] as never;
+    copyDeps.fetchSubtitleText = async () => SRT_FR;
+    const signal = new AbortController().signal;
+    expect(await sceneInCopy({ view, url: 'u', imdb: 'tt0126029', scene, signal, near: 1660 })).toBeCloseTo(1669.061, 2);
+    expect(await sceneInCopy({ view, url: 'u', imdb: 'tt0126029', scene, signal, near: 6000 })).toBeNull();
+  });
+
   it('sans serveur local, sans sous-titre lisible ou sans identifiant IMDb : null', async () => {
     copyDeps.serverAlive = async () => false;
     copyDeps.fetchExternalSubtitles = async () => [{ id: 'x', lang: 'en', url: 'https://subs.test/en.srt' }] as never;
