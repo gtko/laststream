@@ -19,7 +19,9 @@ import {
   type Subject,
   ttlMs,
 } from './meta-policy.js';
-import { mdblistRatings, type MdbRatings, tmdbGet, tvdbSeries } from './providers.js';
+import { sharedRatings, sharedTtl } from './mdblist.js';
+import { legacyRatings } from './meta-legacy.js';
+import { type MdbRatings, tmdbGet, tvdbSeries } from './providers.js';
 
 /**
  * Fiches partagées : détail d'un film ou d'une série (TMDB, TVDB, notes MDBList, casting, saisons et épisodes), stocké dans
@@ -152,6 +154,7 @@ interface RatingsLayer {
   schema: typeof SCHEMA_VERSION;
   ratings: MdbRatings | null;
   partial: boolean;
+  shared?: boolean; // notes du cache commun avec la route `mdblist` (même contenu, même échéance)
 }
 
 /**
@@ -611,22 +614,9 @@ async function rebuildCore(
   return { base: baseLayer, l10n: l10nLayer };
 }
 
-/** Notes d'une ancienne fiche (schéma 1, clé `meta/<type>/<id>.json`), lues sans jamais rien y écrire. Absente ou illisible : undefined. */
-async function legacyRatings(blobs: MetaBlobStore, type: MetaType, tmdbId: number): Promise<MdbRatings | undefined> {
-  try {
-    const blob = await blobs.get(legacyKey(kindOf(type), tmdbId));
-    if (blob === undefined) return undefined;
-    const parsed: unknown = JSON.parse(blob.body);
-    if (!isRecord(parsed) || parsed.v !== 1 || !isRecord(parsed.ratings)) return undefined;
-    return parsed.ratings as unknown as MdbRatings;
-  } catch {
-    return undefined;
-  }
-}
-
 /** Reprise des notes de l'ancienne fiche v1 dans la couche v2 (sans appel MDBList). Aucun ancien objet : undefined. */
 async function adoptLegacyRatings(rt: MetaRuntime, base: BaseLayer, now: number): Promise<Layer<RatingsLayer> | undefined> {
-  const legacy = rt.blobs === undefined ? undefined : await legacyRatings(rt.blobs, base.type, base.tmdbId);
+  const legacy = rt.blobs === undefined ? undefined : await legacyRatings(rt.blobs, legacyKey(kindOf(base.type), base.tmdbId));
   if (legacy === undefined) return undefined;
   const value: RatingsLayer = { schema: SCHEMA_VERSION, ratings: legacy, partial: false };
   const result = await persistLayer(rt, ratingsKey(kindOf(base.type), base.tmdbId), value, LEGACY_RATINGS_TTL_MS, undefined, now);
@@ -644,22 +634,31 @@ async function rebuildRatings(
   previous: Layer<RatingsLayer> | undefined,
 ): Promise<Layer<RatingsLayer> | undefined> {
   let value: RatingsLayer;
+  let sharedUntil: number | undefined;
   if (svc.mdblistApiKey === undefined) {
     if (previous !== undefined) return undefined;
     value = { schema: SCHEMA_VERSION, ratings: null, partial: true };
   } else {
     try {
-      const ratings = await mdblistRatings(rt.ctx, svc.mdblistApiKey, base.type === 'movie' ? 'movie' : 'tv', base.imdbId ?? String(base.tmdbId), true);
-      value = { schema: SCHEMA_VERSION, ratings, partial: false };
+      const got = await sharedRatings(rt.ctx, svc.mdblistApiKey, base.type === 'movie' ? 'movie' : 'tv', base.imdbId ?? String(base.tmdbId));
+      value = { schema: SCHEMA_VERSION, ratings: got.ratings, partial: false, shared: true };
+      sharedUntil = got.expiresAt;
     } catch (err) {
       console.warn(`[lt][meta] notes indisponibles (${err instanceof LtError ? `statut amont : ${err.code}` : err instanceof Error ? err.name : 'inconnue'})`);
       value = { schema: SCHEMA_VERSION, ratings: previous?.value.ratings ?? null, partial: true };
     }
   }
   const now = rt.now();
-  const ttl = ttlMs('ratings', subjectOf(base, value.partial), now);
+  const ttl = sharedTtl(sharedUntil, now) ?? ttlMs('ratings', subjectOf(base, value.partial), now);
   const result = await persistLayer(rt, ratingsKey(kindOf(base.type), base.tmdbId), value, ttl, previous?.blob, now);
   return { value, blob: result.blob, state: 'fresh' };
+}
+
+/** Relue : sans notes faute de clé (`needsKey`) dès qu'une clé passe ; d'avant le cache commun avec la route `mdblist`, tout de suite. */
+function ratingsState(loaded: Layer<RatingsLayer>, hasKey: boolean): { needsKey: boolean; state: Freshness } {
+  const needsKey = loaded.value.partial && hasKey;
+  const legacy = loaded.state === 'fresh' && loaded.value.shared !== true && !needsKey && hasKey;
+  return { needsKey, state: legacy ? 'dead' : loaded.state };
 }
 
 /** Notes servies, et indication de contenu périmé. Film non sorti : aucune couche, aucun appel MDBList, `ratings: null`. */
@@ -679,19 +678,18 @@ async function resolveRatings(
     if (adopted !== undefined) return { layer: adopted, stale: false };
     return { layer: await rebuild(undefined), stale: false };
   }
-  // Couche sans notes faute de clé : relue dès qu'un compte avec clé passe, même si elle n'a pas expiré.
-  const needsKey = loaded.value.partial && svc.mdblistApiKey !== undefined;
-  if (loaded.state === 'fresh' && !needsKey) return { layer: loaded, stale: false };
-  if (loaded.state === 'dead' && !coolingDown(label, now)) {
+  const { needsKey, state } = ratingsState(loaded, svc.mdblistApiKey !== undefined);
+  if (state === 'fresh' && !needsKey) return { layer: loaded, stale: false };
+  if (state === 'dead' && !coolingDown(label, now)) {
     try {
       const rebuilt = await rebuild(loaded);
       if (rebuilt !== undefined) return { layer: rebuilt, stale: false };
     } catch (err) {
       console.warn(`[lt][meta] notes non reconstruites (${err instanceof Error ? err.name : 'inconnue'}) : couche périmée servie`);
     }
-    return { layer: loaded, stale: true };
+    return { layer: loaded, stale: loaded.state !== 'fresh' };
   }
-  if (loaded.state !== 'dead' && svc.mdblistApiKey !== undefined && !coolingDown(label, now)) {
+  if (state !== 'dead' && svc.mdblistApiKey !== undefined && !coolingDown(label, now)) {
     detached(
       rt,
       rebuild(loaded).then((rebuilt) => {

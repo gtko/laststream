@@ -189,6 +189,25 @@ describe('fiche serveur dans le détail', () => {
     expect(detail().querySelector('#f-notes dl')!.textContent).toContain('IMDb');
   });
 
+  it('notes de la fiche partagées avec le bandeau, la carte survolée et l’aperçu TV (un seul cache)', async () => {
+    const id = 1407;
+    metaReply = () => json(serverSeries(id));
+    const m = await ficheModel.fetchFull('tv', String(id), { server: true });
+    await ficheSections.fillRatings(m, stateMod.state.token);
+    const catalog = await import('../src/ui/catalog');
+    const shared = await catalog.ratingsOf({ key: 'tv:' + id, type: 'tv', id });
+    expect(shared).toEqual(m.serverMeta!.ratings!.ratings);
+    expect(paths().some((x) => x.startsWith(pathOf('mdblist/')))).toBe(false);
+  });
+
+  it('notes de la fiche périmées : redemandées à la route commune au lieu d’amorcer le cache', async () => {
+    const id = 1408;
+    metaReply = () => json({ ...serverSeries(id), ratingsDueAt: Date.now() - 1000 });
+    const m = await ficheModel.fetchFull('tv', String(id), { server: true });
+    await ficheSections.fillRatings(m, stateMod.state.token);
+    expect(paths().some((x) => x.startsWith(pathOf('mdblist/tv/')))).toBe(true);
+  });
+
   it('note TMDB du catalogue en repli seulement à partir de 20 votes', () => {
     expect(ficheSections.tmdbVoteFallback({ vote: 10, votes: 1 })).toBe(0);
     expect(ficheSections.tmdbVoteFallback({ vote: 7.5, votes: 20 })).toBe(75);
@@ -227,10 +246,9 @@ describe('fiche serveur dans le détail', () => {
   });
 
   it.each([
-    ['sans titre', (id: number) => ({ v: 1, type: 'series', tmdbId: id, cast: [] })],
-    ['version inconnue', (id: number) => ({ ...serverSeries(id), v: 2 })],
-  ])('forme inattendue (%s) : repli sur les appels séparés', async (_label, build) => {
-    const id = 1405;
+    ['sans titre', 1405, (id: number) => ({ v: 1, type: 'series', tmdbId: id, cast: [] })],
+    ['version inconnue', 1406, (id: number) => ({ ...serverSeries(id), v: 2 })],
+  ])('forme inattendue (%s) : repli sur les appels séparés', async (_label, id, build) => {
     metaReply = () => json(build(id));
     const m = await ficheModel.fetchFull('tv', String(id), { server: true });
     expect(m.serverMeta).toBeNull();

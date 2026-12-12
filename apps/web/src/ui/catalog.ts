@@ -103,7 +103,12 @@ export function seriesNote(raw: Json) {
 
 // Notes MDBList : à part du détail TMDB, car chaque appel compte dans le quota quotidien partagé.
 const ratingsPending = new Map<string, Promise<Json>>(); // clé -> requête MDBList en cours (partagée entre appelants)
-const ratingsDone = new Map<string, { notes: Json; until: number }>(); // clé -> { notes, until } : notes gardées jusqu'à `until` (ms ; Infinity : toute la session)
+const ratingsDone = new Map<string, { notes: Json; until: number }>(); // clé -> { notes, until } : notes gardées jusqu'à `until` (ms)
+
+/** Sans échéance du serveur : notes gardées une heure, comme la durée la plus courte du cache serveur. */
+const RATINGS_DEFAULT_MS = 3600e3;
+/** Après un échec réseau ou amont : pas de nouvel essai pendant 10 minutes. */
+const RATINGS_FAILED_MS = 10 * 60e3;
 
 /** Délai avant un nouvel essai après « unavailable » : `retryAfter` en secondes (une heure à défaut). */
 function retryMs(retryAfter: unknown) {
@@ -111,7 +116,30 @@ function retryMs(retryAfter: unknown) {
   return (Number.isFinite(s) && s > 0 ? s : 3600) * 1000;
 }
 
-/** Notes MDBList d'un titre : une seule requête à la fois, et aucun nouvel essai avant `retryAfter` si le quota est épuisé. */
+/** Échéance annoncée par le serveur (`expiresAt`, ms epoch), sinon une heure. */
+function untilOf(expiresAt: unknown) {
+  const at = Number(expiresAt);
+  return Number.isFinite(at) && at > Date.now() ? at : Date.now() + RATINGS_DEFAULT_MS;
+}
+
+/**
+ * Amorce le cache des notes avec celles de la fiche serveur (même source et même échéance que la route MDBList, voir
+ * services/core lt/meta.ts) : la fiche n'a pas à les redemander. Ignoré si des notes valides sont déjà en cache (elles
+ * restent celles affichées partout) ou si les notes de la fiche sont périmées (`dueAt` passé).
+ */
+export function seedRatings(key: string, notes: Json, dueAt: unknown) {
+  const at = Number(dueAt);
+  const hit = ratingsDone.get(key);
+  if ((hit && Date.now() < hit.until) || ratingsPending.has(key)) return;
+  if (!notes || typeof notes !== 'object' || !Number.isFinite(at) || at <= Date.now()) return;
+  ratingsDone.set(key, { notes, until: at });
+}
+
+/**
+ * Notes MDBList d'un titre : un seul cache pour toute l'app (fiche, bandeau d'accueil, carte survolée, aperçu TV), pour
+ * que la note affichée soit partout la même. Une seule requête à la fois, gardée jusqu'à l'échéance du cache serveur,
+ * et aucun nouvel essai avant `retryAfter` si le quota est épuisé.
+ */
 export function ratingsOf(item: ItemRef, imdbId?: string): Promise<Json> {
   const hit = ratingsDone.get(item.key);
   if (hit && Date.now() < hit.until) return Promise.resolve(hit.notes);
@@ -120,11 +148,11 @@ export function ratingsOf(item: ItemRef, imdbId?: string): Promise<Json> {
       (json: Json) => {
         // Quota épuisé : 200 avec `unavailable` (TMDB seul, sans erreur).
         if (json && json.unavailable) ratingsDone.set(item.key, { notes: {}, until: Date.now() + retryMs(json.retryAfter) });
-        else ratingsDone.set(item.key, { notes: (json && json.ratings) || {}, until: Infinity });
+        else ratingsDone.set(item.key, { notes: (json && json.ratings) || {}, until: untilOf(json && json.expiresAt) });
       },
       () => {
-        // Échec réseau ou amont : pas de puce, pas de nouvel essai pendant la session (comme avant).
-        ratingsDone.set(item.key, { notes: {}, until: Infinity });
+        // Échec réseau ou amont : pas de puce, nouvel essai dans 10 minutes.
+        ratingsDone.set(item.key, { notes: {}, until: Date.now() + RATINGS_FAILED_MS });
       },
     ).then(() => {
       ratingsPending.delete(item.key);
@@ -176,6 +204,7 @@ export async function fetchDetail(item: ItemRef, { ratings = false } = {}) {
     ratings: notes,
     imdbId,
     vote: fmtNum(raw.vote_average, 1),
+    votes: Number(raw.vote_count) || 0,
   };
 }
 

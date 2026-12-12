@@ -10,7 +10,7 @@ import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments';
 import { ICON } from './icons';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';
 import { metaHTML, ratingList, summaryChip } from './ratings';
-import { summarize } from '../data/ratingSummary';
+import { summarize, tmdbVoteFallback } from '../data/ratingSummary';
 import { vibe } from '../data/lt';
 import { trailersAllowed } from '../player/playerState';
 import { canPlayTitle } from '../mediaServers/owned';
@@ -35,12 +35,12 @@ const playBtn = (it: HeroItem) => {
   return '<button type="button" class="btn btn-primary" data-heroplay="' + esc(it.key) + '">' + ICON.play + '<span>' + (resume ? tr('Reprendre') + code : tr('Lecture')) + '</span></button>';
 };
 
-/** Note TMDB de repli (en pourcentage) quand MDBList ne fournit pas la note. */
-const tmdbFallback = (it: { vote?: string }) => (it.vote ? Number(it.vote.replace(',', '.')) * 10 : 0);
+/** Note TMDB de repli (en pourcentage) quand MDBList ne fournit pas la note : même règle que la fiche (20 votes au moins). */
+const tmdbFallback = (it: { vote?: string | number; votes?: number }) => tmdbVoteFallback(it.vote, it.votes);
 
 /** Bloc des notes d'une diapositive : puce du score tout de suite (place réservée), bloc détaillé une fois les notes MDBList reçues (rateNow). */
-function heroRatesHTML(it: { vote?: string }, d: { ratings?: import('../data/ratingSummary').SourceRatings }) {
-  const chip = summaryChip(d.ratings, tmdbFallback(it));
+function heroRatesHTML(it: { vote?: string; votes?: number }, d: { ratings?: import('../data/ratingSummary').SourceRatings; votes?: number }) {
+  const chip = summaryChip(d.ratings, tmdbFallback({ vote: it.vote, votes: d.votes ?? it.votes }));
   return '<div class="rates-hero" role="group" aria-label="' + tr('Notes') + '">' + (chip ? '<ul class="rates">' + chip + '</ul>' : '') + '</div>';
 }
 
@@ -155,7 +155,7 @@ function rateNow(it: HeroItem) {
   getDetail(it, { ratings: true }).then(async (d: Json) => {
     const slot = heroSlot(it);
     if (!d || !slot) return;
-    const fallback = tmdbFallback(it);
+    const fallback = tmdbFallback(d);
     const summary = summarize(d.ratings, fallback);
     if (!summary) { slot.innerHTML = ''; return; }
     const mod = await import('./ficheScore').catch(() => null);

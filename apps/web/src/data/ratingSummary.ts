@@ -16,6 +16,18 @@ export interface SourceRatings {
   trakt?: number | null;
 }
 
+/** Votes TMDB en dessous desquels la note du catalogue ne sert pas de repli (« 10,0 Excellent » sur un seul vote). */
+export const MIN_TMDB_VOTES = 20;
+
+/**
+ * Note TMDB du catalogue (sur 100) en repli, seulement si assez de personnes ont voté. Même règle partout (fiche, bandeau,
+ * carte survolée, aperçu TV) pour que le score affiché soit identique : `vote` sur 10 (nombre ou texte « 7,4 »).
+ */
+export function tmdbVoteFallback(vote: number | string | null | undefined, votes: number | null | undefined): number {
+  const v = typeof vote === 'string' ? Number(vote.replace(',', '.')) : Number(vote || 0);
+  return Number.isFinite(v) && v > 0 && (votes || 0) >= MIN_TMDB_VOTES ? v * 10 : 0;
+}
+
 type ScoreTone = 'hi' | 'mid' | 'lo';
 
 export interface ScoreSummary {

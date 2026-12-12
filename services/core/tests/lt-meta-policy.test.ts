@@ -89,10 +89,10 @@ describe('films sortis', () => {
     ['l10n', 90, 90],
     ['l10n', 365, 90],
     ['l10n', 366, 180],
-    ['ratings', 0, 1],
-    ['ratings', 89, 1],
-    ['ratings', 90, 7],
-    ['ratings', 365, 7],
+    ['ratings', 29, 1 / 24],
+    ['ratings', 30, 1],
+    ['ratings', 182, 1],
+    ['ratings', 183, 30],
     ['ratings', 366, 30],
   ])('couche %s, sorti il y a %i j : %i j', (layer, ago, days) => {
     expect(ttlMs(layer, movie(dayAt(-ago)), NOW)).toBe(days * DAY);
@@ -126,7 +126,7 @@ describe('films non sortis', () => {
   });
 
   it('une sortie aujourd hui est un film sorti (pas un film non sorti)', () => {
-    expect(ttlMs('ratings', movie(dayAt(0)), NOW)).toBe(DAY);
+    expect(ttlMs('ratings', movie(dayAt(0)), NOW)).toBe(HOUR);
   });
 
   it('fiche incomplète : base et traduction une heure, pas de notes', () => {

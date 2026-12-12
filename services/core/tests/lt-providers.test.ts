@@ -215,6 +215,8 @@ describe('lt/mdblist', () => {
         trakt: 86,
       },
       score: 84,
+      // Échéance du cache commun : le client et la fiche serveur s'y calent (même note partout).
+      expiresAt: expect.any(Number),
     });
   });
 
