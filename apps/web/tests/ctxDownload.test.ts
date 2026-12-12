@@ -55,6 +55,29 @@ describe('« Télécharger » dans les menus', () => {
   });
 });
 
+describe('épisode au résumé flouté', () => {
+  it('« Révéler » dans le menu (en TV, le bouton de la carte est masqué) et appuie sur ce bouton', () => {
+    const li = document.createElement('li');
+    li.innerHTML = '<button data-reveal="tv:9:1:2">Révéler</button>';
+    const click = vi.fn();
+    li.firstElementChild!.addEventListener('click', click);
+    const t = { ...epT, el: li };
+    expect(ids(t)).toContain('reveal');
+    ctx.ctxItems(t as never).find((i: { id: string }) => i.id === 'reveal')!.run();
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(ids(epT)).not.toContain('reveal');
+  });
+  it('mode TV : pas de « Copier le lien » ni d’astuce souris', () => {
+    expect(ids(epT)).toContain('copy');
+    document.documentElement.dataset.device = 'tv';
+    try {
+      expect(ids(epT)).not.toContain('copy');
+      ctx.openCtx(epT as never, 10, 10);
+      expect(document.querySelector('.ctxmenu .ctx-hint')).toBeNull();
+    } finally { delete document.documentElement.dataset.device; }
+  });
+});
+
 describe('astuce du premier usage', () => {
   it('affichée une seule fois', () => {
     ctx.openCtx(movieT as never, 10, 10);

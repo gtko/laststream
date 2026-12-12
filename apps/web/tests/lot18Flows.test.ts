@@ -99,6 +99,30 @@ describe('menu des Réglages', () => {
     expect(nav.firstPanelTarget(root)).toBeNull();
     root.remove();
   });
+
+  it('télécommande : le menu ne boucle pas, et → saute une liste masquée par la feuille de style', () => {
+    const root = document.createElement('div');
+    root.innerHTML = '<div class="set-page"><nav class="set-nav"><ul class="set-nav-list">' +
+      '<li><button data-set-cat="a">a</button></li><li><button data-set-cat="b">b</button></li></ul></nav>' +
+      '<div class="set-main"><section class="set-panel"><select id="sel" style="display:none"><option>x</option></select>' +
+      '<button id="step">◀ x ▶</button></section></div></div>';
+    document.body.append(root);
+    document.documentElement.dataset.device = 'tv';
+    try {
+      nav.bindSettingsNav(root, () => true);
+      const items = Array.from(root.querySelectorAll<HTMLElement>('[data-set-cat]'));
+      items[1]!.focus();
+      key(items[1]!, 'ArrowDown');
+      expect(active()).toBe(items[1]);
+      items[0]!.focus();
+      key(items[0]!, 'ArrowUp');
+      expect(active()).toBe(items[0]);
+      expect(nav.firstPanelTarget(root)!.id).toBe('step');
+    } finally {
+      delete document.documentElement.dataset.device;
+      root.remove();
+    }
+  });
 });
 
 describe('Où regarder', () => {

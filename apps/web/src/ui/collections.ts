@@ -4,7 +4,7 @@
 import { isKidProfile } from '../data/auth';
 import { dailyArt, folderArt } from '../data/collections/art';
 import {
-  type Catalog, CREDIT, FOR_YOU_ID, SERVICES_CATEGORY, featuredFolders, folderById, loadCatalog, rotatingRows, searchCatalog, serviceFolders, serviceSlug,
+  type Catalog, CREDIT, FOR_YOU_ID, SERVICES_CATEGORY, featuredFolders, folderById, loadCatalog, rotatingRows, searchCatalog, SERVICE_GENRES, serviceFolders, serviceGenreFolder,
 } from '../data/collections/catalog';
 import { type Folder, folderBackdrop, type Media, newCtx, type ResolveCtx, resolveUntil, type SortKey, usableSources } from '../data/collections/engine';
 import { featuredCollections, generatedFolder, type GenTile, rememberFeaturedCollections } from '../data/featured';
@@ -393,6 +393,24 @@ export function personHref(id: string): string | null {
 
 /** Logo du dossier en tête de page : pas pour les dossiers recomposés, dont le logo Kaptain est en anglais (« GAME SHOWS »). */
 const headLogo = (f: Folder): string => (f.kicker ? '' : f.logo || '');
+/** Genres proposés sur la page d'un dossier : seulement pour les services, et ceux qu'il peut servir. */
+function serviceGenres(folder: Folder, categoryId: string | undefined) {
+  return categoryId === SERVICES_CATEGORY ? SERVICE_GENRES.filter(([k]) => !!serviceGenreFolder(folder, k)) : [];
+}
+
+const genreFolder = (folder: Folder, genre: string): Folder => (genre !== 'all' && serviceGenreFolder(folder, genre)) || folder;
+
+type PillState = { sort: string; media: string; genre: string };
+const PILLS: ReadonlyArray<readonly ['cfsort' | 'cfgenre' | 'cfmedia', keyof PillState]> = [['cfsort', 'sort'], ['cfgenre', 'genre'], ['cfmedia', 'media']];
+/** Applique la pastille cliquée (tri, genre ou type) ; rend son attribut data-. */
+function applyPill(hist: PillState, b: HTMLElement): string {
+  for (const [attr, key] of PILLS) {
+    const v = b.dataset[attr];
+    if (v) { hist[key] = v; return attr; }
+  }
+  return 'cfmedia';
+}
+
 export async function showCollection(id: string) {
   const person = personHref(id);
   if (person) { location.replace(person); return; }
@@ -416,12 +434,12 @@ export async function showCollection(id: string) {
   }
   if (!folder) { root.innerHTML = svcError(tr('Collection introuvable.')); return; } // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
   const category = generated ? null : cat.catOf.get(id);
-  const slug = serviceSlug(folder);
+  const genres = serviceGenres(folder, category?.id);
   const hasMovie = usableSources(folder, 'movie').length > 0;
   const hasTv = usableSources(folder, 'tv').length > 0;
   document.title = tr('{title} · Laststream', { title: folder.title });
   const bg = folder.hero || folder.cover || '';
-  const hist = { sort: 'default', media: 'all' };
+  const hist = { sort: 'default', media: 'all', genre: 'all' };
   root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
     '<article class="svc-page ct-page" aria-labelledby="svc-title">' +
     '<header class="cf-head' + (bg ? '' : ' no-bg') + '" style="--c1:' + palette(folder.title).c1 + ';--c2:' + palette(folder.title).c2 + '">' +
@@ -433,7 +451,6 @@ export async function showCollection(id: string) {
     (headLogo(folder) ? '<img class="cf-logo" src="' + esc(headLogo(folder)) + '" alt="" referrerpolicy="no-referrer">' : '') +
     '<h1 class="svc-title cf-title' + (headLogo(folder) ? ' sr-only' : '') + '" id="svc-title" tabindex="-1">' + esc(folder.title) + '</h1>' +
     '<p class="cf-count" id="cf-count" role="status" aria-live="polite"></p>' +
-    (slug ? '<a class="btn btn-ghost cf-svc" href="#/service/' + esc(slug) + '" data-go>' + tr('Nouveautés et genres sur {title}', { title: esc(folder.title) }) + '</a>' : '') +
     '</div></header>' +
     '<div class="cf-tools" id="cf-tools"></div>' +
     '<div class="lib-grid" id="cf-grid" data-nav></div></article>';
@@ -450,23 +467,24 @@ export async function showCollection(id: string) {
   const shown = folder;
   const paintTools = () => {
     tools.innerHTML = (hasMovie && hasTv ? pillsHTML('cfmedia', [['all', tr('Tout')], ['movie', tr('Films')], ['tv', tr('Séries')]], hist.media, tr('Type de titre')) : '') + // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
-      pillsHTML('cfsort', SORTS, hist.sort, tr('Trier par'));
+      pillsHTML('cfsort', SORTS, hist.sort, tr('Trier par')) +
+      (genres.length ? pillsHTML('cfgenre', [['all', tr('Tous les genres')], ...genres.map(([k, l]) => [k, l])], hist.genre, tr('Genre')) : '');
   };
   const run = () => {
     count.textContent = '';
     startFolderGrid({
-      host: grid, folder: shown, sort: hist.sort, media: hist.media, key: location.hash + '|' + hist.sort + '|' + hist.media,
+      host: grid, folder: genreFolder(shown, hist.genre), sort: hist.sort, media: hist.media,
+      key: location.hash + '|' + hist.sort + '|' + hist.media + '|' + hist.genre,
       onCount: (n, done, total, region) => { count.textContent = (done ? nTitres(n) : (total > n ? tr('Environ {total}', { total: nTitres(total) }) : tr('{n} et plus', { n: nTitres(n) }))) + regionNote(region); },
     });
   };
   tools.addEventListener('click', (e) => {
-    const b = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-cfsort],[data-cfmedia]') : null;
+    const b = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-cfsort],[data-cfmedia],[data-cfgenre]') : null;
     if (!b) return;
     e.preventDefault();
-    if (b.dataset.cfsort) hist.sort = b.dataset.cfsort;
-    else hist.media = b.dataset.cfmedia as string;
+    const attr = applyPill(hist, b);
     paintTools();
-    const again = tools.querySelector<HTMLElement>('[aria-pressed="true"][data-' + (b.dataset.cfsort ? 'cfsort' : 'cfmedia') + ']');
+    const again = tools.querySelector<HTMLElement>('[aria-pressed="true"][data-' + attr + ']');
     if (again) again.focus({ preventScroll: true });
     run();
   });

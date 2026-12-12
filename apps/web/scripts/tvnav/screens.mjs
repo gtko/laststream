@@ -1,0 +1,64 @@
+// Écrans du parcours télécommande (scripts/tvnav/run.mjs) et réponses réseau en plus du catalogue factice des tests
+// visuels : épisodes d'une saison, sorties de la semaine (les données de démo n'en ont pas).
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const SETTINGS = ['playback', 'audio', 'appearance', 'home', 'family', 'sources', 'device', 'account'];
+
+/** Commandes « souris » sautées par la télécommande : lues dans src/remote/spatial.ts (une seule vérité). */
+export const REMOTE_SKIP = (() => {
+  const src = readFileSync(resolve(import.meta.dirname, '../../src/remote/spatial.ts'), 'utf8');
+  const m = /export const REMOTE_SKIP = '([^']+)'/.exec(src);
+  if (!m) throw new Error('REMOTE_SKIP introuvable dans src/remote/spatial.ts');
+  return m[1];
+})();
+
+const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const monday = -((new Date().getDay() + 6) % 7);
+const titles = ['Wildwood', 'Le Chat Chapeauté', 'Les Dimanches', 'Savage Mountain', 'Mortal Kombat II', 'Bad Day', 'Animal Totem', 'Pour l’éternité'];
+const movies = titles.map((t, i) => ({ id: 900000 + i, title: t, original_title: t, original_language: 'fr', poster_path: '/p' + i + '.jpg', backdrop_path: '/b' + i + '.jpg', release_date: day(monday + (i % 7)), vote_average: 7, popularity: 100 - i }));
+
+function json(route, body) {
+  route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  return true;
+}
+
+export const tvScreens = {
+  /** Réponses en plus : appelée avant le réseau factice ; vrai si la requête est traitée. */
+  extra(route, url) {
+    const p = url.pathname;
+    if (/\/lt\/tmdb\/tv\/\d+\/season\/\d+$/.test(p)) {
+      const n = Number(p.split('/').at(-1));
+      const episodes = [1, 2, 3, 4, 5, 6].map((e) => ({ episode_number: e, season_number: n, name: 'Épisode ' + e, overview: 'Résumé de l’épisode ' + e, air_date: '2024-01-0' + e, runtime: 48, still_path: '/s' + e + '.jpg' }));
+      return json(route, { season_number: n, episodes });
+    }
+    if (/\/lt\/tmdb\/discover\/movie$/.test(p)) return json(route, { results: url.searchParams.get('with_release_type') === '4' ? movies.slice(4) : movies.slice(0, 4) });
+    if (/\/lt\/tmdb\/discover\/tv$/.test(p)) return json(route, { results: [] });
+    const m = /\/lt\/tmdb\/movie\/(9000\d\d)$/.exec(p);
+    if (m) {
+      const i = Number(m[1]) - 900000;
+      const mv = movies[i];
+      return json(route, { ...mv, release_dates: { results: [{ iso_3166_1: 'FR', release_dates: [{ type: i < 4 ? 3 : 4, release_date: mv.release_date + 'T00:00:00Z' }] }] } });
+    }
+    return false;
+  },
+  /** id, adresse, sélecteur attendu, rangées à parcourir de gauche à droite (premier élément focalisé). */
+  list: [
+    { id: 'accueil', hash: '#/', ready: '.row-title', rows: ['#reprendre .row [tabindex], #reprendre .row button, #reprendre .row a', '#semaine .wk-card'] },
+    { id: 'fiche-film', hash: '#/movie/1001', ready: '#detail h1' },
+    { id: 'fiche-serie', hash: '#/tv/2001', ready: '#detail h1', rows: ['#f-eplist .ep-main'] },
+    { id: 'films', hash: '#/films', ready: '#detail .row-title' },
+    { id: 'series', hash: '#/series', ready: '#detail .row-title' },
+    { id: 'documentaires', hash: '#/documentaires', ready: '#detail h1' },
+    { id: 'tv', hash: '#/tele', ready: '#detail h1' },
+    { id: 'streaming', hash: '#/streaming', ready: '#detail h1' },
+    { id: 'ma-liste', hash: '#/library', ready: '#detail h1' },
+    { id: 'accueil-modifier', hash: '#/accueil/modifier', ready: '#he-list .he-row' },
+    { id: 'recherche', hash: '#/search', ready: '#detail' },
+    { id: 'scenes-cultes', hash: '#/scenes', ready: '#detail' },
+    { id: 'telechargements', hash: '#/downloads', ready: '#detail' },
+    { id: 'fonctions', hash: '#/fonctions', ready: '#detail' },
+    // Réglages : la page s'ouvre sur le menu de gauche ; le 1er Droite y pose le focus, le 2e entre dans le panneau, que Bas parcourt jusqu'en bas.
+    ...SETTINGS.map((c) => ({ id: 'reglages-' + c, hash: '#/settings/' + c, ready: '#detail', start: ['ArrowRight', 'ArrowRight'] })),
+  ],
+};

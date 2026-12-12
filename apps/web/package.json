@@ -16,6 +16,7 @@
     "smoke:e2e": "node scripts/smoke-e2e/home.mjs",
     "e2e:journeys": "node scripts/smoke-e2e/journeys.mjs",
     "visual": "node scripts/visual/run.mjs",
+    "tvnav": "node scripts/tvnav/run.mjs",
     "knip": "knip",
     "i18n:extract": "node scripts/i18n.mjs extract",
     "i18n:check": "node scripts/i18n.mjs check",
