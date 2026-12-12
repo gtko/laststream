@@ -11,7 +11,7 @@ import { watchedProgressLabel } from '../data/watchedHistory';
 import { isRetroSeason, recapMonthFor, retroYearFor } from '../data/retro';
 import { computeStats, DAYPARTS, DETAIL_LIMIT, isFreshMeta, metaFromTmdb, pickDetailTargets, readMetaCache, WEEKDAYS, writeMetaCache } from '../data/stats';
 import { detailEl } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { columnsSvg, rowsSvg } from './statsCharts';
 import { state } from './state.js';

@@ -402,7 +402,7 @@ describe('interface portée', () => {
 
   it('fiche : reprise sous l’action principale, mise à jour quand la progression change (LAST-500)', async () => {
     const { userStore } = await import('../src/data/userStore');
-    const { updatePlayLabel } = await import('../src/ui/fiche.js');
+    const { updatePlayLabel } = await import('../src/ui/fiche');
     const { state } = await import('../src/ui/state.js');
     userStore.setProgress({ key: 'movie:100', type: 'movie', id: 100, title: 'Film', poster: '', position: 1200, duration: 6000 });
     location.hash = '#/movie/100';

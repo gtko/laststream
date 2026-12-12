@@ -1,11 +1,12 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
+import type { Json } from '../data/lt';
 import { toggleEpisode } from './watched';
 import { isKidProfile } from '../data/auth';
 import { IMG, REDUCE } from './constants';
 import { elKey, PLAY_COOLDOWN_MS, runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { closeCtx } from './ctxmenu.js';
 import { detailEl, modal, modalClose, toast } from './dom';
-import { getRemind, scrollToSection, showFiche } from './fiche.js';
+import { getRemind, scrollToSection, showFiche } from './fiche';
 import { fetchFull } from './ficheModel';
 import { loadSeason } from './ficheSections';
 import { heroVideoSync, toggleHeroSound } from './heroVideo';
@@ -30,13 +31,14 @@ import { handlePopState } from './backStack';
 import { t as tx } from '../i18n';
 
 /** Un seul déclenchement par bouton : un clic répété pendant l'action (ou juste après, pour une bascule) est ignoré (ODY-237). */
-const once = (kind, el, fn, opts = {}) => runOnce(elKey(kind, el), fn, opts);
-const toggleOnce = (kind, el, fn) => once(kind, el, fn, { cooldown: TOGGLE_COOLDOWN_MS });
+type OnceOpts = Parameters<typeof runOnce>[2];
+const once = (kind: string, el: object, fn: () => unknown, opts: OnceOpts = {}) => runOnce(elKey(kind, el), fn, opts);
+const toggleOnce = (kind: string, el: object, fn: () => unknown) => once(kind, el, fn, { cooldown: TOGGLE_COOLDOWN_MS });
 
 document.addEventListener('click', (e) => {
   const t = e.target;
   if (!(t instanceof Element)) return;
-  const preview = t.closest('[data-preview-sound]');
+  const preview = t.closest<HTMLElement>('[data-preview-sound]');
   if (preview) {
     e.preventDefault();
     const p = state.preview;
@@ -46,71 +48,71 @@ document.addEventListener('click', (e) => {
     paintSound(p.btn, p.muted);
     return;
   }
-  const scroll = t.closest('[data-scroll]');
+  const scroll = t.closest<HTMLElement>('[data-scroll]');
   if (scroll) {
     e.preventDefault();
-    const target = document.getElementById(scroll.dataset.scroll);
+    const target = document.getElementById(scroll.dataset.scroll as string);
     if (target) target.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
     return;
   }
-  if (t.closest('[data-noop]')) {
+  if (t.closest<HTMLElement>('[data-noop]')) {
     e.preventDefault();
-    if (state.inDetail && t.closest('[data-noop]').classList.contains('brand')) location.hash = '#/'; // le logo ramène toujours à l’accueil, quelle que soit la profondeur
+    if (state.inDetail && (t.closest('[data-noop]') as HTMLElement).classList.contains('brand')) location.hash = '#/'; // le logo ramène toujours à l’accueil, quelle que soit la profondeur
     return;
   }
-  if (t.closest('[data-retry]')) {
+  if (t.closest<HTMLElement>('[data-retry]')) {
     e.preventDefault();
     load();
     return;
   }
-  const tp = t.closest('[data-tvplay]');
+  const tp = t.closest<HTMLElement>('[data-tvplay]');
   if (tp) {
     e.preventDefault();
     const id = tp.dataset.tvplay;
-    const last = snapChannel(store('ls_tv_last'));
-    const c = allChannels().find((x) => x.id === id) || tv.favHome.find((x) => x.id === id) || (last && last.id === id ? last : null);
+    const last = snapChannel(store('ls_tv_last')) as Json;
+    const c = allChannels().find((x) => x.id === id) || (tv.favHome as Json[]).find((x) => x.id === id) || (last && last.id === id ? last : null);
     if (!c) return;
     // Chaîne d'une playlist illisible ici (navigateur, ou box hors du réseau local) : on explique pourquoi.
     if (boxLocked(c)) { toast(boxStatus(c).note); return; }
-    const list = tp.dataset.tvctx === 'home' ? tv.homeList : tp.dataset.tvctx === 'favs' ? tv.favHome : tp.closest('.tv-page') ? tv.list : [c];
+    const list = tp.dataset.tvctx === 'home' ? tv.homeList : tp.dataset.tvctx === 'favs' ? tv.favHome : tp.closest<HTMLElement>('.tv-page') ? tv.list : [c];
     openPlayer(c, list, tp);
     return;
   }
-  const tfav = t.closest('[data-tvfav]');
+  const tfav = t.closest<HTMLElement>('[data-tvfav]');
   if (tfav) {
     e.preventDefault();
     toggleOnce('tvfav', tfav, () => {
       const on = toggleFav(tfav.dataset.tvfav);
       tfav.setAttribute('aria-pressed', String(on));
-      tfav.innerHTML = on ? ICON.starOn : ICON.star;
+      tfav.innerHTML = on ? ICON.starOn : ICON.star; // eslint-disable-line laststream/no-html-sink -- icônes SVG constantes et libellés traduits
       refreshCats();
       if (tv.cat === 'Favoris') renderEpgGrid();
     });
     return;
   }
-  const tcat = t.closest('[data-tvcat]');
+  const tcat = t.closest<HTMLElement>('[data-tvcat]');
   if (tcat) { e.preventDefault(); setCategory(tcat.dataset.tvcat); return; }
-  const tset = t.closest('[data-tvsettings]');
+  const tset = t.closest<HTMLElement>('[data-tvsettings]');
   if (tset) {
     e.preventDefault();
-    const box = detailEl.querySelector('#tv-settings');
-    if (box) { box.hidden = !box.hidden; tset.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) { const inp = box.querySelector('input:not([type=radio])'); if (inp) inp.focus(); } }
+    const box = detailEl.querySelector<HTMLElement>('#tv-settings');
+    if (box) { box.hidden = !box.hidden; tset.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) { const inp = box.querySelector<HTMLElement>('input:not([type=radio])'); if (inp) inp.focus(); } }
     return;
   }
-  if (t.closest('[data-tvtest]')) { e.preventDefault(); tvTest(false); return; }
-  if (t.closest('[data-tvclear]')) {
+  if (t.closest<HTMLElement>('[data-tvtest]')) { e.preventDefault(); tvTest(false); return; }
+  if (t.closest<HTMLElement>('[data-tvclear]')) {
     e.preventDefault();
     try { localStorage.removeItem('laststream.tvPlaylist'); } catch (_) { /* ignoré */ }
     tv.user = [];
-    const msg = detailEl.querySelector('#tv-form-msg');
+    const msg = detailEl.querySelector<HTMLElement>('#tv-form-msg');
     if (msg) msg.textContent = tx('Playlist retirée.');
     refreshCats();
     renderEpgGrid();
     return;
   }
-  const tprog = t.closest('[data-tvprog]');
-  if (tprog) { e.preventDefault(); const [cid, st] = tprog.dataset.tvprog.split('|'); showProg(cid, st); return; }
-  const hcl = t.closest('[data-hclib]');
+  const tprog = t.closest<HTMLElement>('[data-tvprog]');
+  if (tprog) { e.preventDefault(); const [cid, st] = (tprog.dataset.tvprog as string).split('|'); showProg(cid, st); return; }
+  const hcl = t.closest<HTMLElement>('[data-hclib]');
   if (hcl) {
     e.preventDefault();
     const hit = state.byKey.get(hcl.dataset.hclib);
@@ -120,50 +122,50 @@ document.addEventListener('click', (e) => {
     });
     return;
   }
-  const pers = t.closest('[data-person]');
+  const pers = t.closest<HTMLElement>('[data-person]');
   if (pers) { e.preventDefault(); go('#/person/' + pers.dataset.person, pers); return; }
-  const bioB = t.closest('[data-bio]');
+  const bioB = t.closest<HTMLElement>('[data-bio]');
   if (bioB) {
     e.preventDefault();
-    const bp = detailEl.querySelector('#pp-bio');
+    const bp = detailEl.querySelector<HTMLElement>('#pp-bio');
     const open = bioB.getAttribute('aria-expanded') !== 'true';
     if (bp) bp.classList.toggle('is-clamped', !open);
     bioB.setAttribute('aria-expanded', String(open));
     bioB.textContent = open ? tx('Réduire') : tx('Lire la suite');
     return;
   }
-  const ppf = t.closest('[data-ppf]');
-  if (ppf) { e.preventDefault(); if (state.pp) { state.pp.filter = ppf.dataset.ppf; state.pp.limit = 80; renderFilmography(); } return; }
-  const pps = t.closest('[data-pps]');
-  if (pps) { e.preventDefault(); if (state.pp) { state.pp.sort = pps.dataset.pps; state.pp.limit = 80; renderFilmography(); } return; }
-  const ph = t.closest('[data-photo]');
+  const ppf = t.closest<HTMLElement>('[data-ppf]');
+  if (ppf) { e.preventDefault(); if (state.pp) { state.pp.filter = ppf.dataset.ppf as string; state.pp.limit = 80; renderFilmography(); } return; }
+  const pps = t.closest<HTMLElement>('[data-pps]');
+  if (pps) { e.preventDefault(); if (state.pp) { state.pp.sort = pps.dataset.pps as string; state.pp.limit = 80; renderFilmography(); } return; }
+  const ph = t.closest<HTMLElement>('[data-photo]');
   if (ph) {
     e.preventDefault();
     openModal('<h2 id="modal-title" class="sr-only">' + tx('Photo') + '</h2><img class="photo-big" src="' + esc(IMG('w780', ph.dataset.photo)) + '" alt="' + tx('Photo agrandie') + '">', ph, '');
     return;
   }
-  const svcT = t.closest('[data-service]');
+  const svcT = t.closest<HTMLElement>('[data-service]');
   if (svcT) { e.preventDefault(); go('#/service/' + svcT.dataset.service, svcT); return; }
-  const svcType = t.closest('[data-svctype]');
+  const svcType = t.closest<HTMLElement>('[data-svctype]');
   if (svcType) {
     e.preventDefault();
     if (state.svc) {
-      state.svc.type = svcType.dataset.svctype;
+      state.svc.type = svcType.dataset.svctype as string;
       detailEl.querySelectorAll('[data-svctype]').forEach((b) => b.setAttribute('aria-pressed', String(b === svcType)));
       buildSvcRows(state.svc.sv, state.svc.type, state.token);
     }
     return;
   }
-  const back = t.closest('[data-back]');
+  const back = t.closest<HTMLElement>('[data-back]');
   if (back) { e.preventDefault(); goBack(); return; }
-  const fr = t.closest('[data-fretry]');
+  const fr = t.closest<HTMLElement>('[data-fretry]');
   if (fr) {
     e.preventDefault();
-    const [ty, id] = fr.dataset.fretry.split(':');
+    const [ty, id] = (fr.dataset.fretry as string).split(':');
     showFiche(ty, id);
     return;
   }
-  const rem = t.closest('[data-remind]');
+  const rem = t.closest<HTMLElement>('[data-remind]');
   if (rem) {
     e.preventDefault();
     toggleOnce('remind', rem, () => {
@@ -174,23 +176,23 @@ document.addEventListener('click', (e) => {
       const on = i < 0;
       detailEl.querySelectorAll('[data-remind]').forEach((b) => {
         b.setAttribute('aria-pressed', String(on));
-        b.innerHTML = (on ? ICON.check : ICON.bell) + '<span class="f-play-label">' + (on ? tx('Rappel activé') : tx('Me rappeler')) + '</span>';
+        b.innerHTML = (on ? ICON.check : ICON.bell) + '<span class="f-play-label">' + (on ? tx('Rappel activé') : tx('Me rappeler')) + '</span>'; // eslint-disable-line laststream/no-html-sink -- icônes SVG constantes et libellés traduits
       });
       toast(on ? tx('On te rappellera la sortie') : tx('Rappel retiré'));
     });
     return;
   }
-  const play = t.closest('[data-play]');
+  const play = t.closest<HTMLElement>('[data-play]');
   if (play) { e.preventDefault(); once('play', play, () => playFrom(play), { el: play, cooldown: PLAY_COOLDOWN_MS }); return; }
-  const vid = t.closest('[data-vid]');
+  const vid = t.closest<HTMLElement>('[data-vid]');
   if (vid) {
     e.preventDefault();
-    openVideo(vid.dataset.vid, vid.dataset.vtitle || tx('Vidéo'), vid, vid.dataset.vo === '1');
+    openVideo(vid.dataset.vid as string, vid.dataset.vtitle || tx('Vidéo'), vid, vid.dataset.vo === '1');
     return;
   }
-  const fs = t.closest('[data-fsound]');
+  const fs = t.closest<HTMLElement>('[data-fsound]');
   if (fs) { e.preventDefault(); toggleHeroSound(fs); return; }
-  const lb = t.closest('[data-lib]');
+  const lb = t.closest<HTMLElement>('[data-lib]');
   if (lb) {
     e.preventDefault();
     const m = state.model;
@@ -200,14 +202,14 @@ document.addEventListener('click', (e) => {
     });
     return;
   }
-  const wl = t.closest('[data-later]');
+  const wl = t.closest<HTMLElement>('[data-later]');
   if (wl) {
     e.preventDefault();
-    const it = laterTarget(wl.dataset.later);
+    const it = laterTarget(wl.dataset.later as string);
     if (it) toggleOnce('later', wl, () => toggleLaterToast(it));
     return;
   }
-  const rk = t.closest('[data-remindkey]');
+  const rk = t.closest<HTMLElement>('[data-remindkey]');
   if (rk) {
     e.preventDefault();
     toggleOnce('remindkey', rk, () => {
@@ -218,28 +220,28 @@ document.addEventListener('click', (e) => {
       store('ls_remind', list);
       const on = i < 0;
       rk.setAttribute('aria-pressed', String(on));
-      rk.innerHTML = on ? ICON.check : ICON.bell;
+      rk.innerHTML = on ? ICON.check : ICON.bell; // eslint-disable-line laststream/no-html-sink -- icônes SVG constantes et libellés traduits
       rk.dataset.tip = on ? tx('Rappel activé') : tx('Me rappeler');
       toast(on ? tx('On te rappellera la sortie') : tx('Rappel retiré'));
     });
     return;
   }
   if (state.ctxMenu) closeCtx();
-  const goT = t.closest('[data-go]');
+  const goT = t.closest<HTMLElement>('[data-go]');
   if (goT && goT.getAttribute('href')) {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return; // nouvel onglet / fenêtre : laisse le navigateur faire
-    e.preventDefault(); go(/** @type {string} */ (goT.getAttribute('href')), goT);
+    e.preventDefault(); go(goT.getAttribute('href') as string, goT);
     return;
   }
-  const brw = t.closest('[data-browse]');
+  const brw = t.closest<HTMLElement>('[data-browse]');
   if (brw) { e.preventDefault(); go('#/browse/' + brw.dataset.browse, brw); return; }
-  const srch = t.closest('[data-search]');
+  const srch = t.closest<HTMLElement>('[data-search]');
   if (srch) { e.preventDefault(); go('#/search', srch); return; }
-  const calB = t.closest('[data-calnav]');
+  const calB = t.closest<HTMLElement>('[data-calnav]');
   if (calB) { e.preventDefault(); go('#/calendar', calB); return; }
-  const setB = t.closest('[data-settings]');
+  const setB = t.closest<HTMLElement>('[data-settings]');
     if (setB) { e.preventDefault(); if (isKidProfile()) void import('./auth-ui.js').then((m) => m.leaveKidProfile(), () => toast(tx('Impossible de charger cet écran, vérifiez la connexion.'))); else go('#/settings', setB); return; }
-    const libNav = t.closest('[data-libnav]');
+    const libNav = t.closest<HTMLElement>('[data-libnav]');
   if (libNav) {
     e.preventDefault();
     const mode = libNav.dataset.libnav === 'bibliotheque' ? 'library' : 'later';
@@ -247,19 +249,19 @@ document.addEventListener('click', (e) => {
     go('#/library', libNav);
     return;
   }
-  const hidNav = t.closest('[data-hidden-nav]');
+  const hidNav = t.closest<HTMLElement>('[data-hidden-nav]');
   if (hidNav) { e.preventDefault(); go('#/hidden', hidNav); return; }
-  const tvNav = t.closest('[data-tvlive]');
+  const tvNav = t.closest<HTMLElement>('[data-tvlive]');
   if (tvNav) { e.preventDefault(); go('#/tv-live', tvNav); return; }
-  const libM = t.closest('[data-libm]');
-  if (libM) { e.preventDefault(); setLibMode(libM.dataset.libm); return; }
-  const libF = t.closest('[data-libf]');
-  if (libF) { e.preventDefault(); state.libView.type = libF.dataset.libf; renderLibraryPage(); return; }
-  const libA = t.closest('[data-libavail]');
+  const libM = t.closest<HTMLElement>('[data-libm]');
+  if (libM) { e.preventDefault(); setLibMode(libM.dataset.libm as string); return; }
+  const libF = t.closest<HTMLElement>('[data-libf]');
+  if (libF) { e.preventDefault(); state.libView.type = libF.dataset.libf as string; renderLibraryPage(); return; }
+  const libA = t.closest<HTMLElement>('[data-libavail]');
   if (libA) { e.preventDefault(); state.libView.avail = !state.libView.avail; renderLibraryPage(); return; }
-  const libS = t.closest('[data-libs]');
-  if (libS) { e.preventDefault(); state.libView.sort = libS.dataset.libs; renderLibraryPage(); return; }
-  const sh = t.closest('[data-share]');
+  const libS = t.closest<HTMLElement>('[data-libs]');
+  if (libS) { e.preventDefault(); state.libView.sort = libS.dataset.libs as string; renderLibraryPage(); return; }
+  const sh = t.closest<HTMLElement>('[data-share]');
   if (sh) {
     e.preventDefault();
     // Fiche d'un titre, compte connecté : fenêtre « Partager » (amis, groupes, lien public, listes partagées).
@@ -282,38 +284,38 @@ document.addEventListener('click', (e) => {
     }
     return;
   }
-  const more = t.closest('[data-more]');
+  const more = t.closest<HTMLElement>('[data-more]');
   if (more) { e.preventDefault(); scrollToSection('infos'); return; }
-  const sp = t.closest('[data-season]');
+  const sp = t.closest<HTMLElement>('[data-season]');
   if (sp) {
     e.preventDefault();
     if (state.model) loadSeason(state.model, Number(sp.dataset.season), state.token);
     return;
   }
-  const sn = t.closest('[data-seen]');
+  const sn = t.closest<HTMLElement>('[data-seen]');
   if (sn) {
     e.preventDefault();
     once('seen', sn, () => toggleEpisode(sn), { el: sn, cooldown: TOGGLE_COOLDOWN_MS });
     return;
   }
-  const sr = t.closest('[data-season-retry]');
+  const sr = t.closest<HTMLElement>('[data-season-retry]');
   if (sr) {
     e.preventDefault();
     const key = state.ficheKey;
     fetchFull(key.split(':')[0], key.split(':')[1]).then((m) => loadSeason(m, Number(sr.dataset.seasonRetry), state.token));
     return;
   }
-  const tr = t.closest('[data-trailer]');
+  const tr = t.closest<HTMLElement>('[data-trailer]');
   if (tr) {
     e.preventDefault();
     const it = state.byKey.get(tr.dataset.trailer);
     if (it) openTrailer(it, tr);
     return;
   }
-  const op = t.closest('[data-open],[data-info]');
+  const op = t.closest<HTMLElement>('[data-open],[data-info]');
   if (op) {
     e.preventDefault();
-    openItem(op.dataset.open || op.dataset.info, op, op.dataset.openSeason ? { season: op.dataset.openSeason, episode: op.dataset.openEpisode } : undefined);
+    openItem((op.dataset.open || op.dataset.info) as string, op, op.dataset.openSeason ? { season: op.dataset.openSeason, episode: op.dataset.openEpisode } : undefined);
   }
 });
 
@@ -338,7 +340,7 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('error', (e) => {
   const img = e.target;
   if (!(img instanceof HTMLImageElement)) return;
-  if (img.closest('.ct')) return; // tuiles de collections : repli géré dans collections.js
+  if (img.closest<HTMLElement>('.ct')) return; // tuiles de collections : repli géré dans collections.js
   if (img.classList.contains('logo-img')) {
     const span = document.createElement('span');
     span.className = 'title-text';
@@ -368,10 +370,10 @@ document.addEventListener('error', (e) => {
 // Navigation spatiale simple (télécommande / clavier) dans la fiche.
 // Les ••• et ✕ des cartes ne sont pas des cibles de navigation : la carte (role=button) reste l'unique cible.
 export const NAV_SEL = 'button:not([disabled]):not([tabindex="-1"]):not(.t-more):not(.t-remove), a[href]:not([tabindex="-1"]), [tabindex="0"]';
-export const navItems = (g) => Array.from(g.querySelectorAll(NAV_SEL)).filter((el) => el.getClientRects().length > 0);
-export const cx = (el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
+export const navItems = (g: ParentNode) => Array.from(g.querySelectorAll<HTMLElement>(NAV_SEL)).filter((el) => el.getClientRects().length > 0);
+export const cx = (el: Element) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
 
-export function onNavKey(e) {
+export function onNavKey(e: KeyboardEvent) {
   const key = e.key;
   const horiz = key === 'ArrowLeft' || key === 'ArrowRight';
   const vert = key === 'ArrowUp' || key === 'ArrowDown';
@@ -381,16 +383,16 @@ export function onNavKey(e) {
   const t = document.activeElement;
   if (!t || !detailEl.contains(t)) {
     if (horiz) {
-      const b = detailEl.querySelector('[data-play]');
+      const b = detailEl.querySelector<HTMLElement>('[data-play]');
       if (b) { b.focus(); return true; }
     }
     return false;
   }
-  const group = t.closest('[data-nav]');
+  const group = t.closest<HTMLElement>('[data-nav]');
   if (!group) return false;
   if (horiz) {
     const items = navItems(group);
-    const nx = items[items.indexOf(t) + (key === 'ArrowRight' ? 1 : -1)];
+    const nx = items[items.indexOf(t as HTMLElement) + (key === 'ArrowRight' ? 1 : -1)];
     if (nx) nx.focus();
     return true;
   }
@@ -407,7 +409,7 @@ export function onNavKey(e) {
 }
 
 /** Titre visé par « À regarder plus tard » : la fiche ouverte, sinon une affiche connue (film ou série). */
-function laterTarget(key) {
+function laterTarget(key: string) {
   const m = state.kind === 'fiche' ? state.model : null;
   if (m && m.key === key) return { type: m.type, id: Number(m.id), name: m.name, posterPath: m.posterPath };
   const hit = state.byKey.get(key);
@@ -418,12 +420,12 @@ function laterTarget(key) {
  * Raccourci « À regarder plus tard » : touche L au clavier, touche jaune de la télécommande (LG : keyCode 405). Sur l'affiche
  * qui a le focus (ou survolée), sinon sur la fiche ouverte. Hors champ de saisie et fenêtre.
  */
-function watchLaterKey(e) {
+function watchLaterKey(e: KeyboardEvent) {
   if (e.ctrlKey || e.metaKey || e.altKey || !modal.hidden || state.ctxMenu) return false;
   if (!(e.key === 'l' || e.key === 'L' || e.key === 'ColorF2Yellow' || e.keyCode === 405)) return false;
   const el = document.activeElement;
-  if (el instanceof Element && el.closest('input, textarea, select, [contenteditable="true"]')) return false;
-  const tile = el instanceof Element ? el.closest('[data-tile]') : null;
+  if (el instanceof Element && el.closest<HTMLElement>('input, textarea, select, [contenteditable="true"]')) return false;
+  const tile = el instanceof Element ? el.closest<HTMLElement>('[data-tile]') : null;
   const key = tile ? tile.dataset.tile : hv.el && hv.key ? hv.key : state.kind === 'fiche' && state.model ? state.model.key : '';
   const it = key ? laterTarget(key) : null;
   if (!it) return false;
@@ -435,18 +437,18 @@ document.addEventListener('keydown', (e) => {
   // Salon d'attente d'une watch party (plein écran, modal) : la page du dessous ne réagit pas au clavier.
   if (document.body.classList.contains('has-party-lobby')) return;
   if (playerKey(e)) { e.preventDefault(); return; }
-  if (!playerEl.hidden) return;
+  if (!(playerEl as HTMLElement).hidden) return;
   if (e.key === 'Escape' && state.ctxMenu) { e.preventDefault(); closeCtx(true); return; }
   if (e.key === 'Escape' && hv.el) { e.preventDefault(); closeHover(); return; }
   if (watchLaterKey(e)) { e.preventDefault(); return; }
   if (e.key === 'Enter' && e.target instanceof Element && e.target.matches('[data-tvprog]')) {
     e.preventDefault();
-    const [cid] = e.target.dataset.tvprog.split('|');
+    const [cid] = ((e.target as HTMLElement).dataset.tvprog as string).split('|');
     const c = allChannels().find((x) => x.id === cid);
     if (c) openPlayer(c, tv.list, e.target);
     return;
   }
-  if (state.inDetail && modal.hidden && !(e.target instanceof Element && e.target.closest('input, textarea, select'))) {
+  if (state.inDetail && modal.hidden && !(e.target instanceof Element && e.target.closest<HTMLElement>('input, textarea, select'))) {
     if (e.key === 'Backspace') { e.preventDefault(); goBack(); return; }
     if (onNavKey(e)) { e.preventDefault(); return; }
   }
@@ -454,7 +456,7 @@ document.addEventListener('keydown', (e) => {
     if (!modal.hidden) {
       e.preventDefault();
       closeModal();
-    } else if (state.inDetail && !e.defaultPrevented && !(e.target instanceof Element && e.target.closest('select'))) {
+    } else if (state.inDetail && !e.defaultPrevented && !(e.target instanceof Element && e.target.closest<HTMLElement>('select'))) {
       // defaultPrevented : un menu ouvert de la barre du haut (topnav.js) s'est déjà fermé avec Échap.
       e.preventDefault();
       goBack();
@@ -477,23 +479,23 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('dblclick', (e) => {
-  const cell = e.target instanceof Element && e.target.closest('[data-tvprog]');
+  const cell = e.target instanceof Element && e.target.closest<HTMLElement>('[data-tvprog]');
   if (!cell) return;
-  const c = allChannels().find((x) => x.id === cell.dataset.tvprog.split('|')[0]);
+  const c = allChannels().find((x) => x.id === (cell.dataset.tvprog as string).split('|')[0]);
   if (c) openPlayer(c, tv.list, cell);
 });
 document.addEventListener('change', (e) => {
   const r = e.target;
   if (r instanceof HTMLInputElement && r.name === 'ttype') {
-    detailEl.querySelectorAll('[data-ttype]').forEach((d) => { d.hidden = d.dataset.ttype !== r.value; });
+    detailEl.querySelectorAll<HTMLElement>('[data-ttype]').forEach((d) => { d.hidden = d.dataset.ttype !== r.value; });
   }
 });
 document.addEventListener('submit', (e) => {
-  if (e.target && e.target.id === 'tv-form') { e.preventDefault(); tvTest(true); }
+  if (e.target && (e.target as HTMLElement).id === 'tv-form') { e.preventDefault(); tvTest(true); }
 });
 modalClose.addEventListener('click', () => closeModal());
 modal.addEventListener('click', (e) => {
-  if (e.target === modal && !modal.querySelector('.addon-cfg')) closeModal(); // pas de fermeture par clic sur le fond pendant la configuration d'un addon
+  if (e.target === modal && !modal.querySelector<HTMLElement>('.addon-cfg')) closeModal(); // pas de fermeture par clic sur le fond pendant la configuration d'un addon
 });
 // Retour avec une modale, une feuille ou un menu ouvert : la couche se ferme, la page reste (LAST-499).
 window.addEventListener('popstate', () => { if (!handlePopState()) state.popping = true; });

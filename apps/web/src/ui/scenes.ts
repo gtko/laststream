@@ -13,7 +13,7 @@ import { playBest } from '../player/sessionLoader';
 import { register, toItem } from './catalog';
 import { IMG } from './constants';
 import { detailEl as detailNode, toast } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { ICON } from './icons';
 import { laterButtonHTML } from './library';

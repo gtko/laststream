@@ -160,6 +160,29 @@ describe('feuille de création', () => {
     expect(e.defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(items[0]);
   });
+  it('mode TV : date, heure et répétition en boutons ◀ valeur ▶, OK coche un invité', () => {
+    const st = social.getState();
+    st.household = [] as any;
+    st.friends = [person('f1', 'Ami')] as any;
+    document.documentElement.dataset.device = 'tv';
+    try {
+      ui.openEveningForm();
+      const steps = Array.from(dialog()!.querySelectorAll<HTMLButtonElement>('[data-tv-step]'));
+      expect(steps.length).toBeGreaterThanOrEqual(3);
+      const time = q<HTMLInputElement>('input[type="time"]');
+      const btn = time.nextElementSibling as HTMLButtonElement;
+      expect(btn.matches('[data-tv-step]')).toBe(true);
+      const before = time.value;
+      btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+      expect(time.value).not.toBe(before);
+      expect(btn.getAttribute('aria-label')).toContain(time.value);
+      const box = q<HTMLInputElement>('input[name="guest"]');
+      box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      expect(box.checked).toBe(true);
+    } finally {
+      delete document.documentElement.dataset.device;
+    }
+  });
   it('refusée hors compte et sur un profil enfant', () => {
     setAccount(KID);
     expect(ui.openEveningForm()).toBeNull();
@@ -608,7 +631,7 @@ describe('revue : magasin', () => {
 
 describe('revue : menu « … » de la fiche', () => {
   it('adulte connecté : « Regarder avec… » ; enfant : boîte « Watch party » ; hors compte : rien', async () => {
-    const { partyKind } = await import('../src/ui/fiche.js');
+    const { partyKind } = await import('../src/ui/fiche');
     const m = { key: 'movie:1', type: 'movie', name: 'Alien' };
     expect(partyKind(m)).toBe('with');
     setAccount(KID);

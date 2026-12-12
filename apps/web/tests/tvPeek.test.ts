@@ -201,7 +201,8 @@ describe('ouverture et suivi', () => {
     expect(pk.el).toBeNull();
     const loose = document.createElement('div');
     loose.dataset.tile = 'movie:1';
-    document.body.appendChild(loose);
+    document.body.insertAdjacentHTML('beforeend', '<div class="tvs"></div>'); // recherche TV : le clavier resterait caché
+    document.querySelector('.tvs')?.appendChild(loose);
     focus(loose);
     vi.advanceTimersByTime(PEEK_OPEN_MS);
     expect(pk.el).toBeNull();
@@ -362,5 +363,36 @@ describe('son de la bande-annonce', () => {
     vi.advanceTimersByTime(1000);
     expect(el.classList.contains('is-swap')).toBe(false);
     expect(el.querySelector('.tp-old')).toBeNull();
+  });
+});
+
+describe('grilles (Ma liste, collections…)', () => {
+  function grid() {
+    document.body.innerHTML = '<main id="app"><div class="lib-grid" id="g">' +
+      '<div tabindex="0" data-tile="movie:1">A</div><div tabindex="0" data-tile="movie:2">B</div><div tabindex="0" data-tile="movie:1">C</div></div></main>';
+    const nth = (i: number) => document.querySelectorAll<HTMLElement>('[data-tile]').item(i);
+    const a = nth(0), b = nth(1), c = nth(2);
+    a.getBoundingClientRect = () => box(600, 300);
+    b.getBoundingClientRect = () => box(600, 300);
+    c.getBoundingClientRect = () => box(950, 300);
+    return { a, b, c, g: document.getElementById('g') as HTMLElement };
+  }
+
+  it('scène au-dessus de la ligne de la vignette, suit la ligne, se ferme à la ligne suivante', () => {
+    const { a, b, c, g } = grid();
+    focus(a);
+    vi.advanceTimersByTime(PEEK_OPEN_MS);
+    const el = pk.el as HTMLElement;
+    expect(el).not.toBeNull();
+    expect(el.style.height).toBe(600 - 16 + 'px');
+    expect(el.querySelector('.tp-eyebrow')).toBeNull();
+    expect(g.classList.contains('tp-row')).toBe(true);
+    focus(b); // même ligne : il suit
+    expect(pk.el).toBe(el);
+    vi.advanceTimersByTime(PEEK_SWAP_MS);
+    expect(pk.key).toBe('movie:2');
+    focus(c); // ligne du dessous : il s'efface
+    expect(pk.el).toBeNull();
+    expect(g.classList.contains('tp-row')).toBe(false);
   });
 });

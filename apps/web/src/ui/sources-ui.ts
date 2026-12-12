@@ -3,7 +3,7 @@ import { getAutoplay } from '../data/prefs';
 import { canonAiredOn } from '../data/series';
 import { closePlayer, playBest } from '../player/sessionLoader';
 import { prefetchSources } from '../sources/load';
-import { nextToWatch } from './fiche.js';
+import { nextToWatch } from './fiche';
 import { hv } from './hover';
 import { state } from './state.js';
 import type { Json } from '../data/lt';

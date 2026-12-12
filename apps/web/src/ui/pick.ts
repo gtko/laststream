@@ -3,7 +3,7 @@
 import '../styles/pick.css';
 import { filtersLabel, getPick, LENGTHS, MOODS } from '../data/pick';
 import { detailEl } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { pillsHTML } from './collections';
 import { state } from './state.js';

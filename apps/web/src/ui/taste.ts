@@ -9,7 +9,7 @@ import { computeTaste, genreOf, ratingWeight } from '../data/taste';
 import { userStore } from '../data/userStore';
 import { register, toItem } from './catalog';
 import { detailEl } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles';

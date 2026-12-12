@@ -8,7 +8,7 @@ let cont: typeof import('../src/ui/continue');
 let tiles: typeof import('../src/ui/tiles');
 let userStore: any;
 let auth: any;
-let navItems: typeof import('../src/ui/events.js').navItems;
+let navItems: typeof import('../src/ui/events').navItems;
 
 const P = { key: 'movie:100', type: 'movie', id: 100, title: 'Dune', poster: '/p.jpg', backdrop: '/b.jpg', position: 600, duration: 3600, finished: false };
 
@@ -19,7 +19,7 @@ beforeAll(async () => {
   ctx = await import('../src/ui/ctxmenu.js');
   cont = await import('../src/ui/continue');
   tiles = await import('../src/ui/tiles');
-  ({ navItems } = await import('../src/ui/events.js'));
+  ({ navItems } = await import('../src/ui/events'));
   ({ userStore } = await import('../src/data/userStore'));
   ({ auth } = await import('../src/data/auth'));
 });

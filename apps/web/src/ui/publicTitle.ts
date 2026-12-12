@@ -5,7 +5,7 @@ import '../styles/share.css';
 import { getShareLink } from '../data/socialV3Api';
 import type { ShareLinkView } from '../data/socialV3Api';
 import { detailEl } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { state } from './state.js';
 import { h, posterSrc, avatarEl } from './socialConvDom';
 import * as M from './shareModel';
