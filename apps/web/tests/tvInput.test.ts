@@ -17,7 +17,8 @@ vi.mock('../src/remote/screen', () => ({
 }));
 vi.mock('../src/ui/qrcode', () => ({ qrSvg: (text: string) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.dataset.url = text; return s; } }));
 
-import { fieldLabel, isTextField, loadScreen, startTvInput, submit } from '../src/ui/tvInput';
+import { auth } from '../src/data/auth';
+import { fieldLabel, isTextField, loadScreen, openPhonePanel, scopeField, setValue, startTvInput, submit } from '../src/ui/tvInput';
 import { closeTvInputPanel, shownText } from '../src/ui/tvInputPanel';
 
 const push = (v: Partial<View>): void => { Object.assign(fake.view, v); for (const fn of fake.subs) fn({ ...fake.view }); };
@@ -42,11 +43,12 @@ const enter = (el: Element): KeyboardEvent => {
 };
 
 beforeAll(async () => {
+  auth.status = 'ready';
   document.documentElement.dataset.device = 'tv';
   startTvInput();
   await loadScreen();
 });
-beforeEach(() => { fake.requests.length = 0; push({ phones: [], qr: null, status: 'ready' }); });
+beforeEach(() => { auth.status = 'ready'; fake.requests.length = 0; push({ phones: [], qr: null, status: 'ready' }); });
 afterEach(() => { closeTvInputPanel(); (document.activeElement as HTMLElement | null)?.blur?.(); document.body.replaceChildren(); });
 
 describe('champs concernés et nom montré', () => {
@@ -193,6 +195,88 @@ describe('validation sans formulaire', () => {
     field.addEventListener('keydown', (e) => { if (e.key === 'Enter') seen++; });
     submit(field);
     expect(seen).toBe(1);
+    await Promise.resolve();
+    expect($('.tvin')).toBeNull();
+  });
+});
+
+/** Colonne de la recherche TV : champ en lecture seule hors parcours, touches à l'écran, « Taper sur mon téléphone ». */
+function searchScope(): { field: HTMLInputElement; key: HTMLButtonElement; phone: HTMLButtonElement; out: HTMLButtonElement; submits: () => number } {
+  const wrap = document.createElement('div');
+  // eslint-disable-next-line laststream/no-html-sink -- gabarit de test
+  wrap.innerHTML = '<form id="search-form"><aside data-tv-input-scope><label for="search-input">Rechercher</label>' +
+    '<input id="search-input" type="search" name="q" readonly tabindex="-1" data-tv-input-target maxlength="5">' +
+    '<button type="button" data-tvs-phone>Taper sur mon téléphone</button><button type="button" data-tvs-key="a">a</button></aside></form>' +
+    '<button type="button" data-out>Résultat</button>';
+  document.body.append(wrap);
+  let n = 0;
+  wrap.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); n++; });
+  const q = <T extends HTMLElement>(sel: string): T => wrap.querySelector(sel) as T;
+  return { field: q('#search-input'), key: q('[data-tvs-key]'), phone: q('[data-tvs-phone]'), out: q('[data-out]'), submits: () => n };
+}
+
+describe('recherche TV (clavier à l’écran) : le téléphone aussi', () => {
+  it('zone à clavier : champ trouvé depuis une touche, rien ailleurs ; valeur tronquée à maxlength', () => {
+    const { field, key, out } = searchScope();
+    expect(scopeField(key)).toBe(field);
+    expect(scopeField(out)).toBeNull();
+    setValue(field, 'spiderman');
+    expect(field.value).toBe('spide');
+  });
+
+  it('téléphone connecté : la télécommande sur les touches suffit, le téléphone écrit dans la recherche ; en sortir lâche la saisie', () => {
+    push({ phones: [PHONE] });
+    const { field, key, out } = searchScope();
+    key.focus();
+    const req = fake.requests.at(-1) as { n: number; label: string; kind: string };
+    expect(req).toMatchObject({ label: 'Rechercher', kind: 'search' });
+    let typed = 0;
+    field.addEventListener('input', () => typed++);
+    fake.receive?.({ v: 'dune', n: req.n, go: false });
+    expect(field.value).toBe('dune');
+    expect(typed).toBe(1);
+    out.focus();
+    expect(fake.requests.at(-1)).toBeNull();
+  });
+
+  it('« Taper sur mon téléphone » : panneau QR ; Retour rend le focus au bouton ; Valider lance la recherche', async () => {
+    const { field, phone, submits } = searchScope();
+    phone.focus();
+    await openPhonePanel(field, phone);
+    expect($('[data-tvin-title]')?.textContent).toBe('Rechercher');
+    ($('[data-tvin-tvkb]') as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.activeElement).toBe(phone);
+
+    await openPhonePanel(field, phone);
+    push({ phones: [PHONE] });
+    const req = fake.requests.at(-1) as { n: number };
+    fake.receive?.({ v: 'alien', n: req.n, go: false });
+    ($('[data-tvin-ok]') as HTMLElement).click();
+    expect(submits()).toBe(1);
+    expect(document.activeElement).toBe(phone);
+    expect(field.value).toBe('alien');
+  });
+
+  it('« Clavier de la TV » depuis la recherche : le champ redevient modifiable jusqu’à ce qu’il perde le focus', async () => {
+    const { field, phone } = searchScope();
+    await openPhonePanel(field, phone);
+    ($('[data-tvin-tvkb]') as HTMLElement).click();
+    expect(field.readOnly).toBe(false);
+    expect(document.activeElement).toBe(field);
+    field.blur();
+    expect(field.readOnly).toBe(true);
+  });
+});
+
+describe('écran de connexion (sans compte)', () => {
+  it('ni panneau ni demande au téléphone : le clavier de la TV reste', async () => {
+    auth.status = 'needs-login';
+    push({ phones: [PHONE] });
+    fake.requests.length = 0;
+    const { field } = form();
+    field.focus();
+    expect(fake.requests).toHaveLength(0);
+    expect(enter(field).defaultPrevented).toBe(false);
     await Promise.resolve();
     expect($('.tvin')).toBeNull();
   });

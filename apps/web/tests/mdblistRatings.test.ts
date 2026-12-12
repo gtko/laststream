@@ -219,5 +219,6 @@ describe('réponse « unavailable » (quota MDBList épuisé)', () => {
     const d = await catalog.fetchDetail(item(9701));
     expect(d.ratings).toEqual({});
     expect(mdbCalls).toEqual([]);
+    expect(d.backdrop).toBe('https://image.tmdb.org/t/p/w780/b9701.jpg'); // fond repris par l'aperçu des titres sans image
   });
 });

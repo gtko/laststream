@@ -81,4 +81,14 @@ describe('recherche en mode TV', () => {
     input().blur();
     expect(input().readOnly).toBe(true);
   });
+
+  it('propose le clavier du téléphone : bouton sous le champ, panneau QR sur la recherche', async () => {
+    const phone = document.querySelector<HTMLButtonElement>('[data-tvs-phone]')!;
+    expect(phone.closest('[data-tv-input-scope]')?.querySelector('[data-tv-input-target]')).toBe(input());
+    phone.click();
+    await vi.waitFor(() => expect(document.querySelector('.tvin')).not.toBeNull());
+    expect(document.querySelector('[data-tvin-title]')?.textContent).toBe('Rechercher un film, une série ou une personnalité');
+    (await import('../src/ui/tvInputPanel')).closeTvInputPanel();
+    expect(document.querySelector('.tvin')).toBeNull();
+  });
 });
