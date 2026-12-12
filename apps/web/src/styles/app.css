@@ -233,6 +233,22 @@ body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
 .ctxmenu .ctx-tvfoot kbd, .key-legend kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(var(--ink-rgb), 0.22); background: rgba(var(--ink-rgb), 0.12); font: 700 13px/1.1 var(--ff-title); color: var(--text); white-space: nowrap; box-sizing: border-box; }
 [data-device="tv"] .ctxmenu { min-width: 320px; padding: 10px; border-radius: 18px; }
 [data-device="tv"] .ctxmenu button { min-height: 48px; font-size: 17px; }
+/* Menu en sections (ui/ctxSections.ts) : action principale en bouton plein, petits titres, coche sur ce qui est déjà fait. */
+.ctxmenu .ctx-primary { margin: 2px 2px 6px; justify-content: center; background: var(--accent); color: var(--on-accent); font-size: 15px; }
+.ctxmenu .ctx-primary svg { color: currentColor; }
+.ctxmenu .ctx-primary:hover, .ctxmenu .ctx-primary:focus-visible { background: var(--accent-hover); box-shadow: 0 0 0 2px var(--text); }
+.ctxmenu .ctx-sec { margin: 8px 14px 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.ctxmenu .ctx-group { display: flex; flex-direction: column; break-inside: avoid; }
+.ctxmenu .ctx-group + .ctx-group { margin-top: 4px; padding-top: 2px; border-top: 1px solid var(--line-2); }
+.ctxmenu button.is-on svg { color: var(--accent); }
+.ctxmenu:has(.ctx-cols) { background: rgba(var(--surface-rgb), 0.985); }
+.ctxmenu.is-cols { max-width: min(680px, calc(100vw - 16px)); }
+.ctxmenu.is-cols .ctx-cols { columns: 2; column-gap: 10px; }
+.ctxmenu.is-cols .ctx-group + .ctx-group { border-top: 0; }
+[data-device="tv"] .ctxmenu .ctx-primary { font-size: 18px; min-height: 52px; }
+[data-device="tv"] .ctxmenu .ctx-sec { font-size: 12px; margin-top: 10px; }
+[data-device="tv"] .ctxmenu.is-cols { min-width: 600px; }
+[data-device="tv"] .ctxmenu.is-cols button { min-height: 44px; font-size: 16px; padding-block: 8px; }
 /* LAST-162 : ••• et ✕ sont de vrais <button> à zone cliquable de 44 px ; le disque visible (28 px) et la pastille (34 x 24 px) sont dessinés par ::before, la mise en page ne bouge pas. */
 .card[role="button"] { cursor: pointer; color: inherit; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .t-more, .t-remove { position: absolute; z-index: 3; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; display: grid; place-items: center; color: var(--text); opacity: 0; transition: opacity 0.15s; cursor: pointer; }
@@ -614,3 +630,13 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .load-error { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 72px 20px; text-align: center; }
 .load-error p { margin: 0; color: var(--muted, inherit); }
 .load-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+/* Badge « Prêt » sur « Lecture » (ui/prelaunchBadge.ts) : la lecture est préparée d'avance, le clic lance l'image. Fiche seulement. */
+.play-ready { display: none; }
+:is(#f-actions, #f-sticky) .play-ready {
+  display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 10px; padding: 2px 9px; border-radius: 99px;
+  background: rgba(var(--shade-rgb), 0.28); font-size: 12px; font-weight: 800; line-height: 1.5; animation: play-ready-in 0.3s ease both;
+}
+:is(#f-actions, #f-sticky) .play-ready svg { width: 12px; height: 12px; }
+@keyframes play-ready-in { from { opacity: 0; transform: scale(0.85); } }
+@media (prefers-reduced-motion: reduce) { :is(#f-actions, #f-sticky) .play-ready { animation: none; } }

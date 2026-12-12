@@ -1,13 +1,14 @@
 // Intention de survol : TMDB et MDBList ne partent qu'après 500 ms de survol stable (tuile de la carte, mise en avant) et
-// sont annulés si le pointeur part. « Lecture » ne précharge les sources qu'au focus maintenu 1 s, jamais au survol.
+// sont annulés si le pointeur part. « Lecture » prépare la lecture (sources, choix, lien) au focus maintenu 1 s ou après
+// 0,8 s de souris posée dessus, jamais sur un simple passage.
 // lastAddon est simulé par fetch ; seules les minuteries (setTimeout) sont fictives.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/sources/load', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../src/sources/load')>()),
-  prefetchSources: vi.fn(),
+vi.mock('../src/player/sessionLoader', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/player/sessionLoader')>()),
+  prelaunch: vi.fn(),
 }));
 
 const BASE = 'http://localhost:7000';
@@ -49,7 +50,7 @@ function mockFetch(url: string): Response {
 let catalog: typeof import('../src/ui/catalog');
 let hero: typeof import('../src/ui/hero');
 let hover: typeof import('../src/ui/hover');
-let load: typeof import('../src/sources/load');
+let loader: typeof import('../src/player/sessionLoader');
 let state: typeof import('../src/ui/state.js');
 
 const flushOnce = () => new Promise((r) => setImmediate(r));
@@ -103,7 +104,7 @@ beforeAll(async () => {
   hero = await import('../src/ui/hero');
   hover = await import('../src/ui/hover');
   await import('../src/ui/sources-ui');
-  load = await import('../src/sources/load');
+  loader = await import('../src/player/sessionLoader');
   state = await import('../src/ui/state.js');
 });
 
@@ -260,21 +261,42 @@ describe('préchargement des sources sur « Lecture »', () => {
     Object.assign(state.state, { model: { type: 'movie', id: 550, name: 'Fight Club' } });
   });
 
-  it('survol souris : aucun préchargement, même après plusieurs secondes', () => {
+  it('souris posée 0,8 s : préparation une seule fois', () => {
     const b = playButton();
     pointerOver(b);
-    vi.advanceTimersByTime(5000);
-    expect(load.prefetchSources).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(799);
+    expect(loader.prelaunch).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(loader.prelaunch).toHaveBeenCalledTimes(1);
+    expect(loader.prelaunch).toHaveBeenCalledWith(expect.objectContaining({ type: 'movie', id: '550' }));
+  });
+
+  it('simple passage de la souris : aucune préparation', () => {
+    const b = playButton();
+    pointerOver(b);
+    vi.advanceTimersByTime(400);
+    b.dispatchEvent(new Event('pointerout', { bubbles: true }));
+    vi.advanceTimersByTime(3000);
+    expect(loader.prelaunch).not.toHaveBeenCalled();
+  });
+
+  it('toucher (doigt) : aucune préparation au survol', () => {
+    const b = playButton();
+    const ev = new Event('pointerover', { bubbles: true });
+    Object.defineProperty(ev, 'pointerType', { value: 'touch' });
+    b.dispatchEvent(ev);
+    vi.advanceTimersByTime(3000);
+    expect(loader.prelaunch).not.toHaveBeenCalled();
   });
 
   it('focus maintenu 1 s : préchargement une seule fois', () => {
     const b = playButton();
     focusin(b);
     vi.advanceTimersByTime(999);
-    expect(load.prefetchSources).not.toHaveBeenCalled();
+    expect(loader.prelaunch).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
-    expect(load.prefetchSources).toHaveBeenCalledTimes(1);
-    expect(load.prefetchSources).toHaveBeenCalledWith(expect.objectContaining({ type: 'movie', id: '550' }));
+    expect(loader.prelaunch).toHaveBeenCalledTimes(1);
+    expect(loader.prelaunch).toHaveBeenCalledWith(expect.objectContaining({ type: 'movie', id: '550' }));
   });
 
   it('focus relâché avant 1 s : aucun préchargement', () => {
@@ -283,6 +305,6 @@ describe('préchargement des sources sur « Lecture »', () => {
     vi.advanceTimersByTime(600);
     focusout(b);
     vi.advanceTimersByTime(2000);
-    expect(load.prefetchSources).not.toHaveBeenCalled();
+    expect(loader.prelaunch).not.toHaveBeenCalled();
   });
 });

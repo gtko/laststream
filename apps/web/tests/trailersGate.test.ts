@@ -5,7 +5,6 @@ import * as ps from '../src/player/playerState';
 
 vi.mock('../src/sources/load', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/sources/load')>()),
-  prefetchSources: vi.fn(),
 }));
 vi.mock('../src/ui/catalog', () => ({ getDetail: vi.fn(async () => ({ trailer: 'abc', trailerVO: false })) }));
 
