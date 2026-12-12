@@ -1898,7 +1898,7 @@
  "Aucune connexion : seul le fichier téléchargé est disponible": [
   "src/player/sessionFailover.ts"
  ],
- "Aucune copie légère lisible ici : lance la scène en plein écran.": [
+ "Aucune copie prête pour ce film pour l’instant.": [
   "src/ui/scenePreview.ts"
  ],
  "Aucune couleur exploitable dans ce contenu.": [
