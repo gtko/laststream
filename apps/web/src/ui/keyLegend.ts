@@ -28,7 +28,7 @@ const ownTarget = (el: Element): ReturnType<typeof ctxTarget> => (el.matches(CAR
 
 /** Verbe de OK selon ce qu'ouvre l'élément. */
 function openVerb(kind: string): string {
-  if (kind === 'episode') return tr('Lire');
+  if (kind === 'episode' || kind === 'video') return tr('Lire');
   if (kind === 'channel') return tr('Regarder');
   if (kind === 'person') return tr('Voir la fiche');
   return tr('Ouvrir');

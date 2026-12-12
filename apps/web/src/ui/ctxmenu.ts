@@ -101,6 +101,10 @@ export function ctxTarget(el: unknown): Target | null {
   const person = el.closest<HTMLElement>('[data-person]');
   if (person) return { kind: 'person', el: person, id: person.dataset.person };
   const t = el.closest<HTMLElement>('[data-tile], [data-open]');
+  // Vidéo YouTube commencée dans « Reprendre la lecture » : menu court (reprendre, retirer), utile surtout à la télécommande.
+  if (t && t.dataset.tile?.startsWith('yt:') && t.closest('#cont-slot')) {
+    return { kind: 'video', el: t, key: t.dataset.tile, name: t.querySelector('.cont-name')?.textContent || '' };
+  }
   if (t) {
     const key = t.dataset.tile || t.dataset.open;
     // Clé de titre (movie:/tv:) hors catalogue chargé : résolue à l'action (minimalItem).
@@ -376,12 +380,21 @@ function ficheItems(t: Target) {
   return items;
 }
 
+function videoItems(t: Target): CtxItem[] {
+  const key = t.key as string;
+  return [
+    { id: 'resume', label: tr('Reprendre'), icon: ICON.play, run: () => { location.hash = '#/video/yt/' + key.slice(3); } },
+    { id: 'remove', label: tr('Retirer de « Reprendre la lecture »'), icon: ICON.close, run: () => removeFromContinue(key) },
+  ];
+}
+
 export function ctxItems(t: Target): CtxItem[] {
   if (t.kind === 'fiche') return ficheItems(t);
   if (t.kind === 'title') return titleItems(t);
   if (t.kind === 'show') return showItems(t);
   if (t.kind === 'episode') return episodeItems(t);
   if (t.kind === 'channel') return channelItems(t);
+  if (t.kind === 'video') return videoItems(t);
   return personItems(t);
 }
 
