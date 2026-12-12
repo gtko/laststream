@@ -207,3 +207,46 @@ describe('télécommande (mode TV)', () => {
     expect($('#player-chname').textContent).toBe('France 2');
   });
 });
+
+describe('commandes de la page (balise vidéo)', () => {
+  it('volume, coupure du son et image dans l’image passent par la balise vidéo', () => {
+    const v = $('#player-video') as HTMLVideoElement;
+    const pip = vi.fn(async () => ({}) as PictureInPictureWindow);
+    Object.defineProperty(document, 'pictureInPictureEnabled', { configurable: true, value: true });
+    Object.defineProperty(v, 'requestPictureInPicture', { configurable: true, value: pip });
+    player.openPlayer(chan, [chan], null);
+    const vol = $('[data-pvol]') as HTMLInputElement;
+    vol.value = '40';
+    vol.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(v.volume).toBeCloseTo(0.4);
+    $('[data-pmute]').click();
+    expect(v.muted).toBe(true);
+    $('[data-ppip]').click();
+    expect(pip).toHaveBeenCalled();
+  });
+
+  it('un choix de piste (audio, sous-titres, qualité) est transmis à la balise vidéo', () => {
+    const v = $('#player-video') as HTMLVideoElement;
+    const tracks = [{ enabled: true, label: 'Français', language: 'fr' }, { enabled: false, label: 'English', language: 'en' }];
+    Object.defineProperty(v, 'audioTracks', { configurable: true, value: tracks });
+    player.openPlayer(chan, [chan], null);
+    const panel = $('#player-panel');
+    for (const [kind, id] of [['audio', '1'], ['sub', '-1'], ['quality', '-1']]) {
+      panel.insertAdjacentHTML('beforeend', '<button type="button" data-pitem="' + kind + '" data-pid="' + id + '">x</button>');
+      (panel.lastElementChild as HTMLElement).click();
+    }
+    expect(tracks.map((t) => t.enabled)).toEqual([false, true]);
+  });
+
+  it('choisir une chaîne dans le panneau des chaînes la lance et ferme le panneau', async () => {
+    const other = { ...chan, id: 'm6', name: 'M6', num: 6 };
+    tvMod.tv.byId.set('m6', other);
+    player.openPlayer(other, [other], null);
+    $('[data-plist]').click();
+    await vi.waitFor(() => expect(document.querySelector('#player-panel .cp-main')).not.toBeNull());
+    document.querySelector<HTMLElement>('#player-panel .cp-main')!.click();
+    expect(player.curChannel().id).toBe('m6');
+    expect($('#player-panel').hidden).toBe(true);
+    tvMod.tv.byId.delete('m6');
+  });
+});
