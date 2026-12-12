@@ -160,3 +160,17 @@
 .hub-page .hub-rows { margin-top: 24px; }
 .hub-sk { display: flex; flex-direction: column; gap: 12px; padding: 0 var(--gutter) 110px; overflow: hidden; }
 .hub-sk .row { display: flex; gap: 12px; }
+
+/* État vide d'une grille de dossier (voir emptyStateHTML) */
+.cf-empty {
+  grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: clamp(32px, 6vw, 72px) 24px;
+  border-radius: 16px; border: 1px dashed var(--line-3); background: var(--surface); text-align: center;
+}
+.cf-empty-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--surface-3); color: var(--muted); }
+.cf-empty-t { margin: 4px 0 0; font-size: 19px; font-weight: 800; color: var(--text-hi); }
+.cf-empty-d { margin: 0; max-width: 46ch; font-size: 15px; color: var(--dim); }
+.cf-empty-btn { margin-top: 8px; }
+.cf-desc {
+  margin: 0; max-width: 62ch; font-size: 15px; line-height: 1.5; color: var(--muted);
+  display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}

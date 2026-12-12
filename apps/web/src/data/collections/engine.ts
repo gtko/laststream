@@ -185,10 +185,26 @@ export interface ResolveCtx {
   cancelled: boolean;
   /** Pays du catalogue des services (voir catalogRegion), fixé à la première page. */
   region?: string;
+  /** Vrai : aucun filtre de l'accueil (vus, masqués, « Seulement ce que je possède ») ; seule la garde enfant reste. */
+  all: boolean;
+  /** Titres retirés par les filtres de l'accueil : la page explique un résultat vide et propose de tout afficher. */
+  hidden: number;
+  /** Sources qui n'ont pas répondu : la page propose de réessayer au lieu de dire « rien à voir ». */
+  failed: number;
+  /** Résumé TMDB d'une saga (source COLLECTION), montré en tête de page. */
+  overview?: string;
 }
 
-export function newCtx(o: { sort?: SortKey; media?: Media | 'all' } = {}): ResolveCtx {
-  return { sort: o.sort ?? 'default', media: o.media ?? 'all', seen: new Set(), exhausted: new Set(), total: 0, counted: new Set(), cancelled: false };
+export function newCtx(o: { sort?: SortKey; media?: Media | 'all'; all?: boolean } = {}): ResolveCtx {
+  return {
+    sort: o.sort ?? 'default', media: o.media ?? 'all', seen: new Set(), exhausted: new Set(), total: 0, counted: new Set(), cancelled: false,
+    all: !!o.all, hidden: 0, failed: 0,
+  };
+}
+
+/** Saga (Star Wars, Harry Potter…) : dossier fait seulement de collections TMDB. On la montre en entier, dans l'ordre de sortie. */
+export function isSaga(folder: Folder): boolean {
+  return folder.sources.length > 0 && folder.sources.every((s) => s.kind === 'COLLECTION');
 }
 
 /** Titre réduit à ce que lisent les filtres de l'accueil. */
@@ -339,7 +355,12 @@ export async function resolveFolder(folder: Folder, page: number, ctx: ResolveCt
     try {
       const json: any = await tmdb(req.path, req.params);
       const totalPages = Number(json?.total_pages);
-      const found = asTitles(json, s);
+      let found = asTitles(json, s);
+      if (req.kind === 'COLLECTION') {
+        // Les « parts » d'une collection TMDB ne sont pas dans l'ordre : la sélection d'une saga suit l'ordre de sortie.
+        found = found.slice().sort((a, b) => (isoDate(a) || '9999').localeCompare(isoDate(b) || '9999'));
+        if (!ctx.overview && typeof json?.overview === 'string' && json.overview.trim()) ctx.overview = json.overview.trim();
+      }
       if (req.kind === 'COLLECTION' || (Number.isFinite(totalPages) && round >= totalPages) || !found.length) ctx.exhausted.add(key);
       if (!ctx.counted.has(key)) {
         ctx.counted.add(key);
@@ -350,6 +371,7 @@ export async function resolveFolder(folder: Folder, page: number, ctx: ResolveCt
     } catch (e) {
       const status = (e as { status?: number } | null)?.status;
       if (req.kind === 'LIST' && (status === 404 || status === 403 || status === 400)) listBroken = true; // route list/ fermée : repli
+      else ctx.failed += 1;
       return [];
     }
   }));
@@ -365,7 +387,8 @@ export async function resolveFolder(folder: Folder, page: number, ctx: ResolveCt
     return true;
   });
   const light = merged.map((r) => ({ r, type: r.media_type, id: r.id, key: keyOf(r), ...homeFacts(r) }));
-  let kept = visible(light);
+  let kept = ctx.all ? light : visible(light);
+  ctx.hidden += light.length - kept.length;
   if (kid) kept = kept.filter((x) => kidGenreOk(x.genreIds));
   const items: RawTitle[] = [];
   for (const x of kept) {

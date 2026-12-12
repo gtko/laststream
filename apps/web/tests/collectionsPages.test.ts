@@ -91,7 +91,22 @@ describe('page d’un dossier', () => {
     m.resolveUntil.mockResolvedValue({ items: [], done: true });
     await col.showCollection('svc0');
     await flush();
-    expect(detail().textContent).toContain('Rien à voir ici pour le moment.');
+    expect(detail().textContent).toContain('Rien à voir ici pour le moment');
+    expect(detail().querySelector('#cf-count')?.textContent).toBe(''); // plus de « 0 titre »
+  });
+
+  it('grille vidée par les filtres de l’accueil : « Tout afficher » relance sans filtre', async () => {
+    m.resolveUntil.mockImplementation(async (_f: unknown, _p: number, ctx: { hidden: number; all: boolean }) => {
+      if (ctx.all) return { items: [{ id: 7, media_type: 'movie', title: 'Totoro', poster_path: '/t.jpg' }], done: true, advance: 1 };
+      ctx.hidden = 3;
+      return { items: [], done: true, advance: 1 };
+    });
+    await col.showCollection('svc0');
+    await flush();
+    expect(detail().textContent).toContain('3 titres masqués');
+    (detail().querySelector('[data-cf-empty="all"]') as HTMLElement).click();
+    await flush();
+    expect(detail().querySelector('[data-tile]')).not.toBeNull();
   });
 
   it('service : genres dans la même page (plus de lien vers une page « Nouveautés et genres » en doublon)', async () => {

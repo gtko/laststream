@@ -1774,6 +1774,9 @@
  "Aucun titre retenu pour l’instant.": [
   "src/ui/settings-langrules.ts"
  ],
+ "Aucun titre sorti dans cette collection pour ton pays.": [
+  "src/ui/collections.ts"
+ ],
  "Aucun titre trouvé.": [
   "src/ui/socialProfile.js"
  ],
@@ -3101,6 +3104,9 @@
  ],
  "Cette collection n'est pas disponible pour le moment.": [
   "src/ui/avatar-studio.js"
+ ],
+ "Cette collection n’a pas pu être chargée": [
+  "src/ui/collections.ts"
  ],
  "Cette copie ne se lit pas ici : lance la scène en plein écran.": [
   "src/ui/scenePreview.ts"
@@ -8698,6 +8704,9 @@
  "Le 1er de chaque mois au soir, sur cet appareil, même app fermée.": [
   "src/ui/settings-push.ts"
  ],
+ "Le catalogue ne répond pas pour le moment.": [
+  "src/ui/collections.ts"
+ ],
  "Le chat officiel s’affiche à côté du live : touche C pour le masquer.": [
   "src/ui/channels/streaming.ts"
  ],
@@ -14153,8 +14162,10 @@
  "Rien à traiter. 🎉": [
   "src/ui/forum.js"
  ],
+ "Rien à voir ici pour le moment": [
+  "src/ui/collections.ts"
+ ],
  "Rien à voir ici pour le moment.": [
-  "src/ui/collections.ts",
   "src/ui/hubs.ts",
   "src/ui/registry.ts"
  ],
@@ -14417,6 +14428,7 @@
   "src/ui/admin/account-drawer.ts",
   "src/ui/admin/common.ts",
   "src/ui/channels/moreVideos.ts",
+  "src/ui/collections.ts",
   "src/ui/downloadBtn.js",
   "src/ui/downloads.ts",
   "src/ui/eveningsPane.ts",
@@ -17147,6 +17159,9 @@
   "src/ui/shows.js",
   "src/ui/socialProfileModel.ts"
  ],
+ "Tout afficher": [
+  "src/ui/collections.ts"
+ ],
  "Tout ce qui se regarde à plusieurs : salons ouverts, soirées planifiées, amis disponibles.": [
   "src/ui/ensemble.ts"
  ],
@@ -17538,6 +17553,9 @@
  ],
  "Tu explores déjà tous les genres voisins.": [
   "src/ui/taste.ts"
+ ],
+ "Tu les as déjà vus, masqués, ou ils ne sont pas sur tes serveurs.": [
+  "src/ui/collections.ts"
  ],
  "Tu ne peux ajouter que tes amis.": [
   "src/ui/socialChat.ts"
@@ -17961,6 +17979,9 @@
  ],
  "Un titre clair et précis": [
   "src/ui/forum.js"
+ ],
+ "Un titre masqué": [
+  "src/ui/collections.ts"
  ],
  "Un titre, une personnalité, une réplique, ou le film décrit avec tes mots.": [
   "src/ui/searchTv.ts"
@@ -20320,6 +20341,9 @@
  ],
  "{n} titres et plus": [
   "src/ui/discover.ts"
+ ],
+ "{n} titres masqués": [
+  "src/ui/collections.ts"
  ],
  "{n} titres reconnus sur {total}": [
   "src/ui/homeCreate.ts"
