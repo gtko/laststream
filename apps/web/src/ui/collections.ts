@@ -6,7 +6,7 @@ import { dailyArt, folderArt } from '../data/collections/art';
 import {
   type Catalog, CREDIT, FOR_YOU_ID, SERVICES_CATEGORY, featuredFolders, folderById, loadCatalog, rotatingRows, searchCatalog, SERVICE_GENRES, serviceFolders, serviceGenreFolder,
 } from '../data/collections/catalog';
-import { type Folder, folderBackdrop, type Media, newCtx, type ResolveCtx, resolveUntil, type SortKey, usableSources } from '../data/collections/engine';
+import { type Folder, folderBackdrop, isSaga, type Media, newCtx, type ResolveCtx, resolveUntil, type SortKey, usableSources } from '../data/collections/engine';
 import { featuredCollections, generatedFolder, type GenTile, rememberFeaturedCollections } from '../data/featured';
 import { filterAvailable } from './avail';
 import { register, toItem } from './catalog';
@@ -34,7 +34,15 @@ export interface FolderGridOpts {
   sort: string;
   media: string;
   key?: string;
+  /** Vrai : aucun filtre de l'accueil (vus, masqués, « Seulement ce que je possède »). */
+  all?: boolean;
   onCount?: (n: number, done: boolean, total: number, region?: string) => void;
+  /** Résumé de la saga (collection TMDB), dès la première page. */
+  onOverview?: (text: string) => void;
+  /** Grille vide à cause des filtres : bouton « Tout afficher ». */
+  onShowAll?: () => void;
+  /** Grille vide parce que les sources n'ont pas répondu : bouton « Réessayer ». */
+  onRetry?: () => void;
 }
 type GlobalOff = Window & { [GLOBAL_KEY]?: () => void };
 
@@ -346,7 +354,7 @@ let gridCtx: ResolveCtx | null = null;
 export function startFolderGrid(o: FolderGridOpts) {
   const token = state.token;
   if (gridCtx) gridCtx.cancelled = true; // la grille précédente abandonne ses requêtes en vol
-  const ctx = newCtx({ sort: o.sort as SortKey, media: o.media as Media | 'all' });
+  const ctx = newCtx({ sort: o.sort as SortKey, media: o.media as Media | 'all', all: o.all });
   gridCtx = ctx;
   let loaded = 0;
   o.host.innerHTML = '';
@@ -360,17 +368,49 @@ export function startFolderGrid(o: FolderGridOpts) {
       if (token !== state.token || ctx.cancelled) return { html: '', done: true };
       const items = await filterAvailable(res.items.map((r) => register(toItem(r, r.media_type))));
       loaded += items.length;
+      if (ctx.overview && o.onOverview) o.onOverview(ctx.overview);
       if (o.onCount) o.onCount(loaded, res.done, ctx.total, ctx.region);
       return { html: items.map((it) => posterCard(it)).join(''), done: res.done, advance: res.advance };
     },
     after: (host) => observeTiles(host),
   });
   list.ready.then(() => {
-    if (token === state.token && !o.host.querySelector('[data-tile]')) {
-      o.host.insertAdjacentHTML('beforeend', '<p class="row-msg" role="status">' + tr('Rien à voir ici pour le moment.') + '</p>'); // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
-    }
+    if (token !== state.token || ctx.cancelled || o.host.querySelector('[data-tile]')) return;
+    const end = o.host.nextElementSibling;
+    if (end && end.classList.contains('inf')) (end as HTMLElement).hidden = true; // pas de « Fin de la liste » sous une liste vide
+    o.host.insertAdjacentHTML('beforeend', emptyStateHTML(ctx, !!o.onShowAll, !!o.onRetry)); // eslint-disable-line laststream/no-html-sink -- textes traduits, sans donnée externe
+    const btn = o.host.querySelector<HTMLElement>('[data-cf-empty]');
+    if (!btn) return;
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (btn.dataset.cfEmpty === 'all') o.onShowAll?.();
+      else o.onRetry?.();
+    });
   });
   return list;
+}
+
+const ICON_HIDDEN = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-2.6 3.7M6.6 6.6C4.3 8 2.7 10.2 2 12c1 2.5 5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+const ICON_RETRY = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>';
+const ICON_FILM = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>';
+
+/**
+ * État vide d'une grille de dossier : on dit pourquoi elle est vide. Sources en panne → « Réessayer » ; titres retirés par
+ * les filtres de l'accueil (déjà vus, masqués, absents des serveurs) → « Tout afficher » ; sinon, vraiment rien.
+ */
+export function emptyStateHTML(ctx: Pick<ResolveCtx, 'failed' | 'hidden'>, canShowAll: boolean, canRetry: boolean): string {
+  const box = (icon: string, title: string, text: string, btn: string) =>
+    '<div class="cf-empty" role="status"><span class="cf-empty-ic" aria-hidden="true">' + icon + '</span>' +
+    '<p class="cf-empty-t">' + title + '</p><p class="cf-empty-d">' + text + '</p>' + btn + '</div>';
+  const button = (kind: string, label: string) => '<button type="button" class="btn btn-primary cf-empty-btn" data-cf-empty="' + kind + '">' + label + '</button>';
+  if (ctx.hidden > 0 && canShowAll) {
+    return box(ICON_HIDDEN, ctx.hidden > 1 ? tr('{n} titres masqués', { n: ctx.hidden.toLocaleString(intlLocale()) }) : tr('Un titre masqué'),
+      tr('Tu les as déjà vus, masqués, ou ils ne sont pas sur tes serveurs.'), button('all', tr('Tout afficher')));
+  }
+  if (ctx.failed > 0 && canRetry) {
+    return box(ICON_RETRY, tr('Cette collection n’a pas pu être chargée'), tr('Le catalogue ne répond pas pour le moment.'), button('retry', tr('Réessayer')));
+  }
+  return box(ICON_FILM, tr('Rien à voir ici pour le moment'), tr('Aucun titre sorti dans cette collection pour ton pays.'), '');
 }
 
 // ---------- Page d'un dossier #/collection/{id} ----------
@@ -411,6 +451,42 @@ function applyPill(hist: PillState, b: HTMLElement): string {
   return 'cfmedia';
 }
 
+/** Compteur sous le titre ; rien quand la grille est vide (son état vide explique déjà pourquoi). */
+function countText(n: number, done: boolean, total: number, region?: string): string {
+  if (done && !n) return '';
+  return (done ? nTitres(n) : (total > n ? tr('Environ {total}', { total: nTitres(total) }) : tr('{n} et plus', { n: nTitres(n) }))) + regionNote(region);
+}
+
+/** En-tête d'une page de dossier : fond, fil d'Ariane (catégorie, ou « En vedette » pour un dossier généré), logo ou titre, compteur, résumé. */
+function folderHeadHTML(folder: Folder, crumb: 'featured' | { id: string; title: string } | null | undefined): string {
+  const bg = folder.hero || folder.cover || '';
+  const pal = palette(folder.title);
+  const logo = headLogo(folder);
+  let eyebrow = '';
+  if (crumb === 'featured') eyebrow = '<p class="svc-eyebrow"><a href="#/" data-go>' + tr('En vedette') + '</a></p>';
+  else if (crumb) eyebrow = '<p class="svc-eyebrow"><a href="#/collections/' + esc(crumb.id) + '" data-go>' + esc(crumb.title) + '</a></p>';
+  return '<header class="cf-head' + (bg ? '' : ' no-bg') + '" style="--c1:' + pal.c1 + ';--c2:' + pal.c2 + '">' +
+    (bg ? '<img class="cf-bg" src="' + esc(bg) + '" alt="" decoding="async" referrerpolicy="no-referrer">' : '') +
+    '<span class="cf-shade" aria-hidden="true"></span>' +
+    '<div class="cf-in">' + eyebrow +
+    (logo ? '<img class="cf-logo" src="' + esc(logo) + '" alt="" referrerpolicy="no-referrer">' : '') +
+    '<h1 class="svc-title cf-title' + (logo ? ' sr-only' : '') + '" id="svc-title" tabindex="-1">' + esc(folder.title) + '</h1>' +
+    '<p class="cf-count" id="cf-count" role="status" aria-live="polite"></p>' +
+    '<p class="cf-desc" id="cf-desc" hidden></p>' +
+    '</div></header>';
+}
+
+/** Fond ou logo cassé : on retire l'image (dégradé de la palette, titre en texte). Puis focus sur le titre. */
+function wireFolderHead(): void {
+  const head = root.querySelector('.cf-head') as HTMLElement;
+  const bgImg = root.querySelector('.cf-bg');
+  if (bgImg) bgImg.addEventListener('error', () => { bgImg.remove(); head.classList.add('no-bg'); }, { once: true });
+  const logo = root.querySelector('.cf-logo');
+  if (logo) logo.addEventListener('error', () => { logo.remove(); (root.querySelector('#svc-title') as HTMLElement).classList.remove('sr-only'); }, { once: true });
+  const h1 = root.querySelector<HTMLElement>('#svc-title');
+  if (h1) h1.focus({ preventScroll: true });
+}
+
 export async function showCollection(id: string) {
   const person = personHref(id);
   if (person) { location.replace(person); return; }
@@ -438,32 +514,18 @@ export async function showCollection(id: string) {
   const hasMovie = usableSources(folder, 'movie').length > 0;
   const hasTv = usableSources(folder, 'tv').length > 0;
   document.title = tr('{title} · Laststream', { title: folder.title });
-  const bg = folder.hero || folder.cover || '';
   const hist = { sort: 'default', media: 'all', genre: 'all' };
+  // Une saga se montre en entier (films déjà vus compris) ; ailleurs, les filtres de l'accueil jusqu'à « Tout afficher ».
+  let showAll = isSaga(folder);
   root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
-    '<article class="svc-page ct-page" aria-labelledby="svc-title">' +
-    '<header class="cf-head' + (bg ? '' : ' no-bg') + '" style="--c1:' + palette(folder.title).c1 + ';--c2:' + palette(folder.title).c2 + '">' +
-    (bg ? '<img class="cf-bg" src="' + esc(bg) + '" alt="" decoding="async" referrerpolicy="no-referrer">' : '') +
-    '<span class="cf-shade" aria-hidden="true"></span>' +
-    '<div class="cf-in">' +
-    (generated ? '<p class="svc-eyebrow"><a href="#/" data-go>' + tr('En vedette') + '</a></p>' : '') +
-    (category ? '<p class="svc-eyebrow"><a href="#/collections/' + esc(category.id) + '" data-go>' + esc(category.title) + '</a></p>' : '') +
-    (headLogo(folder) ? '<img class="cf-logo" src="' + esc(headLogo(folder)) + '" alt="" referrerpolicy="no-referrer">' : '') +
-    '<h1 class="svc-title cf-title' + (headLogo(folder) ? ' sr-only' : '') + '" id="svc-title" tabindex="-1">' + esc(folder.title) + '</h1>' +
-    '<p class="cf-count" id="cf-count" role="status" aria-live="polite"></p>' +
-    '</div></header>' +
+    '<article class="svc-page ct-page" aria-labelledby="svc-title">' + folderHeadHTML(folder, generated ? 'featured' : category) +
     '<div class="cf-tools" id="cf-tools"></div>' +
     '<div class="lib-grid" id="cf-grid" data-nav></div></article>';
-  const head = root.querySelector('.cf-head') as HTMLElement;
-  const bgImg = root.querySelector('.cf-bg');
-  if (bgImg) bgImg.addEventListener('error', () => { bgImg.remove(); head.classList.add('no-bg'); }, { once: true });
-  const logo = root.querySelector('.cf-logo');
-  if (logo) logo.addEventListener('error', () => { logo.remove(); (root.querySelector('#svc-title') as HTMLElement).classList.remove('sr-only'); }, { once: true });
-  const h1 = root.querySelector<HTMLElement>('#svc-title');
-  if (h1) h1.focus({ preventScroll: true });
+  wireFolderHead();
   const tools = root.querySelector('#cf-tools') as HTMLElement;
   const grid = root.querySelector('#cf-grid') as HTMLElement;
   const count = root.querySelector('#cf-count') as HTMLElement;
+  const desc = root.querySelector('#cf-desc') as HTMLElement;
   const shown = folder;
   const paintTools = () => {
     tools.innerHTML = (hasMovie && hasTv ? pillsHTML('cfmedia', [['all', tr('Tout')], ['movie', tr('Films')], ['tv', tr('Séries')]], hist.media, tr('Type de titre')) : '') + // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
@@ -474,8 +536,12 @@ export async function showCollection(id: string) {
     count.textContent = '';
     startFolderGrid({
       host: grid, folder: genreFolder(shown, hist.genre), sort: hist.sort, media: hist.media,
-      key: location.hash + '|' + hist.sort + '|' + hist.media + '|' + hist.genre,
-      onCount: (n, done, total, region) => { count.textContent = (done ? nTitres(n) : (total > n ? tr('Environ {total}', { total: nTitres(total) }) : tr('{n} et plus', { n: nTitres(n) }))) + regionNote(region); },
+      key: location.hash + '|' + hist.sort + '|' + hist.media + '|' + hist.genre + (showAll ? '|all' : ''),
+      all: showAll,
+      onCount: (n, done, total, region) => { count.textContent = countText(n, done, total, region); },
+      onOverview: (text) => { if (desc.hidden) { desc.textContent = text; desc.hidden = false; } },
+      onShowAll: () => { showAll = true; run(); },
+      onRetry: () => run(),
     });
   };
   tools.addEventListener('click', (e) => {

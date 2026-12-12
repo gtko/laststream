@@ -431,7 +431,6 @@
     "apps/web/src/ui/calendar.ts": 1,
     "apps/web/src/ui/catalog.ts": 2,
     "apps/web/src/ui/channels/page.ts": 1,
-    "apps/web/src/ui/collections.ts": 1,
     "apps/web/src/ui/continue.ts": 2,
     "apps/web/src/ui/ctxmenu.ts": 3,
     "apps/web/src/ui/downloadBtn.js": 6,

@@ -18,7 +18,7 @@ import {
 } from '../src/data/collections/catalog';
 import {
   buildDiscoverFolder, buildRequest, catalogRegion, interleave, resetRegionMemo, shiftIso, mapFilters, newCtx, resetListSupport, resolveFolder, resolveUntil, usableSources,
-  folderBackdrop, resetBackdrops, findPerson, resetPersonMemo, type Folder, type Source,
+  folderBackdrop, isSaga, resetBackdrops, findPerson, resetPersonMemo, type Folder, type Source,
 } from '../src/data/collections/engine';
 import { hideTitle, resetFiltersCache, setGenreBanned } from '../src/data/homeFilters';
 
@@ -560,5 +560,43 @@ describe('Réalisateurs : filmographie complète depuis TMDB', () => {
     expect(await findPerson('Bong Joon-ho')).toBe(21684);
     expect(await findPerson('Bong Joon-ho')).toBe(21684);
     expect(calls.length).toBe(1);
+  });
+});
+
+describe('Saga (collection TMDB) : en entier, dans l’ordre de sortie', () => {
+  const saga: Folder = { id: 'sw', title: 'Star Wars', sources: [{ kind: 'COLLECTION', media: 'movie', id: 10 }] };
+
+  it('isSaga : seulement les dossiers faits de collections', () => {
+    expect(isSaga(saga)).toBe(true);
+    expect(isSaga({ id: 'x', title: 'X', sources: [{ kind: 'COLLECTION', media: 'movie', id: 10 }, { kind: 'DISCOVER', media: 'movie' }] })).toBe(false);
+  });
+
+  it('trie les films par date de sortie et retient le résumé', async () => {
+    handler = () => ({ overview: 'Il y a bien longtemps…', parts: [movie(3, { release_date: '2005-05-18' }), movie(1, { release_date: '1977-05-25' }), movie(2, { release_date: '1980-05-21' })] });
+    const ctx = newCtx();
+    const r = await resolveFolder(saga, 1, ctx, { region: 'FR', today: TODAY });
+    expect(r.items.map((t) => t.id)).toEqual([1, 2, 3]);
+    expect(ctx.overview).toBe('Il y a bien longtemps…');
+  });
+
+  it('compte les titres retirés par les filtres de l’accueil ; « all » les garde', async () => {
+    handler = () => ({ parts: [movie(1), movie(2)] });
+    hideTitle({ key: 'movie:1', title: 'Film 1', poster: '' });
+    const ctx = newCtx();
+    const r = await resolveFolder(saga, 1, ctx, { region: 'FR', today: TODAY });
+    expect(r.items.map((t) => t.id)).toEqual([2]);
+    expect(ctx.hidden).toBe(1);
+    const all = newCtx({ all: true });
+    const r2 = await resolveFolder(saga, 1, all, { region: 'FR', today: TODAY });
+    expect(r2.items.map((t) => t.id)).toEqual([1, 2]);
+    expect(all.hidden).toBe(0);
+  });
+
+  it('compte les sources en panne', async () => {
+    handler = () => { throw Object.assign(new Error('502'), { status: 502 }); };
+    const ctx = newCtx();
+    const r = await resolveFolder(saga, 1, ctx, { region: 'FR', today: TODAY });
+    expect(r.items).toEqual([]);
+    expect(ctx.failed).toBe(1);
   });
 });

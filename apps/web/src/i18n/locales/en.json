@@ -6694,5 +6694,13 @@
  "Sur ta médiathèque": "On your media library",
  "Voir les téléchargements": "See downloads",
  "Mis en pause à {heure} sur un autre appareil": "Paused at {heure} on another device",
- "Reprendre là": "Resume there"
+ "Reprendre là": "Resume there",
+ "{n} titres masqués": "{n} hidden titles",
+ "Un titre masqué": "One hidden title",
+ "Tu les as déjà vus, masqués, ou ils ne sont pas sur tes serveurs.": "You've already watched them, hidden them, or they aren't on your servers.",
+ "Tout afficher": "Show everything",
+ "Cette collection n’a pas pu être chargée": "This collection couldn't be loaded",
+ "Le catalogue ne répond pas pour le moment.": "The catalog isn't responding right now.",
+ "Rien à voir ici pour le moment": "Nothing to see here yet",
+ "Aucun titre sorti dans cette collection pour ton pays.": "No released titles in this collection for your country."
 }

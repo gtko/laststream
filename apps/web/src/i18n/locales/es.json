@@ -4963,5 +4963,13 @@
  "Séries en cours de diffusion": "Series en emisión",
  "Tous les genres": "Todos los géneros",
  "Mis en pause à {heure} sur un autre appareil": "En pausa en {heure} en otro dispositivo",
- "Reprendre là": "Seguir ahí"
+ "Reprendre là": "Seguir ahí",
+ "{n} titres masqués": "{n} títulos ocultos",
+ "Un titre masqué": "Un título oculto",
+ "Tu les as déjà vus, masqués, ou ils ne sont pas sur tes serveurs.": "Ya los has visto, los ocultaste o no están en tus servidores.",
+ "Tout afficher": "Mostrar todo",
+ "Cette collection n’a pas pu être chargée": "No se pudo cargar esta colección",
+ "Le catalogue ne répond pas pour le moment.": "El catálogo no responde por ahora.",
+ "Rien à voir ici pour le moment": "Nada que ver aquí por ahora",
+ "Aucun titre sorti dans cette collection pour ton pays.": "Ningún título estrenado en esta colección para tu país."
 }

@@ -52,7 +52,9 @@ describe('rangée « Tes amis »', () => {
 });
 
 describe('rangée « Salons et soirées »', () => {
-  const evening = { id: 'e1', startsAt: Date.now() + 3600e3, title: 'Dune <i>2</i>', poster: '/d.jpg', host: 'Léa', going: ['x', 'y'] };
+  // Demain à 20 h 30 : une heure pile s'écrit « 0 h » sans minutes, le test échouait quand la CI tournait à xx:00.
+  const tomorrow830 = (() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(20, 30, 0, 0); return d.getTime(); })();
+  const evening = { id: 'e1', startsAt: tomorrow830, title: 'Dune <i>2</i>', poster: '/d.jpg', host: 'Léa', going: ['x', 'y'] };
 
   it('soirée : jour et heure, hôte (avatar si ami), confirmés, « Je viens » ; titre échappé', () => {
     document.body.innerHTML = sessionsRowHTML({ friends: [f('L', 'Léa')], household: [] }, [], [evening]);
