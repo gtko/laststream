@@ -138,6 +138,7 @@ export function closePeek(): void {
   stopMedia();
   const el = pk.el;
   pk.el = null;
+  pk.tile?.closest('.row-section')?.classList.remove('tp-row');
   pk.tile = null;
   pk.key = '';
   document.documentElement.classList.remove('tv-peek-on');
@@ -253,6 +254,13 @@ function peekTarget(tile: HTMLElement, key: string, mouse: boolean): { row: HTML
   return h === null || h < MIN_STAGE ? null : { row, it, h };
 }
 
+/** Rangée de l'aperçu marquée tp-row : remote/spatial.ts ne fait plus défiler la page pour centrer ses vignettes. */
+function markRow(row: HTMLElement): void {
+  const was = pk.tile ? rowOfTile(pk.tile) : null;
+  if (was && was !== row) was.classList.remove('tp-row');
+  row.classList.add('tp-row');
+}
+
 /** Crée l'aperçu (fondu d'entrée à l'image suivante). */
 function createPeek(): HTMLElement {
   const fresh = document.createElement('div');
@@ -288,6 +296,7 @@ export function showPeek(tile: HTMLElement, mouse = false): boolean {
   el.innerHTML = peekHTML(it, rowLabel(row)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
   if (prev) crossfade(el, prev);
   if (mouse) el.querySelector('.tp-info')?.insertAdjacentHTML('beforeend', peekActions(key)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+  markRow(row);
   pk.tile = tile;
   pk.key = key;
   const box = el;

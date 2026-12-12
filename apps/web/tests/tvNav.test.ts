@@ -522,6 +522,23 @@ describe('rangées et pages', () => {
     expect(top).toBe(Math.round(2000 + 40 - (80 + (innerHeight - 80) / 2)));
     delete (document.documentElement as unknown as { scrollHeight?: number }).scrollHeight;
   });
+
+  it('rangée posée sous l’aperçu TV (tp-row) : la page ne remonte pas pour centrer la vignette', () => {
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 10000 });
+    const row = document.createElement('section');
+    row.className = 'row-section tp-row';
+    document.body.append(row);
+    const tile = at(row, 0, 2000);
+    let top: number | undefined;
+    Object.defineProperty(document.documentElement, 'scrollTop', { configurable: true, get: () => 0, set: (v: number) => { top = v; } });
+    revealCentered(tile, 'auto');
+    expect(top).toBeUndefined();
+    row.classList.remove('tp-row');
+    revealCentered(tile, 'auto');
+    delete (document.documentElement as unknown as { scrollTop?: number }).scrollTop;
+    delete (document.documentElement as unknown as { scrollHeight?: number }).scrollHeight;
+    expect(top).toBeGreaterThan(0);
+  });
 });
 
 describe('bascule du mode TV', () => {

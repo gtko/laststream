@@ -150,6 +150,15 @@ describe('ouverture et suivi', () => {
     expect(pk.el).toBeNull();
     vi.advanceTimersByTime(PEEK_OPEN_MS);
     expect(h.glides.at(-1)).toBe(198);
+    // Passage direct à une autre rangée (survol) : la marque tp-row change de rangée.
+    const first = document.getElementById('r1') as HTMLElement;
+    first.insertAdjacentHTML('afterend', '<section class="row-section" id="r2"><div class="row"><div tabindex="0" data-tile="movie:2">B</div></div></section>');
+    const other = document.querySelector('#r2 [data-tile]') as HTMLElement;
+    other.getBoundingClientRect = () => box(950, 300);
+    (document.getElementById('r2') as HTMLElement).getBoundingClientRect = () => box(900, 400);
+    expect(showPeek(other)).toBe(true);
+    expect(first.classList.contains('tp-row')).toBe(false);
+    expect(document.getElementById('r2')?.classList.contains('tp-row')).toBe(true);
   });
 
   it('titre voisin : le contenu suit sans refermer, détail sans logo ni image du catalogue', async () => {
@@ -169,6 +178,11 @@ describe('ouverture et suivi', () => {
     expect(el?.querySelector('.tp-rates')?.hasAttribute('hidden')).toBe(true);
     showPeek(b); // même titre : rien ne change
     expect(pk.key).toBe('movie:2');
+    // Rangée marquée pour que la navigation ne fasse plus défiler la page à chaque pas ; marque retirée à la fermeture.
+    const row = document.getElementById('r1') as HTMLElement;
+    expect(row.classList.contains('tp-row')).toBe(true);
+    closePeek();
+    expect(row.classList.contains('tp-row')).toBe(false);
   });
 
   it('pas de bande-annonce si elles sont coupées (profil, réglage)', async () => {
