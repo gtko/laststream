@@ -71,11 +71,16 @@ export type RemoteCommand =
   | { a: 'browse'; r: number }
   | { a: 'find'; q: string; r: number }
   | { a: 'detail'; key: string; r: number }
-  | { a: 'open'; key: string; play: boolean };
+  | { a: 'open'; key: string; play: boolean }
+  // Saisie au clavier du téléphone : l'écran demande un texte (champ focalisé, publié dans son état sous `input`, numéroté
+  // `n`) ; le téléphone renvoie tout le texte à chaque frappe, `go` valide (comme Entrée sur l'écran).
+  | { a: 'text'; v: string; n: number; go: boolean };
 
 const SIMPLE = new Set(['ok', 'back', 'home', 'play', 'pause', 'toggle', 'next', 'skip', 'stop']);
 const DIRS = new Set(['up', 'down', 'left', 'right']);
 const SEARCH_MAX = 200;
+/** Texte saisi au téléphone pour un champ de l'écran (une adresse d'extension peut être longue). */
+export const TEXT_MAX = 2_000;
 const TRACK_ID_MAX = 100;
 /** Clé d'un titre du catalogue : `movie:603`, `tv:1399`. */
 const TITLE_KEY = /^(movie|tv):\d{1,9}$/;
@@ -123,9 +128,18 @@ export function parseCommand(input: unknown): RemoteCommand | undefined {
     case 'sub':
       if (c.id === null) return { a, id: null };
       return typeof c.id === 'string' && c.id.length > 0 && c.id.length <= TRACK_ID_MAX ? { a, id: c.id } : undefined;
+    case 'text':
+      return parseTextCommand(c);
     default:
       return parseBrowseCommand(a, c);
   }
+}
+
+/** Saisie au téléphone : texte propre et borné, numéro de la demande de l'écran. */
+function parseTextCommand(c: Record<string, unknown>): RemoteCommand | undefined {
+  const v = cleanText(c.v, TEXT_MAX);
+  const n = finite(c.n, 0, 1_000_000_000);
+  return v === undefined || n === undefined ? undefined : { a: 'text', v, n, go: c.go === true };
 }
 
 /** Commandes « Parcourir » (accueil, recherche, détail, ouvrir sur l'écran). */

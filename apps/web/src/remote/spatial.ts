@@ -15,7 +15,7 @@ const FOCUSABLE = 'button:not([disabled]), a[href], details > summary, input:not
  * directement à ses boutons). Elles restent cliquables.
  */
 import { glideTo } from './glide';
-export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a, .sc-seg, .stars[role="slider"] .half, .auth-brand a, .sc-ctl .sc-arrow';
+export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep.is-soon > .soon-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a, .sc-seg, .stars[role="slider"] .half, .auth-brand a, .sc-ctl .sc-arrow';
 
 export interface Box { left: number; top: number; width: number; height: number }
 
