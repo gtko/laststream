@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.228 – 2026-12-12
+
+- Accueil : rangée « Avec tes amis, maintenant » (#317) — @gtko
+
 ## v1.0.227 – 2026-12-12
 
 - Bande-annonce pilotable à la télécommande (mode TV) (#320) — @gtko
