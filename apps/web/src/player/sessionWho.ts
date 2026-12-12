@@ -1,5 +1,4 @@
 /* « Qui est à l'écran ? » (LAST-1692) côté session : disponibilité du bouton, ouverture du calque, fermeture du lecteur. */
-import { isTvDevice } from '../ui/device';
 import { S, miniState, storeGet, storeSet } from './sessionState';
 import { closePlayer } from './sessionClose';
 import { minimizePlayer } from './sessionUi';
@@ -71,7 +70,7 @@ function castOf(p: PlayerSession): CastPerson[] {
  * (en cache si elle a déjà été vue), puis réaffiche le bouton : web et coque PC, et bouton du lecteur natif Android.
  */
 export function ensureWhoCast(p: PlayerSession | null | undefined): void {
-  if (!p || p.addon || p.whoCastAsked || isTvDevice() || castOf(p).length) return;
+  if (!p || p.addon || p.whoCastAsked || castOf(p).length) return;
   const type = p.req && p.req.type;
   const id = p.req && p.req.id;
   if ((type !== 'movie' && type !== 'tv') || id == null) return;
@@ -86,15 +85,16 @@ export function ensureWhoCast(p: PlayerSession | null | undefined): void {
   }, () => {});
 }
 
-/** Casting illustré à comparer, hors TV : condition commune à tous les lecteurs (le natif Android affiche son propre bouton). */
+/**
+ * Casting illustré à comparer : condition commune à tous les lecteurs (le natif Android affiche son propre bouton). Mode TV
+ * compris (Android TV, TV LG, interface TV forcée) : la TV avait été écartée a priori comme trop lente, jamais mesurée ; le
+ * calque se pilote à la télécommande (flèches entre les visages, OK, Retour) et l'analyse s'arrête seule au-delà de 45 s.
+ */
 export function whoOffered(p: PlayerSession | null | undefined): boolean {
-  return !!p && !isTvDevice() && castOf(p).length > 0;
+  return !!p && castOf(p).length > 0;
 }
 
-/**
- * Lecteur web, et mpv de la coque PC quand elle sait rendre l'image affichée. Pas encore le lecteur natif Android ;
- * pas la TV, trop lente (repli : casting dans Infos).
- */
+/** Lecteur web, AVPlayer, et mpv (coque PC, application Android) quand l'hôte sait rendre l'image affichée. */
 export function whoAvailable(p: PlayerSession | null | undefined): boolean {
   if (!p || !p.engine || !whoOffered(p)) return false;
   return p.engine.kind === 'html' || p.engine.kind === 'av' || (p.engine.kind === 'mpv' && shellHasFrames());
@@ -355,6 +355,14 @@ export function closeWho() {
 /** Touche pendant que le calque est ouvert : flèches, OK et Retour lui reviennent (voir whoView). */
 export function whoKey(e: KeyboardEvent): boolean {
   return !!(S.who && S.who.open && S.who.key(e));
+}
+
+/**
+ * Bouton Retour d'Android (Android TV) pendant le calque affiché : il y recule d'un cran, comme la touche Retour du clavier,
+ * au lieu de masquer les commandes ou de quitter le lecteur. Faux si le calque n'est pas affiché.
+ */
+export function whoBack(): boolean {
+  return isWhoOpen() && whoKey(new KeyboardEvent('keydown', { key: 'GoBack' }));
 }
 
 export async function toggleWho(): Promise<void> {
