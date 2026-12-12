@@ -152,12 +152,30 @@ describe('mode TV', () => {
     key('ArrowUp');
     await flush();
     expect(players.at(-1)!.id).toBe('a');
+    const next = detail().querySelector<HTMLElement>('.ch-tv-next [data-ch-video]');
+    if (next) {
+      next.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      await flush();
+      expect(players.at(-1)!.id).toBe(next.getAttribute('data-ch-video'));
+    }
     key('Escape');
     expect(h.back).toHaveBeenCalled();
   });
 });
 
 describe('vidéo YouTube', () => {
+  it('charge l’API IFrame officielle une fois, puis crée le lecteur à son signal', async () => {
+    const created: string[] = [];
+    showRoute('#/video/yt/dQw4w9WgXcQ');
+    await flush();
+    const script = document.head.querySelector<HTMLScriptElement>('script[src="https://www.youtube.com/iframe_api"]');
+    expect(script).not.toBeNull();
+    (window as any).YT = { Player: class { constructor(_el: unknown, o: { videoId: string }) { created.push(o.videoId); } getDuration() { return 0; } } };
+    (window as any).onYouTubeIframeAPIReady();
+    await flush();
+    expect(created).toEqual(['dQw4w9WgXcQ']);
+  });
+
   it('identifiant invalide : page indisponible', () => {
     showRoute('#/video/yt/pas-valide');
     expect(detail().textContent).toContain('ne sont pas disponibles');
