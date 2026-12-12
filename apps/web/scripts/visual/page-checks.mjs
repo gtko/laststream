@@ -228,7 +228,7 @@ export function focusRingIssues(opts = {}) {
       const text = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
       if (!text && !n.matches(NEIGHBOR)) continue;
       if (!visible(n)) continue;
-      out.push({ el: n, r: n.getBoundingClientRect(), layer: pinnedLayer(n) });
+      out.push({ el: n, r: n.getBoundingClientRect(), layer: pinnedLayer(n), sx: scrollX, sy: scrollY });
     }
     return out;
   };
@@ -267,9 +267,13 @@ export function focusRingIssues(opts = {}) {
     const grows = now.width > base.width + 1 || now.height > base.height + 1 || now.top < base.top - 1;
     const shape = rings.reduce(union, now);
     const layer = pinnedLayer(el);
-    for (const n of near ?? neighbors()) {
-      if (n.el === el || n.el.contains(el) || el.contains(n.el)) continue;
-      if (n.layer !== layer) continue; // barre ou menu fixe : sa place à l'écran dépend du défilement, pas de la mise en page
+    for (const n0 of near ?? neighbors()) {
+      if (n0.el === el || n0.el.contains(el) || el.contains(n0.el)) continue;
+      if (n0.layer !== layer) continue; // barre ou menu fixe : sa place à l'écran dépend du défilement, pas de la mise en page
+      // Page défilée depuis la mesure des voisins (en TV, le focus recentre la page malgré preventScroll) : on recale.
+      const dx = n0.layer ? 0 : scrollX - n0.sx;
+      const dy = n0.layer ? 0 : scrollY - n0.sy;
+      const n = dx || dy ? { el: n0.el, r: { left: n0.r.left - dx, right: n0.r.right - dx, top: n0.r.top - dy, bottom: n0.r.bottom - dy } } : n0;
       if (gap(base, n.r) < MIN_GAP + TOL) continue;
       // Hors de la zone qui défile de l'élément (voisin masqué par la rangée) : sans objet.
       if (clip.some((c) => !c.el.contains(n.el) && c.el.contains(el) && (gap(c, n.r) > 0))) continue;

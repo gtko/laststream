@@ -12,9 +12,9 @@ const isTv = (): boolean => document.documentElement.dataset.device === 'tv';
 /** Case plus étroite que ça (px) : titre illisible, jamais un arrêt de la télécommande. */
 export const TINY_CELL_PX = 48;
 
-/** Classes d'une case de programme : « is-past » (fini) et « is-tiny » (trop étroite). Secondes Unix. */
+/** Attributs d'une case de programme : `data-past` (fini) et `data-tiny` (trop étroite). Secondes Unix. */
 export function cellFlags(stop: number, widthPx: number, now: number): string {
-  return (stop <= now ? ' is-past' : '') + (widthPx < TINY_CELL_PX ? ' is-tiny' : '');
+  return (stop <= now ? ' data-past' : '') + (widthPx < TINY_CELL_PX ? ' data-tiny' : '');
 }
 
 /** Phrase d'aide au-dessus de la grille, selon l'appareil. */

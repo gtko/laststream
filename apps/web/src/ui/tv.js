@@ -491,7 +491,7 @@ export function fillEpgRow(c) {
     const left = ((s - w0) / 60) * PX_MIN;
     const width = Math.max(2, ((e - s) / 60) * PX_MIN - 3);
     const isNow = p.start <= now && now < p.stop;
-    return '<button type="button" class="epg-cell' + (isNow ? ' is-now' : '') + cellFlags(p.stop, width, now) + '" style="left:' + left + 'px;width:' + width + 'px" data-tvprog="' + esc(c.id) + '|' + p.start +
+    return '<button type="button" class="epg-cell' + (isNow ? ' is-now' : '') + '"' + cellFlags(p.stop, width, now) + ' style="left:' + left + 'px;width:' + width + 'px" data-tvprog="' + esc(c.id) + '|' + p.start +
       '" aria-label="' + esc(p.title + ', ' + fmtHM(p.start) + ' à ' + fmtHM(p.stop) + (isNow ? tr(', en cours') : '')) + '"><span class="ec-t">' + esc(p.title) + '</span><span class="ec-h">' + fmtHM(p.start) + '</span></button>';
   });
   line.innerHTML = cells.length ? cells.join('') :

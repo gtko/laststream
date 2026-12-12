@@ -10,9 +10,9 @@ afterEach(() => {
 describe('guide TV à la télécommande', () => {
   it('cases finies ou trop étroites marquées, sautées par la télécommande', () => {
     expect(cellFlags(100, 200, 50)).toBe('');
-    expect(cellFlags(100, 200, 100)).toBe(' is-past');
-    expect(cellFlags(100, TINY_CELL_PX - 1, 50)).toBe(' is-tiny');
-    document.body.innerHTML = '<button class="epg-cell is-past"></button><button class="epg-cell is-tiny"></button><button class="epg-cell is-now"></button><button class="epg-fav"></button>';
+    expect(cellFlags(100, 200, 100)).toBe(' data-past');
+    expect(cellFlags(100, TINY_CELL_PX - 1, 50)).toBe(' data-tiny');
+    document.body.innerHTML = '<button class="epg-cell" data-past></button><button class="epg-cell" data-tiny></button><button class="epg-cell is-now"></button><button class="epg-fav"></button>';
     const [past, tiny, now, fav] = Array.from(document.querySelectorAll('button'));
     expect(past!.matches(REMOTE_SKIP)).toBe(true);
     expect(tiny!.matches(REMOTE_SKIP)).toBe(true);
