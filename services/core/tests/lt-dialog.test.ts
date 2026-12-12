@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fakeLookup, json, mockUpstream, type MockUpstream, postJson, startApp, type RunningApp, fullToken } from './lt-harness.js';
-import { consensusHit, pickSubFiles, wikiTitleOf, type Located } from '../src/lt/dialog.js';
+import { consensusHit, pickSubFiles, quoteTtl, TTL_QUOTE_RETRY, wikiTitleOf, type Located } from '../src/lt/dialog.js';
 
 const OS = 'https://opensubtitles-v3.strem.io/subtitles';
 const SRT_FR = `1\n00:00:05,000 --> 00:00:07,000\nObi-Wan ne t'a jamais dit\nce qui est arrivé à ton père.\n\n2\n01:42:10,000 --> 01:42:12,500\n<i>Non. Je suis ton père.</i>\n`;
@@ -112,5 +112,16 @@ describe('calage de la réplique sur plusieurs copies', () => {
     expect(pickSubFiles(list, ['en'], 6, 3).map((f) => f.url)).toEqual(['e1', 'e2', 'e3']);
     expect(pickSubFiles(list, ['fr', 'en'], 4, 3).map((f) => f.url)).toEqual(['f1', 'f2', 'e1', 'e2']);
     expect(pickSubFiles(list, ['fr', 'en'], 2).map((f) => f.url)).toEqual(['f1', 'e1']);
+  });
+});
+
+describe('cache de /lt/quote', () => {
+  it('sous-titres illisibles (panne OpenSubtitles) : « introuvable » gardé 2 minutes seulement', () => {
+    expect(quoteTtl({}, true)).toBe(TTL_QUOTE_RETRY);
+    expect(quoteTtl({ item: { id: 120 } }, true)).toBe(TTL_QUOTE_RETRY);
+    expect(quoteTtl({}, false)).toBeGreaterThan(TTL_QUOTE_RETRY);
+    expect(quoteTtl({ item: { id: 120 } }, false)).toBeGreaterThan(quoteTtl({}, false));
+    // Moment retrouvé : longue durée, même si un autre fichier a échoué.
+    expect(quoteTtl({ item: { id: 120 }, at: 512 }, true)).toBe(30 * 24 * 3600e3);
   });
 });
