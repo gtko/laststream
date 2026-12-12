@@ -755,7 +755,6 @@
     "apps/web/src/ui/settings-media.js",
     "apps/web/src/ui/socialActivity.ts",
     "apps/web/src/ui/socialCard.ts",
-    "apps/web/src/ui/socialConvThread.ts",
     "apps/web/src/ui/socialIcons.ts",
     "apps/web/src/ui/taste.ts",
     "apps/web/src/ui/tileActions.ts",
