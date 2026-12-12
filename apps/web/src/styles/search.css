@@ -242,6 +242,3 @@
 /* TV : trois suggestions au plus, pour que la colonne tienne dans un écran 720p. */
 .is-tvs .tvs-sug { min-height: clamp(30px, 4.6vh, 44px); font-size: clamp(15px, 2.3vh, 21px); }
 .is-tvs .tvs-sug:nth-child(n + 4) { display: none; }
-/* TV : tuiles agrandies au focus (anneau 4 px + décalage) ; assez d'écart pour ne jamais toucher la voisine ni les filtres. */
-[data-device="tv"] .srch-explore .ct-row, [data-device="tv"] .srch-explore .ct-grid { gap: 32px; }
-[data-device="tv"] .srch-explore .pills { margin-bottom: 16px; }

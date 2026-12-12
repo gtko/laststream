@@ -31,7 +31,7 @@ import { playBest } from '../player/sessionLoader';
 import { supports } from './registry';
 import { STUDIO_MIN_FILMS, findStudio, studioParams } from './searchStudio';
 import { colsSlotHTML, describeHtml, paintExplore } from './searchExplore';
-import { paintSuggest, sideLayout, tvInputAttrs, tvSearchHTML, wireTvSearch } from './searchTv';
+import { isTvSearch, paintSuggest, sideLayout, tvInputAttrs, tvSearchHTML, wireTvSearch } from './searchTv';
 const DEBOUNCE_MS = 300;
 const RECENT_MAX = 8;
 const BEST_MIN_SCORE = 60; // correspondance exacte ou préfixe du titre
@@ -648,8 +648,8 @@ function paintEmpty(my) {
     '<section class="row-section srch-trend" aria-labelledby="srch-trend-h"><h2 class="row-title" id="srch-trend-h">' + tr('Tendances de la semaine') + '</h2>' +
     '<div class="row srch-row" id="srch-trend" data-nav>' + Array.from({ length: 6 }, () => '<span class="sk sk-card"></span>').join('') + '</div></section><div id="srch-explore"></div>';
   setStatus(''); paintSuggest(body.closest('.search-root'), '', []);
-  loadTrending(my); // bureau et TV : même page (tendances, Sélections, Collections)
-  void paintExplore(body.querySelector('#srch-explore'), () => my === seq && state.kind === 'search');
+  loadTrending(my); // TV : tendances seulement, page légère à la télécommande
+  if (!isTvSearch()) void paintExplore(body.querySelector('#srch-explore'), () => my === seq && state.kind === 'search');
 }
 
 async function loadTrending(my) {
