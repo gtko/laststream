@@ -194,6 +194,8 @@ export async function fetchDetail(item: ItemRef, { ratings = false } = {}) {
     overview,
     tagline: raw.tagline || '',
     logo: pickLogo(raw.images && raw.images.logos, 'w500', raw.original_language),
+    // Fond du titre : les éléments compacts (recommandations IA) n'en portent pas, l'aperçu le reprend d'ici.
+    backdrop: IMG('w780', raw.backdrop_path),
     ...trailerFields(await videosOf(raw, item.type, item.id)),
     genres: (raw.genres || []).map((g: Json) => g.name),
     minutes: runtime,
