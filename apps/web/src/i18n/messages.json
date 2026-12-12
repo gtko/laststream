@@ -673,7 +673,7 @@
  "Activée": [
   "src/player/panels.ts",
   "src/ui/admin/system.ts",
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/settings-sources.ts"
  ],
  "Activés": [
@@ -693,7 +693,7 @@
   "src/ui/admin/reco.ts",
   "src/ui/admin/system.ts",
   "src/ui/admin/users.ts",
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/settingsTv.ts"
  ],
  "Actualiser la liste": [
@@ -759,27 +759,27 @@
  ],
  "Adresse": [
   "src/ui/admin/system.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Adresse : <b>{laststream}</b>. Le catalogue, les notes et les sources passent par ce serveur.": [
   "src/ui/settings.ts"
  ],
  "Adresse de la vidéo ou lien magnet": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Adresse de mon serveur": [
   "src/ui/settings.ts"
  ],
  "Adresse du serveur": [
   "src/ui/server-setup.ts",
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/settings.ts"
  ],
  "Adresse du serveur invalide.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Adresse e-mail du compte": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Adresse illisible ou protocole non pris en charge.": [
   "src/data/migration/addons.ts"
@@ -792,7 +792,7 @@
  ],
  "Adresse invalide.": [
   "src/data/serverTest.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Adresse lastAddon invalide.": [
   "src/data/config.ts"
@@ -961,7 +961,7 @@
   "src/ui/shareDialog.js"
  ],
  "Ajouter un partage réseau": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Ajouter un profil": [
   "src/ui/auth-ui.ts",
@@ -1259,7 +1259,7 @@
   "src/ui/profile-editor.ts",
   "src/ui/reset-ui.ts",
   "src/ui/settings-downloads.ts",
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialConvDialog.ts",
@@ -1624,7 +1624,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "Aucun film ni série trouvé · lu le {when}": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Aucun film vu": [
   "src/ui/libraryPage.ts"
@@ -1730,7 +1730,7 @@
  ],
  "Aucun serveur Plex trouvé sur ce compte.": [
   "src/ui/migration.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Aucun serveur {kind} ne répond à cette adresse.": [
   "src/mediaServers/jellyfin.ts"
@@ -1983,7 +1983,7 @@
   "src/sources/picker.ts"
  ],
  "Aucune source ne correspond.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Aucune source ne tient dans ta connexion{v} : la moins lourde est proposée": [
   "src/sources/rank.ts"
@@ -2025,7 +2025,7 @@
   "src/ui/channels/seenMarks.ts"
  ],
  "Aucune vidéo trouvée dans ce dossier.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Aucune émission n’est proposée par tes extensions pour le moment.": [
   "src/ui/shows.ts"
@@ -2116,11 +2116,11 @@
  ],
  "Autorisation Plex impossible.": [
   "src/ui/migration.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Autorisation non reçue. Réessaie quand la page Plex est ouverte.": [
   "src/ui/migration.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Autorisation sur Plex": [
   "src/ui/migration.ts"
@@ -2374,7 +2374,7 @@
  "Bientôt": [
   "src/player/panels.ts",
   "src/ui/cloud-promo.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Bientôt disponibles": [
   "src/data/homeLayout.ts"
@@ -2713,7 +2713,7 @@
   "src/ui/deviceApprove.ts"
  ],
  "Ce compte est déjà dans la liste.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Ce compte n’a pas d’accès actif à Laststream en ligne. L’accès ne peut pas être activé depuis cette application.": [
   "src/ui/subscribe-ui.ts"
@@ -2722,7 +2722,7 @@
   "src/mediaServers/debridLibrary.ts"
  ],
  "Ce dossier est déjà dans la liste.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Ce débrideur ne peut pas être appelé depuis le navigateur : utilise l’application Windows ou Android.": [
   "src/player/sessionPlay.ts"
@@ -3003,22 +3003,22 @@
   "src/ui/partypanel.js"
  ],
  "Celle choisie à la création du compte pCloud.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Celle de la barre d’adresse quand tu ouvres {kind}, par exemple http://192.168.1.20:8096.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Celle de l’ambiance, une autre palette, ou compose ta couleur.": [
   "src/ui/settings-appearance.ts"
  ],
  "Celle de ton Nextcloud dans le navigateur, par exemple https://cloud.exemple.fr.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Celui de ce même réglage. Il reste sur cet appareil.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Celui de ton compte pCloud. La double authentification doit être désactivée pour WebDAV.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Certaines sources répondent lentement, tu peux choisir maintenant.": [
   "src/ui/downloadBtn.js"
@@ -3561,7 +3561,7 @@
   "src/ui/partylobby.js"
  ],
  "Chercher : Plex, NAS, Drive, débrideur…": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Chercher dans la collection": [
   "src/ui/avatar-studio.ts"
@@ -3617,7 +3617,7 @@
   "src/player/ui.ts"
  ],
  "Chercher une source": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Chercher à nouveau": [
   "src/ui/settingsTv.ts"
@@ -3645,7 +3645,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Choisir le dossier partagé": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Choisir moi-même": [
   "src/player/loaderView.ts"
@@ -3713,7 +3713,7 @@
   "src/ui/auth-ui.ts"
  ],
  "Choisis ton serveur Plex": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Choisis un code parental à 4 chiffres : il protège la sortie du profil enfant.": [
   "src/ui/profile-editor.ts"
@@ -3937,7 +3937,7 @@
   "src/player/clipView.ts"
  ],
  "Clique sur « Autoriser ». Cette page se met à jour toute seule.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Clore le vote": [
   "src/ui/partylobby.js"
@@ -3970,7 +3970,7 @@
   "src/ui/admin/system.ts"
  ],
  "Clé d’API": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Clé effacée": [
   "src/ui/admin/services.ts"
@@ -4077,10 +4077,10 @@
   "src/ui/auth-ui.ts"
  ],
  "Colle l’adresse d’une vidéo (http ou https) ou un lien magnet.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Colle ta clé d’API.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Colle ton lien ou code d’invitation": [
   "src/ui/auth-ui.ts"
@@ -4160,7 +4160,7 @@
   "src/ui/onboardingSpot.ts"
  ],
  "Compris : {guess}": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Compte": [
   "src/ui/admin/account-drawer.ts",
@@ -4315,7 +4315,7 @@
   "src/ui/partylobby.js"
  ],
  "Connecte-toi à ton compte Plex.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Connecte-toi à un compte Laststream pour regarder à plusieurs.": [
   "src/ui/ensemble.ts"
@@ -4331,10 +4331,10 @@
   "src/ui/server-setup.ts"
  ],
  "Connecter Kodi": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Connecter Plex": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Connecter mon serveur Laststream": [
   "src/ui/server-setup.ts"
@@ -4347,7 +4347,7 @@
   "src/ui/deviceApprove.ts"
  ],
  "Connecter {kind}": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Connecter {s}": [
   "src/ui/syncTrakt.ts"
@@ -4389,7 +4389,7 @@
   "src/ui/settings.ts"
  ],
  "Connexion impossible.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Connexion interrompue. Le téléchargement reprendra quand le réseau reviendra.": [
   "src/downloads/viewModel.ts"
@@ -4430,7 +4430,7 @@
  "Connexion…": [
   "src/remote/phone.ts",
   "src/ui/qrLogin.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Connu pour {v}": [
   "src/ui/search.js"
@@ -4866,7 +4866,7 @@
   "src/ui/channels/page.ts"
  ],
  "Dans Kodi : Paramètres › Services › Contrôle, active « Autoriser le contrôle à distance par HTTP ». Kodi doit rester allumé pendant la lecture.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Dans Sources, ajoute ton serveur ou ton dossier.": [
   "src/ui/featureCatalog.ts"
@@ -5149,7 +5149,7 @@
  ],
  "Descendre": [
   "src/ui/homeRowMenu.ts",
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/settings-sources.ts"
  ],
  "Descendre {label} dans la file": [
@@ -5402,7 +5402,7 @@
   "src/ui/home.ts"
  ],
  "Dossier": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Dossier : <b>{folder}</b>": [
   "src/ui/downloads.ts"
@@ -5858,7 +5858,7 @@
   "src/ui/socialStatusEditor.ts"
  ],
  "Elle reste sur cet appareil et sert seulement à lire ta bibliothèque : rien n’est ajouté ni supprimé de ton compte.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Elles ne servent pas aux films et séries : elles remplissent l’onglet TV.": [
   "src/ui/settings.ts"
@@ -5899,7 +5899,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "En attente de ton autorisation sur Plex…": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "En attente de ton autorisation sur la page Plex…": [
   "src/ui/migration.ts"
@@ -6037,11 +6037,11 @@
   "src/ui/downloadBtn.js",
   "src/ui/downloads.ts",
   "src/ui/homeSocialNow.ts",
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/socialFmt.ts"
  ],
  "En pause : ses films et séries ne sont pas proposés.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "En pause : {reason}": [
   "src/ui/downloads.ts"
@@ -6299,7 +6299,7 @@
   "src/ui/shareDialog.js"
  ],
  "Envoyé seulement à ton serveur ; Laststream ne le garde pas.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Envoyé à {n} destinataires": [
   "src/ui/shareDialog.js"
@@ -6418,7 +6418,7 @@
   "src/ui/pickDuel.ts"
  ],
  "Europe": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Ex. Soirée Dune 2": [
   "src/ui/eveningForm.ts"
@@ -6510,7 +6510,7 @@
   "src/sources/badges.ts"
  ],
  "FTP n’est pas chiffré : réserve-le à ton réseau local.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Fable": [
   "src/data/avatars.ts"
@@ -6519,10 +6519,10 @@
   "src/ui/words.ts"
  ],
  "Facultatif : sans identifiant, la connexion est anonyme.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Facultatif si le partage est public.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Facultatif. Ces 4 chiffres seront demandés pour ouvrir ce profil.": [
   "src/ui/profile-editor.ts"
@@ -6623,7 +6623,7 @@
   "src/ui/previously.ts",
   "src/ui/retro.js",
   "src/ui/scenes.ts",
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/shareDialog.js",
   "src/ui/socialProfile.ts",
   "src/ui/tvPanels.ts"
@@ -7810,10 +7810,10 @@
   "src/ui/forum.js"
  ],
  "Indique ton identifiant et ton mot de passe.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Indique ton nom d’utilisateur.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Indique un e-mail ou un pseudo.": [
   "src/ui/foyer-join.ts"
@@ -7839,7 +7839,7 @@
   "src/ui/admin/common.ts"
  ],
  "Indisponible ici": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Indisponible pour ce flux.": [
   "src/player/sessionActions.ts"
@@ -8328,7 +8328,7 @@
   "src/downloads/speed.ts"
  ],
  "Kodi ({host})": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "La TNT de ton antenne, sans abonnement.": [
   "src/ui/settingsTv.ts"
@@ -8523,7 +8523,7 @@
   "src/player/sessionPlay.ts"
  ],
  "La vidéo se lance tout de suite, sans être ajoutée à ta médiathèque.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Laisse vide pour garder la clé enregistrée.": [
   "src/ui/settings-sources.ts"
@@ -8902,7 +8902,7 @@
   "src/data/reset.ts"
  ],
  "Le mot de passe reste sur cet appareil. Les vidéos sont lues directement sur le partage.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Le navigateur a bloqué l’ouverture du téléchargement.": [
   "src/ui/deviceSave.ts"
@@ -8933,7 +8933,7 @@
   "src/ui/profile-editor.ts"
  ],
  "Le nom ou l’adresse du NAS, avec le port et le dossier si besoin, par exemple 192.168.1.10:21/video.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Le paiement est en cours de confirmation. Réessaie « J’ai payé, vérifier » dans une minute.": [
   "src/ui/subscribe-ui.ts"
@@ -9214,7 +9214,7 @@
  ],
  "Lecture du dossier impossible.": [
   "src/mediaServers/folder.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Lecture du fichier téléchargé…": [
   "src/player/session.ts"
@@ -9231,13 +9231,13 @@
  "Lecture en cours": [
   "src/remote/phoneView.ts",
   "src/ui/migration.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Lecture en cours…": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Lecture en cours… {done} titre(s) trouvé(s)": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Lecture hors langue du salon : {view}": [
   "src/player/session.ts"
@@ -9252,7 +9252,7 @@
   "src/ui/migration.ts"
  ],
  "Lecture impossible.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Lecture lancée": [
   "src/data/recoAdmin.ts"
@@ -9324,7 +9324,7 @@
   "src/data/featured.ts"
  ],
  "Les associer à la main": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Les autres comptent avec une durée estimée (médiane des titres détaillés) ; les séries non détaillées comptent en cours.": [
   "src/ui/stats.ts"
@@ -9398,7 +9398,7 @@
   "src/ui/downloads.ts"
  ],
  "Les films et séries déjà dans ton compte {kind} apparaissent sur leurs fiches, en tête des sources.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Les films et séries déjà dans ton compte, lus tout de suite.": [
   "src/ui/sourceCatalog.ts"
@@ -9458,7 +9458,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Les mêmes informations que pour ouvrir {kind} dans ton navigateur.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Les notifications ne sont pas encore disponibles sur ce serveur.": [
   "src/ui/settings-push.ts"
@@ -9662,10 +9662,10 @@
   "src/ui/tv.ts"
  ],
  "Lien TMDB illisible.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Lien TMDB pour {name}": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Lien appliqué : {name}{v}. Enregistre la page pour valider.": [
   "src/ui/addonConfig.ts"
@@ -9851,7 +9851,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Linux : monte le partage dans ton gestionnaire de fichiers.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Lire": [
   "src/ui/addonFiche.ts",
@@ -9860,7 +9860,7 @@
   "src/ui/friendLibrary.ts",
   "src/ui/keyLegend.ts",
   "src/ui/settings-appearance.ts",
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialConvDom.ts"
@@ -9909,13 +9909,13 @@
  "Lire maintenant": [
   "src/player/ui.ts",
   "src/ui/pickTonight.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Lire sur l’écran": [
   "src/remote/phoneView.ts"
  ],
  "Lire un lien": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Lire {code} :": [
   "src/ui/ficheSections.ts"
@@ -10074,10 +10074,10 @@
   "src/data/migration/addons.ts"
  ],
  "L’adresse WebDAV du dossier, par exemple https://nas.local:5006/video (Synology : paquet « WebDAV Server »).": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "L’adresse de l’appareil où tourne Kodi et le port indiqué dans ce réglage, par exemple http://192.168.1.30:8080.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.": [
   "src/ui/sourceCatalog.ts"
@@ -10340,7 +10340,7 @@
   "src/player/cinemaView.ts",
   "src/player/messageBubble.ts",
   "src/ui/forum.js",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Masquer cette rangée": [
   "src/ui/homeRowMenu.ts"
@@ -10987,7 +10987,7 @@
  ],
  "Monter": [
   "src/ui/homeRowMenu.ts",
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/settings-sources.ts"
  ],
  "Monter le volume": [
@@ -11020,7 +11020,7 @@
   "src/ui/auth-ui.ts",
   "src/ui/foyer-join.ts",
   "src/ui/referral-join.ts",
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/tv.ts"
  ],
  "Mot de passe : 8 caractères minimum.": [
@@ -11226,7 +11226,7 @@
  ],
  "Nom d’utilisateur": [
   "src/ui/auth-ui.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Nom d’utilisateur ou mot de passe incorrect.": [
   "src/ui/auth-ui.ts"
@@ -11413,7 +11413,7 @@
   "src/ui/reset-ui.ts"
  ],
  "Nouveau nom": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Nouveau profil": [
   "src/ui/foyer-join.ts",
@@ -11657,7 +11657,7 @@
   "src/ui/migration.ts"
  ],
  "Oui, retirer": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Outplayer": [
   "src/player/external.ts"
@@ -11672,7 +11672,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Ouverture…": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Ouvre Ensemble et lance une séance avec tes amis.": [
   "src/ui/featureCatalog.ts"
@@ -11918,7 +11918,7 @@
   "src/ui/invites.js"
  ],
  "Partagé avec toi": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Participant introuvable.": [
   "src/party/protocol.ts"
@@ -12095,10 +12095,10 @@
   "src/ui/socialSidebar.js"
  ],
  "Pas encore lu": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Pas encore lu.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Pas encore noté": [
   "src/ui/rate.ts"
@@ -12465,7 +12465,7 @@
   "src/ui/downloads.ts"
  ],
  "Plus d’actions pour {name}": [
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/settings-sources.ts"
  ],
  "Plus d’actions pour {title}": [
@@ -12593,7 +12593,7 @@
   "src/player/cinemaView.ts"
  ],
  "Pour chaque fichier, colle le lien de sa fiche sur themoviedb.org (par exemple https://www.themoviedb.org/movie/603). Pour une série, un seul épisode suffit.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Pour chaque titre, on cherche dans cet ordre. Glisse une ligne ou passe par « … » pour la déplacer ; ce qui est placé sous une extension passe après les extensions.": [
   "src/ui/settings-sources.ts"
@@ -12636,7 +12636,7 @@
   "src/data/pick.ts"
  ],
  "Pour un lien magnet, ajoute d’abord Real-Debrid, AllDebrid ou TorBox à ta médiathèque.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Pour une saison entière, choisis d’abord un dossier dans Téléchargements, ou télécharge les épisodes un par un.": [
   "src/ui/deviceSave.ts"
@@ -12714,7 +12714,7 @@
   "src/data/retro.ts"
  ],
  "Problème": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Problème réseau": [
   "src/ui/tvStatus.ts"
@@ -12897,7 +12897,7 @@
   "src/ui/admin/users.ts"
  ],
  "Protocole du partage": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Précisions": [
   "src/ui/forum.js"
@@ -12926,7 +12926,7 @@
   "src/ui/settings.ts"
  ],
  "Préparation de la connexion…": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Préparation de la reconnaissance (environ 25 Mo, la première fois seulement)…": [
   "src/player/whoView.ts"
@@ -12950,7 +12950,7 @@
   "src/downloads/webSave.ts"
  ],
  "Préparation par ton débrideur…": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Préparé d’avance": [
   "src/player/session.ts"
@@ -12982,7 +12982,7 @@
   "src/party/lobbyModel.ts",
   "src/ui/partypanel.js",
   "src/ui/prelaunchBadge.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Prêt · via le lien": [
   "src/party/lobbyModel.ts"
@@ -13135,7 +13135,7 @@
   "src/ui/feedback.ts"
  ],
  "Que veux-tu ajouter ?": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Quelques secondes, l’IA lit ta phrase et retrouve les titres qui correspondent.": [
   "src/ui/search.js"
@@ -13550,7 +13550,7 @@
   "src/ui/ctxmenu.ts"
  ],
  "Reconnaissance des films et séries… {done}/{total}": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Reconnecter": [
   "src/ui/syncTrakt.ts"
@@ -13760,7 +13760,7 @@
   "src/ui/libshare.ts"
  ],
  "Renommer": [
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/sharedList.ts",
   "src/ui/socialConvThread.ts"
  ],
@@ -13913,7 +13913,7 @@
   "src/ui/forum.js",
   "src/ui/migrationReport.ts",
   "src/ui/partylobby.js",
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/settings-sources.ts",
   "src/ui/settingsTv.ts",
   "src/ui/sharedList.ts",
@@ -13973,7 +13973,7 @@
   "src/ui/socialCard.ts"
  ],
  "Retirer {name}": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Retirer {title}": [
   "src/ui/homeCreate.ts",
@@ -13991,13 +13991,13 @@
   "src/player/whoView.ts"
  ],
  "Retirer « {name} » ? Ses films et séries ne seront plus proposés sur cet appareil et la clé est effacée. Ton compte n’est pas modifié.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Retirer « {name} » ? Ses films et séries ne seront plus proposés sur cet appareil. Ton serveur n’est pas modifié.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Retirer « {name} » ? Ses films et séries ne seront plus proposés. Tes fichiers restent où ils sont, rien n’est effacé.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Retiré de ta bibliothèque": [
   "src/ui/library.ts"
@@ -14028,7 +14028,7 @@
   "src/ui/pickSwipe.ts",
   "src/ui/profile-editor.ts",
   "src/ui/referral-join.ts",
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/shareDialog.js",
   "src/ui/socialConvThread.ts",
   "src/ui/socialProfile.ts"
@@ -14253,7 +14253,7 @@
   "src/ui/migration.ts"
  ],
  "Rouvrir la page Plex": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Royaume-Uni": [
   "src/ui/discover.ts"
@@ -14481,7 +14481,7 @@
   "src/ui/router.ts",
   "src/ui/search.js",
   "src/ui/server-setup.ts",
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/socialActivity.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialProfile.ts",
@@ -14501,7 +14501,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Région du compte": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Région mise à jour : rechargement…": [
   "src/ui/settings.ts"
@@ -15146,7 +15146,7 @@
   "src/ui/forum.js",
   "src/ui/parties.ts",
   "src/ui/reset-ui.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Se connecter avec mon téléphone": [
   "src/ui/auth-ui.ts"
@@ -16973,7 +16973,7 @@
   "src/ui/onboardingSteps.ts"
  ],
  "Ton compte Plex donne accès à plusieurs serveurs. Tu pourras ajouter les autres ensuite.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Ton compte débrideur est indisponible (clé refusée ou abonnement expiré). Vérifie-le dans les réglages.": [
   "src/downloads/webMessages.ts"
@@ -17073,7 +17073,7 @@
   "src/ui/stats.ts"
  ],
  "Ton serveur": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Ton serveur continue de fonctionner comme aujourd’hui.": [
   "src/ui/cloud-promo.ts"
@@ -17469,7 +17469,7 @@
   "src/ui/ensembleSide.ts"
  ],
  "Trouver ma clé sur {kind}": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Trouver quoi regarder": [
   "src/ui/featureCatalog.ts"
@@ -17505,7 +17505,7 @@
   "src/ui/socialProfile.ts"
  ],
  "Tu as déjà des films ou des séries ? Ajoute-les ici : ils apparaissent sur leurs fiches et se lancent en premier.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Tu as déjà le maximum de {n} billets.": [
   "src/ui/admin/invite-create.ts"
@@ -17968,10 +17968,10 @@
   "src/ui/admin/invite-create.ts"
  ],
  "Un magnet passe par {kind} : il se lit s’il y est déjà en cache.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Un mot de passe d’application est plus sûr : Nextcloud › Paramètres › Sécurité › Appareils et sessions.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Un mot sur ce que tu fais": [
   "src/ui/socialProfile.ts",
@@ -17982,10 +17982,10 @@
  ],
  "Un navigateur ne peut pas joindre une adresse http : utilise l’adresse https du serveur, ou l’app ordinateur ou Android.": [
   "src/mediaServers/http.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Un partage SMB (Windows, Synology, Freebox…) se lit comme un dossier de ton ordinateur.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Un peu de tout": [
   "src/ui/pickSwipe.ts"
@@ -18100,7 +18100,7 @@
   "src/ui/update-banner.ts"
  ],
  "Une page Plex s’ouvre dans ton navigateur.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Une partie des durées est estimée.": [
   "src/ui/retro.js"
@@ -18163,7 +18163,7 @@
   "src/ui/model-combobox.ts"
  ],
  "Utiliser {name}": [
-  "src/ui/settings-media.js",
+  "src/ui/settings-media.ts",
   "src/ui/settings-sources.ts"
  ],
  "Utiliser « {q} » comme identifiant": [
@@ -18298,7 +18298,7 @@
   "src/ui/socialProfile.ts"
  ],
  "Vide": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Vider": [
   "src/ui/admin/platform.ts"
@@ -18649,7 +18649,7 @@
   "src/karaoke/wordPopover.ts"
  ],
  "Windows : dans le sélecteur, ouvre « Réseau » puis ton NAS, ou tape \\\\NAS\\partage dans la barre d’adresse.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Windows refuse l’écriture du fichier (antivirus, droits ou fichier ouvert ailleurs). Autorise le dossier de téléchargement dans ton antivirus, puis réessaie.": [
   "src/downloads/viewModel.ts"
@@ -19369,7 +19369,7 @@
   "src/player/ui.ts"
  ],
  "macOS : connecte d’abord le partage dans le Finder (Aller › Se connecter au serveur, smb://NAS).": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "mai": [
   "src/ui/retro.js"
@@ -20057,7 +20057,7 @@
   "src/ui/admin/pilotage.ts"
  ],
  "{movies} film(s) · {shows} série(s) · à jour du {when}": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "{m} min": [
   "src/party/lobbyModel.ts",
@@ -20084,7 +20084,7 @@
   "src/ui/socialSidebar.js"
  ],
  "{name} arrive bientôt.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "{name} choisit son identifiant et son mot de passe, puis se connecte directement sur ce profil.": [
   "src/ui/household.ts"
@@ -20226,7 +20226,7 @@
   "src/ui/collections.ts"
  ],
  "{n} fichier(s) non reconnu(s) : ils ne s’affichent sur aucune fiche.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "{n} films": [
   "src/ui/retro.js"
@@ -20713,16 +20713,16 @@
   "src/player/playbackSocial.ts"
  ],
  "« kodi » si tu ne l’as pas changé.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "« {name} » : aucun film ni série trouvé.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "« {name} » est prêt : {movies} film(s) et {shows} série(s).": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "« {name} » retiré de cet appareil.": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "« {title} » ajoutée à l’accueil": [
   "src/ui/homeAdd.ts"
@@ -21158,7 +21158,7 @@
  ],
  "États-Unis": [
   "src/ui/discover.ts",
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "Évasion": [
   "src/data/pick.ts",
@@ -21273,7 +21273,7 @@
   "src/player/notesView.ts"
  ],
  "… et {n} autre(s).": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.ts"
  ],
  "← Précédent": [
   "src/ui/admin/common.ts"
