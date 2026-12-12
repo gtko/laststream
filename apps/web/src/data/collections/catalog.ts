@@ -27,6 +27,7 @@ export const CREDIT = tr('Collections inspirées de Focale (MIT) et Kaptain');
 export const SERVICES_CATEGORY = 'collection-ERFS5GWK';
 const SPOTLIGHT_CATEGORY = 'collection-SPOTLIGHTS';
 const DISCOVER_CATEGORY = 'collection-UGED6TEZ';
+export const DIRECTORS_CATEGORY = 'collection-13LJW3A6';
 /** Rangées d'accueil : catégories qui tournent (hors services, vedette et découvrir, déjà montrés ailleurs). */
 const ROTATING_EXCLUDED = new Set([SERVICES_CATEGORY, SPOTLIGHT_CATEGORY, DISCOVER_CATEGORY]);
 
@@ -45,7 +46,7 @@ const KICKERS: Record<string, string> = {
   'collection-BASEDON1': tr('Adapté de'),
   'collection-8EYK6R4X': tr('Saga'),
   'collection-1IPJJWUO': tr('Filmographie'),
-  'collection-13LJW3A6': tr('Cinéaste'),
+  [DIRECTORS_CATEGORY]: tr('Cinéaste'),
   'collection-Y2HQBZ5I': tr('Décennie'),
   'collection-b530d60c': tr('Anime'),
   'collection-R69FJM5K': tr('Cinéma du monde'),
@@ -99,6 +100,21 @@ export function freshServiceSources(sources: Source[]): Source[] {
   return out;
 }
 
+/** Nom cherché sur TMDB quand le titre du dossier n'est pas celui d'une personne (duo, nom francisé). */
+const PERSON_QUERY: Record<string, string> = {
+  // Lana a réalisé tous les films du duo, et Matrix Resurrections seule.
+  'Les Wachowski': 'Lana Wachowski',
+};
+
+/**
+ * Sources d'un dossier de cinéaste : sa filmographie complète de réalisateur (TMDB, dans la langue du profil) en tête.
+ * Les listes du catalogue d'origine, incomplètes et figées en anglais, ne servent plus que de secours.
+ */
+export function directorSources(title: string, sources: Source[]): Source[] {
+  const person: Source = { kind: 'PERSON', media: 'movie', name: tr('Filmographie'), query: PERSON_QUERY[title] ?? title, job: 'Director' };
+  return [person, ...sources.map((s) => ({ ...s, fallback: true }))];
+}
+
 /** Construit le catalogue : les dossiers sans aucune source TMDB sont masqués. Pur (testable). */
 export function buildCatalog(raw: unknown): Catalog {
   const cats: Category[] = [];
@@ -113,6 +129,7 @@ export function buildCatalog(raw: unknown): Catalog {
       if (!isObj(f) || !str(f.id) || !str(f.title)) continue;
       let sources = (Array.isArray(f.sources) ? f.sources : []).map(cleanSource).filter((s): s is Source => !!s);
       if (cat.id === SERVICES_CATEGORY) sources = [...freshServiceSources(sources), ...sources];
+      if (cat.id === DIRECTORS_CATEGORY && sources.length) sources = directorSources(f.title as string, sources);
       const folder: Folder = { id: f.id as string, title: f.title as string, sources };
       for (const k of ['cover', 'gif', 'logo', 'hero'] as const) { const u = httpUrl(f[k]); if (u) folder[k] = u; }
       if (BRAND_CATEGORIES.has(cat.id)) folder.brand = true;
