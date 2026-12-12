@@ -523,7 +523,6 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 /* « TV et chaînes » en TV : les box et les listes se lisent sans les viser ; pas d'import de fichier sans souris. */
 [data-device="tv"] .src-tv .set-row-d { display: block; }
 [data-device="tv"] .src-tv label.btn:has(> input[type="file"]) { display: none; }
-[data-device="tv"] .set-layout:has(#tv-sources) { padding-bottom: 120px; }
 
 
 /* ---------- Configuration d'un addon dans l'app ---------- */
