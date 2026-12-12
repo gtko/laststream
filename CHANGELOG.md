@@ -1,5 +1,37 @@
 # Changelog
 
+## v1.0.243 – 2026-12-12
+
+- Aperçu des vignettes : bandeau en pause dessous, fond opaque et flou (#347) — @gtko
+- Titres originaux : « See » plutôt que « Jour noir » (#336) — @gtko
+
+## v1.0.242 – 2026-12-12
+
+- refactor(web): migration TypeScript ui/ lots 59-62 (abonnement, fiche d'un ami, chaînes, rangées de l'accueil) (#346) — @gtko
+
+## v1.0.241 – 2026-12-12
+
+- refactor(web): migration TypeScript ui/ lots 57-58 (fiche d'un titre, gestionnaire global des clics) (#343) — @gtko
+- Ensemble : boutons aérés, activité en affiches, soirée à la télécommande (#337) — @gtko
+
+## v1.0.240 – 2026-12-12
+
+- Réglages sans style après une mise en ligne : feuille CSS redemandée jusqu'à ce qu'elle charge (#340) — @gtko
+- Aperçu des vignettes sur toutes les vues (grilles comprises) (#338) — @gtko
+
+## v1.0.239 – 2026-12-12
+
+- Streaming en TV : chaînes sélectionnables, vignettes en rangée, lecteur YouTube (#342) — @gtko
+
+## v1.0.238 – 2026-12-12
+
+- refactor(web): migration TypeScript ui/ lots 55-56 (éléments fixes de la page, routeur) (#335) — @gtko
+
+## v1.0.237 – 2026-12-12
+
+- Android : l'AAB envoyé à Google Play est vérifié en pages mémoire de 16 Ko (#334) — @gtko
+- Lecteur TV en direct : croix centrée et pilotage à la télécommande (#333) — @gtko
+
 ## v1.0.236 – 2026-12-12
 
 - Aperçu des vignettes : survol sur ordinateur, apparition douce, son, fermeture en changeant de rangée (#331) — @gtko

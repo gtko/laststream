@@ -6,14 +6,14 @@
  * Les boutons Rejoindre / Je viens / Lancer une soirée sont branchés par homeSocialRows (mêmes attributs que l'accueil).
  * Tout texte venant du serveur passe par esc(). */
 import { listParties } from '../data/socialApi';
-import { getState, subscribe } from '../data/socialStore';
+import { getState, loadActivity, subscribe } from '../data/socialStore';
 import { userStore } from '../data/userStore';
 import { loadHomeEvenings } from '../data/eveningsHome';
 import { subscribeEvenings } from '../data/eveningsStore';
 import { circleOf, eveningDay, eveningTime, friendName, hasEveningJoin, upcomingEvenings } from '../data/homeSocial';
 import { friendRooms } from './homeSocialRows';
 import { roomCard, watchCard } from './homeSocialNow';
-import { avatarHTML, SEEN_LABEL } from './socialFmt';
+import { agoText, avatarHTML, episodeCode, posterSrc, SEEN_LABEL } from './socialFmt';
 import { safeTmdbImage } from './safeImg';
 import { ensFriendsBadgeHTML } from './socialButton';
 import { ensureSocial } from './socialHooks';
@@ -22,7 +22,7 @@ import { state } from './state.js';
 import { esc, rewriteKeepingFocus } from './util';
 import { t } from '../i18n';
 import type { SocialState } from '../data/socialStore';
-import type { FriendV3 } from '../data/socialV3Api';
+import type { ActivityItem, FriendV3 } from '../data/socialV3Api';
 import type { Evening } from '../data/homeSocial';
 
 type Room = Awaited<ReturnType<typeof listParties>>['rooms'][number];
@@ -90,6 +90,48 @@ export function sessionsRowHTML(s: Pick<SocialState, 'friends' | 'household'>, r
     '<div class="hsn-row">' + cards + createCard() + '</div></section>';
 }
 
+// ---------- Activité de tes amis ----------
+const ACTIVITY_MAX = 12;
+/** Pastille de l'affiche : ce que l'ami a fait, en un mot. */
+const BADGE: Record<string, string> = { started: t('Commencé'), finished: t('Terminé'), noted: t('Note'), favorited: t('Favori'), listed: t('Liste') };
+const badgeOf = (it: ActivityItem) => (it.kind === 'rated' && it.rating != null ? '★ ' + String(it.rating).replace('.', ',') : BADGE[it.kind] || '');
+
+/** Événements à montrer : le plus récent d'abord, un seul par ami et par titre (« a commencé » puis « a terminé » = « Terminé »). */
+export function activityItems(items: readonly ActivityItem[], muted: ReadonlySet<string> = new Set()): ActivityItem[] {
+  const seen = new Set<string>();
+  return [...items].sort((a, b) => b.at - a.at).filter((it) => {
+    const key = it.pid + ':' + (it.media && it.media.tmdbId);
+    if (muted.has(it.pid) || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, ACTIVITY_MAX);
+}
+
+function activityCard(it: ActivityItem) {
+  const m: Partial<ActivityItem['media']> = it.media || {};
+  const who = { handle: it.handle, avatarColor: it.avatarColor, avatar: it.avatar };
+  const name = who.handle ? who.handle.name : '';
+  const url = posterSrc(m.poster);
+  const series = (m.type as string) === 'tv' || m.type === 'series';
+  const ep = episodeCode({ type: series ? 'series' : 'movie', season: m.season, episode: m.episode });
+  const href = Number.isInteger(m.tmdbId) && (m.tmdbId as number) > 0 ? '#/' + (series ? 'tv' : 'movie') + '/' + m.tmdbId : '';
+  const badge = badgeOf(it);
+  const inner = '<span class="hsr-pwrap"><span class="hsr-img' + (url ? '' : ' no-img') + '">' + (url ? '<img src="' + esc(url) + '" alt="" loading="lazy" decoding="async">' : '<span aria-hidden="true">' + esc(String(m.title || '').slice(0, 14).toUpperCase()) + '</span>') + '</span>' +
+    '<span class="hsr-fpill">' + avatarHTML(who, 'ensh-pav') + '<span>' + esc(name) + '</span></span>' +
+    (badge ? '<span class="hsr-livetag ensh-badge is-' + esc(it.kind) + '">' + esc(badge) + '</span>' : '') + '</span>' +
+    '<span class="hsr-pt">' + esc(m.title || '') + '</span><span class="hsr-pm">' + esc([ep, agoText(it.at)].filter(Boolean).join(' · ')) + '</span>';
+  const label = esc(name + ' · ' + badge + ' · ' + (m.title || ''));
+  return href ? '<a class="hsr-po ensh-act" href="' + href + '" data-go aria-label="' + label + '">' + inner + '</a>' : '<div class="hsr-po ensh-act">' + inner + '</div>';
+}
+
+/** Rangée « Activité de tes amis » : affiches comme les autres rangées, l'ami en pastille et ce qu'il a fait en badge. */
+export function activityRowHTML(items: readonly ActivityItem[], muted: ReadonlySet<string> = new Set()) {
+  const list = activityItems(items, muted);
+  if (!list.length) return '';
+  return '<section class="row-section ensh-sec" aria-labelledby="ensh-h-act"><div class="hsn-head"><h2 class="row-title" id="ensh-h-act">' + t('Activité de tes amis') + '</h2></div>' +
+    '<div class="ensh-row">' + list.map(activityCard).join('') + '</div></section>';
+}
+
 let gen = 0;
 let host: HTMLElement | null = null;
 let rooms: Room[] = [];
@@ -100,7 +142,8 @@ let written = '';
 function paint() {
   if (!host || !host.isConnected || state.kind !== 'ensemble') return;
   const s = getState();
-  const html = friendsRowHTML(s) + sessionsRowHTML(s, rooms, upcomingEvenings(), loading);
+  const muted = new Set(circleOf(s).filter((f) => f.muted).map((f) => f.pid));
+  const html = friendsRowHTML(s) + sessionsRowHTML(s, rooms, upcomingEvenings(), loading) + activityRowHTML(s.activity || [], muted);
   if (html === written && host.innerHTML) return;
   written = html;
   rewriteKeepingFocus(host, html);
@@ -127,6 +170,7 @@ export function mountEnsembleHome(el: Element) {
     paint();
   };
   void loadHomeEvenings().catch(() => {});
+  void loadActivity({ limit: 24 }).catch(() => {});
   listParties(owner, { limit: 20 }).then((r) => done(r.rooms || []), () => done([]));
 }
 

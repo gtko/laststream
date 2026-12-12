@@ -29,7 +29,7 @@ const metas = [
   { id: 'tt3', name: 'Mad Max', releaseInfo: '1979', genres: ['Action'] },
 ];
 
-let router: typeof import('../src/ui/router.js');
+let router: typeof import('../src/ui/router');
 let ac: typeof import('../src/data/addonCatalog');
 let routes: typeof import('../src/ui/addonRoutes');
 const detail = () => document.getElementById('detail') as HTMLElement;
@@ -41,7 +41,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })));
   window.scrollTo = () => undefined;
-  router = await import('../src/ui/router.js');
+  router = await import('../src/ui/router');
   ac = await import('../src/data/addonCatalog');
   routes = await import('../src/ui/addonRoutes');
 });

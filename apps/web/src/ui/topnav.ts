@@ -9,7 +9,7 @@ import { ICON } from './icons';
 import { friendsButtonHTML } from './socialButton';
 import { downloadsNavHTML } from './downloadBtn.js';
 import { esc } from './util';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { t as tr } from '../i18n';
 import { initTopnavFit } from './topnavFit';
 

@@ -17,17 +17,27 @@ import { idleBars, lpBtn } from './watchChrome';
 import { mountYoutubeWatch } from './ytWatch';
 import { importWatchHistory } from './seenMarks';
 import { Discover } from './discover';
-import { detailEl, toastError } from '../dom.js';
-import { teardownFiche } from '../fiche.js';
+import { detailEl, toastError } from '../dom';
+import { teardownFiche } from '../fiche';
 import { topBar } from '../fragments';
 import { streamingTabsHTML } from '../hubTabs';
 import { ICON } from '../icons';
-import { goBack } from '../router.js';
+import { goBack } from '../router';
 import { state } from '../state.js';
 import { esc } from '../util';
+import type { Json } from '../../data/lt';
+import type { Feed } from '../../data/channels';
+import type { PlayerOpts, YtPlayer } from './ytWatch';
+
+/** Vidéo ou live d'une chaîne du mode TV (kind « yt » ou « tw »). */
+type TvItem = Json;
+type TvChan = { name: string; items: TvItem[] };
+/** API IFrame de YouTube posée par son script sur window. */
+type YtWindow = Window & { YT?: Json; onYouTubeIframeAPIReady?: () => void };
+const ytWin = window as YtWindow;
 
 /** Nettoyage de la page affichée (lecteurs, écouteurs) : appelé en la quittant. */
-let cleanup = null;
+let cleanup: (() => void) | null = null;
 const view = { tab: 'yt', msg: '', err: false, busy: false };
 /** Recherche et découverte de chaînes (discover.ts). */
 const discover = new Discover({
@@ -51,7 +61,7 @@ function off() {
 function manageHTML() {
   const list = getChannels();
   const yt = view.tab === 'yt';
-  const tab = (id, label) => '<button type="button" class="ch-tab" role="tab" data-ch-tab="' + id + '" aria-selected="' + (view.tab === id) + '">' + label + '</button>';
+  const tab = (id: string, label: string) => '<button type="button" class="ch-tab" role="tab" data-ch-tab="' + id + '" aria-selected="' + (view.tab === id) + '">' + label + '</button>';
   const rows = list.length
     ? list.map((c) => '<div class="ch-item">' + avatarHTML(c.id, c.n) + '<div class="ch-item-t"><strong>' + esc(c.n) + '</strong><span class="ch-hint">' + (c.p === 'yt' ? 'YouTube' : 'Twitch') + '</span></div>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-ch-unfollow="' + c.p + ':' + esc(c.id) + '" aria-label="' + esc(tr('Ne plus suivre {name}', { name: c.n })) + '">' + tr('Ne plus suivre') + '</button></div>').join('')
@@ -85,7 +95,7 @@ function laterSectionHTML() {
   return '<section class="ch-box" aria-labelledby="ch-later-h"><h2 id="ch-later-h">' + tr('Vidéos à regarder plus tard') + '</h2><div class="ch-row" data-nav>' + list.map(laterCardHTML).join('') + '</div></section>';
 }
 
-function paintManage(focusSel) {
+function paintManage(focusSel?: string) {
   if (state.kind !== 'channels') return;
   const keep = detailEl.querySelector('#ch-q');
   const value = keep instanceof HTMLInputElement ? keep.value : '';
@@ -94,11 +104,11 @@ function paintManage(focusSel) {
   detailEl.innerHTML = manageHTML();
   const q = detailEl.querySelector('#ch-q');
   if (q instanceof HTMLInputElement) q.value = value;
-  if (focusSel) detailEl.querySelector(focusSel)?.focus({ preventScroll: true });
+  if (focusSel) detailEl.querySelector<HTMLElement>(focusSel)?.focus({ preventScroll: true });
   void loadAvatars().then((got) => { if (got && state.kind === 'channels') paintAvatars(detailEl); });
 }
 
-async function submitFollow(raw) {
+async function submitFollow(raw: string) {
   const q = raw.trim();
   if (!q) return;
   view.busy = true; view.msg = ''; view.err = false;
@@ -121,7 +131,7 @@ async function submitFollow(raw) {
   }
 }
 
-async function importCsv(file) {
+async function importCsv(file: File) {
   try {
     const list = parseTakeoutCsv(await file.text());
     if (!list.length) { view.msg = tr('Aucun abonnement trouvé dans ce fichier.'); view.err = true; paintManage(); return; }
@@ -134,7 +144,7 @@ async function importCsv(file) {
   paintManage();
 }
 
-function showChannels(tab) {
+function showChannels(tab: string) {
   teardownChannels();
   teardownFiche();
   state.kind = 'channels';
@@ -147,7 +157,7 @@ function showChannels(tab) {
   void discover.load();
   void loadChannels().then(() => paintManage());
   const unsub = onChannelsChange(() => paintManage());
-  const onClick = (e) => {
+  const onClick = (e: Event) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t || !t.closest('.ch-page')) return;
     const tabB = t.closest('[data-ch-tab]');
@@ -164,7 +174,7 @@ function showChannels(tab) {
       void unfollowChannel(p === 'tw' ? 'tw' : 'yt', id || '').catch((err) => toastError(tr('Impossible de modifier tes chaînes.'), err, 'chaines'));
     }
   };
-  const onSubmit = (e) => {
+  const onSubmit = (e: Event) => {
     const form = e.target instanceof Element ? e.target.closest('[data-ch-form]') : null;
     if (!form) return;
     e.preventDefault();
@@ -172,10 +182,10 @@ function showChannels(tab) {
     if (!(q instanceof HTMLInputElement) || view.busy) return;
     if (!discover.submit(q.value)) void submitFollow(q.value);
   };
-  const onInput = (e) => {
+  const onInput = (e: Event) => {
     if (e.target instanceof HTMLInputElement && e.target.id === 'ch-q') discover.type(e.target.value);
   };
-  const onChange = (e) => {
+  const onChange = (e: Event) => {
     const input = e.target instanceof HTMLInputElement && e.target.matches('[data-ch-import]') ? e.target : null;
     const file = input?.files?.[0];
     if (file) void importCsv(file);
@@ -198,13 +208,13 @@ function showChannels(tab) {
 
 // ---------- Lecteurs officiels ----------
 
-let ytApi = null;
+let ytApi: Promise<Json> | null = null;
 /** API IFrame officielle de YouTube, chargée une fois à la première vidéo. */
 function loadYoutubeApi() {
-  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+  if (ytWin.YT && ytWin.YT.Player) return Promise.resolve(ytWin.YT);
   ytApi ??= new Promise((resolve, reject) => {
-    const prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') prev(); resolve(window.YT); };
+    const prev = ytWin.onYouTubeIframeAPIReady;
+    ytWin.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') prev(); resolve(ytWin.YT); };
     const s = document.createElement('script');
     s.src = 'https://www.youtube.com/iframe_api';
     s.async = true;
@@ -215,7 +225,7 @@ function loadYoutubeApi() {
 }
 
 /** Lecteur YouTube dans `host` ; `onEnd` à la fin de la vidéo. Renvoie le lecteur (ou null si l'API n'a pas pu charger). */
-async function youtubePlayer(host, id, { onEnd, onReady, onState, vars } = {}) {
+async function youtubePlayer(host: HTMLElement, id: string, { onEnd, onReady, onState, vars }: Partial<PlayerOpts> = {}): Promise<YtPlayer | null> {
   try {
     const YT = await loadYoutubeApi();
     if (!host.isConnected) return null;
@@ -226,8 +236,8 @@ async function youtubePlayer(host, id, { onEnd, onReady, onState, vars } = {}) {
       host: 'https://www.youtube-nocookie.com',
       playerVars: { autoplay: 1, rel: 0, playsinline: 1, origin: location.origin, ...vars },
       events: {
-        onReady: (e) => onReady?.(e.target),
-        onStateChange: (e) => { onState?.(e.data); if (e.data === 0) onEnd?.(); },
+        onReady: (e: { target: YtPlayer }) => onReady?.(e.target),
+        onStateChange: (e: { data: number }) => { onState?.(e.data); if (e.data === 0) onEnd?.(); },
       },
     });
   } catch {
@@ -239,7 +249,7 @@ async function youtubePlayer(host, id, { onEnd, onReady, onState, vars } = {}) {
 }
 
 /** Vidéo YouTube dans le lecteur officiel, habillée comme le lecteur des films (ytWatch.ts). */
-function showVideo(id) {
+function showVideo(id: string) {
   teardownChannels();
   teardownFiche();
   state.kind = 'channel-video';
@@ -251,7 +261,7 @@ function showVideo(id) {
 const CHAT_KEY = 'laststream.ch.chat';
 const chatShown = () => { try { return localStorage.getItem(CHAT_KEY) !== '0'; } catch { return true; } };
 
-function twitchFrames(login) {
+function twitchFrames(login: string) {
   const parent = encodeURIComponent(location.hostname || 'localhost');
   return {
     player: 'https://player.twitch.tv/?channel=' + encodeURIComponent(login) + '&parent=' + parent + '&autoplay=true',
@@ -259,7 +269,7 @@ function twitchFrames(login) {
   };
 }
 
-function showLive(login) {
+function showLive(login: string) {
   teardownChannels();
   teardownFiche();
   state.kind = 'channel-live';
@@ -268,7 +278,7 @@ function showLive(login) {
   document.title = name + ' · Twitch · Laststream';
   const urls = twitchFrames(login);
   const shown = chatShown();
-  const chatLabel = (on) => (on ? tr('Masquer le chat (C)') : tr('Afficher le chat (C)'));
+  const chatLabel = (on: boolean) => (on ? tr('Masquer le chat (C)') : tr('Afficher le chat (C)'));
   // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
   detailEl.innerHTML = '<div class="ch-watch ch-live" role="dialog" aria-modal="true" aria-label="Twitch"><div class="lp ch-lp ch-stage is-ui"><div class="ch-frame">' +
     '<iframe src="' + esc(urls.player) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(tr('Live de {name}', { name })) + '"></iframe></div>' +
@@ -280,13 +290,13 @@ function showLive(login) {
     '<aside class="ch-chat" aria-label="' + esc(tr('Chat du live')) + '"' + (shown ? '' : ' hidden') + '><div class="ch-chat-h"><strong>' + tr('Chat') + '</strong><span>' + tr('Chat officiel Twitch') + '</span>' +
     '<button type="button" class="ch-round" data-ch-chat aria-label="' + esc(tr('Masquer le chat')) + '">' + ICON.close + '</button></div>' +
     (shown ? '<iframe src="' + esc(urls.chat) + '" title="' + esc(tr('Chat du live')) + '"></iframe>' : '') + '</aside></div>';
-  const stage = detailEl.querySelector('.ch-lp');
+  const stage = detailEl.querySelector('.ch-lp') as HTMLElement;
   const bars = idleBars(stage, () => false);
   stage.querySelector('.ch-wake')?.addEventListener('pointerenter', bars.wake);
   const toggleChat = () => {
-    const aside = detailEl.querySelector('.ch-chat');
+    const aside = detailEl.querySelector<HTMLElement>('.ch-chat');
     if (!aside) return;
-    const on = aside.hidden;
+    const on = aside.hidden === true;
     aside.hidden = !on;
     // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
     if (on && !aside.querySelector('iframe')) aside.insertAdjacentHTML('beforeend', '<iframe src="' + esc(urls.chat) + '" title="' + esc(tr('Chat du live')) + '"></iframe>');
@@ -294,12 +304,12 @@ function showLive(login) {
     const b = detailEl.querySelector('.lp-top [data-ch-chat]');
     if (b) { b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-active', on); b.setAttribute('aria-label', chatLabel(on)); b.setAttribute('data-tip', chatLabel(on)); }
   };
-  const onKey = (e) => {
+  const onKey = (e: KeyboardEvent) => {
     const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
     if (typing) return;
     if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); goBack(); } else if (e.key === 'c' || e.key === 'C') { e.preventDefault(); toggleChat(); }
   };
-  const onClick = (e) => {
+  const onClick = (e: Event) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t) return;
     if (t.closest('[data-ch-back]')) goBack();
@@ -307,7 +317,7 @@ function showLive(login) {
   };
   document.addEventListener('keydown', onKey);
   detailEl.addEventListener('click', onClick);
-  detailEl.querySelector('[data-ch-back]')?.focus({ preventScroll: true });
+  detailEl.querySelector<HTMLElement>('[data-ch-back]')?.focus({ preventScroll: true });
   cleanup = () => {
     bars.stop();
     document.removeEventListener('keydown', onKey);
@@ -318,14 +328,14 @@ function showLive(login) {
 // ---------- Mode TV ----------
 
 /** Chaînes du mode TV : « Mes abonnements » (tout, du plus récent), « En direct », puis une par chaîne YouTube suivie. */
-export function tvChannels(feed) {
-  const out = [];
+export function tvChannels(feed: Feed): TvChan[] {
+  const out: TvChan[] = [];
   if (feed.videos.length) out.push({ name: tr('Mes abonnements'), items: feed.videos.map((v) => ({ kind: 'yt', ...v })) });
   if (feed.lives.length) out.push({ name: tr('En direct'), items: feed.lives.map((l) => ({ kind: 'tw', ...l, id: l.login })) });
-  const byChannel = new Map();
+  const byChannel = new Map<string, TvChan>();
   for (const v of feed.videos) {
     if (!byChannel.has(v.channelId)) byChannel.set(v.channelId, { name: v.channel, items: [] });
-    byChannel.get(v.channelId).items.push({ kind: 'yt', ...v });
+    byChannel.get(v.channelId)!.items.push({ kind: 'yt', ...v });
   }
   for (const ch of byChannel.values()) if (ch.items.length > 1) out.push(ch);
   return out;
@@ -340,10 +350,10 @@ function showTv() {
   // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
   detailEl.innerHTML = '<div class="ch-tv" role="dialog" aria-modal="true" aria-label="' + esc(tr('Mode TV')) + '"><div class="ch-frame" data-ch-frame></div>' +
     '<div class="ch-tv-ui" data-ch-ui></div></div>';
-  const root = detailEl.querySelector('.ch-tv');
-  const frame = detailEl.querySelector('[data-ch-frame]');
-  const ui = detailEl.querySelector('[data-ch-ui]');
-  const tv = { chans: [], c: 0, i: 0, player: null, idle: 0, alive: true };
+  const root = detailEl.querySelector('.ch-tv') as HTMLElement;
+  const frame = detailEl.querySelector('[data-ch-frame]') as HTMLElement;
+  const ui = detailEl.querySelector('[data-ch-ui]') as HTMLElement;
+  const tv = { chans: [] as TvChan[], c: 0, i: 0, player: null as YtPlayer | null, idle: 0, alive: true };
 
   const current = () => tv.chans[tv.c]?.items[tv.i];
   const paintUi = () => {
@@ -358,16 +368,16 @@ function showTv() {
     const next = ch.items.slice(tv.i + 1, tv.i + 5);
     // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() et cards.js
     ui.innerHTML = '<nav class="ch-tv-nav" aria-label="' + esc(tr('Chaînes')) + '"><h2>' + tr('CHAÎNES') + '</h2>' +
-      tv.chans.map((x, n) => '<button type="button" class="ch-tv-ch" data-ch-tv="' + n + '"' + (n === tv.c ? ' aria-current="true"' : '') + '><b>' + (n + 1) + '</b><span><strong>' + esc(x.name) + '</strong><small>' + esc(x.items[n === tv.c ? tv.i : 0]?.title || '') + '</small></span></button>').join('') +
+      tv.chans.map((x, n: number) => '<button type="button" class="ch-tv-ch" data-ch-tv="' + n + '"' + (n === tv.c ? ' aria-current="true"' : '') + '><b>' + (n + 1) + '</b><span><strong>' + esc(x.name) + '</strong><small>' + esc(x.items[n === tv.c ? tv.i : 0]?.title || '') + '</small></span></button>').join('') +
       '</nav><button type="button" class="ch-round ch-tv-close" data-ch-back aria-label="' + esc(tr('Quitter le mode TV')) + '">' + ICON.close + '</button>' +
       '<div class="ch-tv-low"><div><p>' + esc((it.channel || '') + ' · ' + ch.name) + '</p><h1>' + esc(it.title || it.channel || '') + '</h1></div>' +
-      '<div class="ch-tv-next">' + next.map((v) => (v.kind === 'yt' ? videoCardHTML(v, { noLater: true, noNew: true }) : '')).join('') +
+      '<div class="ch-tv-next">' + next.map((v: TvItem) => (v.kind === 'yt' ? videoCardHTML(v, { noLater: true, noNew: true }) : '')).join('') +
       '<div class="ch-tv-keys"><span><b>▲ ▼</b> ' + tr('changer de chaîne') + '</span><span><b>◀ ▶</b> ' + tr('vidéo précédente, suivante') + '</span><span><b>OK</b> ' + tr('pause') + ' · <b>Échap</b> ' + tr('quitter') + '</span></div></div></div>';
   };
   const wake = () => {
     root.classList.remove('is-idle');
     clearTimeout(tv.idle);
-    tv.idle = setTimeout(() => root.classList.add('is-idle'), 5000);
+    tv.idle = window.setTimeout(() => root.classList.add('is-idle'), 5000);
   };
   const play = () => {
     try { tv.player?.destroy(); } catch { /* déjà parti */ }
@@ -384,13 +394,13 @@ function showTv() {
     }
     void youtubePlayer(frame, it.id, { onEnd: () => step(1) }).then((p) => { if (tv.alive) tv.player = p; else try { p?.destroy(); } catch { /* */ } });
   };
-  const step = (d) => {
+  const step = (d: number) => {
     const ch = tv.chans[tv.c];
     if (!ch) return;
     tv.i = (tv.i + d + ch.items.length) % ch.items.length;
     play();
   };
-  const zap = (d) => {
+  const zap = (d: number) => {
     if (!tv.chans.length) return;
     tv.c = (tv.c + d + tv.chans.length) % tv.chans.length;
     tv.i = 0;
@@ -401,11 +411,11 @@ function showTv() {
     if (!p || typeof p.getPlayerState !== 'function') return;
     if (p.getPlayerState() === 1) p.pauseVideo(); else p.playVideo();
   };
-  const onKey = (e) => {
+  const onKey = (e: KeyboardEvent) => {
     wake();
     if (e.key === 'ArrowUp') { e.preventDefault(); zap(-1); } else if (e.key === 'ArrowDown') { e.preventDefault(); zap(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } else if (e.key === 'Enter' || e.key === ' ') { if (!(e.target instanceof Element && e.target.closest('button,a'))) { e.preventDefault(); togglePause(); } } else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); goBack(); }
   };
-  const onClick = (e) => {
+  const onClick = (e: Event) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t) return;
     if (t.closest('[data-ch-back]')) { goBack(); return; }
@@ -415,7 +425,7 @@ function showTv() {
     if (card) {
       e.preventDefault();
       e.stopPropagation();
-      const idx = tv.chans[tv.c]?.items.findIndex((x) => x.id === card.getAttribute('data-ch-video'));
+      const idx = tv.chans[tv.c]?.items.findIndex((x: TvItem) => x.id === card.getAttribute('data-ch-video'));
       if (idx >= 0) { tv.i = idx; play(); }
     }
   };
@@ -443,7 +453,7 @@ function showTv() {
 }
 
 /** Espace Streaming (#/streaming[/live|/videos|/plus-tard]). */
-function openStreaming(tab) {
+function openStreaming(tab: string) {
   teardownChannels();
   teardownFiche();
   if (!channelsOn()) { off(); return; }
@@ -451,7 +461,7 @@ function openStreaming(tab) {
 }
 
 /** Adresse du routeur (#/chaines(/yt|/tw|/tv), #/video/yt/<id>, #/live/tw/<login>) vers la vue qui lui correspond. */
-export function showRoute(h) {
+export function showRoute(h: string) {
   const [, a, b, c] = h.split('/');
   if (a === 'streaming') openStreaming(b || '');
   else if (a === 'video') showVideo(c);

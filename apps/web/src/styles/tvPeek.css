@@ -1,19 +1,28 @@
 /* Aperçu façon Netflix (ui/tvPeek.ts, maquette « B · Le fond devient l'aperçu ») : le haut de l'écran, au-dessus de la
  * rangée, montre l'image puis la bande-annonce du titre (focus en mode TV, survol sur ordinateur). Tailles en vh : une TV
  * peut n'avoir que 540 px de haut.
- * Bas de l'aperçu : pas de bord net. Un voile flou et sombre masque la page dessous, et tout l'aperçu s'efface en dégradé
- * sur ses derniers 22 vh, si bien que la page réapparaît floutée puis nette (masque alpha : seule la transparence compte). */
+ * Bas de l'aperçu : pas de bord net. Un voile flou et sombre masque la page dessous, et les calques s'effacent en dégradé
+ * sur leurs derniers 8 vh, sous les textes (qui restent sur fond plein, lisibles) : la page réapparaît floutée puis nette
+ * (masque alpha : seule la transparence compte). */
 #tv-peek {
   position: fixed; top: 0; left: 0; right: 0; z-index: 50; overflow: hidden; pointer-events: none;
   opacity: 0; transition: opacity 0.28s ease, height 0.45s var(--m-ease-out, ease);
-  -webkit-mask-image: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 22vh), transparent 100%);
-  mask-image: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 22vh), transparent 100%);
 }
 .has-tv-rail #tv-peek { left: var(--tv-rail-w, 96px); }
 #tv-peek.is-on { opacity: 1; transition-duration: 0.5s, 0.45s; }
+/* Bandeau de l'accueil dessous : masqué tant que l'aperçu est ouvert (ses textes, boutons et pastilles passaient au
+ * travers du bas en dégradé) ; il est en pause et ne lance pas sa bande-annonce (hero.ts, preview.ts). */
+.tv-peek-on .hero { opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+.hero { transition: opacity 0.4s ease; }
 
 .tp-veil, .tp-bg, .tp-video, .tp-shade { position: absolute; inset: 0; }
-.tp-veil { background: rgba(var(--bg-rgb), 0.8); -webkit-backdrop-filter: blur(22px) saturate(1.1); backdrop-filter: blur(22px) saturate(1.1); }
+/* Dégradé du bas sur les calques et non sur #tv-peek : un masque sur le parent coupe le flou (backdrop-filter) du voile,
+ * la page dessous restait alors nette et à peine assombrie. Les textes, hors masque, restent sur fond plein. */
+.tp-veil, .tp-bg, .tp-video, .tp-shade {
+  -webkit-mask-image: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 8vh), transparent 100%);
+  mask-image: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 8vh), transparent 100%);
+}
+.tp-veil { background: rgba(var(--bg-rgb), 0.94); -webkit-backdrop-filter: blur(48px) saturate(1.2); backdrop-filter: blur(48px) saturate(1.2); }
 .tp-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
 /* Apparition : l'image se pose en douceur (léger recul), les textes montent un à un. */
 #tv-peek.is-on .tp-bg img:not(.tp-old) { animation: tp-settle 1.4s var(--m-ease-out, ease-out) both; }
@@ -34,7 +43,7 @@
 .tp-shade { background: linear-gradient(90deg, rgba(var(--bg-rgb), 0.96) 0%, rgba(var(--bg-rgb), 0.78) 30%, rgba(var(--bg-rgb), 0) 62%); }
 
 .tp-info {
-  position: absolute; left: 64px; bottom: 9vh; width: min(44vw, 760px);
+  position: absolute; left: 64px; bottom: 11vh; width: min(44vw, 760px);
   display: flex; flex-direction: column; gap: 1.6vh; color: var(--text-hi);
 }
 .tp-eyebrow { margin: 0; font: 700 min(15px, 2.2vh) var(--ff-title); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-hover); }
@@ -69,7 +78,7 @@
 /* Scène peu haute (rangée haute, petite TV) : le titre et les notes seulement. */
 #tv-peek.is-short :is(.tp-ov, .tp-reason) { display: none; }
 #tv-peek.is-short .tp-logo { max-height: 11vh; }
-#tv-peek.is-short .tp-info { bottom: 6vh; }
+#tv-peek.is-short .tp-info { bottom: 9vh; }
 @media (max-height: 600px) { .tp-ov { -webkit-line-clamp: 2; } }
 
 /* Ordinateur (survol) : l'aperçu reçoit la souris, ses boutons sont cliquables et un clic ailleurs ouvre la fiche. */

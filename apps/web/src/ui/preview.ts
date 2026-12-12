@@ -2,7 +2,7 @@
 import { getDetail } from './catalog';
 import { DWELL_MS, REDUCE, STILL, YT_ORIGIN, ambientOn } from './constants';
 import { ICON } from './icons';
-import { app } from './dom.js';
+import { app } from './dom';
 import { textFade } from './playback';
 import { quietGlide, HERO_QUIET } from './ficheQuiet';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback';
@@ -184,12 +184,18 @@ export function stopPreview() {
   p.btn.remove();
 }
 
+/**
+ * Rien ne démarre : fiche ouverte, bandes-annonces coupées (profil, lecteur), ou aperçu des vignettes ouvert
+ * (ui/tvPeek.ts, qui a sa propre bande-annonce : celle du bandeau ne démarre pas dessous).
+ */
+const previewBlocked = () => state.inDetail || !trailersAllowed() || document.documentElement.classList.contains('tv-peek-on');
+
 export async function startPreview(media: MediaEl) {
-  if (REDUCE || STILL || !media.isConnected || state.inDetail || !trailersAllowed() || !ambientOn()) return;
+  if (REDUCE || STILL || !media.isConnected || !ambientOn() || previewBlocked()) return;
   const item = state.byKey.get(media.dataset.media);
   if (!item) return;
   const d = await getDetail(item);
-  if (!d || !d.trailer || !media.isConnected || media._visible === false || state.inDetail || !trailersAllowed()) return;
+  if (!d || !d.trailer || !media.isConnected || media._visible === false || previewBlocked()) return;
   stopPreview();
   // Carrousel de l'accueil : la bande-annonce ne boucle pas, sa fin fait passer au titre suivant (évènement « trailerend »).
   const carousel = !!media.closest('[data-hero]');

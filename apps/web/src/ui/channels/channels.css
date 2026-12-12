@@ -174,6 +174,21 @@
 .st-plus { background: var(--surface); border: 1px dashed var(--input-border); color: var(--text); }
 .st-plus svg { width: 22px; height: 22px; }
 .st-ava-n { max-width: 84px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Pastille bouton (chaîne hors direct) : filtre « Nouvelles vidéos » ; la chaîne choisie est cerclée de l'accent. */
+button.st-ava-b { padding: 0; background: none; border: 0; font: inherit; cursor: pointer; border-radius: 12px; }
+button.st-ava-b:hover .st-ring { border-color: var(--line-2); }
+.st-ava-b[aria-pressed="true"] .st-ring { border-color: var(--accent); }
+.st-ava-b[aria-pressed="true"] .st-ava-n { color: var(--text); font-weight: 700; }
+.st-ava-b:focus-visible { outline: none; }
+.st-ava-b:focus-visible .st-ring { outline: var(--focus-ring-key); outline-offset: 2px; }
+[data-device="tv"] .st-avas { padding: 10px 8px 12px; margin-inline: -8px; }
+[data-device="tv"] .st-ava-b { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-device="tv"] .st-ava-b:focus-visible { transform: scale(1.1); }
+[data-device="tv"] .st-ava-b:focus-visible .st-ava-n { color: var(--text); }
+/* TV : vignettes sans petits boutons (horloge, vu : « À regarder plus tard » reste dans le lecteur), bloc Mode TV réduit
+   à son titre et son bouton (les six chaînes ouvraient toutes le même mode TV). */
+[data-device="tv"] .ch-card > :is(.ch-later, .ch-seen) { display: none; }
+[data-device="tv"] .st-tv-list { display: none; }
 
 /* Bloc mode TV */
 .st-tv { display: flex; flex-direction: column; gap: 18px; margin: 0 var(--gutter); padding: 28px 30px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line-2); }
@@ -267,6 +282,16 @@
 .ch-lp .lp-center .lp-btn svg { width: 40px; height: 40px; }
 .ch-lp:not(.is-paused):not(.is-ui) .lp-center { opacity: 0; }
 .ch-lp a.lp-btn { color: var(--text); }
+/* YouTube : la vidéo commence sous notre barre du haut (bande noire), pour que le titre et les pastilles que YouTube pose
+   en haut de son lecteur (début, pause) ne passent plus sous nos boutons ; notre titre, en double, n'est plus affiché. */
+.ch-lp.ch-yt { background: rgb(var(--shade-rgb)); }
+.ch-lp.ch-yt .ch-frame, .ch-lp.ch-yt .ch-catch { top: 92px; }
+.ch-lp.ch-yt::before { display: none; }
+.ch-lp.ch-yt .lp-top { height: 92px; padding-block: 0; background: rgb(var(--shade-rgb)); }
+.ch-lp.ch-yt .lp-heading { visibility: hidden; }
+/* TV : pas de bulles de raccourcis clavier, ni volume (la télécommande l'a), ni plein écran (l'app l'est déjà). */
+[data-device="tv"] .ch-lp .lp-btn[data-tip]::after { display: none; }
+[data-device="tv"] .ch-lp :is(.lp-vslider, [data-yt="full"]) { display: none; }
 /* Twitch : seule la barre du haut est à nous ; la zone du haut la réveille au survol. */
 .ch-live .ch-lp { position: relative; inset: auto; flex: 1; min-width: 0; min-height: 0; }
 .ch-live .ch-lp::after { display: none; }

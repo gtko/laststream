@@ -24,7 +24,7 @@ vi.mock('../src/data/lt', async (importOriginal) => {
   };
 });
 
-let router: typeof import('../src/ui/router.js');
+let router: typeof import('../src/ui/router');
 let store: import('../src/data/userStore').LocalUserStore;
 const detail = () => document.getElementById('detail') as HTMLElement;
 const settle = async () => { for (let i = 0; i < 25; i++) await new Promise<void>((r) => setTimeout(r, 0)); };
@@ -39,7 +39,7 @@ beforeAll(async () => {
   const us = await import('../src/data/userStore');
   store = new us.LocalUserStore();
   us.setUserStore(store);
-  router = await import('../src/ui/router.js');
+  router = await import('../src/ui/router');
 });
 
 /** Ouvre #/gout par le routeur (vue chargée à la demande). */

@@ -17,9 +17,9 @@ import { isShellEnvironment } from '../player/shell';
 import { closeSheet, confirmRemove, DL_ICON, itemLabel, itemName, openDoneSheet, openErrorSheet, openSpaceFullSheet, openSheet, pauseItem, paintDlBadges,
   playOffline, resumeItem, retryItem, RING, teardownDownloadControls, visibleItems } from './downloadBtn.js';
 import { isTvDevice } from './device';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { focusStorageSettings } from './settings-downloads';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { state } from './state.js';
 import { esc } from './util';

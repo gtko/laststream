@@ -38,8 +38,8 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
-  ({ parseRoute, route } = await import('../src/ui/router.js'));
-  ({ tabbar } = await import('../src/ui/home.js'));
+  ({ parseRoute, route } = await import('../src/ui/router'));
+  ({ tabbar } = await import('../src/ui/home'));
   ({ showEnsemble, roomHashOfCode } = await import('../src/ui/ensemble'));
   ({ paintSocialBadges } = await import('../src/ui/socialButton'));
 });

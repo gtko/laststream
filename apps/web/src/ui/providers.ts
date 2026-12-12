@@ -2,7 +2,7 @@
 import { tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
 import { IMG } from './constants';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { state } from './state.js';
 import { esc } from './util';
 import { t } from '../i18n';

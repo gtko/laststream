@@ -11,8 +11,8 @@ import { featuredCollections, generatedFolder, type GenTile, rememberFeaturedCol
 import { filterAvailable } from './avail';
 import { register, toItem } from './catalog';
 import { REDUCE, STILL } from './constants';
-import { detailEl } from './dom.js';
-import { teardownFiche } from './fiche.js';
+import { detailEl } from './dom';
+import { teardownFiche } from './fiche';
 import { svcError, topBar } from './fragments';
 import { infiniteList } from './infinite';
 import { state } from './state.js';

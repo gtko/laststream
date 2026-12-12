@@ -12,7 +12,7 @@ import { openAvatarStudio } from './avatar-studio.js';
 import { createFriendNotes } from './friendNotes';
 import { hydrateAvatars } from './avatar-art';
 import { cssUrl, safeTmdbImage } from './safeImg';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { ICON } from './icons';
 import {
   BIO_MAX, COLORS, EMOJIS, EXPIRIES, FAVORITES_MAX, PREF_CHOICES, PRESENCE, addFavorite, charCount,

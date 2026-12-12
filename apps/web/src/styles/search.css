@@ -178,17 +178,18 @@
 /* Mode TV (searchTv.ts) : clavier à l'écran dans une colonne collée à gauche, résultats à droite. La colonne est
  * `position: sticky` et plus étroite que la moitié de l'écran : la télécommande y reste en haut / bas (remote/spatial.ts),
  * droite rejoint les résultats, gauche y revient. */
-.is-tvs .tvs {
+.is-side .tvs {
   display: grid; grid-template-columns: clamp(300px, 28vw, 440px) minmax(0, 1fr); gap: clamp(28px, 3.2vw, 56px); align-items: start;
   padding: clamp(28px, 5vh, 56px) var(--gutter) 0 clamp(24px, 3vw, 48px);
 }
-.is-tvs .topbar ~ .search-page .tvs { padding-top: calc(var(--topbar-h, 76px) + 20px); }
-.is-tvs .search-body { padding: 0 0 96px; }
+.is-side .topbar ~ .search-page .tvs { padding-top: calc(var(--topbar-h, 76px) + 20px); }
+.is-side .search-body { padding: 0 0 96px; }
 .tvs-kb { position: sticky; top: clamp(20px, 4vh, 40px); display: flex; flex-direction: column; gap: clamp(12px, 2vh, 18px); min-width: 0; }
 .tvs-kb .search-bar { height: clamp(52px, 8vh, 68px); padding-inline-start: 18px; }
 .tvs-kb .search-bar:focus-within:has(.search-input[readonly]) { border-color: var(--line-2); box-shadow: none; }
 .tvs-kb .search-ico svg { width: 22px; height: 22px; }
-.tvs-kb .search-input { font-size: clamp(18px, 2.6vh, 26px); font-weight: 600; cursor: default; }
+.tvs-kb .search-input { font-size: clamp(18px, 2.6vh, 26px); font-weight: 600; }
+.tvs-kb .search-input[readonly] { cursor: default; }
 .is-tvs .search-clear { display: none; }
 .tvs-keys { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(5px, 0.8vh, 8px); }
 .tvs-key {
@@ -212,5 +213,32 @@
   box-shadow: 0 8px 22px rgba(var(--shade-rgb), 0.45);
 }
 .tvs-key:hover, .tvs-voice:hover { background: var(--surface-2); }
-.is-tvs .srch-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 26px 18px; }
-.is-tvs .srch-row .card { width: clamp(140px, 12vw, 220px); flex-basis: clamp(140px, 12vw, 220px); }
+.is-side .srch-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 26px 18px; }
+.is-side .srch-row .card { width: clamp(140px, 12vw, 220px); flex-basis: clamp(140px, 12vw, 220px); }
+
+/* Bureau (sideLayout « desk ») : même mise en page que la TV, à la souris. Colonne plus étroite, collée sous la barre du haut,
+ * recherches récentes en liste verticale ; la loupe de la barre du haut disparaît (le champ est déjà là). */
+.is-side:not(.is-tvs) .tvs { grid-template-columns: clamp(260px, 24vw, 360px) minmax(0, 1fr); }
+.tvs-desk { top: calc(var(--topbar-h, 76px) + 20px); }
+.tvs-desk .search-bar { height: 52px; }
+.tvs-desk .search-input { font-size: 18px; }
+.tvs-desk .srch-recent { display: flex; flex-direction: column; gap: 10px; }
+.tvs-desk .srch-recent .row-title { font-size: 17px; }
+.tvs-desk .srch-recent .pills { flex-direction: column; flex-wrap: nowrap; align-items: stretch; overflow: visible; }
+.tvs-desk .srch-recent .pill { display: block; line-height: 39px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.is-side .search-topbar [data-search] { display: none; }
+.tvs-hint { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+/* Suggestions (paintSuggest) : entre le champ et le clavier en TV, sous le champ au bureau. Liste de textes, façon Netflix. */
+.tvs-sugg { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tvs-sugg[hidden] { display: none; }
+.tvs-sug {
+  display: block; width: 100%; min-height: 34px; padding: 6px 14px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--soft); font: inherit; font-size: 16px; font-weight: 600; text-align: start;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background-color 0.15s, color 0.15s;
+}
+.tvs-sug:hover { background: var(--surface); color: var(--text-hi); }
+.tvs-sug:is(:focus, :focus-visible) { outline: none; background: var(--text-hi); color: var(--bg); }
+/* TV : trois suggestions au plus, pour que la colonne tienne dans un écran 720p. */
+.is-tvs .tvs-sug { min-height: clamp(30px, 4.6vh, 44px); font-size: clamp(15px, 2.3vh, 21px); }
+.is-tvs .tvs-sug:nth-child(n + 4) { display: none; }

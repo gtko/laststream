@@ -15,7 +15,7 @@ const FOCUSABLE = 'button:not([disabled]), a[href], details > summary, input:not
  * directement à ses boutons). Elles restent cliquables.
  */
 import { glideTo } from './glide';
-export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a, .sc-seg, .stars[role="slider"] .half, .auth-brand a, .sc-ctl .sc-arrow';
+export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep.is-soon > .soon-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a, .sc-seg, .stars[role="slider"] .half, .auth-brand a, .sc-ctl .sc-arrow';
 
 export interface Box { left: number; top: number; width: number; height: number }
 
@@ -267,8 +267,11 @@ function nextFrom(cur: HTMLElement, all: HTMLElement[], dir: Dir): HTMLElement |
 }
 
 /** Rien de choisi : le bouton principal visible, sinon le premier élément visible en haut à gauche, hors barre du haut. */
-function firstOnScreen(all: HTMLElement[]): HTMLElement | undefined {
+function firstOnScreen(all: HTMLElement[], auto = false): HTMLElement | undefined {
   const page = all.filter((el) => !pinned(el));
+  // Focus donné tout seul (page qui s'ouvre, titre quitté) : jamais la barre ou les onglets fixes, même quand la page n'a
+  // encore rien à l'écran (chargement) ; le premier élément qui arrivera l'aura (keepFocus de tvNav).
+  if (auto && !page.length) return undefined;
   const onScreen = (page.length ? page : all).filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
   // Le bouton principal de l'écran d'abord (Lecture du bandeau ou de la fiche).
   // Puis l'entrée en cours d'un menu (catégorie des Réglages, onglet choisi) : on reprend là où l'écran en est.
@@ -308,10 +311,10 @@ export function revealCentered(el: Element, behavior: ScrollBehavior = 'smooth')
 const shown = (el: Element): boolean => { const r = el.getBoundingClientRect(); return r.width > 0 || r.height > 0; };
 
 /** Donne le focus au bouton principal de l'écran (sortie du rail TV, page qui vient de s'ouvrir) ; vrai si un élément l'a reçu. */
-export function focusFirstOnScreen(): boolean {
+export function focusFirstOnScreen(auto = false): boolean {
   const all = candidates();
   // Focus perdu dans un nouveau rendu : l'élément revenu à la même place d'abord, sinon le premier de l'écran.
-  const target = replacementOf(all) ?? firstOnScreen(all);
+  const target = replacementOf(all) ?? firstOnScreen(all, auto);
   if (!target) return false;
   target.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
   rememberInRow(target);

@@ -1,11 +1,11 @@
 /* Mise en avant de l'accueil : carrousel des tendances de la semaine (fondu enchaîné, pastilles numérotées, flèches, clavier). */
 import { userStore } from '../data/userStore';
 import { keepVisible, onHomeChange } from '../data/homeFilters';
-import { playTitle } from './ctxmenu.js';
+import { playTitle } from './ctxmenu';
 import { getRegion } from '../data/prefs';
 import { detailOf, getDetail } from './catalog';
 import { IMG, REDUCE } from './constants';
-import { modal } from './dom.js';
+import { modal } from './dom';
 import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments';
 import { ICON } from './icons';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';
@@ -103,8 +103,11 @@ const hero: HeroState = { el: null, items: [], i: 0, label: rankLabel, timer: nu
 
 const slides = () => (hero.el ? Array.from(hero.el.querySelectorAll('.hero-slide')) : []);
 
+/** Aperçu des vignettes ouvert (ui/tvPeek.ts) : il recouvre le bandeau, qui ne change pas de titre dessous. */
+const peekOn = () => document.documentElement.classList.contains('tv-peek-on');
+
 function paused() {
-  return hero.hover || hero.focus || document.hidden || !!state.preview || !(modal as HTMLElement).hidden || state.inDetail || REDUCE || !trailersAllowed();
+  return hero.hover || hero.focus || document.hidden || peekOn() || !!state.preview || !(modal as HTMLElement).hidden || state.inDetail || REDUCE || !trailersAllowed();
 }
 
 function schedule(ms?: number) {

@@ -3,13 +3,13 @@
 
 export const state = {
   status: 'loading', // loading | ready | error
-  data: null,
+  data: /** @type {any} */ (null), // données de l'accueil (home.ts loadHome, kids.ts loadKidsHome)
   details: new Map(), // clé -> détail léger (mise en avant)
   byKey: new Map(), // clé -> élément canonique
-  ai: { status: 'idle', items: /** @type {any[]} */ ([]) },
+  ai: /** @type {{ status: string, items: any[], date?: string }} */ ({ status: 'idle', items: [] }),
   dwell: { timer: /** @type {ReturnType<typeof setTimeout> | null} */ (null), el: /** @type {import('./preview').MediaEl | null} */ (null) },
   preview: /** @type {import('./preview').Preview | null} */ (null),
-  lastFocus: null,
+  lastFocus: /** @type {Element | null} */ (null), // élément qui a ouvert la vue détail (focus rendu au retour)
   inDetail: false,
   homeScroll: 0,
   depth: 0, // 1 si la fiche a été ouverte depuis l'accueil (history.back() y revient)
@@ -27,7 +27,8 @@ export const state = {
   seasonEps: /** @type {{ n: number, eps: import('./ficheSections').SeasonEp[] } | null} */ (null), // saison affichée dans la fiche
   svcIO: /** @type {IntersectionObserver | null} */ (null), // observateur des rangées de la page service
   svc: /** @type {{ sv: import('./services').StreamingService, type: string } | null} */ (null), // service affiché (page service) et type choisi
-  ctxMenu: null, // menu contextuel ouvert
+  ctxMenu: /** @type {any} */ (null), // menu contextuel ouvert (ctxmenu.ts CtxMenu)
+  ctxExtras: /** @type {Array<(t: any) => any[]> | undefined} */ (undefined), // entrées ajoutées au menu contextuel (registerCtxItems)
   dragRow: /** @type {{ r: HTMLElement & { _wt?: unknown }, x: number, sl: number, moved: boolean } | null} */ (null), // rangée en cours de glisser
   reordering: false, // affiche de « Ma liste » soulevée pour être déplacée (pas d'aperçu au survol)
   suppressClick: false,

@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({ detail: null as any, st: {} as any, subs: new Set<(s: any) => void>() }));
 
-vi.mock('../src/ui/dom.js', () => {
+vi.mock('../src/ui/dom', () => {
   const el = document.createElement('div');
   h.detail = el;
   return { detailEl: el, toast: vi.fn() };
 });
-vi.mock('../src/ui/fiche.js', () => ({ teardownFiche: vi.fn() }));
+vi.mock('../src/ui/fiche', () => ({ teardownFiche: vi.fn() }));
 vi.mock('../src/data/auth', () => ({ isKidProfile: () => false, isServerMode: () => true, auth: { profile: { id: 'prof' } } }));
 vi.mock('../src/data/socialV3Api', () => ({ getShareLink: vi.fn() }));
 vi.mock('../src/data/socialStore', () => ({

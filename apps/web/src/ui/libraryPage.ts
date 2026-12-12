@@ -4,7 +4,7 @@
  * bascules : library.js (démarrage). */
 import '../styles/libraryPage.css';
 import { infiniteList } from './infinite';
-import { applyRestore } from './router.js';
+import { applyRestore } from './router';
 import { paintTileRatings } from './rate';
 import { isKidProfile } from '../data/auth';
 import { userStore } from '../data/userStore';
@@ -17,8 +17,8 @@ import { applyOrder, getOrder, loadOrders, mergeVisible, type OrderedList, setOr
 import { enableReorder } from './listReorder';
 import { isTvDevice } from './device.js';
 import { availOf, register, toItem } from './catalog';
-import { detailEl, toast } from './dom.js';
-import { teardownFiche } from './fiche.js';
+import { detailEl, toast } from './dom';
+import { teardownFiche } from './fiche';
 import { libraryDownloadsCardHTML } from './downloadBtn.js';
 import { socialAvailable } from './socialButton';
 import { topBar } from './fragments';

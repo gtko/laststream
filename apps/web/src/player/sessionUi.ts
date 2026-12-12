@@ -30,7 +30,7 @@ import { nudgeTick, onEnded, refreshUI, saveProgress, syncTicks, ticksAsleep } f
 import { ensureExternalSubs, onReady, onTracks } from './sessionTracks';
 import { reopenTracksEvent } from './sessionReopen';
 import { partyBridge } from '../party/bridge';
-import { toast as pageToast } from '../ui/dom.js';
+import { toast as pageToast } from '../ui/dom';
 import { t as tr } from '../i18n';
 import type { Rect } from './mini';
 import type { ShellTransport } from './shell';

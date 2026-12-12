@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-let ctx: typeof import('../src/ui/ctxmenu.js');
+let ctx: typeof import('../src/ui/ctxmenu');
 let cont: typeof import('../src/ui/continue');
 let tiles: typeof import('../src/ui/tiles');
 let userStore: any;
 let auth: any;
-let navItems: typeof import('../src/ui/events.js').navItems;
+let navItems: typeof import('../src/ui/events').navItems;
 
 const P = { key: 'movie:100', type: 'movie', id: 100, title: 'Dune', poster: '/p.jpg', backdrop: '/b.jpg', position: 600, duration: 3600, finished: false };
 
@@ -16,10 +16,10 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
-  ctx = await import('../src/ui/ctxmenu.js');
+  ctx = await import('../src/ui/ctxmenu');
   cont = await import('../src/ui/continue');
   tiles = await import('../src/ui/tiles');
-  ({ navItems } = await import('../src/ui/events.js'));
+  ({ navItems } = await import('../src/ui/events'));
   ({ userStore } = await import('../src/data/userStore'));
   ({ auth } = await import('../src/data/auth'));
 });

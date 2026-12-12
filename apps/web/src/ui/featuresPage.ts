@@ -9,10 +9,10 @@ import { FEATURE_GROUPS, FEATURES, isFeatureId, progressOf, recentBadges, type B
 import { readBadges } from '../data/badgesStore';
 import { userStore } from '../data/userStore';
 import { t as tr, intlLocale } from '../i18n';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { featureAvailable, featureInfo, groupTitle } from './featureCatalog';
 import { runFeatureChecks } from './featureChecks';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { ICON } from './icons';
 import { state } from './state.js';

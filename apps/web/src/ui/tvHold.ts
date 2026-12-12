@@ -6,7 +6,7 @@
 
 const HOLD_MS = 500;
 /** Cartes qui ont un menu « OK maintenu ». */
-const HOLDABLE = '.ep[data-ep] > .ep-main';
+const HOLDABLE = '.ep[data-ep]:not(.is-soon) > .ep-main';
 
 interface Hold { el: HTMLElement; timer: number; opened: boolean }
 let held: Hold | null = null;

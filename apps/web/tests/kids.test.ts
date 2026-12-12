@@ -87,7 +87,7 @@ describe('accueil du profil enfant', () => {
     expect(q.get('certification.lte')).toBe('10');
     expect(q.get('region')).toBe('FR');
     // Rangées plus bas dans la page (chargées au défilement) : requête construite par le registre.
-    const { resolveRow } = await import('../src/ui/registry.js');
+    const { resolveRow } = await import('../src/ui/registry');
     const { rowById, makeCtx } = await import('../src/data/rows');
     await resolveRow(rowById('disney')!, 1, makeCtx('FR', 10));
     const comp = calls.filter((c) => c.includes('with_companies=2') && !c.includes('999999999'));
@@ -111,7 +111,7 @@ describe('accueil du profil enfant', () => {
   });
 
   it('refuse Réglages et la recherche filtre les genres', async () => {
-    const { parseRoute } = await import('../src/ui/router.js');
+    const { parseRoute } = await import('../src/ui/router');
     location.hash = '#/settings';
     expect(parseRoute()).toBeNull();
     location.hash = '#/browse/dessins';

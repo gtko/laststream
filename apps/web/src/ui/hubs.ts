@@ -3,11 +3,11 @@
  * avec l'entrée de la page soulignée. Profil enfant : ces pages n'existent pas (voir parseRoute). */
 import { canAdmin, isServerMode } from '../data/auth';
 import { HUBS, type HubId } from '../data/rows';
-import { detailEl } from './dom.js';
-import { teardownFiche } from './fiche.js';
+import { detailEl } from './dom';
+import { teardownFiche } from './fiche';
 import { brand } from './fragments';
-import { tabbar } from './home.js';
-import { loadHubRows } from './registry.js';
+import { tabbar } from './home';
+import { loadHubRows } from './registry';
 import { socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { mainNavHTML, topActionsHTML } from './topnav';

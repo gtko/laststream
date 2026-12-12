@@ -163,3 +163,25 @@ describe('carrousel : flèches, pastilles et balayage', () => {
     expect(shownKey()).toBe(keyOf(0));
   });
 });
+
+describe('héros de l’accueil sous l’aperçu des vignettes (ui/tvPeek.ts)', () => {
+  afterEach(() => document.documentElement.classList.remove('tv-peek-on'));
+
+  it('aperçu ouvert : pas de bande-annonce du bandeau, le carrousel ne change pas de titre ; fermé : tout reprend', async () => {
+    mountCarousel([1, 2, 3]);
+    document.documentElement.classList.add('tv-peek-on');
+    const media = document.querySelector('.hero-slide.is-current [data-media]') as HTMLElement;
+    await preview.startPreview(media);
+    await flush();
+    expect(state.preview).toBeNull();
+    const shown = shownKey();
+    vi.advanceTimersByTime(10000 * 3);
+    expect(shownKey()).toBe(shown);
+    document.documentElement.classList.remove('tv-peek-on');
+    vi.advanceTimersByTime(10000 * 2);
+    expect(shownKey()).not.toBe(shown);
+    await startPreviewOnCurrent();
+    expect(state.preview).not.toBeNull();
+  });
+});
+

@@ -223,7 +223,7 @@ describe('interface portée', () => {
   });
 
   it('IA : une seule liste de 50+ titres par jour, réutilisée ensuite', async () => {
-    const { loadAI } = await import('../src/ui/home.js');
+    const { loadAI } = await import('../src/ui/home');
     const { state } = await import('../src/ui/state.js');
     state.ai = { status: 'idle', items: [] };
     await loadAI();
@@ -368,6 +368,32 @@ describe('interface portée', () => {
     await settle(50);
   });
 
+  it('fiche série en TV : la carte « Bientôt » est l’arrêt de la télécommande, OK suit la série', async () => {
+    localStorage.removeItem('laststream.follows');
+    document.documentElement.dataset.device = 'tv';
+    try {
+      location.hash = '#/tv/101';
+      await settle(500);
+      const a = document.querySelector('#detail .ep.is-soon') as HTMLElement;
+      const card = a.querySelector('.ep-main') as HTMLElement;
+      expect(card.getAttribute('tabindex')).toBe('0');
+      const { REMOTE_SKIP } = await import('../src/remote/spatial');
+      expect(a.querySelector('.soon-bell')!.matches(REMOTE_SKIP)).toBe(true); // plus d'arrêt sur la petite cloche
+      card.focus();
+      card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      expect(JSON.parse(localStorage.getItem('laststream.follows')!).some((f: { id: number }) => f.id === 101)).toBe(true);
+      expect(a.querySelector('.soon-bell')!.textContent).toBe('Suivi');
+      expect(document.activeElement).toBe(card); // le focus reste sur la carte
+      // Un clic ailleurs dans la carte (résumé) ne fait rien.
+      a.querySelector('.ep-title')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(a.querySelector('.soon-bell')!.textContent).toBe('Suivi');
+    } finally {
+      delete document.documentElement.dataset.device;
+      location.hash = '#/';
+      await settle(50);
+    }
+  });
+
   it('fiche série : numérotation canonique de lastAddon (saisons, épisodes, prochain, compteur)', async () => {
     localStorage.removeItem('ls_seen');
     location.hash = '#/tv/102';
@@ -402,7 +428,7 @@ describe('interface portée', () => {
 
   it('fiche : reprise sous l’action principale, mise à jour quand la progression change (LAST-500)', async () => {
     const { userStore } = await import('../src/data/userStore');
-    const { updatePlayLabel } = await import('../src/ui/fiche.js');
+    const { updatePlayLabel } = await import('../src/ui/fiche');
     const { state } = await import('../src/ui/state.js');
     userStore.setProgress({ key: 'movie:100', type: 'movie', id: 100, title: 'Film', poster: '', position: 1200, duration: 6000 });
     location.hash = '#/movie/100';
@@ -452,7 +478,7 @@ describe('interface portée', () => {
     userStore.setProgress({ key: 'tv:101', type: 'tv', id: 101, title: 'Série 101', poster: '/p.jpg', backdrop: '/b101.jpg', season: 1, episode: 4, position: 600, duration: 2400 });
     userStore.setProgress({ key: 'movie:100', type: 'movie', id: 100, title: 'Film 100', poster: '/p.jpg', backdrop: '/b100.jpg', position: 1000, duration: 6000 });
     userStore.setProgress({ key: 'tv:103', type: 'tv', id: 103, title: 'Série 103', poster: '/p.jpg', backdrop: '/b103.jpg', season: 1, episode: 1, position: 2390, duration: 2400 });
-    const { renderContinue } = await import('../src/ui/home.js');
+    const { renderContinue } = await import('../src/ui/home');
     renderContinue();
     await settle(300);
     const cards = Array.from(document.querySelectorAll('#cont-slot .cont-card')) as HTMLElement[];

@@ -196,6 +196,6 @@ export const liveDeps = (): TonightDeps => ({
     return mergeDecks(ai, base, now);
   },
   detail: fetchDetail,
-  play: (key, opener) => { void import('./ctxmenu.js').then((m) => m.playTitle(key, opener, false)); },
+  play: (key, opener) => { void import('./ctxmenu').then((m) => m.playTitle(key, opener, false)); },
   now: () => new Date(),
 });

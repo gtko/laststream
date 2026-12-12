@@ -164,6 +164,7 @@ let failed = 0;
 try {
   for (const s of tvScreens.list.filter((x) => ONLY.size === 0 || ONLY.has(x.id))) {
     const page = await context.newPage();
+    if (s.init) await page.addInitScript(...s.init);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message.split('\n')[0]));
     await page.goto(`${base}/${s.query ?? '?demo=1&clean=1&whoauto=0&profile=alex'}${s.hash}`, { waitUntil: 'domcontentloaded' });

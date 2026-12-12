@@ -9,7 +9,7 @@ import { genrePresetOf, GENRE_PRESETS, setGenrePreset, type GenrePreset } from '
 import { isKidProfile, pushPrefs } from '../data/auth';
 import { forgetAllMemory, rememberedCount } from '../player/memory';
 import { card, fieldRow, rowHTML, switchRow } from './settings-ui';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { esc } from './util';
 import { t as tr, tn } from '../i18n';
 

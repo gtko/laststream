@@ -10,7 +10,7 @@ const api = vi.hoisted(() => ({
 const dialog = vi.hoisted(() => ({ answer: true }));
 vi.mock('../src/data/adminApi', () => api);
 vi.mock('../src/ui/admin-dialog', () => ({ confirmDialog: vi.fn(async () => dialog.answer) }));
-vi.mock('../src/ui/dom.js', () => ({ toast: vi.fn() }));
+vi.mock('../src/ui/dom', () => ({ toast: vi.fn() }));
 
 import { lineChart, simpleBar, sparkline, stackedBar } from '../src/ui/admin-charts';
 import { communitySections } from '../src/ui/admin/community';

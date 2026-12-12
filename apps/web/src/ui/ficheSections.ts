@@ -6,8 +6,8 @@ import { refreshWatchedUI } from './watched';
 import { api, tmdb, vibe } from '../data/lt';
 import { register, toItem } from './catalog';
 import { episodeImage, focusEpisode, hasResume, inProgressRef, scrollToCard } from './epFocus';
-import { detailEl } from './dom.js';
-import { markNext, nextToWatch } from './fiche.js';
+import { detailEl } from './dom';
+import { markNext, nextToWatch } from './fiche';
 import { ratingRows } from './ratings';
 import { summarize } from '../data/ratingSummary';
 import { ICON } from './icons';
@@ -167,6 +167,20 @@ function markFillers(list: Element, n: number, kinds: Map<string, string>) {
   }
 }
 
+// ---------- Épisodes « Bientôt » en TV ----------
+const isTv = (): boolean => document.documentElement.dataset.device === 'tv';
+/* En TV, la carte entière est l'arrêt de la télécommande (la cloche, petite et posée dans un coin, cassait le parcours de
+ * la rangée) : OK sur la carte suit / ne suit plus la série ; la cloche reste affichée comme étiquette « Suivi ». */
+function soonCardFollow(e: Event): void {
+  const card = e.target instanceof Element && isTv() ? e.target.closest('.ep.is-soon > .ep-main') : null;
+  const bell = card && card.parentElement?.querySelector<HTMLElement>('.soon-bell');
+  if (!bell || e.target !== card) return;
+  e.preventDefault();
+  bell.click();
+}
+root.addEventListener('click', soonCardFollow);
+root.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.repeat) soonCardFollow(e); });
+
 // ---------- Zéro spoiler (LAST-1735) ----------
 /** Épisodes révélés pendant la session (clé titre:saison:épisode) : restent visibles au changement de saison. */
 const revealed = new Set<string>();
@@ -235,7 +249,7 @@ export async function loadSeason(m: Fiche, n: number, token: number, wantEp?: nu
       const real = !isPlaceholderTitle(e.name);
       const sp = hide && !revealed.has(sk);
       return '<li class="ep is-soon' + (sp ? ' is-spoil' : '') + '" data-ep="' + n + ':' + e.episode_number + '">' +
-        '<div class="ep-main" role="group" aria-label="' + esc(t('{name}, saison {n}, épisode {episode_number}, {air_date}', { name: m.name, n, episode_number: e.episode_number, air_date: countdownText(e.air_date) })) + '">' +
+        '<div class="ep-main" role="group"' + (isTv() ? ' tabindex="0"' : '') + ' aria-label="' + esc(t('{name}, saison {n}, épisode {episode_number}, {air_date}', { name: m.name, n, episode_number: e.episode_number, air_date: countdownText(e.air_date) })) + '">' +
         soonInnerHTML({ airDate: e.air_date, season: n, episode: e.episode_number, epTitle: e.name, still: e.still_path, backdrop: m.backdropPath, poster: data.poster_path || m.posterPath, logo: m.logo, name: m.name }) +
         '<span class="ep-title">' + esc(code + (real ? ' · ' + e.name : '')) + '</span>' +
         '<span class="ep-meta">' + esc(t('Le {air_date} · Bientôt', { air_date: fmtDate(e.air_date) }) + (e.runtime ? ' · ' + fmtMin(e.runtime) : '')) + '</span>' +
@@ -280,7 +294,7 @@ export async function loadSeason(m: Fiche, n: number, token: number, wantEp?: nu
     wanted.classList.add('is-target');
     list.scrollIntoView({ block: 'center' });
     // Épisode lisible : son bouton ; carte « Bientôt » (sans bouton) : la cloche, seul élément focalisable.
-    const btn = wanted.querySelector<HTMLElement>('button.ep-main') || wanted.querySelector<HTMLElement>('.soon-bell');
+    const btn = wanted.querySelector<HTMLElement>(isTv() ? '.ep-main' : 'button.ep-main') || wanted.querySelector<HTMLElement>('.soon-bell');
     if (btn) btn.focus({ preventScroll: true });
   }
 }

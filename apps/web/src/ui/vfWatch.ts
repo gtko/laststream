@@ -7,7 +7,7 @@ import { addWatch, DUB_LANGS, removeWatch, vfCalendarEvents, vfFound, vfPredicte
 import { userStore } from '../data/userStore';
 import { getLangPrefs } from '../data/langPrefs';
 import { episodeLabel } from '../data/calendar';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { ICON } from './icons';
 import { registerCtxItems } from './state.js';
 import { esc } from './util';

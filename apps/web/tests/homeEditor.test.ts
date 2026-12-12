@@ -7,12 +7,12 @@ const toastFn = vi.hoisted(() => vi.fn());
 const lt = vi.hoisted(() => ({ api: vi.fn(), postLt: vi.fn(), tmdb: vi.fn() }));
 const cat = vi.hoisted(() => ({ loadCatalog: vi.fn(async () => ({})), searchCatalog: vi.fn(), folderById: vi.fn() }));
 
-vi.mock('../src/ui/dom.js', () => {
+vi.mock('../src/ui/dom', () => {
   const el = document.createElement('div');
   h.detail = el;
   return { detailEl: el, toast: toastFn };
 });
-vi.mock('../src/ui/fiche.js', () => ({ teardownFiche: vi.fn() }));
+vi.mock('../src/ui/fiche', () => ({ teardownFiche: vi.fn() }));
 vi.mock('../src/ui/fragments', () => ({ topBar: () => '<header class="top"></header>' }));
 vi.mock('../src/ui/socialButton', () => ({ socialAvailable: () => false }));
 vi.mock('../src/ui/state.js', () => ({ state: {} }));

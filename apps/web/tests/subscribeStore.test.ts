@@ -10,7 +10,7 @@ afterEach(() => { vi.restoreAllMocks(); document.body.innerHTML = ''; });
 
 async function render(ua: string) {
   vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua);
-  const { mountSubscribe } = await import('../src/ui/subscribe-ui.js');
+  const { mountSubscribe } = await import('../src/ui/subscribe-ui');
   const root = document.createElement('div');
   document.body.append(root);
   await mountSubscribe(root);

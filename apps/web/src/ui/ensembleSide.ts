@@ -9,7 +9,7 @@ import { activityText } from './socialActivity';
 import { ago, avatarHTML, SEEN_LABEL, shortName } from './socialFmt';
 import { inviteToParty } from './socialHooks';
 import { state } from './state.js';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { esc, rewriteKeepingFocus } from './util';
 import { t } from '../i18n';
 
@@ -26,6 +26,8 @@ let freeTickets: number | null = null;
 let subscribed = false;
 /** Faux : la carte des amis est omise (vue « Maintenant », qui a sa rangée « Tes amis »). */
 let withFriends = true;
+/** Faux : l'activité est omise (vue « Maintenant », qui a sa rangée d'affiches). */
+let withActivity = true;
 /** Dernier HTML écrit par élément. */
 const written = new WeakMap();
 
@@ -62,16 +64,17 @@ function ticketsCard() {
 
 function paint() {
   if (!host || !host.isConnected || state.kind !== 'ensemble') return;
-  const html = (withFriends ? friendsCard() : '') + activityCard() + ticketsCard();
+  const html = (withFriends ? friendsCard() : '') + (withActivity ? activityCard() : '') + ticketsCard();
   if (written.get(host) === html) return;
   written.set(host, html);
   rewriteKeepingFocus(host, html);
 }
 
-/** Remplit `el` (colonne latérale) et lance les deux chargements ; sans effet sur un autre montage ou un autre profil. `friends` : faux pour omettre la carte des amis. */
-export function mountEnsembleSide(el: Element, friends = true) {
+/** Remplit `el` (colonne latérale) et lance les deux chargements ; sans effet sur un autre montage ou un autre profil. `friends` / `activity` : faux pour omettre la carte des amis / de l'activité. */
+export function mountEnsembleSide(el: Element, friends = true, activity = true) {
   const mine = ++gen;
   withFriends = friends;
+  withActivity = activity;
   host = el as HTMLElement;
   owner = userStore.currentProfile().id;
   activityStatus = 'loading';

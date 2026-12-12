@@ -921,7 +921,7 @@ describe('profil enfant : routes', () => {
     });
     const html = (await import('node:fs')).readFileSync((await import('node:path')).resolve(__dirname, '../index.html'), 'utf8');
     document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-    const { parseRoute } = await import('../src/ui/router.js');
+    const { parseRoute } = await import('../src/ui/router');
     for (const h of ['#/friends', '#/friend/alice', '#/parties', '#/ensemble', '#/ensemble/ce-soir']) { location.hash = h; expect(parseRoute()).toBeNull(); }
     location.hash = '#/party/abc_123';
     expect(parseRoute()).toEqual({ kind: 'party', id: 'abc_123' });

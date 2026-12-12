@@ -3,8 +3,8 @@
 import { discoverFolders, loadCatalog } from '../data/collections/catalog';
 import { buildDiscoverFolder } from '../data/collections/engine';
 import { folderTile, pillsHTML, SORTS, startFolderGrid } from './collections';
-import { detailEl } from './dom.js';
-import { teardownFiche } from './fiche.js';
+import { detailEl } from './dom';
+import { teardownFiche } from './fiche';
 import { svcError, topBar } from './fragments';
 import { loadServices } from './services';
 import { state } from './state.js';

@@ -10,8 +10,8 @@ import { type Airing, type EpgProgram, type GuideChannel, hhmm, localDate, match
 import { type Guide, type ShowEntry, loadGuide, loadShows } from '../data/showsApi';
 import { intlLocale, t as tr } from '../i18n';
 import { IMG } from './constants';
-import { detailEl } from './dom.js';
-import { teardownFiche } from './fiche.js';
+import { detailEl } from './dom';
+import { teardownFiche } from './fiche';
 import { svcError, topBar } from './fragments';
 import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';

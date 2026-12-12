@@ -29,7 +29,7 @@ beforeAll(async () => {
   }));
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
-  await import('../src/ui/ctxmenu.js');
+  await import('../src/ui/ctxmenu');
   cal = await import('../src/ui/calendar');
 });
 

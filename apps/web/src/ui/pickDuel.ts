@@ -3,7 +3,7 @@
  * titres gardés pendant un swipe. Télécommande : ◀ ▶ pour aller d'une carte à l'autre, OK pour choisir. */
 import { buildDeck, chooseDuel, duelResult, startDuel } from '../data/pick';
 import { GENRE_FR, IMG } from './constants';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { ficheHash } from './ficheRoute';
 import { topBar } from './fragments';
 import { filters } from './pickSel';

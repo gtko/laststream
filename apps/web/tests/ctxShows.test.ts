@@ -10,7 +10,7 @@ const spies = vi.hoisted(() => ({
   loadWatched: vi.fn((_key: string) => Promise.resolve()),
 }));
 
-vi.mock('../src/ui/router.js', async (orig) => ({ ...(await orig<typeof import('../src/ui/router.js')>()), go: spies.go }));
+vi.mock('../src/ui/router', async (orig) => ({ ...(await orig<typeof import('../src/ui/router')>()), go: spies.go }));
 vi.mock('../src/ui/ficheModel', async (orig) => ({
   ...(await orig<typeof import('../src/ui/ficheModel')>()),
   fetchFull: async (type: string, id: string | number) => ({
@@ -24,7 +24,7 @@ vi.mock('../src/data/userStore', async (orig) => {
   return { ...m, userStore: new Proxy({}, { get: (_t, p) => (p === 'loadWatched' ? spies.loadWatched : base[p]) }) };
 });
 
-let ctx: typeof import('../src/ui/ctxmenu.js');
+let ctx: typeof import('../src/ui/ctxmenu');
 let stateMod: typeof import('../src/ui/state.js');
 let auth: any;
 
@@ -34,7 +34,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
-  ctx = await import('../src/ui/ctxmenu.js');
+  ctx = await import('../src/ui/ctxmenu');
   stateMod = await import('../src/ui/state.js');
   // Entrées « Suivre » et « Noter » : leurs modules s’inscrivent au menu à l’import.
   await import('../src/ui/follows');

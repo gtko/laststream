@@ -44,7 +44,7 @@ describe('rangées des pages du menu principal', () => {
 
 describe('routes', () => {
   it('#/films, #/series et #/documentaires sont des pages ; Services reste une route (ancien lien)', async () => {
-    const { parseRoute } = await import('../src/ui/router.js');
+    const { parseRoute } = await import('../src/ui/router');
     for (const id of ['films', 'series', 'documentaires']) {
       location.hash = '#/' + id;
       expect(parseRoute()).toEqual({ kind: 'hub', id });
@@ -56,7 +56,7 @@ describe('routes', () => {
   it('un profil enfant n’a pas ces pages', async () => {
     auth.status = 'ready';
     auth.profile = { id: 'k1', name: 'Léo', avatarColor: '', isKid: true, kidMaxAge: 10, hasPin: false, allowedCatalogs: [], createdAt: '2026-01-01T00:00:00Z' } as unknown as typeof auth.profile;
-    const { parseRoute } = await import('../src/ui/router.js');
+    const { parseRoute } = await import('../src/ui/router');
     for (const id of ['films', 'series', 'documentaires']) {
       location.hash = '#/' + id;
       expect(parseRoute()).toBeNull();
@@ -66,7 +66,7 @@ describe('routes', () => {
 
 describe('page', () => {
   it('affiche le titre, la barre avec l’entrée soulignée et les rangées chargées', async () => {
-    const registry = await import('../src/ui/registry.js');
+    const registry = await import('../src/ui/registry');
     vi.spyOn(registry, 'loadHubRows').mockImplementation(async (_ids: string[], slot: HTMLElement) => {
       slot.innerHTML = '<section class="row-section" id="docs"><h2>Documentaires</h2></section>';
       return 1;
@@ -89,9 +89,9 @@ describe('page', () => {
     document.body.appendChild(link);
     link.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     link.remove();
-    const registry = await import('../src/ui/registry.js');
+    const registry = await import('../src/ui/registry');
     vi.spyOn(registry, 'loadHubRows').mockResolvedValue(0);
-    const { route } = await import('../src/ui/router.js');
+    const { route } = await import('../src/ui/router');
     document.getElementById('detail')!.hidden = false;
     location.hash = '#/films';
     route();
@@ -100,7 +100,7 @@ describe('page', () => {
   });
 
   it('le logo ramène à l’accueil depuis une page, même après plusieurs navigations', async () => {
-    await import('../src/ui/events.js');
+    await import('../src/ui/events');
     const { showHub } = await import('../src/ui/hubs');
     document.getElementById('detail')!.hidden = false;
     await showHub('series');
