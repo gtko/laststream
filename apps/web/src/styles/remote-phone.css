@@ -107,7 +107,7 @@
 .rp-empty { color: var(--dim); font-size: 14px; text-align: center; padding: 18px 0; }
 .rp-row { margin-bottom: 16px; }
 .rp-row h2 { font: 700 15px/1.3 var(--ff-title); margin: 0 0 8px; }
-.rp-strip { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.rp-strip { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scroll-snap-type: x proximity; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) max(4px, var(--ring-room)); margin-block: calc(-1 * var(--ring-room)) calc(4px - max(4px, var(--ring-room))); padding-inline: max(16px, var(--ring-room)) max(16px, var(--ring-room)); margin-inline: calc(16px + -16px - max(16px, var(--ring-room))) calc(16px + -16px - max(16px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .rp-strip::-webkit-scrollbar { display: none; }
 .rp-strip .rp-poster { flex: 0 0 104px; scroll-snap-align: start; }
 .rp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }

@@ -3271,6 +3271,14 @@
  "Saisie": "Typing",
  "Saisir": "Type",
  "Saisir un texte": "Enter text",
+ "Déplacer": "Move",
+ "Fermer le menu": "Close menu",
+ "Menu": "Menu",
+ "Retour pour fermer": "Back to close",
+ "Régler": "Adjust",
+ "Son de l’aperçu": "Preview sound",
+ "Suivant": "Next",
+ "maintenu": "held",
  "Scanne : le clavier s’ouvre tout seul": "Scan it: the keyboard opens by itself",
  "Tape sur le téléphone, le texte arrive ici · OK pour plus d’options": "Type on the phone, the text shows up here · OK for more options",
  "Tape, le texte s’affiche ici": "Type, the text shows up here",
@@ -6649,5 +6657,7 @@
  "Nouvelles vidéos de {name}": "New videos from {name}",
  "Pas de nouvelle vidéo de {name} pour le moment.": "No new video from {name} yet.",
  "Durée de la vidéo incohérente : ce n’est pas le film": "Video length doesn’t match: this isn’t the film",
- "Les copies disponibles ne sont pas le film : lance la scène en plein écran.": "The available copies aren’t the film: open the scene full screen."
+ "Les copies disponibles ne sont pas le film : lance la scène en plein écran.": "The available copies aren’t the film: open the scene full screen.",
+ "Choisis un soir, invite tes amis": "Pick a night, invite your friends",
+ "Regardez ensemble, maintenant": "Watch together, right now"
 }

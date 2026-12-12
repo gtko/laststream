@@ -10,7 +10,7 @@
 .si-toggle:focus:not(:focus-visible), .si-eye:focus:not(:focus-visible) { outline: none; }
 .si-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.22s ease, visibility 0s linear 0.22s; }
 .si-card[data-expanded="true"] .si-body { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.22s ease, visibility 0s; }
-.si-body-in { overflow: hidden; min-height: 0; }
+.si-body-in { overflow: hidden; min-height: 0; padding-inline: var(--ring-room); margin-inline: calc(-1 * var(--ring-room)); padding-top: var(--ring-room); margin-top: calc(-1 * var(--ring-room)); } /* place de l'anneau de focus (la boîte qui se déplie coupe) */
 .si-card[data-expanded="true"] .si-body-in { padding-bottom: 12px; }
 .si-priv { display: flex; gap: 12px; padding: 12px 14px; margin-bottom: 8px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--bg); }
 .si-lock { flex: none; color: var(--accent); margin-top: 1px; }

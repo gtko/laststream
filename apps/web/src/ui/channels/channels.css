@@ -1,7 +1,7 @@
 /* Chaînes YouTube et Twitch (LAST-1738) : chargé avec les modules de channels/, jamais au démarrage. */
 
 /* ---------- Cartes 16:9 (accueil, Ma liste) ---------- */
-.ch-row { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 0 8px; scrollbar-width: none; }
+.ch-row { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 0 8px; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(8px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
 .ch-row::-webkit-scrollbar { display: none; }
 .ch-card { flex: 0 0 300px; width: 300px; display: flex; flex-direction: column; gap: 8px; color: var(--text); text-decoration: none; scroll-snap-align: start; position: relative; }
 .ch-card.is-live { flex-basis: 360px; width: 360px; }
@@ -165,7 +165,7 @@
 .st-hint { margin: 0; color: var(--dim); font-size: 13px; }
 
 /* Tes chaînes : pastilles */
-.st-avas { display: flex; gap: 14px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.st-avas { display: flex; gap: 14px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(2px, var(--ring-room)) max(8px, var(--ring-room)); margin-block: calc(2px - max(2px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
 .st-avas::-webkit-scrollbar { display: none; }
 .st-ava-b { flex: none; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text); text-decoration: none; }
 .st-ring { display: flex; padding: 3px; border-radius: 50%; border: 2px solid transparent; }
@@ -181,7 +181,6 @@ button.st-ava-b:hover .st-ring { border-color: var(--line-2); }
 .st-ava-b[aria-pressed="true"] .st-ava-n { color: var(--text); font-weight: 700; }
 .st-ava-b:focus-visible { outline: none; }
 .st-ava-b:focus-visible .st-ring { outline: var(--focus-ring-key); outline-offset: 2px; }
-[data-device="tv"] .st-avas { padding: 10px 8px 12px; margin-inline: -8px; }
 [data-device="tv"] .st-ava-b { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 [data-device="tv"] .st-ava-b:focus-visible { transform: scale(1.1); }
 [data-device="tv"] .st-ava-b:focus-visible .st-ava-n { color: var(--text); }

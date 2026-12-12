@@ -176,7 +176,7 @@ button.cal-day:focus-visible { outline: var(--focus-ring-key); outline-offset: -
   .cal-bar { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 14px; }
   .cal-nav { justify-content: space-between; }
   .cal-title { min-width: 0; font-size: 20px; }
-  .cal-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--gutter)); padding: 2px var(--gutter) 4px; scrollbar-width: none; }
+  .cal-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--gutter)); padding: 2px var(--gutter) 4px; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(2px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(2px - max(2px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(var(--gutter), var(--ring-room)) max(var(--gutter), var(--ring-room)); margin-inline: calc(var(--gutter) + -1 * var(--gutter) - max(var(--gutter), var(--ring-room))) calc(var(--gutter) + -1 * var(--gutter) - max(var(--gutter), var(--ring-room))); scroll-padding-inline: var(--ring-room); }
   .cal-chips::-webkit-scrollbar { display: none; }
   .cal-chip { flex: none; }
   .cal-n { display: none; }

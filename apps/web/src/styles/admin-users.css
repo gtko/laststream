@@ -41,7 +41,7 @@
 .adm-who-h { display: flex; align-items: center; gap: 14px; }
 .adm-who-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .adm-who-meta p { margin: 0; }
-.adm-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; }
+.adm-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
 .adm-tabs [role="tab"] { flex: none; min-height: 40px; padding: 0 12px; border: 0; border-radius: 0; background: transparent; color: var(--dim); font-size: 13.5px; font-weight: 700; white-space: nowrap; box-shadow: inset 0 -2px 0 transparent; transition: color 0.15s; }
 .adm-tabs [role="tab"]:hover { color: var(--text); }
 .adm-tabs [role="tab"][aria-selected="true"] { color: var(--text); font-weight: 800; box-shadow: inset 0 -2px 0 var(--accent); }
@@ -95,7 +95,7 @@
 
 /* ---------- Téléphone : la barre et la fiche s'empilent ---------- */
 @media (max-width: 759px) {
-  .adm-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+  .adm-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) max(2px, var(--ring-room)); margin-block: calc(-1 * var(--ring-room)) calc(2px - max(2px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
   .adm-chip { flex: none; }
   .adm-bulk { gap: 8px; padding: 10px; }
   .adm-bulk-clear { margin-inline-start: 0; }

@@ -227,6 +227,12 @@ body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
 .ctxmenu button { min-height: 44px; }
 .ctxmenu button svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
 .ctxmenu .ctx-hint { margin: 4px 8px 6px; padding-top: 8px; border-top: 1px solid var(--line-2); font-size: 12px; line-height: 1.4; color: var(--dim); }
+/* Mode TV (OK maintenu) : nom de l'élément en tête, « Retour pour fermer » au pied, entrées plus grandes. */
+.ctxmenu .ctx-tvhead { margin: 4px 8px 6px; padding: 4px 6px 10px; border-bottom: 1px solid var(--line-2); font-family: var(--ff-title); font-size: 18px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctxmenu .ctx-tvfoot { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.ctxmenu .ctx-tvfoot kbd, .key-legend kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(var(--ink-rgb), 0.22); background: rgba(var(--ink-rgb), 0.12); font: 700 13px/1.1 var(--ff-title); color: var(--text); white-space: nowrap; box-sizing: border-box; }
+[data-device="tv"] .ctxmenu { min-width: 320px; padding: 10px; border-radius: 18px; }
+[data-device="tv"] .ctxmenu button { min-height: 48px; font-size: 17px; }
 /* LAST-162 : ••• et ✕ sont de vrais <button> à zone cliquable de 44 px ; le disque visible (28 px) et la pastille (34 x 24 px) sont dessinés par ::before, la mise en page ne bouge pas. */
 .card[role="button"] { cursor: pointer; color: inherit; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .t-more, .t-remove { position: absolute; z-index: 3; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; display: grid; place-items: center; color: var(--text); opacity: 0; transition: opacity 0.15s; cursor: pointer; }
@@ -300,8 +306,6 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .f-eps-head [data-season-watch] svg { width: 18px; height: 18px; flex: none; }
 .f-eps-head .sw-s { display: none; }
 /* Mode TV seulement : le menu des épisodes s'ouvre en maintenant OK (ui/tvHold.ts). */
-.f-tvhint { display: none; }
-[data-device="tv"] .f-tvhint { display: block; flex-basis: 100%; margin: 0; color: var(--dim); font-size: 16px; }
 .f-sec-title .f-newcount { margin-inline-start: 10px; vertical-align: middle; }
 @media (max-width: 640px) {
   /* Note sur une ligne : libellé à gauche, étoiles à droite, cibles de 44 px de haut ; les étoiles passent dessous si la place manque. */

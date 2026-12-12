@@ -4,6 +4,8 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 const ev = vi.hoisted(() => ({ join: true }));
+const pp = vi.hoisted(() => ({ calls: [] as string[] }));
+vi.mock('../src/ui/posters', () => ({ posterPathFor: async (type: string, id: number) => { pp.calls.push(type + ':' + id); return id === 4 ? '/found.jpg' : ''; } }));
 vi.mock('../src/data/homeSocial', async (orig) => ({ ...(await orig<Record<string, unknown>>()), hasEveningJoin: () => ev.join }));
 
 let friendsOrder: typeof import('../src/ui/ensembleHome').friendsOrder;
@@ -11,11 +13,12 @@ let friendsRowHTML: typeof import('../src/ui/ensembleHome').friendsRowHTML;
 let sessionsRowHTML: typeof import('../src/ui/ensembleHome').sessionsRowHTML;
 let activityRowHTML: typeof import('../src/ui/ensembleHome').activityRowHTML;
 let activityItems: typeof import('../src/ui/ensembleHome').activityItems;
+let fillActivityPosters: typeof import('../src/ui/ensembleHome').fillActivityPosters;
 
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  ({ friendsOrder, friendsRowHTML, sessionsRowHTML, activityRowHTML, activityItems } = await import('../src/ui/ensembleHome'));
+  ({ friendsOrder, friendsRowHTML, sessionsRowHTML, activityRowHTML, activityItems, fillActivityPosters } = await import('../src/ui/ensembleHome'));
 });
 
 const f = (pid: string, name: string, o: Record<string, unknown> = {}) => ({ pid, handle: { name, full: name + '#1' }, avatarColor: '#3b3750', status: 'online', muted: false, ...o }) as any;
@@ -76,6 +79,9 @@ describe('rangée « Salons et soirées »', () => {
     expect(document.querySelector('[role="status"]')!.textContent).toBe('Chargement…');
     expect(document.querySelector('.hsn-card')!.textContent).toContain('Salon public');
     expect(document.querySelector('.ensh-create [data-ens-create]')).not.toBeNull();
+    const big = Array.from(document.querySelectorAll('.ensh-create .ensh-big'));
+    expect(big.map((b) => b.querySelector('.ensh-big-t')!.textContent)).toEqual(['Créer un salon', 'Proposer une soirée']);
+    expect(big[1]!.hasAttribute('data-evening-new')).toBe(true);
   });
 });
 
@@ -98,5 +104,20 @@ describe('rangée « Activité de tes amis »', () => {
     expect(cards[0]!.querySelector('.hsr-img.no-img')).not.toBeNull();
     expect(cards[1]!.getAttribute('href')).toBe('#/tv/4');
     expect(cards[1]!.querySelector('.ensh-badge')).toBeNull();
+  });
+
+  it('affiches manquantes : cherchées une fois par titre, puis la rangée est repeinte avec l’image trouvée', async () => {
+    const items = [act('1', 'l', 'started', 2, { type: 'tv', tmdbId: 4, title: 'Spider' }), act('2', 'l', 'finished', 1, { type: 'movie', tmdbId: 5, title: 'Perfect' }), act('3', 'l', 'finished', 0)];
+    const repaint = vi.fn();
+    await fillActivityPosters(items, repaint);
+    expect(pp.calls).toEqual(['tv:4', 'movie:5']);
+    expect(repaint).toHaveBeenCalledTimes(1);
+    document.body.innerHTML = activityRowHTML(items);
+    const imgs = Array.from(document.querySelectorAll('.ensh-act'), (c) => c.querySelector('img')?.getAttribute('src') || '');
+    expect(imgs[0]).toContain('/found.jpg');
+    expect(imgs[1]).toBe('');
+    await fillActivityPosters(items, repaint);
+    expect(pp.calls).toHaveLength(2);
+    expect(repaint).toHaveBeenCalledTimes(1);
   });
 });

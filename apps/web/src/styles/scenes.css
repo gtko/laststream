@@ -26,7 +26,7 @@
 
 .sc-strip { position: relative; display: flex; align-items: center; gap: 16px; padding: 34px var(--gutter) 8px; min-width: 0; }
 /* Marge intérieure assez large pour l'anneau de focus et le léger soulèvement (sinon rogné par le défilement). */
-.sc-thumbs { display: flex; gap: 12px; overflow-x: auto; padding: 12px 10px; margin: -12px -10px; scroll-padding-inline: 10px; scrollbar-width: none; flex: 1; min-width: 0; }
+.sc-thumbs { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; /* anneau de focus et léger soulèvement : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding: max(12px, var(--ring-room)) max(10px, var(--ring-room)); margin: calc(-1 * max(12px, var(--ring-room))) calc(-1 * max(10px, var(--ring-room))); scroll-padding-inline: max(10px, var(--ring-room)); }
 .sc-thumbs::-webkit-scrollbar { display: none; }
 .sc-th {
   position: relative; flex: 1 1 0; min-width: 84px; max-width: 160px; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 10px; overflow: hidden;
@@ -56,7 +56,7 @@
 .sc-moods { margin-top: 28px; }
 .sc-row { margin-top: 30px; }
 .sc-row .row-title small { font-family: var(--ff-body); font-size: 13px; font-weight: 500; color: var(--dim); }
-.sc-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 12px 18px; margin: 0 -12px; scroll-padding-inline: 12px; scrollbar-width: none; }
+.sc-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding: max(12px, var(--ring-room)) max(12px, var(--ring-room)) max(18px, var(--ring-room)); margin: calc(12px - max(12px, var(--ring-room))) calc(-1 * max(12px, var(--ring-room))) calc(18px - max(18px, var(--ring-room))); scroll-padding-inline: max(12px, var(--ring-room)); }
 .sc-track::-webkit-scrollbar { display: none; }
 .sc-row.is-grid .sc-track { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); overflow: visible; }
 .sc-card {

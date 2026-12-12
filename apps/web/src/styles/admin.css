@@ -230,7 +230,7 @@
   .adm-search { flex-basis: 100%; order: 3; max-width: none; }
   .adm-top-r { margin-inline-start: 0; width: 100%; }
   .adm-body { display: block; }
-  .adm-nav { flex-direction: row; overflow-x: auto; gap: 14px; padding: 10px 16px; border-inline-end: 0; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
+  .adm-nav { flex-direction: row; overflow-x: auto; gap: 14px; padding: 10px 16px; border-inline-end: 0; border-bottom: 1px solid var(--line); scrollbar-width: thin;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(10px, var(--ring-room)) max(10px, var(--ring-room)); margin-block: calc(10px - max(10px, var(--ring-room))) calc(10px - max(10px, var(--ring-room))); padding-inline: max(16px, var(--ring-room)) max(16px, var(--ring-room)); margin-inline: calc(16px - max(16px, var(--ring-room))) calc(16px - max(16px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
   .adm-navg { flex-direction: row; flex: none; gap: 4px; }
   .adm-navg ul { flex-direction: row; gap: 4px; }
   .adm-navg-t { display: none; }

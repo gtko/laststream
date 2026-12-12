@@ -20,6 +20,7 @@
   display: flex; align-items: flex-start; gap: 0; overflow-x: auto; overscroll-behavior-x: contain; list-style: none;
   margin: 0; padding: 10px 0 14px; scroll-snap-type: x proximity; scrollbar-width: thin;
   margin-inline-end: calc(-1 * var(--gutter)); padding-inline-end: var(--gutter);
+  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(10px, var(--ring-room)) max(14px, var(--ring-room)); margin-block: calc(10px - max(10px, var(--ring-room))) calc(14px - max(14px, var(--ring-room))); padding-inline: var(--ring-room) max(var(--gutter), var(--ring-room)); margin-inline: calc(-1 * var(--ring-room)) calc(var(--gutter) + -1 * var(--gutter) - max(var(--gutter), var(--ring-room))); scroll-padding-inline: var(--ring-room);
 }
 .wk-day { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; scroll-snap-align: start; }
 .wk-day + .wk-day { margin-inline-start: 18px; padding-inline-start: 18px; border-inline-start: 1px solid var(--line, rgba(var(--ink-rgb), 0.08)); }

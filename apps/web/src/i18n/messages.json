@@ -186,7 +186,7 @@
   "src/ui/forum.js"
  ],
  "1 min": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "1 nouveau message": [
   "src/ui/partypanel.js"
@@ -209,7 +209,7 @@
   "src/ui/libraryPage.ts"
  ],
  "1 téléchargement a échoué.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "1 épisode": [
   "src/ui/retro.js"
@@ -326,7 +326,7 @@
   "src/sources/picker.ts"
  ],
  "<b>Safari et iOS.</b> Sur iPhone et iPad, Safari peut supprimer les fichiers après 7 jours sans visite. Ouvre l’app de temps en temps, ou installe-la sur l’écran d’accueil.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "<b>Sources essayées sans succès</b>": [
   "src/sources/picker.ts"
@@ -632,7 +632,7 @@
   "src/ui/tvPeek.ts"
  ],
  "Activer le stockage persistant": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Activer mon accès": [
   "src/ui/subscribe-ui.ts"
@@ -1010,7 +1010,7 @@
   "src/ui/library.ts"
  ],
  "Ajouté": [
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/migrationReport.ts",
   "src/ui/socialCard.ts"
  ],
@@ -1242,7 +1242,7 @@
   "src/ui/avatar-studio.js",
   "src/ui/ctxmenu.ts",
   "src/ui/downloadBtn.js",
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/eveningForm.ts",
   "src/ui/feedback.ts",
   "src/ui/forum.js",
@@ -1287,10 +1287,10 @@
   "src/ui/invites.js"
  ],
  "Annuler le téléchargement de {label}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Annuler l’attente : {label}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Annulée": [
   "src/ui/eveningCard.ts",
@@ -1602,7 +1602,7 @@
   "src/ui/person.ts"
  ],
  "Aucun dossier choisi : les fichiers vont dans le dossier de téléchargements du navigateur.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Aucun dossier choisi.": [
   "src/mediaServers/folder.ts"
@@ -2372,7 +2372,7 @@
   "src/data/rows.ts"
  ],
  "Bientôt plein : plus de 90 % de ta limite est utilisé.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Bienvenue": [
   "src/ui/foyer-join.ts",
@@ -2576,7 +2576,7 @@
   "src/ui/stats.ts"
  ],
  "Calcul…": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Calendrier": [
   "src/data/homeLayout.ts",
@@ -3254,7 +3254,7 @@
   "src/ui/profile-editor.js"
  ],
  "Changer de dossier": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Changer de lecteur": [
   "src/player/externalScreen.ts"
@@ -3373,7 +3373,7 @@
   "src/ui/libraryPage.ts"
  ],
  "Chargement des téléchargements…": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Chargement du carnet…": [
   "src/ui/words.ts"
@@ -3621,6 +3621,7 @@
  "Choisir": [
   "src/player/notesView.ts",
   "src/ui/formTvStep.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/socialProfile.js"
  ],
  "Choisir la source": [
@@ -3645,7 +3646,7 @@
   "src/ui/profile-editor.js"
  ],
  "Choisir un dossier": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Choisir un emoji": [
   "src/player/notesView.ts",
@@ -3730,6 +3731,9 @@
  ],
  "Choisis un pseudo (32 caractères au plus).": [
   "src/ui/partyjoin.ts"
+ ],
+ "Choisis un soir, invite tes amis": [
+  "src/ui/ensembleHome.ts"
  ],
  "Choisis un titre, invite tes amis : tout le monde lit au même moment, avec sa propre source.": [
   "src/ui/homeSocialRows.ts"
@@ -4114,7 +4118,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Commencé": [
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/ensembleHome.ts"
  ],
  "Commentaire": [
@@ -4905,7 +4909,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Dans l’app, hors connexion": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Dans ma bibliothèque": [
   "src/ui/friendLibrary.ts"
@@ -5135,7 +5139,7 @@
   "src/ui/settings-sources.js"
  ],
  "Descendre {label} dans la file": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Descendre {title}": [
   "src/ui/homeEdit.ts"
@@ -5291,7 +5295,7 @@
   "src/ui/invites.js"
  ],
  "Disponibles hors connexion": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Disponibles maintenant": [
   "src/ui/ensembleSide.ts",
@@ -5384,13 +5388,13 @@
   "src/ui/settings-media.js"
  ],
  "Dossier : <b>{folder}</b>": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Dossier Téléchargements du navigateur": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Dossier de téléchargement de l’app": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Dossier introuvable : branche le disque ou reconnecte le partage réseau.": [
   "src/mediaServers/folder.ts"
@@ -5400,7 +5404,7 @@
   "src/mediaServers/webdav.ts"
  ],
  "Dossier « {name} »": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Doublage disponible": [
   "src/ui/vfWatch.ts"
@@ -5475,7 +5479,7 @@
  "Débit": [
   "src/player/sessionActions.ts",
   "src/sources/rank.ts",
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/guestplayer.ts",
   "src/ui/tvControls.ts"
  ],
@@ -5495,7 +5499,7 @@
   "src/ui/settings.js"
  ],
  "Débit réseau sur la dernière minute": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Débloqué le {day}": [
   "src/ui/featuresPage.ts"
@@ -5508,7 +5512,7 @@
  ],
  "Débrideur": [
   "src/sources/info.ts",
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Débrideur injoignable pour l’instant. Réessaie dans un moment.": [
   "src/mediaServers/debridLibrary.ts"
@@ -5680,6 +5684,9 @@
  "Départage-les en duel : deux à la fois, jusqu’au bon.": [
   "src/ui/pickSwipe.js"
  ],
+ "Déplacer": [
+  "src/ui/keyLegend.ts"
+ ],
  "Déplacer : {name}": [
   "src/ui/forum.js"
  ],
@@ -5846,7 +5853,7 @@
   "src/ui/socialStatusEditor.ts"
  ],
  "Emplacement": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Emporte un film pour le regarder sans connexion.": [
   "src/ui/featureCatalog.ts"
@@ -5856,7 +5863,7 @@
  ],
  "En attente": [
   "src/downloads/viewModel.ts",
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/household.ts",
   "src/ui/invites.js"
  ],
@@ -6009,7 +6016,7 @@
  "En pause": [
   "src/downloads/viewModel.ts",
   "src/ui/downloadBtn.js",
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/homeSocialNow.ts",
   "src/ui/settings-media.js",
   "src/ui/socialFmt.ts"
@@ -6018,7 +6025,7 @@
   "src/ui/settings-media.js"
  ],
  "En pause : {reason}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "En pause · {since}": [
   "src/ui/socialFmt.ts"
@@ -6304,7 +6311,7 @@
   "src/ui/settings.js"
  ],
  "Erreur : {label}, réessayer ou voir le détail": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Erreur de lecture": [
   "src/ui/tvStatus.ts"
@@ -6327,7 +6334,7 @@
   "src/ui/searchTv.ts"
  ],
  "Espace de stockage": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Espace insuffisant : libère de la place ou augmente la limite.": [
   "src/ui/downloadBtn.js"
@@ -6339,15 +6346,15 @@
   "src/ui/downloadBtn.js"
  ],
  "Espace plein : les téléchargements sont arrêtés.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Espace utilisé": [
   "src/ui/downloadBtn.js",
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/settings-downloads.ts"
  ],
  "Espace utilisé…": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Espagne": [
   "src/ui/discover.ts"
@@ -6592,6 +6599,7 @@
   "src/ui/feedback.ts",
   "src/ui/household.ts",
   "src/ui/invites.js",
+  "src/ui/keyLegend.ts",
   "src/ui/previously.ts",
   "src/ui/retro.js",
   "src/ui/scenes.ts",
@@ -6624,6 +6632,9 @@
  "Fermer le lecteur": [
   "index.html",
   "src/player/miniview.ts"
+ ],
+ "Fermer le menu": [
+  "src/ui/keyLegend.ts"
  ],
  "Fermer le panneau": [
   "src/player/panels.ts",
@@ -6718,7 +6729,7 @@
   "src/ui/forum.js"
  ],
  "File d’attente": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Filler": [
   "src/player/panels.ts",
@@ -7073,7 +7084,7 @@
   "src/data/avatars.ts"
  ],
  "Garde cet onglet ouvert : les téléchargements s’arrêtent si tu le fermes.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Garde les mouchoirs à portée": [
   "src/ui/scenes.ts"
@@ -7357,7 +7368,7 @@
   "src/ui/services.ts"
  ],
  "Hors connexion — seuls tes téléchargements sont disponibles.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Hors de Laststream": [
   "src/ui/shareDialog.js"
@@ -7742,7 +7753,7 @@
   "src/player/sessionClip.ts"
  ],
  "Impossible d’ouvrir le dossier : mets l’application à jour, ou ouvre-le depuis l’explorateur.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Impossible d’écrire le fichier sur l’appareil.": [
   "src/downloads/viewModel.ts"
@@ -8871,7 +8882,7 @@
   "src/ui/deviceSave.ts"
  ],
  "Le navigateur a refusé le stockage persistant": [
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/settings-downloads.ts"
  ],
  "Le navigateur ne lit pas ce format : décodage par l’app (FFmpeg en WebAssembly).": [
@@ -9025,7 +9036,7 @@
   "src/downloads/viewModel.ts"
  ],
  "Le stockage de l’appareil ne répond pas. Réessaie dans un instant.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Le stockage du navigateur est introuvable. Recharge la page puis réessaie.": [
   "src/downloads/webMessages.ts"
@@ -9358,7 +9369,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Les fichiers vont dans le dossier de téléchargements du navigateur. Choisir un dossier n’est possible qu’avec Chrome ou Edge sur ordinateur.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Les films et séries déjà dans ton compte {kind} apparaissent sur leurs fiches, en tête des sources.": [
   "src/ui/settings-media.js"
@@ -9376,7 +9387,7 @@
   "src/data/retro.ts"
  ],
  "Les hébergeurs qui interdisent la lecture par la page (AllDebrid) passent toujours par les téléchargements du navigateur.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Les incontournables de la semaine": [
   "src/ui/shows.js"
@@ -9528,13 +9539,13 @@
   "src/ui/homeprefs.ts"
  ],
  "Les téléchargements iront dans le dossier du navigateur": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Les téléchargements iront dans « {name} »": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Les téléchargements n’ont pas pu être chargés": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Les vidéos dans cette langue passent en premier, puis l’anglais.": [
   "src/ui/settingsPanels.ts"
@@ -9613,7 +9624,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Libérer de l’espace": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Lien": [
   "src/ui/forum.js",
@@ -9811,8 +9822,9 @@
  "Lire": [
   "src/ui/addonFiche.ts",
   "src/ui/ctxmenu.ts",
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/friendLibrary.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/settings-appearance.ts",
   "src/ui/settings-media.js",
   "src/ui/settingsThemeEditor.ts",
@@ -9875,7 +9887,7 @@
   "src/ui/ficheSections.ts"
  ],
  "Lire {label}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Lire {title}": [
   "src/ui/socialConvDom.ts"
@@ -10184,12 +10196,6 @@
  "Maintenant": [
   "src/ui/ensembleTabs.ts"
  ],
- "Maintiens OK : plus d’options": [
-  "src/ui/ficheSections.ts"
- ],
- "Maintiens OK sur un épisode pour plus d’options : télécharger, marquer comme vu, noter…": [
-  "src/ui/fiche.ts"
- ],
  "Maison": [
   "src/ui/settings-appearance.ts"
  ],
@@ -10444,6 +10450,9 @@
  "Menthe": [
   "src/ui/avatar-studio.js"
  ],
+ "Menu": [
+  "src/ui/keyLegend.ts"
+ ],
  "Menu principal": [
   "src/ui/tvRail.ts"
  ],
@@ -10637,14 +10646,14 @@
   "src/ui/socialCard.ts"
  ],
  "Mettre en pause": [
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/migration.ts"
  ],
  "Mettre en pause le téléchargement": [
   "src/ui/downloadBtn.js"
  ],
  "Mettre en pause {label}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Mettre le défilement en pause": [
   "src/ui/scenes.ts"
@@ -10941,7 +10950,7 @@
   "src/remote/phoneView.ts"
  ],
  "Monter {label} dans la file": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Monter {title}": [
   "src/ui/homeEdit.ts"
@@ -11043,7 +11052,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Mémoire de l’appareil (dossier privé de l’app)": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Mémoire tampon": [
   "src/ui/settingsPanels.ts"
@@ -11480,7 +11489,7 @@
   "src/remote/phoneView.ts"
  ],
  "OK : choisir · Retour : fermer": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "OK : lastAddon répond à cette adresse.": [
   "src/ui/settings.js"
@@ -11652,14 +11661,12 @@
  "Ouvre ta rétrospective depuis Statistiques.": [
   "src/ui/featureCatalog.ts"
  ],
- "Ouvre un salon ou propose une soirée : chacun lit avec sa source, vos lectures restent calées.": [
-  "src/ui/ensembleHome.ts"
- ],
  "Ouvre une collection pour voir tous ses personnages": [
   "src/ui/avatar-studio.js"
  ],
  "Ouvrir": [
-  "src/ui/admin/pilotage.ts"
+  "src/ui/admin/pilotage.ts",
+  "src/ui/keyLegend.ts"
  ],
  "Ouvrir ce passage dans le lecteur": [
   "src/ui/socialChat.ts",
@@ -11696,7 +11703,7 @@
   "src/remote/phoneView.ts"
  ],
  "Ouvrir le dossier": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Ouvrir le salon": [
   "src/ui/eveningCard.ts",
@@ -11726,7 +11733,7 @@
   "src/ui/friendNotes.ts"
  ],
  "Où enregistrer": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Où et sur quel appareil · 7 jours": [
   "src/ui/admin/reco.ts"
@@ -11797,7 +11804,7 @@
   "src/ui/collections.ts"
  ],
  "Parcourir le catalogue": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Parrain": [
   "src/data/adminModel.ts",
@@ -12261,7 +12268,7 @@
   "src/ui/person.ts"
  ],
  "Pic : {peak}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Pilier du week-end": [
   "src/data/retro.ts"
@@ -12294,7 +12301,7 @@
   "src/data/avatars.ts"
  ],
  "Place de {label} dans la file": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Place sur l’accueil": [
   "src/ui/homeAdd.ts"
@@ -12402,12 +12409,13 @@
  ],
  "Plus d’actions": [
   "src/ui/fiche.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialConvThread.js",
   "src/ui/socialSidebar.js"
  ],
  "Plus d’actions pour {label}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Plus d’actions pour {name}": [
   "src/ui/settings-media.js",
@@ -12795,7 +12803,7 @@
   "src/ui/migration.ts"
  ],
  "Progression de {item}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Proposer une soirée": [
   "src/ui/ensembleHome.ts",
@@ -13544,6 +13552,7 @@
  "Regarder": [
   "src/ui/channels/homeRows.ts",
   "src/ui/ctxmenu.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/settings-appearance.ts",
   "src/ui/shows.js",
   "src/ui/tv.js",
@@ -13587,6 +13596,9 @@
  "Regarder {name}": [
   "src/ui/tv.js",
   "src/ui/tvHub.ts"
+ ],
+ "Regardez ensemble, maintenant": [
+  "src/ui/ensembleHome.ts"
  ],
  "Rejette": [
   "src/ui/admin/reco.ts"
@@ -13720,7 +13732,7 @@
  ],
  "Reprendre": [
   "src/ui/ctxmenu.ts",
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/hero.ts",
   "src/ui/migration.ts",
   "src/ui/pick.ts"
@@ -13749,7 +13761,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Reprendre {label}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Reprendre {title}": [
   "src/ui/continue.ts"
@@ -13948,6 +13960,7 @@
   "src/ui/foyer-join.ts",
   "src/ui/fragments.ts",
   "src/ui/homeCreate.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/migration.ts",
   "src/ui/pickSwipe.js",
   "src/ui/profile-editor.js",
@@ -13964,6 +13977,9 @@
  ],
  "Retour au carnet": [
   "src/ui/words.ts"
+ ],
+ "Retour pour fermer": [
+  "src/ui/ctxTv.ts"
  ],
  "Retour à la liste des amis": [
   "src/ui/socialSidebar.js"
@@ -14038,16 +14054,13 @@
   "src/ui/socialCard.ts"
  ],
  "Rien de téléchargé": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Rien de vu pour l’instant. Les films et séries que tu marques comme vus, ou que tu termines, apparaissent ici, même hors de « Ma bibliothèque ».": [
   "src/ui/libraryPage.ts"
  ],
  "Rien d’autre pour le moment.": [
   "src/ui/shows.js"
- ],
- "Rien ne te tente ?": [
-  "src/ui/ensembleHome.ts"
  ],
  "Rien ne t’a plu ?": [
   "src/ui/pickSwipe.js"
@@ -14376,7 +14389,7 @@
   "src/ui/admin/common.ts",
   "src/ui/channels/moreVideos.ts",
   "src/ui/downloadBtn.js",
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/eveningsPane.ts",
   "src/ui/fiche.ts",
   "src/ui/ficheSections.ts",
@@ -14439,7 +14452,7 @@
   "src/player/ui.ts"
  ],
  "Réglages de stockage": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Réglages du salon": [
   "src/ui/partypanel.js"
@@ -14458,6 +14471,9 @@
  ],
  "Réglages · Laststream": [
   "src/ui/settings.js"
+ ],
+ "Régler": [
+  "src/ui/keyLegend.ts"
  ],
  "Régler dans Audio et sous-titres": [
   "src/player/panels.ts"
@@ -14550,7 +14566,7 @@
   "src/ui/eveningForm.ts"
  ],
  "Réseau": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Réseau coupé : reprise automatique au retour du réseau.": [
   "src/ui/downloadBtn.js"
@@ -14911,7 +14927,7 @@
   "src/ui/settings-downloads.ts"
  ],
  "Sans lui, le navigateur peut effacer les vidéos téléchargées quand l’espace manque. Active-le pour les garder.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Sans nom": [
   "src/ui/profile-editor.js",
@@ -15307,7 +15323,7 @@
   "src/ui/profile-editor.js"
  ],
  "Seuls les hébergeurs qui l’autorisent fonctionnent (pas AllDebrid)": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Seuls les titres que tu choisis ensuite sont ajoutés à ton profil.": [
   "src/ui/migration.ts"
@@ -15427,6 +15443,9 @@
  ],
  "Son de cette source illisible : synchronisation automatique impossible.": [
   "src/player/sessionTracks.ts"
+ ],
+ "Son de l’aperçu": [
+  "src/ui/keyLegend.ts"
  ],
  "Son décodé par l’app": [
   "src/player/webaudio/controller.ts",
@@ -15694,17 +15713,17 @@
   "src/data/migration/addons.ts"
  ],
  "Stockage du navigateur (hors connexion)": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Stockage en ligne": [
   "src/ui/sourceCatalog.ts"
  ],
  "Stockage persistant": [
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/settings-downloads.ts"
  ],
  "Stockage persistant activé": [
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/settings-downloads.ts"
  ],
  "Story": [
@@ -15784,6 +15803,9 @@
  ],
  "Suisse": [
   "src/data/prefs.ts"
+ ],
+ "Suivant": [
+  "src/ui/keyLegend.ts"
  ],
  "Suivant →": [
   "src/ui/admin/common.ts"
@@ -15892,11 +15914,11 @@
   "src/player/notesView.ts"
  ],
  "Supprimer tous les téléchargements ?": [
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/settings-downloads.ts"
  ],
  "Supprimer {label}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Supprimer {u}": [
   "src/ui/admin/account-drawer.ts"
@@ -15908,7 +15930,7 @@
   "src/ui/admin/community.ts"
  ],
  "Sur cet appareil": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Sur cet appareil. Un tampon plus grand évite les saccades de chargement sur une source lente, mais utilise plus de mémoire et, sur Android, retarde le démarrage et les sauts de quelques secondes (jusqu’à 30 s en Maximum). Appliqué à la prochaine lecture.": [
   "src/ui/settingsPanels.ts"
@@ -16072,6 +16094,7 @@
   "src/ui/catalog.ts"
  ],
  "S{s} · É{e}": [
+  "src/ui/ctxTv.ts",
   "src/ui/retro.js"
  ],
  "S{s} É{e}": [
@@ -16364,7 +16387,7 @@
  ],
  "Taille inconnue": [
   "src/ui/downloadBtn.js",
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Talk-show": [
   "src/data/homeFilters.ts",
@@ -16438,7 +16461,7 @@
   "src/ui/stats.ts"
  ],
  "Temps restant": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Temps écoulé / restant": [
   "src/player/ui.ts"
@@ -16493,14 +16516,14 @@
   "src/player/ui.ts"
  ],
  "Terminé {when}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Terminée": [
   "src/ui/admin/platform.ts",
   "src/ui/ficheModel.ts"
  ],
  "Terminés": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Tes 3 coups de cœur à lui faire découvrir": [
   "src/ui/invites.js"
@@ -17113,7 +17136,7 @@
   "src/ui/tvHub.ts"
  ],
  "Tout mettre en pause": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Tout n’a pas été enregistré : {error}": [
   "src/ui/socialProfile.js"
@@ -17122,10 +17145,10 @@
   "src/ui/settings-langrules.ts"
  ],
  "Tout reprendre": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Tout réessayer": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Tout réinitialiser": [
   "src/ui/homeprefs.ts"
@@ -17134,7 +17157,7 @@
   "src/player/clipView.ts"
  ],
  "Tout supprimer": [
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/settings-downloads.ts"
  ],
  "Tout sélectionner": [
@@ -17613,10 +17636,10 @@
   "src/data/collections/catalog.ts"
  ],
  "Télécharge un film ou un épisode depuis sa fiche : le fichier est enregistré sur cet appareil.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Télécharge un film ou un épisode depuis sa fiche pour le regarder sans connexion.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Téléchargement": [
   "src/player/offlinePlay.ts",
@@ -17633,7 +17656,7 @@
   "src/ui/deviceSave.ts"
  ],
  "Téléchargement en cours": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Téléchargement impossible pour le moment. Réessaie plus tard.": [
   "src/data/appUpdate.ts"
@@ -17649,24 +17672,24 @@
  ],
  "Téléchargements": [
   "src/ui/downloadBtn.js",
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/featureCatalog.ts"
  ],
  "Téléchargements hors ligne de cet appareil.": [
   "src/ui/settings-downloads.ts"
  ],
  "Téléchargements indisponibles": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Téléchargements indisponibles sur cet appareil.": [
   "src/ui/downloadBtn.js"
  ],
  "Téléchargements supprimés": [
-  "src/ui/downloads.js",
+  "src/ui/downloads.ts",
   "src/ui/settings-downloads.ts"
  ],
  "Téléchargements · Laststream": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Téléchargement…": [
   "src/downloads/viewModel.ts",
@@ -17819,7 +17842,7 @@
   "src/ui/shareDialog.js"
  ],
  "Un fichier vidéo, lisible avec ton lecteur habituel": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Un film mis en pause dans une autre app reprend au bon endroit ici.": [
   "src/ui/syncTrakt.ts"
@@ -18023,7 +18046,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Utiliser le dossier du navigateur": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "Utiliser mon nom d’utilisateur et mon mot de passe": [
   "src/ui/auth-ui.ts"
@@ -18102,6 +18125,7 @@
  "Valider": [
   "src/remote/phoneView.ts",
   "src/ui/auth-ui.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/tvInputPanel.ts"
  ],
  "Valider mon billet": [
@@ -18271,6 +18295,7 @@
  ],
  "Voir la fiche": [
   "src/ui/ctxmenu.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/pickSwipe.js",
   "src/ui/settings-appearance.ts",
   "src/ui/shows.js"
@@ -18683,7 +18708,7 @@
   "src/ui/dates.ts"
  ],
  "aujourd’hui à {time}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "auteur inconnu": [
   "src/ui/admin/community.ts"
@@ -18827,7 +18852,7 @@
   "src/ui/retro.js"
  ],
  "de cet appareil.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "de l’auteur": [
   "src/ui/admin/community.ts"
@@ -19049,7 +19074,7 @@
   "src/ui/retro.js"
  ],
  "hier à {time}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "hors langue du salon": [
   "src/player/sessionFailover.ts"
@@ -19233,6 +19258,9 @@
  ],
  "mai": [
   "src/ui/retro.js"
+ ],
+ "maintenu": [
+  "src/ui/keyLegend.ts"
  ],
  "mars": [
   "src/ui/retro.js"
@@ -19563,13 +19591,13 @@
   "src/ui/forum.js"
  ],
  "titre sera effacé": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "titres en bibliothèque": [
   "src/ui/admin/account-drawer.ts"
  ],
  "titres seront effacés": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "ton ami": [
   "src/ui/referral-join.ts"
@@ -19746,7 +19774,7 @@
   "src/ui/model-combobox.ts"
  ],
  "{day} à {time}": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "{done} téléchargé": [
   "src/ui/downloadBtn.js"
@@ -19779,7 +19807,7 @@
   "src/ui/invites.js"
  ],
  "{free} libres sur le disque": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "{full} est maintenant ton ami.": [
   "src/ui/socialSidebar.js"
@@ -19893,7 +19921,7 @@
   "src/ui/hidden.ts"
  ],
  "{length} téléchargements ont échoué.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "{lib} titre(s)": [
   "src/ui/settingsPanels.ts"
@@ -20469,7 +20497,7 @@
   "src/data/sources.ts"
  ],
  "{v} Les fichiers déjà reçus sont conservés.": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.ts"
  ],
  "{v} Mo": [
   "src/data/sources.ts",
@@ -20881,6 +20909,7 @@
  ],
  "Écrire": [
   "src/ui/forum.js",
+  "src/ui/keyLegend.ts",
   "src/ui/socialSidebar.js"
  ],
  "Écrire au salon…": [

@@ -58,7 +58,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  const { teardownDownloads } = await import('../src/ui/downloads.js');
+  const { teardownDownloads } = await import('../src/ui/downloads');
   teardownDownloads();
   document.querySelectorAll('.dl-layer').forEach((l) => l.remove());
   vi.useRealTimers();
@@ -574,7 +574,7 @@ describe('pastille ronde d’un épisode', () => {
 
 describe('écran #/downloads', () => {
   const open = async () => {
-    const { showDownloads } = await import('../src/ui/downloads.js');
+    const { showDownloads } = await import('../src/ui/downloads');
     await showDownloads();
     await flush();
   };
@@ -677,7 +677,7 @@ describe('écran #/downloads', () => {
   it('teardownDownloads libère l’abonnement et les écouteurs réseau', async () => {
     h.s.items = [item('movie:1', 'running')];
     await open();
-    const { teardownDownloads } = await import('../src/ui/downloads.js');
+    const { teardownDownloads } = await import('../src/ui/downloads');
     teardownDownloads();
     expect(h.s.unsub).toHaveBeenCalled();
     const html = detail().innerHTML;
@@ -778,7 +778,7 @@ describe('retour immédiat au clic (ODY-238)', () => {
 
 describe('écran #/downloads façon Steam (LAST-1697)', () => {
   const open = async () => {
-    const { showDownloads } = await import('../src/ui/downloads.js');
+    const { showDownloads } = await import('../src/ui/downloads');
     await showDownloads();
     await flush();
   };
