@@ -4,7 +4,8 @@ import { dayDiff, todayStr } from './dates';
 import { completeVideos, includeVideoLanguages, pickTrailers, trailerLang } from '../data/trailers';
 import { isTrailerFailed } from '../data/trailerHealth';
 import { api, tmdb } from '../data/lt';
-import { getRegion } from '../data/prefs';
+import { getOriginalTitles, getRegion } from '../data/prefs';
+import { displayTitle, IMAGE_LANGS, logoRank } from '../data/titles';
 import { EMPTY_DETAIL, GENRE_FR, IMG } from './constants';
 import { fetchProviders } from './providers';
 import { state } from './state.js';
@@ -24,7 +25,7 @@ export function toItem(raw: Json, forcedType?: string) {
     key: type + ':' + raw.id,
     id: raw.id,
     type,
-    name: raw.title || raw.name || raw.original_title || raw.original_name || tr('Sans titre'),
+    name: displayTitle(raw, getOriginalTitles()) || tr('Sans titre'),
     poster: IMG('w342', raw.poster_path),
     posterPath: raw.poster_path || '',
     backdropPath: raw.backdrop_path || '',
@@ -52,9 +53,11 @@ export function listOf(json: Json, forcedType?: string) {
   return json.results.filter((r: Json) => r.media_type !== 'person').map((r: Json) => toItem(r, forcedType));
 }
 
-export function pickLogo(logos: readonly TmdbLogo[] | null | undefined, size?: string) {
+/** Logo du titre : langue d'origine d'abord quand les titres originaux sont choisis (`origLang`), sinon français. */
+export function pickLogo(logos: readonly TmdbLogo[] | null | undefined, size?: string, origLang?: string) {
   if (!logos || !logos.length) return '';
-  const rank = (l: TmdbLogo) => (l.iso_639_1 === 'fr' ? 0 : l.iso_639_1 === 'en' ? 1 : l.iso_639_1 == null ? 2 : 3);
+  const original = getOriginalTitles();
+  const rank = (l: TmdbLogo) => logoRank(l.iso_639_1, origLang, original);
   const png = logos.filter((l) => !/\.svg$/i.test(l.file_path));
   const pool = (png.length ? png : logos).slice().sort((a, b) => rank(a) - rank(b) || (b.vote_average || 0) - (a.vote_average || 0));
   return IMG(size || 'w500', pool[0]!.file_path);
@@ -141,7 +144,7 @@ const withRatings = (item: ItemRef, d: Json) => ratingsOf(item, d.imdbId).then((
 /** `ratings` : appelle aussi MDBList ; sinon `ratings` reste vide. */
 export async function fetchDetail(item: ItemRef, { ratings = false } = {}) {
   const append = item.type === 'tv' ? 'videos,images,external_ids,content_ratings' : 'videos,images,external_ids,release_dates,watch/providers';
-  const raw = await tmdb(item.type + '/' + item.id, { append_to_response: append, include_image_language: 'fr,en,null', include_video_language: videoLanguages() });
+  const raw = await tmdb(item.type + '/' + item.id, { append_to_response: append, include_image_language: IMAGE_LANGS, include_video_language: videoLanguages() });
   let overview = raw.overview || '';
   if (!overview) {
     try {
@@ -158,10 +161,10 @@ export async function fetchDetail(item: ItemRef, { ratings = false } = {}) {
   return {
     providers,
     seasons: raw.number_of_seasons || 0,
-    name: raw.title || raw.name || item.name,
+    name: displayTitle(raw, getOriginalTitles()) || item.name,
     overview,
     tagline: raw.tagline || '',
-    logo: pickLogo(raw.images && raw.images.logos, 'w500'),
+    logo: pickLogo(raw.images && raw.images.logos, 'w500', raw.original_language),
     ...trailerFields(await videosOf(raw, item.type, item.id)),
     genres: (raw.genres || []).map((g: Json) => g.name),
     minutes: runtime,
