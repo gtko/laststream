@@ -173,8 +173,16 @@ export function tracksHtml(d: TracksPanel): string {
 
 // ---------- Épisodes ----------
 
+/** Mode TV (télécommande) : lu sur la page, comme ailleurs dans le lecteur (le lecteur n'importe pas ui/device). */
+const tvDoc = (): boolean => typeof document !== 'undefined' && document.documentElement.dataset.device === 'tv';
+
+/** Saisons en pastilles (mode TV) : une liste déroulante native est inutilisable à la télécommande. */
+const seasonPills = (d: EpisodesPanel): string => d.seasons.length < 2 ? '' :
+  '<div class="lp-eps-seasons" role="group" aria-label="' + t('Saison') + '">' + d.seasons.map((s) => chip('season', { season: s.season }, t('Saison {season}', { season: s.season }), s.season === d.season)).join('') + '</div>';
+
 export function episodesHtml(d: EpisodesPanel): string {
   const cur = d.current;
+  const tv = tvDoc();
   const fmtDate = (iso: string): string => { try { return new Date(iso + 'T12:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return iso; } };
   const fmtShort = (iso: string): string => { try { return new Date(iso + 'T12:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' }); } catch (_) { return iso; } };
   const today = localDay(new Date());
@@ -201,12 +209,12 @@ export function episodesHtml(d: EpisodesPanel): string {
       (ep.progress > 0 && !ep.watched ? '<span class="lp-ep-prog"><i style="width:' + Math.round(ep.progress * 100) + '%"></i></span>' : '') + '</span>';
     // Bouton « vu » : frère (et non enfant) du bouton de lecture, pour ne pas imbriquer des boutons.
     const seenLabel = ep.watched ? t('Marquer comme non vu') : t('Marquer comme vu');
-    const seen = ep.aired || ep.watched ? '<button type="button" class="lp-ep-seen' + (ep.watched ? ' is-on' : '') + '" data-act="ep-seen" data-season="' + d.season + '" data-episode="' + ep.episode + '" data-seen="' + (ep.watched ? '0' : '1') + '" title="' + seenLabel + '" aria-label="' + seenLabel + '">' + LI.check + '</button>' : '';
+    const seen = !tv && (ep.aired || ep.watched) ? '<button type="button" class="lp-ep-seen' + (ep.watched ? ' is-on' : '') + '" data-act="ep-seen" data-season="' + d.season + '" data-episode="' + ep.episode + '" data-seen="' + (ep.watched ? '0' : '1') + '" title="' + seenLabel + '" aria-label="' + seenLabel + '">' + LI.check + '</button>' : '';
     const folded = !!ep.overview && isEpFolded(d.season, ep.episode);
     // Zéro spoiler (LAST-1735) : ni vu ni entamé, synopsis et vignette floutés tant que « Plus » ne les déplie pas.
     const spoil = !!ep.overview && !on && !ep.watched && !(ep.progress > 0) && getHideSpoilers();
-    const more = ep.overview ? '<button type="button" class="lp-ep-more" data-season="' + d.season + '" data-episode="' + ep.episode + '" aria-expanded="' + (folded ? 'true' : 'false') + '" aria-label="' + t('Afficher le synopsis complet') + '" title="' + t('Plus') + '">' + LI.mini + '</button>' : '';
-    return '<div class="lp-ep-row' + (on ? ' is-on' : '') + (open ? '' : ' is-soon') + (ep.overview ? ' has-more' : '') + (folded ? ' is-open' : '') + (spoil ? ' is-spoil' : '') + '" data-ep="' + ep.episode + '">' +
+    const more = ep.overview && !tv ? '<button type="button" class="lp-ep-more" data-season="' + d.season + '" data-episode="' + ep.episode + '" aria-expanded="' + (folded ? 'true' : 'false') + '" aria-label="' + t('Afficher le synopsis complet') + '" title="' + t('Plus') + '">' + LI.mini + '</button>' : '';
+    return '<div class="lp-ep-row' + (on ? ' is-on' : '') + (open ? '' : ' is-soon') + (ep.overview && !tv ? ' has-more' : '') + (folded ? ' is-open' : '') + (spoil ? ' is-spoil' : '') + '" data-ep="' + ep.episode + '">' +
       '<button type="button" class="lp-ep" role="menuitem" data-act="episode" data-season="' + d.season + '" data-episode="' + ep.episode + '"' + (open ? '' : ' disabled') + '>' + still +
         '<span class="lp-ep-text"><span class="lp-ep-name"><b>É' + ep.episode + '</b> · ' + (ep.part ? '<span class="lp-ep-part">' + esc(partLabel(ep.part)) + '</span> · ' : '') + (ep.filler ? '<span class="lp-ep-part lp-ep-filler">' + (ep.filler === 'recap' ? t('Récap') : t('Filler')) + '</span> · ' : '') + esc((ep.part ? ep.part.title : ep.name) || t('Épisode {episode}', { episode: ep.episode })) + '</span>' +
         '<span class="lp-ep-meta">' + esc(meta) + '</span>' + (ep.overview ? '<span class="lp-ep-syn">' + esc(ep.overview) + '</span>' : '') + '</span></button>' +
@@ -215,6 +223,16 @@ export function episodesHtml(d: EpisodesPanel): string {
   }).join('') + (!d.loading && !d.episodes.length && d.error ? '<p class="lp-empty">' + t('Impossible de charger les épisodes. Change de saison ou rouvre le panneau pour réessayer.') + '</p>' : '') + (!d.loading && !d.episodes.length && !d.error ? '<p class="lp-empty">' + t('Aucun épisode{v}.', { v: (d.query ? ' ' + t('ne correspond à « {query} »', { query: esc(d.query) }) : '') }) + '</p>' : '');
   const seasons = d.seasons.map((s) => s.season);
   const i = seasons.indexOf(d.season);
+  // Mode TV : rien que des cibles « OK » alignées (pastilles de saison, Prochain non vu, épisodes), ni liste déroulante,
+  // ni recherche au clavier, ni petits boutons par épisode, ni pied de panneau.
+  if (tv) {
+    return head(t('Épisodes')) +
+      '<div class="lp-eps-head">' + (d.logo ? '<img class="lp-eps-logo" src="' + esc(d.logo) + '" alt="' + esc(d.title) + '">' : '<p class="lp-eps-title">' + esc(d.title) + '</p>') +
+        '<div class="lp-eps-bar">' + chip('ep-next-unseen', {}, t('Prochain non vu')) +
+        '<span class="lp-eps-sum">' + t('Saison {season} · {total} épisode{v} · {watchedCount} vu', { season: d.season, total: d.total, v: (d.total > 1 ? 's' : ''), watchedCount: d.watchedCount }) + (d.watchedCount > 1 ? 's' : '') + '</span></div>' +
+        seasonPills(d) + '</div>' +
+      '<div class="lp-list lp-eps" role="menu">' + rows + '</div>';
+  }
   return head(t('Épisodes')) +
     '<div class="lp-eps-head">' + (d.logo ? '<img class="lp-eps-logo" src="' + esc(d.logo) + '" alt="' + esc(d.title) + '">' : '<p class="lp-eps-title">' + esc(d.title) + '</p>') +
       '<div class="lp-eps-bar">' +
