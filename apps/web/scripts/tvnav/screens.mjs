@@ -36,11 +36,11 @@ const ytVideos = Array.from({ length: 14 }, (_, i) => ({ platform: 'yt', id: ('v
  * Avant le chargement de la page : chaînes suivies du profil de démo, posées dans le stockage en mémoire que le mode démo
  * substitue à localStorage (src/demoBoot.ts) dès qu'il est créé.
  */
-const seedChannels = (list) => {
+const seedStorage = (entries) => {
   const define = Object.defineProperty;
   Object.defineProperty = function seed(o, k, d) {
     const r = define.call(this, o, k, d);
-    if (o === globalThis && k === 'localStorage' && d && d.value) d.value.setItem('laststream.channels.demo-alex', JSON.stringify(list));
+    if (o === globalThis && k === 'localStorage' && d && d.value) for (const [key, v] of Object.entries(entries)) d.value.setItem(key, JSON.stringify(v));
     return r;
   };
 };
@@ -53,6 +53,11 @@ export const tvScreens = {
     if (/\/lt\/channels\/upcoming$/.test(p)) return json(route, { items: [] });
     if (p === '/user/me') return json(route, { account: { id: 'a1', username: 'gregoire', role: 'owner' }, lockedProfileId: null });
     if (p === '/user/profiles') return json(route, { profiles });
+    if (/\/lt\/tmdb\/person\/\d+$/.test(p)) {
+      const credit = (i, type) => ({ id: 1000 + i, media_type: type, title: 'Film ' + i, name: 'Série ' + i, character: 'Rôle ' + i, poster_path: '/p' + i + '.jpg', release_date: '201' + (i % 10) + '-05-01', first_air_date: '201' + (i % 10) + '-05-01', popularity: 50 - i, vote_average: 7, vote_count: 900 });
+      return json(route, { id: Number(p.split('/').at(-1)), name: 'Jason Momoa', known_for_department: 'Acting', birthday: '1979-08-01', place_of_birth: 'Honolulu, Hawaii, USA', biography: 'Acteur né à Honolulu.', profile_path: '/momoa.jpg',
+        combined_credits: { cast: Array.from({ length: 12 }, (_, i) => credit(i, i % 3 ? 'movie' : 'tv')), crew: [] }, images: { profiles: [] }, external_ids: {}, tagged_images: { results: [] } });
+    }
     if (/\/lt\/tmdb\/tv\/\d+\/season\/\d+$/.test(p)) {
       const n = Number(p.split('/').at(-1));
       const episodes = [1, 2, 3, 4, 5, 6].map((e) => ({ episode_number: e, season_number: n, name: 'Épisode ' + e, overview: 'Résumé de l’épisode ' + e, air_date: e > 4 ? day(20 + e * 7) : '2024-01-0' + e, runtime: 48, still_path: '/s' + e + '.jpg' }));
@@ -72,6 +77,9 @@ export const tvScreens = {
   list: [
     { id: 'accueil', hash: '#/', ready: '.row-title', rows: ['#reprendre .row [tabindex], #reprendre .row button, #reprendre .row a', '#semaine .wk-card'] },
     { id: 'fiche-film', hash: '#/movie/1001', ready: '#detail h1' },
+    // Film marqué vu (menu « … ») : « Ta note » en étoiles (curseur ← →) ; haut / bas doivent en sortir.
+    { id: 'fiche-note', hash: '#/movie/1001', ready: '#detail [data-fiche-more]', clicks: ['#detail [data-fiche-more]', '[data-ctx="seen"]', '.rate-pop [data-rate-close]'], readyAfter: '#detail [data-stars][role="slider"]', through: ['#detail [data-stars][role="slider"]'] },
+    { id: 'personne', hash: '#/person/117642', ready: '.pp-follow [data-follow]', through: ['.pp-follow [data-follow]'] },
     { id: 'fiche-serie', hash: '#/tv/2001', ready: '#detail h1', rows: ['#f-eplist .ep-main'] },
     { id: 'films', hash: '#/films', ready: '#detail .row-title' },
     { id: 'series', hash: '#/series', ready: '#detail .row-title' },
@@ -80,7 +88,7 @@ export const tvScreens = {
     // Guide TV : catégories à gauche, grille des programmes (chaînes TNT factices du réseau des tests visuels).
     { id: 'tv-guide', hash: '#/tv-live', ready: '.epg-row .epg-cell', rows: ['#epg-rows .epg-row:first-child :is(.epg-ch, .epg-cell)'] },
     { id: 'streaming', hash: '#/streaming', ready: '#detail h1' },
-    { id: 'streaming-chaines', hash: '#/streaming', ready: '.st-avas', init: [seedChannels, followed], rows: ['.st-avas .st-ava-b', '.st-row:has(#st-new-h) .ch-thumb'] },
+    { id: 'streaming-chaines', hash: '#/streaming', ready: '.st-avas', init: [seedStorage, { 'laststream.channels.demo-alex': followed }], rows: ['.st-avas .st-ava-b', '.st-row:has(#st-new-h) .ch-thumb'] },
     { id: 'ma-liste', hash: '#/library', ready: '#detail h1' },
     { id: 'accueil-modifier', hash: '#/accueil/modifier', ready: '#he-list .he-row' },
     { id: 'recherche', hash: '#/search', ready: '#detail' },

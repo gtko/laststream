@@ -21,7 +21,9 @@ const isTv = (): boolean => document.documentElement.dataset.device === 'tv';
 /** Champ où les flèches servent au texte ou au choix (gauche / droite dans un champ, toutes dans une liste). */
 function keepsArrows(t: EventTarget | null, dir: Dir): boolean {
   if (!(t instanceof Element)) return false;
-  if (t.matches('select, textarea, [contenteditable="true"], [role="slider"], input[type="range"]')) return true;
+  if (t.matches('select, textarea, [contenteditable="true"]')) return true;
+  // Curseur horizontal (note en étoiles, volume) : ← → règlent la valeur, haut / bas en sortent.
+  if (t.matches('[role="slider"]:not([aria-orientation="vertical"]), input[type="range"]')) return dir === 'left' || dir === 'right';
   if (!(t instanceof HTMLInputElement) || (dir !== 'left' && dir !== 'right')) return false;
   // Champ de texte : ← → déplacent le curseur, sauf au bord du texte, où ils passent au voisin (case de code PIN, champ
   // vide, fin du nom) — sinon la télécommande restait coincée dans le champ.
@@ -138,8 +140,6 @@ export function startTvNav(rail = true): void {
   if (rail && !railOn) {
     railOn = true;
     mountTvRail();
-    // Champs de texte : clavier du téléphone (panneau « Saisir », saisie directe si un téléphone est déjà connecté).
-    void import('./tvInput').then((m) => m.startTvInput(), () => {});
   }
   if (started) return;
   started = true;
@@ -148,6 +148,9 @@ export function startTvNav(rail = true): void {
   window.addEventListener('keydown', onTvArrow);
   document.addEventListener('focusin', onFocusIn);
   startTvHold();
+  // Champs de texte, sur tous les écrans (éditeur de profil compris) : clavier du téléphone (panneau « Saisir », saisie
+  // directe si un téléphone est déjà connecté). Rien sur l'écran de connexion, sans compte à appairer.
+  void import('./tvInput').then((m) => m.startTvInput(), () => {});
   // Titre focalisé par la première vue avant le chargement de ce module : même traitement qu'au focusin.
   const a = document.activeElement;
   if (isTv() && a instanceof HTMLElement && isTitle(a)) leaveTitle(a);

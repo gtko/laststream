@@ -24,7 +24,7 @@ import { parseAddonHash, resolveAddonSlug } from './addonRoutes';
 import { showService, showServices } from './services';
 import { state } from './state.js';
 import { showShow, showShowsPage, renderTvRows } from './shows.js';
-import { renderLive, showTvLive } from './tv.js';
+import { renderLive, showTvLive } from './tv';
 import { t as tr } from '../i18n';
 import { motionHooks } from './motionHooks';
 import type { Json } from '../data/lt';

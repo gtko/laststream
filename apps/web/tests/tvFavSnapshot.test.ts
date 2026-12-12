@@ -5,7 +5,7 @@ import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { favStorageKey, isPlayableSnapshot } from '../src/data/tvChannelList';
 
-type TvModule = typeof import('../src/ui/tv.js');
+type TvModule = typeof import('../src/ui/tv');
 let tvMod: TvModule;
 
 const live = (id: string, name: string) => ({
@@ -21,7 +21,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   // player.js d'abord : tv.js importe (par shows.js) player.js ; dans l'autre sens, playerEl n'est pas encore défini.
   await import('../src/ui/player.js');
-  tvMod = await import('../src/ui/tv.js');
+  tvMod = await import('../src/ui/tv');
 });
 
 describe('isPlayableSnapshot', () => {

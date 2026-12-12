@@ -10,7 +10,7 @@ vi.mock('../src/data/lt', async (importOriginal) => ({
 }));
 
 type PlayerMod = typeof import('../src/ui/player.js');
-type TvMod = typeof import('../src/ui/tv.js');
+type TvMod = typeof import('../src/ui/tv');
 let player: PlayerMod;
 let tvMod: TvMod;
 
@@ -57,7 +57,7 @@ beforeAll(async () => {
   }
   // player.js d'abord : tv.js importe (par shows.js) player.js ; dans l'autre sens, playerEl n'est pas encore défini.
   player = await import('../src/ui/player.js');
-  tvMod = await import('../src/ui/tv.js');
+  tvMod = await import('../src/ui/tv');
   stubVideo();
 });
 
