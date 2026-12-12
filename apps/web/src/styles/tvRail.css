@@ -16,16 +16,17 @@
 .tv-rail.is-open .tvr-brand .wordmark { opacity: 1; }
 
 .tvr-list, .tvr-foot { display: flex; flex-direction: column; gap: max(6px, 0.6vh); }
-.tvr-list { flex: 1 1 auto; min-height: 0; }
+.tvr-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.tvr-list::-webkit-scrollbar { display: none; }
 .tvr-foot { flex: none; padding-top: 1vh; border-top: 1px solid var(--line); }
 
 .tvr-i {
-  position: relative; display: flex; align-items: center; gap: 16px; height: min(52px, 6.2vh); padding: 0 0 0 0; border: 0; border-radius: 14px;
+  position: relative; display: flex; align-items: center; gap: 16px; height: min(52px, 5vh); padding: 0; border: 0; border-radius: 14px;
   background: none; color: rgba(var(--text-rgb), 0.62); text-decoration: none; font: 600 min(19px, 3.4vh) var(--ff-body); text-align: start;
   white-space: nowrap; cursor: pointer; flex: none;
 }
 .tvr-ico { position: relative; flex: none; width: 52px; height: 100%; display: grid; place-items: center; }
-.tvr-ico svg { width: min(26px, 4vh); height: min(26px, 4vh); }
+.tvr-ico svg { width: min(26px, 3.6vh); height: min(26px, 3.6vh); }
 .tvr-l { opacity: 0; transition: opacity 0.18s ease; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tv-rail.is-open .tvr-l { opacity: 1; }
 .tvr-x { margin-inline: auto 14px; font-size: min(14px, 2.6vh); font-weight: 700; opacity: 0; transition: opacity 0.18s ease; }
@@ -50,24 +51,33 @@ button.tvr-me { cursor: pointer; }
 .tvr-sub { font-size: min(14px, 2.6vh); font-weight: 500; color: var(--dim); }
 .tvr-i:focus .tvr-who, .tvr-i:focus .tvr-sub { color: var(--bg); }
 
-/* La page laisse la place au rail ; le rail d'amis de droite disparaît (la rangée « Avec tes amis » et Ensemble le remplacent). */
+/* La page laisse la place au rail ; en TV le rail d'amis de droite disparaît (la rangée « Avec tes amis » et Ensemble le remplacent), au bureau il reste. */
 .has-tv-rail #app, .has-tv-rail #detail { padding-inline-start: var(--tv-rail-w); box-sizing: border-box; }
 :root[data-device="tv"].has-tv-rail .friend-rail, :root[data-device="tv"].has-tv-rail .friend-strip { display: none; }
 :root[data-device="tv"].has-tv-rail .page-a.has-rail { padding-inline-end: 0; }
 .has-tv-rail .topbar, .has-tv-rail .f-top { left: var(--tv-rail-w); }
 .has-tv-rail .topbar > .brand, .has-tv-rail .topbar > .nav, .has-tv-rail .f-top .f-home { display: none; }
 
-/* TV : plus de barre du haut du tout (hors champ de recherche) ; la fiche n'a ni retour ni logo (touche Retour). */
-:root[data-device="tv"].has-tv-rail .topbar:not(.search-topbar) { display: none; }
-:root[data-device="tv"].has-tv-rail .search-topbar .nav-tonight, :root[data-device="tv"].has-tv-rail .search-topbar .icon-btn,
-:root[data-device="tv"].has-tv-rail .search-topbar .nav-drop-profile { display: none; }
+/* Bureau et TV, même écran : plus de barre du haut (hors champ de recherche). « Ce soir ? », la recherche, les téléchargements,
+ * Ensemble et le menu du profil sont dans le rail. */
+.has-tv-rail .topbar:not(.search-topbar) { display: none; }
+.has-tv-rail .search-topbar .nav-tonight, .has-tv-rail .search-topbar .icon-btn, .has-tv-rail .search-topbar .nav-drop-profile { display: none; }
+/* TV seulement : la fiche n'a ni retour ni partage (touche Retour) ; à la souris ils restent. */
 :root[data-device="tv"].has-tv-rail .f-top-l, :root[data-device="tv"].has-tv-rail .f-top-r { display: none; }
 
-/* Bureau : rail plus étroit, ouvert au survol par-dessus la page ; la barre du haut garde ses actions à droite. */
+/* Entrées masquées (liste pendant le menu du profil, et inversement) ; pastille des téléchargements en cours. */
+.tv-rail [hidden] { display: none; }
+.tvr-badge.dl-badge { position: absolute; top: 4%; right: 4px; }
+/* Menu du profil : il remplace la liste, l'avatar en tête sert de retour. */
+.tvr-pmenu { display: flex; flex-direction: column; gap: max(6px, 0.6vh); flex: 1 1 auto; min-height: 0; }
+.tvr-plist { display: flex; flex-direction: column; gap: max(6px, 0.6vh); padding-top: 1vh; border-top: 1px solid var(--line); }
+.tvr-pback { height: min(60px, 7vh); }
+
+/* Bureau : rail plus étroit, ouvert au survol par-dessus la page. */
 :root:not([data-device="tv"]) { --tv-rail-w: 76px; --tv-rail-open: 260px; }
 :root:not([data-device="tv"]) .tv-rail { padding-inline: 12px; }
 :root:not([data-device="tv"]) .tv-rail.is-hover { box-shadow: 24px 0 60px rgba(var(--shade-rgb), 0.5); }
-:root:not([data-device="tv"]) .tvr-i { height: 44px; font-size: 15px; }
+:root:not([data-device="tv"]) .tvr-i { height: min(44px, 5vh); font-size: 15px; }
 :root:not([data-device="tv"]) .tvr-ico svg { width: 22px; height: 22px; }
 :root:not([data-device="tv"]) .tvr-i:hover { background: var(--surface-2); color: var(--text-hi); }
 :root:not([data-device="tv"]) .tvr-i:focus:not(:focus-visible) { background: none; color: inherit; }

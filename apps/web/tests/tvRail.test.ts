@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({ kid: false, subs: new Set<(s: any) => void>(), st: { friends: [] as any[], household: [] as any[] } }));
 
 vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => false }));
+vi.mock('../src/ui/downloadBtn.js', () => ({ downloadsAllowed: () => true, avail: () => ({ ok: true }), badgeHTML: (cls: string) => '<span class="dl-badge ' + cls + '" data-dl-badge hidden>0</span>' }));
 vi.mock('../src/data/auth', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   isKidProfile: () => h.kid,
@@ -45,6 +46,18 @@ describe('contenu du rail', () => {
     expect(friends.href).toBe('#/friends');
     expect(friends.attrs).toContain('data-soc-open');
     expect(currentEntry('#/friends')).toBe('friends');
+    expect(ids({ social: false, streaming: false, canSwitch: false, downloads: true })).toContain('downloads');
+  });
+
+  it('menu du profil : actions selon le compte', () => {
+    const box = document.createElement('div');
+    box.innerHTML = railHTML({ social: false, streaming: false, canSwitch: true, server: true, owner: true, feedback: true }, '', 0);
+    const ids = Array.from(box.querySelectorAll<HTMLElement>('.tvr-plist .tvr-i')).map((el) => el.dataset.tvr);
+    expect(ids).toEqual(['switch', 'stats', 'features', 'admin', 'feedback', 'logout']);
+    box.innerHTML = railHTML({ social: false, streaming: false, canSwitch: false }, '', 0);
+    expect(Array.from(box.querySelectorAll<HTMLElement>('.tvr-plist .tvr-i')).map((el) => el.dataset.tvr)).toEqual(['stats', 'features']);
+    expect(currentEntry('#/stats')).toBe('profile');
+    expect(currentEntry('#/downloads')).toBe('downloads');
   });
 
   it('page marquée d’après l’adresse', () => {
@@ -68,7 +81,8 @@ describe('contenu du rail', () => {
     box.innerHTML = html;
     expect(box.querySelector('[data-tvr="films"]')!.getAttribute('aria-current')).toBe('page');
     expect(box.querySelector('[data-tvr="ensemble"] .tvr-online')!.textContent).toContain('3');
-    expect(box.querySelector('[data-tvr="profile"][data-nav-switch]')).not.toBeNull();
+    expect(box.querySelector('[data-tvr="profile"][data-tvr-profile]')).not.toBeNull();
+    expect(box.querySelector('.tvr-pmenu[hidden] [data-nav-switch]')).not.toBeNull();
     const local = document.createElement('div');
     local.innerHTML = railHTML({ social: false, streaming: false, canSwitch: false }, '', 0);
     expect(local.querySelector('[data-nav-switch]')).toBeNull();
@@ -149,6 +163,24 @@ describe('à la télécommande', () => {
     expect(r.classList.contains('is-open')).toBe(false);
   });
 
+  it('OK sur l’avatar : menu du profil à la place de la liste ; Retour revient à l’avatar', () => {
+    page();
+    const r = mounted();
+    openTvRail();
+    const me = r.querySelector<HTMLElement>('[data-tvr-profile]')!;
+    me.focus();
+    me.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(r.classList.contains('is-profile')).toBe(true);
+    expect(me.getAttribute('aria-expanded')).toBe('true');
+    expect((document.activeElement as HTMLElement).dataset.tvr).toBe('switch');
+    key(document.activeElement!, 'ArrowDown');
+    expect((document.activeElement as HTMLElement).dataset.tvr).toBe('stats');
+    key(document.activeElement!, 'Escape');
+    expect(r.classList.contains('is-profile')).toBe(false);
+    expect(document.activeElement).toBe(me);
+    expect(r.classList.contains('is-open')).toBe(true);
+  });
+
   it('amis en ligne en direct dans Ensemble', () => {
     page();
     mounted();
@@ -205,6 +237,22 @@ describe('sur bureau, à la souris', () => {
     (r.querySelector('[data-tvr="films"]') as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     expect(r.classList.contains('is-open')).toBe(false);
     expect(r.classList.contains('is-hover')).toBe(false);
+  });
+
+  it('clic sur l’avatar : menu du profil, refermé en quittant le rail', () => {
+    globalThis.matchMedia = mq(true);
+    mountTvRail();
+    const r = document.getElementById('tv-rail')!;
+    r.dispatchEvent(new MouseEvent('mouseenter'));
+    (r.querySelector('[data-tvr-profile]') as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    expect(r.classList.contains('is-profile')).toBe(true);
+    expect(r.querySelector('.tvr-list')!.hasAttribute('hidden')).toBe(true);
+    (r.querySelector('[data-tvr-back]') as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    expect(r.classList.contains('is-profile')).toBe(false);
+    (r.querySelector('[data-tvr-profile]') as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    r.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(r.classList.contains('is-profile')).toBe(false);
+    expect(r.classList.contains('is-open')).toBe(false);
   });
 
   it('écran étroit : pas de rail (barre du haut et barre du bas)', () => {
