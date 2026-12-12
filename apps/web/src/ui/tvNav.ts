@@ -140,8 +140,6 @@ export function startTvNav(rail = true): void {
   if (rail && !railOn) {
     railOn = true;
     mountTvRail();
-    // Champs de texte : clavier du téléphone (panneau « Saisir », saisie directe si un téléphone est déjà connecté).
-    void import('./tvInput').then((m) => m.startTvInput(), () => {});
   }
   if (started) return;
   started = true;
@@ -150,6 +148,9 @@ export function startTvNav(rail = true): void {
   window.addEventListener('keydown', onTvArrow);
   document.addEventListener('focusin', onFocusIn);
   startTvHold();
+  // Champs de texte, sur tous les écrans (éditeur de profil compris) : clavier du téléphone (panneau « Saisir », saisie
+  // directe si un téléphone est déjà connecté). Rien sur l'écran de connexion, sans compte à appairer.
+  void import('./tvInput').then((m) => m.startTvInput(), () => {});
   // Titre focalisé par la première vue avant le chargement de ce module : même traitement qu'au focusin.
   const a = document.activeElement;
   if (isTv() && a instanceof HTMLElement && isTitle(a)) leaveTitle(a);

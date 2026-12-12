@@ -14,11 +14,11 @@ vi.mock('../src/data/lt', () => ({
 }));
 
 import {
-  buildCatalog, freshServiceSources, featuredDayIndex, featuredFolders, folderById, rotatingRows, searchCatalog, spotlightArtVersion, versionArt, discoverFolders, normalizeText,
+  buildCatalog, directorSources, DIRECTORS_CATEGORY, freshServiceSources, featuredDayIndex, featuredFolders, folderById, rotatingRows, searchCatalog, spotlightArtVersion, versionArt, discoverFolders, normalizeText,
 } from '../src/data/collections/catalog';
 import {
   buildDiscoverFolder, buildRequest, catalogRegion, interleave, resetRegionMemo, shiftIso, mapFilters, newCtx, resetListSupport, resolveFolder, resolveUntil, usableSources,
-  folderBackdrop, resetBackdrops, type Folder, type Source,
+  folderBackdrop, resetBackdrops, findPerson, resetPersonMemo, type Folder, type Source,
 } from '../src/data/collections/engine';
 import { hideTitle, resetFiltersCache, setGenreBanned } from '../src/data/homeFilters';
 
@@ -28,7 +28,7 @@ const movie = (id: number, extra: Record<string, unknown> = {}) => ({
   popularity: id, vote_average: 5 + (id % 5), ...extra,
 });
 
-beforeEach(() => { resetRegionMemo(); calls.length = 0; handler = () => ({ results: [] }); resetListSupport(); localStorage.clear(); resetFiltersCache(); });
+beforeEach(() => { resetRegionMemo(); calls.length = 0; handler = () => ({ results: [] }); resetListSupport(); resetPersonMemo(); localStorage.clear(); resetFiltersCache(); });
 
 describe('mapFilters : filtres du catalogue -> paramètres TMDB', () => {
   const all = {
@@ -506,5 +506,59 @@ describe('Services : dernières sorties et pays du catalogue', () => {
     handler = () => { throw new Error('down'); };
     expect(await catalogRegion(starz, 'BE', TODAY)).toBe('BE');
     expect(await catalogRegion({ id: 'x', title: 'X', sources: [{ kind: 'LIST', media: 'movie', id: 1 }] }, 'FR')).toBe('FR');
+  });
+});
+
+describe('Réalisateurs : filmographie complète depuis TMDB', () => {
+  const coppola = (): Folder => ({ id: 'ffc', title: 'Francis Ford Coppola', sources: directorSources('Francis Ford Coppola', [{ kind: 'LIST', media: 'movie', id: 8659074 }]) });
+  const credits = {
+    cast: [movie(900)],
+    crew: [
+      { ...movie(1, { title: 'Le Parrain', vote_count: 20000 }), job: 'Director' },
+      { ...movie(1, { title: 'Le Parrain', vote_count: 20000 }), job: 'Producer' },
+      { ...movie(2, { title: 'Dracula', vote_count: 5000 }), job: 'Director' },
+      { ...movie(3, { title: 'Dementia 13', vote_count: 300 }), job: 'Director' },
+      { ...movie(4, { title: 'American Graffiti', vote_count: 4000 }), job: 'Producer' },
+      { ...movie(5, { title: 'Pas encore sorti', release_date: '2030-01-01' }), job: 'Director' },
+    ],
+  };
+
+  it('le catalogue met la personne en tête et garde les listes en secours', () => {
+    const cat = buildCatalog({ categories: [{ id: DIRECTORS_CATEGORY, title: 'Réalisateurs', folders: [
+      { id: 'a', title: 'Francis Ford Coppola', sources: [{ kind: 'LIST', media: 'movie', id: 8659074 }] },
+      { id: 'b', title: 'Les Wachowski', sources: [{ kind: 'LIST', media: 'movie', id: 8690687 }] },
+    ] }] });
+    const [a, b] = cat.categories[0]?.folders ?? [];
+    expect(a?.sources.map((s) => [s.kind, s.query, !!s.fallback])).toEqual([['PERSON', 'Francis Ford Coppola', false], ['LIST', undefined, true]]);
+    expect(b?.sources[0]?.query).toBe('Lana Wachowski');
+    expect(usableSources(a as Folder).map((s) => s.kind)).toEqual(['PERSON']);
+  });
+
+  it('cherche la personne, garde ses films réalisés (sans doublon ni film produit), les plus connus d’abord', async () => {
+    handler = (path) => {
+      if (path === 'search/person') return { results: [{ id: 77, name: 'Sofia Coppola', known_for_department: 'Directing' }, { id: 1776, name: 'Francis Ford Coppola', known_for_department: 'Directing' }] };
+      if (path === 'person/1776/movie_credits') return credits;
+      throw new Error('inattendu ' + path);
+    };
+    const ctx = newCtx();
+    const r = await resolveFolder(coppola(), 1, ctx, { region: 'FR', today: TODAY });
+    expect(r.items.map((t) => t.title)).toEqual(['Le Parrain', 'Dracula', 'Dementia 13']);
+    expect(r.done).toBe(true);
+    expect(calls.map((c) => c.path)).toEqual(['search/person', 'person/1776/movie_credits']);
+    expect(calls[1]?.params).toEqual({}); // la langue du profil est ajoutée par tmdb() : titres traduits
+  });
+
+  it('personne introuvable : les listes de secours prennent le relais', async () => {
+    handler = (path) => (path === 'search/person' ? { results: [] } : { items: [movie(8)], total_pages: 1 });
+    const r = await resolveFolder(coppola(), 1, newCtx(), { region: 'FR', today: TODAY });
+    expect(r.items.map((t) => t.id)).toEqual([8]);
+    expect(calls.map((c) => c.path)).toEqual(['search/person', 'list/8659074']);
+  });
+
+  it('findPerson préfère le nom identique qui réalise, et mémorise la réponse', async () => {
+    handler = () => ({ results: [{ id: 1, name: 'Bong Joon-ho', known_for_department: 'Acting' }, { id: 21684, name: 'Bong Joon Ho', known_for_department: 'Directing' }] });
+    expect(await findPerson('Bong Joon-ho')).toBe(21684);
+    expect(await findPerson('Bong Joon-ho')).toBe(21684);
+    expect(calls.length).toBe(1);
   });
 });

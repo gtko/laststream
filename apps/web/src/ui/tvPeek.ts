@@ -236,13 +236,19 @@ function startTrailer(d: Json, token: number): void {
   }));
 }
 
+/** Titre de l'aperçu : logo assorti, sinon titre du pays du profil (détail) en texte. */
+function fillTitle(el: HTMLElement, it: Json, d: Json): void {
+  const title = el.querySelector('.tp-title');
+  if (!title) return;
+  const name: string = d.name || it.name;
+  if (d.logo) title.innerHTML = '<img class="tp-logo logo-img" src="' + esc(d.logo) + '" alt="' + esc(name) + '" data-logo="' + esc(name) + '">'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+  else if (d.name) title.textContent = d.name;
+}
+
 /** Complète l'aperçu avec le détail (logo, notes, durée, genres, résumé) puis programme la bande-annonce. */
 export function fillDetail(el: HTMLElement, it: Json, d: Json | null, token: number): void {
   if (token !== pk.token || !d) return;
-  if (d.logo) {
-    const title = el.querySelector('.tp-title');
-    if (title) title.innerHTML = '<img class="tp-logo logo-img" src="' + esc(d.logo) + '" alt="' + esc(it.name) + '" data-logo="' + esc(it.name) + '">'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
-  }
+  fillTitle(el, it, d);
   if (!it.backdrop && d.backdrop) {
     const bg = el.querySelector('.tp-bg');
     if (bg) bg.innerHTML = bgImages(d.backdrop); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()

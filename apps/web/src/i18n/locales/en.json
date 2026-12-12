@@ -3265,6 +3265,7 @@
  "Précisions (facultatif)": "Details (optional)",
  "Chaque lettre s’affiche en direct sur la TV. « Valider » fait comme OK sur l’écran.": "Each letter shows up live on the TV. “Done” works like OK on the screen.",
  "Clavier de la TV": "TV keyboard",
+ "Taper sur mon téléphone": "Type on my phone",
  "Clavier ouvert sur {name}": "Keyboard open on {name}",
  "Impossible de préparer le QR code. Vérifie la connexion.": "Couldn’t prepare the QR code. Check the connection.",
  "La TV te demande": "The TV is asking for",
@@ -6653,7 +6654,6 @@
  "Réplique retrouvée dans cette copie.": "Line found in this copy.",
  "Titre traduit": "Translated title",
  "Titres originaux": "Original titles",
- "« See » plutôt que « Jour noir » : titre et logo d’origine quand ils s’écrivent en alphabet latin. Le titre traduit reste dans les infos de la fiche.": "“See” rather than a translated title: original title and logo when written in the Latin alphabet. The translated title stays in the title’s details.",
  "Activité de tes amis": "Friends activity",
  "Billets": "Tickets",
  "Favori": "Favourite",
@@ -6679,5 +6679,14 @@
  "{n} source\u0005{n} sources": {
   "one": "{n} source",
   "other": "{n} sources"
- }
+ },
+ "Titre et logo en version originale (alphabet latin) au lieu du titre utilisé dans ton pays. Le titre traduit reste dans les infos de la fiche.": "Title and logo in the original version (Latin alphabet) instead of the title used in your country. The translated title stays in the title’s details.",
+ "Le catalogue ne répond pas": "The catalog isn't responding",
+ "Pas de connexion internet": "No internet connection",
+ "Rien n’est disponible hors connexion pour l’instant. Télécharge des films ou ajoute un dossier, un NAS ou un serveur de la maison dans Sources.": "Nothing is available offline yet. Download some films, or add a folder, a NAS or a home server in Sources.",
+ "Seul ce qui se lit sans internet est affiché : tes téléchargements et ta médiathèque de la maison.": "Only what plays without internet is shown: your downloads and your home media library.",
+ "Sur ta médiathèque": "On your media library",
+ "Voir les téléchargements": "See downloads",
+ "Mis en pause à {heure} sur un autre appareil": "Paused at {heure} on another device",
+ "Reprendre là": "Resume there"
 }

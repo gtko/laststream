@@ -3,7 +3,8 @@
  * LICENSE-FOCALE.txt) via le proxy lastAddon (`tmdb()`), fusionne, dédoublonne et applique les filtres de l'accueil.
  *
  * Sources gérées : DISCOVER -> discover/{movie|tv}, COMPANY -> discover avec with_companies, COLLECTION -> collection/{id},
- * LIST -> list/{id}. Les sources Trakt et addon n'existent pas ici (retirées à l'import, ignorées si elles reviennent).
+ * LIST -> list/{id}, PERSON -> person/{id}/movie_credits (filmographie complète d'un cinéaste, titres dans la langue du profil).
+ * Les sources Trakt et addon n'existent pas ici (retirées à l'import, ignorées si elles reviennent).
  *
  * Une « page » de la grille d'un dossier = un lot d'au plus CONCURRENCY sources (page de TMDB `round`), fusionné en
  * alternant les sources pour qu'aucune ne domine. Les lots défilent source par source, puis page TMDB par page TMDB.
@@ -19,7 +20,7 @@ import { t as tr } from '../../i18n';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Media = 'movie' | 'tv';
-type SourceKind = 'DISCOVER' | 'LIST' | 'COLLECTION' | 'COMPANY';
+type SourceKind = 'DISCOVER' | 'LIST' | 'COLLECTION' | 'COMPANY' | 'PERSON';
 export type SortKey = 'default' | 'popularity' | 'rating' | 'recent';
 
 /** Filtres d'une source, avec les noms du catalogue d'origine. */
@@ -52,9 +53,15 @@ export interface Source {
   media: Media;
   name?: string;
   sort?: string;
-  /** Identifiant TMDB : liste, collection ou société. */
+  /** Identifiant TMDB : liste, collection, société ou personne. */
   id?: number;
   filters?: SourceFilters;
+  /** PERSON sans id : nom cherché sur TMDB (search/person). */
+  query?: string;
+  /** PERSON : métier gardé dans l'équipe technique (« Director » par défaut). */
+  job?: string;
+  /** Source de secours : utilisée seulement si la personne du dossier est introuvable. */
+  fallback?: boolean;
 }
 
 export interface Folder {
@@ -158,6 +165,9 @@ export function buildRequest(src: Source, page: number, o: RequestOpts = {}): Tm
     return src.id && page === 1 ? { path: `collection/${src.id}`, params: {}, kind: 'COLLECTION' } : null;
   }
   if (src.kind === 'LIST') return src.id ? { path: `list/${src.id}`, params: { page: String(page) }, kind: 'LIST' } : null;
+  if (src.kind === 'PERSON') {
+    return src.id && page === 1 ? { path: `person/${src.id}/${src.media === 'tv' ? 'tv' : 'movie'}_credits`, params: {}, kind: 'PERSON' } : null;
+  }
   if (src.kind !== 'DISCOVER' && src.kind !== 'COMPANY') return null; // sources Trakt / addon : ignorées
   if (src.kind === 'COMPANY' && !src.id) return null;
   const filters: SourceFilters = src.kind === 'COMPANY' ? { ...src.filters, withCompanies: String(src.id) } : { ...src.filters };
@@ -221,9 +231,51 @@ export const resetListSupport = (): void => { listBroken = false; };
 
 const sourceKey = (folderId: string, i: number) => `${folderId}#${i}`;
 
+// ---- Personnes (filmographies de cinéastes) ----
+
+/** Dossiers dont la personne est introuvable sur TMDB : leurs sources de secours (listes) prennent le relais. */
+const personMissing = new Set<string>();
+const personMemo = new Map<string, Promise<number | null>>();
+export const resetPersonMemo = (): void => { personMemo.clear(); personMissing.clear(); };
+
+const foldName = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * Identifiant TMDB d'une personne d'après son nom : le résultat au nom identique qui réalise, sinon le premier qui réalise,
+ * sinon le premier au nom identique. Mémorisé pour la session ; null si rien ne correspond.
+ */
+export function findPerson(name: string, department = 'Directing'): Promise<number | null> {
+  const key = `${department}|${foldName(name)}`;
+  let p = personMemo.get(key);
+  if (!p) {
+    p = (async () => {
+      const json: any = await tmdb('search/person', { query: name, include_adult: 'false' });
+      const list: any[] = (Array.isArray(json?.results) ? json.results : []).filter((r: any) => r && typeof r.id === 'number');
+      const same = (r: any) => foldName(String(r.name ?? '')) === foldName(name);
+      const dept = (r: any) => r.known_for_department === department;
+      const hit = list.find((r) => same(r) && dept(r)) ?? list.find(dept) ?? list.find(same);
+      return hit ? Number(hit.id) : null;
+    })();
+    personMemo.set(key, p);
+    p.catch(() => { personMemo.delete(key); });
+  }
+  return p;
+}
+
+/** Source PERSON avec son identifiant (cherché par nom au besoin) ; null, et dossier marqué, si la personne est introuvable. */
+async function personSource(s: Source, folderId: string): Promise<Source | null> {
+  if (s.id || !s.query) return s;
+  const id = await findPerson(s.query).catch(() => null);
+  if (id) return { ...s, id };
+  personMissing.add(folderId);
+  return null;
+}
+
 /** Sources utilisables d'un dossier. Sans route list/, les listes sont ignorées, ou remplacées par un discover si le dossier n'a rien d'autre. */
-export function usableSources(folder: Folder, media: Media | 'all' = 'all', brokenLists: boolean = listBroken): Source[] {
-  let src = folder.sources.filter((s) => (s.kind === 'DISCOVER' || s.kind === 'LIST' || s.kind === 'COLLECTION' || s.kind === 'COMPANY') && (media === 'all' || s.media === media));
+export function usableSources(folder: Folder, media: Media | 'all' = 'all', brokenLists: boolean = listBroken, noPerson: boolean = personMissing.has(folder.id)): Source[] {
+  let src = folder.sources.filter((s) => (s.kind === 'DISCOVER' || s.kind === 'LIST' || s.kind === 'COLLECTION' || s.kind === 'COMPANY' || s.kind === 'PERSON') && (media === 'all' || s.media === media));
+  // Filmographie d'une personne : les listes de secours ne servent que si la personne est introuvable.
+  if (src.some((s) => s.kind === 'PERSON')) src = noPerson ? src.filter((s) => s.kind !== 'PERSON') : src.filter((s) => !s.fallback);
   if (brokenLists) {
     const rest = src.filter((s) => s.kind !== 'LIST');
     if (rest.length) src = rest;
@@ -248,6 +300,18 @@ function asTitles(json: any, src: Source): RawTitle[] {
     out.push({ ...r, media_type: mt } as RawTitle);
   }
   return out;
+}
+
+/** Titres d'une filmographie : le métier demandé seulement, sans doublon, les plus connus d'abord (nombre de votes). */
+function personTitles(json: any, src: Source): RawTitle[] {
+  const job = src.job ?? 'Director';
+  const crew: any[] = Array.isArray(json?.crew) ? json.crew : [];
+  const out = new Map<number, RawTitle>();
+  for (const r of crew) {
+    if (!r || typeof r.id !== 'number' || r.job !== job || out.has(r.id)) continue;
+    out.set(r.id, { ...r, media_type: src.media } as RawTitle);
+  }
+  return [...out.values()].sort((a, b) => (Number(b.vote_count) || 0) - (Number(a.vote_count) || 0));
 }
 
 const keyOf = (r: RawTitle) => `${r.media_type}:${r.id}`;
@@ -322,6 +386,7 @@ export async function resolveFolder(folder: Folder, page: number, ctx: ResolveCt
   const kid = opts.kid ?? isKidProfile();
   const k = opts.concurrency ?? CONCURRENCY;
   const wasBroken = listBroken;
+  const wasMissing = personMissing.has(folder.id);
   const sources = usableSources(folder, ctx.media);
   const n = sources.length;
   if (!n) return { items: [], done: true };
@@ -331,16 +396,22 @@ export async function resolveFolder(folder: Folder, page: number, ctx: ResolveCt
   if (round > MAX_ROUNDS) return { items: [], done: true };
 
   const picked = sources.map((s, i) => ({ s, i })).slice(chunk * k, chunk * k + k);
-  const lists = await Promise.all(picked.map(async ({ s, i }) => {
+  const lists = await Promise.all(picked.map(async ({ s: picked0, i }) => {
+    let s = picked0;
     const key = sourceKey(folder.id, i);
     if (ctx.exhausted.has(key)) return [] as RawTitle[];
+    if (s.kind === 'PERSON' && round === 1) {
+      const withId = await personSource(s, folder.id);
+      if (!withId) return [];
+      s = withId;
+    }
     const req = buildRequest(s, round, { region, today, sort: ctx.sort });
     if (!req) { ctx.exhausted.add(key); return []; }
     try {
       const json: any = await tmdb(req.path, req.params);
       const totalPages = Number(json?.total_pages);
-      const found = asTitles(json, s);
-      if (req.kind === 'COLLECTION' || (Number.isFinite(totalPages) && round >= totalPages) || !found.length) ctx.exhausted.add(key);
+      const found = (s.kind === 'PERSON' ? personTitles : asTitles)(json, s);
+      if (req.kind === 'COLLECTION' || req.kind === 'PERSON' || (Number.isFinite(totalPages) && round >= totalPages) || !found.length) ctx.exhausted.add(key);
       if (!ctx.counted.has(key)) {
         ctx.counted.add(key);
         const t = Number(json?.total_results ?? json?.item_count ?? found.length);
@@ -356,6 +427,7 @@ export async function resolveFolder(folder: Folder, page: number, ctx: ResolveCt
 
   if (ctx.cancelled) return { items: [], done: true };
   if (listBroken && !wasBroken) return resolveFolder(folder, page, ctx, opts); // repli : on relance avec les sources de remplacement
+  if (personMissing.has(folder.id) && !wasMissing) return resolveFolder(folder, page, ctx, opts); // personne introuvable : les listes de secours
 
   const merged = interleave(lists).filter((r) => {
     const key = keyOf(r);

@@ -1111,7 +1111,8 @@
   "src/ui/shareDialog.js",
   "src/ui/socialButton.ts",
   "src/ui/socialProfileModel.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.js",
+  "src/ui/tvRail.ts"
  ],
  "Amis depuis {v}": [
   "src/ui/socialCard.ts"
@@ -6752,6 +6753,7 @@
   "src/ui/home.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/hover.ts",
+  "src/ui/offlineEntries.ts",
   "src/ui/parties.ts",
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
@@ -8697,6 +8699,9 @@
  ],
  "Le 1er de chaque mois au soir, sur cet appareil, même app fermée.": [
   "src/ui/settings-push.ts"
+ ],
+ "Le catalogue ne répond pas": [
+  "src/ui/offlineHome.ts"
  ],
  "Le chat officiel s’affiche à côté du live : touche C pour le masquer.": [
   "src/ui/channels/streaming.ts"
@@ -10719,6 +10724,9 @@
  "Mirage": [
   "src/data/avatars.ts"
  ],
+ "Mis en pause à {heure} sur un autre appareil": [
+  "src/player/remoteResume.ts"
+ ],
  "Mis à jour": [
   "src/ui/admin/platform.ts",
   "src/ui/admin/reco.ts"
@@ -11935,6 +11943,9 @@
  ],
  "Pas de certitude. Les personnages qui lui ressemblent le plus (choisis-le une fois, je le retiens pour la suite) :": [
   "src/player/whoView.ts"
+ ],
+ "Pas de connexion internet": [
+  "src/ui/offlineHome.ts"
  ],
  "Pas de connexion. Vérifie le réseau puis scanne à nouveau.": [
   "src/remote/phone.ts"
@@ -13783,6 +13794,9 @@
  "Reprendre le téléchargement": [
   "src/ui/downloadBtn.js"
  ],
+ "Reprendre là": [
+  "src/player/remoteResume.ts"
+ ],
  "Reprendre mon abonnement": [
   "src/ui/subscribe-ui.ts"
  ],
@@ -14093,6 +14107,9 @@
  ],
  "Rien ne t’a plu ?": [
   "src/ui/pickSwipe.ts"
+ ],
+ "Rien n’est disponible hors connexion pour l’instant. Télécharge des films ou ajoute un dossier, un NAS ou un serveur de la maison dans Sources.": [
+  "src/ui/offlineHome.ts"
  ],
  "Rien n’est modifié sur ton compte Stremio.": [
   "src/ui/migration.ts"
@@ -14431,6 +14448,7 @@
   "src/ui/infinite.ts",
   "src/ui/invites.js",
   "src/ui/model-combobox.ts",
+  "src/ui/offlineHome.ts",
   "src/ui/parties.ts",
   "src/ui/partyjoin.ts",
   "src/ui/partylobby.js",
@@ -14472,6 +14490,7 @@
   "src/player/panels.ts",
   "src/ui/admin/system.ts",
   "src/ui/home.ts",
+  "src/ui/offlineHome.ts",
   "src/ui/settings-ui.ts",
   "src/ui/settings.ts",
   "src/ui/topnav.ts",
@@ -15293,6 +15312,9 @@
  "Sessions révoquées.": [
   "src/ui/admin/account-drawer.ts"
  ],
+ "Seul ce qui se lit sans internet est affiché : tes téléchargements et ta médiathèque de la maison.": [
+  "src/ui/offlineHome.ts"
+ ],
  "Seul le créateur de la liste peut faire ça.": [
   "src/ui/sharedList.ts"
  ],
@@ -15995,6 +16017,9 @@
  "Sur l’appareil": [
   "src/player/session.ts"
  ],
+ "Sur ta médiathèque": [
+  "src/ui/offlineHome.ts"
+ ],
  "Sur ton réseau": [
   "src/ui/settingsTv.ts"
  ],
@@ -16134,6 +16159,7 @@
  ],
  "S{s} · É{e}": [
   "src/ui/ctxTv.ts",
+  "src/ui/offlineEntries.ts",
   "src/ui/retro.js"
  ],
  "S{s} É{e}": [
@@ -16462,6 +16488,9 @@
  "Tape, le texte s’affiche ici": [
   "src/ui/tvInputPanel.ts"
  ],
+ "Taper sur mon téléphone": [
+  "src/ui/searchTv.ts"
+ ],
  "Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.": [
   "src/ui/settingsPanels.ts"
  ],
@@ -16763,6 +16792,9 @@
  "Titre d’un film ou d’une série": [
   "src/ui/shareDialog.js"
  ],
+ "Titre et logo en version originale (alphabet latin) au lieu du titre utilisé dans ton pays. Le titre traduit reste dans les infos de la fiche.": [
+  "src/ui/settingsPanels.ts"
+ ],
  "Titre indisponible": [
   "src/ui/libraryPage.ts"
  ],
@@ -17037,6 +17069,7 @@
   "src/ui/home.ts"
  ],
  "Top 10 cette semaine, numéro {rank}": [
+  "src/ui/offlineHome.ts",
   "src/ui/tiles.ts"
  ],
  "Top 10 des émissions": [
@@ -17777,7 +17810,8 @@
  "Téléchargé": [
   "src/downloads/viewModel.ts",
   "src/player/session.ts",
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.js",
+  "src/ui/offlineEntries.ts"
  ],
  "Téléchargé : {ep}, ouvrir le menu": [
   "src/ui/downloadBtn.js"
@@ -17787,7 +17821,8 @@
   "src/player/session.ts"
  ],
  "Téléchargés": [
-  "src/ui/home.ts"
+  "src/ui/home.ts",
+  "src/ui/offlineHome.ts"
  ],
  "Télécommande": [
   "src/remote/phone.ts",
@@ -18363,6 +18398,9 @@
  ],
  "Voir les sources": [
   "src/ui/ctxmenu.ts"
+ ],
+ "Voir les téléchargements": [
+  "src/ui/offlineHome.ts"
  ],
  "Voir les {length}": [
   "src/ui/collections.ts"
@@ -20628,9 +20666,6 @@
  ],
  "« Remontée de bugs »": [
   "src/ui/feedback.ts"
- ],
- "« See » plutôt que « Jour noir » : titre et logo d’origine quand ils s’écrivent en alphabet latin. Le titre traduit reste dans les infos de la fiche.": [
-  "src/ui/settingsPanels.ts"
  ],
  "« Service tiers » : panne d’un service extérieur (TMDB, OpenRouter…), pas de notre serveur ; non comptée dans le taux d’erreurs 5xx.": [
   "src/ui/admin/platform.ts"
