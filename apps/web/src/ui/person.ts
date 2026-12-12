@@ -9,7 +9,7 @@ import { register, toItem } from './catalog';
 import { IMG } from './constants';
 import { todayStr } from './dates';
 import { detailEl } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { row, section, svcError, topBar } from './fragments';
 import { applyRestore } from './router';
 import { state } from './state.js';

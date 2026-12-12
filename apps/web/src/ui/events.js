@@ -5,7 +5,7 @@ import { IMG, REDUCE } from './constants';
 import { elKey, PLAY_COOLDOWN_MS, runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { closeCtx } from './ctxmenu.js';
 import { detailEl, modal, modalClose, toast } from './dom';
-import { getRemind, scrollToSection, showFiche } from './fiche.js';
+import { getRemind, scrollToSection, showFiche } from './fiche';
 import { fetchFull } from './ficheModel';
 import { loadSeason } from './ficheSections';
 import { heroVideoSync, toggleHeroSound } from './heroVideo';

@@ -1503,7 +1503,7 @@
  ],
  "Au cinéma": [
   "src/data/calendar.ts",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/homeEditorial.ts",
   "src/ui/tiles.ts"
  ],
@@ -2204,7 +2204,7 @@
   "src/ui/credits.ts"
  ],
  "Avec": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/registry.js"
  ],
  "Avec la meilleure source, sans passer par la liste.": [
@@ -2265,13 +2265,13 @@
   "src/remote/phoneBrowse.ts",
   "src/remote/phoneView.ts",
   "src/ui/ctxmenu.js",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/ficheModel.ts",
   "src/ui/fragments.ts",
   "src/ui/pickSwipe.js"
  ],
  "Bande-annonce : {name}": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/hover.ts",
   "src/ui/modal.ts"
  ],
@@ -2282,7 +2282,7 @@
   "src/ui/heroVideo.ts"
  ],
  "Bande-annonce indisponible": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/fragments.ts",
   "src/ui/modal.ts"
  ],
@@ -2290,7 +2290,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Bandes-annonces et bonus": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Bandes-annonces et synopsis": [
   "src/ui/settingsPanels.ts"
@@ -2455,7 +2455,7 @@
   "src/data/recoAdmin.ts"
  ],
  "Bonus": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Box": [
   "src/data/tvChannelList.ts"
@@ -2488,7 +2488,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Budget": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Bug": [
   "src/data/feedbackSend.ts",
@@ -2618,7 +2618,7 @@
  ],
  "Casting": [
   "src/player/whoView.ts",
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Casting indisponible pour l’instant.": [
   "src/player/whoView.ts"
@@ -3091,7 +3091,7 @@
  ],
  "Cette fiche n’a pas pu être chargée.": [
   "src/ui/addonFiche.ts",
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Cette fiche n’est pas disponible sur ce profil.": [
   "src/ui/addonFiche.ts"
@@ -3306,11 +3306,11 @@
   "src/ui/settings.js"
  ],
  "Chargement de la fiche": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Chargement de la fiche…": [
   "src/ui/addonFiche.ts",
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Chargement de la filmographie…": [
   "src/player/whoView.ts"
@@ -3475,7 +3475,7 @@
   "index.html",
   "src/ui/admin/platform.ts",
   "src/ui/channels/page.js",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/player.js",
   "src/ui/settings-sources.js",
   "src/ui/tvPanels.ts"
@@ -3808,7 +3808,7 @@
   "src/ui/settings-appearance.ts"
  ],
  "Classification {label}": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Classique": [
   "src/data/featured.ts",
@@ -4049,7 +4049,7 @@
  ],
  "Collection": [
   "src/ui/avatar-studio.js",
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Collection introuvable.": [
   "src/ui/collections.ts"
@@ -4638,7 +4638,7 @@
   "src/ui/stats.ts"
  ],
  "Création": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Création de l’accès…": [
   "src/ui/foyer-join.ts"
@@ -5078,7 +5078,7 @@
   "src/ui/admin/users.ts"
  ],
  "Dernière diffusion": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Dernière mesure : {mbps}": [
   "src/ui/settingsPanels.ts"
@@ -5218,7 +5218,7 @@
   "src/player/whoView.ts"
  ],
  "Disponibilités : JustWatch via TMDB": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Disponibilités en streaming, classification par âge et sorties selon le pays.": [
   "src/ui/settingsPanels.ts"
@@ -5721,7 +5721,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Détails": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/socialCard.js"
  ],
  "Détails (facultatif)": [
@@ -7810,7 +7810,7 @@
  "Infos": [
   "src/player/panels.ts",
   "src/player/ui.ts",
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Infos (i)": [
   "index.html"
@@ -8563,7 +8563,7 @@
   "src/ui/settings.js"
  ],
  "Langue originale": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Langue par défaut": [
   "src/ui/settings-downloads.ts"
@@ -8579,7 +8579,7 @@
   "src/ui/settings-ui.ts"
  ],
  "Langues audio": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Langues retenues oubliées": [
   "src/ui/settings-langrules.ts"
@@ -9076,7 +9076,7 @@
   "src/ui/addonFiche.ts",
   "src/ui/cinemaSources.ts",
   "src/ui/ctxmenu.js",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/hero.ts",
   "src/ui/hover.ts",
   "src/ui/player.js",
@@ -10139,7 +10139,7 @@
   "src/ui/ficheSections.ts"
  ],
  "Maintiens OK sur un épisode pour plus d’options : télécharger, marquer comme vu, noter…": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Maison": [
   "src/ui/settings-appearance.ts"
@@ -10197,7 +10197,7 @@
  "Marquer la saison comme vue": [
   "src/player/panels.ts",
   "src/ui/episodeTvItems.ts",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/watched.ts"
  ],
  "Marquer la série comme non vue": [
@@ -10210,11 +10210,11 @@
   "src/player/panels.ts"
  ],
  "Marquer toute la série comme non vue": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Marquer toute la série comme vue": [
   "src/ui/episodeTvItems.ts",
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Marquer un segment": [
   "src/player/markbar.ts",
@@ -10339,7 +10339,7 @@
   "src/ui/socialProfileModel.ts"
  ],
  "Me prévenir": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/shows.js",
   "src/ui/soon.ts"
  ],
@@ -10352,7 +10352,7 @@
  "Me rappeler": [
   "src/ui/calendarPage.ts",
   "src/ui/events.js",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/tiles.ts"
  ],
  "Me rappeler :": [
@@ -11238,7 +11238,7 @@
   "src/ui/rate.ts"
  ],
  "Notes": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/hero.ts"
  ],
  "Notes IMDb, Rotten Tomatoes, Metacritic, Letterboxd.": [
@@ -11901,7 +11901,7 @@
  ],
  "Pas de synopsis disponible.": [
   "src/ui/addonFiche.ts",
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Pas de texte à caler pour cette piste.": [
   "src/player/sessionActions.ts"
@@ -12083,7 +12083,7 @@
   "src/remote/phoneView.ts"
  ],
  "Pays": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/settingsPanels.ts",
   "src/ui/tv.js"
  ],
@@ -12312,7 +12312,7 @@
  ],
  "Plus": [
   "src/player/panels.ts",
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Plus anciens": [
   "src/ui/admin/users.ts"
@@ -12342,7 +12342,7 @@
   "src/ui/forum.js"
  ],
  "Plus d’actions": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/socialCard.js",
   "src/ui/socialConvThread.js",
   "src/ui/socialSidebar.js"
@@ -12358,7 +12358,7 @@
   "src/ui/tileActions.ts"
  ],
  "Plus d’actions sur la série": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Plus d’emojis": [
   "src/player/notesView.ts"
@@ -12535,7 +12535,7 @@
   "src/ui/channels/upcoming.ts"
  ],
  "Première diffusion": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Première partie de soirée": [
   "src/ui/tvHub.ts"
@@ -12610,7 +12610,7 @@
  ],
  "Prochainement": [
   "src/data/homeLayout.ts",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/homeEditorial.ts",
   "src/ui/tiles.ts"
  ],
@@ -12631,7 +12631,7 @@
   "src/ui/person.ts"
  ],
  "Production": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/person.ts"
  ],
  "Productrice": [
@@ -12831,7 +12831,7 @@
  ],
  "Présentation": [
   "src/ui/addonFiche.ts",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/shows.js"
  ],
  "Présenté par {presenter}": [
@@ -13164,7 +13164,7 @@
  "Rappel activé": [
   "src/ui/calendarPage.ts",
   "src/ui/events.js",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/tiles.ts"
  ],
  "Rappel activé :": [
@@ -13201,7 +13201,7 @@
   "src/ui/socialProfile.js"
  ],
  "Recettes": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Recharge l’interface après 5 minutes sans interaction, hors lecture et plein écran.": [
   "src/ui/settingsPanels.ts"
@@ -13691,7 +13691,7 @@
   "src/ui/continue.ts"
  ],
  "Reprendre ·": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Reprendre à {pos}": [
   "src/player/ui.ts"
@@ -13880,7 +13880,7 @@
   "src/player/externalScreen.ts",
   "src/remote/phoneView.ts",
   "src/ui/avatar-studio.js",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/foyer-join.ts",
   "src/ui/fragments.ts",
   "src/ui/homeCreate.ts",
@@ -14237,7 +14237,7 @@
   "src/ui/stats.ts"
  ],
  "Réalisation": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/person.ts"
  ],
  "Réalisatrice": [
@@ -14314,7 +14314,7 @@
   "src/ui/downloadBtn.js",
   "src/ui/downloads.js",
   "src/ui/eveningsPane.ts",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/ficheSections.ts",
   "src/ui/forum.js",
   "src/ui/foyer-join.ts",
@@ -14675,7 +14675,7 @@
  "Saison": [
   "src/player/panels.ts",
   "src/ui/addonFiche.ts",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/partyCreate.ts"
  ],
  "Saison en file": [
@@ -14697,7 +14697,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Saison vue": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/watched.ts"
  ],
  "Saison {n}": [
@@ -14705,7 +14705,7 @@
   "src/ui/partyCreate.ts"
  ],
  "Saison {season_number}": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Saison {season}": [
   "src/player/native.ts",
@@ -14955,7 +14955,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Scénario": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/person.ts"
  ],
  "Scénariste": [
@@ -15398,10 +15398,10 @@
   "src/ui/tiles.ts"
  ],
  "Sortie en France": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Sortie le <strong>{releaseFR}</strong> · {releaseFR2}": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Sorties de la semaine": [
   "src/data/homeLayout.ts",
@@ -15563,7 +15563,7 @@
   "src/player/sessionActions.ts",
   "src/ui/admin/platform.ts",
   "src/ui/admin/users.ts",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/socialProfile.js"
  ],
  "Statut des liens": [
@@ -15663,7 +15663,7 @@
   "src/ui/homeAdd.ts"
  ],
  "Studios": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/homeAdd.ts"
  ],
  "Studios, sagas, services, réalisateurs et thèmes.": [
@@ -15973,7 +15973,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Synopsis": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Système": [
   "src/ui/admin-palette.ts",
@@ -16612,7 +16612,7 @@
   "src/ui/stats.ts"
  ],
  "Titre original": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Titre privé": [
   "src/ui/libshare.ts"
@@ -16654,7 +16654,7 @@
   "src/ui/stats.ts"
  ],
  "Titres similaires": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Titres vus et leurs dates, après ton autorisation.": [
   "src/ui/migration.js"
@@ -18735,7 +18735,7 @@
   "src/ui/socialSidebar.js"
  ],
  "depuis le <strong>{cinemaSince}</strong> · pas encore disponible en streaming": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "depuis {h} h {m}": [
   "src/ui/channels/streaming.ts"
@@ -19244,7 +19244,7 @@
   "src/ui/partylobby.js"
  ],
  "profil enfant": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "propose de voter le film": [
   "src/ui/partylobby.js"
@@ -19295,7 +19295,7 @@
   "src/ui/socialFmt.ts"
  ],
  "reste {v}": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "reste {v} h {pad}": [
   "src/ui/socialFmt.ts"
@@ -19745,7 +19745,7 @@
  ],
  "{left} min": [
   "src/ui/continue.ts",
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "{length} amis seront invités dans le salon d’attente.": [
   "src/ui/partyCreate.ts"
@@ -19793,7 +19793,7 @@
   "src/sources/badges.ts"
  ],
  "{minutes} / épisode": [
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "{min} min": [
   "src/sources/info.ts"
@@ -19870,7 +19870,7 @@
  ],
  "{name} · Laststream": [
   "src/ui/addonFiche.ts",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/person.ts",
   "src/ui/services.ts",
   "src/ui/sharedList.ts",
@@ -20076,7 +20076,7 @@
  "{n} saison\u0005{n} saisons": [
   "src/player/whoView.ts",
   "src/remote/phoneBrowse.ts",
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/hover.ts"
  ],
  "{n} semaine\u0005{n} semaines": [
@@ -20162,7 +20162,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "{n} épisode\u0005{n} épisodes": [
-  "src/ui/fiche.js",
+  "src/ui/fiche.ts",
   "src/ui/person.ts"
  ],
  "{n} épisodes": [
@@ -20845,7 +20845,7 @@
   "src/player/panels.ts",
   "src/player/ui.ts",
   "src/ui/addonFiche.ts",
-  "src/ui/fiche.js"
+  "src/ui/fiche.ts"
  ],
  "Épisodes courts": [
   "src/data/pick.ts"
