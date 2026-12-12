@@ -180,8 +180,10 @@ export async function startExternal(kind: string | null, url: string, { title, c
     shell.on('win-set-visibility', (v: unknown) => { const w = v as { fullscreen?: unknown } | null; if (w && typeof w.fullscreen === 'boolean') shellFs = w.fullscreen; });
   }
   mpv.onFail = onError;
-  // Avant mpv.load : MpvEngine modifie déjà les mêmes styles, on mémorise donc les valeurs d'origine.
-  setTvTransparent(true, container);
+  // Pas de transparence avant la première image de mpv : sinon la fenêtre montre le bureau pendant « Connexion à la chaîne… ».
+  // MpvEngine prévient juste avant de rendre la page transparente (styles d'origine encore en place, donc bien mémorisés)
+  // et juste après l'avoir rendue opaque (zapping, arrêt), ce qui restaure le reste de la page dans le bon ordre.
+  mpv.onClear = (on) => setTvTransparent(on, container);
   await mpv.load({ url });
   return true;
 }
@@ -194,6 +196,7 @@ export function stopExternal(keepNative?: boolean): void {
   if (!keepNative && nativeOpen && p && typeof p.close === 'function') { try { Promise.resolve(p.close()).catch(() => {}); } catch (_) { /* ignoré */ } }
   if (!keepNative) { nativeOpen = false; nativePaused = false; nativeAudio = []; nativeSubs = []; }
   if (mpv && mpv.live) { mpv.onFail = null; mpv.destroy(); }
+  if (mpv) mpv.onClear = null;
   // Restauration en dernier : elle remet les styles d'origine, après ceux de MpvEngine.
   setTvTransparent(false);
 }
