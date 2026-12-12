@@ -205,7 +205,7 @@ async function fetchSources(req: SourceRequest, retry: boolean): Promise<LoadedS
 
 /**
  * Récupère les streams de lastAddon pour la demande, triés par score, en fiches détaillées. Le résultat (ou la recherche en
- * cours) est gardé 90 s : la préchargée au focus de « Lecture » sert à l'ouverture du lecteur.
+ * cours) est gardé 90 s : celle du lancement anticipé (player/prelaunch.ts) sert à l'ouverture du lecteur.
  */
 export function loadSources(req: SourceRequest, now = Date.now()): Promise<LoadedSources> {
   const key = requestKey(req);
@@ -215,11 +215,6 @@ export function loadSources(req: SourceRequest, now = Date.now()): Promise<Loade
   inflight.set(key, { at: now, promise });
   shortenCache(key, promise, now);
   return promise;
-}
-
-/** Lance la recherche en arrière-plan (focus maintenu 1 s sur « Lecture », jamais au survol : voir ui/sources-ui.js). Ne rejette jamais. */
-export function prefetchSources(req: SourceRequest): void {
-  loadSources(req).catch(() => undefined);
 }
 
 /** Clé du préchargement en cours (un seul à la fois) ; null quand aucun ne tourne. */

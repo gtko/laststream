@@ -52,6 +52,24 @@ describe('chargeur et erreur', () => {
     expect($('.lp-loading').hidden).toBe(true);
   });
 
+  it('bloc à lire : Précédemment et casting à gauche, retiré sans contenu', () => {
+    ui.setLoading('Film', 'Préparation', { steps: ['A', 'B', 'C', 'D'], step: 2 });
+    expect($('.lp-steps').style.getPropertyValue('--n')).toBe('4');
+    ui.setLoadContext({ label: 'Précédemment · É4', text: 'Ils partent.', people: [{ name: 'Léa <b>', role: 'Mara', img: 'p.jpg' }] });
+    expect($('.lp-loading').classList.contains('has-ctx')).toBe(true);
+    expect($('.lp-load-ctx').hidden).toBe(false);
+    expect($('.lp-load-ctx .lp-load-k').textContent).toBe('Précédemment · É4');
+    expect($('.lp-load-txt').textContent).toBe('Ils partent.');
+    expect($('.lp-load-people li .lp-load-pn').textContent).toBe('Léa <b>');
+    expect($('.lp-load-people img').getAttribute('src')).toBe('p.jpg');
+    ui.setLoadContext({ label: '', text: '', people: [{ name: 'Léa', role: '', img: 'p.jpg' }] });
+    expect($('.lp-load-ctx').hidden).toBe(true);
+    expect($('.lp-load-pr')).toBeNull();
+    ui.setLoadContext(null);
+    expect($('.lp-loading').classList.contains('has-ctx')).toBe(false);
+    expect($('.lp-load-cast').hidden).toBe(true);
+  });
+
   it('montre les actions d’erreur et donne le focus à la première', () => {
     ui.setError('Lecture impossible', 'Raison', [{ act: 'retry', label: 'Réessayer' }, { act: 'close', label: 'Fermer' }]);
     const btns = ui.root.querySelectorAll('.lp-err-actions button');

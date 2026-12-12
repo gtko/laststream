@@ -12,6 +12,9 @@ describe('menu en mode TV', () => {
     expect(tvHeading({ kind: 'title', key: 'movie:9' })).toBe('La Forêt');
     expect(tvHeading({ kind: 'title', key: 'movie:404' })).toBe('');
     expect(tvHeading({ kind: 'channel' })).toBe('');
+    expect(tvHeading({ kind: 'fiche', model: { name: 'Dune' } })).toBe('Dune');
+    expect(tvHeading({ kind: 'video', name: 'Ma vidéo' })).toBe('Ma vidéo');
+    expect(tvHeading({ kind: 'show', key: 'tv:404' })).toBe('');
   });
 
   it('cadre : en-tête seulement s’il y a un nom, pied « Retour pour fermer » toujours, invisibles aux lecteurs d’écran', () => {

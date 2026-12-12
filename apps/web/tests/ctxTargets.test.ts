@@ -245,3 +245,36 @@ describe('cibles et entrées complémentaires', () => {
     }
   });
 });
+
+describe('vidéo YouTube dans « Reprendre la lecture »', () => {
+  const card = '<div id="cont-slot"><div role="button" tabindex="0" class="card cont-card cont-yt" data-tile="yt:abc123"><span class="cont-name">Ma vidéo</span></div></div>';
+
+  it('ouvre un menu Reprendre / Retirer (OK maintenu ou clic droit)', () => {
+    mount(card);
+    const ev = rightClick(pick('[data-tile]'));
+    expect(ev.defaultPrevented).toBe(true);
+    expect(labels()).toEqual(['Reprendre', 'Retirer de « Reprendre la lecture »']);
+    expect(ctx.ctxTarget(pick('[data-tile]'))).toMatchObject({ kind: 'video', key: 'yt:abc123', name: 'Ma vidéo' });
+  });
+
+  it('hors de « Reprendre », une clé yt: n’a pas de menu', () => {
+    mount('<div data-tile="yt:abc123">x</div>');
+    expect(ctx.ctxTarget(pick('[data-tile]'))).toBeNull();
+  });
+
+  it('« Reprendre » ouvre le lecteur YouTube', () => {
+    mount(card);
+    rightClick(pick('[data-tile]'));
+    (menu()!.querySelector('[data-ctx="resume"]') as HTMLButtonElement).click();
+    expect(location.hash).toBe('#/video/yt/abc123');
+  });
+
+  it('« Retirer » oublie la position de la vidéo', async () => {
+    mount(card);
+    rightClick(pick('[data-tile]'));
+    (menu()!.querySelector('[data-ctx="remove"]') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(menu()).toBeNull();
+    expect(document.body.textContent).toContain('Retiré de « Reprendre la lecture »');
+  });
+});
