@@ -529,7 +529,6 @@
     "services/core/src/lt/channels.ts": 3,
     "services/core/src/lt/cinemeta-thumbs.ts": 1,
     "services/core/src/lt/context.ts": 3,
-    "services/core/src/lt/dialog.ts": 1,
     "services/core/src/lt/editorial.ts": 2,
     "services/core/src/lt/episodes.ts": 6,
     "services/core/src/lt/json-stream.ts": 3,
