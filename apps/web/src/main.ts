@@ -143,7 +143,12 @@ if (!joinPage && !demoMode) void import('./data/syncAuto').then((m) => m.startSy
 // Forum (#/forum…) : lecture libre sans compte (pas d'écran de connexion) ; un compte sans abonnement choisit son profil
 // et y écrit. Toute autre page ramène à la connexion ou à l'abonnement (rechargement).
 let forumVisit = !joinPage && !demoMode && onForumHash() && auth.status === 'needs-login';
-if (!joinPage && !forumVisit && !demoMode && (auth.status === 'needs-login' || auth.status === 'needs-profile' || auth.status === 'needs-subscription' || offlineWithoutSession())) await (await import('./ui/auth-ui.js')).runAuthFlow();
+if (!joinPage && !forumVisit && !demoMode && (auth.status === 'needs-login' || auth.status === 'needs-profile' || auth.status === 'needs-subscription' || offlineWithoutSession())) {
+  // TV : « Qui regarde ? », connexion et éditeur de profil se parcourent déjà à la télécommande (sans le menu, posé ensuite).
+  applyDeviceMode();
+  if (isTvDevice()) await import('./ui/tvNav').then((m) => m.startTvNav(false), () => {});
+  await (await import('./ui/auth-ui.js')).runAuthFlow();
+}
 if (!forumVisit && !joinPage && !demoMode && onForumHash() && auth.status === 'needs-subscription' && auth.profile) forumVisit = true;
 if (forumVisit) {
   setForumVisitor(true);
