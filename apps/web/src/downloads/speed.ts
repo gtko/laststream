@@ -16,9 +16,12 @@ const staleHead = (list: readonly Sample[], now: number): boolean => list.length
 /** Mesure du débit par téléchargement et au total, à partir d'échantillons d'octets reçus. */
 export class SpeedMeter {
   private readonly samples = new Map<string, Sample[]>();
-  /** Débit total (octets/s) à chaque seconde échantillonnée, du plus ancien au plus récent. */
+  /**
+   * Débit total lissé (octets/s) à chaque seconde échantillonnée, du plus ancien au plus récent. Somme des débits lissés
+   * de chaque téléchargement : un débit brut seconde par seconde ferait des pics suivis de zéros, les octets arrivant
+   * par morceaux de plusieurs Mo.
+   */
   readonly history: number[] = [];
-  private lastTotal: Sample | null = null;
 
   /**
    * Enregistre l'état à l'instant `now` : `active` liste les octets reçus par téléchargement en cours. Un téléchargement
@@ -26,22 +29,17 @@ export class SpeedMeter {
    */
   sample(active: ReadonlyMap<string, number>, now: number): void {
     for (const id of [...this.samples.keys()]) if (!active.has(id)) this.samples.delete(id);
-    let total = 0;
-    let delta = 0;
+    let rate = 0;
     for (const [id, bytes] of active) {
       const list = this.samples.get(id) ?? [];
       const last = list[list.length - 1];
       // Octets en baisse (reprise depuis le magasin, fichier relancé) : la mesure repart de zéro.
       if (last && bytes < last.bytes) list.length = 0;
-      else if (last) delta += bytes - last.bytes;
       list.push({ t: now, bytes });
       while (staleHead(list, now)) list.shift();
       this.samples.set(id, list);
-      total += bytes;
+      rate += this.rate(id) ?? 0;
     }
-    const prev = this.lastTotal;
-    const rate = prev && now > prev.t ? Math.max(0, (delta * 1000) / (now - prev.t)) : 0;
-    this.lastTotal = { t: now, bytes: total };
     this.history.push(rate);
     while (this.history.length > GRAPH_POINTS) this.history.shift();
   }
@@ -55,7 +53,7 @@ export class SpeedMeter {
     return Math.max(0, ((last.bytes - first.bytes) * 1000) / (last.t - first.t));
   }
 
-  /** Débit total le plus récent (octets/s). */
+  /** Débit total lissé le plus récent (octets/s). */
   current(): number {
     return this.history[this.history.length - 1] ?? 0;
   }
@@ -68,7 +66,6 @@ export class SpeedMeter {
   reset(): void {
     this.samples.clear();
     this.history.length = 0;
-    this.lastTotal = null;
   }
 }
 
