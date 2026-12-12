@@ -359,7 +359,7 @@
   "src/ui/hidden.ts"
  ],
  "<strong>En cours</strong> {title} · {start} – {stop}": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "<strong>En direct</strong> jusqu’à {stop}": [
   "src/ui/shows.js"
@@ -626,7 +626,7 @@
  ],
  "Activer le son": [
   "src/ui/fragments.ts",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/preview.ts",
   "src/ui/scenes.ts",
   "src/ui/tvPeek.ts"
@@ -2049,7 +2049,7 @@
   "src/player/panels.ts",
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/tvPanels.ts"
  ],
  "Audio, sous-titres, pays": [
@@ -3462,7 +3462,7 @@
  ],
  "Chaîne": [
   "src/ui/addonRows.ts",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/tv.ts"
  ],
  "Chaîne TV : pas de correspondance dans la bibliothèque": [
@@ -3488,7 +3488,7 @@
   "src/ui/tv.ts"
  ],
  "Chaîne {number}": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Chaîne {num},": [
   "src/ui/tvPanels.ts"
@@ -3501,7 +3501,7 @@
   "src/ui/admin/platform.ts",
   "src/ui/channels/page.ts",
   "src/ui/fiche.ts",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/settings-sources.ts",
   "src/ui/tvPanels.ts"
  ],
@@ -4619,7 +4619,7 @@
  "Couper le son": [
   "index.html",
   "src/remote/phoneView.ts",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/preview.ts",
   "src/ui/scenes.ts",
   "src/ui/tvPeek.ts"
@@ -5944,7 +5944,7 @@
   "src/ui/admin/platform.ts"
  ],
  "En cours · {start} – {stop} · {left} min restantes": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "En cours, {p}mettre en pause : {ep}": [
   "src/ui/downloadBtn.js"
@@ -6197,14 +6197,14 @@
   "src/ui/homeSocialRows.ts"
  ],
  "Ensuite": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Ensuite : {title}": [
   "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  "Ensuite : {title} · {start}": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Entraide, bugs, idées, guides, cinéma et watch parties : l’espace des membres qui font vivre Laststream.": [
   "src/ui/forum.js"
@@ -6658,7 +6658,7 @@
   "src/ui/partylobby.js"
  ],
  "Fermer les infos": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Fermer les inscriptions": [
   "src/ui/admin/system.ts"
@@ -9147,7 +9147,7 @@
   "src/ui/fiche.ts",
   "src/ui/hero.ts",
   "src/ui/hover.ts",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/settings-ui.ts",
   "src/ui/tvPeek.ts"
  ],
@@ -10728,6 +10728,9 @@
  "Mirage": [
   "src/data/avatars.ts"
  ],
+ "Mis en pause à {heure} sur un autre appareil": [
+  "src/player/remoteResume.ts"
+ ],
  "Mis à jour": [
   "src/ui/admin/platform.ts",
   "src/ui/admin/reco.ts"
@@ -12167,7 +12170,7 @@
   "src/player/miniview.ts",
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Pause (Espace)": [
   "index.html",
@@ -12383,7 +12386,7 @@
  ],
  "Plein écran": [
   "index.html",
-  "src/ui/player.js",
+  "src/ui/player.ts",
   "src/ui/scenes.ts"
  ],
  "Plein écran (F)": [
@@ -12811,7 +12814,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Programme": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Programme TV": [
   "src/data/homeLayout.ts"
@@ -12823,7 +12826,7 @@
   "src/ui/tv.ts"
  ],
  "Programme non communiqué": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Programmes EPG": [
   "src/ui/admin/platform.ts"
@@ -13196,7 +13199,7 @@
   "src/ui/channels/page.ts"
  ],
  "Quitter le plein écran": [
-  "src/ui/player.js"
+  "src/ui/player.ts"
  ],
  "Quitter le plein écran (F)": [
   "src/ui/guestplayer.ts"
@@ -13791,6 +13794,9 @@
  ],
  "Reprendre le téléchargement": [
   "src/ui/downloadBtn.js"
+ ],
+ "Reprendre là": [
+  "src/player/remoteResume.ts"
  ],
  "Reprendre mon abonnement": [
   "src/ui/subscribe-ui.ts"

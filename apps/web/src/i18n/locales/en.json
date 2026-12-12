@@ -6681,6 +6681,8 @@
   "one": "{n} source",
   "other": "{n} sources"
  },
+ "Mis en pause à {heure} sur un autre appareil": "Paused at {heure} on another device",
+ "Reprendre là": "Resume there",
  "{n} titres masqués": "{n} hidden titles",
  "Un titre masqué": "One hidden title",
  "Tu les as déjà vus, masqués, ou ils ne sont pas sur tes serveurs.": "You've already watched them, hidden them, or they aren't on your servers.",

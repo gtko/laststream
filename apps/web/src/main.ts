@@ -139,6 +139,8 @@ settleExternalWatch(); // lecture dans VLC (ou autre) pendant que l'app était f
 if (userStore.subscribe) userStore.subscribe(() => { renderLibrary(); renderLater(); if (state.kind === 'library') renderLibraryPage(); });
 // Synchro Trakt du profil (LAST-1684) : chargée à part, après le démarrage.
 if (!joinPage && !demoMode) void import('./data/syncAuto').then((m) => m.startSyncAuto()).catch(() => undefined);
+// Reprise synchronisée entre appareils : trames temps réel du profil et relecture du compte au retour dans l'app.
+if (!joinPage && !demoMode) void import('./data/progressSync').then((m) => m.startProgressSync()).catch(() => undefined);
 // L'écran de connexion / de choix du profil (auth-ui, avatars, éditeur) n'est chargé que s'il faut l'afficher.
 // Forum (#/forum…) : lecture libre sans compte (pas d'écran de connexion) ; un compte sans abonnement choisit son profil
 // et y écrit. Toute autre page ramène à la connexion ou à l'abonnement (rechargement).

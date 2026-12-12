@@ -216,7 +216,8 @@ function candidates(): HTMLElement[] {
 }
 
 /** Élément « choisi » d'un groupe : saison affichée, onglet ou filtre actif. */
-const SELECTED = '.pill[aria-pressed="true"], [role="tab"][aria-selected="true"], .card.is-current';
+// Pas l'affiche « en cours » d'une rangée (film de la fiche dans sa saga) : on y entre par la colonne, comme ailleurs.
+const SELECTED = '.pill[aria-pressed="true"], [role="tab"][aria-selected="true"]';
 
 const visibleIn = (el: Element, r: DOMRect): boolean => { const b = el.getBoundingClientRect(); return b.left >= r.left - 2 && b.right <= r.right + 2; };
 
@@ -259,9 +260,13 @@ function nextFrom(cur: HTMLElement, all: HTMLElement[], dir: Dir): HTMLElement |
   const column = sideColumnOf(cur);
   const pool = !horizontal ? others.filter((el) => sideColumnOf(el) === column) : row ? others.filter((el) => row.contains(el)) : line();
   let target = pool[pickNext(from, pool.map(boxOf), dir)];
-  // Bout d'une petite bande qui ne défile pas (saisons) : on passe aux boutons voisins de la même ligne.
-  if (!target && horizontal && row && row.scrollWidth <= row.clientWidth + 1) {
-    const same = line();
+  // Bout de rangée : petite bande qui ne défile pas (saisons) → boutons voisins de la même ligne ; rangée qui défile → ce
+  // qui est posé à côté d'elle sur la ligne (clavier de la recherche TV), sinon rien (tvNav ouvre alors le menu).
+  if (!target && horizontal && row) {
+    const r = row.getBoundingClientRect();
+    const still = row.scrollWidth <= row.clientWidth + 1;
+    const beside = (el: HTMLElement) => { const b = el.getBoundingClientRect(); return dir === 'left' ? b.right <= r.left + 1 : b.left >= r.right - 1; };
+    const same = line().filter((el) => !row.contains(el) && (still || beside(el)));
     target = same[pickNext(from, same.map(boxOf), dir)];
   }
   if (!target || horizontal) return target;

@@ -16,7 +16,7 @@ import { followBtn } from './follows';
 import { svcError, topBar } from './fragments';
 import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';
-import { openPlayer } from './player.js';
+import { openPlayer } from './player';
 import { fetchProviders, providersHTML } from './providers';
 import { go } from './router';
 import { state } from './state.js';
