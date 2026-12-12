@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.250 – 2026-12-12
+
+- Bureau = TV : même rail, menu du profil dans le rail, plus de barre du haut (#352) — @gtko
+
 ## v1.0.249 – 2026-12-12
 
 - Mode TV : la souris ouvre l'aperçu TV, jamais la carte de survol (#356) — @gtko
