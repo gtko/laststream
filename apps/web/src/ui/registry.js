@@ -1,7 +1,7 @@
 /* Accueil « long » : rangées définies dans src/data/rows.ts, chargées à la demande (2 rangées d'avance),
  * sans doublon excessif, avec « Tout voir » paginé (#/browse/:rowId). */
 import { infiniteList } from './infinite';
-import { applyRestore } from './router.js';
+import { applyRestore } from './router';
 import { closeHover } from './hover';
 import { filterAvailable } from './avail';
 import { filterDocsAvailable } from '../data/docsAvail';
@@ -13,7 +13,7 @@ import { keepVisible } from '../data/homeFilters';
 import { activeRows, Appearances, fillRow, passesQuality, pickSeed, rankTop, kidBase, makeCtx, DOCS_ROW_MAX, MIN_ITEMS, PROBES, ROW_MAX, rowById, TOP_COUNT } from '../data/rows';
 import { userStore } from '../data/userStore';
 import { listOf, register } from './catalog';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { teardownFiche } from './fiche.js';
 import { row, section, topBar } from './fragments';
 import { loadServices } from './services';

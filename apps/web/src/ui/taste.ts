@@ -8,7 +8,7 @@ import { tmdb, type Json } from '../data/lt';
 import { computeTaste, genreOf, ratingWeight } from '../data/taste';
 import { userStore } from '../data/userStore';
 import { register, toItem } from './catalog';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';
 import { state } from './state.js';

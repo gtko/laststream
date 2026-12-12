@@ -2,7 +2,7 @@
 /* Retour du téléphone (LAST-499) : couches posées dans l'historique, entrées périmées sautées, bouton retour Android. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/ui/router.js', () => ({ goBack: vi.fn() }));
+vi.mock('../src/ui/router', () => ({ goBack: vi.fn() }));
 vi.mock('../src/ui/state.js', () => ({ state: { inDetail: false } }));
 vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => false, leavePlayer: vi.fn() }));
 

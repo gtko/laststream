@@ -31,7 +31,7 @@ import { audioPanel, capStatus, devicePanel, ENGINE_CHOICES, msgP, playbackPanel
 import { capOfPreset, navSubs, qualityLine, qualityPresetOf, refreshPreviews } from './settingsPreview';
 import { syncSteps } from './settingsTvStep';
 import { isTvDevice, setTvMode } from './device';
-import { detailEl, toast, toastError } from './dom.js';
+import { detailEl, toast, toastError } from './dom';
 import { esc } from './util';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';

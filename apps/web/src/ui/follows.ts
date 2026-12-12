@@ -2,7 +2,7 @@
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { esc } from './util';
 import { userStore, type FollowEntry } from '../data/userStore';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { ICON } from './icons';
 import { registerCtxItems, state } from './state.js';
 import { t as tr } from '../i18n';

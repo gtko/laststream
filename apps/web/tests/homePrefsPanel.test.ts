@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/ui/dom.js', () => ({ toast: vi.fn() }));
+vi.mock('../src/ui/dom', () => ({ toast: vi.fn() }));
 
 import { bannedGenreIds, isHiddenKey } from '../src/data/homeFilters';
 import { homePanelHTML, toggleHidden } from '../src/ui/homeprefs';

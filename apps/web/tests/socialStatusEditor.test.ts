@@ -14,7 +14,7 @@ vi.mock('../src/data/socialStore', () => ({
   saveProfile: h.saveProfile,
   loadProfile: h.loadProfile,
 }));
-vi.mock('../src/ui/dom.js', () => ({ toast: h.toast }));
+vi.mock('../src/ui/dom', () => ({ toast: h.toast }));
 
 import { UserApiError } from '../src/data/userApi';
 import { openStatusEditor } from '../src/ui/socialStatusEditor';

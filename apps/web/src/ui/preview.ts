@@ -2,7 +2,7 @@
 import { getDetail } from './catalog';
 import { DWELL_MS, REDUCE, STILL, YT_ORIGIN, ambientOn } from './constants';
 import { ICON } from './icons';
-import { app } from './dom.js';
+import { app } from './dom';
 import { textFade } from './playback';
 import { quietGlide, HERO_QUIET } from './ficheQuiet';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback';

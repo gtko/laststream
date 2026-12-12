@@ -115,7 +115,11 @@ jobs:
     # l'ancien lecteur natif, à l'interface différente.
     - name: Check the APK native libraries
       working-directory: apps/tauri
-      run: bash scripts/check-apk-natives.sh "$(find src-tauri/gen/android/app/build/outputs/apk/universal/release -name '*.apk' | head -n 1)"
+      run: |
+        set -euo pipefail
+        apk="$(find src-tauri/gen/android/app/build/outputs/apk/universal/release -name '*.apk' | head -n 1)"
+        bash scripts/check-apk-natives.sh "$apk"
+        bash scripts/check-16k-pages.sh "$apk"
     # Version Google Play (-PlsStore=play) : l'AAB se construit et ne demande pas REQUEST_INSTALL_PACKAGES (signé ici avec la
     # clé de debug de la machine ; la release le signe avec la clé d'importation Play).
     - name: Build the Google Play AAB
@@ -131,20 +135,8 @@ jobs:
         if unzip -p "$aab" base/manifest/AndroidManifest.xml | grep -a -q 'REQUEST_INSTALL_PACKAGES'; then
           echo "::error::La version Play ne doit pas demander REQUEST_INSTALL_PACKAGES"; exit 1
         fi
-        # Pages mémoire de 16 Ko (Google Play refuse les mises à jour sinon) : chaque segment LOAD des bibliothèques
-        # natives 64 bits doit être aligné sur 16 Ko au moins.
-        libs="$(mktemp -d)"
-        unzip -q -o "$aab" 'base/lib/arm64-v8a/*.so' 'base/lib/x86_64/*.so' -d "$libs" || true
-        test -n "$(find "$libs" -name '*.so')"
-        bad=0
-        for so in $(find "$libs" -name '*.so'); do
-          for align in $(readelf -lW "$so" | awk '$1 == "LOAD" { print $NF }'); do
-            if [ $((align)) -lt 16384 ]; then
-              echo "::error::${so#"$libs"/} : segment LOAD aligné sur $align (16 Ko exigés par Google Play)"; bad=1
-            fi
-          done
-        done
-        test "$bad" -eq 0
+        # Pages mémoire de 16 Ko (Google Play refuse les mises à jour sinon).
+        bash scripts/check-16k-pages.sh "$aab"
     - name: Kotlin unit tests (native plugins)
       working-directory: apps/tauri/src-tauri/gen/android
       run: bash ../../../scripts/retry-network.sh bash ./gradlew testUniversalDebugUnitTest -PabiList=arm64-v8a,armeabi-v7a -ParchList=arm64,arm -PtargetList=aarch64,armv7

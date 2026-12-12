@@ -5,7 +5,7 @@
  * Un profil enfant ou hors compte garde la lecture immédiate, en salon privé, sans invitations. Mobile : panneau du bas. */
 import { auth, isKidProfile, isServerMode } from '../data/auth';
 import { partyBridge, partyVisibilityChoices } from '../party/bridge';
-import { modalBody, toast } from './dom.js';
+import { modalBody, toast } from './dom';
 import { closeModal, openModal } from './modal';
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { handlePartyCreateError } from './partyerrors';

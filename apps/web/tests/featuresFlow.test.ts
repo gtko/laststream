@@ -24,7 +24,7 @@ let track: typeof import('../src/ui/featureTrack');
 let toastMod: typeof import('../src/ui/featureToast');
 let home: typeof import('../src/ui/featureHome');
 let page: typeof import('../src/ui/featuresPage');
-let router: typeof import('../src/ui/router.js');
+let router: typeof import('../src/ui/router');
 let topnav: typeof import('../src/ui/topnav');
 let catalog: typeof import('../src/ui/featureCatalog');
 let auth: typeof import('../src/data/auth')['auth'];
@@ -60,7 +60,7 @@ beforeAll(async () => {
   page = await import('../src/ui/featuresPage');
   topnav = await import('../src/ui/topnav');
   catalog = await import('../src/ui/featureCatalog');
-  router = await import('../src/ui/router.js');
+  router = await import('../src/ui/router');
 });
 
 beforeEach(() => {

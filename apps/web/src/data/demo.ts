@@ -36,8 +36,11 @@ export const DEMO_PROFILES: [Profile, ...Profile[]] = [
   { id: 'demo-leo', name: t('Léo'), avatarColor: '#19c3a6', isKid: true, kidMaxAge: 10, isMainProfile: false },
 ];
 
-/** Routes lt publiques du catalogue (les seules données autorisées vers le serveur ; `editorial` : collections de la semaine, sans donnée personnelle). */
-const LT_READ = /^\/[^/]+\/lt\/(?:editorial|tmdb\/[^/]+(?:\/[^/]+)*|top10\/[^/]+|mdblist\/[^/]+\/[^/]+|tvdb\/series\/[^/]+|series\/[^/]+\/episodes|meta\/[^/]+\/[^/]+|health|tv\/(?:channels|facets|epg))$/;
+/**
+ * Routes lt publiques du catalogue (les seules données autorisées vers le serveur ; `editorial` : collections de la semaine,
+ * sans donnée personnelle ; `channels/feed|upcoming` : nouveautés publiques des chaînes YouTube / Twitch demandées).
+ */
+const LT_READ = /^\/[^/]+\/lt\/(?:editorial|channels\/(?:feed|upcoming)|tmdb\/[^/]+(?:\/[^/]+)*|top10\/[^/]+|mdblist\/[^/]+\/[^/]+|tvdb\/series\/[^/]+|series\/[^/]+\/episodes|meta\/[^/]+\/[^/]+|health|tv\/(?:channels|facets|epg))$/;
 /** Interrupteurs de fonctions publics (GET /flags, sans donnée personnelle) : la démo montre les mêmes espaces que l'app publiée. */
 const FLAGS = /^\/flags$/;
 /** Données publiques autorisées vers le serveur : catalogue et interrupteurs. */

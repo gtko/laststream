@@ -4,7 +4,7 @@ import { tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
 import { register, toItem } from './catalog';
 import { IMG } from './constants';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { teardownFiche } from './fiche.js';
 import { row, svcError, topBar } from './fragments';
 import { state } from './state.js';

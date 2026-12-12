@@ -13,7 +13,7 @@ import { openAccount as openAccountDrawer } from './admin/account-drawer';
 import { adminErr, attempt } from './admin/common';
 import { badgeShown, elevationBoxHTML, pageHTML, statusHTML } from './admin/shell';
 import { findSection, SECTIONS } from './admin/sections';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { teardownFiche } from './fiche.js';
 import { state } from './state.js';
 import { t as tr } from '../i18n';

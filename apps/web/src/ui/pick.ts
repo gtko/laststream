@@ -2,7 +2,7 @@
  * Page chargée à la demande. Sous-vues : #/choisir (réglages), #/choisir/swipe, #/choisir/ensemble, #/choisir/duel. */
 import '../styles/pick.css';
 import { filtersLabel, getPick, LENGTHS, MOODS } from '../data/pick';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';
 import { pillsHTML } from './collections';
