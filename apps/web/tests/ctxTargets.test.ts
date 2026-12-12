@@ -148,11 +148,11 @@ describe('entrées « Partager » et « Proposer une watch party »', () => {
     expect(labels()).not.toContain('Proposer une watch party');
   });
 
-  it('fiche, compte adulte : partager et « Regarder avec… » à côté de « Ne plus proposer »', () => {
+  it('fiche, compte adulte : partager et « Regarder avec… » à côté de « Ne plus jamais proposer » (avec son explication)', () => {
     onFiche(MODEL);
     mount('<div class="f-bg"><img src="/bg.jpg" alt=""></div>');
     rightClick(pick('.f-bg img'));
-    expect(labels()).toEqual(expect.arrayContaining(['Partager', 'Regarder avec…', 'Ne plus proposer sur l’accueil']));
+    expect(labels()).toEqual(expect.arrayContaining(['Partager', 'Regarder avec…', 'Ne plus jamais proposerDisparaît de l’accueil, des recommandations et de « Ce soir ? »']));
   });
 
   it('fiche, compte adulte : « Regarder avec… » ouvre la feuille chargée au clic', async () => {

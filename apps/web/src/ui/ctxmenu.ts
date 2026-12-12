@@ -33,7 +33,7 @@ import { mark } from './watched';
 import { ficheHash } from './ficheRoute';
 import { tvEpisodeExtras } from './episodeTvItems';
 import { esc } from './util';
-import { fitColumns, nearestInMenu, sectionsHTML } from './ctxSections';
+import { fitColumns, hideLabels, nearestInMenu, sectionsHTML } from './ctxSections';
 import { setOpenState } from './disclosure';
 import { pushLayer } from './backStack';
 import { t as tr } from '../i18n';
@@ -44,7 +44,7 @@ import { placeBeside, tvFrame, tvHeading } from './ctxTv';
 const LONG_PRESS_MS = 500;
 /** Cible du menu : titre, émission, épisode, chaîne, personne ou fiche ouverte (champs selon `kind`). */
 type Target = Json;
-type CtxItem = { id: string; label: string; icon?: string; run: () => unknown; group?: string; on?: boolean };
+type CtxItem = { id: string; label: string; hint?: string; icon?: string; run: () => unknown; group?: string; on?: boolean };
 /** Menu ouvert : élément du DOM et son état (ouvreur, bouton « … », voile, retour du téléphone). */
 type CtxMenu = HTMLDivElement & {
   _opener?: Element | null; _more?: Element; _releaseBack?: () => void; _scrim?: HTMLElement; _at?: number; _x?: number; _y?: number;
@@ -286,7 +286,7 @@ function titleItems(t: Target) {
   }
   if (!isKidProfile()) { // profil enfant : pas de « Ne plus proposer » (accueil déjà filtré)
     const hidden = isHiddenKey(t.key);
-    items.push({ id: 'hide', label: hidden ? tr('Réafficher sur l’accueil') : tr('Ne plus proposer'), icon: ICON.close, run: async () => { const x = await named(it); return toggleHidden(t.key, x.name, x.posterPath); } });
+    items.push({ id: 'hide', ...hideLabels(hidden), icon: ICON.close, run: async () => { const x = await named(it); return toggleHidden(t.key, x.name, x.posterPath); } });
   }
   if (t.inContinue || resume) {
     items.push({ id: 'restart', label: tr('Recommencer depuis le début'), icon: ICON.back, run: () => playTitle(t.key, t.el, true) });
@@ -376,7 +376,7 @@ function ficheItems(t: Target) {
   social.forEach((x) => items.push({ ...x, group: 'social' }));
   if (!isKidProfile()) {
     const hidden = isHiddenKey(m.key);
-    items.push({ id: 'hide', group: 'home', label: hidden ? tr('Proposer à nouveau sur l’accueil') : tr('Ne plus proposer sur l’accueil'), icon: ICON.close, run: () => toggleHidden(m.key, m.name, m.posterPath) });
+    items.push({ id: 'hide', group: 'home', ...hideLabels(hidden), icon: ICON.close, run: () => toggleHidden(m.key, m.name, m.posterPath) });
   }
   return items;
 }

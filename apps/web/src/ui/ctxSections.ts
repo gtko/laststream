@@ -5,7 +5,7 @@ import { t as tr } from '../i18n';
 import { esc } from './util';
 
 /** Entrée du menu, telle que la donnent les fournisseurs (ui/ctxmenu.ts et ses extras). */
-export interface SectionItem { id: string; label: string; icon?: string; on?: boolean }
+export interface SectionItem { id: string; label: string; hint?: string; icon?: string; on?: boolean }
 
 type SectionId = 'watch' | 'lists' | 'together' | 'opinion' | 'more';
 
@@ -29,6 +29,13 @@ const PRIMARY = new Set(['play', 'resume']);
 /** En dessous, une liste courte se lit d'un coup d'œil : pas de titres. */
 const MIN_FOR_TITLES = 5;
 
+/** « Ne plus jamais proposer » : le titre quitte l'accueil, le bandeau, les recommandations et « Ce soir ? » (la recherche le trouve encore). */
+export function hideLabels(hidden: boolean): { label: string; hint: string } {
+  return hidden
+    ? { label: tr('Proposer à nouveau'), hint: tr('Revient sur l’accueil et dans les recommandations') }
+    : { label: tr('Ne plus jamais proposer'), hint: tr('Disparaît de l’accueil, des recommandations et de « Ce soir ? »') };
+}
+
 export const sectionOf = (id: string): SectionId => SECTION_OF[id] || 'more';
 
 /** Entrées rangées par section, dans l'ordre fixe des sections ; l'ordre des fournisseurs est gardé dans chacune. */
@@ -40,7 +47,7 @@ export function groupItems<T extends SectionItem>(items: T[]): { id: SectionId; 
 function buttonHTML(it: SectionItem, cls = ''): string {
   const on = it.on === true;
   return '<button type="button" role="' + (it.on === undefined ? 'menuitem' : 'menuitemcheckbox') + '"' + (it.on === undefined ? '' : ' aria-checked="' + on + '"') +
-    ' class="' + (cls + (on ? ' is-on' : '')).trim() + '" data-ctx="' + esc(it.id) + '">' + (it.icon || '') + '<span>' + esc(it.label) + '</span></button>';
+    ' class="' + (cls + (on ? ' is-on' : '')).trim() + '" data-ctx="' + esc(it.id) + '">' + (it.icon || '') + '<span>' + esc(it.label) + (it.hint ? '<small class="ctx-sub">' + esc(it.hint) + '</small>' : '') + '</span></button>';
 }
 
 /** HTML des entrées du menu (libellés échappés, icônes fixes des fournisseurs). */
