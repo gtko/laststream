@@ -6611,5 +6611,8 @@
  "Tous les amis": "All friends",
  "Tu y vas": "You’re going",
  "{length} confirmé{v}": "{length} confirmed",
- "Une nouvelle version de Laststream est disponible.": "A new version of Laststream is available."
+ "Une nouvelle version de Laststream est disponible.": "A new version of Laststream is available.",
+ "Vidéos de {name}": "Videos from {name}",
+ "Nouvelles vidéos de {name}": "New videos from {name}",
+ "Pas de nouvelle vidéo de {name} pour le moment.": "No new video from {name} yet."
 }
