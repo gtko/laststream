@@ -43,6 +43,11 @@ function tvEntries(el: Element): LegendEntry[] {
   if (el.closest('[data-reorder]') && el.matches('[data-tile]')) {
     return [{ keys: ['OK'], label: tr('Ouvrir') }, { keys: ['OK'], sub: tr('maintenu'), label: tr('Déplacer') }, back];
   }
+  // Ligne de Sources (ui/sourcesTv.ts) : OK ouvre ses actions ; prise, ▲ ▼ la déplacent.
+  if (el.matches('[data-src-row]')) {
+    return el.closest('.is-grabbed') ? [{ keys: ['▲', '▼'], label: tr('Déplacer') }, { keys: ['OK'], label: tr('Poser') }]
+      : [{ keys: ['OK'], label: tr('Actions') }, back];
+  }
   const out: LegendEntry[] = [];
   if (el.matches('[role="slider"]')) out.push({ keys: ['◀', '▶'], label: tr('Régler') }, { keys: ['OK'], label: tr('Valider') });
   else if (el.matches(FIELD)) out.push({ keys: ['OK'], label: tr('Écrire') });

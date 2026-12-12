@@ -588,7 +588,8 @@
  "Actions": [
   "src/data/adminPalette.ts",
   "src/remote/phoneView.ts",
-  "src/ui/admin/system.ts"
+  "src/ui/admin/system.ts",
+  "src/ui/keyLegend.ts"
  ],
  "Actions :": [
   "src/ui/ctxmenu.ts"
@@ -615,7 +616,8 @@
   "src/ui/admin/system.ts",
   "src/ui/settings-downloads.ts",
   "src/ui/settings-sources.ts",
-  "src/ui/settingsTv.ts"
+  "src/ui/settingsTv.ts",
+  "src/ui/sourcesTv.ts"
  ],
  "Activer la maintenance": [
   "src/ui/admin-palette.ts",
@@ -4263,7 +4265,8 @@
   "src/ui/auth-ui.ts"
  ],
  "Configurer": [
-  "src/ui/settings-sources.ts"
+  "src/ui/settings-sources.ts",
+  "src/ui/sourcesTv.ts"
  ],
  "Configurer l’addon": [
   "src/ui/settings-sources.ts"
@@ -5699,7 +5702,8 @@
   "src/ui/pickSwipe.ts"
  ],
  "Déplacer": [
-  "src/ui/keyLegend.ts"
+  "src/ui/keyLegend.ts",
+  "src/ui/sourcesTv.ts"
  ],
  "Déplacer : {name}": [
   "src/ui/forum.js"
@@ -5719,7 +5723,8 @@
  "Désactiver": [
   "src/ui/admin/system.ts",
   "src/ui/settings-sources.ts",
-  "src/ui/settingsTv.ts"
+  "src/ui/settingsTv.ts",
+  "src/ui/sourcesTv.ts"
  ],
  "Désactiver la maintenance": [
   "src/ui/admin-palette.ts"
@@ -12546,7 +12551,8 @@
   "src/ui/eveningActions.ts"
  ],
  "Poser": [
-  "src/player/notesView.ts"
+  "src/player/notesView.ts",
+  "src/ui/keyLegend.ts"
  ],
  "Position": [
   "src/player/panels.ts",
@@ -12590,6 +12596,9 @@
   "src/ui/settings-media.js"
  ],
  "Pour chaque titre, on cherche dans cet ordre. Glisse une ligne ou passe par « … » pour la déplacer ; ce qui est placé sous une extension passe après les extensions.": [
+  "src/ui/settings-sources.ts"
+ ],
+ "Pour chaque titre, on cherche dans cet ordre. OK sur une source : l’activer, la déplacer, la configurer ou la retirer.": [
   "src/ui/settings-sources.ts"
  ],
  "Pour confirmer, saisis le nom du profil : <strong>{name}</strong>": [
@@ -18747,6 +18756,9 @@
  "actif il y a {lastPostAt}": [
   "src/ui/forum.js"
  ],
+ "activée": [
+  "src/ui/sourcesTv.ts"
+ ],
  "addon amont": [
   "src/sources/deviceFetch.ts"
  ],
@@ -19020,7 +19032,8 @@
   "src/ui/settings-sources.ts"
  ],
  "désactivée": [
-  "src/ui/settingsTv.ts"
+  "src/ui/settingsTv.ts",
+  "src/ui/sourcesTv.ts"
  ],
  "d’après 1 note": [
   "src/ui/ficheScore.ts"

@@ -13,6 +13,7 @@ import { addList, BOX_CHANGED, getLists, refreshAll, removeList, updateList } fr
 import { isMainProfile, isServerMode } from '../data/auth';
 import { detailEl as detailNode } from './dom';
 import { esc } from './util';
+import { syncSteps } from './settingsTvStep';
 import { t as tr } from '../i18n';
 
 const detailEl = detailNode as HTMLElement;
@@ -161,8 +162,11 @@ const field = (sel: string): HTMLInputElement | null => detailEl.querySelector<H
 
 function paint(): void {
   const el = detailEl.querySelector('#tv-box-dyn');
+  if (!el) return;
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : noms et adresses masquées échappés par esc
-  if (el) el.innerHTML = dynamicHTML();
+  el.innerHTML = dynamicHTML();
+  // TV : la liste « Qualité préférée », apparue avec la box, reçoit son bouton « ◀ valeur ▶ » comme les autres.
+  if (document.documentElement.dataset.device === 'tv') syncSteps(el);
 }
 
 window.addEventListener(BOX_CHANGED, paint);

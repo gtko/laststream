@@ -511,6 +511,21 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
   .src-safety { margin-inline-start: 14px; margin-inline-end: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .src-dot.is-load { animation: none; } }
+/* Sources à la télécommande (ui/sourcesTv.ts) : une ligne = un arrêt, OK ouvre ses actions ; la ligne prise se soulève. */
+[data-device="tv"] .src-card :is(.src-handle, .src-cfg, .ep-menu-wrap, .ms-ctrl > .btn) { display: none; }
+[data-device="tv"] .src-card .set-switch { pointer-events: none; }
+[data-src-row] { border-radius: 13px; cursor: pointer; }
+[data-src-row]:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); background: var(--surface); }
+[data-device="tv"] .src-name { font-size: 18px; }
+[data-device="tv"] .src-sub { font-size: 14px; }
+.src-card.is-grabbed { border-color: var(--accent); box-shadow: 0 10px 30px color-mix(in srgb, var(--bg) 70%, transparent), 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); transform: scale(1.01); }
+.src-card.is-grabbed .src-pos { color: var(--accent); }
+.src-card.is-grabbed .src-pos::before { content: '▲▼'; display: block; font-size: 10px; letter-spacing: -0.1em; line-height: 1; }
+.src-tvmenu { position: fixed; z-index: 60; }
+/* « TV et chaînes » en TV : les box et les listes se lisent sans les viser ; pas d'import de fichier sans souris. */
+[data-device="tv"] .src-tv .set-row-d { display: block; }
+[data-device="tv"] .src-tv label.btn:has(> input[type="file"]) { display: none; }
+
 
 /* ---------- Configuration d'un addon dans l'app ---------- */
 .modal.addon-cfg-warn { width: min(480px, 100%); }

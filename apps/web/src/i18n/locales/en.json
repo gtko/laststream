@@ -3182,6 +3182,8 @@
  "Portugais": "Portuguese",
  "Portée": "Range",
  "Poser": "Place",
+ "Pour chaque titre, on cherche dans cet ordre. OK sur une source : l’activer, la déplacer, la configurer ou la retirer.": "Each title is searched in this order. Press OK on a source to turn it on or off, move, configure or remove it.",
+ "activée": "on",
  "Position": "Position",
  "Position dans le film": "Position in the movie",
  "Position de lecture absente": "No playback position",
