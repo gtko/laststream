@@ -138,3 +138,180 @@ export function layoutIssues(scopeSelector) {
   }
   return [...out].sort();
 }
+
+/**
+ * Focus rogné ou collé (règle de gregoire, 2026-12-12 : « le focus qui crop », « le bouton focalisé collé à l'image »).
+ * L'anneau de l'élément choisi (contour `outline`, ou ombre pleine `0 0 0 Npx`, sur lui ou sur un enfant comme l'affiche
+ * d'une carte), avec l'agrandissement du focus (`scale`), doit :
+ *  - être ENTIER dès que l'élément l'est : un ancêtre qui coupe (overflow autre que visible : rangée qui défile, panneau,
+ *    boîte qui se déplie…) doit lui laisser la place (jeton CSS --ring-room) ;
+ *  - ne toucher aucun voisin (texte, image, autre commande) qu'il ne touchait pas au repos : au moins MIN_GAP px d'air.
+ * Un élément à moitié sorti de sa rangée n'est pas jugé (le défilement le ramènera) ; c'est pourquoi chaque zone qui
+ * défile est contrôlée deux fois : au début, puis poussée au bout.
+ *
+ * Fonction autonome (sérialisée par page.evaluate) : `{ scope }` donne le focus à chaque élément focalisable de `scope`
+ * (sans défiler, transitions coupées) ; `{ active: true }` juge seulement l'élément qui a le focus (parcours
+ * télécommande, après le glissement). Le mode clavier doit être actif (une vraie touche avant l'appel).
+ */
+export function focusRingIssues(opts = {}) {
+  const TOL = 0.75;
+  const MIN_GAP = 2;
+  const name = (el) => el.tagName.toLowerCase() + (el.classList.length ? '.' + [...el.classList].slice(0, 2).join('.') : '');
+  const px = (v) => parseFloat(v) || 0;
+  const inflate = (r, g) => ({ left: r.left - g, right: r.right + g, top: r.top - g, bottom: r.bottom + g });
+  const union = (a, b) => ({ left: Math.min(a.left, b.left), right: Math.max(a.right, b.right), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom) });
+  const gap = (a, b) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom);
+  // Débord de l'anneau autour de la boîte de `el` (px, avant agrandissement) ; null s'il n'y a pas d'anneau.
+  const ringOf = (el) => {
+    const s = getComputedStyle(el);
+    let out = null;
+    if (s.outlineStyle !== 'none' && px(s.outlineWidth) > 0) out = px(s.outlineWidth) + px(s.outlineOffset);
+    if (!/inset/.test(s.boxShadow)) {
+      for (const m of s.boxShadow.matchAll(/(-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (-?[\d.]+)px/g)) {
+        if (+m[1] === 0 && +m[2] === 0 && +m[3] === 0 && +m[4] > 0) out = Math.max(out ?? -Infinity, +m[4]);
+      }
+    }
+    return out;
+  };
+  // Ancêtres qui coupent : boîte intérieure (sans barre de défilement), par axe.
+  const clippers = (el) => {
+    const out = [];
+    for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      const cx = s.overflowX !== 'visible';
+      const cy = s.overflowY !== 'visible';
+      if (cx || cy) {
+        const r = p.getBoundingClientRect();
+        const sx = r.width / (p.offsetWidth || r.width || 1);
+        const sy = r.height / (p.offsetHeight || r.height || 1);
+        const left = r.left + p.clientLeft * sx;
+        const top = r.top + p.clientTop * sy;
+        // Côté vers lequel la zone peut encore défiler : le focus y fera défiler (scroll-padding), l'anneau n'y est pas jugé.
+        const more = { left: p.scrollLeft > 0.5, right: p.scrollLeft + p.clientWidth < p.scrollWidth - 0.5, top: p.scrollTop > 0.5, bottom: p.scrollTop + p.clientHeight < p.scrollHeight - 0.5 };
+        out.push({ el: p, cx, cy, more, left, top, right: left + p.clientWidth * sx, bottom: top + p.clientHeight * sy });
+      }
+      if (s.position === 'fixed') break;
+    }
+    return out;
+  };
+  // Boîte au repos : sans le transform de l'élément (retiré le temps de la mesure), pour dire « visible » et « voisin ».
+  const baseBox = (el) => {
+    const prev = el.style.getPropertyValue('transform');
+    const prio = el.style.getPropertyPriority('transform');
+    el.style.setProperty('transform', 'none', 'important');
+    const r = el.getBoundingClientRect();
+    if (prev) el.style.setProperty('transform', prev, prio);
+    else el.style.removeProperty('transform');
+    return r;
+  };
+  const visible = (el) => {
+    if (el.closest('[inert],[aria-hidden="true"],[hidden]')) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return false;
+    const s = getComputedStyle(el);
+    return s.visibility !== 'hidden' && s.opacity !== '0';
+  };
+  // Couche fixe (barre, menu, fenêtre) qui contient l'élément, ou null pour la page.
+  const pinnedLayer = (el) => {
+    for (let p = el; p && p !== document.body; p = p.parentElement) {
+      const pos = getComputedStyle(p).position;
+      if (pos === 'fixed' || pos === 'sticky') return p;
+    }
+    return null;
+  };
+  // Voisins possibles : images, commandes et blocs de texte affichés.
+  const NEIGHBOR = 'img, svg, video, a[href], button, input, select, textarea, [role="button"], [tabindex]';
+  const neighbors = () => {
+    const out = [];
+    for (const n of document.body.querySelectorAll('*')) {
+      if (n.closest('svg') && n.tagName.toLowerCase() !== 'svg') continue;
+      const text = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+      if (!text && !n.matches(NEIGHBOR)) continue;
+      if (!visible(n)) continue;
+      out.push({ el: n, r: n.getBoundingClientRect(), layer: pinnedLayer(n) });
+    }
+    return out;
+  };
+  const issues = new Set();
+  let near = null;
+  const check = (el) => {
+    if (!visible(el)) return;
+    const rings = [];
+    for (const n of [el, ...el.querySelectorAll('*')]) {
+      const g = ringOf(n);
+      if (g === null) continue;
+      const r = n.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) continue;
+      rings.push(inflate(r, g * (r.width / (n.offsetWidth || r.width || 1))));
+    }
+    if (!rings.length) return;
+    const base = baseBox(el);
+    const clip = clippers(el);
+    // L'élément est-il entier dans chaque ancêtre qui coupe ? Sinon, le défilement le ramènera : pas de verdict.
+    for (const c of clip) {
+      if (c.cx && (base.left < c.left - TOL || base.right > c.right + TOL)) return;
+      if (c.cy && (base.top < c.top - TOL || base.bottom > c.bottom + TOL)) return;
+    }
+    for (const c of clip) {
+      for (const g of rings) {
+        const cut = [];
+        if (c.cx && !c.more.left && g.left < c.left - TOL) cut.push(`gauche ${Math.round(c.left - g.left)} px`);
+        if (c.cx && !c.more.right && g.right > c.right + TOL) cut.push(`droite ${Math.round(g.right - c.right)} px`);
+        if (c.cy && !c.more.top && g.top < c.top - TOL) cut.push(`haut ${Math.round(c.top - g.top)} px`);
+        if (c.cy && !c.more.bottom && g.bottom > c.bottom + TOL) cut.push(`bas ${Math.round(g.bottom - c.bottom)} px`);
+        if (cut.length) { issues.add(`anneau de focus rogné : ${name(el)} coupé par ${name(c.el)} (${cut.join(', ')})`); return; }
+      }
+    }
+    // Collé : l'élément choisi, agrandi, touche un voisin qu'il laissait respirer au repos ; ou son anneau recouvre un voisin.
+    const now = el.getBoundingClientRect();
+    const grows = now.width > base.width + 1 || now.height > base.height + 1 || now.top < base.top - 1;
+    const shape = rings.reduce(union, now);
+    const layer = pinnedLayer(el);
+    for (const n of near ?? neighbors()) {
+      if (n.el === el || n.el.contains(el) || el.contains(n.el)) continue;
+      if (n.layer !== layer) continue; // barre ou menu fixe : sa place à l'écran dépend du défilement, pas de la mise en page
+      if (gap(base, n.r) < MIN_GAP + TOL) continue;
+      // Hors de la zone qui défile de l'élément (voisin masqué par la rangée) : sans objet.
+      if (clip.some((c) => !c.el.contains(n.el) && c.el.contains(el) && (gap(c, n.r) > 0))) continue;
+      const d = gap(shape, n.r);
+      if (grows ? d < MIN_GAP : d < -TOL) issues.add(`focus collé à un voisin : ${name(el)} touche ${name(n.el)} (${d < 0 ? 'chevauche de ' + Math.round(-d) : 'à ' + Math.round(d)} px)`);
+    }
+  };
+
+  if (opts.active) {
+    const a = document.activeElement;
+    if (a instanceof HTMLElement && a !== document.body) check(a);
+    return [...issues];
+  }
+  const scope = document.querySelector(opts.scope || 'body') || document.body;
+  const SEL = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+  const still = document.createElement('style');
+  still.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}';
+  document.head.append(still);
+  const before = document.activeElement;
+  const scrolls = [];
+  try {
+    const items = [...scope.querySelectorAll(SEL)].filter((el) => el instanceof HTMLElement && !el.closest('svg'));
+    const pass = () => {
+      near = neighbors();
+      for (const el of items) { el.focus({ preventScroll: true }); if (document.activeElement === el) check(el); }
+    };
+    pass();
+    // Deuxième passage : chaque zone qui défile poussée au bout (dernière affiche d'une rangée, bas d'un panneau).
+    for (const el of scope.querySelectorAll('*')) {
+      if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) {
+        const s = getComputedStyle(el);
+        if (!/auto|scroll|hidden/.test(s.overflowX + s.overflowY)) continue;
+        scrolls.push([el, el.scrollLeft, el.scrollTop]);
+        el.scrollLeft = el.scrollWidth;
+        el.scrollTop = el.scrollHeight;
+      }
+    }
+    if (scrolls.length) pass();
+  } finally {
+    for (const [el, l, t] of scrolls) { el.scrollLeft = l; el.scrollTop = t; }
+    if (before instanceof HTMLElement) before.focus({ preventScroll: true });
+    still.remove();
+  }
+  return [...issues].sort();
+}

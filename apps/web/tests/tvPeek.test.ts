@@ -268,7 +268,7 @@ describe('ordinateur (survol)', () => {
     expect(peekActions('movie:2')).toContain('is-on');
     expect(peekActions('movie:2')).toContain('data-open="movie:2"');
   });
-  it('crochet de la carte de survol : seulement avec le menu en rail, hors mode TV', () => {
+  it('crochet de la carte de survol : avec le menu en rail sur ordinateur, toujours en mode TV', () => {
     startDeskPeek();
     startDeskPeek();
     const hk = h.hook;
@@ -289,9 +289,10 @@ describe('ordinateur (survol)', () => {
     hk.close();
     expect(hk.isOpen()).toBe(false);
     expect(hk.owns(a)).toBe(false);
-    document.documentElement.dataset.device = 'tv';
-    expect(hk.open(a)).toBe(false);
     document.documentElement.classList.remove('has-tv-rail');
+    document.documentElement.dataset.device = 'tv'; // souris en interface TV, sans rail (profil enfant) : aperçu quand même
+    expect(hk.open(a)).toBe(true);
+    expect(pk.el?.classList.contains('is-mouse')).toBe(true);
   });
 });
 

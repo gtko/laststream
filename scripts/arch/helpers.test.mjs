@@ -5,6 +5,7 @@ import {
   assertExactRatchet,
   countLines,
   countRawColors,
+  findScrollersWithoutRingRoom,
   evaluateRatchet,
   extractLocalStorageKeys,
   extractStaticImports,
@@ -421,4 +422,17 @@ test('countRawColors: counts literal colors in declarations, not selectors, comm
   assert.equal(countRawColors(css, { tokensFile: true }), 4);
   assert.equal(countRawColors(css), 5);
   assert.equal(countRawColors('.a { color: rgba(var(--accent-rgb), .2); }'), 0);
+});
+
+test('findScrollersWithoutRingRoom: zones overflow-x auto/scroll sans var(--ring-room) dans le même bloc', () => {
+  const css = [
+    '.a { display: flex; overflow-x: auto; }',
+    '.b { overflow-x: auto; padding-inline: var(--ring-room); }',
+    '/* .c { overflow-x: auto; } */',
+    '@media (max-width: 600px) { .d .e { overflow-x: scroll; } }',
+    '.f { overflow-y: auto; }',
+    '.g { overflow-x: hidden; }',
+    '.h { overflow-x: auto; /* var(--ring-room) */ }',
+  ].join('\n');
+  assert.deepEqual(findScrollersWithoutRingRoom(css), ['.a', '.d .e', '.h']);
 });

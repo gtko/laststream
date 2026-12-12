@@ -85,7 +85,7 @@
 html:not([data-input="kbd"]) .pk-keys { display: none; }
 
 .pk-kept { margin-top: 30px; }
-.pk-minis { display: flex; gap: 12px; overflow-x: auto; padding: 4px; scrollbar-width: thin; }
+.pk-minis { display: flex; gap: 12px; overflow-x: auto; padding: 4px; scrollbar-width: thin;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-inline: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .pk-mini { flex: none; width: 110px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--soft); }
 .pk-mini img { width: 110px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; background: var(--surface); }
 .pk-mini span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -201,11 +201,11 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
   .pk-tn { background: var(--bg); }
   .pk-tn-body { margin-top: -40px; }
   .pk-tn-next { align-items: stretch; }
-  .pk-tn-next-l { overflow-x: auto; scrollbar-width: none; }
+  .pk-tn-next-l { overflow-x: auto; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
   .pk-tn-alt { flex: 0 0 140px; }
   .pk-flabel { flex-basis: 100%; }
   .pk-fsep { display: none; }
-  .pk-frow .pills { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .pk-frow .pills { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-inline: calc(4px + -4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pk-tn-media img, .pk-tn-body { animation: none; }

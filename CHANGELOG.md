@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.0.249 – 2026-12-12
+
+- Mode TV : la souris ouvre l'aperçu TV, jamais la carte de survol (#356) — @gtko
+- Ensemble : affiches retrouvées dans l'activité, grandes tuiles de création (#354) — @gtko
+- Focus jamais rogné : marge d'anneau commune + contrôles CI (#350) — @gtko
+
+## v1.0.248 – 2026-12-12
+
+- Migration ui/ lot 68 : écran des téléchargements en TypeScript (#353) — @gtko
+- Télécommande : OK maintenu visible partout + légende des touches (#345) — @gtko
+
 ## v1.0.247 – 2026-12-12
 
 - Titres masqués : page refaite pour bureau et TV (#341) — @gtko

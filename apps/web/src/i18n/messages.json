@@ -3622,6 +3622,7 @@
  "Choisir": [
   "src/player/notesView.ts",
   "src/ui/formTvStep.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/socialProfile.js"
  ],
  "Choisir la source": [
@@ -3731,6 +3732,9 @@
  ],
  "Choisis un pseudo (32 caractères au plus).": [
   "src/ui/partyjoin.ts"
+ ],
+ "Choisis un soir, invite tes amis": [
+  "src/ui/ensembleHome.ts"
  ],
  "Choisis un titre, invite tes amis : tout le monde lit au même moment, avec sa propre source.": [
   "src/ui/homeSocialRows.ts"
@@ -5678,6 +5682,9 @@
  "Départage-les en duel : deux à la fois, jusqu’au bon.": [
   "src/ui/pickSwipe.js"
  ],
+ "Déplacer": [
+  "src/ui/keyLegend.ts"
+ ],
  "Déplacer : {name}": [
   "src/ui/forum.js"
  ],
@@ -6591,6 +6598,7 @@
   "src/ui/feedback.ts",
   "src/ui/household.ts",
   "src/ui/invites.js",
+  "src/ui/keyLegend.ts",
   "src/ui/previously.ts",
   "src/ui/retro.js",
   "src/ui/scenes.ts",
@@ -6623,6 +6631,9 @@
  "Fermer le lecteur": [
   "index.html",
   "src/player/miniview.ts"
+ ],
+ "Fermer le menu": [
+  "src/ui/keyLegend.ts"
  ],
  "Fermer le panneau": [
   "src/player/panels.ts",
@@ -9810,6 +9821,7 @@
   "src/ui/ctxmenu.ts",
   "src/ui/downloads.ts",
   "src/ui/friendLibrary.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/settings-appearance.ts",
   "src/ui/settings-media.js",
   "src/ui/settingsThemeEditor.ts",
@@ -10181,12 +10193,6 @@
  "Maintenant": [
   "src/ui/ensembleTabs.ts"
  ],
- "Maintiens OK : plus d’options": [
-  "src/ui/ficheSections.ts"
- ],
- "Maintiens OK sur un épisode pour plus d’options : télécharger, marquer comme vu, noter…": [
-  "src/ui/fiche.ts"
- ],
  "Maison": [
   "src/ui/settings-appearance.ts"
  ],
@@ -10440,6 +10446,9 @@
  ],
  "Menthe": [
   "src/ui/avatar-studio.js"
+ ],
+ "Menu": [
+  "src/ui/keyLegend.ts"
  ],
  "Menu principal": [
   "src/ui/tvRail.ts"
@@ -11649,14 +11658,12 @@
  "Ouvre ta rétrospective depuis Statistiques.": [
   "src/ui/featureCatalog.ts"
  ],
- "Ouvre un salon ou propose une soirée : chacun lit avec sa source, vos lectures restent calées.": [
-  "src/ui/ensembleHome.ts"
- ],
  "Ouvre une collection pour voir tous ses personnages": [
   "src/ui/avatar-studio.js"
  ],
  "Ouvrir": [
-  "src/ui/admin/pilotage.ts"
+  "src/ui/admin/pilotage.ts",
+  "src/ui/keyLegend.ts"
  ],
  "Ouvrir ce passage dans le lecteur": [
   "src/ui/socialChat.ts",
@@ -12399,6 +12406,7 @@
  ],
  "Plus d’actions": [
   "src/ui/fiche.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialConvThread.js",
   "src/ui/socialSidebar.js"
@@ -13542,6 +13550,7 @@
  "Regarder": [
   "src/ui/channels/homeRows.ts",
   "src/ui/ctxmenu.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/settings-appearance.ts",
   "src/ui/shows.js",
   "src/ui/tv.js",
@@ -13585,6 +13594,9 @@
  "Regarder {name}": [
   "src/ui/tv.js",
   "src/ui/tvHub.ts"
+ ],
+ "Regardez ensemble, maintenant": [
+  "src/ui/ensembleHome.ts"
  ],
  "Rejette": [
   "src/ui/admin/reco.ts"
@@ -13946,6 +13958,7 @@
   "src/ui/foyer-join.ts",
   "src/ui/fragments.ts",
   "src/ui/homeCreate.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/migration.ts",
   "src/ui/pickSwipe.js",
   "src/ui/profile-editor.js",
@@ -13965,6 +13978,9 @@
  ],
  "Retour au menu": [
   "src/ui/tvRailProfile.ts"
+ ],
+ "Retour pour fermer": [
+  "src/ui/ctxTv.ts"
  ],
  "Retour à la liste des amis": [
   "src/ui/socialSidebar.js"
@@ -14046,9 +14062,6 @@
  ],
  "Rien d’autre pour le moment.": [
   "src/ui/shows.js"
- ],
- "Rien ne te tente ?": [
-  "src/ui/ensembleHome.ts"
  ],
  "Rien ne t’a plu ?": [
   "src/ui/pickSwipe.js"
@@ -14459,6 +14472,9 @@
  ],
  "Réglages · Laststream": [
   "src/ui/settings.js"
+ ],
+ "Régler": [
+  "src/ui/keyLegend.ts"
  ],
  "Régler dans Audio et sous-titres": [
   "src/player/panels.ts"
@@ -15430,6 +15446,9 @@
  "Son de cette source illisible : synchronisation automatique impossible.": [
   "src/player/sessionTracks.ts"
  ],
+ "Son de l’aperçu": [
+  "src/ui/keyLegend.ts"
+ ],
  "Son décodé par l’app": [
   "src/player/webaudio/controller.ts",
   "src/sources/picker.ts"
@@ -15788,6 +15807,9 @@
  "Suisse": [
   "src/data/prefs.ts"
  ],
+ "Suivant": [
+  "src/ui/keyLegend.ts"
+ ],
  "Suivant →": [
   "src/ui/admin/common.ts"
  ],
@@ -16075,6 +16097,7 @@
   "src/ui/catalog.ts"
  ],
  "S{s} · É{e}": [
+  "src/ui/ctxTv.ts",
   "src/ui/retro.js"
  ],
  "S{s} É{e}": [
@@ -18106,6 +18129,7 @@
  "Valider": [
   "src/remote/phoneView.ts",
   "src/ui/auth-ui.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/tvInputPanel.ts"
  ],
  "Valider mon billet": [
@@ -18275,6 +18299,7 @@
  ],
  "Voir la fiche": [
   "src/ui/ctxmenu.ts",
+  "src/ui/keyLegend.ts",
   "src/ui/pickSwipe.js",
   "src/ui/settings-appearance.ts",
   "src/ui/shows.js"
@@ -19237,6 +19262,9 @@
  ],
  "mai": [
   "src/ui/retro.js"
+ ],
+ "maintenu": [
+  "src/ui/keyLegend.ts"
  ],
  "mars": [
   "src/ui/retro.js"
@@ -20885,6 +20913,7 @@
  ],
  "Écrire": [
   "src/ui/forum.js",
+  "src/ui/keyLegend.ts",
   "src/ui/socialSidebar.js"
  ],
  "Écrire au salon…": [

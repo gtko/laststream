@@ -12,6 +12,7 @@ import { loadHomeEvenings } from '../data/eveningsHome';
 import { subscribeEvenings } from '../data/eveningsStore';
 import { circleOf, eveningDay, eveningTime, friendName, hasEveningJoin, upcomingEvenings } from '../data/homeSocial';
 import { friendRooms } from './homeSocialRows';
+import { posterPathFor } from './posters';
 import { roomCard, watchCard } from './homeSocialNow';
 import { agoText, avatarHTML, episodeCode, posterSrc, SEEN_LABEL } from './socialFmt';
 import { safeTmdbImage } from './safeImg';
@@ -71,10 +72,12 @@ function eveningCard(e: Evening, friends: readonly FriendV3[]) {
     '<div class="hsn-acts">' + (hasEveningJoin() && e.joinable !== false ? '<button type="button" class="btn btn-primary hsn-btn" data-hsr-evening="' + esc(e.id) + '">' + t('Je viens') + '</button>' : '<span class="ensh-going">' + t('Tu y vas') + '</span>') + '</div></article>';
 }
 
-const createCard = () => '<article class="hsn-card hsn-online ensh-create"><p class="hsn-ot">' + t('Rien ne te tente ?') + '</p>' +
-  '<p class="hsn-os">' + t('Ouvre un salon ou propose une soirée : chacun lit avec sa source, vos lectures restent calées.') + '</p>' +
-  '<div class="hsn-acts"><button type="button" class="btn btn-primary hsn-btn" data-ens-create>' + t('Créer un salon') + '</button>' +
-  '<button type="button" class="btn btn-ghost hsn-btn" data-evening-new>' + t('Proposer une soirée') + '</button></div></article>';
+/** Fin de rangée : deux grandes tuiles d'action, aussi hautes que les cartes, faciles à viser à la souris comme à la télécommande. */
+const bigAction = (attr: string, icon: string, label: string, hint: string) => '<button type="button" class="ensh-big" ' + attr + '><span class="ensh-big-ico">' + icon + '</span>' +
+  '<span class="ensh-big-t">' + label + '</span><span class="ensh-big-s">' + hint + '</span></button>';
+const createCard = () => '<div class="hsn-card ensh-create">' +
+  bigAction('data-ens-create', ICON.plus, t('Créer un salon'), t('Regardez ensemble, maintenant')) +
+  bigAction('data-evening-new', ICON.calendar, t('Proposer une soirée'), t('Choisis un soir, invite tes amis')) + '</div>';
 
 /** Rangée « Salons et soirées » : salons des amis, amis qui regardent seuls, soirées, salons publics, puis la carte de création. */
 export function sessionsRowHTML(s: Pick<SocialState, 'friends' | 'household'>, rooms: readonly Room[], evenings: readonly Evening[], loading = false) {
@@ -107,16 +110,37 @@ export function activityItems(items: readonly ActivityItem[], muted: ReadonlySet
   }).slice(0, ACTIVITY_MAX);
 }
 
+/** Affiches retrouvées pour les événements qui n'en portent pas (« tv:7 » → chemin TMDB, '' = introuvable). */
+const foundPosters = new Map<string, string>();
+const mediaKey = (m: Partial<ActivityItem['media']>) => ((m.type as string) === 'tv' || m.type === 'series' ? 'tv' : 'movie') + ':' + m.tmdbId;
+
+/** Cherche les affiches manquantes de la rangée, puis la repeint une fois qu'elles sont toutes revenues. */
+export async function fillActivityPosters(items: readonly ActivityItem[], repaint: () => void) {
+  const missing = items.map((it) => it.media || ({} as ActivityItem['media'])).filter((m) => !posterSrc(m.poster) && Number.isInteger(m.tmdbId) && m.tmdbId > 0 && !foundPosters.has(mediaKey(m)));
+  if (!missing.length) return;
+  await Promise.all(missing.map(async (m) => {
+    const key = mediaKey(m);
+    foundPosters.set(key, await posterPathFor(key.startsWith('tv') ? 'tv' : 'movie', m.tmdbId).catch(() => ''));
+  }));
+  repaint();
+}
+
+/** Affiche de la carte : celle de l'événement, sinon celle retrouvée, sinon le début du titre. */
+function activityArt(m: Partial<ActivityItem['media']>) {
+  const url = posterSrc(m.poster) || posterSrc(foundPosters.get(mediaKey(m)));
+  if (url) return '<span class="hsr-img"><img src="' + esc(url) + '" alt="" loading="lazy" decoding="async"></span>';
+  return '<span class="hsr-img no-img"><span aria-hidden="true">' + esc(String(m.title || '').slice(0, 14).toUpperCase()) + '</span></span>';
+}
+
 function activityCard(it: ActivityItem) {
   const m: Partial<ActivityItem['media']> = it.media || {};
   const who = { handle: it.handle, avatarColor: it.avatarColor, avatar: it.avatar };
   const name = who.handle ? who.handle.name : '';
-  const url = posterSrc(m.poster);
   const series = (m.type as string) === 'tv' || m.type === 'series';
   const ep = episodeCode({ type: series ? 'series' : 'movie', season: m.season, episode: m.episode });
   const href = Number.isInteger(m.tmdbId) && (m.tmdbId as number) > 0 ? '#/' + (series ? 'tv' : 'movie') + '/' + m.tmdbId : '';
   const badge = badgeOf(it);
-  const inner = '<span class="hsr-pwrap"><span class="hsr-img' + (url ? '' : ' no-img') + '">' + (url ? '<img src="' + esc(url) + '" alt="" loading="lazy" decoding="async">' : '<span aria-hidden="true">' + esc(String(m.title || '').slice(0, 14).toUpperCase()) + '</span>') + '</span>' +
+  const inner = '<span class="hsr-pwrap">' + activityArt(m) +
     '<span class="hsr-fpill">' + avatarHTML(who, 'ensh-pav') + '<span>' + esc(name) + '</span></span>' +
     (badge ? '<span class="hsr-livetag ensh-badge is-' + esc(it.kind) + '">' + esc(badge) + '</span>' : '') + '</span>' +
     '<span class="hsr-pt">' + esc(m.title || '') + '</span><span class="hsr-pm">' + esc([ep, agoText(it.at)].filter(Boolean).join(' · ')) + '</span>';
@@ -144,6 +168,7 @@ function paint() {
   const s = getState();
   const muted = new Set(circleOf(s).filter((f) => f.muted).map((f) => f.pid));
   const html = friendsRowHTML(s) + sessionsRowHTML(s, rooms, upcomingEvenings(), loading) + activityRowHTML(s.activity || [], muted);
+  void fillActivityPosters(activityItems(s.activity || [], muted), paint);
   if (html === written && host.innerHTML) return;
   written = html;
   rewriteKeepingFocus(host, html);

@@ -112,7 +112,7 @@
 .shd.is-sheet .shd-head { padding: 0; border: 0; gap: 12px; flex: none; }
 .shd.is-sheet .shd-title { font-size: 16px; font-weight: 700; }
 .shd-pill { flex: none; height: 34px; padding: 0 12px; border-radius: 17px; background: var(--shd-pill); font-size: 12px; font-weight: 700; }
-.shd.is-sheet .shd-grid.is-row { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; max-height: none; gap: 10px; flex: none; padding-bottom: 4px; }
+.shd.is-sheet .shd-grid.is-row { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; max-height: none; gap: 10px; flex: none; padding-bottom: 4px;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) max(4px, var(--ring-room)); margin-block: calc(-1 * var(--ring-room)) calc(4px - max(4px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
 .shd.is-sheet .shd-fr { width: 64px; }
 .shd.is-sheet .shd-ck { width: 22px; height: 22px; }
 .shd-msg { display: flex; gap: 8px; flex: none; }

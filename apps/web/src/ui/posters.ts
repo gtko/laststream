@@ -61,6 +61,12 @@ function paint(key: string, path: string, isBackdrop: boolean) {
   });
 }
 
+/** Chemin TMDB de l'affiche d'un titre (ou du fond à défaut), '' si introuvable ; même file et même cache que les tuiles. */
+export async function posterPathFor(type: 'movie' | 'tv', id: number): Promise<string> {
+  const r = await resolvePoster({ key: type + ':' + id, type, id });
+  return (r && (r.poster || r.backdrop)) || '';
+}
+
 /** À appeler après avoir affiché des tuiles : complète celles qui n'ont pas d'affiche. */
 export function fillMissingPosters(items: PosterItem[]) {
   items.filter((it) => !it.poster && it.id).forEach(async (it) => {
