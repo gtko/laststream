@@ -108,7 +108,7 @@ describe('profil principal : Réglages', () => {
     auth.profile = { id: 'p1', name: 'Jessica', isKid: kid, kidMaxAge: kid ? 10 : null, hasPin: false, allowedCatalogs: [], isMainProfile };
   };
   const cats = async () => {
-    const { showSettings } = (await import('../src/ui/settings.js')) as any;
+    const { showSettings } = (await import('../src/ui/settings')) as any;
     await showSettings();
     return Array.from(document.querySelectorAll('#detail .set-nav-list [data-set-cat] .set-nav-t')).map((b) => b.textContent ?? '');
   };
