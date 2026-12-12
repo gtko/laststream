@@ -4258,7 +4258,8 @@
   "src/ui/auth-ui.ts"
  ],
  "Configurer": [
-  "src/ui/settings-sources.ts"
+  "src/ui/settings-sources.ts",
+  "src/ui/sourcesTv.ts"
  ],
  "Configurer l’addon": [
   "src/ui/settings-sources.ts"
