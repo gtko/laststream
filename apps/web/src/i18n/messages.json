@@ -103,7 +103,7 @@
   "src/ui/tvHub.ts"
  ],
  ", gratuitement.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  ", la tienne": [
   "src/ui/socialConvDom.ts"
@@ -365,7 +365,7 @@
   "src/ui/shows.js"
  ],
  "<strong>Invité par un ami :</strong> ta première année est à moitié prix, {money} au lieu de {amount}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "<strong>Offert par {handle}</strong>": [
   "src/ui/referral-join.ts"
@@ -435,13 +435,13 @@
   "src/ui/admin/reco.ts"
  ],
  "Abonnement actif, renouvelé le {paidUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Abonnement de soutien": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Abonnement résilié : ton accès reste ouvert jusqu’au {paidUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Absent": [
   "src/ui/socialFmt.ts",
@@ -493,16 +493,16 @@
   "src/ui/foyer-join.ts"
  ],
  "Accès inactif": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Accès limité au profil {name}, pas aux autres": [
   "src/ui/household.js"
  ],
  "Accès offert jusqu’au {compUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Accès offert à tous jusqu’au {freeUntil}, pendant le lancement de l’abonnement.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Accès retiré.": [
   "src/ui/household.js"
@@ -635,17 +635,17 @@
   "src/ui/downloads.js"
  ],
  "Activer mon accès": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Activer ton accès": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Activité": [
   "src/ui/admin/account-drawer.ts",
   "src/ui/socialSidebar.js"
  ],
  "Activité affichée": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Activité de tes amis": [
   "src/ui/ensembleHome.ts"
@@ -660,7 +660,7 @@
   "src/ui/socialActivity.ts"
  ],
  "Activité masquée": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Activité récente": [
   "src/ui/ensembleSide.ts"
@@ -839,7 +839,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Afficher le chat (C)": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Afficher le mot de passe": [
   "src/ui/auth-ui.js",
@@ -861,7 +861,7 @@
   "src/ui/friendLibrary.ts"
  ],
  "Afficher son activité": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Affiches vues": [
   "src/ui/admin/reco.ts"
@@ -919,7 +919,7 @@
   "src/ui/homeAdd.ts",
   "src/ui/settingsTv.ts",
   "src/ui/sharedList.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Ajouter au carnet": [
   "src/karaoke/wordPopover.ts"
@@ -940,7 +940,7 @@
  ],
  "Ajouter des chaînes": [
   "src/ui/channels/homeRows.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts"
  ],
  "Ajouter les chaînes": [
@@ -968,7 +968,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Ajouter une chaîne": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Ajouter une invitation": [
   "src/ui/admin/account-drawer.ts"
@@ -991,7 +991,7 @@
  "Ajouter à ma bibliothèque": [
   "src/ui/friendLibrary.ts",
   "src/ui/library.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Ajouter à ma bibliothèque Laststream": [
   "src/ui/addonFiche.ts",
@@ -1012,7 +1012,7 @@
  "Ajouté": [
   "src/ui/downloads.js",
   "src/ui/migrationReport.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Ajouté à Ma liste": [
   "src/data/recoAdmin.ts"
@@ -1026,7 +1026,7 @@
  "Ajouté à ta bibliothèque": [
   "src/ui/friendLibrary.ts",
   "src/ui/library.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Ajouté à « {name} »": [
   "src/ui/shareDialog.js"
@@ -1113,7 +1113,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Amis depuis {v}": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Amis et groupes": [
   "src/ui/shareDialog.js"
@@ -1257,7 +1257,7 @@
   "src/ui/settings-downloads.ts",
   "src/ui/settings-media.js",
   "src/ui/settingsThemeEditor.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialConvDialog.ts",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.ts",
@@ -1530,10 +1530,10 @@
   "src/ui/socialStatusEditor.ts"
  ],
  "Aucun abonnement en cours sur ce compte.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Aucun abonnement trouvé dans ce fichier.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Aucun ami invité : tu pourras partager le lien depuis le salon.": [
   "src/ui/partyCreate.ts"
@@ -1673,7 +1673,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Aucun mois gagné": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Aucun passage enregistré.": [
   "src/ui/admin/platform.ts"
@@ -1856,7 +1856,7 @@
   "src/ui/tv.js"
  ],
  "Aucune chaîne pour l’instant.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Aucune chaîne trouvée dans cette playlist.": [
   "src/data/tvBox.ts"
@@ -2128,7 +2128,7 @@
   "src/data/feedbackSend.ts",
   "src/ui/feedback.ts",
   "src/ui/forum.js",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Autre application": [
   "src/player/external.ts"
@@ -2207,7 +2207,7 @@
  ],
  "Avec": [
   "src/ui/fiche.ts",
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Avec la meilleure source, sans passer par la liste.": [
   "src/ui/settingsPanels.ts"
@@ -2304,7 +2304,7 @@
   "src/ui/socialProfile.js"
  ],
  "Bannière : {title}": [
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialProfile.js"
  ],
  "Barré": [
@@ -2335,7 +2335,7 @@
   "src/ui/constants.ts",
   "src/ui/migration.js",
   "src/ui/settingsPanels.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Bibliothèque de {name}": [
   "src/ui/friendLibrary.ts"
@@ -2348,7 +2348,7 @@
  ],
  "Bibliothèque indisponible.": [
   "src/ui/friendLibrary.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Bibliothèque partagée": [
   "src/ui/friendLibrary.ts"
@@ -2442,10 +2442,10 @@
   "src/data/rows.ts"
  ],
  "Bloquer et signaler": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Bloquer et signaler {f} ?": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "BluRay · source Blu-ray réencodée": [
   "src/sources/badges.ts"
@@ -2506,7 +2506,7 @@
   "src/ui/socialProfile.js"
  ],
  "Bêta : accès offert pendant toute la phase de test.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Bêtisier": [
   "src/ui/ficheModel.ts"
@@ -2527,7 +2527,7 @@
   "src/data/avatars.ts"
  ],
  "CHAÎNES": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Cache KV": [
   "src/data/adminModel.ts",
@@ -2616,7 +2616,7 @@
   "src/ui/taste.ts"
  ],
  "Carte et factures": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Caster": [
   "src/player/ui.ts"
@@ -2631,7 +2631,7 @@
  "Catalogue": [
   "src/data/adminModel.ts",
   "src/ui/addonCatalogPage.ts",
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Catalogue TMDB": [
   "src/data/adminModel.ts"
@@ -2705,7 +2705,7 @@
   "src/ui/settings-media.js"
  ],
  "Ce compte n’a pas d’accès actif à Laststream en ligne. L’accès ne peut pas être activé depuis cette application.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ce compte n’est pas premium : sa bibliothèque n’est pas lisible.": [
   "src/mediaServers/debridLibrary.ts"
@@ -2792,7 +2792,7 @@
   "src/party/join.ts"
  ],
  "Ce lien n’est pas celui d’une chaîne YouTube ou Twitch.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Ce lien n’existe déjà plus.": [
   "src/ui/shareModel.ts"
@@ -2816,7 +2816,7 @@
   "src/ui/shareDialog.js"
  ],
  "Ce montant n’est pas accepté : choisis un nombre entier d’euros.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ce mot de passe est trop faible. Choisis-en un plus long.": [
   "src/ui/foyer-join.ts"
@@ -3026,7 +3026,7 @@
  ],
  "Cet ami": [
   "src/data/watchWith.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Cet ami ne regarde plus": [
   "src/player/sessionSocial.ts"
@@ -3127,7 +3127,7 @@
   "src/ui/sharedList.ts"
  ],
  "Cette personne n’accepte pas cette demande.": [
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialChat.ts"
  ],
  "Cette personne n’est pas dans tes amis.": [
@@ -3141,7 +3141,7 @@
   "src/ui/scenePreview.ts"
  ],
  "Cette section n’est pas disponible.": [
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Cette section n’est pas encore disponible.": [
   "src/ui/admin/pilotage.ts"
@@ -3287,7 +3287,7 @@
   "src/player/panels.ts"
  ],
  "Chaque ami qui s’abonne avec un de tes billets t’offre {rewardMonths} mois, et paie sa première année à moitié prix.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Chaque fonction te donne un badge la première fois que tu t’en sers. Combien en as-tu découvert ?": [
   "src/ui/featuresPage.ts"
@@ -3327,7 +3327,7 @@
   "src/ui/publicTitle.ts"
  ],
  "Chargement de tes chaînes…": [
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts"
  ],
  "Chargement de tes liens…": [
@@ -3406,7 +3406,7 @@
   "src/ui/search.js",
   "src/ui/shows.js",
   "src/ui/socialActivity.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialSidebar.js",
   "src/ui/tv.js"
  ],
@@ -3422,11 +3422,11 @@
   "src/ui/searchPaging.ts"
  ],
  "Chat": [
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/partypanel.js"
  ],
  "Chat du live": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Chat du salon": [
   "src/ui/guestchat.ts"
@@ -3438,7 +3438,7 @@
   "src/ui/guestchat.ts"
  ],
  "Chat officiel Twitch": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Chaîne": [
   "src/ui/addonRows.ts",
@@ -3456,7 +3456,7 @@
   "src/ui/tvStatus.ts"
  ],
  "Chaîne introuvable. Vérifie le lien ou le pseudo.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Chaîne précédente": [
   "index.html"
@@ -3479,7 +3479,7 @@
  "Chaînes": [
   "index.html",
   "src/ui/admin/platform.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/fiche.ts",
   "src/ui/player.js",
   "src/ui/settings-sources.js",
@@ -3504,7 +3504,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Chaînes suivies": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Chaînes vidéo": [
   "src/ui/sourceCatalog.ts"
@@ -3525,16 +3525,16 @@
   "src/ui/featureCatalog.ts"
  ],
  "Cherche un streamer Twitch, ou colle son lien": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Cherche une chaîne YouTube, ou colle son lien": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Cherche une source…": [
   "src/party/lobbyModel.ts"
  ],
  "Chercher": [
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/partylobby.js"
  ],
  "Chercher : Plex, NAS, Drive, débrideur…": [
@@ -4154,7 +4154,7 @@
   "src/data/migration/plex.ts"
  ],
  "Compte propriétaire du serveur : accès sans abonnement.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Compte relié. Première synchro en cours…": [
   "src/ui/syncTrakt.ts"
@@ -4255,7 +4255,7 @@
   "src/ui/admin-dialog.ts"
  ],
  "Confirmer la résiliation": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Confirmer la suppression": [
   "src/ui/forum.js"
@@ -4406,7 +4406,7 @@
   "src/ui/settings.js"
  ],
  "Contenu de la fiche": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Contenu à importer": [
   "src/ui/migration.js"
@@ -4602,7 +4602,7 @@
   "src/ui/guestplayer.ts"
  ],
  "Couper ses notifications": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Coups de cœur": [
   "src/ui/invites.js"
@@ -4799,7 +4799,7 @@
   "src/ui/settings-push.ts"
  ],
  "C’est résilié : plus aucun prélèvement. Ton accès reste ouvert jusqu’au {paidUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": [
   "src/player/whoView.ts"
@@ -4830,7 +4830,7 @@
   "src/sources/badges.ts"
  ],
  "Dans Google Takeout, exporte « YouTube et YouTube Music », puis choisis le fichier subscriptions.csv. Il reste sur cet appareil : rien n’est lu sur ton compte Google.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Dans Kodi : Paramètres › Services › Contrôle, active « Autoriser le contrôle à distance par HTTP ». Kodi doit rester allumé pendant la lecture.": [
   "src/ui/settings-media.js"
@@ -4857,7 +4857,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Dans le même export, choisis historique/watch-history (JSON ou HTML) : les vidéos que tu as vues sur YouTube sont cochées « Vu », sur tous tes appareils.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.": [
   "src/ui/sourceCatalog.ts"
@@ -5007,7 +5007,7 @@
  ],
  "Demande envoyée à {f}": [
   "src/ui/homeSocialRows.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Demande non envoyée. Réessaie.": [
   "src/ui/socialChat.ts"
@@ -5023,7 +5023,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Demander à rejoindre": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Demandes": [
   "src/ui/socialSidebar.js"
@@ -5608,7 +5608,7 @@
   "src/data/migration/runner.ts"
  ],
  "Déjà dans ma bibliothèque": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Déjà inclus, gratuit": [
   "src/ui/settingsTv.ts"
@@ -5735,10 +5735,10 @@
  ],
  "Détails": [
   "src/ui/fiche.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Détails (facultatif)": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Détails indisponibles.": [
   "src/remote/phoneBrowse.ts"
@@ -5796,7 +5796,7 @@
   "src/ui/channels/discover.ts",
   "src/ui/search.js",
   "src/ui/searchTv.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialProfile.js"
  ],
  "Effacer automatiquement": [
@@ -5908,7 +5908,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "En cours · {pos}": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "En cours · {p} %": [
   "src/ui/admin/platform.ts"
@@ -5927,7 +5927,7 @@
  ],
  "En direct": [
   "src/ui/admin/pilotage.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts",
   "src/ui/forum.js",
   "src/ui/hubTabs.ts",
@@ -5951,7 +5951,7 @@
   "src/ui/tvHub.ts"
  ],
  "En direct sur Twitch": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "En direct · {chan}": [
   "src/ui/shows.js"
@@ -6037,7 +6037,7 @@
  "En train de regarder": [
   "src/ui/friendRail.ts",
   "src/ui/homeSocialNow.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialSidebar.js"
  ],
  "En vedette": [
@@ -6126,7 +6126,7 @@
   "src/ui/profile-editor.js",
   "src/ui/settings.js",
   "src/ui/settingsThemeEditor.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialConvThread.js",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.ts"
@@ -6246,7 +6246,7 @@
   "src/ui/topnav.ts"
  ],
  "Envoyer un titre": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Envoyer un titre à {name}": [
   "src/ui/friendLibrary.ts"
@@ -6351,13 +6351,13 @@
   "src/data/retro.ts"
  ],
  "Essai de {hours} h pour {money}. Le premier prélèvement annuel a lieu à la fin de l’essai : résilie avant pour ne rien payer de plus.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Essai de {next}{twin}{v} ({attempt}/{max})": [
   "src/player/failover.ts"
  ],
  "Essai en cours : premier prélèvement annuel le {paidUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Essaie de décrire autrement : l’histoire, un personnage, l’époque, le genre.": [
   "src/ui/search.js"
@@ -7081,7 +7081,7 @@
   "src/ui/forum.js"
  ],
  "Garder mon abonnement": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Garder ou passer": [
   "src/ui/pick.ts",
@@ -7245,7 +7245,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Gérer mon abonnement": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "HD · 720p": [
   "src/data/sources.ts"
@@ -7284,7 +7284,7 @@
   "src/ui/forum.js"
  ],
  "Harcèlement": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Harcèlement ou propos haineux": [
   "src/ui/forum.js"
@@ -7330,7 +7330,7 @@
   "src/data/featured.ts"
  ],
  "Historique indisponible.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Historique récent visible": [
   "src/ui/socialProfile.js"
@@ -7599,10 +7599,10 @@
   "src/ui/migration.js"
  ],
  "Importer mes abonnements YouTube": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Importer mon historique YouTube": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Importer un fichier .m3u": [
   "src/ui/settingsTv.ts"
@@ -7658,7 +7658,7 @@
   "src/player/panels.ts"
  ],
  "Impossible de charger tes chaînes.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Impossible de créer le lien pour le moment.": [
   "src/ui/shareDialog.js"
@@ -7675,7 +7675,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Impossible de lire ce fichier.": [
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/seenMarks.ts"
  ],
  "Impossible de lire la configuration enregistrée (serveur injoignable ou clé de chiffrement différente).": [
@@ -7688,7 +7688,7 @@
   "src/ui/channels/cards.ts"
  ],
  "Impossible de modifier tes chaînes.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Impossible de préparer le code. Vérifie la connexion puis rouvre cette fenêtre.": [
   "src/ui/remoteDialog.ts"
@@ -7712,7 +7712,7 @@
   "src/ui/shareModel.ts"
  ],
  "Impossible de trouver cette chaîne pour le moment. Réessaie dans un instant.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Impossible d’ajouter la rangée.": [
   "src/ui/homeAdd.ts"
@@ -8036,7 +8036,7 @@
   "src/ui/watchWith.ts"
  ],
  "Inviter dans ma watch party": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Inviter des amis": [
   "src/ui/partylaunch.ts",
@@ -8160,7 +8160,7 @@
   "src/player/whoView.ts"
  ],
  "Je suis le titulaire du compte": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Je veux pleurer": [
   "src/data/pick.ts",
@@ -8259,7 +8259,7 @@
   "src/ui/referral-join.ts"
  ],
  "J’ai payé, vérifier": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "J’ai un lien d’invitation": [
   "src/ui/auth-ui.js"
@@ -8414,7 +8414,7 @@
   "src/player/whoView.ts"
  ],
  "La remise du billet de parrainage vaut pour le tarif de base.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "La rétrospective compte les films et les épisodes lus dans Laststream cette année. Les titres seulement marqués « vu » n’y figurent pas.": [
   "src/ui/retro.js"
@@ -8517,7 +8517,7 @@
  ],
  "Lancer le mode TV": [
   "src/ui/channels/homeRows.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts"
  ],
  "Lancer le vote": [
@@ -8620,13 +8620,13 @@
   "src/ui/cloud-promo.ts"
  ],
  "Laststream en ligne est financé par celles et ceux qui l’utilisent. L’abonnement de soutien garde les serveurs allumés.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Laststream lit les titres vus et leurs dates, rien d’autre.": [
   "src/ui/migration.js"
  ],
  "Laststream ne fournit ni n’installe aucune extension Stremio : tu ajoutes toi-même les sources que tu utilises.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Laststream utilise le serveur Laststream par défaut. Pour ton propre lastAddon, saisis son adresse : sur le réseau local (par exemple <b>http://192.168.1.20:7000</b>), le téléphone et le PC doivent être sur le même Wi-Fi.": [
   "src/ui/server-setup.ts"
@@ -8687,7 +8687,7 @@
   "src/ui/deviceApprove.ts"
  ],
  "Le code est public : tu peux aussi": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Le code sera retiré à l'enregistrement.": [
   "src/ui/profile-editor.js"
@@ -8711,7 +8711,7 @@
   "src/ui/account-delete.ts"
  ],
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": [
   "src/downloads/viewModel.ts"
@@ -8875,10 +8875,10 @@
   "src/ui/settings-media.js"
  ],
  "Le paiement est en cours de confirmation. Réessaie « J’ai payé, vérifier » dans une minute.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Le paiement est momentanément indisponible. Réessaie dans un instant.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Le partage a refusé l’accès : vérifie l’identifiant et le mot de passe.": [
   "src/mediaServers/ftp.ts",
@@ -9010,7 +9010,7 @@
   "src/downloads/webMessages.ts"
  ],
  "Le tarif « J’adore » commence au prix de base.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Le texte sera difficile à lire": [
   "src/ui/settings-appearance.ts"
@@ -9278,7 +9278,7 @@
   "src/ui/admin/system.ts"
  ],
  "Les chaînes YouTube et Twitch ne sont pas disponibles pour le moment.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Les chaînes de la box existent en plusieurs qualités ; HD par défaut, sinon la meilleure disponible.": [
   "src/ui/settingsTv.ts"
@@ -9373,7 +9373,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Les lives de tes streamers apparaissent dans « En direct maintenant » dès qu’ils démarrent.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Les lives des streamers que tu suis, avec leur chat.": [
   "src/ui/sourceCatalog.ts"
@@ -9409,7 +9409,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Les nouvelles vidéos et les lives de tes chaînes arrivent sur l’accueil. Tout se lit dans les lecteurs officiels de YouTube et de Twitch : les publicités et les règles des créateurs restent les leurs.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Les personnes invitées sur un de tes profils créent leur identifiant et ne se connectent que sur ce profil.": [
   "src/ui/household.js"
@@ -9790,7 +9790,7 @@
   "src/ui/settings-appearance.ts",
   "src/ui/settings-media.js",
   "src/ui/settingsThemeEditor.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialConvDom.ts"
  ],
  "Lire aussi la liste de mes addons (étape séparée, facultative)": [
@@ -9820,7 +9820,7 @@
   "src/ui/search.js"
  ],
  "Lire le forum de la communauté": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Lire le résumé": [
   "src/ui/previously.ts"
@@ -9913,7 +9913,7 @@
   "src/ui/channels/upcoming.ts"
  ],
  "Live de {name}": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Livebox, Bbox, box SFR": [
   "src/ui/settingsTv.ts"
@@ -9984,7 +9984,7 @@
   "src/player/whoView.ts"
  ],
  "L’abonnement de soutien couvre tout ton foyer. Laststream ne fournit aucune extension Stremio : tes sources restent les tiennes. Le code est public sur": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "L’accueil de l’écran est vide pour l’instant.": [
   "src/remote/phoneBrowse.ts"
@@ -10277,10 +10277,10 @@
   "src/ui/partypanel.js"
  ],
  "Masquer le chat": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Masquer le chat (C)": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Masquer le message": [
   "src/ui/forum.js"
@@ -10311,7 +10311,7 @@
   "src/ui/featureHome.ts"
  ],
  "Masquer son activité": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Masquer {title}": [
   "src/ui/homeEdit.ts"
@@ -10443,13 +10443,13 @@
   "src/ui/socialProfile.js"
  ],
  "Mes abonnements": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Mes billets de parrainage": [
   "src/ui/invites.js"
  ],
  "Mes chaînes": [
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts",
   "src/ui/hubTabs.ts"
  ],
@@ -10457,7 +10457,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Mes chaînes · Laststream": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Mes favoris": [
   "src/ui/kids.ts",
@@ -10487,7 +10487,7 @@
   "src/ui/guestchat.ts",
   "src/ui/partypanel.js",
   "src/ui/shareDialog.js",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialChat.ts",
   "src/ui/socialConvThread.js"
  ],
@@ -10605,7 +10605,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Mettre en favori (en haut)": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Mettre en pause": [
   "src/ui/downloads.js",
@@ -10696,13 +10696,13 @@
   "src/downloads/speed.ts"
  ],
  "Mode TV": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Mode TV : zappe entre tes créateurs": [
   "src/ui/channels/streaming.ts"
  ],
  "Mode TV · Laststream": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Mode apprentissage": [
   "src/ui/settingsPanels.ts"
@@ -10980,7 +10980,7 @@
  "Motif": [
   "src/ui/feedback.ts",
   "src/ui/forum.js",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Motif (visible par l’équipe)": [
   "src/ui/forum.js"
@@ -11077,12 +11077,12 @@
   "src/ui/ctxmenu.js"
  ],
  "Ne plus suivre": [
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/follows.ts"
  ],
  "Ne plus suivre {name}": [
   "src/ui/channels/discover.ts",
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Ne plus utiliser la télécommande sur cet écran": [
   "src/ui/remoteDialog.ts"
@@ -11285,7 +11285,7 @@
   "src/ui/settings-push.ts"
  ],
  "Notifications coupées": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Notifications de demandes": [
   "src/ui/socialProfile.js"
@@ -11306,7 +11306,7 @@
   "src/ui/settings-push.ts"
  ],
  "Notifications réactivées": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Notionists": [
   "src/data/avatars.ts"
@@ -11591,7 +11591,7 @@
   "src/ui/partyjoin.ts"
  ],
  "Ouverture du paiement…": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ouverture…": [
   "src/ui/settings-media.js"
@@ -11728,10 +11728,10 @@
   "src/ui/admin/common.ts"
  ],
  "Paiement annulé : rien n’a été prélevé.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Paiement reçu, activation de ton accès…": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Palette de commandes": [
   "src/ui/admin-palette.ts"
@@ -11759,10 +11759,10 @@
   "src/ui/socialSidebar.js"
  ],
  "Parce que tu as aimé": [
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Parce que tu as regardé": [
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Parcourir": [
   "src/remote/phoneView.ts",
@@ -11777,7 +11777,7 @@
   "src/ui/admin/users.ts"
  ],
  "Parrainage": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Partage Android : WhatsApp, SMS…": [
   "src/ui/shareDialog.js"
@@ -11944,7 +11944,7 @@
   "src/ui/providers.ts"
  ],
  "Pas d’abonnement en cours.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Pas d’idée ? Choisir pour moi": [
   "src/ui/discover.ts"
@@ -12005,7 +12005,7 @@
   "src/player/sessionActions.ts"
  ],
  "Pas encore d’abonnement actif sur ce compte.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Pas encore d’ami. Ajoute quelqu’un avec son Nom#TAG, ou invite-le ci-dessous.": [
   "src/ui/socialSidebar.js"
@@ -12349,7 +12349,7 @@
   "src/ui/libraryPage.ts"
  ],
  "Plus aucun prélèvement. Tu peux changer d’avis jusqu’au {paidUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Plus besoin de laisser un ordinateur allumé jour et nuit pour regarder depuis le canapé. Laststream en ligne tourne pour toi.": [
   "src/ui/cloud-promo.ts"
@@ -12372,7 +12372,7 @@
  "Plus d’actions": [
   "src/ui/fiche.ts",
   "src/ui/keyLegend.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialConvThread.js",
   "src/ui/socialSidebar.js"
  ],
@@ -12408,7 +12408,7 @@
   "src/ui/featureHome.ts"
  ],
  "Plus rien ne sera prélevé. Ton accès reste ouvert jusqu’au {paidUntil}, puis l’app te proposera de te réabonner. Tes profils et ta bibliothèque sont gardés.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Plus récents": [
   "src/ui/admin/users.ts"
@@ -12688,7 +12688,7 @@
   "src/ui/auth-ui.js"
  ],
  "Profil de ce compte": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Profil enfant": [
   "src/ui/settings.js",
@@ -12733,7 +12733,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Profils, bibliothèque et progression synchronisés sur tous tes écrans, pour tout ton foyer.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Programme": [
   "src/ui/player.js"
@@ -13115,7 +13115,7 @@
   "src/player/panels.ts"
  ],
  "Quitter le mode TV": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Quitter le plein écran": [
   "src/ui/player.js"
@@ -13241,6 +13241,7 @@
  ],
  "Recherche": [
   "src/ui/search.js",
+  "src/ui/searchTv.ts",
   "src/ui/tv.js"
  ],
  "Recherche TMDB impossible : {message}": [
@@ -13396,7 +13397,7 @@
   "src/remote/phoneBrowse.ts",
   "src/ui/admin-palette.ts",
   "src/ui/avatar-studio.js",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
   "src/ui/partyCreate.ts",
@@ -13520,7 +13521,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Regarder avec {name}": [
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialConvThread.js"
  ],
  "Regarder avec…": [
@@ -13713,7 +13714,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Reprendre mon abonnement": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Reprendre {label}": [
   "src/ui/downloads.js"
@@ -13737,7 +13738,7 @@
   "src/player/session.ts"
  ],
  "Reprise de l’abonnement…": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Reprise enregistrée à {position}": [
   "src/player/externalScreen.ts"
@@ -13809,7 +13810,7 @@
   "src/ui/settings-sources.js",
   "src/ui/settingsTv.ts",
   "src/ui/sharedList.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialProfile.js"
  ],
  "Retirer cette rangée": [
@@ -13830,11 +13831,11 @@
   "src/ui/library.ts"
  ],
  "Retirer des amis": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Retirer des favoris": [
   "src/ui/ctxmenu.js",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Retirer des favoris :": [
   "src/ui/tv.js",
@@ -13862,7 +13863,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "Retirer {f} de tes amis ?": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Retirer {name}": [
   "src/ui/settings-media.js"
@@ -13901,7 +13902,7 @@
   "src/ui/library.ts"
  ],
  "Retiré des favoris": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Retirée de « À regarder plus tard »": [
   "src/ui/channels/cards.ts"
@@ -13927,7 +13928,7 @@
  ],
  "Retour (Échap)": [
   "src/player/ui.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/ytWatch.ts"
  ],
  "Retour au carnet": [
@@ -14006,7 +14007,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Rien de récent.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Rien de téléchargé": [
   "src/ui/downloads.js"
@@ -14046,7 +14047,7 @@
   "src/ui/search.js"
  ],
  "Rien à enchaîner pour l’instant : suis des chaînes pour remplir le mode TV.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Rien à enregistrer.": [
   "src/ui/admin/services.ts",
@@ -14085,7 +14086,7 @@
  "Rien à voir ici pour le moment.": [
   "src/ui/collections.ts",
   "src/ui/hubs.ts",
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Rien à voir ici pour l’instant.": [
   "src/ui/friendLibrary.ts"
@@ -14214,7 +14215,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "Réactiver ses notifications": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Réactiver {u}": [
   "src/ui/admin/account-drawer.ts"
@@ -14300,7 +14301,7 @@
   "src/player/sessionTick.ts"
  ],
  "Récemment": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Récemment utilisés": [
   "src/ui/profile-editor.js"
@@ -14371,7 +14372,7 @@
   "src/ui/server-setup.ts",
   "src/ui/settings-media.js",
   "src/ui/socialActivity.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialProfile.js",
   "src/ui/socialSidebar.js"
  ],
@@ -14539,16 +14540,16 @@
   "src/ui/cloud-promo.ts"
  ],
  "Résiliation": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Résiliation…": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Résilier": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Résilier ?": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Résolution": [
   "src/player/sessionActions.ts",
@@ -14851,7 +14852,7 @@
   "src/ui/admin/system.ts"
  ],
  "Sans engagement : tu arrêtes quand tu veux, l’accès reste ouvert jusqu’à la fin de la période payée.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Sans invitation": [
   "src/ui/admin/users.ts",
@@ -14892,7 +14893,7 @@
   "src/ui/catalog.ts",
   "src/ui/ficheModel.ts",
   "src/ui/invites.js",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Santé de chaque fournisseur amont sur 24 h. « Tester » lance une vraie requête depuis le serveur.": [
   "src/ui/admin/platform.ts"
@@ -15024,7 +15025,7 @@
  "Se déconnecter": [
   "src/ui/auth-ui.js",
   "src/ui/settings.js",
-  "src/ui/subscribe-ui.js",
+  "src/ui/subscribe-ui.ts",
   "src/ui/topnav.ts"
  ],
  "Se lit dans le navigateur sans conversion": [
@@ -15170,10 +15171,10 @@
   "src/ui/referral-join.ts"
  ],
  "Ses notes": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Ses {length} favoris": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Session": [
   "src/ui/settings.js"
@@ -15205,10 +15206,10 @@
   "src/ui/socialChat.ts"
  ],
  "Seul le titulaire du compte peut activer l’abonnement. Il couvre tout le foyer : demande-lui de le renouveler.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Seul le titulaire du compte peut gérer l’abonnement.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Seul l’historique de visionnage est lu.": [
   "src/ui/migration.js"
@@ -15226,7 +15227,7 @@
   "src/ui/partypanel.js"
  ],
  "Seul toi le vois. Il remplace le nom de {name} dans ta liste.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Seul un profil adulte du compte peut inviter quelqu’un : choisis un profil adulte.": [
   "src/ui/household.js"
@@ -15391,11 +15392,11 @@
   "src/player/sessionPlay.ts"
  ],
  "Son favori": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Son historique n’est pas partagé.": [
   "src/ui/friendNotes.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Son indisponible : la source met trop de temps à répondre": [
   "src/player/webaudio/policy.ts"
@@ -15546,16 +15547,16 @@
   "src/ui/settingsPanels.ts"
  ],
  "Soutenir": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Soutenir Laststream": [
   "src/ui/forum.js"
  ],
  "Soutenir, J’adore": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Spam": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Spam ou publicité": [
   "src/ui/forum.js"
@@ -15721,6 +15722,9 @@
  ],
  "Succès": [
   "src/ui/admin/platform.ts"
+ ],
+ "Suggestions": [
+  "src/ui/searchTv.ts"
  ],
  "Suis des chaînes YouTube, puis touche l’horloge d’une vidéo : elle se range ici pour la regarder quand tu as le temps.": [
   "src/ui/channels/streaming.ts"
@@ -15920,19 +15924,19 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Surnom": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Surnom effacé": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Surnom enregistré": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Surnom privé": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Surnom privé…": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Surprends-moi": [
   "src/ui/pick.ts"
@@ -16184,7 +16188,7 @@
   "src/data/rows.ts"
  ],
  "S’abonner": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "S’ouvre chez eux à {pos}": [
   "src/ui/shareDialog.js"
@@ -16354,7 +16358,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Tarif": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Taux de hit": [
   "src/ui/admin/platform.ts"
@@ -16410,7 +16414,7 @@
   "src/ui/search.js"
  ],
  "Termine le paiement dans ton navigateur, puis reviens ici.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Terminer": [
   "src/player/sessionPicture.ts",
@@ -16434,7 +16438,7 @@
   "src/ui/homeEdit.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/household.js",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Terminé : {deleted} clé(s) supprimée(s).": [
   "src/data/adminModel.ts"
@@ -16744,16 +16748,16 @@
   "src/ui/settingsTv.ts"
  ],
  "Ton abonnement de soutien est arrivé à échéance. Renouvelle-le pour retrouver tes profils et ta bibliothèque.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ton abonnement est déjà actif.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ton abonnement est résilié mais encore en cours : réactive-le depuis les réglages (« Reprendre mon abonnement »).": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ton abonnement reprend : il sera renouvelé le {paidUntil}.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ton accès en écriture au forum est suspendu jusqu’au {until}.": [
   "src/ui/forum.js"
@@ -16855,7 +16859,7 @@
   "src/ui/retro.js"
  ],
  "Ton montant par {interval}": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ton mot de passe Plex n’est jamais saisi ici.": [
   "src/ui/migration.js"
@@ -16870,7 +16874,7 @@
   "src/ui/deviceSave.ts"
  ],
  "Ton prix, dès {base}": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Ton profil de l’année": [
   "src/ui/retro.js"
@@ -17096,7 +17100,7 @@
   "src/ui/home.js",
   "src/ui/homeScenes.ts",
   "src/ui/library.ts",
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Tout voir ({length})": [
   "src/ui/ensembleSide.ts"
@@ -17494,7 +17498,7 @@
  ],
  "Tu suis déjà {n} chaînes, le maximum.": [
   "src/ui/channels/discover.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts"
  ],
  "Tu suis {title}": [
@@ -17841,6 +17845,9 @@
  "Un titre clair et précis": [
   "src/ui/forum.js"
  ],
+ "Un titre, une personnalité, une réplique, ou le film décrit avec tes mots.": [
+  "src/ui/searchTv.ts"
+ ],
  "Un vote est déjà ouvert.": [
   "src/party/protocol.ts"
  ],
@@ -17879,7 +17886,7 @@
  ],
  "Une erreur est survenue. Réessaie dans un instant.": [
   "src/ui/account-delete.ts",
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Une erreur est survenue. Réessaie.": [
   "src/ui/foyer-join.ts"
@@ -18141,7 +18148,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Vidéos à regarder plus tard": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Vijay Verma": [
   "src/data/avatars.ts"
@@ -18270,7 +18277,7 @@
   "src/ui/shows.js"
  ],
  "Voir sa bibliothèque complète": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Voir son goût": [
   "src/ui/admin/reco.ts"
@@ -18282,7 +18289,7 @@
   "src/player/whoView.ts"
  ],
  "Voir toute sa bibliothèque": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Voir {rest}": [
   "src/ui/downloadBtn.js"
@@ -18318,10 +18325,10 @@
   "src/ui/partylobby.js"
  ],
  "Vous ne serez plus amis et ne pourrez plus vous écrire ni vous voir. Le signalement est transmis au propriétaire du serveur.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Vous ne verrez plus ce que l’autre regarde. Tu peux le redemander en ami plus tard.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Vous regardez": [
   "src/player/ui.ts"
@@ -18359,7 +18366,7 @@
   "src/ui/admin/shell.ts",
   "src/ui/homeCreate.ts",
   "src/ui/settings-sources.js",
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "Vérifie l’orthographe ou essaie le titre original.": [
   "src/ui/search.js"
@@ -18380,7 +18387,7 @@
   "src/ui/settings.js"
  ],
  "Vérifier à nouveau": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "WEB · source web": [
   "src/sources/badges.ts"
@@ -18579,7 +18586,7 @@
   "src/player/sessionState.ts"
  ],
  "année": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "années d’activité": [
   "src/ui/person.ts"
@@ -18697,7 +18704,7 @@
   "src/ui/hero.ts"
  ],
  "changer de chaîne": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "chaîne": [
   "src/ui/tvPanels.ts"
@@ -19037,7 +19044,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "installer Laststream sur ton propre serveur": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "intro passée": [
   "src/ui/settingsPreview.ts"
@@ -19211,7 +19218,7 @@
   "src/ui/model-combobox.ts"
  ],
  "moitié prix la 1re année avec ton billet": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "monstre": [
   "src/player/sessionSensitive.ts"
@@ -19271,10 +19278,10 @@
   "src/ui/auth-ui.js"
  ],
  "par {interval}": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "pause": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "peut-être": [
   "src/ui/eveningCard.ts"
@@ -19286,7 +19293,7 @@
   "src/ui/previously.ts"
  ],
  "pour aller plus loin, sans plafond": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "pour {ESTIMATE_RUNS} recommandations": [
   "src/data/openrouterModels.ts"
@@ -19325,7 +19332,7 @@
   "src/sources/rank.ts"
  ],
  "quitter": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "raison inconnue": [
   "src/data/migration/runner.ts"
@@ -19437,7 +19444,7 @@
   "src/ui/retro.js"
  ],
  "soit {money} par mois": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "son indisponible : délai dépassé": [
   "src/player/webaudio/engine.ts"
@@ -19496,7 +19503,7 @@
   "src/ui/stats.ts"
  ],
  "ta personnalité suivie": [
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "terminé": [
   "src/ui/socialFmt.ts"
@@ -19610,7 +19617,7 @@
   "src/ui/downloadBtn.js"
  ],
  "vidéo précédente, suivante": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "visibles par tes amis.": [
   "src/ui/libshare.ts"
@@ -19631,7 +19638,7 @@
   "src/data/eveningForm.ts"
  ],
  "{SPIN} Un instant…": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{TITLE_MAX} caractères au maximum.": [
   "src/ui/eveningForm.ts"
@@ -19649,10 +19656,10 @@
   "src/ui/homeSocialNow.ts"
  ],
  "{base} minimum, en euros entiers. Le même montant est prélevé chaque {v}, résiliable quand tu veux.": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{base} par {interval}": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{by} a avancé de {d}": [
   "src/party/lobbyModel.ts"
@@ -19676,7 +19683,7 @@
   "src/party/lobbyModel.ts"
  ],
  "{commonTitles} titre{v} en commun": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "{copies} copies": [
   "src/sources/picker.ts"
@@ -19706,7 +19713,7 @@
   "src/ui/pickTonight.ts"
  ],
  "{earnedMonths} mois gagnés": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{ev} · pour tout le monde": [
   "src/ui/partypanel.js"
@@ -19730,13 +19737,13 @@
   "src/ui/partylobby.js"
  ],
  "{f} a été retiré.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "{f} est bloqué et signalé.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "{f} est en favori": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "{f} est maintenant ton ami.": [
   "src/ui/socialSidebar.js"
@@ -19898,7 +19905,7 @@
  ],
  "{name} est suivie.": [
   "src/ui/channels/discover.ts",
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "{name} ne peut pas t’accueillir pour le moment.": [
   "src/ui/homeSocialRows.ts",
@@ -20008,7 +20015,7 @@
   "src/ui/settingsTv.ts"
  ],
  "{n} chaînes ajoutées.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "{n} compte{v} exporté{v}.": [
   "src/ui/admin/users.ts"
@@ -20244,13 +20251,13 @@
   "src/player/externalScreen.ts"
  ],
  "{prefix} · choisis ton montant": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{prefix} · essai {hours} h pour {money}": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{prefix} · {money} par {interval}": [
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "{reason} · aucune source en {label} ou moins, la plus proche est proposée": [
   "src/sources/rank.ts"
@@ -20339,7 +20346,7 @@
   "src/ui/forum.js",
   "src/ui/hubs.ts",
   "src/ui/publicTitle.ts",
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "{title} · ouvrir": [
   "src/ui/socialConvDom.ts"
@@ -20434,7 +20441,7 @@
   "src/player/markbar.ts"
  ],
  "{v} n’a rien partagé pour l’instant.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "{v} n’accepte pas les messages de groupe.": [
   "src/ui/socialChat.ts"
@@ -20488,7 +20495,7 @@
   "src/ui/socialProfile.js"
  ],
  "« Regarder avec {name} » démarre seul à {clock} avec ta source. « Demander à rejoindre » propose à {name} une watch party synchronisée.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "« Regarder avec {v} » arrive bientôt.": [
   "src/ui/socialSidebar.js"
@@ -20941,7 +20948,7 @@
  "État": [
   "src/ui/admin/platform.ts",
   "src/ui/admin/system.ts",
-  "src/ui/subscribe-ui.js"
+  "src/ui/subscribe-ui.ts"
  ],
  "États des billets": [
   "src/ui/invites.js"

@@ -110,7 +110,7 @@ describe('LAST-488 : onglet Accueil de la barre du bas hors de l’accueil', () 
   });
 
   it('la page hub rend sa barre sans neutraliser Accueil', async () => {
-    const registry = await import('../src/ui/registry.js');
+    const registry = await import('../src/ui/registry');
     vi.spyOn(registry, 'loadHubRows').mockImplementation(async (_ids: string[], slot: HTMLElement) => {
       slot.innerHTML = '';
       return 0;

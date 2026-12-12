@@ -543,7 +543,7 @@ export function runAuthFlow() {
 /** Écran d'abonnement (forfaits) ; depuis le forum, il propose aussi d'y revenir. */
 export function openSubscribe() {
   // Module chargé à la demande (hors budget de démarrage) : seul un compte sans abonnement en a besoin.
-  void import('./subscribe-ui.js').then(({ mountSubscribe, subscribeLoadingHTML }) => {
+  void import('./subscribe-ui').then(({ mountSubscribe, subscribeLoadingHTML }) => {
     show(subscribeLoadingHTML());
     // Profil principal protégé par un code : le titulaire s'y reconnaît pour gérer l'abonnement.
     return mountSubscribe(el(), {

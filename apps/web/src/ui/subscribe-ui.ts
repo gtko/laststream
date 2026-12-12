@@ -13,17 +13,26 @@ import { isAndroidApp } from '../data/config';
 import { isStoreBuild } from '../data/distribution';
 import { showPrices } from '../data/flags';
 import { billing as readBilling, billingCancel, billingCheckout, billingPortal, billingResume, UserApiError } from '../data/userApi';
+import type { BillingDto } from '../data/userApi';
 import { connectShell, isShellEnvironment, openExternal } from '../player/shell';
 import { brand } from './fragments';
 import { card, rowHTML } from './settings-ui';
 import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
 
+type Billing = BillingDto | null;
+type Price = { amount: number; currency: string; interval: string };
+type Trial = NonNullable<BillingDto['trial']>;
+type Profile = (typeof auth.profiles)[number];
+type PanelState = { busy: string; msg: string; info: boolean };
+/** Clavier du code du profil principal (écran de connexion), puis `done`. */
+type AskMainPin = (profile: Profile, done: () => void) => void;
+
 const SOURCE_URL = 'https://github.com/gtko/laststream';
 const SPIN = '<svg class="auth-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>';
 
 /** Montant Stripe (centimes) en texte : « 24 € ». */
-function money(amount, currency) {
+function money(amount: number, currency?: string) {
   try {
     return new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: (currency || 'eur').toUpperCase(), maximumFractionDigits: amount % 100 === 0 ? 0 : 2 }).format(amount / 100);
   } catch {
@@ -31,13 +40,13 @@ function money(amount, currency) {
   }
 }
 
-const day = (iso) => (iso ? new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '');
-const per = (interval) => (interval === 'month' ? 'mois' : 'an');
+const day = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+const per = (interval: string) => (interval === 'month' ? 'mois' : 'an');
 /** Prix annuel affiché (24 € par défaut si Stripe ne répond pas). */
-const priceOf = (b) => b && b.price ? b.price : { amount: 2400, currency: 'eur', interval: 'year' };
+const priceOf = (b: Billing): Price => b && b.price ? b.price : { amount: 2400, currency: 'eur', interval: 'year' };
 
 /** Ouvre une page Stripe : même onglet dans un navigateur (retour automatique), navigateur du système dans les apps. */
-function openStripe(url) {
+function openStripe(url: string) {
   if (isAndroidApp()) { window.open(url, '_system'); return 'outside'; }
   // App Tauri : une nouvelle fenêtre s'ouvre dans le navigateur du système.
   if ('__TAURI_INTERNALS__' in window) { window.open(url, '_blank', 'noopener'); return 'outside'; }
@@ -49,7 +58,7 @@ function openStripe(url) {
   return 'same';
 }
 
-function errorText(err) {
+function errorText(err: unknown) {
   if (err instanceof UserApiError) {
     if (err.code === 'already_subscribed') return tr('Ton abonnement est déjà actif.');
     if (err.code === 'manage_in_portal') return tr('Ton abonnement est résilié mais encore en cours : réactive-le depuis les réglages (« Reprendre mon abonnement »).');
@@ -108,9 +117,9 @@ function factsHTML() {
 const tier = { kind: 'standard', euros: '' };
 const QUICK_EUROS = [36, 50, 100];
 
-const minEuros = (p) => Math.ceil(p.amount / 100);
+const minEuros = (p: Price) => Math.ceil(p.amount / 100);
 /** Montant annuel choisi en centimes, undefined pour le tarif de base, ou null si la saisie n'est pas valable. */
-function chosenCents(p, max) {
+function chosenCents(p: Price, max?: number | null) {
   if (tier.kind !== 'jadore') return undefined;
   const euros = Number(tier.euros.replace(',', '.').trim());
   if (!Number.isInteger(euros) || euros < minEuros(p) || euros * 100 > (max || 99999999)) return null;
@@ -118,7 +127,7 @@ function chosenCents(p, max) {
 }
 
 /** Texte du bouton de paiement selon le tarif choisi. */
-function ctaText(p, prefix, max, trial) {
+function ctaText(p: Price, prefix: string, max: number | null | undefined, trial: Trial | null) {
   const cents = chosenCents(p, max);
   if (cents === null) return tr('{prefix} · choisis ton montant', { prefix });
   if (trial) return tr('{prefix} · essai {hours} h pour {money}', { prefix, ...trialArgs(trial) });
@@ -126,13 +135,13 @@ function ctaText(p, prefix, max, trial) {
 }
 
 /** Essai payant proposé au compte (GET /user/billing), ou null. */
-const trialOf = (b) => (b && b.trial) || null;
-const trialArgs = (t) => ({ hours: t.days * 24, money: money(t.amount, t.currency) });
+const trialOf = (b: Billing) => (b && b.trial) || null;
+const trialArgs = (t: Trial) => ({ hours: t.days * 24, money: money(t.amount, t.currency) });
 
 /** Les deux tarifs, sous forme de choix ; `half` : remise filleul (tarif de base seulement) ; `trial` : essai payant. */
-function tiersHTML(p, half, trial) {
+function tiersHTML(p: Price, half: boolean | null | undefined, trial: Trial | null) {
   if (!tier.euros) tier.euros = String(Math.max(50, minEuros(p)));
-  const opt = (kind, title, price, sub) =>
+  const opt = (kind: string, title: string, price: string, sub: string) =>
     '<button type="button" class="sub-tier' + (tier.kind === kind ? ' is-on' : '') + '" role="radio" aria-checked="' + (tier.kind === kind) + '" data-tier="' + kind + '">' +
       '<span class="sub-tier-k">' + title + '</span><span class="sub-tier-p">' + esc(price) + '</span><span class="sub-tier-s">' + esc(sub) + '</span></button>';
   const base = money(p.amount, p.currency);
@@ -154,13 +163,13 @@ function tiersHTML(p, half, trial) {
 }
 
 /** Met à jour le choix et le bouton sans redessiner (la saisie garde le focus). */
-function syncTier(hostEl, p, max, trial) {
+function syncTier(hostEl: Element, p: Price, max: number | null | undefined, trial: Trial | null) {
   hostEl.querySelectorAll('[data-tier]').forEach((b) => {
     const on = b.getAttribute('data-tier') === tier.kind;
     b.classList.toggle('is-on', on);
     b.setAttribute('aria-checked', String(on));
   });
-  const box = hostEl.querySelector('.sub-jadore');
+  const box = hostEl.querySelector<HTMLElement>('.sub-jadore');
   if (box) box.hidden = tier.kind !== 'jadore';
   const cta = hostEl.querySelector('[data-tier-cta]');
   if (cta && !cta.hasAttribute('data-busy')) {
@@ -172,7 +181,7 @@ function syncTier(hostEl, p, max, trial) {
 }
 
 /** Version Google Play : constat sans prix ni lien de paiement, vérification et déconnexion. */
-function storeHTML(state) {
+function storeHTML(state: PanelState) {
   const msg = state.msg ? '<p class="auth-msg' + (state.info ? ' is-info' : '') + '" role="status">' + esc(state.msg) + '</p>' : '';
   return '<div class="auth-card auth-panel sub-panel"><div class="auth-brand">' + brand() + '</div>' +
     '<div class="auth-head"><h1 class="auth-title">' + tr('Accès inactif') + '</h1><p class="auth-lead">' +
@@ -183,7 +192,7 @@ function storeHTML(state) {
 }
 
 /** Écran bloquant « Activer ton accès » (compte sans abonnement en cours sur le service en ligne). */
-function subscribeHTML(b, state) {
+function subscribeHTML(b: Billing, state: PanelState) {
   if (isStoreBuild()) return storeHTML(state);
   const p = priceOf(b);
   const half = b && b.referral && b.referral.discount;
@@ -218,12 +227,12 @@ function subscribeHTML(b, state) {
     '<a class="auth-link" href="#/forum" data-forum-visit>' + tr('Lire le forum de la communauté') + '</a></div>';
 }
 
-let current = null;
-let state = { busy: '', msg: '', info: false };
-let host = null;
+let current: Billing = null;
+let state: PanelState = { busy: '', msg: '', info: false };
+let host: HTMLElement | null = null;
 let focusBound = false;
 /** Demande le code du profil principal (fourni par l'écran de connexion), puis rappelle `done`. */
-let askMainPin = null;
+let askMainPin: AskMainPin | null = null;
 
 function paint() {
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes dynamiques échappés par esc (prix, messages)
@@ -231,7 +240,7 @@ function paint() {
 }
 
 /** Relit l'état ; accès retrouvé : rechargement (l'app démarre normalement). */
-async function check(quiet) {
+async function check(quiet: boolean) {
   try {
     current = await readBilling(panelActor());
   } catch (err) {
@@ -258,7 +267,7 @@ async function pollAfterPayment() {
  * Affiche l'écran d'abonnement dans `root` (conteneur #auth). `opts.askMainPin(profile, done)` : clavier du code du
  * profil principal (le titulaire s'y reconnaît quand son profil est protégé).
  */
-export async function mountSubscribe(root, opts = {}) {
+export async function mountSubscribe(root: HTMLElement, opts: { askMainPin?: AskMainPin } = {}) {
   host = root;
   askMainPin = opts.askMainPin || null;
   state = { busy: '', msg: '', info: false };
@@ -299,7 +308,7 @@ async function startCheckout() {
   paint();
 }
 
-async function openPortal(actor, after) {
+async function openPortal(actor: string | null | undefined, after: (msg: string) => void) {
   try {
     const { url } = await billingPortal(actor);
     openStripe(url);
@@ -315,11 +324,11 @@ document.addEventListener('click', (e) => {
   const tierHost = tierBtn && tierBtn.closest('[data-tier-host]');
   if (tierBtn && tierHost) {
     const pick = tierBtn.getAttribute('data-tier-pick');
-    if (pick) { tier.kind = 'jadore'; tier.euros = pick; const input = tierHost.querySelector('[data-tier-amount]'); if (input) input.value = pick; }
+    if (pick) { tier.kind = 'jadore'; tier.euros = pick; const input = tierHost.querySelector<HTMLInputElement>('[data-tier-amount]'); if (input) input.value = pick; }
     else tier.kind = tierBtn.getAttribute('data-tier') === 'jadore' ? 'jadore' : 'standard';
     const b = tierHost.classList.contains('sub-panel') ? current : cardBilling;
     syncTier(tierHost, priceOf(b), b && b.maxAmount, trialOf(b));
-    if (tier.kind === 'jadore' && !pick) { const input = tierHost.querySelector('[data-tier-amount]'); if (input) input.focus(); }
+    if (tier.kind === 'jadore' && !pick) { const input = tierHost.querySelector<HTMLElement>('[data-tier-amount]'); if (input) input.focus(); }
     return;
   }
   if (t.closest('.sub-panel')) {
@@ -365,14 +374,14 @@ document.addEventListener('input', (e) => {
 // ---------- Réglages : carte « Abonnement de soutien » ----------
 
 /** Dernier état lu pour la carte (prix, plafond du tarif « J'adore »). */
-let cardBilling = null;
+let cardBilling: Billing = null;
 
 /** Vrai pendant la confirmation de la résiliation (deuxième clic). */
 let cardConfirm = false;
 let cardBusy = false;
 
 /** Résilie (fin de période) ou reprend l'abonnement, puis relit la carte. */
-async function changeCancel(cancel) {
+async function changeCancel(cancel: boolean) {
   if (cardBusy) return;
   cardBusy = true;
   setCardMsg(cancel ? tr('Résiliation…') : tr('Reprise de l’abonnement…'));
@@ -390,13 +399,13 @@ async function changeCancel(cancel) {
   }
 }
 
-function setCardMsg(msg) {
+function setCardMsg(msg: string) {
   const m = document.querySelector('[data-bill-msg]');
   if (m) m.textContent = msg;
 }
 
 /** Phrase d'état de l'abonnement (réglages). */
-function statusText(b) {
+function statusText(b: BillingDto) {
   if (b.reason === 'owner') return tr('Compte propriétaire du serveur : accès sans abonnement.');
   if (b.reason === 'paid' && b.subscribed) {
     if (b.cancelAtPeriodEnd) return tr('Abonnement résilié : ton accès reste ouvert jusqu’au {paidUntil}.', { paidUntil: day(b.paidUntil) });
@@ -410,12 +419,12 @@ function statusText(b) {
   return tr('Pas d’abonnement en cours.');
 }
 
-function billingCardBody(b) {
+function billingCardBody(b: BillingDto) {
   // Version Google Play : l'état seulement, sans prix ni bouton de paiement ou de gestion.
   if (isStoreBuild()) return rowHTML(tr('État'), statusText(b), () => '');
   const p = priceOf(b);
   const manage = b.canManage !== false;
-  const buttons = [];
+  const buttons: string[] = [];
   // Tarifs masqués (flags PostHog « beta » ou « tarifs » coupé) : ni prix ni bouton d'abonnement, ni parrainage tarifé.
   const prices = showPrices();
   const canSubscribe = prices && manage && !b.subscribed && b.reason !== 'owner';
