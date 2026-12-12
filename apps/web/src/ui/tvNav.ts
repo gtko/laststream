@@ -97,4 +97,7 @@ export function startTvNav(): void {
   mountTvRail();
   document.addEventListener('focusin', onFocusIn);
   startTvHold();
+  // Focus arrêté sur une vignette : aperçu façon Netflix en haut de l'écran.
+  // Chargé à part : il tire le catalogue et les bandes-annonces, inutiles aux pages sans vignettes.
+  void import('./tvPeek').then((m) => m.startTvPeek(), () => {});
 }
