@@ -2347,7 +2347,7 @@ dependencies = [
 
 [[package]]
 name = "laststream-tauri"
-version = "1.0.237"
+version = "1.0.239"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
