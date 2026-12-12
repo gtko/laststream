@@ -1343,7 +1343,8 @@
   "src/ui/settings-appearance.ts"
  ],
  "Aperçu : {name}": [
-  "src/ui/hover.ts"
+  "src/ui/hover.ts",
+  "src/ui/tvPeek.ts"
  ],
  "Aperçu au survol": [
   "src/data/recoAdmin.ts"
@@ -1362,7 +1363,8 @@
  ],
  "Aperçu vidéo sans son": [
   "src/ui/hover.ts",
-  "src/ui/preview.ts"
+  "src/ui/preview.ts",
+  "src/ui/tvPeek.ts"
  ],
  "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.": [
   "src/ui/settingsPanels.ts"
@@ -6705,6 +6707,7 @@
   "src/ui/sharedList.ts",
   "src/ui/socialProfile.js",
   "src/ui/tiles.ts",
+  "src/ui/tvPeek.ts",
   "src/ui/util.ts"
  ],
  "Film ancien": [
@@ -16035,6 +16038,7 @@
   "src/ui/sharedList.ts",
   "src/ui/socialProfile.js",
   "src/ui/tiles.ts",
+  "src/ui/tvPeek.ts",
   "src/ui/util.ts"
  ],
  "Série arrêtée.": [
