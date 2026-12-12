@@ -633,10 +633,14 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 
 /* Badge « Prêt » sur « Lecture » (ui/prelaunchBadge.ts) : la lecture est préparée d'avance, le clic lance l'image. Fiche seulement. */
 .play-ready { display: none; }
+/* pastille posée sur le coin du bouton, hors du flux : la largeur du bouton ne change jamais (tests/prelaunchBadgeCss.test.ts) */
+:is(#f-actions, #f-sticky) .is-prepared { position: relative; }
 :is(#f-actions, #f-sticky) .play-ready {
-  display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 10px; padding: 2px 9px; border-radius: 99px;
-  background: rgba(var(--shade-rgb), 0.28); font-size: 12px; font-weight: 800; line-height: 1.5; animation: play-ready-in 0.3s ease both;
+  position: absolute; top: 0; inset-inline-end: 14px; transform: translateY(-50%); pointer-events: none;
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px;
+  background: var(--text-hi); color: var(--bg); font-size: 11px; font-weight: 800; line-height: 1.4;
+  box-shadow: 0 2px 8px rgba(var(--shade-rgb), 0.35); animation: play-ready-in 0.3s ease both;
 }
 :is(#f-actions, #f-sticky) .play-ready svg { width: 12px; height: 12px; }
-@keyframes play-ready-in { from { opacity: 0; transform: scale(0.85); } }
+@keyframes play-ready-in { from { opacity: 0; transform: translateY(-50%) scale(0.85); } }
 @media (prefers-reduced-motion: reduce) { :is(#f-actions, #f-sticky) .play-ready { animation: none; } }
