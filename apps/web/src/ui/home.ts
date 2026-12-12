@@ -88,6 +88,8 @@ export async function loadHome(): Promise<HomeData> {
     top10('movie'), // Top 10 de la semaine (films, séries) : rangs des tuiles
     top10('tv'),
   ]);
+  // Rien n'a répondu (internet coupé derrière la box, serveur injoignable) : l'accueil passe en mode hors connexion.
+  if (settled.every((r) => r.status === 'rejected')) throw new Error('catalogue injoignable');
   const val = (i: number): Json => (settled[i].status === 'fulfilled' ? settled[i].value : null);
   // Top 10 aujourd'hui : titres vus ou masqués retirés (keepVisible), puis pages suivantes du serveur pour rester à 10.
   const dayRow = await fillRow<Item>(
@@ -346,14 +348,50 @@ export function errorView() {
     '<button type="button" class="btn btn-ghost" data-settings>' + t('Réglages') + '</button></div></main>';
 }
 
+/** Le navigateur ou la WebView se dit hors ligne (aucun réseau). */
+const deviceOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+const offlineMod = () => import('./offlineHome');
+// Préchargé tant que le réseau est là : une fois coupé, le morceau de l'accueil hors connexion ne pourrait plus se télécharger.
+let offlinePrefetched = false;
+function prefetchOffline() {
+  if (offlinePrefetched || deviceOffline()) return;
+  offlinePrefetched = true;
+  const go = () => { void offlineMod().catch(() => { offlinePrefetched = false; }); };
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 5000 }); else setTimeout(go, 2000);
+}
+let offlineShown = false;
+function showOffline() {
+  offlineShown = true;
+  syncTopbar();
+  void offlineMod().then((m) => m.renderOfflineHome(headerA(), deviceOffline(), () => { syncTopbar(); observeTiles(app); }), () => {
+    app.innerHTML = errorView(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+  });
+}
+function stopOffline() {
+  if (!offlineShown) return;
+  offlineShown = false;
+  void offlineMod().then((m) => m.stopOfflineHome(), () => {});
+}
+// Réseau perdu sur l'accueil : il bascule sur ce qui se lit hors connexion ; réseau revenu : le catalogue se recharge.
+window.addEventListener('offline', () => { if (homeOnScreen() || (offlineShown && !state.inDetail)) renderHome(); });
+window.addEventListener('online', () => { if (offlineShown && !state.inDetail && !app.hidden) void load(); });
+
 export function renderHome() {
   stopHero();
   stopRegistry();
   stopPreview();
   cancelDwell();
   app.setAttribute('aria-busy', String(state.status === 'loading'));
+  if (deviceOffline()) { showOffline(); return; }
+  stopOffline();
+  prefetchOffline();
   if (state.status === 'loading') {
     app.innerHTML = skeletonView(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+    return;
+  }
+  // Hors connexion, ou catalogue injoignable : seulement ce qui se lit sans internet (téléchargements, médiathèque de la maison).
+  if (state.status === 'error' && isConfigured()) {
+    showOffline();
     return;
   }
   if (state.status === 'error') {

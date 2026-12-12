@@ -6679,5 +6679,11 @@
  "{n} source\u0005{n} sources": {
   "one": "{n} source",
   "other": "{n} sources"
- }
+ },
+ "Le catalogue ne répond pas": "The catalog isn't responding",
+ "Pas de connexion internet": "No internet connection",
+ "Rien n’est disponible hors connexion pour l’instant. Télécharge des films ou ajoute un dossier, un NAS ou un serveur de la maison dans Sources.": "Nothing is available offline yet. Download some films, or add a folder, a NAS or a home server in Sources.",
+ "Seul ce qui se lit sans internet est affiché : tes téléchargements et ta médiathèque de la maison.": "Only what plays without internet is shown: your downloads and your home media library.",
+ "Sur ta médiathèque": "On your media library",
+ "Voir les téléchargements": "See downloads"
 }
