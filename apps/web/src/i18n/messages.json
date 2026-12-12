@@ -743,7 +743,8 @@
   "src/ui/admin/shell.ts",
   "src/ui/admin/users.ts",
   "src/ui/settings.js",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRailProfile.ts"
  ],
  "Administration des caches indisponible sur ce serveur (mode Node).": [
   "src/ui/admin/common.ts"
@@ -3262,7 +3263,7 @@
  "Changer de profil": [
   "src/ui/settings.js",
   "src/ui/topnav.ts",
-  "src/ui/tvRail.ts"
+  "src/ui/tvRailProfile.ts"
  ],
  "Changer de source": [
   "src/player/panels.ts"
@@ -6263,7 +6264,8 @@
  ],
  "Envoyer un feedback": [
   "src/ui/feedback.ts",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRailProfile.ts"
  ],
  "Envoyer un titre": [
   "src/ui/socialCard.ts"
@@ -6976,7 +6978,8 @@
   "src/ui/admin/common.ts"
  ],
  "Fonctions et badges": [
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRailProfile.ts"
  ],
  "Fonctions et badges · Laststream": [
   "src/ui/featuresPage.ts"
@@ -12745,11 +12748,12 @@
  "Profil enregistré": [
   "src/ui/socialProfile.js"
  ],
- "Profil {name}, changer de profil": [
+ "Profil et compte": [
   "src/ui/tvRail.ts"
  ],
  "Profil {name}, menu": [
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRail.ts"
  ],
  "Profil · {who}": [
   "src/ui/featuresPage.ts",
@@ -13978,6 +13982,9 @@
  "Retour au carnet": [
   "src/ui/words.ts"
  ],
+ "Retour au menu": [
+  "src/ui/tvRailProfile.ts"
+ ],
  "Retour pour fermer": [
   "src/ui/ctxTv.ts"
  ],
@@ -15089,7 +15096,8 @@
   "src/ui/auth-ui.ts",
   "src/ui/settings.js",
   "src/ui/subscribe-ui.ts",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRailProfile.ts"
  ],
  "Se lit dans le navigateur sans conversion": [
   "src/sources/picker.ts"
@@ -15655,7 +15663,8 @@
  "Statistiques": [
   "src/ui/person.ts",
   "src/ui/stats.ts",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRailProfile.ts"
  ],
  "Statistiques · Laststream": [
   "src/ui/stats.ts"
@@ -17673,7 +17682,8 @@
  "Téléchargements": [
   "src/ui/downloadBtn.js",
   "src/ui/downloads.ts",
-  "src/ui/featureCatalog.ts"
+  "src/ui/featureCatalog.ts",
+  "src/ui/tvRail.ts"
  ],
  "Téléchargements hors ligne de cet appareil.": [
   "src/ui/settings-downloads.ts"

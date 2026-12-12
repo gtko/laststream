@@ -40,7 +40,7 @@ export const RING = 2 * Math.PI * 19;
 const ringSVG = () => '<svg class="dl-ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="dl-ring-t" cx="22" cy="22" r="19"/>' +
   '<circle class="dl-ring-p" cx="22" cy="22" r="19" stroke-dasharray="' + RING.toFixed(2) + '" stroke-dashoffset="' + RING.toFixed(2) + '"/></svg>';
 
-function avail() {
+export function avail() {
   try { return platformAvailability(); } catch (_) { return { ok: false, reason: tr('Téléchargements indisponibles sur cet appareil.') }; }
 }
 
@@ -281,7 +281,7 @@ export function paintDlBadges(items) {
   document.querySelectorAll('[data-dl-nav]').forEach((a) => a.setAttribute('aria-label', navLabel(n)));
 }
 
-const badgeHTML = (cls) => {
+export const badgeHTML = (cls) => {
   const n = activeCount(listDownloads());
   return '<span class="dl-badge ' + cls + '" data-dl-badge' + (n ? '' : ' hidden') + '>' + badgeText(n) + '</span>';
 };

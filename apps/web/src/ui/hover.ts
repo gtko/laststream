@@ -119,9 +119,14 @@ export function placeHover(el: HTMLElement, anchor: Element) {
   el.style.top = top + 'px';
 }
 
-/** L'aperçu du haut de l'écran prend la place de la carte quand il peut s'ouvrir ; vrai dans ce cas. */
+/** L'aperçu du haut de l'écran prend la place de la carte quand il peut s'ouvrir (toujours en mode TV) ; vrai dans ce cas. */
 function openInPeek(tile: HTMLElement, key: string, it: Json): boolean {
-  if (!peek || !peek.open(tile)) return false;
+  // Mode TV : seul l'aperçu du haut existe ; pas la place pour lui (vignette trop haute) → rien, pas de carte de survol.
+  if (!peek || !peek.open(tile)) {
+    if (document.documentElement.dataset.device !== 'tv') return false;
+    closeHover();
+    return true;
+  }
   closeCard();
   recoSignal('trailer', key);
   hv.tile = tile;
