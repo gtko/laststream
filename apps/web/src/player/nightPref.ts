@@ -61,3 +61,21 @@ export function attachMediaGraph(video: HTMLMediaElement, ctx: AudioContext): Me
   video.addEventListener('play', () => { if (ctx.state !== 'running') void ctx.resume().catch(() => undefined); });
   return graph;
 }
+
+/*
+ * Hôtes de flux qui ont refusé le CORS pendant cette session. Le lecteur <video> demande un lien d'une autre origine en CORS
+ * quand il doit en lire les pixels (« Qui est à l'écran ? » en mode TV : TV LG, navigateur de TV) ; une source qui le refuse
+ * est relancée sans, et son hôte n'est plus essayé jusqu'au rechargement de l'app (pas de double chargement à chaque lecture).
+ */
+const refused = new Set<string>();
+
+function hostOf(url: string): string {
+  try { return new URL(url, globalThis.location ? location.href : undefined).host; } catch (_) { return ''; }
+}
+
+export const corsRefused = (url: string): boolean => refused.has(hostOf(url));
+
+export function refuseCors(url: string): void {
+  const h = hostOf(url);
+  if (h) refused.add(h);
+}

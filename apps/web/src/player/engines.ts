@@ -10,7 +10,7 @@ import { isFull } from './playerState';
 import { PageHole } from './minihole';
 import { getBufferLevel, hlsBuffer, mpvBufferProps } from './bufferLevel';
 import { t as tr } from '../i18n';
-import { mediaGraphOf, mpvNightAf, nightStored, routableSource, storeNight } from './nightPref';
+import { corsRefused, mediaGraphOf, mpvNightAf, nightStored, refuseCors, routableSource, storeNight } from './nightPref';
 import type Hls from 'hls.js';
 import type { Listener, MpvIpc, PictureLayer, PictureProfile, WebAudioFallback, MpvProps, NativeData, NativeListen, NativeState, ShellArgs, VideoAudioTrack, VideoWithTracks } from './engineTypes';
 
@@ -61,6 +61,7 @@ export class HtmlEngine extends Emitter {
   pictureNow = 'off';
   pic: PictureLayer | null = null;
   pictureSync: (() => void) | null = null;
+  pixelsWanted: () => boolean = () => false; // pixels voulus (« Qui est à l'écran ? » en TV) : CORS d'abord, voir corsRefused
   constructor(video: HTMLVideoElement) {
     super();
     this.video = video;
@@ -147,12 +148,10 @@ export class HtmlEngine extends Emitter {
     this.corsTry = null;
     const base = globalThis.location ? location.href : '';
     // Image améliorée voulue : le navigateur ne laisse lire les pixels d'un média d'une autre origine qu'en CORS.
-    if ((mediaGraphOf(v) || this.picture) && !routableSource(url, null, base)) {
+    if ((mediaGraphOf(v) || this.picture || (this.pixelsWanted() && !corsRefused(url))) && !routableSource(url, null, base)) {
       v.crossOrigin = 'anonymous';
       this.corsTry = { url, startAt: startAt || 0 };
-    } else {
-      v.removeAttribute('crossorigin');
-    }
+    } else v.removeAttribute('crossorigin');
   }
 
   /** La source refuse le CORS : relance sans. Le son de l'élément reste coupé par le navigateur, la page le signale. */
@@ -161,7 +160,7 @@ export class HtmlEngine extends Emitter {
     const v = this.video;
     this.corsTry = null;
     if (!t || v.readyState > 0) return false;
-    v.removeAttribute('crossorigin');
+    v.removeAttribute('crossorigin'); refuseCors(t.url);
     this.pendingStart = t.startAt;
     v.src = t.url;
     safePlay(v);
