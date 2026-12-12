@@ -4317,7 +4317,6 @@
  "Tout réinitialiser": "Reset all",
  "Tout supprimer": "Delete all",
  "Tout sélectionner": "Select all",
- "Tout sélectionner (filtre courant)": "Select all (current filter)",
  "Tout voir": "See all",
  "Tout voir ({length})": "See all ({length})",
  "Tout voir dans Ensemble": "See all in Together",
@@ -6611,5 +6610,11 @@
  "Tous les amis": "All friends",
  "Tu y vas": "You’re going",
  "{length} confirmé{v}": "{length} confirmed",
- "Une nouvelle version de Laststream est disponible.": "A new version of Laststream is available."
+ "Une nouvelle version de Laststream est disponible.": "A new version of Laststream is available.",
+ "Ces titres ne sont plus proposés sur l’accueil. Coche ceux qui te manquent, puis réaffiche-les en une fois.": "These titles are no longer suggested on the home screen. Check the ones you miss, then show them again all at once.",
+ "OK pour cocher un titre": "Press OK to check a title",
+ "{n} titre sélectionné\u0005{n} titres sélectionnés": {
+  "one": "{n} title selected",
+  "other": "{n} titles selected"
+ }
 }

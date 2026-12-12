@@ -1,6 +1,6 @@
 /* Page « Titres masqués » (#/hidden) : la vue dédiée aux titres « Ne plus proposer » (réglages : « Gérer »).
  * Filtre, tri et compteurs en mémoire sur toute la liste ; la grille est rendue par pages (infiniteList, 60 tuiles).
- * Sélection par clic, puis « Réafficher » traite tout le lot en un seul enregistrement. Profil enfant : page absente. */
+ * Sélection par clic (OK sur TV), puis « Réafficher » traite tout le lot en un seul enregistrement. Profil enfant : page absente. */
 import '../styles/hidden.css';
 import { infiniteList, stopInfinite } from './infinite';
 import { hiddenTitles, onHomeChange, restoreHidden, unhideTitles } from '../data/homeFilters';
@@ -8,6 +8,7 @@ import { hiddenCounts, hiddenView } from '../data/hiddenView';
 import type { HiddenType, HiddenViewOptions } from '../data/hiddenView';
 import type { HiddenEntry } from '../data/homeFilters';
 import { isKidProfile } from '../data/auth';
+import { isTvDevice } from './device';
 import { ICON } from './icons';
 import { IMG } from './constants';
 import { register, toItem } from './catalog';
@@ -20,6 +21,9 @@ import { esc } from './util';
 import { t as tr, tn } from '../i18n';
 
 const PAGE = 60;
+const tv = isTvDevice();
+/** Sans survol (TV, écran tactile) : pas de bouton « Réafficher » par affiche, on coche puis on réaffiche le lot. */
+const noHover = () => tv || (typeof matchMedia === 'function' && matchMedia('(hover: none)').matches);
 /** Vue mémorisée pendant la session (filtre, tri, recherche) ; la sélection, elle, repart de zéro à chaque ouverture. */
 const view: { type: HiddenType; sort: NonNullable<HiddenViewOptions['sort']>; query: string } = { type: 'all', sort: 'recent', query: '' };
 const selected = new Set<string>();
@@ -35,19 +39,22 @@ const yearOf = (key: string) => {
   return it && it.year ? it.year : '';
 };
 
-/** Tuile compacte : affiche 2:3, case de sélection en coin, titre sur une ligne, bouton « Réafficher » au survol. */
+/** Tuile : affiche 2:3 avec case de sélection en coin et bouton « Réafficher » au survol, puis titre et « Film · 2024 ».
+ * Sur TV, OK coche la tuile (le bouton du survol est sauté : REMOTE_SKIP). */
 function tileHTML(h: HiddenEntry) {
   const k = esc(h.key);
   const t = esc(h.title);
   const on = selected.has(h.key);
   const kind = kindOf(h.key);
+  const year = yearOf(h.key);
   return '<div class="hid-tile' + (on ? ' is-sel' : '') + '">' +
-    '<button type="button" class="hid-card" data-tile="' + k + '" data-hid-sel="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + t + ', ' + kind + '">' +
+    '<button type="button" class="hid-card" data-tile="' + k + '" data-hid-sel="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
     '<span class="hid-media' + (h.poster ? '' : ' no-img') + '" aria-hidden="true">' +
-    (h.poster ? '<img src="' + esc(IMG('w342', h.poster)) + '" alt="" loading="lazy" decoding="async">' : '') +
-    '<span class="hid-kind">' + kind + '</span><span class="hid-check">' + ICON.check + '</span></span>' +
-    '<span class="hid-t" aria-hidden="true">' + t + '</span></button>' +
-    '<button type="button" class="hid-x" data-hid-unhide="' + k + '" aria-label="' + tr('Réafficher « {t} »', { t }) + '" title="' + tr('Réafficher') + '">' + SET_ICON.eye + '</button>' +
+    (h.poster ? '<img src="' + esc(IMG('w342', h.poster)) + '" alt="" loading="lazy" decoding="async">' : '<span class="hid-noimg">' + t + '</span>') +
+    '<span class="hid-check">' + ICON.check + '</span></span>' +
+    '<span class="hid-t">' + t + '</span>' +
+    '<span class="hid-meta">' + kind + (year ? ' · ' + esc(String(year)) : '') + '</span></button>' +
+    '<button type="button" class="hid-x" data-hid-unhide="' + k + '" aria-label="' + tr('Réafficher « {t} »', { t }) + '">' + SET_ICON.eye + '<span>' + tr('Réafficher') + '</span></button>' +
     '</div>';
 }
 
@@ -61,9 +68,16 @@ function paintSel(card: Element, on: boolean) {
 function updateBar() {
   const bar = q('#hid-bar');
   if (!bar) return;
-  bar.hidden = selected.size === 0;
-  const bulk = bar.querySelector('[data-hid-bulk]');
-  if (bulk) bulk.textContent = tr('Réafficher ({size})', { size: selected.size });
+  const n = selected.size;
+  // Bureau et téléphone : la barre n'apparaît qu'avec une sélection. TV : toujours là au-dessus de la grille (« Tout sélectionner »).
+  bar.hidden = n === 0 && !(tv && current.length > 0);
+  root.querySelector('.hid-page')?.classList.toggle('is-selecting', n > 0);
+  const label = bar.querySelector('[data-hid-n]');
+  if (label) label.textContent = n ? tn(n, '{n} titre sélectionné', '{n} titres sélectionnés') : tr('OK pour cocher un titre');
+  const bulk = bar.querySelector<HTMLElement>('[data-hid-bulk]');
+  if (bulk) { bulk.textContent = tr('Réafficher ({size})', { size: n }); bulk.hidden = n === 0; }
+  const clear = bar.querySelector<HTMLElement>('[data-hid-clear]');
+  if (clear) clear.hidden = n === 0;
 }
 
 /** Compteurs des puces, résumé, bouton d'effacement de la recherche et état des puces de tri et de type. */
@@ -72,9 +86,11 @@ function paintControls(all: readonly HiddenEntry[]) {
   qa('[data-hid-count]').forEach((n) => { n.textContent = String(counts[n.dataset.hidCount as HiddenType]); });
   qa('[data-hid-type]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hidType === view.type)));
   qa('[data-hid-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hidSort === view.sort)));
+  const tools = q('.hid-tools');
+  if (tools) tools.hidden = all.length === 0;
   const summary = q('#hid-summary');
   if (summary) {
-    summary.textContent = current.length === all.length
+    summary.textContent = !all.length ? '' : current.length === all.length
       ? tn(all.length, '{n} titre masqué', '{n} titres masqués')
       : tr('{length} sur {length2}', { length: current.length, length2: tn(all.length, '{n} titre masqué', '{n} titres masqués') });
   }
@@ -89,6 +105,7 @@ function renderGrid() {
   const all = hiddenTitles();
   current = hiddenView(all, { query: view.query, type: view.type, sort: view.sort, yearOf });
   paintControls(all);
+  updateBar();
   stopInfinite();
   grid.innerHTML = '';
   if (!all.length) {
@@ -194,29 +211,32 @@ export function showHidden() {
   document.title = tr('Titres masqués · Laststream');
   selected.clear();
   root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
-    '<article class="svc-page search-page hid-page" aria-labelledby="hid-title">' +
-    '<header class="search-head"><p class="svc-eyebrow">' + tr('Accueil et recommandations') + '</p>' +
-    '<h1 class="search-title" id="hid-title" tabindex="-1">' + tr('Titres masqués') + '</h1>' +
-    '<p class="hid-intro">' + tr('Ces titres ne sont plus proposés sur l’accueil. Sélectionne-les pour les réafficher en une fois, ou survole une affiche pour la réafficher seule.') + '</p>' +
-    '<p class="hid-summary" id="hid-summary" aria-live="polite"></p>' +
-    '<div class="search-form" role="search"><div class="search-bar"><label class="sr-only" for="hid-q">' + tr('Rechercher parmi les titres masqués') + '</label>' +
+    '<article class="svc-page hid-page" aria-labelledby="hid-title">' +
+    '<header class="hid-head"><p class="svc-eyebrow">' + tr('Accueil et recommandations') + '</p>' +
+    '<h1 class="hid-title" id="hid-title" tabindex="-1">' + tr('Titres masqués') + '</h1>' +
+    '<p class="hid-intro">' + (noHover()
+      ? tr('Ces titres ne sont plus proposés sur l’accueil. Coche ceux qui te manquent, puis réaffiche-les en une fois.')
+      : tr('Ces titres ne sont plus proposés sur l’accueil. Sélectionne-les pour les réafficher en une fois, ou survole une affiche pour la réafficher seule.')) + '</p>' +
+    '<p class="hid-summary" id="hid-summary" aria-live="polite"></p></header>' +
+    '<div class="hid-tools">' +
+    '<div class="search-form hid-search" role="search"><div class="search-bar"><label class="sr-only" for="hid-q">' + tr('Rechercher parmi les titres masqués') + '</label>' +
     '<span class="search-ico" aria-hidden="true">' + ICON.search + '</span>' +
     '<input id="hid-q" class="search-input" type="search" name="q" autocomplete="off" placeholder="' + tr('Rechercher un titre masqué…') + '" value="' + esc(view.query) + '">' +
     '<button type="button" class="search-clear" data-hid-qclear aria-label="' + tr('Effacer la recherche') + '" hidden>' + ICON.close + '</button></div></div>' +
-    '<div class="hid-tools"><div class="pills" data-nav role="group" aria-label="' + tr('Type') + '">' +
-    '<button type="button" class="pill" data-hid-type="all">' + tr('Tout') + ' <span class="srch-n" data-hid-count="all">0</span></button>' +
-    '<button type="button" class="pill" data-hid-type="movie">' + tr('Films') + ' <span class="srch-n" data-hid-count="movie">0</span></button>' +
-    '<button type="button" class="pill" data-hid-type="tv">' + tr('Séries') + ' <span class="srch-n" data-hid-count="tv">0</span></button></div>' +
-    '<div class="pills" data-nav role="group" aria-label="' + tr('Trier') + '">' +
+    '<div class="pills hid-pills" data-nav role="group" aria-label="' + tr('Type') + '">' +
+    '<button type="button" class="pill" data-hid-type="all">' + tr('Tout') + '<span class="hid-n" data-hid-count="all">0</span></button>' +
+    '<button type="button" class="pill" data-hid-type="movie">' + tr('Films') + '<span class="hid-n" data-hid-count="movie">0</span></button>' +
+    '<button type="button" class="pill" data-hid-type="tv">' + tr('Séries') + '<span class="hid-n" data-hid-count="tv">0</span></button></div>' +
+    '<div class="pills hid-pills hid-sorts" data-nav role="group" aria-label="' + tr('Trier') + '">' +
     '<button type="button" class="pill" data-hid-sort="recent">' + tr('Masqués récemment') + '</button>' +
     '<button type="button" class="pill" data-hid-sort="title">' + tr('Titre A→Z') + '</button>' +
     '<button type="button" class="pill" data-hid-sort="year">' + tr('Année') + '</button></div></div>' +
-    '</header>' +
-    '<div class="hid-grid" id="hid-grid" data-nav></div>' +
     '<div class="hid-bar" id="hid-bar" role="toolbar" aria-label="' + tr('Actions sur la sélection') + '" data-nav hidden>' +
-    '<button type="button" class="btn btn-primary btn-sm" data-hid-bulk>' + tr('Réafficher (0)') + '</button>' +
-    '<button type="button" class="btn btn-ghost btn-sm" data-hid-all>' + tr('Tout sélectionner (filtre courant)') + '</button>' +
-    '<button type="button" class="btn btn-ghost btn-sm" data-hid-clear>' + tr('Annuler') + '</button></div>' +
+    '<span class="hid-bar-n" data-hid-n aria-live="polite"></span>' +
+    '<button type="button" class="btn btn-primary btn-sm" data-hid-bulk hidden>' + tr('Réafficher (0)') + '</button>' +
+    '<button type="button" class="btn btn-ghost btn-sm" data-hid-all>' + tr('Tout sélectionner') + '</button>' +
+    '<button type="button" class="btn btn-ghost btn-sm" data-hid-clear hidden>' + tr('Annuler') + '</button></div>' +
+    '<div class="hid-grid" id="hid-grid" data-nav></div>' +
     '</article>';
   const h1 = q('#hid-title');
   if (h1) h1.focus({ preventScroll: true });
