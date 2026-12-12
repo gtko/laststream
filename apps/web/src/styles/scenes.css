@@ -157,7 +157,8 @@ html.sc-ov-open { overflow: hidden; }
 /* Télécommande : focus bien visible sur les cartes. */
 /* Télécommande : les vignettes suffisent (flèches et pause sont pour la souris). */
 [data-device="tv"] .sc-ctl { display: none; }
-[data-device="tv"] .sc-track { padding: 22px 24px 26px; margin: -10px -24px 0; scroll-padding-inline: 24px; }
+/* Glissement doux de remote/glide.ts : sans aimantation, sinon chaque pas revient à la carte d'avant et la rangée ne défile pas. */
+[data-device="tv"] .sc-track { padding: 22px 24px 26px; margin: -10px -24px 0; scroll-padding-inline: 24px; scroll-snap-type: none; }
 [data-device="tv"] .sc-thumbs { padding: 14px 14px; margin: -14px -14px; scroll-padding-inline: 14px; }
 [data-device="tv"] .sc-card:focus-visible { transform: scale(1.05); outline: 3px solid var(--accent); outline-offset: 2px; }
 
