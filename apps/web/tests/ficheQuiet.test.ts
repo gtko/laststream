@@ -36,6 +36,13 @@ describe('fiche : logo vers le bouton Lecture (bande-annonce en grand)', () => {
     });
   }
 
+  it('laisse en plus la place de l’anneau de focus (--ring-room) : Lecture focalisé et agrandi ne touche pas le logo', () => {
+    const { zone, title, play } = build(true);
+    play.style.setProperty('--ring-room', '16px');
+    ficheQuietSetup(zone);
+    expect(title.style.getPropertyValue('--f-qy')).toBe(500 - QUIET_GAP_PX - 16 - 200 + 'px');
+  });
+
   it('l’état grand arme will-change le temps de la transition, le retour le retire', async () => {
     vi.useFakeTimers();
     const { zone, title } = build(true);

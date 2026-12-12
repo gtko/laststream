@@ -932,3 +932,21 @@ export function countRawColors(css, { tokensFile = false } = {}) {
   }
   return n;
 }
+
+/**
+ * Zones qui défilent de côté sans place pour l'anneau de focus : règles CSS qui posent `overflow-x: auto|scroll` sans
+ * utiliser le jeton `--ring-room` (padding + marge négative) dans le même bloc. Une telle zone coupe l'anneau (et la
+ * carte agrandie) de l'élément choisi à son bord. Renvoie les sélecteurs fautifs, dans l'ordre du fichier.
+ * @param {string} css
+ * @returns {string[]}
+ */
+export function findScrollersWithoutRingRoom(css) {
+  const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const out = [];
+  for (const [, selector, body] of code.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/(^|[;\s])overflow-x\s*:\s*(auto|scroll)\b/.test(body)) continue;
+    if (/var\(\s*--ring-room\s*\)/.test(body)) continue;
+    out.push(selector.trim().replace(/\s+/g, ' '));
+  }
+  return out;
+}

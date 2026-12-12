@@ -55,7 +55,7 @@
 .as-h2 { margin: 0; font-family: var(--ff-title); font-size: 18px; font-weight: 600; }
 .as-h3 { margin: 0; font-family: var(--ff-title); font-size: 15px; font-weight: 600; color: var(--muted); }
 .as-sub { font-size: 13px; color: var(--dim); }
-.as-row-items { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 2px; }
+.as-row-items { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 2px;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) max(2px, var(--ring-room)); margin-block: calc(-1 * var(--ring-room)) calc(2px - max(2px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
 .as-tile { width: 104px; flex: none; padding: 0; border: 0; background: transparent; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 8px; font: inherit; cursor: pointer; }
 .as-ring { display: block; padding: 3px; border-radius: 25px; border: 2px solid transparent; }
 .as-tile:hover .as-ring, .as-tile:focus-visible .as-ring { border-color: var(--text); }
@@ -109,7 +109,7 @@
   .as-close { margin-inline-start: auto; }
   .as-banner { padding: 10px 16px; }
   .as-body { flex-direction: column; }
-  .as-rail { width: 100%; flex: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 10px 16px; gap: 8px; border-inline-end: 0; border-bottom: 1px solid var(--line); }
+  .as-rail { width: 100%; flex: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 10px 16px; gap: 8px; border-inline-end: 0; border-bottom: 1px solid var(--line);  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(10px, var(--ring-room)) max(10px, var(--ring-room)); margin-block: calc(10px - max(10px, var(--ring-room))) calc(10px - max(10px, var(--ring-room))); padding-inline: max(16px, var(--ring-room)) max(16px, var(--ring-room)); margin-inline: calc(16px - max(16px, var(--ring-room))) calc(16px - max(16px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
   .as-rail-item { height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #2f2a3a; font-size: 14px; white-space: nowrap; }
   .as-rail-item[aria-pressed="true"] { background: var(--accent); border-color: transparent; color: var(--on-accent); }
   .as-rail-n { display: none; }
@@ -119,7 +119,7 @@
   .as-prev-art { width: 56px; height: 56px; border-radius: 16px; font-size: 24px; }
   .as-prev-name { font-size: 16px; }
   .as-prev-sub { font-size: 12px; }
-  .as-bgs { order: -1; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+  .as-bgs { order: -1; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) max(2px, var(--ring-room)); margin-block: calc(-1 * var(--ring-room)) calc(2px - max(2px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
   .as-prev-actions { margin-inline-start: auto; }
   .as-prev-actions .as-btn:not(.as-btn-primary) { display: none; }
   .as-prev-actions .as-btn-primary { height: 46px; padding: 0 18px; font-size: 15px; }

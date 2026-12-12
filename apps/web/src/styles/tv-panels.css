@@ -62,7 +62,7 @@
 .cp-q::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 1.2em; height: 1.2em; margin-inline-start: 0.4em; cursor: pointer; opacity: 0.7; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4f2f7' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E"); }
 .cp-q::-webkit-search-cancel-button:hover { opacity: 1; }
 .cp-q:focus-visible { outline: var(--focus-ring-field); outline-offset: -1px; border-color: transparent; }
-.cp-chips { display: flex; gap: 0.5em; overflow-x: auto; padding-bottom: 0.3em; scrollbar-width: none; }
+.cp-chips { display: flex; gap: 0.5em; overflow-x: auto; padding-bottom: 0.3em; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) max(0.3em, var(--ring-room)); margin-block: calc(-1 * var(--ring-room)) calc(0.3em - max(0.3em, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
 .cp-chips::-webkit-scrollbar { display: none; }
 .cp-chip { flex: none; display: inline-flex; align-items: center; gap: 0.45em; height: 2.5em; padding: 0 1em; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(var(--ink-rgb), 0.05); color: var(--soft); font: inherit; font-size: 0.93em; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .cp-chip span { font-size: 0.87em; font-weight: 700; color: var(--dim); font-variant-numeric: tabular-nums; }

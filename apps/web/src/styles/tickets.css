@@ -263,7 +263,7 @@
   .tk-row {
     display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
     scrollbar-width: none; -ms-overflow-style: none; padding: 6px 0 4px; margin-inline-end: -16px; padding-inline-end: 16px; scroll-padding-inline-start: 0;
-  }
+   /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(6px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(6px - max(6px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: var(--ring-room) max(16px, var(--ring-room)); margin-inline: calc(-1 * var(--ring-room)) calc(16px + -16px - max(16px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
   .tk-row::-webkit-scrollbar { display: none; }
   .tk-row > .tk-ticket { flex: 0 0 min(272px, 100% - 44px); scroll-snap-align: start; }
   /* Carrousel : billets à leur taille d'origine. */

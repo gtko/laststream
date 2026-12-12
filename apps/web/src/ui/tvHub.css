@@ -29,7 +29,7 @@
 .tvh-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 
 /* Zapping : pastilles des chaînes */
-.tvh-zap { display: flex; gap: 10px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.tvh-zap { display: flex; gap: 10px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(2px, var(--ring-room)) max(8px, var(--ring-room)); margin-block: calc(2px - max(2px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
 .tvh-zap::-webkit-scrollbar { display: none; }
 .tvh-chip { position: relative; flex: none; width: 84px; height: 64px; display: grid; place-items: center; border-radius: 16px; border: 1px solid var(--line-2); background: var(--surface); transition: border-color 0.2s, transform 0.15s; }
 .tvh-chip:hover { border-color: var(--accent); transform: translateY(-2px); }
