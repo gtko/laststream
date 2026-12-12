@@ -3737,6 +3737,9 @@
  "Choisis un nouveau mot de passe (8 caractères au moins). Toutes tes sessions seront fermées.": [
   "src/ui/reset-ui.ts"
  ],
+ "Choisis un programme : OK lance la chaîne, OK maintenu pour les favoris.": [
+  "src/ui/tvGuideRemote.ts"
+ ],
  "Choisis un pseudo (32 caractères au plus).": [
   "src/ui/partyjoin.ts"
  ],
@@ -16158,7 +16161,7 @@
   "src/data/homeLayout.ts"
  ],
  "Sélectionne un programme pour voir le détail. Entrée lance la chaîne.": [
-  "src/ui/tv.js"
+  "src/ui/tvGuideRemote.ts"
  ],
  "Sélectionner {username}": [
   "src/ui/admin/users.ts"
