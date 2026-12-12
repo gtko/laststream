@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.237 – 2026-12-12
+
+- Android : l'AAB envoyé à Google Play est vérifié en pages mémoire de 16 Ko (#334) — @gtko
+- Lecteur TV en direct : croix centrée et pilotage à la télécommande (#333) — @gtko
+
 ## v1.0.236 – 2026-12-12
 
 - Aperçu des vignettes : survol sur ordinateur, apparition douce, son, fermeture en changeant de rangée (#331) — @gtko
