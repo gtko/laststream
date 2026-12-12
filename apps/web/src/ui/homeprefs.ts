@@ -19,7 +19,7 @@ function hideFromHome(key: string, title?: string, poster?: string) {
     return;
   }
   recoSignal('hide', key);
-  toast(tr('Masqué de l’accueil'), { ms: 5000, action: { label: tr('Annuler'), run: () => { unhideTitle(key); toast(tr('Réaffiché sur l’accueil')); } } });
+  toast(tr('Plus jamais proposé'), { ms: 5000, action: { label: tr('Annuler'), run: () => { unhideTitle(key); toast(tr('Proposé à nouveau')); } } });
 }
 
 /** Bascule « Ne plus proposer » / « Réafficher » (menu contextuel). */
@@ -27,7 +27,7 @@ export function toggleHidden(key: string, title?: string, poster?: string) {
   if (isKidProfile()) return;
   if (isHiddenKey(key)) {
     unhideTitle(key);
-    toast(tr('Réaffiché sur l’accueil'));
+    toast(tr('Proposé à nouveau'));
   } else {
     hideFromHome(key, title, poster);
   }

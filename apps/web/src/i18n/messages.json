@@ -5245,6 +5245,9 @@
  "Disney+ jeunesse": [
   "src/data/rows.ts"
  ],
+ "Disparaît de l’accueil, des recommandations et de « Ce soir ? »": [
+  "src/ui/ctxSections.ts"
+ ],
  "Disparu à {n} ans": [
   "src/player/whoView.ts"
  ],
@@ -10380,9 +10383,6 @@
  "Masqué automatiquement (signalements) : visible par l’équipe seulement.": [
   "src/ui/forum.js"
  ],
- "Masqué de l’accueil": [
-  "src/ui/homeprefs.ts"
- ],
  "Masqués récemment": [
   "src/ui/hidden.ts"
  ],
@@ -11131,12 +11131,11 @@
  "Ne plus attendre le doublage :": [
   "src/ui/vfWatch.ts"
  ],
- "Ne plus proposer": [
-  "src/data/recoAdmin.ts",
-  "src/ui/ctxmenu.ts"
+ "Ne plus jamais proposer": [
+  "src/ui/ctxSections.ts"
  ],
- "Ne plus proposer sur l’accueil": [
-  "src/ui/ctxmenu.ts"
+ "Ne plus proposer": [
+  "src/data/recoAdmin.ts"
  ],
  "Ne plus suivre": [
   "src/ui/channels/page.ts",
@@ -12476,6 +12475,9 @@
  "Plus d’options": [
   "src/ui/pickCard.ts"
  ],
+ "Plus jamais proposé": [
+  "src/ui/homeprefs.ts"
+ ],
  "Plus qu’un badge à gagner": [
   "src/ui/featureHome.ts"
  ],
@@ -12857,11 +12859,14 @@
   "src/ui/partyCreate.ts",
   "src/ui/socialConvThread.js"
  ],
- "Proposer à nouveau sur l’accueil": [
-  "src/ui/ctxmenu.ts"
+ "Proposer à nouveau": [
+  "src/ui/ctxSections.ts"
  ],
  "Proposition n° {n}": [
   "src/ui/pickTonight.ts"
+ ],
+ "Proposé à nouveau": [
+  "src/ui/homeprefs.ts"
  ],
  "Proposée par {host}": [
   "src/ui/eveningCard.ts"
@@ -14051,6 +14056,9 @@
  "Revenir à la liste": [
   "src/ui/model-combobox.ts"
  ],
+ "Revient sur l’accueil et dans les recommandations": [
+  "src/ui/ctxSections.ts"
+ ],
  "Revoir la rétrospective": [
   "src/ui/retro.js"
  ],
@@ -14316,14 +14324,8 @@
  "Réafficher ({size})": [
   "src/ui/hidden.ts"
  ],
- "Réafficher sur l’accueil": [
-  "src/ui/ctxmenu.ts"
- ],
  "Réafficher « {t} »": [
   "src/ui/hidden.ts"
- ],
- "Réaffiché sur l’accueil": [
-  "src/ui/homeprefs.ts"
  ],
  "Réagir": [
   "src/ui/forum.js",

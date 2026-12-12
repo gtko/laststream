@@ -1,6 +1,6 @@
 // Menu d'actions en sections (2026-12-12) : action principale en tête, entrées rangées sous des titres, coche sur l'état actif.
 import { describe, expect, it } from 'vitest';
-import { fitColumns, groupItems, nearestInMenu, sectionOf, sectionsHTML } from '../src/ui/ctxSections';
+import { fitColumns, groupItems, hideLabels, nearestInMenu, sectionOf, sectionsHTML } from '../src/ui/ctxSections';
 
 const ids = (ss: string[]) => ss.map((id) => ({ id, label: id }));
 function render(html: string): HTMLElement {
@@ -62,5 +62,12 @@ describe('sections du menu', () => {
     expect(nearestInMenu(all, d, 'ArrowLeft')).toBe(b);
     expect(nearestInMenu(all, a, 'ArrowUp')).toBeNull();
     expect(nearestInMenu(all, a, 'Enter')).toBeNull();
+  });
+
+  it('« Ne plus jamais proposer » : libellé explicite et ligne d’explication', () => {
+    expect(hideLabels(false).label).toBe('Ne plus jamais proposer');
+    expect(hideLabels(true).label).toBe('Proposer à nouveau');
+    const m = render(sectionsHTML([{ id: 'hide', ...hideLabels(false) }]));
+    expect(m.querySelector('.ctx-sub')?.textContent).toBe('Disparaît de l’accueil, des recommandations et de « Ce soir ? »');
   });
 });

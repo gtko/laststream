@@ -47,11 +47,12 @@ describe('fiche : menu « … »', () => {
     expect(icons.ICON.dots).toContain('<circle');
   });
 
-  it('le clic ouvre un menu avec « Ne plus proposer sur l’accueil », le bouton reflète l’état', () => {
+  it('le clic ouvre un menu avec « Ne plus jamais proposer », le bouton reflète l’état', () => {
     const btn = moreButton();
     btn.click();
     expect(menu()).not.toBeNull();
-    expect(hideItem()?.textContent).toBe('Ne plus proposer sur l’accueil');
+    expect(hideItem()?.querySelector('span')?.firstChild?.textContent).toBe('Ne plus jamais proposer');
+    expect(hideItem()?.querySelector('.ctx-sub')?.textContent).toBe('Disparaît de l’accueil, des recommandations et de « Ce soir ? »');
     expect(btn.getAttribute('aria-expanded')).toBe('true');
     expect(btn.classList.contains('is-open')).toBe(true);
   });
@@ -69,7 +70,7 @@ describe('fiche : menu « … »', () => {
     homeFilters.hideTitle({ key: 'movie:77', title: 'Alien', poster: '' });
     const btn = moreButton();
     btn.click();
-    expect(hideItem()?.textContent).toBe('Proposer à nouveau sur l’accueil');
+    expect(hideItem()?.querySelector('span')?.firstChild?.textContent).toBe('Proposer à nouveau');
     hideItem()!.click();
     expect(homeFilters.isHiddenKey('movie:77')).toBe(false);
   });
