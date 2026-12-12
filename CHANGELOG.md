@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.244 – 2026-12-12
+
+- TV : la cloche « Suivi » des épisodes à venir ne casse plus la télécommande (#349) — @gtko
+- refactor(web): migration TypeScript ui/ lots 63-64 (accueil, menu contextuel) (#348) — @gtko
+- Mode TV : taper dans les champs avec le clavier du téléphone (#344) — @gtko
+
 ## v1.0.243 – 2026-12-12
 
 - Aperçu des vignettes : bandeau en pause dessous, fond opaque et flou (#347) — @gtko
