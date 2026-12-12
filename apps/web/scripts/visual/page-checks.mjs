@@ -95,7 +95,10 @@ export function layoutIssues(scopeSelector) {
   };
   const out = new Set();
   const CLICKABLE = 'a[href],button,input:not([type="hidden"]),select,textarea,[role="button"],[role="tab"],[role="link"]';
-  const items = [...scope.querySelectorAll(CLICKABLE)].map((el) => ({ el, r: shown(el) })).filter((x) => x.r);
+  // Élément choisi (focus) : agrandi exprès en TV (scale) et posé au-dessus de ses voisins, jamais « collé ».
+  const chosen = document.activeElement;
+  const isChosen = (el) => chosen && chosen !== document.body && (el === chosen || el.contains(chosen) || chosen.contains(el));
+  const items = [...scope.querySelectorAll(CLICKABLE)].filter((el) => !isChosen(el)).map((el) => ({ el, r: shown(el) })).filter((x) => x.r);
   for (let i = 0; i < items.length; i++) {
     for (let j = i + 1; j < items.length; j++) {
       const a = items[i]; const b = items[j];
