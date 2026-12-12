@@ -253,22 +253,47 @@ describe('mpv par la coque', () => {
     engine.destroy();
   });
 
-  it('coque qui annonce la première image sans jamais l’envoyer : transparente après le délai de repli', async () => {
+  it('coque qui annonce la première image sans jamais l’envoyer : transparente après le délai, seulement si la lecture avance', async () => {
     vi.useFakeTimers();
     try {
       const { handlers, engine, container } = setup();
-      handlers.get('mpv-prop-change')!({ name: 'mpv-version', data: 'mpv 0.39.0' });
-      const loading = engine.load({ url: 'http://127.0.0.1:11470/abc/2', startAt: 0 });
-      await loading;
+      const prop = (name: string, data: unknown) => handlers.get('mpv-prop-change')!({ name, data });
+      prop('mpv-version', 'mpv 0.39.0');
+      await engine.load({ url: 'http://127.0.0.1:11470/abc/2', startAt: 0 });
       handlers.get('mpv-event-video-ready')!({ loadId: 1, ready: false });
-      handlers.get('mpv-prop-change')!({ name: 'video-params', data: { w: 1280, h: 720 } });
+      prop('time-pos', 0);
+      prop('video-params', { w: 1280, h: 720 });
       expect(container.style.background).toBe('');
-      vi.advanceTimersByTime(10000);
+      // Flux qui ne démarre pas (rien n'avance) : jamais de transparence, même longtemps après le délai.
+      vi.advanceTimersByTime(30000);
+      expect(container.style.background).toBe('');
+      expect(document.documentElement.style.background).toBe('');
+      // La lecture avance : mpv dessine, la page s'efface.
+      prop('time-pos', 2);
+      vi.advanceTimersByTime(1000);
       expect(container.style.background).toBe('transparent');
       engine.destroy();
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('onClear : prévenu juste avant la transparence (styles d’origine en place) et juste après le retour à l’opaque', async () => {
+    const { handlers, engine, container } = setup();
+    const prop = (name: string, data: unknown) => handlers.get('mpv-prop-change')!({ name, data });
+    const ready = (loadId: number, r: boolean) => handlers.get('mpv-event-video-ready')!({ loadId, ready: r });
+    const seen: Array<[boolean, string]> = [];
+    engine.onClear = (on) => seen.push([on, container.style.background]);
+    prop('mpv-version', 'mpv 0.39.0');
+    await engine.load({ url: 'http://127.0.0.1:11470/tv.m3u8' });
+    ready(1, false);
+    ready(2, false);
+    prop('video-params', { w: 1920, h: 1080 });
+    expect(seen).toEqual([]); // pas d'image : rien n'est effacé
+    ready(2, true);
+    expect(seen).toEqual([[true, '']]);
+    engine.destroy();
+    expect(seen[1]).toEqual([false, '']);
   });
 
   it('muet : l’état suit le clic tout de suite (icône du bouton son)', () => {
