@@ -55,7 +55,7 @@ button.tvr-me { cursor: pointer; }
 .has-tv-rail .friend-rail, .has-tv-rail .friend-strip { display: none; }
 .has-tv-rail .page-a.has-rail { padding-inline-end: 0; }
 .has-tv-rail .topbar, .has-tv-rail .f-top { left: var(--tv-rail-w); }
-.has-tv-rail .topbar > .brand, .has-tv-rail .topbar > .nav { display: none; }
+.has-tv-rail .topbar > .brand, .has-tv-rail .topbar > .nav, .has-tv-rail .f-top .f-home { display: none; }
 
 /* TV : plus de barre du haut du tout (hors champ de recherche) ; la fiche n'a ni retour ni logo (touche Retour). */
 :root[data-device="tv"].has-tv-rail .topbar:not(.search-topbar) { display: none; }
