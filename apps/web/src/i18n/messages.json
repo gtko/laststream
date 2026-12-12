@@ -16462,6 +16462,9 @@
  "Tape, le texte s’affiche ici": [
   "src/ui/tvInputPanel.ts"
  ],
+ "Taper sur mon téléphone": [
+  "src/ui/searchTv.ts"
+ ],
  "Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.": [
   "src/ui/settingsPanels.ts"
  ],
