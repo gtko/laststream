@@ -204,12 +204,8 @@ img.m-img.m-loaded { opacity: 1; }
 /* Titres de page focalisés par la vue (tabindex=-1, pour les lecteurs d'écran) : jamais d'anneau ni de trait en TV. */
 [data-device="tv"] :is(h1, h2, h3, [role="heading"])[tabindex="-1"]:focus { outline: none; box-shadow: none; }
 /* En-tête des épisodes en TV : seulement les saisons (Télécharger la saison, Marquer la saison, « … » passent dans le
-   menu d'un épisode, OK maintenu) ; sur l'épisode choisi, un rappel discret du geste. */
+   menu d'un épisode, OK maintenu, rappelé par la légende des touches, ui/keyLegend.ts). */
 [data-device="tv"] .f-eps-head :is(.dl-season-wrap, [data-season-watch], .ep-menu-wrap) { display: none; }
-[data-device="tv"] .ep:has(> .ep-main:focus-visible)::after {
-  content: attr(data-hold); position: absolute; right: 10px; top: 10px; z-index: 2; padding: 4px 10px; border-radius: 999px;
-  font-size: 13px; font-weight: 600; color: var(--text); background: rgba(var(--shade-rgb), 0.72); pointer-events: none;
-}
 /* Élément choisi d'une rangée (carte agrandie, scène du jour), à la télécommande, au clavier ou survolé à la souris :
    toujours au-dessus de ses voisines, qui ne le recouvrent plus (la carte suivante passait devant l'anneau). */
 :is(.row, .ch-row, .tvh-zap, .wk-track) > :is(:hover, :focus-visible, :has(:focus-visible)) { position: relative; z-index: 3; }

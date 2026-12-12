@@ -36,6 +36,9 @@ import { esc } from './util';
 import { setOpenState } from './disclosure';
 import { pushLayer } from './backStack';
 import { t as tr } from '../i18n';
+import { hideHoldRing, showHoldRing } from './holdRing';
+import { setCtxProbe } from './ctxProbe';
+import { placeBeside, tvFrame, tvHeading } from './ctxTv';
 
 const LONG_PRESS_MS = 500;
 /** Cible du menu : titre, émission, épisode, chaîne, personne ou fiche ouverte (champs selon `kind`). */
@@ -114,6 +117,8 @@ export function ctxTarget(el: unknown): Target | null {
   if (state.kind === 'fiche' && state.model && el.matches('.f-bg img, img.f-logo')) return { kind: 'fiche', el, model: state.model };
   return null;
 }
+
+setCtxProbe((el) => ctxTarget(el) !== null);
 
 // ---------- Actions ----------
 const resumeEntry = (key: string) => userStore.continueWatching().find((p) => p.key === key) || null;
@@ -385,7 +390,8 @@ export function ctxItems(t: Target): CtxItem[] {
 const DUP_MS = 1000;
 const DUP_PX = 24;
 
-export function openCtx(t: Target, x: number, y: number) {
+/** anchor : boîte de l'élément, quand le menu s'ouvre sans pointeur (OK maintenu en TV). */
+export function openCtx(t: Target, x: number, y: number, anchor?: DOMRect) {
   const open: CtxMenu | null = state.ctxMenu;
   if (open && open._opener === t.el && Date.now() - open._at! < DUP_MS && Math.abs(open._x! - x) < DUP_PX && Math.abs(open._y! - y) < DUP_PX) return;
   closeCtx();
@@ -401,11 +407,13 @@ export function openCtx(t: Target, x: number, y: number) {
   menu._y = y;
   // Fiche sur téléphone : feuille basse avec le titre, sur un voile (LAST-500).
   const sheet = t.kind === 'fiche' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 640px)').matches;
+  const tvName = isTvUi() ? tvHeading(t) : '';
   menu.innerHTML = (sheet ? '<div class="ctx-sheet-h" aria-hidden="true"><span class="ctx-grip"></span><strong>' + esc(t.model.name || '') + '</strong></div>' : '') + // eslint-disable-line laststream/no-html-sink -- libellés passés par esc(), icônes fixes
     items.map((it, i) => (i && it.group && items[i - 1].group && it.group !== items[i - 1].group ? '<div class="ctx-sep" role="separator"></div>' : '') +
       '<button type="button" role="menuitem" data-ctx="' + esc(it.id) + '">' + (it.icon || '') + '<span>' + esc(it.label) + '</span></button>').join('');
-  // Mode TV : ni clic droit ni « … » ; l'astuce est déjà sous les épisodes (« Maintiens OK… »).
-  if ((t.kind === 'title' || t.kind === 'episode') && !isTvUi() && takeHint()) {
+  // Mode TV : ni clic droit ni « … » ; la légende des touches rappelle OK maintenu, le pied du menu dit comment fermer.
+  if (isTvUi()) tvFrame(menu, tvName);
+  else if ((t.kind === 'title' || t.kind === 'episode') && takeHint()) {
     menu.insertAdjacentHTML('beforeend', '<p class="ctx-hint" aria-hidden="true">' + tr('Astuce : clic droit, appui long ou « … » sur une affiche ouvre ce menu.') + '</p>'); // eslint-disable-line laststream/no-html-sink -- libellés passés par esc(), icônes fixes
   }
   menu._opener = t.el;
@@ -421,7 +429,8 @@ export function openCtx(t: Target, x: number, y: number) {
   document.body.appendChild(menu);
   state.ctxMenu = menu;
   menu._releaseBack = pushLayer(() => closeCtx(true)); // retour du téléphone : ferme le menu (LAST-499)
-  if (!sheet) {
+  if (!sheet && anchor) placeBeside(menu, anchor);
+  else if (!sheet) {
     const w = menu.offsetWidth;
     const h = menu.offsetHeight;
     menu.style.left = Math.max(8, Math.min(x, window.innerWidth - w - 8)) + 'px';
@@ -476,7 +485,9 @@ document.addEventListener('contextmenu', (e) => {
   }
   e.preventDefault();
   const [x, y] = pointOf(t.el, e);
-  openCtx(t, x, y);
+  // Sans pointeur en TV (OK maintenu, ui/tvHold.ts) : à côté de l'élément choisi.
+  const beside = isTvUi() && !e.clientX && !e.clientY;
+  openCtx(t, x, y, beside ? (e.target instanceof Element ? e.target : t.el).getBoundingClientRect() : undefined);
 });
 
 // Capture : « … » et « × » des tuiles passent avant l'ouverture de la fiche.
@@ -521,6 +532,7 @@ document.addEventListener('click', (e) => {
 /** Annule l'appui long en cours (« Ma liste » : l'appui long sert à déplacer une affiche, le menu s'ouvre au relâcher). */
 export function cancelLongPress() {
   clearTimeout(pressTimer);
+  hideHoldRing();
 }
 
 // Appui long (tactile / stylet).
@@ -531,7 +543,9 @@ document.addEventListener('pointerdown', (e) => {
   if (!t) return;
   const x = e.clientX;
   const y = e.clientY;
+  showHoldRing(t.el, LONG_PRESS_MS); // le contour se remplit sous le doigt, comme OK maintenu en TV
   pressTimer = setTimeout(() => {
+    hideHoldRing();
     state.suppressClick = true;
     setTimeout(() => { state.suppressClick = false; }, 400);
     openCtx(t, x, y);
@@ -540,6 +554,7 @@ document.addEventListener('pointerdown', (e) => {
 ['pointerup', 'pointercancel', 'pointermove'].forEach((ev) => document.addEventListener(ev, (e: Event) => {
   if (ev === 'pointermove' && (e as PointerEvent).pointerType === 'mouse') return;
   clearTimeout(pressTimer);
+  hideHoldRing();
 }));
 
 // Fermeture : défilement, redimensionnement, changement de page.
