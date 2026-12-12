@@ -75,9 +75,9 @@ const SPOILERS_KEY = 'laststream.hideSpoilers';
 export const getHideSpoilers = (): boolean => read(SPOILERS_KEY) === '1';
 export const setHideSpoilers = (on: boolean): void => write(SPOILERS_KEY, on ? '1' : '0');
 
-// ---- Titres originaux : « See » plutôt que « Jour noir » (langues en alphabet latin). Activé par défaut ----
+// ---- Titres originaux : toujours la VO (alphabet latin) au lieu du titre du pays. Désactivé par défaut ----
 const ORIGINAL_TITLES_KEY = 'laststream.originalTitles';
-export const getOriginalTitles = (): boolean => read(ORIGINAL_TITLES_KEY) !== '0';
+export const getOriginalTitles = (): boolean => read(ORIGINAL_TITLES_KEY) === '1';
 export const setOriginalTitles = (on: boolean): void => write(ORIGINAL_TITLES_KEY, on ? '1' : '0');
 
 // ---- Scènes sensibles (LAST-1736) : valeur brute (JSON) pour la synchro du profil ; lecture et réglage dans sensitivePrefs.ts,

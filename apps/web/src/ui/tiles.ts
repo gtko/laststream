@@ -9,7 +9,7 @@ import { keepVisible, onHomeChange } from '../data/homeFilters';
 import { tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
 import { IMAGE_LANGS } from '../data/titles';
-import { certification, detailOf, pickLogo } from './catalog';
+import { certification, detailOf, titleAndLogo } from './catalog';
 import { IMG } from './constants';
 import { moreButtonHTML, removeButtonHTML } from './tileActions';
 import { scoreText } from './ratings';
@@ -131,7 +131,7 @@ export function enrich(it: TileItem, needLogo?: boolean) {
       enrichQueue.push(async () => {
         try {
           const raw = await tmdb(it.type + '/' + it.id, {
-            append_to_response: 'watch/providers' + (needLogo ? ',images' : '') + (isKidProfile() ? (it.type === 'tv' ? ',content_ratings' : ',release_dates') : ''),
+            append_to_response: 'watch/providers' + (needLogo ? ',images,translations' : '') + (isKidProfile() ? (it.type === 'tv' ? ',content_ratings' : ',release_dates') : ''),
             include_image_language: IMAGE_LANGS,
           });
           const fr = (raw['watch/providers'] && raw['watch/providers'].results && raw['watch/providers'].results[getRegion().code]) || {};
@@ -150,7 +150,7 @@ export function enrich(it: TileItem, needLogo?: boolean) {
             lastAired: raw.last_episode_to_air ? { season_number: raw.last_episode_to_air.season_number, episode_number: raw.last_episode_to_air.episode_number } : null,
             genreIds: (raw.genres || []).map((g: Json) => g.id),
           });
-          if (needLogo) info.logo = pickLogo(raw.images && raw.images.logos, 'w300', raw.original_language);
+          if (needLogo) info.logo = titleAndLogo(raw, 'w300').logo;
           infoStore.set(it.key, info);
           applyEnrich(it.key);
         } catch (_) {
