@@ -152,7 +152,7 @@ describe('config lastAddon du compte : lisible par tous les profils', () => {
 describe('gestion des profils réservée au profil principal', () => {
   async function setup(active: Profile | null, mainPin = false) {
     const a = await import('../src/data/auth');
-    const ui = await import('../src/ui/auth-ui.js');
+    const ui = await import('../src/ui/auth-ui');
     const main = profile('gtko', { isMainProfile: true, hasPin: mainPin });
     const list = [main, profile('jessica'), profile('theo', { isKid: true })];
     a.auth.profiles = list;
@@ -197,7 +197,7 @@ describe('gestion des profils réservée au profil principal', () => {
 describe('verrou parental du profil enfant', () => {
   async function kidSetup(mainHasPin: boolean) {
     const a = await import('../src/data/auth');
-    const ui = await import('../src/ui/auth-ui.js');
+    const ui = await import('../src/ui/auth-ui');
     const list = [profile('gtko', { isMainProfile: true, hasPin: mainHasPin }), profile('jessica'), profile('theo', { isKid: true })];
     a.auth.profiles = list;
     a.auth.profile = list[2]!;

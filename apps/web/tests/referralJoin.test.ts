@@ -72,7 +72,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 /** Ouvre l'adresse avec son invitation, comme au chargement de la page. Renvoie l'overlay de connexion. */
 async function openInvite(path: string): Promise<HTMLElement> {
   history.replaceState(null, '', path);
-  const ui = await import('../src/ui/auth-ui.js');
+  const ui = await import('../src/ui/auth-ui');
   ui.readInviteFromLocation();
   void ui.runAuthFlow();
   return $('#auth') as HTMLElement;

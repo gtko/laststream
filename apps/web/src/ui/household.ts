@@ -6,6 +6,8 @@ import { foyerLink } from '../data/foyerLink';
 import {
   createHouseholdInvite, householdErrorCode, listHouseholdInvites, removeProfileLogin, revokeHouseholdInvite,
 } from '../data/householdApi';
+import type { HouseholdInvitesDto, HouseholdTtlHours } from '../data/householdApi';
+import type { Json } from '../data/lt';
 import { shareBase } from '../data/shareBase';
 import { avatarAttrs, hydrateAvatars } from './avatar-art';
 import { ICON } from './icons';
@@ -25,7 +27,7 @@ const CLOCK_MS = 30000;
 const RING = 2 * Math.PI * 24;
 const ACCENT = '#ff5a36';
 const DATE_FMT = new Intl.DateTimeFormat(intlLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const pad2 = (n) => String(n).padStart(2, '0');
+const pad2 = (n: number) => String(n).padStart(2, '0');
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
 
 const KEY_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"></path></svg>';
@@ -34,13 +36,13 @@ const CHECK_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
 const SHARE_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"></path><path d="M16 6l-4-4-4 4M12 2v13"></path></svg>';
 
 /** Date d’expiration lisible (« jeu. 23 oct., 10:00 »), vide si la date est invalide. */
-export function expiryLabel(iso) {
+export function expiryLabel(iso: string) {
   const t = Date.parse(iso);
   return Number.isNaN(t) ? '' : DATE_FMT.format(new Date(t));
 }
 
 /** Temps restant avant `iso` (« 2 j 23 h », « 5 h 04 min », « 42 min »), ou « expiré ». */
-export function remainingLabel(iso, now = Date.now()) {
+export function remainingLabel(iso: string, now = Date.now()) {
   const ms = Date.parse(iso) - now;
   if (!(ms > 0)) return tr('expiré');
   const d = Math.floor(ms / (24 * HOUR));
@@ -52,23 +54,23 @@ export function remainingLabel(iso, now = Date.now()) {
 }
 
 /** Part du délai restant (0 à 1), pour l’anneau. */
-export function remainingFraction(iso, ttlHours, now = Date.now()) {
+export function remainingFraction(iso: string, ttlHours: number, now = Date.now()) {
   const left = Date.parse(iso) - now;
   if (!Number.isFinite(left)) return 0;
   return Math.min(1, Math.max(0, left / (ttlHours * HOUR)));
 }
 
 /** Inviter sur ce profil : profil adulte non principal du compte, dans une session non verrouillée. */
-export const canInviteOn = (profile) => !!profile && !profile.isKid && profile.isMainProfile === false && !isProfileLocked();
+export const canInviteOn = (profile: Json) => !!profile && !profile.isKid && profile.isMainProfile === false && !isProfileLocked();
 
 /** Crée le lien. Le profil qui agit n’est passé que s’il diffère du profil actif (gestion après une sortie de profil enfant). */
-function createLink(profileId, ttl) {
+function createLink(profileId: string, ttl: number) {
   const actor = managingProfileId();
-  return actor && actor !== auth.profile?.id ? createHouseholdInvite(profileId, ttl, actor) : createHouseholdInvite(profileId, ttl);
+  return actor && actor !== auth.profile?.id ? createHouseholdInvite(profileId, ttl as HouseholdTtlHours, actor) : createHouseholdInvite(profileId, ttl as HouseholdTtlHours);
 }
 
 /** Messages des codes d’erreur des routes foyer (création du lien, retrait de l’accès). */
-const ERROR_TEXT = {
+const ERROR_TEXT: Record<string, string> = {
   profile_locked: tr('Cette session est verrouillée sur un profil : cette action n’est pas disponible.'),
   profile_has_login: tr('Ce profil a déjà son propre accès : il ne peut plus recevoir d’invitation.'),
   principal_profile: tr('Le profil principal du compte ne peut pas recevoir d’invitation.'),
@@ -83,18 +85,18 @@ const ERROR_TEXT = {
 };
 
 /** Message affiché pour une erreur des routes foyer : le texte du code connu, sinon `fallback`. */
-export function householdErrorText(err, fallback = tr('Action impossible : réessaie dans un instant.')) {
+export function householdErrorText(err: unknown, fallback = tr('Action impossible : réessaie dans un instant.')) {
   return ERROR_TEXT[householdErrorCode(err)] || fallback;
 }
-const WHEN_TEXT = {
+const WHEN_TEXT: Record<string, string> = {
   loading: tr('Création du lien…'),
   error: tr('Pas de lien valide : crée un nouveau lien.'),
   revoked: tr('Lien révoqué.'),
   expired: tr('Lien expiré : crée un nouveau lien pour inviter.'),
 };
-const PLACEHOLDER = { loading: tr('Création du lien…'), error: tr('Lien indisponible'), revoked: tr('Lien révoqué'), expired: tr('Lien expiré') };
+const PLACEHOLDER: Record<string, string> = { loading: tr('Création du lien…'), error: tr('Lien indisponible'), revoked: tr('Lien révoqué'), expired: tr('Lien expiré') };
 
-async function copyText(text, input) {
+async function copyText(text: string, input: HTMLInputElement | null) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     try { await navigator.clipboard.writeText(text); return true; } catch { /* repli ci-dessous */ }
   }
@@ -112,11 +114,15 @@ async function copyText(text, input) {
  * revoked | expired ; `pending` : une demande de lien est en cours (aucune autre n’est lancée) ; `changed` : un lien a été
  * créé ou révoqué (l’éditeur de profil est rafraîchi à la fermeture).
  */
-let panel = null;
+type Panel = {
+  node: HTMLElement; profile: Json; invite: { id: string; token: string; expiresAt: string } | null; status: string; ttl: number;
+  copied: boolean; changed: boolean; pending: boolean; timers: { copy: number; clock: number }; returnFocus: Json; onChange?: () => void;
+};
+let panel: Panel | null = null;
 /** Éléments de la page rendus inertes pendant que le panneau est ouvert. */
-let inerted = [];
+let inerted: Element[] = [];
 
-function panelHTML(p) {
+function panelHTML(p: Json) {
   const initial = (p.name || '?').trim().slice(0, 1).toUpperCase();
   const ttls = TTLS.map(([h, label]) => '<button type="button" class="hh-btn hh-ttl" data-hh-ttl="' + h + '" aria-pressed="false">' + label + '</button>').join('');
   return '<aside class="hh-panel" role="dialog" aria-modal="true" aria-labelledby="hh-title" aria-describedby="hh-lead">' +
@@ -153,12 +159,12 @@ function panelHTML(p) {
 function paint() {
   if (!panel) return;
   const { node, invite, status, ttl, copied } = panel;
-  const q = (sel) => node.querySelector(sel);
+  const q = (sel: string) => node.querySelector(sel) as HTMLInputElement;
   const busy = status === 'loading';
   const ready = status === 'ready' && !!invite;
   q('[data-hh-link]').value = ready ? foyerLink(shareBase(), invite.token) : '';
   q('[data-hh-link]').placeholder = PLACEHOLDER[status] || '';
-  node.querySelectorAll('[data-hh-ttl]').forEach((b) => {
+  node.querySelectorAll<HTMLButtonElement>('[data-hh-ttl]').forEach((b) => {
     const on = Number(b.dataset.hhTtl) === ttl;
     b.setAttribute('aria-pressed', String(on));
     b.classList.toggle('is-on', on);
@@ -180,8 +186,8 @@ function paint() {
 function paintTime() {
   if (!panel) return;
   const { node, invite, status, ttl } = panel;
-  const when = node.querySelector('[data-hh-when]');
-  const ring = node.querySelector('[data-hh-ring]');
+  const when = node.querySelector('[data-hh-when]') as HTMLElement;
+  const ring = node.querySelector('[data-hh-ring]') as SVGElement;
   if (status !== 'ready' || !invite) {
     when.textContent = WHEN_TEXT[status] || WHEN_TEXT.loading;
     ring.style.strokeDashoffset = String(RING);
@@ -200,15 +206,15 @@ function checkExpiry() {
   paint();
 }
 
-function setMsg(text, isError = false) {
+function setMsg(text: string, isError = false) {
   if (!panel) return;
-  const m = panel.node.querySelector('[data-hh-msg]');
+  const m = panel.node.querySelector('[data-hh-msg]') as HTMLElement;
   m.textContent = text;
   m.classList.toggle('is-error', isError);
 }
 
 /** Demande un lien pour la durée `ttl`. Une seule demande à la fois : durées et boutons sont désactivés pendant l’attente. */
-async function requestLink(ttl) {
+async function requestLink(ttl: number) {
   const current = panel;
   if (!current || current.pending) return;
   current.pending = true;
@@ -241,14 +247,14 @@ async function requestLink(ttl) {
 async function copyLink() {
   const current = panel;
   if (!current || !current.invite) return;
-  const ok = await copyText(foyerLink(shareBase(), current.invite.token), current.node.querySelector('[data-hh-link]'));
+  const ok = await copyText(foyerLink(shareBase(), current.invite.token), current.node.querySelector<HTMLInputElement>('[data-hh-link]'));
   if (panel !== current) return;
   if (!ok) { setMsg(tr('Copie impossible : sélectionne le lien et copie-le.'), true); return; }
   current.copied = true;
   setMsg(tr('Lien copié.'));
   paint();
   clearTimeout(current.timers.copy);
-  current.timers.copy = setTimeout(() => { if (panel === current) { current.copied = false; paint(); } }, COPIED_MS);
+  current.timers.copy = window.setTimeout(() => { if (panel === current) { current.copied = false; paint(); } }, COPIED_MS);
 }
 
 async function shareLink() {
@@ -260,7 +266,7 @@ async function shareLink() {
       await navigator.share({ title: tr('Invitation Laststream'), text: tr('Rejoins {name} sur Laststream :', { name: current.profile.name }), url });
       return;
     } catch (err) {
-      if (err && err.name === 'AbortError') return; // partage annulé
+      if (err && (err as Error).name === 'AbortError') return; // partage annulé
     }
   }
   await copyLink();
@@ -270,7 +276,7 @@ async function revokeLink() {
   const current = panel;
   if (!current || !current.invite) return;
   const id = current.invite.id;
-  const trigger = current.node.querySelector('[data-hh-revoke]');
+  const trigger = current.node.querySelector('[data-hh-revoke]') as HTMLButtonElement;
   trigger.disabled = true;
   try {
     await revokeHouseholdInvite(id);
@@ -280,7 +286,7 @@ async function revokeLink() {
     current.changed = true;
     setMsg(tr('Lien révoqué : il ne fonctionne plus. « Nouveau lien » en crée un autre.'));
     paint();
-    current.node.querySelector('[data-hh-done]')?.focus();
+    current.node.querySelector<HTMLElement>('[data-hh-done]')?.focus();
   } catch {
     if (panel !== current) return;
     trigger.disabled = false;
@@ -289,10 +295,10 @@ async function revokeLink() {
 }
 
 /** Rend inertes les autres enfants de `body` (le reste de la page, l’éditeur de profil) ; restaure-les à `false`. */
-function setInert(on) {
+function setInert(on: boolean) {
   if (on) {
     for (const el of Array.from(document.body.children)) {
-      if (el === panel.node || el.tagName === 'SCRIPT' || el.hasAttribute('inert')) continue;
+      if (el === panel!.node || el.tagName === 'SCRIPT' || el.hasAttribute('inert')) continue;
       el.setAttribute('inert', '');
       inerted.push(el);
     }
@@ -317,7 +323,7 @@ function closePanel() {
 }
 
 /** Escape ferme le panneau sans toucher à l’éditeur dessous ; Tab reste dans le panneau. */
-function onKey(e) {
+function onKey(e: KeyboardEvent) {
   if (!panel) return;
   if (e.key === 'Escape') {
     e.preventDefault();
@@ -326,21 +332,21 @@ function onKey(e) {
     return;
   }
   if (e.key !== 'Tab') return;
-  const items = Array.from(panel.node.querySelectorAll(FOCUSABLE));
+  const items = Array.from(panel.node.querySelectorAll<HTMLElement>(FOCUSABLE));
   if (!items.length) return;
-  const first = items[0];
-  const last = items[items.length - 1];
+  const first = items[0]!;
+  const last = items[items.length - 1]!;
   const active = document.activeElement;
   const outside = !panel.node.contains(active);
   if (e.shiftKey && (active === first || outside)) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && (active === last || outside)) { e.preventDefault(); first.focus(); }
 }
 
-function onPanelClick(e) {
+function onPanelClick(e: MouseEvent) {
   const t = e.target instanceof Element ? e.target : null;
   if (!t || !panel) return;
   if (t === panel.node || t.closest('[data-hh-close]')) { closePanel(); return; }
-  const pill = t.closest('[data-hh-ttl]');
+  const pill = t.closest<HTMLElement>('[data-hh-ttl]');
   if (pill) {
     // La durée déjà active ne régénère rien : « Nouveau lien » sert à remplacer le lien.
     const ttl = Number(pill.dataset.hhTtl);
@@ -358,11 +364,11 @@ function onPanelClick(e) {
  * `opener` : bouton qui a ouvert le panneau (le focus y revient à la fermeture). `onChange` : appelé à la fermeture
  * si un lien a été créé ou révoqué (l’éditeur de profil rafraîchit son indicateur).
  */
-export function openHouseholdPanel(profile, opts = {}) {
+export function openHouseholdPanel(profile: Json, opts: { opener?: Element | null; onChange?: () => void } = {}) {
   if (panel || !canInviteOn(profile)) return;
   const node = document.createElement('div');
   node.className = 'hh-back';
-  node.innerHTML = panelHTML(profile);
+  node.innerHTML = panelHTML(profile); // eslint-disable-line laststream/no-html-sink -- gabarit du panneau, textes échappés par esc()
   document.body.appendChild(node);
   panel = {
     node, profile, invite: null, status: 'loading', ttl: DEFAULT_TTL, copied: false, changed: false, pending: false,
@@ -372,9 +378,9 @@ export function openHouseholdPanel(profile, opts = {}) {
   void hydrateAvatars(node);
   node.addEventListener('click', onPanelClick);
   window.addEventListener('keydown', onKey, true);
-  panel.timers.clock = setInterval(checkExpiry, CLOCK_MS);
+  panel.timers.clock = window.setInterval(checkExpiry, CLOCK_MS);
   paint();
-  node.querySelector('#hh-title').focus({ preventScroll: true });
+  node.querySelector<HTMLElement>('#hh-title')!.focus({ preventScroll: true });
   void requestLink(DEFAULT_TTL);
 }
 
@@ -385,7 +391,7 @@ const UNLINK_LABEL = tr('Retirer son accès');
 const UNLINK_CONFIRM = tr('Confirmer le retrait');
 
 /** Ligne « Inviter » de l’éditeur d’un profil (chaîne vide si le profil n’est pas invitable). */
-export function profileInviteRowHTML(profile) {
+export function profileInviteRowHTML(profile: Json) {
   if (!canInviteOn(profile)) return '';
   return '<div class="hh-row" data-hh-row data-hh-profile="' + esc(profile.id) + '">' +
     '<p class="hh-row-state" data-hh-state role="status" hidden></p>' + inviteButtonHTML() +
@@ -396,8 +402,8 @@ export function profileInviteRowHTML(profile) {
 }
 
 /** Texte d’état de la ligne (vide = masqué). */
-function setRowState(row, text) {
-  const state = row.querySelector('[data-hh-state]');
+function setRowState(row: Element, text: string) {
+  const state = row.querySelector<HTMLElement>('[data-hh-state]');
   if (!state) return;
   state.textContent = text;
   state.hidden = !text;
@@ -406,11 +412,11 @@ function setRowState(row, text) {
 /**
  * Ligne « Son propre accès » : le bouton d’invitation disparaît et « Retirer son accès » apparaît ; l’inverse après un retrait.
  */
-function setOwnAccess(row, own) {
+function setOwnAccess(row: Element, own: boolean) {
   const invite = row.querySelector('[data-hh-invite]');
   if (own && invite) invite.remove();
-  if (!own && !invite) row.querySelector('[data-hh-state]')?.insertAdjacentHTML('afterend', inviteButtonHTML());
-  const box = row.querySelector('[data-hh-unlink-box]');
+  if (!own && !invite) row.querySelector('[data-hh-state]')?.insertAdjacentHTML('afterend', inviteButtonHTML()); // eslint-disable-line laststream/no-html-sink -- gabarit du panneau, textes échappés par esc()
+  const box = row.querySelector<HTMLElement>('[data-hh-unlink-box]');
   if (box) box.hidden = !own;
 }
 
@@ -418,7 +424,7 @@ function setOwnAccess(row, own) {
  * Complète l’indicateur : « Son propre accès » (et « Retirer son accès ») si le profil a déjà un identifiant, sinon
  * « Invitation en attente · expire dans … ». `linkedProfileIds` du serveur fait foi ; à défaut, une invitation `used`.
  */
-export async function paintProfileInviteRow(row, profile) {
+export async function paintProfileInviteRow(row: Element | null, profile: Json) {
   if (!row || !profile) return;
   let text = '';
   let own = false;
@@ -444,7 +450,7 @@ export async function paintProfileInviteRow(row, profile) {
 /** Délai après lequel le premier clic sur « Retirer son accès » n’attend plus de confirmation. */
 const ARM_MS = 6000;
 /** Bouton qui attend la confirmation (un seul à la fois) et minuterie qui le désarme. */
-let armed = null;
+let armed: HTMLButtonElement | null = null;
 let armTimer = 0;
 
 function disarmUnlink() {
@@ -457,16 +463,16 @@ function disarmUnlink() {
  * Retrait en deux temps, dans le bouton : le premier clic demande « Confirmer le retrait », le second retire l’accès
  * (`DELETE /profiles/:id/login`), puis la ligne et la liste des invitations sont rafraîchies.
  */
-async function unlinkFromRow(button) {
+async function unlinkFromRow(button: HTMLButtonElement) {
   if (armed !== button) {
     disarmUnlink();
     armed = button;
     button.textContent = UNLINK_CONFIRM;
-    armTimer = setTimeout(disarmUnlink, ARM_MS);
+    armTimer = window.setTimeout(disarmUnlink, ARM_MS);
     return;
   }
   disarmUnlink();
-  const row = button.closest('[data-hh-row]');
+  const row = button.closest<HTMLElement>('[data-hh-row]');
   const profileId = row ? row.dataset.hhProfile : '';
   if (!row || !profileId) return;
   button.disabled = true;
@@ -489,20 +495,22 @@ async function unlinkFromRow(button) {
 /* ---------- Liste « Invitations du foyer » (réglages) ---------- */
 
 /** Dernière liste lue : null (chargement), 'error', ou la réponse de `listHouseholdInvites`. */
-let listData = null;
+let listData: HouseholdInvitesDto | 'error' | null = null;
 /** Message bref sous la liste (révocation réussie ou non). */
 let listNote = '';
-const STATE_LABEL = { pending: tr('En attente'), used: tr('Utilisée'), expired: tr('Expirée'), revoked: tr('Révoquée') };
+const STATE_LABEL: Record<string, string> = { pending: tr('En attente'), used: tr('Utilisée'), expired: tr('Expirée'), revoked: tr('Révoquée') };
 
 /** Pas de liste : session verrouillée, profil enfant, ou repli local sans serveur. */
 const listHidden = () => isProfileLocked() || isKidProfile() || !isServerMode() || !isMainProfile();
 
 /** État affiché d’une invitation : une invitation en attente dont l’échéance est passée est affichée expirée. */
-function shownState(inv) {
+type Invite = HouseholdInvitesDto['invites'][number];
+
+function shownState(inv: Invite) {
   return inv.state === 'pending' && Date.parse(inv.expiresAt) <= Date.now() ? 'expired' : inv.state;
 }
 
-function itemHTML(inv) {
+function itemHTML(inv: Invite) {
   const state = shownState(inv);
   const detail = state === 'pending' ? tr('expire dans {expiresAt}', { expiresAt: remainingLabel(inv.expiresAt) })
     : state === 'used' && inv.usedAt ? tr('acceptée le {usedAt}', { usedAt: expiryLabel(inv.usedAt) }) : '';
@@ -515,7 +523,7 @@ function itemHTML(inv) {
 }
 
 /** Contenu de la liste selon son état de chargement (exporté pour les tests). */
-export function householdInvitesHTML(d, note = '') {
+export function householdInvitesHTML(d: Json, note = '') {
   const noteHTML = note ? '<p class="set-hint" role="status">' + esc(note) + '</p>' : '';
   if (d === null) return '<p class="set-hint" role="status">' + tr('Chargement des invitations…') + '</p>';
   if (d === 'error') return '<p class="set-hint" role="alert">' + tr('Invitations indisponibles : le serveur ne répond pas.') + ' <button type="button" class="link-btn" data-hh-reload>' + tr('Réessayer') + '</button></p>';
@@ -532,7 +540,7 @@ export function householdInvitesCard() {
 
 function paintList() {
   const slot = document.getElementById('hh-invites-slot');
-  if (slot) slot.innerHTML = householdInvitesHTML(listData, listNote);
+  if (slot) slot.innerHTML = householdInvitesHTML(listData, listNote); // eslint-disable-line laststream/no-html-sink -- gabarit du panneau, textes échappés par esc()
 }
 
 /** Vide la liste mémorisée (ouverture des réglages, changement de session). */
@@ -554,7 +562,7 @@ export async function refreshHouseholdInvites() {
   return listData;
 }
 
-async function revokeFromList(id, button) {
+async function revokeFromList(id: string, button: HTMLButtonElement | null) {
   if (button) button.disabled = true;
   try {
     await revokeHouseholdInvite(id);
@@ -571,9 +579,9 @@ onAuthChange(() => { if (!isServerMode()) resetHouseholdList(); });
 document.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   if (!t) return;
-  const rev = t.closest('[data-hh-list-revoke]');
-  if (rev) { e.preventDefault(); void revokeFromList(rev.dataset.hhListRevoke, rev); return; }
-  const unlink = t.closest('[data-hh-unlink]');
+  const rev = t.closest<HTMLButtonElement>('[data-hh-list-revoke]');
+  if (rev) { e.preventDefault(); void revokeFromList(rev.dataset.hhListRevoke as string, rev); return; }
+  const unlink = t.closest<HTMLButtonElement>('[data-hh-unlink]');
   if (unlink) { e.preventDefault(); void unlinkFromRow(unlink); return; }
   if (t.closest('[data-hh-reload]')) { e.preventDefault(); listData = null; void refreshHouseholdInvites(); }
 });

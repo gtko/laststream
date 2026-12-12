@@ -1,41 +1,94 @@
-/* Page « Titres masqués » (#/hidden, ui/hidden.js) : en-tête, barre de recherche et puces reprises de la page Recherche ;
- * grille d'affiches compactes (2:3), barre d'action collante quand des titres sont sélectionnés. */
-.hid-page { max-width: 2400px; margin: 0 auto; }
-.hid-page .search-head { gap: 14px; }
-.hid-intro { margin: 0; max-width: 680px; font-size: 15px; line-height: 1.5; color: var(--soft); }
-.hid-summary { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); }
-.hid-page .search-form { max-width: 880px; }
-.hid-tools { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 6px; }
+/* Page « Titres masqués » (#/hidden, ui/hidden.ts) : en-tête façon « Ma liste » (aligné sur la gouttière), barre d'outils
+ * (recherche + type + tri) sur une ligne, grille d'affiches 2:3, barre de sélection flottante en bas.
+ * TV (:root[data-device="tv"]) : affiches plus grandes, focus agrandi, cases toujours visibles, barre de sélection
+ * au-dessus de la grille (atteinte par la flèche haut), bouton « Réafficher » du survol masqué. */
+.hid-page { max-width: 2400px; margin: 0 auto; padding-bottom: 120px; }
 
-.hid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 24px 14px; padding: 24px var(--gutter) 24px; }
+.hid-head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 110px var(--gutter) 0; }
+.hid-title { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(34px, 4.2vw, 60px); line-height: 1.05; letter-spacing: -0.03em; color: var(--text-hi); outline: none; }
+.hid-intro { margin: 0; max-width: 640px; font-size: 15px; line-height: 1.5; color: var(--soft); }
+.hid-summary { margin: 4px 0 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.hid-summary:empty { display: none; }
+
+.hid-tools[hidden] { display: none; }
+.hid-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 26px var(--gutter) 0; }
+.hid-search { flex: 1 1 280px; max-width: 420px; }
+.hid-pills { flex-wrap: wrap; gap: 8px; }
+.hid-sorts { margin-inline-start: auto; }
+.hid-pills .pill { display: inline-flex; align-items: center; gap: 8px; }
+.hid-n { min-width: 22px; padding: 0 6px; border-radius: 999px; font-size: 12px; line-height: 20px; text-align: center; background: rgba(var(--ink-rgb), 0.14); }
+.pill[aria-pressed="true"] .hid-n { background: rgba(var(--shade-rgb), 0.14); }
+
+.hid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 18px; padding: 28px var(--gutter) 0; }
 .hid-grid .row-msg { grid-column: 1 / -1; }
 .hid-empty { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; padding: 28px 24px; border: 1.5px dashed var(--line-2); border-radius: 14px; }
 .hid-empty strong { font-size: 15px; color: var(--soft); }
 .hid-empty span { font-size: 13px; line-height: 1.45; color: var(--dim); }
 
+/* Tuile */
 .hid-tile { position: relative; min-width: 0; }
-.hid-card { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.hid-card:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); border-radius: 12px; }
-.hid-media { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 10px; background: var(--line-2); border: 2px solid transparent; transition: border-color 0.15s, box-shadow 0.15s; }
-.hid-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.hid-media.no-img { background: linear-gradient(160deg, var(--line-2), var(--surface)); }
-.hid-card[aria-pressed="true"] .hid-media { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.hid-kind { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(var(--bg-rgb), 0.8); font-size: 11px; font-weight: 800; letter-spacing: 0.03em; color: var(--soft); }
-.hid-check { position: absolute; top: 8px; left: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--bg-rgb), 0.8); border: 1.5px solid var(--line-2); color: transparent; }
-.hid-check svg { width: 14px; height: 14px; }
-.hid-tile.is-sel .hid-check { background: var(--accent); border-color: var(--accent); color: var(--text-hi); }
+.hid-card { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.hid-card:focus-visible { outline: none; }
+.hid-media { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; margin-bottom: 6px; overflow: hidden; border-radius: 12px; background: var(--line-2); box-shadow: 0 0 0 1px var(--line-2); transition: box-shadow 0.15s, transform 0.2s; }
+.hid-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: filter 0.2s, opacity 0.2s; }
+.hid-media.no-img { display: grid; place-items: center; padding: 12px; background: linear-gradient(160deg, var(--line-2), var(--surface)); }
+.hid-noimg { font-family: var(--ff-title); font-weight: 700; font-size: 15px; line-height: 1.2; text-align: center; color: var(--soft); }
+.hid-card:focus-visible .hid-media { box-shadow: 0 0 0 3px var(--text-hi); }
+.hid-card[aria-pressed="true"] .hid-media { box-shadow: 0 0 0 3px var(--accent); }
+.hid-card[aria-pressed="true"] .hid-media img { filter: brightness(0.72); }
 .hid-t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--text); }
+.hid-meta { display: block; font-size: 12px; font-weight: 600; color: var(--dim); }
 
-.hid-x { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; padding: 0; background: rgba(var(--bg-rgb), 0.88); border: 1px solid var(--line-2); color: var(--text); opacity: 0; transition: opacity 0.15s, background-color 0.15s; }
-.hid-x svg { width: 18px; height: 18px; }
-.hid-tile:hover .hid-x, .hid-tile:focus-within .hid-x { opacity: 1; }
+/* Case de sélection : au survol, au focus ou dès qu'une sélection est en cours. */
+.hid-check { position: absolute; top: 10px; left: 10px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--shade-rgb), 0.55); border: 2px solid rgba(var(--ink-rgb), 0.85); color: transparent; opacity: 0; transition: opacity 0.15s, background-color 0.15s; }
+.hid-check svg { width: 15px; height: 15px; }
+.hid-tile:hover .hid-check, .hid-card:focus-visible .hid-check, .is-selecting .hid-check { opacity: 1; }
+.hid-tile.is-sel .hid-check { opacity: 1; background: var(--accent); border-color: var(--accent); color: var(--text-hi); }
+
+/* « Réafficher » d'un seul titre : pastille en bas de l'affiche, au survol. */
+.hid-x { position: absolute; left: 10px; right: 10px; top: 0; margin-top: calc(150% - 44px); /* marge en % = largeur : bas de l'affiche 2:3 */ display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; background: rgba(var(--bg-rgb), 0.9); border: 1px solid var(--line-2); color: var(--text); font-size: 13px; font-weight: 700; opacity: 0; transform: translateY(4px); transition: opacity 0.15s, transform 0.15s, background-color 0.15s; }
+.hid-x svg { flex: none; width: 16px; height: 16px; }
+.hid-tile:hover .hid-x, .hid-x:focus-visible { opacity: 1; transform: none; }
 .hid-x:hover, .hid-x:focus-visible { background: var(--accent); border-color: var(--accent); color: var(--text-hi); outline: none; }
-@media (hover: none) { .hid-x { opacity: 1; } }
+.is-selecting .hid-x { display: none; }
+/* Écran tactile : on coche (cases visibles), « Réafficher » passe par la barre de sélection. */
+@media (hover: none) { .hid-x { display: none; } .hid-check { opacity: 1; } }
 
-.hid-bar { position: sticky; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 var(--gutter) 24px; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 12px 30px rgba(var(--shade-rgb), 0.45); }
-.hid-bar[hidden] { display: none; }
+/* Barre de sélection : flottante en bas de l'écran. */
+.hid-bar { position: fixed; left: 50%; bottom: 24px; z-index: 30; display: flex; flex-wrap: nowrap; white-space: nowrap; align-items: center; gap: 10px; max-width: calc(100vw - 32px); padding: 10px 12px 10px 20px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 16px 40px rgba(var(--shade-rgb), 0.55); transform: translateX(-50%); }
+.hid-bar[hidden], .hid-bar [hidden] { display: none; }
+.hid-bar-n { margin-inline-end: 6px; font-size: 14px; font-weight: 700; color: var(--text-hi); }
 
 @media (max-width: 640px) {
-  .hid-grid { gap: 18px 12px; padding-top: 16px; }
-  .hid-bar { gap: 8px; }
+  .hid-head { padding-top: 76px; }
+  .hid-tools { padding-top: 18px; gap: 10px; }
+  .hid-search { max-width: none; flex-basis: 100%; }
+  .hid-sorts { margin-inline-start: 0; }
+  .hid-pills { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .hid-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 18px 12px; padding-top: 18px; }
+  .hid-bar { left: 12px; right: 12px; bottom: 12px; flex-wrap: wrap; gap: 8px; transform: none; border-radius: 18px; padding: 10px 12px; }
+  .hid-bar-n { flex-basis: 100%; margin: 0; font-size: 13px; }
+  .hid-bar .btn { flex: 1 1 auto; padding-inline: 10px; }
+}
+
+/* ---------- TV ---------- */
+:root[data-device="tv"] .hid-head { padding-top: 56px; }
+:root[data-device="tv"] .hid-intro { font-size: 18px; max-width: 960px; }
+:root[data-device="tv"] .hid-tools { padding-top: 22px; }
+:root[data-device="tv"] .hid-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 34px 24px; padding-top: 24px; }
+:root[data-device="tv"] .hid-t { font-size: 16px; }
+:root[data-device="tv"] .hid-t, :root[data-device="tv"] .hid-meta { position: relative; } /* au-dessus de l'ombre de l'affiche agrandie */
+:root[data-device="tv"] .hid-meta { font-size: 14px; }
+:root[data-device="tv"] .hid-check { opacity: 1; width: 32px; height: 32px; }
+:root[data-device="tv"] .hid-card:focus-visible .hid-media { transform: scale(1.06); box-shadow: 0 0 0 4px var(--text-hi), 0 18px 40px rgba(var(--shade-rgb), 0.55); }
+:root[data-device="tv"] .hid-card[aria-pressed="true"]:focus-visible .hid-media { box-shadow: 0 0 0 4px var(--accent), 0 18px 40px rgba(var(--shade-rgb), 0.55); }
+:root[data-device="tv"] .hid-x { display: none; }
+:root[data-device="tv"] .hid-bar { position: static; transform: none; margin: 22px var(--gutter) 0; max-width: none; width: fit-content; border-radius: 18px; padding: 10px 12px 10px 20px; box-shadow: none; }
+:root[data-device="tv"] .hid-bar-n { font-size: 16px; font-weight: 600; color: var(--soft); }
+:root[data-device="tv"] .hid-sorts { margin-inline-start: 0; }
+:root[data-device="tv"] .hid-search { flex: 0 1 240px; }
+:root[data-device="tv"] .hid-tools { column-gap: 16px; } /* largeur fixe : type et tri restent sur la même ligne */
+
+@media (prefers-reduced-motion: reduce) {
+  .hid-media, .hid-x, .hid-check { transition: none; }
 }

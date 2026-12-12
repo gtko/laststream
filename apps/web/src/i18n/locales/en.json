@@ -3413,6 +3413,12 @@
  "Rechercher dans sa bibliothèque": "Search their library",
  "Rechercher d’autres sous-titres": "Search for other subtitles",
  "Rechercher parmi les titres masqués": "Search hidden titles",
+ "Ces titres ne sont plus proposés sur l’accueil. Coche ceux qui te manquent, puis réaffiche-les en une fois.": "These titles are no longer suggested on the home screen. Check the ones you miss, then show them again all at once.",
+ "OK pour cocher un titre": "Press OK to check a title",
+ "{n} titre sélectionné\u0005{n} titres sélectionnés": {
+  "one": "{n} title selected",
+  "other": "{n} titles selected"
+ },
  "Rechercher sur l’écran": "Search on the screen",
  "Rechercher sur l’écran…": "Search on the screen…",
  "Rechercher un avatar": "Search for an avatar",
@@ -4333,7 +4339,6 @@
  "Tout réinitialiser": "Reset all",
  "Tout supprimer": "Delete all",
  "Tout sélectionner": "Select all",
- "Tout sélectionner (filtre courant)": "Select all (current filter)",
  "Tout voir": "See all",
  "Tout voir ({length})": "See all ({length})",
  "Tout voir dans Ensemble": "See all in Together",

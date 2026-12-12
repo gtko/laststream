@@ -23,7 +23,7 @@ const picker = vi.fn(() => {
   b.setAttribute('data-pf-add', '');
   document.body.appendChild(b);
 });
-vi.mock('../src/ui/auth-ui.js', () => ({ openPicker: picker }));
+vi.mock('../src/ui/auth-ui', () => ({ openPicker: picker }));
 
 let ob: typeof import('../src/data/onboarding');
 let ui: typeof import('../src/ui/onboarding');

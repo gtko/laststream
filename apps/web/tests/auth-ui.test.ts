@@ -20,7 +20,7 @@ const press = (digits: string) => digits.split('').forEach((d) => (document.quer
 
 describe('clavier PIN', () => {
   it('refuse un mauvais code puis déverrouille avec le bon', async () => {
-    const { pinPad } = await import('../src/ui/auth-ui.js');
+    const { pinPad } = await import('../src/ui/auth-ui');
     const ok = vi.fn(async () => undefined);
     pinPad({ title: 'Code de Greg', profile: { id: 'p1', name: 'Greg' }, onOk: ok });
     expect(document.querySelector('.pin-title')!.textContent).toBe('Code de Greg');
@@ -36,8 +36,23 @@ describe('clavier PIN', () => {
     void validProfileToken; // le jeton n'est gardé que dans une session ouverte
   });
 
+  it('plusieurs adultes : on choisit le profil avant de taper son code', async () => {
+    const { pinPad } = await import('../src/ui/auth-ui');
+    const ok = vi.fn(async () => undefined);
+    const choices = [{ id: 'a1', name: 'Ana' }, { id: 'a2', name: 'Bob' }];
+    pinPad({ title: 'Code adulte', choices, onOk: ok });
+    const bob = document.querySelector('[data-pin-who="a2"]') as HTMLElement;
+    expect(bob.getAttribute('aria-pressed')).toBe('false');
+    bob.click();
+    expect(document.querySelector('[data-pin-who="a2"]')!.getAttribute('aria-pressed')).toBe('true');
+    press('1234');
+    await tick();
+    expect(ok).toHaveBeenCalledWith(choices[1]);
+    expect(calls.at(-1)!.url).toBe('http://localhost:7000/user/profiles/a2/unlock');
+  });
+
   it('accepte aussi le clavier physique', async () => {
-    const { pinPad } = await import('../src/ui/auth-ui.js');
+    const { pinPad } = await import('../src/ui/auth-ui');
     const ok = vi.fn(async () => undefined);
     pinPad({ title: 'Code', profile: { id: 'p2', name: 'Léo' }, onOk: ok });
     '1234'.split('').forEach((key) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })));
@@ -48,7 +63,7 @@ describe('clavier PIN', () => {
 
 describe('« Qui regarde ? » avec beaucoup de profils', () => {
   it('jusqu’à 6 tuiles : la grille habituelle ; au-delà, des lignes de même longueur', async () => {
-    const { gridOpen } = await import('../src/ui/auth-ui.js');
+    const { gridOpen } = await import('../src/ui/auth-ui');
     expect(gridOpen(6)).not.toContain('is-many');
     expect(gridOpen(12)).toContain('--pf-cols:6'); // 2 lignes de 6, pas 5 + 5 + 2
     expect(gridOpen(13)).toContain('--pf-cols:7');
