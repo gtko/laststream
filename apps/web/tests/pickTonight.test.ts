@@ -57,10 +57,13 @@ describe('carte du titre proposé', () => {
     expect(metaLine(title(2, { type: 'tv', vote: 0, year: '' }), { minutes: 45, genres: [] }, at(21, 0))).toBe('45 min par épisode');
   });
 
-  it('carte : image, titre vers la fiche, boutons Lire maintenant et Un autre, textes échappés', () => {
+  it('affiche : image, titre en texte, Lire maintenant / Un autre / Fiche, tirages suivants, textes échappés', () => {
     const host = document.getElementById('host')!;
-    host.innerHTML = cardHTML(title(3, { name: '<b>Film</b>' }), { minutes: 0, genres: [] }, at(20), 2);
-    expect(host.querySelector('.pk-tn-eyebrow')!.textContent).toBe('Proposition n° 2');
+    host.innerHTML = cardHTML(title(3, { name: '<b>Film</b>' }), { minutes: 0, genres: [] }, at(20), { n: 2, upcoming: [{ it: title(4), at: 3 }, { it: title(5), at: 4 }] });
+    expect(host.querySelector('.pk-tn-eyebrow')!.textContent).toBe('Ce soir ? · Proposition n° 2');
+    expect(host.querySelector('.pk-tn-actions a.btn')!.getAttribute('href')).toBe('#/movie/3');
+    expect(Array.from(host.querySelectorAll<HTMLElement>('[data-tn-go]')).map((b) => b.dataset.tnGo)).toEqual(['3', '4']);
+    expect(host.querySelector('[data-tn-go="3"] .pk-tn-alt-t')!.textContent).toBe('Film 4');
     expect(host.querySelector('.pk-tn-title')!.textContent).toBe('<b>Film</b>');
     // Titre en texte simple : pas de lien qui prendrait le focus à la télécommande.
     expect(host.querySelector('.pk-tn-title a')).toBeNull();
@@ -93,6 +96,16 @@ describe('Tonight : proposer, Un autre, Lire', () => {
     };
     return { host, deps, tn: new Tonight(host, deps) };
   }
+
+  it('vignette d’un tirage suivant : ce titre s’affiche en grand, les suivants se décalent', async () => {
+    const { host, tn } = setup([title(1), title(2), title(3), title(4), title(5)]);
+    await tn.start({ media: 'movie' });
+    expect(Array.from(host.querySelectorAll<HTMLElement>('[data-tn-go]')).map((b) => b.dataset.tnGo)).toEqual(['1', '2', '3']);
+    (host.querySelector('[data-tn-go="2"]') as HTMLButtonElement).click();
+    await flush();
+    expect(host.querySelector('.pk-tn-title')!.textContent).toBe('Film 3');
+    expect(Array.from(host.querySelectorAll<HTMLElement>('[data-tn-go]')).map((b) => b.dataset.tnGo)).toEqual(['3', '4', '0']);
+  });
 
   it('premier titre de la pile, avec la durée de l’heure ; « Un autre » passe au suivant puis revient au début', async () => {
     const { host, deps, tn } = setup([title(1), title(2)]);

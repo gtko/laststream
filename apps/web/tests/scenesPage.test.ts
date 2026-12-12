@@ -58,8 +58,8 @@ beforeAll(async () => {
 
 describe('page Scènes cultes', () => {
   it('carrousel des 10 scènes du jour, sans révélation, et rangées par humeur remplies', async () => {
-    expect($('.sc-kick')?.textContent).toBe('Scène du jour 1 sur 10');
-    expect($$('.sc-seg')).toHaveLength(10);
+    expect($('.sc-kick')?.textContent).toBe('Scènes cultes · Scène du jour 1 sur 10');
+    expect($$('.sc-th')).toHaveLength(10);
     expect($('.sc-quote')?.textContent).toMatch(/^« .+ »$/);
     await vi.waitFor(() => expect($$('#sc-tr-rire .sc-card').length).toBeGreaterThan(2));
     expect($$('.sc-row')).toHaveLength(6);
@@ -70,14 +70,14 @@ describe('page Scènes cultes', () => {
 
   it('flèches et pause : scène suivante, précédente, défilement arrêté', () => {
     $('[data-scnav="1"]')?.click();
-    expect($('.sc-kick')?.textContent).toBe('Scène du jour 2 sur 10');
+    expect($('.sc-kick')?.textContent).toBe('Scènes cultes · Scène du jour 2 sur 10');
     $('[data-scnav="-1"]')?.click();
     $('[data-scnav="-1"]')?.click();
-    expect($('.sc-kick')?.textContent).toBe('Scène du jour 10 sur 10');
+    expect($('.sc-kick')?.textContent).toBe('Scènes cultes · Scène du jour 10 sur 10');
     $('[data-scpause]')?.click();
     expect($('[data-scpause]')?.getAttribute('aria-pressed')).toBe('true');
     $('[data-scslide="0"]')?.click();
-    expect($('.sc-kick')?.textContent).toBe('Scène du jour 1 sur 10');
+    expect($('.sc-kick')?.textContent).toBe('Scènes cultes · Scène du jour 1 sur 10');
   });
 
   it('une révélation est floutée tant que le film n’a pas été vu', async () => {
