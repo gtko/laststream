@@ -3,7 +3,7 @@ import { pushRecentAvatar, resetAvatarCatalog } from '../src/data/avatar-catalog
 import { SETTINGS_STORAGE_KEY, reloadSettings } from '../src/data/config';
 import { reloadSession } from '../src/data/session';
 import type { Profile } from '../src/data/userStore';
-import { closeAvatarStudio, openAvatarStudio } from '../src/ui/avatar-studio.js';
+import { closeAvatarStudio, openAvatarStudio } from '../src/ui/avatar-studio';
 
 /*
  * Studio d'avatars et éditeur de profil revu : catalogue mocké (fetch), sélection, variante enfant, recherche, collection,
@@ -341,5 +341,38 @@ describe('studio : corrections de relecture', () => {
     await tick();
     expect(studio().querySelector('[data-as-col="marvel-heros"]')).not.toBeNull();
     expect(input.value).toBe('mar');
+  });
+});
+
+describe('studio d’avatars : famille, chargement, recherche sans catalogue', () => {
+  it('famille du rail : personnages populaires en alternance, collection en chargement puis aucun résultat', async () => {
+    vi.stubGlobal('fetch', serve());
+    openAvatarStudio({ profile: { id: 'p20', name: 'Greg' }, onPick: vi.fn() });
+    await tick();
+    (studio().querySelector('[data-as-fam="games"]') as HTMLElement).click();
+    const picks = [...studio().querySelectorAll('.as-row [data-as-pick]')].map((b) => (b as HTMLElement).dataset.asPick);
+    expect(picks.slice(0, 2)).toEqual(['col:pokemon-officiel:pikachu', 'col:mario-amiibo:mario']);
+    (studio().querySelector('[data-as-col="mario-amiibo"]') as HTMLElement).click();
+    const input = studio().querySelector('input[name="assearch"]') as HTMLInputElement;
+    input.value = 'ma';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(studio().querySelectorAll('[data-as-grid] .as-skel').length).toBe(40);
+    await tick();
+    input.value = 'zzz';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(studio().querySelector('[data-as-grid] .as-empty')!.textContent).toContain('zzz');
+  });
+
+  it('catalogue injoignable : onglet « Collections » vide, et la recherche annonce l’indisponibilité', async () => {
+    vi.stubGlobal('fetch', serve({ down: true }));
+    openAvatarStudio({ profile: { id: 'p21', name: 'Greg' }, onPick: vi.fn() });
+    await tick();
+    (studio().querySelector('[data-as-sub="col"]') as HTMLElement).click();
+    expect(studio().querySelector('[data-as-sub="col"]')!.getAttribute('aria-pressed')).toBe('true');
+    const input = studio().querySelector('input[name="assearch"]') as HTMLInputElement;
+    input.value = 'pi';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await tick(320);
+    expect(studio().querySelector('.as-content')!.textContent).toContain('ne sont pas disponibles');
   });
 });
