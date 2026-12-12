@@ -80,9 +80,9 @@ const heroHTML = () =>
   '<button type="button" class="btn btn-ghost" data-ens-join aria-expanded="false" aria-controls="ens-join">' + tr('Rejoindre avec un code') + '</button></div></header>' +
   joinFormHTML();
 
-/** Vue « Maintenant » : rangées (ensembleHome) puis activité et billets en bandeau. */
+/** Vue « Maintenant » : rangées (ensembleHome, activité comprise) puis rappel des billets. */
 const homeHTML = (label: string) =>
-  '<section class="ensh" id="ens-home" aria-label="' + esc(label) + '"></section><aside class="ens-side ens-strip" id="ens-side" aria-label="' + tr('Activité et billets') + '"></aside>';
+  '<section class="ensh" id="ens-home" aria-label="' + esc(label) + '"></section><aside class="ens-side ens-strip" id="ens-side" aria-label="' + tr('Billets') + '"></aside>';
 
 /** Page d'un compte connecté : vue « Maintenant » en rangées (concept A), autres onglets en panneau + colonne latérale. */
 function mountSocialPage(current: string) {
@@ -99,7 +99,7 @@ function mountSocialPage(current: string) {
   if (current === 'salons-publics' && panel) mountPartiesPane(panel);
   else if (EVENING_TABS.includes(current) && panel) mountEveningsPane(panel, current);
   const side = root.querySelector('#ens-side');
-  if (side) mountEnsembleSide(side, !home);
+  if (side) mountEnsembleSide(side, !home, !home);
 }
 
 /** Affiche la page `tab` (identifiant d'onglet ; défaut : Maintenant). */

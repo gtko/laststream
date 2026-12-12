@@ -9,11 +9,13 @@ vi.mock('../src/data/homeSocial', async (orig) => ({ ...(await orig<Record<strin
 let friendsOrder: typeof import('../src/ui/ensembleHome').friendsOrder;
 let friendsRowHTML: typeof import('../src/ui/ensembleHome').friendsRowHTML;
 let sessionsRowHTML: typeof import('../src/ui/ensembleHome').sessionsRowHTML;
+let activityRowHTML: typeof import('../src/ui/ensembleHome').activityRowHTML;
+let activityItems: typeof import('../src/ui/ensembleHome').activityItems;
 
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  ({ friendsOrder, friendsRowHTML, sessionsRowHTML } = await import('../src/ui/ensembleHome'));
+  ({ friendsOrder, friendsRowHTML, sessionsRowHTML, activityRowHTML, activityItems } = await import('../src/ui/ensembleHome'));
 });
 
 const f = (pid: string, name: string, o: Record<string, unknown> = {}) => ({ pid, handle: { name, full: name + '#1' }, avatarColor: '#3b3750', status: 'online', muted: false, ...o }) as any;
@@ -74,5 +76,27 @@ describe('rangée « Salons et soirées »', () => {
     expect(document.querySelector('[role="status"]')!.textContent).toBe('Chargement…');
     expect(document.querySelector('.hsn-card')!.textContent).toContain('Salon public');
     expect(document.querySelector('.ensh-create [data-ens-create]')).not.toBeNull();
+  });
+});
+
+describe('rangée « Activité de tes amis »', () => {
+  const act = (id: string, pid: string, kind: string, at: number, media: Record<string, unknown> = { type: 'movie', tmdbId: 1, title: 'Arrival', poster: '/a.jpg' }) =>
+    ({ id, pid, handle: { name: pid === 'm' ? 'Mute' : 'Léa', tag: '1', full: 'x' }, avatarColor: '#3b3750', kind, at, media }) as any;
+
+  it('vide : rien ; sourdine écartée ; un seul événement par ami et par titre, le plus récent', () => {
+    expect(activityRowHTML([])).toBe('');
+    const list = activityItems([act('1', 'l', 'started', 1), act('2', 'l', 'finished', 2), act('3', 'm', 'started', 3)], new Set(['m']));
+    expect(list.map((x) => x.id)).toEqual(['2']);
+  });
+
+  it('carte sans identifiant TMDB : pas de lien ; titre échappé ; badge selon le type', () => {
+    document.body.innerHTML = activityRowHTML([act('1', 'l', 'favorited', Date.now(), { type: 'movie', tmdbId: 0, title: '<b>x</b>' }), act('2', 'l', 'weird', 5, { type: 'tv', tmdbId: 4, title: 'S', season: 2, episode: 3 })]);
+    const cards = Array.from(document.querySelectorAll('.ensh-act'));
+    expect(cards[0]!.tagName).toBe('DIV');
+    expect(cards[0]!.textContent).toContain('Favori');
+    expect(cards[0]!.querySelector('b')).toBeNull();
+    expect(cards[0]!.querySelector('.hsr-img.no-img')).not.toBeNull();
+    expect(cards[1]!.getAttribute('href')).toBe('#/tv/4');
+    expect(cards[1]!.querySelector('.ensh-badge')).toBeNull();
   });
 });
