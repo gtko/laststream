@@ -24,6 +24,8 @@ let activityStatus = 'loading';
 /** Billets libres restants, ou null tant qu'inconnu / en échec (la carte n'apparaît alors pas). */
 let freeTickets: number | null = null;
 let subscribed = false;
+/** Faux : la carte des amis est omise (vue « Maintenant », qui a sa rangée « Tes amis »). */
+let withFriends = true;
 /** Dernier HTML écrit par élément. */
 const written = new WeakMap();
 
@@ -60,15 +62,16 @@ function ticketsCard() {
 
 function paint() {
   if (!host || !host.isConnected || state.kind !== 'ensemble') return;
-  const html = friendsCard() + activityCard() + ticketsCard();
+  const html = (withFriends ? friendsCard() : '') + activityCard() + ticketsCard();
   if (written.get(host) === html) return;
   written.set(host, html);
   rewriteKeepingFocus(host, html);
 }
 
-/** Remplit `el` (colonne latérale) et lance les deux chargements ; sans effet sur un autre montage ou un autre profil. */
-export function mountEnsembleSide(el: Element) {
+/** Remplit `el` (colonne latérale) et lance les deux chargements ; sans effet sur un autre montage ou un autre profil. `friends` : faux pour omettre la carte des amis. */
+export function mountEnsembleSide(el: Element, friends = true) {
   const mine = ++gen;
+  withFriends = friends;
   host = el as HTMLElement;
   owner = userStore.currentProfile().id;
   activityStatus = 'loading';

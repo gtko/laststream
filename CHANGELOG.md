@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.231 – 2026-12-12
+
+- Menu en rail sur bureau + page Ensemble en rangées (concept A) (#326) — @gtko
+
 ## v1.0.230 – 2026-12-12
 
 - TV : note et épisodes à la télécommande, profils, onglets, rangées (#327) — @gtko

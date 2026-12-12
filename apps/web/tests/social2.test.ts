@@ -140,7 +140,7 @@ describe('salons publics', () => {
       { id: 'r2', title: 'Alien', poster: null, language: 'en', mediaType: 'movie', host: 'bob', participants: 2, maxParticipants: 2, createdAt: '2026-01-01' },
     ], nextCursor: 'c2' }) : undefined);
     detail().innerHTML = '';
-    (await import('../src/ui/ensemble')).showEnsemble('maintenant');
+    (await import('../src/ui/ensemble')).showEnsemble('salons-publics');
     await tick(120);
     const req = calls.find((c) => c.path.startsWith('/party?'))!;
     expect(req.path).toContain('profileId=');
@@ -164,7 +164,7 @@ describe('salons publics', () => {
     auth.profile = { id: 'k', name: 'Léo', isKid: true, kidMaxAge: 10 } as any;
     calls.length = 0;
     detail().innerHTML = '';
-    (await import('../src/ui/ensemble')).showEnsemble('maintenant');
+    (await import('../src/ui/ensemble')).showEnsemble('salons-publics');
     await tick(40);
     expect(detail().textContent).toContain('pas disponibles sur un profil enfant');
     expect(calls.some((c) => c.path.startsWith('/party'))).toBe(false);
@@ -227,7 +227,7 @@ describe('page Watch parties (refonte)', () => {
     routes = (c) => (c.path.startsWith('/party?') ? json({ rooms, nextCursor: null }) : undefined);
     const p = await import('../src/ui/parties');
     detail().innerHTML = '';
-    (await import('../src/ui/ensemble')).showEnsemble('maintenant');
+    (await import('../src/ui/ensemble')).showEnsemble('salons-publics');
     await tick(120);
     return p;
   };
@@ -248,23 +248,6 @@ describe('page Watch parties (refonte)', () => {
     expect(calls.filter((c) => c.path.startsWith('/party?'))).toHaveLength(n);
     (detail().querySelector('[data-wp-kind=""]') as HTMLButtonElement).click();
     expect(detail().querySelectorAll('.wp-card')).toHaveLength(2);
-  });
-
-  it('« Chez tes amis » : hôte = ami (casse et accents ignorés), sans doublon dans les salons publics', async () => {
-    const friend = { pid: 'F1', handle: { name: 'Zoé', full: 'Zoé#1234' }, status: 'online' };
-    await open([room({ id: 'a', title: 'Chez Zoe', host: 'zoe' }), room({ id: 'b', title: 'Public', host: 'bob' })], [friend]);
-    const friends = detail().querySelector('.wp-friends')!;
-    expect(friends.querySelectorAll('.wp-card')).toHaveLength(1);
-    expect(friends.textContent).toContain('Ton ami est dedans');
-    expect(friends.textContent).toContain('Chez Zoe');
-    expect(detail().querySelectorAll('.wp-card')).toHaveLength(2);
-    expect(detail().querySelectorAll('[data-room="a"]')).toHaveLength(1);
-    expect(detail().querySelector('.wp-friends [data-room="b"]')).toBeNull();
-  });
-
-  it('section amis masquée quand aucun hôte n’est un ami', async () => {
-    await open([room({ id: 'b', host: 'bob' })], [{ pid: 'F1', handle: { name: 'Zoé', full: 'Zoé#1234' }, status: 'online' }]);
-    expect(detail().querySelector('.wp-friends')).toBeNull();
   });
 
   it('état vide : message, « Créer » via openCreateParty et « Voir mes amis »', async () => {
@@ -304,7 +287,7 @@ describe('page Watch parties (refonte)', () => {
     routes = (c) => (c.path.startsWith('/party?') && !c.path.includes('language=en') ? (first as unknown as Response) : c.path.includes('language=en') ? json({ rooms: [room({ id: 'e', title: 'English One', language: 'en' })], nextCursor: null }) : undefined);
     await import('../src/ui/parties');
     detail().innerHTML = '';
-    (await import('../src/ui/ensemble')).showEnsemble('maintenant');
+    (await import('../src/ui/ensemble')).showEnsemble('salons-publics');
     await tick(20);
     (detail().querySelector('[data-wp-lang="en"]') as HTMLButtonElement).click();
     await tick(60);

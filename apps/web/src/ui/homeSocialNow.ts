@@ -50,7 +50,8 @@ function artHTML(poster: unknown) {
 
 const fiche = (w: { type: string; tmdbId: number }) => (Number.isInteger(w.tmdbId) && w.tmdbId > 0 ? '#/' + (w.type === 'series' ? 'tv' : 'movie') + '/' + w.tmdbId : '');
 
-function watchCard(f: FriendV3) {
+/** Carte 16:9 d'un ami qui regarde seul : Rejoindre (demande de watch party) et Regarder seul. Partagée avec la page Ensemble. */
+export function watchCard(f: FriendV3) {
   const w = f.watching!;
   const name = friendName(f);
   const ep = episodeCode(w);
@@ -64,14 +65,15 @@ function watchCard(f: FriendV3) {
     (href ? '<a class="btn btn-ghost hsn-btn" href="' + href + '" data-go aria-label="' + esc(t('Regarder seul : {title}', { title: w.title })) + '">' + t('Regarder seul') + '</a>' : '') + '</div></article>';
 }
 
-function roomCard(r: NowRoom, friends: readonly FriendV3[]) {
+/** Carte 16:9 d'un salon ouvert ; `label` : pastille (« Salon ouvert » par défaut, « Salon public » sur la page Ensemble). */
+export function roomCard(r: NowRoom, friends: readonly FriendV3[], label = t('Salon ouvert')) {
   const host = roomHost(r, friends);
   const nb = Number(r.participants) || 0;
   const left = Math.max(0, (Number(r.maxParticipants) || 0) - nb);
   const face = host ? avatarHTML(host, 'hsn-av') : '<span class="ss-av hsn-av"><span class="ss-ini" aria-hidden="true">' + esc(Array.from(r.host || '?')[0] || '?') + '</span></span>';
   const sub = [r.title, t('soirée à {nb}', { nb }), left === 1 ? t('1 place') : t('{n} places', { n: left })].join(' · ');
   return '<article class="hsn-card is-room"><div class="hsn-media">' + artHTML(r.poster) +
-    '<span class="hsn-badge is-live">' + t('Salon ouvert') + '</span>' +
+    '<span class="hsn-badge is-live">' + esc(label) + '</span>' +
     '<span class="hsn-who">' + face + '<span class="hsn-txt"><b>' + esc(r.host) + '</b><span>' + esc(sub) + '</span></span></span></div>' +
     '<div class="hsn-acts"><a class="btn btn-primary hsn-btn" href="#/party/' + encodeURIComponent(r.id) + '" data-go aria-label="' +
     esc(t('Rejoindre le salon de {host} : {title}', { host: r.host, title: r.title })) + '">' + t('Rejoindre le salon') + '</a></div></article>';
