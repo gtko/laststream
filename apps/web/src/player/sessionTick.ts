@@ -15,6 +15,7 @@ import { autoNextEpisode, nextCardLabels } from './episodes';
 import { attemptsAfterStable } from './failover';
 import { isOfflineView } from './offlinePlay';
 import { isWatched, shouldSave } from './progress';
+import { prelaunch } from './prelaunch';
 import { activeSkip, analyzeUrl, autoSkipEnabled, chapterMarks, movieEndRow, nextEpisodeCard, realCreditsStart, shouldRepoll, validAnalyzeDuration } from './skip';
 import { clockAt, isLate, playerEndsAt } from '../data/endTime';
 import { serverBase } from './server';
@@ -238,6 +239,7 @@ function slowTick() {
         });
       }
       if (!ep && !p.episodesLoading && !p.episodesError) ensureEpisodes(nx.season); // une demande à la fois : pas une par seconde
+      prelaunchNext(p, nx, info);
       if (card.countdown === 0 && !late && !p.autoNexting && !partyBridge.guestLocked()) { p.autoNexting = true; playEpisode(nx.season, nx.episode); }
     } else { ui().setNextCard(null); if (p.lateAsk) setLateNote(p, null); }
     ui().setEndRow(!mini && p.req.type === 'movie' && !p.endDismissed && movieEndRow(p.segments, st.time, st.duration));
@@ -367,4 +369,15 @@ function setLateNote(p: PlayerSession, text: string | null): void {
   if ((p.lateNote || '') === v) return;
   p.lateNote = v;
   if (p.engine && p.engine.kind === 'native') syncNative();
+}
+
+/**
+ * Carte « Épisode suivant » (générique de fin) : l'épisode suivant est préparé pendant qu'elle s'affiche (sources, choix et lien,
+ * voir prelaunch.ts), une fois par épisode, pour qu'il démarre sans attente. Titre d'addon : rien (pas de recherche TMDB).
+ */
+export function prelaunchNext(p: PlayerSession, nx: { season: number; episode: number }, info?: { streamId?: string | null } | null): void {
+  const key = nx.season + ':' + nx.episode;
+  if (p.addon || p.nextPrelaunched === key) return;
+  p.nextPrelaunched = key;
+  void prelaunch({ ...p.req, season: nx.season, episode: nx.episode, imdb: p.imdb, streamId: (info && info.streamId) || null, model: p.model });
 }

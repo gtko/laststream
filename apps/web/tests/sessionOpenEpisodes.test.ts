@@ -30,7 +30,7 @@ function session(extra: Record<string, unknown> = {}): PlayerSession {
   } as unknown as PlayerSession;
   S.P = p;
   fakeUi = {
-    root: document.createElement('div'), setLoading: vi.fn(), setResume: vi.fn(), refreshPanel: vi.fn(), setHeading: vi.fn(), revealEpisode: vi.fn(), setPauseScreen: vi.fn(),
+    root: document.createElement('div'), setLoading: vi.fn(), setResume: vi.fn(), refreshPanel: vi.fn(), setHeading: vi.fn(), revealEpisode: vi.fn(), setPauseScreen: vi.fn(), setLoadContext: vi.fn(),
   };
   (S as { ui: unknown }).ui = fakeUi;
   return p;

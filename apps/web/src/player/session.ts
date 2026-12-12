@@ -18,6 +18,7 @@ import { describeLaunch, describePending, isGoodMatch } from '../sources/rank';
 import { currentCapHeight } from '../sources/resolutionCap';
 import { offlineSourceFor } from '../downloads/offline';
 import { offlineView } from './offlinePlay';
+import { awaitPrepared, forgetPrepared } from './prelaunch';
 import { MEMORY_INDEX, forgetLaunch, launchUsable, reconcileLaunch, recallLaunch } from './launchCache';
 import { badSources, sourceKey } from './memory';
 import { isNativePlayer } from './native';
@@ -74,6 +75,7 @@ const ui = (): PlayerUI => S.ui as PlayerUI;
 export { closePlayer, isPlayerOpen } from './sessionClose';
 export { isPlayerFull, leavePlayer } from './sessionUi';
 export { remoteControl, remoteSnapshot } from './sessionRemote';
+export { prelaunch } from './prelaunch';
 
 /** Lance le lecteur sur `view` (sources déjà connues, par exemple choisies dans un tiroir). */
 export async function startSession(req: LooseRequest, views: SourceView[], view: SourceView | null | undefined, opts: PlayOpts = {}) {
@@ -155,7 +157,7 @@ async function playDemoFilm(p: PlayerSession, film: DemoFilm): Promise<void> {
   p.views = [view];
   p.ranked = [view];
   p.pending = [];
-  ui().setLoading(p.meta.title || film.title, t('Film libre · lecture directe'), loaderExtra(2, { source: film.credit, steps: [t('Film libre trouvé'), t('Lecture directe'), t('Préparation du fichier')] }));
+  ui().setLoading(p.meta.title || film.title, t('Film libre · lecture directe'), loaderExtra(2, { source: film.credit, steps: [t('Film libre'), t('Lecture directe'), t('Fichier'), t('Première image')] }));
   await continueWith(view, { resume: p.resumeMode });
 }
 
@@ -180,12 +182,14 @@ async function playDownloaded(p: PlayerSession, request: PlayRequest): Promise<b
   p.views = [view];
   p.ranked = [view];
   p.pending = [];
-  ui().setLoading(p.meta.title || t('Lecture'), t('Lecture du fichier téléchargé…'), loaderExtra(2, { source: t('Téléchargé · hors ligne'), steps: [t('Fichier téléchargé trouvé'), t('Lecture depuis l’appareil'), t('Préparation du fichier')] }));
+  ui().setLoading(p.meta.title || t('Lecture'), t('Lecture du fichier téléchargé…'), loaderExtra(2, { source: t('Téléchargé · hors ligne'), steps: [t('Téléchargé'), t('Sur l’appareil'), t('Fichier'), t('Première image')] }));
   await continueWith(view, { resume: p.resumeMode });
   return true;
 }
 
-export const MEMORY_STEPS = [t('Dernière source retrouvée'), t('Choix de la meilleure source'), t('Préparation du lien')];
+export const MEMORY_STEPS = [t('Source retrouvée'), t('Meilleure source'), t('Lien'), t('Première image')];
+/** Étapes d'une source préparée avant le clic (lancement anticipé, prelaunch.ts). */
+export const PREPARED_STEPS = [t('Préparé d’avance'), t('Meilleure source'), t('Lien prêt'), t('Première image')];
 
 /** Fiche de `view` dans la liste chargée (même source), sinon `view` : la vue reconstruite de la mémoire n'a pas l'indice du panneau. */
 export const listed = (p: PlayerSession, view: SourceView): SourceView => p.views.find((v) => sourceKey(v) === sourceKey(view)) || view;
@@ -200,7 +204,6 @@ export const launchLang = (p: PlayerSession): string => sourceLangFor(langPrefsO
  * repli) ; un échec de la source mémorisée retombe sur la recherche complète (voir `searchInstead`).
  */
 async function playRemembered(p: PlayerSession, request: PlayRequest): Promise<boolean> {
-  const token = p.token;
   const episode = requestKey(request);
   const entry = recallLaunch(episode, launchLang(p));
   if (!entry) return false;
@@ -211,20 +214,45 @@ async function playRemembered(p: PlayerSession, request: PlayRequest): Promise<b
       && launchUsable(view, { compat: webCompatContext(), hasDebrid: debrid().hasAny(), bad: new Set(badSources(badKey(p)).keys()), keyOf: sourceKey, maxHeight: currentCapHeight() });
     if (!ok) { forgetLaunch(episode); return false; }
   } catch (_) { forgetLaunch(episode); return false; } // entrée illisible : recherche complète
+  request.imdb = request.imdb || entry.imdb;
+  return startKnown(p, request, view, { msg: t('Reprise de la dernière source…'), steps: MEMORY_STEPS });
+}
+
+/**
+ * Source préparée avant le clic (lancement anticipé, voir prelaunch.ts) : la lecture part d'elle, sans recherche ni choix, et son lien
+ * est déjà débloqué. Une préparation encore en cours est attendue (8 s au plus). Faux si rien n'est prêt : la recherche complète
+ * prend le relais. Comme une source mémorisée, un échec au démarrage retombe sur la recherche complète (`searchInstead`).
+ */
+async function playPrepared(p: PlayerSession, request: PlayRequest): Promise<boolean> {
+  const token = p.token;
+  const pre = await awaitPrepared(request, PREPARED_WAIT_MS);
+  if (!S.P || S.P.token !== token) return true;
+  const view = pre && pre.view;
+  if (!view || badSources(badKey(p)).has(sourceKey(view))) return false;
+  return startKnown(p, request, view, { msg: t('Lien préparé à l’avance ⚡'), steps: PREPARED_STEPS });
+}
+
+/** Attente maximale d'une préparation encore en cours au moment du clic. */
+const PREPARED_WAIT_MS = 8_000;
+
+/** Lance une source connue d'avance (mémorisée ou préparée) ; la liste complète se charge en arrière-plan (panneau « Sources », repli). */
+async function startKnown(p: PlayerSession, request: PlayRequest, view: SourceView, look: { msg: string; steps: string[] }): Promise<boolean> {
+  const { msg, steps } = look;
+  const token = p.token;
   // Progression distante rattrapée (1,5 s au plus) pour reprendre là où l'on s'était arrêté.
   if (userStore.loadProgress && navigator.onLine !== false) {
     await Promise.race([Promise.resolve(userStore.loadProgress(request.key)).catch(() => undefined), new Promise((r) => setTimeout(r, 1500))]);
   }
   if (!S.P || S.P.token !== token) return true;
-  request.imdb = request.imdb || entry.imdb;
-  p.imdb = p.imdb || entry.imdb;
+  p.imdb = p.imdb || request.imdb || '';
   p.views = [view];
   p.ranked = [view];
   p.pending = [];
   p.memStart = true; // jusqu'au premier démarrage réussi
+  p.knownSteps = steps;
   p.fromCache = true; // jusqu'à l'arrivée de la liste complète
   p.cacheMerge = view;
-  ui().setLoading(p.meta.title || t('Lecture'), t('Reprise de la dernière source…'), loaderExtra(2, { source: sourceLine(view) + (view.status === 'cached' ? ' ⚡' : ''), steps: MEMORY_STEPS }));
+  ui().setLoading(p.meta.title || t('Lecture'), msg, loaderExtra(2, { source: sourceLine(view) + (view.status === 'cached' ? ' ⚡' : ''), steps }));
   const started = continueWith(view, { resume: p.resumeMode });
   loadSources(request).then((loaded) => mergeRemembered(p, loaded)).catch(() => undefined);
   await started;
@@ -253,6 +281,7 @@ function mergeRemembered(p: PlayerSession, loaded: LoadedSources): void {
 /** Repli silencieux : la source mémorisée n'a pas démarré, recherche complète comme au premier lancement (reprise à `startAt`). */
 export function searchInstead(p: PlayerSession, startAt?: number | null) {
   forgetLaunch(requestKey(p.req));
+  forgetPrepared(p.req);
   p.fromCache = false;
   p.memStart = false;
   p.cacheMerge = null;
@@ -286,7 +315,7 @@ async function loadAddonLoaded(p: PlayerSession, request: PlayRequest): Promise<
 export async function searchAndPlay(p: PlayerSession, request: PlayRequest, opts: PlayOpts): Promise<void> {
   const token = p.token;
   const alive = () => S.P && S.P.token === token;
-  if (!p.addon && !opts.noCache && !p.noLaunchCache && !opts.picker && (getAutoplay() || opts.force) && (await playRemembered(p, request))) return;
+  if (!p.addon && !opts.noCache && !p.noLaunchCache && !opts.picker && (getAutoplay() || opts.force) && ((await playPrepared(p, request)) || (await playRemembered(p, request)))) return;
   if (!alive()) return;
   let loaded: LoadedSources | null = null;
   try {

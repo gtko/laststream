@@ -614,3 +614,13 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .load-error { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 72px 20px; text-align: center; }
 .load-error p { margin: 0; color: var(--muted, inherit); }
 .load-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+/* Badge « Prêt » sur « Lecture » (ui/prelaunchBadge.ts) : la lecture est préparée d'avance, le clic lance l'image. Fiche seulement. */
+.play-ready { display: none; }
+:is(#f-actions, #f-sticky) .play-ready {
+  display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 10px; padding: 2px 9px; border-radius: 99px;
+  background: rgba(var(--shade-rgb), 0.28); font-size: 12px; font-weight: 800; line-height: 1.5; animation: play-ready-in 0.3s ease both;
+}
+:is(#f-actions, #f-sticky) .play-ready svg { width: 12px; height: 12px; }
+@keyframes play-ready-in { from { opacity: 0; transform: scale(0.85); } }
+@media (prefers-reduced-motion: reduce) { :is(#f-actions, #f-sticky) .play-ready { animation: none; } }
