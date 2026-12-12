@@ -6,6 +6,7 @@ import { glideTo } from '../src/remote/glide';
 
 vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => false }));
 vi.mock('../src/remote/glide', () => ({ glideTo: vi.fn() }));
+vi.mock('../src/ui/tvRail', () => ({ mountTvRail: vi.fn(), openTvRail: vi.fn() }));
 
 const box = (left: number, top: number, width = 100, height = 60) => ({ left, top, width, height });
 
@@ -37,11 +38,11 @@ describe('choix de la cible', () => {
     expect(pickNext(from, line, 'down')).toBe(1);
   });
 
-  it('entrée dans une rangée : l’affiche visible la plus proche en x, jamais une affiche hors de l’écran', () => {
-    const items = [box(-200, 0), box(40, 0), box(260, 0), box(1400, 0)];
-    expect(pickEntry(300, items, { left: 0, right: 1280 })).toBe(2);
-    expect(pickEntry(-150, items, { left: 0, right: 1280 })).toBe(1);
-    expect(pickEntry(0, [], { left: 0, right: 1280 })).toBe(-1);
+  it('entrée dans une rangée : la première affiche entièrement à l’écran, à gauche, d’où que l’on vienne', () => {
+    const items = [box(-200, 0), box(260, 0), box(40, 0), box(1400, 0)];
+    expect(pickEntry(items, { left: 0, right: 1280 })).toBe(2);
+    expect(pickEntry([box(1400, 0), box(1600, 0)], { left: 0, right: 1280 })).toBe(0); // rien d'entier à l'écran : la plus à gauche
+    expect(pickEntry([], { left: 0, right: 1280 })).toBe(-1);
   });
 });
 
@@ -154,14 +155,79 @@ describe('flèches en mode TV', () => {
     delete (document.documentElement as unknown as { scrollTop?: number }).scrollTop;
   });
 
-  it('dans un champ de texte, gauche et droite restent au curseur', () => {
+  it('dans un champ de texte, gauche et droite restent au curseur, sauf au bord du texte (case de code, champ vide)', () => {
     const input = document.createElement('input');
+    input.value = 'abc';
     document.body.append(input);
     document.documentElement.dataset.device = 'tv';
+    const press = (key: string, at: number) => {
+      input.setSelectionRange(at, at);
+      const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      Object.defineProperty(e, 'target', { value: input });
+      onTvArrow(e);
+      return e.defaultPrevented;
+    };
+    expect(press('ArrowLeft', 1)).toBe(false); // le curseur recule
+    expect(press('ArrowRight', 1)).toBe(false);
+    expect(press('ArrowLeft', 0)).toBe(true); // début du texte : on passe au voisin
+    expect(press('ArrowRight', 3)).toBe(true); // fin du texte
+    input.setSelectionRange(0, 2); // sélection : le champ garde la touche
     const e = new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true });
     Object.defineProperty(e, 'target', { value: input });
     onTvArrow(e);
     expect(e.defaultPrevented).toBe(false);
+    const num = document.createElement('input');
+    num.type = 'number'; // pas de curseur lisible : la flèche passe au voisin
+    document.body.append(num);
+    const n = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
+    Object.defineProperty(n, 'target', { value: num });
+    onTvArrow(n);
+    expect(n.defaultPrevented).toBe(true);
+  });
+
+  it('fenêtre plein écran ouverte (éditeur de profil) : la télécommande reste dedans', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const behind = at(document.body, 0, 300);
+    const dlg = document.createElement('div');
+    dlg.setAttribute('aria-modal', 'true');
+    dlg.getClientRects = () => [DOMRect.fromRect({ x: 0, y: 0, width: 1280, height: 720 })] as unknown as DOMRectList;
+    document.body.append(dlg);
+    const top = at(dlg, 0, 100);
+    const inside = at(dlg, 0, 500);
+    top.focus();
+    spatialMove('down');
+    expect(document.activeElement).toBe(inside);
+    expect(behind.isConnected).toBe(true);
+  });
+
+  it('titre resté focalisé (page remplie après coup) : la page qui se remplit lui reprend le focus', async () => {
+    document.documentElement.dataset.device = 'tv';
+    const { keepFocus } = await import('../src/ui/tvNav');
+    const h1 = document.createElement('h1');
+    h1.tabIndex = -1;
+    document.body.append(h1);
+    h1.focus();
+    const b = at(document.body, 0, 200); // rangées arrivées plus tard
+    keepFocus();
+    await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+    expect(document.activeElement).toBe(b);
+  });
+
+  it('focus perdu en mode TV : redonné aussitôt (jamais sous le lecteur)', async () => {
+    document.documentElement.dataset.device = 'tv';
+    const { keepFocus } = await import('../src/ui/tvNav');
+    const b = at(document.body, 0, 100);
+    keepFocus();
+    keepFocus(); // une seule fois par image
+    await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+    expect(document.activeElement).toBe(b);
+    b.blur();
+    const player = document.createElement('div');
+    player.id = 'player';
+    document.body.append(player);
+    keepFocus();
+    await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('startTvNav : focus() sans saut du navigateur en mode TV (le centrage doux s’en charge), une seule installation', () => {
@@ -179,6 +245,58 @@ describe('flèches en mode TV', () => {
       HTMLElement.prototype.focus = native;
     }
     expect(seen).toEqual([undefined, { focusVisible: true, preventScroll: true }]);
+  });
+
+  it('titre de page focalisé par la vue en mode TV : le focus part sur le premier élément de l’écran', async () => {
+    startTvNav();
+    document.documentElement.dataset.device = 'tv';
+    const h1 = document.createElement('h1');
+    h1.tabIndex = -1;
+    h1.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 50, width: 400, height: 40 });
+    document.body.append(h1);
+    const first = at(document.body, 0, 200);
+    h1.focus();
+    await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+    expect(document.activeElement).toBe(first);
+  });
+
+  it('écrans d’avant l’app (« Qui regarde ? ») : navigation sans menu ; ensuite le menu, jamais ouvert par-dessus une fenêtre', async () => {
+    document.documentElement.dataset.device = 'tv';
+    vi.resetModules(); // module neuf : ni navigation ni menu installés
+    const { startTvNav, onTvArrow } = await import('../src/ui/tvNav');
+    const { mountTvRail, openTvRail } = await import('../src/ui/tvRail');
+    startTvNav(false);
+    expect(mountTvRail).not.toHaveBeenCalled();
+    const dlg = document.createElement('div');
+    dlg.setAttribute('aria-modal', 'true');
+    dlg.getClientRects = () => [DOMRect.fromRect({ x: 0, y: 0, width: 1280, height: 720 })] as unknown as DOMRectList;
+    document.body.append(dlg);
+    const only = at(dlg, 0, 100);
+    only.focus();
+    onTvArrow(arrow('ArrowLeft'));
+    expect(openTvRail).not.toHaveBeenCalled();
+    startTvNav();
+    expect(mountTvRail).toHaveBeenCalledTimes(1);
+    startTvNav();
+    expect(mountTvRail).toHaveBeenCalledTimes(1);
+    onTvArrow(arrow('ArrowLeft'));
+    expect(openTvRail).not.toHaveBeenCalled(); // fenêtre ouverte
+    dlg.remove();
+    const page = at(document.body, 0, 100);
+    page.focus();
+    onTvArrow(arrow('ArrowLeft'));
+    expect(openTvRail).toHaveBeenCalled();
+  });
+
+  it('titre de page focalisé sur une page vide en mode TV : plus de focus (pas de trait sous le titre)', async () => {
+    startTvNav();
+    document.documentElement.dataset.device = 'tv';
+    const h1 = document.createElement('h1');
+    h1.tabIndex = -1;
+    document.body.append(h1);
+    h1.focus();
+    await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('focus donné par une vue en mode TV : centré en douceur', () => {
@@ -216,15 +334,15 @@ function row(y: number, xs: number[], cls: string[] = []): { el: HTMLElement; it
 }
 
 describe('rangées et pages', () => {
-  it('haut / bas : entrée dans la rangée la plus proche en x, puis retour sur l’affiche choisie la dernière fois', () => {
+  it('haut / bas : entrée dans une rangée par sa première affiche, puis retour sur l’affiche choisie la dernière fois', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     const a = row(100, [0, 200, 400]);
     const b = row(300, [0, 200, 400]);
     a.items[2]!.focus();
     rememberInRow(a.items[2]!); // en vrai : le focusin de tvNav
     expect(spatialMove('down')).toBe(true);
-    expect(document.activeElement).toBe(b.items[2]);
-    spatialMove('left');
+    expect(document.activeElement).toBe(b.items[0]); // pas celle sous l'affiche d'où l'on vient
+    spatialMove('right');
     expect(document.activeElement).toBe(b.items[1]);
     spatialMove('up');
     expect(document.activeElement).toBe(a.items[2]);
@@ -317,6 +435,37 @@ describe('rangées et pages', () => {
     top.focus();
     spatialMove('down');
     expect(document.activeElement).toBe(chosen);
+  });
+
+  it('groupe de pastilles (couleurs du profil) : on y entre par la pastille choisie (aria-pressed)', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const top = at(document.body, 0, 0);
+    const group = document.createElement('div');
+    group.setAttribute('role', 'group');
+    document.body.append(group);
+    at(group, 0, 200).setAttribute('aria-pressed', 'false');
+    const chosen = at(group, 600, 200);
+    chosen.setAttribute('aria-pressed', 'true');
+    top.focus();
+    spatialMove('down');
+    expect(document.activeElement).toBe(chosen);
+  });
+
+  it('cases d’un code PIN : on y entre par la première case vide', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const top = at(document.body, 600, 0);
+    const boxes = document.createElement('div');
+    document.body.append(boxes);
+    const cases = [0, 1, 2, 3].map((i) => {
+      const c = document.createElement('input');
+      c.getBoundingClientRect = () => DOMRect.fromRect({ x: i * 100, y: 200, width: 80, height: 80 });
+      boxes.append(c);
+      return c;
+    });
+    cases[0]!.value = '1';
+    top.focus();
+    spatialMove('down');
+    expect(document.activeElement).toBe(cases[1]);
   });
 
   it('<details> fermé : bas passe par son titre (summary), jamais par les champs repliés dedans', () => {

@@ -234,7 +234,7 @@ export async function loadSeason(m: Fiche, n: number, token: number, wantEp?: nu
     const resumeAria = rs && !done ? t(', reprise à {label}', { label: rs.label }) : '';
     // Zéro spoiler (LAST-1735) : épisode ni vu ni entamé, résumé et vignette floutés jusqu'à « Révéler ».
     const sp = hide && !done && !rs && !revealed.has(sk);
-    return '<li class="ep' + (done ? ' is-seen' : '') + (sp ? ' is-spoil' : '') + '" data-ep="' + n + ':' + e.episode_number + '"' + (soonPlayable ? ' data-air="' + esc(e.air_date) + '"' : '') + '>' +
+    return '<li class="ep' + (done ? ' is-seen' : '') + (sp ? ' is-spoil' : '') + '" data-ep="' + n + ':' + e.episode_number + '"' + (soonPlayable ? ' data-air="' + esc(e.air_date) + '"' : '') + ' data-hold="' + esc(t('Maintiens OK : plus d’options')) + '">' +
       '<button type="button" class="ep-main" data-play aria-label="' + esc(t('Lire {code} :', { code }) + ' ' + (e.name || t('Épisode {episode_number}', { episode_number: e.episode_number })) + resumeAria) + '">' +
       '<span class="ep-still' + (img.fallback ? ' is-fb' : '') + '">' + (img.src ? '<img src="' + esc(img.src) + '" alt="" loading="lazy" decoding="async" data-still' + (bgFb ? ' data-fb="' + esc(bgFb) + '"' : '') + '>' : '') +
       '<span class="ep-num" aria-hidden="true">' + esc(code) + '</span>' +

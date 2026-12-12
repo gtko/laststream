@@ -195,6 +195,12 @@
   "src/ui/tiles.ts",
   "src/ui/watched.ts"
  ],
+ "1 place": [
+  "src/ui/homeSocialNow.ts"
+ ],
+ "1 regarde": [
+  "src/ui/homeSocialNow.ts"
+ ],
  "1 série vue": [
   "src/ui/libraryPage.ts"
  ],
@@ -296,9 +302,6 @@
  ],
  "</b>, sous le nom de ton profil": [
   "src/ui/feedback.ts"
- ],
- "</i>En cours": [
-  "src/ui/homeSocialRows.ts"
  ],
  "</i>En direct": [
   "src/ui/parties.ts"
@@ -2208,6 +2211,9 @@
  ],
  "Avec les amis choisis": [
   "src/ui/shareDialog.js"
+ ],
+ "Avec tes amis, maintenant": [
+  "src/ui/homeSocialNow.ts"
  ],
  "Avec une clé, les propositions de repères sont aussi envoyées à IntroDB.": [
   "src/ui/admin/services.ts"
@@ -4987,6 +4993,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Demande envoyée à {f}": [
+  "src/ui/homeSocialRows.ts",
   "src/ui/socialCard.js"
  ],
  "Demande non envoyée. Réessaie.": [
@@ -5873,6 +5880,7 @@
   "src/player/panels.ts",
   "src/ui/ficheModel.ts",
   "src/ui/forum.js",
+  "src/ui/homeSocialRows.ts",
   "src/ui/migration.js"
  ],
  "En cours de lecture": [
@@ -5973,6 +5981,7 @@
   "src/downloads/viewModel.ts",
   "src/ui/downloadBtn.js",
   "src/ui/downloads.js",
+  "src/ui/homeSocialNow.ts",
   "src/ui/settings-media.js",
   "src/ui/socialFmt.ts"
  ],
@@ -6011,6 +6020,7 @@
  ],
  "En train de regarder": [
   "src/ui/friendRail.ts",
+  "src/ui/homeSocialNow.ts",
   "src/ui/socialCard.js",
   "src/ui/socialSidebar.js"
  ],
@@ -8490,6 +8500,9 @@
  "Lancer tout de suite": [
   "src/ui/partylaunch.ts"
  ],
+ "Lancer une soirée": [
+  "src/ui/homeSocialNow.ts"
+ ],
  "Lancer une watch party": [
   "src/ui/shareDialog.js"
  ],
@@ -9536,6 +9549,9 @@
  "Libre pour un usage personnel et commercial": [
   "src/data/avatars.ts"
  ],
+ "Libres pour regarder avec toi": [
+  "src/ui/homeSocialNow.ts"
+ ],
  "Libère l’espace dès qu’un titre est terminé.": [
   "src/ui/settings-downloads.ts"
  ],
@@ -10113,7 +10129,10 @@
  "Maintenant": [
   "src/ui/ensembleTabs.ts"
  ],
- "Maintiens OK sur un épisode pour le télécharger, le marquer comme vu…": [
+ "Maintiens OK : plus d’options": [
+  "src/ui/ficheSections.ts"
+ ],
+ "Maintiens OK sur un épisode pour plus d’options : télécharger, marquer comme vu, noter…": [
   "src/ui/fiche.js"
  ],
  "Maison": [
@@ -10171,6 +10190,7 @@
  ],
  "Marquer la saison comme vue": [
   "src/player/panels.ts",
+  "src/ui/episodeTvItems.ts",
   "src/ui/fiche.js",
   "src/ui/watched.ts"
  ],
@@ -10187,6 +10207,7 @@
   "src/ui/fiche.js"
  ],
  "Marquer toute la série comme vue": [
+  "src/ui/episodeTvItems.ts",
   "src/ui/fiche.js"
  ],
  "Marquer un segment": [
@@ -11201,6 +11222,9 @@
  "Note texte, {NOTE_MAX} caractères au plus": [
   "src/player/notesView.ts"
  ],
+ "Noter la série": [
+  "src/ui/episodeTvItems.ts"
+ ],
  "Noter {title}": [
   "src/ui/rate.ts"
  ],
@@ -12135,6 +12159,9 @@
  "Personne ne correspond.": [
   "src/ui/eveningForm.ts"
  ],
+ "Personne ne regarde encore": [
+  "src/ui/homeSocialNow.ts"
+ ],
  "Personne n° {raw}": [
   "src/data/recoAdmin.ts"
  ],
@@ -12745,6 +12772,9 @@
  "Précédemment": [
   "src/ui/featureCatalog.ts",
   "src/ui/previously.ts"
+ ],
+ "Précédemment (sans spoiler)": [
+  "src/ui/episodeTvItems.ts"
  ],
  "Précédemment, sans spoiler": [
   "src/ui/previously.ts"
@@ -13483,6 +13513,12 @@
   "src/player/whoView.ts",
   "src/ui/library.ts"
  ],
+ "Regarder seul": [
+  "src/ui/homeSocialNow.ts"
+ ],
+ "Regarder seul : {title}": [
+  "src/ui/homeSocialNow.ts"
+ ],
  "Regarder {name}": [
   "src/ui/tv.js",
   "src/ui/tvHub.ts"
@@ -13510,6 +13546,7 @@
  ],
  "Rejoindre le salon": [
   "src/ui/forum.js",
+  "src/ui/homeSocialNow.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/parties.ts"
  ],
@@ -13517,10 +13554,14 @@
   "src/ui/eveningCard.ts"
  ],
  "Rejoindre le salon de {host} : {title}": [
+  "src/ui/homeSocialNow.ts",
   "src/ui/homeSocialRows.ts"
  ],
  "Rejoindre le salon de {name}": [
   "src/ui/watchWith.ts"
+ ],
+ "Rejoindre {name}": [
+  "src/ui/homeSocialNow.ts"
  ],
  "Rejoindre à nouveau": [
   "src/ui/partyjoin.ts"
@@ -13619,6 +13660,9 @@
   "src/ui/hero.ts",
   "src/ui/migration.js",
   "src/ui/pick.ts"
+ ],
+ "Reprendre du début": [
+  "src/ui/episodeTvItems.ts"
  ],
  "Reprendre ici": [
   "src/player/ui.ts"
@@ -14710,6 +14754,9 @@
  "Salon fermé": [
   "src/ui/admin/community.ts",
   "src/ui/partylobby.js"
+ ],
+ "Salon ouvert": [
+  "src/ui/homeSocialNow.ts"
  ],
  "Salon privé": [
   "src/ui/parties.ts"
@@ -16650,6 +16697,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Ton ami": [
+  "src/ui/homeSocialRows.ts",
   "src/ui/partyCreate.ts",
   "src/ui/socialSidebar.js"
  ],
@@ -17520,7 +17568,8 @@
   "src/ui/settings-downloads.ts"
  ],
  "Télécharger la saison": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.js",
+  "src/ui/episodeTvItems.ts"
  ],
  "Télécharger l’app": [
   "src/player/webaudio/controller.ts"
@@ -19306,6 +19355,9 @@
  "simkl.com › Settings › Developer, application OAuth 2.0 (V2).": [
   "src/ui/admin/services.ts"
  ],
+ "soirée à {nb}": [
+  "src/ui/homeSocialNow.ts"
+ ],
  "soit {days} jours entiers devant l’écran": [
   "src/ui/retro.js"
  ],
@@ -19514,6 +19566,12 @@
  ],
  "{a} ans": [
   "src/ui/profile-editor.js"
+ ],
+ "{a} et {b}": [
+  "src/ui/homeSocialNow.ts"
+ ],
+ "{a} et {n} autres": [
+  "src/ui/homeSocialNow.ts"
  ],
  "{base} minimum, en euros entiers. Le même montant est prélevé chaque {v}, résiliable quand tu veux.": [
   "src/ui/subscribe-ui.js"
@@ -19765,6 +19823,7 @@
   "src/ui/channels/page.js"
  ],
  "{name} ne peut pas t’accueillir pour le moment.": [
+  "src/ui/homeSocialRows.ts",
   "src/ui/socialSidebar.js"
  ],
  "{name} ne regarde rien pour le moment.": [
@@ -19880,6 +19939,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "{n} en ligne": [
+  "src/ui/homeSocialNow.ts",
   "src/ui/tvRail.ts"
  ],
  "{n} et plus": [
@@ -19965,6 +20025,12 @@
  ],
  "{n} personnages": [
   "src/ui/avatar-studio.js"
+ ],
+ "{n} places": [
+  "src/ui/homeSocialNow.ts"
+ ],
+ "{n} regardent": [
+  "src/ui/homeSocialNow.ts"
  ],
  "{n} reprises": [
   "src/ui/syncTrakt.ts"
@@ -20249,6 +20315,9 @@
  "{user} est maintenant l’hôte": [
   "src/ui/partypanel.js"
  ],
+ "{v} / 5 · OK pour valider": [
+  "src/ui/rate.ts"
+ ],
  "{v} : voici ce qui peut être importé sur ce profil. Décoche ce que tu ne veux pas.": [
   "src/ui/migration.js"
  ],
@@ -20304,6 +20373,12 @@
  ],
  "{v}, {v2} et {v3} autre{v4} écrivent…": [
   "src/ui/socialConvModel.ts"
+ ],
+ "{who} est en ligne": [
+  "src/ui/homeSocialNow.ts"
+ ],
+ "{who} sont en ligne": [
+  "src/ui/homeSocialNow.ts"
  ],
  "{who} te recommande": [
   "src/ui/socialConvDom.ts"

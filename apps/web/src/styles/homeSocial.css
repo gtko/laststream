@@ -35,14 +35,16 @@
 .hsr-quote { margin: 0; font-size: 13px; line-height: 1.45; color: var(--soft); overflow-wrap: anywhere; }
 .hsr-quote b { color: var(--text); }
 
-/* Une ou deux activités d'amis : cartes horizontales (affiche à gauche, texte à droite) au lieu d'une rangée presque vide. */
-.hsr-few { display: flex; flex-wrap: wrap; gap: 12px; }
-.is-few .hsr-po {
-  flex: 0 1 380px; width: auto; min-width: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr); align-content: center;
-  column-gap: 14px; row-gap: 4px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
-}
-.is-few .hsr-po .hsr-img { grid-row: 1 / span 3; width: 72px; }
-.is-few .hsr-po:hover { background: var(--surface-2); }
+/* « Ce que regardent tes amis » : affiche 2:3 comme les autres rangées, l'ami en pastille par-dessus (maquette V1). */
+.hsr-pwrap { position: relative; display: block; border-radius: 10px; overflow: hidden; }
+.hsr-pwrap .hsr-img { width: 100%; border-radius: 0; }
+.hsr-fpill { position: absolute; left: 6px; top: 6px; max-width: calc(100% - 12px); box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 2px; border-radius: 999px; background: var(--bg); font-size: 12px; font-weight: 700; color: var(--text-hi); }
+.hsr-fpill > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hsr-fpill .hsr-av { width: 24px; height: 24px; margin-inline-start: 0; border: 0; font-size: 10px; }
+.hsr-livetag { position: absolute; right: 6px; bottom: 10px; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-size: 11px; }
+.hsr-wpo { gap: 8px; }
+.hsr-pbar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--line); }
+.hsr-pbar i { display: block; height: 100%; background: var(--accent); }
 .hsr-po:focus-visible, .hsr-btn:focus-visible, .hsr-sec .row-link:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 @media (prefers-reduced-motion: reduce) { .hsr-live i { animation: none; } }
 @media (max-width: 640px) { .hsr-tonight { grid-template-columns: 1fr; } }
@@ -63,3 +65,39 @@
 .hsr-mjoin { width: 100%; }
 @media (min-width: 768px) { .hsr-mobile { display: none; } }
 @media (max-width: 767px) { .hsr-room { display: none; } }
+
+/* « Avec tes amis, maintenant » (concept 1 de la maquette amis) : cartes 16:9 de ce que regardent les amis, salons, amis en ligne. */
+.hsn-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.hsn-count { font-size: 15px; color: var(--dim); }
+.hsn-row { display: flex; gap: 20px; align-items: flex-start; overflow-x: auto; scrollbar-width: none; padding-block: 8px 4px; scroll-padding-inline: 4px; }
+.hsn-row::-webkit-scrollbar { display: none; }
+.hsn-card { flex: 0 0 auto; width: min(360px, 78vw); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hsn-media { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: var(--surface-2); }
+.hsn-art { position: absolute; inset: 0; display: block; }
+.hsn-art.no-img { background: var(--surface-2); }
+.hsn-sec { min-width: 0; }
+.hsn-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; }
+.hsn-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--bg) 0%, transparent 70%); opacity: 0.94; pointer-events: none; }
+.hsn-badge { position: absolute; z-index: 1; left: 14px; top: 12px; height: 26px; padding: 0 11px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex; align-items: center; }
+.hsn-badge.is-live { background: var(--text-hi); color: var(--bg); }
+.hsn-who { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.hsn-av.ss-av { width: 46px; height: 46px; border-radius: 50%; font-size: 18px; box-shadow: 0 0 0 3px var(--accent); }
+.hsn-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hsn-txt b { font-size: 18px; font-weight: 800; color: var(--text-hi); }
+.hsn-txt span { font-size: 14px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hsn-bar { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 4px; background: var(--line); }
+.hsn-bar i { display: block; height: 100%; background: var(--accent); }
+.hsn-acts { display: flex; gap: 10px; flex-wrap: wrap; }
+.hsn-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.hsn-online { width: min(280px, 70vw); aspect-ratio: auto; padding: 20px; box-sizing: border-box; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); gap: 10px; }
+.hsn-stack { display: flex; padding-inline-start: 10px; }
+.hsn-stack .hsn-av.ss-av { margin-inline-start: -10px; box-shadow: 0 0 0 3px var(--surface); }
+.hsn-ot { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.hsn-os { margin: 0; font-size: 14px; color: var(--dim); }
+.hsn-online .hsn-acts { margin-top: 4px; }
+/* Mobile : les salons sont déjà dans la carte « regarde en ce moment » du haut de page. */
+@media (max-width: 767px) { .hsn-card.is-room { display: none; } }
+/* TV : cartes plus grandes, lisibles à 3 m. */
+:root[data-device="tv"] .hsn-card { width: 400px; }
+:root[data-device="tv"] .hsn-online { width: 300px; }
+:root[data-device="tv"] .hsn-btn { min-height: 48px; font-size: 17px; }

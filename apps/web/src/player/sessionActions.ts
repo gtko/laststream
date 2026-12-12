@@ -15,6 +15,7 @@ import { filterEpisodes, firstUnseen } from './episodes';
 import { manualSubPlan } from './langAnnounce';
 import { secondaryChoices } from './langPolicy';
 import { keyToAction, SEEK_STEP, stepVolume } from './keys';
+import { tvEpisodesKey } from './panelRemote';
 import { isTvMode, pendingCard, runTvAction, tvBackStep, tvFocusOf, tvPlayerKey } from '../ui/playerRemote';
 import { MINI_ON_EXIT_KEY, miniOnExitEnabled } from './mini';
 import { isOfflineView } from './offlinePlay';
@@ -600,7 +601,7 @@ export function onKey(e: KeyboardEvent): void {
   if (ui().panel === 'dialog' && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && t && t.closest('.lp-dlg')) return;
   // Le sélecteur de sources (dans un panneau) gère lui-même ses flèches ; Échap le ferme.
   if (ui().panel === 'sources' && e.key !== 'Escape' && e.key !== 'Backspace' && /^(Arrow|Home$|End$)/.test(e.key)) return;
-  if (isTvMode() && !ui().panel && !typing && !e.ctrlKey && !e.altKey && !e.metaKey && tvKey(e)) return;
+  if (isTvMode() && !typing && !e.ctrlKey && !e.altKey && !e.metaKey && (ui().panel ? tvPanelKey(e) : tvKey(e))) return;
   const action = keyToAction(e.key, { panelOpen: !!ui().panel, typing }, { ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey, shift: e.shiftKey });
   // Retour ne réaffiche pas les commandes : en mode TV, il les masque d'abord (voir playerBack).
   if (!action || action.type !== 'back') ui().wake();
@@ -658,6 +659,16 @@ export function playerBack(opts: { system?: boolean } = {}): void {
 }
 
 /** Télécommande (mode TV, sans panneau) : vrai si la touche a été traitée ici (voir ui/playerRemote.ts). */
+/** Panneau ouvert en mode TV : le panneau Épisodes a sa propre navigation en rangées (panelRemote.ts). */
+function tvPanelKey(e: KeyboardEvent): boolean {
+  const panel = ui().panel === 'episodes' ? ui().root.querySelector<HTMLElement>('.lp-panel') : null;
+  if (!panel || !tvEpisodesKey(panel, e.key)) return false;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  ui().wake();
+  return true;
+}
+
 function tvKey(e: KeyboardEvent): boolean {
   const root = ui().root;
   const action = tvPlayerKey(e.key, { uiShown: root.classList.contains('is-ui'), focus: tvFocusOf(root), pending: pendingCard(root) }, SEEK_STEP);

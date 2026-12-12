@@ -304,6 +304,23 @@ describe('relecture : clavier, rôle, enregistrement en cours, code parental, pr
     }
   });
 
+  it('mode TV : les flèches atteignent la navigation à la télécommande, les autres touches restent dans la page', async () => {
+    await openEditor(profile('ana', { name: 'Ana' }));
+    document.documentElement.dataset.device = 'tv';
+    const global = vi.fn();
+    window.addEventListener('keydown', global);
+    try {
+      const name = $<HTMLInputElement>('#pfe-name')!;
+      name.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      expect(global).toHaveBeenCalledTimes(1);
+      name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }));
+      expect(global).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener('keydown', global);
+      delete document.documentElement.dataset.device;
+    }
+  });
+
   it('la page est une boîte de dialogue modale nommée par son titre', async () => {
     await openEditor(profile('ana', { name: 'Ana' }));
     const page = $('.pfe-page')!;
