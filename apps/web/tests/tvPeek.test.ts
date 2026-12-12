@@ -317,9 +317,28 @@ describe('son de la bande-annonce', () => {
     await vi.advanceTimersByTimeAsync(PEEK_TRAILER_MS);
     const el = pk.el as HTMLElement;
     (el.querySelector('.tp-video iframe') as HTMLIFrameElement).dispatchEvent(new Event('load'));
+    h.playing?.(); // l'image apparaît
     return { el, a, b };
   }
   beforeEach(() => localStorage.removeItem('laststream.peek.sound'));
+
+  it('le son ne part pas avant l’image : muette tant que la vidéo est cachée', async () => {
+    localStorage.setItem('laststream.peek.sound', '1');
+    const { a } = page();
+    focus(a);
+    vi.advanceTimersByTime(PEEK_OPEN_MS);
+    await vi.advanceTimersByTimeAsync(PEEK_TRAILER_MS);
+    const el = pk.el as HTMLElement;
+    (el.querySelector('.tp-video iframe') as HTMLIFrameElement).dispatchEvent(new Event('load'));
+    expect(h.posted).toContain('mute');
+    expect(h.posted).not.toContain('unMute');
+    key('m'); // coupé puis remis pendant l'attente : seulement retenu
+    key('m');
+    expect(h.posted).not.toContain('unMute');
+    h.playing?.();
+    expect(el.querySelector('.tp-video')?.classList.contains('is-on')).toBe(true);
+    expect(h.posted.at(-1)).toBe('unMute');
+  });
 
   it('TV : rappel de la touche, Lecture/Pause ou Espace remet et recoupe le son, choix gardé', async () => {
     expect(key(' ').defaultPrevented).toBe(false); // pas d'aperçu : la touche reste à la page
