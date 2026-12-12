@@ -14,7 +14,7 @@ import type { PushFailure } from '../data/push';
 import type { RetroResult } from '../data/retro';
 
 /** Module du récap (ui/retro.js), chargé à la demande. */
-type RetroModule = Omit<typeof import('./retro.js'), 'computeFor'> & { computeFor(year: number, month: number): Promise<RetroResult> };
+type RetroModule = Omit<typeof import('./retro'), 'computeFor'> & { computeFor(year: number, month: number): Promise<RetroResult> };
 /** Récap calculé et module qui sait l'afficher. */
 type Recap = { r: RetroResult; m: RetroModule };
 /** Période d'un récap mensuel. */
@@ -54,7 +54,7 @@ function recapOf(period: Period): Promise<Recap> {
   const key = profileId() + '|' + recapKey(period);
   if (!cache.has(key)) {
     // Module absent : chargement en échec neutralisé par preloadReload (la page se recharge), l'import rend alors undefined.
-    const p = (import('./retro.js') as unknown as Promise<RetroModule>).then((m) => {
+    const p = (import('./retro') as unknown as Promise<RetroModule>).then((m) => {
       if (!m) throw new Error('retro.js indisponible');
       return m.computeFor(period.year, period.month).then((r) => ({ r, m }));
     });

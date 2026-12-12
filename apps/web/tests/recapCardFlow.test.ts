@@ -9,7 +9,7 @@ vi.mock('../src/data/retro', async (orig) => ({
   isRecapWindow: () => true,
   recapMonthFor: () => ({ year: 2026, month: ctl.month }),
 }));
-vi.mock('../src/ui/retro.js', () => ({
+vi.mock('../src/ui/retro', () => ({
   computeFor: vi.fn(async () => { if (ctl.fail) throw new Error('hors ligne'); return { empty: ctl.empty, month: ctl.month }; }),
   recapCardHTML: (_r: unknown, ym: string, offer: boolean) => '<div class="recap" data-ym="' + ym + '"><button data-recap-close>×</button>' +
     (offer ? '<button data-recap-notify>Me prévenir</button><p data-recap-note hidden></p>' : '') + '</div>',

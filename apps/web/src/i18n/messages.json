@@ -173,7 +173,7 @@
   "src/ui/stats.ts"
  ],
  "1 film": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "1 film vu": [
   "src/ui/libraryPage.ts"
@@ -212,7 +212,7 @@
   "src/ui/downloads.ts"
  ],
  "1 épisode": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "10 s max": [
   "src/party/lobbyModel.ts"
@@ -2578,10 +2578,10 @@
   "src/ui/stats.ts"
  ],
  "Calcul sur les films et les épisodes lus dans Laststream en {period}, à l’heure de cet appareil. Les titres marqués « vu » à la main n’y figurent pas.": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Calcul sur les films et les épisodes lus dans Laststream en {year}, à l’heure de cet appareil. Les titres marqués « vu » à la main n’y figurent pas.": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Calcul sur {detailed} titre{v} sur {titles} avec leur fiche TMDB.": [
   "src/ui/stats.ts"
@@ -2815,7 +2815,7 @@
   "src/mediaServers/directLink.ts"
  ],
  "Ce mois-ci, tu as regardé": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ce moment": [
   "src/ui/shareDialog.js"
@@ -3100,7 +3100,7 @@
   "src/mediaServers/webdav.ts"
  ],
  "Cette année, tu as regardé": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Cette bibliothèque n’est pas partagée avec toi.": [
   "src/ui/friendLibrary.ts"
@@ -6621,7 +6621,7 @@
   "src/ui/invites.js",
   "src/ui/keyLegend.ts",
   "src/ui/previously.ts",
-  "src/ui/retro.js",
+  "src/ui/retro.ts",
   "src/ui/scenes.ts",
   "src/ui/settings-media.ts",
   "src/ui/shareDialog.js",
@@ -6788,7 +6788,7 @@
   "src/player/sessionPicture.ts"
  ],
  "Film de l’année": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Film depuis la scène": [
   "src/ui/scenes.ts"
@@ -6797,7 +6797,7 @@
   "src/ui/scenes.ts"
  ],
  "Film du mois": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Film libre": [
   "src/player/session.ts"
@@ -7347,7 +7347,7 @@
   "src/ui/stats.ts"
  ],
  "Heures regardées par mois": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Heures regardées par mois, sur les 12 derniers mois": [
   "src/ui/stats.ts"
@@ -7582,7 +7582,7 @@
   "src/player/sessionPicture.ts"
  ],
  "Image enregistrée : {name}": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Image saccadée": [
   "src/ui/feedback.ts"
@@ -7734,7 +7734,7 @@
   "src/ui/remoteDialog.ts"
  ],
  "Impossible de préparer l’image.": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.": [
   "src/player/whoView.ts"
@@ -8466,7 +8466,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "La rétrospective compte les films et les épisodes lus dans Laststream cette année. Les titres seulement marqués « vu » n’y figurent pas.": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "La saison {season} en bref": [
   "src/ui/previously.ts"
@@ -8982,7 +8982,7 @@
   "src/player/panels.ts"
  ],
  "Le récap compte les films et les épisodes lus dans Laststream ce mois-là. Les titres seulement marqués « vu » n’y figurent pas.": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Le salon <strong>{title}</strong> sera fermé de force : tous les participants seront déconnectés.": [
   "src/ui/admin/community.ts"
@@ -9598,7 +9598,7 @@
   "src/ui/channels/moreVideos.ts"
  ],
  "Les visages de ton année": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Les watch parties ne sont pas disponibles sur ce serveur.": [
   "src/data/socialText.ts"
@@ -10114,7 +10114,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "L’historique du compte n’a pas pu être lu. Vérifie la connexion, puis réessaie.": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "L’hébergeur de ce fichier empêche le navigateur de lire son son": [
   "src/sources/webCompat.ts"
@@ -10142,7 +10142,7 @@
   "src/party/join.ts"
  ],
  "L’image partagée ne montre ni ton nom, ni tes dates, ni tes horaires.": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "L’import <strong>lit</strong> ta bibliothèque Stremio. Il ne modifie jamais ton compte Stremio : aucun titre, addon, réglage ni historique n’y est changé ou supprimé, et tu peux continuer à utiliser Stremio comme avant.": [
   "src/ui/migration.ts"
@@ -10362,7 +10362,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Masquer le récap": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Masquer le sujet": [
   "src/ui/forum.js"
@@ -10430,7 +10430,7 @@
   "src/ui/soon.ts"
  ],
  "Me prévenir chaque mois": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Me prévenir de la sortie": [
   "src/ui/soon.ts"
@@ -10935,7 +10935,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Mon année {year} sur Laststream": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Mon avis": [
   "src/ui/ctxSections.ts"
@@ -10953,7 +10953,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Mon mois de {period} sur Laststream": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Mon ordre": [
   "src/ui/libraryPage.ts"
@@ -11577,10 +11577,10 @@
   "src/ui/pickSwipe.ts"
  ],
  "On rembobine ton année…": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "On rembobine ton mois…": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "On te prévient quand {ep} sort en {v}, puis les suivants. Tu le verras aussi dans le Calendrier.": [
   "src/ui/vfWatch.ts"
@@ -11901,7 +11901,7 @@
   "src/ui/libshare.ts"
  ],
  "Partager l’image": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Partager un titre": [
   "src/ui/shareDialog.js",
@@ -14054,7 +14054,7 @@
   "src/ui/addonFiche.ts",
   "src/ui/deviceApprove.ts",
   "src/ui/fragments.ts",
-  "src/ui/retro.js",
+  "src/ui/retro.ts",
   "src/ui/router.ts",
   "src/ui/stats.ts",
   "src/ui/taste.ts"
@@ -14078,7 +14078,7 @@
   "src/ui/ctxSections.ts"
  ],
  "Revoir la rétrospective": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Revoir la scène": [
   "src/ui/scenes.ts"
@@ -14179,10 +14179,10 @@
   "src/ui/libraryPage.ts"
  ],
  "Rien à rembobiner pour {period}": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Rien à rembobiner pour {year}": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Rien à réviser : reviens plus tard.": [
   "src/ui/words.ts"
@@ -14397,13 +14397,13 @@
   "src/ui/ficheSections.ts"
  ],
  "Récap de {period}": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Récap de {period} · Laststream": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Récap du mois": [
-  "src/ui/retro.js",
+  "src/ui/retro.ts",
   "src/ui/settings-push.ts"
  ],
  "Récap passé": [
@@ -14477,7 +14477,7 @@
   "src/ui/partylobby.js",
   "src/ui/pickSwipe.ts",
   "src/ui/publicTitle.ts",
-  "src/ui/retro.js",
+  "src/ui/retro.ts",
   "src/ui/router.ts",
   "src/ui/search.js",
   "src/ui/server-setup.ts",
@@ -14699,10 +14699,10 @@
   "src/ui/admin/platform.ts"
  ],
  "Résumé de ton année {year}": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Résumé de ton mois de {period}": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Résumés et images des épisodes à venir cachés.": [
   "src/ui/featureCatalog.ts"
@@ -14713,16 +14713,16 @@
  ],
  "Rétrospective": [
   "src/ui/featureCatalog.ts",
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Rétrospective indisponible pour l’instant": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Rétrospective {year}": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Rétrospective {year} · Laststream": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Réussi": [
   "src/ui/admin/platform.ts"
@@ -16183,7 +16183,7 @@
  "S{s} · É{e}": [
   "src/ui/ctxTv.ts",
   "src/ui/offlineEntries.ts",
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "S{s} É{e}": [
   "src/ui/previously.ts",
@@ -16260,10 +16260,10 @@
   "src/ui/stats.ts"
  ],
  "Série de l’année": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Série du mois": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Série la plus regardée": [
   "src/ui/stats.ts"
@@ -16423,7 +16423,7 @@
   "src/ui/referral-join.ts"
  ],
  "Ta plus grosse session": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ta réponse": [
   "src/ui/eveningCard.ts"
@@ -16438,19 +16438,19 @@
   "src/ui/stats.ts"
  ],
  "Ta soirée record": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ta source n’est plus proposée : la recommandée est présélectionnée.": [
   "src/ui/downloadBtn.js"
  ],
  "Ta séance la plus tardive": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ta série de l’année": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ta série du mois": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Table": [
   "src/ui/admin/platform.ts"
@@ -16578,7 +16578,7 @@
  ],
  "Terminer": [
   "src/player/sessionPicture.ts",
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Terminer la séance": [
   "src/ui/pickSwipe.ts"
@@ -16652,10 +16652,10 @@
   "src/ui/onboardingSteps.ts"
  ],
  "Tes films de l’année": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Tes films du mois": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Tes films et séries Laststream": [
   "src/ui/libraryPage.ts"
@@ -16688,7 +16688,7 @@
   "src/ui/profile-editor.ts"
  ],
  "Tes soirées records": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Tes titres": [
   "src/data/homeLayout.ts"
@@ -16843,7 +16843,7 @@
   "src/ui/sharedList.ts"
  ],
  "Titre sans fiche": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Titre suivant": [
   "src/ui/hero.ts"
@@ -16946,7 +16946,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Ton année {year}": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ton avatar": [
   "src/ui/partyjoin.ts"
@@ -16991,16 +16991,16 @@
   "src/ui/admin/common.ts"
  ],
  "Ton créneau favori": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ton e-mail et ton mot de passe partent directement de cet appareil vers Stremio. Ni Laststream ni ton serveur ne les reçoivent ; ils ne sont pas enregistrés. La session ouverte pour la lecture est fermée aussitôt.": [
   "src/ui/migration.ts"
  ],
  "Ton genre de l’année": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ton genre du mois": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ton historique suit ton compte Trakt ou Simkl.": [
   "src/ui/featureCatalog.ts"
@@ -17022,10 +17022,10 @@
   "src/ui/feedback.ts"
  ],
  "Ton mois de {period}": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ton mois le plus intense": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ton montant par {interval}": [
   "src/ui/subscribe-ui.ts"
@@ -17046,10 +17046,10 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Ton profil de l’année": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ton profil du mois": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ton profil ne peut plus écrire sur le forum : ton message est parti à l’équipe seulement.": [
   "src/ui/feedback.ts"
@@ -17067,7 +17067,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Ton récap de {month} est prêt": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Ton récap de {period}": [
   "src/ui/stats.ts"
@@ -18103,7 +18103,7 @@
   "src/ui/settings-media.ts"
  ],
  "Une partie des durées est estimée.": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Une personne choisie n’accepte pas les messages de groupe.": [
   "src/ui/socialChat.ts"
@@ -18450,10 +18450,10 @@
   "src/ui/featureHome.ts"
  ],
  "Voir mon récap": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Voir mon récap de {month}": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Voir plus": [
   "src/ui/avatar-picker.ts",
@@ -18785,7 +18785,7 @@
  ],
  "août": [
   "src/ui/calendarPage.ts",
-  "src/ui/retro.js",
+  "src/ui/retro.ts",
   "src/ui/stats.ts"
  ],
  "au Canada": [
@@ -18843,7 +18843,7 @@
   "src/ui/homeCreate.ts"
  ],
  "avril": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "canal {num}": [
   "src/ui/shows.ts"
@@ -18963,7 +18963,7 @@
   "src/ui/dates.ts"
  ],
  "de <strong>{name}</strong> en une seule journée, le {day}.": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "de cet appareil.": [
   "src/ui/downloads.ts"
@@ -19019,7 +19019,7 @@
  ],
  "décembre": [
   "src/ui/calendarPage.ts",
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "déjà en cache": [
   "src/sources/rank.ts"
@@ -19165,7 +19165,7 @@
  ],
  "février": [
   "src/ui/calendarPage.ts",
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "gardé pour les prochains épisodes": [
   "src/player/sessionActions.ts"
@@ -19177,16 +19177,16 @@
   "src/ui/settingsPreview.ts"
  ],
  "h": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "h {v} restantes": [
   "src/player/playbackSocial.ts"
  ],
  "heures": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "heures devant l’écran": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "hier à {time}": [
   "src/ui/downloads.ts"
@@ -19251,13 +19251,13 @@
   "src/ui/syncTrakt.ts"
  ],
  "janvier": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "juillet": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "juin": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "jusqu’au {until}": [
   "src/ui/forum.js"
@@ -19372,13 +19372,13 @@
   "src/ui/settings-media.ts"
  ],
  "mai": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "maintenu": [
   "src/ui/keyLegend.ts"
  ],
  "mars": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "maximum": [
   "src/player/clipView.ts"
@@ -19393,16 +19393,16 @@
   "src/ui/downloadBtn.js"
  ],
  "min": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "min restantes": [
   "src/player/playbackSocial.ts"
  ],
  "minutes": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "minutes devant l’écran": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "modèle": [
   "src/ui/model-combobox.ts"
@@ -19453,7 +19453,7 @@
   "src/ui/admin/pilotage.ts"
  ],
  "novembre": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "nudité": [
   "src/player/sessionSensitive.ts"
@@ -19465,7 +19465,7 @@
   "src/ui/eveningCard.ts"
  ],
  "octobre": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "ou": [
   "src/ui/auth-ui.ts",
@@ -19605,7 +19605,7 @@
   "src/player/sessionSensitive.ts"
  ],
  "septembre": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "serveur : {code} (HTTP {status})": [
   "src/ui/ctxmenu.ts"
@@ -19635,7 +19635,7 @@
   "src/ui/homeSocialNow.ts"
  ],
  "soit {days} jours entiers devant l’écran": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "soit {money} par mois": [
   "src/ui/subscribe-ui.ts"
@@ -19898,7 +19898,7 @@
   "src/player/trackgroups.ts"
  ],
  "{d} de films et de séries": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "{d} j": [
   "src/ui/socialFmt.ts"
@@ -19952,14 +19952,14 @@
   "src/ui/settings-appearance.ts"
  ],
  "{h} h": [
-  "src/ui/retro.js",
+  "src/ui/retro.ts",
   "src/ui/socialFmt.ts"
  ],
  "{h} h {m}": [
   "src/data/retro.ts",
   "src/player/whoView.ts",
   "src/ui/libraryPage.ts",
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "{h} h {m} min": [
   "src/ui/household.ts"
@@ -20051,7 +20051,7 @@
   "src/sources/info.ts"
  ],
  "{month} {year}": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "{more} autre(s) élément(s) dans « À traiter ».": [
   "src/ui/admin/pilotage.ts"
@@ -20065,7 +20065,7 @@
   "src/ui/foyer-join.ts",
   "src/ui/household.ts",
   "src/ui/libraryPage.ts",
-  "src/ui/retro.js",
+  "src/ui/retro.ts",
   "src/ui/socialFmt.ts"
  ],
  "{name} : {n} sur {total}": [
@@ -20229,7 +20229,7 @@
   "src/ui/settings-media.ts"
  ],
  "{n} films": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "{n} films vus": [
   "src/ui/libraryPage.ts"
@@ -20265,7 +20265,7 @@
   "src/ui/words.ts"
  ],
  "{n} jours de séances": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "{n} membre\u0005{n} membres": [
   "src/ui/forum.js"
@@ -20430,10 +20430,10 @@
   "src/ui/person.ts"
  ],
  "{n} épisodes": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "{n} épisodes · {d}": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "{n} étapes sur {total}": [
   "src/ui/onboarding.ts"
@@ -20674,10 +20674,10 @@
   "src/ui/socialConvDom.ts"
  ],
  "{who}on rembobine ton année ?": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "{who}on rembobine ton mois ?": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "« Idées et demandes »": [
   "src/ui/feedback.ts"
@@ -21017,10 +21017,10 @@
   "src/ui/settingsPanels.ts"
  ],
  "Écran précédent": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Écran suivant": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Écrire": [
   "src/ui/forum.js",
@@ -21119,7 +21119,7 @@
   "src/data/pick.ts"
  ],
  "Épisodes regardés ce jour-là": [
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "Épisodes vus": [
   "src/ui/stats.ts"
@@ -21240,7 +21240,7 @@
  "épisodes": [
   "src/ui/deviceSave.ts",
   "src/ui/downloadBtn.js",
-  "src/ui/retro.js"
+  "src/ui/retro.ts"
  ],
  "épisodes au-delà de la limite de 50": [
   "src/ui/downloadBtn.js"
