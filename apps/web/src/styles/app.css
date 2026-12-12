@@ -366,6 +366,9 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .ep.is-soon { position: relative; }
 .ep.is-soon .ep-main { cursor: default; display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .ep.is-soon .ep-main:hover { transform: none; }
+/* TV : la carte « Bientôt » est l'arrêt de la télécommande (OK = suivre), la cloche n'est qu'une étiquette. */
+[data-device="tv"] .ep.is-soon > .soon-bell { pointer-events: none; }
+[data-device="tv"] .ep.is-soon .ep-main:focus-visible { transform: scale(1.03); }
 .ep.is-soon .ep-title { color: var(--soft); }
 .soon-bell { position: absolute; right: 10px; bottom: 74px; z-index: 4; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 800; opacity: 0; transform: translateY(4px); transition: opacity 0.18s, transform 0.18s; }
 .soon-bell svg { width: 16px; height: 16px; }
@@ -375,7 +378,7 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .soon-item { position: relative; flex: 0 0 340px; width: 340px; min-width: 0; }
 .soon-card { display: block; width: 100%; border-radius: 12px; transition: transform 0.2s; }
 .soon-card:hover, .soon-card:focus-visible { transform: scale(1.02); outline: none; }
-.soon-card:focus-visible .soon { outline: var(--focus-ring-key); outline-offset: -3px; }
+.soon-card:focus-visible .soon, .ep.is-soon > .ep-main:focus-visible .soon { outline: var(--focus-ring-key); outline-offset: -3px; }
 .soon-item .soon-bell { bottom: 12px; }
 @media (max-width: 640px) { .soon-item { flex-basis: 260px; width: 260px; } .soon-code { font-size: 22px; } }
 @media (prefers-reduced-motion: reduce) { .soon-bell, .soon-card { transition: none; transform: none; } }

@@ -19,7 +19,8 @@ const isTv = (): boolean => document.documentElement.dataset.device === 'tv';
 
 /** L'élément a-t-il un menu « OK maintenu » ? Exporté pour la légende et les tests. */
 export function holdable(el: Element | null): el is HTMLElement {
-  return el instanceof HTMLElement && !el.closest('[data-reorder]') && hasCtxMenu(el);
+  // Épisode à venir : OK = suivre (cloche relayée), pas de menu.
+  return el instanceof HTMLElement && !el.closest('[data-reorder], .ep.is-soon') && hasCtxMenu(el);
 }
 
 /** OK enfoncé : l'activation attend le relâcher ; au bout de HOLD_MS, le menu s'ouvre. Exporté pour les tests. */
