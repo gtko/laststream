@@ -4,12 +4,12 @@ import { t, intlLocale } from '../i18n';
 
 export { escapeHtml as esc } from '../data/format';
 
-/** Réécrit `el.innerHTML` en rendant le focus clavier au contrôle qui l'avait (retrouvé par data-ens-knock, data-ens-invite, data-wp-more, data-evening-act ou href). */
+/** Réécrit `el.innerHTML` en rendant le focus clavier au contrôle qui l'avait (retrouvé par data-ensh-friend, data-hsn-join, data-hsr-evening, data-ens-invite, data-wp-more, data-evening-act ou href). */
 export function rewriteKeepingFocus(el: Element, html: string): void {
   const a = document.activeElement;
   let sel = '';
   if (a && a !== el && el.contains(a)) {
-    for (const attr of ['data-ens-knock', 'data-ens-invite', 'data-wp-more', 'data-evening-act', 'href']) {
+    for (const attr of ['data-ensh-friend', 'data-hsn-join', 'data-hsr-evening', 'data-ens-invite', 'data-wp-more', 'data-evening-act', 'href']) {
       const v = a.getAttribute(attr);
       if (v !== null) { sel = '[' + attr + (v ? '="' + v.replace(/["\\]/g, '\\$&') + '"' : '') + ']'; break; }
     }

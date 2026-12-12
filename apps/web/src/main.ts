@@ -156,6 +156,8 @@ if (isKidProfile()) {
 applyDeviceMode(); // mode TV (ODY-234) : data-device sur <html>
 // Navigation à la télécommande (flèches centrées, défilement doux), chargée à part et seulement en mode TV.
 if (isTvDevice()) void import('./ui/tvNav').then((m) => m.startTvNav(), () => {});
+// Bureau (souris, écran large) : même menu en rail à gauche qu'en mode TV, ouvert au survol.
+else if (!isKidProfile() && matchMedia('(min-width: 1024px)').matches) void import('./ui/tvRail').then((m) => m.mountTvRail(), () => {});
 applyTheme(readTheme()); // après la synchronisation des préférences du profil
 // Lien de partage d'une ambiance (?theme=…) : ajoutée au profil, Réglages > Apparence s'ouvre.
 if (/[?&]theme=lstheme1\./.test(location.search)) void import('./ui/themeLink').then((m) => m.receiveThemeLink());

@@ -1,11 +1,12 @@
 /* Page Ensemble (#/ensemble[/<onglet>]) : tout ce qui se regarde à plusieurs. Remplace l'ancienne page Watch parties (#/parties redirige ici).
  * Coque : en-tête (titre, sous-titre, Amis, « Rejoindre avec un code », « Créer un salon »), onglets Maintenant / Ce soir / À venir / Salons publics / Passées.
- * « Maintenant » : salons en direct chez les amis puis salons publics ; « Salons publics » : la liste complète (parties.js). Colonne latérale
- * (ensembleSide.js) : amis disponibles, activité, billets. « Ce soir », « À venir » et « Passées » (eveningsPane.js) : soirées planifiées.
+ * « Maintenant » (concept A, ensembleHome.ts) : rangées « Tes amis » et « Salons et soirées », activité et billets en bandeau ;
+ * « Salons publics » : la liste complète (parties.ts). Colonne latérale des autres onglets (ensembleSide.ts) : amis disponibles, activité, billets. « Ce soir », « À venir » et « Passées » (eveningsPane.js) : soirées planifiées.
  * Compte connecté hors profil enfant seulement (le routeur renvoie un profil enfant à l'accueil). */
 import { canAdmin, isKidProfile, isServerMode } from '../data/auth';
 import { parseJoinHash } from '../party/join';
 import { detailEl } from './dom.js';
+import { mountEnsembleHome } from './ensembleHome';
 import { mountEnsembleSide } from './ensembleSide';
 import { ENSEMBLE_TABS, ensembleHash, ensembleTabOf } from './ensembleTabs';
 import { openEveningForm } from './eveningForm';
@@ -51,8 +52,6 @@ const tabsHTML = (tab: string) =>
   ENSEMBLE_TABS.map(([id, label]) =>
     '<a class="ens-tab' + (id === tab ? ' is-on' : '') + '" href="' + ensembleHash(id) + '" data-go' + (id === tab ? ' aria-current="page"' : '') + '>' + esc(label) + '</a>').join('') + '</nav>';
 
-/** Onglets servis par la liste des salons (parties.js) : identifiant -> mode du panneau. */
-const PANES: Record<string, string> = { maintenant: 'now', 'salons-publics': 'public' };
 
 const JOIN_MSG_ID = 'ens-join-msg';
 
@@ -61,12 +60,47 @@ const headHTML = () =>
   '<div class="ens-acts"><a class="btn btn-ghost" href="#/friends" data-go>' + ICON.users + tr('Amis') + ensFriendsBadgeHTML() + '</a>' +
   '<button type="button" class="btn btn-ghost" data-ens-join aria-expanded="false" aria-controls="ens-join">' + tr('Rejoindre avec un code') + '</button>' +
   '<button type="button" class="btn btn-ghost" data-ens-plan>' + ICON.calendar + tr('Planifier une soirée') + '</button>' +
-  '<button type="button" class="btn btn-primary" data-ens-create>' + ICON.plus + tr('Créer un salon') + '</button></div></header>' +
+  '<button type="button" class="btn btn-primary" data-ens-create>' + ICON.plus + tr('Créer un salon') + '</button></div></header>' + joinFormHTML();
+
+/** Formulaire « Rejoindre avec un code » (replié tant que le bouton n'est pas pressé). */
+const joinFormHTML = () =>
   '<form class="ens-join" id="ens-join" data-ens-join-form hidden novalidate>' +
   '<label class="sr-only" for="ens-join-input">' + tr('Code ou lien d’invitation du salon') + '</label>' +
   '<input id="ens-join-input" class="ens-join-input" type="text" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + tr('Code ou lien d’invitation du salon') + '">' +
   '<button type="submit" class="btn btn-primary">' + tr('Rejoindre') + '</button>' +
   '<p class="ens-join-msg" id="' + JOIN_MSG_ID + '" data-ens-join-msg role="status"></p></form>';
+
+const HERO_SUB = tr('Chacun lit avec sa source, vos lectures restent calées. Lance une soirée en deux clics.');
+
+/** En-tête de la vue « Maintenant » (concept A) : grand titre, phrase, trois actions ; le formulaire de code reste le même. */
+const heroHTML = () =>
+  '<header class="ens-head ens-hero"><div class="ens-head-t"><h1 class="ens-title" id="ens-title" tabindex="-1">' + tr('Ensemble') + '</h1><p class="ens-sub">' + HERO_SUB + '</p></div>' +
+  '<div class="ens-acts"><button type="button" class="btn btn-primary" data-ens-create>' + ICON.plus + tr('Créer un salon') + '</button>' +
+  '<button type="button" class="btn btn-ghost" data-ens-plan>' + ICON.calendar + tr('Planifier une soirée') + '</button>' +
+  '<button type="button" class="btn btn-ghost" data-ens-join aria-expanded="false" aria-controls="ens-join">' + tr('Rejoindre avec un code') + '</button></div></header>' +
+  joinFormHTML();
+
+/** Vue « Maintenant » : rangées (ensembleHome) puis activité et billets en bandeau. */
+const homeHTML = (label: string) =>
+  '<section class="ensh" id="ens-home" aria-label="' + esc(label) + '"></section><aside class="ens-side ens-strip" id="ens-side" aria-label="' + tr('Activité et billets') + '"></aside>';
+
+/** Page d'un compte connecté : vue « Maintenant » en rangées (concept A), autres onglets en panneau + colonne latérale. */
+function mountSocialPage(current: string) {
+  const label = (ENSEMBLE_TABS.find(([id]) => id === current) as readonly [string, string])[1];
+  const home = current === 'maintenant';
+  const body = home ? homeHTML(label) : '<div class="ens-grid"><section class="ens-panel" id="ens-panel" aria-label="' + esc(label) + '">' +
+    '</section><aside class="ens-side" id="ens-side" aria-label="' + tr('Amis, activité et billets') + '"></aside></div>';
+  // eslint-disable-next-line laststream/no-html-sink -- contenu dynamique échappé par esc (nom du profil, libellés)
+  root.innerHTML = '<div class="s-a ens-root' + (home ? ' ens-home' : '') + '">' + barHTML(true) + '<article class="svc-page ens-page" aria-labelledby="ens-title">' +
+    (home ? heroHTML() : headHTML()) + tabsHTML(current) + body + '</article>' + tabbar('ensemble') + '</div>';
+  const homeEl = root.querySelector('#ens-home');
+  if (homeEl) mountEnsembleHome(homeEl);
+  const panel = root.querySelector('#ens-panel');
+  if (current === 'salons-publics' && panel) mountPartiesPane(panel);
+  else if (EVENING_TABS.includes(current) && panel) mountEveningsPane(panel, current);
+  const side = root.querySelector('#ens-side');
+  if (side) mountEnsembleSide(side, !home);
+}
 
 /** Affiche la page `tab` (identifiant d'onglet ; défaut : Maintenant). */
 export function showEnsemble(tab = 'maintenant') {
@@ -79,17 +113,7 @@ export function showEnsemble(tab = 'maintenant') {
     root.innerHTML = '<div class="s-a ens-root">' + barHTML(false) + '<article class="svc-page ens-page" aria-labelledby="ens-title">' +
       '<header class="ens-head"><div class="ens-head-t"><h1 class="ens-title" id="ens-title" tabindex="-1">' + tr('Ensemble') + '</h1></div></header>' +
       '<p class="row-msg" role="status">' + (isKidProfile() ? tr('Les salons ne sont pas disponibles sur un profil enfant.') : tr('Connecte-toi à un compte Laststream pour regarder à plusieurs.')) + '</p></article>' + tabbar() + '</div>';
-  } else {
-    // eslint-disable-next-line laststream/no-html-sink -- contenu dynamique échappé par esc (nom du profil, libellés)
-    root.innerHTML = '<div class="s-a ens-root">' + barHTML(true) + '<article class="svc-page ens-page" aria-labelledby="ens-title">' + headHTML() + tabsHTML(current) +
-      '<div class="ens-grid"><section class="ens-panel" id="ens-panel" aria-label="' + esc((ENSEMBLE_TABS.find(([id]) => id === current) as readonly [string, string])[1]) + '">' +
-      '</section><aside class="ens-side" id="ens-side" aria-label="' + tr('Amis, activité et billets') + '"></aside></div></article>' + tabbar('ensemble') + '</div>';
-    const panel = root.querySelector('#ens-panel');
-    if (PANES[current] && panel) mountPartiesPane(panel, PANES[current] as string);
-    else if (EVENING_TABS.includes(current) && panel) mountEveningsPane(panel, current);
-    const side = root.querySelector('#ens-side');
-    if (side) mountEnsembleSide(side);
-  }
+  } else mountSocialPage(current);
   const h1 = root.querySelector<HTMLElement>('#ens-title');
   if (h1) h1.focus({ preventScroll: true });
 }

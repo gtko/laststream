@@ -160,9 +160,9 @@ describe('page Ensemble', () => {
     await mountPage();
     const d = detail();
     expect(d.querySelector('h1')!.textContent).toBe('Ensemble');
-    expect(d.querySelector('.ens-sub')!.textContent).toContain('à plusieurs');
-    expect(Array.from(d.querySelectorAll('.ens-acts .btn')).map((b) => b.textContent)).toEqual(['Amis', 'Rejoindre avec un code', 'Planifier une soirée', 'Créer un salon']);
-    expect(d.querySelector('.ens-acts a[href="#/friends"]')).not.toBeNull();
+    expect(d.querySelector('.ens-hero .ens-sub')!.textContent).toContain('deux clics');
+    expect(Array.from(d.querySelectorAll('.ens-acts .btn')).map((b) => b.textContent)).toEqual(['Créer un salon', 'Planifier une soirée', 'Rejoindre avec un code']);
+    expect(d.querySelector('#ens-home')).not.toBeNull();
     expect(Array.from(d.querySelectorAll('.ens-tabs a')).map((a) => a.textContent)).toEqual(['Maintenant', 'Ce soir', 'À venir', 'Salons publics', 'Passées']);
     expect(Array.from(d.querySelectorAll('.ens-tabs a[aria-current="page"]')).map((a) => a.textContent)).toEqual(['Maintenant']);
     expect(d.querySelector('.ens-tabs a[href="#/ensemble/ce-soir"]')).not.toBeNull();
@@ -170,8 +170,16 @@ describe('page Ensemble', () => {
     expect(d.querySelector('.topbar .nav-ens.is-current')).not.toBeNull();
   });
 
-  it('« Maintenant » réutilise la liste des salons ouverts (filtres et liste)', async () => {
-    await mountPage('maintenant');
+  it('autres onglets : en-tête complet (Amis, Rejoindre, Planifier, Créer)', async () => {
+    await mountPage('ce-soir');
+    const d = detail();
+    expect(d.querySelector('.ens-sub')!.textContent).toContain('à plusieurs');
+    expect(Array.from(d.querySelectorAll('.ens-acts .btn')).map((b) => b.textContent)).toEqual(['Amis', 'Rejoindre avec un code', 'Planifier une soirée', 'Créer un salon']);
+    expect(d.querySelector('#ens-home')).toBeNull();
+  });
+
+  it('« Salons publics » réutilise la liste des salons ouverts (filtres et liste)', async () => {
+    await mountPage('salons-publics');
     expect(detail().querySelector('#wp-list')).not.toBeNull();
     expect(detail().querySelector('[data-wp-lang=""]')).not.toBeNull();
   });
@@ -226,6 +234,8 @@ describe('page Ensemble', () => {
 
   it('pastille « Amis » de l’en-tête : suit le compte du store, comme celle de l’onglet Ensemble', async () => {
     await mountPage();
+    expect(detail().querySelector('#ens-home a[href="#/friends"] [data-ens-badge]')).not.toBeNull();
+    await mountPage('ce-soir');
     const friendsBadge = detail().querySelector<HTMLElement>('.ens-acts a[href="#/friends"] [data-ens-badge]')!;
     expect(friendsBadge).not.toBeNull();
     expect(friendsBadge.hidden).toBe(true);

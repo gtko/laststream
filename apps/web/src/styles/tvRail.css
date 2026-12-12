@@ -50,12 +50,24 @@ button.tvr-me { cursor: pointer; }
 .tvr-sub { font-size: min(14px, 2.6vh); font-weight: 500; color: var(--dim); }
 .tvr-i:focus .tvr-who, .tvr-i:focus .tvr-sub { color: var(--bg); }
 
-/* La page laisse la place au rail ; la barre du haut du bureau et le rail d'amis de droite disparaissent. */
+/* La page laisse la place au rail ; le rail d'amis de droite disparaît (la rangée « Avec tes amis » et Ensemble le remplacent). */
 .has-tv-rail #app, .has-tv-rail #detail { padding-inline-start: var(--tv-rail-w); box-sizing: border-box; }
-.has-tv-rail .topbar:not(.search-topbar), .has-tv-rail .friend-rail, .has-tv-rail .friend-strip { display: none; }
+.has-tv-rail .friend-rail, .has-tv-rail .friend-strip { display: none; }
 .has-tv-rail .page-a.has-rail { padding-inline-end: 0; }
-.has-tv-rail .s-a .topbar.search-topbar { left: var(--tv-rail-w); }
-.has-tv-rail .search-topbar > .brand, .has-tv-rail .search-topbar > .nav, .has-tv-rail .search-topbar .nav-tonight,
-.has-tv-rail .search-topbar .icon-btn, .has-tv-rail .search-topbar .nav-drop-profile { display: none; }
-.has-tv-rail .f-top { left: var(--tv-rail-w); }
-.has-tv-rail .f-top-l, .has-tv-rail .f-top-r { display: none; }
+.has-tv-rail .topbar, .has-tv-rail .f-top { left: var(--tv-rail-w); }
+.has-tv-rail .topbar > .brand, .has-tv-rail .topbar > .nav { display: none; }
+
+/* TV : plus de barre du haut du tout (hors champ de recherche) ; la fiche n'a ni retour ni logo (touche Retour). */
+:root[data-device="tv"].has-tv-rail .topbar:not(.search-topbar) { display: none; }
+:root[data-device="tv"].has-tv-rail .search-topbar .nav-tonight, :root[data-device="tv"].has-tv-rail .search-topbar .icon-btn,
+:root[data-device="tv"].has-tv-rail .search-topbar .nav-drop-profile { display: none; }
+:root[data-device="tv"].has-tv-rail .f-top-l, :root[data-device="tv"].has-tv-rail .f-top-r { display: none; }
+
+/* Bureau : rail plus étroit, ouvert au survol par-dessus la page ; la barre du haut garde ses actions à droite. */
+:root:not([data-device="tv"]) { --tv-rail-w: 76px; --tv-rail-open: 260px; }
+:root:not([data-device="tv"]) .tv-rail { padding-inline: 12px; }
+:root:not([data-device="tv"]) .tv-rail.is-hover { box-shadow: 24px 0 60px rgba(var(--shade-rgb), 0.5); }
+:root:not([data-device="tv"]) .tvr-i { height: 44px; font-size: 15px; }
+:root:not([data-device="tv"]) .tvr-ico svg { width: 22px; height: 22px; }
+:root:not([data-device="tv"]) .tvr-i:hover { background: var(--surface-2); color: var(--text-hi); }
+:root:not([data-device="tv"]) .tvr-i:focus:not(:focus-visible) { background: none; color: inherit; }
