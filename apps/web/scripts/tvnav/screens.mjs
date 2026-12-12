@@ -53,6 +53,17 @@ export const tvScreens = {
     if (/\/lt\/channels\/upcoming$/.test(p)) return json(route, { items: [] });
     if (p === '/user/me') return json(route, { account: { id: 'a1', username: 'gregoire', role: 'owner' }, lockedProfileId: null });
     if (p === '/user/profiles') return json(route, { profiles });
+    // Fiche complète (casting, vidéos, saga, titres similaires) : là où haut / bas partaient de côté sur la fiche.
+    if (/\/lt\/tmdb\/movie\/4242$/.test(p)) {
+      const film = (i) => ({ id: 5000 + i, title: 'Film voisin ' + i, poster_path: '/v' + i + '.jpg', backdrop_path: '/b' + i + '.jpg', release_date: '2021-0' + ((i % 9) + 1) + '-01', vote_average: 7.5, vote_count: 900, popularity: 80 - i, genre_ids: [878] });
+      return json(route, { id: 4242, title: 'Dune voisin', original_title: 'Dune voisin', original_language: 'en', overview: 'Une fiche longue pour la télécommande.', tagline: 'Test', release_date: '2024-02-27', runtime: 166, genres: [{ id: 878, name: 'Science-Fiction' }], vote_average: 8.1, vote_count: 6000, poster_path: '/dune.jpg', backdrop_path: '/duneb.jpg',
+        belongs_to_collection: { id: 726871, name: 'Dune - Saga', poster_path: '/c.jpg', backdrop_path: '/cb.jpg' },
+        credits: { cast: Array.from({ length: 16 }, (_, i) => ({ id: 900 + i, name: 'Acteur ' + i, character: 'Rôle ' + i, profile_path: '/a' + i + '.jpg', order: i })), crew: [{ id: 1, name: 'Réalisatrice', job: 'Director', department: 'Directing' }] },
+        videos: { results: Array.from({ length: 8 }, (_, i) => ({ key: ('vid' + i + 'abcdefghij').slice(0, 11), site: 'YouTube', type: i ? 'Featurette' : 'Trailer', name: 'Vidéo ' + i, iso_639_1: 'fr', official: true, published_at: '2024-01-0' + (i + 1) + 'T00:00:00Z' })) },
+        images: { logos: [], backdrops: [], posters: [] }, external_ids: {}, release_dates: { results: [] }, 'watch/providers': { results: {} },
+        similar: { results: Array.from({ length: 12 }, (_, i) => film(i)) }, recommendations: { results: Array.from({ length: 12 }, (_, i) => film(i + 20)) } });
+    }
+    if (/\/lt\/tmdb\/collection\/726871$/.test(p)) return json(route, { id: 726871, name: 'Dune - Saga', parts: [{ id: 4241, title: 'Dune premier', poster_path: '/d1.jpg', release_date: '2021-09-15' }, { id: 4242, title: 'Dune voisin', poster_path: '/dune.jpg', release_date: '2024-02-27' }] });
     if (/\/lt\/tmdb\/person\/\d+$/.test(p)) {
       const credit = (i, type) => ({ id: 1000 + i, media_type: type, title: 'Film ' + i, name: 'Série ' + i, character: 'Rôle ' + i, poster_path: '/p' + i + '.jpg', release_date: '201' + (i % 10) + '-05-01', first_air_date: '201' + (i % 10) + '-05-01', popularity: 50 - i, vote_average: 7, vote_count: 900 });
       return json(route, { id: Number(p.split('/').at(-1)), name: 'Jason Momoa', known_for_department: 'Acting', birthday: '1979-08-01', place_of_birth: 'Honolulu, Hawaii, USA', biography: 'Acteur né à Honolulu.', profile_path: '/momoa.jpg',
@@ -77,6 +88,8 @@ export const tvScreens = {
   list: [
     { id: 'accueil', hash: '#/', ready: '.row-title', rows: ['#reprendre .row [tabindex], #reprendre .row button, #reprendre .row a', '#semaine .wk-card'] },
     { id: 'fiche-film', hash: '#/movie/1001', ready: '#detail h1' },
+    // Fiche complète (faux TMDB : casting, vidéos, saga avec le film en cours, titres similaires) : haut / bas gardent la colonne.
+    { id: 'fiche-complete', hash: '#/movie/4242', ready: '#detail h1', readyAfter: '#detail .cast' },
     // Film marqué vu (menu « … ») : « Ta note » en étoiles (curseur ← →) ; haut / bas doivent en sortir.
     { id: 'fiche-note', hash: '#/movie/1001', ready: '#detail [data-fiche-more]', clicks: ['#detail [data-fiche-more]', '[data-ctx="seen"]', '.rate-pop [data-rate-close]'], readyAfter: '#detail [data-stars][role="slider"]', through: ['#detail [data-stars][role="slider"]'] },
     { id: 'personne', hash: '#/person/117642', ready: '.pp-follow [data-follow]', through: ['.pp-follow [data-follow]'] },
@@ -91,7 +104,8 @@ export const tvScreens = {
     { id: 'streaming-chaines', hash: '#/streaming', ready: '.st-avas', init: [seedStorage, { 'laststream.channels.demo-alex': followed }], rows: ['.st-avas .st-ava-b', '.st-row:has(#st-new-h) .ch-thumb'] },
     { id: 'ma-liste', hash: '#/library', ready: '#detail h1' },
     { id: 'accueil-modifier', hash: '#/accueil/modifier', ready: '#he-list .he-row' },
-    { id: 'recherche', hash: '#/search', ready: '#detail' },
+    // Gauche depuis les résultats (1re tendance) : retour au clavier à l'écran, jamais le menu par-dessus le clavier.
+    { id: 'recherche', hash: '#/search', ready: '#detail', readyAfter: '.srch-trend .card', hops: [{ from: '.srch-trend .card', key: 'ArrowLeft', to: '.tvs-kb *' }] },
     { id: 'scenes-cultes', hash: '#/scenes', ready: '#detail' },
     { id: 'telechargements', hash: '#/downloads', ready: '#detail' },
     { id: 'fonctions', hash: '#/fonctions', ready: '#detail' },

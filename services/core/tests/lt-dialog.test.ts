@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fakeLookup, json, mockUpstream, type MockUpstream, postJson, startApp, type RunningApp, fullToken } from './lt-harness.js';
-import { consensusHit, pickSubFiles, wikiTitleOf, type Located } from '../src/lt/dialog.js';
+import { consensusHit, pickSubFiles, quoteTtl, TTL_QUOTE_RETRY, wikiTitleOf, type Located } from '../src/lt/dialog.js';
 
 const OS = 'https://opensubtitles-v3.strem.io/subtitles';
 const SRT_FR = `1\n00:00:05,000 --> 00:00:07,000\nObi-Wan ne t'a jamais dit\nce qui est arrivé à ton père.\n\n2\n01:42:10,000 --> 01:42:12,500\n<i>Non. Je suis ton père.</i>\n`;
@@ -46,6 +46,14 @@ beforeAll(async () => {
         { id: '3', url: 'https://subs5.strem.io/fr/3', lang: 'fre' },
         { id: '4', url: 'https://subs5.strem.io/en/4', lang: 'eng' },
       ] }),
+    // Pannes OpenSubtitles : liste en erreur (film 88), fichier injoignable (film 99).
+    'https://api.themoviedb.org/3/movie/88': () => json({ id: 88, title: 'Liste en panne', release_date: '2001-01-01' }),
+    'https://api.themoviedb.org/3/movie/88/external_ids': () => json({ imdb_id: 'tt0000088' }),
+    [`${OS}/movie/tt0000088.json`]: () => new Response('down', { status: 503 }),
+    'https://api.themoviedb.org/3/movie/99': () => json({ id: 99, title: 'Fichier en panne', release_date: '2001-01-01' }),
+    'https://api.themoviedb.org/3/movie/99/external_ids': () => json({ imdb_id: 'tt0000099' }),
+    [`${OS}/movie/tt0000099.json`]: () => json({ subtitles: [{ id: '9', url: 'https://subs5.strem.io/en/9', lang: 'eng' }] }),
+    'https://subs5.strem.io/en/9': () => { throw new Error('reset'); },
     'https://subs5.strem.io/fr/3': () => new Response(gzipSync(Buffer.from(SRT_FR))),
     'https://subs5.strem.io/en/4': () => new Response(SRT_EN),
   });
@@ -84,6 +92,13 @@ describe('lt/quote (gratuit : Wikiquote, TMDB, OpenSubtitles)', () => {
     expect(body.at).toBeUndefined();
   });
 
+  it('sous-titres injoignables (liste ou fichier) : pas de moment, sans erreur', async () => {
+    const body = (await (await post({ query: '« Un magicien n’est jamais en retard »', language: 'fr-FR', candidates: [{ id: 88, type: 'movie' }, { id: 99, type: 'movie' }] })).json()) as Record<string, unknown>;
+    expect(body.at).toBeUndefined();
+    expect(upstream.callsTo(`${OS}/movie/tt0000088.json`).length).toBeGreaterThan(0);
+    expect(upstream.callsTo('https://subs5.strem.io/en/9').length).toBeGreaterThan(0);
+  });
+
   it('rien sur Wikiquote : objet vide ; entrée invalide : 400', async () => {
     expect(await (await post({ query: 'une phrase que personne ne dit jamais' })).json()).toEqual({});
     expect((await post({ query: 'ab' })).status).toBe(400);
@@ -112,5 +127,16 @@ describe('calage de la réplique sur plusieurs copies', () => {
     expect(pickSubFiles(list, ['en'], 6, 3).map((f) => f.url)).toEqual(['e1', 'e2', 'e3']);
     expect(pickSubFiles(list, ['fr', 'en'], 4, 3).map((f) => f.url)).toEqual(['f1', 'f2', 'e1', 'e2']);
     expect(pickSubFiles(list, ['fr', 'en'], 2).map((f) => f.url)).toEqual(['f1', 'e1']);
+  });
+});
+
+describe('cache de /lt/quote', () => {
+  it('sous-titres illisibles (panne OpenSubtitles) : « introuvable » gardé 2 minutes seulement', () => {
+    expect(quoteTtl({}, true)).toBe(TTL_QUOTE_RETRY);
+    expect(quoteTtl({ item: { id: 120 } }, true)).toBe(TTL_QUOTE_RETRY);
+    expect(quoteTtl({}, false)).toBeGreaterThan(TTL_QUOTE_RETRY);
+    expect(quoteTtl({ item: { id: 120 } }, false)).toBeGreaterThan(quoteTtl({}, false));
+    // Moment retrouvé : longue durée, même si un autre fichier a échoué.
+    expect(quoteTtl({ item: { id: 120 }, at: 512 }, true)).toBe(30 * 24 * 3600e3);
   });
 });
