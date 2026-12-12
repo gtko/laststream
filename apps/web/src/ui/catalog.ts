@@ -144,7 +144,8 @@ export function ratingsOf(item: ItemRef, imdbId?: string): Promise<Json> {
   const hit = ratingsDone.get(item.key);
   if (hit && Date.now() < hit.until) return Promise.resolve(hit.notes);
   if (!ratingsPending.has(item.key)) {
-    const p = api('mdblist/' + item.type + '/' + (imdbId || item.id)).then(
+    // api() lève tout de suite sans lastAddon configuré : passé par une promesse, l'échec reste silencieux.
+    const p = Promise.resolve().then(() => api('mdblist/' + item.type + '/' + (imdbId || item.id))).then(
       (json: Json) => {
         // Quota épuisé : 200 avec `unavailable` (TMDB seul, sans erreur).
         if (json && json.unavailable) ratingsDone.set(item.key, { notes: {}, until: Date.now() + retryMs(json.retryAfter) });
