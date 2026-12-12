@@ -24,7 +24,7 @@ import { tvPanelHTML } from './settingsTv';
 import { appearancePanel } from './settings-appearance';
 import { invitesCard, refreshInvites } from './invites.js';
 import { migrationCard } from './migration.js';
-import { householdInvitesCard, refreshHouseholdInvites, resetHouseholdList } from './household.js';
+import { householdInvitesCard, refreshHouseholdInvites, resetHouseholdList } from './household';
 import { CATEGORIES, card, fieldRow, flip, isOn, moreHTML, navHTML, panelHTML, rowHTML, setSeg } from './settings-ui';
 import { backToMenu, goCategory, openedMore, reopenMore, showMenu, toggleMore, view } from './settingsPage';
 import { audioPanel, capStatus, devicePanel, ENGINE_CHOICES, msgP, playbackPanel, preferredCardHTML, sensitiveCard, showPreferredPlayer, startDesc } from './settingsPanels';

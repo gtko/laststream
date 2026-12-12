@@ -244,13 +244,13 @@
  "24 heures": [
   "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.ts",
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "24 € par an, soit 2 € par mois": [
   "src/ui/cloud-promo.ts"
  ],
  "3 jours": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "30 derniers jours (UTC), indépendants de la période choisie. Taux de hit : lectures servies sans appel sortant.": [
   "src/ui/admin/platform.ts"
@@ -272,7 +272,7 @@
   "src/ui/admin/platform.ts",
   "src/ui/admin/reco.ts",
   "src/ui/forum.js",
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "7.1 · surround (8 canaux)": [
   "src/sources/badges.ts"
@@ -496,7 +496,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Accès limité au profil {name}, pas aux autres": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Accès offert jusqu’au {compUntil}.": [
   "src/ui/subscribe-ui.ts"
@@ -505,7 +505,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Accès retiré.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Achat": [
   "src/ui/providers.ts"
@@ -554,7 +554,7 @@
   "src/data/rows.ts"
  ],
  "Action impossible : réessaie dans un instant.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Action impossible : {err}": [
   "src/ui/ctxmenu.ts"
@@ -1928,7 +1928,7 @@
   "src/ui/forum.js"
  ],
  "Aucune invitation sur un profil ces 30 derniers jours.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Aucune limite": [
   "src/ui/settings.js"
@@ -2747,7 +2747,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Ce lien a expiré : crée un nouveau lien pour inviter.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Ce lien a expiré.": [
   "src/ui/publicTitle.ts"
@@ -2858,7 +2858,7 @@
   "src/ui/feedback.ts"
  ],
  "Ce profil a déjà son propre accès : il ne peut plus recevoir d’invitation.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Ce profil a déjà un code. Saisis-en un nouveau pour le changer.": [
   "src/ui/profile-editor.js"
@@ -2867,13 +2867,13 @@
   "src/ui/foyer-join.ts"
  ],
  "Ce profil n’a pas d’accès à retirer.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Ce profil n’est plus dans tes amis.": [
   "src/ui/socialSidebar.js"
  ],
  "Ce profil n’existe plus : il a peut-être été supprimé.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Ce pseudo est déjà pris avec ce tag.": [
   "src/ui/socialProfile.js"
@@ -3151,7 +3151,7 @@
   "src/ui/calendar.ts"
  ],
  "Cette session est verrouillée sur un profil : cette action n’est pas disponible.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Cette soirée est annulée ou a déjà commencé.": [
   "src/data/eveningForm.ts",
@@ -3355,7 +3355,7 @@
   "src/ui/stats.ts"
  ],
  "Chargement des invitations…": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Chargement des modèles": [
   "src/ui/model-combobox.ts"
@@ -4263,7 +4263,7 @@
   "src/player/notesView.ts"
  ],
  "Confirmer le retrait": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Confirmer un nouveau tag": [
   "src/ui/socialProfile.js"
@@ -4460,7 +4460,7 @@
   "src/ui/shareDialog.js"
  ],
  "Copie impossible : sélectionne le lien et copie-le.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Copie impossible : sélectionne le lien à la main": [
   "src/ui/admin/account-drawer.ts",
@@ -4482,14 +4482,14 @@
  "Copier": [
   "src/ui/admin/account-drawer.ts",
   "src/ui/admin/invite-create.ts",
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/partylobby.js",
   "src/ui/shareDialog.js"
  ],
  "Copier le lien": [
   "src/player/externalScreen.ts",
   "src/ui/ctxmenu.ts",
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/invites.js",
   "src/ui/partypanel.js",
   "src/ui/settingsThemeEditor.ts",
@@ -4527,7 +4527,7 @@
   "src/ui/partypanel.js"
  ],
  "Copié !": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Copié : {text}": [
   "src/ui/socialProfile.js"
@@ -4661,7 +4661,7 @@
   "src/ui/auth-ui.ts"
  ],
  "Création du lien…": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Création du salon impossible pour le moment.": [
   "src/party/createError.ts"
@@ -5746,7 +5746,7 @@
   "src/ui/admin/common.ts"
  ],
  "Déverrouille ton profil avec ton code PIN, puis réessaie.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Déverrouiller": [
   "src/ui/forum.js"
@@ -5840,7 +5840,7 @@
  "En attente": [
   "src/downloads/viewModel.ts",
   "src/ui/downloads.js",
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/invites.js"
  ],
  "En attente de <b>{v}</b>…": [
@@ -6405,7 +6405,7 @@
   "src/ui/admin/users.ts"
  ],
  "Expire {expiresAt} · dans {expiresAt2}": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Expiré": [
   "src/ui/admin/account-drawer.ts",
@@ -6414,7 +6414,7 @@
  ],
  "Expirée": [
   "src/ui/admin/system.ts",
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Expirés": [
   "src/ui/admin/users.ts"
@@ -6573,7 +6573,7 @@
   "src/ui/credits.ts",
   "src/ui/downloadBtn.js",
   "src/ui/feedback.ts",
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/invites.js",
   "src/ui/previously.ts",
   "src/ui/retro.js",
@@ -7949,7 +7949,7 @@
   "src/ui/parties.ts"
  ],
  "Invitation Laststream": [
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/invites.js"
  ],
  "Invitation annulée": [
@@ -7962,7 +7962,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Invitation en attente · expire dans {expiresAt}": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Invitation envoyée": [
   "src/ui/partylobby.js",
@@ -7974,7 +7974,7 @@
   "src/ui/partypanel.js"
  ],
  "Invitation révoquée.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Invitation à la watch party envoyée": [
   "src/ui/shareDialog.js"
@@ -7987,7 +7987,7 @@
   "src/ui/admin/users.ts"
  ],
  "Invitations du foyer": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Invitations en watch party": [
   "src/ui/socialProfile.js"
@@ -7996,7 +7996,7 @@
   "src/ui/admin/users.ts"
  ],
  "Invitations indisponibles : le serveur ne répond pas.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Invitations indisponibles.": [
   "src/ui/socialSidebar.js"
@@ -8039,10 +8039,10 @@
   "src/ui/partylaunch.ts"
  ],
  "Inviter quelqu’un sur ce profil": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Inviter sur ce profil": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Inviter {f}": [
   "src/ui/partyfriends.ts",
@@ -8310,7 +8310,7 @@
   "src/data/eveningForm.ts"
  ],
  "La demande n’a pas pu être envoyée : recharge la page et réessaie.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "La fiche, avec ton conseil": [
   "src/ui/shareDialog.js"
@@ -8883,7 +8883,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Le profil principal du compte ne peut pas recevoir d’invitation.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Le profil social demande un compte sur un serveur Laststream.": [
   "src/ui/socialProfile.js"
@@ -9404,7 +9404,7 @@
   "src/ui/channels/page.ts"
  ],
  "Les personnes invitées sur un de tes profils créent leur identifiant et ne se connectent que sur ce profil.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Les playlists du compte sont gérées par le profil principal.": [
   "src/ui/settingsTv.ts"
@@ -9609,7 +9609,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Lien copié.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Lien créé": [
   "src/ui/admin/invite-create.ts"
@@ -9643,7 +9643,7 @@
  ],
  "Lien d’invitation": [
   "src/ui/admin/invite-create.ts",
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/partypanel.js"
  ],
  "Lien d’invitation copié": [
@@ -9666,10 +9666,10 @@
   "src/ui/homeCreate.ts"
  ],
  "Lien expiré": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Lien expiré : crée un nouveau lien pour inviter.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Lien expiré ou invalide : demande une nouvelle invitation à l’hôte.": [
   "src/party/join.ts"
@@ -9684,7 +9684,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Lien indisponible": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Lien introuvable": [
   "src/ui/foyer-join.ts"
@@ -9699,7 +9699,7 @@
   "src/mediaServers/directLink.ts"
  ],
  "Lien non créé : réessaie dans un instant.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Lien non reconnu. Colle l’adresse d’une liste publique MDBList, Trakt ou TMDB.": [
   "src/ui/homeCreate.ts"
@@ -9720,15 +9720,15 @@
   "src/ui/partypanel.js"
  ],
  "Lien révoqué": [
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/shareDialog.js"
  ],
  "Lien révoqué : il ne fonctionne plus. « Nouveau lien » en crée un autre.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Lien révoqué.": [
   "src/ui/admin/users.ts",
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Lien vers du contenu piraté": [
   "src/ui/forum.js"
@@ -11322,7 +11322,7 @@
   "src/ui/socialConvList.ts"
  ],
  "Nouveau lien": [
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/partypanel.js"
  ],
  "Nouveau lien copié : l’ancien ne fonctionne plus": [
@@ -11829,7 +11829,7 @@
   "src/ui/shareDialog.js"
  ],
  "Partager…": [
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/invites.js"
  ],
  "Partagé avec toi": [
@@ -11885,7 +11885,7 @@
   "src/ui/addonConfig.ts"
  ],
  "Pas de lien valide : crée un nouveau lien.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Pas de lien vers du contenu piraté : ces messages sont retirés.": [
   "src/ui/forum.js"
@@ -13596,7 +13596,7 @@
   "src/ui/forum.js"
  ],
  "Rejoins {name} sur Laststream :": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Rejoins-moi sur Laststream :": [
   "src/ui/invites.js"
@@ -13845,7 +13845,7 @@
   "src/ui/tv.js"
  ],
  "Retirer son accès": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Retirer un titre une fois vu": [
   "src/ui/libraryPage.ts"
@@ -13937,7 +13937,7 @@
   "src/ui/taste.ts"
  ],
  "Retrait impossible : réessaie dans un instant.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Retrouve tes profils, ta bibliothèque et ta progression.": [
   "src/ui/auth-ui.ts"
@@ -14344,7 +14344,7 @@
   "src/ui/friendLibrary.ts",
   "src/ui/friendNotes.ts",
   "src/ui/home.ts",
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/infinite.ts",
   "src/ui/invites.js",
   "src/ui/model-combobox.ts",
@@ -14596,7 +14596,7 @@
   "src/ui/words.ts"
  ],
  "Révocation impossible : réessaie.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Révoque un lien actif pour qu’il ne serve plus. Les comptes déjà inscrits ne sont pas touchés.": [
   "src/ui/admin/users.ts"
@@ -14604,12 +14604,12 @@
  "Révoquer": [
   "src/ui/admin/account-drawer.ts",
   "src/ui/admin/users.ts",
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/shareDialog.js"
  ],
  "Révoquer le lien": [
   "src/ui/admin/users.ts",
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Révoquer le lien {title}": [
   "src/ui/shareDialog.js"
@@ -14619,7 +14619,7 @@
   "src/ui/admin/users.ts"
  ],
  "Révoquer l’invitation sur {profileName}": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Révoquer toutes": [
   "src/ui/admin/account-drawer.ts"
@@ -14637,7 +14637,7 @@
  ],
  "Révoquée": [
   "src/ui/admin/system.ts",
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Révoqués": [
   "src/ui/admin/users.ts"
@@ -15089,7 +15089,7 @@
   "src/player/engine.ts"
  ],
  "Serveur injoignable : réessaie dans un instant.": [
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/reset-ui.ts"
  ],
  "Serveur injoignable : vérifie ta connexion et réessaie.": [
@@ -15214,7 +15214,7 @@
   "src/ui/socialCard.ts"
  ],
  "Seul un profil adulte du compte peut inviter quelqu’un : choisis un profil adulte.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Seule l’équipe peut publier dans cette catégorie.": [
   "src/ui/forum.js"
@@ -15386,10 +15386,10 @@
   "src/player/webaudio/policy.ts"
  ],
  "Son profil et sa bibliothèque restent ; seul son identifiant est supprimé et ses appareils sont déconnectés.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Son propre accès": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Son seul — pas d'image": [
   "src/ui/tvStatus.ts"
@@ -16414,7 +16414,7 @@
   "src/ui/ensembleHome.ts",
   "src/ui/homeEdit.ts",
   "src/ui/homeSocialRows.ts",
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/socialCard.ts"
  ],
  "Terminé : {deleted} clé(s) supprimée(s).": [
@@ -17198,7 +17198,7 @@
   "src/ui/shareModel.ts"
  ],
  "Trop de demandes en peu de temps : réessaie dans quelques minutes.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Trop de demandes, réessaie dans un instant.": [
   "src/ui/socialProfile.js"
@@ -17438,7 +17438,7 @@
   "src/ui/follows.ts"
  ],
  "Tu ne verras jamais son mot de passe": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Tu ne viendras pas à « {title} ». L’hôte en sera prévenu.": [
   "src/ui/eveningActions.ts"
@@ -17799,7 +17799,7 @@
   "src/party/createError.ts"
  ],
  "Un profil enfant ne peut pas recevoir d’invitation.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Un profil par personne : chacun sa liste, ses reprises et ses goûts.": [
   "src/ui/featureCatalog.ts"
@@ -17935,7 +17935,7 @@
   "src/ui/stats.ts"
  ],
  "Usage unique · révocable à tout moment": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Utilisateurs": [
   "src/ui/admin/sections.ts"
@@ -17979,7 +17979,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Utilisée": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Utilisée pour les prochains téléchargements.": [
   "src/ui/settings-downloads.ts"
@@ -18030,7 +18030,7 @@
   "src/ui/referral-join.ts"
  ],
  "Validité du lien": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "Validé": [
   "src/ui/invites.js"
@@ -18537,7 +18537,7 @@
   "src/player/race.ts"
  ],
  "acceptée le {usedAt}": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "actif il y a {lastPostAt}": [
   "src/ui/forum.js"
@@ -18896,7 +18896,7 @@
   "src/ui/auth-ui.ts"
  ],
  "expire dans {expiresAt}": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "expire dans {v} h": [
   "src/ui/invites.js"
@@ -18911,7 +18911,7 @@
   "src/ui/shareModel.ts"
  ],
  "expiré": [
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/invites.js",
   "src/ui/shareModel.ts"
  ],
@@ -19743,7 +19743,7 @@
   "src/ui/retro.js"
  ],
  "{h} h {m} min": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "{h} h {v} min": [
   "src/ui/foyer-join.ts"
@@ -19844,7 +19844,7 @@
   "src/party/lobbyModel.ts",
   "src/player/whoView.ts",
   "src/ui/foyer-join.ts",
-  "src/ui/household.js",
+  "src/ui/household.ts",
   "src/ui/libraryPage.ts",
   "src/ui/retro.js",
   "src/ui/socialFmt.ts"
@@ -19868,7 +19868,7 @@
   "src/ui/settings-media.js"
  ],
  "{name} choisit son identifiant et son mot de passe, puis se connecte directement sur ce profil.": [
-  "src/ui/household.js"
+  "src/ui/household.ts"
  ],
  "{name} est en direct": [
   "src/ui/channels/cards.ts",
