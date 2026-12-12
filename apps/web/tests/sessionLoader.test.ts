@@ -7,7 +7,7 @@ vi.mock('../src/ui/dom', () => ({ toast }));
 const SESSION = '../src/player/session';
 let loads = 0;
 let sessionFactory: () => unknown;
-const fake = () => ({ isPlayerOpen: vi.fn(() => true), closePlayer: vi.fn(), playBest: vi.fn(async () => 'best'), playSource: vi.fn(async () => 'src') });
+const fake = () => ({ isPlayerOpen: vi.fn(() => true), closePlayer: vi.fn(), playBest: vi.fn(async () => 'best'), playSource: vi.fn(async () => 'src'), prelaunch: vi.fn(async () => null) });
 
 beforeEach(() => {
   vi.resetModules();
@@ -21,6 +21,26 @@ afterEach(() => { vi.doUnmock(SESSION); });
 const load = () => import('../src/player/sessionLoader');
 
 describe('sessionLoader', () => {
+  it('prelaunch : charge le lecteur en avance et prépare la lecture, sans message en cas d’échec', async () => {
+    const mod = fake();
+    sessionFactory = () => mod;
+    const l = await load();
+    l.prelaunch({ key: 'movie:1' } as never);
+    await vi.waitFor(() => expect(mod.prelaunch).toHaveBeenCalledWith({ key: 'movie:1' }));
+    await l.playBest({} as never, null);
+    l.prelaunch({ key: 'movie:2' } as never); // module déjà là : appel direct
+    expect(mod.prelaunch).toHaveBeenCalledWith({ key: 'movie:2' });
+    expect(loads).toBe(1);
+  });
+
+  it('prelaunch : import refusé, silencieux', async () => {
+    sessionFactory = () => { throw new Error('réseau'); };
+    const l = await load();
+    l.prelaunch({ key: 'movie:1' } as never);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(toast).not.toHaveBeenCalled();
+  });
+
   it('un seul import du lecteur pour plusieurs lectures', async () => {
     const l = await load();
     await Promise.all([l.playBest({} as never, null), l.playSource({} as never, [], {} as never, null), l.playBest({} as never, null)]);

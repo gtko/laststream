@@ -1,8 +1,8 @@
 /* « Lecture » : branche les boutons de l'interface sur le sélecteur de sources (src/sources) et le lecteur (src/player). */
 import { getAutoplay } from '../data/prefs';
 import { canonAiredOn } from '../data/series';
-import { closePlayer, playBest } from '../player/sessionLoader';
-import { prefetchSources } from '../sources/load';
+import { closePlayer, playBest, prelaunch } from '../player/sessionLoader';
+import { setReadyKeyOf } from './prelaunchBadge';
 import { nextToWatch } from './fiche';
 import { hv } from './hover';
 import { state } from './state.js';
@@ -82,20 +82,38 @@ export function playDirect(request: Best[0], opener: Best[1], extra: Best[2] = {
 
 export const closeVideo = closePlayer;
 
-// Préchargement : seulement un focus maintenu 1 s sur « Lecture » (télécommande, clavier) lance la recherche de sources en
-// arrière-plan. Un survol souris ne lance ni /stream ni les sondes du débrideur : le clic reste le déclencheur normal.
-const PREFETCH_FOCUS_MS = 1000;
+// Lancement anticipé (player/prelaunch.ts) : sur une vraie intention, sources, choix et lien sont préparés avant le clic. Intention =
+// focus maintenu 1 s sur « Lecture » (télécommande, clavier) ou souris posée 0,8 s dessus. Un simple passage de la souris ne lance rien.
+export const PREFETCH_FOCUS_MS = 1000;
+export const PREFETCH_HOVER_MS = 800;
 let focusTimer: ReturnType<typeof setTimeout> | undefined;
-const playBtn = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>('[data-play]') : null);
+let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+const playBtn = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>('[data-play]:not([data-play-key])') : null);
+function prepare(b: HTMLElement) {
+  const r = requestFrom(b);
+  if (r && getAutoplay()) prelaunch({ ...r, model: state.model && state.model.key === r.key ? state.model : null });
+}
 function armPrefetch(e: FocusEvent) {
   const b = playBtn(e.target);
   if (!b) return;
   clearTimeout(focusTimer);
-  focusTimer = setTimeout(() => {
-    const r = requestFrom(b);
-    if (r && getAutoplay()) prefetchSources(r);
-  }, PREFETCH_FOCUS_MS);
+  focusTimer = setTimeout(() => prepare(b), PREFETCH_FOCUS_MS);
 }
 const disarmPrefetch = () => clearTimeout(focusTimer);
+function armHover(e: PointerEvent) {
+  if (e.pointerType !== 'mouse') return;
+  const b = playBtn(e.target);
+  if (!b) return;
+  clearTimeout(hoverTimer);
+  hoverTimer = setTimeout(() => prepare(b), PREFETCH_HOVER_MS);
+}
 document.addEventListener('focusin', armPrefetch);
 document.addEventListener('focusout', (e) => { if (playBtn(e.target)) disarmPrefetch(); });
+document.addEventListener('pointerover', armHover);
+document.addEventListener('pointerout', (e) => { if (playBtn(e.target) && !playBtn(e.relatedTarget)) clearTimeout(hoverTimer); });
+
+// Badge « Prêt » (ui/prelaunchBadge.ts) : clé de demande d'un bouton, même forme que requestKey (sources/load.ts).
+setReadyKeyOf((btn) => {
+  const r = requestFrom(btn);
+  return r ? [r.type, r.id, r.season ?? '', r.episode ?? ''].join(':') : null;
+});

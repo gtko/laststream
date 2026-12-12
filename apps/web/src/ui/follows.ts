@@ -76,5 +76,5 @@ registerCtxItems((t: CtxTarget) => {
   if (t.kind === 'fiche' && (!t.model || t.model.cinemaSince)) return [];
   const key = t.kind === 'person' ? 'person:' + t.id : t.kind === 'fiche' ? (t.model as { key: string }).key : t.key;
   const on = userStore.isFollowing(key);
-  return [{ id: 'follow', label: on ? tr('Ne plus suivre') : tr('Suivre'), icon: on ? ICON.bellOn : ICON.bell, run: () => toggleFollow(key, t.el) }];
+  return [{ id: 'follow', label: on ? tr('Ne plus suivre') : tr('Suivre'), icon: on ? ICON.bellOn : ICON.bell, on, run: () => toggleFollow(key, t.el) }];
 });

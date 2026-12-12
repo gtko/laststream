@@ -57,7 +57,10 @@ export const miniState = new MiniState({
 });
 
 /** Genres du titre pour les règles de langue : fiche complète (TMDB) et élément de catalogue d'où la lecture est lancée. */
-function titleKinds(p: PlayerSession): GenreKind[] {
+/** Titre vu par les réglages de langue : la session, ou une demande et sa fiche (lancement anticipé, prelaunch.ts). */
+export type TitleLike = Pick<PlayerSession, 'req' | 'model'>;
+
+function titleKinds(p: TitleLike): GenreKind[] {
   const m = p.model;
   const it = appState.byKey.get(p.req.key);
   const type = p.req.type;
@@ -72,7 +75,7 @@ function titleKinds(p: PlayerSession): GenreKind[] {
  * Réglages de langue d'un titre : « Toujours dans ma langue » (profil enfant par défaut), langue retenue pour la série,
  * règle du genre (animes, dessins animés, documentaires, séries), réglages généraux sinon.
  */
-export const langPrefsOf = (p: PlayerSession | null): EffectiveLangPrefs => resolveTitleLangPrefs(getLangPrefs(), p
+export const langPrefsOf = (p: TitleLike | null): EffectiveLangPrefs => resolveTitleLangPrefs(getLangPrefs(), p
   ? { kinds: titleKinds(p), kid: isKidProfile(), rememberedAudio: getMemory(p.req.key).audio }
   : { kinds: [], kid: isKidProfile() });
 export const activeLangPrefs = () => langPrefsOf(S.P);
@@ -85,7 +88,7 @@ export function audioPreference() {
 }
 
 /** Langue d'origine du titre (code à deux lettres), '' si inconnue. */
-export function originalLangOf(p: PlayerSession): string {
+export function originalLangOf(p: TitleLike): string {
   const origName = p.model && p.model.origLang ? String(p.model.origLang) : '';
   return origName ? langFromTitle(origName) || normalizeLang(origName) : '';
 }

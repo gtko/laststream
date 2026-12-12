@@ -80,12 +80,13 @@
 :root[data-device="tv"] .hid-t, :root[data-device="tv"] .hid-meta { position: relative; } /* au-dessus de l'ombre de l'affiche agrandie */
 :root[data-device="tv"] .hid-meta { font-size: 14px; }
 :root[data-device="tv"] .hid-check { opacity: 1; width: 32px; height: 32px; }
-:root[data-device="tv"] .hid-card:focus-visible .hid-media { transform: scale(1.06); box-shadow: 0 0 0 4px var(--text-hi), 0 18px 40px rgba(var(--shade-rgb), 0.55); }
+:root[data-device="tv"] .hid-card:focus-visible .hid-media { transform: scale(1.03); box-shadow: 0 0 0 4px var(--text-hi), 0 18px 40px rgba(var(--shade-rgb), 0.55); }
 :root[data-device="tv"] .hid-card[aria-pressed="true"]:focus-visible .hid-media { box-shadow: 0 0 0 4px var(--accent), 0 18px 40px rgba(var(--shade-rgb), 0.55); }
 :root[data-device="tv"] .hid-x { display: none; }
 :root[data-device="tv"] .hid-bar { position: static; transform: none; margin: 22px var(--gutter) 0; max-width: none; width: fit-content; border-radius: 18px; padding: 10px 12px 10px 20px; box-shadow: none; }
 :root[data-device="tv"] .hid-bar-n { font-size: 16px; font-weight: 600; color: var(--soft); }
 :root[data-device="tv"] .hid-sorts { margin-inline-start: 0; }
+:root[data-device="tv"] .hid-pills { gap: 14px; } /* pastilles agrandies au focus : elles ne touchent pas leurs voisines */
 :root[data-device="tv"] .hid-search { flex: 0 1 240px; }
 :root[data-device="tv"] .hid-tools { column-gap: 16px; } /* largeur fixe : type et tri restent sur la même ligne */
 

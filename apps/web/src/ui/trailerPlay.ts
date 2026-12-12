@@ -2,14 +2,14 @@
    bande-annonce »). Ni le héros de l'accueil ni la carte au survol n'utilisent ce module. */
 import { isKidProfile } from '../data/auth';
 import { getTrailerAutoplay } from '../data/prefs';
-import { prefetchSources, type SourceRequest } from '../sources/load';
-import { isPlayerOpen, playBest } from '../player/sessionLoader';
+import type { SourceRequest } from '../sources/load';
+import { isPlayerOpen, playBest, prelaunch } from '../player/sessionLoader';
 import { detailEl, modal } from './dom';
 import { watchPlayback } from './playback';
 import { postYT } from './preview';
 import { t } from '../i18n';
 
-/** Recherche silencieuse des sources, après l'ouverture de la fiche. */
+/** Préparation silencieuse de la lecture (sources, choix, lien), après l'ouverture de la fiche. */
 export const PREFETCH_MS = 10000;
 /** Compte à rebours affiché pendant les dernières secondes de la bande-annonce. */
 export const COUNTDOWN_S = 5;
@@ -71,7 +71,7 @@ export function createTrailerPlay({ request, opener, alive }: { request: SourceR
   const prefetch = () => {
     timer = undefined;
     if (cancelled || done || document.hidden || !canRun()) return;
-    prefetchSources(request); // recherche seule : aucun déblocage de lien avant le démarrage
+    prelaunch(request); // la lecture suivra la bande-annonce : sources, choix et lien préparés d'avance
   };
 
   const showCountdown = (left: number) => {

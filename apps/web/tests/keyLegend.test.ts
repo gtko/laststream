@@ -48,6 +48,11 @@ describe('légende en mode TV', () => {
     expect(labels(add('<button data-person="12">Acteur</button>'))[0]).toBe('OK Voir la fiche');
   });
 
+  it('vidéo YouTube de « Reprendre » : lire, OK maintenu pour la retirer', () => {
+    const slot = add<HTMLElement>('<div id="cont-slot"><div class="card cont-yt" role="button" tabindex="0" data-tile="yt:abc"><span class="cont-name">V</span></div></div>');
+    expect(labels(slot.firstElementChild)).toEqual(['OK Lire', 'OK maintenu Plus d’actions', '↩ Retour']);
+  });
+
   it('bouton ordinaire : valider ; curseur : régler ; menu ouvert : choisir, valider, fermer', () => {
     expect(labels(add('<button>Réglages</button>'))).toEqual(['OK Valider', '↩ Retour']);
     expect(labels(add('<div role="slider" tabindex="0"></div>'))[0]).toBe('◀+▶ Régler');
