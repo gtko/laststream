@@ -28,7 +28,7 @@ import { getLocale, t as tr, tn } from '../i18n';
 import { dialogClock, looksLikeQuote } from '@laststream/protocol/dialog';
 import { playAt } from '../data/watchWith';
 import { playBest } from '../player/sessionLoader';
-import { supports } from './registry.js';
+import { supports } from './registry';
 import { STUDIO_MIN_FILMS, findStudio, studioParams } from './searchStudio';
 import { colsSlotHTML, describeHtml, paintExplore } from './searchExplore';
 import { isTvSearch, tvInputAttrs, tvSearchHTML, wireTvSearch } from './searchTv';

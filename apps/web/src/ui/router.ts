@@ -4,7 +4,7 @@ import { listIdFrom, shareCodeFrom } from './shareModel';
 import { joinRouteOf } from '../party/join';
 import { canAdmin, hasCommunity, isForumVisitor, isKidProfile, kidSection } from '../data/auth';
 import { channelsOn } from '../data/flags';
-import { browseAllowed, showBrowse } from './registry.js';
+import { browseAllowed, showBrowse } from './registry';
 import { app, detailEl, toastError } from './dom';
 import { showFiche, teardownFiche } from './fiche';
 import { ensembleTabOf } from './ensembleTabs';
@@ -196,7 +196,7 @@ export function parseRoute() {
   // Forum : service en ligne seulement (serveur auto-hébergé : désactivé).
   // Visiteur du forum (sans compte ou sans abonnement) : lecture seule, avant la connexion.
   if (r && r.kind === 'forum' && !hasCommunity() && !isForumVisitor()) return null;
-  if (r && r.kind === 'browse' && !(r.id === 'ai' ? !isKidProfile() : browseAllowed(r.id))) return null;
+  if (r && r.kind === 'browse' && !(r.id === 'ai' ? !isKidProfile() : browseAllowed(r.id as string))) return null;
   // Pages d'addon (catalogue, fiche) : refusées sur le profil enfant, comme le navigateur.
   if (r && (r.kind === 'addonCatalog' || r.kind === 'addonFiche') && isKidProfile()) return null;
   return r;

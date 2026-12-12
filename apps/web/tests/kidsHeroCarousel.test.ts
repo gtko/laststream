@@ -10,7 +10,7 @@ vi.mock('../src/data/auth', () => ({ isServerMode: () => false, kidMaxAge: () =>
 vi.mock('../src/data/kid', () => ({ kidAllows: (cert: string, age: number) => Number(cert) <= age }));
 vi.mock('../src/data/prefs', () => ({ getRegion: () => ({ code: 'FR', where: 'en France' }) }));
 vi.mock('../src/data/rows', () => ({ makeCtx: () => ({}), rowById: (id: string) => ({ id, section: id }) }));
-vi.mock('../src/ui/registry.js', () => ({ resolveHomeRow: async (def: { id: string }) => rows[def.id] }));
+vi.mock('../src/ui/registry', () => ({ resolveHomeRow: async (def: { id: string }) => rows[def.id] }));
 vi.mock('../src/ui/home.js', () => ({ continueSection: () => '' }));
 vi.mock('../src/ui/catalog', () => ({ getDetail: async (it: { key: string }) => details[it.key], detailOf: (it: { key: string }) => ({ genres: [], ...details[it.key] }) }));
 

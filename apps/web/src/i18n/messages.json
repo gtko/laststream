@@ -2206,7 +2206,7 @@
  ],
  "Avec": [
   "src/ui/fiche.ts",
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Avec la meilleure source, sans passer par la liste.": [
   "src/ui/settingsPanels.ts"
@@ -2627,7 +2627,7 @@
  "Catalogue": [
   "src/data/adminModel.ts",
   "src/ui/addonCatalogPage.ts",
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Catalogue TMDB": [
   "src/data/adminModel.ts"
@@ -3137,7 +3137,7 @@
   "src/ui/scenePreview.ts"
  ],
  "Cette section n’est pas disponible.": [
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Cette section n’est pas encore disponible.": [
   "src/ui/admin/pilotage.ts"
@@ -11737,10 +11737,10 @@
   "src/ui/socialSidebar.js"
  ],
  "Parce que tu as aimé": [
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Parce que tu as regardé": [
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Parcourir": [
   "src/remote/phoneView.ts",
@@ -14054,7 +14054,7 @@
  "Rien à voir ici pour le moment.": [
   "src/ui/collections.ts",
   "src/ui/hubs.ts",
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Rien à voir ici pour l’instant.": [
   "src/ui/friendLibrary.ts"
@@ -17054,7 +17054,7 @@
   "src/ui/home.js",
   "src/ui/homeScenes.ts",
   "src/ui/library.ts",
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "Tout voir ({length})": [
   "src/ui/ensembleSide.ts"
@@ -19446,7 +19446,7 @@
   "src/ui/stats.ts"
  ],
  "ta personnalité suivie": [
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "terminé": [
   "src/ui/socialFmt.ts"
@@ -20289,7 +20289,7 @@
   "src/ui/forum.js",
   "src/ui/hubs.ts",
   "src/ui/publicTitle.ts",
-  "src/ui/registry.js"
+  "src/ui/registry.ts"
  ],
  "{title} · ouvrir": [
   "src/ui/socialConvDom.ts"
