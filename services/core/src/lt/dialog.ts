@@ -111,8 +111,9 @@ export interface Located {
 
 /** Deux moments à moins de cet écart (secondes) sont le même calage de la réplique dans deux fichiers. */
 const SAME_TIMING_SEC = 8;
-/** Fichiers lus par langue : plusieurs copies du film, pour retenir le calage le plus répandu. */
-const FILES_PER_LANG = 3;
+/** Fichiers lus par langue : plusieurs copies du film, pour retenir le calage le plus répandu (8 depuis le 2026-12-13 : un
+ * fichier mal calé ne l’emporte plus ; clé de cache passée en v5 pour recalculer les répliques déjà vues). */
+const FILES_PER_LANG = 8;
 
 /**
  * Moment retenu parmi les correspondances de plusieurs fichiers (chaque fichier suit le calage d'une copie du film, décalé
@@ -281,7 +282,7 @@ export async function quoteSearch(ctx: LtContext, config: Config, body: Record<s
   const candidates = candidatesOf(body);
   const trouble: Trouble = { failed: false };
   return ctx.state.cache.get(
-    `quote:${digest({ v: 4, q: norm, lang, c: candidates })}`,
+    `quote:${digest({ v: 5, q: norm, lang, c: candidates })}`,
     (r) => quoteTtl(r, trouble.failed),
     async () => {
       const wikiLangs = [...new Set([lang.slice(0, 2), 'en'])];

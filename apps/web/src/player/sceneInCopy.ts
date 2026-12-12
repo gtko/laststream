@@ -28,6 +28,8 @@ export interface CopySearch {
   imdb: string;
   scene: Pick<SceneLaunch, 'lines' | 'before' | 'after'>;
   signal: AbortSignal;
+  /** Moment estimé (sous-titres en ligne) : la réplique la plus proche de lui, à quelques minutes près. Absent : tout le film. */
+  near?: number | null;
 }
 
 /** Dépendances réseau (remplaçables dans les tests). */
@@ -56,7 +58,7 @@ async function readTrack(url: string, lang: string, signal: AbortSignal): Promis
   }
 }
 
-/** Moment de la réplique (secondes) dans la copie, ou null. */
+/** Moment de la réplique (secondes) dans la copie, ou null (près de `near` s'il est donné). */
 export async function sceneInCopy(c: CopySearch): Promise<number | null> {
   if (!/^tt\d+$/.test(c.imdb)) return null;
   const langs = copyLangs(getLocale());
@@ -64,5 +66,5 @@ export async function sceneInCopy(c: CopySearch): Promise<number | null> {
   if (c.signal.aborted) return null;
   const tracks = pickDialogTracks(list.map((t, i) => ({ ...t, id: String(i), origin: 'external' })), langs, [], MAX_TRACKS);
   const sources = await Promise.all(tracks.map((t) => readTrack(t.url as string, t.lang, c.signal)));
-  return refinedAt(sources.filter((s): s is DialogSource => s !== null), { ...c.scene, at: null });
+  return refinedAt(sources.filter((s): s is DialogSource => s !== null), { ...c.scene, at: c.near ?? null });
 }

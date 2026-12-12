@@ -26,9 +26,19 @@ export const previewDeps = {
   },
   link: async (view: SourceView, signal: AbortSignal): Promise<string> => (await import('../player/sessionPlay')).resolveMedia(view, signal).then((m) => m.url),
   // Moment introuvable en ligne : la réplique est cherchée dans les sous-titres calés sur la copie choisie.
-  locate: async (view: SourceView, url: string, find: SceneFind, signal: AbortSignal): Promise<number | null> =>
-    (await import('../player/sceneInCopy')).sceneInCopy({ view, url, imdb: find.imdb, scene: find, signal }),
+  // `near` : moment déjà connu (sous-titres en ligne), recalé sur cette copie (montage, 25 contre 24 images/s).
+  locate: async (q: LocateIn): Promise<number | null> =>
+    (await import('../player/sceneInCopy')).sceneInCopy({ view: q.view, url: q.url, imdb: q.find.imdb, scene: q.find, signal: q.signal, near: q.near ?? null }),
 };
+
+/** Recherche de la réplique dans une copie précise. */
+export interface LocateIn {
+  view: SourceView;
+  url: string;
+  find: SceneFind;
+  signal: AbortSignal;
+  near?: number | null;
+}
 
 /** Réplique à chercher dans la copie quand le moment de la scène est inconnu. */
 export interface SceneFind {
@@ -172,6 +182,8 @@ interface Run {
   o: PreviewOptions;
   signal: AbortSignal;
   tryCopy(url: string, w: Window): Promise<CopyResult>;
+  /** Nouvelle fenêtre de la scène pour la copie qui joue (recalage) : saut au nouveau début si la scène vient de démarrer. */
+  retime(w: Window): void;
   discard(): void;
   fail(msg: string): void;
 }
@@ -201,12 +213,30 @@ async function tryLastGood(r: Run): Promise<boolean> {
 /** Fenêtre de la scène dans cette copie : connue d'avance, ou réplique cherchée dans ses sous-titres. Null : introuvable. */
 async function windowIn(r: Run, view: SourceView, url: string): Promise<Window | null> {
   const { o } = r;
-  if (o.start !== null && o.stop !== null) return { start: o.start, stop: o.stop, at: o.start };
+  // `at` : moment de la réplique (début de scène + avance), point de départ du recalage sur la copie.
+  if (o.start !== null && o.stop !== null) return { start: o.start, stop: o.stop, at: o.start + (o.find?.before ?? 0) };
   if (!o.find) return null;
-  const at = await previewDeps.locate(view, url, o.find, r.signal).catch(() => null);
+  const at = await previewDeps.locate({ view, url, find: o.find, signal: r.signal }).catch(() => null);
   if (at === null || r.signal.aborted) return null;
   o.onLocated?.(at);
   return { start: Math.max(0, Math.round(at - o.find.before)), stop: Math.round(at + o.find.after), at };
+}
+
+/** Écart (secondes) à partir duquel la scène est recalée sur la copie qui joue. */
+const RECAL_MIN_SHIFT = 2;
+
+/**
+ * Moment connu d'avance (sous-titres en ligne, faits pour d'autres copies) : on cherche la réplique dans les sous-titres calés
+ * sur la copie qui joue (empreinte, nom du fichier) et on recale la scène si elle s'en écarte, comme le plein écran.
+ */
+async function recalibrate(r: Run, view: SourceView, url: string, w: Window): Promise<void> {
+  const { o } = r;
+  if (o.start === null || !o.find) return;
+  const at = await previewDeps.locate({ view, url, find: o.find, signal: r.signal, near: w.at }).catch(() => null);
+  if (at === null || r.signal.aborted || Math.abs(at - w.at) < RECAL_MIN_SHIFT) return;
+  const next = { start: Math.max(0, Math.round(at - o.find.before)), stop: Math.round(at + o.find.after), at };
+  if (lastGood && lastGood.url === url) lastGood = { ...lastGood, ...next };
+  r.retime(next);
 }
 
 /** Essaie les copies l'une après l'autre (lien, moment, lecture) ; la dernière raison d'échec, ou null si l'une joue. */
@@ -222,7 +252,11 @@ async function playFirstCopy(r: Run, views: readonly SourceView[]): Promise<Fail
     if (!w) { last = 'notfound'; continue; }
     const res = await r.tryCopy(url, w);
     if (r.signal.aborted) return null;
-    if (res === 'ok') { lastGood = { key: cacheKey(r.o), url, ...w }; return null; }
+    if (res === 'ok') {
+      lastGood = { key: cacheKey(r.o), url, ...w };
+      void recalibrate(r, view, url, w);
+      return null;
+    }
     last = res;
     r.discard();
   }
@@ -273,8 +307,8 @@ export function startScenePreview(host: HTMLElement, o: PreviewOptions): Preview
       if (!started) { started = true; o.onPlaying(); }
     }, { once: true });
     v.addEventListener('timeupdate', () => {
-      if (!ended && v.currentTime >= stop) { ended = true; v.pause(); o.onEnd(); }
-      if (!settled && v.currentTime >= start + SOUND_CHECK_AFTER_S) settle(!o.muted && hasDecodedAudio(v) === false ? 'silent' : 'ok');
+      if (!ended && v.currentTime >= cur.stop) { ended = true; v.pause(); o.onEnd(); }
+      if (!settled && v.currentTime >= cur.start + SOUND_CHECK_AFTER_S) settle(!o.muted && hasDecodedAudio(v) === false ? 'silent' : 'ok');
     });
     v.addEventListener('error', () => { if (settled) { if (!ended) fail(t('Cette copie ne se lit pas ici : lance la scène en plein écran.')); } else settle('error'); }, { once: true });
     host.prepend(v);
@@ -282,7 +316,15 @@ export function startScenePreview(host: HTMLElement, o: PreviewOptions): Preview
     v.play().catch(() => { v.muted = true; return v.play(); }).catch(() => undefined);
   });
 
-  void runPreview({ o, signal: ctl.signal, tryCopy, fail, discard: () => { if (video) { drop(video); video = null; } } });
+  /** Recalage : la scène vient de démarrer (moins de 15 s jouées) → saut au nouveau début ; sinon seule la fin bouge. */
+  const retime = (w: Window): void => {
+    const v = video;
+    const playedFor = v ? v.currentTime - cur.start : 0;
+    cur = { start: w.start, stop: w.stop };
+    if (v && !ended && playedFor < 15) v.currentTime = w.start;
+  };
+
+  void runPreview({ o, signal: ctl.signal, tryCopy, retime, fail, discard: () => { if (video) { drop(video); video = null; } } });
   return {
     stop() {
       ctl.abort();

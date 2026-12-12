@@ -158,7 +158,7 @@ describe('moment inconnu : réplique cherchée dans la copie', () => {
     previewDeps.load = async () => ({ imdb: 'tt0172495', views, pending: [] });
     previewDeps.readable = async (v) => v;
     previewDeps.link = async (v) => 'https://cdn.test/' + v.filename + '.mp4';
-    previewDeps.locate = async (v) => locate(v);
+    previewDeps.locate = async (q) => locate(q.view);
     const host = document.createElement('div');
     document.body.append(host);
     const ev = { playing: vi.fn(), end: vi.fn(), fail: vi.fn(), located: vi.fn() };
@@ -200,6 +200,61 @@ describe('moment inconnu : réplique cherchée dans la copie', () => {
     expect(second.host.querySelector('video')?.getAttribute('src')).toBe('https://cdn.test/a.mp4');
     expect(second.ev.located).toHaveBeenCalledWith(3000);
     expect(load).not.toHaveBeenCalled();
+  });
+});
+
+describe('moment connu : recalé sur la copie qui joue', () => {
+  const FIND = { imdb: 'tt0172495', lines: ['Are you not entertained?'], before: 25, after: 35 };
+  function play(located: number | null) {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    previewDeps.load = async () => ({ imdb: 'tt0172495', views: [view({ filename: 'a' })], pending: [] });
+    previewDeps.readable = async (v) => v;
+    previewDeps.lang = async () => 'fr';
+    previewDeps.link = async () => 'https://cdn.test/a.mp4';
+    const near = vi.fn();
+    previewDeps.locate = async (q) => { near(q.near); return located; };
+    const host = document.createElement('div');
+    document.body.append(host);
+    const end = vi.fn();
+    startScenePreview(host, { request: REQ, start: 975, stop: 1035, find: FIND, onPlaying: vi.fn(), onEnd: end, onFail: vi.fn() });
+    return { host, near, end };
+  }
+  const settle = async (v: HTMLVideoElement) => {
+    Object.defineProperty(v, 'webkitAudioDecodedByteCount', { value: 4096 });
+    v.dispatchEvent(new Event('loadedmetadata'));
+    v.dispatchEvent(new Event('playing'));
+    v.currentTime = 977;
+    v.dispatchEvent(new Event('timeupdate'));
+    await new Promise((r) => setTimeout(r, 0));
+  };
+
+  it('réplique 12 s plus loin dans cette copie : saut au nouveau début, nouvelle fin', async () => {
+    const { host, near, end } = play(1012);
+    await vi.waitFor(() => expect(host.querySelector('video')).not.toBeNull());
+    const v = host.querySelector('video') as HTMLVideoElement;
+    await settle(v);
+    await vi.waitFor(() => expect(near).toHaveBeenCalledWith(1000));
+    await vi.waitFor(() => expect(v.currentTime).toBe(987));
+    v.currentTime = 1040;
+    v.dispatchEvent(new Event('timeupdate'));
+    expect(end).not.toHaveBeenCalled();
+    v.currentTime = 1047;
+    v.dispatchEvent(new Event('timeupdate'));
+    expect(end).toHaveBeenCalled();
+  });
+
+  it('même moment ou rien de retrouvé : la scène ne bouge pas', async () => {
+    for (const located of [1001, null]) {
+      const { host, near } = play(located);
+      await vi.waitFor(() => expect(host.querySelector('video')).not.toBeNull());
+      const v = host.querySelector('video') as HTMLVideoElement;
+      await settle(v);
+      await vi.waitFor(() => expect(near).toHaveBeenCalled());
+      await new Promise((r) => setTimeout(r, 0));
+      expect(v.currentTime).toBe(977);
+      document.body.innerHTML = '';
+      resetPreviewCache();
+    }
   });
 });
 
