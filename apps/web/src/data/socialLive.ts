@@ -1,3 +1,4 @@
+import { dispatchOwnSync } from './ownSync';
 import type { FriendRequest, FriendView, MediaRef, Message, Note } from './socialV2Api';
 import type { ActivityItem, EveningEvent, PartyInviteSender, Poll, Reaction } from './socialV3Api';
 
@@ -257,6 +258,7 @@ export function createSocialLive(o: SocialLiveOptions): SocialLive {
     };
     s.onmessage = (ev) => {
       if (socket !== s) return;
+      if (dispatchOwnSync(ev.data)) return; // reprise synchronisée du profil lui-même (ownSync), pas un événement social
       const e = parseLiveEvent(ev.data);
       if (!e) return;
       if (e.t === 'pong') pongT = clear(pongT);

@@ -20,7 +20,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   // player.js d'abord : tv.js importe (par shows.js) player.js ; dans l'autre sens, playerEl n'est pas encore défini.
-  await import('../src/ui/player.js');
+  await import('../src/ui/player');
   tvMod = await import('../src/ui/tv');
 });
 

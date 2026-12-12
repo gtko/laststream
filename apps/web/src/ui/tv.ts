@@ -28,7 +28,7 @@ interface TvState {
   user: Json[]; epg: Map<string, Json[]>; epgReq: Set<string>; epgPending: Map<string, Promise<unknown>>; w0: number;
   cat: string; list: Json[]; shown: number; homeList: Json[]; favHome: Json[]; play: Json;
   hls: Json; hlsPromise: Json; bannerTimer: Json; stallTimer: Json; playToken: number; attempt: number; info: boolean; opener: Json; io: Json;
-  status: Json; statusTimer: Json; failed: Set<string>;
+  status: Json; statusTimer: Json; watchTimer?: Json; failed: Set<string>;
   byId: Map<string, Json>; pageList: Json[]; page: number; hasMore: boolean; fetching: boolean; total: number | null;
   facets: Json; catFacets: Json; filters: Json; qTimer: Json;
   boxOnly: Json[]; boxCats: string[];
@@ -51,11 +51,11 @@ export const TV_CATS = [N_('Toutes'), N_('Favoris'), N_('Info'), N_('Sport'), N_
 export const PX_MIN = 160 / 30; // 30 min = 160 px
 export const EPG_H = 6;
 export const EPG_CH_W = 220;
-export const playerEl = document.getElementById('player');
-export const videoEl = document.getElementById('player-video');
-export const bannerEl = document.getElementById('player-banner');
-export const perrEl = document.getElementById('player-error');
-export const statusEl = document.getElementById('player-status');
+export const playerEl = document.getElementById('player') as HTMLElement;
+export const videoEl = document.getElementById('player-video') as HTMLVideoElement;
+export const bannerEl = document.getElementById('player-banner') as HTMLElement;
+export const perrEl = document.getElementById('player-error') as HTMLElement;
+export const statusEl = document.getElementById('player-status') as HTMLElement;
 /** Favoris du profil actif ; sans liste propre au profil, ceux d'avant (stockage commun) servent de point de départ. */
 export const getFavs = () => {
   const key = favStorageKey(auth.profile && auth.profile.id);

@@ -46,8 +46,13 @@ interface SubFile {
   lang: string;
 }
 
-/** Liste des sous-titres d'un film (`tt…`) ou d'un épisode (`tt…:s:e`) ; vide en cas d'échec. */
-async function subtitleList(ctx: LtContext, type: 'movie' | 'series', id: string): Promise<SubFile[]> {
+/** Lecture des sous-titres qui a échoué (délai, erreur réseau, réponse refusée) : un « introuvable » n'est alors pas sûr. */
+interface Trouble {
+  failed: boolean;
+}
+
+/** Liste des sous-titres d'un film (`tt…`) ou d'un épisode (`tt…:s:e`) ; vide en cas d'échec (noté dans `trouble`). */
+async function subtitleList(ctx: LtContext, type: 'movie' | 'series', id: string, trouble: Trouble): Promise<SubFile[]> {
   try {
     const json = await getJson(ctx, `${OPENSUBTITLES}/subtitles/${type}/${encodeURIComponent(id)}.json`, {}, SUBTITLE_TIMEOUT_MS);
     const list = isRecord(json) && Array.isArray(json.subtitles) ? json.subtitles.filter(isRecord) : [];
@@ -62,6 +67,7 @@ async function subtitleList(ctx: LtContext, type: 'movie' | 'series', id: string
         }
       });
   } catch {
+    trouble.failed = true;
     return [];
   }
 }
@@ -84,15 +90,16 @@ async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/** Répliques d'un fichier de sous-titres (gzip accepté) ; vide en cas d'échec. */
-async function subtitleCues(ctx: LtContext, file: SubFile): Promise<Cue[]> {
+/** Répliques d'un fichier de sous-titres (gzip accepté) ; vide en cas d'échec (noté dans `trouble`). */
+async function subtitleCues(ctx: LtContext, file: SubFile, trouble: Trouble): Promise<Cue[]> {
   try {
     const res = await ltRequest(ctx, file.url, {}, SUBTITLE_TIMEOUT_MS, { maxBytes: SUBTITLE_MAX_BYTES });
-    if (!res.ok) return [];
+    if (!res.ok) { trouble.failed = true; return []; }
     let bytes = res.bytes;
     if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = await gunzip(bytes);
     return parseSubtitles(new TextDecoder('utf-8').decode(bytes), file.url);
   } catch {
+    trouble.failed = true;
     return [];
   }
 }
@@ -125,9 +132,18 @@ export function consensusHit(found: readonly Located[]): Located | null {
 }
 
 /** Correspondance d'une des `lines` dans les sous-titres de `id` (langues dans l'ordre de `langs`), calage le plus répandu. */
-async function locate(ctx: LtContext, type: 'movie' | 'series', id: string, lines: readonly string[], langs: readonly string[], maxFiles: number): Promise<Located | null> {
-  const files = pickSubFiles(await subtitleList(ctx, type, id), langs, maxFiles * FILES_PER_LANG, FILES_PER_LANG);
-  const all = await Promise.all(files.map(async (f) => ({ f, cues: await subtitleCues(ctx, f) })));
+interface LocateQuery {
+  type: 'movie' | 'series';
+  id: string;
+  lines: readonly string[];
+  langs: readonly string[];
+  maxFiles: number;
+}
+
+async function locate(ctx: LtContext, q: LocateQuery, trouble: Trouble): Promise<Located | null> {
+  const { type, id, lines, langs, maxFiles } = q;
+  const files = pickSubFiles(await subtitleList(ctx, type, id, trouble), langs, maxFiles * FILES_PER_LANG, FILES_PER_LANG);
+  const all = await Promise.all(files.map(async (f) => ({ f, cues: await subtitleCues(ctx, f, trouble) })));
   const found: Located[] = [];
   for (const { f, cues } of all) {
     let best: Located | null = null;
@@ -166,6 +182,11 @@ const QUOTE_MAX_CHARS = 200;
 const TTL_QUOTE = 30 * 24 * 3600e3;
 const TTL_QUOTE_UNPLACED = 24 * 3600e3;
 const TTL_QUOTE_EMPTY = 6 * 3600e3;
+/**
+ * Pas de moment alors que des sous-titres n'ont pas pu être lus (OpenSubtitles lent ou en panne) : réponse gardée 2 minutes
+ * seulement. Avant, une panne passagère donnait « Réplique introuvable » pendant 6 à 24 heures, même pour une réplique célèbre.
+ */
+export const TTL_QUOTE_RETRY = 2 * 60e3;
 const WIKIQUOTE_TIMEOUT_MS = 6000;
 /** Pages Wikiquote examinées par langue, titres essayés au plus, films vérifiés dans leurs sous-titres au plus. */
 const WIKIQUOTE_PAGES = 5;
@@ -235,6 +256,13 @@ export interface QuoteResult {
  * retrouvé. Un film n'est rendu que si ses sous-titres contiennent la réplique ; une série, si son titre est exactement celui d'une page Wikiquote qui la cite (sans épisode). Cache partagé par
  * phrase normalisée et langue : 30 jours (1 jour sans moment, 6 heures si vide).
  */
+/** Durée de cache d'une réponse : courte si le moment manque parce que des sous-titres n'ont pas pu être lus. */
+export function quoteTtl(r: QuoteResult, subtitlesFailed: boolean): number {
+  if (r.at !== undefined) return TTL_QUOTE;
+  if (subtitlesFailed) return TTL_QUOTE_RETRY;
+  return r.item === undefined ? TTL_QUOTE_EMPTY : TTL_QUOTE_UNPLACED;
+}
+
 /** Films proposés par l'application (ceux de sa recherche par description, déjà faite) : 4 au plus, id TMDB entiers. */
 function candidatesOf(body: Record<string, unknown>): number[] {
   const list = Array.isArray(body.candidates) ? body.candidates.filter(isRecord) : [];
@@ -251,9 +279,10 @@ export async function quoteSearch(ctx: LtContext, config: Config, body: Record<s
   const norm = normalizeDialog(quote);
   if (norm.split(' ').length < 2) return {};
   const candidates = candidatesOf(body);
+  const trouble: Trouble = { failed: false };
   return ctx.state.cache.get(
     `quote:${digest({ v: 4, q: norm, lang, c: candidates })}`,
-    (r) => (r.item === undefined ? TTL_QUOTE_EMPTY : r.at === undefined ? TTL_QUOTE_UNPLACED : TTL_QUOTE),
+    (r) => quoteTtl(r, trouble.failed),
     async () => {
       const wikiLangs = [...new Set([lang.slice(0, 2), 'en'])];
       const tried = new Set<number>();
@@ -265,7 +294,7 @@ export async function quoteSearch(ctx: LtContext, config: Config, body: Record<s
         verified += 1;
         const imdb = await imdbOf(ctx, token, 'movie', item.id);
         if (!imdb) return null;
-        const found = await locate(ctx, 'movie', imdb, [quote], wikiLangs, 2);
+        const found = await locate(ctx, { type: 'movie', id: imdb, lines: [quote], langs: wikiLangs, maxFiles: 2 }, trouble);
         return found ? { item, imdb, at: Math.round(found.hit.start * 10) / 10, line: found.hit.text.slice(0, 240) } : null;
       };
       // 1. Films proposés par la recherche par description de l'application (aucun appel au modèle ici).

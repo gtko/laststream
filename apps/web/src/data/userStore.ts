@@ -79,6 +79,10 @@ export interface UserStore {
   setProgress(entry: Omit<ProgressEntry, 'updatedAt'>): void;
   /** Charge la progression d'un titre depuis le serveur avant lecture (adaptateur serveur ; sans effet en local). */
   loadProgress?(key: string): Promise<void>;
+  /** Progression écrite sur un autre appareil du profil (trame temps réel) ; seul le mode serveur la reçoit. */
+  applyRemoteProgress?(item: import('./ownSync').OwnProgress): boolean;
+  /** Titre retiré de « Reprendre la lecture » sur un autre appareil du profil. */
+  hideRemoteContinue?(key: string): boolean;
   /** Titres entamés (2 % à 95 %), le plus récent d'abord, un par titre ; les titres retirés par l'utilisateur sont exclus. */
   continueWatching(limit?: number): ProgressEntry[];
   /** Enregistre l'affiche retrouvée d'un titre de la bibliothèque (chemin TMDB). */

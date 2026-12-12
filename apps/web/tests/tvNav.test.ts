@@ -392,6 +392,25 @@ describe('rangées et pages', () => {
     expect(document.activeElement).toBe(b.items[0]);
   });
 
+  it('début d’une rangée qui défile : gauche passe à ce qui est posé à côté (clavier de la recherche), sinon rien', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const key = at(document.body, 40, 150);
+    const el = document.createElement('div');
+    el.style.overflowX = 'auto';
+    el.getBoundingClientRect = () => DOMRect.fromRect({ x: 300, y: 120, width: 980, height: 240 });
+    Object.defineProperty(el, 'scrollWidth', { value: 2000 });
+    Object.defineProperty(el, 'clientWidth', { value: 980 });
+    document.body.append(el);
+    const first = at(el, 300, 120);
+    at(el, 500, 120);
+    first.focus();
+    expect(spatialMove('left')).toBe(true);
+    expect(document.activeElement).toBe(key);
+    key.remove();
+    first.focus();
+    expect(spatialMove('left')).toBe(false); // rien à côté : tvNav ouvre le menu
+  });
+
   it('entrée dans une bande de pastilles : la pastille choisie (saison affichée)', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     const top = at(document.body, 300, 0);
