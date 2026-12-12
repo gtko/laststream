@@ -6,7 +6,7 @@ import { HUBS, type HubId } from '../data/rows';
 import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
 import { brand } from './fragments';
-import { tabbar } from './home.js';
+import { tabbar } from './home';
 import { loadHubRows } from './registry';
 import { socialAvailable } from './socialButton';
 import { state } from './state.js';

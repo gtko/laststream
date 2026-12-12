@@ -53,7 +53,7 @@ function mockFetch(url: string): Response {
 }
 
 describe('Top 10 de l’accueil : listes servies par lastAddon', () => {
-  let home: Awaited<ReturnType<typeof import('../src/ui/home.js')['loadHome']>>;
+  let home: Awaited<ReturnType<typeof import('../src/ui/home')['loadHome']>>;
   let state: typeof import('../src/ui/state.js')['state'];
 
   beforeAll(async () => {
@@ -62,7 +62,7 @@ describe('Top 10 de l’accueil : listes servies par lastAddon', () => {
     document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
     localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: BASE, config: 'CFG_top10' }));
     vi.stubGlobal('fetch', vi.fn(async (url: string) => mockFetch(String(url))));
-    const { loadHome } = await import('../src/ui/home.js');
+    const { loadHome } = await import('../src/ui/home');
     state = (await import('../src/ui/state.js')).state;
     home = await loadHome();
   });

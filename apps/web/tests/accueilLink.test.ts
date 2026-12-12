@@ -39,7 +39,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
   ({ topBar } = await import('../src/ui/fragments'));
-  ({ tabbar } = await import('../src/ui/home.js'));
+  ({ tabbar } = await import('../src/ui/home'));
   // Enregistre le délégué de clics (events.js) : le lien Accueil passe par go().
   await import('../src/ui/events');
 });

@@ -1,7 +1,7 @@
 /* Mise en avant de l'accueil : carrousel des tendances de la semaine (fondu enchaîné, pastilles numérotées, flèches, clavier). */
 import { userStore } from '../data/userStore';
 import { keepVisible, onHomeChange } from '../data/homeFilters';
-import { playTitle } from './ctxmenu.js';
+import { playTitle } from './ctxmenu';
 import { getRegion } from '../data/prefs';
 import { detailOf, getDetail } from './catalog';
 import { IMG, REDUCE } from './constants';

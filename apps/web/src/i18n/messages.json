@@ -471,7 +471,7 @@
  "Accueil": [
   "src/remote/phoneView.ts",
   "src/ui/constants.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/kids.ts",
   "src/ui/parties.ts",
   "src/ui/settings-ui.ts",
@@ -557,7 +557,7 @@
   "src/ui/household.js"
  ],
  "Action impossible : {err}": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Action impossible pour le moment.": [
   "src/ui/admin-palette.ts",
@@ -591,7 +591,7 @@
   "src/ui/admin/system.ts"
  ],
  "Actions :": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Actions du groupe": [
   "src/ui/socialConvThread.js"
@@ -925,7 +925,7 @@
   "src/karaoke/wordPopover.ts"
  ],
  "Ajouter aux favoris": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Ajouter aux favoris :": [
   "src/ui/tv.js",
@@ -1240,7 +1240,7 @@
   "src/ui/admin/system.ts",
   "src/ui/auth-ui.js",
   "src/ui/avatar-studio.js",
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/downloadBtn.js",
   "src/ui/downloads.js",
   "src/ui/eveningForm.ts",
@@ -1489,7 +1489,7 @@
   "src/data/avatars.ts"
  ],
  "Astuce : clic droit, appui long ou « … » sur une affiche ouvre ce menu.": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Attendre les retardataires": [
   "src/ui/partylobby.js",
@@ -2266,7 +2266,7 @@
  "Bande-annonce": [
   "src/remote/phoneBrowse.ts",
   "src/remote/phoneView.ts",
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/fiche.ts",
   "src/ui/ficheModel.ts",
   "src/ui/fragments.ts",
@@ -3376,7 +3376,7 @@
   "src/player/whoView.ts"
  ],
  "Chargement du catalogue…": [
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/hubs.ts"
  ],
  "Chargement du lecteur…": [
@@ -4470,7 +4470,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Copie impossible : {url}": [
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/partypanel.js"
  ],
  "Copie impossible, sélectionne le tag à la main.": [
@@ -4488,7 +4488,7 @@
  ],
  "Copier le lien": [
   "src/player/externalScreen.ts",
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/household.js",
   "src/ui/invites.js",
   "src/ui/partypanel.js",
@@ -5365,7 +5365,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Données films et séries : TMDb. Ce produit utilise l’API TMDb mais n’est ni approuvé ni certifié par TMDb. Notes : MDBList. Recommandations : OpenRouter.": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "Dossier": [
   "src/ui/settings-media.js"
@@ -6152,7 +6152,7 @@
  "Ensemble": [
   "src/data/homeLayout.ts",
   "src/ui/ensemble.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRail.ts"
  ],
@@ -6718,7 +6718,7 @@
   "src/ui/addonRows.ts",
   "src/ui/continue.ts",
   "src/ui/hidden.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/hover.ts",
   "src/ui/parties.ts",
@@ -7635,7 +7635,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Impossible de charger le catalogue. Vérifie la connexion à lastAddon, puis réessaie.": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "Impossible de charger le second sous-titre": [
   "src/player/langPolicy.ts"
@@ -7674,7 +7674,7 @@
   "src/ui/settings.js"
  ],
  "Impossible de marquer la série : {err}": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Impossible de mettre cette vidéo de côté.": [
   "src/ui/channels/cards.ts"
@@ -7698,7 +7698,7 @@
   "src/player/clipView.ts"
  ],
  "Impossible de retirer ce titre": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Impossible de révoquer le lien pour le moment.": [
   "src/ui/shareModel.ts"
@@ -9087,7 +9087,7 @@
   "src/remote/phoneView.ts",
   "src/ui/addonFiche.ts",
   "src/ui/cinemaSources.ts",
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/fiche.ts",
   "src/ui/hero.ts",
   "src/ui/hover.ts",
@@ -9600,7 +9600,7 @@
   "src/player/externalScreen.ts",
   "src/ui/admin/account-drawer.ts",
   "src/ui/admin/invite-create.ts",
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/events.ts",
   "src/ui/invites.js",
   "src/ui/shareDialog.js"
@@ -9775,7 +9775,7 @@
  ],
  "Lire": [
   "src/ui/addonFiche.ts",
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/downloads.js",
   "src/ui/friendLibrary.ts",
   "src/ui/settings-appearance.ts",
@@ -10112,7 +10112,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Ma liste": [
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/libraryPage.ts",
   "src/ui/settings-appearance.ts",
   "src/ui/topnav.ts",
@@ -10171,7 +10171,7 @@
   "src/data/stats.ts"
  ],
  "Marquage de la série…": [
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/watched.ts"
  ],
  "Marque des films et des séries comme vus, ou termine-les : le temps regardé, les genres et les acteurs préférés apparaîtront ici, même hors de « Ma bibliothèque ».": [
@@ -10179,7 +10179,7 @@
  ],
  "Marquer comme non vu": [
   "src/player/panels.ts",
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Marquer comme non vu :": [
   "src/ui/ficheSections.ts"
@@ -10194,7 +10194,7 @@
   "src/player/externalScreen.ts",
   "src/player/panels.ts",
   "src/ui/channels/seenMarks.ts",
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Marquer comme vu :": [
   "src/ui/ficheSections.ts"
@@ -10215,10 +10215,10 @@
   "src/ui/watched.ts"
  ],
  "Marquer la série comme non vue": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Marquer la série comme vue": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Marquer sur la barre": [
   "src/player/panels.ts"
@@ -11048,7 +11048,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Navigation principale": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "Ne pas déranger": [
   "src/ui/socialFmt.ts",
@@ -11065,10 +11065,10 @@
  ],
  "Ne plus proposer": [
   "src/data/recoAdmin.ts",
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Ne plus proposer sur l’accueil": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Ne plus suivre": [
   "src/ui/channels/page.ts",
@@ -11612,7 +11612,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Ouvre le guide TV pour gérer tes favoris": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Ouvre ta rétrospective depuis Statistiques.": [
   "src/ui/featureCatalog.ts"
@@ -11808,7 +11808,7 @@
  "Partager": [
   "src/player/clipView.ts",
   "src/player/ui.ts",
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/fragments.ts",
   "src/ui/shareDialog.js"
  ],
@@ -11858,7 +11858,7 @@
   "src/player/langPolicy.ts"
  ],
  "Pas de bande-annonce pour ce titre": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Pas de casting connu pour ce titre.": [
   "src/player/whoView.ts"
@@ -12386,7 +12386,7 @@
  ],
  "Plus d’infos": [
   "src/player/ui.ts",
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/fragments.ts",
   "src/ui/hover.ts",
   "src/ui/scenes.ts",
@@ -12490,7 +12490,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "Pour bien commencer": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "Pour changer la durée, désactive puis réactive le mode.": [
   "src/player/cinemaView.ts"
@@ -12579,7 +12579,7 @@
  ],
  "Principale": [
   "src/ui/ensemble.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/hubs.ts",
   "src/ui/kids.ts",
   "src/ui/search.js"
@@ -12767,13 +12767,13 @@
   "src/ui/forum.js"
  ],
  "Proposer une watch party": [
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/forum.js",
   "src/ui/partyCreate.ts",
   "src/ui/socialConvThread.js"
  ],
  "Proposer à nouveau sur l’accueil": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Proposition n° {n}": [
   "src/ui/pickTonight.ts"
@@ -13312,7 +13312,7 @@
   "src/ui/addonCatalogPage.ts",
   "src/ui/admin/users.ts",
   "src/ui/constants.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/searchSelect.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRail.ts"
@@ -13420,7 +13420,7 @@
  ],
  "Recommandé pour toi par l’IA": [
   "src/data/homeLayout.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/recs-ui.ts"
  ],
  "Recommandé pour toi · Laststream": [
@@ -13439,7 +13439,7 @@
   "src/player/ui.ts"
  ],
  "Recommencer depuis le début": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Reconnaissance des films et séries… {done}/{total}": [
   "src/ui/settings-media.js"
@@ -13502,7 +13502,7 @@
  ],
  "Regarder": [
   "src/ui/channels/homeRows.ts",
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/settings-appearance.ts",
   "src/ui/shows.js",
   "src/ui/tv.js",
@@ -13516,7 +13516,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Regarder avec…": [
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/watchWith.ts"
  ],
  "Regarder en direct": [
@@ -13678,7 +13678,7 @@
   "src/ui/shows.js"
  ],
  "Reprendre": [
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/downloads.js",
   "src/ui/hero.ts",
   "src/ui/migration.js",
@@ -13695,7 +13695,7 @@
  ],
  "Reprendre la lecture": [
   "src/data/homeLayout.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/syncTrakt.ts"
  ],
  "Reprendre le défilement": [
@@ -13814,7 +13814,7 @@
   "src/ui/library.ts"
  ],
  "Retirer de « Reprendre la lecture »": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Retirer de « À regarder plus tard »": [
   "src/ui/channels/cards.ts",
@@ -13825,7 +13825,7 @@
   "src/ui/socialCard.ts"
  ],
  "Retirer des favoris": [
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/socialCard.ts"
  ],
  "Retirer des favoris :": [
@@ -13887,7 +13887,7 @@
   "src/ui/library.ts"
  ],
  "Retiré de « Reprendre la lecture »": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Retiré de « À regarder plus tard »": [
   "src/ui/library.ts"
@@ -14217,7 +14217,7 @@
   "src/ui/hidden.ts"
  ],
  "Réafficher sur l’accueil": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Réafficher « {t} »": [
   "src/ui/hidden.ts"
@@ -14343,7 +14343,7 @@
   "src/ui/foyer-join.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/friendNotes.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/household.js",
   "src/ui/infinite.ts",
   "src/ui/invites.js",
@@ -14388,7 +14388,7 @@
  "Réglages": [
   "src/player/panels.ts",
   "src/ui/admin/system.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/settings-ui.ts",
   "src/ui/settings.js",
   "src/ui/topnav.ts",
@@ -14649,7 +14649,7 @@
   "src/ui/scenes.ts"
  ],
  "Révéler": [
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/ficheSections.ts"
  ],
  "Révéler le résumé de {code}": [
@@ -16061,7 +16061,7 @@
   "src/remote/phoneBrowse.ts",
   "src/ui/addonRows.ts",
   "src/ui/hidden.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/hover.ts",
   "src/ui/parties.ts",
@@ -16095,7 +16095,7 @@
   "src/ui/stats.ts"
  ],
  "Série marquée comme non vue…": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Séries": [
   "src/data/calendar.ts",
@@ -16903,7 +16903,7 @@
  ],
  "Top 10 aujourd’hui": [
   "src/data/homeLayout.ts",
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "Top 10 cette semaine, numéro {rank}": [
   "src/ui/tiles.ts"
@@ -17080,7 +17080,7 @@
   "src/ui/channels/streaming.ts",
   "src/ui/channels/upcoming.ts",
   "src/ui/collections.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/homeScenes.ts",
   "src/ui/library.ts",
   "src/ui/registry.ts"
@@ -17611,7 +17611,7 @@
  ],
  "Télécharger": [
   "src/downloads/viewModel.ts",
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/deviceSave.ts",
   "src/ui/downloadBtn.js",
   "src/ui/migration.js"
@@ -17656,7 +17656,7 @@
   "src/player/session.ts"
  ],
  "Téléchargés": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "Télécommande": [
   "src/remote/phone.ts",
@@ -18198,7 +18198,7 @@
   "src/ui/calendarPage.ts"
  ],
  "Voir la fiche": [
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/pickSwipe.js",
   "src/ui/settings-appearance.ts",
   "src/ui/shows.js"
@@ -18224,7 +18224,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Voir les sources": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Voir les {length}": [
   "src/ui/collections.ts"
@@ -18328,7 +18328,7 @@
   "src/ui/watched.ts"
  ],
  "Vu jusqu’ici": [
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/ficheSections.ts"
  ],
  "Vues rapides": [
@@ -18407,7 +18407,7 @@
   "src/ui/socialConvModel.ts"
  ],
  "Watch party indisponible pour ce titre": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "Watch party indisponible pour cette lecture": [
   "src/player/sessionUi.ts"
@@ -18656,7 +18656,7 @@
   "src/data/collections/catalog.ts"
  ],
  "catalogue indisponible": [
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/kids.ts"
  ],
  "catalogues ajoutés": [
@@ -18703,7 +18703,7 @@
   "src/ui/admin/services.ts"
  ],
  "code du profil requis": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "confiance pleine à 30": [
   "src/ui/admin/reco.ts"
@@ -18867,7 +18867,7 @@
  ],
  "erreur inconnue": [
   "src/data/migration/stremio.ts",
-  "src/ui/ctxmenu.js",
+  "src/ui/ctxmenu.ts",
   "src/ui/migration.js"
  ],
  "esprit soufflé": [
@@ -19063,13 +19063,13 @@
   "src/player/externalScreen.ts"
  ],
  "lastAddon a répondu HTTP {status}": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "lastAddon a répondu HTTP {status}.": [
   "src/data/transport.ts"
  ],
  "lastAddon est injoignable (réseau)": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "lastAddon est injoignable : la bibliothèque et la progression restent dans ce navigateur.": [
   "src/ui/settings.js"
@@ -19086,13 +19086,13 @@
   "src/ui/foyer-join.ts"
  ],
  "lastAddon n’est pas configuré": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "lastAddon n’est pas configuré.": [
   "src/data/config.ts"
  ],
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "le Chromecast": [
   "src/player/castLogic.ts",
@@ -19142,7 +19142,7 @@
   "src/ui/partylobby.js"
  ],
  "liste vide": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "l’addon": [
   "src/ui/addonConfig.ts"
@@ -19349,7 +19349,7 @@
   "src/ui/settingsPreview.ts"
  ],
  "réponse lastAddon illisible": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "réponses 5xx": [
   "src/ui/admin/pilotage.ts"
@@ -19392,13 +19392,13 @@
   "src/ui/retro.js"
  ],
  "serveur : {code} (HTTP {status})": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "serveur injoignable": [
   "src/ui/settings.js"
  ],
  "serveur injoignable (réseau)": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "service en ligne": [
   "src/data/feedbackSend.ts"
@@ -19407,7 +19407,7 @@
   "src/ui/services.ts"
  ],
  "session expirée, reconnecte-toi": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "signalé par {v} ·": [
   "src/ui/admin/community.ts"
@@ -19523,7 +19523,7 @@
   "src/downloads/state.ts"
  ],
  "trop de requêtes, réessaie dans un instant": [
-  "src/ui/ctxmenu.js"
+  "src/ui/ctxmenu.ts"
  ],
  "trop lente à démarrer": [
   "src/player/sessionFailover.ts"

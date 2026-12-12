@@ -50,7 +50,7 @@ import { resetToken, runResetFlow } from './ui/reset-ui';
 import { ensureServerSetup } from './ui/server-setup';
 import { app as appNode, detailEl as detailNode, toast } from './ui/dom';
 import { state } from './ui/state.js';
-import { load } from './ui/home.js';
+import { load } from './ui/home';
 import { parseRoute, showView } from './ui/router';
 import { startDlBadgeWatch } from './ui/dlBadgeWatch';
 import { startAndroidBack } from './ui/androidBack';
@@ -66,7 +66,7 @@ import './ui/focusRing';
 // Mouvement (onde au clic, apparitions, transitions) : chargé à part, sans attendre, hors du budget du démarrage.
 void import('./ui/motion').catch(() => undefined);
 import './ui/rows';
-import './ui/ctxmenu.js';
+import './ui/ctxmenu';
 import './ui/hover';
 import './ui/follows';
 import './ui/rate';

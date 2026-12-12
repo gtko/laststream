@@ -38,7 +38,7 @@ beforeAll(async () => {
   ({ railSlotHTML, mountRail } = await import('../src/ui/friendRailSlot'));
   ({ railHTML } = await import('../src/ui/friendRail'));
   ({ heroSocialHTML, heroEveningHTML, watchHeroSocial, paintHeroSocial } = await import('../src/ui/heroSocial'));
-  ({ viewA } = await import('../src/ui/home.js'));
+  ({ viewA } = await import('../src/ui/home'));
 });
 
 type Prof = { id: string; name: string; avatarColor: string; isKid: boolean; kidMaxAge: number | null; hasPin: boolean; allowedCatalogs: never[]; createdAt: string };

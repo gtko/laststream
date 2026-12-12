@@ -98,7 +98,7 @@ function mockFetch(url: string, init?: RequestInit): Response {
   return json({ error: 'not_found' }, 404);
 }
 
-let ctx: typeof import('../src/ui/ctxmenu.js');
+let ctx: typeof import('../src/ui/ctxmenu');
 let catalog: typeof import('../src/ui/catalog');
 let tiles: typeof import('../src/ui/tiles');
 let homeFilters: typeof import('../src/data/homeFilters');
@@ -112,7 +112,7 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => mockFetch(String(url), init)));
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
-  ctx = await import('../src/ui/ctxmenu.js');
+  ctx = await import('../src/ui/ctxmenu');
   catalog = await import('../src/ui/catalog');
   tiles = await import('../src/ui/tiles');
   homeFilters = await import('../src/data/homeFilters');
