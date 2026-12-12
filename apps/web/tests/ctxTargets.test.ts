@@ -200,3 +200,48 @@ describe('entrées « Partager » et « Proposer une watch party »', () => {
     expect(document.querySelector('.pld-name')?.textContent).toBe('Autre titre');
   });
 });
+
+describe('cibles et entrées complémentaires', () => {
+  it('épisode de la fiche ouverte : saison et épisode lus sur la carte', () => {
+    onFiche(MODEL);
+    const ep = mount('<div class="ep" data-ep="2:5"><button type="button">Épisode</button></div>');
+    const t = ctx.ctxTarget(ep.querySelector('button'));
+    expect(t).toMatchObject({ kind: 'episode', season: 2, episode: 5 });
+  });
+
+  it('personne : « Voir la fiche » ; chaîne sans guide ouvert : favori expliqué', () => {
+    const el = mount('<a href="#/person/5" data-person="5">Agnès</a>');
+    expect(ctx.ctxItems({ kind: 'person', id: '5', el }).map((x) => x.id)).toContain('person');
+    const ch = mount('<button type="button" data-tvplay="c1">Chaîne</button>');
+    const fav = ctx.ctxItems({ kind: 'channel', id: 'c1', el: ch }).find((x) => x.id === 'fav')!;
+    fav.run();
+    expect(document.getElementById('toast')!.textContent).toContain('guide TV');
+  });
+
+  it('« Lecture » d’un film du catalogue ouvre le choix des sources', async () => {
+    stateMod.state.byKey.set('movie:604', { key: 'movie:604', type: 'movie', id: 604, name: 'Matrix Reloaded', posterPath: null });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })));
+    try {
+      await ctx.playTitle('movie:604', null, false);
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Matrix Reloaded'));
+    } finally {
+      vi.unstubAllGlobals();
+      stateMod.state.byKey.delete('movie:604');
+    }
+  });
+
+  it('un déplacement de souris n’annule pas l’appui long tactile', () => {
+    const tile = mount('<div data-tile="movie:603"><img alt=""></div>');
+    stateMod.state.byKey.set('movie:603', { key: 'movie:603', type: 'movie', id: 603, name: 'Matrix', posterPath: null });
+    vi.useFakeTimers();
+    try {
+      tile.dispatchEvent(Object.assign(new Event('pointerdown', { bubbles: true }), { pointerType: 'touch', clientX: 10, clientY: 10 }));
+      document.dispatchEvent(Object.assign(new Event('pointermove'), { pointerType: 'mouse' }));
+      vi.advanceTimersByTime(1000);
+      expect(document.querySelector('.ctxmenu')).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+      stateMod.state.byKey.delete('movie:603');
+    }
+  });
+});
