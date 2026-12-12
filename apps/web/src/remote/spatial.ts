@@ -52,8 +52,14 @@ export function pickNext(from: Box, candidates: readonly Box[], dir: Dir): numbe
   });
   if (!scored.length) return -1;
   const first = scored.reduce((a, c) => (c.along < a.along ? c : a));
-  const slack = lineSlack((candidates[first.i] as Box).height);
-  const pool = vertical ? scored.filter((c) => c.along <= first.along + slack) : scored;
+  const near = candidates[first.i] as Box;
+  const slack = lineSlack(near.height);
+  // Même ligne que le plus proche : à moins de `slack`, ou à cheval sur sa hauteur (tuile haute à côté de tuiles basses).
+  const sameLine = (c: { i: number; along: number }) => {
+    const b = candidates[c.i] as Box;
+    return c.along <= first.along + slack || (b.top < near.top + near.height && b.top + b.height > near.top);
+  };
+  const pool = vertical ? scored.filter(sameLine) : scored;
   let best = pool[0]!;
   for (const c of pool) {
     const score = vertical ? c.across * 4 + c.along : c.along + 2 * c.across;
@@ -64,16 +70,17 @@ export function pickNext(from: Box, candidates: readonly Box[], dir: Dir): numbe
 }
 
 /**
- * Entrée dans une rangée jamais visitée (façon Netflix) : la première affiche entièrement à l'écran, à gauche — pas celle
- * qui se trouve sous le bouton d'où l'on vient (bas depuis « ••• » tombait au milieu du casting). Index, -1 si vide.
+ * Entrée dans une rangée par Haut / Bas : l'élément entièrement à l'écran le plus proche de la colonne d'où l'on vient
+ * (`cx`, centre horizontal), à égalité le plus à gauche — jamais de dérive de côté (gregoire, 2026-12-12 : « haut / bas
+ * me déplace parfois sur la droite »). Rien d'entier à l'écran : le plus proche quand même. Index, -1 si vide.
  */
-export function pickEntry(items: readonly Box[], view: { left: number; right: number }): number {
+export function pickEntry(items: readonly Box[], view: { left: number; right: number }, cx: number): number {
   let best = -1;
   let bestScore = Infinity;
   items.forEach((b, i) => {
     const inView = b.left >= view.left - 2 && b.left + b.width <= view.right + 2;
-    const score = b.left + (inView ? 0 : 1e6);
-    if (score < bestScore) { bestScore = score; best = i; }
+    const score = Math.abs(b.left + b.width / 2 - cx) + (inView ? 0 : 1e6);
+    if (score < bestScore - 0.5) { bestScore = score; best = i; }
   });
   return best;
 }
@@ -174,16 +181,11 @@ function rowOf(el: Element): HTMLElement | null {
   return null;
 }
 
-/** Dernier élément choisi dans chaque rangée (retrouvé en y revenant par haut / bas). */
-const lastInRow = new WeakMap<HTMLElement, HTMLElement>();
-
 /** Place du dernier élément choisi (coordonnées de la page) et page où il l'a été. */
 let last: { box: Box; page: string } | null = null;
 
-/** Retient `el` comme dernier choix de sa rangée, et sa place sur la page. */
+/** Retient la place sur la page de `el`, dernier élément choisi (retrouvé si le focus se perd au rendu suivant). */
 export function rememberInRow(el: Element): void {
-  const row = el instanceof HTMLElement ? rowOf(el) : null;
-  if (row) lastInRow.set(row, el as HTMLElement);
   // Titre de page focalisé par la vue (tabindex=-1) : pas une place à retrouver, sinon le focus perdu au rendu suivant
   // repartait sur l'élément voisin du titre (1re catégorie des Réglages) au lieu de l'entrée en cours.
   last = el instanceof HTMLElement && el.tabIndex < 0 ? null : { box: boxOf(el), page: location.hash };
@@ -218,15 +220,16 @@ const SELECTED = '.pill[aria-pressed="true"], [role="tab"][aria-selected="true"]
 
 const visibleIn = (el: Element, r: DOMRect): boolean => { const b = el.getBoundingClientRect(); return b.left >= r.left - 2 && b.right <= r.right + 2; };
 
-function entryOf(row: HTMLElement, items: HTMLElement[]): HTMLElement | undefined {
-  const last = lastInRow.get(row);
-  if (last && last.isConnected && items.includes(last)) return last;
+function entryOf(row: HTMLElement, items: HTMLElement[], from: Box, target: HTMLElement): HTMLElement | undefined {
   const r = row.getBoundingClientRect();
   // Choix en cours de la rangée (saison affichée, filtre actif) s'il est à l'écran.
   const chosen = items.find((el) => el.matches(SELECTED) && visibleIn(el, r));
   if (chosen) return chosen;
-  const i = pickEntry(items.map((el) => el.getBoundingClientRect()), { left: r.left, right: r.right });
-  return items[i];
+  // Rangée de plusieurs lignes (grille du guide TV) : seulement la ligne d'arrivée.
+  const t = target.getBoundingClientRect();
+  const line = items.filter((el) => { const b = el.getBoundingClientRect(); return b.top < t.bottom && b.bottom > t.top; });
+  const i = pickEntry(line.map((el) => el.getBoundingClientRect()), { left: r.left, right: r.right }, from.left + from.width / 2);
+  return line[i];
 }
 
 /** Choix exclusif (segments des Réglages, onglets) : en y arrivant d'en haut ou d'en bas, le choix en cours. */
@@ -265,7 +268,7 @@ function nextFrom(cur: HTMLElement, all: HTMLElement[], dir: Dir): HTMLElement |
   const chosen = chosenIn(target, cur, others);
   if (chosen) return chosen;
   const into = rowOf(target);
-  return into && into !== row ? entryOf(into, others.filter((el) => into.contains(el))) ?? target : target;
+  return into && into !== row ? entryOf(into, others.filter((el) => into.contains(el)), from, target) ?? target : target;
 }
 
 /** Rien de choisi : le bouton principal visible, sinon le premier élément visible en haut à gauche, hors barre du haut. */
