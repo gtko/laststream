@@ -38,7 +38,7 @@ vi.mock('../src/remote/glide', () => ({ glideTo: (_el: Element, _a: string, v: n
 
 import { state } from '../src/ui/state.js';
 import {
-  MIN_STAGE, PEEK_OPEN_MS, PEEK_SWAP_MS, PEEK_TRAILER_MS, bottomScroll, closePeek, onPeekFocus, onPeekKey, peekHTML, pk,
+  MIN_STAGE, PEEK_OPEN_MS, PEEK_SWAP_MS, PEEK_TRAILER_MS, bottomScroll, closePeek, onPeekFocus, onPeekKey, peekHTML, pk, bgImages, hdUrl, onHdLoad,
   mouseStage, peekActions, peekSound, togglePeekSound, rowLabel, showPeek, stageHeight, startDeskPeek, startTvPeek,
 } from '../src/ui/tvPeek';
 
@@ -408,5 +408,27 @@ describe('grilles (Ma liste, collections…)', () => {
     focus(c); // ligne du dessous : il s'efface
     expect(pk.el).toBeNull();
     expect(g.classList.contains('tp-row')).toBe(false);
+  });
+
+  it('fond net : grande image TMDB par-dessus la petite, révélée une fois chargée et gardée au titre voisin', async () => {
+    const small = 'https://image.tmdb.org/t/p/w780/b1.jpg';
+    expect(hdUrl(small)).toMatch(/\/t\/p\/(w1280|original)\/b1\.jpg$/);
+    expect(bgImages('')).toBe('');
+    expect(bgImages('/local.jpg')).not.toContain('tp-hd'); // pas une image TMDB : une seule
+    state.byKey.set('movie:1', { ...state.byKey.get('movie:1'), backdrop: small });
+    const { a, b } = page();
+    focus(a);
+    vi.advanceTimersByTime(PEEK_OPEN_MS);
+    await vi.advanceTimersByTimeAsync(0);
+    const el = pk.el as HTMLElement;
+    const hd = el.querySelector('.tp-bg img.tp-hd') as HTMLImageElement;
+    expect(hd.getAttribute('src')).toBe(hdUrl(small));
+    expect(hd.classList.contains('is-ready')).toBe(false);
+    hd.dispatchEvent(new Event('load'));
+    expect(hd.classList.contains('is-ready')).toBe(true);
+    onHdLoad(new Event('load')); // cible sans image : ignoré
+    focus(b);
+    vi.advanceTimersByTime(PEEK_SWAP_MS);
+    expect(el.querySelector('.tp-old')).toBe(hd); // la grande image reste dessous pendant le fondu
   });
 });
