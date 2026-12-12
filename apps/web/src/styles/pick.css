@@ -3,19 +3,8 @@
 /* ---------- Réglages ---------- */
 .pk-page { padding-bottom: 64px; }
 .pk-page #pk-form, .pk-page #pk-live { padding: 0 var(--gutter); }
-.pk-lead { margin-top: 10px; color: var(--muted); font-size: 17px; max-width: 60ch; }
 .pk-sec { margin-top: 30px; }
 .pk-h { font-family: var(--ff-title); font-size: 18px; font-weight: 700; margin: 0 0 12px; }
-.pk-moods { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-.pk-mood {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
-  min-height: 72px; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line-2);
-  transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
-}
-.pk-mood:hover { border-color: var(--muted); transform: translateY(-1px); }
-.pk-mood[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
-.pk-mood-l { font-weight: 800; font-size: 16px; }
-.pk-mood-h { color: var(--dim); font-size: 13px; line-height: 1.35; }
 .pk-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
 .pk-mode {
   display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; padding: 20px; border-radius: 16px;
@@ -148,8 +137,6 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
 @media (max-width: 640px) {
   .pk-sw, .pk-duel-page { padding: 84px 16px 48px; }
   .pk-sw-title { font-size: 22px; }
-  .pk-moods { grid-template-columns: 1fr 1fr; }
-  .pk-mood { min-height: 64px; padding: 12px; }
   /* La carte prend la hauteur de l'écran : image en haut, texte dessous. */
   .pk-info { position: static; padding: 16px 18px 18px; background: none; }
   .pk-card-o { -webkit-line-clamp: 4; }
@@ -163,30 +150,63 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pk-card, .pk-duel-card, .pk-mood, .pk-mode { transition: none; }
+  .pk-card, .pk-duel-card, .pk-mode, .pk-tn-alt { transition: none; }
   .pk-live-dot, .pk-card-sk, .pk-match-in { animation: none; }
 }
 
-/* ---------- « Ce soir ? » : titre proposé ---------- */
-.pk-page #pk-tn, .pk-page #pk-modes { padding: 0 var(--gutter); }
-.pk-note { margin: 14px 0 0; color: var(--muted); font-size: 15px; }
-.pk-note:empty { display: none; }
-.pk-tn-host { margin-top: 24px; }
-/* Image en 16:9 (jamais étirée ni coupée en bandeau), texte et boutons à côté ; carte bornée sur les très grands écrans. */
-.pk-tn {
-  display: grid; grid-template-columns: minmax(0, 58%) minmax(0, 1fr); max-width: 1280px; border-radius: 20px; overflow: hidden;
-  background: var(--surface); border: 1px solid var(--line-2);
+/* ---------- « Ce soir ? » : le titre proposé en affiche plein écran, réglages en pastilles dessous ---------- */
+.pk-page #pk-modes { padding: 0 var(--gutter); }
+.pk-tn-host { position: relative; }
+.pk-tn { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 40px; min-height: clamp(520px, 72vh, 720px); padding: 110px var(--gutter) 36px; box-sizing: border-box; overflow: hidden; background: var(--surface); }
+.pk-tn-media { position: absolute; inset: 0; display: block; }
+.pk-tn-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; animation: pk-in 0.5s ease both; }
+.pk-tn-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(var(--bg-rgb), 0.92) 0%, rgba(var(--bg-rgb), 0.55) 42%, rgba(var(--bg-rgb), 0) 72%),
+    linear-gradient(0deg, var(--bg) 0%, rgba(var(--bg-rgb), 0.6) 20%, rgba(var(--bg-rgb), 0) 45%),
+    linear-gradient(180deg, rgba(var(--bg-rgb), 0.6), rgba(var(--bg-rgb), 0) 120px);
 }
-.pk-tn-media { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface-2); }
-.pk-tn-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.pk-tn-body { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 24px 28px; min-width: 0; }
-.pk-tn-eyebrow { margin: 0; color: var(--accent); font-weight: 800; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
-.pk-tn-title { margin: 0; font-family: var(--ff-title); font-size: clamp(22px, 2.2vw, 30px); line-height: 1.12; }
-.pk-tn-meta { margin: 0; color: var(--muted); font-size: 14px; }
-.pk-tn-ov { margin: 0; color: var(--text); font-size: 15px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.pk-tn-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.pk-tn-body { position: relative; display: flex; flex-direction: column; gap: 14px; max-width: 680px; min-width: 0; animation: pk-in 0.5s ease both; }
+.pk-tn-eyebrow { margin: 0; color: var(--accent); font-weight: 800; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
+.pk-tn-title { margin: 0; font-family: var(--ff-title); font-size: clamp(34px, 4.6vw, 66px); font-weight: 800; line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
+.pk-tn-meta { margin: 0; color: var(--soft); font-size: 16px; font-weight: 600; }
+.pk-tn-ov { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.5; max-width: 58ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pk-tn-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.pk-tn-next { position: relative; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; min-width: 0; }
+.pk-tn-next-h { margin: 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.pk-tn-next-l { display: flex; gap: 14px; }
+.pk-tn-alt { display: flex; flex-direction: column; gap: 4px; width: clamp(150px, 13vw, 200px); padding: 0; border: 0; background: none; text-align: left; color: var(--text); cursor: pointer; transition: transform 0.2s; }
+.pk-tn-alt-i { display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--surface-2); box-shadow: 0 0 0 2px rgba(var(--ink-rgb), 0.12); }
+.pk-tn-alt-i img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pk-tn-alt-t { margin-top: 4px; font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-tn-alt-m { color: var(--dim); font-size: 12px; }
+.pk-tn-alt:hover, .pk-tn-alt:focus-visible { transform: translateY(-3px); }
+.pk-tn-alt:hover .pk-tn-alt-i, .pk-tn-alt:focus-visible .pk-tn-alt-i { box-shadow: 0 0 0 3px var(--text); }
+.pk-tn-sk { display: block; }
 .pk-tn-sk .pk-tn-media { border-radius: 0; }
+@keyframes pk-in { from { opacity: 0; } }
+
+.pk-filters { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+.pk-frow { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; }
+.pk-flabel { flex: 0 0 110px; margin: 0; font-size: 14px; font-weight: 700; color: var(--dim); }
+.pk-frow .pills { margin: 0; }
+.pk-fsep { width: 1px; height: 28px; background: var(--line-2); }
+.pk-note { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.pk-note:empty { display: none; }
 @media (max-width: 900px) {
-  .pk-tn { grid-template-columns: 1fr; }
-  .pk-tn-body { padding: 18px; }
+  .pk-tn { grid-template-columns: 1fr; min-height: 0; padding-top: 0; }
+  .pk-tn-media { position: relative; inset: auto; margin: 0 calc(-1 * var(--gutter)); aspect-ratio: 16 / 10; }
+  .pk-tn-shade { background: linear-gradient(0deg, var(--bg) 0%, rgba(var(--bg-rgb), 0) 40%); height: calc(min(100vw, 900px) * 0.625); bottom: auto; }
+  .pk-tn { background: var(--bg); }
+  .pk-tn-body { margin-top: -40px; }
+  .pk-tn-next { align-items: stretch; }
+  .pk-tn-next-l { overflow-x: auto; scrollbar-width: none; }
+  .pk-tn-alt { flex: 0 0 140px; }
+  .pk-flabel { flex-basis: 100%; }
+  .pk-fsep { display: none; }
+  .pk-frow .pills { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-tn-media img, .pk-tn-body { animation: none; }
 }
