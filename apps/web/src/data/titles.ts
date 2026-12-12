@@ -13,7 +13,7 @@ const LATIN_LANGS: ReadonlySet<string> = new Set([
 /** Langues demandées à TMDB pour les logos : traduites, sans texte, et langues d'origine courantes. */
 export const IMAGE_LANGS = 'fr,en,null,es,it,de,pt,nl,sv,da,no,pl';
 
-export const isLatinLang = (lang: string | null | undefined): boolean => !!lang && LATIN_LANGS.has(lang);
+const isLatinLang = (lang: string | null | undefined): boolean => !!lang && LATIN_LANGS.has(lang);
 
 interface TitleSource {
   title?: string | null; name?: string | null; original_title?: string | null; original_name?: string | null; original_language?: string | null;
