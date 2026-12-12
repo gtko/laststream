@@ -68,7 +68,7 @@ const ROUTES: [RegExp, () => Promise<unknown>][] = [
   [/^#\/stats$/, () => import('./stats')],
   [/^#\/ensemble/, () => import('./ensemble')],
   [/^#\/forum/, () => import('./forum.js')],
-  [/^#\/downloads$/, () => import('./downloads.js')],
+  [/^#\/downloads$/, () => import('./downloads')],
   [/^#\/(films|series|documentaires)$/, () => import('./hubs')],
   [/^#\/person\//, () => import('./person')],
 ];

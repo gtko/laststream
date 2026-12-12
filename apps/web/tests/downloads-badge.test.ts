@@ -63,7 +63,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  const { teardownDownloads } = await import('../src/ui/downloads.js');
+  const { teardownDownloads } = await import('../src/ui/downloads');
   teardownDownloads();
   document.querySelectorAll('.dl-layer').forEach((l) => l.remove());
   document.getElementById('probe')?.remove();
@@ -89,7 +89,7 @@ describe('pastille à jour hors de #/downloads', () => {
     h.s.items = [item('movie:1', 'running')];
     renderHome(ui);
     watch.startDlBadgeWatch();
-    const { teardownDownloads } = await import('../src/ui/downloads.js');
+    const { teardownDownloads } = await import('../src/ui/downloads');
     teardownDownloads(); // ce que fait router.ts à chaque changement de route
     expect(h.s.unsub).not.toHaveBeenCalled();
     h.s.listener!([item('movie:1', 'running'), item('movie:2', 'running')]);
