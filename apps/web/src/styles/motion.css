@@ -130,7 +130,7 @@ img.m-img.m-loaded { opacity: 1; }
 [data-device="tv"] .modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
 [data-device="tv"] .m-progress { box-shadow: none; }
 /* Focus lisible à 3 m : anneau épais et clair, carte un peu plus grande et détachée du fond (remote/spatial.ts la centre). */
-[data-device="tv"] { --focus-ring: 4px solid var(--text-hi); --focus-ring-offset: 4px; }
+[data-device="tv"] { --focus-ring: 4px solid var(--text-hi); --focus-ring-offset: 4px; --ring-room: 16px; /* anneau 4 + 4 px et carte agrandie de 8 % */ }
 [data-device="tv"] .card:focus-visible { transform: scale(1.08); }
 /* Rangées qui défilent : de la place tout autour pour la carte agrandie et son anneau (sinon la rangée les rogne à gauche,
    à droite et en bas). La rangée déborde dans la marge de la page, le contenu reste aligné. */

@@ -158,7 +158,7 @@
 .lp-info-ep { margin: 0 0 6px; font-weight: 700; color: var(--soft); }
 .lp-info-rate { margin: 0 0 10px; font-weight: 800; color: var(--accent); }
 .lp-info-syn { margin: 0; line-height: 1.6; color: var(--soft); font-size: 15px; }
-.lp-people { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.lp-people { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) max(6px, var(--ring-room)); margin-block: calc(-1 * var(--ring-room)) calc(6px - max(6px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
 .lp-people-i { flex: none; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
 .lp-people-i:hover b, .lp-people-i:focus-visible b { text-decoration: underline; }
 .lp-people-i img, .lp-people-i i { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
@@ -191,7 +191,7 @@
 @media (max-width: 700px) { .lp-hover-c { max-width: 160px; max-height: 120px; } }
 /* Panneau Épisodes en mode TV (télécommande) : pastilles de saison sur une rangée qui défile, cibles plus grandes,
  * focus bien visible (anneau + léger agrandissement), bouton Fermer masqué (Retour ferme le panneau). */
-.lp-eps-seasons { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; scroll-padding-inline: 24px; }
+.lp-eps-seasons { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; scroll-padding-inline: 24px;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(2px, var(--ring-room)) max(2px, var(--ring-room)); margin-inline: calc(2px - max(2px, var(--ring-room))) calc(2px - max(2px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .lp-eps-seasons::-webkit-scrollbar { display: none; }
 .lp-eps-seasons .lp-chip { flex: none; }
 html[data-device="tv"] .lp-panel.is-eps .lp-panel-head [data-act="panel-close"] { display: none; }

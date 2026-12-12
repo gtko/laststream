@@ -22,7 +22,7 @@ import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { preview } from 'vite';
 import { installNetwork, makeDemoClip } from './network.mjs';
-import { brokenStylesheets, horizontalOverflow, layoutIssues, settle, unstyledClasses } from './page-checks.mjs';
+import { brokenStylesheets, focusRingIssues, horizontalOverflow, layoutIssues, settle, unstyledClasses } from './page-checks.mjs';
 import { SCREENS, VIEWPORTS, expectedShots } from './screens.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
@@ -58,10 +58,13 @@ const baselines = JSON.parse(readFileSync(BASELINES, 'utf8'));
 const KEY_CLASSES = 'visual-unstyled-classes';
 const KEY_A11Y = 'visual-a11y-violations';
 const KEY_LAYOUT = 'visual-layout-issues';
+const KEY_TOUCH = 'visual-focus-touch';
 const frozenClasses = new Set(baselines[KEY_CLASSES] ?? []);
 const frozenA11y = new Set(baselines[KEY_A11Y] ?? []);
 const frozenLayout = new Set(baselines[KEY_LAYOUT] ?? []);
+const frozenTouch = new Set(baselines[KEY_TOUCH] ?? []);
 const seenLayout = new Set();
+const seenTouch = new Set();
 const seenClasses = new Set();
 const seenA11y = new Set();
 
@@ -193,6 +196,15 @@ async function capture(context, screen, viewport) {
       else if (r.compare.status === 'taille') r.problems.push(`taille de la capture changée : ${r.compare.detail}`);
       else if (r.compare.status === 'différente') r.problems.push(`capture différente de la référence : ${(r.compare.ratio * 100).toFixed(2)} % des pixels (max ${(MAX_DIFF_RATIO * 100).toFixed(1)} %)`);
     }
+    // Après la capture (le focus change l'écran) : chaque élément focalisable reçoit le focus au clavier. Anneau rogné :
+    // aucune exception, la PR est bloquée. Focus collé à un voisin : cas existants gelés (visual-focus-touch), à résorber.
+    await page.keyboard.press('Tab');
+    for (const issue of await page.evaluate(focusRingIssues, { scope })) {
+      if (!issue.startsWith('focus collé')) { r.problems.push(issue); continue; }
+      const key = `${viewport}/${screen.id}: ${issue.replace(/ \([^)]*\)$/, '')}`;
+      seenTouch.add(key);
+      if (!frozenTouch.has(key)) r.problems.push(issue);
+    }
   } catch (err) {
     r.problems.push(`écran non affiché : ${err.message.split('\n')[0]}`);
     await page.screenshot({ path: join(OUT, 'actual', file.replace('/', '__')) }).catch(() => {});
@@ -237,6 +249,7 @@ if (full && UPDATE_BASELINES && !SELF_TEST) {
   all[KEY_CLASSES] = [...seenClasses].sort();
   all[KEY_A11Y] = [...seenA11y].sort();
   all[KEY_LAYOUT] = [...seenLayout].sort();
+  all[KEY_TOUCH] = [...seenTouch].sort();
   const sorted = Object.fromEntries(Object.keys(all).sort().map((k) => [k, all[k]]));
   writeFileSync(BASELINES, `${JSON.stringify(sorted, null, 2)}\n`);
   console.log(`exceptions réécrites dans scripts/arch/baselines.json (${seenClasses.size} classes, ${seenA11y.size} violations, ${seenLayout.size} défauts de mise en page)`);
@@ -244,6 +257,7 @@ if (full && UPDATE_BASELINES && !SELF_TEST) {
   for (const c of frozenClasses) if (!seenClasses.has(c)) global.push(`classe « ${c} » gelée mais plus rencontrée : la retirer de ${KEY_CLASSES} (scripts/arch/baselines.json)`);
   for (const a of frozenA11y) if (!seenA11y.has(a)) global.push(`violation « ${a} » corrigée : la retirer de ${KEY_A11Y} (scripts/arch/baselines.json)`);
   for (const l of frozenLayout) if (!seenLayout.has(l)) global.push(`défaut « ${l} » corrigé : le retirer de ${KEY_LAYOUT} (scripts/arch/baselines.json)`);
+  for (const l of frozenTouch) if (!seenTouch.has(l)) global.push(`focus collé « ${l} » corrigé : le retirer de ${KEY_TOUCH} (scripts/arch/baselines.json)`);
 }
 
 // ---------- Rapport ----------
@@ -263,7 +277,7 @@ writeFileSync(join(OUT, 'rapport.md'), lines.join('\n'));
 writeFileSync(join(OUT, 'results.json'), JSON.stringify(results, null, 2));
 // Exceptions vues pendant ce run : accept.mjs les reporte dans baselines.json avec les références prises en CI.
 if (full && !SELF_TEST) {
-  writeFileSync(join(OUT, 'exceptions-vues.json'), `${JSON.stringify({ [KEY_A11Y]: [...seenA11y].sort(), [KEY_LAYOUT]: [...seenLayout].sort(), [KEY_CLASSES]: [...seenClasses].sort() }, null, 2)}\n`);
+  writeFileSync(join(OUT, 'exceptions-vues.json'), `${JSON.stringify({ [KEY_A11Y]: [...seenA11y].sort(), [KEY_LAYOUT]: [...seenLayout].sort(), [KEY_TOUCH]: [...seenTouch].sort(), [KEY_CLASSES]: [...seenClasses].sort() }, null, 2)}\n`);
 }
 const cell = (dir, f) => (existsSync(join(OUT, dir, f)) ? `<img loading="lazy" src="${dir}/${f}">` : '<em>—</em>');
 const rows = results

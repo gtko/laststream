@@ -4,8 +4,13 @@
    le CSS (styles.css) anime `transform` seulement. */
 import { QUIET_CLASS } from './playback';
 
-/** Écart entre le bas du logo réduit et le haut du bouton principal. */
+/** Écart entre le bas du logo réduit et le haut du bouton principal, en plus de la place de l'anneau de focus. */
 export const QUIET_GAP_PX = 12;
+
+/** Place de l'anneau de focus et de l'agrandissement du bouton choisi (jeton CSS --ring-room) : sans elle, Lecture focalisé touche le logo. */
+function ringRoom(el: HTMLElement): number {
+  return parseFloat(getComputedStyle(el).getPropertyValue('--ring-room')) || 0;
+}
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
 const SETTLE_MS = 600;
 
@@ -28,11 +33,11 @@ function pagePos(el: HTMLElement) {
   return { x, y };
 }
 
-/** Décalage (dx, dy) qui amène le coin bas gauche du titre à GAP au-dessus du coin haut gauche du bouton, à l'état naturel. */
+/** Décalage (dx, dy) qui amène le coin bas gauche du titre à GAP (+ place de l'anneau) au-dessus du coin haut gauche du bouton, à l'état naturel. */
 function quietOffset(title: HTMLElement, anchor: HTMLElement) {
   const t = pagePos(title);
   const a = pagePos(anchor);
-  return { dx: a.x - t.x, dy: Math.max(0, a.y - QUIET_GAP_PX - (t.y + title.offsetHeight)) };
+  return { dx: a.x - t.x, dy: Math.max(0, a.y - QUIET_GAP_PX - ringRoom(anchor) - (t.y + title.offsetHeight)) };
 }
 
 /**

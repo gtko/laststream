@@ -50,7 +50,7 @@
 .sv-tile-sub { font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Top 10 : rangée horizontale de grands numéros */
-.sv-top { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; padding: 8px var(--gutter) 20px; scrollbar-width: thin; }
+.sv-top { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; padding: 8px var(--gutter) 20px; scrollbar-width: thin;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(8px, var(--ring-room)) max(20px, var(--ring-room)); margin-block: calc(8px - max(8px, var(--ring-room))) calc(20px - max(20px, var(--ring-room))); padding-inline: max(var(--gutter), var(--ring-room)) max(var(--gutter), var(--ring-room)); margin-inline: calc(var(--gutter) - max(var(--gutter), var(--ring-room))) calc(var(--gutter) - max(var(--gutter), var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .sv-top > .top-item { flex: 0 0 auto; }
 
 @media (max-width: 640px) {
@@ -139,7 +139,7 @@
 .sf-sk-ep { aspect-ratio: 16 / 9; height: auto; }
 
 /* Présentation : avatars ronds */
-.sf-cast { display: flex; gap: 20px; margin: 0; padding: 4px 0 12px; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.sf-cast { display: flex; gap: 20px; margin: 0; padding: 4px 0 12px; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(12px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(12px - max(12px, var(--ring-room))); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
 .sf-person { flex: 0 0 104px; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; }
 .sf-av { position: relative; display: flex; align-items: center; justify-content: center; width: 88px; height: 88px; border-radius: 50%; overflow: hidden; background: var(--surface-2); font-family: var(--ff-title); font-weight: 800; font-size: 22px; color: var(--muted); }
 .sf-av > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -175,6 +175,7 @@
 .hub-tabs {
   position: absolute; top: 18px; left: 50%; transform: translateX(-50%); pointer-events: auto;
   display: flex; gap: 6px; padding: 4px; max-width: calc(100vw - 2 * var(--gutter) - 300px); overflow-x: auto; scrollbar-width: none;
+  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-inline: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); scroll-padding-inline: var(--ring-room);
 }
 .hub-tabs::-webkit-scrollbar { display: none; }
 .hub-tab { flex: none; padding: 10px 14px; border-radius: 10px; font-family: var(--ff-title); font-size: 17px; font-weight: 700; color: var(--muted); white-space: nowrap; text-shadow: 0 1px 8px rgba(var(--shade-rgb), 0.6); transition: color 0.2s, box-shadow 0.2s; }

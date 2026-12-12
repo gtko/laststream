@@ -18,6 +18,9 @@
   /* Anneau de focus : fin, accent (contraste > 5:1 sur --bg), écarté de l'élément ; le fond visible dans l'écart fait office de double anneau. */
   --focus-ring: 2px solid var(--accent);
   --focus-ring-offset: 3px;
+  /* Place laissée à l'anneau dans toute zone qui défile (rangées, pastilles…) : épaisseur + écart + 1 px. Une zone qui défile
+     coupe tout ce qui dépasse ; sans cette marge, l'anneau de l'élément au bord est rogné (règle CI focus-ring-room). */
+  --ring-room: 12px;
   /* Boutons, tuiles, cases : anneau au clavier seulement (data-input="kbd", ui/focusRing.js). Champs de texte : toujours. */
   --focus-ring-key: none;
   --focus-ring-field: var(--focus-ring);
@@ -198,6 +201,7 @@ body.modal-open { overflow: hidden; }
   scroll-snap-type: x mandatory; padding: 4px 0 12px;
   margin-inline-end: calc(-1 * var(--gutter)); padding-inline-end: var(--gutter);
   scrollbar-width: thin;
+  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(12px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(12px - max(12px, var(--ring-room))); padding-inline: var(--ring-room) max(var(--gutter), var(--ring-room)); margin-inline: calc(-1 * var(--ring-room)) calc(var(--gutter) + -1 * var(--gutter) - max(var(--gutter), var(--ring-room))); scroll-padding-inline: var(--ring-room);
 }
 .row > * { flex: 0 0 auto; scroll-snap-align: start; }
 .row-msg { padding: 24px; border-radius: 12px; background: var(--surface); color: var(--dim); font-size: 15px; }
@@ -445,7 +449,7 @@ body.modal-open { overflow: hidden; }
 /* ======================= Fiche détail (écran média-center) ======================= */
 /* Même garde-fou que #app : rien ne doit élargir la page (défilement horizontal sur Android, police système agrandie). */
 #detail { --gutter: clamp(24px, 4vw, 72px); --tabs-h: 64px; position: relative; min-height: 100vh; background: var(--bg); overflow-x: hidden; overflow-x: clip; }
-#detail .row { margin-inline-end: 0; padding-inline-end: 0; scroll-snap-type: none; }
+#detail .row { margin-inline-end: calc(-1 * var(--ring-room)); padding-inline-end: var(--ring-room); scroll-snap-type: none; }
 #detail .card-meta { display: block; }
 .fiche { position: relative; outline: none; }
 
@@ -591,12 +595,15 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 /* Panneaux sur calque sombre */
 .f-panels { position: relative; z-index: 2; min-height: calc(100vh - var(--tabs-h)); padding: 28px var(--gutter) 96px; background: rgba(var(--bg-rgb), 0.85); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
 .f-sec-title { font-family: var(--ff-title); font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.f-posters { display: flex; gap: 20px; overflow-x: auto; padding: 14px 8px 24px; margin-inline-start: -8px; scrollbar-width: thin; }
+.f-posters { display: flex; gap: 20px; overflow-x: auto; padding: 14px 8px 24px; margin-inline-start: -8px; scrollbar-width: thin;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(14px, var(--ring-room)) max(24px, var(--ring-room)); margin-block: calc(14px - max(14px, var(--ring-room))) calc(24px - max(24px, var(--ring-room))); padding-inline: max(8px, var(--ring-room)) max(8px, var(--ring-room)); margin-inline: calc(8px + -8px - max(8px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .f-posters .card { width: 200px; flex: 0 0 200px; transition: transform 0.2s; }
 .card:hover, .card:focus-visible { transform: scale(1.05); }
+/* Vignettes larges : grossir de 5 % les ferait déborder sur la voisine (écart de 16 px) ; 3 % suffit (règle « focus collé »). */
+:root:not([data-device="tv"]) :is(.card.tile-land, .live-tile):is(:hover, :focus-visible) { transform: scale(1.03); }
 /* Bords de rangée : le zoom part du bord intérieur, la carte n'est plus rognée par la marge ni collée au bord. */
 .row > .card:first-child, .row > :first-child > .card { transform-origin: left center; }
 .row > .card:last-child, .row > :last-child > .card { transform-origin: right center; }
+.row > .card:only-child, .row > :only-child > .card { transform-origin: left center; } /* seule carte : grossit vers la droite, jamais hors de la rangée */
 .card:focus-visible, .card:focus-within { z-index: 2; }
 .card:focus-visible { outline: none; }
 /* Survol souris : liseré léger, sans orange. Focus clavier : anneau des jetons, en dedans (la rangée rogne l'extérieur). */
@@ -606,7 +613,7 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 
 /* Épisodes */
 .f-eps-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-bottom: 4px; }
-.pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding: 4px; margin-inline-start: -4px; }
+.pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding: 4px; margin-inline-start: -4px;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-inline: calc(4px + -4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .pill { flex: none; min-height: 42px; padding: 0 18px; border-radius: 999px; font-weight: 700; font-size: 15px; color: var(--muted); border: 1.5px solid var(--line-3); transition: background-color 0.2s, color 0.2s; }
 .pill:hover { border-color: var(--muted); color: var(--text-hi); }
 .pill[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
@@ -618,7 +625,7 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .f-meta li[hidden], .f-endsat[hidden] { display: none; }
 .f-endsat { margin: 0; font-size: 14px; color: var(--muted); }
 .f-next strong { color: var(--text); font-weight: 700; }
-.eps { display: flex; gap: 20px; overflow-x: auto; padding: 14px 8px 24px; margin-inline-start: -8px; list-style: none; position: relative; scrollbar-width: thin; }
+.eps { display: flex; gap: 20px; overflow-x: auto; padding: 14px 8px 24px; margin-inline-start: -8px; list-style: none; position: relative; scrollbar-width: thin;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(14px, var(--ring-room)) max(24px, var(--ring-room)); margin-block: calc(14px - max(14px, var(--ring-room))) calc(24px - max(24px, var(--ring-room))); padding-inline: max(8px, var(--ring-room)) max(8px, var(--ring-room)); margin-inline: calc(8px + -8px - max(8px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .ep { position: relative; flex: 0 0 360px; width: 360px; }
 .ep-main { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: start; border-radius: 12px; transition: transform 0.2s; }
 .ep-main:hover, .ep-main:focus-visible { transform: scale(1.03); }
@@ -654,7 +661,7 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .sk-ep { flex: 0 0 360px; height: 280px; border-radius: 12px; list-style: none; }
 
 /* Casting */
-.cast-row, .vid-row { display: flex; gap: 22px; overflow-x: auto; padding: 14px 8px 24px; margin-inline-start: -8px; list-style: none; scrollbar-width: thin; }
+.cast-row, .vid-row { display: flex; gap: 22px; overflow-x: auto; padding: 14px 8px 24px; margin-inline-start: -8px; list-style: none; scrollbar-width: thin;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(14px, var(--ring-room)) max(24px, var(--ring-room)); margin-block: calc(14px - max(14px, var(--ring-room))) calc(24px - max(24px, var(--ring-room))); padding-inline: max(8px, var(--ring-room)) max(8px, var(--ring-room)); margin-inline: calc(8px + -8px - max(8px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .cast-row > li, .vid-row > li { flex: 0 0 auto; }
 .cast { display: flex; flex-direction: column; align-items: center; width: 140px; text-align: center; gap: 4px; border-radius: 14px; transition: transform 0.2s; }
 .cast:hover, .cast:focus-visible { transform: scale(1.05); }
@@ -753,7 +760,7 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
   .prov-l { display: none; }
   .f-title { font-size: 40px; }
   .f-title .logo-img { max-height: 110px; max-width: 80%; }
-  .rates { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; margin-inline-end: calc(-1 * var(--gutter)); padding-inline-end: var(--gutter); scrollbar-width: none; }
+  .rates { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; margin-inline-end: calc(-1 * var(--gutter)); padding-inline-end: var(--gutter); scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) max(var(--gutter), var(--ring-room)); margin-inline: calc(-1 * var(--ring-room)) calc(var(--gutter) + -1 * var(--gutter) - max(var(--gutter), var(--ring-room))); scroll-padding-inline: var(--ring-room); }
   .rate { flex: none; }
   .f-actions { width: 100%; gap: 12px; }
   .btn-pill { flex: 1 1 100%; justify-content: center; }
@@ -1063,7 +1070,7 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .epg-more { padding: 16px 0; }
 @media (max-width: 900px) {
   .tv-body { grid-template-columns: 1fr; }
-  .tv-cats { position: static; flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .tv-cats { position: static; flex-direction: row; overflow-x: auto; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
   .tv-cats > div { flex: none; }
   .tv-cat { white-space: nowrap; }
   .tv-detail { flex-direction: column; }

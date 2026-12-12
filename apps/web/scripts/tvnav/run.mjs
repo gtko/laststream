@@ -4,7 +4,8 @@
 // - Bas ne remonte jamais (pas de saut dans la barre du haut ni dans un menu de côté), Haut ne descend jamais ;
 // - Bas finit par atteindre le bas de la page (jamais bloqué tant qu'il reste un élément plus bas) ;
 // - l'élément choisi est visible, dans l'écran, hors de la barre fixe, et n'est pas une commande « souris » (REMOTE_SKIP) ;
-// - gauche / droite restent sur la ligne.
+// - gauche / droite restent sur la ligne ;
+// - l'anneau de l'élément choisi est entier (page-checks.mjs, focusRingIssues).
 // Sortie : liste des écarts par écran, code 1 s'il y en a.
 import { chromium } from 'playwright';
 import { preview } from 'vite';
@@ -13,6 +14,7 @@ import { VIEWPORTS } from '../visual/screens.mjs';
 import { installNetwork, makeDemoClip } from '../visual/network.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { REMOTE_SKIP, tvScreens } from './screens.mjs';
+import { focusRingIssues } from '../visual/page-checks.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
 const OUT = resolve(ROOT, 'tvnav-out');
@@ -111,6 +113,8 @@ async function walk(page, key, rule) {
     await page.keyboard.press(key);
     await page.waitForTimeout(SETTLE_MS);
     const cur = await page.evaluate(probe);
+    // Anneau de l'élément choisi entier (jamais rogné par une rangée ou un panneau), une fois le glissement fini.
+    for (const msg of await page.evaluate(focusRingIssues, { active: true })) if (msg.startsWith('anneau')) issues.push(`${key} n°${i + 1} : ${msg}`);
     path.push(cur.none ? '(rien)' : cur.id + ' @' + cur.y);
     // Focus inchangé : plus rien à choisir dans ce sens, la page défile pour lire (le focus peut sortir de l'écran, voulu).
     const reading = !cur.none && same(cur, prev);
