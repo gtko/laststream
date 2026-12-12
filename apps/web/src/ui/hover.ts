@@ -298,7 +298,8 @@ document.addEventListener('pointerdown', (e) => {
 });
 window.addEventListener('scroll', () => { releaseIconHold(); if (hv.el || hv.openTimer) closeHover(); }, { passive: true });
 document.addEventListener('focusin', (e) => {
-  if (!finePointer()) return;
+  // Mode TV (même forcé sur un ordinateur) : l'aperçu en haut de l'écran (ui/tvPeek.ts) remplace la carte.
+  if (!finePointer() || document.documentElement.dataset.device === 'tv') return;
   const tile = hoverTileOf(e.target);
   if (!tile || !tile.matches(':focus-visible')) return;
   if (hv.el && hv.tile === tile) return;

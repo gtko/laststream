@@ -31,6 +31,7 @@ import { playBest } from '../player/sessionLoader';
 import { supports } from './registry.js';
 import { STUDIO_MIN_FILMS, findStudio, studioParams } from './searchStudio';
 import { colsSlotHTML, describeHtml, paintExplore } from './searchExplore';
+import { isTvSearch, tvInputAttrs, tvSearchHTML, wireTvSearch } from './searchTv';
 const DEBOUNCE_MS = 300;
 const RECENT_MAX = 8;
 const BEST_MIN_SCORE = 60; // correspondance exacte ou préfixe du titre
@@ -46,16 +47,16 @@ let seq = 0; // jeton de la dernière recherche lancée : une réponse plus anci
 let session = null; // { q, token, media, held, people, raw, seen, next, total, done, best, filter, shown, lots, gen, loading, failed, ai }
 
 /** Champ de recherche de la barre du haut (remplace la loupe). */
-const searchFieldHTML = (q) =>
+const searchFieldHTML = (q, tv = false) =>
   '<form id="search-form" class="search-form" role="search">' +
   '<div class="search-bar"><label class="sr-only" for="search-input">' + tr('Rechercher un film, une série ou une personnalité') + '</label>' +
   '<span class="search-ico" aria-hidden="true">' + ICON.search + '</span>' +
-  '<input id="search-input" class="search-input" type="search" name="q" autocomplete="off" enterkeyhint="search" placeholder="' + tr('Films, séries, personnalités…') + '" value="' + esc(q) + '">' +
+  '<input id="search-input" class="search-input" type="search" name="q" autocomplete="off" enterkeyhint="search" placeholder="' + tr('Films, séries, personnalités…') + '" value="' + esc(q) + '"' + tvInputAttrs(tv) + '>' +
   '<button type="button" class="search-clear" data-search-clear aria-label="' + tr('Effacer la recherche') + '"' + (q ? '' : ' hidden') + '>' + ICON.close + '</button>' +
   '</div></form>';
 
 /** Barre du haut de la page Recherche : logo, liens de l'app, champ, puis profil (même menu que l'accueil). */
-function topbarHTML(q) {
+function topbarHTML(q, field = true) {
   const kid = isKidProfile();
   const server = isServerMode();
   const nav = kid
@@ -63,7 +64,7 @@ function topbarHTML(q) {
     : mainNavHTML({ idSuffix: BAR_ID, social: server });
   return '<header class="topbar search-topbar">' + brand() +
     '<nav class="nav" aria-label="' + tr('Principale') + '">' + nav + '</nav>' +
-    topActionsHTML({ kid, social: server && !kid, server, owner: canAdmin(), search: searchFieldHTML(q), idSuffix: BAR_ID }) + '</header>';
+    topActionsHTML({ kid, social: server && !kid, server, owner: canAdmin(), search: field ? searchFieldHTML(q) : '', idSuffix: BAR_ID }) + '</header>';
 }
 
 export function showSearch() {
@@ -75,14 +76,16 @@ export function showSearch() {
   state.kind = 'search';
   document.title = tr('Recherche · Laststream');
   const q = state.searchQ || '';
-  detailEl.innerHTML = '<div class="s-a search-root">' + topbarHTML(q) +
+  const tv = isTvSearch(); // TV : clavier à l'écran à gauche (searchTv.ts) ; barre du haut seulement pour le profil enfant (pas de rail)
+  const body = '<div class="search-body" id="search-body"></div>';
+  detailEl.innerHTML = '<div class="s-a search-root' + (tv ? ' is-tvs' : '') + '">' + (tv && !isKidProfile() ? '' : topbarHTML(q, !tv)) +
     '<article class="svc-page search-page" aria-labelledby="search-title">' +
-    '<h1 class="sr-only" id="search-title" tabindex="-1">' + tr('Recherche') + '</h1>' +
-    '<div class="search-body" id="search-body"></div>' +
+    '<h1 class="sr-only" id="search-title" tabindex="-1">' + tr('Recherche') + '</h1>' + (tv ? tvSearchHTML(searchFieldHTML(q, true), body) : body) +
     '<p class="sr-only" id="search-status" role="status" aria-live="polite"></p>' +
-    '</article>' + tabbar('search') + '</div>';
+    '</article>' + (tv ? '' : tabbar('search')) + '</div>';
   const inp = input();
-  if (inp) { inp.focus(); run(inp.value); }
+  const key = inp && inp.closest('.search-root')?.querySelector('[data-tvs-key]');
+  if (inp) { (key instanceof HTMLElement ? key : inp).focus(); run(inp.value); }
 }
 
 /** Résultats utilisables : jamais de personne ni de titre sans affiche ; pour un enfant, genres jeunesse uniquement. */
@@ -645,7 +648,8 @@ function paintEmpty(my) {
     '<section class="row-section srch-trend" aria-labelledby="srch-trend-h"><h2 class="row-title" id="srch-trend-h">' + tr('Tendances de la semaine') + '</h2>' +
     '<div class="row srch-row" id="srch-trend" data-nav>' + Array.from({ length: 6 }, () => '<span class="sk sk-card"></span>').join('') + '</div></section><div id="srch-explore"></div>';
   setStatus('');
-  loadTrending(my); void paintExplore(body.querySelector('#srch-explore'), () => my === seq && state.kind === 'search');
+  loadTrending(my); // TV : tendances seulement, page légère à la télécommande
+  if (!isTvSearch()) void paintExplore(body.querySelector('#srch-explore'), () => my === seq && state.kind === 'search');
 }
 
 async function loadTrending(my) {
@@ -802,6 +806,8 @@ detailEl.addEventListener('keydown', (e) => {
   const first = Array.from(detailEl.querySelectorAll('#search-body [data-nav] :is(button, a[href])')).find((el) => el.getClientRects().length > 0);
   if (first) { e.preventDefault(); first.focus(); }
 });
+
+wireTvSearch(detailEl, () => state.kind === 'search'); // touches du clavier TV : rejouées comme une frappe dans le champ
 
 detailEl.addEventListener('submit', (e) => {
   if (e.target && e.target.id === 'search-form') { e.preventDefault(); clearTimeout(timer); run(e.target.elements.q.value); }

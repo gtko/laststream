@@ -1343,7 +1343,8 @@
   "src/ui/settings-appearance.ts"
  ],
  "Aperçu : {name}": [
-  "src/ui/hover.ts"
+  "src/ui/hover.ts",
+  "src/ui/tvPeek.ts"
  ],
  "Aperçu au survol": [
   "src/data/recoAdmin.ts"
@@ -1362,7 +1363,8 @@
  ],
  "Aperçu vidéo sans son": [
   "src/ui/hover.ts",
-  "src/ui/preview.ts"
+  "src/ui/preview.ts",
+  "src/ui/tvPeek.ts"
  ],
  "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.": [
   "src/ui/settingsPanels.ts"
@@ -3866,6 +3868,9 @@
  "Classiques romantiques": [
   "src/data/featured.ts"
  ],
+ "Clavier": [
+  "src/ui/searchTv.ts"
+ ],
  "Clic depuis la recherche": [
   "src/data/recoAdmin.ts"
  ],
@@ -5140,6 +5145,9 @@
  "Devenir ami avec {who} dès mon arrivée": [
   "src/ui/referral-join.ts"
  ],
+ "Dicter ou clavier de la TV": [
+  "src/ui/searchTv.ts"
+ ],
  "Difficile": [
   "src/ui/words.ts"
  ],
@@ -5774,6 +5782,7 @@
   "src/ui/auth-ui.js",
   "src/ui/channels/discover.ts",
   "src/ui/search.js",
+  "src/ui/searchTv.ts",
   "src/ui/socialCard.js",
   "src/ui/socialProfile.js"
  ],
@@ -5785,6 +5794,9 @@
  ],
  "Effacer la clé bêta": [
   "src/ui/admin/system.ts"
+ ],
+ "Effacer la dernière lettre": [
+  "src/ui/searchTv.ts"
  ],
  "Effacer la recherche": [
   "src/ui/hidden.ts",
@@ -6285,7 +6297,8 @@
   "src/ui/admin/platform.ts"
  ],
  "Espace": [
-  "src/data/featured.ts"
+  "src/data/featured.ts",
+  "src/ui/searchTv.ts"
  ],
  "Espace de stockage": [
   "src/ui/downloads.js"
@@ -6708,6 +6721,7 @@
   "src/ui/sharedList.ts",
   "src/ui/socialProfile.js",
   "src/ui/tiles.ts",
+  "src/ui/tvPeek.ts",
   "src/ui/util.ts"
  ],
  "Film ancien": [
@@ -9522,6 +9536,9 @@
  "Les épisodes n’ont pas pu être chargés.": [
   "src/ui/ficheSections.ts",
   "src/ui/shows.js"
+ ],
+ "Lettres et chiffres": [
+  "src/ui/searchTv.ts"
  ],
  "Leur TV ne sort pas sur le réseau sous forme lisible : utilise l’app de ton opérateur, ou un tuner TNT réseau.": [
   "src/ui/settingsTv.ts"
@@ -16033,6 +16050,7 @@
   "src/ui/sharedList.ts",
   "src/ui/socialProfile.js",
   "src/ui/tiles.ts",
+  "src/ui/tvPeek.ts",
   "src/ui/util.ts"
  ],
  "Série arrêtée.": [

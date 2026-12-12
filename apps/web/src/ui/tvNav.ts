@@ -148,4 +148,7 @@ export function startTvNav(rail = true): void {
   if (isTv() && a instanceof HTMLElement && isTitle(a)) leaveTitle(a);
   new MutationObserver(keepFocus).observe(document.body, { childList: true, subtree: true });
   keepFocus();
+  // Focus arrêté sur une vignette : aperçu façon Netflix en haut de l'écran.
+  // Chargé à part : il tire le catalogue et les bandes-annonces, inutiles aux pages sans vignettes.
+  void import('./tvPeek').then((m) => m.startTvPeek(), () => {});
 }

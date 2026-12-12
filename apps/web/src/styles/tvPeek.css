@@ -1,0 +1,51 @@
+/* Aperçu façon Netflix du mode TV (ui/tvPeek.ts, maquette « B · Le fond devient l'aperçu ») : le haut de l'écran, au-dessus
+ * de la rangée posée en bas, montre l'image puis la bande-annonce du titre qui a le focus. Tailles en vh : une TV peut
+ * n'avoir que 540 px de haut. */
+#tv-peek {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50; overflow: hidden; pointer-events: none;
+  background: var(--bg); opacity: 0; transition: opacity 0.32s ease, height 0.4s var(--m-ease-out, ease);
+}
+.has-tv-rail #tv-peek { left: var(--tv-rail-w, 96px); }
+#tv-peek.is-on { opacity: 1; }
+
+.tp-bg, .tp-video, .tp-shade { position: absolute; inset: 0; }
+.tp-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; animation: tp-in 0.45s ease both; }
+@keyframes tp-in { from { opacity: 0; } to { opacity: 1; } }
+.tp-video { opacity: 0; transition: opacity 0.8s ease; overflow: hidden; }
+.tp-video.is-on { opacity: 1; }
+/* Recadrage large : 16:9 plus large que la scène, centré un peu haut ; titre et logo YouTube hors champ. */
+.tp-video iframe { position: absolute; border: 0; left: -10%; width: 120%; aspect-ratio: 16 / 9; height: auto; top: 42%; transform: translateY(-50%); pointer-events: none; }
+.tp-shade {
+  background:
+    linear-gradient(90deg, rgba(var(--bg-rgb), 0.96) 0%, rgba(var(--bg-rgb), 0.78) 30%, rgba(var(--bg-rgb), 0) 62%),
+    linear-gradient(180deg, rgba(var(--bg-rgb), 0) 50%, var(--bg) 98%);
+}
+
+.tp-info {
+  position: absolute; left: 64px; bottom: 3.5vh; width: min(44vw, 760px);
+  display: flex; flex-direction: column; gap: 1.6vh; color: var(--text-hi);
+}
+.tp-eyebrow { margin: 0; font: 700 min(15px, 2.2vh) var(--ff-title); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-hover); }
+.tp-title { margin: 0; font: 800 min(60px, 6vh) / 1.04 var(--ff-title); letter-spacing: -0.01em; text-shadow: 0 2px 18px rgba(var(--shade-rgb), 0.5); }
+.tp-logo { display: block; width: auto; height: auto; max-width: min(36vw, 560px); max-height: 15vh; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 4px 24px rgba(var(--shade-rgb), 0.55)); }
+.tp-line { display: flex; align-items: center; flex-wrap: wrap; gap: 1.2vh 14px; }
+.tp-rates { margin: 0; padding: 0; list-style: none; display: flex; }
+.tp-rates[hidden] { display: none; }
+.tp-meta { margin: 0; font-size: min(19px, 2.4vh); font-weight: 700; color: var(--text-hi); }
+.tp-meta .hc-dot { color: var(--muted); }
+.tp-ov {
+  margin: 0; font-size: min(19px, 2.4vh); line-height: 1.45; color: rgba(var(--text-rgb), 0.86);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tp-ov[hidden] { display: none; }
+.tp-reason { margin: 0; display: flex; align-items: center; gap: 10px; font-size: min(16px, 2.1vh); color: var(--muted); }
+.tp-reason { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tp-ai {
+  flex: none; display: grid; place-items: center; width: min(28px, 3.6vh); height: min(28px, 3.6vh); border-radius: 8px;
+  background: rgba(var(--accent-rgb), 0.18); color: var(--accent-hover); font-size: min(13px, 1.8vh); font-weight: 800;
+}
+
+/* Scène peu haute (rangée haute, petite TV) : le titre et les notes seulement. */
+#tv-peek.is-short :is(.tp-ov, .tp-reason) { display: none; }
+#tv-peek.is-short .tp-logo { max-height: 11vh; }
+@media (max-height: 600px) { .tp-ov { -webkit-line-clamp: 2; } }
