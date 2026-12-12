@@ -3732,6 +3732,9 @@
  "Choisis un pseudo (32 caractères au plus).": [
   "src/ui/partyjoin.ts"
  ],
+ "Choisis un soir, invite tes amis": [
+  "src/ui/ensembleHome.ts"
+ ],
  "Choisis un titre, invite tes amis : tout le monde lit au même moment, avec sa propre source.": [
   "src/ui/homeSocialRows.ts"
  ],
@@ -11652,9 +11655,6 @@
  "Ouvre ta rétrospective depuis Statistiques.": [
   "src/ui/featureCatalog.ts"
  ],
- "Ouvre un salon ou propose une soirée : chacun lit avec sa source, vos lectures restent calées.": [
-  "src/ui/ensembleHome.ts"
- ],
  "Ouvre une collection pour voir tous ses personnages": [
   "src/ui/avatar-studio.js"
  ],
@@ -13591,6 +13591,9 @@
   "src/ui/tv.js",
   "src/ui/tvHub.ts"
  ],
+ "Regardez ensemble, maintenant": [
+  "src/ui/ensembleHome.ts"
+ ],
  "Rejette": [
   "src/ui/admin/reco.ts"
  ],
@@ -14052,9 +14055,6 @@
  ],
  "Rien d’autre pour le moment.": [
   "src/ui/shows.js"
- ],
- "Rien ne te tente ?": [
-  "src/ui/ensembleHome.ts"
  ],
  "Rien ne t’a plu ?": [
   "src/ui/pickSwipe.js"

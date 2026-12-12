@@ -6655,5 +6655,7 @@
  "Favori": "Favourite",
  "Vidéos de {name}": "Videos from {name}",
  "Nouvelles vidéos de {name}": "New videos from {name}",
- "Pas de nouvelle vidéo de {name} pour le moment.": "No new video from {name} yet."
+ "Pas de nouvelle vidéo de {name} pour le moment.": "No new video from {name} yet.",
+ "Choisis un soir, invite tes amis": "Pick a night, invite your friends",
+ "Regardez ensemble, maintenant": "Watch together, right now"
 }

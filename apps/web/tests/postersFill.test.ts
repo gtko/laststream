@@ -5,7 +5,7 @@ const update = vi.hoisted(() => vi.fn());
 vi.mock('../src/data/lt', () => ({ tmdb }));
 vi.mock('../src/data/userStore', () => ({ userStore: { updateLibraryPoster: update } }));
 
-import { fillMissingPosters } from '../src/ui/posters';
+import { fillMissingPosters, posterPathFor } from '../src/ui/posters';
 
 const tile = (key: string) => {
   document.body.insertAdjacentHTML('beforeend', '<div data-tile="' + key + '"><div class="card-media no-img"></div></div>');
@@ -37,5 +37,17 @@ describe('affiches manquantes', () => {
     expect(m2.querySelector('img')?.getAttribute('src')).toContain('/s2.jpg');
     expect(m3.querySelector('img')).toBeNull();
     expect(update).toHaveBeenCalledWith('movie:1', '/p1.jpg');
+  });
+
+  it('posterPathFor : affiche, sinon fond, sinon vide', async () => {
+    tmdb.mockImplementation(async (path: string) => {
+      if (path === 'movie/70') return { poster_path: '/p70.jpg' };
+      if (path === 'tv/71') return { poster_path: '', backdrop_path: '/b71.jpg', seasons: [] };
+      if (path === 'tv/71/images') return { posters: [], backdrops: [] };
+      throw new Error('inconnu');
+    });
+    expect(await posterPathFor('movie', 70)).toBe('/p70.jpg');
+    expect(await posterPathFor('tv', 71)).toBe('/b71.jpg');
+    expect(await posterPathFor('movie', 72)).toBe('');
   });
 });
