@@ -11,6 +11,19 @@ const orig = { ...previewDeps };
 afterEach(() => { Object.assign(previewDeps, orig); document.body.innerHTML = ''; vi.useRealTimers(); resetPreviewCache(); });
 
 describe('choix de la copie', () => {
+  it('langue principale du profil d’abord (VF seule, puis multi), même plus lourde', () => {
+    const info = (languages: string[], languageFallback = false) => ({ languages, languageFallback }) as unknown as V['info'];
+    const vo = view({ filename: 'vo', sizeBytes: 1e9, info: info(['en']) });
+    const multi = view({ filename: 'multi', sizeBytes: 2e9, info: info(['multi']) });
+    const vf = view({ filename: 'vf', sizeBytes: 5e9, info: info(['fr']) });
+    const fallback = view({ filename: 'repli', sizeBytes: 1e9, info: info(['fr'], true) });
+    expect(pickLightSource([vo, multi, vf, fallback], 'fr')?.filename).toBe('vf');
+    expect(pickLightSource([vo, multi, fallback], 'fr')?.filename).toBe('multi');
+    expect(pickLightSource([vo, multi], 'en')?.filename).toBe('vo');
+    // La langue passe avant la légèreté.
+    expect(pickLightSource([vo, view({ filename: 'vf-hevc', info: info(['fr']), codec: 'hevc' })], 'fr')?.filename).toBe('vf-hevc');
+  });
+
   it('1080p légère lisible ici d’abord ; à défaut toute copie prête (HEVC, à convertir) ; jamais non lisible ou hors cache', () => {
     const heavy = view({ filename: 'heavy', sizeBytes: 30e9 });
     const light = view({ filename: 'light', sizeBytes: 3e9 });
@@ -33,6 +46,7 @@ function setup(views: V[], link: () => Promise<string>, pending: string[] = []) 
   previewDeps.load = async () => ({ imdb: 'tt0172495', views, pending });
   previewDeps.poll = async (_r, cur) => ({ ...cur, pending: [] });
   previewDeps.readable = async (v) => v;
+  previewDeps.lang = async () => 'fr';
   previewDeps.link = link;
   const host = document.createElement('div');
   document.body.append(host);
