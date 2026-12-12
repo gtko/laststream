@@ -32,7 +32,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 describe('écran de connexion', () => {
   it('propose « J’ai un lien d’invitation » à côté de la connexion, sans les anciennes pastilles', async () => {
     history.replaceState(null, '', '/');
-    const ui = await import('../src/ui/auth-ui.js');
+    const ui = await import('../src/ui/auth-ui');
     ui.readInviteFromLocation();
     ui.openLogin();
     const overlay = $('#auth')!;
@@ -48,7 +48,7 @@ describe('écran de connexion', () => {
 
   it('le bouton ouvre « Rejoindre Laststream » ; un lien collé est vérifié et ouvre le billet puis la création de compte', async () => {
     history.replaceState(null, '', '/');
-    const ui = await import('../src/ui/auth-ui.js');
+    const ui = await import('../src/ui/auth-ui');
     ui.readInviteFromLocation();
     ui.openLogin();
     const overlay = $('#auth')!;
@@ -71,7 +71,7 @@ describe('écran de connexion', () => {
 
   it('?invite=abcd ouvre directement le billet « Ta place est réservée », puis la création de compte', async () => {
     history.replaceState(null, '', '/?invite=abcd');
-    const ui = await import('../src/ui/auth-ui.js');
+    const ui = await import('../src/ui/auth-ui');
     ui.readInviteFromLocation();
     void ui.runAuthFlow();
     await tick();
@@ -91,7 +91,7 @@ describe('écran de connexion', () => {
     expect(await initAuth()).toBe('offline');
     expect(offlineWithoutSession()).toBe(true);
     history.replaceState(null, '', '/');
-    const ui = await import('../src/ui/auth-ui.js');
+    const ui = await import('../src/ui/auth-ui');
     ui.readInviteFromLocation();
     void ui.runAuthFlow();
     await tick();
@@ -110,7 +110,7 @@ describe('écran de connexion', () => {
       const { initAuth, offlineWithoutSession } = await import('../src/data/auth');
       expect(await initAuth()).toBe('offline');
       expect(offlineWithoutSession()).toBe(false);
-      const ui = await import('../src/ui/auth-ui.js');
+      const ui = await import('../src/ui/auth-ui');
       const outcome = await Promise.race([ui.runAuthFlow().then(() => 'resolved'), tick(200).then(() => 'pending')]);
       expect(outcome).toBe('resolved');
     } finally {

@@ -13,7 +13,7 @@ import { isValidAvatar, parseColAvatar } from '../data/avatars';
 import { isKidAllowed, loadCatalog, recentAvatars } from '../data/avatar-catalog';
 import { avatarAttrs, hydrateAvatars } from './avatar-art';
 import { closeAvatarStudio, describeAvatar, describeAvatarSync, openAvatarStudio } from './avatar-studio.js';
-import { openHouseholdPanel, paintProfileInviteRow, profileInviteRowHTML } from './household.js';
+import { openHouseholdPanel, paintProfileInviteRow, profileInviteRowHTML } from './household';
 import { ICON } from './icons';
 import { esc } from './util';
 import { t as tr } from '../i18n';

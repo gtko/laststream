@@ -14,7 +14,7 @@ const click = (sel: string) => q<HTMLElement>(sel).click();
 beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="modal"><div class="modal"></div></div><div id="modal-body"></div><button id="modal-close"></button><div id="toast"></div>';
   detail = document.getElementById('detail') as HTMLElement;
-  const mod = await import('../src/ui/migration.js');
+  const mod = await import('../src/ui/migration');
   renderCard = mod.migrationCard;
   BETA_URL = mod.BETA_URL;
 });

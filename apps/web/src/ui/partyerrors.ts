@@ -17,7 +17,7 @@ export async function handlePartyCreateError(err: unknown, { retry, cancel, say 
     let profile;
     try { const id = userStore.currentProfile().id; profile = auth.profiles.find((p) => p.id === id); } catch { profile = undefined; }
     if (profile) {
-      const { pinPad, hidePad } = await import('./auth-ui.js');
+      const { pinPad, hidePad } = await import('./auth-ui');
       pinPad({ title: t('Code de {name}', { name: profile.name }), profile, onOk: async () => { hidePad(); retry(); }, onCancel: () => { if (cancel) cancel(); say(text); } });
       return;
     }

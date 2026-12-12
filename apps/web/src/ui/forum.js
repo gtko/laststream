@@ -80,7 +80,7 @@ function blurIf(el, t) {
  * d'abonnement pour un compte sans abonnement.
  */
 async function openAccess() {
-  const m = await import('./auth-ui.js');
+  const m = await import('./auth-ui');
   if (auth.status === 'needs-subscription') { m.openSubscribe(); return; }
   await m.runAuthFlow();
   location.reload();

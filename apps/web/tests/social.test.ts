@@ -99,7 +99,7 @@ describe('écran d’inscription', () => {
     routes = (c) => check?.(c) ?? (c.path.startsWith('/user/login') ? json({ error: 'invalid_credentials' }, 401) : undefined);
     const { auth } = await import('../src/data/auth');
     auth.status = 'needs-login';
-    const ui = await import('../src/ui/auth-ui.js');
+    const ui = await import('../src/ui/auth-ui');
     ui.readInviteFromLocation();
     void ui.runAuthFlow();
     await tick(60);

@@ -195,7 +195,7 @@ describe('studio d’avatars', () => {
 describe('éditeur de profil : entrées vers le studio', () => {
   async function openProfileEditor(p: Profile) {
     const a = await import('../src/data/auth');
-    const ui = await import('../src/ui/auth-ui.js');
+    const ui = await import('../src/ui/auth-ui');
     a.auth.profiles = [profile('gtko', { isMainProfile: true }), p];
     a.auth.profile = a.auth.profiles[0]!;
     a.auth.status = 'ready';

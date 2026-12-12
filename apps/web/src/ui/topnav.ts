@@ -166,7 +166,7 @@ async function onClick(e: MouseEvent) {
   if (sw) {
     e.preventDefault();
     closeAll();
-    void import('./auth-ui.js').then((m) => (isKidProfile() ? m.leaveKidProfile() : m.openPicker()), () => toast(tr('Impossible de charger cet écran, vérifiez la connexion.')));
+    void import('./auth-ui').then((m) => (isKidProfile() ? m.leaveKidProfile() : m.openPicker()), () => toast(tr('Impossible de charger cet écran, vérifiez la connexion.')));
     return;
   }
   const fb = t.closest('[data-nav-feedback]');

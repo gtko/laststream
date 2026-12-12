@@ -37,7 +37,7 @@ beforeEach(() => {
   }));
 });
 afterEach(async () => {
-  (await import('../src/ui/auth-ui.js')).hidePad();
+  (await import('../src/ui/auth-ui')).hidePad();
   // Ferme la page restée ouverte (confirmations comprises) pour ne pas laisser d'écouteur clavier.
   for (let i = 0; i < 3 && $('.pfe-page'); i++) {
     $<HTMLElement>('[data-pfe-leave]')?.click();
@@ -50,7 +50,7 @@ afterEach(async () => {
 
 async function openEditor(p: Profile | null) {
   const a = await import('../src/data/auth');
-  const ui = await import('../src/ui/auth-ui.js');
+  const ui = await import('../src/ui/auth-ui');
   const main = profile('gtko', { name: 'Greg', isMainProfile: true });
   a.auth.profiles = [main, ...(p && p.id !== main.id ? [p] : [])];
   a.auth.profile = a.auth.profiles[0]!;
