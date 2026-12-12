@@ -645,7 +645,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Activité affichée": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Activité en direct": [
   "src/ui/admin/pilotage.ts"
@@ -660,7 +660,7 @@
   "src/ui/socialActivity.ts"
  ],
  "Activité masquée": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Activité récente": [
   "src/ui/ensembleSide.ts"
@@ -861,7 +861,7 @@
   "src/ui/friendLibrary.ts"
  ],
  "Afficher son activité": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Affiches vues": [
   "src/ui/admin/reco.ts"
@@ -919,7 +919,7 @@
   "src/ui/homeAdd.ts",
   "src/ui/settingsTv.ts",
   "src/ui/sharedList.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Ajouter au carnet": [
   "src/karaoke/wordPopover.ts"
@@ -991,7 +991,7 @@
  "Ajouter à ma bibliothèque": [
   "src/ui/friendLibrary.ts",
   "src/ui/library.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Ajouter à ma bibliothèque Laststream": [
   "src/ui/addonFiche.ts",
@@ -1012,7 +1012,7 @@
  "Ajouté": [
   "src/ui/downloads.js",
   "src/ui/migrationReport.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Ajouté à Ma liste": [
   "src/data/recoAdmin.ts"
@@ -1026,7 +1026,7 @@
  "Ajouté à ta bibliothèque": [
   "src/ui/friendLibrary.ts",
   "src/ui/library.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Ajouté à « {name} »": [
   "src/ui/shareDialog.js"
@@ -1113,7 +1113,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Amis depuis {v}": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Amis et groupes": [
   "src/ui/shareDialog.js"
@@ -1257,7 +1257,7 @@
   "src/ui/settings-downloads.ts",
   "src/ui/settings-media.js",
   "src/ui/settingsThemeEditor.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialConvDialog.ts",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.ts",
@@ -2127,7 +2127,7 @@
   "src/data/feedbackSend.ts",
   "src/ui/feedback.ts",
   "src/ui/forum.js",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Autre application": [
   "src/player/external.ts"
@@ -2303,7 +2303,7 @@
   "src/ui/socialProfile.js"
  ],
  "Bannière : {title}": [
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialProfile.js"
  ],
  "Barré": [
@@ -2334,7 +2334,7 @@
   "src/ui/constants.ts",
   "src/ui/migration.js",
   "src/ui/settingsPanels.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Bibliothèque de {name}": [
   "src/ui/friendLibrary.ts"
@@ -2347,7 +2347,7 @@
  ],
  "Bibliothèque indisponible.": [
   "src/ui/friendLibrary.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Bibliothèque partagée": [
   "src/ui/friendLibrary.ts"
@@ -2438,10 +2438,10 @@
   "src/data/rows.ts"
  ],
  "Bloquer et signaler": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Bloquer et signaler {f} ?": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "BluRay · source Blu-ray réencodée": [
   "src/sources/badges.ts"
@@ -3022,7 +3022,7 @@
  ],
  "Cet ami": [
   "src/data/watchWith.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Cet ami ne regarde plus": [
   "src/player/sessionSocial.ts"
@@ -3123,7 +3123,7 @@
   "src/ui/sharedList.ts"
  ],
  "Cette personne n’accepte pas cette demande.": [
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialChat.ts"
  ],
  "Cette personne n’est pas dans tes amis.": [
@@ -3402,7 +3402,7 @@
   "src/ui/search.js",
   "src/ui/shows.js",
   "src/ui/socialActivity.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialSidebar.js",
   "src/ui/tv.js"
  ],
@@ -4399,7 +4399,7 @@
   "src/ui/settings.js"
  ],
  "Contenu de la fiche": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Contenu à importer": [
   "src/ui/migration.js"
@@ -4595,7 +4595,7 @@
   "src/ui/guestplayer.ts"
  ],
  "Couper ses notifications": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Coups de cœur": [
   "src/ui/invites.js"
@@ -4999,7 +4999,7 @@
  ],
  "Demande envoyée à {f}": [
   "src/ui/homeSocialRows.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Demande non envoyée. Réessaie.": [
   "src/ui/socialChat.ts"
@@ -5015,7 +5015,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Demander à rejoindre": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Demandes": [
   "src/ui/socialSidebar.js"
@@ -5600,7 +5600,7 @@
   "src/data/migration/runner.ts"
  ],
  "Déjà dans ma bibliothèque": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Déjà inclus, gratuit": [
   "src/ui/settingsTv.ts"
@@ -5724,10 +5724,10 @@
  ],
  "Détails": [
   "src/ui/fiche.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Détails (facultatif)": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Détails indisponibles.": [
   "src/remote/phoneBrowse.ts"
@@ -5785,7 +5785,7 @@
   "src/ui/channels/discover.ts",
   "src/ui/search.js",
   "src/ui/searchTv.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialProfile.js"
  ],
  "Effacer automatiquement": [
@@ -5897,7 +5897,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "En cours · {pos}": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "En cours · {p} %": [
   "src/ui/admin/platform.ts"
@@ -6026,7 +6026,7 @@
  "En train de regarder": [
   "src/ui/friendRail.ts",
   "src/ui/homeSocialNow.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialSidebar.js"
  ],
  "En vedette": [
@@ -6115,7 +6115,7 @@
   "src/ui/profile-editor.js",
   "src/ui/settings.js",
   "src/ui/settingsThemeEditor.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialConvThread.js",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.ts"
@@ -6235,7 +6235,7 @@
   "src/ui/topnav.ts"
  ],
  "Envoyer un titre": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Envoyer un titre à {name}": [
   "src/ui/friendLibrary.ts"
@@ -7266,7 +7266,7 @@
   "src/ui/forum.js"
  ],
  "Harcèlement": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Harcèlement ou propos haineux": [
   "src/ui/forum.js"
@@ -7312,7 +7312,7 @@
   "src/data/featured.ts"
  ],
  "Historique indisponible.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Historique récent visible": [
   "src/ui/socialProfile.js"
@@ -8018,7 +8018,7 @@
   "src/ui/watchWith.ts"
  ],
  "Inviter dans ma watch party": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Inviter des amis": [
   "src/ui/partylaunch.ts",
@@ -9771,7 +9771,7 @@
   "src/ui/settings-appearance.ts",
   "src/ui/settings-media.js",
   "src/ui/settingsThemeEditor.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialConvDom.ts"
  ],
  "Lire aussi la liste de mes addons (étape séparée, facultative)": [
@@ -10297,7 +10297,7 @@
   "src/ui/featureHome.ts"
  ],
  "Masquer son activité": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Masquer {title}": [
   "src/ui/homeEdit.ts"
@@ -10470,7 +10470,7 @@
   "src/ui/guestchat.ts",
   "src/ui/partypanel.js",
   "src/ui/shareDialog.js",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialChat.ts",
   "src/ui/socialConvThread.js"
  ],
@@ -10588,7 +10588,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Mettre en favori (en haut)": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Mettre en pause": [
   "src/ui/downloads.js",
@@ -10963,7 +10963,7 @@
  "Motif": [
   "src/ui/feedback.ts",
   "src/ui/forum.js",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Motif (visible par l’équipe)": [
   "src/ui/forum.js"
@@ -11267,7 +11267,7 @@
   "src/ui/settings-push.ts"
  ],
  "Notifications coupées": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Notifications de demandes": [
   "src/ui/socialProfile.js"
@@ -11288,7 +11288,7 @@
   "src/ui/settings-push.ts"
  ],
  "Notifications réactivées": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Notionists": [
   "src/data/avatars.ts"
@@ -12346,7 +12346,7 @@
  ],
  "Plus d’actions": [
   "src/ui/fiche.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialConvThread.js",
   "src/ui/socialSidebar.js"
  ],
@@ -12662,7 +12662,7 @@
   "src/ui/auth-ui.js"
  ],
  "Profil de ce compte": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Profil enfant": [
   "src/ui/settings.js",
@@ -13493,7 +13493,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Regarder avec {name}": [
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialConvThread.js"
  ],
  "Regarder avec…": [
@@ -13782,7 +13782,7 @@
   "src/ui/settings-sources.js",
   "src/ui/settingsTv.ts",
   "src/ui/sharedList.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialProfile.js"
  ],
  "Retirer cette rangée": [
@@ -13803,11 +13803,11 @@
   "src/ui/library.ts"
  ],
  "Retirer des amis": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Retirer des favoris": [
   "src/ui/ctxmenu.js",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Retirer des favoris :": [
   "src/ui/tv.js",
@@ -13835,7 +13835,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "Retirer {f} de tes amis ?": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Retirer {name}": [
   "src/ui/settings-media.js"
@@ -13874,7 +13874,7 @@
   "src/ui/library.ts"
  ],
  "Retiré des favoris": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Retirée de « À regarder plus tard »": [
   "src/ui/channels/cards.ts"
@@ -13975,7 +13975,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Rien de récent.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Rien de téléchargé": [
   "src/ui/downloads.js"
@@ -14183,7 +14183,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "Réactiver ses notifications": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Réactiver {u}": [
   "src/ui/admin/account-drawer.ts"
@@ -14269,7 +14269,7 @@
   "src/player/sessionTick.ts"
  ],
  "Récemment": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Récemment utilisés": [
   "src/ui/profile-editor.js"
@@ -14340,7 +14340,7 @@
   "src/ui/server-setup.ts",
   "src/ui/settings-media.js",
   "src/ui/socialActivity.ts",
-  "src/ui/socialCard.js",
+  "src/ui/socialCard.ts",
   "src/ui/socialProfile.js",
   "src/ui/socialSidebar.js"
  ],
@@ -14858,7 +14858,7 @@
   "src/ui/catalog.ts",
   "src/ui/ficheModel.ts",
   "src/ui/invites.js",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Santé de chaque fournisseur amont sur 24 h. « Tester » lance une vraie requête depuis le serveur.": [
   "src/ui/admin/platform.ts"
@@ -15136,10 +15136,10 @@
   "src/ui/referral-join.ts"
  ],
  "Ses notes": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Ses {length} favoris": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Session": [
   "src/ui/settings.js"
@@ -15192,7 +15192,7 @@
   "src/ui/partypanel.js"
  ],
  "Seul toi le vois. Il remplace le nom de {name} dans ta liste.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Seul un profil adulte du compte peut inviter quelqu’un : choisis un profil adulte.": [
   "src/ui/household.js"
@@ -15354,11 +15354,11 @@
   "src/player/sessionPlay.ts"
  ],
  "Son favori": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Son historique n’est pas partagé.": [
   "src/ui/friendNotes.ts",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Son indisponible : la source met trop de temps à répondre": [
   "src/player/webaudio/policy.ts"
@@ -15518,7 +15518,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Spam": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Spam ou publicité": [
   "src/ui/forum.js"
@@ -15880,19 +15880,19 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Surnom": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Surnom effacé": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Surnom enregistré": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Surnom privé": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Surnom privé…": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Surprends-moi": [
   "src/ui/pick.ts"
@@ -16392,7 +16392,7 @@
   "src/ui/homeEdit.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/household.js",
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Terminé : {deleted} clé(s) supprimée(s).": [
   "src/data/adminModel.ts"
@@ -18223,7 +18223,7 @@
   "src/ui/shows.js"
  ],
  "Voir sa bibliothèque complète": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Voir son goût": [
   "src/ui/admin/reco.ts"
@@ -18235,7 +18235,7 @@
   "src/player/whoView.ts"
  ],
  "Voir toute sa bibliothèque": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Voir {rest}": [
   "src/ui/downloadBtn.js"
@@ -18271,10 +18271,10 @@
   "src/ui/partylobby.js"
  ],
  "Vous ne serez plus amis et ne pourrez plus vous écrire ni vous voir. Le signalement est transmis au propriétaire du serveur.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Vous ne verrez plus ce que l’autre regarde. Tu peux le redemander en ami plus tard.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "Vous regardez": [
   "src/player/ui.ts"
@@ -19626,7 +19626,7 @@
   "src/party/lobbyModel.ts"
  ],
  "{commonTitles} titre{v} en commun": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "{copies} copies": [
   "src/sources/picker.ts"
@@ -19680,13 +19680,13 @@
   "src/ui/partylobby.js"
  ],
  "{f} a été retiré.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "{f} est bloqué et signalé.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "{f} est en favori": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "{f} est maintenant ton ami.": [
   "src/ui/socialSidebar.js"
@@ -20384,7 +20384,7 @@
   "src/player/markbar.ts"
  ],
  "{v} n’a rien partagé pour l’instant.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "{v} n’accepte pas les messages de groupe.": [
   "src/ui/socialChat.ts"
@@ -20438,7 +20438,7 @@
   "src/ui/socialProfile.js"
  ],
  "« Regarder avec {name} » démarre seul à {clock} avec ta source. « Demander à rejoindre » propose à {name} une watch party synchronisée.": [
-  "src/ui/socialCard.js"
+  "src/ui/socialCard.ts"
  ],
  "« Regarder avec {v} » arrive bientôt.": [
   "src/ui/socialSidebar.js"
