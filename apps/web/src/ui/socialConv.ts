@@ -7,7 +7,7 @@ import { auth, onAuthChange } from '../data/auth';
 import { registerSocialHook } from './socialHooks';
 import { socialAvailable } from './socialButton';
 import { renderConversationList } from './socialConvList';
-import { createThread } from './socialConvThread.js';
+import { createThread } from './socialConvThread';
 import { avatarEl, h, iconBtn, SVG } from './socialConvDom';
 import { MAX_TABS, MOBILE_MAX, convInfo, loadWinState, normalizeConv, saveWinState, setActiveConv } from './socialConvModel';
 import { t } from '../i18n';

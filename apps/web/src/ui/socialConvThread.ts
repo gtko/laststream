@@ -10,6 +10,10 @@ import { inviteToParty, openPartyLobby, openShareDialog } from './socialHooks';
 import { groupErrorMessage, reactionErrorMessage, sendErrorMessage } from './socialChat';
 import { openDialog } from './socialConvDialog';
 import { SVG, avatarEl, h, iconBtn, messageRow } from './socialConvDom';
+import type { MessageCtx } from './socialConvDom';
+import type { ConvMessage, GroupConvInfo } from './socialConvModel';
+import type { Json } from '../data/lt';
+import type { PlaybackDeps } from '../data/watchWith';
 import {
   EMOJI_TABS, GROUP_MEMBERS_MAX, GROUP_NAME_MAX, POLL_OPTIONS_MAX, POLL_OPTIONS_MIN, POLL_OPTION_MAX, POLL_QUESTION_MAX, authorName, convInfo, loadRecentEmojis,
   messageText, personName, pushRecentEmoji, timeline, typingText, watchingLine,
@@ -23,16 +27,25 @@ const TICK_MS = 2000;
 const HEART_COUNT_FROM = 900;
 
 /** Brouillons gardés quand on réduit puis rouvre une discussion (par conversation, en mémoire). */
-const drafts = new Map();
+const drafts = new Map<string, string>();
 
-const errText = (err) => sendErrorMessage(err);
+/** Entrée d'un menu contextuel. */
+interface MenuItem { label: string; run: () => void }
+interface ThreadOpts {
+  conv: string; mode: 'window' | 'sheet'; deps: { launch: (...a: never[]) => unknown; toast: (m: string) => unknown };
+  onClose: () => void; onMinimize?: () => void;
+}
+
+const errText = (err: unknown) => sendErrorMessage(err);
 
 /**
  * @param {{ conv: string, mode: 'window'|'sheet', deps: { launch: Function, toast: (m: string) => void },
  *   onClose: () => void, onMinimize?: () => void }} o
  */
-export function createThread(o) {
+export function createThread(o: ThreadOpts) {
   const { conv, mode, deps } = o;
+  /** Lecture : le lanceur du gestionnaire (socialConv) sert aussi à playAt. */
+  const playDeps = deps as unknown as PlaybackDeps;
   const mobile = mode === 'sheet';
   const isGroup = conv.startsWith('g:');
   let alive = true;
@@ -40,14 +53,14 @@ export function createThread(o) {
   let loadFailed = false;
   let hasMore = false;
   let painted = false;
-  let lastSig = null;
-  let lastNewest = null;
-  let lastOldest = null;
+  let lastSig: string | null = null;
+  let lastNewest: string | null = null;
+  let lastOldest: string | null = null;
   let sending = false;
   let marking = false;
   let markOff = false;
-  let barFor = null;
-  let replyTo = null;
+  let barFor: string | null = null;
+  let replyTo: ConvMessage | null = null;
   let lastState = store.getState();
 
   const el = h('section', 'cvw-panel' + (mobile ? ' is-sheet' : ''));
@@ -74,12 +87,12 @@ export function createThread(o) {
   panelHost.hidden = true;
   el.append(head, log, status, replyBar, sugg, form, panelHost);
 
-  let menu = null;
+  let menu: HTMLElement | null = null;
   const info = () => convInfo(conv, lastState);
   const myPid = () => (lastState.me ? lastState.me.pid : '');
   const listOf = (s = lastState) => s.threads[conv] || [];
-  const byId = (id) => listOf().find((m) => m.id === id);
-  const setStatus = (text, tone) => {
+  const byId = (id: string) => listOf().find((m) => m.id === id);
+  const setStatus = (text: string, tone?: string) => {
     status.textContent = text || '';
     if (tone) status.dataset.tone = tone;
     else delete status.dataset.tone;
@@ -118,22 +131,22 @@ export function createThread(o) {
         const w = iconBtn('cvw-ico is-big is-accent', tr('Regarder avec {name}', { name }), SVG.playL, () => watchWith());
         head.append(w);
       }
-      const more2 = iconBtn('cvw-ico is-big', tr('Plus d’actions'), SVG.more, (e) => openMenu(e.currentTarget, headerActions()));
+      const more2 = iconBtn('cvw-ico is-big', tr('Plus d’actions'), SVG.more, (e) => openMenu(e.currentTarget as HTMLElement, headerActions()));
       more2.setAttribute('aria-haspopup', 'menu');
       head.append(more2);
     } else {
       if (inf && inf.kind === 'dm') head.append(iconBtn('cvw-ico', tr('Lancer une watch party avec {name}', { name }), SVG.party, () => inviteToParty(inf.pid)));
       if (inf && inf.kind === 'group') {
-        const grp = iconBtn('cvw-ico', tr('Actions du groupe'), SVG.more, (e) => openMenu(e.currentTarget, headerActions()));
+        const grp = iconBtn('cvw-ico', tr('Actions du groupe'), SVG.more, (e) => openMenu(e.currentTarget as HTMLElement, headerActions()));
         grp.setAttribute('aria-haspopup', 'menu');
         head.append(grp);
       }
-      if (o.onMinimize) head.append(iconBtn('cvw-ico', tr('Réduire'), SVG.min, () => o.onMinimize()));
+      if (o.onMinimize) head.append(iconBtn('cvw-ico', tr('Réduire'), SVG.min, () => o.onMinimize!()));
       head.append(iconBtn('cvw-ico', tr('Fermer la discussion'), SVG.close, () => o.onClose()));
     }
   }
 
-  function groupAvatars(inf) {
+  function groupAvatars(inf: GroupConvInfo) {
     const wrap = h('span', 'cv-stack', null, { 'aria-hidden': 'true' });
     const ms = inf.members.slice(0, 2);
     ms.forEach((m, i) => {
@@ -146,12 +159,12 @@ export function createThread(o) {
 
   function watchWith() {
     const inf = info();
-    if (inf && inf.kind === 'dm') createWatchWithHandler(deps)(inf.friend);
+    if (inf && inf.kind === 'dm') createWatchWithHandler(playDeps)(inf.friend);
   }
 
   function headerActions() {
     const inf = info();
-    const acts = [];
+    const acts: MenuItem[] = [];
     if (inf && inf.kind === 'dm') acts.push({ label: tr('Proposer une watch party'), run: () => inviteToParty(inf.pid) });
     acts.push({ label: tr('Créer un sondage'), run: () => openPollDialog() });
     acts.push({ label: tr('Partager un titre'), run: () => openShareDialog({ media: null, conv }) });
@@ -167,15 +180,15 @@ export function createThread(o) {
   }
 
   // ---------- Groupe : renommer, membres, quitter ----------
-  const nameOfPid = (pid) => personName(pid, store.getState());
-  const groupError = (e) => groupErrorMessage(e, nameOfPid);
+  const nameOfPid = (pid: string) => personName(pid, store.getState());
+  const groupError = (e: unknown) => groupErrorMessage(e, nameOfPid);
 
-  function leaveNow(inf) {
+  function leaveNow(inf: GroupConvInfo) {
     return store.leaveGroup(inf.id).then(() => o.onClose(), (e) => deps.toast(groupError(e)));
   }
 
   /** Le propriétaire est prévenu : en partant, la propriété passe au plus ancien membre. */
-  function openLeaveDialog(inf) {
+  function openLeaveDialog(inf: GroupConvInfo) {
     openDialog({
       title: tr('Quitter le groupe'), confirmLabel: tr('Quitter le groupe'), opener: plusBtn,
       build(body, ctl) {
@@ -189,30 +202,30 @@ export function createThread(o) {
     });
   }
 
-  function openRenameDialog(inf) {
-    let nameEl = null;
+  function openRenameDialog(inf: GroupConvInfo) {
+    let nameEl: HTMLInputElement | null = null;
     openDialog({
       title: tr('Renommer le groupe'), confirmLabel: tr('Renommer'), opener: plusBtn,
       build(body, ctl) {
         nameEl = h('input', 'cvd-input', null, { type: 'text', maxlength: GROUP_NAME_MAX, 'aria-label': tr('Nom du groupe') });
         nameEl.value = inf.name;
         body.append(nameEl);
-        const check = () => { const v = nameEl.value.trim(); ctl.setValid(v !== '' && v !== inf.name); };
-        nameEl.addEventListener('input', check);
+        const check = () => { const v = nameEl!.value.trim(); ctl.setValid(v !== '' && v !== inf.name); };
+        nameEl!.addEventListener('input', check);
         check();
       },
       onConfirm: async () => {
-        try { await store.updateGroup(inf.id, { name: nameEl.value.trim() }); } catch (e) { throw new Error(groupError(e)); }
+        try { await store.updateGroup(inf.id, { name: nameEl!.value.trim() }); } catch (e) { throw new Error(groupError(e)); }
       },
     });
   }
 
   /** Cases cochées = membres du groupe : décocher retire, cocher un ami l'ajoute. Les personnes qui ne sont ni amis ni foyer n'ont que leur nom. */
-  function openMembersDialog(inf) {
+  function openMembersDialog(inf: GroupConvInfo) {
     const s = store.getState();
     const current = new Set(inf.members.map((m) => m.pid));
-    const picked = new Set(current);
-    const people = [...inf.members];
+    const picked = new Set<string>(current);
+    const people: Json[] = [...inf.members];
     for (const f of [...s.friends, ...s.household]) if (!current.has(f.pid) && f.pid !== myPid()) people.push(f);
     openDialog({
       title: tr('Membres du groupe'), confirmLabel: tr('Enregistrer'), opener: plusBtn,
@@ -251,7 +264,7 @@ export function createThread(o) {
     if (menu) { menu.remove(); menu = null; }
     plusBtn.setAttribute('aria-expanded', 'false');
   }
-  function openMenu(anchor, items) {
+  function openMenu(anchor: HTMLElement, items: MenuItem[]) {
     const was = menu && menu.dataset.for === (anchor.getAttribute('aria-label') || '');
     closeMenu();
     if (was) return;
@@ -262,10 +275,10 @@ export function createThread(o) {
       menu.append(b);
     }
     menu.addEventListener('keydown', (e) => {
-      const bs = Array.from(menu.querySelectorAll('button'));
-      const i = bs.indexOf(document.activeElement);
-      if (e.key === 'ArrowDown') { e.preventDefault(); bs[(i + 1) % bs.length].focus(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
+      const bs = Array.from(menu!.querySelectorAll('button'));
+      const i = bs.indexOf(document.activeElement as HTMLButtonElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); bs[(i + 1) % bs.length]!.focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); bs[(i - 1 + bs.length) % bs.length]!.focus(); }
     });
     el.append(menu);
     if (anchor === plusBtn) plusBtn.setAttribute('aria-expanded', 'true');
@@ -284,7 +297,7 @@ export function createThread(o) {
         body.append(optsBox);
         const add = h('button', 'cvm-btn', tr('+ Ajouter une option'), { type: 'button' });
         body.append(add);
-        const fields = [];
+        const fields: HTMLInputElement[] = [];
         const check = () => {
           const filled = fields.filter((f) => f.value.trim() !== '').length;
           ctl.setValid(q.value.trim() !== '' && filled >= POLL_OPTIONS_MIN);
@@ -305,7 +318,7 @@ export function createThread(o) {
         pollData = { q, fields };
       },
       onConfirm: async () => {
-        const { q, fields } = pollData;
+        const { q, fields } = pollData!;
         const options = fields.map((f) => f.value.trim()).filter(Boolean);
         try {
           await store.sendToConv(conv, { kind: 'poll', poll: { question: q.value.trim(), options } });
@@ -313,13 +326,13 @@ export function createThread(o) {
       },
     });
   }
-  let pollData = null;
+  let pollData: { q: HTMLInputElement; fields: HTMLInputElement[] } | null = null;
 
   // ---------- Actions des messages ----------
-  const act = {
+  const act: MessageCtx['act'] = {
     read(t, opener) {
       if (t.type === 'series') { location.hash = '#/tv/' + t.tmdbId; return; }
-      playAt(deps, { type: 'movie', tmdbId: t.tmdbId, title: t.title }, 0, opener);
+      playAt(playDeps, { type: 'movie', tmdbId: t.tmdbId, title: t.title }, 0, opener);
     },
     inList(t) {
       try { return userStore.inLibrary((t.type === 'series' ? 'tv' : 'movie') + ':' + t.tmdbId); } catch { return false; }
@@ -327,14 +340,14 @@ export function createThread(o) {
     addToList(t, opener) {
       try {
         const p = t.poster ? posterPathOf(t.poster) || (t.poster.startsWith('/') ? t.poster : '') : '';
-        userStore.toggleLibrary({ id: String(t.tmdbId), type: t.type === 'series' ? 'tv' : 'movie', title: t.title, poster: p, year: t.year ? String(t.year) : '' });
+        userStore.toggleLibrary({ id: String(t.tmdbId), type: t.type === 'series' ? 'tv' : 'movie', title: t.title, poster: p, year: t.year ? String(t.year) : '' } as Json);
         deps.toast(tr('{title} est dans ta liste.', { title: t.title }));
         repaintLog(true);
       } catch { deps.toast(tr('Impossible d’ajouter à ta liste.')); }
       if (opener && opener.isConnected) opener.blur();
     },
     playMoment(mo, opener) {
-      playAt(deps, { type: mo.type, tmdbId: mo.tmdbId, title: mo.title, season: mo.season, episode: mo.episode }, typeof mo.pos === 'number' ? mo.pos : 0, opener, typeof mo.end === 'number' ? mo.end : undefined);
+      playAt(playDeps, { type: mo.type, tmdbId: mo.tmdbId, title: mo.title, season: mo.season, episode: mo.episode }, typeof mo.pos === 'number' ? mo.pos : 0, opener, typeof mo.end === 'number' ? mo.end : undefined);
     },
     joinParty(id) { openPartyLobby(id); },
     react(m, emoji) {
@@ -374,12 +387,12 @@ export function createThread(o) {
   }
 
   // ---------- Messages ----------
-  function seenInfo(list, me) {
+  function seenInfo(list: ConvMessage[], me: string) {
     if (isGroup) return null;
     const last = list[list.length - 1];
     if (!last || last.from !== me) return null;
     const pid = conv.slice(3);
-    const v2 = (lastState.messages[pid] || []).find((x) => x.id === last.id);
+    const v2 = (lastState.messages[pid] || []).find((x: Json) => x.id === last.id);
     const at = last.readAt || (v2 && v2.readAt);
     return at ? at : null;
   }
@@ -389,7 +402,7 @@ export function createThread(o) {
     return store.typingPids(lastState, conv).filter((p) => p !== me).map((p) => authorName(p, info(), lastState));
   }
 
-  function logSig(list) {
+  function logSig(list: ConvMessage[]) {
     const parts = list.map((m) => [
       m.id, m.readAt ? 1 : 0,
       (m.reactions || []).map((r) => r.emoji + r.count + (r.mine ? 'm' : '')).join(','),
@@ -398,15 +411,15 @@ export function createThread(o) {
     return parts.join('|') + '#' + barFor + '#' + (replyTo ? replyTo.id : '') + '#' + loading + '#' + typingNames().join(',') + '#' + seenInfo(list, myPid());
   }
 
-  function repaintLog(force) {
+  function repaintLog(force: boolean) {
     const list = listOf();
     const sig = logSig(list);
     if (!force && painted && sig === lastSig) return;
     const me = myPid();
     const dist = log.scrollHeight - log.scrollTop;
     const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight <= NEAR_BOTTOM_PX;
-    const newest = list.length ? list[list.length - 1].id : null;
-    const oldest = list.length ? list[0].id : null;
+    const newest = list.length ? list[list.length - 1]!.id : null;
+    const oldest = list.length ? list[0]!.id : null;
     const first = !painted;
     const appended = !first && newest !== lastNewest;
     const prepended = !first && !appended && oldest !== lastOldest;
@@ -423,7 +436,7 @@ export function createThread(o) {
     } else {
       for (const it of timeline(list)) {
         if (it.day) log.append(h('div', 'cvm-day', it.day));
-        else log.append(withLongPress(messageRow(it.msg, ctx), it.msg));
+        else log.append(withLongPress(messageRow(it.msg!, ctx), it.msg!));
       }
     }
     const seenAt = seenInfo(list, me);
@@ -446,14 +459,14 @@ export function createThread(o) {
   }
 
   /** Appui long (toucher) ou clic droit : barre de réactions. */
-  function withLongPress(row, m) {
+  function withLongPress(row: HTMLElement, m: ConvMessage) {
     if (!mobile) return row;
-    let timer = null;
+    let timer: number | null = null;
     const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
     row.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button, a, input')) return;
+      if ((e.target as Element).closest('button, a, input')) return;
       cancel();
-      timer = setTimeout(() => { timer = null; act.toggleBar(m); }, LONG_PRESS_MS);
+      timer = window.setTimeout(() => { timer = null; act.toggleBar(m); }, LONG_PRESS_MS);
     });
     ['pointerup', 'pointercancel', 'pointermove', 'pointerleave'].forEach((t) => row.addEventListener(t, cancel));
     row.addEventListener('contextmenu', (e) => { e.preventDefault(); cancel(); act.toggleBar(m); });
@@ -488,7 +501,7 @@ export function createThread(o) {
     more.disabled = true;
     const prev = list.length;
     try {
-      const merged = await store.loadThread(conv, { before: list[0].createdAt, limit: PAGE });
+      const merged = await store.loadThread(conv, { before: list[0]!.createdAt, limit: PAGE });
       hasMore = merged.length > prev;
     } catch {
       hasMore = true;
@@ -568,7 +581,7 @@ export function createThread(o) {
       tabs.append(b);
     }
     const grid = h('div', 'cvw-egrid', null, { role: 'group', 'aria-label': tr('Emojis') });
-    const tab = EMOJI_TABS.find((t) => t.id === emojiTab) || EMOJI_TABS[0];
+    const tab = EMOJI_TABS.find((t) => t.id === emojiTab) || EMOJI_TABS[0]!;
     const list = tab.id === 'recent' ? loadRecentEmojis() : tab.list;
     for (const em of list) {
       const b = h('button', 'cvw-eit', em, { type: 'button', 'aria-label': tr('Insérer {em}', { em }) });
@@ -577,7 +590,7 @@ export function createThread(o) {
     }
     panelHost.append(tabs, grid);
   }
-  function insertEmoji(em) {
+  function insertEmoji(em: string) {
     const s = input.selectionStart ?? input.value.length;
     const e = input.selectionEnd ?? s;
     input.value = input.value.slice(0, s) + em + input.value.slice(e);
@@ -602,13 +615,13 @@ export function createThread(o) {
     if (inf.kind === 'dm') {
       if (inf.watching) {
         const b = h('button', 'cvw-chip', null, { type: 'button' });
-        b.innerHTML = SVG.play;
+        b.innerHTML = SVG.play; // eslint-disable-line laststream/no-html-sink -- icône SVG constante
         b.append(tr('Regarder avec {name}', { name: inf.name }));
         b.addEventListener('click', watchWith);
         sugg.append(b);
       }
       const p = h('button', 'cvw-chip', null, { type: 'button' });
-      p.innerHTML = SVG.party;
+      p.innerHTML = SVG.party; // eslint-disable-line laststream/no-html-sink -- icône SVG constante
       p.append(tr('Proposer une watch party'));
       p.addEventListener('click', () => inviteToParty(inf.pid));
       sugg.append(p);
@@ -629,7 +642,7 @@ export function createThread(o) {
   more.addEventListener('click', () => { if (loadFailed) void loadFirst(); else void loadOlder(); });
   log.addEventListener('scroll', () => { if (log.scrollTop < 30 && hasMore && !loading && painted) void loadOlder(); });
   log.addEventListener('click', (e) => {
-    if (barFor && !e.target.closest('.cvm-bar, .cvm-act')) { barFor = null; repaintLog(true); }
+    if (barFor && !(e.target as Element).closest('.cvm-bar, .cvm-act')) { barFor = null; repaintLog(true); }
   });
   plusBtn.addEventListener('click', () => openMenu(plusBtn, [
     { label: tr('Partager un titre'), run: () => openShareDialog({ media: null, conv }) },
@@ -670,7 +683,7 @@ export function createThread(o) {
   return {
     el, conv,
     /** Nouvel état du store. */
-    update(s) {
+    update(s: Json) {
       if (!alive) return;
       lastState = s;
       paintHead();
