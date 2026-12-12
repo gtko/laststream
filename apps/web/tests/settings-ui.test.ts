@@ -203,7 +203,7 @@ describe('Accueil et recommandations', () => {
     const { hideTitle, unhideTitles } = await import('../src/data/homeFilters');
     hideTitle({ key: 'movie:42', title: 'Le Grand Bleu', poster: '/abc.jpg' });
     hideTitle({ key: 'tv:7', title: 'Sans affiche', poster: '' });
-    const { showSettings } = await import('../src/ui/settings.js');
+    const { showSettings } = await import('../src/ui/settings');
     await showSettings();
     await settle(100);
     const h = page().querySelector('#set-p-home') as HTMLElement;
@@ -323,7 +323,7 @@ describe('adresses #/settings/<catégorie>', () => {
   });
 
   it('déjà sur la page : on change de panneau sans tout redessiner ; sans catégorie, le menu', async () => {
-    const { showSettings } = await import('../src/ui/settings.js');
+    const { showSettings } = await import('../src/ui/settings');
     const { view, goCategory } = await import('../src/ui/settingsPage');
     await showSettings('device');
     expect(shown()).toEqual(['device']);
@@ -345,7 +345,7 @@ describe('adresses #/settings/<catégorie>', () => {
   });
 
   it('téléphone : la catégorie ouverte depuis le menu ajoute une entrée d’historique, que « Réglages » dépile', async () => {
-    const { showSettings } = await import('../src/ui/settings.js');
+    const { showSettings } = await import('../src/ui/settings');
     history.replaceState(null, '', '#/settings');
     await showSettings('');
     const back = vi.spyOn(history, 'back').mockImplementation(() => undefined);
@@ -364,7 +364,7 @@ describe('télécommande', () => {
   it('parcourir le menu affiche le panneau ; les listes deviennent des boutons de valeur', async () => {
     localStorage.setItem('laststream.ui.tv', '1');
     try {
-      const { showSettings } = await import('../src/ui/settings.js');
+      const { showSettings } = await import('../src/ui/settings');
       await showSettings('playback');
       const item = page().querySelector('[data-set-cat="audio"]') as HTMLElement;
       item.focus();
