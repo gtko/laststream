@@ -647,11 +647,11 @@
  "Activité affichée": [
   "src/ui/socialCard.js"
  ],
+ "Activité de tes amis": [
+  "src/ui/ensembleHome.ts"
+ ],
  "Activité en direct": [
   "src/ui/admin/pilotage.ts"
- ],
- "Activité et billets": [
-  "src/ui/ensemble.ts"
  ],
  "Activité indisponible pour le moment.": [
   "src/ui/ensembleSide.ts"
@@ -2061,6 +2061,7 @@
   "src/data/calendar.ts",
   "src/player/panels.ts",
   "src/ui/calendarPage.ts",
+  "src/ui/formTvStep.ts",
   "src/ui/homeEditorial.ts",
   "src/ui/shows.js"
  ],
@@ -2409,6 +2410,9 @@
  ],
  "Billet {v} sur {length}": [
   "src/ui/invites.js"
+ ],
+ "Billets": [
+  "src/ui/ensemble.ts"
  ],
  "Billets de parrainage": [
   "src/ui/invites.js"
@@ -3610,6 +3614,7 @@
  ],
  "Choisir": [
   "src/player/notesView.ts",
+  "src/ui/formTvStep.ts",
   "src/ui/keyLegend.ts",
   "src/ui/socialProfile.js"
  ],
@@ -4097,7 +4102,8 @@
   "src/ui/foyer-join.ts"
  ],
  "Commencé": [
-  "src/ui/downloads.js"
+  "src/ui/downloads.js",
+  "src/ui/ensembleHome.ts"
  ],
  "Commentaire": [
   "src/player/trackgroups.ts"
@@ -4973,6 +4979,7 @@
  "Demain": [
   "src/data/homeSocial.ts",
   "src/ui/eveningCard.ts",
+  "src/ui/formTvStep.ts",
   "src/ui/shows.js",
   "src/ui/soon.ts"
  ],
@@ -6527,6 +6534,9 @@
  ],
  "Fantasy": [
   "src/data/heroes/render.ts"
+ ],
+ "Favori": [
+  "src/ui/ensembleHome.ts"
  ],
  "Favoris": [
   "src/data/migration/types.ts",
@@ -9851,6 +9861,7 @@
   "src/data/avatars.ts"
  ],
  "Liste": [
+  "src/ui/ensembleHome.ts",
   "src/ui/forum.js"
  ],
  "Liste IPTV (M3U)": [
@@ -11198,6 +11209,7 @@
  "Note": [
   "src/player/notesView.ts",
   "src/ui/collections.ts",
+  "src/ui/ensembleHome.ts",
   "src/ui/person.ts"
  ],
  "Note d’ensemble": [
@@ -16418,6 +16430,7 @@
  ],
  "Terminé": [
   "src/ui/auth-ui.js",
+  "src/ui/ensembleHome.ts",
   "src/ui/homeEdit.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/household.js",

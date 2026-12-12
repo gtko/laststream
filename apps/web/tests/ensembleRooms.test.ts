@@ -126,11 +126,23 @@ describe('Maintenant (concept A) : rangées « Tes amis » et « Salons et soir�
     expect(document.activeElement).toBe(next);
   });
 
-  it('activité en bandeau, sans la carte des amis (déjà en rangée)', async () => {
-    await open('maintenant', [], [friend('F1', 'Léa')]);
-    expect($('#ens-side').classList.contains('ens-strip')).toBe(true);
+  it('activité en affiches (un événement par ami et par titre), sans carte texte ni carte des amis dans la colonne', async () => {
+    const act = (id: string, kind: string, at: number, o: Record<string, unknown> = {}) => ({ id, pid: 'F1', handle: { name: 'Léa', tag: '1', full: 'Léa#1' }, avatarColor: '#3b3750', kind, at, media: { type: 'series', tmdbId: 7, title: 'Kaamelott', season: 1, episode: 21 }, ...o });
+    getState().friends = [friend('F1', 'Léa')];
+    routes = (c) => (c.path.startsWith('/party?') ? json({ rooms: [], nextCursor: null })
+      : c.path.includes('/activity') ? json({ items: [act('a', 'started', 1000), act('b', 'finished', 2000), act('c', 'rated', 500, { rating: 4.5, media: { type: 'movie', tmdbId: 9, title: 'Dune' } })] }) : undefined);
+    detail().innerHTML = '';
+    showEnsemble('maintenant');
+    await tick(80);
     expect($('#ens-h-friends')).toBeNull();
-    expect($('#ens-h-act')).not.toBeNull();
+    expect($('#ens-h-act')).toBeNull();
+    const cards = $$('.ensh-act');
+    expect(cards).toHaveLength(2);
+    expect(cards[0]!.textContent).toContain('Terminé');
+    expect(cards[0]!.textContent).toContain('Kaamelott');
+    expect(cards[0]!.getAttribute('href')).toBe('#/tv/7');
+    expect(cards[1]!.textContent).toContain('★ 4,5');
+    expect(cards[1]!.getAttribute('href')).toBe('#/movie/9');
   });
 
   it('échappe titre, hôte et nom d’ami', async () => {
