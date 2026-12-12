@@ -43,6 +43,22 @@ export function ratingList(ratings: SourceRatings | null | undefined, fallbackTm
   return out.join('');
 }
 
+/** Lignes « Notes » de la description détaillée (bas de la fiche) : nom complet du site, icône, note et échelle. */
+export function ratingRows(ratings: SourceRatings | null | undefined, fallbackTmdb?: number): Array<[string, string]> {
+  const r: SourceRatings = ratings || {};
+  const rows: Array<[string, string]> = [];
+  const row = (label: string, icon: string, value: string) => rows.push([label, '<span class="f-note">' + icon + '<strong>' + value + '</strong></span>']);
+  if (r.imdb != null) row('IMDb', RICON.imdb(), fmtNum(r.imdb, 1) + NB + '/' + NB + '10');
+  if (r.rottentomatoes != null) row(t('Rotten Tomatoes, critiques'), RICON.tomato(r.rottentomatoes), pct(r.rottentomatoes));
+  if (r.rottentomatoes_audience != null) row(t('Rotten Tomatoes, public'), RICON.popcorn(r.rottentomatoes_audience), pct(r.rottentomatoes_audience));
+  if (r.metacritic != null) row(t('Metacritic'), '', Math.round(r.metacritic) + NB + '/' + NB + '100');
+  if (r.letterboxd != null) row('Letterboxd', RICON.letterboxd(), fmtNum(r.letterboxd, 1) + NB + '/' + NB + '5');
+  const tm = r.tmdb != null ? r.tmdb : fallbackTmdb;
+  if (tm) row('TMDB', RICON.tmdb(), pct(tm));
+  if (r.trakt != null) row('Trakt', RICON.trakt(), pct(r.trakt));
+  return rows;
+}
+
 /** Score d'ensemble sur 10 au format de la langue (« 8,1 »), ou chaîne vide sans aucune note. */
 export function scoreText(r: SourceRatings | null | undefined, fallbackTmdb?: number) {
   const s = summarize(r, fallbackTmdb);
