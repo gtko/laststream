@@ -3,6 +3,8 @@
  * les profils du compte (téléphones du foyer), match quand tout le monde garde le même titre.
  * Commandes : glisser la carte (toucher, souris), boutons, ou clavier / télécommande : ◀ passer, ▶ garder, OK fiche. */
 import { buildDeck, endPick, filtersLabel, fromCard, getPick, joinPick, openPick, votePick } from '../data/pick';
+import type { PickFilters, PickTitle } from '../data/pick';
+import type { Json } from '../data/lt';
 import { recoSignal } from '../data/recoApi';
 import { trailersAllowed } from '../player/playerState';
 import { getDetail } from './catalog';
@@ -25,11 +27,16 @@ const SWIPE_PX = 90;
 const OUT_MS = REDUCE ? 0 : 260;
 
 /** Partie en cours : gardée au retour d'une fiche (#/choisir/swipe rouvert), remise à zéro par une nouvelle sélection. */
-let sw = null;
+type PickSession = NonNullable<Awaited<ReturnType<typeof getPick>>>;
+interface SwipeState { shared: boolean; key: string; deck: PickTitle[]; i: number; kept: PickTitle[]; session: PickSession | null; seen: Set<string>; sound?: boolean }
+interface Trailer { iframe: HTMLIFrameElement; vo: boolean; unguard: (() => void) | null }
+interface SwipeView { poll: number; trailerTimer: number; trailer: Trailer | null; busy: boolean }
+let sw: SwipeState | null = null;
 /** Vue affichée : jeton, minuteries, écouteurs (libérés par teardownSwipe). */
-let view = null;
+let view: SwipeView | null = null;
 
-const go = (hash) => { location.hash = hash; };
+const go = (hash: string) => { location.hash = hash; };
+const pf = () => filters() as PickFilters;
 const filtersKey = () => JSON.stringify(filters());
 
 /** Nouvelle partie seul (depuis les réglages) : la pile en cours est oubliée. */
@@ -45,8 +52,8 @@ export function teardownSwipe() {
   view = null;
 }
 
-export async function showSwipe(shared) {
-  const my = { poll: 0, trailerTimer: 0, trailer: null, busy: false };
+export async function showSwipe(shared: boolean) {
+  const my: SwipeView = { poll: 0, trailerTimer: 0, trailer: null, busy: false };
   view = my;
   const pid = profileId();
   if (shared && !pid) { go('#/choisir'); return; }
@@ -56,7 +63,7 @@ export async function showSwipe(shared) {
     detailEl.innerHTML = topBar(false) + '<article class="pk-sw is-loading" aria-busy="true"><div class="pk-stage"><div class="pk-card pk-card-sk"></div></div>' +
       '<p class="pk-wait" role="status">' + t('On prépare ta pile…') + '</p></article>';
     try {
-      sw = shared ? await startShared(pid) : { shared: false, key: filtersKey(), deck: await buildDeck(filters()), i: 0, kept: [], session: null, seen: new Set() };
+      sw = shared ? await startShared(pid) : { shared: false, key: filtersKey(), deck: await buildDeck(pf()), i: 0, kept: [], session: null, seen: new Set() };
     } catch (e) {
       if (view !== my) return;
       sw = null;
@@ -64,7 +71,7 @@ export async function showSwipe(shared) {
       detailEl.innerHTML = topBar(false) + '<article class="pk-sw"><div class="state" role="alert"><p>' + t('La pile n’a pas pu être préparée.') + '</p>' +
         '<div class="f-actions"><button type="button" class="btn btn-primary" data-pk-retry>' + t('Réessayer') + '</button><a href="#/choisir" data-go class="btn btn-ghost">' + t('Changer de sélection') + '</a></div></div></article>';
       detailEl.querySelector('[data-pk-retry]')?.addEventListener('click', () => showSwipe(shared));
-      if (!(e && e.code === 'network')) toastError(t('La pile n’a pas pu être préparée.'), e, 'choisir');
+      if (!(e && (e as Json).code === 'network')) toastError(t('La pile n’a pas pu être préparée.'), e, 'choisir');
       return;
     }
     if (view !== my) return;
@@ -72,23 +79,23 @@ export async function showSwipe(shared) {
   render();
   detailEl.addEventListener('keydown', onKey);
   document.addEventListener('visibilitychange', onVisibility);
-  if (sw.shared) my.poll = setInterval(poll, POLL_MS);
+  if (sw!.shared) my.poll = window.setInterval(poll, POLL_MS);
 }
 
 /** Séance du foyer : reprend celle qui est ouverte (rejointe au besoin), sinon en ouvre une avec une pile neuve. */
-async function startShared(pid) {
+async function startShared(pid: string) {
   let s = await getPick(pid);
   if (s && !s.joined) s = await joinPick(pid, s.id);
   if (!s) {
-    const deck = await buildDeck(filters());
+    const deck = await buildDeck(pf());
     if (deck.length < 2) throw new Error('deck');
-    s = await openPick(pid, filters(), deck);
+    s = await openPick(pid, pf(), deck);
   }
   if (!s) throw new Error('session');
   return fromSession(s);
 }
 
-function fromSession(s) {
+function fromSession(s: PickSession): SwipeState {
   const deck = s.deck.map(fromCard);
   const i = deck.findIndex((c) => s.mine[c.key] === undefined);
   return { shared: true, key: '', deck, i: i < 0 ? deck.length : i, kept: deck.filter((c) => s.mine[c.key] === 1), session: s, seen: new Set(s.matches) };
@@ -96,9 +103,11 @@ function fromSession(s) {
 
 // ---------- Rendu ----------
 
-const cur = () => (sw && sw.i < sw.deck.length ? sw.deck[sw.i] : null);
+/** Partie en cours, là où elle existe forcément (rendu, votes). */
+const swNow = () => sw!;
+const cur = (): PickTitle | null => (sw && sw.i < sw.deck.length ? sw.deck[sw.i] : null);
 
-function cardHTML(it, next) {
+function cardHTML(it: PickTitle, next: boolean) {
   const img = IMG('w1280', it.backdropPath) || IMG('w780', it.posterPath);
   return '<div class="pk-card' + (next ? ' is-next' : '') + '"' + (next ? ' aria-hidden="true"' : ' tabindex="0" data-pk-card role="group" aria-roledescription="' + t('carte') + '" aria-label="' + esc(it.name + (it.year ? ', ' + it.year : '')) + '"') + '>' +
     '<div class="pk-media">' + (img ? '<img src="' + esc(img) + '" alt="" decoding="async">' : '') + '<div class="pk-vid" data-pk-vid></div></div>' +
@@ -107,14 +116,15 @@ function cardHTML(it, next) {
     '<p class="pk-card-o" data-pk-ov>' + esc(it.overview) + '</p></div></div>';
 }
 
-function metaOf(it, d) {
-  const genres = d && d.genres && d.genres.length ? d.genres.slice(0, 2) : it.genreIds.map((g) => GENRE_FR[g]).filter(Boolean).slice(0, 2);
+function metaOf(it: PickTitle, d: Json) {
+  const genres = d && d.genres && d.genres.length ? d.genres.slice(0, 2) : it.genreIds.map((g: number) => GENRE_FR[g]).filter(Boolean).slice(0, 2);
   return [it.year, ...genres, d && d.runtime, d && d.vote ? '★ ' + d.vote : it.vote ? '★ ' + it.vote.toFixed(1).replace('.', ',') : ''].filter(Boolean).join(' · ');
 }
 
 function render() {
+  const sw = swNow();
   const s = sw.session;
-  const label = filtersLabel(s ? s.filters : filters());
+  const label = filtersLabel(s ? s.filters : pf());
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
   detailEl.innerHTML = topBar(false) +
     '<article class="pk-sw' + (sw.shared ? ' is-shared' : '') + '" aria-labelledby="pk-sw-title">' +
@@ -139,8 +149,9 @@ function render() {
 const HEART = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
 
 function paintStage() {
-  const stage = detailEl.querySelector('#pk-stage');
-  const acts = detailEl.querySelector('#pk-acts');
+  const sw = swNow();
+  const stage = detailEl.querySelector<HTMLElement>('#pk-stage');
+  const acts = detailEl.querySelector<HTMLElement>('#pk-acts');
   if (!stage) return;
   stopTrailer();
   const it = cur();
@@ -151,31 +162,32 @@ function paintStage() {
     stage.innerHTML = endHTML();
     if (acts) acts.hidden = true;
     detailEl.querySelector('.pk-keys')?.setAttribute('hidden', '');
-    const first = stage.querySelector('button, a');
+    const first = stage.querySelector<HTMLElement>('button, a');
     if (first) first.focus({ preventScroll: true });
     return;
   }
   const next = sw.deck[sw.i + 1];
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
   stage.innerHTML = (next ? cardHTML(next, true) : '') + cardHTML(it, false);
-  const card = stage.querySelector('[data-pk-card]');
+  const card = stage.querySelector<HTMLElement>('[data-pk-card]');
   bindDrag(card);
   if (card && (!document.activeElement || document.activeElement === document.body || !detailEl.contains(document.activeElement) || document.activeElement.closest('.pk-stage'))) {
     card.focus({ preventScroll: true });
   }
   const my = view;
   void getDetail(it).then((d) => {
-    if (view !== my || cur() !== it || !d) return;
+    if (view !== my || cur() !== it || !d || !card) return;
     const meta = card.querySelector('[data-pk-meta]');
     if (meta) meta.textContent = metaOf(it, d);
     const ov = card.querySelector('[data-pk-ov]');
     if (ov && !it.overview && d.overview) ov.textContent = d.overview;
-    if (d.trailer) my.trailerTimer = setTimeout(() => startTrailer(card, d), TRAILER_DELAY_MS);
+    if (d.trailer) my!.trailerTimer = window.setTimeout(() => startTrailer(card, d), TRAILER_DELAY_MS);
   });
   if (next) void getDetail(next); // détail du suivant en avance : la carte suivante s'affiche complète
 }
 
 function endHTML() {
+  const sw = swNow();
   if (sw.shared) {
     const s = sw.session;
     const waiting = s ? s.members.filter((m) => m.voted < sw.deck.length) : [];
@@ -194,20 +206,21 @@ function endHTML() {
     '<a href="#/choisir" data-go class="btn btn-ghost">' + t('Changer de sélection') + '</a></div></div>';
 }
 
-function posterLink(it, extra) {
+function posterLink(it: PickTitle, extra?: string) {
   return '<a href="' + ficheHash(it.type, it.id) + '" data-go class="pk-mini" title="' + esc(it.name) + '">' +
     (it.posterPath ? '<img src="' + esc(IMG('w185', it.posterPath)) + '" alt="" loading="lazy">' : '') + '<span>' + esc(it.name) + '</span>' + (extra || '') + '</a>';
 }
 
 /** Bas de page : titres gardés (seul) ou matchs du foyer (à plusieurs). */
 function paintSide() {
+  const sw = swNow();
   const box = detailEl.querySelector('#pk-kept');
   if (box) {
     if (sw.shared) {
       const s = sw.session;
       const byKey = new Map(sw.deck.map((c) => [c.key, c]));
-      const matches = s ? s.matches.map((k) => byKey.get(k)).filter(Boolean) : [];
-      const near = s ? s.near.map((k) => byKey.get(k)).filter(Boolean) : [];
+      const matches = s ? s.matches.map((k) => byKey.get(k)).filter((x): x is PickTitle => !!x) : [];
+      const near = s ? s.near.map((k) => byKey.get(k)).filter((x): x is PickTitle => !!x) : [];
       // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
       box.innerHTML = matches.length || near.length
         ? (matches.length ? '<h2 class="pk-h">' + t('Vos matchs') + '</h2><div class="pk-minis" data-nav>' + matches.map((x) => posterLink(x)).join('') + '</div>' : '') +
@@ -234,29 +247,29 @@ function paintSide() {
 
 // ---------- Bande-annonce ----------
 
-function startTrailer(card, d) {
+function startTrailer(card: HTMLElement, d: Json) {
   if (!view || REDUCE || STILL || !trailersAllowed() || !card.isConnected) return;
   const slot = card.querySelector('[data-pk-vid]');
   if (!slot) return;
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
   slot.innerHTML = '<iframe title="' + t('Bande-annonce') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(ambientSrc(d.trailer, true)) + '"></iframe>';
-  const iframe = slot.querySelector('iframe');
+  const iframe = slot.querySelector('iframe')!;
   noCaptions(iframe);
-  const tr = { iframe, vo: !!d.trailerVO, unguard: null };
+  const tr: Trailer = { iframe, vo: !!d.trailerVO, unguard: null };
   view.trailer = tr;
-  const soundBtn = detailEl.querySelector('[data-pk-sound]');
+  const soundBtn = detailEl.querySelector<HTMLElement>('[data-pk-sound]');
   iframe.addEventListener('load', () => {
     postYT(iframe, 'playVideo');
     if (view && view.trailer === tr) setPreviewSound(iframe, !!(sw && sw.sound), tr.vo);
   }, { once: true });
   tr.unguard = guardAmbient(iframe, d, d.trailer, {
-    srcFor: (k) => ambientSrc(k, true),
+    srcFor: (k: string) => ambientSrc(k, true),
     onReveal: () => {
       if (!view || view.trailer !== tr) return;
       slot.classList.add('is-on');
       if (soundBtn) { soundBtn.hidden = false; paintSound(soundBtn, !(sw && sw.sound)); }
     },
-    onSwap: (next) => { slot.classList.remove('is-on'); tr.vo = !!next.vo; },
+    onSwap: (next: Json) => { slot.classList.remove('is-on'); tr.vo = !!next.vo; },
     onReload: () => { postYT(iframe, 'playVideo'); if (view && view.trailer === tr) setPreviewSound(iframe, !!(sw && sw.sound), tr.vo); },
     onExhausted: () => { if (view && view.trailer === tr) stopTrailer(); },
   });
@@ -267,7 +280,7 @@ function stopTrailer() {
   clearTimeout(view.trailerTimer);
   const tr = view.trailer;
   view.trailer = null;
-  const soundBtn = detailEl.querySelector('[data-pk-sound]');
+  const soundBtn = detailEl.querySelector<HTMLElement>('[data-pk-sound]');
   if (soundBtn) soundBtn.hidden = true;
   if (!tr) return;
   if (tr.unguard) tr.unguard();
@@ -277,11 +290,12 @@ function stopTrailer() {
 
 // ---------- Votes ----------
 
-function vote(v) {
+function vote(v: 0 | 1) {
+  const sw = swNow();
   const it = cur();
   if (!it || !view || view.busy) return;
   view.busy = true;
-  const card = detailEl.querySelector('[data-pk-card]');
+  const card = detailEl.querySelector<HTMLElement>('[data-pk-card]');
   if (card) {
     card.style.transform = '';
     card.classList.add(v ? 'is-out-keep' : 'is-out-pass');
@@ -294,20 +308,21 @@ function vote(v) {
   if (sw.shared && sw.session) {
     const sid = sw.session.id;
     votePick(profileId(), sid, [{ k: it.key, v }]).then((s) => { if (view === my && s && sw.session && sw.session.id === sid) applySession(s); })
-      .catch((e) => {
+      .catch((e: Json) => {
         if (e && e.status === 404) ended();
         else toastError(t('Ton choix n’a pas pu être envoyé.'), e, 'choisir');
       });
   }
   setTimeout(() => {
-    if (view !== my) return;
-    my.busy = false;
+    if (view !== my || swNow() !== sw) return; // partie fermée (ended) ou remplacée pendant l'animation
+    my!.busy = false;
     paintStage();
     paintSide();
   }, OUT_MS);
 }
 
-function applySession(s) {
+function applySession(s: PickSession) {
+  const sw = swNow();
   sw.session = s;
   const fresh = s.matches.filter((k) => !sw.seen.has(k));
   fresh.forEach((k) => sw.seen.add(k));
@@ -335,6 +350,7 @@ function ended() {
   const stage = detailEl.querySelector('#pk-stage');
   detailEl.querySelector('#pk-acts')?.setAttribute('hidden', '');
   if (stage) {
+    // eslint-disable-next-line laststream/no-html-sink -- gabarit local : libellés traduits du catalogue
     stage.innerHTML = '<div class="pk-end" data-nav><h2>' + t('La séance est terminée') + '</h2><p>' + t('Quelqu’un l’a fermée ou en a lancé une autre.') + '</p>' +
       '<div class="f-actions"><a href="#/choisir" data-go class="btn btn-primary">' + t('Retour') + '</a></div></div>';
     stage.querySelector('a')?.focus({ preventScroll: true });
@@ -342,11 +358,11 @@ function ended() {
 }
 
 /** « C'est un match ! » : le titre que tout le monde a gardé. */
-function showMatch(key) {
-  const box = detailEl.querySelector('#pk-match');
+function showMatch(key: string) {
+  const box = detailEl.querySelector<HTMLElement>('#pk-match');
   const it = sw && sw.deck.find((c) => c.key === key);
   if (!box || !it) return;
-  const names = sw.session ? sw.session.members.map((m) => m.name).join(', ') : '';
+  const names = sw!.session ? sw!.session.members.map((m) => m.name).join(', ') : '';
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
   box.innerHTML = '<div class="pk-match-in" role="alertdialog" aria-modal="true" aria-labelledby="pk-match-t" data-nav>' +
     (it.backdropPath || it.posterPath ? '<img src="' + esc(IMG('w780', it.backdropPath || it.posterPath)) + '" alt="">' : '') +
@@ -360,7 +376,7 @@ function showMatch(key) {
 }
 
 function closeMatch() {
-  const box = detailEl.querySelector('#pk-match');
+  const box = detailEl.querySelector<HTMLElement>('#pk-match');
   if (!box || box.hidden) return false;
   box.hidden = true;
   box.innerHTML = '';
@@ -370,11 +386,11 @@ function closeMatch() {
 
 // ---------- Gestes et commandes ----------
 
-function bindDrag(card) {
+function bindDrag(card: HTMLElement | null) {
   if (!card) return;
   let x0 = 0;
   let dx = 0;
-  let id = null;
+  let id: number | null = null;
   card.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || (e.target instanceof Element && e.target.closest('button, a'))) return;
     id = e.pointerId;
@@ -390,7 +406,7 @@ function bindDrag(card) {
     card.classList.toggle('is-keep', dx > SWIPE_PX / 2);
     card.classList.toggle('is-pass', dx < -SWIPE_PX / 2);
   });
-  const up = (e) => {
+  const up = (e: PointerEvent) => {
     if (e.pointerId !== id) return;
     id = null;
     card.classList.remove('is-drag', 'is-keep', 'is-pass');
@@ -406,12 +422,12 @@ function openInfo() {
   if (it) go(ficheHash(it.type, it.id));
 }
 
-function onKey(e) {
+function onKey(e: KeyboardEvent) {
   if (!view || !sw || e.altKey || e.ctrlKey || e.metaKey) return;
   const tgt = e.target instanceof Element ? e.target : null;
   if (tgt && tgt.closest('.f-top, input, textarea, select')) return;
   if (e.key === 'Escape' && closeMatch()) { e.preventDefault(); e.stopPropagation(); return; }
-  if (!detailEl.querySelector('#pk-match')?.hidden || !cur()) return;
+  if (!detailEl.querySelector<HTMLElement>('#pk-match')?.hidden || !cur()) return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     e.preventDefault();
     e.stopPropagation();
@@ -425,7 +441,7 @@ function onKey(e) {
 
 detailEl.addEventListener('click', (e) => {
   if (!view || !sw || !(e.target instanceof Element)) return;
-  const b = e.target.closest('[data-pk-vote], [data-pk-info], [data-pk-sound], [data-pk-duel], [data-pk-again], [data-pk-end], [data-pk-newsession], [data-pk-match-close]');
+  const b = e.target.closest<HTMLElement>('[data-pk-vote], [data-pk-info], [data-pk-sound], [data-pk-duel], [data-pk-again], [data-pk-end], [data-pk-newsession], [data-pk-match-close]');
   if (!b) return;
   e.preventDefault();
   if (b.dataset.pkVote !== undefined) vote(b.dataset.pkVote === '1' ? 1 : 0);

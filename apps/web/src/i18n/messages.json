@@ -2275,7 +2275,7 @@
   "src/ui/fiche.ts",
   "src/ui/ficheModel.ts",
   "src/ui/fragments.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Bande-annonce : {name}": [
   "src/ui/fiche.ts",
@@ -3245,7 +3245,7 @@
   "src/ui/pick.ts"
  ],
  "Change d’humeur ou de durée, une autre pile t’attend.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Change la langue ou les sous-titres pendant un épisode : les épisodes suivants les reprennent, sur tous tes appareils.": [
   "src/ui/settings-langrules.ts"
@@ -3277,7 +3277,7 @@
  ],
  "Changer de sélection": [
   "src/ui/pickDuel.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Changer de tag : une fois par mois, tes amis restent tes amis.": [
   "src/ui/socialProfile.js"
@@ -4439,7 +4439,7 @@
  ],
  "Continuer": [
   "src/ui/deviceApprove.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Continuer l'édition": [
   "src/ui/profile-editor.js"
@@ -4828,7 +4828,7 @@
   "src/player/whoView.ts"
  ],
  "C’est un match !": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "D'après ce que tu regardes": [
   "src/ui/avatar-studio.js"
@@ -5686,7 +5686,7 @@
   "src/ui/partylobby.js"
  ],
  "Départage-les en duel : deux à la fois, jusqu’au bon.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Déplacer": [
   "src/ui/keyLegend.ts"
@@ -7092,7 +7092,7 @@
  ],
  "Garder": [
   "src/ui/eveningActions.ts",
-  "src/ui/pickSwipe.js",
+  "src/ui/pickSwipe.ts",
   "src/ui/socialProfile.js"
  ],
  "Garder le code": [
@@ -7106,10 +7106,10 @@
  ],
  "Garder ou passer": [
   "src/ui/pick.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Gardé": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Gardé (swipe)": [
   "src/data/recoAdmin.ts"
@@ -7118,10 +7118,10 @@
   "src/ui/admin/services.ts"
  ],
  "Gardé par {names}": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Gardés ({n})": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Gauche": [
   "src/remote/phoneView.ts"
@@ -7511,7 +7511,7 @@
   "src/ui/shareModel.ts"
  ],
  "Il n’en reste qu’un : c’est lui.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Il n’est plus valable. Demande à {who} d’en générer un nouveau : ça prend deux secondes.": [
   "src/ui/foyer-join.ts"
@@ -8425,7 +8425,7 @@
   "src/ui/addonConfig.ts"
  ],
  "La pile n’a pas pu être préparée.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "La piste utilisée en priorité. Dans cette langue, seuls les sous-titres forcés restent affichés.": [
   "src/ui/settingsPanels.ts"
@@ -8483,7 +8483,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "La séance est terminée": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "La sélection de la semaine": [
   "src/ui/homeEditorial.ts"
@@ -9367,7 +9367,7 @@
   "src/data/reset.ts"
  ],
  "Les départager": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Les explosions moins fortes, les voix plus claires : idéal quand tout le monde dort.": [
   "src/ui/featureCatalog.ts"
@@ -9421,7 +9421,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Les matchs arrivent au fur et à mesure que les autres swipent.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Les mieux notés": [
   "src/data/featured.ts",
@@ -11460,7 +11460,7 @@
   "src/ui/shareDialog.js"
  ],
  "Nouvelle pile": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Nouvelle saison": [
   "src/ui/tiles.ts"
@@ -11553,7 +11553,7 @@
   "src/ui/pickDuel.ts"
  ],
  "On prépare ta pile…": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "On rembobine ton année…": [
   "src/ui/retro.js"
@@ -11716,7 +11716,7 @@
   "src/ui/admin-palette.ts",
   "src/ui/calendarPage.ts",
   "src/ui/pickDuel.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Ouvrir la fiche : {title}": [
   "src/ui/sharedList.ts"
@@ -12102,7 +12102,7 @@
  ],
  "Passer": [
   "src/remote/phoneView.ts",
-  "src/ui/pickSwipe.js",
+  "src/ui/pickSwipe.ts",
   "src/ui/previously.ts"
  ],
  "Passer la scène post-générique": [
@@ -12139,7 +12139,7 @@
  ],
  "Passé": [
   "src/player/sessionActions.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Passé (swipe)": [
   "src/data/recoAdmin.ts"
@@ -12642,7 +12642,7 @@
   "src/ui/shareDialog.js"
  ],
  "Presque : un seul n’a pas gardé": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Prime Video": [
   "src/ui/services.ts"
@@ -13113,7 +13113,7 @@
   "src/ui/socialConvModel.ts"
  ],
  "Quelqu’un l’a fermée ou en a lancé une autre.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Quelqu’un sans compte peut s’inscrire avec ce lien. Il devient ton ami automatiquement.": [
   "src/ui/shareDialog.js"
@@ -13988,7 +13988,7 @@
   "src/ui/homeCreate.ts",
   "src/ui/keyLegend.ts",
   "src/ui/migration.ts",
-  "src/ui/pickSwipe.js",
+  "src/ui/pickSwipe.ts",
   "src/ui/profile-editor.js",
   "src/ui/referral-join.ts",
   "src/ui/settings-media.js",
@@ -14092,7 +14092,7 @@
   "src/ui/shows.js"
  ],
  "Rien ne t’a plu ?": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Rien n’est modifié sur ton compte Stremio.": [
   "src/ui/migration.ts"
@@ -14434,7 +14434,7 @@
   "src/ui/parties.ts",
   "src/ui/partyjoin.ts",
   "src/ui/partylobby.js",
-  "src/ui/pickSwipe.js",
+  "src/ui/pickSwipe.ts",
   "src/ui/publicTitle.ts",
   "src/ui/retro.js",
   "src/ui/router.ts",
@@ -15987,7 +15987,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Sur les autres téléphones du foyer, ouvre Explorer puis Choisir pour moi : la séance apparaît, il suffit de la rejoindre.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Sur l’accueil, touche « Personnaliser l’accueil ».": [
   "src/ui/featureCatalog.ts"
@@ -16529,7 +16529,7 @@
   "src/ui/retro.js"
  ],
  "Terminer la séance": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Terminer le salon pour tous les participants ?": [
   "src/ui/partypanel.js"
@@ -16909,7 +16909,7 @@
   "src/ui/settings-appearance.ts"
  ],
  "Ton choix n’a pas pu être envoyé.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Ton clip est prêt": [
   "src/player/clipView.ts"
@@ -17166,7 +17166,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Tout le monde a fini.": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Tout le monde est prêt": [
   "src/party/lobbyModel.ts"
@@ -17461,7 +17461,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Tu as gardé {n} titre\u0005Tu as gardé {n} titres": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Tu as lancé une séance à plusieurs": [
   "src/ui/pick.ts"
@@ -17501,7 +17501,7 @@
   "src/player/whoView.ts"
  ],
  "Tu as vu toute la pile": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Tu as été exclu de ce salon.": [
   "src/data/socialText.ts"
@@ -17924,7 +17924,7 @@
   "src/ui/settings-media.js"
  ],
  "Un peu de tout": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Un peu de tout, beaucoup de bons moments.": [
   "src/data/retro.ts"
@@ -18337,7 +18337,7 @@
  "Voir la fiche": [
   "src/ui/ctxmenu.ts",
   "src/ui/keyLegend.ts",
-  "src/ui/pickSwipe.js",
+  "src/ui/pickSwipe.ts",
   "src/ui/settings-appearance.ts",
   "src/ui/shows.js"
  ],
@@ -18438,7 +18438,7 @@
   "src/data/avatars.ts"
  ],
  "Vos matchs": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "Vote du titre": [
   "src/ui/partylobby.js"
@@ -18782,7 +18782,7 @@
   "src/ui/scenes.ts"
  ],
  "carte": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "catalogue : {pays}": [
   "src/ui/collections.ts"
@@ -19995,7 +19995,7 @@
   "src/ui/socialFmt.ts"
  ],
  "{name} : {n} sur {total}": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "{name} ? {pct} %": [
   "src/player/whoView.ts"
@@ -20280,7 +20280,7 @@
   "src/ui/forum.js"
  ],
  "{n} sur {total}": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "{n} sur {total} · Voir mes badges": [
   "src/ui/featureToast.ts"
@@ -20842,7 +20842,7 @@
  "À plusieurs": [
   "src/ui/featureCatalog.ts",
   "src/ui/pick.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "À regarder avec le son à fond": [
   "src/ui/scenes.ts"
@@ -21223,7 +21223,7 @@
   "src/ui/homeEdit.ts"
  ],
  "◀ Passer · OK : la fiche · Garder ▶": [
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.ts"
  ],
  "◀ ▶ pour hésiter, OK pour choisir": [
   "src/ui/pickDuel.ts"
