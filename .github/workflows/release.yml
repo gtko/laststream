@@ -296,7 +296,11 @@ jobs:
     # Garde-fou : libmpv doit pouvoir se charger (libc++_shared.so commune avec libVLC), sinon l'app retombe sur l'ancien
     # lecteur natif, à l'interface différente du web et de Windows.
     - name: Check the APK native libraries
-      run: bash apps/tauri/scripts/check-apk-natives.sh "$(find apps/tauri/src-tauri/gen/android/app/build/outputs/apk/universal/release -name '*.apk' | head -n 1)"
+      run: |
+        set -euo pipefail
+        apk="$(find apps/tauri/src-tauri/gen/android/app/build/outputs/apk/universal/release -name '*.apk' | head -n 1)"
+        bash apps/tauri/scripts/check-apk-natives.sh "$apk"
+        bash apps/tauri/scripts/check-16k-pages.sh "$apk"
     # Garde-fou : l'APK doit porter le certificat du keystore, sinon les téléphones refusent la mise à jour.
     - name: Check the APK signing certificate
       run: |
@@ -446,6 +450,8 @@ jobs:
         if unzip -p "${aabs[0]}" base/manifest/AndroidManifest.xml | grep -a -q 'REQUEST_INSTALL_PACKAGES'; then
           echo "::error::La version Play ne doit pas demander REQUEST_INSTALL_PACKAGES"; exit 1
         fi
+        # Pages mémoire de 16 Ko : Google Play refuse la mise à jour sinon.
+        bash apps/tauri/scripts/check-16k-pages.sh "${aabs[0]}"
         cp "${aabs[0]}" "dist/Laststream-${VERSION}-play.aab"
     - name: Upload the AAB artifact
       if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
