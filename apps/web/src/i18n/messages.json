@@ -839,7 +839,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Afficher le chat (C)": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Afficher le mot de passe": [
   "src/ui/auth-ui.js",
@@ -940,7 +940,7 @@
  ],
  "Ajouter des chaînes": [
   "src/ui/channels/homeRows.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts"
  ],
  "Ajouter les chaînes": [
@@ -968,7 +968,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Ajouter une chaîne": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Ajouter une invitation": [
   "src/ui/admin/account-drawer.ts"
@@ -1533,7 +1533,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Aucun abonnement trouvé dans ce fichier.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Aucun ami invité : tu pourras partager le lien depuis le salon.": [
   "src/ui/partyCreate.ts"
@@ -1856,7 +1856,7 @@
   "src/ui/tv.js"
  ],
  "Aucune chaîne pour l’instant.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Aucune chaîne trouvée dans cette playlist.": [
   "src/data/tvBox.ts"
@@ -2523,7 +2523,7 @@
   "src/data/avatars.ts"
  ],
  "CHAÎNES": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Cache KV": [
   "src/data/adminModel.ts",
@@ -2788,7 +2788,7 @@
   "src/party/join.ts"
  ],
  "Ce lien n’est pas celui d’une chaîne YouTube ou Twitch.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Ce lien n’existe déjà plus.": [
   "src/ui/shareModel.ts"
@@ -3323,7 +3323,7 @@
   "src/ui/publicTitle.ts"
  ],
  "Chargement de tes chaînes…": [
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts"
  ],
  "Chargement de tes liens…": [
@@ -3418,11 +3418,11 @@
   "src/ui/searchPaging.ts"
  ],
  "Chat": [
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/partypanel.js"
  ],
  "Chat du live": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Chat du salon": [
   "src/ui/guestchat.ts"
@@ -3434,7 +3434,7 @@
   "src/ui/guestchat.ts"
  ],
  "Chat officiel Twitch": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Chaîne": [
   "src/ui/addonRows.ts",
@@ -3452,7 +3452,7 @@
   "src/ui/tvStatus.ts"
  ],
  "Chaîne introuvable. Vérifie le lien ou le pseudo.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Chaîne précédente": [
   "index.html"
@@ -3475,7 +3475,7 @@
  "Chaînes": [
   "index.html",
   "src/ui/admin/platform.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/fiche.ts",
   "src/ui/player.js",
   "src/ui/settings-sources.js",
@@ -3500,7 +3500,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Chaînes suivies": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Chaînes vidéo": [
   "src/ui/sourceCatalog.ts"
@@ -3521,16 +3521,16 @@
   "src/ui/featureCatalog.ts"
  ],
  "Cherche un streamer Twitch, ou colle son lien": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Cherche une chaîne YouTube, ou colle son lien": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Cherche une source…": [
   "src/party/lobbyModel.ts"
  ],
  "Chercher": [
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/partylobby.js"
  ],
  "Chercher : Plex, NAS, Drive, débrideur…": [
@@ -4823,7 +4823,7 @@
   "src/sources/badges.ts"
  ],
  "Dans Google Takeout, exporte « YouTube et YouTube Music », puis choisis le fichier subscriptions.csv. Il reste sur cet appareil : rien n’est lu sur ton compte Google.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Dans Kodi : Paramètres › Services › Contrôle, active « Autoriser le contrôle à distance par HTTP ». Kodi doit rester allumé pendant la lecture.": [
   "src/ui/settings-media.js"
@@ -4850,7 +4850,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Dans le même export, choisis historique/watch-history (JSON ou HTML) : les vidéos que tu as vues sur YouTube sont cochées « Vu », sur tous tes appareils.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.": [
   "src/ui/sourceCatalog.ts"
@@ -5916,7 +5916,7 @@
  ],
  "En direct": [
   "src/ui/admin/pilotage.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts",
   "src/ui/forum.js",
   "src/ui/hubTabs.ts",
@@ -5940,7 +5940,7 @@
   "src/ui/tvHub.ts"
  ],
  "En direct sur Twitch": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "En direct · {chan}": [
   "src/ui/shows.js"
@@ -7581,10 +7581,10 @@
   "src/ui/migration.js"
  ],
  "Importer mes abonnements YouTube": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Importer mon historique YouTube": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Importer un fichier .m3u": [
   "src/ui/settingsTv.ts"
@@ -7640,7 +7640,7 @@
   "src/player/panels.ts"
  ],
  "Impossible de charger tes chaînes.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Impossible de créer le lien pour le moment.": [
   "src/ui/shareDialog.js"
@@ -7657,7 +7657,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Impossible de lire ce fichier.": [
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/seenMarks.ts"
  ],
  "Impossible de lire la configuration enregistrée (serveur injoignable ou clé de chiffrement différente).": [
@@ -7670,7 +7670,7 @@
   "src/ui/channels/cards.ts"
  ],
  "Impossible de modifier tes chaînes.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Impossible de préparer le code. Vérifie la connexion puis rouvre cette fenêtre.": [
   "src/ui/remoteDialog.ts"
@@ -7694,7 +7694,7 @@
   "src/ui/shareModel.ts"
  ],
  "Impossible de trouver cette chaîne pour le moment. Réessaie dans un instant.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Impossible d’ajouter la rangée.": [
   "src/ui/homeAdd.ts"
@@ -8499,7 +8499,7 @@
  ],
  "Lancer le mode TV": [
   "src/ui/channels/homeRows.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts"
  ],
  "Lancer le vote": [
@@ -9260,7 +9260,7 @@
   "src/ui/admin/system.ts"
  ],
  "Les chaînes YouTube et Twitch ne sont pas disponibles pour le moment.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Les chaînes de la box existent en plusieurs qualités ; HD par défaut, sinon la meilleure disponible.": [
   "src/ui/settingsTv.ts"
@@ -9355,7 +9355,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Les lives de tes streamers apparaissent dans « En direct maintenant » dès qu’ils démarrent.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Les lives des streamers que tu suis, avec leur chat.": [
   "src/ui/sourceCatalog.ts"
@@ -9391,7 +9391,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Les nouvelles vidéos et les lives de tes chaînes arrivent sur l’accueil. Tout se lit dans les lecteurs officiels de YouTube et de Twitch : les publicités et les règles des créateurs restent les leurs.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Les personnes invitées sur un de tes profils créent leur identifiant et ne se connectent que sur ce profil.": [
   "src/ui/household.js"
@@ -9893,7 +9893,7 @@
   "src/ui/channels/upcoming.ts"
  ],
  "Live de {name}": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Livebox, Bbox, box SFR": [
   "src/ui/settingsTv.ts"
@@ -10263,10 +10263,10 @@
   "src/ui/partypanel.js"
  ],
  "Masquer le chat": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Masquer le chat (C)": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Masquer le message": [
   "src/ui/forum.js"
@@ -10426,13 +10426,13 @@
   "src/ui/socialProfile.js"
  ],
  "Mes abonnements": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Mes billets de parrainage": [
   "src/ui/invites.js"
  ],
  "Mes chaînes": [
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts",
   "src/ui/hubTabs.ts"
  ],
@@ -10440,7 +10440,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Mes chaînes · Laststream": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Mes favoris": [
   "src/ui/kids.ts",
@@ -10679,13 +10679,13 @@
   "src/downloads/speed.ts"
  ],
  "Mode TV": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Mode TV : zappe entre tes créateurs": [
   "src/ui/channels/streaming.ts"
  ],
  "Mode TV · Laststream": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Mode apprentissage": [
   "src/ui/settingsPanels.ts"
@@ -11060,12 +11060,12 @@
   "src/ui/ctxmenu.js"
  ],
  "Ne plus suivre": [
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/follows.ts"
  ],
  "Ne plus suivre {name}": [
   "src/ui/channels/discover.ts",
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Ne plus utiliser la télécommande sur cet écran": [
   "src/ui/remoteDialog.ts"
@@ -13089,7 +13089,7 @@
   "src/player/panels.ts"
  ],
  "Quitter le mode TV": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Quitter le plein écran": [
   "src/ui/player.js"
@@ -13370,7 +13370,7 @@
   "src/remote/phoneBrowse.ts",
   "src/ui/admin-palette.ts",
   "src/ui/avatar-studio.js",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
   "src/ui/partyCreate.ts",
@@ -13899,7 +13899,7 @@
  ],
  "Retour (Échap)": [
   "src/player/ui.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/ytWatch.ts"
  ],
  "Retour au carnet": [
@@ -14015,7 +14015,7 @@
   "src/ui/search.js"
  ],
  "Rien à enchaîner pour l’instant : suis des chaînes pour remplir le mode TV.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Rien à enregistrer.": [
   "src/ui/admin/services.ts",
@@ -17452,7 +17452,7 @@
  ],
  "Tu suis déjà {n} chaînes, le maximum.": [
   "src/ui/channels/discover.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts"
  ],
  "Tu suis {title}": [
@@ -18095,7 +18095,7 @@
   "src/ui/hubTabs.ts"
  ],
  "Vidéos à regarder plus tard": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "Vijay Verma": [
   "src/data/avatars.ts"
@@ -18650,7 +18650,7 @@
   "src/ui/hero.ts"
  ],
  "changer de chaîne": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "chaîne": [
   "src/ui/tvPanels.ts"
@@ -19224,7 +19224,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "pause": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "peut-être": [
   "src/ui/eveningCard.ts"
@@ -19275,7 +19275,7 @@
   "src/sources/rank.ts"
  ],
  "quitter": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "raison inconnue": [
   "src/data/migration/runner.ts"
@@ -19560,7 +19560,7 @@
   "src/ui/downloadBtn.js"
  ],
  "vidéo précédente, suivante": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "visibles par tes amis.": [
   "src/ui/libshare.ts"
@@ -19848,7 +19848,7 @@
  ],
  "{name} est suivie.": [
   "src/ui/channels/discover.ts",
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "{name} ne peut pas t’accueillir pour le moment.": [
   "src/ui/homeSocialRows.ts",
@@ -19958,7 +19958,7 @@
   "src/ui/settingsTv.ts"
  ],
  "{n} chaînes ajoutées.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.ts"
  ],
  "{n} compte{v} exporté{v}.": [
   "src/ui/admin/users.ts"

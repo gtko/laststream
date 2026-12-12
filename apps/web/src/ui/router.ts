@@ -65,7 +65,7 @@ const lazy = {
   forum: lazyView('forum', () => import('./forum.js')),
   pick: lazyView('pick', () => import('./pick')),
   scenes: lazyView('scenes', () => import('./scenes')),
-  channels: lazyView('channels', () => import('./channels/page.js')),
+  channels: lazyView('channels', () => import('./channels/page')),
   words: lazyView('words', () => import('./words')),
   tvHub: lazyView('tvHub', () => import('./tvHub')),
   device: lazyView('device', () => import('./deviceApprove')),
@@ -273,7 +273,7 @@ function parseRouteRaw() {
   if (h === '#/search') return { kind: 'search' };
   if (h === '#/calendar') return { kind: 'calendar' };
   // Chaînes YouTube et Twitch : #/chaines(/yt|/tw|/tv), #/video/yt/<id>, #/live/tw/<login>, espace Streaming
-  // #/streaming(/live|/videos|/plus-tard) (détail dans channels/page.js).
+  // #/streaming(/live|/videos|/plus-tard) (détail dans channels/page.ts).
   if (/^#\/(chaines(\/(yt|tw|tv))?|video\/yt\/[\w-]{11}|live\/tw\/[a-z0-9_]{3,25}|streaming(\/(live|videos|plus-tard))?)$/.test(h)) return { kind: 'ch', h };
   // Espace TV : #/tele (en direct), #/tele/soir (soirée), #/tele/chaines (guide ouvert sur les favoris, sans onglet à part).
   if (h === '#/tele/chaines') return { kind: 'tvlive', fav: true };
