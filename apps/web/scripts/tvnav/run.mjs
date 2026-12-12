@@ -76,12 +76,14 @@ function driftOf(prevCx) {
   const skip = window.__tvSkip;
   if (prevCx == null || !(a instanceof HTMLElement) || a === document.body) return null;
   const fixed = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.position === 'fixed' || (cs.position === 'sticky' && (cs.top !== 'auto' || cs.bottom !== 'auto'))) return true; } return false; };
-  if (fixed(a) || a.matches('[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], .is-current') || a.closest('.wk-track')) return null;
+  if (fixed(a) || a.matches('[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]') || a.closest('.wk-track')) return null;
   let row = null;
   for (let p = a.parentElement; p && p !== document.body; p = p.parentElement) { const ox = getComputedStyle(p).overflowX; if ((ox === 'auto' || ox === 'scroll') && p.scrollWidth > p.clientWidth + 1) { row = p; break; } }
   const r = a.getBoundingClientRect();
   const cy = r.top + r.height / 2;
   // Éléments entièrement visibles (dans la rangée qui défile, sinon dans l'écran) : une affiche coupée ne compte pas.
+  // Positions au moment du choix : on retire le glissement de la rangée depuis la touche.
+  const shift = row ? row.scrollLeft - (window.__sx?.get(row) ?? 0) : 0;
   const view = row ? row.getBoundingClientRect() : { left: 0, right: innerWidth };
   const sel = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
   let best = Infinity;
@@ -93,11 +95,11 @@ function driftOf(prevCx) {
     const shut = el.closest('details:not([open])');
     if (shut && el.parentElement !== shut) continue;
     const b = el.getBoundingClientRect();
-    if (!b.width || !b.height || b.top > cy || b.bottom < cy || b.left < view.left - 2 || b.right > view.right + 2 || fixed(el)) continue;
-    const d = Math.abs(b.left + b.width / 2 - prevCx);
+    if (!b.width || !b.height || b.top > cy || b.bottom < cy || b.left + shift < view.left - 2 || b.right + shift > view.right + 2 || fixed(el)) continue;
+    const d = Math.abs(b.left + shift + b.width / 2 - prevCx);
     if (d < best) { best = d; near = (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40); }
   }
-  const dx = Math.abs(r.left + r.width / 2 - prevCx);
+  const dx = Math.abs(r.left + shift + r.width / 2 - prevCx);
   return dx > best + 24 ? `dérive de côté de ${Math.round(dx - best)} px (« ${near} », sur la même ligne, est plus près de la colonne)` : null;
 }
 
@@ -137,8 +139,11 @@ async function walk(page, key, rule, through = []) {
   let prev = await page.evaluate(probe);
   let still = 0;
   for (let i = 0; i < MAX_STEPS; i++) {
-    await page.keyboard.press(key);
     const vertical = key === 'ArrowDown' || key === 'ArrowUp';
+    // Défilement de côté de chaque rangée avant la touche : le centrage glisse aussitôt la rangée, la dérive se mesure
+    // aux positions au moment du choix.
+    if (vertical) await page.evaluate(() => { window.__sx = new Map(); for (const el of document.querySelectorAll('*')) if (el.scrollWidth > el.clientWidth + 1 && el.scrollLeft) window.__sx.set(el, el.scrollLeft); });
+    await page.keyboard.press(key);
     // Haut / bas toujours pris par l'appli : sinon la WebView d'Android TV déplace (ou bloque) le focus elle-même.
     const loose = vertical && !prev.none && await page.evaluate(() => window.__tvArrowFree === true);
     if (loose) issues.push(`${key} n°${i + 1} : flèche laissée au navigateur sur ${prev.id} (bloquée sur Android TV)`);
@@ -231,6 +236,16 @@ try {
       await page.waitForTimeout(SETTLE_MS);
       const side = await walk(page, 'ArrowRight', sideRule);
       issues.push(...side.issues);
+    }
+    // `hops` : une touche depuis un élément doit mener à un autre (ex. gauche depuis la 1re affiche → clavier de la recherche).
+    for (const h of s.hops ?? []) {
+      const ok = await page.evaluate((sel) => { const el = document.querySelector(sel); if (!(el instanceof HTMLElement)) return false; el.focus(); return true; }, h.from);
+      if (!ok) { issues.push(`élément introuvable : ${h.from}`); continue; }
+      await page.waitForTimeout(SETTLE_MS);
+      await page.keyboard.press(h.key);
+      await page.waitForTimeout(SETTLE_MS);
+      const got = await page.evaluate((sel) => document.activeElement?.matches(sel) ? '' : (document.activeElement?.className || document.activeElement?.tagName || '?'), h.to);
+      if (got) issues.push(`${h.key} depuis ${h.from} mène à « ${got} » au lieu de ${h.to}`);
     }
     await page.screenshot({ path: resolve(OUT, s.id + '.png') });
     const uniq = [...new Set(issues)];

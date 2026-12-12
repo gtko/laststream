@@ -6680,5 +6680,7 @@
   "one": "{n} source",
   "other": "{n} sources"
  },
- "Titre et logo en version originale (alphabet latin) au lieu du titre utilisé dans ton pays. Le titre traduit reste dans les infos de la fiche.": "Title and logo in the original version (Latin alphabet) instead of the title used in your country. The translated title stays in the title’s details."
+ "Titre et logo en version originale (alphabet latin) au lieu du titre utilisé dans ton pays. Le titre traduit reste dans les infos de la fiche.": "Title and logo in the original version (Latin alphabet) instead of the title used in your country. The translated title stays in the title’s details.",
+ "Mis en pause à {heure} sur un autre appareil": "Paused at {heure} on another device",
+ "Reprendre là": "Resume there"
 }
