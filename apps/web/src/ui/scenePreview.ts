@@ -1,10 +1,11 @@
 /* Lecture d'une scène culte directement dans la fenêtre de la scène (#/scenes) : on cherche les sources du film, on prend
- * une copie 1080p légère que le navigateur lit sans conversion, on demande son lien (débrideur sur l'appareil, jamais de
+ * une copie 1080p légère que le navigateur lit sans conversion (à défaut n'importe quelle copie prête), on demande son lien (débrideur sur l'appareil, jamais de
  * relais serveur) et on la lit dans un <video> de la fenêtre, du début de la scène à sa fin, puis pause.
  * Aucune source lisible ici : l'appelant garde le bouton « Plein écran » (lecteur complet, toutes les sources). */
 import type { SourceView } from '../sources/info';
 import type { LoadedSources, SourceRequest } from '../sources/load';
 import { t } from '../i18n';
+import { implausibleDuration } from '../player/durationCheck';
 
 /** Dépendances (remplaçables dans les tests) : chargement des sources, lien lisible d'une source, capacités du navigateur. */
 export const previewDeps = {
@@ -50,21 +51,32 @@ export function pickLightSource(views: readonly Readable[]): Readable | null {
   return rankLightSources(views)[0] ?? null;
 }
 
-/** Copies acceptables, de la meilleure à la moins bonne (voir `pickLightSource`). */
+/** Ordre lexicographique de deux clés de tri. */
+function byKeys<T>(key: (v: T) => number[]): (a: T, b: T) => number {
+  return (a, b) => {
+    const ka = key(a);
+    const kb = key(b);
+    for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return (ka[i] as number) - (kb[i] as number);
+    return 0;
+  };
+}
+
+/**
+ * Copies à essayer, de la meilleure à la moins bonne : d'abord les légères (voir `pickLightSource`), puis, demande de gregoire
+ * (2026-12-12), toutes les autres copies prêtes que le plein écran lirait (lourdes, HEVC, son à convertir…) : le navigateur en lit
+ * souvent une, et une copie illisible ou muette passe à la suivante. Seules les copies non prêtes chez le débrideur sont écartées.
+ */
 function rankLightSources(views: readonly Readable[]): Readable[] {
-  const ok = views.filter((v) => v.playable && v.web !== 'convert' && v.status !== 'uncached' && !isHevcOrAv1(v));
-  const rank = (v: Readable): number[] => [
+  const ready = views.filter((v) => v.playable && v.status !== 'uncached');
+  const light = ready.filter((v) => v.web !== 'convert' && !isHevcOrAv1(v));
+  light.sort(byKeys((v) => [
     v.web === 'direct' ? 0 : 1,
     v.resolution === '1080p' ? (v.sizeBytes > 0 && v.sizeBytes <= LIGHT_MAX_BYTES ? 0 : 1) : v.resolution === '720p' ? 2 : 3,
     size(v),
-  ];
-  const sorted = [...ok].sort((a, b) => {
-    const ra = rank(a);
-    const rb = rank(b);
-    for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return (ra[i] as number) - (rb[i] as number);
-    return 0;
-  });
-  return sorted;
+  ]));
+  const rest = ready.filter((v) => !light.includes(v));
+  rest.sort(byKeys((v) => [v.web === 'convert' ? 1 : 0, isHevcOrAv1(v) ? 1 : 0, size(v)]));
+  return [...light, ...rest];
 }
 
 /** Dernière copie lue avec succès (aperçu d'une carte puis fenêtre de la même scène : on repart d'elle, sans rechercher). */
@@ -74,7 +86,7 @@ let lastGood: { key: string; url: string; start: number; stop: number; at: numbe
 export function resetPreviewCache(): void { lastGood = null; }
 
 /** Copies essayées au plus quand la précédente ne se lit pas ou n'a pas de son. */
-const MAX_TRIES = 3;
+const MAX_TRIES = 4;
 /** Lecture écoulée avant de vérifier que le son est bien décodé (secondes). */
 const SOUND_CHECK_AFTER_S = 1.5;
 
@@ -129,8 +141,9 @@ async function findSources(req: SourceRequest, signal: AbortSignal): Promise<Sou
 }
 
 /** Issue d'une copie essayée. */
-type CopyResult = 'ok' | 'error' | 'silent';
-type Failure = 'link' | 'error' | 'silent' | 'notfound';
+/** `bogus` : la vidéo lue n'est pas le film (durée incohérente : fausse vidéo « plus prête » du débrideur). */
+type CopyResult = 'ok' | 'error' | 'silent' | 'bogus';
+type Failure = 'link' | 'error' | 'silent' | 'notfound' | 'bogus';
 interface Window { start: number; stop: number; at: number }
 
 /** Ce que la recherche de copie partage avec la lecture (closures de `startScenePreview`). */
@@ -146,6 +159,7 @@ const cacheKey = (o: PreviewOptions): string => o.request.key + '#' + String(o.s
 
 function failMessage(last: Failure): string {
   if (last === 'notfound') return t('Réplique introuvable, même dans les copies disponibles : tu peux lancer le film depuis le début.');
+  if (last === 'bogus') return t('Les copies disponibles ne sont pas le film : lance la scène en plein écran.');
   if (last === 'silent') return t('Cette scène serait sans son ici : lance-la en plein écran.');
   if (last === 'error') return t('Cette copie ne se lit pas ici : lance la scène en plein écran.');
   return t('Le lien de la source n’a pas pu être préparé : lance la scène en plein écran.');
@@ -198,7 +212,7 @@ async function runPreview(r: Run): Promise<void> {
   if (await tryLastGood(r)) return;
   const views = await findSources(r.o.request, r.signal).catch(() => [] as SourceView[]);
   if (r.signal.aborted) return;
-  if (!views.length) { r.fail(t('Aucune copie légère lisible ici : lance la scène en plein écran.')); return; }
+  if (!views.length) { r.fail(t('Aucune copie prête pour ce film pour l’instant.')); return; }
   const last = await playFirstCopy(r, views);
   if (last) r.fail(failMessage(last));
 }
@@ -225,9 +239,15 @@ export function startScenePreview(host: HTMLElement, o: PreviewOptions): Preview
     if (o.muted) v.muted = true;
     v.src = url;
     let settled = false;
+    let bogus = false;
     const settle = (r: CopyResult): void => { if (!settled) { settled = true; resolve(r); } };
-    v.addEventListener('loadedmetadata', () => { v.currentTime = start; }, { once: true });
+    v.addEventListener('loadedmetadata', () => {
+      // Durée incohérente (vidéo trop courte pour être le film, ou finie avant la scène) : on passe à la copie suivante.
+      if (implausibleDuration({ duration: v.duration, type: 'movie', needAt: stop })) { bogus = true; v.pause(); settle('bogus'); return; }
+      v.currentTime = start;
+    }, { once: true });
     v.addEventListener('playing', () => {
+      if (bogus) return;
       if (prev && prev !== v) { drop(prev); }
       if (!started) { started = true; o.onPlaying(); }
     }, { once: true });

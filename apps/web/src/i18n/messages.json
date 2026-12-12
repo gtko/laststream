@@ -1898,7 +1898,7 @@
  "Aucune connexion : seul le fichier téléchargé est disponible": [
   "src/player/sessionFailover.ts"
  ],
- "Aucune copie légère lisible ici : lance la scène en plein écran.": [
+ "Aucune copie prête pour ce film pour l’instant.": [
   "src/ui/scenePreview.ts"
  ],
  "Aucune couleur exploitable dans ce contenu.": [
@@ -5455,6 +5455,9 @@
   "src/player/cinemaView.ts",
   "src/ui/admin/platform.ts",
   "src/ui/pick.ts"
+ ],
+ "Durée de la vidéo incohérente : ce n’est pas le film": [
+  "src/player/durationCheck.ts"
  ],
  "Durée du titre {duration}": [
   "src/ui/shareDialog.js"
@@ -9350,6 +9353,9 @@
  ],
  "Les comptes sélectionnés ne pourront plus se connecter et leurs sessions seront révoquées immédiatement. Le propriétaire ne peut pas être suspendu.": [
   "src/ui/admin/users.ts"
+ ],
+ "Les copies disponibles ne sont pas le film : lance la scène en plein écran.": [
+  "src/ui/scenePreview.ts"
  ],
  "Les dates prévues viennent d’une recherche web (une estimation). L’app vérifie aussi tes sources toutes les 12 h et inscrit le jour où le doublage apparaît vraiment.": [
   "src/ui/vfWatch.ts"
