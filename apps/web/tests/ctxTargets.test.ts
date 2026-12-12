@@ -268,4 +268,13 @@ describe('vidéo YouTube dans « Reprendre la lecture »', () => {
     (menu()!.querySelector('[data-ctx="resume"]') as HTMLButtonElement).click();
     expect(location.hash).toBe('#/video/yt/abc123');
   });
+
+  it('« Retirer » oublie la position de la vidéo', async () => {
+    mount(card);
+    rightClick(pick('[data-tile]'));
+    (menu()!.querySelector('[data-ctx="remove"]') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(menu()).toBeNull();
+    expect(document.body.textContent).toContain('Retiré de « Reprendre la lecture »');
+  });
 });
