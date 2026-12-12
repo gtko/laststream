@@ -17,7 +17,7 @@ export interface SourceRatings {
 }
 
 /** Votes TMDB en dessous desquels la note du catalogue ne sert pas de repli (« 10,0 Excellent » sur un seul vote). */
-export const MIN_TMDB_VOTES = 20;
+const MIN_TMDB_VOTES = 20;
 
 /**
  * Note TMDB du catalogue (sur 100) en repli, seulement si assez de personnes ont voté. Même règle partout (fiche, bandeau,
