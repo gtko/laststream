@@ -16,3 +16,5 @@
 @media (prefers-reduced-motion: reduce) {
   .lib-grid > * { transition: none !important; }
 }
+/* Vidéos YouTube « à regarder plus tard » : alignées sur le titre et la grille de la page (elles collaient au bord). */
+#lib-videos { padding-inline: var(--gutter); }

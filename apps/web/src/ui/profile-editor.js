@@ -46,6 +46,13 @@ function pinBoxesHTML(name, label, help) {
 /** Page ouverte (une seule à la fois). */
 let current = null;
 
+/** Flèche en mode TV : laissée à la navigation à la télécommande (ui/tvNav.ts, sur window).
+ * @param {KeyboardEvent} e */
+const tvArrow = (e) => e.key.startsWith('Arrow') && document.documentElement.dataset.device === 'tv';
+/** Touches gardées dans la page (le clavier global d'events.js ne les voit pas), sauf les flèches en mode TV.
+ * @param {KeyboardEvent} e */
+const shield = (e) => { if (!tvArrow(e)) e.stopPropagation(); };
+
 /**
  * Ouvre la page d'édition (`p` = null : création). `onDone()` est appelé après un enregistrement ou une suppression
  * réussis (la page est déjà fermée) ; `errorText(err)` traduit une erreur de l'API.
@@ -456,7 +463,8 @@ export function openProfileEditor(p, opts) {
   /** Échap = retour (ou ferme la confirmation) ; Tab reste dans la page ou dans la confirmation. */
   function onKey(e) {
     // Écouteur posé sur la page : les touches n'atteignent pas le clavier global (events.js : retour, navigation).
-    e.stopPropagation();
+    // Sauf les flèches en mode TV : la navigation à la télécommande (ui/tvNav.ts, sur window) doit les recevoir.
+    shield(e);
     if (!node.isConnected || node.hasAttribute('inert')) return;
     if (e.key === 'Escape') {
       e.preventDefault();

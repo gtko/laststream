@@ -32,25 +32,46 @@ function probe() {
   const skip = window.__tvSkip;
   if (!a || a === document.body || a === document.documentElement) return { none: true, scrollY: Math.round(scrollY), max: document.documentElement.scrollHeight - innerHeight };
   const r = a.getBoundingClientRect();
-  let pinned = false;
-  for (let p = a; p && p !== document.body; p = p.parentElement) {
-    const pos = getComputedStyle(p).position;
-    if (pos === 'fixed' || pos === 'sticky') { pinned = true; break; }
-  }
+  // Écran plein posé par-dessus (« Qui regarde ? », « Modifier le profil », fenêtre) : c'est la page, pas un élément fixe ;
+  // sa position se compte dans le conteneur qui défile.
+  const layerOf = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky') { const b = p.getBoundingClientRect(); return b.width >= innerWidth * 0.9 && b.height >= innerHeight * 0.9 ? p : null; } } return null; };
+  const scrollerIn = (el, layer) => { for (let p = el.parentElement; p && p !== layer.parentElement; p = p.parentElement) { const oy = getComputedStyle(p).overflowY; if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p; } return null; };
+  const pinnedIn = (el, layer) => { for (let p = el; p && p !== (layer ?? document.body); p = p.parentElement) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky') return true; } return false; };
+  const layer = layerOf(a);
+  const pinned = pinnedIn(a, layer);
+  const sc = layer && scrollerIn(a, layer);
+  const top = sc ? sc.scrollTop : scrollY;
   const bar = document.querySelector('.topbar');
   const barH = bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().bottom : 0;
   const label = (a.getAttribute('aria-label') || a.textContent || a.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 40);
   const sec = a.closest('section, [data-nav], aside, nav, header');
+  // Rangée qui défile de côté : en y entrant, le focus doit être sur sa première affiche entièrement à l'écran (façon Netflix).
+  let row = null;
+  for (let p = a.parentElement; p && p !== document.body; p = p.parentElement) {
+    const ox = getComputedStyle(p).overflowX;
+    if ((ox === 'auto' || ox === 'scroll') && p.scrollWidth > p.clientWidth + 1) { row = p; break; }
+  }
+  let rowId = null;
+  let entryOk = true;
+  if (row) {
+    rowId = [...document.querySelectorAll('*')].indexOf(row);
+    const rr = row.getBoundingClientRect();
+    const sel = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const items = [...row.querySelectorAll(sel)].filter((el) => { const b = el.getBoundingClientRect(); return b.width && b.height && !(skip && el.matches(skip)) && b.left >= rr.left - 2 && b.right <= rr.right + 2; });
+    const first = items.sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left)[0];
+    // Frise des sorties de la semaine : on y entre volontairement sur aujourd'hui (ui/homeEditorial.ts).
+    entryOk = row.matches('.wk-track') || !first || first === a || a.contains(first) || a.matches('[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], .is-current');
+  }
   return {
     none: false,
     id: a.tagName.toLowerCase() + (a.className && typeof a.className === 'string' ? '.' + a.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + ' « ' + label + ' »',
     where: sec ? (sec.id || sec.className || sec.tagName).toString().slice(0, 40) : '-',
-    x: Math.round(r.left), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height),
+    x: Math.round(r.left), y: Math.round(r.top + top), w: Math.round(r.width), h: Math.round(r.height),
     vy: Math.round(r.top), vbottom: Math.round(r.bottom), vright: Math.round(r.right),
-    pinned, barH: Math.round(barH),
+    pinned, barH: Math.round(barH), row: rowId, entryOk,
     hidden: r.width === 0 || r.height === 0 || getComputedStyle(a).visibility === 'hidden',
     skipped: !!(skip && a.matches(skip)),
-    scrollY: Math.round(scrollY), max: document.documentElement.scrollHeight - innerHeight,
+    scrollY: Math.round(top), max: document.documentElement.scrollHeight - innerHeight,
   };
 }
 
@@ -59,15 +80,21 @@ function below(y) {
   const skip = window.__tvSkip;
   const sel = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
   const out = [];
-  for (const el of document.querySelectorAll(sel)) {
+  // Écran plein posé par-dessus (« Qui regarde ? », « Modifier le profil », fenêtre) : c'est la page, pas un élément fixe ;
+  // sa position se compte dans le conteneur qui défile.
+  const layerOf = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky') { const b = p.getBoundingClientRect(); return b.width >= innerWidth * 0.9 && b.height >= innerHeight * 0.9 ? p : null; } } return null; };
+  const scrollerIn = (el, layer) => { for (let p = el.parentElement; p && p !== layer.parentElement; p = p.parentElement) { const oy = getComputedStyle(p).overflowY; if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p; } return null; };
+  const pinnedIn = (el, layer) => { for (let p = el; p && p !== (layer ?? document.body); p = p.parentElement) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky') return true; } return false; };
+  const a = document.activeElement;
+  const layer = a && a !== document.body ? layerOf(a) : null;
+  for (const el of (layer ?? document).querySelectorAll(sel)) {
     if (skip && el.matches(skip)) continue;
     if (el.closest('[hidden], [inert], .topbar, dialog:not([open])')) continue;
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
-    let pinned = false;
-    for (let p = el; p && p !== document.body; p = p.parentElement) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky') { pinned = true; break; } }
-    if (pinned) continue;
-    if (r.top + scrollY > y + 40) out.push((el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30));
+    if (pinnedIn(el, layer)) continue;
+    const sc = layer && scrollerIn(el, layer);
+    if (r.top + (sc ? sc.scrollTop : scrollY) > y + 40) out.push((el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30));
   }
   return out;
 }
@@ -111,6 +138,7 @@ const downRule = (prev, cur) => {
   if (!prev.none && !cur.none && !same(cur, prev)) {
     if (cur.pinned && !prev.pinned) out.push(`Bas saute dans un élément fixe (barre, menu de côté) : ${prev.id} → ${cur.id}`);
     else if (!cur.pinned && !prev.pinned && cur.y + cur.h < prev.y + 4) out.push(`Bas remonte : ${prev.id} (${prev.y}) → ${cur.id} (${cur.y})`);
+    if (cur.row !== null && cur.row !== prev.row && !cur.entryOk) out.push(`Bas entre dans une rangée ailleurs qu'à sa première affiche : ${prev.id} → ${cur.id}`);
   }
   return out;
 };
@@ -134,12 +162,18 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message.split('\n')[0]));
-    await page.goto(`${base}/?demo=1&clean=1&whoauto=0&profile=alex${s.hash}`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${base}/${s.query ?? '?demo=1&clean=1&whoauto=0&profile=alex'}${s.hash}`, { waitUntil: 'domcontentloaded' });
     await page.locator(s.ready).first().waitFor({ state: 'attached', timeout: 30_000 });
     await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
     await page.waitForTimeout(1500);
+    // Écrans ouverts depuis un autre (ex. « Modifier le profil ») : clics successifs, puis attente du sélecteur final.
+    for (const c of s.clicks ?? []) { await page.locator(c).first().click(); await page.waitForTimeout(SETTLE_MS * 2); }
+    if (s.readyAfter) await page.locator(s.readyAfter).first().waitFor({ state: 'visible', timeout: 15_000 });
     await page.evaluate((skip) => { window.__tvSkip = skip; }, REMOTE_SKIP);
     const issues = [...errors.map((e) => 'erreur JS : ' + e)];
+    // À l'ouverture, le focus est sur un élément de l'écran, jamais sur le titre de la page (focalisé par la vue).
+    const onTitle = await page.evaluate(() => { const a = document.activeElement; return a && a.matches('h1, h2, h3, [role="heading"]') ? a.textContent.trim().slice(0, 40) : ''; });
+    if (onTitle) issues.push(`focus laissé sur le titre de la page à l'ouverture : « ${onTitle} »`);
     for (const k of s.start ?? []) { await page.keyboard.press(k); await page.waitForTimeout(SETTLE_MS); }
     const down = await walk(page, 'ArrowDown', downRule);
     issues.push(...down.issues);
