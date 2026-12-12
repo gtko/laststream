@@ -83,7 +83,7 @@ export const tvScreens = {
       const film = (i) => ({ id: 5000 + i, title: 'Film voisin ' + i, poster_path: '/v' + i + '.jpg', backdrop_path: '/b' + i + '.jpg', release_date: '2021-0' + ((i % 9) + 1) + '-01', vote_average: 7.5, vote_count: 900, popularity: 80 - i, genre_ids: [878] });
       return json(route, { id: 4242, title: 'Dune voisin', original_title: 'Dune voisin', original_language: 'en', overview: 'Une fiche longue pour la télécommande.', tagline: 'Test', release_date: '2024-02-27', runtime: 166, genres: [{ id: 878, name: 'Science-Fiction' }], vote_average: 8.1, vote_count: 6000, poster_path: '/dune.jpg', backdrop_path: '/duneb.jpg',
         belongs_to_collection: { id: 726871, name: 'Dune - Saga', poster_path: '/c.jpg', backdrop_path: '/cb.jpg' },
-        credits: { cast: Array.from({ length: 16 }, (_, i) => ({ id: 900 + i, name: 'Acteur ' + i, character: 'Rôle ' + i, profile_path: '/a' + i + '.jpg', order: i })), crew: [{ id: 1, name: 'Réalisatrice', job: 'Director', department: 'Directing' }] },
+        credits: { cast: Array.from({ length: 16 }, (_, i) => ({ id: 900 + i, name: i === 1 ? 'Tony Leung Chiu-Wai Grand Nom' : 'Acteur ' + i, character: 'Rôle ' + i, profile_path: '/a' + i + '.jpg', order: i })), crew: [{ id: 1, name: 'Réalisatrice', job: 'Director', department: 'Directing' }] },
         videos: { results: Array.from({ length: 8 }, (_, i) => ({ key: ('vid' + i + 'abcdefghij').slice(0, 11), site: 'YouTube', type: i ? 'Featurette' : 'Trailer', name: 'Vidéo ' + i, iso_639_1: 'fr', official: true, published_at: '2024-01-0' + (i + 1) + 'T00:00:00Z' })) },
         images: { logos: [], backdrops: [], posters: [] }, external_ids: {}, release_dates: { results: [] }, 'watch/providers': { results: {} },
         similar: { results: Array.from({ length: 12 }, (_, i) => film(i)) }, recommendations: { results: Array.from({ length: 12 }, (_, i) => film(i + 20)) } });
@@ -130,7 +130,7 @@ export const tvScreens = {
     { id: 'ma-liste', hash: '#/library', ready: '#detail h1' },
     { id: 'accueil-modifier', hash: '#/accueil/modifier', ready: '#he-list .he-row' },
     // Gauche depuis les résultats (1re tendance) : retour au clavier à l'écran, jamais le menu par-dessus le clavier.
-    { id: 'recherche', hash: '#/search', ready: '#detail', readyAfter: '.srch-trend .card', hops: [{ from: '.srch-trend .card', key: 'ArrowLeft', to: '.tvs-kb *' }] },
+    { id: 'recherche', hash: '#/search', ready: '#detail', init: [seedStorage, { 'laststream.search.recent:demo-alex': ['raipo', 'star wars'] }], readyAfter: '.srch-trend .card', hops: [{ from: '.srch-trend .card', key: 'ArrowLeft', to: '.tvs-kb *' }, { from: '#search-input', key: 'ArrowDown', to: '.tvs-kb button' }] },
     { id: 'scenes-cultes', hash: '#/scenes', ready: '#detail' },
     { id: 'telechargements', hash: '#/downloads', ready: '#detail' },
     { id: 'fonctions', hash: '#/fonctions', ready: '#detail' },

@@ -53,12 +53,19 @@ function probe() {
     const ox = getComputedStyle(p).overflowX;
     if ((ox === 'auto' || ox === 'scroll') && p.scrollWidth > p.clientWidth + 1) { row = p; break; }
   }
+  // Position dans les zones qui défilent en hauteur à l'intérieur de la page (grille du guide TV) : sert à dire « même ligne ».
+  let inner = 0;
+  for (let p = a.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    if (p === sc) continue;
+    const oy = getComputedStyle(p).overflowY;
+    if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) inner += p.scrollTop;
+  }
   const rowId = row ? (window.__tvRows ??= new WeakMap()).get(row) ?? (window.__tvRows.set(row, (window.__tvRowN = (window.__tvRowN || 0) + 1)), window.__tvRowN) : null;
   return {
     none: false,
     id: a.tagName.toLowerCase() + (a.className && typeof a.className === 'string' ? '.' + a.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + ' « ' + label + ' »',
     where: sec ? (sec.id || sec.className || sec.tagName).toString().slice(0, 40) : '-',
-    x: Math.round(r.left), y: Math.round(r.top + top), w: Math.round(r.width), h: Math.round(r.height), cx: Math.round(r.left + r.width / 2),
+    x: Math.round(r.left), y: Math.round(r.top + top), iy: Math.round(r.top + top + inner), w: Math.round(r.width), h: Math.round(r.height), cx: Math.round(r.left + r.width / 2),
     vy: Math.round(r.top), vbottom: Math.round(r.bottom), vright: Math.round(r.right),
     pinned, barH: Math.round(barH), row: rowId,
     hidden: r.width === 0 || r.height === 0 || getComputedStyle(a).visibility === 'hidden',
@@ -101,6 +108,21 @@ function driftOf(prevCx) {
   }
   const dx = Math.abs(r.left + shift + r.width / 2 - prevCx);
   return dx > best + 24 ? `dérive de côté de ${Math.round(dx - best)} px (« ${near} », sur la même ligne, est plus près de la colonne)` : null;
+}
+
+/** Après un pas haut / bas : la rangée d'arrivée a-t-elle glissé de côté alors que l'élément y était déjà entier ? */
+function rowSlide() {
+  const a = document.activeElement;
+  if (!(a instanceof HTMLElement) || a === document.body) return null;
+  let row = null;
+  for (let p = a.parentElement; p && p !== document.body; p = p.parentElement) { const ox = getComputedStyle(p).overflowX; if ((ox === 'auto' || ox === 'scroll') && p.scrollWidth > p.clientWidth + 1) { row = p; break; } }
+  if (!row) return null;
+  const shift = row.scrollLeft - (window.__sx?.get(row) ?? 0);
+  if (Math.abs(shift) < 4) return null;
+  const r = a.getBoundingClientRect();
+  const v = row.getBoundingClientRect();
+  const whole = r.left + shift >= v.left - 1 && r.right + shift <= v.right + 1;
+  return whole ? `la rangée a glissé de ${Math.round(Math.abs(shift))} px alors que l'élément y était entier (les rangées avancent seules)` : null;
 }
 
 /** Éléments atteignables encore plus bas que `y` (page) : sert à dire « bloqué ». */
@@ -150,6 +172,8 @@ async function walk(page, key, rule, through = []) {
     const drift = vertical && !prev.none && !prev.pinned ? await page.evaluate(driftOf, prev.cx) : null;
     await page.waitForTimeout(SETTLE_MS);
     const cur = await page.evaluate(probe);
+    const slid = vertical && !prev.none ? await page.evaluate(rowSlide) : null;
+    if (slid && !same(cur, prev)) issues.push(`${key} n°${i + 1} : ${cur.id} : ${slid}`);
     await mark();
     // Anneau de l'élément choisi entier (jamais rogné par une rangée ou un panneau), une fois le glissement fini.
     for (const msg of await page.evaluate(focusRingIssues, { active: true })) if (msg.startsWith('anneau')) issues.push(`${key} n°${i + 1} : ${msg}`);
@@ -182,12 +206,14 @@ const downRule = (prev, cur) => {
   if (!prev.none && !cur.none && !same(cur, prev)) {
     if (cur.pinned && !prev.pinned) out.push(`Bas saute dans un élément fixe (barre, menu de côté) : ${prev.id} → ${cur.id}`);
     else if (!cur.pinned && !prev.pinned && cur.y + cur.h < prev.y + 4) out.push(`Bas remonte : ${prev.id} (${prev.y}) → ${cur.id} (${cur.y})`);
+    else if (!cur.pinned && !prev.pinned && cur.iy < prev.iy + prev.h / 2) out.push(`Bas reste sur la même ligne : ${prev.id} (${prev.y}) → ${cur.id} (${cur.y})`);
   }
   return out;
 };
 const upRule = (prev, cur) => {
   const out = common(cur);
   if (!prev.none && !cur.none && !same(cur, prev) && !cur.pinned && !prev.pinned && cur.y > prev.y + prev.h - 4) out.push(`Haut descend : ${prev.id} (${prev.y}) → ${cur.id} (${cur.y})`);
+  else if (!prev.none && !cur.none && !same(cur, prev) && !cur.pinned && !prev.pinned && cur.iy + cur.h > prev.iy + prev.h / 2) out.push(`Haut reste sur la même ligne : ${prev.id} (${prev.y}) → ${cur.id} (${cur.y})`);
   return out;
 };
 const sideRule = (prev, cur) => {
