@@ -306,6 +306,7 @@ export function saveProgress(force: boolean, st?: Pick<EngineSnapshot, 'time' | 
   const s = st || (p.casting && p.casting.progress.last()) || p.engine.state();
   if (!shouldSave(Date.now(), p.lastSave, force, s.duration) || s.time <= 1) return;
   p.lastSave = Date.now();
+  p.lastSavePos = s.time;
   if (p.addon) {
     // Titre d'addon : stockage séparé, jamais dans PROGRESS_KEY (clé numérique TMDB, découpée sur « : » par ui/continue.js).
     const episode = p.cur.season != null && p.cur.episode != null ? { season: p.cur.season, episode: p.cur.episode } : undefined;

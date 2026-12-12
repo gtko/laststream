@@ -120,6 +120,8 @@ export interface PlayerSession {
   nextDismissed: boolean;
   endDismissed?: boolean;
   lastSave: number;
+  /** Position du dernier enregistrement (une pause à la même seconde n'est pas renvoyée). */
+  lastSavePos?: number;
   watchedMarked: boolean;
   finished: boolean;
   subs: SessionSubs;

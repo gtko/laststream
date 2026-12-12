@@ -119,8 +119,9 @@
 .sc-ov-media.is-live .sc-ov-bg, .sc-ov-media.is-live .sc-ov-q { display: none; }
 .sc-ov-live { position: absolute; inset: 0; z-index: 1; pointer-events: none; display: grid; align-content: end; }
 .sc-ov-live > * { pointer-events: auto; }
+/* Attente et message d'échec en haut de l'image, jamais par-dessus la réplique (en bas) : hors du flux de la couche. */
 .sc-live-wait, .sc-live-note {
-  justify-self: center; align-self: start; margin: 18px; padding: 8px 14px; border-radius: 999px; display: inline-flex; gap: 10px; align-items: center;
+  position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 36px); padding: 8px 14px; border-radius: 999px; display: inline-flex; gap: 10px; align-items: center;
   font-size: 13px; color: var(--on-media); background: rgba(var(--shade-rgb), 0.72);
 }
 .sc-live-note { border-radius: 12px; max-width: min(90%, 460px); text-align: center; }
