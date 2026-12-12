@@ -210,9 +210,11 @@ son dossier change.
 
 ### Releases
 
-Chaque PR fusionnée sur `main` publie une release (`.github/workflows/release.yml`) : version patch montée (labels
-`release:minor`, `release:major`, ou `release:skip` pour ne rien publier), `CHANGELOG.md`, tag `vX.Y.Z`, builds Tauri
-pour toutes les plateformes, APK Android et paquet LG, puis release GitHub. Le détail (reprise d'une release, secrets
+Une release part chaque jour à 9 h (heure de Paris) s'il y a eu des commits sur `main` depuis la précédente
+(`.github/workflows/release.yml`) : version patch montée (labels `release:minor`, `release:major` sur une PR, ou
+`release:skip` pour qu'elle ne compte pas), `CHANGELOG.md`, tag `vX.Y.Z`, builds Tauri pour toutes les plateformes, APK
+Android, Google Play et paquet LG, puis release GitHub. Release immédiate à la main :
+`gh workflow run release.yml --repo gtko/laststream --ref main`. Le détail (reprise d'une release, secrets
 requis, réglages du dépôt) est dans [docs/releases.md](docs/releases.md).
 
 ## Licence
