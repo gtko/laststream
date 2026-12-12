@@ -8,7 +8,7 @@ import { userStore } from '../data/userStore';
 import { getDetail } from './catalog';
 import { HERO_MAX, heroCarousel } from './hero';
 import { resolveHomeRow } from './registry';
-import { continueSection } from './home.js';
+import { continueSection } from './home';
 import { brand } from './fragments';
 import { topActionsHTML } from './topnav';
 import { esc } from './util';

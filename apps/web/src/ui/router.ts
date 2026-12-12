@@ -11,7 +11,7 @@ import { ensembleTabOf } from './ensembleTabs';
 import { ficheHash, parseFicheHash } from './ficheRoute';
 import { topBar } from './fragments';
 import { closeHover } from './hover';
-import { renderContinue, renderHome, startHomeLive, stopHomeLive } from './home.js';
+import { renderContinue, renderHome, startHomeLive, stopHomeLive } from './home';
 import { consumeLayoutDirty } from '../data/homeLayout';
 import { notifyHomeChange } from '../data/homeFilters';
 import { unlockRoute } from '../data/features';

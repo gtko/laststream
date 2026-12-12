@@ -3,10 +3,10 @@
 
 export const state = {
   status: 'loading', // loading | ready | error
-  data: null,
+  data: /** @type {any} */ (null), // données de l'accueil (home.ts loadHome, kids.ts loadKidsHome)
   details: new Map(), // clé -> détail léger (mise en avant)
   byKey: new Map(), // clé -> élément canonique
-  ai: { status: 'idle', items: /** @type {any[]} */ ([]) },
+  ai: /** @type {{ status: string, items: any[], date?: string }} */ ({ status: 'idle', items: [] }),
   dwell: { timer: /** @type {ReturnType<typeof setTimeout> | null} */ (null), el: /** @type {import('./preview').MediaEl | null} */ (null) },
   preview: /** @type {import('./preview').Preview | null} */ (null),
   lastFocus: /** @type {Element | null} */ (null), // élément qui a ouvert la vue détail (focus rendu au retour)

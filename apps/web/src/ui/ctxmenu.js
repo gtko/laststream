@@ -142,13 +142,13 @@ export async function removeFromContinue(key) {
   if (key.startsWith('yt:')) {
     // Vidéo YouTube : la position est oubliée (pas de liste masquée à part).
     removeVideoResume(key.slice(3));
-    void import('./home.js').then((h) => h.renderContinue());
+    void import('./home').then((h) => h.renderContinue());
     toast(tr('Retiré de « Reprendre la lecture »'));
     return;
   }
   const ok = await userStore.hideContinue(key);
   if (!ok) { toast(tr('Impossible de retirer ce titre')); return; }
-  const refresh = () => import('./home.js').then((h) => h.renderContinue());
+  const refresh = () => import('./home').then((h) => h.renderContinue());
   refresh();
   toast(tr('Retiré de « Reprendre la lecture »'), {
     ms: 5000,

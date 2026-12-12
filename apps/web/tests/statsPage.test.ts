@@ -195,7 +195,7 @@ describe('page Statistiques : états particuliers', () => {
 
 describe('branchement des entrées : menu du profil, onglet mobile, route', () => {
   it('le menu du profil ouvre #/stats ; un profil enfant ne voit pas l’entrée', async () => {
-    const { headerA } = await import('../src/ui/home.js');
+    const { headerA } = await import('../src/ui/home');
     const { auth } = await import('../src/data/auth');
     expect(headerA()).toContain('<a href="#/stats" data-go>');
     auth.status = 'ready';
@@ -206,7 +206,7 @@ describe('branchement des entrées : menu du profil, onglet mobile, route', () =
   });
 
   it('l’onglet « Stats » mène à #/stats pour un adulte, pas pour un enfant', async () => {
-    const { tabHref, tabData } = await import('../src/ui/home.js');
+    const { tabHref, tabData } = await import('../src/ui/home');
     const { auth } = await import('../src/data/auth');
     expect(tabHref('Stats')).toBe('#/stats');
     expect(tabData('Stats')).toBe(' data-go');

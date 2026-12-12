@@ -471,7 +471,7 @@
  "Accueil": [
   "src/remote/phoneView.ts",
   "src/ui/constants.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/kids.ts",
   "src/ui/parties.ts",
   "src/ui/settings-ui.ts",
@@ -3372,7 +3372,7 @@
   "src/player/whoView.ts"
  ],
  "Chargement du catalogue…": [
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/hubs.ts"
  ],
  "Chargement du lecteur…": [
@@ -5358,7 +5358,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Données films et séries : TMDb. Ce produit utilise l’API TMDb mais n’est ni approuvé ni certifié par TMDb. Notes : MDBList. Recommandations : OpenRouter.": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "Dossier": [
   "src/ui/settings-media.js"
@@ -6145,7 +6145,7 @@
  "Ensemble": [
   "src/data/homeLayout.ts",
   "src/ui/ensemble.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRail.ts"
  ],
@@ -6708,7 +6708,7 @@
   "src/ui/addonRows.ts",
   "src/ui/continue.ts",
   "src/ui/hidden.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/hover.ts",
   "src/ui/parties.ts",
@@ -7625,7 +7625,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Impossible de charger le catalogue. Vérifie la connexion à lastAddon, puis réessaie.": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "Impossible de charger le second sous-titre": [
   "src/player/langPolicy.ts"
@@ -10101,7 +10101,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Ma liste": [
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/libraryPage.ts",
   "src/ui/settings-appearance.ts",
   "src/ui/topnav.ts",
@@ -11037,7 +11037,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Navigation principale": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "Ne pas déranger": [
   "src/ui/socialFmt.ts",
@@ -12478,7 +12478,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "Pour bien commencer": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "Pour changer la durée, désactive puis réactive le mode.": [
   "src/player/cinemaView.ts"
@@ -12567,7 +12567,7 @@
  ],
  "Principale": [
   "src/ui/ensemble.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/hubs.ts",
   "src/ui/kids.ts",
   "src/ui/search.js"
@@ -13299,7 +13299,7 @@
   "src/ui/addonCatalogPage.ts",
   "src/ui/admin/users.ts",
   "src/ui/constants.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/searchSelect.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRail.ts"
@@ -13407,7 +13407,7 @@
  ],
  "Recommandé pour toi par l’IA": [
   "src/data/homeLayout.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/recs-ui.ts"
  ],
  "Recommandé pour toi · Laststream": [
@@ -13682,7 +13682,7 @@
  ],
  "Reprendre la lecture": [
   "src/data/homeLayout.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/syncTrakt.ts"
  ],
  "Reprendre le défilement": [
@@ -14330,7 +14330,7 @@
   "src/ui/foyer-join.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/friendNotes.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/household.js",
   "src/ui/infinite.ts",
   "src/ui/invites.js",
@@ -14375,7 +14375,7 @@
  "Réglages": [
   "src/player/panels.ts",
   "src/ui/admin/system.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/settings-ui.ts",
   "src/ui/settings.js",
   "src/ui/topnav.ts",
@@ -16045,7 +16045,7 @@
   "src/remote/phoneBrowse.ts",
   "src/ui/addonRows.ts",
   "src/ui/hidden.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/hover.ts",
   "src/ui/parties.ts",
@@ -16880,7 +16880,7 @@
  ],
  "Top 10 aujourd’hui": [
   "src/data/homeLayout.ts",
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "Top 10 cette semaine, numéro {rank}": [
   "src/ui/tiles.ts"
@@ -17057,7 +17057,7 @@
   "src/ui/channels/streaming.ts",
   "src/ui/channels/upcoming.ts",
   "src/ui/collections.ts",
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/homeScenes.ts",
   "src/ui/library.ts",
   "src/ui/registry.ts"
@@ -17633,7 +17633,7 @@
   "src/player/session.ts"
  ],
  "Téléchargés": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "Télécommande": [
   "src/remote/phone.ts",
@@ -18630,7 +18630,7 @@
   "src/data/collections/catalog.ts"
  ],
  "catalogue indisponible": [
-  "src/ui/home.js",
+  "src/ui/home.ts",
   "src/ui/kids.ts"
  ],
  "catalogues ajoutés": [
@@ -19066,7 +19066,7 @@
   "src/data/config.ts"
  ],
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "le Chromecast": [
   "src/player/castLogic.ts",
@@ -19116,7 +19116,7 @@
   "src/ui/partylobby.js"
  ],
  "liste vide": [
-  "src/ui/home.js"
+  "src/ui/home.ts"
  ],
  "l’addon": [
   "src/ui/addonConfig.ts"

@@ -9,7 +9,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 let config: typeof import('../src/data/config');
 let state: typeof import('../src/ui/state.js').state;
-let home: typeof import('../src/ui/home.js');
+let home: typeof import('../src/ui/home');
 const calls: string[] = [];
 const app = () => document.getElementById('app')!;
 
@@ -22,7 +22,7 @@ beforeAll(async () => {
   }));
   config = await import('../src/data/config');
   ({ state } = await import('../src/ui/state.js'));
-  home = await import('../src/ui/home.js');
+  home = await import('../src/ui/home');
 });
 
 beforeEach(() => {

@@ -50,7 +50,7 @@ import { resetToken, runResetFlow } from './ui/reset-ui';
 import { ensureServerSetup } from './ui/server-setup';
 import { app as appNode, detailEl as detailNode, toast } from './ui/dom';
 import { state } from './ui/state.js';
-import { load } from './ui/home.js';
+import { load } from './ui/home';
 import { parseRoute, showView } from './ui/router';
 import { startDlBadgeWatch } from './ui/dlBadgeWatch';
 import { startAndroidBack } from './ui/androidBack';

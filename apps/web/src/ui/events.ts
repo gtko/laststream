@@ -10,7 +10,7 @@ import { getRemind, scrollToSection, showFiche } from './fiche';
 import { fetchFull } from './ficheModel';
 import { loadSeason } from './ficheSections';
 import { heroVideoSync, toggleHeroSound } from './heroVideo';
-import { load } from './home.js';
+import { load } from './home';
 import { closeHover, hv } from './hover';
 import { ICON } from './icons';
 import { libButton, paintToggle, renderLibraryPage, setLibMode, toggleLaterToast, toggleLibToast } from './library';
