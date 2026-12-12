@@ -17859,6 +17859,9 @@
  "Une note à ce moment… ({NOTE_MAX})": [
   "src/player/notesView.ts"
  ],
+ "Une nouvelle version de Laststream est disponible.": [
+  "src/ui/update-banner.ts"
+ ],
  "Une nouvelle version est disponible": [
   "src/ui/update-banner.ts"
  ],

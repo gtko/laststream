@@ -152,3 +152,42 @@ export const INSTALL_MESSAGES: Record<Exclude<InstallResult, 'started'>, string>
   network: t('Téléchargement impossible pour le moment. Réessaie plus tard.'),
   invalid: t('Mise à jour invalide.'),
 };
+
+// ---------- Version Google Play : mise à jour par le Play Store (plugin natif `LaststreamPlayUpdate`) ----------
+
+interface PlayUpdatePlugin {
+  check(): Promise<{ available: boolean; versionCode: number }>;
+  start(): Promise<{ started: boolean }>;
+}
+
+const NativePlayUpdate = registerPlugin<PlayUpdatePlugin>('LaststreamPlayUpdate');
+
+/** Version Google Play (agent utilisateur « LaststreamStore/ ») dont l'app sait ouvrir la mise à jour du Play Store. */
+export function playUpdateSupported(): boolean {
+  if (!globalThis.navigator?.userAgent?.includes('LaststreamStore/')) return false;
+  try { return Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('LaststreamPlayUpdate'); } catch { return false; }
+}
+
+/** versionCode proposé par le Play Store, ou null (à jour, écarté, contrôlé il y a moins de 24 h, Play Store absent). */
+export async function checkPlayUpdate(opts: { force?: boolean; now?: number } = {}): Promise<number | null> {
+  if (!playUpdateSupported()) return null;
+  const now = opts.now ?? Date.now();
+  if (!opts.force && !shouldCheck(lastChecked(), now)) return null;
+  try {
+    const r = await NativePlayUpdate.check();
+    writeNumber(CHECKED_KEY, now);
+    const code = Number(r?.versionCode);
+    if (!r?.available || !Number.isInteger(code) || code <= 0) return null;
+    if (!opts.force && isDismissed(dismissedCode(), code)) return null;
+    return code;
+  } catch {
+    return null;
+  }
+}
+
+export const dismissPlay = (versionCode: number): void => writeNumber(DISMISSED_KEY, versionCode);
+
+/** Ouvre l'écran de mise à jour du Play Store ; false si l'utilisateur l'a refusé ou s'il est indisponible. */
+export async function startPlayUpdate(): Promise<boolean> {
+  try { return !!(await NativePlayUpdate.start())?.started; } catch { return false; }
+}

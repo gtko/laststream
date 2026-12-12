@@ -342,8 +342,10 @@ jobs:
 
   # Google Play : AAB (arm64 + armv7) signé avec la clé d'importation Play, sans mise à jour intégrée (-PlsStore=play, voir
   # apps/tauri/README.md « Google Play »). Google re-signe avec la clé de l'app. N'empêche jamais la release : sans les secrets
-  # PLAY_UPLOAD_*, le job s'arrête avec un avertissement. Avec PLAY_SERVICE_ACCOUNT_JSON, l'AAB part en brouillon sur la
-  # piste de test interne (à publier dans la Play Console) ; sinon il reste en artefact du workflow (android-play-aab).
+  # PLAY_UPLOAD_*, le job s'arrête avec un avertissement. Avec PLAY_SERVICE_ACCOUNT_JSON, l'AAB est envoyé à Google Play
+  # (piste de la variable PLAY_TRACK, production par défaut) et part en examen : les appareils installés depuis le Play Store
+  # reçoivent la mise à jour, que l'app propose (PlayUpdatePlugin). Sans ce secret, il reste en artefact (android-play-aab)
+  # et la version Play ne bouge plus (à importer à la main dans la Play Console).
   android-play:
     needs: prepare
     if: ${{ needs.prepare.outputs.skip != 'true' }}
@@ -453,7 +455,11 @@ jobs:
         path: dist/Laststream-*-play.aab
         if-no-files-found: error
         retention-days: 30
-    - name: Send the AAB to the Play internal track (draft)
+    - name: Warn when the AAB is not sent to Google Play
+      if: ${{ env.HAS_UPLOAD_KEY == 'true' && env.HAS_SERVICE_ACCOUNT != 'true' }}
+      run: |
+        echo "::warning::Secret PLAY_SERVICE_ACCOUNT_JSON absent : AAB non envoyé à Google Play, la version Play reste à l'ancienne version (apps/tauri/README.md, Google Play)."
+    - name: Send the AAB to Google Play
       if: ${{ env.HAS_UPLOAD_KEY == 'true' && env.HAS_SERVICE_ACCOUNT == 'true' }}
       uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
       with:
@@ -461,8 +467,8 @@ jobs:
         packageName: com.laststream.app
         releaseFiles: dist/Laststream-${{ needs.prepare.outputs.version }}-play.aab
         releaseName: ${{ needs.prepare.outputs.version }}
-        track: internal
-        status: draft
+        track: ${{ vars.PLAY_TRACK || 'production' }}
+        status: completed
 
   # TV et projecteurs LG (webOS) : paquet .ipk sans signature (installation en mode developpeur, apps/webos/README.md).
   webos:

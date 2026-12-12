@@ -1,7 +1,8 @@
 /* Bannières de mise à jour, dans un seul module.
  * - Application Android : « Mise à jour disponible (vX) — Installer » (`initUpdateBanner`, `showUpdateBanner`). Contrôle au lancement
  *   puis au plus toutes les heures ; le téléchargement, la vérification SHA-256 et l'installeur système sont dans le plugin natif
- *   LaststreamUpdate.
+ *   LaststreamUpdate. Version Google Play : « Une nouvelle version… — Mettre à jour » ouvre l'écran du Play Store
+ *   (`showPlayUpdateBanner`, plugin natif LaststreamPlayUpdate).
  * - Interface Windows (WebView2) et web : « Une nouvelle version est disponible », en bas de l'écran (`initUiUpdateBanner`). Le
  *   serveur publie /version.json à chaque déploiement : contrôle peu après le lancement, au retour au premier plan (1 fois / min au
  *   plus) puis toutes les 10 min. Masquée pendant une lecture ou en plein écran ; option : mise à jour seule après 5 min sans
@@ -13,7 +14,8 @@
 import { captureMessage } from '@sentry/browser';
 import { getUiUpdateAuto, getUiUpdateNotify } from '../data/prefs';
 import {
-  bannerModel, checkForUpdate, dismiss, INSTALL_MESSAGES, installUpdate, sizeLabel, updateSupported, type InstallResult, type UpdateManifest,
+  bannerModel, checkForUpdate, checkPlayUpdate, dismiss, dismissPlay, INSTALL_MESSAGES, installUpdate, playUpdateSupported, sizeLabel,
+  startPlayUpdate, updateSupported, type InstallResult, type UpdateManifest,
 } from '../data/appUpdate';
 import { connectShell, type ShellTransport } from '../player/shell';
 import {
@@ -101,15 +103,47 @@ export function showUpdateBanner(manifest: UpdateManifest, deps: { install?: (m:
   return root;
 }
 
+/** Bandeau de la version Google Play : « Mettre à jour » ouvre l'écran de mise à jour du Play Store. */
+export function showPlayUpdateBanner(versionCode: number, deps: { start?: () => Promise<boolean> } = {}): HTMLElement {
+  close();
+  const start = deps.start || startPlayUpdate;
+  const root = el('div', 'upd-banner');
+  root.setAttribute('role', 'status');
+  const info = el('div', 'upd-info');
+  info.append(el('p', 'upd-text', tr('Une nouvelle version de Laststream est disponible.')));
+  const go = el('button', 'upd-go', tr('Mettre à jour'));
+  go.type = 'button';
+  const x = el('button', 'upd-x', '×');
+  x.type = 'button';
+  x.setAttribute('aria-label', tr('Plus tard'));
+  x.addEventListener('click', () => { dismissPlay(versionCode); close(); });
+  go.addEventListener('click', async () => {
+    go.disabled = true;
+    const started = await start();
+    go.disabled = false;
+    if (started) close();
+  });
+  root.append(info, go, x);
+  document.body.append(root);
+  banner = root;
+  return root;
+}
+
 /**
  * Application Android : contrôle au lancement puis toutes les heures. Renvoie `destroy` (arrête les contrôles et retire le
  * bandeau) ; hors application Android, rien n'est programmé et `destroy` ne fait rien.
  */
 export function initUpdateBanner(): () => void {
-  if (!updateSupported()) return () => {};
+  const play = playUpdateSupported();
+  if (!play && !updateSupported()) return () => {};
   let stopped = false;
   const run = async () => {
     if (banner || stopped) return;
+    if (play) {
+      const code = await checkPlayUpdate();
+      if (code && !stopped) showPlayUpdateBanner(code);
+      return;
+    }
     const m = await checkForUpdate();
     if (m && !stopped) showUpdateBanner(m);
   };
