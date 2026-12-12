@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   IdleUi, NONE, UI_IDLE_MS, audioCodecLabel, hlsAudioOptions, hlsLevelOptions, hlsSubtitleOptions, hlsTech, htmlAudioOptions,
-  htmlTextOptions, infoModel, liveBadge, techFromTracks, trackOptions, tvKeyAction, videoCodecLabel,
+  htmlTextOptions, infoModel, liveBadge, techFromTracks, trackOptions, tvKeyAction, tvRemoteAction, videoCodecLabel,
 } from '../src/ui/tvControls';
 import { mpvAudioTracks, mpvSubtitleTracks } from '../src/player/shell';
 
@@ -34,6 +34,31 @@ describe('masquage automatique de l’interface', () => {
     ui.lock(false);
     expect(ui.visible(1_000_000)).toBe(false);
     expect(ui.deadline()).toBe(UI_IDLE_MS);
+  });
+});
+
+describe('télécommande du lecteur TV', () => {
+  it('interface masquée : haut / bas zappent, gauche / droite et OK font seulement revenir l’interface', () => {
+    expect(tvRemoteAction('ArrowUp', true)).toBe('prev');
+    expect(tvRemoteAction('ArrowDown', true)).toBe('next');
+    expect(tvRemoteAction('ArrowLeft', true)).toBe('wake');
+    expect(tvRemoteAction('ArrowRight', true)).toBe('wake');
+    expect(tvRemoteAction('Enter', true)).toBe('wake');
+  });
+
+  it('interface visible : les quatre flèches passent d’un bouton à l’autre, OK reste au bouton', () => {
+    for (const k of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) expect(tvRemoteAction(k, false)).toBe('move');
+    expect(tvRemoteAction('Enter', false)).toBeNull();
+  });
+
+  it('Chaîne + / − zappent toujours ; les autres touches restent aux raccourcis', () => {
+    for (const hidden of [true, false]) {
+      expect(tvRemoteAction('ChannelUp', hidden)).toBe('prev');
+      expect(tvRemoteAction('ChannelDown', hidden)).toBe('next');
+      expect(tvRemoteAction('PageDown', hidden)).toBe('next');
+      expect(tvRemoteAction('Escape', hidden)).toBeNull();
+      expect(tvRemoteAction('i', hidden)).toBeNull();
+    }
   });
 });
 

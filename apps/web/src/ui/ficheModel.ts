@@ -84,6 +84,7 @@ export function buildModel(type: string, id: string | number, raw: Json, en: Jso
     tvdbId: (raw.external_ids && raw.external_ids.tvdb_id) || null,
     imdbId: raw.imdb_id || (raw.external_ids && raw.external_ids.imdb_id) || '',
     vote: raw.vote_average || 0,
+    votes: raw.vote_count || 0,
     cast: ((raw.credits && raw.credits.cast) || [] as Json[]).slice(0, 15).map((p: Json) => ({ id: p.id, name: p.name, role: p.character || '', photo: IMG('w185', p.profile_path) })),
     directors: (isTv ? (raw.created_by || []).map((p: Json) => ({ id: p.id, name: p.name })) : crew.filter((p) => p.job === 'Director').map((p) => ({ id: p.id, name: p.name }))) as { id: number; name: string }[],
     writers: isTv ? [] : (() => { const seen = new Set<number>(); return crew.filter((p) => [t('Screenplay'), t('Writer'), t('Story')].includes(p.job)).filter((p) => !seen.has(p.id) && seen.add(p.id)).slice(0, 3).map((p) => ({ id: p.id, name: p.name })); })(),

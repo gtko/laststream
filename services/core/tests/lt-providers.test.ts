@@ -39,7 +39,15 @@ beforeAll(async () => {
       });
     },
     'https://api.mdblist.com/tmdb/show/1399': () =>
-      json({ score: null, ratings: [{ source: 'tomatoes', value: 'n/a' }, { source: 'tomatoesaudience', value: 71 }] }),
+      json({
+        score: null,
+        ratings: [
+          { source: 'tomatoes', value: 'n/a' },
+          { source: 'tomatoesaudience', value: 71 },
+          { source: 'tmdb', value: 100, votes: 1 },
+          { source: 'trakt', value: 80, votes: 500 },
+        ],
+      }),
     'https://api4.thetvdb.com/v4/login': (call) => {
       const body = JSON.parse(call.body) as { apikey?: string };
       if (body.apikey !== KEYS.tvdbApiKey) return json({ status: 'failure' }, 401);
@@ -210,12 +218,14 @@ describe('lt/mdblist', () => {
     });
   });
 
-  it('id TMDB numérique pour une série (type tv → show), audience de repli, valeurs non numériques ignorées', async () => {
+  it('id TMDB numérique pour une série (type tv → show), audience de repli, valeurs non numériques et notes sur trop peu de votes ignorées', async () => {
     const res = await fetch(`${app.baseUrl}/${fullToken()}/lt/mdblist/tv/1399`);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { ratings: Record<string, unknown>; score: unknown };
     expect(body.ratings.rottentomatoes).toBeNull();
     expect(body.ratings.rottentomatoes_audience).toBe(71);
+    expect(body.ratings.tmdb).toBeNull(); // 1 seul vote : écartée
+    expect(body.ratings.trakt).toBe(80);
     expect(body.score).toBeNull();
     expect(upstream.callsTo('https://api.mdblist.com/tmdb/show/1399').length).toBeGreaterThan(0);
   });

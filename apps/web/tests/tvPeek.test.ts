@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   ended: null as null | (() => void),
   playing: null as null | (() => void),
   posted: [] as string[],
+  hook: null as any,
 }));
 
 vi.mock('../src/ui/catalog', () => ({ getDetail: () => Promise.resolve(h.detail) }));
@@ -17,11 +18,15 @@ vi.mock('../src/ui/constants', () => ({ REDUCE: false, STILL: false, ambientOn: 
 vi.mock('../src/ui/hover', () => ({
   hoverTileOf: (t: EventTarget | null) => (t instanceof Element ? t.closest('[data-tile]') : null),
   hoverMeta: (it: any, d: any) => [it.year, d.runtime].filter(Boolean).join(' · '),
+  setPeekHook: (hk: any) => { h.hook = hk; },
 }));
+vi.mock('../src/ui/library', () => ({ inLib: (k: string) => k === 'movie:2', libButton: (on: boolean) => ({ tip: on ? 'Retirer' : 'Ajouter', label: on ? 'Retirer' : 'Ajouter', icon: '<svg></svg>' }) }));
 vi.mock('../src/ui/preview', () => ({
   ambientSrc: (k: string) => 'https://www.youtube-nocookie.com/embed/' + k + '?x=1',
   noCaptions: () => {},
+  paintSound: (el: HTMLElement, muted: boolean) => { el.setAttribute('aria-pressed', String(!muted)); },
   postYT: (_f: unknown, fn: string) => { h.posted.push(fn); },
+  setPreviewSound: (_f: unknown, on: boolean) => { h.posted.push(on ? 'unMute' : 'mute'); },
   stopPreview: () => {},
   whenEnded: (_f: unknown, cb: () => void) => { h.ended = cb; return () => {}; },
   whenPlaying: (_f: unknown, cb: () => void) => { h.playing = cb; return () => {}; },
@@ -34,7 +39,7 @@ vi.mock('../src/remote/glide', () => ({ glideTo: (_el: Element, _a: string, v: n
 import { state } from '../src/ui/state.js';
 import {
   MIN_STAGE, PEEK_OPEN_MS, PEEK_SWAP_MS, PEEK_TRAILER_MS, bottomScroll, closePeek, onPeekFocus, onPeekKey, peekHTML, pk,
-  rowLabel, showPeek, stageHeight, startTvPeek,
+  mouseStage, peekActions, peekSound, togglePeekSound, rowLabel, showPeek, stageHeight, startDeskPeek, startTvPeek,
 } from '../src/ui/tvPeek';
 
 const box = (top: number, height: number) => ({ left: 0, top, width: 200, height, right: 200, bottom: top + height, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
@@ -137,10 +142,23 @@ describe('ouverture et suivi', () => {
     focus(a);
     vi.advanceTimersByTime(PEEK_OPEN_MS);
     expect(h.glides).toEqual([]);
+    // Autre rangée (en montant ou en descendant) : l'aperçu se ferme net, puis rouvre après l'arrêt habituel.
     const low = page(900, 950);
     focus(low.a);
+    expect(pk.el).toBeNull();
     vi.advanceTimersByTime(PEEK_SWAP_MS);
+    expect(pk.el).toBeNull();
+    vi.advanceTimersByTime(PEEK_OPEN_MS);
     expect(h.glides.at(-1)).toBe(198);
+    // Passage direct à une autre rangée (survol) : la marque tp-row change de rangée.
+    const first = document.getElementById('r1') as HTMLElement;
+    first.insertAdjacentHTML('afterend', '<section class="row-section" id="r2"><div class="row"><div tabindex="0" data-tile="movie:2">B</div></div></section>');
+    const other = document.querySelector('#r2 [data-tile]') as HTMLElement;
+    other.getBoundingClientRect = () => box(950, 300);
+    (document.getElementById('r2') as HTMLElement).getBoundingClientRect = () => box(900, 400);
+    expect(showPeek(other)).toBe(true);
+    expect(first.classList.contains('tp-row')).toBe(false);
+    expect(document.getElementById('r2')?.classList.contains('tp-row')).toBe(true);
   });
 
   it('titre voisin : le contenu suit sans refermer, détail sans logo ni image du catalogue', async () => {
@@ -160,6 +178,11 @@ describe('ouverture et suivi', () => {
     expect(el?.querySelector('.tp-rates')?.hasAttribute('hidden')).toBe(true);
     showPeek(b); // même titre : rien ne change
     expect(pk.key).toBe('movie:2');
+    // Rangée marquée pour que la navigation ne fasse plus défiler la page à chaque pas ; marque retirée à la fermeture.
+    const row = document.getElementById('r1') as HTMLElement;
+    expect(row.classList.contains('tp-row')).toBe(true);
+    closePeek();
+    expect(row.classList.contains('tp-row')).toBe(false);
   });
 
   it('pas de bande-annonce si elles sont coupées (profil, réglage)', async () => {
@@ -230,5 +253,114 @@ describe('fermeture', () => {
     expect(pk.el).not.toBeNull();
     window.dispatchEvent(new Event('hashchange'));
     expect(pk.el).toBeNull();
+  });
+});
+
+describe('ordinateur (survol)', () => {
+  it('scène au-dessus de l’affiche, sans défilement ; trop basse : rien', () => {
+    expect(mouseStage(500)).toBe(492);
+    expect(mouseStage(MIN_STAGE)).toBeNull();
+  });
+  it('boutons Lecture, Ma liste (état), Plus d’infos', () => {
+    expect(peekActions('movie:1')).toContain('data-play');
+    expect(peekActions('movie:1')).toContain('aria-pressed="false"');
+    expect(peekActions('movie:2')).toContain('is-on');
+    expect(peekActions('movie:2')).toContain('data-open="movie:2"');
+  });
+  it('crochet de la carte de survol : seulement avec le menu en rail, hors mode TV', () => {
+    startDeskPeek();
+    startDeskPeek();
+    const hk = h.hook;
+    const { a } = page(600, 650);
+    delete document.documentElement.dataset.device;
+    expect(hk.open(a)).toBe(false); // pas de rail
+    document.documentElement.classList.add('has-tv-rail');
+    expect(hk.open(a)).toBe(true);
+    expect(h.glides).toEqual([]);
+    const el = pk.el as HTMLElement;
+    expect(el.classList.contains('is-mouse')).toBe(true);
+    expect(el.style.height).toBe('642px');
+    expect(el.querySelector('.tp-actions')).not.toBeNull();
+    expect(hk.isOpen()).toBe(true);
+    expect(hk.owns(el.querySelector('.tp-title'))).toBe(true);
+    expect(hk.owns(a)).toBe(false);
+    expect(hk.open(a)).toBe(true); // même titre
+    hk.close();
+    expect(hk.isOpen()).toBe(false);
+    expect(hk.owns(a)).toBe(false);
+    document.documentElement.dataset.device = 'tv';
+    expect(hk.open(a)).toBe(false);
+    document.documentElement.classList.remove('has-tv-rail');
+  });
+});
+
+describe('son de la bande-annonce', () => {
+  async function playing() {
+    const { a, b } = page();
+    focus(a);
+    vi.advanceTimersByTime(PEEK_OPEN_MS);
+    await vi.advanceTimersByTimeAsync(PEEK_TRAILER_MS);
+    const el = pk.el as HTMLElement;
+    (el.querySelector('.tp-video iframe') as HTMLIFrameElement).dispatchEvent(new Event('load'));
+    return { el, a, b };
+  }
+  beforeEach(() => localStorage.removeItem('laststream.peek.sound'));
+
+  it('TV : rappel de la touche, Lecture/Pause ou Espace remet et recoupe le son, choix gardé', async () => {
+    expect(key(' ').defaultPrevented).toBe(false); // pas d'aperçu : la touche reste à la page
+    const { el } = await playing();
+    const hint = el.querySelector('.tp-sound-hint') as HTMLElement;
+    expect(hint.hidden).toBe(false);
+    expect(hint.textContent).toContain('Activer le son');
+    expect(key('MediaPlayPause').defaultPrevented).toBe(true);
+    expect(peekSound()).toBe(true);
+    expect(h.posted.at(-1)).toBe('unMute');
+    expect(hint.textContent).toContain('Couper le son');
+    key('m');
+    expect(peekSound()).toBe(false);
+    expect(h.posted.at(-1)).toBe('mute');
+  });
+
+  it('le choix vaut pour l’aperçu suivant', async () => {
+    localStorage.setItem('laststream.peek.sound', '1');
+    await playing();
+    expect(h.posted).toContain('unMute');
+  });
+
+  it('ordinateur : bouton son dans l’aperçu, rappel de touche masqué', async () => {
+    startDeskPeek();
+    delete document.documentElement.dataset.device;
+    document.documentElement.classList.add('has-tv-rail');
+    const { a } = page(600, 650);
+    h.hook.open(a);
+    await vi.advanceTimersByTimeAsync(PEEK_TRAILER_MS);
+    const el = pk.el as HTMLElement;
+    const btn = el.querySelector('[data-tpsound]') as HTMLButtonElement;
+    expect(btn.hidden).toBe(false);
+    expect((el.querySelector('.tp-sound-hint') as HTMLElement).hidden).toBe(true);
+    btn.click();
+    expect(peekSound()).toBe(true);
+    expect(btn.getAttribute('aria-pressed')).toBe('true');
+    document.body.click(); // ailleurs : rien
+    expect(peekSound()).toBe(true);
+    closePeek();
+    togglePeekSound(); // sans aperçu : seulement retenu
+    expect(peekSound()).toBe(false);
+    document.documentElement.classList.remove('has-tv-rail');
+  });
+
+  it('fondu enchaîné de l’image au titre voisin', async () => {
+    const { a, b } = page();
+    focus(a);
+    vi.advanceTimersByTime(PEEK_OPEN_MS);
+    await vi.advanceTimersByTimeAsync(0);
+    focus(b);
+    vi.advanceTimersByTime(PEEK_SWAP_MS);
+    const el = pk.el as HTMLElement;
+    expect(el.classList.contains('is-swap')).toBe(true);
+    expect(el.querySelector('.tp-old')).not.toBeNull();
+    vi.advanceTimersByTime(1000);
+    expect(el.classList.contains('is-swap')).toBe(false);
+    expect(el.querySelector('.tp-old')).toBeNull();
   });
 });

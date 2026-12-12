@@ -13,7 +13,7 @@ type Best = Parameters<typeof playBest>;
 /** Cible de lecture d'après le bouton « Lecture » (fiche, épisode, aperçu au survol) ; null si le titre est inconnu. */
 /** `model` : titre donné (menu contextuel d'une affiche) ; sans lui, le titre est celui de la fiche ouverte. */
 export function requestFrom(btn: Element, model: Json = null) {
-  const hc = !model && btn.closest('#hovercard');
+  const hc = !model && btn.closest('#hovercard, #tv-peek');
   let type; let id; let name; let season = null; let episode = null;
   const ep = model ? null : btn.closest<HTMLElement>('.ep');
   if (hc) {

@@ -161,6 +161,10 @@ export function slimTmdb(data: unknown): unknown {
   return data;
 }
 
+/** Sources MDBList notées par le public, et nombre de votes en dessous duquel leur note est ignorée. */
+const AUDIENCE_SOURCES = new Set(['imdb', 'tmdb', 'trakt', 'letterboxd', 'popcorn', 'tomatoesaudience']);
+const MIN_AUDIENCE_VOTES = 20;
+
 const MDB_TYPES: Record<string, string> = { movie: 'movie', tv: 'show', show: 'show' };
 
 export interface MdbRatings {
@@ -238,7 +242,10 @@ export async function mdblistFetch(
   const list: unknown[] = isRecord(json) && Array.isArray(json.ratings) ? json.ratings : [];
   const pick = (name: string): number | null => {
     const entry = list.find((x) => isRecord(x) && x.source === name);
-    return isRecord(entry) && typeof entry.value === 'number' ? entry.value : null;
+    if (!isRecord(entry) || typeof entry.value !== 'number') return null;
+    // Note du public sur une poignée de votes (série toute neuve : « 10,0 » sur 1 vote) : écartée, elle fausserait la note d'ensemble.
+    if (AUDIENCE_SOURCES.has(name) && typeof entry.votes === 'number' && entry.votes < MIN_AUDIENCE_VOTES) return null;
+    return entry.value;
   };
   const day = isRecord(json) && typeof json.released === 'string' ? json.released.slice(0, 10) : '';
   return {

@@ -152,7 +152,7 @@ beforeEach(() => {
   ficheModel.fullCache.clear();
   transport.clearCache();
   series.clearCanonCache();
-  document.getElementById('detail')!.innerHTML = '<ul id="f-rates"></ul><p id="f-next"></p>';
+  document.getElementById('detail')!.innerHTML = '<ul id="f-rates"></ul><div id="f-notes" hidden><dl></dl></div><p id="f-next"></p>';
 });
 
 afterEach(() => {
@@ -182,7 +182,17 @@ describe('fiche serveur dans le détail', () => {
     expect(m.serverMeta).not.toBeNull();
     expect(m.canon.seasons.map((s: any) => s.number)).toEqual([1, 2]);
     expect(m.nEpisodes).toBe(3);
-    expect(detail().querySelector('#f-rates')!.innerHTML).toContain('IMDb');
+    // Haut de la fiche : la note d'ensemble seule ; les notes de chaque site sont en bas, dans « Notes » (Infos).
+    expect(detail().querySelector('#f-rates .score-sum')).not.toBeNull();
+    expect(detail().querySelector('#f-rates .ss-detail')).toBeNull();
+    expect(detail().querySelector<HTMLElement>('#f-notes')!.hidden).toBe(false);
+    expect(detail().querySelector('#f-notes dl')!.textContent).toContain('IMDb');
+  });
+
+  it('note TMDB du catalogue en repli seulement à partir de 20 votes', () => {
+    expect(ficheSections.tmdbVoteFallback({ vote: 10, votes: 1 })).toBe(0);
+    expect(ficheSections.tmdbVoteFallback({ vote: 7.5, votes: 20 })).toBe(75);
+    expect(ficheSections.tmdbVoteFallback({ vote: 0, votes: 500 })).toBe(0);
   });
 
   it('fiche sans épisodes : TVDB pris dans la fiche, épisodes repris par l’ancien appel', async () => {
@@ -212,7 +222,7 @@ describe('fiche serveur dans le détail', () => {
     expect(p.some((x) => x.startsWith(pathOf('mdblist/tv/')))).toBe(true);
     expect(p.includes(pathOf(`tvdb/series/81189`))).toBe(true);
     expect(p.includes(pathOf(`series/${id}/episodes`))).toBe(true);
-    expect(detail().querySelector('#f-rates')!.innerHTML).toContain('IMDb');
+    expect(detail().querySelector('#f-notes dl')!.textContent).toContain('IMDb');
     expect(detail().querySelector('#f-next')!.textContent).toContain(util.fmtDate(TVDB_ROUTE_NEXT));
   });
 

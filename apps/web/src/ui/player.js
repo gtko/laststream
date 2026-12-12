@@ -15,6 +15,7 @@ import {
 } from './tvControls';
 import { esc, store } from './util';
 import { pushLayer } from './backStack';
+import { focusPlayerMain, isTvUi, playerRemoteKey } from './tvPlayerRemote';
 import { t as tr } from '../i18n';
 
 // ---------- Lecteur plein écran ----------
@@ -571,8 +572,12 @@ export function openPlayer(c, list, opener) {
   playerEl.hidden = false;
   document.body.classList.add('modal-open');
   startStream();
-  const cb = playerEl.querySelector('[data-pclose]');
-  if (cb) cb.focus({ preventScroll: true });
+  // Télécommande : focus sur lecture / pause (OK juste après l'ouverture ne ferme pas le lecteur) ; sinon la croix.
+  if (isTvUi()) focusPlayerMain(playerEl);
+  else {
+    const cb = playerEl.querySelector('[data-pclose]');
+    if (cb) cb.focus({ preventScroll: true });
+  }
 }
 
 export function closePlayer(silent) {
@@ -609,12 +614,15 @@ export function zap(delta) {
 export function playerKey(e) {
   if (playerEl.hidden) return false;
   const act = tvKeyAction(e.key);
+  const wasHidden = !!playerEl?.classList.contains('is-idle');
   wakeUi();
   // Panneau ouvert et focus dedans : la saisie, les flèches et Entrée lui appartiennent (pas de zapping ni de raccourcis).
   if (panel && e.target instanceof Element && panelEl.contains(e.target)) {
     const r = panel === 'list' ? (chanPanel ? chanPanel.key(e) : null) : (tracksKey(panelEl, e) ? true : (e.key === 'Enter' || e.key === ' ' ? false : null));
     if (r !== null && r !== undefined) return r;
   }
+  const r = isTvUi() ? playerRemoteKey(playerEl, e, wasHidden, zap) : null;
+  if (r !== null) return r;
   if (!act) return false; // flèches gauche et droite, Tab : navigation entre boutons
   if (act === 'escape') {
     if (panel) closePanel();
