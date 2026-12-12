@@ -176,9 +176,11 @@ describe('fiche partagée : construction et stockage', () => {
     expect(base.body).not.toContain('image.tmdb.org');
     expect(layerOf(MATRIX_KEYS.l10n)).toMatchObject({ schema: 2, lang: 'fr-FR', title: 'Matrix', posterPath: '/m.jpg', backdropPath: '/b.jpg', genres: ['Science-Fiction'] });
     expect(layerOf(MATRIX_KEYS.ratings)).toMatchObject({ schema: 2, partial: false, ratings: { ratings: { imdb: 8.7 } } });
-    // Film sorti en 1999 : base et traduction 180 jours, notes 30 jours (meta-policy), ttl enregistré avec l'objet.
+    // Film sorti en 1999 : base et traduction 180 jours, notes 30 jours (meta-policy ; notes calées à la milliseconde
+    // près sur l'échéance du cache commun de la route mdblist), ttl enregistré avec l'objet.
     const layers = [MATRIX_KEYS.base, MATRIX_KEYS.l10n, MATRIX_KEYS.ratings].map((key) => blobs.items.get(key) as MetaBlob);
-    expect(layers.map((blob) => blob.ttl)).toEqual([180 * DAY, 180 * DAY, 30 * DAY]);
+    expect(layers.slice(0, 2).map((blob) => blob.ttl)).toEqual([180 * DAY, 180 * DAY]);
+    expect(Math.abs(layers[2]!.ttl - 30 * DAY)).toBeLessThan(5e3);
     for (const blob of layers) expect(Math.abs(blob.expiresAt - Date.now() - blob.ttl)).toBeLessThan(60e3);
     // Un seul appel TMDB : aucun champ vide, donc pas de repli en-US.
     expect(upstream.callsTo(MATRIX_ID)).toHaveLength(1);
@@ -387,17 +389,30 @@ describe('fiche partagée : construction et stockage', () => {
     const first = await meta('movie', '603', accountA());
     const etag = first.headers.get('etag') as string;
     const dueBefore = (JSON.parse(await first.text()) as { ratingsDueAt: number }).ratingsDueAt;
-    expire(MATRIX_KEYS.ratings);
-    const puts = blobs.puts;
-    await (await meta('movie', '603', accountB())).text();
-    await until(() => (blobs.items.get(MATRIX_KEYS.ratings)?.expiresAt ?? 0) > Date.now(), 'notes renouvelées');
-    expect(blobs.puts).toBe(puts + 1);
-    expect(layerOf(MATRIX_KEYS.ratings)).toMatchObject({ ratings: { ratings: { imdb: 8.7 } } });
-    const again = await meta('movie', '603', accountB(), { 'if-none-match': etag });
-    expect(again.status).toBe(200);
-    const fiche = (await again.json()) as { ratingsDueAt: number };
-    expect(fiche.ratingsDueAt).toBeGreaterThan(dueBefore);
-    expect(again.headers.get('etag')).not.toBe(etag);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      // Notes communes (KV de la route mdblist, 30 jours pour Matrix) et couche des notes échues ensemble.
+      vi.setSystemTime(Date.now() + 31 * DAY);
+      const puts = blobs.puts;
+      await (await meta('movie', '603', accountB())).text();
+      await until(() => (blobs.items.get(MATRIX_KEYS.ratings)?.expiresAt ?? 0) > Date.now(), 'notes renouvelées');
+      expect(blobs.puts).toBeGreaterThanOrEqual(puts + 1);
+      expect(layerOf(MATRIX_KEYS.ratings)).toMatchObject({ ratings: { ratings: { imdb: 8.7 } }, shared: true });
+      const again = await meta('movie', '603', accountB(), { 'if-none-match': etag });
+      expect(again.status).toBe(200);
+      const fiche = (await again.json()) as { ratingsDueAt: number };
+      expect(fiche.ratingsDueAt).toBeGreaterThan(dueBefore);
+      expect(again.headers.get('etag')).not.toBe(etag);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('couche des notes et route mdblist : mêmes notes, même échéance (un seul cache)', async () => {
+    const fiche = (await (await meta('movie', '603', accountA())).json()) as { ratings: { ratings: { imdb: number } }; ratingsDueAt: number };
+    const route = (await (await fetch(`${app.baseUrl}/${accountB()}/lt/mdblist/movie/tt0133093`)).json()) as { ratings: { imdb: number }; expiresAt: number };
+    expect(route.ratings).toEqual(fiche.ratings.ratings);
+    expect(route.expiresAt).toBe(fiche.ratingsDueAt);
   });
 
   it('notes périmées seules : lues à nouveau et réécrites seules, base et traduction ne sont pas réécrites', async () => {
@@ -604,8 +619,8 @@ describe('fiche partagée : entrées et repli', () => {
       expect(etag).toMatch(/^"[0-9a-f]{32}"$/);
       expect(blobs.items.size).toBe(0);
       const again = await fetch(`${plain.baseUrl}/${accountB()}/lt/meta/movie/603`, { headers: { 'if-none-match': etag as string } });
-      // Sans R2 l'échéance des notes est recalculée à chaque demande : le contenu servi change, donc pas de 304.
-      expect(again.status).toBe(200);
+      // Sans R2 l'échéance des notes vient du cache commun (KV de la route mdblist) : contenu identique, donc 304.
+      expect(again.status).toBe(304);
     } finally {
       await plain.close();
     }

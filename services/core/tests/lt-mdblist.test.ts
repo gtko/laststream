@@ -48,17 +48,19 @@ afterEach(() => {
 });
 
 describe('MDBList : cache persistant des notes', () => {
-  it('durée : 7 jours, 24 h pour un titre sorti depuis moins de 30 jours (ou à venir)', () => {
+  it('durée : 1 h sorti depuis moins de 30 jours (ou à venir), 1 jour jusqu’à 6 mois, 30 jours au-delà', () => {
     const now = Date.parse('2026-10-18T12:00:00Z');
-    expect(ratingsTtlSeconds('1999-03-31', now)).toBe(7 * 86400);
-    expect(ratingsTtlSeconds(null, now)).toBe(7 * 86400);
-    expect(ratingsTtlSeconds('2026-10-01', now)).toBe(86400);
-    expect(ratingsTtlSeconds('2027-01-01', now)).toBe(86400);
-    expect(ratingsTtlSeconds('2026-09-19', now)).toBe(86400);
-    expect(ratingsTtlSeconds('2026-09-17', now)).toBe(7 * 86400);
+    expect(ratingsTtlSeconds('1999-03-31', now)).toBe(30 * 86400);
+    expect(ratingsTtlSeconds(null, now)).toBe(86400);
+    expect(ratingsTtlSeconds('2026-10-01', now)).toBe(3600);
+    expect(ratingsTtlSeconds('2027-01-01', now)).toBe(3600);
+    expect(ratingsTtlSeconds('2026-09-19', now)).toBe(3600);
+    expect(ratingsTtlSeconds('2026-09-17', now)).toBe(86400);
+    expect(ratingsTtlSeconds('2026-04-20', now)).toBe(86400);
+    expect(ratingsTtlSeconds('2026-04-15', now)).toBe(30 * 86400);
   });
 
-  it('une instance neuve relit le KV : une seule requête amont, durée de 7 jours écrite', async () => {
+  it('une instance neuve relit le KV : une seule requête amont, durée de 30 jours écrite', async () => {
     const upstream = mockUpstream({ [MATRIX]: () => body('1999-03-31') });
     const kv = recordingKv();
     const first = await mdblistCached(context(upstream, kv), 'k', 'movie', 'tt0133093');
@@ -67,14 +69,15 @@ describe('MDBList : cache persistant des notes', () => {
     expect(first.ratings.imdb).toBe(8.7);
     expect(first.unavailable).toBeUndefined();
     expect(upstream.callsTo(MATRIX).length).toBe(1);
-    expect(kv.ttl.get('r:imdb:movie:tt0133093')).toBe(7 * 86400);
+    expect(kv.ttl.get('r2:imdb:movie:tt0133093')).toBe(30 * 86400);
+    expect(first.expiresAt).toBe(Date.now() + 30 * 86400e3);
   });
 
-  it('titre récent : 24 h', async () => {
+  it('titre récent : 1 h', async () => {
     const upstream = mockUpstream({ [MATRIX]: () => body('2026-10-10') });
     const kv = recordingKv();
     await mdblistCached(context(upstream, kv), 'k', 'movie', 'tt0133093');
-    expect(kv.ttl.get('r:imdb:movie:tt0133093')).toBe(86400);
+    expect(kv.ttl.get('r2:imdb:movie:tt0133093')).toBe(3600);
   });
 
   it('requêtes simultanées pour un même titre : un seul appel amont', async () => {
