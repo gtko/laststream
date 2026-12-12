@@ -6,7 +6,7 @@ import { canAdmin, hasCommunity, isForumVisitor, isKidProfile, kidSection } from
 import { channelsOn } from '../data/flags';
 import { browseAllowed, showBrowse } from './registry.js';
 import { app, detailEl, toastError } from './dom';
-import { showFiche, teardownFiche } from './fiche.js';
+import { showFiche, teardownFiche } from './fiche';
 import { ensembleTabOf } from './ensembleTabs';
 import { ficheHash, parseFicheHash } from './ficheRoute';
 import { topBar } from './fragments';

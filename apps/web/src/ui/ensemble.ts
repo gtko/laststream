@@ -11,7 +11,7 @@ import { mountEnsembleSide } from './ensembleSide';
 import { ENSEMBLE_TABS, ensembleHash, ensembleTabOf } from './ensembleTabs';
 import { openEveningForm } from './eveningForm';
 import { EVENING_TABS, mountEveningsPane } from './eveningsPane';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { brand } from './fragments';
 import { tabbar } from './home.js';
 import { ICON } from './icons';

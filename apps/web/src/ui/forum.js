@@ -14,7 +14,7 @@ import { listParties } from '../data/socialApi';
 import { detailEl, toast } from './dom';
 import { topBar } from './fragments';
 import { go } from './router';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { avatarEl, h } from './socialConvDom';
 import { openDialog } from './socialConvDialog';
 import { ago, agoText } from './socialFmt';

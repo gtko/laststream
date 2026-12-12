@@ -6,7 +6,7 @@ vi.hoisted(() => {
 
 const tmdb = vi.fn();
 vi.mock('../src/data/lt', () => ({ tmdb: (...a: unknown[]) => tmdb(...a) }));
-vi.mock('../src/ui/fiche.js', () => ({ teardownFiche: vi.fn() }));
+vi.mock('../src/ui/fiche', () => ({ teardownFiche: vi.fn() }));
 vi.mock('../src/ui/fragments', () => ({ row: vi.fn(), svcError: vi.fn(), topBar: vi.fn() }));
 vi.mock('../src/ui/catalog', () => ({ register: vi.fn(), toItem: vi.fn() }));
 vi.mock('../src/ui/tiles', () => ({ observeTiles: vi.fn(), posterCard: vi.fn(), tileCard: vi.fn() }));

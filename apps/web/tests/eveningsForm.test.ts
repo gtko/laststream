@@ -608,7 +608,7 @@ describe('revue : magasin', () => {
 
 describe('revue : menu « … » de la fiche', () => {
   it('adulte connecté : « Regarder avec… » ; enfant : boîte « Watch party » ; hors compte : rien', async () => {
-    const { partyKind } = await import('../src/ui/fiche.js');
+    const { partyKind } = await import('../src/ui/fiche');
     const m = { key: 'movie:1', type: 'movie', name: 'Alien' };
     expect(partyKind(m)).toBe('with');
     setAccount(KID);

@@ -15,7 +15,7 @@ import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { toast, toastError } from './dom';
 import { downloadsAllowed, ficheDownloadMenuItems, startDownload } from './downloadBtn.js';
 import { platformAvailability } from '../downloads/service';
-import { nextToWatch, partyKind } from './fiche.js';
+import { nextToWatch, partyKind } from './fiche';
 import { ICON } from './icons';
 import { inLater, inLib, laterButton, libButton, toggleLaterToast, toggleLibToast } from './library';
 import { openTrailer, openVideo } from './modal';

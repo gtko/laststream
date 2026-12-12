@@ -7,7 +7,7 @@ import { api, tmdb, vibe } from '../data/lt';
 import { register, toItem } from './catalog';
 import { episodeImage, focusEpisode, hasResume, inProgressRef, scrollToCard } from './epFocus';
 import { detailEl } from './dom';
-import { markNext, nextToWatch } from './fiche.js';
+import { markNext, nextToWatch } from './fiche';
 import { ratingRows } from './ratings';
 import { summarize } from '../data/ratingSummary';
 import { ICON } from './icons';

@@ -445,7 +445,7 @@ describe('corrections de relecture', () => {
 
   it('[data-go] : ctrl, méta, maj et clic milieu ne sont pas interceptés', async () => {
     mountDom();
-    await import('../src/ui/events.js');
+    await import('../src/ui/events');
     const host = document.getElementById('host')!;
     host.innerHTML = '<a href="#/collections" data-go id="g">Collections</a>';
     const a = document.getElementById('g')!;

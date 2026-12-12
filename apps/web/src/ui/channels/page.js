@@ -18,7 +18,7 @@ import { mountYoutubeWatch } from './ytWatch';
 import { importWatchHistory } from './seenMarks';
 import { Discover } from './discover';
 import { detailEl, toastError } from '../dom';
-import { teardownFiche } from '../fiche.js';
+import { teardownFiche } from '../fiche';
 import { topBar } from '../fragments';
 import { streamingTabsHTML } from '../hubTabs';
 import { ICON } from '../icons';
