@@ -103,7 +103,7 @@ export function stopOfflineHome(): void {
 
 /** Clic ou OK sur une carte : lecture directe (le lecteur choisit la copie locale ou le fichier du serveur). */
 function onActivate(ev: Event): void {
-  const el = (ev.target as Element | null)?.closest<HTMLElement>('[data-offline-play]');
+  const el = ev.target instanceof Element ? ev.target.closest<HTMLElement>('[data-offline-play]') : null;
   if (!el || !document.querySelector('.page-offline')) return;
   if (ev instanceof KeyboardEvent && ev.key !== 'Enter' && ev.key !== ' ') return;
   const e = shown[Number(el.dataset.offlinePlay)];
