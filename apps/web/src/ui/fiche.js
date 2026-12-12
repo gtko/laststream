@@ -296,6 +296,9 @@ function ficheHTML(m) {
     stickyBtn(m) + '</div>';
 }
 
+/** Notes de chaque site (IMDb, Rotten Tomatoes…), remplies par fillRatings une fois reçues. */
+const notesSlot = () => '<div class="f-notes" id="f-notes" hidden><h3 class="f-sub">' + tr('Notes') + '</h3><dl class="f-infos"></dl></div>';
+
 function infosHTML(m) {
   const rows = [];
   const money = (n) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
@@ -323,7 +326,7 @@ function infosHTML(m) {
     (creditsRows.length ? '<dl class="f-credits">' + creditsRows.map((r) => '<div><dt>' + esc(r[0]) + '</dt><dd>' + r[1] + '</dd></div>').join('') + '</dl>' : '') +
     '</div>' +
     (rows.length ? '<div><h3 class="f-sub">' + tr('Détails') + '</h3><dl class="f-infos">' +
-      rows.map((r) => '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') + '</dl></div>' : '') +
+      rows.map((r) => '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') + '</dl>' + notesSlot() + '</div>' : '<div>' + notesSlot() + '</div>') +
     '<p class="f-attrib">' + tr('Disponibilités : JustWatch via TMDB') + '</p></div>';
 }
 

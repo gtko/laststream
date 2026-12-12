@@ -8,7 +8,7 @@ import { register, toItem } from './catalog';
 import { episodeImage, focusEpisode, hasResume, inProgressRef, scrollToCard } from './epFocus';
 import { detailEl } from './dom.js';
 import { markNext, nextToWatch } from './fiche.js';
-import { ratingList } from './ratings';
+import { ratingRows } from './ratings';
 import { summarize } from '../data/ratingSummary';
 import { ICON } from './icons';
 import { setFicheSeason } from './ficheEnds';
@@ -58,11 +58,23 @@ export async function fillRatings(m: Fiche, token: number) {
   const fallback = tmdbVoteFallback(m);
   const summary = summarize(r, fallback);
   if (!summary) { slot.hidden = true; return; }
-  // Bloc du score, bouton « Détail » et avis en 3 mots : module chargé à la demande (hors du démarrage).
+  fillNotes(r, fallback);
+  // Haut de la fiche : anneau du score et avis en 3 mots (module chargé à la demande, hors du démarrage) ; le détail par site est en bas.
   const alive = () => token === state.token;
   const mod = await import('./ficheScore').catch(() => null);
   if (!mod) { slot.hidden = true; return; }
-  if (alive()) mod.renderScore(slot, { m, summary, score: fmtNum(summary.score, 1), detail: ratingList(r, fallback), alive, vibe, esc, open: true });
+  if (alive()) mod.renderScore(slot, { m, summary, score: fmtNum(summary.score, 1), detail: '', alive, vibe, esc });
+}
+
+/** Bloc « Notes » de la description détaillée (section Infos) : une ligne par site, avec son nom complet. */
+function fillNotes(r: Fiche, fallback: number) {
+  const box = root.querySelector<HTMLElement>('#f-notes');
+  const list = box && box.querySelector('dl');
+  const rows = ratingRows(r, fallback);
+  if (!box || !list || !rows.length) return;
+  // eslint-disable-next-line laststream/no-html-sink -- libellés passés par esc(), valeurs numériques et icônes fixes de ratingRows
+  list.innerHTML = rows.map(([label, value]) => '<div><dt>' + esc(label) + '</dt><dd>' + value + '</dd></div>').join('');
+  box.hidden = false;
 }
 
 export async function fillCollection(m: Fiche, token: number) {

@@ -1,5 +1,5 @@
 /* Note d'ensemble de la fiche (LAST-1695) : score sur 10 dans un anneau, appréciation, nombre de sources, avis en 3 mots
- * (« drôle, touchant, long », demandé à l'IA à l'ouverture de la fiche) et les puces de chaque site (visibles sur la fiche, repliées sur l'accueil).
+ * (« drôle, touchant, long », demandé à l'IA à l'ouverture de la fiche) et, repliées, les puces de chaque site.
  * Chargé à la demande par fillRatings (ficheSections.js) : hors du démarrage. */
 import '../styles/ficheScore.css';
 import { getLocale, t } from '../i18n';
@@ -11,11 +11,7 @@ type Vibe = typeof vibeApi;
 /** Titre affiché : seuls l'identifiant TMDB et le type servent (avis en 3 mots). */
 type ScoreTitle = { id?: number | string | null; type?: string };
 /** Ce que l'appelant prépare pour le bloc du score. */
-interface ScoreInput {
-  m: ScoreTitle; summary: ScoreSummary; score: string; detail: string; alive: () => boolean; vibe: Vibe; esc: Esc;
-  /** Puces de chaque site affichées d'emblée, sans bouton « Détail » (fiche) ; repliées sinon (bandeau d'accueil). */
-  open?: boolean;
-}
+interface ScoreInput { m: ScoreTitle; summary: ScoreSummary; score: string; detail: string; alive: () => boolean; vibe: Vibe; esc: Esc }
 
 /** Nom affiché de chaque source de notes. */
 const SOURCE_NAMES: Record<string, string> = {
@@ -23,23 +19,17 @@ const SOURCE_NAMES: Record<string, string> = {
   letterboxd: 'Letterboxd', tmdb: 'TMDB', trakt: 'Trakt',
 };
 
-/** Bloc : anneau du score, appréciation, avis en 3 mots (rempli ensuite), sources, puces de chaque site (repliées derrière « Détail » sauf `open`). */
-function scoreBlock(s: ScoreSummary, score: string, esc: Esc, chips: { detail: string; open: boolean }) {
+/** Bloc : anneau du score, appréciation, avis en 3 mots (rempli ensuite), sources, bouton « Détail » et puces repliées. */
+function scoreBlock(s: ScoreSummary, score: string, detail: string, esc: Esc) {
   const title = t('Note d’ensemble sur 10, moyenne de : {names}', { names: s.keys.map((k) => SOURCE_NAMES[k] || k).join(', ') });
   return '<div class="score-sum tone-' + s.tone + '" title="' + esc(title) + '">' +
     '<span class="ss-ring" aria-hidden="true" style="--p:' + Math.round(s.score * 10) + '"><strong>' + score + '</strong></span>' +
     '<span class="ss-text"><span class="ss-label">' + esc(s.label) + '<span class="sr-only"> : ' + esc(t('{score} sur 10', { score: score })) + '</span></span>' +
     '<span class="ss-vibe" data-vibe hidden></span>' +
     '<span class="ss-src">' + esc(s.sources > 1 ? t('d’après {n} notes', { n: s.sources }) : t('d’après 1 note')) + '</span></span>' +
-    detailHTML(chips.detail, esc, chips.open);
-}
-
-/** Fin du bloc : bouton « Détail » (repli seulement) puis puces de chaque site, cachées tant que le bouton n'est pas pressé. */
-function detailHTML(detail: string, esc: Esc, open: boolean) {
-  if (!detail) return '</div>';
-  if (open) return '</div><ul class="rates ss-detail" aria-label="' + esc(t('Détail des notes')) + '">' + detail + '</ul>';
-  return '<button type="button" class="link-btn ss-more" data-rates-more aria-expanded="false">' + esc(t('Détail')) + '</button></div>' +
-    '<ul class="rates ss-detail" aria-label="' + esc(t('Détail des notes')) + '" hidden>' + detail + '</ul>';
+    (detail ? '<button type="button" class="link-btn ss-more" data-rates-more aria-expanded="false">' + esc(t('Détail')) + '</button>' : '') +
+    '</div>' +
+    (detail ? '<ul class="rates ss-detail" aria-label="' + esc(t('Détail des notes')) + '" hidden>' + detail + '</ul>' : '');
 }
 
 /**
@@ -47,10 +37,10 @@ function detailHTML(detail: string, esc: Esc, open: boolean) {
  * par l'appelant (résumé, score formaté, puces déjà construites, appel /lt/vibe, esc) : ce module n'importe rien du premier chargement,
  * sinon le découpage en morceaux du démarrage change et grossit. `alive()` : la fiche est toujours affichée.
  */
-export function renderScore(host: Element, { m, summary, score, detail, alive, vibe, esc, open = false }: ScoreInput) {
+export function renderScore(host: Element, { m, summary, score, detail, alive, vibe, esc }: ScoreInput) {
   const slot = host as HTMLElement;
   // eslint-disable-next-line laststream/no-html-sink -- nombres et libellés fixes passés par esc(), puces de ratingList (nombres et icônes fixes)
-  slot.innerHTML = scoreBlock(summary, score, esc, { detail, open });
+  slot.innerHTML = scoreBlock(summary, score, detail, esc);
   slot.hidden = false;
   const more = slot.querySelector('[data-rates-more]');
   const list = slot.querySelector<HTMLElement>('.ss-detail');
