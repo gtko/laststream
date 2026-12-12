@@ -105,6 +105,23 @@ const RECENT_MOVIE = durations(7 * DAY, 30 * DAY, DAY);
 /** Film sorti depuis 90 à 365 jours. */
 const MATURE_MOVIE = durations(30 * DAY, 90 * DAY, 7 * DAY);
 
+/**
+ * Durée de conservation des notes MDBList, la même pour tous les caches (KV de la route `mdblist`, couche « notes » de la
+ * fiche serveur, cache du client) pour que la fiche, le bandeau d'accueil et les aperçus affichent la même note :
+ * sorti depuis moins de 30 jours (ou à venir) : 1 h ; jusqu'à 6 mois : 1 jour ; au-delà : 30 jours ; date inconnue : 1 jour.
+ */
+const RATINGS_FRESH_MS = HOUR;
+const RATINGS_RECENT_MS = DAY;
+const RATINGS_SETTLED_MS = 30 * DAY;
+export function ratingsTtlFor(released: string | null | undefined, now: number): number {
+  const time = typeof released === 'string' ? Date.parse(released) : NaN;
+  if (!Number.isFinite(time)) return RATINGS_RECENT_MS;
+  const age = now - time;
+  if (age < 30 * DAY) return RATINGS_FRESH_MS;
+  if (age <= 182 * DAY) return RATINGS_RECENT_MS;
+  return RATINGS_SETTLED_MS;
+}
+
 /** Date AAAA-MM-JJ en ms epoch (minuit UTC), ou undefined si absente, nulle ou mal formée. */
 function dayMs(value: string | null | undefined): number | undefined {
   if (typeof value !== 'string' || !DATE.test(value)) return undefined;
@@ -130,6 +147,7 @@ function movieTtl(layer: FicheLayer, s: Subject, now: number): number {
   const released = dayMs(s.releaseDate);
   if (released === undefined || released > now) return unreleasedTtl(layer, s, released, now);
   if (s.partial === true) return PARTIAL[layer];
+  if (layer === 'ratings') return ratingsTtlFor(s.releaseDate, now);
   const age = now - released;
   if (age < 90 * DAY) return RECENT_MOVIE[layer];
   if (age <= 365 * DAY) return MATURE_MOVIE[layer];
