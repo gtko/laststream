@@ -8,6 +8,7 @@ import { loadfileArgs, mpvAudioTracks, mpvSubtitleTracks, mpvVersionAtLeast, she
 import { marginProps, mpvMargins, sameMargins, ZERO_MARGINS, type MpvMargins, type Rect } from './mini';
 import { isFull } from './playerState';
 import { PageHole } from './minihole';
+import { playbackMoved, watchFrameProof } from './frameProof';
 import { getBufferLevel, hlsBuffer, mpvBufferProps } from './bufferLevel';
 import { t as tr } from '../i18n';
 import { corsRefused, mediaGraphOf, mpvNightAf, nightStored, refuseCors, routableSource, storeNight } from './nightPref';
@@ -336,9 +337,6 @@ export class HtmlEngine extends Emitter {
   }
 }
 
-/** Coque qui annonce la première image mais ne l'a pas fait : la page devient transparente quand même après ce délai (ms). */
-const FRAME_FALLBACK_MS = 10000;
-
 /** mpv piloté par la coque Windows : la fenêtre mpv est sous la page, rendue transparente pendant la lecture. */
 export class MpvEngine extends Emitter {
   kind = 'mpv';
@@ -355,7 +353,9 @@ export class MpvEngine extends Emitter {
   frameEvents = false; // la coque annonce la première image
   frameLoad = 0; // numéro du dernier chargement annoncé (ready=false)
   frameShown = false; // première image du chargement en cours affichée par mpv
-  frameTimer: ReturnType<typeof setTimeout> | null = null; // repli si l'annonce ne vient jamais
+  frameTimer: (() => void) | null = null; // repli si l'annonce ne vient jamais (frameProof.ts) : annulation
+  // Juste AVANT la transparence (true) et juste APRÈS le retour à l'opaque (false) : la TV en direct y masque le reste de la page.
+  onClear: ((on: boolean) => void) | null = null;
   miniRect: Rect | null = null; // vignette du mini-lecteur (px de la fenêtre) ; null : plein lecteur
   margins: MpvMargins = { ...ZERO_MARGINS }; // dernières marges envoyées à mpv
   hole = new PageHole();
@@ -423,12 +423,14 @@ export class MpvEngine extends Emitter {
   /** Paramètres vidéo connus : la page attend encore la première image si la coque l'annonce (repli au bout de FRAME_FALLBACK_MS). */
   onVideoParams() {
     if (!this.frameEvents || this.frameShown) { this.showVideo(); return; }
-    if (!this.frameTimer) this.frameTimer = setTimeout(() => { this.frameTimer = null; if (this.live && !this.frameShown) this.markFrame(); }, FRAME_FALLBACK_MS);
+    if (this.frameTimer) return;
+    const from = Number(this.p['time-pos']) || 0;
+    this.frameTimer = watchFrameProof(() => playbackMoved(from, Number(this.p['time-pos']) || 0, !!this.p['paused-for-cache']),
+      () => !this.live || this.frameShown, () => { this.frameTimer = null; this.markFrame(); });
   }
 
   markFrame(): void {
-    clearTimeout(this.frameTimer as ReturnType<typeof setTimeout>);
-    this.frameTimer = null;
+    this.frameTimer?.(); this.frameTimer = null;
     this.frameShown = true;
     if (this.p['video-params']) this.showVideo();
     // Le chargeur (fanart du film) attend aussi cette image : refreshUI réévalue la sortie du chargement.
@@ -440,10 +442,7 @@ export class MpvEngine extends Emitter {
     return this.frameEvents && !this.frameShown;
   }
 
-  /**
-   * Première image : la page ne devient transparente qu'une fois mpv prêt à dessiner. Avant, la fenêtre derrière la page
-   * (blanche sous WebView2) apparaissait pendant le fondu du chargeur, le temps que mpv affiche sa première image.
-   */
+  /** Première image : page transparente seulement une fois mpv prêt à dessiner (sinon : fenêtre/bureau visible derrière la page). */
   showVideo() {
     if (!this.live || this.transparent) return;
     // Plein écran : la page ne devient transparente qu'une fois le lecteur opaque sur elle (fin du fondu d'ouverture, body.lp-covered),
@@ -469,6 +468,7 @@ export class MpvEngine extends Emitter {
   }
 
   setTransparent(on: boolean): void {
+    if (on && this.onClear) this.onClear(true);
     const els: HTMLElement[] = [];
     for (let c: HTMLElement | null = this.container; c; c = c.parentElement) els.push(c);
     els.push(document.body, document.documentElement);
@@ -476,6 +476,7 @@ export class MpvEngine extends Emitter {
     this.transparent = on;
     this.hole.keep = els;
     this.syncPage();
+    if (!on && this.onClear) this.onClear(false);
   }
 
   /**
@@ -513,8 +514,7 @@ export class MpvEngine extends Emitter {
     // Nouveau fichier (changement de source, épisode suivant) : la page redevient opaque jusqu'à sa première image, sinon le
     // bureau apparaissait derrière la fenêtre le temps que mpv ouvre le fichier.
     this.frameShown = false;
-    clearTimeout(this.frameTimer as ReturnType<typeof setTimeout>);
-    this.frameTimer = null;
+    this.frameTimer?.(); this.frameTimer = null;
     this.clearCoverWait();
     if (this.transparent) { this.container.classList.remove('is-video'); this.setTransparent(false); }
     this.ipc.send('mpv-command', ['stop']);
@@ -548,8 +548,7 @@ export class MpvEngine extends Emitter {
   destroy() {
     this.live = false;
     this.clearCoverWait();
-    clearTimeout(this.frameTimer as ReturnType<typeof setTimeout>);
-    this.frameTimer = null;
+    this.frameTimer?.(); this.frameTimer = null;
     this.ipc.send('mpv-command', ['stop']);
     this.container.classList.remove('is-video');
     this.setTransparent(false);
