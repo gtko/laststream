@@ -251,7 +251,7 @@ export async function playView(target: SourceView | null | undefined, startAt?: 
   ui().setPhase(p.phase);
   const line = (v: SourceView) => sourceLine(v) + (v.status === 'cached' ? ' ⚡' : '');
   // Carte affichée avant de relancer les boucles : leur premier relevé (synchrone) ne doit jamais passer après elle (LAST-1669).
-  if (!isOfflineView(view)) ui().setLoading(p.meta.title || t('Lecture'), opts.notice || t('Préparation du lien…'), loaderExtra(2, { source: line(view), ...(p.memStart ? { steps: MEMORY_STEPS } : {}) }));
+  if (!isOfflineView(view)) ui().setLoading(p.meta.title || t('Lecture'), opts.notice || t('Préparation du lien…'), loaderExtra(2, { source: line(view), ...(p.memStart ? { steps: p.knownSteps || MEMORY_STEPS } : {}) }));
   syncTicks(); // le moteur est détruit, la phase repasse à « loading » : le démarrage doit être surveillé même si la boucle dormait (pause, onglet caché)
   if (isOfflineView(view)) { if (p.local) p.local.avEngine = opts.avEngine === true; await playLocal(p, view, startAt, stale); return; }
   // Course : la source choisie démarre seule ; passé 6 s, la suivante part en parallèle, la première prête gagne (12 s au plus
@@ -285,6 +285,8 @@ export async function playView(target: SourceView | null | undefined, startAt?: 
   if (stale()) return;
   p.race = null;
   recordRace(p, win);
+  // Lien prêt : reste l'ouverture par le moteur et la première image (dernier segment de la barre du chargeur).
+  if (!isOfflineView(view)) ui().setLoading(p.meta.title || t('Lecture'), t('Lancement de la lecture…'), loaderExtra(3, { source: line(win.candidate.view), ...(p.memStart ? { steps: p.knownSteps || MEMORY_STEPS } : {}) }));
   // La liste complète a pu arriver pendant la course : la vue mémorisée est remplacée par sa fiche de la liste (mêmes indices que le panneau).
   p.view = listed(p, win.candidate.view);
   p.tried.add(p.view.index);

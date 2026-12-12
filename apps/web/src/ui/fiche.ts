@@ -18,6 +18,7 @@ import { topBar } from './fragments';
 import { ficheQuietSetup, ficheQuietStop } from './ficheQuiet';
 import { heroVideoSetup, heroVideoStop } from './heroVideo';
 import { ICON } from './icons';
+import { syncReadyBadges } from './prelaunchBadge';
 import { laterButtonHTML } from './library';
 import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downloadBtn.js';
 import { autoPlayOn, createTrailerPlay } from './trailerPlay';
@@ -150,6 +151,7 @@ function refreshPrimaryBtn(m: PrimaryModel | null) {
   if (art) art.classList.toggle('is-unplayable', !playable(m)); // CSS : boutons « Télécharger » masqués
   swap('#f-actions > [data-play], #f-actions > [data-ftrailer]', primaryBtn(m));
   swap('#f-sticky > [data-play], #f-sticky > [data-ftrailer]', stickyBtn(m));
+  syncReadyBadges(root); // badge « Prêt » remis sur les boutons recréés
 }
 
 /** Sous l'action principale : avancement de la reprise (film entamé, ou épisode à suivre entamé). */
