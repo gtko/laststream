@@ -213,6 +213,22 @@ describe('flèches en mode TV', () => {
     expect(document.activeElement).toBe(b);
   });
 
+  it('focus donné tout seul : jamais la barre fixe du haut, même quand la page est encore vide', async () => {
+    document.documentElement.dataset.device = 'tv';
+    const { keepFocus } = await import('../src/ui/tvNav');
+    const bar = document.createElement('div');
+    bar.style.position = 'fixed';
+    document.body.append(bar);
+    at(bar, 0, 10);
+    keepFocus();
+    await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+    expect(document.activeElement).toBe(document.body);
+    const card = at(document.body, 0, 300); // contenu arrivé
+    keepFocus();
+    await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+    expect(document.activeElement).toBe(card);
+  });
+
   it('focus perdu en mode TV : redonné aussitôt (jamais sous le lecteur)', async () => {
     document.documentElement.dataset.device = 'tv';
     const { keepFocus } = await import('../src/ui/tvNav');
@@ -521,6 +537,23 @@ describe('rangées et pages', () => {
     // Centre de la zone visible : 80 + (innerHeight - 80) / 2.
     expect(top).toBe(Math.round(2000 + 40 - (80 + (innerHeight - 80) / 2)));
     delete (document.documentElement as unknown as { scrollHeight?: number }).scrollHeight;
+  });
+
+  it('rangée posée sous l’aperçu TV (tp-row) : la page ne remonte pas pour centrer la vignette', () => {
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 10000 });
+    const row = document.createElement('section');
+    row.className = 'row-section tp-row';
+    document.body.append(row);
+    const tile = at(row, 0, 2000);
+    let top: number | undefined;
+    Object.defineProperty(document.documentElement, 'scrollTop', { configurable: true, get: () => 0, set: (v: number) => { top = v; } });
+    revealCentered(tile, 'auto');
+    expect(top).toBeUndefined();
+    row.classList.remove('tp-row');
+    revealCentered(tile, 'auto');
+    delete (document.documentElement as unknown as { scrollTop?: number }).scrollTop;
+    delete (document.documentElement as unknown as { scrollHeight?: number }).scrollHeight;
+    expect(top).toBeGreaterThan(0);
   });
 });
 

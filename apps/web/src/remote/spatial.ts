@@ -267,8 +267,11 @@ function nextFrom(cur: HTMLElement, all: HTMLElement[], dir: Dir): HTMLElement |
 }
 
 /** Rien de choisi : le bouton principal visible, sinon le premier élément visible en haut à gauche, hors barre du haut. */
-function firstOnScreen(all: HTMLElement[]): HTMLElement | undefined {
+function firstOnScreen(all: HTMLElement[], auto = false): HTMLElement | undefined {
   const page = all.filter((el) => !pinned(el));
+  // Focus donné tout seul (page qui s'ouvre, titre quitté) : jamais la barre ou les onglets fixes, même quand la page n'a
+  // encore rien à l'écran (chargement) ; le premier élément qui arrivera l'aura (keepFocus de tvNav).
+  if (auto && !page.length) return undefined;
   const onScreen = (page.length ? page : all).filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
   // Le bouton principal de l'écran d'abord (Lecture du bandeau ou de la fiche).
   // Puis l'entrée en cours d'un menu (catégorie des Réglages, onglet choisi) : on reprend là où l'écran en est.
@@ -297,7 +300,9 @@ export function revealCentered(el: Element, behavior: ScrollBehavior = 'smooth')
   const page = document.scrollingElement ?? document.documentElement;
   const r = el.getBoundingClientRect();
   // Élément fixé à l'écran (barre du haut, fenêtre) : la page ne bouge pas.
-  if (pinned(el)) return;
+  // Rangée posée en bas par l'aperçu du mode TV (ui/tvPeek.ts, classe tp-row) : seule la rangée défile, sinon la page
+  // remontait pour centrer la vignette puis redescendait sous l'aperçu à chaque pas vers la droite.
+  if (pinned(el) || el.closest('.tp-row')) return;
   const top = pageScroll({ scroll: page.scrollTop, start: r.top, size: r.height, view: innerHeight, max: page.scrollHeight - innerHeight, inset: topInset() });
   if (Math.abs(top - page.scrollTop) > 1) move(page, 'top', top);
 }
@@ -306,10 +311,10 @@ export function revealCentered(el: Element, behavior: ScrollBehavior = 'smooth')
 const shown = (el: Element): boolean => { const r = el.getBoundingClientRect(); return r.width > 0 || r.height > 0; };
 
 /** Donne le focus au bouton principal de l'écran (sortie du rail TV, page qui vient de s'ouvrir) ; vrai si un élément l'a reçu. */
-export function focusFirstOnScreen(): boolean {
+export function focusFirstOnScreen(auto = false): boolean {
   const all = candidates();
   // Focus perdu dans un nouveau rendu : l'élément revenu à la même place d'abord, sinon le premier de l'écran.
-  const target = replacementOf(all) ?? firstOnScreen(all);
+  const target = replacementOf(all) ?? firstOnScreen(all, auto);
   if (!target) return false;
   target.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
   rememberInRow(target);

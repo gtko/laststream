@@ -4,7 +4,7 @@ import { auth } from '../data/auth';
 import { UserApiError } from '../data/userApi';
 import { userStore } from '../data/userStore';
 import { partyCreateErrorText } from '../party/createError';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { t } from '../i18n';
 
 /**

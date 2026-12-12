@@ -6613,5 +6613,8 @@
  "{length} confirmé{v}": "{length} confirmed",
  "Un titre, une personnalité, une réplique, ou le film décrit avec tes mots.": "A title, a person, a line of dialogue, or the movie described in your own words.",
  "Suggestions": "Suggestions",
- "Une nouvelle version de Laststream est disponible.": "A new version of Laststream is available."
+ "Une nouvelle version de Laststream est disponible.": "A new version of Laststream is available.",
+ "Vidéos de {name}": "Videos from {name}",
+ "Nouvelles vidéos de {name}": "New videos from {name}",
+ "Pas de nouvelle vidéo de {name} pour le moment.": "No new video from {name} yet."
 }

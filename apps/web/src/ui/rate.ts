@@ -1,7 +1,7 @@
 /* Notes de 0,5 à 5 étoiles : sur la fiche (après visionnage), invite « Tu as aimé ? », menu contextuel, bibliothèque. */
 import { recoSignal } from '../data/recoApi';
 import { userStore } from '../data/userStore';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { registerCtxItems, state } from './state.js';
 import { esc, fmtNum } from './util';
 import { t as tr } from '../i18n';

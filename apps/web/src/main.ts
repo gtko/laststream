@@ -48,10 +48,10 @@ import { applyTheme, readTheme } from './data/theme';
 import { applyDeviceMode, isTvDevice } from './ui/device';
 import { resetToken, runResetFlow } from './ui/reset-ui';
 import { ensureServerSetup } from './ui/server-setup';
-import { app as appNode, detailEl as detailNode, toast } from './ui/dom.js';
+import { app as appNode, detailEl as detailNode, toast } from './ui/dom';
 import { state } from './ui/state.js';
 import { load } from './ui/home.js';
-import { parseRoute, showView } from './ui/router.js';
+import { parseRoute, showView } from './ui/router';
 import { startDlBadgeWatch } from './ui/dlBadgeWatch';
 import { startAndroidBack } from './ui/androidBack';
 import { startWebOsKeys } from './ui/webosKeys';
@@ -162,7 +162,11 @@ applyDeviceMode(); // mode TV (ODY-234) : data-device sur <html>
 // Navigation à la télécommande (flèches centrées, défilement doux), chargée à part et seulement en mode TV.
 if (isTvDevice()) void import('./ui/tvNav').then((m) => m.startTvNav(), () => {});
 // Bureau (souris, écran large) : même menu en rail à gauche qu'en mode TV, ouvert au survol.
-else if (!isKidProfile() && typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches) void import('./ui/tvRail').then((m) => m.mountTvRail(), () => {});
+else if (!isKidProfile() && typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches) {
+  void import('./ui/tvRail').then((m) => m.mountTvRail(), () => {});
+  // Même aperçu qu'en mode TV en haut de l'écran, ouvert au survol d'une affiche.
+  void import('./ui/tvPeek').then((m) => m.startDeskPeek(), () => {});
+}
 applyTheme(readTheme()); // après la synchronisation des préférences du profil
 // Lien de partage d'une ambiance (?theme=…) : ajoutée au profil, Réglages > Apparence s'ouvre.
 if (/[?&]theme=lstheme1\./.test(location.search)) void import('./ui/themeLink').then((m) => m.receiveThemeLink());

@@ -3,7 +3,7 @@
 import '../styles/homeRowMenu.css';
 import { getLayout, removeRow, saveLayout, setHidden, consumeLayoutDirty, fullOrder, type HomeLayout } from '../data/homeLayout';
 import { availableBlocks } from './homeBlocks';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { t as tr } from '../i18n';
 
 export interface MenuDeps {

@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.0.239 – 2026-12-12
+
+- Streaming en TV : chaînes sélectionnables, vignettes en rangée, lecteur YouTube (#342) — @gtko
+
+## v1.0.238 – 2026-12-12
+
+- refactor(web): migration TypeScript ui/ lots 55-56 (éléments fixes de la page, routeur) (#335) — @gtko
+
+## v1.0.237 – 2026-12-12
+
+- Android : l'AAB envoyé à Google Play est vérifié en pages mémoire de 16 Ko (#334) — @gtko
+- Lecteur TV en direct : croix centrée et pilotage à la télécommande (#333) — @gtko
+
+## v1.0.236 – 2026-12-12
+
+- Aperçu des vignettes : survol sur ordinateur, apparition douce, son, fermeture en changeant de rangée (#331) — @gtko
+
+## v1.0.235 – 2026-12-12
+
+- Release : retirer les brouillons orphelins (bannière cassée) (#332) — @gtko
+- Fiche : notes de chaque site dans Infos, notes sur trop peu de votes écartées (#322) — @gtko
+
 ## v1.0.234 – 2026-12-12
 
 - Android : la version Google Play reçoit et propose de nouveau les mises à jour (#330) — @gtko

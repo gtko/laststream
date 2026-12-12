@@ -3,16 +3,20 @@ import { feedbackAvailable, noteError } from '../data/feedback';
 import { t } from '../i18n';
 
 
-let toastTimer = null;
-export const app = document.getElementById('app');
-export const detailEl = document.getElementById('detail');
-export const modal = document.getElementById('modal');
-export const modalBox = modal.querySelector('.modal');
-export const modalBody = document.getElementById('modal-body');
-export const modalClose = document.getElementById('modal-close');
+/** Bouton d'un message bref, durée d'affichage. */
+type ToastOpts = { action?: { label: string; run: () => void }; ms?: number };
+
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+/* Éléments fixes de index.html, toujours présents dans l'application (les tests qui importent ce module chargent index.html). */
+export const app = document.getElementById('app') as HTMLElement;
+export const detailEl = document.getElementById('detail') as HTMLElement;
+export const modal = document.getElementById('modal') as HTMLElement;
+export const modalBox = modal.querySelector('.modal') as HTMLElement;
+export const modalBody = document.getElementById('modal-body') as HTMLElement;
+export const modalClose = document.getElementById('modal-close') as HTMLElement;
 const toastEl = document.getElementById('toast');
 /** Message bref. `opts.action` ajoute un bouton (ex. « Annuler »), `opts.ms` règle la durée. */
-export function toast(msg, opts) {
+export function toast(msg: string, opts?: ToastOpts) {
   if (!toastEl) return;
   const o = opts || {};
   toastEl.textContent = msg;
@@ -22,7 +26,8 @@ export function toast(msg, opts) {
     btn.type = 'button';
     btn.className = 'toast-action';
     btn.textContent = o.action.label;
-    btn.addEventListener('click', () => { toastEl.classList.remove('is-on'); o.action.run(); });
+    const { run } = o.action;
+    btn.addEventListener('click', () => { toastEl.classList.remove('is-on'); run(); });
     toastEl.appendChild(btn);
   }
   toastEl.classList.add('is-on');
@@ -34,7 +39,7 @@ export function toast(msg, opts) {
  * Message d'une erreur interceptée (try/catch) : l'erreur est notée pour le feedback (LAST-1654) et le message gagne un
  * bouton « Signaler » qui ouvre la fenêtre avec l'erreur jointe. `where` : écran ou module (« social », « listes »…).
  */
-export function toastError(msg, err, where = 'app', opts) {
+export function toastError(msg: string, err: unknown, where = 'app', opts?: ToastOpts) {
   const detail = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
   const noted = noteError({ where, title: msg, message: detail, error: err });
   if (!feedbackAvailable()) { toast(msg, opts); return; }

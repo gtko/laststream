@@ -4,7 +4,7 @@
 import * as api from '../../data/adminApi';
 import { fmtAgo, fmtDateTime, fmtDay, fmtInt } from '../../data/adminModel';
 import { confirmDialog, openLayer } from '../admin-dialog';
-import { toast } from '../dom.js';
+import { toast } from '../dom';
 import { shareBase } from '../invites.js';
 import { esc } from '../util';
 import { adminErr, attempt, badge, empty, statusBadge } from './common';
@@ -249,7 +249,7 @@ async function accountAction(kind: ActionKind) {
   if (ok && kind === 'delete') {
     cur = null;
     me.layer.close();
-    toast(spec.done);
+    toast(spec.done as string);
     me.ctx.refresh(true);
     return;
   }

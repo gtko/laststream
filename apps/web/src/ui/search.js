@@ -4,7 +4,7 @@
  * un bouton « Charger plus » par section affiche le lot suivant et va chercher les pages suivantes au besoin.
  * Profil enfant : genres jeunesse uniquement, pas de personnalités. */
 import { stopInfinite } from './infinite';
-import { applyRestore } from './router.js';
+import { applyRestore } from './router';
 import { filterAvailable } from './avail';
 import { todayStr } from './dates';
 import { auth, canAdmin, isKidProfile, isServerMode, kidSection } from '../data/auth';
@@ -12,7 +12,7 @@ import { kidGenreOk } from '../data/kid';
 import { postLt, tmdb } from '../data/lt';
 import { register, toItem } from './catalog';
 import { IMG } from './constants';
-import { detailEl, modal, toast } from './dom.js';
+import { detailEl, modal, toast } from './dom';
 import { teardownFiche } from './fiche.js';
 import { brand } from './fragments';
 import { tabbar } from './home.js';
@@ -84,8 +84,7 @@ export function showSearch() {
     '<p class="sr-only" id="search-status" role="status" aria-live="polite"></p>' +
     '</article>' + (tv ? '' : tabbar('search')) + '</div>';
   const inp = input();
-  const key = inp && inp.closest('.search-root')?.querySelector('[data-tvs-key]');
-  if (inp) { (key instanceof HTMLElement ? key : inp).focus(); run(inp.value); }
+  const key = inp && inp.closest('.search-root')?.querySelector('[data-tvs-key]'); if (inp) { (key instanceof HTMLElement ? key : inp).focus(); run(inp.value); }
 }
 
 /** Résultats utilisables : jamais de personne ni de titre sans affiche ; pour un enfant, genres jeunesse uniquement. */
@@ -644,8 +643,7 @@ function paintEmpty(my) {
   const body = bodyEl();
   if (!body) return;
   const recent = loadRecent();
-  const aside = body.closest('.search-root')?.querySelector('#srch-side-recent'); // bureau : récentes dans la colonne de gauche
-  if (aside) aside.innerHTML = recent.length ? recentHtml(recent) : ''; // eslint-disable-line laststream/no-html-sink -- requêtes échappées par esc()
+  const aside = body.closest('.search-root')?.querySelector('#srch-side-recent'); if (aside) aside.innerHTML = recent.length ? recentHtml(recent) : ''; // eslint-disable-line laststream/no-html-sink -- requêtes échappées par esc()
   body.innerHTML = (recent.length && !aside ? recentHtml(recent) : '') +
     '<section class="row-section srch-trend" aria-labelledby="srch-trend-h"><h2 class="row-title" id="srch-trend-h">' + tr('Tendances de la semaine') + '</h2>' +
     '<div class="row srch-row" id="srch-trend" data-nav>' + Array.from({ length: 6 }, () => '<span class="sk sk-card"></span>').join('') + '</div></section><div id="srch-explore"></div>';

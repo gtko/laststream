@@ -688,7 +688,7 @@ describe('écran #/downloads', () => {
 
 describe('route', () => {
   it('#/downloads est une route (profil adulte)', async () => {
-    const { parseRoute } = await import('../src/ui/router.js');
+    const { parseRoute } = await import('../src/ui/router');
     location.hash = '#/downloads';
     expect(parseRoute()).toEqual({ kind: 'downloads' });
     location.hash = '';

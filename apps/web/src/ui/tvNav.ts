@@ -48,7 +48,7 @@ export function keepFocus(): void {
     const a = document.activeElement;
     // Focus perdu, ou resté sur le titre de la page faute d'élément au rendu (la page se remplit après coup).
     const lost = !a || a === document.body || (a instanceof HTMLElement && isTitle(a));
-    if (isTv() && lost && !playerShown()) focusFirstOnScreen();
+    if (isTv() && lost && !playerShown()) focusFirstOnScreen(true);
   });
 }
 
@@ -113,7 +113,7 @@ const isTitle = (h: HTMLElement): boolean => h.tabIndex < 0 && h.matches('h1, h2
  */
 function leaveTitle(h: HTMLElement): void {
   requestAnimationFrame(() => {
-    if (document.activeElement === h && !focusFirstOnScreen()) h.blur();
+    if (document.activeElement === h && !focusFirstOnScreen(true)) h.blur();
   });
 }
 

@@ -11,7 +11,7 @@ const h = vi.hoisted(() => ({
   listeners: new Set<() => void>(),
 }));
 
-vi.mock('../src/ui/dom.js', () => {
+vi.mock('../src/ui/dom', () => {
   const el = document.createElement('div');
   h.detail = el;
   return { detailEl: el, toast: vi.fn() };

@@ -31,7 +31,7 @@ const card = (over: Partial<WordCard>): WordCard => ({
   ...over,
 } as WordCard);
 
-let router: typeof import('../src/ui/router.js');
+let router: typeof import('../src/ui/router');
 const detail = () => document.getElementById('detail') as HTMLElement;
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise<void>((r) => setTimeout(r, 0)); };
 const click = (sel: string) => { (detail().querySelector(sel) as HTMLElement).click(); };
@@ -42,7 +42,7 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })));
   vi.stubGlobal('AudioContext', FakeAudioContext);
   window.scrollTo = () => undefined;
-  router = await import('../src/ui/router.js');
+  router = await import('../src/ui/router');
 });
 
 /** Ouvre #/mots par le routeur (vue chargée à la demande). */

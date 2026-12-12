@@ -6,7 +6,7 @@ import { EVENING_FALLBACK, eveningErrorText } from '../data/eveningForm';
 import { answerEvening, findEvening, getEveningList, loadEvenings, putEvening, subscribeEvenings } from '../data/eveningsStore';
 import { openEvening, type EveningScope } from '../data/socialV3Api';
 import { UserApiError } from '../data/userApi';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { CONFIRM_KINDS, openEveningAction } from './eveningActions';
 import { eveningCardHTML } from './eveningCard';
 import { openEveningForm } from './eveningForm';

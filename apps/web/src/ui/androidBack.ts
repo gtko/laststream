@@ -5,7 +5,7 @@ import { App } from '@capacitor/app';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { isPlayerFull, playerBack } from '../player/sessionLoader';
 import { hasLayers } from './backStack';
-import { goBack } from './router.js';
+import { goBack } from './router';
 import { state } from './state.js';
 import { t } from '../i18n';
 

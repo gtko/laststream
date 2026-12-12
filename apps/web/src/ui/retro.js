@@ -12,7 +12,7 @@ import { getYearPlays } from '../data/userApi';
 import { DAYPARTS, WEEKDAYS, isFreshMeta, metaFromTmdb, readMetaCache, writeMetaCache } from '../data/stats';
 import { bestDaypart, bestMonth, bestWeekday, clockLabel, computeRetro, personaText, playsOfYear, retroDetailTargets, retroYearFor } from '../data/retro';
 import { IMG } from './constants';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';
 import { state } from './state.js';

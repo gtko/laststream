@@ -2,7 +2,7 @@
  * filtres, tri, regroupement par résolution, source recommandée en tête. Navigable au clavier et à la télécommande. */
 import { measureBandwidthKbps, notYetDigitalText, QUALITY_LABEL } from '../data/sources';
 import { noImdbMessage } from '../data/imdbResolve';
-import { modalBody } from '../ui/dom.js';
+import { modalBody } from '../ui/dom';
 import { closeModal, openModal } from '../ui/modal';
 import { esc } from '../ui/util';
 import { countByGroup, countOrigins, filtersActive, groupViews, NO_FILTERS, SORT_KEYS, SORT_LABELS, applyFilters, sortViews } from './rank';

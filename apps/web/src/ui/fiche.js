@@ -10,7 +10,7 @@ import { watchedBefore } from '../data/prevDue';
 import { getRegion } from '../data/prefs';
 import { IMG, REDUCE } from './constants';
 import { countdown, isFuture } from './dates';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { fetchFull } from './ficheModel';
 import { inProgressRef } from './epFocus';
 import { fillCollection, fillNext, fillRatings, loadSeason } from './ficheSections';
@@ -23,7 +23,7 @@ import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downl
 import { autoPlayOn, createTrailerPlay } from './trailerPlay';
 import { fillProviders } from './providers';
 import { movieEndsText, refreshFicheEnds } from './ficheEnds';
-import { applyRestore } from './router.js';
+import { applyRestore } from './router';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles';
 import { tv } from './tv.js';
@@ -296,6 +296,9 @@ function ficheHTML(m) {
     stickyBtn(m) + '</div>';
 }
 
+/** Notes de chaque site (IMDb, Rotten Tomatoes…), remplies par fillRatings une fois reçues. */
+const notesSlot = () => '<div class="f-notes" id="f-notes" hidden><h3 class="f-sub">' + tr('Notes') + '</h3><dl class="f-infos"></dl></div>';
+
 function infosHTML(m) {
   const rows = [];
   const money = (n) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
@@ -323,7 +326,7 @@ function infosHTML(m) {
     (creditsRows.length ? '<dl class="f-credits">' + creditsRows.map((r) => '<div><dt>' + esc(r[0]) + '</dt><dd>' + r[1] + '</dd></div>').join('') + '</dl>' : '') +
     '</div>' +
     (rows.length ? '<div><h3 class="f-sub">' + tr('Détails') + '</h3><dl class="f-infos">' +
-      rows.map((r) => '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') + '</dl></div>' : '') +
+      rows.map((r) => '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') + '</dl>' + notesSlot() + '</div>' : '<div>' + notesSlot() + '</div>') +
     '<p class="f-attrib">' + tr('Disponibilités : JustWatch via TMDB') + '</p></div>';
 }
 
@@ -395,7 +398,7 @@ function fillPrev(m, token) {
 }
 
 /** `target` ({ s, e }) : série ouverte sur la saison de cet épisode, épisode centré et mis en évidence. */
-export async function showFiche(type, id, target = null) {
+export async function showFiche(type, id, target = /** @type {{ s: number, e: number } | null} */ (null)) {
   const key = type + ':' + id;
   teardownFiche();
   state.kind = 'fiche';
