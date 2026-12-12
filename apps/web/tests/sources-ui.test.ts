@@ -165,6 +165,38 @@ describe('cartes de sources', () => {
     expect(out.every((s) => !('id' in s) && !('open' in s))).toBe(true);
   });
 
+  it('réordonne au glisser-déposer par la poignée', () => {
+    const cards = () => Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
+    const before = names();
+    const first = cards()[0]!;
+    first.querySelector('[data-src-handle]')!.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(first.draggable).toBe(true);
+    first.dispatchEvent(new Event('dragstart', { bubbles: true }));
+    expect(first.classList.contains('is-drag')).toBe(true);
+    const last = cards()[2]!;
+    const over = new Event('dragover', { bubbles: true, cancelable: true });
+    last.dispatchEvent(over);
+    expect(over.defaultPrevented).toBe(true);
+    expect(last.classList.contains('is-over')).toBe(true);
+    last.dispatchEvent(new Event('drop', { bubbles: true, cancelable: true }));
+    expect(names()).toEqual([before[1], before[2], before[0]]);
+    document.getElementById('detail')!.dispatchEvent(new Event('dragend'));
+    expect(cards().every((c) => !c.draggable && !c.classList.contains('is-drag'))).toBe(true);
+  });
+
+  it('« Modifier » du menu ouvre puis referme le panneau d’édition', () => {
+    const card = () => document.querySelectorAll('#detail .src-card')[0] as HTMLElement;
+    (card().querySelector('[data-src-menu]') as HTMLElement).click();
+    (card().querySelector('[data-src-edit]') as HTMLElement).click();
+    expect(card().classList.contains('is-open')).toBe(true);
+    expect((card().querySelector('.src-edit') as HTMLElement).hidden).toBe(false);
+    expect(card().querySelector('.src-edit [data-sf="name"]')).not.toBeNull();
+    (card().querySelector('[data-src-menu]') as HTMLElement).click();
+    (card().querySelector('[data-src-edit]') as HTMLElement).click();
+    expect(card().classList.contains('is-open')).toBe(false);
+    expect((card().querySelector('.src-edit') as HTMLElement).hidden).toBe(true);
+  });
+
   it('modifier ouvre l’édition ; une nouvelle URL relit le manifest et préremplit le nom', async () => {
     const cards = () => Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
     await addExtension();
