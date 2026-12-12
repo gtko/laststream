@@ -164,7 +164,7 @@ function paintGrab(): void {
   });
 }
 
-export function grab(key: string): void {
+function grab(key: string): void {
   grabbed = key;
   paintGrab();
   dropRelease = pushLayer(() => { dropRelease = null; drop(); });
