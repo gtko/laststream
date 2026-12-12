@@ -17,7 +17,7 @@ import { notifyHomeChange } from '../data/homeFilters';
 import { unlockRoute } from '../data/features';
 import { renderLater, renderLibrary } from './library';
 import { closeModal } from './modal';
-import { closePlayer } from './player.js';
+import { closePlayer } from './player';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';
 import { showCollection, showCollections } from './collections';
 import { parseAddonHash, resolveAddonSlug } from './addonRoutes';

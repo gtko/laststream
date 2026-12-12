@@ -135,7 +135,7 @@ describe('TV en direct', () => {
       close: vi.fn(async () => undefined),
     };
     (globalThis as unknown as { Capacitor: unknown }).Capacitor = { isNativePlatform: () => true, Plugins: { LaststreamPlayer: plugin } };
-    const { openPlayer, closePlayer } = await import('../src/ui/player.js');
+    const { openPlayer, closePlayer } = await import('../src/ui/player');
     const { tv } = await import('../src/ui/tv');
     const c = tv.byId.get('fr:M6.fr');
     openPlayer(c, [c], null);
@@ -163,7 +163,7 @@ describe('TV en direct', () => {
     };
     const { resetShell } = await import('../src/player/shell');
     resetShell();
-    const { openPlayer, closePlayer } = await import('../src/ui/player.js');
+    const { openPlayer, closePlayer } = await import('../src/ui/player');
     const { tv } = await import('../src/ui/tv');
     const c = tv.byId.get('fr:TF1.fr');
     openPlayer(c, [c], null);
@@ -193,7 +193,7 @@ describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
   });
 
   it('page web : hls.js lit directement l’URL du flux lisible, en écartant celui qui exige le relais', async () => {
-    const { openPlayer, closePlayer } = await import('../src/ui/player.js');
+    const { openPlayer, closePlayer } = await import('../src/ui/player');
     const { normChannel } = await import('../src/ui/tv');
     hlsLoads.length = 0;
     const c = normChannel(noProxy());
@@ -213,7 +213,7 @@ describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
       close: vi.fn(async () => undefined),
     };
     (globalThis as unknown as { Capacitor: unknown }).Capacitor = { isNativePlatform: () => true, Plugins: { LaststreamPlayer: plugin } };
-    const { openPlayer, closePlayer } = await import('../src/ui/player.js');
+    const { openPlayer, closePlayer } = await import('../src/ui/player');
     const { normChannel } = await import('../src/ui/tv');
     const c = normChannel(noProxy());
     openPlayer(c, [c], null);

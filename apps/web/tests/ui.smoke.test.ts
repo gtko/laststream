@@ -676,7 +676,7 @@ describe('interface portée', () => {
 
   it('lecteur TV : essaie les alternatives avant d’afficher l’erreur', async () => {
     const { tv, perrEl } = await import('../src/ui/tv');
-    const { failover } = await import('../src/ui/player.js');
+    const { failover } = await import('../src/ui/player');
     const c = { id: 'z', url: 'https://x/z.m3u8', sig: 's', alternatives: [{ url: 'https://x/z2.m3u8', sig: 's2' }] };
     tv.playToken = 7;
     tv.attempt = 0;

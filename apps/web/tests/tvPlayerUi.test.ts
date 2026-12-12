@@ -9,7 +9,7 @@ vi.mock('../src/data/lt', async (importOriginal) => ({
   tvEpg: vi.fn(async () => []),
 }));
 
-type PlayerMod = typeof import('../src/ui/player.js');
+type PlayerMod = typeof import('../src/ui/player');
 type TvMod = typeof import('../src/ui/tv');
 let player: PlayerMod;
 let tvMod: TvMod;
@@ -56,7 +56,7 @@ beforeAll(async () => {
     Object.defineProperty(HTMLMediaElement.prototype, name, { configurable: true, value: () => (name === 'play' ? Promise.resolve() : undefined) });
   }
   // player.js d'abord : tv.js importe (par shows.js) player.js ; dans l'autre sens, playerEl n'est pas encore défini.
-  player = await import('../src/ui/player.js');
+  player = await import('../src/ui/player');
   tvMod = await import('../src/ui/tv');
   stubVideo();
 });
