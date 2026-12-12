@@ -13,7 +13,7 @@ import { guardAmbient, hideTrailerButtons } from './trailerFallback';
 import { summaryChip } from './ratings';
 import { trailersAllowed } from '../player/playerState';
 import { state } from './state.js';
-import { playerEl } from './tv.js';
+import { playerEl } from './tv';
 import { esc } from './util';
 import { intentTimer } from './intent';
 import { t as tr, tn } from '../i18n';

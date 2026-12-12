@@ -25,7 +25,7 @@ import { playFrom } from './sources-ui';
 import { openShareDialog } from './socialHooks';
 import { socialAvailable } from './socialButton';
 import { state } from './state.js';
-import { allChannels, boxLocked, boxStatus, playerEl, refreshCats, renderEpgGrid, setCategory, showProg, snapChannel, toggleFav, tv, tvTest } from './tv.js';
+import { allChannels, boxLocked, boxStatus, playerEl, refreshCats, renderEpgGrid, setCategory, showProg, snapChannel, toggleFav, tv, tvTest } from './tv';
 import { esc, store } from './util';
 import { handlePopState } from './backStack';
 import { t as tx } from '../i18n';

@@ -87,7 +87,7 @@
  ],
  ", en cours": [
   "src/ui/homeSocialRows.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  ", en cours : {title}": [
   "src/ui/tvPanels.ts"
@@ -96,10 +96,10 @@
   "src/ui/shows.js"
  ],
  ", en direct : {title}": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  ", ensuite : {title}": [
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  ", gratuitement.": [
@@ -929,7 +929,7 @@
   "src/ui/ctxmenu.ts"
  ],
  "Ajouter aux favoris :": [
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvPanels.ts"
  ],
  "Ajouter des amis": [
@@ -1612,7 +1612,7 @@
   "src/player/sessionPlay.ts"
  ],
  "Aucun favori pour le moment : clique sur l’étoile d’une chaîne.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Aucun favori pour le moment : touche l’étoile d’une chaîne pour la garder ici.": [
   "src/ui/tvPanels.ts"
@@ -1848,13 +1848,13 @@
   "src/data/migration/nuvio.ts"
  ],
  "Aucune chaîne : ajoute une playlist avec le bouton « Ma playlist ».": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Aucune chaîne ne correspond{v}.": [
   "src/ui/tvPanels.ts"
  ],
  "Aucune chaîne pour ces filtres : élargis le pays, la langue ou la recherche.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Aucune chaîne pour l’instant.": [
   "src/ui/channels/page.ts"
@@ -2471,7 +2471,7 @@
   "src/data/tvChannelList.ts"
  ],
  "Box</em>": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Boîte": [
   "src/player/panels.ts"
@@ -2652,7 +2652,7 @@
  ],
  "Catégorie": [
   "src/ui/forum.js",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Catégorie introuvable.": [
   "src/ui/forum.js"
@@ -2660,7 +2660,7 @@
  "Catégories": [
   "src/ui/forum.js",
   "src/ui/homeAdd.ts",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvPanels.ts"
  ],
  "Catégories de collections": [
@@ -3360,7 +3360,7 @@
   "src/ui/invites.js"
  ],
  "Chargement des chaînes…": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Chargement des fiches TMDB : les chiffres se mettent à jour.": [
   "src/ui/stats.ts"
@@ -3422,7 +3422,7 @@
   "src/ui/socialActivity.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialSidebar.js",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Charger les messages précédents": [
   "src/ui/socialChat.ts"
@@ -3457,7 +3457,7 @@
  "Chaîne": [
   "src/ui/addonRows.ts",
   "src/ui/player.js",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Chaîne TV : pas de correspondance dans la bibliothèque": [
   "src/data/migration/stremio.ts"
@@ -3479,7 +3479,7 @@
   "index.html"
  ],
  "Chaîne {c},": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Chaîne {number}": [
   "src/ui/player.js"
@@ -3506,7 +3506,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Chaînes gratuites, FAST et ta playlist": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Chaînes gratuites, déjà incluses dans l’onglet TV.": [
   "src/ui/settingsTv.ts"
@@ -3800,7 +3800,7 @@
  "Cinéma": [
   "src/data/tvChannelList.ts",
   "src/ui/channels/discover.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Cinéma chinois": [
   "src/data/homeFilters.ts"
@@ -5317,7 +5317,7 @@
  "Divertissement": [
   "src/data/tvChannelList.ts",
   "src/ui/shows.js",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Docu-séries": [
   "src/data/rows.ts"
@@ -5339,7 +5339,7 @@
   "src/ui/settings-langrules.ts",
   "src/ui/shows.js",
   "src/ui/topnav.ts",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvRail.ts"
  ],
  "Documentaires français": [
@@ -5956,7 +5956,7 @@
   "src/ui/forum.js",
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts",
   "src/ui/tvStatus.ts"
  ],
@@ -5971,7 +5971,7 @@
   "src/data/homeLayout.ts",
   "src/ui/channels/homeRows.ts",
   "src/ui/channels/streaming.ts",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  "En direct sur Twitch": [
@@ -6156,7 +6156,7 @@
   "src/ui/socialStatusEditor.ts"
  ],
  "Enregistrer et charger": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Enregistré dans « {name} » : {name2}": [
   "src/ui/deviceSave.ts"
@@ -6175,7 +6175,7 @@
   "src/ui/settings-sources.ts"
  ],
  "Enregistrée uniquement dans ce navigateur. Les identifiants sont transmis à ton serveur local pour lire la playlist, sans être enregistrés ni journalisés.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Ensemble": [
   "src/data/homeLayout.ts",
@@ -6194,7 +6194,7 @@
   "src/ui/player.js"
  ],
  "Ensuite : {title}": [
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  "Ensuite : {title} · {start}": [
@@ -6568,7 +6568,7 @@
   "src/data/tvChannelList.ts",
   "src/ui/migration.ts",
   "src/ui/socialProfileModel.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Façon de remplir": [
   "src/ui/homeCreate.ts"
@@ -6665,7 +6665,7 @@
   "src/ui/constants.ts"
  ],
  "Fiable": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Fiche": [
   "src/ui/pickTonight.ts"
@@ -6867,7 +6867,7 @@
   "src/ui/recs-ui.ts"
  ],
  "Filtrer les chaînes": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Filtrer les comptes": [
   "src/ui/admin/users.ts"
@@ -7224,7 +7224,7 @@
  "Guide TV": [
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  "Guide TV complet": [
@@ -7432,7 +7432,7 @@
  ],
  "Identifiant": [
   "src/data/adminModel.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Identifiant de connexion (e-mail ou pseudo)": [
   "src/ui/foyer-join.ts"
@@ -7845,7 +7845,7 @@
  ],
  "Info": [
   "src/data/tvChannelList.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Information": [
   "src/ui/admin/system.ts",
@@ -8224,7 +8224,7 @@
  ],
  "Jeunesse": [
   "src/data/tvChannelList.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Jeux vidéo": [
   "src/ui/channels/discover.ts"
@@ -8318,7 +8318,7 @@
   "src/ui/settingsTv.ts"
  ],
  "La TV en direct n’a pas pu être chargée.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "La TV n’a pas pu être chargée.": [
   "src/ui/tvHub.ts"
@@ -8579,7 +8579,7 @@
   "src/sources/picker.ts",
   "src/ui/parties.ts",
   "src/ui/settingsPanels.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Langue : {name}": [
   "src/data/recoAdmin.ts"
@@ -9329,7 +9329,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Les chaînes n’ont pas pu être chargées.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Les classiques d’ici": [
   "src/ui/scenes.ts"
@@ -9637,7 +9637,7 @@
   "src/ui/shareModel.ts"
  ],
  "Lien M3U": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Lien TMDB illisible.": [
   "src/ui/settings-media.js"
@@ -10165,7 +10165,7 @@
   "src/ui/socialProfile.js"
  ],
  "Ma box": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Ma collection": [
   "src/ui/homeCreate.ts"
@@ -10181,7 +10181,7 @@
   "src/ui/libraryPage.ts"
  ],
  "Ma playlist": [
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvControls.ts"
  ],
  "Ma présence (invisible)": [
@@ -10999,7 +10999,7 @@
   "src/ui/foyer-join.ts",
   "src/ui/referral-join.ts",
   "src/ui/settings-media.js",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Mot de passe : 8 caractères minimum.": [
   "src/ui/referral-join.ts"
@@ -11059,7 +11059,7 @@
   "src/ui/channels/discover.ts",
   "src/ui/constants.ts",
   "src/ui/discover.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Mystère": [
   "src/data/homeFilters.ts",
@@ -11180,7 +11180,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Nom de la chaîne": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Nom de la liste": [
   "src/ui/shareDialog.js",
@@ -12173,7 +12173,7 @@
  "Pays": [
   "src/ui/fiche.ts",
   "src/ui/settingsPanels.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Pays : {name}": [
   "src/data/recoAdmin.ts"
@@ -12363,7 +12363,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Playlist inaccessible ou refusée. Vérifie l’adresse et tes identifiants.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Playlist retirée.": [
   "src/ui/events.ts",
@@ -12811,7 +12811,7 @@
   "src/ui/migration.ts"
  ],
  "Programme indisponible": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Programme non communiqué": [
   "src/ui/player.js"
@@ -13311,7 +13311,7 @@
  "Recherche": [
   "src/ui/search.js",
   "src/ui/searchTv.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Recherche TMDB impossible : {message}": [
   "src/data/migration/runner.ts"
@@ -13581,7 +13581,7 @@
   "src/ui/keyLegend.ts",
   "src/ui/settings-appearance.ts",
   "src/ui/shows.js",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/vfWatch.ts"
  ],
  "Regarder avec {f}": [
@@ -13597,7 +13597,7 @@
  ],
  "Regarder en direct": [
   "src/ui/shows.js",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  "Regarder le film depuis ici": [
@@ -13620,7 +13620,7 @@
   "src/ui/homeSocialNow.ts"
  ],
  "Regarder {name}": [
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
  "Regardez ensemble, maintenant": [
@@ -13770,7 +13770,7 @@
   "src/player/ui.ts"
  ],
  "Reprendre la dernière chaîne": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Reprendre la lecture": [
   "src/data/homeLayout.ts",
@@ -13908,7 +13908,7 @@
   "src/ui/socialCard.ts"
  ],
  "Retirer des favoris :": [
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvPanels.ts"
  ],
  "Retirer du carnet": [
@@ -13921,7 +13921,7 @@
   "src/ui/profile-editor.js"
  ],
  "Retirer ma playlist": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Retirer son accès": [
   "src/ui/household.ts"
@@ -15177,7 +15177,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Serveur": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Serveur Laststream (par défaut)": [
   "src/ui/settings.ts"
@@ -15547,7 +15547,7 @@
   "src/player/panels.ts",
   "src/player/sessionState.ts",
   "src/ui/settings-sources.ts",
-  "src/ui/tv.js",
+  "src/ui/tv.ts",
   "src/ui/tvControls.ts"
  ],
  "Source choisie dans le salon…": [
@@ -15675,7 +15675,7 @@
   "src/data/featured.ts",
   "src/data/tvChannelList.ts",
   "src/ui/channels/discover.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Spécial Halloween": [
   "src/data/rows.ts"
@@ -16306,10 +16306,10 @@
  ],
  "TV en direct": [
   "src/ui/sourceCatalog.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "TV en direct · Laststream": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "TV et chaînes": [
   "src/ui/settings.ts"
@@ -16648,7 +16648,7 @@
   "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts",
   "src/ui/settings.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Test impossible : vérifie l’adresse et la configuration.": [
   "src/ui/settings.ts"
@@ -16658,7 +16658,7 @@
   "src/ui/admin/services.ts",
   "src/ui/server-setup.ts",
   "src/ui/settings.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Tester l’adresse": [
   "src/ui/settings.ts"
@@ -17110,7 +17110,7 @@
   "src/ui/collections.ts"
  ],
  "Tous les pays": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Tous les statuts": [
   "src/ui/admin/users.ts"
@@ -17242,7 +17242,7 @@
   "src/ui/discover.ts",
   "src/ui/featuresPage.ts",
   "src/ui/parties.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Toutes les 2 semaines": [
   "src/ui/eveningForm.ts"
@@ -17254,7 +17254,7 @@
   "src/ui/settings-langrules.ts"
  ],
  "Toutes les catégories": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Toutes les collections": [
   "src/ui/avatar-studio.js",
@@ -17265,13 +17265,13 @@
   "src/ui/admin/platform.ts"
  ],
  "Toutes les langues": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Toutes les sessions de <strong>{u}</strong> seront fermées : il devra se reconnecter sur chaque appareil.": [
   "src/ui/admin/account-drawer.ts"
  ],
  "Toutes les sources": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Toutes les émissions": [
   "src/ui/shows.js",
@@ -17651,7 +17651,7 @@
   "src/ui/feedback.ts"
  ],
  "Type de playlist": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Type de segment": [
   "src/player/markbar.ts"
@@ -17825,7 +17825,7 @@
   "src/ui/settings-sources.ts"
  ],
  "URL de la playlist M3U": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "URL de l’addon amont": [
   "src/ui/settings-sources.ts"
@@ -18597,7 +18597,7 @@
   "src/data/avatars.ts"
  ],
  "Xtream Codes": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "Yara": [
   "src/data/avatars.ts"
@@ -19809,7 +19809,7 @@
   "src/sources/picker.ts"
  ],
  "{count} chaîne{v} trouvée{v}.": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "{ctx} de contexte": [
   "src/ui/model-combobox.ts"
@@ -20428,7 +20428,7 @@
   "src/ui/shareModel.ts"
  ],
  "{start} – {stop} · {v} min": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "{streak} · record : {best}": [
   "src/ui/stats.ts"
@@ -20666,7 +20666,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "· <strong>En cours</strong>": [
-  "src/ui/tv.js"
+  "src/ui/tv.ts"
  ],
  "· HTTP {v}": [
   "src/data/feedbackSend.ts"
