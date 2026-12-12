@@ -103,7 +103,7 @@ describe('modale Crédits', () => {
 
 describe('retrait de la carte du panneau Profil', () => {
   it('settings.js n’affiche plus « Crédits des avatars » et propose le lien Crédits', () => {
-    const src = fs.readFileSync(path.resolve(__dirname, '../src/ui/settings.js'), 'utf8');
+    const src = fs.readFileSync(path.resolve(__dirname, '../src/ui/settings.ts'), 'utf8');
     expect(src).not.toContain('Crédits des avatars');
     expect(src).toContain('creditsLinkHTML()');
     const home = fs.readFileSync(path.resolve(__dirname, '../src/ui/home.ts'), 'utf8');

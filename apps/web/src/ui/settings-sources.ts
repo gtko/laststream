@@ -16,34 +16,38 @@ import { esc } from './util';
 import { t as tr } from '../i18n';
 import { httpFetch } from '../data/network';
 import { getServers, setServerOrder } from '../mediaServers/store';
+import type { Json } from '../data/lt';
 import { addonKey, isMediaKey, keyId, mergeOrder, moveKey, parseOrder, splitOrder } from '../sources/unifiedOrder';
 
 const TRACKER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>';
 const DEFAULT_NAMES = [tr('Addon amont'), tr('Torznab'), ''];
-const TYPE_FR = { movie: tr('Films'), series: tr('Séries'), anime: tr('Animés'), tv: 'TV', channel: tr('Chaînes') };
+/** Source du compte (extension ou ancienne source Torznab) avec son état d'affichage. */
+type Src = Json;
 
-let list = [];
-const info = new Map();
-const safety = new Map(); // verdict « torrents seulement » par source (id de session), issu du diagnostic quotidien
+const TYPE_FR: Record<string, string> = { movie: tr('Films'), series: tr('Séries'), anime: tr('Animés'), tv: 'TV', channel: tr('Chaînes') };
+
+let list: Src[] = [];
+const info = new Map<string, Json>();
+const safety = new Map<string, string>(); // verdict « torrents seulement » par source (id de session), issu du diagnostic quotidien
 let seq = 0;
 
 // ---------- Liste unique (médiathèque + extensions) ----------
 const ORDER_KEY = 'laststream.sourcesOrder';
 /** Ligne d'un serveur de médias (settings-media.js), une fois ce module chargé. @type {((id: string) => string) | null} */
-let mediaRow = null;
+let mediaRow: ((id: string) => string) | null = null;
 /** Enregistrement automatique (settings.js), appelé après chaque changement de la liste. @type {(() => void) | null} */
-let autosave = null;
+let autosave: (() => void) | null = null;
 
 /** settings-media.js fournit le contenu des lignes de la médiathèque ; la liste est redessinée avec.
  * @param {(id: string) => string} fn */
-export function setMediaRowRenderer(fn) {
+export function setMediaRowRenderer(fn: (id: string) => string) {
   mediaRow = fn;
   renderSources();
 }
 
 /** settings.js branche ici l'enregistrement de la configuration (plus de bouton « Enregistrer » pour les sources).
  * @param {() => void} fn */
-export function setSourcesAutosave(fn) {
+export function setSourcesAutosave(fn: () => void) {
   autosave = fn;
 }
 
@@ -76,7 +80,7 @@ function currentOrder() {
 
 /** Applique un nouvel ordre : extensions (compte), serveurs (appareil), puis enregistre.
  * @param {string[]} next @param {Map<string, any>} byKey */
-function applyOrder(next, byKey) {
+function applyOrder(next: string[], byKey: Map<string, Src>) {
   try { localStorage.setItem(ORDER_KEY, JSON.stringify(next)); } catch (_) { /* stockage plein : l'ordre reste celui des deux listes */ }
   const split = splitOrder(next);
   list = split.addons.map((k) => byKey.get(addonKey(k))).filter(Boolean);
@@ -105,12 +109,12 @@ function renderSummary() {
 
 // ---------- Manifest ----------
 /** `stremio://…` → `https://…` (les autres adresses sont inchangées, espaces retirés). */
-export function toHttpsUrl(raw) {
+export function toHttpsUrl(raw: unknown) {
   return String(raw || '').trim().replace(/^stremio:\/\//i, 'https://');
 }
 
 /** `stremio://…` → https, avec ou sans /manifest.json : renvoie l'adresse du manifest (vide si invalide). */
-export function normalizeManifestUrl(raw) {
+export function normalizeManifestUrl(raw: unknown) {
   let u = toHttpsUrl(raw);
   if (!u) return '';
   if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
@@ -122,7 +126,7 @@ export function normalizeManifestUrl(raw) {
 }
 
 /** Page de configuration d'un addon : le /manifest.json devient /configure (préfixe de config et query gardés). */
-export function configureUrl(raw) {
+export function configureUrl(raw: unknown) {
   const manifest = normalizeManifestUrl(raw);
   if (!manifest) return '';
   const url = new URL(manifest);
@@ -131,8 +135,8 @@ export function configureUrl(raw) {
 }
 
 /** Nom, version, description, logo, types, présence de la ressource « stream » et de la configuration d'un manifest Stremio. */
-export function manifestInfo(m) {
-  const resources = Array.isArray(m && m.resources) ? m.resources.map((r) => (typeof r === 'string' ? r : r && r.name)) : [];
+export function manifestInfo(m: Json) {
+  const resources = Array.isArray(m && m.resources) ? m.resources.map((r: Json) => (typeof r === 'string' ? r : r && r.name)) : [];
   const hints = (m && m.behaviorHints && typeof m.behaviorHints === 'object') ? m.behaviorHints : {};
   return {
     name: String((m && m.name) || ''),
@@ -146,7 +150,7 @@ export function manifestInfo(m) {
   };
 }
 
-async function fetchManifest(url) {
+async function fetchManifest(url: string) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
@@ -158,12 +162,12 @@ async function fetchManifest(url) {
   }
 }
 
-async function loadInfo(src) {
+async function loadInfo(src: Src) {
   const url = normalizeManifestUrl(src.url);
   if (!url) { info.set(src.id, { status: 'unk' }); paintCard(src.id); return; }
   info.set(src.id, { status: 'load' });
   paintCard(src.id);
-  let result;
+  let result: Json;
   try {
     const m = manifestInfo(await fetchManifest(url));
     result = { ...m, status: m.hasStream ? 'ok' : 'warn', error: m.hasStream ? '' : tr('Pas de ressource « stream »') };
@@ -189,13 +193,13 @@ async function loadInfo(src) {
 }
 
 // ---------- Modèle ----------
-function toModel(s) {
+function toModel(s: Json) {
   seq += 1;
   return { ...s, id: 's' + seq, enabled: s.enabled !== false, open: false, autoName: '' };
 }
 
 /** Appelé quand la configuration est chargée. */
-export function initSources(sources) {
+export function initSources(sources: Json[] | null) {
   list = (sources || []).map(toModel);
   info.clear();
   safety.clear();
@@ -210,17 +214,17 @@ export function addSource() {
   s.open = true;
   list.push(s);
   renderSources();
-  const inp = detailEl.querySelector('.src-card[data-srcid="' + s.id + '"] [data-sf]:not([data-sf="name"])');
+  const inp = detailEl.querySelector<HTMLElement>('.src-card[data-srcid="' + s.id + '"] [data-sf]:not([data-sf="name"])');
   if (inp) inp.focus();
 }
 
 /** Lit les champs ouverts vers le modèle. */
 function syncFromDom() {
-  detailEl.querySelectorAll('.src-card').forEach((card) => {
+  detailEl.querySelectorAll<HTMLElement>('.src-card').forEach((card) => {
     const s = list.find((x) => x.id === card.dataset.srcid);
     if (!s) return;
-    card.querySelectorAll('[data-sf]').forEach((inp) => {
-      const f = inp.dataset.sf;
+    card.querySelectorAll<HTMLInputElement>('[data-sf]').forEach((inp) => {
+      const f = inp.dataset.sf as string;
       const v = inp.value.trim();
       if (f === 'apiKey') { if (v) s.apiKey = v; } else if (f === 'name') { if (v !== s.name) s.autoName = ''; s.name = v; } else if (f === 'url') s.url = toHttpsUrl(v); else s[f] = v;
     });
@@ -238,7 +242,7 @@ export function serializeSources() {
 }
 
 /** Résultats de « Tester les sources » : mettent à jour les pastilles. */
-export function applyTestResults(results) {
+export function applyTestResults(results: Json[]) {
   results.forEach((r) => {
     const s = list.find((x) => x.name === r.name && x.type === r.type);
     if (!s) return;
@@ -249,34 +253,34 @@ export function applyTestResults(results) {
 }
 
 // ---------- Rendu ----------
-const STATUS_LABEL = { ok: tr('Source disponible'), warn: tr('Disponible mais sans ressource « stream »'), ko: tr('Source en erreur'), unk: tr('Pas encore testée'), load: tr('Vérification…') };
+const STATUS_LABEL: Record<string, string> = { ok: tr('Source disponible'), warn: tr('Disponible mais sans ressource « stream »'), ko: tr('Source en erreur'), unk: tr('Pas encore testée'), load: tr('Vérification…') };
 
-function host(u) {
+function host(u: string) {
   try { return new URL(u).host; } catch (_) { return ''; }
 }
 
-function cardParts(s, pos) {
+function cardParts(s: Src, pos: number) {
   const i = info.get(s.id) || { status: 'unk' };
   const t = s.type === 'torznab';
   const status = i.status || 'unk';
   const name = s.name || i.name || (t ? tr('Ancienne source') : tr('Addon amont'));
-  const types = (i.types || []).map((x) => TYPE_FR[x] || x).join(', ');
+  const types = (i.types || []).map((x: string) => TYPE_FR[x] || x).join(', ');
   const sub = t ? tr('Ancienne source (inactive) ·') + ' ' + (host(s.baseUrl) || tr('sans adresse')) : [tr('Extension Stremio'), i.version ? 'v' + i.version : '', types, i.desc].filter(Boolean).join(' · ') || host(s.url);
   const logo = !t && i.logo ? '<img src="' + esc(i.logo) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : t ? TRACKER_ICON : ICON.film;
   return { status, name, sub, logo, err: i.error || '' , pos };
 }
 
 /** Vrai pour un addon amont dont le manifest déclare une configuration (behaviorHints.configurable / configurationRequired). */
-function isConfigurable(s) {
+function isConfigurable(s: Src) {
   return s.type !== 'torznab' && !!configureUrl(s.url) && !!(info.get(s.id) || {}).configurable;
 }
 
 /** Adresse copiée par « Copier l’URL » : le manifest d’un addon (ou l’adresse d’une ancienne source, conservée telle quelle). */
-function copyTarget(s) {
+function copyTarget(s: Src) {
   return s.type === 'torznab' ? String(s.baseUrl || '') : normalizeManifestUrl(s.url);
 }
 
-function headHTML(s, pos) {
+function headHTML(s: Src, pos: number) {
   const p = cardParts(s, pos);
   const cfg = isConfigurable(s);
   const copy = copyTarget(s);
@@ -296,8 +300,8 @@ function headHTML(s, pos) {
     '<button type="button" role="menuitem" data-src-remove>' + tr('Retirer') + '</button></span></span>';
 }
 
-function editHTML(s) {
-  const f = (label, inner, hint) => '<label class="tv-field">' + esc(label) + inner + (hint ? '<span class="set-hint">' + esc(hint) + '</span>' : '') + '</label>';
+function editHTML(s: Src) {
+  const f = (label: string, inner: string, hint?: string) => '<label class="tv-field">' + esc(label) + inner + (hint ? '<span class="set-hint">' + esc(hint) + '</span>' : '') + '</label>';
   const mask = isMask(s.apiKey) ? (s.apiKey.last4 ? tr('Enregistrée ({last4})', { last4: s.apiKey.last4 }) : tr('Enregistrée')) : tr('Non définie');
   return f(tr('Nom'), '<input type="text" data-sf="name" value="' + esc(s.name || '') + '">') +
     (s.type === 'torznab'
@@ -306,8 +310,7 @@ function editHTML(s) {
       : f(tr('URL de l’addon amont'), '<input type="text" inputmode="url" data-sf="url" value="' + esc(s.url || '') + '" placeholder="' + tr('https://addon.exemple/manifest.json ou stremio://…') + '">', tr('Le manifest est lu à la saisie : nom, logo et état s’affichent.')) + catalogBoxHTML(normalizeManifestUrl(s.url), info.get(s.id)));
 }
 
-/** @param {any} s @param {number} pos @param {string} key */
-function cardHTML(s, pos, key) {
+function cardHTML(s: Src, pos: number, key: string) {
   const status = (info.get(s.id) || {}).status || 'unk';
   return '<div class="src-card' + (s.enabled ? '' : ' is-off') + (s.open ? ' is-open' : '') + '" role="listitem" data-srcid="' + s.id + '" data-srckey="' + esc(key) + '" data-status="' + status + '">' +
     '<div class="src-head">' + headHTML(s, pos) + '</div>' +
@@ -322,8 +325,8 @@ function emptyHTML() {
 }
 
 /** Ligne d'un serveur de médias : poignée et position, puis le contenu dessiné par settings-media.js.
- * @param {string} id @param {number} pos */
-function mediaCardHTML(id, pos) {
+ */
+function mediaCardHTML(id: string, pos: number) {
   const sv = getServers().find((x) => x.id === id);
   if (!sv) return '';
   const inner = mediaRow ? mediaRow(id) : '<div class="ms-item"><div class="ms-head"><span class="src-meta"><strong class="src-name">' + esc(sv.name) + '</strong></span></div></div>';
@@ -350,33 +353,33 @@ export function renderSources() {
   const box = detailEl.querySelector('#set-sources');
   if (!box) return;
   syncFromDom();
-  box.innerHTML = rowsHTML();
-  const hint = /** @type {HTMLElement | null} */ (box.parentElement?.querySelector('.src-order-hint') ?? null);
+  box.innerHTML = rowsHTML(); // eslint-disable-line laststream/no-html-sink -- gabarits de la liste, textes échappés par esc()
+  const hint = box.parentElement?.querySelector<HTMLElement>('.src-order-hint') ?? null;
   if (hint) hint.hidden = currentOrder().order.length < 2;
   renderSummary();
 }
 
 /** Met à jour une carte en place (pastille, nom, logo) sans toucher aux champs en cours de saisie. */
-function paintCard(id) {
-  const card = detailEl.querySelector('.src-card[data-srcid="' + id + '"]');
+function paintCard(id: string) {
+  const card = detailEl.querySelector<HTMLElement>('.src-card[data-srcid="' + id + '"]');
   const s = list.find((x) => x.id === id);
   if (!card || !s) return;
-  const pos = currentOrder().order.indexOf(card.dataset.srckey) + 1;
-  const head = card.querySelector('.src-head');
-  const open = !card.querySelector('.ep-menu').hidden;
-  head.innerHTML = headHTML(s, pos);
-  if (open) { head.querySelector('.ep-menu').hidden = false; }
+  const pos = currentOrder().order.indexOf(card.dataset.srckey as string) + 1;
+  const head = card.querySelector('.src-head')!;
+  const open = !(card.querySelector('.ep-menu') as HTMLElement).hidden;
+  head.innerHTML = headHTML(s, pos); // eslint-disable-line laststream/no-html-sink -- gabarits de la liste, textes échappés par esc()
+  if (open) { (head.querySelector('.ep-menu') as HTMLElement).hidden = false; }
   card.dataset.status = (info.get(id) || {}).status || 'unk';
   const cats = card.querySelector('.src-cats');
-  if (cats) cats.outerHTML = catalogBoxHTML(normalizeManifestUrl(s.url), info.get(id));
-  const nameInput = card.querySelector('[data-sf="name"]');
+  if (cats) cats.outerHTML = catalogBoxHTML(normalizeManifestUrl(s.url), info.get(id)); // eslint-disable-line laststream/no-html-sink -- gabarits de la liste, textes échappés par esc()
+  const nameInput = card.querySelector<HTMLInputElement>('[data-sf="name"]');
   if (nameInput && document.activeElement !== nameInput) nameInput.value = s.name || '';
 }
 
 // ---------- Réordonner ----------
 /** Déplace la ligne `key` à l'index `to` de la liste unique.
- * @param {string} key @param {number} to */
-function move(key, to) {
+ */
+function move(key: string, to: number) {
   syncFromDom();
   const { order, byKey } = currentOrder();
   const next = moveKey(order, key, to);
@@ -389,71 +392,69 @@ function move(key, to) {
   return true;
 }
 
-/** @param {string} key @param {number} by */
-const step = (key, by) => move(key, currentOrder().order.indexOf(key) + by);
+const step = (key: string, by: number) => move(key, currentOrder().order.indexOf(key) + by);
 
-/** @param {string} key */
-function focusHandle(key) {
-  const el = detailEl.querySelector('.src-card[data-srckey="' + CSS.escape(key) + '"] [data-src-handle]');
+function focusHandle(key: string) {
+  const el = detailEl.querySelector<HTMLElement>('.src-card[data-srckey="' + CSS.escape(key) + '"] [data-src-handle]');
   if (el) el.focus();
 }
 
-let dragId = null;
+let dragId: string | null = null;
 
 detailEl.addEventListener('pointerdown', (e) => {
   const h = e.target instanceof Element && e.target.closest('[data-src-handle]');
-  if (h) h.closest('.src-card').draggable = true;
+  if (h) (h.closest('.src-card') as HTMLElement).draggable = true;
 });
 detailEl.addEventListener('dragstart', (e) => {
-  const card = e.target instanceof Element && e.target.closest('.src-card');
+  const card = e.target instanceof Element && e.target.closest<HTMLElement>('.src-card');
   if (!card) return;
-  dragId = card.dataset.srckey;
+  dragId = card.dataset.srckey as string;
   card.classList.add('is-drag');
   if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); }
 });
 detailEl.addEventListener('dragover', (e) => {
   if (!dragId) return;
-  const card = e.target instanceof Element && e.target.closest('.src-card');
+  const card = e.target instanceof Element && e.target.closest<HTMLElement>('.src-card');
   if (!card) return;
   e.preventDefault();
   detailEl.querySelectorAll('.src-card.is-over').forEach((c) => c.classList.remove('is-over'));
   if (card.dataset.srckey !== dragId) card.classList.add('is-over');
 });
 detailEl.addEventListener('drop', (e) => {
-  const card = e.target instanceof Element && e.target.closest('.src-card');
+  const card = e.target instanceof Element && e.target.closest<HTMLElement>('.src-card');
   if (!dragId || !card) return;
   e.preventDefault();
-  const to = currentOrder().order.indexOf(card.dataset.srckey);
+  const to = currentOrder().order.indexOf(card.dataset.srckey as string);
   const key = dragId;
   dragId = null;
   move(key, to);
 });
 detailEl.addEventListener('dragend', () => {
   dragId = null;
-  detailEl.querySelectorAll('.src-card').forEach((c) => { c.classList.remove('is-drag', 'is-over'); c.draggable = false; });
+  detailEl.querySelectorAll<HTMLElement>('.src-card').forEach((c) => { c.classList.remove('is-drag', 'is-over'); c.draggable = false; });
 });
 
 // ---------- Configuration de l’addon ----------
 /** Page web hors de l’app : navigateur Android du système, sinon nouvel onglet. */
-function openWeb(url) {
+function openWeb(url: string) {
   if (isAndroidApp()) window.open(url, '_system');
   else window.open(url, '_blank', 'noopener');
 }
 
 /** Coque Windows : navigateur par défaut via la coque ; repli sur l’ouverture web si la coque ne répond pas. */
-function openOutside(url) {
+function openOutside(url: string) {
   if (!isShellEnvironment()) { openWeb(url); return Promise.resolve(); }
   return connectShell().then((t) => { if (t) openExternal(t, url); else openWeb(url); }, () => openWeb(url));
 }
 
 /** Le lien d’installation remplit le champ URL (panneau d’édition ouvert), relit le manifest ; l’enregistrement reste celui de la page. */
-async function applyInstallLink(card, s, link) {
-  const input = card.querySelector('[data-sf="url"]');
+async function applyInstallLink(card: Element, s: Src, link: string) {
+  const input = card.querySelector<HTMLInputElement>('[data-sf="url"]');
   if (input) input.value = toHttpsUrl(link);
   s.url = toHttpsUrl(link);
   syncFromDom();
   await loadInfo(s);
-  const n = card.querySelector('[data-sf="name"]');
+  const n = card.querySelector<HTMLInputElement>('[data-sf="name"]');
   if (n && s.name) n.value = s.name;
   const i = info.get(s.id) || {};
   changed();
@@ -461,7 +462,7 @@ async function applyInstallLink(card, s, link) {
 }
 
 /** « Configurer » : avertissement sur la clé du débrideur, puis la page /configure de l’addon dans une fenêtre de l’app. */
-function openConfigure(card, s, opener) {
+function openConfigure(card: Element, s: Src, opener: Element | null) {
   const page = configureUrl(s.url);
   if (!page) return;
   openAddonConfig({
@@ -476,7 +477,7 @@ function openConfigure(card, s, opener) {
 const TEST_STREAM = '/stream/movie/tt0133093.json'; // Matrix : un flux de test suffit pour savoir ce que renvoie l’addon
 
 /** Flux de test de l’addon, lu depuis l’app. Ne contacte jamais le débrideur : seul l’addon répond. */
-async function probeStreams(manifest) {
+async function probeStreams(manifest: string) {
   const u = new URL(manifest);
   const base = u.origin + u.pathname.replace(/\/manifest\.json$/i, '');
   const ctrl = new AbortController();
@@ -494,13 +495,13 @@ async function probeStreams(manifest) {
 }
 
 /** Diagnostic en arrière-plan, à l’ouverture de la page : au plus une fois par jour et par addon (horodatage local). */
-async function checkDaily(s) {
+async function checkDaily(s: Src) {
   const manifest = normalizeManifestUrl(s.url);
   if (!manifest) return;
   const key = checkKey(manifest);
   const prev = readCheck(key);
   const now = Date.now();
-  if (!isDue(prev, now)) { setVerdict(s.id, prev.verdict); return; }
+  if (!isDue(prev, now)) { setVerdict(s.id, prev!.verdict); return; }
   // Horodatage posé avant le test : une autre ouverture pendant le test ne le relance pas.
   writeCheck(key, { at: now, verdict: prev ? prev.verdict : 'unknown' });
   const verdict = await probeStreams(manifest);
@@ -508,7 +509,7 @@ async function checkDaily(s) {
   setVerdict(s.id, verdict);
 }
 
-function setVerdict(id, verdict) {
+function setVerdict(id: string, verdict: string) {
   safety.set(id, verdict);
   paintSafety(id);
 }
@@ -520,33 +521,33 @@ function safetyHTML() {
 }
 
 /** Ligne d’avertissement d’un addon : masquée tant que tout va bien (rien n’est affiché). */
-function safetyRow(id) {
+function safetyRow(id: string) {
   const torrents = safety.get(id) === 'torrents';
   return '<div class="src-safety"' + (torrents ? '' : ' hidden') + '>' + (torrents ? safetyHTML() : '') + '</div>';
 }
 
-function paintSafety(id) {
+function paintSafety(id: string) {
   const card = detailEl.querySelector('.src-card[data-srcid="' + id + '"]');
   const row = card && card.querySelector('.src-safety');
-  if (row) row.outerHTML = safetyRow(id);
+  if (row) row.outerHTML = safetyRow(id); // eslint-disable-line laststream/no-html-sink -- gabarits de la liste, textes échappés par esc()
 }
 
 // ---------- Actions ----------
 function closeMenus() {
-  detailEl.querySelectorAll('.src-card .ep-menu').forEach((m) => { m.hidden = true; });
+  detailEl.querySelectorAll<HTMLElement>('.src-card .ep-menu').forEach((m) => { m.hidden = true; });
   detailEl.querySelectorAll('[data-src-menu]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
 }
 
-function toggleEnabled(id, on) {
+function toggleEnabled(id: string, on: boolean) {
   const s = list.find((x) => x.id === id);
   if (!s) return;
   s.enabled = on;
-  const card = detailEl.querySelector('.src-card[data-srcid="' + id + '"]');
+  const card = detailEl.querySelector<HTMLElement>('.src-card[data-srcid="' + id + '"]');
   if (card) {
     card.classList.toggle('is-off', !on);
-    const wasOpen = !card.querySelector('.ep-menu').hidden;
-    card.querySelector('.src-head').innerHTML = headHTML(s, currentOrder().order.indexOf(card.dataset.srckey) + 1);
-    if (wasOpen) card.querySelector('.ep-menu').hidden = false;
+    const wasOpen = !(card.querySelector('.ep-menu') as HTMLElement).hidden;
+    card.querySelector('.src-head')!.innerHTML = headHTML(s, currentOrder().order.indexOf(card.dataset.srckey as string) + 1); // eslint-disable-line laststream/no-html-sink -- gabarits de la liste, textes échappés par esc()
+    if (wasOpen) (card.querySelector('.ep-menu') as HTMLElement).hidden = false;
   }
   changed();
 }
@@ -554,10 +555,10 @@ function toggleEnabled(id, on) {
 detailEl.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   if (!t || !t.closest('.set-page')) return;
-  const card = t.closest('.src-card');
+  const card = t.closest<HTMLElement>('.src-card');
   if (!t.closest('.ep-menu-wrap')) closeMenus();
   if (!card) return;
-  const key = card.dataset.srckey;
+  const key = card.dataset.srckey as string;
   if (t.closest('[data-src-up]')) { e.preventDefault(); closeMenus(); if (step(key, -1)) focusHandle(key); return; }
   if (t.closest('[data-src-down]')) { e.preventDefault(); closeMenus(); if (step(key, 1)) focusHandle(key); return; }
   const id = card.dataset.srcid;
@@ -565,12 +566,12 @@ detailEl.addEventListener('click', (e) => {
   const menu = t.closest('[data-src-menu]');
   if (menu) {
     e.preventDefault();
-    const box = card.querySelector('.ep-menu');
+    const box = card.querySelector('.ep-menu') as HTMLElement;
     const open = box.hidden;
     closeMenus();
     box.hidden = !open;
     menu.setAttribute('aria-expanded', String(open));
-    if (open) box.querySelector('button').focus();
+    if (open) box.querySelector('button')!.focus();
     return;
   }
   if (t.closest('[data-src-config], [data-src-open-config], [data-safe-config]')) {
@@ -600,8 +601,8 @@ detailEl.addEventListener('click', (e) => {
     syncFromDom();
     s.open = !s.open;
     card.classList.toggle('is-open', s.open);
-    card.querySelector('.src-edit').hidden = !s.open;
-    if (s.open) { const inp = card.querySelector('[data-sf]'); if (inp) inp.focus(); }
+    (card.querySelector('.src-edit') as HTMLElement).hidden = !s.open;
+    if (s.open) { const inp = card.querySelector<HTMLElement>('[data-sf]'); if (inp) inp.focus(); }
     return;
   }
   if (t.closest('[data-src-enabled]')) { e.preventDefault(); const s = list.find((x) => x.id === id); if (s) toggleEnabled(id, !s.enabled); return; }
@@ -628,14 +629,15 @@ detailEl.addEventListener('click', (e) => {
 detailEl.addEventListener('change', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   if (!t || !t.closest('.src-card')) return;
-  const card = t.closest('.src-card');
+  const card = t.closest<HTMLElement>('.src-card')!;
   if (t.matches('[data-addon-cat-home]')) { const s = list.find((x) => x.id === card.dataset.srcid); setCatalogHome(t, s ? normalizeManifestUrl(s.url) : ''); return; }
   if (t.matches('[data-sf="url"]')) {
     const s = list.find((x) => x.id === card.dataset.srcid);
-    const https = toHttpsUrl(t.value);
-    if (https !== t.value) t.value = https; // stremio:// → https://
+    const inp = t as HTMLInputElement;
+    const https = toHttpsUrl(inp.value);
+    if (https !== inp.value) inp.value = https; // stremio:// → https://
     renderSources(); // nouvelle adresse : nouvelle clé de la ligne dans l'ordre unique
-    if (s) loadInfo(s).then(() => { const n = card.querySelector('[data-sf="name"]'); if (n && s.name) n.value = s.name; changed(); });
+    if (s) loadInfo(s).then(() => { const n = card.querySelector<HTMLInputElement>('[data-sf="name"]'); if (n && s.name) n.value = s.name; changed(); });
     return;
   }
   if (t.matches('[data-sf]')) { syncFromDom(); changed(); }
@@ -647,7 +649,7 @@ detailEl.addEventListener('keydown', (e) => {
   if (!h || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
   e.preventDefault();
   e.stopPropagation();
-  const key = h.closest('.src-card').dataset.srckey;
+  const key = (h.closest('.src-card') as HTMLElement).dataset.srckey as string;
   if (step(key, e.key === 'ArrowUp' ? -1 : 1)) focusHandle(key);
 });
 

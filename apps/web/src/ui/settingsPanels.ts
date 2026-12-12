@@ -1,5 +1,5 @@
 /* Panneaux des Réglages qui ne dépendent que des préférences (HTML pur) : Lecture, Langues, Cet appareil, et la carte des
- * scènes sensibles. La page (ui/settings.js) les assemble et traite leurs événements. */
+ * scènes sensibles. La page (ui/settings.ts) les assemble et traite leurs événements. */
 import { isKidProfile, isServerMode } from '../data/auth';
 import { updateSupported } from '../data/appUpdate';
 import { getLangPrefs, LANG_CHOICES, LANG_MAIN, LANG_NONE, LANG_VO } from '../data/langPrefs';

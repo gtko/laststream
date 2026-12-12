@@ -4,7 +4,7 @@
 // - Bas ne remonte jamais (pas de saut dans la barre du haut ni dans un menu de côté), Haut ne descend jamais ;
 // - Bas finit par atteindre le bas de la page (jamais bloqué tant qu'il reste un élément plus bas) ;
 // - l'élément choisi est visible, dans l'écran, hors de la barre fixe, et n'est pas une commande « souris » (REMOTE_SKIP) ;
-// - gauche / droite restent sur la ligne ;
+// - gauche / droite restent sur la ligne ; haut / bas gardent la colonne (jamais de dérive de côté) ;
 // - l'anneau de l'élément choisi est entier (page-checks.mjs, focusRingIssues).
 // Sortie : liste des écarts par écran, code 1 s'il y en a.
 import { chromium } from 'playwright';
@@ -47,34 +47,58 @@ function probe() {
   const barH = bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().bottom : 0;
   const label = (a.getAttribute('aria-label') || a.textContent || a.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 40);
   const sec = a.closest('section, [data-nav], aside, nav, header');
-  // Rangée qui défile de côté : en y entrant, le focus doit être sur sa première affiche entièrement à l'écran (façon Netflix).
+  // Rangée qui défile de côté (identité stable même si la page ajoute des éléments plus haut).
   let row = null;
   for (let p = a.parentElement; p && p !== document.body; p = p.parentElement) {
     const ox = getComputedStyle(p).overflowX;
     if ((ox === 'auto' || ox === 'scroll') && p.scrollWidth > p.clientWidth + 1) { row = p; break; }
   }
-  let rowId = null;
-  let entryOk = true;
-  if (row) {
-    rowId = (window.__tvRows ??= new WeakMap()).get(row) ?? (window.__tvRows.set(row, (window.__tvRowN = (window.__tvRowN || 0) + 1)), window.__tvRowN); // identité stable même si la page ajoute des éléments plus haut
-    const rr = row.getBoundingClientRect();
-    const sel = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    const items = [...row.querySelectorAll(sel)].filter((el) => { const b = el.getBoundingClientRect(); return b.width && b.height && !(skip && el.matches(skip)) && b.left >= rr.left - 2 && b.right <= rr.right + 2; });
-    const first = items.sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left)[0];
-    // Frise des sorties de la semaine : on y entre volontairement sur aujourd'hui (ui/homeEditorial.ts).
-    entryOk = row.matches('.wk-track') || !first || first === a || a.contains(first) || a.matches('[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], .is-current');
-  }
+  const rowId = row ? (window.__tvRows ??= new WeakMap()).get(row) ?? (window.__tvRows.set(row, (window.__tvRowN = (window.__tvRowN || 0) + 1)), window.__tvRowN) : null;
   return {
     none: false,
     id: a.tagName.toLowerCase() + (a.className && typeof a.className === 'string' ? '.' + a.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + ' « ' + label + ' »',
     where: sec ? (sec.id || sec.className || sec.tagName).toString().slice(0, 40) : '-',
-    x: Math.round(r.left), y: Math.round(r.top + top), w: Math.round(r.width), h: Math.round(r.height),
+    x: Math.round(r.left), y: Math.round(r.top + top), w: Math.round(r.width), h: Math.round(r.height), cx: Math.round(r.left + r.width / 2),
     vy: Math.round(r.top), vbottom: Math.round(r.bottom), vright: Math.round(r.right),
-    pinned, barH: Math.round(barH), row: rowId, entryOk,
+    pinned, barH: Math.round(barH), row: rowId,
     hidden: r.width === 0 || r.height === 0 || getComputedStyle(a).visibility === 'hidden',
     skipped: !!(skip && a.matches(skip)),
     scrollY: Math.round(top), max: document.documentElement.scrollHeight - innerHeight,
   };
+}
+
+/**
+ * Juste après Haut / Bas (avant tout défilement) : l'élément choisi est-il, sur sa ligne, le plus proche de la colonne
+ * d'où l'on vient ? Sinon le focus a dérivé de côté. Exceptions : choix en cours (saison, filtre), frise de la semaine.
+ */
+function driftOf(prevCx) {
+  const a = document.activeElement;
+  const skip = window.__tvSkip;
+  if (prevCx == null || !(a instanceof HTMLElement) || a === document.body) return null;
+  const fixed = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.position === 'fixed' || (cs.position === 'sticky' && (cs.top !== 'auto' || cs.bottom !== 'auto'))) return true; } return false; };
+  if (fixed(a) || a.matches('[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], .is-current') || a.closest('.wk-track')) return null;
+  let row = null;
+  for (let p = a.parentElement; p && p !== document.body; p = p.parentElement) { const ox = getComputedStyle(p).overflowX; if ((ox === 'auto' || ox === 'scroll') && p.scrollWidth > p.clientWidth + 1) { row = p; break; } }
+  const r = a.getBoundingClientRect();
+  const cy = r.top + r.height / 2;
+  // Éléments entièrement visibles (dans la rangée qui défile, sinon dans l'écran) : une affiche coupée ne compte pas.
+  const view = row ? row.getBoundingClientRect() : { left: 0, right: innerWidth };
+  const sel = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+  let best = Infinity;
+  let near = '';
+  for (const el of (row ?? document).querySelectorAll(sel)) {
+    if (skip && el.matches(skip)) continue;
+    if (el.closest('[hidden], [inert], dialog:not([open])')) continue;
+    // Chrome garde une boîte au contenu d'un <details> fermé : seul son summary compte.
+    const shut = el.closest('details:not([open])');
+    if (shut && el.parentElement !== shut) continue;
+    const b = el.getBoundingClientRect();
+    if (!b.width || !b.height || b.top > cy || b.bottom < cy || b.left < view.left - 2 || b.right > view.right + 2 || fixed(el)) continue;
+    const d = Math.abs(b.left + b.width / 2 - prevCx);
+    if (d < best) { best = d; near = (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40); }
+  }
+  const dx = Math.abs(r.left + r.width / 2 - prevCx);
+  return dx > best + 24 ? `dérive de côté de ${Math.round(dx - best)} px (« ${near} », sur la même ligne, est plus près de la colonne)` : null;
 }
 
 /** Éléments atteignables encore plus bas que `y` (page) : sert à dire « bloqué ». */
@@ -111,6 +135,8 @@ async function walk(page, key, rule) {
   let still = 0;
   for (let i = 0; i < MAX_STEPS; i++) {
     await page.keyboard.press(key);
+    const vertical = key === 'ArrowDown' || key === 'ArrowUp';
+    const drift = vertical && !prev.none && !prev.pinned ? await page.evaluate(driftOf, prev.cx) : null;
     await page.waitForTimeout(SETTLE_MS);
     const cur = await page.evaluate(probe);
     // Anneau de l'élément choisi entier (jamais rogné par une rangée ou un panneau), une fois le glissement fini.
@@ -119,6 +145,7 @@ async function walk(page, key, rule) {
     // Focus inchangé : plus rien à choisir dans ce sens, la page défile pour lire (le focus peut sortir de l'écran, voulu).
     const reading = !cur.none && same(cur, prev);
     if (!reading) for (const msg of rule(prev, cur)) issues.push(`${key} n°${i + 1} : ${msg}`);
+    if (!reading && drift && !cur.none && cur.y !== prev.y) issues.push(`${key} n°${i + 1} : ${prev.id} → ${cur.id} : ${drift}`);
     const moved = !same(cur, prev) || cur.scrollY !== prev.scrollY;
     still = moved ? 0 : still + 1;
     prev = cur;
@@ -142,7 +169,6 @@ const downRule = (prev, cur) => {
   if (!prev.none && !cur.none && !same(cur, prev)) {
     if (cur.pinned && !prev.pinned) out.push(`Bas saute dans un élément fixe (barre, menu de côté) : ${prev.id} → ${cur.id}`);
     else if (!cur.pinned && !prev.pinned && cur.y + cur.h < prev.y + 4) out.push(`Bas remonte : ${prev.id} (${prev.y}) → ${cur.id} (${cur.y})`);
-    if (cur.row !== null && cur.row !== prev.row && !cur.entryOk) out.push(`Bas entre dans une rangée ailleurs qu'à sa première affiche : ${prev.id} → ${cur.id}`);
   }
   return out;
 };

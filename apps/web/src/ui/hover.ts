@@ -1,5 +1,6 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { followBtn } from './follows';
+import { tmdbVoteFallback } from '../data/ratingSummary';
 import { recoSignal } from '../data/recoApi';
 import { certLabel, getDetail } from './catalog';
 import { REDUCE, STILL, ambientOn } from './constants';
@@ -183,7 +184,7 @@ export function openHover(tile: HTMLElement) {
     if (d.logo && title) title.innerHTML = '<img class="hc-logo logo-img" src="' + esc(d.logo) + '" alt="' + esc(it.name) + '" data-logo="' + esc(it.name) + '">'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
     if (d.cinemaSince) { const pl = card.querySelector('.hc-play'); if (pl) pl.remove(); }
     const rates = card.querySelector<HTMLElement>('.hc-rates');
-    const fb = it.vote ? Number(it.vote.replace(',', '.')) * 10 : 0;
+    const fb = tmdbVoteFallback(d.vote, d.votes); // même repli que la fiche
     if (rates) { rates.innerHTML = summaryChip(d.ratings, fb); if (!rates.innerHTML) rates.hidden = true; } // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
     const meta = card.querySelector('.hc-meta');
     if (meta) meta.innerHTML = hoverMeta(it, d); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()

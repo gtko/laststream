@@ -25,8 +25,7 @@ export interface SceneLaunch {
   open?: boolean;
 }
 
-/** Arrêt provisoire passé au lecteur pendant la recherche dans la copie (moment encore inconnu) : jamais atteint. */
-export const SCENE_SEARCH_STOP = 24 * 3600;
+export { SCENE_SEARCH_STOP } from './durationCheck';
 
 /** Scène culte dans les options de lancement, ou null (lecture ordinaire). */
 export function sceneLaunchOf(opts: Record<string, unknown> | undefined | null): SceneLaunch | null {

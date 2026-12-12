@@ -5,6 +5,7 @@
  * Ordinateur avec le menu en rail (startDeskPeek, chargé par main.ts) : survol d'une affiche, par la carte de survol de
  * ui/hover.ts qui passe la main ; rien ne défile, l'aperçu prend la place au-dessus de la rangée, avec ses boutons. */
 import { getDetail } from './catalog';
+import { tmdbVoteFallback } from '../data/ratingSummary';
 import { REDUCE, STILL, ambientOn } from './constants';
 import { hoverMeta, hoverTileOf, setPeekHook } from './hover';
 import { ICON } from './icons';
@@ -245,7 +246,7 @@ export function fillDetail(el: HTMLElement, it: Json, d: Json | null, token: num
     if (bg) bg.innerHTML = bgImages(d.backdrop); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
   }
   const rates = el.querySelector<HTMLElement>('.tp-rates');
-  const fb = it.vote ? Number(String(it.vote).replace(',', '.')) * 10 : 0;
+  const fb = tmdbVoteFallback(d.vote, d.votes); // même repli que la fiche
   if (rates) { rates.innerHTML = summaryChip(d.ratings, fb); rates.hidden = !rates.innerHTML; } // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
   const meta = el.querySelector('.tp-meta');
   if (meta) meta.innerHTML = hoverMeta(it, d); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()

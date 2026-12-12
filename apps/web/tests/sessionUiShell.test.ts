@@ -43,7 +43,7 @@ vi.mock('../src/player/sessionNative', () => ({ onNativeSource: vi.fn(), onNativ
 vi.mock('../src/ui/dom', () => ({ toast: vi.fn() }));
 vi.mock('../src/player/shell', async (orig) => ({ ...(await orig<Record<string, unknown>>()), connectShell: () => Promise.resolve(transport), setShellFullscreen, startShellDrag: vi.fn() }));
 
-const { ensureUI, minimizePlayer } = await import('../src/player/sessionUi');
+const { ensureUI, leavePlayer, minimizePlayer } = await import('../src/player/sessionUi');
 const { S, miniState } = await import('../src/player/sessionState');
 import type { PlayerSession } from '../src/player/sessionTypes';
 
@@ -97,5 +97,22 @@ describe('miniature', () => {
     expect(minimize).toHaveBeenCalled();
     expect(document.activeElement).toBe(opener);
     await vi.waitFor(() => expect(miniState.mini).toBe(false));
+  });
+
+  it('mode TV : jamais de vignette flottante, Retour ferme le lecteur', async () => {
+    const { closePlayer } = await import('../src/player/sessionClose');
+    const state = vi.fn(() => ({ paused: false, ended: false }));
+    S.P = { engine: { kind: 'html', state }, view: {} } as unknown as PlayerSession;
+    S.shellFullscreen = false;
+    localStorage.setItem('laststream.ui.tv', '1');
+    try {
+      expect(minimizePlayer()).toBe(false);
+      vi.mocked(closePlayer).mockClear();
+      leavePlayer();
+      expect(closePlayer).toHaveBeenCalled();
+      expect(miniState.mini).toBe(false);
+    } finally {
+      localStorage.removeItem('laststream.ui.tv');
+    }
   });
 });

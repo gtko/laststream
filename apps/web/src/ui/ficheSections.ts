@@ -4,12 +4,12 @@ import { countdownText, isPlaceholderTitle, isSoonPlayable, playableBadge, soonB
 import { userStore } from '../data/userStore';
 import { refreshWatchedUI } from './watched';
 import { api, tmdb, vibe } from '../data/lt';
-import { register, toItem } from './catalog';
+import { ratingsOf, register, seedRatings, toItem } from './catalog';
 import { episodeImage, focusEpisode, hasResume, inProgressRef, scrollToCard } from './epFocus';
 import { detailEl } from './dom';
 import { markNext, nextToWatch } from './fiche';
 import { ratingRows } from './ratings';
-import { summarize } from '../data/ratingSummary';
+import { summarize, tmdbVoteFallback as voteFallback } from '../data/ratingSummary';
 import { ICON } from './icons';
 import { setFicheSeason } from './ficheEnds';
 import { airedSeasonTargets, episodeDownloadHTML, hydrateDownloads, setSeasonDownload } from './downloadBtn.js';
@@ -32,28 +32,18 @@ export type SeasonEp = { episode_number: number; name?: string; air_date?: strin
 const root = detailEl as HTMLElement;
 
 // ---------- Fiche : sections chargées après coup ----------
-/** Notes de la fiche serveur (même forme que la route MDBList), ou null si elle n'en donne pas. */
-const serverRatingsOf = (m: Fiche) => {
-  const r = m.serverMeta && m.serverMeta.ratings && m.serverMeta.ratings.ratings;
-  return r && typeof r === 'object' ? r : null;
-};
-
-/** Votes TMDB en dessous desquels la note du catalogue ne sert pas de repli (« 10,0 Excellent » sur un seul vote). */
-const MIN_TMDB_VOTES = 20;
-
-/** Note TMDB du catalogue (sur 100) en repli, seulement si assez de personnes ont voté. */
-export const tmdbVoteFallback = (m: Fiche) => (m.vote && (m.votes || 0) >= MIN_TMDB_VOTES ? m.vote * 10 : 0);
+/**
+ * Note TMDB du catalogue (sur 100) en repli, seulement si assez de personnes ont voté (règle commune à toute l'app).
+ */
+export const tmdbVoteFallback = (m: Fiche) => voteFallback(m.vote, m.votes);
 
 export async function fillRatings(m: Fiche, token: number) {
   const slot = root.querySelector<HTMLElement>('#f-rates');
   if (!slot) return;
-  let r = serverRatingsOf(m);
-  if (r === null) {
-    r = {};
-    try {
-      r = (await api('mdblist/' + m.type + '/' + (m.imdbId || m.id))).ratings || {};
-    } catch (_) { /* notes indisponibles */ }
-  }
+  // Même cache que le bandeau d'accueil, la carte survolée et l'aperçu TV : la note affichée est partout la même.
+  const server = m.serverMeta && m.serverMeta.ratings;
+  if (server && server.ratings) seedRatings(m.key, server.ratings, m.serverMeta!.ratingsDueAt);
+  const r: Fiche = await ratingsOf({ key: m.key, type: m.type, id: m.id }, m.imdbId || undefined).catch(() => ({}));
   if (token !== state.token) return;
   const fallback = tmdbVoteFallback(m);
   const summary = summarize(r, fallback);

@@ -38,11 +38,14 @@ describe('choix de la cible', () => {
     expect(pickNext(from, line, 'down')).toBe(1);
   });
 
-  it('entrée dans une rangée : la première affiche entièrement à l’écran, à gauche, d’où que l’on vienne', () => {
+  it('entrée dans une rangée : l’affiche entière la plus proche de la colonne d’où l’on vient, jamais de dérive', () => {
     const items = [box(-200, 0), box(260, 0), box(40, 0), box(1400, 0)];
-    expect(pickEntry(items, { left: 0, right: 1280 })).toBe(2);
-    expect(pickEntry([box(1400, 0), box(1600, 0)], { left: 0, right: 1280 })).toBe(0); // rien d'entier à l'écran : la plus à gauche
-    expect(pickEntry([], { left: 0, right: 1280 })).toBe(-1);
+    expect(pickEntry(items, { left: 0, right: 1280 }, 90)).toBe(2); // juste dessous
+    expect(pickEntry(items, { left: 0, right: 1280 }, 300)).toBe(1);
+    expect(pickEntry(items, { left: 0, right: 1280 }, 1300)).toBe(1); // l'affiche coupée à droite ne compte qu'en dernier
+    expect(pickEntry([box(0, 0), box(200, 0)], { left: 0, right: 1280 }, 150)).toBe(0); // à égalité : la plus à gauche
+    expect(pickEntry([box(1400, 0), box(1600, 0)], { left: 0, right: 1280 }, 0)).toBe(0); // rien d'entier : la plus proche
+    expect(pickEntry([], { left: 0, right: 1280 }, 0)).toBe(-1);
   });
 });
 
@@ -350,20 +353,21 @@ function row(y: number, xs: number[], cls: string[] = []): { el: HTMLElement; it
 }
 
 describe('rangées et pages', () => {
-  it('haut / bas : entrée dans une rangée par sa première affiche, puis retour sur l’affiche choisie la dernière fois', () => {
+  it('haut / bas : on garde la colonne d’une rangée à l’autre, même après être déjà passé dans la rangée', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     const a = row(100, [0, 200, 400]);
     const b = row(300, [0, 200, 400]);
     a.items[2]!.focus();
     rememberInRow(a.items[2]!); // en vrai : le focusin de tvNav
     expect(spatialMove('down')).toBe(true);
-    expect(document.activeElement).toBe(b.items[0]); // pas celle sous l'affiche d'où l'on vient
-    spatialMove('right');
+    expect(document.activeElement).toBe(b.items[2]); // juste dessous
+    spatialMove('left');
     expect(document.activeElement).toBe(b.items[1]);
     spatialMove('up');
-    expect(document.activeElement).toBe(a.items[2]);
+    expect(document.activeElement).toBe(a.items[1]); // pas l'affiche choisie la dernière fois (à droite)
+    spatialMove('left');
     spatialMove('down');
-    expect(document.activeElement).toBe(b.items[1]);
+    expect(document.activeElement).toBe(b.items[0]);
   });
 
   it('entrée dans une bande de pastilles : la pastille choisie (saison affichée)', () => {
