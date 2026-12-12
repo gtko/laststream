@@ -39,7 +39,23 @@ export type SocialEvent =
   /** Soirée planifiée (LAST-198) : invitation, modification, réponse, rappel ou ouverture du salon. Destinataires : participants qui n'ont pas dit non. */
   | { t: 'evening'; event: EveningEvent }
   // Activité : destinataires fixés par activityLiveAudience (social-v2-activity.ts).
-  | { t: 'activity'; item: ActivityItem };
+  | { t: 'activity'; item: ActivityItem }
+  /** Reprise de lecture du profil lui-même, écrite sur un de ses appareils : ses autres appareils la reprennent aussitôt. */
+  | { t: 'progress'; item: OwnProgressView }
+  /** Titre retiré de « Reprendre la lecture » sur un appareil du profil : il disparaît aussi des autres. */
+  | { t: 'continue_hidden'; type: 'movie' | 'series'; tmdbId: number };
+
+/** Progression envoyée aux appareils du même profil (même forme que la réponse de PUT /profiles/:id/progress). */
+export interface OwnProgressView {
+  type: 'movie' | 'series';
+  tmdbId: number;
+  season: number | null;
+  episode: number | null;
+  positionSec: number;
+  durationSec: number;
+  updatedAt: string;
+  finished: boolean;
+}
 
 /** Gestionnaire fourni par l'hôte. Appelé de façon synchrone ; ne doit ni attendre ni lever d'exception vers la requête. */
 export type SocialEventHandler = (profilePids: readonly string[], event: SocialEvent) => void;

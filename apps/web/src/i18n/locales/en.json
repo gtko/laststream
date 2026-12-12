@@ -6679,5 +6679,7 @@
  "{n} source\u0005{n} sources": {
   "one": "{n} source",
   "other": "{n} sources"
- }
+ },
+ "Mis en pause à {heure} sur un autre appareil": "Paused at {heure} on another device",
+ "Reprendre là": "Resume there"
 }

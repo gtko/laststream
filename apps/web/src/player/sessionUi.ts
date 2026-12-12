@@ -27,6 +27,7 @@ import { S, AUTOPIP_KEY, getCaps, miniState, storeGet, storeSet } from './sessio
 import { addonThumb, cancelAddonThumb, rangeThumb, thumbsAllowedNow, thumbSourceOf } from './sessionThumbs';
 import * as playerState from './playerState';
 import { nudgeTick, onEnded, refreshUI, saveProgress, syncTicks, ticksAsleep } from './sessionTick';
+import { savePausedPosition, schedulePausedSave, watchRemoteResume } from './remoteResume';
 import { ensureExternalSubs, onReady, onTracks } from './sessionTracks';
 import { reopenTracksEvent } from './sessionReopen';
 import { partyBridge } from '../party/bridge';
@@ -124,6 +125,7 @@ export function ensureUI() {
     if (S.P) syncTicks(); // caché : boucles arrêtées (moteur web) ; de retour : elles repartent
   });
   window.addEventListener('pagehide', () => { if (S.P) saveProgress(true); });
+  watchRemoteResume(); // reprise écrite sur un autre appareil pendant que ce lecteur est en pause
   // Retour du navigateur pendant la lecture : même règle que la flèche (lecture en cours réduite, sinon fermée) ; la page derrière a déjà navigué.
   window.addEventListener('popstate', () => { if (isPlayerFull()) leavePlayer(); });
 }
@@ -275,9 +277,10 @@ export function bindEngine(e: PlayerEngine): void {
     // Lecteur natif : la pause se fait dans son panneau, sans passer par la session ; la position est enregistrée à cet instant.
     const st = e.state();
     const paused = !!st.paused;
-    if (e.kind === 'native' && paused && wasPaused === false) saveProgress(true);
+    // Pause, quel qu'en soit l'auteur (bouton, panneau natif, touche média, système) : la position part aussitôt aux autres appareils.
+    if (paused && wasPaused === false) savePausedPosition();
     if (paused !== wasPaused) syncTicks(); // play / pause : les boucles repartent ou s'arrêtent
-    else if (paused) nudgeTick(); // saut en pause : le sous-titre suit
+    else if (paused) { nudgeTick(); schedulePausedSave(); } // saut en pause : le sous-titre suit, la nouvelle position est envoyée
     else if (ticksAsleep()) saveProgress(false, st); // onglet caché pendant la lecture : la progression passe par les événements du moteur
     wasPaused = paused;
     whoOnState(e); // « Qui est à l'écran ? » : analyse après une seconde de pause

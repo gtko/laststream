@@ -8,6 +8,7 @@ import { watchedTitleFromWire, type WatchedTitle } from './watchedHistory';
 import type { FollowEntry, LibraryEntry, Profile, ProgressEntry, RatingEntry, UserStore, WatchedRef } from './userStore';
 import { LocalUserStore, progressKey, watchedKey } from './userStore';
 import { emitDataEvent, type DataKind } from './events';
+import type { OwnProgress } from './ownSync';
 
 /* Adaptateur de l'API utilisateur de lastAddon : lectures synchrones depuis un cache hydraté à la connexion,
  * écritures optimistes envoyées en arrière-plan. Le stockage local reste le repli hors ligne (voir auth). */
@@ -53,6 +54,17 @@ export function libraryFromDto(items: LibraryItemDto[]): LibraryEntry[] {
 
 export function profileFromDto(p: ProfileDto): Profile {
   return { id: p.id, name: p.name, avatarColor: p.avatarColor, avatar: p.avatar ?? null, isKid: p.isKid, kidMaxAge: p.kidMaxAge, hasPin: p.hasPin, allowedCatalogs: p.allowedCatalogs, isAdminProfile: p.isAdminProfile === true, isMainProfile: p.isMainProfile, ...(p.createdAt ? { createdAt: p.createdAt } : {}) };
+}
+
+/**
+ * Place d'une progression dans « Reprendre la lecture » : en cours entre 2 % et 95 % ; un épisode terminé reste (la carte
+ * propose le suivant) ; un film terminé ou à peine commencé n'y est pas. `finished` : fin constatée par le serveur.
+ */
+export function shownInContinue(full: ProgressEntry, finished = false): ProgressEntry | null {
+  const ratio = full.duration > 0 ? full.position / full.duration : 0;
+  const done = finished || ratio > 0.95;
+  if (!done) return ratio >= 0.02 ? full : null;
+  return full.type === 'tv' ? { ...full, finished: true } : null;
 }
 
 export class ServerUserStore implements UserStore {
@@ -515,7 +527,7 @@ export class ServerUserStore implements UserStore {
       if (entry.type === 'movie') this.applyHistoryCount(entry.key, 1, true);
       void this.reconcileWatched(entry.key);
     }
-    const shown: ProgressEntry | null = ratio >= 0.02 && ratio <= 0.95 ? full : ratio > 0.95 && entry.type === 'tv' ? { ...full, finished: true } : null;
+    const shown = shownInContinue(full);
     if (shown) this.cont.unshift(shown);
     const seq = ++this.seq;
     this.latestSeq.set(entry.key, seq);
@@ -525,12 +537,54 @@ export class ServerUserStore implements UserStore {
       type: kindOf(entry.type), tmdbId: entry.id, season: entry.season, episode: entry.episode,
       positionSec: Math.floor(entry.position), durationSec: Math.floor(entry.duration),
     };
+    this.sentPos.set(progressKey(entry.key, entry.season, entry.episode), body.positionSec);
     this.send(putProgress(profileId, body).catch(() => {
       // Refusée ou réseau coupé : gardée à l'écran et renvoyée à la prochaine relecture, si c'est encore la dernière écriture du titre.
       if (this.latestSeq.get(entry.key) === seq) this.unsynced.set(entry.key, { profileId, body, shown });
     }));
     this.changed('progress', entry.key);
   }
+  /** Dernière position envoyée par cet appareil, par épisode : l'écho de sa propre écriture (trame du serveur) est ignoré. */
+  private sentPos = new Map<string, number>();
+
+  /**
+   * Progression écrite sur un autre appareil du profil (trame temps réel, voir ownSync) : appliquée tout de suite au cache et
+   * le titre remonte en tête de « Reprendre la lecture ». Ignorée si c'est l'écho d'une écriture d'ici ou si une écriture d'ici
+   * attend encore le serveur. Titre inconnu de cet appareil (ni nom ni affiche) : le compte est relu. Vrai si le cache a changé.
+   */
+  applyRemoteProgress(item: OwnProgress): boolean {
+    const type = typeOf(item.type);
+    const key = `${type}:${item.tmdbId}`;
+    const season = item.season ?? undefined;
+    const episode = item.episode ?? undefined;
+    const pk = progressKey(key, season, episode);
+    if (this.sentPos.get(pk) === item.positionSec || this.unsynced.has(key)) return false;
+    const known = this.cont.find((c) => c.key === key) ?? this.progress.get(pk);
+    if (!known?.title) {
+      void this.refresh().catch(() => undefined);
+      return false;
+    }
+    const full: ProgressEntry = {
+      key, type, id: item.tmdbId, title: known.title, poster: known.poster, backdrop: known.backdrop, season, episode,
+      position: item.positionSec, duration: item.durationSec, updatedAt: Date.parse(item.updatedAt) || Date.now(),
+    };
+    this.progress.set(pk, full);
+    this.cont = this.cont.filter((c) => c.key !== key);
+    const shown = shownInContinue(full, item.finished);
+    if (shown) this.cont.unshift(shown);
+    this.changed('progress', key);
+    return true;
+  }
+
+  /** Titre retiré de « Reprendre la lecture » sur un autre appareil du profil : retiré ici aussi. Vrai s'il était affiché. */
+  hideRemoteContinue(key: string): boolean {
+    if (!this.cont.some((c) => c.key === key)) return false;
+    this.cont = this.cont.filter((c) => c.key !== key);
+    this.unsynced.delete(key);
+    this.changed('continue', key);
+    return true;
+  }
+
   continueWatching(limit = Infinity): ProgressEntry[] {
     return this.cont.slice(0, limit);
   }
