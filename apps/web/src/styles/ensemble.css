@@ -66,9 +66,16 @@
 .ensh .is-evening .hsn-av.ss-av { box-shadow: 0 0 0 3px var(--text-hi); }
 .ensh-going { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; color: var(--dim); }
 .ensh-create { width: min(320px, 78vw); }
+.ensh-act { flex-basis: 168px; width: 168px; }
+.ensh-pav.ss-av { width: 24px; height: 24px; border-radius: 50%; font-size: 10px; }
+.ensh-badge.is-finished, .ensh-badge.is-rated { background: var(--text-hi); color: var(--bg); }
+:root[data-device="tv"] .ensh-act { flex-basis: 190px; width: 190px; }
 .ens-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 32px; }
 /* Mobile : sur Ensemble, les salons restent dans la rangée (l'accueil les montre ailleurs). */
 @media (max-width: 767px) { .ensh .hsn-card.is-room { display: flex; } }
 :root[data-device="tv"] .ensh-friend { width: 156px; }
 :root[data-device="tv"] .ensh-av.ss-av { width: 72px; height: 72px; font-size: 28px; }
 :root[data-device="tv"] .ens-hero .ens-sub { font-size: 20px; }
+/* TV : le bouton focalisé grandit (×1,08) et porte un anneau ; l'écart évite qu'il touche ses voisins. */
+:root[data-device="tv"] .ens-acts { gap: 24px; }
+:root[data-device="tv"] .ens-tabs { gap: 16px; }
