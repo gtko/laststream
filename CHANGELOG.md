@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.246 – 2026-12-12
+
+- Migration ui/ lots 65-67 : connexion, foyer et import en TypeScript (#351) — @gtko
+
 ## v1.0.245 – 2026-12-12
 
 - Scènes cultes : retrouver la scène dans la copie disponible, aperçu au survol, plus de film lancé d'office (#339) — @gtko
