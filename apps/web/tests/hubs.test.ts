@@ -100,7 +100,7 @@ describe('page', () => {
   });
 
   it('le logo ramène à l’accueil depuis une page, même après plusieurs navigations', async () => {
-    await import('../src/ui/events.js');
+    await import('../src/ui/events');
     const { showHub } = await import('../src/ui/hubs');
     document.getElementById('detail')!.hidden = false;
     await showHub('series');

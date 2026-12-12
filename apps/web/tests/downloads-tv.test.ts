@@ -146,7 +146,7 @@ describe('#/downloads en vue TV', () => {
 
   it('ArrowDown passe d’une rangée à l’autre, ArrowUp revient', async () => {
     await open();
-    const { onNavKey } = await import('../src/ui/events.js');
+    const { onNavKey } = await import('../src/ui/events');
     const key = (k: string) => onNavKey(new KeyboardEvent('keydown', { key: k }));
     const act = (id: string) => detail().querySelector('[data-dl-row="' + id + '"] [data-dl-act]');
     expect(key('ArrowDown')).toBe(true);
@@ -159,7 +159,7 @@ describe('#/downloads en vue TV', () => {
 
   it('OK sur une rangée en cours met en pause, sur une rangée terminée la cible est la lecture hors ligne', async () => {
     await open();
-    const { onNavKey } = await import('../src/ui/events.js');
+    const { onNavKey } = await import('../src/ui/events');
     (document.activeElement as HTMLElement).click(); // OK sur la première action : pause
     await flush();
     expect(h.mgr.pause).toHaveBeenCalledWith('movie:1');

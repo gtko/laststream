@@ -4442,7 +4442,7 @@
  ],
  "Copie impossible": [
   "src/player/externalScreen.ts",
-  "src/ui/events.js",
+  "src/ui/events.ts",
   "src/ui/settings-sources.js"
  ],
  "Copie impossible : ouvre le lien et copie-le": [
@@ -7603,7 +7603,7 @@
   "src/player/sessionTracks.ts"
  ],
  "Impossible de charger cet écran, vérifiez la connexion.": [
-  "src/ui/events.js",
+  "src/ui/events.ts",
   "src/ui/partylaunch.ts",
   "src/ui/topnav.ts"
  ],
@@ -9588,7 +9588,7 @@
   "src/ui/admin/account-drawer.ts",
   "src/ui/admin/invite-create.ts",
   "src/ui/ctxmenu.js",
-  "src/ui/events.js",
+  "src/ui/events.ts",
   "src/ui/invites.js",
   "src/ui/shareDialog.js"
  ],
@@ -9787,7 +9787,7 @@
   "src/player/episodes.ts"
  ],
  "Lire la suite": [
-  "src/ui/events.js",
+  "src/ui/events.ts",
   "src/ui/person.ts",
   "src/ui/why.ts"
  ],
@@ -10351,7 +10351,7 @@
  ],
  "Me rappeler": [
   "src/ui/calendarPage.ts",
-  "src/ui/events.js",
+  "src/ui/events.ts",
   "src/ui/fiche.ts",
   "src/ui/tiles.ts"
  ],
@@ -11487,7 +11487,7 @@
   "src/ui/vfWatch.ts"
  ],
  "On te rappellera la sortie": [
-  "src/ui/events.js"
+  "src/ui/events.ts"
  ],
  "Onyx": [
   "src/data/avatars.ts"
@@ -12193,10 +12193,10 @@
   "src/ui/eveningCard.ts"
  ],
  "Photo": [
-  "src/ui/events.js"
+  "src/ui/events.ts"
  ],
  "Photo agrandie": [
-  "src/ui/events.js"
+  "src/ui/events.ts"
  ],
  "Photos": [
   "src/ui/person.ts"
@@ -12278,7 +12278,7 @@
   "src/ui/tv.js"
  ],
  "Playlist retirée.": [
-  "src/ui/events.js",
+  "src/ui/events.ts",
   "src/ui/settingsTv.ts"
  ],
  "Playlists actualisées.": [
@@ -13163,7 +13163,7 @@
  ],
  "Rappel activé": [
   "src/ui/calendarPage.ts",
-  "src/ui/events.js",
+  "src/ui/events.ts",
   "src/ui/fiche.ts",
   "src/ui/tiles.ts"
  ],
@@ -13172,7 +13172,7 @@
   "src/ui/tiles.ts"
  ],
  "Rappel retiré": [
-  "src/ui/events.js"
+  "src/ui/events.ts"
  ],
  "Rappel sans spoiler, jusqu’à {ep} exclu.": [
   "src/ui/previously.ts"
@@ -14285,7 +14285,7 @@
   "src/player/sessionActions.ts"
  ],
  "Réduire": [
-  "src/ui/events.js",
+  "src/ui/events.ts",
   "src/ui/socialConvThread.js"
  ],
  "Réduire en miniature en quittant": [
@@ -18075,7 +18075,7 @@
  "Vidéo": [
   "src/player/clipView.ts",
   "src/player/sessionActions.ts",
-  "src/ui/events.js",
+  "src/ui/events.ts",
   "src/ui/guestplayer.ts",
   "src/ui/tvControls.ts"
  ],
