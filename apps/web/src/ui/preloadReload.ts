@@ -115,7 +115,7 @@ function retryStylesheet(win: Window, href: string, attempt = 0) {
 }
 
 /** Relance les feuilles restées en échec (aucun essai en cours). */
-export function resumePendingSheets(win: Window) {
+function resumePendingSheets(win: Window) {
   if (win.navigator && win.navigator.onLine === false) return;
   for (const entry of pendingOf(win).values()) {
     if (!entry.busy) retryStylesheet(win, entry.href, 0);
