@@ -5,7 +5,7 @@ import { resolveDeviceLink, type DownloadTarget, type SourceChoice } from '../do
 import type { DownloadErrorCode, ResolvedFile } from '../downloads/types';
 import { errorMessage } from '../downloads/viewModel';
 import { type BrowserTab, browserDownload, CorsBlockedError, folderPickerSupported, folderWritable, getSaveFolder, openBrowserTab, safeFileName, writeToFolder } from '../downloads/webSave';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { t as tr } from '../i18n';
 
 /** Dernier segment du chemin du lien, s'il ressemble à un nom de fichier (extension courte). */

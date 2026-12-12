@@ -40,7 +40,7 @@ vi.mock('../src/player/sessionOpen', () => ({ ensureEpisodes: vi.fn() }));
 vi.mock('../src/player/sessionFailover', () => ({ failover: vi.fn(), retryOnAv: vi.fn(), retryOnLibvlc: vi.fn() }));
 vi.mock('../src/player/externalScreen', () => ({ externalAfterError: vi.fn() }));
 vi.mock('../src/player/sessionNative', () => ({ onNativeSource: vi.fn(), onNativeTrack: vi.fn(), syncNative: vi.fn() }));
-vi.mock('../src/ui/dom.js', () => ({ toast: vi.fn() }));
+vi.mock('../src/ui/dom', () => ({ toast: vi.fn() }));
 vi.mock('../src/player/shell', async (orig) => ({ ...(await orig<Record<string, unknown>>()), connectShell: () => Promise.resolve(transport), setShellFullscreen, startShellDrag: vi.fn() }));
 
 const { ensureUI, minimizePlayer } = await import('../src/player/sessionUi');

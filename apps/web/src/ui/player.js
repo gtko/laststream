@@ -1,7 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { DEMO_BLOCKED_MSG, isDemo } from '../data/demo';
 import { tvHlsUrl } from '../data/lt';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { getBoxReach } from '../data/tvBox';
 import { LI } from '../player/icons';
 import { stopPreview } from './preview';

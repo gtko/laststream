@@ -5,7 +5,7 @@ import { getChannels } from '../../data/channels';
 import { addSeenVideos, isVideoSeen, parseWatchHistory, pickWatched, SEEN_EVENT, setVideoSeen } from '../../data/videoSeen';
 import { RESUME_EVENT, videoResumeList } from '../../data/videoResume';
 import { t as tr } from '../../i18n';
-import { toast, toastError } from '../dom.js';
+import { toast, toastError } from '../dom';
 import { ICON } from '../icons';
 import { esc } from '../util';
 

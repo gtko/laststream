@@ -2,7 +2,7 @@
 import * as api from '../../data/adminApi';
 import { fmtAgo, fmtInt } from '../../data/adminModel';
 import { confirmDialog } from '../admin-dialog';
-import { toast } from '../dom.js';
+import { toast } from '../dom';
 import { esc } from '../util';
 import { attempt, badge, empty, loaded, sectionHead, table } from './common';
 import { t } from '../../i18n';

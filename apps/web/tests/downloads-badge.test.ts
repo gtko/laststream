@@ -90,7 +90,7 @@ describe('pastille à jour hors de #/downloads', () => {
     renderHome(ui);
     watch.startDlBadgeWatch();
     const { teardownDownloads } = await import('../src/ui/downloads.js');
-    teardownDownloads(); // ce que fait router.js à chaque changement de route
+    teardownDownloads(); // ce que fait router.ts à chaque changement de route
     expect(h.s.unsub).not.toHaveBeenCalled();
     h.s.listener!([item('movie:1', 'running'), item('movie:2', 'running')]);
     expect(badges().map((b) => b.textContent)).toEqual(['2', '2']);

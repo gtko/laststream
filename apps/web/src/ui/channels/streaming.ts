@@ -5,7 +5,7 @@ import { avatarHTML, laterCardHTML, liveCardHTML, paintAvatars, videoCardHTML } 
 import { browseChannels, followChannel, getChannels, getLaterVideos, loadAvatars, loadChannels, loadFeed, loadUpcoming, MAX_CHANNELS, onChannelsChange } from '../../data/channels';
 import { upcomingGridHTML, upcomingRowHTML, withoutUpcoming } from './upcoming';
 import { intlLocale, t as tr } from '../../i18n';
-import { detailEl } from '../dom.js';
+import { detailEl } from '../dom';
 import { topBar } from '../fragments';
 import { streamingTabsHTML } from '../hubTabs';
 import { ICON } from '../icons';

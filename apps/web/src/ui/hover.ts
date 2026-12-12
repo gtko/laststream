@@ -3,7 +3,7 @@ import { followBtn } from './follows';
 import { recoSignal } from '../data/recoApi';
 import { certLabel, getDetail } from './catalog';
 import { REDUCE, STILL, ambientOn } from './constants';
-import { modal } from './dom.js';
+import { modal } from './dom';
 import { ICON } from './icons';
 import { inLib, laterButtonHTML, libButton } from './library';
 import { ambientSrc, noCaptions, postYT, whenEnded, whenPlaying } from './preview';

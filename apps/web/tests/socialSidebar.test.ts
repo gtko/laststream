@@ -829,7 +829,7 @@ describe('barre, clavier et adresse', () => {
 
   it('#/friends ouvre la barre sans remplacer la page en cours', async () => {
     sb.closeSidebar();
-    const router = await import('../src/ui/router.js');
+    const router = await import('../src/ui/router');
     location.hash = '#/friends';
     expect(router.parseRoute()).toEqual({ kind: 'friends' });
     const detail = document.getElementById('detail')!;
@@ -843,7 +843,7 @@ describe('barre, clavier et adresse', () => {
   });
 
   it('profil enfant : #/friends ne renvoie aucune route', async () => {
-    const router = await import('../src/ui/router.js');
+    const router = await import('../src/ui/router');
     auth.profile = { id: 'k1', name: 'Léo', isKid: true, kidMaxAge: 10 };
     location.hash = '#/friends';
     expect(router.parseRoute()).toBeNull();

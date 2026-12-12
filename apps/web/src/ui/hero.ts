@@ -5,7 +5,7 @@ import { playTitle } from './ctxmenu.js';
 import { getRegion } from '../data/prefs';
 import { detailOf, getDetail } from './catalog';
 import { IMG, REDUCE } from './constants';
-import { modal } from './dom.js';
+import { modal } from './dom';
 import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments';
 import { ICON } from './icons';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';

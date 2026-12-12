@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const toast = vi.fn();
-vi.mock('../src/ui/dom.js', () => ({ toast: (...a: unknown[]) => toast(...a) }));
+vi.mock('../src/ui/dom', () => ({ toast: (...a: unknown[]) => toast(...a) }));
 const runVfChecks = vi.fn(async () => 0);
 vi.mock('../src/data/vfWatch', () => ({ configureVfChecks: () => undefined, runVfChecks: (...a: unknown[]) => runVfChecks(...(a as [])) }));
 const openSources = vi.fn();

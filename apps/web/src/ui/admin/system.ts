@@ -3,7 +3,7 @@
 import * as api from '../../data/adminApi';
 import { fmtDateTime, toMs } from '../../data/adminModel';
 import { confirmDialog } from '../admin-dialog';
-import { toast } from '../dom.js';
+import { toast } from '../dom';
 import { fieldRow, switchRow } from '../settings-ui';
 import { esc } from '../util';
 import { admCard, attempt, badge, bindPager, empty, loaded, pager, sectionHead, table } from './common';

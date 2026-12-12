@@ -63,7 +63,7 @@ async function openHidden(): Promise<void> {
 
 describe('route et ouverture', () => {
   it('#/hidden est une route reconnue', async () => {
-    const { parseRoute } = await import('../src/ui/router.js');
+    const { parseRoute } = await import('../src/ui/router');
     location.hash = '#/hidden';
     expect(parseRoute()).toEqual({ kind: 'hidden' });
   });

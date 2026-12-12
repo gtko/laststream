@@ -314,7 +314,7 @@ describe('adresses #/settings/<catégorie>', () => {
   const shown = () => (Array.from(page().querySelectorAll('.set-panel')) as HTMLElement[]).filter((p) => !p.hidden).map((p) => p.dataset.cat);
 
   it('le routeur lit la catégorie dans l’adresse', async () => {
-    const { parseRoute } = await import('../src/ui/router.js');
+    const { parseRoute } = await import('../src/ui/router');
     location.hash = '#/settings/audio';
     expect(parseRoute()).toEqual({ kind: 'settings', cat: 'audio' });
     location.hash = '#/settings';

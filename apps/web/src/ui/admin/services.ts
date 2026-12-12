@@ -3,7 +3,7 @@
  * avant la variable du serveur, qui passe avant la clé saisie dans un compte. Écritures sous élévation (mot de passe). */
 import * as api from '../../data/adminApi';
 import { confirmDialog } from '../admin-dialog';
-import { toast } from '../dom.js';
+import { toast } from '../dom';
 import { modelComboHTML } from '../model-combobox';
 import { fieldRow } from '../settings-ui';
 import { esc } from '../util';

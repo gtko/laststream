@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({ detail: null as any, st: {} as any, subs: new Set<(s: any) => void>() }));
 
-vi.mock('../src/ui/dom.js', () => {
+vi.mock('../src/ui/dom', () => {
   const el = document.createElement('div');
   h.detail = el;
   return { detailEl: el, toast: vi.fn() };
