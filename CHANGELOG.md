@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.234 – 2026-12-12
+
+- Android : la version Google Play reçoit et propose de nouveau les mises à jour (#330) — @gtko
+
 ## v1.0.233 – 2026-12-12
 
 - Ce soir ? en affiche plein écran, Scènes cultes avec vignettes numérotées (#323) — @gtko
