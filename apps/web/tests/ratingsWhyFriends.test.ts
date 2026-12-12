@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/ui/dom.js', () => ({ toast: vi.fn() }));
+vi.mock('../src/ui/dom', () => ({ toast: vi.fn() }));
 vi.mock('../src/data/socialStore', () => ({
   getState: () => ({
     friends: [

@@ -69,6 +69,21 @@ describe('lecteur YouTube habillé comme le lecteur des films', () => {
     expect(html).toContain('youtube.com/watch?v=' + ID);
   });
 
+  it('focus à l’ouverture : Retour au bureau, Lecture / pause en TV (OK met en pause)', async () => {
+    const desk = await mount(null);
+    expect(document.activeElement?.getAttribute('data-yt')).toBe('back');
+    desk.stop();
+    document.documentElement.dataset.device = 'tv';
+    try {
+      const tv = await mount(null);
+      expect(document.activeElement?.getAttribute('data-role')).toBe('play');
+      expect(tv.root.classList.contains('ch-yt')).toBe(true);
+      tv.stop();
+    } finally {
+      delete document.documentElement.dataset.device;
+    }
+  });
+
   it('crée le lecteur sans contrôles YouTube, à la position de reprise', async () => {
     const m = await mount(fakePlayer());
     const o = m.opts();

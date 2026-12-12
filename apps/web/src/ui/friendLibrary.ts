@@ -10,7 +10,7 @@ import { getFriendLibrary } from '../data/socialV2Api';
 import { posterPathOf } from '../data/serverUserStore';
 import { userStore } from '../data/userStore';
 import { register, toItem } from './catalog';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';
 import { stopInfinite } from './infinite';

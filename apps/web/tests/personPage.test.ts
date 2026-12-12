@@ -47,7 +47,7 @@ vi.mock('../src/data/lt', async (importOriginal) => {
   };
 });
 
-let router: typeof import('../src/ui/router.js');
+let router: typeof import('../src/ui/router');
 const detail = () => document.getElementById('detail') as HTMLElement;
 const settle = async () => { for (let i = 0; i < 25; i++) await new Promise<void>((r) => setTimeout(r, 0)); };
 const listNames = () => Array.from(detail().querySelectorAll('#pp-list .pp-t strong')).map((n) => n.textContent);
@@ -57,7 +57,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })));
   window.scrollTo = () => undefined;
-  router = await import('../src/ui/router.js');
+  router = await import('../src/ui/router');
 });
 
 async function open(hash: string) {

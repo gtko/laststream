@@ -6,7 +6,7 @@ import { socialErrorText } from '../data/socialText';
 import { getLibrary } from '../data/userApi';
 import { userStore } from '../data/userStore';
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { SET_ICON } from './settings-ui';
 import { state } from './state.js';
 import { esc } from './util';

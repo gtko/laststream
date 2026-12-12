@@ -11,7 +11,7 @@ vi.mock('../src/ui/tiles', () => ({ posterCard: (it: { key: string }) => '<div c
 vi.mock('../src/ui/catalog', () => ({ register: (x: unknown) => x, toItem: (r: { id: number }, t: string) => ({ key: t + ':' + r.id }) }));
 vi.mock('../src/ui/socialButton', () => ({ socialAvailable: () => false }));
 vi.mock('../src/data/flags', () => ({ channelsOn: () => false }));
-vi.mock('../src/ui/dom.js', () => ({ toast: toastFn }));
+vi.mock('../src/ui/dom', () => ({ toast: toastFn }));
 
 import { addRow, consumeLayoutDirty, defaultLayout, getLayout, saveLayout, setHidden, type CustomRow } from '../src/data/homeLayout';
 import { arrangeHome, availableBlocks, editEntryHTML } from '../src/ui/homeBlocks';

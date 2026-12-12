@@ -6,7 +6,7 @@ import { userStore } from '../data/userStore';
 import { canJoinRoom, partyBridge } from '../party/bridge';
 import { openLogin } from './auth-ui.js';
 import { IMG } from './constants';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';
 import { ICON } from './icons';

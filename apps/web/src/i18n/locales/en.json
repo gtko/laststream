@@ -6616,5 +6616,8 @@
  "{n} titre sélectionné\u0005{n} titres sélectionnés": {
   "one": "{n} title selected",
   "other": "{n} titles selected"
- }
+ },
+ "Vidéos de {name}": "Videos from {name}",
+ "Nouvelles vidéos de {name}": "New videos from {name}",
+ "Pas de nouvelle vidéo de {name} pour le moment.": "No new video from {name} yet."
 }

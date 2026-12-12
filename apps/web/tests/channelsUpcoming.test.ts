@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-vi.mock('../src/ui/dom.js', () => ({ detailEl: document.body, toast: vi.fn(), toastError: vi.fn() }));
+vi.mock('../src/ui/dom', () => ({ detailEl: document.body, toast: vi.fn(), toastError: vi.fn() }));
 import { followChannel, loadUpcoming, resetChannelsForTests, type UpcomingItem } from '../src/data/channels';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { upcomingCardHTML, upcomingGridHTML, upcomingRowHTML, whenLabel, withoutUpcoming } from '../src/ui/channels/upcoming';

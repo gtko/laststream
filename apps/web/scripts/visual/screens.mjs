@@ -1,5 +1,5 @@
 // Écrans couverts par les tests visuels (scripts/visual/run.mjs) : pour chacun, l'adresse ouverte en mode démo, la route
-// du routeur (src/ui/router.js, `kind`) qu'il couvre, et les formats où il est capturé. Une capture de référence par
+// du routeur (src/ui/router.ts, `kind`) qu'il couvre, et les formats où il est capturé. Une capture de référence par
 // écran et par format vit dans tests/visual/<format>/<écran>.png (règle cliquet : scripts/arch/visual-coverage.test.mjs).
 //
 // Données pures (aucun import) : la règle cliquet lit ce fichier sans lancer de navigateur.

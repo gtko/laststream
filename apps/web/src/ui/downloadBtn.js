@@ -8,7 +8,7 @@ import { buttonState, errorMessage, formatBytes, gauge } from '../downloads/view
 import { playBest } from '../player/sessionLoader';
 import { elKey, runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { saveSeasonToDevice, saveToDevice } from './deviceSave';
-import { detailEl, toast, toastError } from './dom.js';
+import { detailEl, toast, toastError } from './dom';
 import { esc, names } from './util';
 import { pushLayer } from './backStack';
 import { t as tr } from '../i18n';
