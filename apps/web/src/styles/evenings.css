@@ -129,3 +129,11 @@
 .ww-empty a { color: var(--text); text-decoration: underline; }
 .ww-plan { min-height: 48px; width: 100%; }
 .ww-link { align-self: center; min-height: 44px; padding: 0 8px; font: inherit; font-size: 13px; font-weight: 700; color: var(--soft); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Télécommande (formTvStep.ts) : champs date / heure / liste remplacés par un bouton « ◀ valeur ▶ ». */
+.tv-step-src { display: none; }
+.tv-step { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--input-border); background: var(--bg); color: var(--text); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+.tv-step::before, .tv-step::after { color: var(--dim); font-size: 13px; }
+.tv-step::before { content: '◀'; }
+.tv-step::after { content: '▶'; }
+.tv-step:disabled { opacity: 0.5; }
