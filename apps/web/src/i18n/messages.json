@@ -50,7 +50,7 @@
   "src/sources/rank.ts"
  ],
  "+ Ajouter une option": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "+ Ajouter une source": [
   "src/ui/settings.ts"
@@ -595,7 +595,7 @@
   "src/ui/ctxmenu.ts"
  ],
  "Actions du groupe": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Actions groupées": [
   "src/ui/admin/users.ts"
@@ -1281,7 +1281,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Annuler la réponse": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Annuler la soirée": [
   "src/ui/eveningActions.ts",
@@ -1674,7 +1674,7 @@
  ],
  "Aucun message pour l’instant. Écris le premier !": [
   "src/ui/socialChat.ts",
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Aucun mois gagné": [
   "src/ui/subscribe-ui.ts"
@@ -4769,7 +4769,7 @@
   "src/ui/ensembleHome.ts"
  ],
  "Créer un sondage": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Créer une ambiance": [
   "src/ui/settingsThemeEditor.ts"
@@ -5230,11 +5230,11 @@
  "Discussion": [
   "src/ui/partylobby.js",
   "src/ui/socialConv.ts",
-  "src/ui/socialConvThread.js",
+  "src/ui/socialConvThread.ts",
   "src/ui/socialSidebar.js"
  ],
  "Discussion avec {name}": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Discussion du salon": [
   "src/ui/partylobby.js"
@@ -5867,7 +5867,7 @@
   "src/data/avatars.ts"
  ],
  "Emojis": [
-  "src/ui/socialConvThread.js",
+  "src/ui/socialConvThread.ts",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.ts"
  ],
@@ -6017,7 +6017,7 @@
   "src/ui/admin/users.ts",
   "src/ui/friendRail.ts",
   "src/ui/partyfriends.ts",
-  "src/ui/socialConvThread.js",
+  "src/ui/socialConvThread.ts",
   "src/ui/socialFmt.ts",
   "src/ui/socialProfileModel.ts",
   "src/ui/socialSidebar.js",
@@ -6166,7 +6166,7 @@
   "src/ui/settings.ts",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.ts",
-  "src/ui/socialConvThread.js",
+  "src/ui/socialConvThread.ts",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.ts"
  ],
@@ -6266,13 +6266,13 @@
   "src/ui/shareDialog.js",
   "src/ui/shareModel.ts",
   "src/ui/socialChat.ts",
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Envoyer ce moment à un ami": [
   "src/player/clipView.ts"
  ],
  "Envoyer le sondage": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Envoyer l’extrait": [
   "src/ui/shareModel.ts"
@@ -6629,7 +6629,7 @@
   "src/ui/tvPanels.ts"
  ],
  "Fermer la discussion": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Fermer la discussion avec {name}": [
   "src/ui/socialConv.ts"
@@ -7270,7 +7270,7 @@
   "src/ui/tvHub.ts"
  ],
  "Gérer les membres": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Gérer les profils": [
   "src/ui/auth-ui.ts"
@@ -7395,7 +7395,7 @@
   "src/ui/friendRail.ts",
   "src/ui/partyfriends.ts",
   "src/ui/partylaunch.ts",
-  "src/ui/socialConvThread.js",
+  "src/ui/socialConvThread.ts",
   "src/ui/socialFmt.ts",
   "src/ui/socialSidebar.js"
  ],
@@ -7758,7 +7758,7 @@
   "src/ui/homeAdd.ts"
  ],
  "Impossible d’ajouter à ta liste.": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Impossible d’enregistrer cette vidéo comme vue.": [
   "src/ui/channels/seenMarks.ts"
@@ -7936,7 +7936,7 @@
   "src/ui/update-banner.ts"
  ],
  "Insérer {em}": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Intelligence artificielle": [
   "src/data/featured.ts"
@@ -8585,7 +8585,7 @@
   "src/ui/shareDialog.js"
  ],
  "Lancer une watch party avec {name}": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Lancer {ep}": [
   "src/ui/previously.ts"
@@ -10474,7 +10474,7 @@
   "src/ui/sharedList.ts"
  ],
  "Membres du groupe": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Membres exclus": [
   "src/ui/forum.js"
@@ -10565,7 +10565,7 @@
   "src/ui/shareDialog.js",
   "src/ui/socialCard.ts",
   "src/ui/socialChat.ts",
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Message affiché": [
   "src/ui/admin/system.ts"
@@ -10609,7 +10609,7 @@
  ],
  "Message trop long : {MESSAGE_MAX} caractères au maximum.": [
   "src/ui/socialChat.ts",
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Message vide.": [
   "src/party/protocol.ts"
@@ -10634,15 +10634,15 @@
  ],
  "Messages indisponibles pour le moment.": [
   "src/ui/socialChat.ts",
-  "src/ui/socialConvThread.js",
+  "src/ui/socialConvThread.ts",
   "src/ui/socialSidebar.js"
  ],
  "Messages précédents": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Messages précédents indisponibles pour le moment.": [
   "src/ui/socialChat.ts",
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Messages seuls": [
   "src/ui/socialProfileModel.ts"
@@ -11215,7 +11215,7 @@
  ],
  "Nom du groupe": [
   "src/ui/socialConvList.ts",
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Nom du groupe (ex. Ciné du dimanche)": [
   "src/ui/socialConvList.ts"
@@ -11420,7 +11420,7 @@
   "src/ui/profile-editor.ts"
  ],
  "Nouveau sondage": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Nouveau sujet": [
   "src/ui/forum.js"
@@ -11598,7 +11598,7 @@
   "src/data/avatars.ts"
  ],
  "Option": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Options de la rangée {title}": [
   "src/ui/homeRowMenu.ts"
@@ -11905,10 +11905,10 @@
  ],
  "Partager un titre": [
   "src/ui/shareDialog.js",
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Partager un titre ou un moment, créer un sondage": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Partager {t}": [
   "src/ui/shareDialog.js"
@@ -12458,7 +12458,7 @@
   "src/ui/fiche.ts",
   "src/ui/keyLegend.ts",
   "src/ui/socialCard.ts",
-  "src/ui/socialConvThread.js",
+  "src/ui/socialConvThread.ts",
   "src/ui/socialSidebar.js"
  ],
  "Plus d’actions pour {label}": [
@@ -12875,7 +12875,7 @@
   "src/ui/ctxmenu.ts",
   "src/ui/forum.js",
   "src/ui/partyCreate.ts",
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Proposer à nouveau": [
   "src/ui/ctxSections.ts"
@@ -13159,10 +13159,10 @@
   "src/ui/shareDialog.js"
  ],
  "Question (ex. film de dimanche)": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Question du sondage": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Qui a invité qui, et les liens d’invitation émis par chaque compte.": [
   "src/ui/admin/users.ts"
@@ -13212,7 +13212,7 @@
   "src/ui/eveningCard.ts"
  ],
  "Quitter le groupe": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Quitter le lecteur": [
   "src/player/panels.ts"
@@ -13623,7 +13623,7 @@
  ],
  "Regarder avec {name}": [
   "src/ui/socialCard.ts",
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Regarder avec…": [
   "src/ui/ctxmenu.ts",
@@ -13762,13 +13762,13 @@
  "Renommer": [
   "src/ui/settings-media.js",
   "src/ui/sharedList.ts",
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Renommer la liste": [
   "src/ui/sharedList.ts"
  ],
  "Renommer le groupe": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Renouvelée chaque semaine": [
   "src/data/homeLayout.ts"
@@ -14030,7 +14030,7 @@
   "src/ui/referral-join.ts",
   "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
-  "src/ui/socialConvThread.js",
+  "src/ui/socialConvThread.ts",
   "src/ui/socialProfile.js"
  ],
  "Retour (Échap)": [
@@ -14431,7 +14431,7 @@
  ],
  "Réduire": [
   "src/ui/events.ts",
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Réduire en miniature en quittant": [
   "src/player/panels.ts"
@@ -14495,7 +14495,7 @@
  ],
  "Réessayer le chargement": [
   "src/ui/socialChat.ts",
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Réessayer le téléchargement": [
   "src/ui/downloadBtn.js"
@@ -14625,7 +14625,7 @@
   "src/data/transport.ts"
  ],
  "Réponse à {from}": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Réponse, {MESSAGE_MAX} caractères au plus": [
   "src/player/messageBubble.ts"
@@ -17584,7 +17584,7 @@
   "src/ui/referral-join.ts"
  ],
  "Tu es le propriétaire de « {name} ». En partant, la propriété passe au plus ancien membre du groupe.": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "Tu es muet": [
   "src/ui/partypanel.js"
@@ -20197,7 +20197,7 @@
   "src/ui/admin/reco.ts"
  ],
  "{n} autre{v} membre{v} (jusqu’à {GROUP_MEMBERS_MAX})": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "{n} canaux": [
   "src/player/tracks.ts"
@@ -20532,7 +20532,7 @@
   "src/ui/shareModel.ts"
  ],
  "{title} est dans ta liste.": [
-  "src/ui/socialConvThread.js"
+  "src/ui/socialConvThread.ts"
  ],
  "{title} sur Laststream": [
   "src/ui/shareModel.ts"
