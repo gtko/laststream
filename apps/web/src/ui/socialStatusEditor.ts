@@ -3,7 +3,7 @@
  * statut actuel est pré-rempli. Le statut passe par la même route que l'écran Profil (store.saveProfile, champ customStatus) et
  * par les mêmes règles (socialProfileModel : EMOJIS, EXPIRIES, customStatusOf). Tout texte est posé avec textContent. */
 import * as store from '../data/socialStore';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { customStatusText, socialErrorMessage } from './socialFmt';
 import { EMOJIS, EXPIRIES, STATUS_TEXT_MAX, charCount, customStatusOf } from './socialProfileModel';
 import { t, intlLocale } from '../i18n';

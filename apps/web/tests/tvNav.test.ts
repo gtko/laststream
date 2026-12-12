@@ -213,6 +213,22 @@ describe('flèches en mode TV', () => {
     expect(document.activeElement).toBe(b);
   });
 
+  it('focus donné tout seul : jamais la barre fixe du haut, même quand la page est encore vide', async () => {
+    document.documentElement.dataset.device = 'tv';
+    const { keepFocus } = await import('../src/ui/tvNav');
+    const bar = document.createElement('div');
+    bar.style.position = 'fixed';
+    document.body.append(bar);
+    at(bar, 0, 10);
+    keepFocus();
+    await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+    expect(document.activeElement).toBe(document.body);
+    const card = at(document.body, 0, 300); // contenu arrivé
+    keepFocus();
+    await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+    expect(document.activeElement).toBe(card);
+  });
+
   it('focus perdu en mode TV : redonné aussitôt (jamais sous le lecteur)', async () => {
     document.documentElement.dataset.device = 'tv';
     const { keepFocus } = await import('../src/ui/tvNav');

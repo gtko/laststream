@@ -9,7 +9,7 @@
  * Chargé avec ui/motion.js, hors du premier chargement. Rien n'est préchargé en économie de données (navigator.connection)
  * ni pour un passage rapide de la souris : un survol de rangée ne coûte rien. */
 
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { fetchFull } from './ficheModel';
 import { state } from './state.js';
 import { warmTint } from './tint';

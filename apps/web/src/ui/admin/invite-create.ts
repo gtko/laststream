@@ -1,7 +1,7 @@
 /* Admin › Invitations : carte « Créer une invitation ». Un lien de l'administration (sans parrain, hors quota, à usage unique,
  * révocable dans la liste) ou des billets en plus sur le compte de l'administrateur (Réglages › Profil et compte). */
 import * as api from '../../data/adminApi';
-import { toast } from '../dom.js';
+import { toast } from '../dom';
 import { copyToClipboard, esc } from '../util';
 import { admCard, attempt } from './common';
 import { t as tx } from '../../i18n';

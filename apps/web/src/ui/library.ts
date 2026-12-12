@@ -4,7 +4,7 @@
 import { isKidProfile } from '../data/auth';
 import { userStore, type LibraryEntry } from '../data/userStore';
 import { register, toItem } from './catalog';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { applyOrder, getOrder, type OrderedList } from '../data/listOrder';
 import { ICON } from './icons';
 import { row } from './fragments';

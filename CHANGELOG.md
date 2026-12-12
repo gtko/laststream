@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.0.240 – 2026-12-12
+
+- Réglages sans style après une mise en ligne : feuille CSS redemandée jusqu'à ce qu'elle charge (#340) — @gtko
+- Aperçu des vignettes sur toutes les vues (grilles comprises) (#338) — @gtko
+
+## v1.0.239 – 2026-12-12
+
+- Streaming en TV : chaînes sélectionnables, vignettes en rangée, lecteur YouTube (#342) — @gtko
+
+## v1.0.238 – 2026-12-12
+
+- refactor(web): migration TypeScript ui/ lots 55-56 (éléments fixes de la page, routeur) (#335) — @gtko
+
 ## v1.0.237 – 2026-12-12
 
 - Android : l'AAB envoyé à Google Play est vérifié en pages mémoire de 16 Ko (#334) — @gtko

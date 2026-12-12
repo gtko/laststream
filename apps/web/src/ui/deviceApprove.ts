@@ -5,7 +5,7 @@ import '../styles/qr-login.css';
 import { approveDeviceLogin, denyDeviceLogin, deviceLoginInfo } from '../data/deviceLoginApi';
 import { auth } from '../data/auth';
 import { UserApiError } from '../data/userApi';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';
 import { state } from './state.js';

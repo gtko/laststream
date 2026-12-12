@@ -26,7 +26,7 @@ import { openPartyCreate } from './partyCreate';
 import { friendsListHTML, invitedPids, inviteInto } from './partyfriends';
 import { handlePartyCreateError } from './partyerrors';
 import { cssUrl, safeTmdbImage } from './safeImg';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { shareBase } from './invites.js';
 import { registerSocialHook } from './socialHooks';
 import { togglePartyPanel } from './partypanel.js';

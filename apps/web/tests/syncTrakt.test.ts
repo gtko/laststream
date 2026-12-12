@@ -23,7 +23,7 @@ vi.mock('../src/data/auth', () => ({
 // Badge « Synchro Trakt / Simkl » du tableau des fonctions : compté à part (tests/featuresFlow.test.ts).
 const unlocked = vi.hoisted(() => [] as string[]);
 vi.mock('../src/data/features', () => ({ unlockFeature: (id: string) => { unlocked.push(id); return true; } }));
-vi.mock('../src/ui/dom.js', () => ({ detailEl: document.body, toast: vi.fn() }));
+vi.mock('../src/ui/dom', () => ({ detailEl: document.body, toast: vi.fn() }));
 vi.mock('../src/ui/admin-dialog', () => ({ confirmDialog: vi.fn(() => Promise.resolve(true)) }));
 vi.mock('../src/ui/qrcode', () => ({ qrSvg: () => document.createElement('svg') }));
 

@@ -6619,5 +6619,8 @@
  "Régler": "Adjust",
  "Son de l’aperçu": "Preview sound",
  "Suivant": "Next",
- "maintenu": "held"
+ "maintenu": "held",
+ "Vidéos de {name}": "Videos from {name}",
+ "Nouvelles vidéos de {name}": "New videos from {name}",
+ "Pas de nouvelle vidéo de {name} pour le moment.": "No new video from {name} yet."
 }

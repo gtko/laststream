@@ -21,7 +21,7 @@ import { getDetail, listOf, register, toItem } from './catalog';
 import { rankItems } from './recoRank';
 import { TABS } from './constants';
 import { downloadsTabBadgeHTML } from './downloadBtn.js';
-import { app } from './dom.js';
+import { app } from './dom';
 import { brand, row, section } from './fragments';
 import { ICON } from './icons';
 import { renderLater, renderLibrary } from './library';
