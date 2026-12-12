@@ -58,7 +58,7 @@ export interface Source {
   filters?: SourceFilters;
   /** PERSON sans id : nom cherché sur TMDB (search/person). */
   query?: string;
-  /** PERSON : métier gardé dans l'équipe technique (« Director » par défaut). */
+  /** PERSON : métier gardé dans l'équipe technique (« Director » par défaut) ; « Acting » lit les rôles (cast). */
   job?: string;
   /** Source de secours : utilisée seulement si la personne du dossier est introuvable. */
   fallback?: boolean;
@@ -265,7 +265,7 @@ export function findPerson(name: string, department = 'Directing'): Promise<numb
 /** Source PERSON avec son identifiant (cherché par nom au besoin) ; null, et dossier marqué, si la personne est introuvable. */
 async function personSource(s: Source, folderId: string): Promise<Source | null> {
   if (s.id || !s.query) return s;
-  const id = await findPerson(s.query).catch(() => null);
+  const id = await findPerson(s.query, s.job === ACTING ? 'Acting' : 'Directing').catch(() => null);
   if (id) return { ...s, id };
   personMissing.add(folderId);
   return null;
@@ -302,13 +302,26 @@ function asTitles(json: any, src: Source): RawTitle[] {
   return out;
 }
 
+/** Métier PERSON qui lit les rôles d'acteur au lieu de l'équipe technique. */
+export const ACTING = 'Acting';
+const DOCUMENTARY = 99;
+/** Rôle où l'acteur joue son propre rôle (making-of, hommages, émissions) : hors filmographie. */
+const SELF_ROLE = /\b(self|himself|herself|themselves|narrator)\b/i;
+
+/** Crédit retenu : le métier demandé ; pour un acteur, ni documentaire ni apparition dans son propre rôle. */
+function keepCredit(r: any, job: string): boolean {
+  if (job !== ACTING) return r.job === job;
+  const genres: unknown[] = Array.isArray(r.genre_ids) ? r.genre_ids : [];
+  return !genres.includes(DOCUMENTARY) && !SELF_ROLE.test(String(r.character ?? ''));
+}
+
 /** Titres d'une filmographie : le métier demandé seulement, sans doublon, les plus connus d'abord (nombre de votes). */
 function personTitles(json: any, src: Source): RawTitle[] {
   const job = src.job ?? 'Director';
-  const crew: any[] = Array.isArray(json?.crew) ? json.crew : [];
+  const credits: any[] = (job === ACTING ? json?.cast : json?.crew) ?? [];
   const out = new Map<number, RawTitle>();
-  for (const r of crew) {
-    if (!r || typeof r.id !== 'number' || r.job !== job || out.has(r.id)) continue;
+  for (const r of Array.isArray(credits) ? credits : []) {
+    if (!r || typeof r.id !== 'number' || out.has(r.id) || !keepCredit(r, job)) continue;
     out.set(r.id, { ...r, media_type: src.media } as RawTitle);
   }
   return [...out.values()].sort((a, b) => (Number(b.vote_count) || 0) - (Number(a.vote_count) || 0));

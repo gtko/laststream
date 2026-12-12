@@ -14,7 +14,7 @@ vi.mock('../src/data/lt', () => ({
 }));
 
 import {
-  buildCatalog, directorSources, DIRECTORS_CATEGORY, freshServiceSources, featuredDayIndex, featuredFolders, folderById, rotatingRows, searchCatalog, spotlightArtVersion, versionArt, discoverFolders, normalizeText,
+  buildCatalog, personSources, ACTORS_CATEGORY, DIRECTORS_CATEGORY, freshServiceSources, featuredDayIndex, featuredFolders, folderById, rotatingRows, searchCatalog, spotlightArtVersion, versionArt, discoverFolders, normalizeText,
 } from '../src/data/collections/catalog';
 import {
   buildDiscoverFolder, buildRequest, catalogRegion, interleave, resetRegionMemo, shiftIso, mapFilters, newCtx, resetListSupport, resolveFolder, resolveUntil, usableSources,
@@ -510,7 +510,7 @@ describe('Services : dernières sorties et pays du catalogue', () => {
 });
 
 describe('Réalisateurs : filmographie complète depuis TMDB', () => {
-  const coppola = (): Folder => ({ id: 'ffc', title: 'Francis Ford Coppola', sources: directorSources('Francis Ford Coppola', [{ kind: 'LIST', media: 'movie', id: 8659074 }]) });
+  const coppola = (): Folder => ({ id: 'ffc', title: 'Francis Ford Coppola', sources: personSources('Francis Ford Coppola', [{ kind: 'LIST', media: 'movie', id: 8659074 }]) });
   const credits = {
     cast: [movie(900)],
     crew: [
@@ -553,6 +553,26 @@ describe('Réalisateurs : filmographie complète depuis TMDB', () => {
     const r = await resolveFolder(coppola(), 1, newCtx(), { region: 'FR', today: TODAY });
     expect(r.items.map((t) => t.id)).toEqual([8]);
     expect(calls.map((c) => c.path)).toEqual(['search/person', 'list/8659074']);
+  });
+
+  it('acteurs : rôles seulement, sans documentaire ni apparition dans son propre rôle', async () => {
+    const cat = buildCatalog({ categories: [{ id: ACTORS_CATEGORY, title: 'Acteurs', folders: [{ id: 'kr', title: 'Keanu Reeves', sources: [{ kind: 'LIST', media: 'movie', id: 8659010 }] }] }] });
+    const folder = cat.categories[0]?.folders[0] as Folder;
+    expect(folder.sources[0]).toMatchObject({ kind: 'PERSON', query: 'Keanu Reeves', job: 'Acting' });
+    handler = (path, params) => {
+      if (path === 'search/person') return { results: [{ id: 6384, name: String(params.query), known_for_department: 'Acting' }] };
+      return {
+        crew: [{ ...movie(9), job: 'Director' }],
+        cast: [
+          { ...movie(1, { title: 'Matrix', vote_count: 26000 }), character: 'Neo' },
+          { ...movie(2, { title: 'John Wick', vote_count: 19000 }), character: 'John Wick' },
+          { ...movie(3, { title: 'Making-of', genre_ids: [99] }), character: 'Neo' },
+          { ...movie(4, { title: 'Hommage' }), character: 'Himself' },
+        ],
+      };
+    };
+    const r = await resolveFolder(folder, 1, newCtx(), { region: 'FR', today: TODAY });
+    expect(r.items.map((t) => t.title)).toEqual(['Matrix', 'John Wick']);
   });
 
   it('findPerson préfère le nom identique qui réalise, et mémorise la réponse', async () => {
