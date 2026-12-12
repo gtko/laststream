@@ -15,7 +15,7 @@ const FOCUSABLE = 'button:not([disabled]), a[href], details > summary, input:not
  * directement à ses boutons). Elles restent cliquables.
  */
 import { glideTo } from './glide';
-export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep.is-soon > .soon-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a, .sc-seg, .stars[role="slider"] .half, .auth-brand a, .sc-ctl .sc-arrow, .hid-x';
+export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep.is-soon > .soon-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a, .sc-seg, .stars[role="slider"] .half, .auth-brand a, .sc-ctl .sc-arrow, .hid-x, .epg-fav, .epg-cell:is(.is-past, .is-tiny)';
 
 export interface Box { left: number; top: number; width: number; height: number }
 
@@ -146,11 +146,13 @@ function boxOf(el: Element): Box {
 /**
  * Colonne collée sur le côté (menu des Réglages, panneau « Ajouter une rangée ») : ancêtre `position: sticky` plus étroit
  * que la moitié de l'écran. Haut / bas restent dans la colonne où l'on est : on n'y entre pas en descendant le contenu,
- * on n'en sort pas en bas de menu (gauche / droite passent d'une colonne à l'autre).
+ * on n'en sort pas en bas de menu (gauche / droite passent d'une colonne à l'autre). Seul un collage vertical (`top`)
+ * compte : la cellule « chaîne » du guide TV, collée à gauche dans chaque ligne, n'est pas une colonne.
  */
 function sideColumnOf(el: Element): Element | null {
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-    if (getComputedStyle(p).position === 'sticky' && p.getBoundingClientRect().width < innerWidth / 2) return p;
+    const cs = getComputedStyle(p);
+    if (cs.position === 'sticky' && cs.top !== 'auto' && p.getBoundingClientRect().width < innerWidth / 2) return p;
   }
   return null;
 }

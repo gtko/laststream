@@ -407,6 +407,7 @@ describe('rangées et pages', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     const menu = document.createElement('nav');
     menu.style.position = 'sticky';
+    menu.style.top = '96px';
     menu.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 100, width: 200, height: 600 });
     document.body.append(menu);
     const m1 = at(menu, 0, 100);
@@ -421,6 +422,23 @@ describe('rangées et pages', () => {
     spatialMove('down');
     expect(document.activeElement).toBe(m2);
     expect(spatialMove('down')).toBe(false);
+  });
+
+  it('guide TV : la cellule chaîne collée à gauche dans chaque ligne n’est pas une colonne, bas passe à la chaîne suivante', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const cell = (y: number) => {
+      const c = document.createElement('div');
+      c.style.position = 'sticky';
+      c.style.left = '0';
+      c.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y, width: 220, height: 64 });
+      document.body.append(c);
+      return at(c, 0, y);
+    };
+    const tf1 = cell(100);
+    const fr2 = cell(164);
+    tf1.focus();
+    spatialMove('down');
+    expect(document.activeElement).toBe(fr2);
   });
 
   it('titre de page focalisé par la vue (hors liste) : bas part de lui, pas de la barre du haut', () => {

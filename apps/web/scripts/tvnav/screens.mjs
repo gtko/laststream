@@ -77,6 +77,8 @@ export const tvScreens = {
     { id: 'series', hash: '#/series', ready: '#detail .row-title' },
     { id: 'documentaires', hash: '#/documentaires', ready: '#detail h1' },
     { id: 'tv', hash: '#/tele', ready: '#detail h1' },
+    // Guide TV : catégories à gauche, grille des programmes (chaînes TNT factices du réseau des tests visuels).
+    { id: 'tv-guide', hash: '#/tv-live', ready: '.epg-row .epg-cell', rows: ['#epg-rows .epg-row:first-child :is(.epg-ch, .epg-cell)'] },
     { id: 'streaming', hash: '#/streaming', ready: '#detail h1' },
     { id: 'streaming-chaines', hash: '#/streaming', ready: '.st-avas', init: [seedChannels, followed], rows: ['.st-avas .st-ava-b', '.st-row:has(#st-new-h) .ch-thumb'] },
     { id: 'ma-liste', hash: '#/library', ready: '#detail h1' },
