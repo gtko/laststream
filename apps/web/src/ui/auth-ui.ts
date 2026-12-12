@@ -11,7 +11,7 @@ import { avatarAttrs } from './avatar-art';
 import { isTvDevice } from './device';
 import { brand } from './fragments';
 import { ICON } from './icons';
-import { openProfileEditor, PROFILE_COLORS as COLORS } from './profile-editor.js';
+import { openProfileEditor, PROFILE_COLORS as COLORS } from './profile-editor';
 import { mountReferral, referralReasonText } from './referral-join';
 import { esc } from './util';
 import { t as tr } from '../i18n';
