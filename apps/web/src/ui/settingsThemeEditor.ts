@@ -6,7 +6,7 @@ import { applyTheme, readPalette, readTheme, removeCustomPalette, savePalette, u
 import { contrastRatio, decodeTheme, encodeTheme, sanitizePalette, themeFile, TITLE_FONTS, type PaletteDef } from '../data/palettes';
 import { guessFromFile } from '../data/themeImport';
 import { pushPrefs } from '../data/auth';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 

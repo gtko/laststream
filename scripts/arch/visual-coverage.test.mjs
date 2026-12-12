@@ -9,11 +9,11 @@ import { pathToFileURL } from 'node:url';
 
 import { REPO_ROOT, listRatchet, readRepoFile } from './repo.mjs';
 
-const ROUTER = 'apps/web/src/ui/router.js';
+const ROUTER = 'apps/web/src/ui/router.ts';
 const REFS = 'apps/web/tests/visual';
 const { SCREENS, expectedShots } = await import(pathToFileURL(path.join(REPO_ROOT, 'apps/web/scripts/visual/screens.mjs')).href);
 
-/** `kind` des routes reconnues par parseRouteRaw (src/ui/router.js), plus l'accueil (`home`, hors routeur). */
+/** `kind` des routes reconnues par parseRouteRaw (src/ui/router.ts), plus l'accueil (`home`, hors routeur). */
 export function routeKinds(routerSource) {
   const start = routerSource.indexOf('function parseRouteRaw');
   assert.ok(start >= 0, `${ROUTER} : parseRouteRaw introuvable (adapter scripts/arch/visual-coverage.test.mjs)`);

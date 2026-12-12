@@ -73,7 +73,7 @@ function bottomHTML(): string {
 
 /** Page du lecteur : cadre de l'iframe, zone de clic, barres du haut et du bas. */
 export function watchHTML(id: string, meta: { t: string; c: string }): string {
-  return '<div class="lp ch-lp is-ui" role="dialog" aria-modal="true" aria-label="YouTube"><div class="ch-frame" data-ch-frame></div>' +
+  return '<div class="lp ch-lp ch-yt is-ui" role="dialog" aria-modal="true" aria-label="YouTube"><div class="ch-frame" data-ch-frame></div>' +
     '<div class="ch-catch" data-yt="toggle" aria-hidden="true"></div>' + topHTML(id, meta) +
     '<div class="lp-center">' + lpBtn('toggle', LI.play, tr('Lecture / pause (Espace)'), { extra: ' data-role="bigplay"', cls: 'lp-big lp-huge' }) + '</div>' +
     bottomHTML() + '</div>';
@@ -311,6 +311,8 @@ export function mountYoutubeWatch(host: HTMLElement, id: string, deps: WatchDeps
   document.addEventListener('keydown', w.onKey);
   root.addEventListener('click', w.onClick);
   root.addEventListener('input', w.onInput);
-  root.querySelector<HTMLElement>('[data-yt="back"]')?.focus({ preventScroll: true });
+  // TV : la télécommande arrive sur Lecture / pause (OK met en pause, gauche / droite avancent) ; ailleurs sur Retour.
+  const tv = document.documentElement.dataset.device === 'tv';
+  root.querySelector<HTMLElement>(tv ? '[data-role="play"]' : '[data-yt="back"]')?.focus({ preventScroll: true });
   return () => w.destroy();
 }

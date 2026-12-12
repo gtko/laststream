@@ -9,7 +9,7 @@ export const state = {
   ai: { status: 'idle', items: /** @type {any[]} */ ([]) },
   dwell: { timer: /** @type {ReturnType<typeof setTimeout> | null} */ (null), el: /** @type {import('./preview').MediaEl | null} */ (null) },
   preview: /** @type {import('./preview').Preview | null} */ (null),
-  lastFocus: null,
+  lastFocus: /** @type {Element | null} */ (null), // élément qui a ouvert la vue détail (focus rendu au retour)
   inDetail: false,
   homeScroll: 0,
   depth: 0, // 1 si la fiche a été ouverte depuis l'accueil (history.back() y revient)

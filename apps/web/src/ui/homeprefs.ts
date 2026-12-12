@@ -5,7 +5,7 @@ import {
 } from '../data/homeFilters';
 import { isKidProfile } from '../data/auth';
 import { recoSignal } from '../data/recoApi';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { card, chipHTML, chipsHTML, switchRow } from './settings-ui';
 import { getOwnedOnly } from '../mediaServers/owned';
 import { sourceMode } from '../mediaServers/presence';

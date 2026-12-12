@@ -11,7 +11,7 @@ import { BOX_CANDIDATES, type BoxCandidate, type BoxFound, type BoxModel, detect
 import { FAST_SOURCES, type FastSource, hiddenTvSources, setTvSourceShown } from '../data/tvHiddenSources';
 import { addList, BOX_CHANGED, getLists, refreshAll, removeList, updateList } from '../data/tvSources';
 import { isMainProfile, isServerMode } from '../data/auth';
-import { detailEl as detailNode } from './dom.js';
+import { detailEl as detailNode } from './dom';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 

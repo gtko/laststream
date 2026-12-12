@@ -1,7 +1,7 @@
 /* Démarrage du Social, chargé après l'affichage de l'accueil (ou au premier usage d'un hook) : barre des amis, discussions,
  * partage, profil social et salon d'attente. Hors du premier chargement de l'application (LAST-129). */
 import '../styles/convwin.css';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { mountSocialSidebar, openSidebar, setConversationRenderer, setWatchWithHandler } from './socialSidebar.js';
 import { createConversationRenderer } from './socialChat';
 import { configureSocialConv } from './socialConv';

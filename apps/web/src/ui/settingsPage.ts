@@ -2,7 +2,7 @@
  * téléphone tant qu'aucune catégorie n'est ouverte, « Plus de réglages », et parcours à la télécommande.
  * Le contenu des panneaux est rendu par ui/settings.js ; ce module ne fait que montrer, masquer et déplacer le focus. */
 import { isTvDevice } from './device';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { bindSettingsNav, syncNav } from './settings-nav';
 import { bindSettingsSearch } from './settingsSearch';
 import { bindSteps, syncSteps } from './settingsTvStep';

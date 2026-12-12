@@ -28,10 +28,29 @@ const NAMES = ['Grégoire', 'Alex', 'Léo', 'Camille', 'Sam', 'Nina', 'Hugo', 'L
 const COLORS = ['#ff5a36', '#3fa9f5', '#7ac943', '#ff7bac', '#ffd400', '#9b59b6', '#1abc9c', '#e67e22', '#e74c3c', '#2ecc71', '#34495e'];
 const profiles = NAMES.map((name, i) => ({ id: 'p' + i, name, avatarColor: COLORS[i], avatar: null, isKid: i === 2, kidMaxAge: i === 2 ? 12 : null, hasPin: false, allowedCatalogs: [], isMainProfile: i === 0, createdAt: '2024-01-01T00:00:00Z' }));
 
+/** Chaînes suivies (Streaming) : 6 YouTube et 1 Twitch, et leurs nouvelles vidéos (le mode démo n'en a pas). */
+const ytIds = ['Nota Bene', 'Bazar du Grenier', 'Sylvain Lyve', 'EGO', 'LEGEND', 'Vision IA'].map((n, i) => ({ p: 'yt', id: 'UC' + String(i).repeat(22), n }));
+const followed = [...ytIds, { p: 'tw', id: 'antoinedaniel', n: 'antoinedaniel' }];
+const ytVideos = Array.from({ length: 14 }, (_, i) => ({ platform: 'yt', id: ('vid' + i + 'xxxxxxxxxx').slice(0, 11), title: 'Vidéo numéro ' + (i + 1), channelId: ytIds[i % 6].id, channel: ytIds[i % 6].n, published: new Date(Date.now() - i * 36e5 * 7).toISOString(), thumb: 'https://image.tmdb.org/t/p/w500/v' + i + '.jpg', views: 1000 }));
+/**
+ * Avant le chargement de la page : chaînes suivies du profil de démo, posées dans le stockage en mémoire que le mode démo
+ * substitue à localStorage (src/demoBoot.ts) dès qu'il est créé.
+ */
+const seedChannels = (list) => {
+  const define = Object.defineProperty;
+  Object.defineProperty = function seed(o, k, d) {
+    const r = define.call(this, o, k, d);
+    if (o === globalThis && k === 'localStorage' && d && d.value) d.value.setItem('laststream.channels.demo-alex', JSON.stringify(list));
+    return r;
+  };
+};
+
 export const tvScreens = {
   /** Réponses en plus : appelée avant le réseau factice ; vrai si la requête est traitée. */
   extra(route, url) {
     const p = url.pathname;
+    if (/\/lt\/channels\/feed$/.test(p)) return json(route, { videos: ytVideos, lives: [], names: {}, twitch: true, partial: false });
+    if (/\/lt\/channels\/upcoming$/.test(p)) return json(route, { items: [] });
     if (p === '/user/me') return json(route, { account: { id: 'a1', username: 'gregoire', role: 'owner' }, lockedProfileId: null });
     if (p === '/user/profiles') return json(route, { profiles });
     if (/\/lt\/tmdb\/tv\/\d+\/season\/\d+$/.test(p)) {
@@ -59,6 +78,7 @@ export const tvScreens = {
     { id: 'documentaires', hash: '#/documentaires', ready: '#detail h1' },
     { id: 'tv', hash: '#/tele', ready: '#detail h1' },
     { id: 'streaming', hash: '#/streaming', ready: '#detail h1' },
+    { id: 'streaming-chaines', hash: '#/streaming', ready: '.st-avas', init: [seedChannels, followed], rows: ['.st-avas .st-ava-b', '.st-row:has(#st-new-h) .ch-thumb'] },
     { id: 'ma-liste', hash: '#/library', ready: '#detail h1' },
     { id: 'accueil-modifier', hash: '#/accueil/modifier', ready: '#he-list .he-row' },
     { id: 'recherche', hash: '#/search', ready: '#detail' },

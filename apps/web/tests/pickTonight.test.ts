@@ -190,7 +190,7 @@ describe('adresses de #/choisir', () => {
   it('humeur dans l’adresse (#/choisir/humeur/{id}), sous-vues inchangées', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })));
     window.scrollTo = () => undefined;
-    const { parseRoute } = (await import('../src/ui/router.js')) as unknown as { parseRoute: () => unknown };
+    const { parseRoute } = (await import('../src/ui/router')) as unknown as { parseRoute: () => unknown };
     location.hash = '#/choisir/humeur/leger';
     expect(parseRoute()).toEqual({ kind: 'pick', view: '', mood: 'leger' });
     location.hash = '#/choisir/duel';

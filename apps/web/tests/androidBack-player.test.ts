@@ -10,7 +10,7 @@ vi.mock('@capacitor/core', () => ({
 vi.mock('@capacitor/app', () => ({ App: { addListener: (_: string, cb: (e: unknown) => void) => { h.back = cb; return Promise.resolve(); }, minimizeApp: vi.fn(async () => undefined) } }));
 vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => true, playerBack: h.playerBack }));
 vi.mock('../src/ui/backStack', () => ({ hasLayers: () => false }));
-vi.mock('../src/ui/router.js', () => ({ goBack: vi.fn() }));
+vi.mock('../src/ui/router', () => ({ goBack: vi.fn() }));
 vi.mock('../src/ui/state.js', () => ({ state: {} }));
 
 describe('Retour d’Android dans le lecteur', () => {

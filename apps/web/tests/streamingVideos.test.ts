@@ -70,3 +70,43 @@ describe('onglet Vidéos : défilement infini', () => {
     stop();
   });
 });
+
+describe('Pour toi : Tes chaînes', () => {
+  const CH2 = 'UCaaaaaaaaaaaaaaaaaaaaaa';
+  const other = (id: string) => ({ ...video(id), channelId: CH2, channel: 'Cuisine' });
+
+  it('une chaîne hors direct est un bouton qui filtre « Nouvelles vidéos » ; le même bouton revient à toutes', async () => {
+    vi.mocked(data.getChannels).mockReturnValue([{ p: 'yt', id: CH, n: 'Science' }, { p: 'yt', id: CH2, n: 'Cuisine' }]);
+    vi.mocked(data.loadFeed).mockResolvedValue({ videos: [video('aaaaaaaaaaa'), other('bbbbbbbbbbb')], lives: [], names: {}, twitch: false, partial: false });
+    const stop = showStreaming('pour-toi', () => []);
+    await flush();
+    const detail = document.getElementById('detail') as HTMLElement;
+    expect(detail.querySelectorAll('.st-grid .ch-card')).toHaveLength(2);
+    const btn = () => detail.querySelector<HTMLButtonElement>('[data-st-ch="' + CH2 + '"]')!;
+    btn().click();
+    expect(btn().getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(btn());
+    expect(detail.querySelectorAll('.st-grid .ch-card')).toHaveLength(1);
+    expect(detail.querySelector('#st-new-h')?.textContent).toBe('Nouvelles vidéos de Cuisine');
+    btn().click();
+    expect(detail.querySelectorAll('.st-grid .ch-card')).toHaveLength(2);
+    stop();
+  });
+
+  it('TV : les nouvelles vidéos en rangée ; chaîne sans vidéo : un mot', async () => {
+    vi.mocked(data.getChannels).mockReturnValue([{ p: 'yt', id: CH, n: 'Science' }, { p: 'tw', id: 'streamer', n: 'Streamer' }]);
+    vi.mocked(data.loadFeed).mockResolvedValue({ videos: [video('aaaaaaaaaaa')], lives: [], names: {}, twitch: true, partial: false });
+    document.documentElement.dataset.device = 'tv';
+    try {
+      const stop = showStreaming('pour-toi', () => []);
+      await flush();
+      const detail = document.getElementById('detail') as HTMLElement;
+      expect(detail.querySelectorAll('.ch-row .ch-card')).toHaveLength(1);
+      detail.querySelector<HTMLElement>('[data-st-ch="streamer"]')!.click();
+      expect(detail.querySelector('.row-msg')?.textContent).toContain('Streamer');
+      stop();
+    } finally {
+      delete document.documentElement.dataset.device;
+    }
+  });
+});

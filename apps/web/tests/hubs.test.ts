@@ -44,7 +44,7 @@ describe('rangées des pages du menu principal', () => {
 
 describe('routes', () => {
   it('#/films, #/series et #/documentaires sont des pages ; Services reste une route (ancien lien)', async () => {
-    const { parseRoute } = await import('../src/ui/router.js');
+    const { parseRoute } = await import('../src/ui/router');
     for (const id of ['films', 'series', 'documentaires']) {
       location.hash = '#/' + id;
       expect(parseRoute()).toEqual({ kind: 'hub', id });
@@ -56,7 +56,7 @@ describe('routes', () => {
   it('un profil enfant n’a pas ces pages', async () => {
     auth.status = 'ready';
     auth.profile = { id: 'k1', name: 'Léo', avatarColor: '', isKid: true, kidMaxAge: 10, hasPin: false, allowedCatalogs: [], createdAt: '2026-01-01T00:00:00Z' } as unknown as typeof auth.profile;
-    const { parseRoute } = await import('../src/ui/router.js');
+    const { parseRoute } = await import('../src/ui/router');
     for (const id of ['films', 'series', 'documentaires']) {
       location.hash = '#/' + id;
       expect(parseRoute()).toBeNull();
@@ -91,7 +91,7 @@ describe('page', () => {
     link.remove();
     const registry = await import('../src/ui/registry.js');
     vi.spyOn(registry, 'loadHubRows').mockResolvedValue(0);
-    const { route } = await import('../src/ui/router.js');
+    const { route } = await import('../src/ui/router');
     document.getElementById('detail')!.hidden = false;
     location.hash = '#/films';
     route();

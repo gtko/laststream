@@ -18,7 +18,7 @@ import { isSyncing, syncServer } from '../mediaServers/sync';
 import { KIND_LABEL, MediaServerError } from '../mediaServers/types';
 import { clearSourceCache } from '../sources/load';
 import { fieldRow } from './settings-ui';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { esc } from './util';
 import { logoOf, soonDetail, sourceCatalog } from './sourceCatalog';
 import { addSource, renderSources, setMediaRowRenderer } from './settings-sources.js';

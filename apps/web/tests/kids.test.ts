@@ -111,7 +111,7 @@ describe('accueil du profil enfant', () => {
   });
 
   it('refuse Réglages et la recherche filtre les genres', async () => {
-    const { parseRoute } = await import('../src/ui/router.js');
+    const { parseRoute } = await import('../src/ui/router');
     location.hash = '#/settings';
     expect(parseRoute()).toBeNull();
     location.hash = '#/browse/dessins';

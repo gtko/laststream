@@ -11,7 +11,7 @@ import { isKidProfile } from '../data/auth';
 import { ICON } from './icons';
 import { IMG } from './constants';
 import { register, toItem } from './catalog';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';
 import { SET_ICON } from './settings-ui';

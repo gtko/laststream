@@ -1,7 +1,7 @@
 // Lien de partage d'une ambiance : lecture de ?theme=, adresse nettoyée, ambiance ajoutée au profil.
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/ui/dom.js', () => ({ detailEl: null, toast: vi.fn() }));
+vi.mock('../src/ui/dom', () => ({ detailEl: null, toast: vi.fn() }));
 vi.mock('../src/data/auth', () => ({ pushPrefs: vi.fn() }));
 
 const { encodeTheme, sanitizePalette } = await import('../src/data/palettes');

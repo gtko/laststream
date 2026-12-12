@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const toast = vi.fn();
-vi.mock('../src/ui/dom.js', () => ({ toast }));
+vi.mock('../src/ui/dom', () => ({ toast }));
 
 const SESSION = '../src/player/session';
 let loads = 0;
