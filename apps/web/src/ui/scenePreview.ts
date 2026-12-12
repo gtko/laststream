@@ -5,6 +5,7 @@
 import type { SourceView } from '../sources/info';
 import type { LoadedSources, SourceRequest } from '../sources/load';
 import { t } from '../i18n';
+import { implausibleDuration } from '../player/durationCheck';
 
 /** Dépendances (remplaçables dans les tests) : chargement des sources, lien lisible d'une source, capacités du navigateur. */
 export const previewDeps = {
@@ -129,8 +130,9 @@ async function findSources(req: SourceRequest, signal: AbortSignal): Promise<Sou
 }
 
 /** Issue d'une copie essayée. */
-type CopyResult = 'ok' | 'error' | 'silent';
-type Failure = 'link' | 'error' | 'silent' | 'notfound';
+/** `bogus` : la vidéo lue n'est pas le film (durée incohérente : fausse vidéo « plus prête » du débrideur). */
+type CopyResult = 'ok' | 'error' | 'silent' | 'bogus';
+type Failure = 'link' | 'error' | 'silent' | 'notfound' | 'bogus';
 interface Window { start: number; stop: number; at: number }
 
 /** Ce que la recherche de copie partage avec la lecture (closures de `startScenePreview`). */
@@ -146,6 +148,7 @@ const cacheKey = (o: PreviewOptions): string => o.request.key + '#' + String(o.s
 
 function failMessage(last: Failure): string {
   if (last === 'notfound') return t('Réplique introuvable, même dans les copies disponibles : tu peux lancer le film depuis le début.');
+  if (last === 'bogus') return t('Les copies disponibles ne sont pas le film : lance la scène en plein écran.');
   if (last === 'silent') return t('Cette scène serait sans son ici : lance-la en plein écran.');
   if (last === 'error') return t('Cette copie ne se lit pas ici : lance la scène en plein écran.');
   return t('Le lien de la source n’a pas pu être préparé : lance la scène en plein écran.');
@@ -225,9 +228,15 @@ export function startScenePreview(host: HTMLElement, o: PreviewOptions): Preview
     if (o.muted) v.muted = true;
     v.src = url;
     let settled = false;
+    let bogus = false;
     const settle = (r: CopyResult): void => { if (!settled) { settled = true; resolve(r); } };
-    v.addEventListener('loadedmetadata', () => { v.currentTime = start; }, { once: true });
+    v.addEventListener('loadedmetadata', () => {
+      // Durée incohérente (vidéo trop courte pour être le film, ou finie avant la scène) : on passe à la copie suivante.
+      if (implausibleDuration({ duration: v.duration, type: 'movie', needAt: stop })) { bogus = true; v.pause(); settle('bogus'); return; }
+      v.currentTime = start;
+    }, { once: true });
     v.addEventListener('playing', () => {
+      if (bogus) return;
       if (prev && prev !== v) { drop(prev); }
       if (!started) { started = true; o.onPlaying(); }
     }, { once: true });

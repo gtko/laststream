@@ -14,6 +14,7 @@ import { onWatched, watchedPlan } from '../downloads/afterWatch';
 import { autoNextEpisode, nextCardLabels } from './episodes';
 import { attemptsAfterStable } from './failover';
 import { isOfflineView } from './offlinePlay';
+import { durationTick } from './durationCheck';
 import { isWatched, shouldSave } from './progress';
 import { activeSkip, analyzeUrl, autoSkipEnabled, chapterMarks, movieEndRow, nextEpisodeCard, realCreditsStart, shouldRepoll, validAnalyzeDuration } from './skip';
 import { clockAt, isLate, playerEndsAt } from '../data/endTime';
@@ -202,6 +203,7 @@ function slowTick() {
     if (verdict === 'stalled') failover(tr('La lecture est bloquée'));
     else if (verdict === 'startup-timeout') failover(tr('La source met trop de temps à démarrer'));
   }
+  durationTick(p, st, failover); // fausse vidéo du débrideur (« plus prête ») : durée incohérente, autre copie
   reopenTick(p, st); // lien débrideur lent : réouverture de la connexion (LAST-507)
   if (s.sync.state === 'collecting') {
     const secs = (s.sync.probe as { seconds(): number }).seconds();

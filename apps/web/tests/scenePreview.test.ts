@@ -185,3 +185,29 @@ describe('moment inconnu : réplique cherchée dans la copie', () => {
     expect(load).not.toHaveBeenCalled();
   });
 });
+
+describe('fausse vidéo du débrideur', () => {
+  it('durée incohérente (vidéo « plus prête », finie avant la scène) : copie suivante ; toutes fausses : message', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    const { host, ev } = setup([view({ filename: 'fake', sizeBytes: 1e9 }), view({ filename: 'real', sizeBytes: 2e9 })], async () => 'https://cdn.test/copy.mp4');
+    await vi.waitFor(() => expect(host.querySelector('video')).not.toBeNull());
+    const fake = host.querySelector('video') as HTMLVideoElement;
+    Object.defineProperty(fake, 'duration', { value: 12, configurable: true });
+    fake.dispatchEvent(new Event('loadedmetadata'));
+    fake.dispatchEvent(new Event('playing'));
+    expect(ev.playing).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(host.querySelector('video')).not.toBe(fake));
+    const real = host.querySelector('video') as HTMLVideoElement;
+    Object.defineProperty(real, 'duration', { value: 6800, configurable: true });
+    real.dispatchEvent(new Event('loadedmetadata'));
+    expect(real.currentTime).toBe(100);
+    const only = setup([view({ filename: 'fake' })], async () => 'https://cdn.test/fake.mp4');
+    await vi.waitFor(() => expect(only.host.querySelector('video')).not.toBeNull());
+    const v = only.host.querySelector('video') as HTMLVideoElement;
+    Object.defineProperty(v, 'duration', { value: 150, configurable: true });
+    v.dispatchEvent(new Event('loadedmetadata'));
+    await vi.waitFor(() => expect(only.ev.fail).toHaveBeenCalledWith(expect.stringContaining('ne sont pas le film')));
+  });
+});
+

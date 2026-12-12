@@ -176,6 +176,8 @@ export interface PlayerSession {
   clipArmed?: boolean;
   /** Scène culte : recalage sur les sous-titres de la copie lue déjà tenté (sceneRefine.ts). */
   sceneRefined?: boolean;
+  /** Lien dont la durée a déjà été contrôlée (fausse vidéo du débrideur, durationCheck.ts). */
+  durationFor?: string | null;
   partySwitch?: boolean;
   mediaProxied?: boolean;
   /** Le serveur de streaming local répondait au lancement de ce média. */

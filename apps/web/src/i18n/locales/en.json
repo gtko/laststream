@@ -6647,5 +6647,7 @@
  "Favori": "Favourite",
  "Vidéos de {name}": "Videos from {name}",
  "Nouvelles vidéos de {name}": "New videos from {name}",
- "Pas de nouvelle vidéo de {name} pour le moment.": "No new video from {name} yet."
+ "Pas de nouvelle vidéo de {name} pour le moment.": "No new video from {name} yet.",
+ "Durée de la vidéo incohérente : ce n’est pas le film": "Video length doesn’t match: this isn’t the film",
+ "Les copies disponibles ne sont pas le film : lance la scène en plein écran.": "The available copies aren’t the film: open the scene full screen."
 }
