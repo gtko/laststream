@@ -6593,5 +6593,15 @@
  "{n} places": "{n} spots",
  "{n} regardent": "{n} watching",
  "{who} est en ligne": "{who} is online",
- "{who} sont en ligne": "{who} are online"
+ "{who} sont en ligne": "{who} are online",
+ "Activité et billets": "Activity and tickets",
+ "Chacun lit avec sa source, vos lectures restent calées. Lance une soirée en deux clics.": "Everyone plays from their own source and stays in sync. Start a watch night in two clicks.",
+ "Ouvre un salon ou propose une soirée : chacun lit avec sa source, vos lectures restent calées.": "Open a room or plan a watch night: everyone plays from their own source, in sync.",
+ "Rien ne te tente ?": "Nothing catching your eye?",
+ "Salons et soirées": "Rooms and watch nights",
+ "Soirée de {host}": "{host}’s watch night",
+ "Tes amis": "Your friends",
+ "Tous les amis": "All friends",
+ "Tu y vas": "You’re going",
+ "{length} confirmé{v}": "{length} confirmed"
 }
