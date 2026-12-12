@@ -3295,6 +3295,9 @@
  "Chaque invité consomme ~ le débit du fichier en envoi depuis votre connexion.": [
   "src/ui/partypanel.js"
  ],
+ "Chaque lettre s’affiche en direct sur la TV. « Valider » fait comme OK sur l’écran.": [
+  "src/remote/phoneView.ts"
+ ],
  "Chaque profil garde la sienne.": [
   "src/ui/settings-appearance.ts"
  ],
@@ -3878,6 +3881,12 @@
  "Clavier": [
   "src/ui/searchTv.ts"
  ],
+ "Clavier de la TV": [
+  "src/ui/tvInputPanel.ts"
+ ],
+ "Clavier ouvert sur {name}": [
+  "src/ui/tvInput.ts"
+ ],
  "Clic depuis la recherche": [
   "src/data/recoAdmin.ts"
  ],
@@ -4087,6 +4096,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Coller": [
+  "src/remote/phoneView.ts",
   "src/ui/addonConfig.ts"
  ],
  "Commande": [
@@ -5797,7 +5807,8 @@
   "src/ui/search.js",
   "src/ui/searchTv.ts",
   "src/ui/socialCard.ts",
-  "src/ui/socialProfile.js"
+  "src/ui/socialProfile.js",
+  "src/ui/tvInputPanel.ts"
  ],
  "Effacer automatiquement": [
   "src/ui/socialStatusEditor.ts"
@@ -7690,6 +7701,9 @@
  "Impossible de modifier tes chaînes.": [
   "src/ui/channels/page.ts"
  ],
+ "Impossible de préparer le QR code. Vérifie la connexion.": [
+  "src/ui/tvInputPanel.ts"
+ ],
  "Impossible de préparer le code. Vérifie la connexion puis rouvre cette fenêtre.": [
   "src/ui/remoteDialog.ts"
  ],
@@ -8293,6 +8307,9 @@
  "La TV n’a pas pu être chargée.": [
   "src/ui/tvHub.ts"
  ],
+ "La TV te demande": [
+  "src/remote/phoneView.ts"
+ ],
  "La bibliothèque de ton Kodi : ses films et séries, lus depuis Kodi allumé.": [
   "src/ui/sourceCatalog.ts"
  ],
@@ -8667,6 +8684,9 @@
  ],
  "Le choix sera proposé au prochain téléchargement": [
   "src/ui/settings-downloads.ts"
+ ],
+ "Le clavier du téléphone n’est pas disponible sur ce serveur.": [
+  "src/ui/tvInputPanel.ts"
  ],
  "Le clip n’a pas pu être créé. Réessaie.": [
   "src/player/clipView.ts"
@@ -11620,6 +11640,9 @@
  "Ouvre le guide TV pour gérer tes favoris": [
   "src/ui/ctxmenu.ts"
  ],
+ "Ouvre l’appareil photo du téléphone": [
+  "src/ui/tvInputPanel.ts"
+ ],
  "Ouvre ta rétrospective depuis Statistiques.": [
   "src/ui/featureCatalog.ts"
  ],
@@ -12968,6 +12991,9 @@
  ],
  "QR code de la télécommande": [
   "src/ui/remoteDialog.ts"
+ ],
+ "QR code du clavier du téléphone": [
+  "src/ui/tvInputPanel.ts"
  ],
  "QR code du lien": [
   "src/ui/qrcode.ts"
@@ -14692,11 +14718,21 @@
  "Sagas cultes": [
   "src/data/rows.ts"
  ],
+ "Saisie": [
+  "src/remote/phoneView.ts"
+ ],
+ "Saisir": [
+  "src/ui/tvInputPanel.ts"
+ ],
  "Saisir un autre code": [
   "src/ui/deviceApprove.ts"
  ],
  "Saisir un code": [
   "src/ui/settingsPanels.ts"
+ ],
+ "Saisir un texte": [
+  "src/remote/phoneType.ts",
+  "src/ui/tvInput.ts"
  ],
  "Saisis le code de ton profil pour créer un salon.": [
   "src/party/createError.ts"
@@ -14915,6 +14951,9 @@
  ],
  "Sauvegarde Nuvio": [
   "src/ui/migration.js"
+ ],
+ "Scanne : le clavier s’ouvre tout seul": [
+  "src/ui/tvInputPanel.ts"
  ],
  "Scanne ce QR code avec l’appareil photo de ton téléphone.": [
   "src/ui/qrLogin.ts"
@@ -16351,8 +16390,14 @@
  "Tape le préfixe de cache à purger.": [
   "src/ui/admin-palette.ts"
  ],
+ "Tape sur le téléphone, le texte arrive ici · OK pour plus d’options": [
+  "src/ui/tvInput.ts"
+ ],
  "Tape une réplique, même approximative, ou quelques mots de la scène.": [
   "src/player/sessionDialog.ts"
+ ],
+ "Tape, le texte s’affiche ici": [
+  "src/ui/tvInputPanel.ts"
  ],
  "Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.": [
   "src/ui/settingsPanels.ts"
@@ -18052,9 +18097,14 @@
  "Valeur": [
   "src/ui/admin/reco.ts"
  ],
+ "Valide sur le téléphone, ou ici.": [
+  "src/ui/tvInputPanel.ts"
+ ],
  "Valider": [
+  "src/remote/phoneView.ts",
   "src/ui/auth-ui.js",
-  "src/ui/keyLegend.ts"
+  "src/ui/keyLegend.ts",
+  "src/ui/tvInputPanel.ts"
  ],
  "Valider mon billet": [
   "src/ui/referral-join.ts"
@@ -19281,7 +19331,8 @@
   "src/ui/retro.js"
  ],
  "ou": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.js",
+  "src/ui/tvInputPanel.ts"
  ],
  "par {interval}": [
   "src/ui/subscribe-ui.ts"
@@ -19942,6 +19993,9 @@
   "src/ui/services.ts",
   "src/ui/sharedList.ts",
   "src/ui/shows.js"
+ ],
+ "{name} écrit…": [
+  "src/ui/tvInputPanel.ts"
  ],
  "{name}, Prochainement, le {upDate}{v}, {cd}": [
   "src/ui/tiles.ts"

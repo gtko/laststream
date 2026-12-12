@@ -135,7 +135,12 @@ let railOn = false;
  */
 export function startTvNav(rail = true): void {
   // Menu en rail à gauche, à la place de la barre du haut du bureau.
-  if (rail && !railOn) { railOn = true; mountTvRail(); }
+  if (rail && !railOn) {
+    railOn = true;
+    mountTvRail();
+    // Champs de texte : clavier du téléphone (panneau « Saisir », saisie directe si un téléphone est déjà connecté).
+    void import('./tvInput').then((m) => m.startTvInput(), () => {});
+  }
   if (started) return;
   started = true;
   patchFocus();
