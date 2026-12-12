@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.247 – 2026-12-12
+
+- Titres masqués : page refaite pour bureau et TV (#341) — @gtko
+
 ## v1.0.246 – 2026-12-12
 
 - Migration ui/ lots 65-67 : connexion, foyer et import en TypeScript (#351) — @gtko
