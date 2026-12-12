@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.254 – 2026-12-12
+
+- Fiche : badge « Prêt » en pastille, sans élargir le bouton (#366) — @gtko
+- Guide TV utilisable à la télécommande (#361) — @gtko
+
 ## v1.0.253 – 2026-12-12
 
 - Aperçu TV : ne se referme plus aussitôt ouvert (régression #356) (#363) — @gtko
