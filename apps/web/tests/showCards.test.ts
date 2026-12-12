@@ -40,7 +40,7 @@ beforeAll(async () => {
   // Le module lit le DOM de l'application au chargement : on monte la page d'accueil comme les autres tests d'interface.
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  const mod = await import('../src/ui/shows.js');
+  const mod = await import('../src/ui/shows');
   tonightTile = mod.tonightTile;
   showCard = mod.showCard;
   heroShow = mod.heroShow;

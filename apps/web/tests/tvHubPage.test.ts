@@ -7,7 +7,7 @@ const guideMock = vi.hoisted(() => ({ loadGuide: vi.fn(), loadShows: vi.fn(), fe
 
 vi.mock('../src/data/showsApi', async (orig) => ({ ...(await orig<typeof import('../src/data/showsApi')>()), loadGuide: guideMock.loadGuide, loadShows: guideMock.loadShows }));
 vi.mock('../src/ui/providers', async (orig) => ({ ...(await orig<typeof import('../src/ui/providers')>()), fetchProviders: guideMock.fetchProviders }));
-vi.mock('../src/ui/shows.js', async (orig) => ({ ...(await orig<typeof import('../src/ui/shows.js')>()), favoriteAirings: guideMock.favoriteAirings }));
+vi.mock('../src/ui/shows', async (orig) => ({ ...(await orig<typeof import('../src/ui/shows')>()), favoriteAirings: guideMock.favoriteAirings }));
 vi.mock('../src/ui/tvLivePreview.js', () => ({ startLivePreview: guideMock.startLivePreview, stopLivePreview: guideMock.stopLivePreview }));
 
 let tv: typeof import('../src/ui/tvHub');

@@ -93,7 +93,7 @@
   "src/ui/tvPanels.ts"
  ],
  ", en direct": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  ", en direct : {title}": [
   "src/ui/tv.ts"
@@ -287,7 +287,7 @@
   "src/player/langPolicy.ts"
  ],
  ": cette émission est sur {platform}.": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  ": le téléviseur ne lit pas cette source.": [
   "src/player/sessionCast.ts"
@@ -362,7 +362,7 @@
   "src/ui/player.ts"
  ],
  "<strong>En direct</strong> jusqu’à {stop}": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "<strong>Invité par un ami :</strong> ta première année est à moitié prix, {money} au lieu de {amount}.": [
   "src/ui/subscribe-ui.ts"
@@ -1812,7 +1812,7 @@
   "src/ui/addonFiche.ts"
  ],
  "Aucun épisode précédent trouvé.": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Aucun épisode renseigné pour cette saison.": [
   "src/ui/ficheSections.ts"
@@ -1911,13 +1911,13 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Aucune de ces émissions n’est annoncée au guide TV pour le moment.": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Aucune de tes chaînes n’est en direct pour le moment.": [
   "src/ui/channels/streaming.ts"
  ],
  "Aucune diffusion annoncée au guide TV pour le moment": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Aucune discussion ne correspond.": [
   "src/ui/socialConvList.ts"
@@ -2028,7 +2028,7 @@
   "src/ui/settings-media.js"
  ],
  "Aucune émission n’est proposée par tes extensions pour le moment.": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Audio": [
   "src/player/panels.ts",
@@ -2070,7 +2070,7 @@
   "src/ui/calendarPage.ts",
   "src/ui/formTvStep.ts",
   "src/ui/homeEditorial.ts",
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Aujourd’hui · {h}": [
   "src/ui/channels/upcoming.ts"
@@ -2964,7 +2964,7 @@
   "src/ui/ensembleTabs.ts",
   "src/ui/eveningCard.ts",
   "src/ui/hubTabs.ts",
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/soon.ts",
   "src/ui/tvHub.ts"
  ],
@@ -2978,14 +2978,14 @@
   "src/ui/topnav.ts"
  ],
  "Ce soir {start} · {name}": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Ce soir · {time}": [
   "src/data/calendar.ts"
  ],
  "Ce soir à la TV": [
   "src/data/homeLayout.ts",
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/tvHub.ts"
  ],
  "Ce soir à la TV · Laststream": [
@@ -3226,10 +3226,10 @@
   "src/data/appUpdate.ts"
  ],
  "Cette émission n’a pas pu être chargée.": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Cette émission n’est plus au programme.": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Chacun lit avec sa propre source": [
   "src/ui/partylobby.js",
@@ -3427,7 +3427,7 @@
   "src/ui/model-combobox.ts",
   "src/ui/parties.ts",
   "src/ui/search.js",
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/socialActivity.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialSidebar.js",
@@ -4935,7 +4935,7 @@
   "src/ui/socialConvDom.ts"
  ],
  "Dans moins d’une minute": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Dans quelle application ouvrir cette source ? Le réglage ne change pas.": [
   "src/player/externalScreen.ts"
@@ -4961,13 +4961,13 @@
  ],
  "Dans {m} min": [
   "src/ui/channels/upcoming.ts",
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Dans {n} jours": [
   "src/ui/soon.ts"
  ],
  "Dans {v} h {v2} min": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Dans {v} mois": [
   "src/ui/soon.ts"
@@ -5013,14 +5013,14 @@
   "src/data/homeSocial.ts",
   "src/ui/eveningCard.ts",
   "src/ui/formTvStep.ts",
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/soon.ts"
  ],
  "Demain soir": [
   "src/ui/tvHub.ts"
  ],
  "Demain soir à la TV": [
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/tvHub.ts"
  ],
  "Demain · {h}": [
@@ -5110,7 +5110,7 @@
   "src/ui/admin/reco.ts"
  ],
  "Derniers épisodes": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Derniers événements": [
   "src/ui/admin/pilotage.ts"
@@ -5267,7 +5267,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Disponibilités indisponibles.": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Disponible": [
   "src/ui/invites.js"
@@ -5297,7 +5297,7 @@
   "src/ui/stats.ts"
  ],
  "Disponible sur": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Disponible sur :": [
   "src/ui/providers.ts"
@@ -5329,7 +5329,7 @@
  ],
  "Divertissement": [
   "src/data/tvChannelList.ts",
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/tv.ts"
  ],
  "Docu-séries": [
@@ -5350,7 +5350,7 @@
   "src/data/rows.ts",
   "src/data/tvChannelList.ts",
   "src/ui/settings-langrules.ts",
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/topnav.ts",
   "src/ui/tv.ts",
   "src/ui/tvRail.ts"
@@ -5970,7 +5970,7 @@
   "src/ui/channels/streaming.ts",
   "src/ui/forum.js",
   "src/ui/hubTabs.ts",
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/tv.ts",
   "src/ui/tvHub.ts",
   "src/ui/tvStatus.ts"
@@ -5980,7 +5980,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "En direct jusqu’à {stop}": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "En direct maintenant": [
   "src/data/homeLayout.ts",
@@ -5993,7 +5993,7 @@
   "src/ui/channels/page.ts"
  ],
  "En direct · {chan}": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "En famille": [
   "src/data/collections/catalog.ts",
@@ -6554,7 +6554,7 @@
   "src/ui/discover.ts",
   "src/ui/services.ts",
   "src/ui/settings-ui.ts",
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Familles": [
   "src/ui/avatar-studio.ts"
@@ -6698,7 +6698,7 @@
   "src/ui/admin/reco.ts"
  ],
  "Fiche série": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Fiches R2": [
   "src/ui/admin/platform.ts"
@@ -6901,7 +6901,7 @@
   "src/ui/admin/system.ts"
  ],
  "Filtrer par genre": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Filtrer par type": [
   "src/ui/calendarPage.ts",
@@ -7239,7 +7239,7 @@
  ],
  "Guide TV": [
   "src/ui/hubTabs.ts",
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
@@ -8833,7 +8833,7 @@
   "src/ui/tvHub.ts"
  ],
  "Le guide ne donne pas encore de programme pour tes chaînes favorites : voici la sélection du soir.": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Le guide ne donne pas encore le programme de la soirée.": [
   "src/ui/tvHub.ts"
@@ -9416,7 +9416,7 @@
   "src/ui/downloads.ts"
  ],
  "Les incontournables de la semaine": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Les invitations d’amis ne sont pas disponibles ici.": [
   "src/ui/partyfriends.ts"
@@ -9613,14 +9613,14 @@
   "src/sources/rank.ts"
  ],
  "Les émissions n’ont pas pu être chargées.": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Les émissions à revoir, proposées par tes extensions": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Les épisodes n’ont pas pu être chargés.": [
   "src/ui/ficheSections.ts",
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Lettres et chiffres": [
   "src/ui/searchTv.ts"
@@ -10163,7 +10163,7 @@
   "src/remote/phoneBrowse.ts"
  ],
  "L’émission de la soirée": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "L’épisode suivant finirait à {heure}. On continue ?": [
   "src/player/sessionTick.ts"
@@ -10216,7 +10216,7 @@
   "src/ui/partylobby.js"
  ],
  "Magazines et actu": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Maintenance active": [
   "src/ui/admin/system.ts"
@@ -10426,7 +10426,7 @@
  ],
  "Me prévenir": [
   "src/ui/fiche.ts",
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/soon.ts"
  ],
  "Me prévenir chaque mois": [
@@ -10675,7 +10675,7 @@
   "src/ui/ratings.ts"
  ],
  "Mets des chaînes en favori (étoile du guide TV) pour voir ici ce qui passe dessus.": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Mets un film en pause : les visages s’entourent, touche-en un.": [
   "src/ui/featureCatalog.ts"
@@ -11463,7 +11463,7 @@
   "src/ui/migration.ts"
  ],
  "Nouvel épisode": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Nouvel épisode le {air_date}": [
   "src/ui/catalog.ts"
@@ -11782,7 +11782,7 @@
   "src/ui/admin/reco.ts"
  ],
  "Où regarder": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Où regarder {where} (ouvre TMDB / JustWatch dans un nouvel onglet)": [
   "src/ui/providers.ts"
@@ -12732,7 +12732,7 @@
   "src/ui/ficheSections.ts"
  ],
  "Prochaine diffusion": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Prochainement": [
   "src/data/homeLayout.ts",
@@ -12745,7 +12745,7 @@
  ],
  "Prochaines diffusions": [
   "src/ui/channels/upcoming.ts",
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Prochaines soirées": [
   "src/ui/eveningsPane.ts"
@@ -12961,10 +12961,10 @@
  "Présentation": [
   "src/ui/addonFiche.ts",
   "src/ui/fiche.ts",
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Présenté par {presenter}": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Prévenir des mises à jour de l’interface": [
   "src/ui/settingsPanels.ts"
@@ -13614,7 +13614,7 @@
   "src/ui/ctxmenu.ts",
   "src/ui/keyLegend.ts",
   "src/ui/settings-appearance.ts",
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/tv.ts",
   "src/ui/vfWatch.ts"
  ],
@@ -13630,7 +13630,7 @@
   "src/ui/watchWith.ts"
  ],
  "Regarder en direct": [
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
@@ -13778,17 +13778,17 @@
  ],
  "Replay": [
   "src/ui/hubTabs.ts",
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/tvHub.ts"
  ],
  "Replay sur <strong>{name}</strong>": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Replay sur {name}": [
   "src/ui/tvHub.ts"
  ],
  "Replay · Laststream": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Reprendre": [
   "src/ui/ctxmenu.ts",
@@ -14084,7 +14084,7 @@
   "src/ui/scenes.ts"
  ],
  "Revoir le dernier épisode": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Revu": [
   "src/data/recoAdmin.ts"
@@ -14129,7 +14129,7 @@
   "src/ui/libraryPage.ts"
  ],
  "Rien d’autre pour le moment.": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Rien ne t’a plu ?": [
   "src/ui/pickSwipe.ts"
@@ -15816,10 +15816,10 @@
   "src/ui/tvRail.ts"
  ],
  "Streaming sur <strong>{name}</strong>": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Streaming sur <strong>{platform}</strong>": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Stremio (fichier)": [
   "src/data/migration/types.ts"
@@ -16482,7 +16482,7 @@
   "src/ui/constants.ts"
  ],
  "Talk-shows": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Talon": [
   "src/data/avatars.ts"
@@ -16636,7 +16636,7 @@
   "src/ui/channels/homeRows.ts"
  ],
  "Tes chaînes favorites": [
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/tvHub.ts"
  ],
  "Tes conversations apparaîtront ici.": [
@@ -17096,7 +17096,7 @@
   "src/ui/tiles.ts"
  ],
  "Top 10 des émissions": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Top 10 films": [
   "src/data/rows.ts"
@@ -17197,7 +17197,7 @@
   "src/ui/recs-ui.ts",
   "src/ui/scenes.ts",
   "src/ui/search.js",
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/socialProfileModel.ts"
  ],
  "Tout afficher": [
@@ -17333,7 +17333,7 @@
   "src/ui/tv.ts"
  ],
  "Toutes les émissions": [
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/tvHub.ts"
  ],
  "Traces": [
@@ -17880,7 +17880,7 @@
  "Téléréalité": [
   "src/data/homeFilters.ts",
   "src/ui/constants.ts",
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "URL Torznab (baseUrl)": [
   "src/ui/settings-sources.ts"
@@ -18406,7 +18406,7 @@
   "src/ui/keyLegend.ts",
   "src/ui/pickSwipe.ts",
   "src/ui/settings-appearance.ts",
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Voir la fiche complète": [
   "src/player/whoView.ts",
@@ -18463,7 +18463,7 @@
   "src/ui/homeEditorial.ts"
  ],
  "Voir plus d’émissions": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Voir sa bibliothèque complète": [
   "src/ui/socialCard.ts"
@@ -18846,7 +18846,7 @@
   "src/ui/retro.js"
  ],
  "canal {num}": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "card tile": [
   "src/ui/tiles.ts"
@@ -20126,7 +20126,7 @@
   "src/ui/person.ts",
   "src/ui/services.ts",
   "src/ui/sharedList.ts",
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "{name} écrit…": [
   "src/ui/tvInputPanel.ts"
@@ -20901,14 +20901,14 @@
   "src/ui/homeCreate.ts"
  ],
  "À la télé": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "À la télévision": [
   "src/data/calendar.ts"
  ],
  "À la une": [
   "src/ui/hero.ts",
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "À la une en ce moment": [
   "src/ui/tvHub.ts"
@@ -21060,14 +21060,14 @@
   "src/ui/admin/users.ts"
  ],
  "Émission": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Émission TV": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Émissions du moment": [
   "src/data/homeLayout.ts",
-  "src/ui/shows.js",
+  "src/ui/shows.ts",
   "src/ui/tvHub.ts"
  ],
  "Émotion": [
@@ -21104,7 +21104,7 @@
  "Épisode {episode}": [
   "src/player/panels.ts",
   "src/ui/addonFiche.ts",
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "Épisodes": [
   "src/player/panels.ts",
@@ -21213,10 +21213,10 @@
   "src/ui/migration.ts"
  ],
  "émission": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "émissions": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "épisode": [
   "src/ui/deviceSave.ts",
@@ -21232,7 +21232,7 @@
   "src/ui/downloadBtn.js"
  ],
  "épisode le {date}": [
-  "src/ui/shows.js"
+  "src/ui/shows.ts"
  ],
  "épisode vu": [
   "src/data/watchedHistory.ts"
