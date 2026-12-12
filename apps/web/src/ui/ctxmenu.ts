@@ -33,6 +33,7 @@ import { mark } from './watched';
 import { ficheHash } from './ficheRoute';
 import { tvEpisodeExtras } from './episodeTvItems';
 import { esc } from './util';
+import { fitColumns, nearestInMenu, sectionsHTML } from './ctxSections';
 import { setOpenState } from './disclosure';
 import { pushLayer } from './backStack';
 import { t as tr } from '../i18n';
@@ -43,7 +44,7 @@ import { placeBeside, tvFrame, tvHeading } from './ctxTv';
 const LONG_PRESS_MS = 500;
 /** Cible du menu : titre, émission, épisode, chaîne, personne ou fiche ouverte (champs selon `kind`). */
 type Target = Json;
-type CtxItem = { id: string; label: string; icon?: string; run: () => unknown; group?: string };
+type CtxItem = { id: string; label: string; icon?: string; run: () => unknown; group?: string; on?: boolean };
 /** Menu ouvert : élément du DOM et son état (ouvreur, bouton « … », voile, retour du téléphone). */
 type CtxMenu = HTMLDivElement & {
   _opener?: Element | null; _more?: Element; _releaseBack?: () => void; _scrim?: HTMLElement; _at?: number; _x?: number; _y?: number;
@@ -263,12 +264,12 @@ function titleItems(t: Target) {
   });
   const wl = laterButton(inLater(t.key));
   items.push({
-    id: 'later', label: wl.label, icon: wl.icon,
+    id: 'later', label: wl.label, icon: wl.icon, on: inLater(t.key),
     run: () => withNamed(it, (x) => toggleLaterToast({ type, id: x.id, name: x.name, posterPath: x.posterPath })),
   });
   const lb = libButton(inLib(t.key));
   items.push({
-    id: 'lib', label: lb.label, icon: lb.icon,
+    id: 'lib', label: lb.label, icon: lb.icon, on: inLib(t.key),
     run: () => withNamed(it, (x) => toggleLibToast({ type, id: x.id, name: x.name, posterPath: x.posterPath })),
   });
   if (type === 'movie' && !it.cinema && canDownload()) {
@@ -278,10 +279,10 @@ function titleItems(t: Target) {
   extrasOf().forEach((fn) => fn(t).forEach((x) => items.push(x)));
   if (type === 'movie') {
     const seen = userStore.isWatched(t.key);
-    items.push({ id: 'seen', label: seen ? tr('Marquer comme non vu') : tr('Marquer comme vu'), icon: ICON.check, run: () => mark(t.key, null, !seen) });
+    items.push({ id: 'seen', label: seen ? tr('Marquer comme non vu') : tr('Marquer comme vu'), icon: ICON.check, on: seen, run: () => mark(t.key, null, !seen) });
   } else {
     const any = !!userStore.watchedTitle(t.key);
-    items.push({ id: 'seen', label: any ? tr('Marquer la série comme non vue') : tr('Marquer la série comme vue'), icon: ICON.check, run: () => toggleSeriesWatched(t.key) });
+    items.push({ id: 'seen', label: any ? tr('Marquer la série comme non vue') : tr('Marquer la série comme vue'), icon: ICON.check, on: any, run: () => toggleSeriesWatched(t.key) });
   }
   if (!isKidProfile()) { // profil enfant : pas de « Ne plus proposer » (accueil déjà filtré)
     const hidden = isHiddenKey(t.key);
@@ -323,7 +324,7 @@ function episodeItems(t: Target): CtxItem[] {
   return [
     { id: 'play', label: tr('Lire'), icon: ICON.play, run: () => openSources({ type: 'tv', id: String(m.id), name: m.name, season: t.season, episode: t.episode, key: m.key }, t.el) },
     ...dl,
-    { id: 'seen', label: seen ? tr('Marquer comme non vu') : tr('Marquer comme vu'), icon: ICON.check, run: () => mark(m.key, [{ season: t.season, episode: t.episode }], !seen) },
+    { id: 'seen', label: seen ? tr('Marquer comme non vu') : tr('Marquer comme vu'), icon: ICON.check, on: seen, run: () => mark(m.key, [{ season: t.season, episode: t.episode }], !seen) },
     { id: 'upto', label: tr('Vu jusqu’ici'), icon: ICON.check, run: () => { const b = t.el.querySelector('[data-upto]'); if (b) b.click(); } },
     // Résumé flouté (zéro spoiler) : en TV, le bouton « Révéler » de la carte est masqué, le menu le remplace.
     ...(t.el.querySelector('[data-reveal]') ? [{ id: 'reveal', label: tr('Révéler'), icon: ICON.info, run: () => t.el.querySelector('[data-reveal]')?.click() }] : []),
@@ -361,7 +362,7 @@ function ficheItems(t: Target) {
   items.push({ id: 'lib', label: lb.label, icon: lb.icon, run: () => toggleLibToast({ type: m.type, id: Number(m.id), name: m.name, posterPath: m.posterPath }) });
   if (m.type === 'movie') {
     const seen = userStore.isWatched(m.key);
-    items.push({ id: 'seen', label: seen ? tr('Marquer comme non vu') : tr('Marquer comme vu'), icon: ICON.check, run: () => mark(m.key, null, !seen) });
+    items.push({ id: 'seen', label: seen ? tr('Marquer comme non vu') : tr('Marquer comme vu'), icon: ICON.check, on: seen, run: () => mark(m.key, null, !seen) });
   }
   // Sur demande seulement : aucune vérification automatique des sources d'un film au cinéma.
   if (m.cinemaSince) items.push({ id: 'sources', label: tr('Voir les sources'), icon: ICON.list, run: () => openSources({ type: m.type, id: String(m.id), name: m.name, season: null, episode: null, key: m.key }, t.el) });
@@ -422,8 +423,7 @@ export function openCtx(t: Target, x: number, y: number, anchor?: DOMRect) {
   const sheet = t.kind === 'fiche' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 640px)').matches;
   const tvName = isTvUi() ? tvHeading(t) : '';
   menu.innerHTML = (sheet ? '<div class="ctx-sheet-h" aria-hidden="true"><span class="ctx-grip"></span><strong>' + esc(t.model.name || '') + '</strong></div>' : '') + // eslint-disable-line laststream/no-html-sink -- libellés passés par esc(), icônes fixes
-    items.map((it, i) => (i && it.group && items[i - 1].group && it.group !== items[i - 1].group ? '<div class="ctx-sep" role="separator"></div>' : '') +
-      '<button type="button" role="menuitem" data-ctx="' + esc(it.id) + '">' + (it.icon || '') + '<span>' + esc(it.label) + '</span></button>').join('');
+    sectionsHTML(items);
   // Mode TV : ni clic droit ni « … » ; la légende des touches rappelle OK maintenu, le pied du menu dit comment fermer.
   if (isTvUi()) tvFrame(menu, tvName);
   else if ((t.kind === 'title' || t.kind === 'episode') && takeHint()) {
@@ -440,6 +440,7 @@ export function openCtx(t: Target, x: number, y: number, anchor?: DOMRect) {
     menu._scrim = scrim;
   }
   document.body.appendChild(menu);
+  if (!sheet) fitColumns(menu, isTvUi());
   state.ctxMenu = menu;
   menu._releaseBack = pushLayer(() => closeCtx(true)); // retour du téléphone : ferme le menu (LAST-499)
   if (!sheet && anchor) placeBeside(menu, anchor);
@@ -464,7 +465,10 @@ export function openCtx(t: Target, x: number, y: number, anchor?: DOMRect) {
   });
   menu.addEventListener('keydown', (e) => {
     const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    if (e.key === 'ArrowDown') buttons[(i + 1) % buttons.length].focus();
+    const near = menu.classList.contains('is-cols') && i >= 0 ? nearestInMenu(buttons, buttons[i], e.key) : null;
+    if (near) near.focus();
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (!menu.classList.contains('is-cols')) return; }
+    else if (e.key === 'ArrowDown') buttons[(i + 1) % buttons.length].focus();
     else if (e.key === 'ArrowUp') buttons[(i - 1 + buttons.length) % buttons.length].focus();
     else if (e.key === 'Home') buttons[0].focus();
     else if (e.key === 'End') buttons[buttons.length - 1].focus();

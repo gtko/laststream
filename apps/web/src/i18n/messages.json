@@ -2209,6 +2209,9 @@
   "src/ui/fiche.ts",
   "src/ui/registry.ts"
  ],
+ "Avec d’autres": [
+  "src/ui/ctxSections.ts"
+ ],
  "Avec la meilleure source, sans passer par la liste.": [
   "src/ui/settingsPanels.ts"
  ],
@@ -10504,6 +10507,9 @@
  "Mes liens de partage": [
   "src/ui/shareDialog.js"
  ],
+ "Mes listes": [
+  "src/ui/ctxSections.ts"
+ ],
  "Mes notes": [
   "src/ui/socialProfile.js"
  ],
@@ -10889,6 +10895,9 @@
  ],
  "Mon année {year} sur Laststream": [
   "src/ui/retro.js"
+ ],
+ "Mon avis": [
+  "src/ui/ctxSections.ts"
  ],
  "Mon carnet de mots": [
   "src/ui/words.ts"
@@ -12372,6 +12381,7 @@
  ],
  "Plus": [
   "src/player/panels.ts",
+  "src/ui/ctxSections.ts",
   "src/ui/fiche.ts"
  ],
  "Plus anciens": [
@@ -13545,6 +13555,7 @@
  ],
  "Regarder": [
   "src/ui/channels/homeRows.ts",
+  "src/ui/ctxSections.ts",
   "src/ui/ctxmenu.ts",
   "src/ui/keyLegend.ts",
   "src/ui/settings-appearance.ts",
