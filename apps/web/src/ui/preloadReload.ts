@@ -32,11 +32,17 @@ function wasReloaded(win: Window) {
 
 /* Feuille de style d'un écran chargé à la demande en échec (« Unable to preload CSS for <url> ») : Vite garde l'échec en
  * mémoire pour tout l'onglet et ne la redemande plus jamais ; l'écran s'affichait alors sans style (Réglages, 2026-12-08,
- * mises en ligne rapprochées + rechargement déjà consommé). On laisse l'écran s'ouvrir, on redemande la feuille nous-mêmes,
- * et si elle a vraiment disparu (nouvelle version en ligne) on recharge, avec une garde propre aux feuilles de style. */
+ * mises en ligne rapprochées + rechargement déjà consommé). On laisse l'écran s'ouvrir et on redemande la feuille nous-mêmes.
+ * 2026-12-12 (Réglages › Apparence sans style 4 min après la v1.0.236) : un seul nouvel essai immédiat ne suffisait pas.
+ * Pendant une mise en ligne, des serveurs servent encore l'ancienne version quelques secondes ; le nouvel essai tombait
+ * dessus, puis le rechargement (garde d'une minute) était déjà pris et la feuille n'était plus jamais redemandée.
+ * Désormais : nouveaux essais espacés (CSS_RETRY_DELAYS_MS), puis rechargement si la garde le permet, et sinon la feuille
+ * reste « en attente » et est redemandée à chaque changement d'écran, au retour du réseau et quand l'onglet revient. */
 const CSS_FAILURE = /Unable to preload CSS for (\S+)/;
 const CSS_KEY = 'ls-preload-reload-css';
 export const CSS_RELOAD_GUARD_MS = 60 * 1000;
+/** Délais des nouveaux essais d'une feuille en échec, avant le rechargement : environ 25 s en tout. */
+export const CSS_RETRY_DELAYS_MS: readonly number[] = [0, 1500, 4000, 8000, 12000];
 
 /**
  * Recharge si la garde horodatée `key` le permet (une fois par `windowMs`). Vrai si le rechargement est lancé.
@@ -52,25 +58,68 @@ function guardedReload(win: Window, key: string, windowMs: number) {
   return true;
 }
 
+/** Chemin d'une adresse de feuille, sans requête : l'ancienne balise et les nouveaux essais (?r=n) se reconnaissent. */
+function stylesheetPath(win: Window, href: string) {
+  try { return new URL(href, win.location?.href || undefined).pathname; } catch (_) { return href.split('?')[0] ?? href; }
+}
+
+/** Feuilles en échec par fenêtre : chemin → essai en cours (vrai) ou en attente d'un nouveau déclencheur (faux). */
+const pendingSheets = new WeakMap<Window, Map<string, { href: string; busy: boolean }>>();
+function pendingOf(win: Window) {
+  let m = pendingSheets.get(win);
+  if (!m) { m = new Map(); pendingSheets.set(win, m); }
+  return m;
+}
+
+/** Retire les balises de la feuille `path` ; garde `keep` (celle qui vient de charger). */
+function removeSheets(win: Window, path: string, keep?: Element) {
+  for (const old of win.document.querySelectorAll('link[rel="stylesheet"]')) {
+    if (old !== keep && stylesheetPath(win, (old as HTMLLinkElement).href) === path) old.remove();
+  }
+}
+
 /**
- * Redemande la feuille `href` (nouvelle balise link) ; si elle échoue encore, recharge la page (garde d'une minute).
+ * Redemande la feuille `href` avec une nouvelle balise, essai `attempt` de CSS_RETRY_DELAYS_MS. Après le dernier essai :
+ * rechargement (garde d'une minute) ou, s'il est déjà pris, feuille laissée en attente (relancée par resumePendingSheets).
  */
-function retryStylesheet(win: Window, href: string) {
+function retryStylesheet(win: Window, href: string, attempt = 0) {
   const doc = win.document;
   if (!doc || !doc.head) return;
-  for (const old of doc.querySelectorAll('link[rel="stylesheet"]')) {
-    if ((old as HTMLLinkElement).href === href) old.remove();
-  }
+  const path = stylesheetPath(win, href);
+  const pending = pendingOf(win);
+  const entry = pending.get(path) ?? { href, busy: false };
+  entry.busy = true;
+  pending.set(path, entry);
+  removeSheets(win, path);
   const link = doc.createElement('link');
   link.rel = 'stylesheet';
   link.crossOrigin = '';
-  link.href = href;
+  // Requête différente à chaque essai : aucun cache (navigateur ou réseau) ne ressert l'échec ; le serveur l'ignore.
+  link.href = attempt === 0 ? href : href + (href.includes('?') ? '&' : '?') + 'r=' + attempt;
+  link.addEventListener('load', () => {
+    pending.delete(path);
+    removeSheets(win, path, link);
+  });
   link.addEventListener('error', () => {
     link.remove();
-    if (win.navigator && win.navigator.onLine === false) return;
-    guardedReload(win, CSS_KEY, CSS_RELOAD_GUARD_MS);
+    const offline = win.navigator && win.navigator.onLine === false;
+    const next = CSS_RETRY_DELAYS_MS[attempt + 1];
+    if (!offline && next !== undefined) {
+      win.setTimeout(() => retryStylesheet(win, href, attempt + 1), next);
+      return;
+    }
+    entry.busy = false; // en attente : changement d'écran, retour du réseau ou de l'onglet
+    if (!offline) guardedReload(win, CSS_KEY, CSS_RELOAD_GUARD_MS);
   });
   doc.head.appendChild(link);
+}
+
+/** Relance les feuilles restées en échec (aucun essai en cours). */
+export function resumePendingSheets(win: Window) {
+  if (win.navigator && win.navigator.onLine === false) return;
+  for (const entry of pendingOf(win).values()) {
+    if (!entry.busy) retryStylesheet(win, entry.href, 0);
+  }
 }
 
 /**
@@ -87,6 +136,10 @@ export function failedStylesheet(err: unknown): string | null {
  * @param {{ ephemeral?: boolean }} [opts]
  */
 export function installPreloadReload(win = window, { ephemeral = demoState.flags.on } = {}) {
+  const resume = () => resumePendingSheets(win);
+  win.addEventListener('hashchange', resume);
+  win.addEventListener('online', resume);
+  win.addEventListener('focus', resume);
   win.addEventListener('vite:preloadError', (e) => {
     const payload = (e as Event & { payload?: unknown }).payload;
     const css = failedStylesheet(payload);
