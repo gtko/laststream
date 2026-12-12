@@ -21,7 +21,10 @@ const folder = (id: string, title: string, extra: Partial<Folder> = {}): Folder 
 });
 
 function catalog(): Catalog {
-  const services = ['Netflix', 'Mubi', 'Arte', 'Canal'].map((t, i) => folder('svc' + i, t));
+  const prov = { watchRegion: 'FR', withWatchProviders: '8' };
+  const services = ['Netflix', 'Mubi', 'Arte', 'Canal'].map((t, i) => folder('svc' + i, t, {
+    sources: [{ kind: 'DISCOVER', media: 'movie', filters: prov }, { kind: 'DISCOVER', media: 'tv', filters: prov }],
+  }));
   const studios = ['Ghibli', 'Pixar', 'A24', 'Gaumont'].map((t, i) => folder('st' + i, t, { logo: 'https://img/logo' + i + '.png', hero: 'https://img/hero' + i + '.jpg' }));
   const categories = [
     { id: 'collection-ERFS5GWK', title: 'Services', folders: services },
@@ -88,8 +91,27 @@ describe('page d’un dossier', () => {
     m.resolveUntil.mockResolvedValue({ items: [], done: true });
     await col.showCollection('svc0');
     await flush();
-    expect(detail().querySelector('.cf-svc')).not.toBeNull();
     expect(detail().textContent).toContain('Rien à voir ici pour le moment.');
+  });
+
+  it('service : genres dans la même page (plus de lien vers une page « Nouveautés et genres » en doublon)', async () => {
+    await col.showCollection('svc0');
+    await flush();
+    expect(detail().querySelector('a[href^="#/service/"]')).toBeNull();
+    const horror = detail().querySelector('[data-cfgenre="horreur"]') as HTMLElement;
+    expect(horror).not.toBeNull();
+    horror.click();
+    await flush();
+    const shown = m.resolveUntil.mock.calls.at(-1)?.[0] as Folder;
+    expect(shown.id).toBe('svc0');
+    expect(shown.sources).toEqual([expect.objectContaining({ media: 'movie', filters: expect.objectContaining({ withGenres: '27', withWatchProviders: '8' }) })]);
+    expect(detail().querySelector('[data-cfgenre="horreur"]')?.getAttribute('aria-pressed')).toBe('true');
+    (detail().querySelector('[data-cfgenre="all"]') as HTMLElement).click();
+    await flush();
+    const all = m.resolveUntil.mock.calls.at(-1)![0] as Folder;
+    expect(all.sources).toHaveLength(2);
+    await col.showCollection('st0');
+    expect(detail().querySelector('[data-cfgenre]')).toBeNull(); // hors services : pas de genres
   });
 
   it('dossier généré, introuvable, ou catalogue en panne', async () => {

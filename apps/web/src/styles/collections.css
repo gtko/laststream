@@ -113,7 +113,6 @@
 .cf-logo { max-width: min(70%, 520px); max-height: clamp(64px, 11vw, 150px); width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 4px 18px rgba(var(--shade-rgb), 0.6)); }
 .cf-count { margin: 0; font-size: 15px; font-weight: 700; color: var(--muted); min-height: 1.4em; }
 .dc-form + .cf-count, .ct-sec > .cf-count { padding: 0 var(--gutter); }
-.cf-svc { margin-top: 4px; }
 .cf-tools { display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 18px var(--gutter) 0; }
 .cf-tools .pills { margin-inline-start: 0; }
 
