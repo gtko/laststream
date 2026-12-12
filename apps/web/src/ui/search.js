@@ -31,7 +31,7 @@ import { playBest } from '../player/sessionLoader';
 import { supports } from './registry.js';
 import { STUDIO_MIN_FILMS, findStudio, studioParams } from './searchStudio';
 import { colsSlotHTML, describeHtml, paintExplore } from './searchExplore';
-import { isTvSearch, tvInputAttrs, tvSearchHTML, wireTvSearch } from './searchTv';
+import { isTvSearch, paintSuggest, sideLayout, tvInputAttrs, tvSearchHTML, wireTvSearch } from './searchTv';
 const DEBOUNCE_MS = 300;
 const RECENT_MAX = 8;
 const BEST_MIN_SCORE = 60; // correspondance exacte ou préfixe du titre
@@ -76,11 +76,11 @@ export function showSearch() {
   state.kind = 'search';
   document.title = tr('Recherche · Laststream');
   const q = state.searchQ || '';
-  const tv = isTvSearch(); // TV : clavier à l'écran à gauche (searchTv.ts) ; barre du haut seulement pour le profil enfant (pas de rail)
+  const side = sideLayout(); const tv = side === 'tv'; // colonne de gauche (searchTv.ts) : clavier en TV, récentes au bureau
   const body = '<div class="search-body" id="search-body"></div>';
-  detailEl.innerHTML = '<div class="s-a search-root' + (tv ? ' is-tvs' : '') + '">' + (tv && !isKidProfile() ? '' : topbarHTML(q, !tv)) +
+  detailEl.innerHTML = '<div class="s-a search-root' + (side ? ' is-side' : '') + (tv ? ' is-tvs' : '') + '">' + (tv && !isKidProfile() ? '' : topbarHTML(q, !side)) +
     '<article class="svc-page search-page" aria-labelledby="search-title">' +
-    '<h1 class="sr-only" id="search-title" tabindex="-1">' + tr('Recherche') + '</h1>' + (tv ? tvSearchHTML(searchFieldHTML(q, true), body) : body) +
+    '<h1 class="sr-only" id="search-title" tabindex="-1">' + tr('Recherche') + '</h1>' + (side ? tvSearchHTML(searchFieldHTML(q, tv), body, tv) : body) +
     '<p class="sr-only" id="search-status" role="status" aria-live="polite"></p>' +
     '</article>' + (tv ? '' : tabbar('search')) + '</div>';
   const inp = input();
@@ -608,7 +608,7 @@ function paintSession(s) {
   s.shown = true;
   body.innerHTML = bodyHtml(s);
   observeTiles(body);
-  setStatus(statusText(s));
+  setStatus(statusText(s)); paintSuggest(body.closest('.search-root'), s.q, [...s.media, ...s.people]);
   applyRestore();
 }
 
@@ -644,10 +644,12 @@ function paintEmpty(my) {
   const body = bodyEl();
   if (!body) return;
   const recent = loadRecent();
-  body.innerHTML = (recent.length ? recentHtml(recent) : '') +
+  const aside = body.closest('.search-root')?.querySelector('#srch-side-recent'); // bureau : récentes dans la colonne de gauche
+  if (aside) aside.innerHTML = recent.length ? recentHtml(recent) : ''; // eslint-disable-line laststream/no-html-sink -- requêtes échappées par esc()
+  body.innerHTML = (recent.length && !aside ? recentHtml(recent) : '') +
     '<section class="row-section srch-trend" aria-labelledby="srch-trend-h"><h2 class="row-title" id="srch-trend-h">' + tr('Tendances de la semaine') + '</h2>' +
     '<div class="row srch-row" id="srch-trend" data-nav>' + Array.from({ length: 6 }, () => '<span class="sk sk-card"></span>').join('') + '</div></section><div id="srch-explore"></div>';
-  setStatus('');
+  setStatus(''); paintSuggest(body.closest('.search-root'), '', []);
   loadTrending(my); // TV : tendances seulement, page légère à la télécommande
   if (!isTvSearch()) void paintExplore(body.querySelector('#srch-explore'), () => my === seq && state.kind === 'search');
 }

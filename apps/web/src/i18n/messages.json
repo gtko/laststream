@@ -13216,6 +13216,7 @@
  ],
  "Recherche": [
   "src/ui/search.js",
+  "src/ui/searchTv.ts",
   "src/ui/tv.js"
  ],
  "Recherche TMDB impossible : {message}": [
@@ -15683,6 +15684,9 @@
  "Succès": [
   "src/ui/admin/platform.ts"
  ],
+ "Suggestions": [
+  "src/ui/searchTv.ts"
+ ],
  "Suis des chaînes YouTube, puis touche l’horloge d’une vidéo : elle se range ici pour la regarder quand tu as le temps.": [
   "src/ui/channels/streaming.ts"
  ],
@@ -17794,6 +17798,9 @@
  ],
  "Un titre clair et précis": [
   "src/ui/forum.js"
+ ],
+ "Un titre, une personnalité, une réplique, ou le film décrit avec tes mots.": [
+  "src/ui/searchTv.ts"
  ],
  "Un vote est déjà ouvert.": [
   "src/party/protocol.ts"

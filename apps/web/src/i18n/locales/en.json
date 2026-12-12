@@ -6607,5 +6607,7 @@
  "Tes amis": "Your friends",
  "Tous les amis": "All friends",
  "Tu y vas": "You’re going",
- "{length} confirmé{v}": "{length} confirmed"
+ "{length} confirmé{v}": "{length} confirmed",
+ "Un titre, une personnalité, une réplique, ou le film décrit avec tes mots.": "A title, a person, a line of dialogue, or the movie described in your own words.",
+ "Suggestions": "Suggestions"
 }
