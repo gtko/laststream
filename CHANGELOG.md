@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.239 – 2026-12-12
+
+- Streaming en TV : chaînes sélectionnables, vignettes en rangée, lecteur YouTube (#342) — @gtko
+
 ## v1.0.238 – 2026-12-12
 
 - refactor(web): migration TypeScript ui/ lots 55-56 (éléments fixes de la page, routeur) (#335) — @gtko
