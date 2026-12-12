@@ -1110,7 +1110,8 @@
   "src/ui/shareDialog.js",
   "src/ui/socialButton.ts",
   "src/ui/socialProfileModel.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.js",
+  "src/ui/tvRail.ts"
  ],
  "Amis depuis {v}": [
   "src/ui/socialCard.ts"

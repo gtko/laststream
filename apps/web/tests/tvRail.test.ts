@@ -39,6 +39,12 @@ describe('contenu du rail', () => {
     expect(ids({ social: false, streaming: false, canSwitch: false })).toEqual(['search', 'home', 'tonight', 'series', 'films', 'scenes', 'tv', 'documentaires', 'library', 'settings']);
     expect(ids({ social: true, streaming: true, canSwitch: true })).toContain('streaming');
     expect(ids({ social: true, streaming: true, canSwitch: true })).toContain('ensemble');
+    const social = railEntries({ social: true, streaming: false, canSwitch: false });
+    expect(social.map((e) => e.id).slice(-4)).toEqual(['ensemble', 'friends', 'library', 'settings']);
+    const friends = social.find((e) => e.id === 'friends')!;
+    expect(friends.href).toBe('#/friends');
+    expect(friends.attrs).toContain('data-soc-open');
+    expect(currentEntry('#/friends')).toBe('friends');
   });
 
   it('page marquée d’après l’adresse', () => {

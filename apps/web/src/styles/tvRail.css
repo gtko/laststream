@@ -52,8 +52,8 @@ button.tvr-me { cursor: pointer; }
 
 /* La page laisse la place au rail ; le rail d'amis de droite disparaît (la rangée « Avec tes amis » et Ensemble le remplacent). */
 .has-tv-rail #app, .has-tv-rail #detail { padding-inline-start: var(--tv-rail-w); box-sizing: border-box; }
-.has-tv-rail .friend-rail, .has-tv-rail .friend-strip { display: none; }
-.has-tv-rail .page-a.has-rail { padding-inline-end: 0; }
+:root[data-device="tv"].has-tv-rail .friend-rail, :root[data-device="tv"].has-tv-rail .friend-strip { display: none; }
+:root[data-device="tv"].has-tv-rail .page-a.has-rail { padding-inline-end: 0; }
 .has-tv-rail .topbar, .has-tv-rail .f-top { left: var(--tv-rail-w); }
 .has-tv-rail .topbar > .brand, .has-tv-rail .topbar > .nav, .has-tv-rail .f-top .f-home { display: none; }
 
