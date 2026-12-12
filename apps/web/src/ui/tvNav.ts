@@ -151,4 +151,6 @@ export function startTvNav(rail = true): void {
   // Focus arrêté sur une vignette : aperçu façon Netflix en haut de l'écran.
   // Chargé à part : il tire le catalogue et les bandes-annonces, inutiles aux pages sans vignettes.
   void import('./tvPeek').then((m) => m.startTvPeek(), () => {});
+  // Légende des touches en bas de l'écran : ce que fait la télécommande sur l'élément choisi.
+  void import('./keyLegend').then((m) => m.startKeyLegend('tv'), () => {});
 }

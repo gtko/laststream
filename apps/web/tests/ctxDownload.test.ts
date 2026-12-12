@@ -67,14 +67,30 @@ describe('épisode au résumé flouté', () => {
     expect(click).toHaveBeenCalledTimes(1);
     expect(ids(epT)).not.toContain('reveal');
   });
-  it('mode TV : pas de « Copier le lien » ni d’astuce souris', () => {
+  it('mode TV : pas de « Copier le lien » ni d’astuce souris ; nom en tête, « Retour pour fermer » au pied', () => {
     expect(ids(epT)).toContain('copy');
     document.documentElement.dataset.device = 'tv';
     try {
       expect(ids(epT)).not.toContain('copy');
       ctx.openCtx(epT as never, 10, 10);
-      expect(document.querySelector('.ctxmenu .ctx-hint')).toBeNull();
+      expect(document.querySelector('.ctxmenu .ctx-hint:not(.ctx-tvfoot)')).toBeNull();
+      expect(document.querySelector('.ctxmenu .ctx-tvfoot')?.textContent).toContain('Retour pour fermer');
+      expect(document.querySelector('.ctxmenu .ctx-tvhead')).not.toBeNull();
     } finally { delete document.documentElement.dataset.device; }
+  });
+});
+
+describe('OK maintenu en TV : menu à côté de l’élément', () => {
+  it('à droite s’il y a la place, sinon à gauche ; haut aligné', () => {
+    const r = (left: number, right: number) => ({ left, right, top: 120, bottom: 345, width: right - left, height: 225, x: left, y: 120, toJSON: () => ({}) }) as DOMRect;
+    ctx.openCtx(epT as never, 0, 0, r(100, 250));
+    const m = document.querySelector('.ctxmenu') as HTMLElement;
+    expect(m.style.left).toBe('268px');
+    expect(m.style.top).toBe('120px');
+    ctx.closeCtx(false);
+    ctx.openCtx(epT as never, 0, 0, r(900, window.innerWidth));
+    expect((document.querySelector('.ctxmenu') as HTMLElement).style.left).toBe('882px');
+    ctx.closeCtx(false);
   });
 });
 

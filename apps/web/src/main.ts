@@ -167,6 +167,15 @@ else if (!isKidProfile() && typeof matchMedia === 'function' && matchMedia('(min
   // Même aperçu qu'en mode TV en haut de l'écran, ouvert au survol d'une affiche.
   void import('./ui/tvPeek').then((m) => m.startDeskPeek(), () => {});
 }
+// Clavier à l'ordinateur : légende des touches en bas de l'écran, chargée à la première touche de navigation.
+if (!isTvDevice()) {
+  const firstNav = (e: KeyboardEvent): void => {
+    if (!/^(Arrow|Tab$)/.test(e.key)) return;
+    window.removeEventListener('keydown', firstNav, true);
+    void import('./ui/keyLegend').then((m) => m.startKeyLegend('desk', true), () => {});
+  };
+  window.addEventListener('keydown', firstNav, true);
+}
 applyTheme(readTheme()); // après la synchronisation des préférences du profil
 // Lien de partage d'une ambiance (?theme=…) : ajoutée au profil, Réglages > Apparence s'ouvre.
 if (/[?&]theme=lstheme1\./.test(location.search)) void import('./ui/themeLink').then((m) => m.receiveThemeLink());

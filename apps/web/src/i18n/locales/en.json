@@ -6611,5 +6611,13 @@
  "Tous les amis": "All friends",
  "Tu y vas": "You’re going",
  "{length} confirmé{v}": "{length} confirmed",
- "Une nouvelle version de Laststream est disponible.": "A new version of Laststream is available."
+ "Une nouvelle version de Laststream est disponible.": "A new version of Laststream is available.",
+ "Déplacer": "Move",
+ "Fermer le menu": "Close menu",
+ "Menu": "Menu",
+ "Retour pour fermer": "Back to close",
+ "Régler": "Adjust",
+ "Son de l’aperçu": "Preview sound",
+ "Suivant": "Next",
+ "maintenu": "held"
 }

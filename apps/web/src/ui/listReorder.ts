@@ -388,6 +388,8 @@ class Reorder {
  */
 export function enableReorder(grid: HTMLElement, onDrop: DropHandler): () => void {
   const r = new Reorder(grid, onDrop);
+  // OK maintenu y soulève une affiche : ui/tvHold.ts (menu) et la légende des touches s'en écartent.
+  grid.dataset.reorder = '1';
   const ac = new AbortController();
   const signal = ac.signal;
   grid.addEventListener('pointerdown', (e) => r.pointerDown(e), { signal });
@@ -402,5 +404,6 @@ export function enableReorder(grid: HTMLElement, onDrop: DropHandler): () => voi
   return () => {
     r.finish(true);
     ac.abort();
+    delete grid.dataset.reorder;
   };
 }

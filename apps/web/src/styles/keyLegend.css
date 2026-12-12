@@ -1,0 +1,17 @@
+/* Légende des touches en bas de l'écran (ui/keyLegend.ts). Les touches <kbd> sont dessinées dans app.css (partagées avec
+   le pied du menu contextuel en TV). Jamais cliquable : elle ne gêne ni la souris ni la détection du focus masqué. */
+.key-legend {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 380; pointer-events: none;
+  display: flex; align-items: center; gap: 28px; min-height: 58px; padding: 14px 44px 12px; box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(var(--shade-rgb), 0), rgba(var(--shade-rgb), 0.92) 45%);
+  font-size: 15px; font-weight: 600; color: var(--text);
+  opacity: 0; transform: translateY(8px); transition: opacity 260ms ease, transform 260ms ease;
+}
+.key-legend.is-on { opacity: 1; transform: none; }
+html.has-tv-rail .key-legend { left: 96px; }
+.key-legend .kl-item { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.key-legend .kl-item kbd + kbd { margin-left: -4px; }
+.key-legend small { font-size: 12px; font-weight: 600; color: var(--muted); }
+/* Ordinateur : plus discrète, au centre. */
+.key-legend[data-mode="desk"] { justify-content: center; gap: 22px; min-height: 48px; padding: 10px 24px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .key-legend { transition: none; transform: none; } }
