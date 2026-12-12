@@ -1,5 +1,5 @@
 // Écrans du parcours télécommande (scripts/tvnav/run.mjs) et réponses réseau en plus du catalogue factice des tests
-// visuels : épisodes d'une saison, sorties de la semaine (les données de démo n'en ont pas).
+// visuels : épisodes d'une saison (les deux derniers à venir : cartes « Bientôt »), sorties de la semaine (les données de démo n'en ont pas).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -55,7 +55,7 @@ export const tvScreens = {
     if (p === '/user/profiles') return json(route, { profiles });
     if (/\/lt\/tmdb\/tv\/\d+\/season\/\d+$/.test(p)) {
       const n = Number(p.split('/').at(-1));
-      const episodes = [1, 2, 3, 4, 5, 6].map((e) => ({ episode_number: e, season_number: n, name: 'Épisode ' + e, overview: 'Résumé de l’épisode ' + e, air_date: '2024-01-0' + e, runtime: 48, still_path: '/s' + e + '.jpg' }));
+      const episodes = [1, 2, 3, 4, 5, 6].map((e) => ({ episode_number: e, season_number: n, name: 'Épisode ' + e, overview: 'Résumé de l’épisode ' + e, air_date: e > 4 ? day(20 + e * 7) : '2024-01-0' + e, runtime: 48, still_path: '/s' + e + '.jpg' }));
       return json(route, { season_number: n, episodes });
     }
     if (/\/lt\/tmdb\/discover\/movie$/.test(p)) return json(route, { results: url.searchParams.get('with_release_type') === '4' ? movies.slice(4) : movies.slice(0, 4) });

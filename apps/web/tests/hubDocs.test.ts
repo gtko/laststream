@@ -40,7 +40,7 @@ beforeEach(() => {
 
 describe('loadHubRows (documentaires)', () => {
   it('affiche les rangées dans l’ordre, marquées documentaires, puis retire une tuile trouvée absente', async () => {
-    const { loadHubRows } = await import('../src/ui/registry.js');
+    const { loadHubRows } = await import('../src/ui/registry');
     const { HUBS } = await import('../src/data/rows');
     const slot = document.getElementById('slot')!;
     const shown = await loadHubRows(['docs', 'docs-fr'], slot, () => true);
@@ -56,7 +56,7 @@ describe('loadHubRows (documentaires)', () => {
   });
 
   it('page quittée : s’arrête sans rien afficher', async () => {
-    const { loadHubRows } = await import('../src/ui/registry.js');
+    const { loadHubRows } = await import('../src/ui/registry');
     const slot = document.getElementById('slot')!;
     expect(await loadHubRows(['docs'], slot, () => false)).toBe(0);
     expect(slot.children.length).toBe(0);

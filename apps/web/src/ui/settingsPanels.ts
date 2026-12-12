@@ -4,7 +4,7 @@ import { isKidProfile, isServerMode } from '../data/auth';
 import { updateSupported } from '../data/appUpdate';
 import { getLangPrefs, LANG_CHOICES, LANG_MAIN, LANG_NONE, LANG_VO } from '../data/langPrefs';
 import {
-  BANDWIDTH_PRESETS_MBPS, getAutoplay, getBandwidthSetting, getDesktopEngine, getHideSpoilers, getPreferredExternal, getRegion, getResolutionCap, getSkipPref,
+  BANDWIDTH_PRESETS_MBPS, getAutoplay, getBandwidthSetting, getDesktopEngine, getHideSpoilers, getOriginalTitles, getPreferredExternal, getRegion, getResolutionCap, getSkipPref,
   getTrailerAutoplay, getUiUpdateAuto, getUiUpdateNotify, getVideoLangSetting, REGIONS, RESOLUTION_CAPS, VIDEO_LANGS, type ResolutionCap,
 } from '../data/prefs';
 import { getSensitive, SENSITIVE_CATEGORIES, type SensitiveCategory } from '../data/sensitivePrefs';
@@ -57,7 +57,8 @@ function videoLangCard(): string {
   const vl = getVideoLangSetting();
   return card(tr('Bandes-annonces et synopsis'), fieldRow(tr('Langue'), tr('Les vidéos dans cette langue passent en premier, puis l’anglais.'), (id) =>
     '<select class="set-input" id="' + id + '" data-set-pref="videolang"><option value="auto"' + (vl === 'auto' ? ' selected' : '') + '>' + tr('Automatique (selon la région)') + '</option>' +
-    VIDEO_LANGS.map(([c, l]) => '<option value="' + c + '"' + (vl === c ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'));
+    VIDEO_LANGS.map(([c, l]) => '<option value="' + c + '"' + (vl === c ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>') +
+    switchRow(tr('Titres originaux'), tr('« See » plutôt que « Jour noir » : titre et logo d’origine quand ils s’écrivent en alphabet latin. Le titre traduit reste dans les infos de la fiche.'), getOriginalTitles(), 'data-set-pref="original-titles"'));
 }
 
 /** Libellés du plafond de résolution (ODY-236). */

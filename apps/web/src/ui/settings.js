@@ -8,7 +8,7 @@ import { testServer } from '../data/serverTest';
 import { DEFAULT_BASE, getBase, getConfig, getCustom, getMode, isAndroidApp, isConfigured, normalizeBase, saveSettings } from '../data/config';
 import { laststreamBase, PUBLIC_PROBE_MS, probeHealth, serverChoiceVisible, switchServer } from '../data/serverMode';
 import { clearCache } from '../data/transport';
-import { setUiUpdateAuto, setUiUpdateNotify, setHideSpoilers, setVideoLang, setAutoplay, setBandwidthSetting, getResolutionCap, setResolutionCap, setRegion, setSkipPref, setTrailerAutoplay, setExternalPlayer, setPreferredExternal, setDesktopEngine } from '../data/prefs';
+import { setOriginalTitles, setUiUpdateAuto, setUiUpdateNotify, setHideSpoilers, setVideoLang, setAutoplay, setBandwidthSetting, getResolutionCap, setResolutionCap, setRegion, setSkipPref, setTrailerAutoplay, setExternalPlayer, setPreferredExternal, setDesktopEngine } from '../data/prefs';
 import { getSensitive, setSensitive } from '../data/sensitivePrefs';
 import { testBandwidthKbps } from '../data/sources';
 import { screenShortSide } from '../sources/resolutionCap';
@@ -211,7 +211,7 @@ let mediaCards = null;
  * la carte des serveurs de médias disparaissait dès que la configuration du serveur finissait de charger (LAST-1675).
  */
 function mountLazyCards() {
-  if (isServerMode()) void import('./subscribe-ui.js').then((m) => m.refreshBillingCard()).catch(() => undefined);
+  if (isServerMode()) void import('./subscribe-ui').then((m) => m.refreshBillingCard()).catch(() => undefined);
   if (isServerMode()) void import('./syncTrakt').then((m) => m.mountSyncCard()).catch(() => undefined);
   if (isServerMode()) void import('./settings-push').then((m) => m.mountPushCard()).catch(() => undefined);
   if (!detailEl.querySelector('#ms-card')) return;
@@ -476,6 +476,7 @@ function applyToggle(pref, on) {
   if (pref === 'owned-only') { void import('../mediaServers/owned').then((m) => m.setOwnedOnly(on)).catch(() => undefined); return; }
   if (pref === 'uiupdate-auto') { setUiUpdateAuto(on); return; }
   if (pref === 'push-recap') { void import('./settings-push').then((m) => m.togglePush(on)).catch(() => undefined); return; }
+  if (pref === 'original-titles') { setOriginalTitles(on); location.reload(); return; } // titres déjà en cache : la page se recharge
   if (pref === 'ambient') { try { localStorage.setItem('laststream.ambient', on ? '1' : '0'); } catch (_) { /* stockage indisponible */ } return; }
   setTimeout(pushPrefs, 0);
   if (pref === 'autoplay') setAutoplay(on);

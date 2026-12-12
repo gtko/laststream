@@ -106,7 +106,7 @@ describe('retrait de la carte du panneau Profil', () => {
     const src = fs.readFileSync(path.resolve(__dirname, '../src/ui/settings.js'), 'utf8');
     expect(src).not.toContain('Crédits des avatars');
     expect(src).toContain('creditsLinkHTML()');
-    const home = fs.readFileSync(path.resolve(__dirname, '../src/ui/home.js'), 'utf8');
+    const home = fs.readFileSync(path.resolve(__dirname, '../src/ui/home.ts'), 'utf8');
     expect(home).toContain('creditsLinkHTML()');
   });
 });

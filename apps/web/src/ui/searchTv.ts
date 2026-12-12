@@ -1,4 +1,4 @@
-/* Recherche en mode TV (<html data-device="tv">) : clavier à l'écran dans une colonne collée à gauche, résultats à droite,
+/* Recherche en mode TV (<html data-device="tv">), et même mise en page au bureau (sideLayout) : clavier à l'écran dans une colonne collée à gauche, résultats à droite,
  * comme sur les apps de TV. Avant : le champ du bureau, en haut à droite, ouvrait le clavier système de la TV par-dessus
  * toute la page, et la télécommande devait remonter tout en haut pour y revenir.
  * Maintenant : on tape lettre par lettre à la télécommande, les résultats se mettent à jour à droite (droite = résultats,
@@ -32,12 +32,15 @@ export function typedKey(e: KeyboardEvent): string | null {
   return TYPABLE.test(e.key) ? e.key.toLowerCase() : null;
 }
 
+/** Emplacement des suggestions, rempli par paintSuggest. */
+const SUGG = '<div class="tvs-sugg" id="srch-sugg" role="group" aria-label="' + tr('Suggestions') + '" hidden></div>';
+
 const key = (k: string, label: string, cls = '', aria = ''): string =>
   '<button type="button" class="tvs-key' + cls + '" data-tvs-key="' + k + '"' + (aria ? ' aria-label="' + aria + '"' : '') + '>' + label + '</button>';
 
 /** Colonne de gauche : champ (lecture seule), grille de lettres et chiffres, Espace / Effacer, puis clavier de la TV. */
 function tvKeyboardHTML(field: string): string {
-  return '<aside class="tvs-kb" aria-label="' + tr('Clavier') + '">' + field +
+  return '<aside class="tvs-kb" aria-label="' + tr('Clavier') + '">' + field + SUGG +
     '<div class="tvs-keys" role="group" aria-label="' + tr('Lettres et chiffres') + '">' + Array.from(KEYS, (c) => key(c, c)).join('') +
     key('space', tr('Espace'), ' tvs-space') + key('back', '⌫', ' tvs-act', tr('Effacer la dernière lettre')) + key('clear', tr('Effacer'), ' tvs-clear tvs-act') + '</div>' +
     '<button type="button" class="tvs-voice" data-tvs-voice>' + MIC + '<span>' + tr('Dicter ou clavier de la TV') + '</span></button>' +
@@ -47,8 +50,23 @@ function tvKeyboardHTML(field: string): string {
 /** Attributs du champ en mode TV : lecture seule, hors du parcours de la télécommande (le clavier à l'écran tape dedans). */
 export const tvInputAttrs = (tv: boolean): string => (tv ? ' readonly tabindex="-1" maxlength="' + TV_QUERY_MAX + '"' : '');
 
-/** Corps de la page en mode TV : clavier à gauche, résultats à droite. */
-export const tvSearchHTML = (field: string, body: string): string => '<div class="tvs">' + tvKeyboardHTML(field) + body + '</div>';
+/** Largeur à partir de laquelle l'ordinateur prend la même mise en page que la TV (en dessous : champ dans la barre du haut). */
+const DESK_SIDE_MIN = '(min-width: 900px)';
+
+/**
+ * Mise en page en deux colonnes, la même en TV et sur ordinateur (règle de gregoire : les refontes TV valent aussi au bureau,
+ * seule l'interaction change) : `tv` (clavier à l'écran), `desk` (champ et recherches récentes, à la souris et au clavier),
+ * null sur mobile et tablette étroite.
+ */
+export function sideLayout(): 'tv' | 'desk' | null {
+  if (isTvSearch()) return 'tv';
+  try { return matchMedia(DESK_SIDE_MIN).matches ? 'desk' : null; } catch (_) { return null; }
+}
+
+/** Corps de la page : colonne de gauche (clavier en TV, recherches récentes au bureau), résultats à droite. */
+export const tvSearchHTML = (field: string, body: string, tv = true): string => '<div class="tvs">' +
+  (tv ? tvKeyboardHTML(field) : '<aside class="tvs-kb tvs-desk" aria-label="' + tr('Recherche') + '">' + field + SUGG +
+    '<p class="tvs-hint">' + tr('Un titre, une personnalité, une réplique, ou le film décrit avec tes mots.') + '</p><div id="srch-side-recent"></div></aside>') + body + '</div>';
 
 /** « Dicter ou clavier de la TV » : le champ redevient modifiable le temps de la saisie système. */
 function openSystemKeyboard(inp: HTMLInputElement): void {
@@ -92,4 +110,52 @@ export function wireTvSearch(root: HTMLElement | null, active: () => boolean): v
     e.stopPropagation();
     type(k);
   });
+}
+
+// ---------- Suggestions (façon Netflix / Prime) : entre le champ et le clavier, ou sous le champ au bureau ----------
+
+/** Nombre de suggestions affichées. */
+const SUGGEST_MAX = 5;
+const fold = (v: string): string => v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+/**
+ * Suggestions tirées des résultats déjà chargés (titres, personnalités), sans requête de plus : d'abord ce qui commence par
+ * la saisie, puis ce dont un mot commence par elle ; sans doublon ni la saisie elle-même.
+ */
+function suggestionsFor(q: string, items: Array<{ name?: string; title?: string }>): string[] {
+  const needle = fold(q);
+  if (needle.length < 2) return [];
+  const seen = new Set<string>([needle]);
+  const scored: Array<{ v: string; rank: number }> = [];
+  for (const it of items) {
+    const v = String(it.name ?? it.title ?? '').trim();
+    const f = fold(v);
+    if (!v || seen.has(f)) continue;
+    const rank = f.startsWith(needle) ? 0 : f.split(/[\s\-:'’.,]+/).some((w) => w.startsWith(needle)) ? 1 : -1;
+    if (rank < 0) continue;
+    seen.add(f);
+    scored.push({ v, rank });
+  }
+  return scored.sort((a, b) => a.rank - b.rank).slice(0, SUGGEST_MAX).map((x) => x.v);
+}
+
+/**
+ * Affiche les suggestions dans la colonne de gauche (rien hors de la mise en page en deux colonnes). Un clic relance la
+ * recherche comme une recherche récente (data-recent). Si la télécommande était sur une suggestion, elle reste dans la liste.
+ */
+export function paintSuggest(root: ParentNode | null, q: string, items: Array<{ name?: string; title?: string }>): void {
+  const slot = root?.querySelector<HTMLElement>('#srch-sugg');
+  if (!slot) return;
+  const had = slot.contains(document.activeElement);
+  const list = suggestionsFor(q, items);
+  slot.hidden = !list.length;
+  slot.replaceChildren(...list.map((v) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tvs-sug';
+    b.dataset.recent = v;
+    b.textContent = v;
+    return b;
+  }));
+  if (had) (slot.querySelector<HTMLElement>('.tvs-sug') ?? root?.querySelector<HTMLElement>('[data-tvs-key]'))?.focus();
 }

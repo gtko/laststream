@@ -25,7 +25,7 @@ const ENTRY = { key: 'movie:551', type: 'movie' as const, id: 551, title: 'Titre
 let userStore: typeof import('../src/data/userStore').userStore;
 let events: typeof import('../src/data/events');
 let state: typeof import('../src/ui/state.js').state;
-let home: typeof import('../src/ui/home.js');
+let home: typeof import('../src/ui/home');
 let ServerUserStore: typeof import('../src/data/serverUserStore').ServerUserStore;
 let NativeEngine: typeof import('../src/player/engines').NativeEngine;
 let resetFiltersCache: typeof import('../src/data/homeFilters').resetFiltersCache;
@@ -42,7 +42,7 @@ beforeAll(async () => {
   ({ userStore } = await import('../src/data/userStore'));
   events = await import('../src/data/events');
   ({ state } = await import('../src/ui/state.js'));
-  home = await import('../src/ui/home.js');
+  home = await import('../src/ui/home');
   ({ ServerUserStore } = await import('../src/data/serverUserStore'));
   ({ NativeEngine } = await import('../src/player/engines'));
   ({ resetFiltersCache } = await import('../src/data/homeFilters'));

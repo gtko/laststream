@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 const shell = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 document.body.innerHTML = shell.slice(shell.indexOf('<body>') + 6, shell.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
 
-const { renderAI } = await import('../src/ui/home.js');
+const { renderAI } = await import('../src/ui/home');
 const { state } = await import('../src/ui/state.js');
 const { register, toItem } = await import('../src/ui/catalog');
 

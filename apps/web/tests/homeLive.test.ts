@@ -17,7 +17,7 @@ const BASE = 'http://localhost:7000';
 let userStore: typeof import('../src/data/userStore').userStore;
 let events: typeof import('../src/data/events');
 let state: typeof import('../src/ui/state.js').state;
-let home: typeof import('../src/ui/home.js');
+let home: typeof import('../src/ui/home');
 let hideTitle: typeof import('../src/data/homeFilters').hideTitle;
 let resetFiltersCache: typeof import('../src/data/homeFilters').resetFiltersCache;
 let clock = T0;
@@ -31,7 +31,7 @@ beforeAll(async () => {
   ({ userStore } = await import('../src/data/userStore'));
   events = await import('../src/data/events');
   ({ state } = await import('../src/ui/state.js'));
-  home = await import('../src/ui/home.js');
+  home = await import('../src/ui/home');
   ({ hideTitle, resetFiltersCache } = await import('../src/data/homeFilters'));
 });
 

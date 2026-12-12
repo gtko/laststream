@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-let ctx: typeof import('../src/ui/ctxmenu.js');
+let ctx: typeof import('../src/ui/ctxmenu');
 let cont: typeof import('../src/ui/continue');
 let tiles: typeof import('../src/ui/tiles');
 let userStore: any;
@@ -16,7 +16,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
-  ctx = await import('../src/ui/ctxmenu.js');
+  ctx = await import('../src/ui/ctxmenu');
   cont = await import('../src/ui/continue');
   tiles = await import('../src/ui/tiles');
   ({ navItems } = await import('../src/ui/events'));
