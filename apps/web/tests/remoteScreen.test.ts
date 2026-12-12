@@ -91,4 +91,26 @@ describe('télécommande : écran piloté', () => {
     expect(data().length).toBe(4);
     stop();
   });
+
+  it('saisie au téléphone : la demande part dans l’état, seul le texte de la demande en cours est remis au champ', async () => {
+    vi.resetModules();
+    const screen = await import('../src/remote/screen');
+    const stop = screen.startArming();
+    await vi.waitFor(() => expect(FakeSocket.last).not.toBeNull());
+    const ws = FakeSocket.last as FakeSocket;
+    ws.push({ t: 'hello', remotes: [] });
+    const got: unknown[] = [];
+    screen.requestInput({ n: 5, label: 'Code', kind: 'text', value: 'K' }, (c) => got.push(c));
+    const states = () => ws.sent.filter((m) => m.t === 'state').map((m) => (m.s as { input: unknown }).input);
+    expect(states().at(-1)).toEqual({ n: 5, label: 'Code', kind: 'text', value: 'K' });
+    ws.push({ t: 'cmd', rid: 'r1', c: { a: 'text', v: 'old', n: 4, go: false } });
+    ws.push({ t: 'cmd', rid: 'r1', c: { a: 'text', v: 'K7', n: 5, go: true } });
+    await vi.waitFor(() => expect(got).toEqual([{ v: 'K7', n: 5, go: true }]));
+    screen.requestInput(null);
+    expect(states().at(-1)).toBeNull();
+    ws.push({ t: 'cmd', rid: 'r1', c: { a: 'text', v: 'late', n: 5, go: false } });
+    await Promise.resolve();
+    expect(got).toHaveLength(1);
+    stop();
+  });
 });

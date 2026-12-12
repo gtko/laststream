@@ -10,7 +10,7 @@ export interface PlayerState {
   title: string; sub: string; ready: boolean; paused: boolean; time: number; dur: number; vol: number; muted: boolean;
   audio: Track[]; subs: Track[]; canNext: boolean; canSkip: boolean;
 }
-export type Tab = 'pad' | 'browse' | 'play';
+export type Tab = 'pad' | 'browse' | 'play' | 'type';
 
 const ICON = {
   up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', left: '<path d="M15 6l-6 6 6 6"/>', right: '<path d="M9 6l6 6-6 6"/>',
@@ -22,6 +22,8 @@ const ICON = {
   minus: '<path d="M5 12h14"/>', plus: '<path d="M12 5v14M5 12h14"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', pad: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3"/>',
   grid: '<rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/><rect x="13" y="15" width="7" height="5" rx="1.5"/>',
+  type: '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  paste: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/>',
   tracks: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 13h4M13 13h4M7 16h7"/>', skip: '<path d="M4 6l7 6-7 6zM12 6l7 6-7 6z" fill="currentColor"/>',
 };
 type IconName = keyof typeof ICON;
@@ -56,6 +58,16 @@ function browseHTML(): string {
     '<input type="search" enterkeyhint="search" autocomplete="off" maxlength="200" placeholder="' + t('Film, série…') + '" aria-label="' + t('Rechercher un titre') + '" data-fq>' +
     '<button type="button" class="rp-x" data-fq-clear hidden aria-label="' + t('Effacer') + '">' + svg('close') + '</button></form>' +
     '<div class="rp-browse" data-browse><p class="rp-empty" data-bstatus></p><div data-blist></div></div></section>';
+}
+
+/** Onglet « Saisie » : la TV demande un texte (champ focalisé), le clavier du téléphone l'écrit en direct. */
+function typeHTML(): string {
+  return '<section class="rp-panel rp-panel-type" data-panel="type" hidden aria-label="' + t('Saisie') + '">' +
+    '<p class="rp-type-eyebrow">' + t('La TV te demande') + '</p><p class="rp-type-label" id="rp-type-l" data-type-label></p>' +
+    '<form class="rp-type-form" data-type-form novalidate><input class="rp-type-in" data-type-in autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000" enterkeyhint="done" aria-labelledby="rp-type-l" aria-describedby="rp-type-h">' +
+    '<div class="rp-type-row"><button type="button" class="rp-cta2" data-type-paste hidden>' + svg('paste') + t('Coller') + '</button>' +
+    '<button type="submit" class="rp-cta">' + svg('check') + t('Valider') + '</button></div></form>' +
+    '<p class="rp-hint" id="rp-type-h">' + t('Chaque lettre s’affiche en direct sur la TV. « Valider » fait comme OK sur l’écran.') + '</p></section>';
 }
 
 function playHTML(): string {
@@ -96,10 +108,10 @@ export function pageHTML(): string {
   return '<main class="rp" aria-labelledby="rp-title">' +
     '<header class="rp-head"><h1 id="rp-title">' + t('Télécommande') + '</h1><span class="rp-pill" data-status></span></header>' +
     '<p class="rp-msg" data-msg hidden></p>' +
-    '<div class="rp-live" data-live hidden>' + nowCardHTML() + '<div class="rp-stage">' + padHTML() + browseHTML() + playHTML() + '</div>' +
+    '<div class="rp-live" data-live hidden>' + nowCardHTML() + '<div class="rp-stage">' + padHTML() + browseHTML() + playHTML() + typeHTML() + '</div>' +
     '<nav class="rp-dock" aria-label="' + t('Actions') + '">' + dockBtn('data-cmd="back"', 'back', t('Retour')) + dockBtn('data-cmd="home"', 'home', t('Accueil')) +
     dockBtn('data-tab="pad" aria-pressed="true"', 'pad', t('Pavé')) + dockBtn('data-tab="browse" aria-pressed="false"', 'grid', t('Parcourir')) +
-    dockBtn('data-tab="play" aria-pressed="false" hidden', 'play', t('Lecture')) + '</nav></div>' + sheetsHTML() + '</main>';
+    dockBtn('data-tab="play" aria-pressed="false" hidden', 'play', t('Lecture')) + dockBtn('data-tab="type" aria-pressed="false" hidden', 'type', t('Saisie')) + '</nav></div>' + sheetsHTML() + '</main>';
 }
 
 export const fmt = (s: number): string => {
@@ -169,10 +181,14 @@ export function renderTime(root: ParentNode, at: number, dur: number, dragging: 
   seek.style.setProperty('--rp-fill', (dur ? Math.min(100, (shown / dur) * 100) : 0).toFixed(1) + '%');
 }
 
-/** Onglet affiché : le pavé, Parcourir, ou les commandes du lecteur (seulement si l'écran lit quelque chose). */
-export function showTab(root: ParentNode, tab: Tab, playing: boolean): Tab {
-  const cur: Tab = tab === 'play' && !playing ? 'pad' : tab;
-  for (const name of ['pad', 'browse', 'play'] as const) {
+/**
+ * Onglet affiché : le pavé, Parcourir, les commandes du lecteur (seulement si l'écran lit quelque chose), ou la saisie
+ * (seulement si la TV demande un texte).
+ */
+export function showTab(root: ParentNode, tab: Tab, playing: boolean, typing = false): Tab {
+  const cur: Tab = (tab === 'play' && !playing) || (tab === 'type' && !typing) ? 'pad' : tab;
+  (root.querySelector('[data-tab="type"]') as HTMLElement).hidden = !typing;
+  for (const name of ['pad', 'browse', 'play', 'type'] as const) {
     (root.querySelector('[data-panel="' + name + '"]') as HTMLElement).hidden = cur !== name;
     const b = root.querySelector('[data-tab="' + name + '"]') as HTMLElement;
     b.setAttribute('aria-pressed', String(cur === name));
