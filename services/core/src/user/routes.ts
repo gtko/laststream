@@ -32,7 +32,8 @@ import { cancelBillingForDeletion, linkPaidSignup, registerBillingUserRoutes, se
 import { countryCode } from './title-starts.js';
 import { parseTvSources, TV_SOURCES_PURPOSE } from './tv-sources.js';
 import { registerSocialRoutes } from './social-routes.js';
-import { recordProgressActivity, registerSocialV2ActivityRoutes } from './social-v2-activity-routes.js';
+import { registerSocialV2ActivityRoutes } from './social-v2-activity-routes.js';
+import { afterOwnProgress, announceToOwnDevices } from './own-progress-live.js';
 import { registerSocialEveningRoutes } from './social-evenings-routes.js';
 import { registerSocialV2MessageRoutes } from './social-v2-messages-routes.js';
 import { registerSocialV2NoteRoutes } from './social-v2-notes-routes.js';
@@ -659,11 +660,9 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
     await users.upsertProgress({ profileId: profile.id, ...normalized, updatedAt: nowIso(), country: countryCode(c.env?.country) });
     const saved = await users.progressEpisode(profile.id, normalized.type, ref, normalized.season, normalized.episode);
     if (saved === undefined) throw new Error('progression introuvable après écriture');
-    // Activité (S5) : débuts et fins de lecture. Un titre sans identifiant TMDB n'en produit pas.
-    if (normalized.tmdbId !== null) {
-      const media = { type: normalized.type, tmdbId: normalized.tmdbId, season: normalized.season, episode: normalized.episode };
-      await recordProgressActivity(backend, deps, profile, media, before, saved, Date.now());
-    }
+    // Activité (S5) et reprise synchronisée sur les autres appareils du profil.
+    const item = toProgressDto(saved);
+    await afterOwnProgress(backend, deps, profile, { before, saved, item });
     // Trakt et Simkl (LAST-1684) : « en train de regarder » et vus, déduits de la progression, après la réponse.
     afterResponse(
       c,
@@ -675,7 +674,7 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
         deps.secret,
       ),
     );
-    return sendJson(c, { item: toProgressDto(saved) });
+    return sendJson(c, { item });
   });
 
   router.get('/profiles/:id/continue', async (c) => {
@@ -700,6 +699,7 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
     const type: MediaType = parseWith(mediaTypeSchema, c.req.param('type'));
     const tmdbId = parseWith(tmdbIdParam, c.req.param('tmdbId'));
     await users.hideContinue(profile.id, type, titleRef(tmdbId, null), nowIso());
+    await announceToOwnDevices(backend, deps, profile, { t: 'continue_hidden', type, tmdbId });
     return sendEmpty(c, 204);
   });
 

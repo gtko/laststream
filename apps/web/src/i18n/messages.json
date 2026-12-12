@@ -10719,6 +10719,9 @@
  "Mirage": [
   "src/data/avatars.ts"
  ],
+ "Mis en pause à {heure} sur un autre appareil": [
+  "src/player/remoteResume.ts"
+ ],
  "Mis à jour": [
   "src/ui/admin/platform.ts",
   "src/ui/admin/reco.ts"
@@ -13782,6 +13785,9 @@
  ],
  "Reprendre le téléchargement": [
   "src/ui/downloadBtn.js"
+ ],
+ "Reprendre là": [
+  "src/player/remoteResume.ts"
  ],
  "Reprendre mon abonnement": [
   "src/ui/subscribe-ui.ts"

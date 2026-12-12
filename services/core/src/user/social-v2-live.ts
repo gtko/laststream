@@ -1,6 +1,6 @@
 import type { EveningEvent, PartyInviteSender } from '@laststream/protocol/social';
 import type { ActivityItem } from './social-v2-activity.js';
-import type { SocialEvent } from './social-v2-events.js';
+import type { OwnProgressView, SocialEvent } from './social-v2-events.js';
 import {
   type FriendView,
   type FriendRequestView,
@@ -72,6 +72,8 @@ export type LiveFrame =
   | { t: 'join_answer'; pid: string; accept: boolean; partyId?: string }
   | { t: 'party_invite'; from: PartyInviteSender; partyId: string; title: string }
   | { t: 'activity'; item: ActivityItem }
+  | { t: 'progress'; item: OwnProgressView }
+  | { t: 'continue_hidden'; type: 'movie' | 'series'; tmdbId: number }
   /** Soirées : la trame est l'`EveningEvent` du protocole, discriminée par `type` (et non `t`). */
   | EveningEvent;
 
@@ -166,6 +168,20 @@ function noteOut(view: NoteView): NoteView {
   };
 }
 
+/** Progression du profil lui-même, champ par champ : aucun identifiant interne (titleRef, profil) ne passe. */
+function ownProgressOut(view: OwnProgressView): OwnProgressView {
+  return {
+    type: view.type,
+    tmdbId: view.tmdbId,
+    season: view.season,
+    episode: view.episode,
+    positionSec: view.positionSec,
+    durationSec: view.durationSec,
+    updatedAt: view.updatedAt,
+    finished: view.finished,
+  };
+}
+
 /** Trame de soirée champ par champ : aucun champ interne ne passe. */
 function eveningOut(event: EveningEvent): EveningEvent {
   switch (event.type) {
@@ -241,6 +257,10 @@ export function liveFrame(event: SocialEvent): LiveFrame {
       return { t: 'activity', item: activityOut(event.item) };
     case 'evening':
       return eveningOut(event.event);
+    case 'progress':
+      return { t: 'progress', item: ownProgressOut(event.item) };
+    case 'continue_hidden':
+      return { t: 'continue_hidden', type: event.type, tmdbId: event.tmdbId };
   }
 }
 
