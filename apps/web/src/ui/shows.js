@@ -18,7 +18,7 @@ import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';
 import { openPlayer } from './player.js';
 import { fetchProviders, providersHTML } from './providers';
-import { go } from './router.js';
+import { go } from './router';
 import { state } from './state.js';
 import { fallbackHTML } from './typo';
 import { ensureEpg, epgKey, favSnaps, getFavs, logoOf, normChannel, snapChannel, tv } from './tv.js';

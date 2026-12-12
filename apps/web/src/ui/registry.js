@@ -1,7 +1,7 @@
 /* Accueil « long » : rangées définies dans src/data/rows.ts, chargées à la demande (2 rangées d'avance),
  * sans doublon excessif, avec « Tout voir » paginé (#/browse/:rowId). */
 import { infiniteList } from './infinite';
-import { applyRestore } from './router.js';
+import { applyRestore } from './router';
 import { closeHover } from './hover';
 import { filterAvailable } from './avail';
 import { filterDocsAvailable } from '../data/docsAvail';

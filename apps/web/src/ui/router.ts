@@ -27,10 +27,16 @@ import { showShow, showShowsPage, renderTvRows } from './shows.js';
 import { renderLive, showTvLive } from './tv.js';
 import { t as tr } from '../i18n';
 import { motionHooks } from './motionHooks';
+import type { Json } from '../data/lt';
+
+/** Vue chargée à la demande : chargeur qui retient le module, `ok` une fois chargé. */
+type Lazy<M> = (() => Promise<M>) & { ok?: number };
+/** Route reconnue (adresse #/…) : objet de parseRoute, champs selon `kind`. */
+type Route = Json;
 
 // Vues chargées à la première ouverture (import dynamique) : hors du premier chargement de l'application (LAST-129).
-const loaded = {}; // modules déjà chargés : leurs fonctions de démontage ne s'appellent que s'ils le sont
-const lazyView = (name, loader) => { const f = () => loader().then((m) => { loaded[name] = m; f.ok = 1; return m; }); return f; };
+const loaded: Record<string, Json> = {}; // modules déjà chargés : leurs fonctions de démontage ne s'appellent que s'ils le sont
+const lazyView = <M>(name: string, loader: () => Promise<M>): Lazy<M> => { const f: Lazy<M> = () => loader().then((m) => { loaded[name] = m; f.ok = 1; return m; }); return f; };
 const lazy = {
   library: lazyView('library', () => import('./libraryPage')),
   hidden: lazyView('hidden', () => import('./hidden')),
@@ -76,11 +82,11 @@ function showLoadError() {
   // eslint-disable-next-line laststream/no-html-sink -- HTML fixe (barre du haut + textes traduits)
   el.innerHTML = topBar(false) + '<div class="load-error" role="alert"><p>' + tr('Impossible de charger cette page.') + '</p><div class="load-error-actions"><button type="button" class="btn" data-load-retry>' + tr('Réessayer') + '</button><button type="button" class="btn btn-ghost" data-load-home>' + tr('Retour à l’accueil') + '</button></div></div>';
   const b = el.querySelector('button[data-load-retry]');
-  if (b) { b.addEventListener('click', () => route()); b.focus({ preventScroll: true }); }
+  if (b) { b.addEventListener('click', () => route()); (b as HTMLButtonElement).focus({ preventScroll: true }); }
   el.querySelector('[data-load-home]')?.addEventListener('click', () => { location.hash = '#/'; });
 }
 /** Charge la vue puis l'ouvre, sauf si l'utilisateur a navigué ailleurs entre-temps ; un échec de chargement s'affiche. */
-function open(load, run) {
+function open<M>(load: Lazy<M>, run: (m: M) => void) {
   cancelPendingView();
   const token = navToken;
   const done = motionHooks.navProgress(); // barre fine en haut si le module tarde (réseau lent)
@@ -95,15 +101,15 @@ const teardownDownloads = () => loaded.downloads?.teardownDownloads();
 const teardownPartyJoin = () => loaded.partyjoin?.teardownPartyJoin();
 const teardownForum = () => loaded.forum?.teardownForum();
 const teardownPick = () => loaded.pick?.teardownPick();
-const teardownScenes = () => /** @type {{ scenes?: { teardownScenes: () => void } }} */ (loaded).scenes?.teardownScenes();
+const teardownScenes = () => loaded.scenes?.teardownScenes();
 const teardownRetro = () => loaded.retro?.teardownRetro();
 const teardownChannels = () => loaded.channels?.teardownChannels();
 const teardownWords = () => loaded.words?.teardownWords();
 const teardownTvHub = () => loaded.tvHub?.teardownTvHub();
-const teardownFeatures = () => /** @type {{ features?: { teardownFeatures: () => void } }} */ (loaded).features?.teardownFeatures();
+const teardownFeatures = () => loaded.features?.teardownFeatures();
 
 /** Page d'addon ouverte (catalogue ou fiche) : son `destroy()` est appelé en la quittant (voir teardownAddonView). */
-let addonView = null;
+let addonView: { destroy(): void } | null = null;
 
 /** Page d'addon quittée : arrêt de son défilement ou de ses chargements, puis remise à zéro de l'état de fiche. */
 function teardownAddonView() {
@@ -113,7 +119,7 @@ function teardownAddonView() {
   teardownFiche();
 }
 
-export function go(url, opener) {
+export function go(url: string, opener?: Element | null) {
   closeHover();
   if (state.inDetail) {
     if (state.kind === 'fiche' && /^#\/(movie|tv)\//.test(url)) location.replace(url); // fiche -> fiche : ne pas empiler l'historique
@@ -125,7 +131,7 @@ export function go(url, opener) {
   }
 }
 
-export function showView(r) {
+export function showView(r: Route) {
   cancelPendingView(); // une vue chargée à la demande encore en route est abandonnée
   if (r.kind === 'service') showService(r.slug);
   else if (r.kind === 'services') showServices();
@@ -133,16 +139,16 @@ export function showView(r) {
   else if (r.kind === 'collection') showCollection(r.id);
   else if (r.kind === 'discover') open(lazy.discover, (m) => m.showDiscover());
   else if (r.kind === 'pick') open(lazy.pick, (m) => m.showPick(r.view, r.mood));
-  else if (r.kind === 'scenes') open(lazy.scenes, /** @param {{ showScenes: (id?: string) => void }} m */ (m) => m.showScenes(r.id));
+  else if (r.kind === 'scenes') open(lazy.scenes, (m) => m.showScenes(r.id));
   else if (r.kind === 'ch') open(lazy.channels, (m) => m.showRoute(r.h));
   else if (r.kind === 'library') open(lazy.library, (m) => m.showLibrary());
   else if (r.kind === 'hidden') open(lazy.hidden, (m) => m.showHidden());
-  else if (r.kind === 'homeedit') open(lazy.homeEdit, /** @param {{ showHomeEdit: () => void }} m */ (m) => m.showHomeEdit());
+  else if (r.kind === 'homeedit') open(lazy.homeEdit, (m) => m.showHomeEdit());
   else if (r.kind === 'stats') open(lazy.stats, (m) => m.showStats());
   else if (r.kind === 'taste') open(lazy.taste, (m) => m.showTaste());
   else if (r.kind === 'words') open(lazy.words, (m) => m.showWords());
-  else if (r.kind === 'device') open(lazy.device, /** @param {{ showDeviceApprove: (code: string) => void }} m */ (m) => m.showDeviceApprove(r.code));
-  else if (r.kind === 'features') open(lazy.features, /** @param {{ showFeatures: () => void }} m */ (m) => m.showFeatures());
+  else if (r.kind === 'device') open(lazy.device, (m) => m.showDeviceApprove(r.code));
+  else if (r.kind === 'features') open(lazy.features, (m) => m.showFeatures());
   else if (r.kind === 'retro') open(lazy.retro, (m) => m.showRetro(r.year, r.month));
   else if (r.kind === 'friends') openSidebar();
   else if (r.kind === 'friend') open(lazy.friendLibrary, (m) => m.showFriendLibrary(r.id));
@@ -152,7 +158,7 @@ export function showView(r) {
   else if (r.kind === 'sharelink') open(lazy.publicTitle, (m) => m.showShareLink(r.code));
   else if (r.kind === 'party') open(lazy.parties, (m) => m.showParty(r.id));
   else if (r.kind === 'partyjoin') open(lazy.partyjoin, (m) => m.showPartyJoin(r.id, r.token));
-  else if (r.kind === 'settings') open(lazy.settings, /** @param {{ showSettings: (cat?: string, soft?: boolean) => void }} m */ (m) => m.showSettings(r.cat, true));
+  else if (r.kind === 'settings') open(lazy.settings, (m) => m.showSettings(r.cat, true));
   else if (r.kind === 'admin') open(lazy.admin, (m) => m.showAdmin());
   else if (r.kind === 'forum') open(lazy.forum, (m) => m.showForum(r.view, r.id));
   else if (r.kind === 'browse') { if (r.id === 'ai') open(lazy.recs, (m) => m.showAiBrowse()); else showBrowse(r.id); }
@@ -348,14 +354,14 @@ export function route() {
     renderLive();
     renderTvRows();
     motionHooks.returnView(app);
-    const t = state.lastFocus;
+    const t = state.lastFocus as HTMLElement | null;
     state.lastFocus = null;
     if (t && t.isConnected && t.focus) t.focus({ preventScroll: true });
   }
 }
 
 /** Ouvre la fiche d'un titre ; `ep` ({ season, episode }) : série ouverte sur cet épisode. */
-export function openItem(key, opener, ep) {
+export function openItem(key: string, opener?: Element | null, ep?: Parameters<typeof ficheHash>[2]) {
   const it = state.byKey.get(key);
   if (!it) return;
   go(ficheHash(it.type, it.id, ep), opener);

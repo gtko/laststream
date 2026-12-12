@@ -22,7 +22,7 @@ import { teardownFiche } from '../fiche.js';
 import { topBar } from '../fragments';
 import { streamingTabsHTML } from '../hubTabs';
 import { ICON } from '../icons';
-import { goBack } from '../router.js';
+import { goBack } from '../router';
 import { state } from '../state.js';
 import { esc } from '../util';
 

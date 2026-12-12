@@ -11,7 +11,7 @@ vi.mock('../src/player/sessionLoader', () => ({
 }));
 vi.mock('../src/ui/dom', () => ({ toast: vi.fn() }));
 vi.mock('../src/ui/backStack', () => ({ hasLayers: () => false }));
-vi.mock('../src/ui/router.js', () => ({ goBack: vi.fn() }));
+vi.mock('../src/ui/router', () => ({ goBack: vi.fn() }));
 vi.mock('../src/ui/state.js', () => ({ state: { inDetail: false } }));
 const openTitle = vi.fn(async () => true);
 vi.mock('../src/ui/remoteBrowse', () => ({

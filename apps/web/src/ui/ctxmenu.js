@@ -20,7 +20,7 @@ import { ICON } from './icons';
 import { inLater, inLib, laterButton, libButton, toggleLaterToast, toggleLibToast } from './library';
 import { openTrailer, openVideo } from './modal';
 import { hv } from './hover';
-import { go } from './router.js';
+import { go } from './router';
 import { removeVideoResume } from '../data/videoResume';
 import { openPartyDialog } from './partylaunch';
 import { socialAvailable } from './socialButton';

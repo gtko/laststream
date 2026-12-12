@@ -23,7 +23,7 @@ import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downl
 import { autoPlayOn, createTrailerPlay } from './trailerPlay';
 import { fillProviders } from './providers';
 import { movieEndsText, refreshFicheEnds } from './ficheEnds';
-import { applyRestore } from './router.js';
+import { applyRestore } from './router';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles';
 import { tv } from './tv.js';
@@ -395,7 +395,7 @@ function fillPrev(m, token) {
 }
 
 /** `target` ({ s, e }) : série ouverte sur la saison de cet épisode, épisode centré et mis en évidence. */
-export async function showFiche(type, id, target = null) {
+export async function showFiche(type, id, target = /** @type {{ s: number, e: number } | null} */ (null)) {
   const key = type + ':' + id;
   teardownFiche();
   state.kind = 'fiche';

@@ -10,7 +10,7 @@ import { requireBase } from '../data/config';
 import { closePlayer, isPlayerFull, isPlayerOpen, leavePlayer, loadedPlayer } from '../player/sessionLoader';
 import { toast } from '../ui/dom';
 import { hasLayers } from '../ui/backStack';
-import { goBack } from '../ui/router.js';
+import { goBack } from '../ui/router';
 import { state } from '../ui/state.js';
 import { CLOSE, SCREEN_KEY, pairUrl, readPair, writePair, type StoredPair } from './link';
 import { spatialMove } from './spatial';

@@ -7611,7 +7611,7 @@
   "src/ui/socialHooks.ts"
  ],
  "Impossible de charger cette page.": [
-  "src/ui/router.js"
+  "src/ui/router.ts"
  ],
  "Impossible de charger la fiche pour l’instant.": [
   "src/player/whoView.ts"
@@ -7629,7 +7629,7 @@
   "src/player/langPolicy.ts"
  ],
  "Impossible de charger les amis.": [
-  "src/ui/router.js"
+  "src/ui/router.ts"
  ],
  "Impossible de charger les soirées pour l’instant.": [
   "src/ui/eveningsPane.ts"
@@ -13909,7 +13909,7 @@
   "src/ui/deviceApprove.ts",
   "src/ui/fragments.ts",
   "src/ui/retro.js",
-  "src/ui/router.js",
+  "src/ui/router.ts",
   "src/ui/stats.ts",
   "src/ui/taste.ts"
  ],
@@ -14331,7 +14331,7 @@
   "src/ui/pickSwipe.js",
   "src/ui/publicTitle.ts",
   "src/ui/retro.js",
-  "src/ui/router.js",
+  "src/ui/router.ts",
   "src/ui/search.js",
   "src/ui/server-setup.ts",
   "src/ui/settings-media.js",

@@ -11,7 +11,7 @@ import { todayStr } from './dates';
 import { detailEl } from './dom';
 import { teardownFiche } from './fiche.js';
 import { row, section, svcError, topBar } from './fragments';
-import { applyRestore } from './router.js';
+import { applyRestore } from './router';
 import { state } from './state.js';
 import { observeTiles, tileCard } from './tiles';
 import { esc, fmtDate, fmtNum } from './util';

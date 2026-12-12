@@ -17,7 +17,7 @@ import { closeModal, focusables, openModal, openTrailer, openVideo } from './mod
 import { renderFilmography } from './person';
 import { openPlayer, playerKey } from './player.js';
 import { cancelDwell, paintSound, setPreviewSound, stopPreview } from './preview';
-import { go, goBack, openItem, route } from './router.js';
+import { go, goBack, openItem, route } from './router';
 import { motionHooks } from './motionHooks';
 import { buildSvcRows } from './services';
 import { playFrom } from './sources-ui';
@@ -228,7 +228,7 @@ document.addEventListener('click', (e) => {
   const goT = t.closest('[data-go]');
   if (goT && goT.getAttribute('href')) {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return; // nouvel onglet / fenêtre : laisse le navigateur faire
-    e.preventDefault(); go(goT.getAttribute('href'), goT);
+    e.preventDefault(); go(/** @type {string} */ (goT.getAttribute('href')), goT);
     return;
   }
   const brw = t.closest('[data-browse]');

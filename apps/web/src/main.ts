@@ -51,7 +51,7 @@ import { ensureServerSetup } from './ui/server-setup';
 import { app as appNode, detailEl as detailNode, toast } from './ui/dom';
 import { state } from './ui/state.js';
 import { load } from './ui/home.js';
-import { parseRoute, showView } from './ui/router.js';
+import { parseRoute, showView } from './ui/router';
 import { startDlBadgeWatch } from './ui/dlBadgeWatch';
 import { startAndroidBack } from './ui/androidBack';
 import { startWebOsKeys } from './ui/webosKeys';

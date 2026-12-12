@@ -4,7 +4,7 @@
  * bascules : library.js (démarrage). */
 import '../styles/libraryPage.css';
 import { infiniteList } from './infinite';
-import { applyRestore } from './router.js';
+import { applyRestore } from './router';
 import { paintTileRatings } from './rate';
 import { isKidProfile } from '../data/auth';
 import { userStore } from '../data/userStore';

@@ -10,7 +10,7 @@ const spies = vi.hoisted(() => ({
   loadWatched: vi.fn((_key: string) => Promise.resolve()),
 }));
 
-vi.mock('../src/ui/router.js', async (orig) => ({ ...(await orig<typeof import('../src/ui/router.js')>()), go: spies.go }));
+vi.mock('../src/ui/router', async (orig) => ({ ...(await orig<typeof import('../src/ui/router')>()), go: spies.go }));
 vi.mock('../src/ui/ficheModel', async (orig) => ({
   ...(await orig<typeof import('../src/ui/ficheModel')>()),
   fetchFull: async (type: string, id: string | number) => ({

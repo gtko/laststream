@@ -13,7 +13,7 @@ import { defaultStart, parseLocal } from '../data/eveningForm';
 import { listParties } from '../data/socialApi';
 import { detailEl, toast } from './dom';
 import { topBar } from './fragments';
-import { go } from './router.js';
+import { go } from './router';
 import { teardownFiche } from './fiche.js';
 import { avatarEl, h } from './socialConvDom';
 import { openDialog } from './socialConvDialog';
