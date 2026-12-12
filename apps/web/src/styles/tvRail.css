@@ -51,10 +51,10 @@ button.tvr-me { cursor: pointer; }
 .tvr-sub { font-size: min(14px, 2.6vh); font-weight: 500; color: var(--dim); }
 .tvr-i:focus .tvr-who, .tvr-i:focus .tvr-sub { color: var(--bg); }
 
-/* La page laisse la place au rail ; le rail d'amis de droite disparaît (la rangée « Avec tes amis » et Ensemble le remplacent). */
+/* La page laisse la place au rail ; en TV le rail d'amis de droite disparaît (la rangée « Avec tes amis » et Ensemble le remplacent), au bureau il reste. */
 .has-tv-rail #app, .has-tv-rail #detail { padding-inline-start: var(--tv-rail-w); box-sizing: border-box; }
-.has-tv-rail .friend-rail, .has-tv-rail .friend-strip { display: none; }
-.has-tv-rail .page-a.has-rail { padding-inline-end: 0; }
+:root[data-device="tv"].has-tv-rail .friend-rail, :root[data-device="tv"].has-tv-rail .friend-strip { display: none; }
+:root[data-device="tv"].has-tv-rail .page-a.has-rail { padding-inline-end: 0; }
 .has-tv-rail .topbar, .has-tv-rail .f-top { left: var(--tv-rail-w); }
 .has-tv-rail .topbar > .brand, .has-tv-rail .topbar > .nav, .has-tv-rail .f-top .f-home { display: none; }
 
