@@ -18,7 +18,7 @@ import { enableReorder } from './listReorder';
 import { isTvDevice } from './device.js';
 import { availOf, register, toItem } from './catalog';
 import { detailEl, toast } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { libraryDownloadsCardHTML } from './downloadBtn.js';
 import { socialAvailable } from './socialButton';
 import { topBar } from './fragments';

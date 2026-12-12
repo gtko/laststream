@@ -14,7 +14,7 @@ import { activeRows, Appearances, fillRow, passesQuality, pickSeed, rankTop, kid
 import { userStore } from '../data/userStore';
 import { listOf, register } from './catalog';
 import { detailEl } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { row, section, topBar } from './fragments';
 import { loadServices } from './services';
 import { state } from './state.js';

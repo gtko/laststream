@@ -1,6 +1,6 @@
 // Rechargement sur échec de chargement à la demande : une fois par fenêtre de 5 minutes, jamais hors ligne.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CSS_RELOAD_GUARD_MS, failedStylesheet, installPreloadReload, RELOAD_GUARD_MS } from '../src/ui/preloadReload';
+import { CSS_RELOAD_GUARD_MS, CSS_RETRY_DELAYS_MS, failedStylesheet, installPreloadReload, RELOAD_GUARD_MS } from '../src/ui/preloadReload';
 
 const reload = vi.fn();
 let win: Window;
@@ -116,6 +116,7 @@ describe('installPreloadReload, feuille de style en échec', () => {
     store = {};
     w = Object.assign(new EventTarget(), {
       document,
+      setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
       navigator: { onLine: true },
       location: { reload },
       sessionStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } },
@@ -143,17 +144,61 @@ describe('installPreloadReload, feuille de style en échec', () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
-  it('feuille toujours introuvable (nouvelle version en ligne) : un rechargement, pas deux en une minute', () => {
+  /** Fait échouer la feuille à chaque essai, jusqu'au dernier. */
+  const failAll = () => {
+    for (let i = 0; i < CSS_RETRY_DELAYS_MS.length; i++) {
+      if (i > 0) vi.advanceTimersByTime(CSS_RETRY_DELAYS_MS[i] ?? 0);
+      first().dispatchEvent(new Event('error'));
+    }
+  };
+
+  it('échecs pendant une mise en ligne : nouveaux essais espacés, pas de rechargement si un essai passe', () => {
     fireCss();
     first().dispatchEvent(new Event('error'));
+    expect(links()).toHaveLength(0);
+    vi.advanceTimersByTime(CSS_RETRY_DELAYS_MS[1] ?? 0);
+    expect(links()).toHaveLength(1);
+    expect(first().href).toBe(HREF + '?r=1');
+    first().dispatchEvent(new Event('load'));
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('feuille toujours introuvable après tous les essais : un rechargement, pas deux en une minute', () => {
+    fireCss();
+    failAll();
     expect(reload).toHaveBeenCalledTimes(1);
     fireCss();
-    first().dispatchEvent(new Event('error'));
+    failAll();
     expect(reload).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(CSS_RELOAD_GUARD_MS + 1);
     fireCss();
-    first().dispatchEvent(new Event('error'));
+    failAll();
     expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('rechargement déjà pris : la feuille est redemandée au changement d’écran, et une fois chargée n’est plus relancée', () => {
+    store['ls-preload-reload-css'] = String(Date.now());
+    fireCss();
+    failAll();
+    expect(reload).not.toHaveBeenCalled();
+    expect(links()).toHaveLength(0);
+    w.dispatchEvent(new Event('hashchange'));
+    expect(links()).toHaveLength(1);
+    first().dispatchEvent(new Event('load'));
+    w.dispatchEvent(new Event('hashchange'));
+    expect(links()).toHaveLength(1);
+  });
+
+  it('hors ligne : pas de nouvel essai en boucle, relance au retour du réseau', () => {
+    fireCss();
+    (w.navigator as { onLine: boolean }).onLine = false;
+    first().dispatchEvent(new Event('error'));
+    vi.advanceTimersByTime(60_000);
+    expect(links()).toHaveLength(0);
+    expect(reload).not.toHaveBeenCalled();
+    (w.navigator as { onLine: boolean }).onLine = true;
+    w.dispatchEvent(new Event('online'));
+    expect(links()).toHaveLength(1);
   });
 
   it('l’ancienne balise en échec est remplacée, pas doublée', () => {

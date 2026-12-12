@@ -32,11 +32,18 @@ import { t as tr, tn, intlLocale } from '../i18n';
 import { SOURCE_PRESENCE_CHANGED } from '../mediaServers/presence';
 import { canPlayTitle, OWNED_CHANGED } from '../mediaServers/owned';
 import { checkCinemaSources } from './cinemaSources';
+import type { FicheModel } from './ficheModel';
+import type { Json } from '../data/lt';
 
-let ficheIO = null;
+/** Titre de la fiche (modèle complet). */
+type M = FicheModel;
+/** Ce que lisent les boutons principaux : la fiche ouverte. */
+type PrimaryModel = M;
+
+let ficheIO: IntersectionObserver | null = null;
 // ---------- Fiche : rendu ----------
 
-function metaLine(m) {
+function metaLine(m: M) {
   const out = [];
   if (m.year) out.push('<li>' + esc(m.year) + '</li>');
   if (m.cert) out.push('<li><span class="cert-badge" title="' + tr('Classification {label}', { label: esc(getRegion().label) }) + '">' + esc(m.cert) + '</span></li>');
@@ -55,10 +62,10 @@ function metaLine(m) {
   return out.join('');
 }
 
-const personLink = (p) =>
+const personLink = (p: { id: string | number; name: string }) =>
   '<a href="#/person/' + esc(p.id) + '" data-person="' + esc(p.id) + '">' + esc(p.name) + '</a>';
 
-function tabsFor(m) {
+function tabsFor(m: M) {
   const t = [];
   if (m.type === 'tv' && m.seasons.length) t.push('eps');
   if (m.cast.length) t.push('cast');
@@ -70,60 +77,57 @@ function tabsFor(m) {
 }
 
 // Prochain épisode à regarder, d'après les épisodes marqués « vus » (localStorage).
-export function nextToWatch(m) {
+export function nextToWatch(m: M) {
   if (m.type !== 'tv' || !m.seasons.length) return null;
   const seasons = m.seasons.filter((s) => s.season_number > 0);
   const list = seasons.length ? seasons : m.seasons;
   const seen = new Set(userStore.watchedEpisodes(m.key).map((x) => x.season + ':' + x.episode));
   const today = new Date().toISOString().slice(0, 10);
-  let last = null;
+  let last: { s: number; e: number } | null = null;
   for (const s of list) {
-    if (s.air_date && s.air_date > today) continue; // saison pas encore diffusée
+    const air = (s as { air_date?: string }).air_date;
+    if (air && air > today) continue; // saison pas encore diffusée
     for (let e = 1; e <= (s.episode_count || 0); e++) {
       last = { s: s.season_number, e };
       if (!seen.has(s.season_number + ':' + e)) return { s: s.season_number, e, resume: seen.size > 0 };
     }
   }
-  if (!seen.size) return { s: list[0].season_number, e: 1, resume: false };
-  return last ? { s: last.s, e: last.e, resume: true } : { s: list[0].season_number, e: 1, resume: false };
+  const first = list[0]!.season_number;
+  if (!seen.size) return { s: first, e: 1, resume: false };
+  return last ? { s: last.s, e: last.e, resume: true } : { s: first, e: 1, resume: false };
 }
 
-function playText(m) {
+function playText(m: M) {
   const n = nextToWatch(m);
   return n ? (n.resume ? tr('Reprendre ·') + ' ' : tr('Lecture') + ' ') + 'S' + n.s + ' É' + n.e : tr('Lecture');
 }
 
-const isUnreleased = (m) => isFuture(m.releaseFR);
+const isUnreleased = (m: { releaseFR?: string | null }) => isFuture(m.releaseFR as string);
 export const getRemind = () => store('ls_remind') || [];
-function remindBtn(m, cls, extra) {
+function remindBtn(m: { key: string }, cls: string, extra?: string) {
   const on = getRemind().includes(m.key);
   return '<button type="button" class="' + cls + '" data-remind aria-pressed="' + on + '"' + (extra || '') + '>' + (on ? ICON.check : ICON.bell) +
     '<span class="f-play-label">' + (on ? tr('Rappel activé') : tr('Me rappeler')) + '</span></button>';
 }
-/** @typedef {{ key: string, name: string, imdbId?: string, trailer?: string, trailerVO?: boolean, cinemaSince?: string }} PrimaryModel */
 /** Sans source qui l'ait (aucune source, ou titre absent de mes serveurs), rien ne serait lu : la bande-annonce prend la place de « Lecture » (désactivée s'il n'y en a pas). */
-/** @param {PrimaryModel} m @param {string} cls @param {string} [extra] */
-function trailerPrimary(m, cls, extra) {
+function trailerPrimary(m: PrimaryModel, cls: string, extra?: string) {
   const label = '<span>' + tr('Bande-annonce') + '</span>';
   return m.trailer
     ? '<button type="button" class="' + cls + '" data-ftrailer data-vid="' + esc(m.trailer) + '"' + (m.trailerVO ? ' data-vo="1"' : '') +
       ' data-vtitle="' + esc(tr('Bande-annonce : {name}', { name: m.name })) + '"' + (extra || '') + '>' + ICON.play + label + '</button>'
     : '<button type="button" class="' + cls + '" data-ftrailer disabled title="' + tr('Bande-annonce indisponible') + '"' + (extra || '') + '>' + ICON.play + label + '</button>';
 }
-const playable = (/** @type {PrimaryModel} */ m) => canPlayTitle(m.key, m.imdbId);
-/** @param {PrimaryModel} m @param {string} cls @param {string} [extra] */
-function playOrTrailer(m, cls, extra) {
+const playable = (m: PrimaryModel) => canPlayTitle(m.key, m.imdbId ?? undefined);
+function playOrTrailer(m: PrimaryModel, cls: string, extra?: string) {
   return playable(m)
     ? '<button type="button" class="' + cls + '" data-play' + (extra || '') + '>' + ICON.play + '<span class="f-play-label">' + esc(playText(m)) + '</span></button>'
     : trailerPrimary(m, cls, extra);
 }
-/** @param {PrimaryModel} m */
-function primaryBtn(m) {
+function primaryBtn(m: PrimaryModel) {
   if (m.cinemaSince) return followBtn(m.key, 'btn btn-primary btn-pill is-cinema', '', tr('Me prévenir'));
   return isUnreleased(m) ? remindBtn(m, 'btn btn-primary btn-pill') : playOrTrailer(m, 'btn btn-primary btn-pill');
 }
-/** @param {PrimaryModel} m */
-function stickyBtn(m) {
+function stickyBtn(m: PrimaryModel) {
   if (m.cinemaSince) return followBtn(m.key, 'btn btn-primary', ' tabindex="-1"', tr('Me prévenir'));
   return isUnreleased(m) ? remindBtn(m, 'btn btn-primary', ' tabindex="-1"') : playOrTrailer(m, 'btn btn-primary', ' tabindex="-1"');
 }
@@ -131,11 +135,10 @@ function stickyBtn(m) {
 for (const ev of [SOURCE_PRESENCE_CHANGED, OWNED_CHANGED]) window.addEventListener(ev, () => refreshPrimaryBtn(state.model));
 
 /** Sources ajoutées ou retirées pendant que la fiche est ouverte : « Lecture » ou « Bande-annonce » suit. */
-/** @param {PrimaryModel | null} m */
-function refreshPrimaryBtn(m) {
+function refreshPrimaryBtn(m: PrimaryModel | null) {
   if (!m || !detailEl || m.cinemaSince || isUnreleased(m)) return;
   const root = detailEl;
-  const swap = (/** @type {string} */ sel, /** @type {string} */ html) => {
+  const swap = (sel: string, html: string) => {
     const el = root.querySelector(sel);
     if (!el) return;
     const tmp = document.createElement('div');
@@ -150,7 +153,7 @@ function refreshPrimaryBtn(m) {
 }
 
 /** Sous l'action principale : avancement de la reprise (film entamé, ou épisode à suivre entamé). */
-function resumeBarHTML(m) {
+function resumeBarHTML(m: M) {
   const p = userStore.continueWatching().find((x) => x.key === m.key);
   if (!p || p.finished || p.suggested || !p.duration || !(p.position > 0)) return '';
   const n = nextToWatch(m);
@@ -161,7 +164,7 @@ function resumeBarHTML(m) {
     '<span class="f-resume-t">' + tr('reste {v}', { v: esc(left >= 60 ? fmtMin(left) : tr('{left} min', { left })) }) + '</span></div>';
 }
 
-export function updatePlayLabel(m) {
+export function updatePlayLabel(m: M) {
   if (isUnreleased(m)) return;
   detailEl.querySelectorAll('.f-play-label').forEach((el) => { el.textContent = playText(m); });
   // Lecteur refermé ou épisode fini : la reprise suit (LAST-500).
@@ -179,7 +182,7 @@ export function updatePlayLabel(m) {
   if (html && primary) primary.insertAdjacentHTML('afterend', html);
 }
 
-export function markNext(m) {
+export function markNext(m: M) {
   const list = detailEl.querySelector('#f-eplist');
   if (!list) return;
   list.querySelectorAll('.ep.is-next').forEach((el) => el.classList.remove('is-next'));
@@ -190,7 +193,7 @@ export function markNext(m) {
   return card;
 }
 
-export function ficheHeroShell(m, it) {
+export function ficheHeroShell(m: { backdropPath?: string | null } | null, it: Json) {
   const bgPath = m ? m.backdropPath : it && it.backdropPath;
   const bgSrc = m ? IMG('original', bgPath) : it ? it.backdrop : '';
   const fb = m ? IMG('w1280', bgPath) : '';
@@ -200,7 +203,7 @@ export function ficheHeroShell(m, it) {
 }
 
 
-export function ficheSkeleton(it) {
+export function ficheSkeleton(it: Json) {
   return topBar(false) +
     '<article class="fiche is-loading" aria-busy="true" tabindex="-1" aria-label="' + esc(it ? it.name : tr('Chargement de la fiche')) + '">' +
     ficheHeroShell(null, it) +
@@ -211,13 +214,13 @@ export function ficheSkeleton(it) {
     '</article>';
 }
 
-const fsec = (name, title, inner) =>
+const fsec = (name: string, title: string, inner: string) =>
   '<section class="f-sec" id="f-p-' + name + '" aria-labelledby="f-p-' + name + '-h"><h2 class="f-sec-title" id="f-p-' + name + '-h">' + title + '</h2>' + inner + '</section>';
 
 /** « Watch party » du menu « … » : compte connecté, titre sorti. 'with' : feuille « Regarder avec… » (adulte : amis en salon, à inviter, soirée) ;
  * 'party' : boîte « Watch party » (les profils enfants n'y créent que des salons privés) ; null : hors compte, au cinéma ou pas encore sorti
  * (le menu garde alors l'entrée de socialItems, qui répond par un message pour un titre indisponible). */
-export const partyKind = (m) => {
+export const partyKind = (m: { key: string; releaseFR?: string | null; cinemaSince?: string | null }) => {
   if (!isServerMode() || isUnreleased(m) || m.cinemaSince) return null;
   return eveningsAvailable() ? 'with' : 'party';
 };
@@ -228,7 +231,7 @@ const moreBtn = () =>
   '<button type="button" class="btn-round f-more" data-fiche-more aria-haspopup="menu" aria-expanded="false" data-tip="' + tr('Plus d’actions') + '" aria-label="' + tr('Plus d’actions') + '">' + ICON.dots + '</button>';
 
 
-function ficheHTML(m) {
+function ficheHTML(m: M) {
   const tabs = tabsFor(m);
   const seasonN = (nextToWatch(m) || {}).s;
 
@@ -271,16 +274,16 @@ function ficheHTML(m) {
       '<ol class="row eps" id="f-eplist" data-nav aria-live="polite"><li class="sk sk-ep"></li><li class="sk sk-ep"></li><li class="sk sk-ep"></li></ol>'));
   }
   if (tabs.includes('cast')) {
-    panels.push(fsec('cast', tr('Casting'), '<ul class="cast-row" data-nav>' + m.cast.map((p) =>
+    panels.push(fsec('cast', tr('Casting'), '<ul class="cast-row" data-nav>' + m.cast.map((p: { id: string | number; name: string; photo?: string; role: string }) =>
       '<li><a class="cast" href="#/person/' + esc(p.id) + '" data-person="' + esc(p.id) + '">' +
       '<span class="cast-ph' + (p.photo ? '' : ' no-img') + '">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async">' : '') +
-      '<span class="cast-ini" aria-hidden="true">' + esc(p.name.split(' ').map((w) => w[0]).slice(0, 2).join('')) + '</span></span>' +
+      '<span class="cast-ini" aria-hidden="true">' + esc(p.name.split(' ').map((w: string) => w[0]).slice(0, 2).join('')) + '</span></span>' +
       '<span class="cast-name">' + esc(p.name) + '</span><span class="cast-role">' + esc(p.role) + '</span></a></li>').join('') + '</ul>'));
   }
   if (tabs.includes('extras')) {
     panels.push(fsec('extras', tr('Bandes-annonces et bonus'), '<ul class="vid-row" data-nav>' + m.videos.map((v) =>
       '<li><button type="button" class="vid" data-vid="' + esc(v.key) + '"' + (v.vo ? ' data-vo="1"' : '') + ' data-vtitle="' + esc(v.label) + '" aria-label="' + esc(v.label + ' : ' + v.name) + '">' +
-      '<span class="vid-th"><img src="https://img.youtube.com/vi/' + encodeURIComponent(v.key) + '/hqdefault.jpg" alt="" loading="lazy" decoding="async">' +
+      '<span class="vid-th"><img src="https://img.youtube.com/vi/' + encodeURIComponent(v.key as string) + '/hqdefault.jpg" alt="" loading="lazy" decoding="async">' +
       '<span class="vid-play" aria-hidden="true">' + ICON.play + '</span></span>' +
       '<span class="vid-type">' + esc(v.label) + '</span><span class="vid-name">' + esc(v.name) + '</span></button></li>').join('') + '</ul>'));
   }
@@ -299,9 +302,9 @@ function ficheHTML(m) {
 /** Notes de chaque site (IMDb, Rotten Tomatoes…), remplies par fillRatings une fois reçues. */
 const notesSlot = () => '<div class="f-notes" id="f-notes" hidden><h3 class="f-sub">' + tr('Notes') + '</h3><dl class="f-infos"></dl></div>';
 
-function infosHTML(m) {
-  const rows = [];
-  const money = (n) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
+function infosHTML(m: M) {
+  const rows: [string, string][] = [];
+  const money = (n: number) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
   if (m.original && m.original !== m.name) rows.push([tr('Titre original'), m.original]);
   else if (m.translated && m.translated !== m.name) rows.push([tr('Titre traduit'), m.translated]);
   if (m.countries.length) rows.push([tr('Pays'), m.countries.join(', ')]);
@@ -316,7 +319,7 @@ function infosHTML(m) {
   if (m.type === 'tv' && m.lastAir) rows.push([tr('Dernière diffusion'), fmtDate(m.lastAir)]);
   if (m.status) rows.push([tr('Statut'), m.status]);
 
-  const creditsRows = [];
+  const creditsRows: [string, string][] = [];
   if (m.directors.length) creditsRows.push([m.type === 'tv' ? tr('Création') : tr('Réalisation'), m.directors.map(personLink).join(', ')]);
   if (m.writers.length) creditsRows.push([tr('Scénario'), m.writers.map(personLink).join(', ')]);
   if (m.cast.length) creditsRows.push([tr('Avec'), m.cast.slice(0, 6).map(personLink).join(', ')]);
@@ -331,14 +334,14 @@ function infosHTML(m) {
     '<p class="f-attrib">' + tr('Disponibilités : JustWatch via TMDB') + '</p></div>';
 }
 
-function ficheError(type, id) {
+function ficheError(type: string, id: string | number) {
   return topBar(false) +
     '<article class="fiche f-error" tabindex="-1"><div class="state" role="alert"><p>' + tr('Cette fiche n’a pas pu être chargée.') + '</p>' +
     '<div class="f-actions"><button type="button" class="btn btn-primary" data-fretry="' + esc(type + ':' + id) + '">' + tr('Réessayer') + '</button>' +
     '<button type="button" class="btn btn-ghost" data-back>' + tr('Retour') + '</button></div></div></article>';
 }
 
-export function scrollToSection(name) {
+export function scrollToSection(name: string) {
   const el = detailEl.querySelector('#f-p-' + name);
   if (el) el.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
 }
@@ -346,7 +349,8 @@ export function teardownFiche() {
   stopInfinite();
   if (state.svcIO) state.svcIO.disconnect();
   state.svcIO = null;
-  if (tv.io) tv.io.disconnect();
+  const tvIO = tv.io as IntersectionObserver | null;
+  if (tvIO) tvIO.disconnect();
   detailEl.classList.remove('is-quiet', 'is-handoff', 'is-scrolled');
   state.model = null;
   state.token++;
@@ -361,28 +365,29 @@ function setupSticky() {
   const actions = detailEl.querySelector('#f-actions');
   if (!bar || !actions || !('IntersectionObserver' in window)) return;
   ficheIO = new IntersectionObserver((entries) => {
-    const out = !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0;
+    const en = entries[0] as IntersectionObserverEntry;
+    const out = !en.isIntersecting && en.boundingClientRect.top < 0;
     bar.classList.toggle('is-on', out);
     bar.setAttribute('aria-hidden', String(!out));
-    bar.querySelector('button').tabIndex = out ? 0 : -1;
+    (bar.querySelector('button') as HTMLButtonElement).tabIndex = out ? 0 : -1;
   }, { threshold: 0 });
   ficheIO.observe(actions);
 }
 
 /** Cible de lecture de la fiche, comme pour le bouton « Lecture » : le film, ou l'épisode à suivre d'une série. */
-function ficheRequest(m) {
-  let season = null;
-  let episode = null;
+function ficheRequest(m: M) {
+  let season: number | null = null;
+  let episode: number | null = null;
   if (m.type === 'tv') {
     const n = nextToWatch(m);
     season = n ? n.s : 1;
     episode = n ? n.e : 1;
   }
-  return { type: m.type, id: String(m.id), name: m.name, season, episode, key: m.key };
+  return { type: m.type as 'movie' | 'tv', id: String(m.id), name: m.name, season, episode, key: m.key };
 }
 
 /** Enchaînement bande-annonce → lecture : seulement pour un titre jouable (ni à venir, ni au cinéma) qui a une bande-annonce. */
-function trailerPlayFor(m, token) {
+function trailerPlayFor(m: M, token: number) {
   if (!m.trailer || isUnreleased(m) || m.cinemaSince || !autoPlayOn() || !canPlayTitle(m.key, m.imdbId)) return null;
   return createTrailerPlay({
     request: ficheRequest(m),
@@ -392,14 +397,14 @@ function trailerPlayFor(m, token) {
 }
 
 /** « Précédemment » (LAST-1724) : seulement pour une série entamée ; l'encart se charge à la demande. */
-function fillPrev(m, token) {
+function fillPrev(m: M, token: number) {
   const n = nextToWatch(m);
   if (!n || !n.resume || userStore.isWatched(m.key, n.s, n.e) || !watchedBefore(m.key, n.s, n.e)) return;
   import('./previously').then((mod) => { if (token === state.token && state.model === m) mod.renderFichePrev(m, n); }).catch(() => undefined);
 }
 
 /** `target` ({ s, e }) : série ouverte sur la saison de cet épisode, épisode centré et mis en évidence. */
-export async function showFiche(type, id, target = /** @type {{ s: number, e: number } | null} */ (null)) {
+export async function showFiche(type: string, id: string | number, target: { s: number; e: number } | null = null) {
   const key = type + ':' + id;
   teardownFiche();
   state.kind = 'fiche';
@@ -407,34 +412,34 @@ export async function showFiche(type, id, target = /** @type {{ s: number, e: nu
   state.ficheKey = key;
   state.ficheName = '';
   const it = state.byKey.get(key) || null;
-  detailEl.innerHTML = ficheSkeleton(it);
+  detailEl.innerHTML = ficheSkeleton(it); // eslint-disable-line laststream/no-html-sink -- gabarits de la fiche, textes passés par esc()
   document.title = (it ? it.name + ' · ' : '') + 'Laststream';
   const shell = detailEl.querySelector('.fiche');
-  if (shell) shell.focus({ preventScroll: true });
-  let m;
+  if (shell) (shell as HTMLElement).focus({ preventScroll: true });
+  let m: M;
   try {
     [m] = await Promise.all([fetchFull(type, id, { server: true }), Promise.resolve(userStore.loadWatched && userStore.loadWatched(key)).catch(() => undefined)]);
-    if (isKidProfile() && !kidAllows(m.certRaw, kidMaxAge())) throw new Error(tr('profil enfant'));
+    if (isKidProfile() && !kidAllows(m.certRaw, kidMaxAge() as number)) throw new Error(tr('profil enfant'));
   } catch (_) {
     if (token !== state.token) return;
-    detailEl.innerHTML = ficheError(type, id);
+    detailEl.innerHTML = ficheError(type, id); // eslint-disable-line laststream/no-html-sink -- gabarits de la fiche, textes passés par esc()
     const err = detailEl.querySelector('.fiche');
-    if (err) err.focus({ preventScroll: true });
+    if (err) (err as HTMLElement).focus({ preventScroll: true });
     return;
   }
   if (token !== state.token) return;
   state.ficheName = m.name;
-  detailEl.innerHTML = ficheHTML(m);
+  detailEl.innerHTML = ficheHTML(m); // eslint-disable-line laststream/no-html-sink -- gabarits de la fiche, textes passés par esc()
   document.title = tr('{name} · Laststream', { name: m.name });
   const h1 = detailEl.querySelector('#f-title');
-  if (h1) h1.focus({ preventScroll: true });
+  if (h1) (h1 as HTMLElement).focus({ preventScroll: true });
   state.model = m;
   hydrateDownloads(detailEl);
   observeTiles(detailEl);
   applyRestore();
   setupSticky();
   heroVideoSetup(m, trailerPlayFor(m, token));
-  if (m.cinemaSince) void checkCinemaSources(m, detailEl, () => state.token === token && state.model === m);
+  if (m.cinemaSince) void checkCinemaSources(m as Parameters<typeof checkCinemaSources>[0], detailEl, () => state.token === token && state.model === m);
   ficheQuietSetup(detailEl);
   fillRatings(m, token);
   fillProviders(m, token);
@@ -445,6 +450,6 @@ export async function showFiche(type, id, target = /** @type {{ s: number, e: nu
     fillPrev(m, token);
     const wanted = target && m.seasons.some((s) => s.season_number === target.s) ? target : null;
     const n = wanted ? { s: wanted.s } : inProgressRef(m.key) || nextToWatch(m);
-    if (n) loadSeason(m, n.s, token, wanted ? wanted.e : undefined);
+    if (n) loadSeason(m, n.s as number, token, wanted ? wanted.e : undefined);
   }
 }
