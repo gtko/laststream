@@ -16662,6 +16662,9 @@
  "Titre suivant": [
   "src/ui/hero.ts"
  ],
+ "Titre traduit": [
+  "src/ui/fiche.ts"
+ ],
  "Titres d’animation japonais.": [
   "src/ui/settings-langrules.ts"
  ],
@@ -16679,6 +16682,9 @@
  ],
  "Titres notés": [
   "src/ui/stats.ts"
+ ],
+ "Titres originaux": [
+  "src/ui/settingsPanels.ts"
  ],
  "Titres similaires": [
   "src/ui/fiche.ts"
@@ -20474,6 +20480,9 @@
  ],
  "« Remontée de bugs »": [
   "src/ui/feedback.ts"
+ ],
+ "« See » plutôt que « Jour noir » : titre et logo d’origine quand ils s’écrivent en alphabet latin. Le titre traduit reste dans les infos de la fiche.": [
+  "src/ui/settingsPanels.ts"
  ],
  "« Service tiers » : panne d’un service extérieur (TMDB, OpenRouter…), pas de notre serveur ; non comptée dans le taux d’erreurs 5xx.": [
   "src/ui/admin/platform.ts"

@@ -2,7 +2,8 @@
 import { bonusLast, canonFromFiche, canonSummary, seedCanon } from '../data/series';
 import { canonical } from './seasons';
 import { fetchServerMeta, tmdb, type Json } from '../data/lt';
-import { getRegion, getVideoLang } from '../data/prefs';
+import { getOriginalTitles, getRegion, getVideoLang } from '../data/prefs';
+import { displayTitle, IMAGE_LANGS, translatedTitle } from '../data/titles';
 import { isVoVideo, sortVideos, trailerLang, type TmdbVideo } from '../data/trailers';
 import { availOf, certLabel, certification, pickLogo, register, toItem, trailerFields, videoLanguages, videosOf } from './catalog';
 import { IMG } from './constants';
@@ -50,14 +51,15 @@ export function buildModel(type: string, id: string | number, raw: Json, en: Jso
   const spoken = uniq([origLang, ...((raw.spoken_languages || []).map((l: Json) => l.iso_639_1))].filter(Boolean));
   return {
     type, id: String(id), key: type + ':' + id,
-    name: raw.title || raw.name || raw.original_title || raw.original_name || t('Sans titre'),
+    name: displayTitle(raw, getOriginalTitles()) || t('Sans titre'),
+    translated: translatedTitle(raw),
     original: raw.original_title || raw.original_name || '',
     tagline: raw.tagline || (en && en.tagline) || '',
     overview: raw.overview || (en && en.overview) || '',
     year: String(raw.release_date || raw.first_air_date || '').slice(0, 4),
     backdropPath: raw.backdrop_path || '',
     posterPath: raw.poster_path || '',
-    logo: pickLogo(raw.images && raw.images.logos, 'w780'),
+    logo: pickLogo(raw.images && raw.images.logos, 'w780', origLang),
     ...trailerFields(raw.videos && raw.videos.results),
     videos,
     genres: (raw.genres || []).map((g: Json) => g.name) as string[],
@@ -116,7 +118,7 @@ export function fetchFull(type: string, id: string | number, opts: { server?: bo
     const append = (type === 'tv' ? 'videos,images,credits,external_ids,content_ratings' : 'videos,images,credits,external_ids,release_dates,watch/providers') + ',recommendations,similar';
     const p = (async () => {
       const serverP = opts.server ? fetchServerMeta(type === 'tv' ? 'series' : 'movie', id).catch(() => null) : null;
-      const raw = await tmdb(type + '/' + id, { append_to_response: append, include_image_language: 'fr,en,null', include_video_language: videoLanguages() });
+      const raw = await tmdb(type + '/' + id, { append_to_response: append, include_image_language: IMAGE_LANGS, include_video_language: videoLanguages() });
       raw.videos = { results: await videosOf(raw, type, id) };
       const serverMeta = serverP ? await serverP : null;
       // Épisodes de la fiche : seulement dans la langue du serveur, pour que la numérotation et les textes restent ceux demandés.
