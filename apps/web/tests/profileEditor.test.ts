@@ -365,3 +365,84 @@ describe('relecture : clavier, rôle, enregistrement en cours, code parental, pr
     expect($('.pfe-danger')).toBeNull();
   });
 });
+
+describe('page d’édition : collage du code, code parental, vignettes, erreurs, Tab', () => {
+  it('coller « 98-76 » dans une case remplit les quatre cases et envoie le code', async () => {
+    await openEditor(profile('ana', { name: 'Ana' }));
+    const box = $<HTMLInputElement>('[data-pfe-pin="pin"] [data-pfe-digit="0"]')!;
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => '98-76' } });
+    box.dispatchEvent(paste);
+    expect(paste.defaultPrevented).toBe(true);
+    expect($$<HTMLInputElement>('[data-pfe-pin="pin"] [data-pfe-digit]').map((b) => b.value).join('')).toBe('9876');
+    expect(document.activeElement).toBe($('[data-pfe-pin="pin"] [data-pfe-digit="3"]'));
+    $<HTMLFormElement>('.pf-editor')!.requestSubmit(saves()[0]);
+    await tick();
+    expect(calls.find((c) => c.method === 'PATCH' && c.url === '/user/profiles/ana')?.body).toMatchObject({ pin: '9876' });
+  });
+
+  it('profil enfant sans code parental : le code est posé sur le profil principal, puis déverrouillé', async () => {
+    const base = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation(async (url, init) => (String(url).endsWith('/user/profiles') && (init?.method || 'GET') === 'GET'
+      ? new Response(JSON.stringify({ profiles: [profile('gtko', { name: 'Greg', isMainProfile: true, hasPin: true }), profile('ana', { name: 'Ana' })] }), { status: 200, headers: { 'content-type': 'application/json' } })
+      : base(url, init)));
+    await openEditor(profile('ana', { name: 'Ana' }));
+    const kid = $<HTMLInputElement>('input[name="kid"]')!;
+    kid.checked = true;
+    kid.dispatchEvent(new Event('change', { bubbles: true }));
+    const box = $<HTMLInputElement>('[data-pfe-pin="parental"] [data-pfe-digit="0"]')!;
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => '4321' } });
+    box.dispatchEvent(paste);
+    $<HTMLFormElement>('.pf-editor')!.requestSubmit(saves()[0]);
+    await vi.waitFor(() => expect(calls.some((c) => c.method === 'PATCH' && c.url === '/user/profiles/ana')).toBe(true));
+    expect(calls.find((c) => c.url === '/user/profiles/gtko')?.body).toMatchObject({ pin: '4321' });
+    expect(calls.some((c) => c.url.endsWith('/gtko/unlock'))).toBe(true);
+    expect(calls.find((c) => c.method === 'PATCH' && c.url === '/user/profiles/ana')?.body).toMatchObject({ isKid: true });
+  });
+
+  it('la vignette « initiale » remplace l’avatar choisi', async () => {
+    await openEditor(profile('ana', { name: 'Ana', avatar: 'col:pokemon-officiel:pikachu' } as Partial<Profile>));
+    await tick();
+    const tile = $<HTMLElement>('button[data-pfe-pick=""]')!;
+    tile.click();
+    expect(tile.getAttribute('aria-pressed')).toBe('true');
+    expect(dirtyShown()).toBe(true);
+  });
+
+  it('suppression refusée par le serveur : message dans la confirmation, le bouton redevient actif', async () => {
+    const base = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation(async (url, init) => (init?.method === 'DELETE'
+      ? new Response(JSON.stringify({ error: 'boom' }), { status: 500, headers: { 'content-type': 'application/json' } })
+      : base(url, init)));
+    await openEditor(profile('ana', { name: 'Ana' }));
+    $<HTMLElement>('[data-pfe-delete]')!.click();
+    const input = $<HTMLInputElement>('[data-pfe-delname]')!;
+    input.value = 'Ana';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    const ok = $<HTMLButtonElement>('[data-pfe-delok]')!;
+    ok.closest('form')!.requestSubmit(ok);
+    await tick();
+    expect($('[data-pfe-delmsg]')!.textContent).not.toBe('');
+    expect(ok.disabled).toBe(false);
+    expect($('.pfe-page')).not.toBeNull();
+  });
+
+  it('Tab reste dans la page : du dernier au premier, et Maj+Tab du premier au dernier', async () => {
+    const rects = vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
+    try {
+      await openEditor(profile('ana', { name: 'Ana' }));
+      const items = $$<HTMLElement>('.pf-editor button, .pf-editor input:not([type="hidden"]), .pf-editor select, .pf-editor a[href]')
+        .filter((x) => !(x as HTMLButtonElement).disabled && !x.closest('[hidden]'));
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      last.focus();
+      last.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+      expect(document.activeElement).toBe(first);
+      first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+      expect(document.activeElement).toBe(last);
+    } finally {
+      rects.mockRestore();
+    }
+  });
+});
