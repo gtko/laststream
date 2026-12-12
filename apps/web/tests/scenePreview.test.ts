@@ -11,7 +11,7 @@ const orig = { ...previewDeps };
 afterEach(() => { Object.assign(previewDeps, orig); document.body.innerHTML = ''; vi.useRealTimers(); resetPreviewCache(); });
 
 describe('choix de la copie', () => {
-  it('1080p légère lisible ici d’abord ; jamais HEVC/AV1, à convertir, non lisible ou hors cache', () => {
+  it('1080p légère lisible ici d’abord ; à défaut toute copie prête (HEVC, à convertir) ; jamais non lisible ou hors cache', () => {
     const heavy = view({ filename: 'heavy', sizeBytes: 30e9 });
     const light = view({ filename: 'light', sizeBytes: 3e9 });
     const lighter720 = view({ filename: '720', resolution: '720p', sizeBytes: 1e9 });
@@ -22,7 +22,10 @@ describe('choix de la copie', () => {
     expect(pickLightSource([heavy, hevc, convert, uncached, notPlayable, lighter720, light])?.filename).toBe('light');
     expect(pickLightSource([heavy, lighter720])?.filename).toBe('heavy');
     expect(pickLightSource([lighter720, view({ filename: 'unknown-web', web: 'unknown', sizeBytes: 1e8 })])?.filename).toBe('720');
-    expect(pickLightSource([hevc, convert])).toBeNull();
+    // Plus de copie légère : n'importe quelle copie prête que le plein écran lirait (son à convertir d'abord écarté).
+    expect(pickLightSource([convert, hevc])?.filename).toBe('x265');
+    expect(pickLightSource([convert])?.filename).toBe('conv');
+    expect(pickLightSource([uncached, notPlayable])).toBeNull();
   });
 });
 
@@ -72,8 +75,8 @@ describe('lecture dans la fenêtre', () => {
 
   it('aucune copie, lien impossible ou copie illisible : onFail ; sources en route : on attend la suite', async () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
-    const a = setup([view({ web: 'convert' })], async () => 'x');
-    await vi.waitFor(() => expect(a.ev.fail).toHaveBeenCalledWith(expect.stringContaining('Aucune copie')));
+    const a = setup([view({ status: 'uncached' })], async () => 'x');
+    await vi.waitFor(() => expect(a.ev.fail).toHaveBeenCalledWith(expect.stringContaining('Aucune copie prête')));
     const b = setup([view({})], async () => { throw new Error('debrid'); });
     await vi.waitFor(() => expect(b.ev.fail).toHaveBeenCalledWith(expect.stringContaining('lien')));
     const c = setup([view({})], async () => 'https://cdn.test/bad.mkv');
@@ -211,3 +214,12 @@ describe('fausse vidéo du débrideur', () => {
   });
 });
 
+
+describe('sans copie légère', () => {
+  it('lance quand même une copie lourde dans la fenêtre (demande de gregoire)', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    const { host, ev } = setup([view({ filename: 'Pirates.2160p.x265', web: 'convert', sizeBytes: 40e9 })], async () => 'https://cdn.test/heavy.mkv');
+    await vi.waitFor(() => expect(host.querySelector('video')?.getAttribute('src')).toBe('https://cdn.test/heavy.mkv'));
+    expect(ev.fail).not.toHaveBeenCalled();
+  });
+});
