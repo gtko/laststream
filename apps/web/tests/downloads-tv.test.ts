@@ -51,7 +51,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  const { teardownDownloads } = await import('../src/ui/downloads.js');
+  const { teardownDownloads } = await import('../src/ui/downloads');
   teardownDownloads();
   localStorage.clear();
 });
@@ -59,7 +59,7 @@ afterEach(async () => {
 const detail = () => document.getElementById('detail')!;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const open = async () => {
-  const { showDownloads } = await import('../src/ui/downloads.js');
+  const { showDownloads } = await import('../src/ui/downloads');
   await showDownloads();
   await flush();
 };
