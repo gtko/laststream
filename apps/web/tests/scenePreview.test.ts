@@ -2,13 +2,13 @@
 // calé sur la scène et mis en pause à la fin ; échecs signalés. Chargement des sources et lien simulés.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SourceView } from '../src/sources/info';
-import { pickLightSource, previewDeps, startScenePreview } from '../src/ui/scenePreview';
+import { pickLightSource, previewDeps, resetPreviewCache, startScenePreview } from '../src/ui/scenePreview';
 
 type V = SourceView & { web?: string };
 const view = (o: Partial<V>): V => ({ playable: true, status: 'cached', resolution: '1080p', codec: '', filename: '', sizeBytes: 2e9, web: 'direct', ...o } as V);
 const REQ = { type: 'movie' as const, id: '98', name: 'Gladiator', key: 'movie:98', imdb: 'tt0172495' };
 const orig = { ...previewDeps };
-afterEach(() => { Object.assign(previewDeps, orig); document.body.innerHTML = ''; vi.useRealTimers(); });
+afterEach(() => { Object.assign(previewDeps, orig); document.body.innerHTML = ''; vi.useRealTimers(); resetPreviewCache(); });
 
 describe('choix de la copie', () => {
   it('1080p légère lisible ici d’abord ; jamais HEVC/AV1, à convertir, non lisible ou hors cache', () => {
@@ -132,5 +132,56 @@ describe('son de la scène', () => {
     v.dispatchEvent(new Event('timeupdate'));
     await vi.waitFor(() => expect(ev.fail).toHaveBeenCalledWith(expect.stringMatching(/sans son/)));
     expect(host.querySelector('video')).toBeNull();
+  });
+});
+
+describe('moment inconnu : réplique cherchée dans la copie', () => {
+  const FIND = { imdb: 'tt0172495', lines: ['Are you not entertained?'], before: 25, after: 35 };
+  function start(views: V[], locate: (v: SourceView) => number | null, extra: Record<string, unknown> = {}) {
+    previewDeps.load = async () => ({ imdb: 'tt0172495', views, pending: [] });
+    previewDeps.readable = async (v) => v;
+    previewDeps.link = async (v) => 'https://cdn.test/' + v.filename + '.mp4';
+    previewDeps.locate = async (v) => locate(v);
+    const host = document.createElement('div');
+    document.body.append(host);
+    const ev = { playing: vi.fn(), end: vi.fn(), fail: vi.fn(), located: vi.fn() };
+    startScenePreview(host, { request: REQ, start: null, stop: null, find: FIND, onPlaying: ev.playing, onEnd: ev.end, onFail: ev.fail, onLocated: ev.located, ...extra });
+    return { host, ev };
+  }
+
+  it('retrouvée dans la seconde copie : moment annoncé, lecture calée sur elle', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    const { host, ev } = start([view({ filename: 'a', sizeBytes: 1e9 }), view({ filename: 'b', sizeBytes: 2e9 })], (v) => (v.filename === 'b' ? 3000 : null));
+    await vi.waitFor(() => expect(host.querySelector('video')).not.toBeNull());
+    const v = host.querySelector('video') as HTMLVideoElement;
+    expect(v.getAttribute('src')).toBe('https://cdn.test/b.mp4');
+    expect(ev.located).toHaveBeenCalledWith(3000);
+    v.dispatchEvent(new Event('loadedmetadata'));
+    expect(v.currentTime).toBe(2975);
+  });
+
+  it('introuvable dans toutes les copies : message, pas de lecture', async () => {
+    const { host, ev } = start([view({ filename: 'a' })], () => null);
+    await vi.waitFor(() => expect(ev.fail).toHaveBeenCalledWith(expect.stringContaining('Réplique introuvable')));
+    expect(host.querySelector('video')).toBeNull();
+  });
+
+  it('aperçu muet puis fenêtre de la même scène : la copie déjà lue repart aussitôt, sans recherche', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    const first = start([view({ filename: 'a' })], () => 3000, { muted: true });
+    await vi.waitFor(() => expect(first.host.querySelector('video')).not.toBeNull());
+    const v = first.host.querySelector('video') as HTMLVideoElement;
+    expect(v.muted).toBe(true);
+    v.dispatchEvent(new Event('loadedmetadata'));
+    v.currentTime = 2977;
+    v.dispatchEvent(new Event('timeupdate'));
+    await new Promise((r) => setTimeout(r, 0));
+    const load = vi.fn(async () => ({ imdb: 'tt0172495', views: [], pending: [] }));
+    const second = start([], () => null);
+    previewDeps.load = load;
+    await vi.waitFor(() => expect(second.host.querySelector('video')).not.toBeNull());
+    expect(second.host.querySelector('video')?.getAttribute('src')).toBe('https://cdn.test/a.mp4');
+    expect(second.ev.located).toHaveBeenCalledWith(3000);
+    expect(load).not.toHaveBeenCalled();
   });
 });

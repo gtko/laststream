@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.0.244 – 2026-12-12
+
+- TV : la cloche « Suivi » des épisodes à venir ne casse plus la télécommande (#349) — @gtko
+- refactor(web): migration TypeScript ui/ lots 63-64 (accueil, menu contextuel) (#348) — @gtko
+- Mode TV : taper dans les champs avec le clavier du téléphone (#344) — @gtko
+
+## v1.0.243 – 2026-12-12
+
+- Aperçu des vignettes : bandeau en pause dessous, fond opaque et flou (#347) — @gtko
+- Titres originaux : « See » plutôt que « Jour noir » (#336) — @gtko
+
+## v1.0.242 – 2026-12-12
+
+- refactor(web): migration TypeScript ui/ lots 59-62 (abonnement, fiche d'un ami, chaînes, rangées de l'accueil) (#346) — @gtko
+
 ## v1.0.241 – 2026-12-12
 
 - refactor(web): migration TypeScript ui/ lots 57-58 (fiche d'un titre, gestionnaire global des clics) (#343) — @gtko

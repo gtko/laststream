@@ -7,7 +7,7 @@ import { starsText } from './rate';
 import { RECS_COUNT, HOME_ROW_COUNT, compactItems, excludeList, rawOf, readRecs, saveRecs, todayLocal } from '../data/recs';
 import { HERO_MAX, heroCarousel, initHero, stopHero } from './hero';
 import { kidHeroLabel, loadKidsHome, viewKids } from './kids';
-import { startRegistry, stopRegistry } from './registry.js';
+import { startRegistry, stopRegistry } from './registry';
 import { canAdmin, isKidProfile, isServerMode, refreshRemote } from '../data/auth';
 import { isConfigured, subscribe } from '../data/config';
 import { onDataEvent } from '../data/events';
@@ -45,6 +45,12 @@ import { cut, esc } from './util';
 import { t } from '../i18n';
 import { channelsOn, onFlags } from '../data/flags';
 import { arrangeHome } from './homeBlocks';
+import type { HistoryEntry, Json } from '../data/lt';
+
+/** Titre du catalogue (forme de catalog.ts). */
+type Item = Json;
+/** Données de l'accueil (loadHome) ou de l'accueil enfant (loadKidsHome). */
+type HomeData = Json;
 
 // Flag « youtube-twitch » lu après le premier affichage : les rangées des chaînes apparaissent ou disparaissent sans recharger.
 const mountChan = () => void import('./channels/homeRows').then((m) => m.mountChannelRows(), () => {});
@@ -54,26 +60,26 @@ onFlags((f) => { if (!f.chaines) document.getElementById('chan-slot')?.replaceCh
  * Complète une liste visible (`first`) avec les pages suivantes de `path` jusqu'à `want` titres retenus par `ok`.
  * Au plus ROW_PAGES_MAX pages : une liste dont les titres sont déjà vus reste courte plutôt que de charger sans fin.
  */
-async function visibleMore(first, path, want, ok = () => true) {
+async function visibleMore(first: Item[], path: string, want: number, ok: (it: Item) => boolean = () => true) {
   const out = [...first];
-  const have = new Set(out.map((it) => it.key));
+  const have = new Set(out.map((it: Item) => it.key));
   for (let page = 2; page <= ROW_PAGES_MAX && out.length < want; page++) {
-    const raw = ((listOf(await tmdb(path, { page }).catch(() => null)) || [])).filter((it) => isReleasedItem(it) && ok(it) && !have.has(it.key));
+    const raw = ((listOf(await tmdb(path, { page }).catch(() => null)) || [])).filter((it: Item) => isReleasedItem(it) && ok(it) && !have.has(it.key));
     if (!raw.length) break;
-    raw.forEach((it) => have.add(it.key));
-    keepVisible(await filterAvailable(raw)).forEach((it) => out.push(it));
+    raw.forEach((it: Item) => have.add(it.key));
+    keepVisible(await filterAvailable(raw) as Item[]).forEach((it: Item) => out.push(it));
   }
   return out.slice(0, want);
 }
 
 /** Données de l'accueil filtrées au moment du rendu (un titre vu ou masqué depuis le chargement disparaît). */
-function visibleHome(d) {
+function visibleHome(d: HomeData) {
   if (d.kids) return { ...d, heroes: keepVisible(d.heroes || []) };
-  const rowOf = (list) => (list == null ? list : keepVisible(list)); // null = rangée non chargée : on le garde
+  const rowOf = (list: Item[] | null) => (list == null ? list : keepVisible(list)); // null = rangée non chargée : on le garde
   return { ...d, heroes: keepVisible(d.heroes), rows: { ...d.rows, start: rowOf(d.rows.start), top: rowOf(d.rows.top) } };
 }
 
-export async function loadHome() {
+export async function loadHome(): Promise<HomeData> {
   const settled = await Promise.allSettled([
     top10('all', 1, 'day'), // Top 10 aujourd'hui : films et séries disponibles, filtrés par lastAddon
     tmdb('trending/all/week'),
@@ -82,38 +88,38 @@ export async function loadHome() {
     top10('movie'), // Top 10 de la semaine (films, séries) : rangs des tuiles
     top10('tv'),
   ]);
-  const val = (i) => (settled[i].status === 'fulfilled' ? settled[i].value : null);
+  const val = (i: number): Json => (settled[i].status === 'fulfilled' ? settled[i].value : null);
   // Top 10 aujourd'hui : titres vus ou masqués retirés (keepVisible), puis pages suivantes du serveur pour rester à 10.
-  const dayRow = await fillRow(
+  const dayRow = await fillRow<Item>(
     async (page) => {
       const json = page === 1 ? val(0) : await top10('all', page, 'day').catch(() => null);
       return json ? { title: '', raw: typeof json.raw === 'number' ? json.raw : 0, items: listOf(json) || [] } : null;
     },
     TOP_COUNT,
-    async (fresh) => keepVisible(fresh),
+    async (fresh: Item[]) => keepVisible(fresh),
   );
-  const day = dayRow ? dayRow.items : [];
+  const day: Item[] = dayRow ? dayRow.items : [];
   // « Pour bien commencer » : tendances de la semaine, filtrées comme avant (disponibilité des films récents).
-  const week = keepVisible(await filterAvailable((listOf(val(1)) || []).filter(isReleasedItem)));
+  const week: Item[] = keepVisible(await filterAvailable((listOf(val(1)) || []).filter(isReleasedItem)));
   if ([0, 1, 2, 3].every((i) => settled[i].status === 'rejected')) throw new Error(t('catalogue indisponible'));
 
   // Mise en avant : les tendances de la semaine ayant un fond (rang d'origine conservé pour le badge).
-  const films = keepVisible((await filterAvailable((listOf(val(2), 'movie') || []).filter(isReleasedItem))).map((it, i) => Object.assign(it, { heroRank: i + 1, heroKind: t('Film') })));
-  const series = keepVisible((listOf(val(3), 'tv') || []).filter(isReleasedItem).map((it, i) => Object.assign(it, { heroRank: i + 1, heroKind: t('Série') })));
-  const heroes = [];
-  const taken = new Set();
+  const films: Item[] = keepVisible((await filterAvailable((listOf(val(2), 'movie') || []).filter(isReleasedItem))).map((it: Item, i: number) => Object.assign(it, { heroRank: i + 1, heroKind: t('Film') })));
+  const series: Item[] = keepVisible((listOf(val(3), 'tv') || []).filter(isReleasedItem).map((it: Item, i: number) => Object.assign(it, { heroRank: i + 1, heroKind: t('Série') })));
+  const heroes: Item[] = [];
+  const taken = new Set<string>();
   for (let i = 0; i < Math.max(films.length, series.length) && heroes.length < HERO_MAX; i++) {
     [films[i], series[i]].forEach((it) => {
       if (it && it.backdropPath && !taken.has(it.key) && heroes.length < HERO_MAX) { taken.add(it.key); heroes.push(it); }
     });
   }
-  if (!heroes.length) (week || []).map((it, i) => Object.assign(it, { heroRank: i + 1 })).filter((it) => it.backdropPath).slice(0, HERO_MAX).forEach((it) => heroes.push(it));
-  await Promise.all(heroes.slice(0, 2).map(getDetail)); // le reste arrive pendant l'affichage (initHero)
+  if (!heroes.length) (week || []).map((it: Item, i: number) => Object.assign(it, { heroRank: i + 1 })).filter((it: Item) => it.backdropPath).slice(0, HERO_MAX).forEach((it) => heroes.push(it));
+  await Promise.all(heroes.slice(0, 2).map((it) => getDetail(it))); // le reste arrive pendant l'affichage (initHero)
   const hero = heroes[0] || null;
 
   // Rangs des listes serveur : le Top 10 du jour sert à l'accueil (state.top10) ; les badges des tuiles (state.topBadge)
   // reprennent d'abord la semaine (films, puis séries), puis le jour pour les autres titres.
-  const ranked = (items) => (items || []).slice(0, TOP_COUNT).map((it, i) => [it.key, i + 1]);
+  const ranked = (items: Item[] | null): [string, number][] => (items || []).slice(0, TOP_COUNT).map((it: Item, i: number): [string, number] => [it.key, i + 1]);
   state.top10 = new Map(ranked(day));
   state.topBadge = new Map();
   [...ranked(listOf(val(4), 'movie')), ...ranked(listOf(val(5), 'tv')), ...ranked(day)].forEach(([key, rank]) => {
@@ -126,7 +132,7 @@ export async function loadHome() {
     heroes,
     rows: {
       // « Pour bien commencer » : tendances, sans IA, dans l'ordre du goût du profil (algorithme du serveur).
-      start: week ? await rankItems(await visibleMore(week.filter((it) => it.poster), 'trending/all/week', 20, (it) => !!it.poster)) : null,
+      start: week ? await rankItems(await visibleMore(week.filter((it: Item) => it.poster), 'trending/all/week', 20, (it: Item) => !!it.poster)) : null,
       top: cut(day, 10),
     },
   };
@@ -134,14 +140,14 @@ export async function loadHome() {
 
 /** Remplit state.ai depuis une liste compacte (tous les titres ; la rangée d'accueil en montre une partie). */
 /** Raison de l'IA (« Parce que tu as aimé Dune, même réalisateur ») avec tes étoiles après le titre cité quand tu l'as noté. */
-function ratedReason(text, because) {
+function ratedReason(text: string, because?: string) {
   const hit = because && userStore.getRatings().find((r) => r.title === because);
   return hit ? text.replace(because, because + ' (' + starsText(hit.rating) + ')') : text;
 }
 
-function useRecs(recs) {
+function useRecs(recs: { date: string; items: Json[] }) {
   const year = new Date().getFullYear();
-  const items = recs.items.filter((r) => !r.y || Number(r.y) <= year).map((r) => {
+  const items = recs.items.filter((r: Json) => !r.y || Number(r.y) <= year).map((r: Json) => {
     const c = register(toItem(rawOf(r)));
     c.reason = ratedReason(r.r, r.b); // sous la carte (« Pourquoi ce titre ? ») et dans l'aperçu au survol
     return c;
@@ -219,7 +225,7 @@ export function renderAI() {
   const ai = state.ai;
   if (ai.status === 'none') {
     const start = state.data && keepVisible(state.data.rows.start);
-    slot.innerHTML = start && start.length
+    slot.innerHTML = start && start.length // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
       ? section('commencer', t('Pour bien commencer'), start, (l) => row(l.map((it) => posterCard(it)).join('')))
       : '';
     observeTiles(slot);
@@ -231,7 +237,7 @@ export function renderAI() {
     return;
   }
   if (ai.status !== 'ready') {
-    slot.innerHTML = aiSkeleton();
+    slot.innerHTML = aiSkeleton(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
     return;
   }
   // Peu de recommandations encore visibles (déjà vues, masquées) : la rangée est complétée par les tendances pour ne pas
@@ -241,7 +247,7 @@ export function renderAI() {
     const have = new Set(shown.map((it) => it.key));
     shown.push(...keepVisible(state.data.rows.start).filter((it) => !have.has(it.key)).slice(0, AI_MIN - shown.length));
   }
-  slot.innerHTML = '<section class="row-section" id="ai" aria-labelledby="h-ai"><h2 class="row-title" id="h-ai">' + t('Recommandé pour toi par l’IA') + ' ' +
+  slot.innerHTML = '<section class="row-section" id="ai" aria-labelledby="h-ai"><h2 class="row-title" id="h-ai">' + t('Recommandé pour toi par l’IA') + ' ' + // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
     '<a class="row-link" href="#/browse/ai" data-browse="ai">' + t('Tout voir') + '</a></h2>' +
     row(shown.map((it) => posterCard(it, it.reason ? { why: it.reason } : undefined)).join('')) + '</section>';
 }
@@ -257,7 +263,7 @@ export function headerA() {
     topActionsHTML({ kid: isKidProfile(), social: socialEnabled(), server: isServerMode(), owner: canAdmin() }) + '</header>';
 }
 
-export function viewA(d) {
+export function viewA(d: HomeData) {
   const r = d.rows;
   // Le rail (fixe à droite) est posé juste après l'en-tête : la tabulation l'atteint avant les rangées.
   return '<main id="main" class="page-a' + (socialEnabled() ? ' has-rail' : '') + '">' + headerA() + railSlotHTML() + stripSlotHTML() + homeSocialMobileSlotHTML() + heroCarousel(d.heroes) +
@@ -270,7 +276,7 @@ export function viewA(d) {
     social: homeSocialSlotHTML(),
     follow: '<div id="follow-slot"></div>',
     ai: '<div id="ai-slot"></div>',
-    top: '<div id="top-slot">' + section('top10', t('Top 10 aujourd’hui'), r.top, (l) => row(l.map((it, i) => topCard(it, i + 1)).join(''))) + '</div>',
+    top: '<div id="top-slot">' + section('top10', t('Top 10 aujourd’hui'), r.top, (l: Item[]) => row(l.map((it: Item, i: number) => topCard(it, i + 1)).join(''))) + '</div>',
     ed: '<div id="ed-slot"></div>',
     feat: '<div id="feat-slot"></div>',
     wk: '<div id="wk-slot"></div>',
@@ -296,12 +302,12 @@ export function viewA(d) {
 export function tabbar(current = 'home') {
   if (socialEnabled()) {
     const n = socialState().badge;
-    const tab = (cls, attrs, icon, label, extra = '') =>
+    const tab = (cls: string, attrs: { href?: boolean; html: string }, icon: keyof typeof ICON, label: string, extra = '') =>
       '<' + (attrs.href ? 'a' : 'button type="button"') + ' class="tab' + cls + '"' + attrs.html + '>' + ICON[icon] + '<span class="tab-label">' + label + '</span>' + extra +
       '</' + (attrs.href ? 'a' : 'button') + '>';
     const badge = '<span class="soc-badge tab-badge" data-ens-badge' + (n > 0 ? '' : ' hidden') + '>' + (n > 99 ? '99+' : n) + '</span>';
-    const here = (id) => (current === id ? ' is-current' : '');
-    const curAttr = (id) => (current === id ? ' aria-current="page"' : '');
+    const here = (id: string) => (current === id ? ' is-current' : '');
+    const curAttr = (id: string) => (current === id ? ' aria-current="page"' : '');
     return '<nav class="tabbar" aria-label="' + t('Navigation principale') + '">' +
       // Accueil : inerte sur l'accueil, lien ordinaire (data-go) depuis les autres pages (Ensemble...).
       tab(here('home'), { href: true, html: ' href="#/"' + (current === 'home' ? ' data-noop' : ' data-go') + curAttr('home') }, 'home', t('Accueil')) +
@@ -315,7 +321,7 @@ export function tabbar(current = 'home') {
     const on = Boolean(isHome) && current === 'home';
     const nav = isHome ? (on ? ' data-noop' : ' data-go') : tabData(label);
     return '<a href="' + tabHref(label) + '"' + nav + ' class="tab' + (on ? ' is-current' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' +
-      (icon ? ICON[icon] : '<span class="avatar avatar-tab" aria-hidden="true">' + esc(initialOf()) + '</span>') +
+      (icon ? ICON[icon as keyof typeof ICON] : '<span class="avatar avatar-tab" aria-hidden="true">' + esc(initialOf()) + '</span>') +
       '<span class="tab-label">' + t(label) /* i18n: N_ (TABS) */ + '</span></a>';
   }).join('');
   return '<nav class="tabbar" aria-label="' + t('Navigation principale') + '">' + items + '</nav>';
@@ -347,17 +353,17 @@ export function renderHome() {
   cancelDwell();
   app.setAttribute('aria-busy', String(state.status === 'loading'));
   if (state.status === 'loading') {
-    app.innerHTML = skeletonView();
+    app.innerHTML = skeletonView(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
     return;
   }
   if (state.status === 'error') {
-    app.innerHTML = errorView();
+    app.innerHTML = errorView(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
     return;
   }
   const d = visibleHome(state.data);
   homeStale = false;
   startHomeLive();
-  app.innerHTML = (d.kids ? viewKids(d) : viewA(d)) + footer() + tabbar();
+  app.innerHTML = (d.kids ? viewKids(d) : viewA(d)) + footer() + tabbar(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
   syncTopbar();
   hydrateContinue(document.getElementById('cont-slot'));
   void refreshHome(true); // ouverture de l'accueil : la rangée reflète le compte sans attendre le prochain tour (60 s)
@@ -372,26 +378,26 @@ export function renderHome() {
     initHero(d.heroes, kidHeroLabel()); // carrousel des titres choisis pour l'enfant (un seul titre : mise en avant simple)
     renderLibrary();
     renderLater();
-    startRegistry({ seen: d.heroes.map((/** @type {{ key: string }} */ x) => x.key) });
+    startRegistry({ seen: d.heroes.map((x: Item) => x.key) });
   } else {
     initHero(d.heroes);
     // Services de streaming puis Ma bibliothèque terminent la page, une fois les rangées chargées.
-    startRegistry({ seen: d.heroes.map((x) => x.key), onDone: () => { renderHomeCollections().then((ok) => { if (!ok && state.status === 'ready') renderServices(); }); renderLibrary(); renderLater(); } });
+    startRegistry({ seen: d.heroes.map((x: Item) => x.key), onDone: () => { renderHomeCollections().then((ok) => { if (!ok && state.status === 'ready') renderServices(); }); renderLibrary(); renderLater(); } });
   }
 }
 export const initialOf = () => (userStore.currentProfile().name || '?').slice(0, 1).toUpperCase();
-const statsTab = (label) => label === 'Stats' && !isKidProfile();
-export const tabHref = (label) => (label === 'Bibliothèque' ? '#/library' : label === 'Amis' ? '#/friends' : label === 'Profil' ? '#/settings' : label === 'Rechercher' ? '#/search' : statsTab(label) ? '#/stats' : '#/');
-export const tabData = (label) => (label === 'Bibliothèque' ? ' data-libnav' : label === 'Amis' ? ' data-go' : label === 'Profil' ? ' data-settings' : label === 'Rechercher' ? ' data-go' : statsTab(label) ? ' data-go' : ' data-noop');
+const statsTab = (label: string) => label === 'Stats' && !isKidProfile();
+export const tabHref = (label: string) => (label === 'Bibliothèque' ? '#/library' : label === 'Amis' ? '#/friends' : label === 'Profil' ? '#/settings' : label === 'Rechercher' ? '#/search' : statsTab(label) ? '#/stats' : '#/');
+export const tabData = (label: string) => (label === 'Bibliothèque' ? ' data-libnav' : label === 'Amis' ? ' data-go' : label === 'Profil' ? ' data-settings' : label === 'Rechercher' ? ' data-go' : statsTab(label) ? ' data-go' : ' data-noop');
 
 /**
  * Signaux envoyés à /recommend : bibliothèque et titres entamés, du plus récent au plus ancien.
  * Null s'il n'y en a aucun : la rangée « Pour bien commencer » remplace alors l'IA.
  */
 export function recoSeed() {
-  const seen = new Set();
-  const history = [];
-  const add = (e) => {
+  const seen = new Set<string>();
+  const history: HistoryEntry[] = [];
+  const add = (e: Json) => {
     const k = e.type + ':' + e.id;
     if (!e.title || seen.has(k)) return;
     seen.add(k);
@@ -423,10 +429,10 @@ export function continueSection() {
   return section('reprendre', t('Reprendre la lecture'), real, (l) => row(l.map(continueCardHTML).join('')));
 }
 
-const cardOf = (html) => {
+const cardOf = (html: string) => {
   const tpl = document.createElement('template');
-  tpl.innerHTML = html;
-  return tpl.content.firstElementChild;
+  tpl.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+  return tpl.content.firstElementChild as Element;
 };
 
 /**
@@ -434,7 +440,7 @@ const cardOf = (html) => {
  * autres sont refaites, et l'ordre (récent d'abord) suit la progression. Sans effet si rien n'a changé.
  */
 /** Avance des amis sur les cartes de « Reprendre » : module chargé à la demande, un appel groupé au plus, échec silencieux. */
-function syncContinueSocial(fresh) {
+function syncContinueSocial(fresh: boolean) {
   if (!socialAvailable()) return;
   void import('./continueSocial').then((m) => (fresh ? m.mountContinueSocial() : m.loadContinueSocial())).catch(() => undefined);
 }
@@ -446,13 +452,13 @@ export function renderContinue() {
   if (!list.length) { slot.innerHTML = ''; return; }
   const rowEl = slot.querySelector('.row');
   if (!rowEl) {
-    slot.innerHTML = continueSection();
+    slot.innerHTML = continueSection(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
     observeTiles(slot);
     hydrateContinue(slot);
     syncContinueSocial(false);
     return;
   }
-  const have = new Map(Array.from(rowEl.querySelectorAll('.cont-card')).map((c) => [c.dataset.resume, c]));
+  const have = new Map(Array.from(rowEl.querySelectorAll<HTMLElement>('.cont-card')).map((c) => [c.dataset.resume, c]));
   const nodes = list.map((p) => {
     const old = have.get(p.key);
     return old && old.dataset.sig === continueSig(p) ? old : cardOf(continueCardHTML(p));
@@ -518,7 +524,7 @@ async function refreshHome(force = false) {
 
 let liveTimer = 0;
 /** Écouteurs de retour dans l'app, groupés sous un AbortController : défaits en quittant l'accueil (stopHomeLive). */
-let liveAc = null;
+let liveAc: AbortController | null = null;
 
 function attachLive() {
   liveAc = new AbortController();
@@ -534,7 +540,7 @@ attachLive();
 /** Accueil affiché : resynchronisation toutes les ~60 s et retour dans l'app. Idempotent (renderHome, retour de la fiche). */
 export function startHomeLive() {
   if (!liveAc) attachLive();
-  if (!liveTimer) liveTimer = setInterval(() => { void refreshHome(); }, REMOTE_EVERY_MS);
+  if (!liveTimer) liveTimer = window.setInterval(() => { void refreshHome(); }, REMOTE_EVERY_MS);
 }
 
 /** Accueil quitté (fiche, page de compte, lecteur) : arrête la resynchronisation et retire les écouteurs. */

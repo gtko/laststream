@@ -13,7 +13,7 @@ import { openEveningForm } from './eveningForm';
 import { EVENING_TABS, mountEveningsPane } from './eveningsPane';
 import { teardownFiche } from './fiche';
 import { brand } from './fragments';
-import { tabbar } from './home.js';
+import { tabbar } from './home';
 import { ICON } from './icons';
 import { mountPartiesPane, openCreateParty } from './parties';
 import { ensFriendsBadgeHTML, socialAvailable } from './socialButton';

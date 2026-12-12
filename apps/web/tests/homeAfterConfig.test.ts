@@ -9,7 +9,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 let config: typeof import('../src/data/config');
 let state: typeof import('../src/ui/state.js').state;
-let home: typeof import('../src/ui/home.js');
+let home: typeof import('../src/ui/home');
 const calls: string[] = [];
 const app = () => document.getElementById('app')!;
 
@@ -22,7 +22,7 @@ beforeAll(async () => {
   }));
   config = await import('../src/data/config');
   ({ state } = await import('../src/ui/state.js'));
-  home = await import('../src/ui/home.js');
+  home = await import('../src/ui/home');
 });
 
 beforeEach(() => {
@@ -59,5 +59,15 @@ describe('accueil après enregistrement des réglages', () => {
     config.saveSettings({ config: 'CFG2' });
     expect(calls).toHaveLength(0);
     expect(state.status).toBe('ready');
+  });
+
+  it('accueil enfant déjà chargé : salutation, carrousel et rangées à la demande', () => {
+    state.status = 'ready';
+    state.data = { kids: true, heroes: [{ key: 'movie:1', id: 1, type: 'movie', name: 'Coco', backdropPath: '/b.jpg', posterPath: '/p.jpg' }] };
+    home.renderHome();
+    expect(app().querySelector('.page-kids')).not.toBeNull();
+    expect(app().textContent).toContain('Salut');
+    expect(document.getElementById('reg-slot')!.querySelector('.reg-sentinel')).not.toBeNull();
+    state.data = null;
   });
 });

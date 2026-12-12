@@ -6,6 +6,7 @@ import { CLOSE, PHONE_KEY, deviceName, phoneRoute, readPair, writePair, type Sto
 import { pageHTML, renderPlayer, renderTime, showSheet, showTab, stepVolume, type PlayerState, type Tab, type Track } from './phoneView';
 import { attachTouchpad } from './touchpad';
 import { mountBrowse } from './phoneBrowse';
+import { mountTyping } from './phoneType';
 import { t } from '../i18n';
 import '../styles/styles.css';
 import '../styles/remote-phone.css';
@@ -141,12 +142,14 @@ function mountPhone(): void {
     } : null;
     receivedAt = Date.now();
     // Un film démarre sur l'écran : les commandes de lecture passent devant ; il s'arrête : retour au pavé.
-    if (player && !wasPlaying) tab = 'play';
+    if (player && !wasPlaying && tab !== 'type') tab = 'play';
+    // La TV demande un texte : l'onglet « Saisie » passe devant, puis le téléphone revient où il était.
+    typing.apply(s.input);
     renderAll();
   }
 
   function renderAll(): void {
-    tab = showTab(root, tab, !!player);
+    tab = showTab(root, tab, !!player, typing.active());
     if (!player) { showSheetIf('tracks'); return; }
     renderPlayer(root, player);
     tick();
@@ -180,6 +183,10 @@ function mountPhone(): void {
     if (name === null) browse.closed();
     showSheet(root, name);
   }
+  let before: Tab = 'pad';
+  const typing = mountTyping(root, send, (on) => {
+    if (on) { if (tab !== 'type') before = tab; tab = 'type'; } else if (tab === 'type') tab = before;
+  });
   const browse = mountBrowse(root, send, openSheet, (play) => { tab = play ? 'play' : 'pad'; renderAll(); });
 
   function setTab(next: Tab): void {

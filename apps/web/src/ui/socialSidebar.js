@@ -10,7 +10,7 @@ import { validateHandle } from '../data/socialV2Api';
 import { partyBridge } from '../party/bridge';
 import { toast, toastError } from './dom';
 import { copyInvite, refreshInvites, shareInvite, usableInvite } from './invites.js';
-import { createFriendCard } from './socialCard.js';
+import { createFriendCard } from './socialCard';
 import { activityHTML } from './socialActivity';
 import {
   ADD_ERRORS, STATUS_OPTIONS, SEEN_LABEL, ago, agoText, avatarHTML, byName, clock, customStatusText, episodeCode, livePos, nameHTML, nameOf,

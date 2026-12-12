@@ -591,6 +591,15 @@ describe('fiche ami', () => {
     expect($('#ss-friend .ss-c-panel')!.textContent).toContain('Aucune note pour l’instant.');
   });
 
+  it('Bibliothèque : « Ajouter » enregistre le titre dans ma bibliothèque et grise le bouton', async () => {
+    await openCard();
+    clickEl('[data-tab="lib"]');
+    const save = $('#ss-friend [data-ss-act="lib-save"]') as HTMLButtonElement;
+    clickEl('#ss-friend [data-ss-act="lib-save"]');
+    expect(save.disabled).toBe(true);
+    expect(save.textContent).toBe('Ajouté');
+  });
+
   it('« Regarder avec … » (hook) et « Demander à rejoindre » (requestJoin)', async () => {
     await openCard();
     const hook = vi.fn();

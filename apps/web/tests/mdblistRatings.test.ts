@@ -81,7 +81,7 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', vi.fn(async (url: string) => mockFetch(String(url))));
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
-  await import('../src/ui/ctxmenu.js');
+  await import('../src/ui/ctxmenu');
   catalog = await import('../src/ui/catalog');
   hero = await import('../src/ui/hero');
   hover = await import('../src/ui/hover');

@@ -39,7 +39,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
   ({ topBar } = await import('../src/ui/fragments'));
-  ({ tabbar } = await import('../src/ui/home.js'));
+  ({ tabbar } = await import('../src/ui/home'));
   // Enregistre le délégué de clics (events.js) : le lien Accueil passe par go().
   await import('../src/ui/events');
 });
@@ -110,7 +110,7 @@ describe('LAST-488 : onglet Accueil de la barre du bas hors de l’accueil', () 
   });
 
   it('la page hub rend sa barre sans neutraliser Accueil', async () => {
-    const registry = await import('../src/ui/registry.js');
+    const registry = await import('../src/ui/registry');
     vi.spyOn(registry, 'loadHubRows').mockImplementation(async (_ids: string[], slot: HTMLElement) => {
       slot.innerHTML = '';
       return 0;

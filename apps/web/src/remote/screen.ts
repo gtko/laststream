@@ -44,6 +44,18 @@ let lastSent = '';
 let lastSentAt = 0;
 let repaired = false;
 
+/** Champ de l'écran qui attend un texte du téléphone (publié dans l'état), et qui reçoit ce texte. */
+export interface InputRequest { n: number; label: string; kind: string; value: string }
+let input: InputRequest | null = null;
+let onText: ((c: { v: string; n: number; go: boolean }) => void) | null = null;
+
+/** Demande (ou retire, null) la saisie d'un texte au téléphone ; l'état part tout de suite. */
+export function requestInput(req: InputRequest | null, receive?: (c: { v: string; n: number; go: boolean }) => void): void {
+  input = req;
+  onText = req ? receive ?? null : null;
+  publish();
+}
+
 const emit = (): void => { for (const fn of listeners) fn({ ...view, phones: [...view.phones] }); };
 
 /** Suit l'état de la télécommande (fenêtre du QR code) ; rend la fonction de désabonnement. */
@@ -216,7 +228,7 @@ function routeName(): string {
 
 function snapshot(): Record<string, unknown> {
   const player = isPlayerOpen() ? loadedPlayer()?.remoteSnapshot() ?? null : null;
-  return { v: 1, route: routeName(), player };
+  return { v: 1, route: routeName(), player, input };
 }
 
 /** Envoie l'état s'il a changé (au plus une fois par seconde), et au moins toutes les 5 s pendant la lecture. */
@@ -313,6 +325,7 @@ async function execute(c: Command): Promise<void> {
       if (location.hash && location.hash !== '#/') location.hash = '#/';
       break;
     case 'search': await searchFor(typeof c.q === 'string' ? c.q : ''); break;
+    case 'text': if (input && c.n === input.n) onText?.({ v: String(c.v ?? ''), n: input.n, go: c.go === true }); return;
     default: break;
   }
   showRemoteFocus();
