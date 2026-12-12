@@ -5,6 +5,7 @@ import { heroVideoSync } from './heroVideo';
 import { closeHover } from './hover';
 import { noCaptions, stopPreview, ytSrc } from './preview';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback';
+import { attachTrailerRemote, tvTrailerParams } from './trailerRemote';
 import { state } from './state.js';
 import { esc } from './util';
 import { pushLayer } from './backStack.js';
@@ -44,7 +45,7 @@ function ownerOf(key: string) {
  */
 export function openVideo(...[key, title, opener, _vo = false, d = null, titleKey = '']: [key: string, title: string, opener?: Element | null, _vo?: boolean, d?: Json, titleKey?: string]) {
   // Jamais de sous-titres imposés, même en VO (LAST-1716) : la personne peut toujours les activer avec les commandes.
-  const srcOf = (k: string) => ytSrc(k, 'autoplay=1&rel=0&modestbranding=1&playsinline=1&cc_load_policy=0&enablejsapi=1&origin=' +
+  const srcOf = (k: string) => ytSrc(k, 'autoplay=1&rel=0&modestbranding=1&playsinline=1&cc_load_policy=0&enablejsapi=1' + tvTrailerParams() + '&origin=' +
     encodeURIComponent(location.origin));
   if (stopGuard) { stopGuard(); stopGuard = null; }
   openModal(
@@ -69,7 +70,9 @@ export function openVideo(...[key, title, opener, _vo = false, d = null, titleKe
       toast(tr('Bande-annonce indisponible'));
     },
   });
-  stopGuard = () => { unguard(); unCaps(); };
+  // Mode TV : barre Lecture / progression pilotée à la télécommande (l'iframe YouTube ne prend plus la sélection).
+  const unRemote = attachTrailerRemote(body, iframe, closeBtn);
+  stopGuard = () => { unguard(); unCaps(); unRemote(); };
 }
 
 export function openModal(html: string, opener?: Element | null, cls?: string) {

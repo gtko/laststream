@@ -9067,7 +9067,8 @@
   "src/ui/guestplayer.ts"
  ],
  "Lecture / pause": [
-  "src/player/miniview.ts"
+  "src/player/miniview.ts",
+  "src/ui/trailerRemote.ts"
  ],
  "Lecture / pause (Espace)": [
   "src/player/ui.ts",
@@ -12406,7 +12407,8 @@
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/guestplayer.ts"
+  "src/ui/guestplayer.ts",
+  "src/ui/trailerRemote.ts"
  ],
  "Position dans le film": [
   "src/ui/partypanel.js"
