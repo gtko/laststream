@@ -7,7 +7,7 @@ import { starsText } from './rate';
 import { RECS_COUNT, HOME_ROW_COUNT, compactItems, excludeList, rawOf, readRecs, saveRecs, todayLocal } from '../data/recs';
 import { HERO_MAX, heroCarousel, initHero, stopHero } from './hero';
 import { kidHeroLabel, loadKidsHome, viewKids } from './kids';
-import { startRegistry, stopRegistry } from './registry.js';
+import { startRegistry, stopRegistry } from './registry';
 import { canAdmin, isKidProfile, isServerMode, refreshRemote } from '../data/auth';
 import { isConfigured, subscribe } from '../data/config';
 import { onDataEvent } from '../data/events';
