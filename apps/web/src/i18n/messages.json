@@ -1229,12 +1229,12 @@
  ],
  "Annuler": [
   "src/player/clipView.ts",
+  "src/player/loaderView.ts",
   "src/player/markbar.ts",
   "src/player/notesView.ts",
   "src/player/panels.ts",
   "src/player/sessionKaraoke.ts",
   "src/player/sessionTick.ts",
-  "src/player/ui.ts",
   "src/ui/account-delete.ts",
   "src/ui/addonConfig.ts",
   "src/ui/admin-dialog.ts",
@@ -2207,6 +2207,7 @@
   "src/ui/credits.ts"
  ],
  "Avec": [
+  "src/player/loaderView.ts",
   "src/ui/fiche.ts",
   "src/ui/registry.ts"
  ],
@@ -3071,6 +3072,9 @@
  "Cet écran a déjà 4 télécommandes. Déconnecte-en une depuis l’écran, puis scanne à nouveau.": [
   "src/remote/phone.ts"
  ],
+ "Cet épisode": [
+  "src/player/sessionOpen.ts"
+ ],
  "Cette action est impossible pour le moment.": [
   "src/data/eveningForm.ts"
  ],
@@ -3632,7 +3636,7 @@
   "src/ui/settings-media.js"
  ],
  "Choisir moi-même": [
-  "src/player/ui.ts"
+  "src/player/loaderView.ts"
  ],
  "Choisir pour moi": [
   "src/data/homeLayout.ts"
@@ -3765,10 +3769,6 @@
  ],
  "Choix au premier téléchargement": [
   "src/ui/settings-downloads.ts"
- ],
- "Choix de la meilleure source": [
-  "src/player/session.ts",
-  "src/player/sessionOpen.ts"
  ],
  "Choix de la meilleure source…": [
   "src/player/session.ts"
@@ -5118,9 +5118,6 @@
  ],
  "Dernière scène": [
   "src/player/sessionChapters.ts"
- ],
- "Dernière source retrouvée": [
-  "src/player/session.ts"
  ],
  "Dernière synchro": [
   "src/ui/syncTrakt.ts"
@@ -6692,6 +6689,7 @@
   "src/ui/admin/reco.ts"
  ],
  "Fichier": [
+  "src/player/session.ts",
   "src/player/sessionActions.ts"
  ],
  "Fichier .lstheme, code ou lien de partage, feuille CSS d’un thème Jellyfin ou Emby, ou couleurs d’un skin Kodi (colors/defaults.xml). Seules les couleurs sont gardées, tout se passe sur cet appareil.": [
@@ -6717,9 +6715,6 @@
  ],
  "Fichier trop volumineux (plus de 50 Mo).": [
   "src/ui/migration.ts"
- ],
- "Fichier téléchargé trouvé": [
-  "src/player/session.ts"
  ],
  "Fichier téléchargé, lu depuis cet appareil.": [
   "src/player/engine.ts"
@@ -6783,9 +6778,6 @@
   "src/ui/retro.js"
  ],
  "Film libre": [
-  "src/player/session.ts"
- ],
- "Film libre trouvé": [
   "src/player/session.ts"
  ],
  "Film libre · lecture directe": [
@@ -8541,6 +8533,9 @@
  "Lancement de la lecture impossible.": [
   "src/ui/partylobby.js"
  ],
+ "Lancement de la lecture…": [
+  "src/player/sessionPlay.ts"
+ ],
  "Lancer automatiquement après la bande-annonce": [
   "src/ui/settingsPanels.ts"
  ],
@@ -9176,9 +9171,6 @@
  "Lecture de l’historique impossible.": [
   "src/ui/migration.ts"
  ],
- "Lecture depuis l’appareil": [
-  "src/player/session.ts"
- ],
  "Lecture des sous-titres…": [
   "src/player/sessionDialog.ts"
  ],
@@ -9248,6 +9240,9 @@
  ],
  "Lecture partagée prête : pause, reprise et sauts valent pour tout le salon.": [
   "src/ui/partyjoin.ts"
+ ],
+ "Lecture préparée : démarrage immédiat": [
+  "src/ui/prelaunchBadge.ts"
  ],
  "Lecture seule, depuis cet appareil": [
   "src/ui/migration.ts"
@@ -9627,6 +9622,8 @@
   "src/ui/downloads.ts"
  ],
  "Lien": [
+  "src/player/session.ts",
+  "src/player/sessionOpen.ts",
   "src/ui/forum.js",
   "src/ui/shareModel.ts"
  ],
@@ -9758,6 +9755,12 @@
  ],
  "Lien personnel à usage unique": [
   "src/ui/foyer-join.ts"
+ ],
+ "Lien préparé à l’avance ⚡": [
+  "src/player/session.ts"
+ ],
+ "Lien prêt": [
+  "src/player/session.ts"
  ],
  "Lien renouvelé après exclusion": [
   "src/ui/partypanel.js"
@@ -10422,6 +10425,10 @@
  ],
  "Meilleure qualité disponible": [
   "src/ui/settingsPreview.ts"
+ ],
+ "Meilleure source": [
+  "src/player/session.ts",
+  "src/player/sessionOpen.ts"
  ],
  "Meilleure {lang}": [
   "src/sources/rank.ts"
@@ -12605,6 +12612,10 @@
  "Première diffusion": [
   "src/ui/fiche.ts"
  ],
+ "Première image": [
+  "src/player/session.ts",
+  "src/player/sessionOpen.ts"
+ ],
  "Première partie de soirée": [
   "src/ui/tvHub.ts"
  ],
@@ -12852,6 +12863,9 @@
  "Précédemment (sans spoiler)": [
   "src/ui/episodeTvItems.ts"
  ],
+ "Précédemment · É{n}": [
+  "src/player/sessionOpen.ts"
+ ],
  "Précédemment, sans spoiler": [
   "src/ui/previously.ts"
  ],
@@ -12876,13 +12890,6 @@
  "Préparation du code…": [
   "src/ui/remoteDialog.ts"
  ],
- "Préparation du fichier": [
-  "src/player/session.ts"
- ],
- "Préparation du lien": [
-  "src/player/session.ts",
-  "src/player/sessionOpen.ts"
- ],
  "Préparation du lien…": [
   "src/player/sessionPlay.ts"
  ],
@@ -12894,6 +12901,9 @@
  ],
  "Préparation par ton débrideur…": [
   "src/ui/settings-media.js"
+ ],
+ "Préparé d’avance": [
+  "src/player/session.ts"
  ],
  "Présence": [
   "src/ui/socialProfile.js"
@@ -12921,6 +12931,7 @@
  "Prêt": [
   "src/party/lobbyModel.ts",
   "src/ui/partypanel.js",
+  "src/ui/prelaunchBadge.ts",
   "src/ui/settings-media.js"
  ],
  "Prêt · via le lien": [
@@ -13310,9 +13321,6 @@
  ],
  "Recherche de sous-titres…": [
   "src/player/panels.ts"
- ],
- "Recherche des sources": [
-  "src/player/sessionOpen.ts"
  ],
  "Recherche des sources…": [
   "src/ui/addonFiche.ts",
@@ -14628,6 +14636,7 @@
   "src/ui/forum.js"
  ],
  "Résumé": [
+  "src/player/sessionOpen.ts",
   "src/ui/admin/platform.ts"
  ],
  "Résumé de ton année {year}": [
@@ -15545,8 +15554,12 @@
  "Source retirée : {v}": [
   "src/ui/settings-sources.js"
  ],
+ "Source retrouvée": [
+  "src/player/session.ts"
+ ],
  "Sources": [
   "src/player/sessionActions.ts",
+  "src/player/sessionOpen.ts",
   "src/player/ui.ts",
   "src/sources/picker.ts",
   "src/ui/addonFiche.ts",
@@ -15961,6 +15974,9 @@
  ],
  "Sur l’accueil, touche « Personnaliser l’accueil ».": [
   "src/ui/featureCatalog.ts"
+ ],
+ "Sur l’appareil": [
+  "src/player/session.ts"
  ],
  "Sur ton réseau": [
   "src/ui/settingsTv.ts"
@@ -17743,6 +17759,7 @@
  ],
  "Téléchargé": [
   "src/downloads/viewModel.ts",
+  "src/player/session.ts",
   "src/ui/downloadBtn.js"
  ],
  "Téléchargé : {ep}, ouvrir le menu": [
@@ -19807,9 +19824,6 @@
  "{fmtInt} titre(s)": [
   "src/ui/admin/account-drawer.ts"
  ],
- "{found} source{v} trouvée": [
-  "src/player/sessionOpen.ts"
- ],
  "{free} disponible": [
   "src/ui/invites.js"
  ],
@@ -20234,6 +20248,9 @@
  ],
  "{n} signaux": [
   "src/ui/admin/reco.ts"
+ ],
+ "{n} source\u0005{n} sources": [
+  "src/player/sessionOpen.ts"
  ],
  "{n} spectateur\u0005{n} spectateurs": [
   "src/ui/forum.js"

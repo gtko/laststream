@@ -691,6 +691,8 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 
 /* Infos : deux colonnes alignées à gauche */
 .f-infos-wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px 72px; justify-items: start; text-align: start; }
+/* TV : le focus agrandi des boutons de la fiche (centré par la télécommande) ne touche pas les titres « Synopsis » / « Détails ». */
+:root[data-device="tv"] .f-infos-wrap { padding-top: 8px; }
 .f-tagline { font-size: 17px; font-style: italic; color: var(--soft); margin-bottom: 10px; }
 .f-ov-full { font-size: 17px; line-height: 1.7; color: var(--muted); max-width: 68ch; }
 .f-credits { display: grid; gap: 10px; margin-top: 18px; font-size: 15px; }

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.251 – 2026-12-12
+
+- Lecture : lien préparé avant le clic + écran d'attente à lire (#365) — @gtko
+
 ## v1.0.250 – 2026-12-12
 
 - Bureau = TV : même rail, menu du profil dans le rail, plus de barre du haut (#352) — @gtko
