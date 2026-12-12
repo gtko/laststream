@@ -120,7 +120,13 @@
 .auth-actions { align-items: stretch; }
 .auth-actions .btn { min-height: 44px; box-sizing: border-box; line-height: 1.2; }
 .pf-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 32px; margin: 12px 0; }
-.pf { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 132px; color: var(--muted); font-weight: 700; }
+/* Beaucoup de profils (ui/auth-ui.js gridOpen) : lignes de même longueur, tuiles plus petites, carte plus large. */
+.auth-card.auth-wide:has(.pf-grid.is-many) { width: min(1180px, 100%); }
+.pf-grid.is-many { display: grid; grid-template-columns: repeat(var(--pf-cols, 6), auto); justify-content: center; gap: 26px 22px; }
+.pf-grid.is-many .pf { width: 116px; }
+.pf-grid.is-many .pf-av { width: 96px; height: 96px; font-size: 40px; }
+@media (max-width: 900px) { .pf-grid.is-many { grid-template-columns: repeat(auto-fill, 116px); } }
+.pf { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 132px; color: var(--muted); font-weight: 700; }
 .pf-av { position: relative; width: 112px; height: 112px; border-radius: 22px; display: grid; place-items: center; font-family: var(--ff-title); font-size: 46px; font-weight: 800; color: var(--text-hi); text-shadow: 0 1px 6px rgba(var(--shade-rgb), 0.35); border: 3px solid transparent; transition: transform 0.15s, border-color 0.15s; }
 .pf:hover .pf-av, .pf:focus-visible .pf-av { transform: scale(1.06); border-color: var(--text); }
 .pf:hover, .pf:focus-visible { color: var(--text); }

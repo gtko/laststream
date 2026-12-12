@@ -10143,7 +10143,10 @@
  "Maintenant": [
   "src/ui/ensembleTabs.ts"
  ],
- "Maintiens OK sur un épisode pour le télécharger, le marquer comme vu…": [
+ "Maintiens OK : plus d’options": [
+  "src/ui/ficheSections.ts"
+ ],
+ "Maintiens OK sur un épisode pour plus d’options : télécharger, marquer comme vu, noter…": [
   "src/ui/fiche.js"
  ],
  "Maison": [
@@ -10201,6 +10204,7 @@
  ],
  "Marquer la saison comme vue": [
   "src/player/panels.ts",
+  "src/ui/episodeTvItems.ts",
   "src/ui/fiche.js",
   "src/ui/watched.ts"
  ],
@@ -10217,6 +10221,7 @@
   "src/ui/fiche.js"
  ],
  "Marquer toute la série comme vue": [
+  "src/ui/episodeTvItems.ts",
   "src/ui/fiche.js"
  ],
  "Marquer un segment": [
@@ -11230,6 +11235,9 @@
  ],
  "Note texte, {NOTE_MAX} caractères au plus": [
   "src/player/notesView.ts"
+ ],
+ "Noter la série": [
+  "src/ui/episodeTvItems.ts"
  ],
  "Noter {title}": [
   "src/ui/rate.ts"
@@ -12779,6 +12787,9 @@
   "src/ui/featureCatalog.ts",
   "src/ui/previously.ts"
  ],
+ "Précédemment (sans spoiler)": [
+  "src/ui/episodeTvItems.ts"
+ ],
  "Précédemment, sans spoiler": [
   "src/ui/previously.ts"
  ],
@@ -13663,6 +13674,9 @@
   "src/ui/hero.ts",
   "src/ui/migration.js",
   "src/ui/pick.ts"
+ ],
+ "Reprendre du début": [
+  "src/ui/episodeTvItems.ts"
  ],
  "Reprendre ici": [
   "src/player/ui.ts"
@@ -17568,7 +17582,8 @@
   "src/ui/settings-downloads.ts"
  ],
  "Télécharger la saison": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.js",
+  "src/ui/episodeTvItems.ts"
  ],
  "Télécharger l’app": [
   "src/player/webaudio/controller.ts"
@@ -20313,6 +20328,9 @@
  ],
  "{user} est maintenant l’hôte": [
   "src/ui/partypanel.js"
+ ],
+ "{v} / 5 · OK pour valider": [
+  "src/ui/rate.ts"
  ],
  "{v} : voici ce qui peut être importé sur ce profil. Décoche ce que tu ne veux pas.": [
   "src/ui/migration.js"

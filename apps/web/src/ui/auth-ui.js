@@ -373,11 +373,22 @@ function profileTile(p) {
 const mayManage = () => canManageProfiles();
 const offerManage = () => mayManage() || !auth.profile;
 
+/**
+ * Beaucoup de profils (plus de 6 tuiles) : grille équilibrée (2 lignes jusqu'à 14 tuiles, puis 3), tuiles plus petites,
+ * au lieu de lignes de 5 et d'une dernière ligne bancale.
+ * @param {number} n nombre de tuiles, « Ajouter un profil » compris
+ */
+export function gridOpen(n) {
+  if (n <= 6) return '<div class="pf-grid" role="list">';
+  const cols = n <= 14 ? Math.ceil(n / 2) : Math.ceil(n / 3);
+  return '<div class="pf-grid is-many" role="list" style="--pf-cols:' + Math.min(cols, 8) + '">';
+}
+
 function pickerHTML(note) {
   if (manage && !mayManage()) manage = false;
   return '<div class="auth-card auth-wide"><div class="auth-brand">' + brand() + '</div>' +
     '<h1 class="auth-title">' + (manage ? tr('Gérer les profils') : tr('Qui regarde ?')) + '</h1>' +
-    '<div class="pf-grid" role="list">' + auth.profiles.map(profileTile).join('') +
+    gridOpen(auth.profiles.length + (mayManage() ? 1 : 0)) + auth.profiles.map(profileTile).join('') +
     (mayManage() ? '<button type="button" class="pf pf-add" data-pf-add aria-label="' + tr('Ajouter un profil') + '"><span class="pf-av">+</span><span class="pf-name">' + tr('Ajouter un profil') + '</span></button>' : '') + '</div>' +
     '<p class="tv-form-msg" id="auth-msg" role="alert">' + esc(note || '') + '</p>' +
     '<div class="tv-form-actions auth-actions">' + (offerManage() ? '<button type="button" class="btn btn-ghost" data-pf-manage aria-pressed="' + manage + '">' + (manage ? tr('Terminé') : tr('Gérer les profils')) + '</button>' : '') +

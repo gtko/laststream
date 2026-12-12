@@ -169,18 +169,18 @@
   .sf-next-big { font-size: 30px; }
 }
 
-/* ---------- Onglets des espaces TV et Streaming (ui/hubTabs.js) : pilule au centre de la barre fixe du haut (.f-top) ---------- */
+/* ---------- Onglets des espaces TV et Streaming (ui/hubTabs.js) : au centre de la barre fixe du haut (.f-top) ----------
+   Même langage qu'en TV (motion.css) : de grands intitulés sans pilule ni fond, l'onglet affiché en clair et souligné de la
+   couleur d'accent ; au survol, l'intitulé s'éclaire. En TV la ligne s'aligne à gauche sur le contenu. */
 .hub-tabs {
-  position: absolute; top: 22px; left: 50%; transform: translateX(-50%); pointer-events: auto;
-  display: flex; gap: 4px; padding: 4px; max-width: calc(100vw - 2 * var(--gutter) - 300px); overflow-x: auto; scrollbar-width: none;
-  border-radius: 999px; background: rgba(var(--surface-rgb), 0.72); border: 1px solid rgba(var(--ink-rgb), 0.14);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  position: absolute; top: 18px; left: 50%; transform: translateX(-50%); pointer-events: auto;
+  display: flex; gap: 6px; padding: 4px; max-width: calc(100vw - 2 * var(--gutter) - 300px); overflow-x: auto; scrollbar-width: none;
 }
 .hub-tabs::-webkit-scrollbar { display: none; }
-.hub-tab { flex: none; padding: 10px 18px; border-radius: 999px; font-family: var(--ff-title); font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
-.hub-tab:hover { color: var(--text); background: rgba(var(--ink-rgb), 0.08); }
-.hub-tab.is-current { background: var(--text); color: var(--bg); }
-.hub-tab:focus-visible { outline: var(--focus-ring-key); outline-offset: 2px; }
+.hub-tab { flex: none; padding: 10px 14px; border-radius: 10px; font-family: var(--ff-title); font-size: 17px; font-weight: 700; color: var(--muted); white-space: nowrap; text-shadow: 0 1px 8px rgba(var(--shade-rgb), 0.6); transition: color 0.2s, box-shadow 0.2s; }
+.hub-tab:hover { color: var(--text); }
+.hub-tab.is-current { color: var(--text); box-shadow: inset 0 -3px 0 var(--accent); border-radius: 0; }
+.hub-tab:focus-visible { outline: var(--focus-ring-key); outline-offset: 2px; border-radius: 10px; }
 /* Écran étroit : les onglets passent sur une 2e ligne de la barre, qui défile avec la page ; la page descend d'autant. */
 @media (max-width: 1100px) {
   .f-top.has-tabs { position: absolute; flex-wrap: wrap; row-gap: 10px; }

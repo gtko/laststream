@@ -189,3 +189,14 @@
 .lp-hover-s { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); padding: 0 6px 2px; }
 .lp-hover-s:empty { display: none; }
 @media (max-width: 700px) { .lp-hover-c { max-width: 160px; max-height: 120px; } }
+/* Panneau Épisodes en mode TV (télécommande) : pastilles de saison sur une rangée qui défile, cibles plus grandes,
+ * focus bien visible (anneau + léger agrandissement), bouton Fermer masqué (Retour ferme le panneau). */
+.lp-eps-seasons { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; scroll-padding-inline: 24px; }
+.lp-eps-seasons::-webkit-scrollbar { display: none; }
+.lp-eps-seasons .lp-chip { flex: none; }
+html[data-device="tv"] .lp-panel.is-eps .lp-panel-head [data-act="panel-close"] { display: none; }
+html[data-device="tv"] .lp-panel.is-eps .lp-chip { min-height: 44px; padding: 0 18px; font-size: 15px; }
+html[data-device="tv"] .lp-panel.is-eps .lp-chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; transform: scale(1.06); }
+html[data-device="tv"] .lp-panel.is-eps .lp-ep-row:focus-within { background: rgba(var(--on-media-rgb), 0.14); box-shadow: inset 0 0 0 3px var(--accent); }
+html[data-device="tv"] .lp-panel.is-eps .lp-ep:focus-visible { outline: none; }
+html[data-device="tv"] .lp-panel.is-eps .lp-eps { scroll-padding-block: 24px; }

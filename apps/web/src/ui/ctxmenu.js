@@ -30,6 +30,7 @@ import { state } from './state.js';
 import { getFavs } from './tv.js';
 import { mark } from './watched';
 import { ficheHash } from './ficheRoute';
+import { tvEpisodeExtras } from './episodeTvItems';
 import { esc } from './util';
 import { setOpenState } from './disclosure';
 import { pushLayer } from './backStack';
@@ -309,7 +310,7 @@ function episodeItems(t) {
     // Résumé flouté (zéro spoiler) : en TV, le bouton « Révéler » de la carte est masqué, le menu le remplace.
     ...(t.el.querySelector('[data-reveal]') ? [{ id: 'reveal', label: tr('Révéler'), icon: ICON.info, run: () => t.el.querySelector('[data-reveal]')?.click() }] : []),
     // Copier un lien n'a pas de sens sur une TV.
-    ...(isTvUi() ? [] : [{ id: 'copy', label: tr('Copier le lien'), icon: ICON.link, run: () => copyEpisodeLink(m, t.season, t.episode) }]),
+    ...(isTvUi() ? tvEpisodeExtras(t) : [{ id: 'copy', label: tr('Copier le lien'), icon: ICON.link, run: () => copyEpisodeLink(m, t.season, t.episode) }]),
   ];
 }
 
