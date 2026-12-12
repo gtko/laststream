@@ -198,7 +198,8 @@ export function togglePeekSound(): void {
   const on = !peekSound();
   try { localStorage.setItem(SOUND_KEY, on ? '1' : '0'); } catch (_) { /* stockage plein ou bloqué */ }
   if (!pk.el) return;
-  setPreviewSound(pk.el.querySelector('.tp-video iframe'), on);
+  // Vidéo encore cachée : le choix sera appliqué quand l'image apparaîtra.
+  if (pk.el.querySelector('.tp-video.is-on')) setPreviewSound(pk.el.querySelector('.tp-video iframe'), on);
   paintPeekSound(pk.el);
 }
 
@@ -215,11 +216,12 @@ function startTrailer(d: Json, token: number): void {
     pk.stops.push(whenEnded(fr, () => { postYT(fr, 'seekTo', [CLIP_START, true]); postYT(fr, 'playVideo'); loop(); }));
   };
   const reveal = (): void => {
-    pk.stops.push(whenPlaying(fr, () => { if (token === pk.token) box.classList.add('is-on'); }));
+    // Le son ne part qu'avec l'image : muette tant qu'elle est cachée (titre YouTube), puis le choix de son est appliqué.
+    pk.stops.push(whenPlaying(fr, () => { if (token === pk.token) { box.classList.add('is-on'); setPreviewSound(fr, peekSound()); } }));
   };
   fr.addEventListener('load', () => {
     if (token !== pk.token) return;
-    setPreviewSound(fr, peekSound());
+    setPreviewSound(fr, false);
     postYT(fr, 'playVideo');
     reveal();
     loop();
@@ -229,7 +231,7 @@ function startTrailer(d: Json, token: number): void {
   pk.stops.push(guardAmbient(fr, d, d.trailer, {
     srcFor: clipSrc,
     onSwap: () => box.classList.remove('is-on'),
-    onReload: () => { setPreviewSound(fr, peekSound()); postYT(fr, 'playVideo'); reveal(); },
+    onReload: () => { setPreviewSound(fr, false); postYT(fr, 'playVideo'); reveal(); },
     onExhausted: () => { box.classList.remove('is-on'); box.replaceChildren(); paintPeekSound(el); },
   }));
 }
