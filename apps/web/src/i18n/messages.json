@@ -140,7 +140,7 @@
   "src/ui/socialButton.ts"
  ],
  ", {total} personnages": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  ", {unread} message{v} non lu": [
   "src/ui/socialConvList.ts"
@@ -1240,7 +1240,7 @@
   "src/ui/admin-dialog.ts",
   "src/ui/admin/system.ts",
   "src/ui/auth-ui.ts",
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/ctxmenu.ts",
   "src/ui/downloadBtn.js",
   "src/ui/downloads.ts",
@@ -1340,7 +1340,7 @@
   "src/player/sessionChapters.ts",
   "src/player/ui.ts",
   "src/ui/admin/account-drawer.ts",
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/forum.js",
   "src/ui/settings-appearance.ts"
  ],
@@ -1680,7 +1680,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Aucun personnage ne correspond à « {query} ».": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Aucun profil avec ce pseudo exact.": [
   "src/ui/socialFmt.ts"
@@ -1708,7 +1708,7 @@
   "src/remote/phoneBrowse.ts"
  ],
  "Aucun résultat.": [
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/partyCreate.ts",
   "src/ui/partylobby.js",
   "src/ui/shareDialog.js"
@@ -1878,13 +1878,13 @@
   "src/ui/collections.ts"
  ],
  "Aucune collection pour les enfants pour le moment.": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Aucune collection trouvée.": [
   "src/ui/homeAdd.ts"
  ],
  "Aucune collection à afficher.": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Aucune commande disponible.": [
   "src/ui/admin-palette.ts"
@@ -2188,13 +2188,13 @@
  ],
  "Avatar": [
   "src/ui/avatar-picker.ts",
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/partyjoin.ts",
   "src/ui/profile-editor.ts",
   "src/ui/socialProfile.js"
  ],
  "Avatar généré": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Avatars": [
   "src/ui/admin/platform.ts",
@@ -2441,7 +2441,7 @@
   "src/ui/socialProfileModel.ts"
  ],
  "Bleu clair": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Blockbusters": [
   "src/data/rows.ts"
@@ -2517,7 +2517,7 @@
   "src/ui/ficheModel.ts"
  ],
  "C'est moi !": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "CAM · enregistrement en salle, qualité faible": [
   "src/sources/badges.ts"
@@ -3100,7 +3100,7 @@
   "src/ui/friendLibrary.ts"
  ],
  "Cette collection n'est pas disponible pour le moment.": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Cette copie ne se lit pas ici : lance la scène en plein écran.": [
   "src/ui/scenePreview.ts"
@@ -3354,7 +3354,7 @@
   "src/ui/channels/moreVideos.ts"
  ],
  "Chargement des avatars…": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Chargement des billets…": [
   "src/ui/invites.js"
@@ -3555,10 +3555,10 @@
   "src/ui/settings-media.js"
  ],
  "Chercher dans la collection": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Chercher dans {name}": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Chercher d’après cette description": [
   "src/ui/search.js"
@@ -3648,7 +3648,7 @@
   "src/ui/pick.ts"
  ],
  "Choisir un avatar": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Choisir un avatar enfant": [
   "src/ui/profile-editor.ts"
@@ -4077,7 +4077,7 @@
   "src/ui/auth-ui.ts"
  ],
  "Collection": [
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/fiche.ts"
  ],
  "Collection introuvable.": [
@@ -4088,7 +4088,7 @@
  ],
  "Collections": [
   "src/data/homeLayout.ts",
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/collections.ts",
   "src/ui/homeAdd.ts",
   "src/ui/searchExplore.ts"
@@ -4106,7 +4106,7 @@
   "src/ui/collections.ts"
  ],
  "Collections · {fam}": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Coller": [
   "src/remote/phoneView.ts",
@@ -4566,7 +4566,7 @@
   "src/ui/socialProfileModel.ts"
  ],
  "Corail clair": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Corps nus, scènes de sexe.": [
   "src/ui/settingsPanels.ts"
@@ -4593,10 +4593,10 @@
   "src/ui/socialProfile.js"
  ],
  "Couleur du fond": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Couleur du profil": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Couleur d’accent": [
   "src/ui/settings-appearance.ts"
@@ -4831,7 +4831,7 @@
   "src/ui/pickSwipe.ts"
  ],
  "D'après ce que tu regardes": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "DIRECT": [
   "index.html"
@@ -6542,7 +6542,7 @@
   "src/ui/shows.js"
  ],
  "Familles": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Familles d’avatars": [
   "src/ui/avatar-picker.ts"
@@ -6598,7 +6598,7 @@
   "src/ui/admin-dialog.ts",
   "src/ui/admin/community.ts",
   "src/ui/auth-ui.ts",
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/credits.ts",
   "src/ui/downloadBtn.js",
   "src/ui/feedback.ts",
@@ -6726,7 +6726,7 @@
   "src/player/engine.ts"
  ],
  "Fil d'Ariane": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Fil d’Ariane": [
   "src/ui/forum.js"
@@ -6987,7 +6987,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Fond : {l}": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Fond, textes et couleurs de toute l’application.": [
   "src/ui/settings-appearance.ts"
@@ -7246,7 +7246,7 @@
   "src/ui/ficheModel.ts"
  ],
  "Générés": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Gérer": [
   "src/ui/channels/homeRows.ts",
@@ -7395,7 +7395,7 @@
  "Héros": [
   "src/data/avatars.ts",
   "src/data/heroes/render.ts",
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Hôte": [
   "src/ui/admin/community.ts",
@@ -7533,7 +7533,7 @@
  ],
  "Illustrés": [
   "src/data/avatars.ts",
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Image": [
   "src/player/panels.ts"
@@ -7870,11 +7870,11 @@
  ],
  "Initiale": [
   "src/ui/avatar-picker.ts",
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/socialProfile.js"
  ],
  "Initiale et couleur": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Initiale sur la couleur du profil": [
   "src/ui/profile-editor.ts"
@@ -8145,7 +8145,7 @@
  ],
  "Jaune": [
   "src/player/panels.ts",
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Je cherche d’après ta description…": [
   "src/ui/search.js"
@@ -8693,7 +8693,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Lavande": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Le 1er de chaque mois au soir, sur cet appareil, même app fermée.": [
   "src/ui/settings-push.ts"
@@ -8927,7 +8927,7 @@
   "src/ui/ficheEnds.ts"
  ],
  "Le profil affiche son initiale sur la couleur choisie. Choisis la couleur du fond ci-dessous, puis « Utiliser l'initiale ».": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Le profil principal du compte ne peut pas recevoir d’invitation.": [
   "src/ui/household.ts"
@@ -9344,7 +9344,7 @@
   "src/ui/settings.ts"
  ],
  "Les collections d'avatars ne sont pas disponibles pour le moment.": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Les collections n’ont pas pu être chargées.": [
   "src/ui/collections.ts",
@@ -9460,7 +9460,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Les plus choisis": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Les plus populaires": [
   "src/ui/homeCreate.ts",
@@ -10464,7 +10464,7 @@
   "src/ui/forum.js"
  ],
  "Menthe": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Menu": [
   "src/ui/keyLegend.ts"
@@ -11684,7 +11684,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Ouvre une collection pour voir tous ses personnages": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Ouvrir": [
   "src/ui/admin/pilotage.ts",
@@ -12029,10 +12029,10 @@
   "src/player/chapterHub.ts"
  ],
  "Pas encore de choix récent sur ce profil.": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Pas encore de collection illustrée. Les avatars générés sont dans l'onglet « Générés ».": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Pas encore de compte ? Crée-le en quelques secondes.": [
   "src/ui/auth-ui.ts"
@@ -12215,10 +12215,10 @@
   "src/data/avatars.ts",
   "src/player/panels.ts",
   "src/player/whoView.ts",
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Personnages populaires": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Personnalisation indisponible : ce serveur ne sait pas encore enregistrer le mot ni les coups de cœur. Copier et Partager fonctionnent quand même.": [
   "src/ui/invites.js"
@@ -12595,7 +12595,7 @@
   "src/ui/taste.ts"
  ],
  "Pour toi": [
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/hubTabs.ts"
  ],
  "Pour toi, {name}": [
@@ -12764,7 +12764,7 @@
   "src/ui/partypanel.js"
  ],
  "Profil enfant : seulement les collections pour les enfants": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Profil enfant, protégé": [
   "src/ui/profile-editor.ts"
@@ -13410,7 +13410,7 @@
   "src/ui/hidden.ts"
  ],
  "Rechercher un avatar": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Rechercher un compte, un salon, une action…": [
   "src/ui/admin/shell.ts"
@@ -13429,7 +13429,7 @@
   "src/ui/model-combobox.ts"
  ],
  "Rechercher un personnage, une série, un jeu…": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Rechercher un pseudo": [
   "src/ui/admin/users.ts"
@@ -13462,7 +13462,7 @@
  "Recherche…": [
   "src/remote/phoneBrowse.ts",
   "src/ui/admin-palette.ts",
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/channels/page.ts",
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
@@ -13981,7 +13981,7 @@
   "src/player/clipView.ts",
   "src/player/externalScreen.ts",
   "src/remote/phoneView.ts",
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/fiche.ts",
   "src/ui/foyer-join.ts",
   "src/ui/fragments.ts",
@@ -14383,7 +14383,7 @@
   "src/ui/person.ts"
  ],
  "Récents": [
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/collections.ts",
   "src/ui/socialConvModel.ts"
  ],
@@ -14648,7 +14648,7 @@
   "src/ui/partylobby.js"
  ],
  "Résultats pour « {q} »": [
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/channels/discover.ts",
   "src/ui/forum.js"
  ],
@@ -15448,7 +15448,7 @@
   "src/ui/referral-join.ts"
  ],
  "Sombre": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Somme des goûts de tous les profils, chacun compte autant.": [
   "src/ui/admin/reco.ts"
@@ -15811,7 +15811,7 @@
   "src/ui/searchExplore.ts"
  ],
  "Style": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Style des sous-titres": [
   "src/player/panels.ts"
@@ -15981,7 +15981,7 @@
   "src/ui/deviceApprove.ts"
  ],
  "Sur la couleur du profil": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Sur la fiche d’un titre, la bande-annonce se lance puis enchaîne sur la lecture.": [
   "src/ui/settingsPanels.ts"
@@ -16005,7 +16005,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "Sur tous les profils Laststream": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Sur un autre écran, ouvre Laststream et connecte-toi avec le même identifiant.": [
   "src/ui/onboardingSteps.ts"
@@ -16591,7 +16591,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Tes derniers choix sur ce profil": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Tes fichiers": [
   "src/ui/sourceCatalog.ts"
@@ -17205,7 +17205,7 @@
  ],
  "Tout voir": [
   "src/ui/admin/pilotage.ts",
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/channels/streaming.ts",
   "src/ui/channels/upcoming.ts",
   "src/ui/collections.ts",
@@ -17257,7 +17257,7 @@
   "src/ui/tv.ts"
  ],
  "Toutes les collections": [
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/collections.ts"
  ],
  "Toutes les entrées du cache <strong>{prefix}</strong> seront supprimées par lots, en arrière-plan. Les prochaines requêtes seront plus lentes le temps de le reconstituer.": [
@@ -17642,7 +17642,7 @@
   "src/ui/parties.ts"
  ],
  "Type d'illustrés": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Type de contenu": [
   "src/ui/services.ts"
@@ -18081,10 +18081,10 @@
   "src/ui/addonConfig.ts"
  ],
  "Utiliser cet avatar": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Utiliser l'initiale": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "Utiliser le dossier du navigateur": [
   "src/ui/downloads.ts"
@@ -18387,7 +18387,7 @@
  ],
  "Voir plus": [
   "src/ui/avatar-picker.ts",
-  "src/ui/avatar-studio.js",
+  "src/ui/avatar-studio.ts",
   "src/ui/eveningsPane.ts",
   "src/ui/friendNotes.ts",
   "src/ui/homeEditorial.ts"
@@ -19932,7 +19932,7 @@
   "src/ui/auth-ui.ts"
  ],
  "{length} collections": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "{length} confirmé{v}": [
   "src/ui/ensembleHome.ts"
@@ -20230,7 +20230,7 @@
   "src/player/whoView.ts"
  ],
  "{n} personnages": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.ts"
  ],
  "{n} places": [
   "src/ui/homeSocialNow.ts"

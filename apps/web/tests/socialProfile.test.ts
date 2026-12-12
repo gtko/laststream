@@ -28,7 +28,7 @@ vi.mock('../src/data/auth', () => ({
   saveProfile: h.saveAuthProfile,
 }));
 vi.mock('../src/data/lt', () => ({ tmdb: h.tmdb }));
-vi.mock('../src/ui/avatar-studio.js', () => ({ openAvatarStudio: h.studio }));
+vi.mock('../src/ui/avatar-studio', () => ({ openAvatarStudio: h.studio }));
 vi.mock('../src/ui/avatar-art', () => ({ hydrateAvatars: vi.fn() }));
 vi.mock('../src/ui/dom', () => ({ detailEl: document.createElement('div'), toast: vi.fn() }));
 vi.mock('../src/ui/friendNotes', () => ({

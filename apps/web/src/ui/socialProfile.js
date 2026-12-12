@@ -8,7 +8,7 @@ import { auth, isKidProfile, isServerMode, saveProfile as saveAuthProfile } from
 import { tmdb } from '../data/lt';
 import * as store from '../data/socialStore';
 import { UserApiError } from '../data/userApi';
-import { openAvatarStudio } from './avatar-studio.js';
+import { openAvatarStudio } from './avatar-studio';
 import { createFriendNotes } from './friendNotes';
 import { hydrateAvatars } from './avatar-art';
 import { cssUrl, safeTmdbImage } from './safeImg';

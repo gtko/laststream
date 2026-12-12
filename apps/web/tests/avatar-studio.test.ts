@@ -3,7 +3,7 @@ import { pushRecentAvatar, resetAvatarCatalog } from '../src/data/avatar-catalog
 import { SETTINGS_STORAGE_KEY, reloadSettings } from '../src/data/config';
 import { reloadSession } from '../src/data/session';
 import type { Profile } from '../src/data/userStore';
-import { closeAvatarStudio, openAvatarStudio } from '../src/ui/avatar-studio.js';
+import { closeAvatarStudio, openAvatarStudio } from '../src/ui/avatar-studio';
 
 /*
  * Studio d'avatars et éditeur de profil revu : catalogue mocké (fetch), sélection, variante enfant, recherche, collection,

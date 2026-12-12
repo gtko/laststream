@@ -12,7 +12,7 @@ import { KID_AGES } from '../data/userApi';
 import { isValidAvatar, parseColAvatar } from '../data/avatars';
 import { isKidAllowed, loadCatalog, recentAvatars } from '../data/avatar-catalog';
 import { avatarAttrs, hydrateAvatars } from './avatar-art';
-import { closeAvatarStudio, describeAvatar, describeAvatarSync, openAvatarStudio } from './avatar-studio.js';
+import { closeAvatarStudio, describeAvatar, describeAvatarSync, openAvatarStudio } from './avatar-studio';
 import { openHouseholdPanel, paintProfileInviteRow, profileInviteRowHTML } from './household';
 import { ICON } from './icons';
 import { esc } from './util';
