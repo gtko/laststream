@@ -71,7 +71,7 @@ describe('routeur : vues chargées à la demande', () => {
     expect(showStats).toHaveBeenCalledTimes(1);
   });
 
-  it('échec d’import : état d’erreur avec Réessayer, qui rejoue la route', async () => {
+  it('échec d’import : état d’erreur avec Réessayer, qui rejoue la route hors ligne', async () => {
     location.hash = '#/hidden';
     router.route();
     await flush();
@@ -80,8 +80,12 @@ describe('routeur : vues chargées à la demande', () => {
     const btn = detail.querySelector('[data-load-retry]') as HTMLButtonElement;
     expect(btn.textContent).toBe('Réessayer');
     detail.insertAdjacentHTML('beforeend', '<i id="marque"></i>');
-    btn.click(); // la route est rejouée : l'import échoue encore ici, l'état d'erreur est redessiné
+    // Hors ligne : la route est rejouée (en ligne, la page entière se recharge) ; l'import échoue encore, l'état d'erreur est redessiné.
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    btn.click();
     await flush();
+    await flush();
+    online.mockRestore();
     expect(detail.querySelector('#marque')).toBeNull();
     expect(detail.querySelector('[data-load-retry]')).not.toBeNull();
   });

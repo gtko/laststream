@@ -5,6 +5,7 @@
  * Mode démo : sessionStorage est en mémoire et repart vide à chaque chargement, la garde horodatée n'y tient pas. La page
  * ne se recharge alors que si elle n'est pas elle-même issue d'un rechargement (sinon boucle sans fin, LAST-1750). */
 import { demoState } from '../demoBoot';
+import { reloadIfNewBuild } from './staleBuild';
 
 const KEY = 'ls-preload-reload';
 
@@ -154,7 +155,8 @@ export function installPreloadReload(win = window, { ephemeral = demoState.flags
     try {
       const last = Number(win.sessionStorage.getItem(KEY));
       const now = Date.now();
-      if (last && now - last < RELOAD_GUARD_MS) return;
+      // Garde déjà prise (mises en ligne rapprochées) : rechargement seulement si une autre version est en ligne (staleBuild).
+      if (last && now - last < RELOAD_GUARD_MS) { void reloadIfNewBuild(); return; }
       win.sessionStorage.setItem(KEY, String(now));
     } catch (_) { return; }
     e.preventDefault();
