@@ -147,7 +147,7 @@ if (!joinPage && !forumVisit && !demoMode && (auth.status === 'needs-login' || a
   // TV : « Qui regarde ? », connexion et éditeur de profil se parcourent déjà à la télécommande (sans le menu, posé ensuite).
   applyDeviceMode();
   if (isTvDevice()) await import('./ui/tvNav').then((m) => m.startTvNav(false), () => {});
-  await (await import('./ui/auth-ui.js')).runAuthFlow();
+  await (await import('./ui/auth-ui')).runAuthFlow();
 }
 if (!forumVisit && !joinPage && !demoMode && onForumHash() && auth.status === 'needs-subscription' && auth.profile) forumVisit = true;
 if (forumVisit) {

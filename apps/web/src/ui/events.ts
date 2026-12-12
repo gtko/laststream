@@ -240,7 +240,7 @@ document.addEventListener('click', (e) => {
   const calB = t.closest<HTMLElement>('[data-calnav]');
   if (calB) { e.preventDefault(); go('#/calendar', calB); return; }
   const setB = t.closest<HTMLElement>('[data-settings]');
-    if (setB) { e.preventDefault(); if (isKidProfile()) void import('./auth-ui.js').then((m) => m.leaveKidProfile(), () => toast(tx('Impossible de charger cet écran, vérifiez la connexion.'))); else go('#/settings', setB); return; }
+    if (setB) { e.preventDefault(); if (isKidProfile()) void import('./auth-ui').then((m) => m.leaveKidProfile(), () => toast(tx('Impossible de charger cet écran, vérifiez la connexion.'))); else go('#/settings', setB); return; }
     const libNav = t.closest<HTMLElement>('[data-libnav]');
   if (libNav) {
     e.preventDefault();

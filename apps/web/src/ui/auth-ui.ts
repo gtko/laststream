@@ -15,12 +15,19 @@ import { openProfileEditor, PROFILE_COLORS as COLORS } from './profile-editor.js
 import { mountReferral, referralReasonText } from './referral-join';
 import { esc } from './util';
 import { t as tr } from '../i18n';
+import type { Json } from '../data/lt';
+import type { Profile } from '../data/userStore';
+
+/** Champ de formulaire de l'écran de connexion. */
+type Field = { label: string; type: string; name: string; auto: string; attrs?: string; invalid?: boolean; toggle?: boolean };
+/** Options du clavier PIN (profils venus du serveur ou des tests). */
+type PinOpts = { title: string; profile?: Json; choices?: Json[] | null; onOk: (p: Json) => Promise<void>; onCancel?: (() => void) | null };
 
 /** Message de l'écran de connexion quand le serveur ne répond pas et qu'aucune session n'existe. */
 const OFFLINE_MSG = tr('Serveur Laststream injoignable. Vérifie ta connexion puis réessaie.');
 
-let root = null;
-let resolveFlow = null;
+let root: HTMLElement | null = null;
+let resolveFlow: ((value: void) => void) | null = null;
 
 function el() {
   if (!root) {
@@ -33,9 +40,9 @@ function el() {
   return root;
 }
 
-function show(html) {
+function show(html: string) {
   const r = el();
-  r.innerHTML = html;
+  r.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- gabarit de l’écran, textes échappés par esc()
   r.hidden = false;
   document.body.classList.add('modal-open');
 }
@@ -47,10 +54,10 @@ function hide() {
   document.body.classList.remove('modal-open');
 }
 
-const initialOfName = (name) => (name || '?').trim().slice(0, 1).toUpperCase();
+const initialOfName = (name: string | undefined) => (name || '?').trim().slice(0, 1).toUpperCase();
 
 /** Message lisible d'une erreur de l'API utilisateur. */
-export function errorText(err) {
+export function errorText(err: unknown) {
   if (!(err instanceof UserApiError)) return tr('Une erreur est survenue.');
   const wait = err.retryAfterSec ? ' ' + tr('Réessaie dans {v}.', { v: (err.retryAfterSec > 90 ? tr('{v} min', { v: Math.ceil(err.retryAfterSec / 60) }) : err.retryAfterSec + ' s') }) : '';
   switch (err.code) {
@@ -74,11 +81,11 @@ export function errorText(err) {
 
 // ---------- Connexion / création de compte ----------
 /** Lien de parrainage : `?invite=<code>` ou `#/join/<code>` dans l'adresse, sinon code saisi à la main. */
-const invite = { code: '', status: 'none', inviter: '', first: false, ticket: null, reason: '' };
+const invite: { code: string; status: string; inviter: string; first: boolean; ticket: Json; reason: string } = { code: '', status: 'none', inviter: '', first: false, ticket: null, reason: '' };
 let inviteToken = 0;
 
 /** Vérifie le code auprès du serveur (sans session) : « invité par … » ou lien invalide. */
-async function checkInviteCode(raw) {
+async function checkInviteCode(raw: string) {
   const code = normalizeInviteCode(raw);
   const token = ++inviteToken;
   invite.code = code;
@@ -148,14 +155,14 @@ function showReferral() {
 }
 
 /** Création du compte avec le billet (code et choix d'amitié), puis session. Résout avec le handle connu du serveur, ou ''. */
-async function createFromReferral({ username, password, autoFriend }) {
+async function createFromReferral({ username, password, autoFriend }: { username: string; password: string; autoFriend: boolean }) {
   await signUp(username, password, undefined, invite.code, autoFriend);
   forgetInviteInUrl();
   invite.code = '';
   invite.status = 'none';
   invite.ticket = null;
   try {
-    const { account } = await readMe(4000);
+    const { account } = await readMe(4000) as Json;
     return account && typeof account.handle === 'string' ? account.handle : '';
   } catch {
     return '';
@@ -169,12 +176,12 @@ const SPIN_SVG = '<svg class="auth-spin" width="18" height="18" viewBox="0 0 24 
 const BACK_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
 
 /** Message de l'écran : une erreur (icône) ou une information neutre (vérification du lien). Vide : le bloc reste en place, invisible. */
-function msgHTML(text, info) {
+function msgHTML(text: string | undefined, info?: boolean) {
   return '<p class="auth-msg' + (info ? ' is-info' : '') + '" id="auth-msg" role="alert">' + (text ? (info ? '' : ALERT_SVG) + '<span>' + esc(text) + '</span>' : '') + '</p>';
 }
 
 /** Champ : label au-dessus, saisie de 48 px ; `toggle` ajoute le bouton œil (mot de passe). */
-function fieldHTML(o) {
+function fieldHTML(o: Field) {
   const id = 'auth-f-' + o.name;
   return '<div class="auth-field"><label class="auth-label" for="' + id + '">' + o.label + '</label><span class="auth-input">' +
     '<input id="' + id + '" type="' + o.type + '" name="' + o.name + '" autocomplete="' + o.auto + '"' + (o.attrs || '') + (o.invalid ? ' aria-invalid="true" aria-describedby="auth-msg"' : '') + '>' +
@@ -182,7 +189,7 @@ function fieldHTML(o) {
 }
 
 /** Étape 1 de « Rejoindre Laststream » : coller le lien (ou le code), puis valider. Le lien est vérifié auprès du serveur. */
-function inviteCodeHTML(msg) {
+function inviteCodeHTML(msg?: string) {
   const st = invite.status;
   const checking = !msg && st === 'checking';
   const err = msg || (st === 'invalid'
@@ -206,7 +213,7 @@ function inviteStatusHTML() {
 }
 
 /** Nom d’utilisateur et mot de passe ; à l’inscription, le jeton d’amorçage du premier compte si le serveur l’exige. */
-function credentialsFormHTML(reg, msg) {
+function credentialsFormHTML(reg: boolean, msg?: string) {
   return '<form id="auth-form" class="auth-form" autocomplete="on">' +
     fieldHTML({ label: tr('Nom d’utilisateur'), type: 'text', name: 'username', auto: 'username', attrs: ' autocapitalize="none" placeholder="' + tr('ex. camille') + '" required' }) +
     fieldHTML({ label: tr('Mot de passe'), type: 'password', name: 'password', auto: reg ? 'new-password' : 'current-password', attrs: ' required', toggle: true }) +
@@ -216,10 +223,10 @@ function credentialsFormHTML(reg, msg) {
 }
 
 /** Titre et sous-titre court d'une vue. */
-const headHTML = (title, lead) => '<div class="auth-head"><h1 class="auth-title">' + title + '</h1><p class="auth-lead">' + lead + '</p></div>';
+const headHTML = (title: string, lead: string) => '<div class="auth-head"><h1 class="auth-title">' + title + '</h1><p class="auth-lead">' + lead + '</p></div>';
 
 /** Vue « Connexion » (par défaut) : le formulaire, « ou », puis « Pas encore de compte ? » pour ouvrir l’invitation. */
-function loginViewHTML(msg) {
+function loginViewHTML(msg?: string) {
   // Flag PostHog « inscription-libre » : création de compte sans lien d'invitation.
   const signup = isOpenSignup()
     ? '<p class="auth-note" id="auth-new-title">' + tr('Pas encore de compte ? Crée-le en quelques secondes.') + '</p>' +
@@ -233,7 +240,7 @@ function loginViewHTML(msg) {
 }
 
 /** Vue « Rejoindre Laststream » : coller le lien (étape 1), puis créer son compte (étape 2). */
-function inviteViewHTML(msg) {
+function inviteViewHTML(msg?: string) {
   // Inscription libre : pas de lien à coller, on crée son compte tout de suite (un lien de parrainage reste accepté s'il est dans l'adresse).
   const open = isOpenSignup() && invite.status !== 'checking' && invite.status !== 'valid';
   const ready = open || invite.first || invite.status === 'valid' || invite.status === 'unknown';
@@ -246,22 +253,21 @@ function inviteViewHTML(msg) {
 const qrViewHTML = () => headHTML(tr('Connexion avec ton téléphone'), tr('Pas de mot de passe à taper : ton téléphone, déjà connecté à Laststream, connecte cet appareil.')) +
   '<div data-qrl-host></div><button type="button" class="auth-back" data-auth-mode="login">' + BACK_SVG + tr('Utiliser mon nom d’utilisateur et mon mot de passe') + '</button>';
 
-/** @param {string} [msg] */
-function loginHTML(msg) {
+function loginHTML(msg?: string) {
   const body = mode === 'invite' ? inviteViewHTML(msg) : mode === 'qr' ? qrViewHTML() : loginViewHTML(msg);
   return '<div class="auth-card auth-panel' + (mode === 'qr' ? ' auth-qr' : '') + '"><div class="auth-brand">' + brand() + '</div>' + body +
     (isOfficialBase(getBase()) ? '' : '<p class="auth-note">' + tr('Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.') + '</p>') +
     '</div>';
 }
 
-function showLogin(msg) {
+function showLogin(msg?: string) {
   // Billet de parrainage valide : « Ta place est réservée », puis compte, puis bienvenue (referral-join.js).
   if (mode === 'invite' && invite.status === 'valid' && invite.ticket) { showReferral(); return; }
   if (qrFirst && mode === 'login' && !msg) mode = 'qr';
   qrFirst = false;
   show(loginHTML(msg));
   if (mode === 'qr') { mountQr(); return; }
-  const u = el().querySelector('input[name="username"]') || el().querySelector('input[name="code"]');
+  const u = el().querySelector<HTMLInputElement>('input[name="username"]') || el().querySelector<HTMLInputElement>('input[name="code"]');
   if (u) u.focus();
   // Lien de l'adresse : vérifié à l'ouverture de la vue (« Vérification du lien… »).
   if (mode === 'invite' && invite.status === 'checking') void validateInvite(invite.code);
@@ -281,58 +287,58 @@ function mountQr() {
 }
 
 /** Vérifie le lien ou le code saisi (ou collé), puis réaffiche : compte à créer, ou message si le lien ne vaut rien. */
-function validateInvite(raw) {
+function validateInvite(raw: string) {
   invite.status = 'checking';
   // Réponse périmée (une validation plus récente est en vol) : rien à redessiner, sinon showLogin relancerait la vérification.
-  return checkInviteCode(raw).then(() => { if (invite.status !== 'checking' && !root.hidden && mode === 'invite') showLogin(); });
+  return checkInviteCode(raw).then(() => { if (invite.status !== 'checking' && !root!.hidden && mode === 'invite') showLogin(); });
 }
 
 /** Bascule Connexion ↔ Rejoindre Laststream. Ouvrir « Rejoindre » repart de la saisie du lien (le code reste dans le champ). */
-function setMode(next) {
+function setMode(next: string) {
   mode = next;
   invite.first = false;
   if (next === 'invite' && invite.status !== 'checking') invite.status = 'none';
 }
 
 /** Envoi en cours : bouton désactivé avec chargeur, champs en lecture seule, formulaire occupé (aria-busy). */
-function setBusy(form, on) {
+function setBusy(form: HTMLFormElement, on: boolean) {
   form.setAttribute('aria-busy', String(on));
   form.querySelectorAll('input').forEach((i) => { i.readOnly = on; });
   el().querySelectorAll('.auth-btn-alt').forEach((alt) => { if (alt instanceof HTMLButtonElement) alt.disabled = on; });
-  const btn = form.querySelector('[data-auth-submit]');
+  const btn = form.querySelector<HTMLButtonElement>('[data-auth-submit]');
   if (!btn) return;
   btn.disabled = on;
   if (on) {
-    btn.dataset.label = btn.textContent;
-    btn.innerHTML = SPIN_SVG + (mode === 'invite' ? tr('Création du compte…') : tr('Connexion en cours…'));
+    btn.dataset.label = btn.textContent as string;
+    btn.innerHTML = SPIN_SVG + (mode === 'invite' ? tr('Création du compte…') : tr('Connexion en cours…')); // eslint-disable-line laststream/no-html-sink -- gabarit de l’écran, textes échappés par esc()
   } else if (btn.dataset.label) btn.textContent = btn.dataset.label;
 }
 
 /** Erreur de saisie ou d'identifiants (4xx de validation) : les champs sont fautifs. Réseau coupé, 5xx, limitation : non. */
-const isInputError = (err) => err instanceof UserApiError && err.status >= 400 && err.status < 500 && err.status !== 429 && !['rate_limited', 'network', 'pin_locked'].includes(err.code);
+const isInputError = (err: unknown) => err instanceof UserApiError && err.status >= 400 && err.status < 500 && err.status !== 429 && !['rate_limited', 'network', 'pin_locked'].includes(err.code);
 
 /** Affiche l'erreur ; pour une erreur de saisie, marque les champs (aria-invalid) et remet le focus sur le premier. */
-function showFormError(form, err) {
+function showFormError(form: HTMLFormElement, err: unknown) {
   const msg = el().querySelector('#auth-msg');
-  if (msg) msg.innerHTML = ALERT_SVG + '<span>' + esc(errorText(err)) + '</span>';
+  if (msg) msg.innerHTML = ALERT_SVG + '<span>' + esc(errorText(err)) + '</span>'; // eslint-disable-line laststream/no-html-sink -- gabarit de l’écran, textes échappés par esc()
   if (!isInputError(err)) return;
-  const fields = [...form.querySelectorAll('input[name="username"], input[name="password"]')];
+  const fields = [...form.querySelectorAll<HTMLInputElement>('input[name="username"], input[name="password"]')];
   fields.forEach((i) => { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', 'auth-msg'); });
   if (fields[0]) fields[0].focus();
 }
 
 /** Remet les champs mot de passe masqués (type password) avant l'envoi : le gestionnaire de mots de passe doit les reconnaître. */
-function maskPasswords(form) {
+function maskPasswords(form: HTMLFormElement) {
   form.querySelectorAll('[data-pw-toggle]').forEach((eye) => {
     const input = eye.parentElement && eye.parentElement.querySelector('input');
     if (input) input.type = 'password';
-    eye.innerHTML = EYE_SVG;
+    eye.innerHTML = EYE_SVG; // eslint-disable-line laststream/no-html-sink -- gabarit de l’écran, textes échappés par esc()
     eye.setAttribute('aria-label', tr('Afficher le mot de passe'));
   });
 }
 
-async function submitLogin(form) {
-  const f = form.elements;
+async function submitLogin(form: HTMLFormElement) {
+  const f = form.elements as Json;
   const msg = el().querySelector('#auth-msg');
   if (msg) msg.innerHTML = '';
   form.querySelectorAll('[aria-invalid]').forEach((i) => { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); });
@@ -358,7 +364,7 @@ async function submitLogin(form) {
 // ---------- Choix du profil ----------
 let manage = false;
 
-function profileTile(p) {
+function profileTile(p: Profile) {
   return '<button type="button" class="pf" data-pf="' + esc(p.id) + '" aria-label="' + esc(p.name + (p.isKid ? tr(', profil enfant') : '') + (p.hasPin ? tr(', verrouillé') : '') + (manage ? tr(', modifier') : '')) + '">' +
     '<span class="pf-av"' + avatarAttrs(p.avatar, p.avatarColor || COLORS[0]) + '>' + esc(initialOfName(p.name)) +
     (p.hasPin ? '<span class="pf-lock" aria-hidden="true">' + ICON.lock + '</span>' : '') +
@@ -378,13 +384,13 @@ const offerManage = () => mayManage() || !auth.profile;
  * au lieu de lignes de 5 et d'une dernière ligne bancale.
  * @param {number} n nombre de tuiles, « Ajouter un profil » compris
  */
-export function gridOpen(n) {
+export function gridOpen(n: number) {
   if (n <= 6) return '<div class="pf-grid" role="list">';
   const cols = n <= 14 ? Math.ceil(n / 2) : Math.ceil(n / 3);
   return '<div class="pf-grid is-many" role="list" style="--pf-cols:' + Math.min(cols, 8) + '">';
 }
 
-function pickerHTML(note) {
+function pickerHTML(note?: string) {
   if (manage && !mayManage()) manage = false;
   return '<div class="auth-card auth-wide"><div class="auth-brand">' + brand() + '</div>' +
     '<h1 class="auth-title">' + (manage ? tr('Gérer les profils') : tr('Qui regarde ?')) + '</h1>' +
@@ -396,11 +402,11 @@ function pickerHTML(note) {
     (resolveFlow ? '' : '<button type="button" class="btn btn-ghost" data-auth-close>' + tr('Fermer') + '</button>') + '</div></div>';
 }
 
-export function openPicker(note) {
+export function openPicker(note?: string) {
   if (isProfileLocked()) return; // session verrouillée : jamais « Qui regarde ? »
   manage = false;
   show(pickerHTML(note));
-  const first = el().querySelector('.pf');
+  const first = el().querySelector<HTMLElement>('.pf');
   if (first) first.focus();
 }
 
@@ -410,7 +416,7 @@ async function afterChoice() {
   else { location.hash = '#/'; location.reload(); }
 }
 
-async function pick(id) {
+async function pick(id: string) {
   const p = auth.profiles.find((x) => x.id === id);
   if (!p) return;
   if (manage) { editProfile(p); return; }
@@ -428,7 +434,7 @@ async function pick(id) {
 }
 
 // ---------- Clavier PIN ----------
-let pad = null;
+let pad: { node: HTMLElement; onKey: (e: KeyboardEvent) => void } | null = null;
 
 export function hidePad() {
   if (pad && pad.node) pad.node.remove();
@@ -440,14 +446,13 @@ export function hidePad() {
  * Clavier PIN. `profile` : profil à déverrouiller ; `choices` : plusieurs profils possibles (PIN d'un adulte).
  * `onOk` est appelé quand le serveur accepte le code.
  */
-/** @param {{ title: string, profile?: any, choices?: any[] | null, onOk: (p: any) => Promise<void>, onCancel?: (() => void) | null }} opts */
-export function pinPad({ title, profile = null, choices = null, onOk, onCancel = null }) {
+export function pinPad({ title, profile = null, choices = null, onOk, onCancel = null }: PinOpts) {
   hidePad();
   const node = document.createElement('div');
   node.className = 'pin-back';
-  const state = { digits: '', busy: false, profile: profile || (choices && choices[0]) };
-  const render = (msg) => {
-    node.innerHTML = '<div class="pin" role="dialog" aria-modal="true" aria-labelledby="pin-title"><h2 id="pin-title" class="pin-title">' + esc(title) + '</h2>' +
+  const state: { digits: string; busy: boolean; profile: Json } = { digits: '', busy: false, profile: profile || (choices && choices[0]) };
+  const render = (msg: string) => {
+    node.innerHTML = '<div class="pin" role="dialog" aria-modal="true" aria-labelledby="pin-title"><h2 id="pin-title" class="pin-title">' + esc(title) + '</h2>' + // eslint-disable-line laststream/no-html-sink -- gabarit de l’écran, textes échappés par esc()
       (choices && choices.length > 1 ? '<div class="pills pin-choices" role="group" aria-label="' + tr('Profil adulte') + '">' + choices.map((c) =>
         '<button type="button" class="pill" data-pin-who="' + esc(c.id) + '" aria-pressed="' + (c.id === state.profile.id) + '">' + esc(c.name) + '</button>').join('') + '</div>' : '') +
       '<div class="pin-dots" aria-label="' + tr('{length} chiffres saisis', { length: state.digits.length }) + '">' + [0, 1, 2, 3].map((i) => '<span class="' + (i < state.digits.length ? 'is-on' : '') + '"></span>').join('') + '</div>' +
@@ -467,7 +472,7 @@ export function pinPad({ title, profile = null, choices = null, onOk, onCancel =
       render(errorText(err));
     }
   };
-  const press = (d) => {
+  const press = (d: string) => {
     if (state.busy || state.digits.length >= 4) return;
     state.digits += d;
     render('');
@@ -476,14 +481,14 @@ export function pinPad({ title, profile = null, choices = null, onOk, onCancel =
   node.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t) return;
-    const k = t.closest('[data-pin-key]');
-    if (k) { press(k.dataset.pinKey); return; }
+    const k = t.closest<HTMLElement>('[data-pin-key]');
+    if (k) { press(k.dataset.pinKey as string); return; }
     if (t.closest('[data-pin-back]')) { state.digits = state.digits.slice(0, -1); render(''); return; }
-    const who = t.closest('[data-pin-who]');
-    if (who) { state.profile = choices.find((c) => c.id === who.dataset.pinWho); state.digits = ''; render(''); return; }
+    const who = t.closest<HTMLElement>('[data-pin-who]');
+    if (who) { state.profile = choices!.find((c) => c.id === who.dataset.pinWho); state.digits = ''; render(''); return; }
     if (t.closest('[data-pin-cancel]') || t === node) { hidePad(); if (onCancel) onCancel(); }
   });
-  const onKey = (e) => {
+  const onKey = (e: KeyboardEvent) => {
     if (/^\d$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); press(e.key); }
     else if (e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); state.digits = state.digits.slice(0, -1); render(''); }
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hidePad(); if (onCancel) onCancel(); }
@@ -495,10 +500,10 @@ export function pinPad({ title, profile = null, choices = null, onOk, onCancel =
 }
 
 // ---------- Édition d'un profil ----------
-function editProfile(p) {
+function editProfile(p: Profile | null) {
   if (!mayManage() || isProfileLocked()) return;
   // Page plein écran ; après un enregistrement ou une suppression, retour à « Gérer les profils ».
-  const open = (profile) => openProfileEditor(profile, { errorText, onDone: () => { manage = true; show(pickerHTML()); } });
+  const open = (profile: Profile | null) => openProfileEditor(profile, { errorText, onDone: () => { manage = true; show(pickerHTML()); } });
   if (p && p.hasPin && !hasValidToken(p.id)) {
     pinPad({ title: tr('Code de {name}', { name: p.name }), profile: p, onOk: async () => { hidePad(); open(p); } });
     return;
@@ -568,16 +573,16 @@ document.addEventListener('click', async (e) => {
     if (!input) return;
     const reveal = input.type === 'password';
     input.type = reveal ? 'text' : 'password';
-    eye.innerHTML = reveal ? EYE_OFF_SVG : EYE_SVG;
+    eye.innerHTML = reveal ? EYE_OFF_SVG : EYE_SVG; // eslint-disable-line laststream/no-html-sink -- gabarit de l’écran, textes échappés par esc()
     eye.setAttribute('aria-label', reveal ? tr('Masquer le mot de passe') : tr('Afficher le mot de passe'));
     return;
   }
-  const m = t.closest('[data-auth-mode]');
-  if (m) { setMode(m.dataset.authMode); showLogin(); return; }
+  const m = t.closest<HTMLElement>('[data-auth-mode]');
+  if (m) { setMode(m.dataset.authMode as string); showLogin(); return; }
   if (t.closest('[data-invite-first]')) { invite.first = true; showLogin(); return; }
   if (t.closest('[data-auth-signout]')) { await signOut(); if (resolveFlow) showLogin(); else location.reload(); return; }
-  const pf = t.closest('[data-pf]');
-  if (pf) { pick(pf.dataset.pf); return; }
+  const pf = t.closest<HTMLElement>('[data-pf]');
+  if (pf) { pick(pf.dataset.pf as string); return; }
   if (t.closest('[data-auth-close]')) { hide(); return; }
   if (t.closest('[data-pf-add]')) { editProfile(null); return; }
   if (t.closest('[data-pf-manage]')) {
@@ -593,10 +598,11 @@ document.addEventListener('click', async (e) => {
 });
 
 document.addEventListener('submit', (e) => {
-  if (e.target && e.target.id === 'auth-form') { e.preventDefault(); submitLogin(e.target); return; }
-  if (e.target && e.target.matches && e.target.matches('[data-invite-form]')) {
+  const target = e.target as Json;
+  if (target && target.id === 'auth-form') { e.preventDefault(); submitLogin(target); return; }
+  if (target && target.matches && target.matches('[data-invite-form]')) {
     e.preventDefault();
-    void validateInvite(e.target.elements.code.value);
+    void validateInvite(target.elements.code.value);
   }
 });
 

@@ -112,13 +112,13 @@
   "src/ui/addonConfig.ts"
  ],
  ", modifier": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  ", ou planifie une soirée pour les inviter plus tard.": [
   "src/ui/watchWith.ts"
  ],
  ", profil enfant": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  ", reprise à {label}": [
   "src/ui/continue.ts",
@@ -131,7 +131,7 @@
   "src/ui/socialConvDom.ts"
  ],
  ", verrouillé": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  ", {n} en cours": [
   "src/ui/downloadBtn.js"
@@ -842,7 +842,7 @@
   "src/ui/channels/page.ts"
  ],
  "Afficher le mot de passe": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/foyer-join.ts"
  ],
  "Afficher le synopsis complet": [
@@ -961,7 +961,7 @@
   "src/ui/settings-media.js"
  ],
  "Ajouter un profil": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/onboardingSteps.ts"
  ],
  "Ajouter un titre": [
@@ -1238,7 +1238,7 @@
   "src/ui/addonConfig.ts",
   "src/ui/admin-dialog.ts",
   "src/ui/admin/system.ts",
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/avatar-studio.js",
   "src/ui/ctxmenu.ts",
   "src/ui/downloadBtn.js",
@@ -2762,10 +2762,10 @@
   "src/ui/admin/users.ts"
  ],
  "Ce lien d’invitation est invalide, déjà utilisé ou révoqué.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Ce lien d’invitation est invalide, déjà utilisé ou révoqué. Demande un nouveau lien à la personne qui t’invite.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Ce lien est invalide, expiré ou déjà utilisé. Demande un nouveau lien au propriétaire du serveur.": [
   "src/ui/reset-ui.ts"
@@ -2831,7 +2831,7 @@
   "src/player/sessionActions.ts"
  ],
  "Ce nom d’utilisateur est déjà pris.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Ce n’est pas la bonne personne ?": [
   "src/player/whoView.ts"
@@ -3050,10 +3050,10 @@
   "src/ui/profile-editor.js"
  ],
  "Cet avatar n’est pas autorisé sur un profil enfant : choisis-en un autre.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Cet avatar n’est plus disponible : choisis-en un autre.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Cet identifiant est déjà pris. Choisis-en un autre.": [
   "src/ui/foyer-join.ts"
@@ -3686,7 +3686,7 @@
   "src/ui/shareDialog.js"
  ],
  "Choisis ton nom d’utilisateur et ton mot de passe.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Choisis ton serveur Plex": [
   "src/ui/settings-media.js"
@@ -3998,14 +3998,14 @@
   "src/ui/qrLogin.ts"
  ],
  "Code de {name}": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/partyerrors.ts"
  ],
  "Code du profil principal": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Code incorrect.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Code non reconnu : colle le lien d’invitation ou l’identifiant du salon.": [
   "src/ui/ensemble.ts"
@@ -4014,7 +4014,7 @@
   "src/ui/ensemble.ts"
  ],
  "Code parental": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/profile-editor.js"
  ],
  "Code parental (4 chiffres)": [
@@ -4042,7 +4042,7 @@
   "src/ui/addonConfig.ts"
  ],
  "Colle le lien que ton ami t’a envoyé pour créer ton compte.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Colle l’adresse d’une vidéo (http ou https) ou un lien magnet.": [
   "src/ui/settings-media.js"
@@ -4051,7 +4051,7 @@
   "src/ui/settings-media.js"
  ],
  "Colle ton lien ou code d’invitation": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Collection": [
   "src/ui/avatar-studio.js",
@@ -4229,7 +4229,7 @@
   "src/ui/settings.js"
  ],
  "Configuration lastAddon invalide : enregistre-la d’abord dans les réglages.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Configurer": [
   "src/ui/settings-sources.js"
@@ -4326,7 +4326,7 @@
  ],
  "Connexion": [
   "src/sources/picker.ts",
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/settingsPanels.ts"
  ],
  "Connexion au salon perdue.": [
@@ -4347,10 +4347,10 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Connexion avec ton téléphone": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Connexion en cours…": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/server-setup.ts",
   "src/ui/settings.js"
  ],
@@ -4658,7 +4658,7 @@
   "src/player/clipView.ts"
  ],
  "Création du compte…": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Création du lien…": [
   "src/ui/household.js"
@@ -4715,14 +4715,14 @@
   "src/ui/foyer-join.ts"
  ],
  "Créer mon compte": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/referral-join.ts"
  ],
  "Créer un clip": [
   "src/player/clipView.ts"
  ],
  "Créer un compte": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Créer un compte avec l’invitation": [
   "src/ui/publicTitle.ts"
@@ -4788,7 +4788,7 @@
   "src/ui/deviceApprove.ts"
  ],
  "C’est le premier compte de ce serveur": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "C’est noté : tu seras prévenu au début de chaque mois, même app fermée.": [
   "src/ui/recapCard.ts"
@@ -5788,7 +5788,7 @@
   "src/remote/phoneView.ts",
   "src/ui/admin/services.ts",
   "src/ui/admin/system.ts",
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/channels/discover.ts",
   "src/ui/search.js",
   "src/ui/searchTv.ts",
@@ -6070,7 +6070,7 @@
   "src/ui/admin/reco.ts"
  ],
  "Enfant</em>": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Enfants": [
   "src/data/avatars.ts",
@@ -6279,7 +6279,7 @@
  "Erreur ({code}).": [
   "src/data/socialText.ts",
   "src/ui/admin/common.ts",
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/reset-ui.ts",
   "src/ui/socialFmt.ts"
  ],
@@ -6568,7 +6568,7 @@
   "src/remote/phoneView.ts",
   "src/ui/admin-dialog.ts",
   "src/ui/admin/community.ts",
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/avatar-studio.js",
   "src/ui/credits.ts",
   "src/ui/downloadBtn.js",
@@ -7228,7 +7228,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Gérer les profils": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Gérer les titres masqués": [
   "src/ui/homeprefs.ts"
@@ -7424,7 +7424,7 @@
   "src/ui/credits.ts"
  ],
  "Identifiants refusés par Stremio : rien n’a été ajouté. Vérifie l’e-mail et le mot de passe.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Identification des titres : {d} sur {t}": [
   "src/ui/migration.js"
@@ -7851,7 +7851,7 @@
   "src/ui/forum.js"
  ],
  "Inscription sur invitation : demande un lien de parrainage à un ami déjà inscrit.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Inscriptions": [
   "src/ui/admin/system.ts"
@@ -8062,7 +8062,7 @@
   "src/ui/partyfriends.ts"
  ],
  "Invité par <strong>{inviter}</strong>": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Invités": [
   "src/ui/eveningCard.ts",
@@ -8173,10 +8173,10 @@
   "src/ui/admin/services.ts"
  ],
  "Jeton d’amorçage (premier compte, si le serveur l’exige)": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Jeton d’amorçage invalide.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Jeu": [
   "src/ui/stats.ts"
@@ -8247,14 +8247,14 @@
   "src/ui/foyer-join.ts"
  ],
  "J’ai déjà un compte": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/referral-join.ts"
  ],
  "J’ai payé, vérifier": [
   "src/ui/subscribe-ui.ts"
  ],
  "J’ai un lien d’invitation": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Karaoké": [
   "src/player/panels.ts"
@@ -8697,7 +8697,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": [
   "src/ui/account-delete.ts"
@@ -8800,7 +8800,7 @@
   "src/ui/scenePreview.ts"
  ],
  "Le lien entier ou seulement son code : les deux fonctionnent.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Le lien est créé quand tu le copies": [
   "src/ui/shareDialog.js"
@@ -9651,13 +9651,13 @@
   "src/ui/partypanel.js"
  ],
  "Lien d’invitation enregistré (vérifié à l’inscription).": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Lien d’invitation invalide ou expiré : demande une nouvelle invitation à l’hôte.": [
   "src/party/join.ts"
  ],
  "Lien d’invitation valide": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Lien d’invitation à copier": [
   "src/ui/partylobby.js"
@@ -9705,7 +9705,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Lien ou code d’invitation": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Lien ou compte": [
   "src/ui/settingsTv.ts"
@@ -10283,7 +10283,7 @@
   "src/ui/forum.js"
  ],
  "Masquer le mot de passe": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/foyer-join.ts"
  ],
  "Masquer le récap": [
@@ -10935,7 +10935,7 @@
  "Mot de passe": [
   "src/ui/account-delete.ts",
   "src/ui/admin-dialog.ts",
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/foyer-join.ts",
   "src/ui/referral-join.ts",
   "src/ui/settings-media.js",
@@ -11114,7 +11114,7 @@
   "src/ui/referral-join.ts"
  ],
  "Nom : 3 à 32 caractères (a-z, 0-9, _ . -). Mot de passe : 8 caractères minimum.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Nom : {NAME_MAX} caractères au plus.": [
   "src/ui/foyer-join.ts"
@@ -11144,11 +11144,11 @@
   "src/ui/profile-editor.js"
  ],
  "Nom d’utilisateur": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/settings-media.js"
  ],
  "Nom d’utilisateur ou mot de passe incorrect.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Nom d’utilisateur ou mot de passe refusé par le serveur.": [
   "src/mediaServers/jellyfin.ts"
@@ -11891,7 +11891,7 @@
   "src/ui/forum.js"
  ],
  "Pas de mot de passe à taper : ton téléphone, déjà connecté à Laststream, connecte cet appareil.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Pas de nouvelle vidéo de {name} pour le moment.": [
   "src/ui/channels/streaming.ts"
@@ -11968,10 +11968,10 @@
   "src/ui/avatar-studio.js"
  ],
  "Pas encore de compte ? Crée-le en quelques secondes.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Pas encore de compte ? Les comptes se créent sur invitation : demande un lien à un ami déjà inscrit.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Pas encore de données pour ce panneau.": [
   "src/ui/stats.ts"
@@ -12677,7 +12677,7 @@
   "src/ui/admin/common.ts"
  ],
  "Profil adulte": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Profil de ce compte": [
   "src/ui/socialCard.ts"
@@ -13077,7 +13077,7 @@
   "src/ui/partypanel.js"
  ],
  "Qui regarde ?": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/profile-editor.js"
  ],
  "Qui voit ce que je regarde": [
@@ -13562,7 +13562,7 @@
   "src/ui/watchWith.ts"
  ],
  "Rejoindre Laststream": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Rejoindre avec un code": [
   "src/ui/ensemble.ts"
@@ -13940,7 +13940,7 @@
   "src/ui/household.js"
  ],
  "Retrouve tes profils, ta bibliothèque et ta progression.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Retrouver une réplique": [
   "src/ui/featureCatalog.ts"
@@ -14325,7 +14325,7 @@
   "src/ui/reset-ui.ts"
  ],
  "Réessaie dans {v}.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Réessayer": [
   "src/player/offlinePlay.ts",
@@ -14991,14 +14991,14 @@
   "src/player/ui.ts"
  ],
  "Se connecter": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/forum.js",
   "src/ui/parties.ts",
   "src/ui/reset-ui.ts",
   "src/ui/settings-media.js"
  ],
  "Se connecter avec mon téléphone": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Se connecter ou créer un compte": [
   "src/ui/settings.js"
@@ -15007,7 +15007,7 @@
   "src/ui/forum.js"
  ],
  "Se déconnecter": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/settings.js",
   "src/ui/subscribe-ui.ts",
   "src/ui/topnav.ts"
@@ -15073,7 +15073,7 @@
   "src/ui/settings.js"
  ],
  "Serveur Laststream injoignable. Vérifie ta connexion puis réessaie.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Serveur Laststream non configuré sur cet appareil.": [
   "src/ui/partyjoin.ts"
@@ -16410,7 +16410,7 @@
   "src/ui/partypanel.js"
  ],
  "Terminé": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/ensembleHome.ts",
   "src/ui/homeEdit.ts",
   "src/ui/homeSocialRows.ts",
@@ -17244,7 +17244,7 @@
   "src/ui/socialFmt.ts"
  ],
  "Trop de tentatives.": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/reset-ui.ts"
  ],
  "Trop de tentatives. Réessaie dans quelques minutes.": [
@@ -17257,7 +17257,7 @@
   "src/party/join.ts"
  ],
  "Trop d’essais : profil bloqué.": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Trop d’essais. Patiente une minute puis réessaie.": [
   "src/ui/deviceApprove.ts"
@@ -17855,7 +17855,7 @@
  "Une erreur est survenue.": [
   "src/data/socialText.ts",
   "src/ui/admin/common.ts",
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/deviceApprove.ts",
   "src/ui/referral-join.ts",
   "src/ui/reset-ui.ts",
@@ -17953,7 +17953,7 @@
   "src/ui/downloads.js"
  ],
  "Utiliser mon nom d’utilisateur et mon mot de passe": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Utiliser un identifiant personnalisé": [
   "src/ui/model-combobox.ts"
@@ -18024,7 +18024,7 @@
   "src/ui/admin/reco.ts"
  ],
  "Valider": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "Valider mon billet": [
   "src/ui/referral-join.ts"
@@ -18334,7 +18334,7 @@
   "src/ui/migration.js"
  ],
  "Vérification du lien…": [
-  "src/ui/auth-ui.js",
+  "src/ui/auth-ui.ts",
   "src/ui/foyer-join.ts"
  ],
  "Vérification…": [
@@ -18893,7 +18893,7 @@
   "src/sources/rank.ts"
  ],
  "ex. camille": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "expire dans {expiresAt}": [
   "src/ui/household.js"
@@ -19074,7 +19074,7 @@
  "lastAddon est injoignable.": [
   "src/data/socialText.ts",
   "src/data/transport.ts",
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "lastAddon est injoignable. Vérifie ta connexion, puis réessaie.": [
   "src/ui/foyer-join.ts"
@@ -19247,7 +19247,7 @@
   "src/ui/retro.js"
  ],
  "ou": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "par {interval}": [
   "src/ui/subscribe-ui.ts"
@@ -19784,7 +19784,7 @@
   "src/ui/partyCreate.ts"
  ],
  "{length} chiffres saisis": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "{length} collections": [
   "src/ui/avatar-studio.js"
@@ -20407,7 +20407,7 @@
   "src/player/trackgroups.ts"
  ],
  "{v} min": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.ts"
  ],
  "{v} min {v2} s": [
   "src/player/markbar.ts"

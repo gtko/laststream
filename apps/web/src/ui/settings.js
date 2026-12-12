@@ -17,7 +17,7 @@ import { detectPlatform, isExternalChoice, playerOptions } from '../player/exter
 import { getLangPrefs, setLangPrefs } from '../data/langPrefs';
 import { langRulesChange, langRulesClick, langRulesToggle } from './settings-langrules';
 import { auth, canAdmin, isKidProfile, isMainProfile, isProfileLocked, isServerMode, parentalCodeMissing, pushConfig, pushPrefs, saveProfile, signOut } from '../data/auth';
-import { errorText, openLogin, openPicker } from './auth-ui.js';
+import { errorText, openLogin, openPicker } from './auth-ui';
 import { creditsLinkHTML } from './credits';
 import { homePanelHTML } from './homeprefs';
 import { tvPanelHTML } from './settingsTv';

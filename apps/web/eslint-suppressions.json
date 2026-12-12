@@ -1,9 +1,4 @@
 {
-  "src/ui/auth-ui.js": {
-    "laststream/no-html-sink": {
-      "count": 6
-    }
-  },
   "src/ui/avatar-studio.js": {
     "laststream/no-html-sink": {
       "count": 8

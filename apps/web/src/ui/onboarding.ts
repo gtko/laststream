@@ -215,7 +215,7 @@ async function openSourcesPanel(): Promise<void> {
 function showcases(): Record<Exclude<StepId, 'compte'>, Showcase> {
   return {
     membres: {
-      open: () => import('./auth-ui.js').then((m) => m.openPicker()),
+      open: () => import('./auth-ui').then((m) => m.openPicker()),
       targets: ['[data-pf-add]'],
       text: tr('Appuie ici pour créer le profil d’un membre de ta famille.'),
     },
