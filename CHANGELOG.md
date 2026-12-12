@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.242 – 2026-12-12
+
+- refactor(web): migration TypeScript ui/ lots 59-62 (abonnement, fiche d'un ami, chaînes, rangées de l'accueil) (#346) — @gtko
+
 ## v1.0.241 – 2026-12-12
 
 - refactor(web): migration TypeScript ui/ lots 57-58 (fiche d'un titre, gestionnaire global des clics) (#343) — @gtko
