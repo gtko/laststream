@@ -46,6 +46,14 @@ beforeAll(async () => {
         { id: '3', url: 'https://subs5.strem.io/fr/3', lang: 'fre' },
         { id: '4', url: 'https://subs5.strem.io/en/4', lang: 'eng' },
       ] }),
+    // Pannes OpenSubtitles : liste en erreur (film 88), fichier injoignable (film 99).
+    'https://api.themoviedb.org/3/movie/88': () => json({ id: 88, title: 'Liste en panne', release_date: '2001-01-01' }),
+    'https://api.themoviedb.org/3/movie/88/external_ids': () => json({ imdb_id: 'tt0000088' }),
+    [`${OS}/movie/tt0000088.json`]: () => new Response('down', { status: 503 }),
+    'https://api.themoviedb.org/3/movie/99': () => json({ id: 99, title: 'Fichier en panne', release_date: '2001-01-01' }),
+    'https://api.themoviedb.org/3/movie/99/external_ids': () => json({ imdb_id: 'tt0000099' }),
+    [`${OS}/movie/tt0000099.json`]: () => json({ subtitles: [{ id: '9', url: 'https://subs5.strem.io/en/9', lang: 'eng' }] }),
+    'https://subs5.strem.io/en/9': () => { throw new Error('reset'); },
     'https://subs5.strem.io/fr/3': () => new Response(gzipSync(Buffer.from(SRT_FR))),
     'https://subs5.strem.io/en/4': () => new Response(SRT_EN),
   });
@@ -82,6 +90,13 @@ describe('lt/quote (gratuit : Wikiquote, TMDB, OpenSubtitles)', () => {
     const body = (await (await post({ query: 'the scene where he says say my name', language: 'fr-FR' })).json()) as Record<string, unknown>;
     expect((body.item as Record<string, unknown>).id).toBe(1396);
     expect(body.at).toBeUndefined();
+  });
+
+  it('sous-titres injoignables (liste ou fichier) : pas de moment, sans erreur', async () => {
+    const body = (await (await post({ query: '« Un magicien n’est jamais en retard »', language: 'fr-FR', candidates: [{ id: 88, type: 'movie' }, { id: 99, type: 'movie' }] })).json()) as Record<string, unknown>;
+    expect(body.at).toBeUndefined();
+    expect(upstream.callsTo(`${OS}/movie/tt0000088.json`).length).toBeGreaterThan(0);
+    expect(upstream.callsTo('https://subs5.strem.io/en/9').length).toBeGreaterThan(0);
   });
 
   it('rien sur Wikiquote : objet vide ; entrée invalide : 400', async () => {
