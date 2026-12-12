@@ -4,14 +4,22 @@ import { t as tr } from '../i18n';
 import { state } from './state.js';
 
 /** Cible du menu, telle que la donne ctxTarget (ui/ctxmenu.ts) : seuls les champs utiles ici. */
-interface TvTarget { kind: string; key?: string; season?: number; episode?: number; model?: { name?: string } }
+interface TvTarget { kind: string; key?: string; name?: string; season?: number; episode?: number; model?: { name?: string } }
+
+const catalogName = (key?: string): string => (key ? (state.byKey.get(key) as { name?: string } | undefined)?.name || '' : '');
+
+/** Nom par type de cible. */
+const HEADINGS: Record<string, (t: TvTarget) => string> = {
+  episode: (t) => (t.model?.name || '') + ' · ' + tr('S{s} · É{e}', { s: t.season ?? '', e: t.episode ?? '' }),
+  fiche: (t) => t.model?.name || '',
+  video: (t) => t.name || '',
+  title: (t) => catalogName(t.key),
+  show: (t) => catalogName(t.key),
+};
 
 /** Nom affiché en tête du menu (vide : pas d'en-tête). */
 export function tvHeading(t: TvTarget): string {
-  if (t.kind === 'episode') return (t.model?.name || '') + ' · ' + tr('S{s} · É{e}', { s: t.season ?? '', e: t.episode ?? '' });
-  if (t.kind === 'fiche') return t.model?.name || '';
-  if ((t.kind === 'title' || t.kind === 'show') && t.key) return (state.byKey.get(t.key) as { name?: string } | undefined)?.name || '';
-  return '';
+  return HEADINGS[t.kind]?.(t) ?? '';
 }
 
 /** Menu à côté de l'élément (à droite, sinon à gauche), haut aligné, toujours dans l'écran. */

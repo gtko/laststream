@@ -209,3 +209,9 @@ img.m-img.m-loaded { opacity: 1; }
 /* Élément choisi d'une rangée (carte agrandie, scène du jour), à la télécommande, au clavier ou survolé à la souris :
    toujours au-dessus de ses voisines, qui ne le recouvrent plus (la carte suivante passait devant l'anneau). */
 :is(.row, .ch-row, .tvh-zap, .wk-track) > :is(:hover, :focus-visible, :has(:focus-visible)) { position: relative; z-index: 3; }
+
+/* Guide TV à la télécommande (ui/tvGuideRemote.ts) : pas de filtres en listes déroulantes, l'étoile passe dans le menu
+   « OK maintenu », le bouton Regarder du détail est remplacé par OK sur le programme ; anneaux posés à l'intérieur
+   (la grille défile et rognait l'anneau de la chaîne). */
+[data-device="tv"] :is(.tv-filters, .epg-fav, .tv-detail [data-tvplay]) { display: none; }
+[data-device="tv"] .epg-row :is(.epg-ch, .epg-cell):is(:focus, :focus-visible) { outline-offset: -4px; }

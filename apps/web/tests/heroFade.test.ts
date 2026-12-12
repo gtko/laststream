@@ -1,10 +1,11 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { playBest } from '../src/player/sessionLoader';
-import { loadSources, prefetchSources } from '../src/sources/load';
+import { loadSources } from '../src/sources/load';
+import { prelaunch } from '../src/player/sessionLoader';
 
 // Le héros de l'accueil ne lance jamais la lecture ni la recherche de sources : seul le fondu des textes s'y applique.
-vi.mock('../src/player/sessionLoader', () => ({ playBest: vi.fn(() => Promise.resolve()), isPlayerOpen: vi.fn(() => false) }));
-vi.mock('../src/sources/load', () => ({ loadSources: vi.fn(), prefetchSources: vi.fn() }));
+vi.mock('../src/player/sessionLoader', () => ({ playBest: vi.fn(() => Promise.resolve()), isPlayerOpen: vi.fn(() => false), prelaunch: vi.fn() }));
+vi.mock('../src/sources/load', () => ({ loadSources: vi.fn() }));
 vi.mock('../src/ui/catalog', () => ({ getDetail: vi.fn(async () => ({ trailer: 'abc', trailerVO: false })) }));
 
 let startPreview: typeof import('../src/ui/preview').startPreview;
@@ -53,7 +54,7 @@ describe('mise en avant de l’accueil', () => {
     expect(slide.classList.contains('is-quiet')).toBe(true);
     expect(playBest).not.toHaveBeenCalled();
     expect(loadSources).not.toHaveBeenCalled();
-    expect(prefetchSources).not.toHaveBeenCalled();
+    expect(prelaunch).not.toHaveBeenCalled();
   });
 
   it('arrêter l’aperçu rétablit les textes', async () => {

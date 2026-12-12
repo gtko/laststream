@@ -4,7 +4,7 @@ import { api, skipSegments, tmdb } from '../data/lt';
 import { resumePosition } from '../data/watchWith';
 import { DEMO_BLOCKED_MSG, isDemo } from '../data/demo';
 import { demoFilmFor } from '../data/demoMedia';
-import { getVideoLang } from '../data/prefs';
+import { getHideSpoilers, getVideoLang } from '../data/prefs';
 import { resolveImdbId } from '../data/imdbResolve';
 import { episodeIds } from '../data/series';
 import { userStore } from '../data/userStore';
@@ -20,6 +20,7 @@ import { loadOwnMarks, ownMarksKey } from './ownMarks';
 import { readSubStyle } from './subs';
 import { parseProbe } from './tracks';
 import { nextPhase } from './phase';
+import { loadContextOf } from './loadContext';
 import { partyBridge } from '../party/bridge';
 import { setPresenceMedia } from '../data/presenceV2';
 import { markAllowed, streamEpisode } from './sessionActions';
@@ -31,7 +32,7 @@ import { S, hasEpisodesPanel, headingFor, nextRef, notesAllowed } from './sessio
 import { memoryWatch, stopTicks, syncTicks } from './sessionTick';
 import { ensureUI, resetMini } from './sessionUi';
 import * as playerState from './playerState';
-import { t } from '../i18n';
+import { t, tn } from '../i18n';
 import type { SourceRequest } from '../sources/load';
 import type { AddonPlayback } from './addonRequest';
 import type { SourceView } from '../sources/info';
@@ -115,17 +116,18 @@ export async function initSession(request: SourceRequest & { addon?: Partial<Add
   syncTicks(); // boucles d'interface (250 ms) et lente (1 s), arrêtées en pause ou onglet caché
   loadSideData(token);
   updatePauseScreen();
+  updateLoadContext();
   if (request.type === 'tv') ensureEpisodes(request.season);
   return p;
 }
 
-/** Données du chargeur : logo, fond, épisode, étapes (sources trouvées → choix → lien) et ligne de source. */
+/** Données du chargeur : logo, fond, épisode, étapes (sources trouvées → choix → lien → première image) et ligne de source. */
 export function loaderExtra(step: number, over: Record<string, unknown> = {}) {
   const p = cur();
   const found = p.views.length;
   return {
     logo: p.meta.logo, backdrop: p.meta.backdrop ? IMG('w1280', p.meta.backdrop) : '', episode: headingFor(p)[1], cancel: true,
-    steps: [found ? t('{found} source{v} trouvée', { found, v: (found > 1 ? 's' : '') }) + (found > 1 ? 's' : '') : t('Recherche des sources'), t('Choix de la meilleure source'), t('Préparation du lien')],
+    steps: [found ? tn(found, '{n} source', '{n} sources') : t('Sources'), t('Meilleure source'), t('Lien'), t('Première image')],
     step, ...over,
   };
 }
@@ -255,12 +257,24 @@ export async function ensureEpisodes(season?: number | null, reveal?: boolean): 
   if (S.P !== p) return;
   ui().setHeading(...headingFor(p));
   updatePauseScreen();
+  updateLoadContext();
   ui().refreshPanel();
   syncNative();
   if (reveal) ui().revealEpisode(s === p.cur.season ? p.cur.episode : 0);
 }
 
-/** Écran de pause : « Vous regardez… » avec le résumé de l'épisode (ou du film). */
+/** Écran de chargement : de quoi lire pendant la préparation (Précédemment ou résumé, casting), voir loadContext.ts. */
+function updateLoadContext() {
+  const p = S.P;
+  if (!p) return;
+  ui().setLoadContext(loadContextOf({
+    type: p.req.type, season: p.cur.season, episode: p.cur.episode, episodes: p.episodes.get(p.cur.season as number),
+    overview: p.meta.overview, hideSpoilers: getHideSpoilers(), cast: p.model ? p.model.cast : undefined, imgOf: (path) => IMG('w185', path),
+    labels: { previously: (n) => t('Précédemment · É{n}', { n }), episode: t('Cet épisode'), film: t('Résumé') },
+  }));
+}
+
+/** Écran de pause : « Vous regardez… avec le résumé de l'épisode (ou du film). */
 function updatePauseScreen() {
   const p = S.P;
   if (!p) return;

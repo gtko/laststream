@@ -17,6 +17,7 @@ import { tvTabsHTML } from './hubTabs';
 import { searchSelectHTML } from './searchSelect';
 import { ICON } from './icons';
 import { initialStatus } from './tvStatus';
+import { cellFlags, guideHint, watchGuideFocus } from './tvGuideRemote';
 import { state } from './state.js';
 import { esc, names, store } from './util';
 import { N_, t as tr, intlLocale } from '../i18n';
@@ -443,7 +444,7 @@ export function tvPageHTML() {
     '<button type="button" class="btn btn-ghost" data-tvsettings aria-expanded="false">' + ICON.gear + '<span>' + tr('Ma playlist') + '</span></button></div></header>' +
     filtersHTML() + '<div class="tv-body"><nav class="tv-cats" id="tv-cats" aria-label="' + tr('Catégories') + '">' + catsHTML() + '</nav><div class="tv-main">' +
     '<div id="tv-settings" class="tv-settings glass" hidden>' + settingsHTML() + '</div>' +
-    '<div class="tv-detail glass" id="tv-detail" aria-live="polite"><p class="tv-detail-hint">' + tr('Sélectionne un programme pour voir le détail. Entrée lance la chaîne.') + '</p></div>' +
+    '<div class="tv-detail glass" id="tv-detail" aria-live="polite"><p class="tv-detail-hint">' + guideHint() + '</p></div>' +
     '<div class="epg" id="epg"></div></div></div></article>';
 }
 
@@ -490,7 +491,7 @@ export function fillEpgRow(c) {
     const left = ((s - w0) / 60) * PX_MIN;
     const width = Math.max(2, ((e - s) / 60) * PX_MIN - 3);
     const isNow = p.start <= now && now < p.stop;
-    return '<button type="button" class="epg-cell' + (isNow ? ' is-now' : '') + '" style="left:' + left + 'px;width:' + width + 'px" data-tvprog="' + esc(c.id) + '|' + p.start +
+    return '<button type="button" class="epg-cell' + (isNow ? ' is-now' : '') + '"' + cellFlags(p.stop, width, now) + ' style="left:' + left + 'px;width:' + width + 'px" data-tvprog="' + esc(c.id) + '|' + p.start +
       '" aria-label="' + esc(p.title + ', ' + fmtHM(p.start) + ' à ' + fmtHM(p.stop) + (isNow ? tr(', en cours') : '')) + '"><span class="ec-t">' + esc(p.title) + '</span><span class="ec-h">' + fmtHM(p.start) + '</span></button>';
   });
   line.innerHTML = cells.length ? cells.join('') :
@@ -659,6 +660,7 @@ detailEl.addEventListener('input', (e) => {
 detailEl.addEventListener('submit', (e) => {
   if (e.target && e.target.id === 'tv-filters') e.preventDefault();
 });
+watchGuideFocus(detailEl, showProg);
 
 // Playlists de l'utilisateur modifiées ou actualisées (réglages, lancement, connexion) : on rapproche à nouveau du catalogue.
 window.addEventListener(BOX_CHANGED, () => {

@@ -2184,6 +2184,9 @@
  "Langue des sous-titres": "Subtitle language",
  "Langue et région": "Language and region",
  "Langue inconnue": "Unknown language",
+ "Mes listes": "My lists",
+ "Avec d’autres": "With others",
+ "Mon avis": "My opinion",
  "Langue mise à jour : rechargement…": "Language updated: reloading…",
  "Langue originale": "Original language",
  "Langue par défaut": "Default language",
@@ -6658,5 +6661,21 @@
  "Nouvelles vidéos de {name}": "New videos from {name}",
  "Pas de nouvelle vidéo de {name} pour le moment.": "No new video from {name} yet.",
  "Choisis un soir, invite tes amis": "Pick a night, invite your friends",
- "Regardez ensemble, maintenant": "Watch together, right now"
+ "Regardez ensemble, maintenant": "Watch together, right now",
+ "Choisis un programme : OK lance la chaîne, OK maintenu pour les favoris.": "Pick a show: OK starts the channel, hold OK for favorites.",
+ "Cet épisode": "This episode",
+ "Lancement de la lecture…": "Starting playback…",
+ "Lecture préparée : démarrage immédiat": "Playback prepared: starts instantly",
+ "Lien préparé à l’avance ⚡": "Link prepared in advance ⚡",
+ "Lien prêt": "Link ready",
+ "Meilleure source": "Best source",
+ "Première image": "First frame",
+ "Précédemment · É{n}": "Previously · E{n}",
+ "Préparé d’avance": "Prepared in advance",
+ "Source retrouvée": "Source found again",
+ "Sur l’appareil": "On this device",
+ "{n} source\u0005{n} sources": {
+  "one": "{n} source",
+  "other": "{n} sources"
+ }
 }

@@ -106,6 +106,20 @@ describe('grille TV et formulaires', () => {
     expect(document.getElementById('tv-player')?.hidden ?? true).toBe(true);
   });
 
+  it('clic sur un programme : détail au bureau, lancement de la chaîne en TV (le détail suit le focus)', () => {
+    detail().innerHTML = '<div id="tv-detail"><p>indice</p></div><button data-tvprog="inconnue|0">Prog</button>';
+    const cell = detail().querySelector<HTMLElement>('[data-tvprog]')!;
+    cell.click(); // bureau : showProg, sans chaîne connue le détail ne change pas
+    expect(detail().querySelector('#tv-detail')!.textContent).toBe('indice');
+    document.documentElement.dataset.device = 'tv';
+    try {
+      cell.click(); // TV : lecture, rien ne s'ouvre sans chaîne connue
+      expect(document.getElementById('tv-player')?.hidden ?? true).toBe(true);
+    } finally {
+      delete document.documentElement.dataset.device;
+    }
+  });
+
   it('choix du type de source TV : affiche le bon bloc', () => {
     detail().innerHTML = '<input type="radio" name="ttype" value="m3u"><div data-ttype="m3u" hidden></div><div data-ttype="xtream"></div>';
     const r = detail().querySelector<HTMLInputElement>('input')!;

@@ -5,6 +5,8 @@
 import { esc } from '../ui/util';
 import { setOpenState } from '../ui/disclosure.js';
 import { LI } from './icons';
+import { loaderHTML, renderLoadContext, renderLoading } from './loaderView';
+import type { LoadContext } from './loadContext';
 import { feedbackAvailable, noteError } from '../data/feedback';
 import { clampTooltip } from './thumbs';
 import { episodesHtml, head, infoHtml, settingsHtml, tracksHtml } from './panels';
@@ -44,11 +46,7 @@ function skeleton() {
     '<div class="lp-bspin" aria-hidden="true"></div>' +
     '<div class="lp-sndwait" role="status">' + tr('Chargement du son…') + '</div>' +
     '<div class="lp-sndnote" role="status" hidden></div>' +
-    '<div class="lp-loading" role="status"><div class="lp-load-bg"></div><div class="lp-load-in">' +
-      '<div class="lp-lring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="lp-lring-bg" cx="32" cy="32" r="28"/><circle class="lp-lring-fg" cx="32" cy="32" r="28" stroke-dasharray="175.9" stroke-dashoffset="132"/></svg></div>' +
-      '<div class="lp-load-logo"></div><p class="lp-load-ep"></p><p class="lp-load-msg"></p><p class="lp-load-src"></p><ol class="lp-steps"></ol>' +
-      '<button type="button" class="btn btn-primary lp-self" data-act="choose-myself" hidden>' + tr('Choisir moi-même') + '</button>' +
-      '<button type="button" class="btn btn-ghost lp-cancel" data-act="close">' + tr('Annuler') + '</button></div></div>' +
+    loaderHTML() +
     '<div class="lp-cast" role="status" hidden><div class="lp-cast-in">' + LI.cast + '<p class="lp-cast-t"></p><p class="lp-cast-time"></p><div class="lp-cast-actions">' +
       '<button type="button" class="btn btn-ghost" data-act="cast-toggle">' + tr('Pause') + '</button><button type="button" class="btn btn-primary" data-act="cast-here">' + tr('Reprendre ici') + '</button></div></div></div>' +
     '<div class="lp-error" role="alert" hidden><p class="lp-err-title"></p><p class="lp-err-msg"></p><div class="lp-err-actions"></div>' +
@@ -520,37 +518,20 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       back.setAttribute('aria-label', tr('Retour (Échap)'));
       back.dataset.tip = tr('Retour (Échap)');
     },
-    /**
-     * Chargeur. `extra` : { logo, backdrop, episode, source, steps, step, cancel }. Avec `steps`, l'anneau se remplit à chaque
-     * étape (sources trouvées, choix, préparation du lien) ; sans, il tourne.
-     */
+    /** Chargeur (voir loaderView.ts) ; sans titre ni message, il s'efface en fondu et les contrôles prennent la place. */
     setLoading(title?: string | null, msg?: string | null, extra?: LoadingExtra) {
       const el = q('.lp-loading');
       clearTimeout(loadTimer);
       if (!title && !msg) {
-        // Sortie en fondu : la carte disparaît, puis les contrôles prennent la place.
-        if (!el.hidden) {
-          el.classList.add('is-out');
-          loadTimer = setTimeout(() => { el.hidden = true; el.classList.remove('is-out'); }, 380);
-        }
+        if (!el.hidden) { el.classList.add('is-out'); loadTimer = setTimeout(() => { el.hidden = true; el.classList.remove('is-out'); }, 380); }
         return;
       }
       el.classList.remove('is-out');
       el.hidden = false;
-      const e = (extra || {}) as Required<LoadingExtra>;
-      // Le titre en texte est déjà dans la barre haute : la carte n'affiche que le logo, s'il y en a un.
-      q('.lp-load-logo').innerHTML = e.logo ? '<img src="' + esc(e.logo) + '" alt="' + esc(title || '') + '">' : ''; // eslint-disable-line laststream/no-html-sink -- adresse et titre échappés par esc()
-      q('.lp-load-ep').textContent = e.episode || '';
-      q('.lp-load-msg').textContent = msg || '';
-      q('.lp-load-src').textContent = e.source || '';
-      q('.lp-load-bg').style.backgroundImage = e.backdrop ? 'url("' + e.backdrop + '")' : '';
-      const steps = e.steps || [];
-      q('.lp-steps').innerHTML = steps.map((t, i) => '<li class="' + (i < e.step ? 'is-done' : i === e.step ? 'is-active' : '') + '">' + (i < e.step ? LI.check : '<i></i>') + '<span>' + esc(t) + '</span></li>').join(''); // eslint-disable-line laststream/no-html-sink -- étapes échappées par esc()
-      el.classList.toggle('is-det', steps.length > 0);
-      q('.lp-lring-fg').style.strokeDashoffset = String(steps.length ? 175.9 * (1 - (e.step + 0.6) / steps.length) : 132);
-      q('.lp-cancel').hidden = !e.cancel;
-      q('.lp-self').hidden = !e.slow;
+      renderLoading(el, title, msg, extra);
     },
+    /** Bloc à lire pendant le chargement : Précédemment / résumé et casting (loadContext.ts). */
+    setLoadContext(ctx: LoadContext | null) { renderLoadContext(q('.lp-loading'), ctx); },
     /** Recherche d'épisode : focus du champ à l'ouverture, de la loupe à la fermeture. */
     focusEpSearch(open: boolean) {
       const el = panel.querySelector<HTMLElement>(open ? '.lp-search' : '[data-act="ep-search"]');

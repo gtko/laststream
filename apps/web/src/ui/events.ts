@@ -111,7 +111,13 @@ document.addEventListener('click', (e) => {
     return;
   }
   const tprog = t.closest<HTMLElement>('[data-tvprog]');
-  if (tprog) { e.preventDefault(); const [cid, st] = (tprog.dataset.tvprog as string).split('|'); showProg(cid, st); return; }
+  if (tprog) {
+    e.preventDefault();
+    const [cid, st] = (tprog.dataset.tvprog as string).split('|');
+    // TV : le détail suit déjà le focus (tvGuideRemote.ts), OK (le clic) lance la chaîne.
+    if (document.documentElement.dataset.device === 'tv') playProg(cid as string, tprog); else showProg(cid, st);
+    return;
+  }
   const hcl = t.closest<HTMLElement>('[data-hclib]');
   if (hcl) {
     e.preventDefault();
@@ -441,11 +447,9 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && state.ctxMenu) { e.preventDefault(); closeCtx(true); return; }
   if (e.key === 'Escape' && hv.el) { e.preventDefault(); closeHover(); return; }
   if (watchLaterKey(e)) { e.preventDefault(); return; }
-  if (e.key === 'Enter' && e.target instanceof Element && e.target.matches('[data-tvprog]')) {
+  if (e.key === 'Enter' && e.target instanceof HTMLElement && e.target.matches('[data-tvprog]')) {
     e.preventDefault();
-    const [cid] = ((e.target as HTMLElement).dataset.tvprog as string).split('|');
-    const c = allChannels().find((x) => x.id === cid);
-    if (c) openPlayer(c, tv.list, e.target);
+    playProg((e.target.dataset.tvprog as string).split('|')[0] as string, e.target);
     return;
   }
   if (state.inDetail && modal.hidden && !(e.target instanceof Element && e.target.closest<HTMLElement>('input, textarea, select'))) {
@@ -478,11 +482,15 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+/** Lance la chaîne d'une case du guide. */
+function playProg(cid: string, from: HTMLElement): void {
+  const c = allChannels().find((x) => x.id === cid);
+  if (c) openPlayer(c, tv.list, from);
+}
+
 document.addEventListener('dblclick', (e) => {
   const cell = e.target instanceof Element && e.target.closest<HTMLElement>('[data-tvprog]');
-  if (!cell) return;
-  const c = allChannels().find((x) => x.id === (cell.dataset.tvprog as string).split('|')[0]);
-  if (c) openPlayer(c, tv.list, cell);
+  if (cell) playProg((cell.dataset.tvprog as string).split('|')[0] as string, cell);
 });
 document.addEventListener('change', (e) => {
   const r = e.target;

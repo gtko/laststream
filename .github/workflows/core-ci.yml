@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Runners hébergés par GitHub (ubuntu-latest) : machine neuve à chaque job, cache npm de setup-node.
-# Suites complètes sur chaque PR comme sur main : chaque merge part en release, une PR ne teste pas que ses fichiers.
+# Suites complètes sur chaque PR comme sur main : main part en release chaque matin, une PR ne teste pas que ses fichiers.
 jobs:
   test:
     name: Typecheck, lint, knip, tests Node

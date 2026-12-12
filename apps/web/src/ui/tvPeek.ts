@@ -123,10 +123,28 @@ export function rowLabel(row: Element | null): string {
   return s.trim();
 }
 
+/** Taille TMDB de l'image de fond : l'aperçu couvre tout l'écran, w1280 suffit jusqu'à 1600 px réels, au-delà l'original. */
+export function hdSize(): string {
+  return (screen.width || innerWidth) * (devicePixelRatio || 1) > 1600 ? 'original' : 'w1280';
+}
+
+/** Même image TMDB en grande taille (les vignettes donnent du w780, flou en plein écran). */
+export function hdUrl(src: string): string {
+  return src.replace(/\/t\/p\/w\d+\//, '/t/p/' + hdSize() + '/');
+}
+
+/** Fond : la petite image (déjà en cache, affichée tout de suite) puis la grande par-dessus, révélée une fois chargée. */
+export function bgImages(src: string | undefined): string {
+  if (!src) return '';
+  const hd = hdUrl(src);
+  return '<img src="' + esc(src) + '" alt="" decoding="async">' +
+    (hd !== src ? '<img class="tp-hd" src="' + esc(hd) + '" alt="" decoding="async">' : '');
+}
+
 /** Lignes de l'aperçu, d'après l'élément du catalogue (le détail complète ensuite). */
 export function peekHTML(it: Json, eyebrow: string): string {
   const meta = [it.year, it.type === 'tv' ? t('Série') : t('Film')].filter(Boolean).join(' · ');
-  return '<div class="tp-veil"></div><div class="tp-bg">' + (it.backdrop ? '<img src="' + esc(it.backdrop) + '" alt="" decoding="async">' : '') + '</div>' +
+  return '<div class="tp-veil"></div><div class="tp-bg">' + bgImages(it.backdrop) + '</div>' +
     '<div class="tp-video"></div><div class="tp-shade"></div>' +
     '<p class="tp-sound-hint" hidden></p>' +
     '<div class="tp-info">' +
@@ -224,7 +242,7 @@ export function fillDetail(el: HTMLElement, it: Json, d: Json | null, token: num
   }
   if (!it.backdrop && d.backdrop) {
     const bg = el.querySelector('.tp-bg');
-    if (bg) bg.innerHTML = '<img src="' + esc(d.backdrop) + '" alt="" decoding="async">'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+    if (bg) bg.innerHTML = bgImages(d.backdrop); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
   }
   const rates = el.querySelector<HTMLElement>('.tp-rates');
   const fb = it.vote ? Number(String(it.vote).replace(',', '.')) * 10 : 0;
@@ -278,10 +296,17 @@ function markRow(row: HTMLElement): void {
 }
 
 /** Crée l'aperçu (fondu d'entrée à l'image suivante). */
+/** La grande image de fond est arrivée : elle recouvre la petite en fondu. */
+export function onHdLoad(e: Event): void {
+  const img = e.target;
+  if (img instanceof HTMLImageElement && img.classList.contains('tp-hd')) img.classList.add('is-ready');
+}
+
 function createPeek(): HTMLElement {
   const fresh = document.createElement('div');
   fresh.id = 'tv-peek';
   fresh.setAttribute('aria-live', 'polite');
+  fresh.addEventListener('load', onHdLoad, true); // « load » ne remonte pas : écouté en capture
   document.body.appendChild(fresh);
   pk.el = fresh;
   stopPreview(); // l'aperçu du bandeau de l'accueil, caché dessous, s'arrête
@@ -308,7 +333,7 @@ export function showPeek(tile: HTMLElement, mouse = false): boolean {
   setStage(el, h);
   el.setAttribute('aria-label', t('Aperçu : {name}', { name: it.name }));
   el.classList.toggle('is-mouse', mouse);
-  const prev = el.querySelector<HTMLImageElement>('.tp-bg img');
+  const prev = el.querySelector<HTMLImageElement>('.tp-bg img.tp-hd.is-ready') || el.querySelector<HTMLImageElement>('.tp-bg img:not(.tp-hd)');
   el.innerHTML = peekHTML(it, rowLabel(row)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
   if (prev) crossfade(el, prev);
   if (mouse) el.querySelector('.tp-info')?.insertAdjacentHTML('beforeend', peekActions(key)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
@@ -365,6 +390,9 @@ export function onPeekKey(e: KeyboardEvent): void {
 let started = false;
 let deskStarted = false;
 
+/** Aperçu ouvert au survol de la souris (et non au focus de la télécommande). */
+const byMouse = (): boolean => !!pk.el && pk.el.classList.contains('is-mouse');
+
 function onSoundClick(e: MouseEvent): void {
   if (!(e.target instanceof Element) || !e.target.closest('#tv-peek [data-tpsound]')) return;
   e.preventDefault();
@@ -376,7 +404,9 @@ function onSoundClick(e: MouseEvent): void {
 export function startDeskPeek(): void {
   if (deskStarted) return;
   deskStarted = true;
-  setPeekHook({ open: deskOpen, close: closePeek, owns: (t) => !!pk.el && t instanceof Node && pk.el.contains(t), isOpen: () => !!pk.el, follows: followsRow });
+  // La carte de survol ne pilote que l'aperçu ouvert à la souris : en mode TV, celui de la télécommande glisse la page
+  // (défilement) et hover.ts ferme tout au défilement, il se refermait donc aussitôt ouvert.
+  setPeekHook({ open: deskOpen, close: () => { if (byMouse()) closePeek(); }, owns: (t) => byMouse() && t instanceof Node && !!pk.el?.contains(t), isOpen: byMouse, follows: followsRow });
   window.addEventListener('hashchange', closePeek);
   // Bouton son de l'aperçu : avant les clics de la page (ouverture de la fiche au clic sur l'aperçu).
   document.addEventListener('click', onSoundClick, true);

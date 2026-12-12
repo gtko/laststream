@@ -27,7 +27,13 @@
 /* Apparition : l'image se pose en douceur (léger recul), les textes montent un à un. */
 #tv-peek.is-on .tp-bg img:not(.tp-old) { animation: tp-settle 1.4s var(--m-ease-out, ease-out) both; }
 #tv-peek.is-swap .tp-bg img:not(.tp-old) { animation: tp-fade 0.6s ease both; }
+/* Grande image posée sur la petite, révélée en fondu une fois chargée ; son animation ne touche pas l'opacité. */
+.tp-bg img.tp-hd { opacity: 0; transition: opacity 0.4s ease; }
+.tp-bg img.tp-hd.is-ready { opacity: 1; }
+#tv-peek.is-on .tp-bg img.tp-hd { animation-name: tp-settle-hd; }
+#tv-peek.is-swap .tp-bg img.tp-hd { animation: none; }
 @keyframes tp-settle { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes tp-settle-hd { from { transform: scale(1.06); } to { transform: none; } }
 @keyframes tp-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tp-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 #tv-peek.is-on .tp-info > * { animation: tp-rise 0.55s var(--m-ease-out, ease-out) both; }

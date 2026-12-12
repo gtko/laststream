@@ -38,7 +38,7 @@ function probe() {
   // sa position se compte dans le conteneur qui défile.
   const layerOf = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky') { const b = p.getBoundingClientRect(); return b.width >= innerWidth * 0.9 && b.height >= innerHeight * 0.9 ? p : null; } } return null; };
   const scrollerIn = (el, layer) => { for (let p = el.parentElement; p && p !== layer.parentElement; p = p.parentElement) { const oy = getComputedStyle(p).overflowY; if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p; } return null; };
-  const pinnedIn = (el, layer) => { for (let p = el; p && p !== (layer ?? document.body); p = p.parentElement) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky') return true; } return false; };
+  const pinnedIn = (el, layer) => { for (let p = el; p && p !== (layer ?? document.body); p = p.parentElement) { const cs = getComputedStyle(p); if (cs.position === 'fixed' || (cs.position === 'sticky' && (cs.top !== 'auto' || cs.bottom !== 'auto'))) return true; } return false; };
   const layer = layerOf(a);
   const pinned = pinnedIn(a, layer);
   const sc = layer && scrollerIn(a, layer);
@@ -56,7 +56,7 @@ function probe() {
   let rowId = null;
   let entryOk = true;
   if (row) {
-    rowId = [...document.querySelectorAll('*')].indexOf(row);
+    rowId = (window.__tvRows ??= new WeakMap()).get(row) ?? (window.__tvRows.set(row, (window.__tvRowN = (window.__tvRowN || 0) + 1)), window.__tvRowN); // identité stable même si la page ajoute des éléments plus haut
     const rr = row.getBoundingClientRect();
     const sel = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
     const items = [...row.querySelectorAll(sel)].filter((el) => { const b = el.getBoundingClientRect(); return b.width && b.height && !(skip && el.matches(skip)) && b.left >= rr.left - 2 && b.right <= rr.right + 2; });
@@ -86,7 +86,7 @@ function below(y) {
   // sa position se compte dans le conteneur qui défile.
   const layerOf = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky') { const b = p.getBoundingClientRect(); return b.width >= innerWidth * 0.9 && b.height >= innerHeight * 0.9 ? p : null; } } return null; };
   const scrollerIn = (el, layer) => { for (let p = el.parentElement; p && p !== layer.parentElement; p = p.parentElement) { const oy = getComputedStyle(p).overflowY; if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p; } return null; };
-  const pinnedIn = (el, layer) => { for (let p = el; p && p !== (layer ?? document.body); p = p.parentElement) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky') return true; } return false; };
+  const pinnedIn = (el, layer) => { for (let p = el; p && p !== (layer ?? document.body); p = p.parentElement) { const cs = getComputedStyle(p); if (cs.position === 'fixed' || (cs.position === 'sticky' && (cs.top !== 'auto' || cs.bottom !== 'auto'))) return true; } return false; };
   const a = document.activeElement;
   const layer = a && a !== document.body ? layerOf(a) : null;
   for (const el of (layer ?? document).querySelectorAll(sel)) {
