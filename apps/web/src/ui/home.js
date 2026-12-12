@@ -35,7 +35,7 @@ import { socialAvailable } from './socialButton';
 import { mountRail, railSlotHTML, stripSlotHTML } from './friendRailSlot';
 import { watchHeroSocial } from './heroSocial';
 import { pickCardHTML } from './pickCard';
-import { homeSocialMobileSlotHTML, homeSocialSlotHTML, mountHomeSocial } from './homeSocialSlot';
+import { homeSocialMobileSlotHTML, homeSocialNowSlotHTML, homeSocialSlotHTML, mountHomeSocial } from './homeSocialSlot';
 import { getState as socialState } from '../data/socialStore';
 import { state } from './state.js';
 import { observeTiles, posterCard, topCard } from './tiles';
@@ -262,7 +262,7 @@ export function viewA(d) {
   // Le rail (fixe à droite) est posé juste après l'en-tête : la tabulation l'atteint avant les rangées.
   return '<main id="main" class="page-a' + (socialEnabled() ? ' has-rail' : '') + '">' + headerA() + railSlotHTML() + stripSlotHTML() + homeSocialMobileSlotHTML() + heroCarousel(d.heroes) +
     '<div class="rows">' + arrangeHome({
-    cont: '<div id="cont-slot">' + continueSection() + '</div>',
+    cont: '<div id="cont-slot">' + continueSection() + '</div>' + homeSocialNowSlotHTML(),
     scenes: '<div id="scenes-slot"></div>',
     pick: '<div id="pick-slot">' + pickCardHTML() + '</div>',
     later: '<div id="later-slot"></div>',
