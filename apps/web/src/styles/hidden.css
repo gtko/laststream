@@ -86,6 +86,7 @@
 :root[data-device="tv"] .hid-bar { position: static; transform: none; margin: 22px var(--gutter) 0; max-width: none; width: fit-content; border-radius: 18px; padding: 10px 12px 10px 20px; box-shadow: none; }
 :root[data-device="tv"] .hid-bar-n { font-size: 16px; font-weight: 600; color: var(--soft); }
 :root[data-device="tv"] .hid-sorts { margin-inline-start: 0; }
+:root[data-device="tv"] .hid-search { flex: 0 1 300px; } /* largeur fixe : type et tri restent sur la même ligne */
 
 @media (prefers-reduced-motion: reduce) {
   .hid-media, .hid-x, .hid-check { transition: none; }
