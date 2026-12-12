@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.235 – 2026-12-12
+
+- Release : retirer les brouillons orphelins (bannière cassée) (#332) — @gtko
+- Fiche : notes de chaque site dans Infos, notes sur trop peu de votes écartées (#322) — @gtko
+
 ## v1.0.234 – 2026-12-12
 
 - Android : la version Google Play reçoit et propose de nouveau les mises à jour (#330) — @gtko
