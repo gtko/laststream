@@ -2,6 +2,7 @@
  * Autant de serveurs que voulu, dans l'ordre choisi : leurs fichiers passent en tête des sources de chaque fiche. Tout reste
  * sur cet appareil (adresses, jetons, index), rien n'est envoyé au compte ni à lastAddon. Les adresses ne sont pas affichées
  * en entier (seul l'hôte), les jetons jamais. */
+import { rowAttrs } from './sourcesTv';
 import '../styles/media-library.css';
 import { checkPlexPin, createPlexPin, listPlexServers, PlexError } from '../data/migration/plex';
 import { forgetFolder, pickFolder, tmdbRefOf } from '../mediaServers/folder';
@@ -87,7 +88,7 @@ function serverRow(sv) {
     ? '<input class="set-input ms-name" type="text" value="' + esc(sv.name) + '" maxlength="60" aria-label="' + esc(tr('Nouveau nom')) + '" data-ms-rename="' + id + '">'
     : '<strong class="src-name">' + esc(sv.name) + '</strong>';
   return '<div class="ms-item' + (sv.enabled ? '' : ' is-off') + '" data-nav data-ms-row="' + id + '" data-kind="' + esc(sv.kind) + '">' +
-    '<div class="ms-head">' +
+    '<div class="ms-head"' + rowAttrs(sv.name, sv.enabled) + '>' +
     icon(iconKind(sv)) +
     '<span class="src-meta">' + name +
     '<span class="src-sub">' + esc(kindName(sv)) + (where ? ' · ' + esc(where) : '') + '</span>' +

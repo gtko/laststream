@@ -45,6 +45,31 @@ const seedStorage = (entries) => {
   };
 };
 
+/**
+ * Réglages › Sources remplis : la démo ne peut pas lire de configuration (POST bloqué), on répond donc dans la page à
+ * /config/decode (5 extensions, dont 3 coupées) et aux manifests ; un serveur Jellyfin est posé dans le stockage.
+ */
+const fakeSources = ({ names, server }) => {
+  const real = globalThis.fetch;
+  const reply = (body) => Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } }));
+  const pinned = (input, init) => {
+    const u = String((input && input.url) || input);
+    if (/\/config\/decode$/.test(u)) return reply({ sources: names.map((n, i) => ({ type: 'upstream', name: n, url: 'https://addon' + i + '.test/manifest.json', enabled: i % 2 === 1 })) });
+    const m = /^https:\/\/addon(\d)\.test\/(.*)$/.exec(u);
+    if (m) return reply(m[2] === 'manifest.json' ? { id: 'a' + m[1], name: names[m[1]], version: '1.0.' + m[1], description: 'Extension de test', types: ['movie', 'series'], resources: ['stream'], behaviorHints: { configurable: true } } : { streams: [] });
+    return real.call(globalThis, input, init);
+  };
+  // Le garde-fou de la démo remplace fetch au démarrage : il garde ici celui-ci.
+  Object.defineProperty(globalThis, 'fetch', { configurable: true, get: () => pinned, set: () => {} });
+  const define = Object.defineProperty;
+  Object.defineProperty = function seed(o, k, d) {
+    const r = define.call(this, o, k, d);
+    if (o === globalThis && k === 'localStorage' && d && d.value) d.value.setItem('ls.mediaServers.v1', JSON.stringify([server]));
+    return r;
+  };
+};
+const SOURCES_SEED = { names: ['UwU-FR', 'Lumio', 'streamfusion', 'loostream', 'Torrentio AD'], server: { id: 'jf1', kind: 'jellyfin', name: 'Jellyfin du salon', url: 'http://192.168.1.20:8096', token: 't', userId: 'u', enabled: true } };
+
 export const tvScreens = {
   /** Réponses en plus : appelée avant le réseau factice ; vrai si la requête est traitée. */
   extra(route, url) {
@@ -100,5 +125,7 @@ export const tvScreens = {
     { id: 'profil-modifier', query: '?whoauto=0', hash: '#/', ready: '[data-pf-manage]', clicks: ['[data-pf-manage]', '.pf'], readyAfter: '#pfe-name' },
     // Réglages : la page s'ouvre sur le menu de gauche ; le 1er Droite y pose le focus, le 2e entre dans le panneau, que Bas parcourt jusqu'en bas.
     ...SETTINGS.map((c) => ({ id: 'reglages-' + c, hash: '#/settings/' + c, ready: '#detail', start: ['ArrowRight'] })),
+    // Sources remplies : une ligne = un arrêt (jamais la poignée, la roue, « … » ni l'interrupteur), jusqu'à « TV et chaînes ».
+    { id: 'reglages-sources-liste', hash: '#/settings/sources', ready: '#set-sources [data-src-row]', init: [fakeSources, SOURCES_SEED], start: ['ArrowRight'], through: ['#set-sources .src-card-media [data-src-row]', '#set-sources .src-card:last-child [data-src-row]', '[data-tv-fast]'] },
   ],
 };

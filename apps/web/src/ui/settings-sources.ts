@@ -17,6 +17,7 @@ import { t as tr } from '../i18n';
 import { httpFetch } from '../data/network';
 import { getServers, setServerOrder } from '../mediaServers/store';
 import type { Json } from '../data/lt';
+import { rowAttrs } from './sourcesTv';
 import { addonKey, isMediaKey, keyId, mergeOrder, moveKey, parseOrder, splitOrder } from '../sources/unifiedOrder';
 
 const TRACKER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>';
@@ -313,7 +314,7 @@ function editHTML(s: Src) {
 function cardHTML(s: Src, pos: number, key: string) {
   const status = (info.get(s.id) || {}).status || 'unk';
   return '<div class="src-card' + (s.enabled ? '' : ' is-off') + (s.open ? ' is-open' : '') + '" role="listitem" data-srcid="' + s.id + '" data-srckey="' + esc(key) + '" data-status="' + status + '">' +
-    '<div class="src-head">' + headHTML(s, pos) + '</div>' +
+    '<div class="src-head"' + rowAttrs(cardParts(s, pos).name, !!s.enabled) + '>' + headHTML(s, pos) + '</div>' +
     (s.type === 'torznab' ? '' : safetyRow(s.id)) +
     '<div class="src-edit"' + (s.open ? '' : ' hidden') + '>' + editHTML(s) + '</div></div>';
 }
@@ -344,7 +345,9 @@ function rowsHTML() {
 
 export function sourcesHTML() {
   return '<div id="set-sources" class="src-list" role="list" aria-label="' + tr('Sources, par ordre de priorité') + '">' + rowsHTML() + '</div>' +
-    '<p class="set-hint src-order-hint"' + (currentOrder().order.length > 1 ? '' : ' hidden') + '>' + tr('Pour chaque titre, on cherche dans cet ordre. Glisse une ligne ou passe par « … » pour la déplacer ; ce qui est placé sous une extension passe après les extensions.') + '</p>' +
+    '<p class="set-hint src-order-hint"' + (currentOrder().order.length > 1 ? '' : ' hidden') + '>' + (document.documentElement.dataset.device === 'tv'
+      ? tr('Pour chaque titre, on cherche dans cet ordre. OK sur une source : l’activer, la déplacer, la configurer ou la retirer.')
+      : tr('Pour chaque titre, on cherche dans cet ordre. Glisse une ligne ou passe par « … » pour la déplacer ; ce qui est placé sous une extension passe après les extensions.')) + '</p>' +
     '<p class="sr-only" id="src-live" aria-live="polite"></p>';
 }
 
