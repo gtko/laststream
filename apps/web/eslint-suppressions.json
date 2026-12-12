@@ -9,11 +9,6 @@
       "count": 8
     }
   },
-  "src/ui/ctxmenu.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
   "src/ui/downloadBtn.js": {
     "laststream/no-html-sink": {
       "count": 13
@@ -22,11 +17,6 @@
   "src/ui/downloads.js": {
     "laststream/no-html-sink": {
       "count": 7
-    }
-  },
-  "src/ui/home.js": {
-    "laststream/no-html-sink": {
-      "count": 8
     }
   },
   "src/ui/household.js": {

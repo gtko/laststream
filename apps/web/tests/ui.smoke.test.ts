@@ -223,7 +223,7 @@ describe('interface portée', () => {
   });
 
   it('IA : une seule liste de 50+ titres par jour, réutilisée ensuite', async () => {
-    const { loadAI } = await import('../src/ui/home.js');
+    const { loadAI } = await import('../src/ui/home');
     const { state } = await import('../src/ui/state.js');
     state.ai = { status: 'idle', items: [] };
     await loadAI();
@@ -452,7 +452,7 @@ describe('interface portée', () => {
     userStore.setProgress({ key: 'tv:101', type: 'tv', id: 101, title: 'Série 101', poster: '/p.jpg', backdrop: '/b101.jpg', season: 1, episode: 4, position: 600, duration: 2400 });
     userStore.setProgress({ key: 'movie:100', type: 'movie', id: 100, title: 'Film 100', poster: '/p.jpg', backdrop: '/b100.jpg', position: 1000, duration: 6000 });
     userStore.setProgress({ key: 'tv:103', type: 'tv', id: 103, title: 'Série 103', poster: '/p.jpg', backdrop: '/b103.jpg', season: 1, episode: 1, position: 2390, duration: 2400 });
-    const { renderContinue } = await import('../src/ui/home.js');
+    const { renderContinue } = await import('../src/ui/home');
     renderContinue();
     await settle(300);
     const cards = Array.from(document.querySelectorAll('#cont-slot .cont-card')) as HTMLElement[];

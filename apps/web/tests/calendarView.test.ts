@@ -131,7 +131,7 @@ describe('page Calendrier : rendu et interactions', () => {
     }));
     window.scrollTo = () => undefined;
     Element.prototype.scrollIntoView = () => undefined;
-    await import('../src/ui/ctxmenu.js');
+    await import('../src/ui/ctxmenu');
     cal = await import('../src/ui/calendarPage');
     cal.showCalendar();
     await settle();

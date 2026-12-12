@@ -1,6 +1,6 @@
 /* « OK maintenu » en mode TV, partout où l'application a un menu (variante A, choisie par gregoire le 2026-12-12) :
  * vignettes, épisodes, chaînes, acteurs, bandeau, émissions. Un appui court garde l'action habituelle (au relâcher),
- * un appui long (0,5 s) ouvre le menu de l'élément (ui/ctxmenu.js), ancré à côté de lui. Pendant l'appui, un contour se
+ * un appui long (0,5 s) ouvre le menu de l'élément (ui/ctxmenu.ts), ancré à côté de lui. Pendant l'appui, un contour se
  * remplit autour de l'élément (ui/holdRing.ts) : le geste se voit. La légende des touches (ui/keyLegend.ts) le rappelle.
  * Les petits boutons des cartes d'épisode sont masqués en TV : leurs actions sont dans ce menu.
  * « Ma liste » triée à la main garde son propre OK maintenu (déplacer une affiche, ui/listReorder.ts).
@@ -38,7 +38,7 @@ export function onHoldDown(e: KeyboardEvent, trusted = e.isTrusted): void {
   h.timer = window.setTimeout(() => {
     h.opened = true;
     hideHoldRing();
-    // Sans coordonnées : le menu se place à côté de l'élément (ctxmenu.js).
+    // Sans coordonnées : le menu se place à côté de l'élément (ctxmenu.ts).
     h.el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
   }, HOLD_MS);
   held = h;

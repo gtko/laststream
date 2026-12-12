@@ -3,7 +3,7 @@
 import { t as tr } from '../i18n';
 import { state } from './state.js';
 
-/** Cible du menu, telle que la donne ctxTarget (ui/ctxmenu.js) : seuls les champs utiles ici. */
+/** Cible du menu, telle que la donne ctxTarget (ui/ctxmenu.ts) : seuls les champs utiles ici. */
 interface TvTarget { kind: string; key?: string; season?: number; episode?: number; model?: { name?: string } }
 
 /** Nom affiché en tête du menu (vide : pas d'en-tête). */

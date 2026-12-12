@@ -13,7 +13,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
-  await import('../src/ui/ctxmenu.js'); // s'inscrit auprès de ctxProbe : les cibles du menu
+  await import('../src/ui/ctxmenu'); // s'inscrit auprès de ctxProbe : les cibles du menu
   hold = await import('../src/ui/tvHold');
   ring = await import('../src/ui/holdRing');
   ({ REMOTE_SKIP } = await import('../src/remote/spatial'));
@@ -34,7 +34,7 @@ function episode(): { main: HTMLButtonElement; click: ReturnType<typeof vi.fn>; 
   sandbox().appendChild(li);
   const main = li.querySelector('.ep-main') as HTMLButtonElement;
   const click = vi.fn();
-  const menu = vi.fn((e: Event) => e.stopPropagation()); // le vrai menu (ctxmenu.js) n'est pas le sujet ici
+  const menu = vi.fn((e: Event) => e.stopPropagation()); // le vrai menu (ctxmenu.ts) n'est pas le sujet ici
   main.addEventListener('click', click);
   main.addEventListener('contextmenu', menu);
   return { main, click, menu };
@@ -155,7 +155,7 @@ describe('OK maintenu partout : vignettes de titre', () => {
     expect(menu).not.toHaveBeenCalled();
   });
 
-  it('appui long : le menu de la vignette, sans coordonnées (placé à côté par ctxmenu.js)', () => {
+  it('appui long : le menu de la vignette, sans coordonnées (placé à côté par ctxmenu.ts)', () => {
     const { el, keys, menu } = tile();
     press(el);
     vi.advanceTimersByTime(499);

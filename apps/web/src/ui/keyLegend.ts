@@ -6,7 +6,7 @@
  * touche de navigation. Rien pendant la lecture ni dans une fenêtre (body.modal-open) : elles ont leurs propres touches.
  * Purement visuelle (aria-hidden) : les lecteurs d'écran annoncent déjà les rôles et les noms. */
 import { t as tr } from '../i18n';
-import { ctxTarget } from './ctxmenu.js';
+import { ctxTarget } from './ctxmenu';
 import { holdable } from './tvHold';
 import '../styles/keyLegend.css';
 

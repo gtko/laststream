@@ -1,5 +1,5 @@
 /* Contour qui se remplit pendant un appui maintenu (variante A, choisie par gregoire le 2026-12-12) : OK maintenu à la
- * télécommande (ui/tvHold.ts), appui long au doigt (ui/ctxmenu.js). Le menu s'ouvre quand le tour est complet ; lâcher
+ * télécommande (ui/tvHold.ts), appui long au doigt (ui/ctxmenu.ts). Le menu s'ouvre quand le tour est complet ; lâcher
  * avant garde l'action normale. Tracé en SVG (trait pointillé animé), sans @property ni masque : les vieilles TV LG
  * (Chromium 68) l'affichent aussi. Styles en ligne : le module est dans le démarrage, sans feuille à charger. */
 
