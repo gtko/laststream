@@ -16,7 +16,7 @@ import { ICON } from './icons';
 import { libButton, paintToggle, renderLibraryPage, setLibMode, toggleLaterToast, toggleLibToast } from './library';
 import { closeModal, focusables, openModal, openTrailer, openVideo } from './modal';
 import { renderFilmography } from './person';
-import { openPlayer, playerKey } from './player.js';
+import { openPlayer, playerKey } from './player';
 import { cancelDwell, paintSound, setPreviewSound, stopPreview } from './preview';
 import { go, goBack, openItem, route } from './router';
 import { motionHooks } from './motionHooks';
