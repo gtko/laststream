@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.236 – 2026-12-12
+
+- Aperçu des vignettes : survol sur ordinateur, apparition douce, son, fermeture en changeant de rangée (#331) — @gtko
+
 ## v1.0.235 – 2026-12-12
 
 - Release : retirer les brouillons orphelins (bannière cassée) (#332) — @gtko
