@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.248 – 2026-12-12
+
+- Migration ui/ lot 68 : écran des téléchargements en TypeScript (#353) — @gtko
+- Télécommande : OK maintenu visible partout + légende des touches (#345) — @gtko
+
 ## v1.0.247 – 2026-12-12
 
 - Titres masqués : page refaite pour bureau et TV (#341) — @gtko
