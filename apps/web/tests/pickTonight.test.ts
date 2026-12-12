@@ -61,8 +61,10 @@ describe('carte du titre proposé', () => {
     const host = document.getElementById('host')!;
     host.innerHTML = cardHTML(title(3, { name: '<b>Film</b>' }), { minutes: 0, genres: [] }, at(20), 2);
     expect(host.querySelector('.pk-tn-eyebrow')!.textContent).toBe('Proposition n° 2');
-    expect(host.querySelector('.pk-tn-title a')!.textContent).toBe('<b>Film</b>');
-    expect(host.querySelector('.pk-tn-title a')!.getAttribute('href')).toBe('#/movie/3');
+    expect(host.querySelector('.pk-tn-title')!.textContent).toBe('<b>Film</b>');
+    // Titre en texte simple : pas de lien qui prendrait le focus à la télécommande.
+    expect(host.querySelector('.pk-tn-title a')).toBeNull();
+    expect(host.querySelector('.pk-tn-media')!.getAttribute('href')).toBe('#/movie/3');
     expect(host.querySelector('img')!.getAttribute('src')).toContain('/b3.jpg');
     expect(host.querySelector('[data-tn-play]')!.textContent).toBe('Lire maintenant');
     expect(host.querySelector('[data-tn-next]')!.textContent).toBe('Un autre');

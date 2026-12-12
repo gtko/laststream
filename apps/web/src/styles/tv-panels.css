@@ -116,3 +116,15 @@
 }
 @keyframes pn-up { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .player-panel { animation: none; } .player.has-panel video { transition: none; } }
+
+/* Bande-annonce à la télécommande (ui/trailerRemote.ts) : barre Lecture / progression sous la vidéo ; l'iframe YouTube
+ * ne prend ni la sélection ni les clics (elle garderait toutes les touches). */
+html[data-device="tv"] .modal .video iframe { pointer-events: none; }
+.tr-bar { display: flex; align-items: center; gap: 18px; padding: 14px 20px 16px; }
+.tr-play { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; border: 0; background: rgba(var(--on-media-rgb), 0.12); color: var(--text); }
+.tr-play svg { width: 22px; height: 22px; }
+.tr-seek { position: relative; flex: 1; height: 6px; border-radius: 3px; background: rgba(var(--on-media-rgb), 0.24); outline: none; transition: height 0.12s; }
+.tr-played { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: var(--accent); }
+.tr-time { flex: none; font-variant-numeric: tabular-nums; color: var(--muted); }
+.tr-play:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; transform: scale(1.08); }
+.tr-seek:focus-visible { height: 10px; box-shadow: 0 0 0 3px var(--accent); }

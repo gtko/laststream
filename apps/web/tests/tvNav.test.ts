@@ -73,7 +73,7 @@ describe('centrage', () => {
     soon.innerHTML = '<button class="soon-card">Épisode</button><button class="soon-bell">Suivi</button>';
     expect(soon.lastElementChild!.matches(REMOTE_SKIP)).toBe(true);
     expect(soon.firstElementChild!.matches(REMOTE_SKIP)).toBe(false);
-    for (const cls of ['t-more', 't-remove', 'hero-arrow', 'hero-dot', 'row-arrow', 'hb-more', 'up-bell']) {
+    for (const cls of ['t-more', 't-remove', 'hero-arrow', 'hero-dot', 'row-arrow', 'hb-more', 'up-bell', 'sc-seg']) {
       const b = document.createElement('button');
       b.className = cls;
       expect(b.matches(REMOTE_SKIP)).toBe(true);

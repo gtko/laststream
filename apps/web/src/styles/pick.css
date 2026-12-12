@@ -182,7 +182,6 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
 .pk-tn-body { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 24px 28px; min-width: 0; }
 .pk-tn-eyebrow { margin: 0; color: var(--accent); font-weight: 800; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
 .pk-tn-title { margin: 0; font-family: var(--ff-title); font-size: clamp(22px, 2.2vw, 30px); line-height: 1.12; }
-.pk-tn-title a { color: inherit; }
 .pk-tn-meta { margin: 0; color: var(--muted); font-size: 14px; }
 .pk-tn-ov { margin: 0; color: var(--text); font-size: 15px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .pk-tn-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }

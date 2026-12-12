@@ -271,7 +271,36 @@ const SERVICE_SLUGS: Record<string, string> = {
   netflix: 'netflix', 'prime video': 'prime-video', 'disney+': 'disney-plus', 'hbo max': 'max', 'apple tv+': 'apple-tv-plus',
   'paramount+': 'paramount-plus', crunchyroll: 'crunchyroll', mubi: 'mubi', 'pluto tv': 'pluto-tv',
 };
-export const serviceSlug = (folder: Folder): string | null => SERVICE_SLUGS[folder.title.toLowerCase()] ?? null;
+const serviceSlug = (folder: Folder): string | null => SERVICE_SLUGS[folder.title.toLowerCase()] ?? null;
+
+/** Dossier du catalogue d'une ancienne page service (#/service/{slug}), qui y redirige. */
+export function serviceFolderBySlug(cat: Catalog, slug: string): Folder | null {
+  return serviceFolders(cat).find((f) => serviceSlug(f) === slug) ?? null;
+}
+
+/** Genres proposés sur la page d'un service : [clé, libellé, genre TMDB des films, genre TMDB des séries]. */
+export const SERVICE_GENRES: ReadonlyArray<readonly [string, string, string | null, string | null]> = [
+  ['action', tr('Action'), '28', '10759'], ['comedie', tr('Comédie'), '35', '35'], ['drame', tr('Drame'), '18', '18'],
+  ['sf', tr('Science-fiction'), '878', '10765'], ['thriller', tr('Thriller'), '53', '80|9648'], ['animation', tr('Animation'), '16', '16'],
+  ['documentaire', tr('Documentaire'), '99', '99'], ['famille', tr('Famille'), '10751', '10751'], ['horreur', tr('Horreur'), '27', null],
+  ['romance', tr('Romance'), '10749', null],
+];
+
+/**
+ * Le dossier d'un service réduit à un genre : une source par type (popularité), mêmes fournisseurs et même pays d'origine.
+ * Le dossier garde son identifiant (même pays de catalogue). null si le dossier n'a pas de source de service.
+ */
+export function serviceGenreFolder(folder: Folder, genre: string): Folder | null {
+  const g = SERVICE_GENRES.find((x) => x[0] === genre);
+  const base = folder.sources.find((s) => s.kind === 'DISCOVER' && !!s.filters?.withWatchProviders);
+  if (!g || !base?.filters) return null;
+  const { watchRegion, withWatchProviders } = base.filters;
+  const has = (m: Source['media']) => folder.sources.some((s) => s.media === m && !!s.filters?.withWatchProviders);
+  const sources: Source[] = [];
+  if (g[2] && has('movie')) sources.push({ kind: 'DISCOVER', media: 'movie', name: g[1], sort: 'popularity.desc', filters: { watchRegion, withWatchProviders, withGenres: g[2], voteCountGte: 10 } });
+  if (g[3] && has('tv')) sources.push({ kind: 'DISCOVER', media: 'tv', name: g[1], sort: 'popularity.desc', filters: { watchRegion, withWatchProviders, withGenres: g[3], voteCountGte: 10 } });
+  return sources.length ? { ...folder, sources } : null;
+}
 
 export function serviceFolders(cat: Catalog): Folder[] {
   return cat.categories.find((c) => c.id === SERVICES_CATEGORY)?.folders ?? [];
