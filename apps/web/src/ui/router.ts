@@ -4,7 +4,7 @@ import { listIdFrom, shareCodeFrom } from './shareModel';
 import { joinRouteOf } from '../party/join';
 import { canAdmin, hasCommunity, isForumVisitor, isKidProfile, kidSection } from '../data/auth';
 import { channelsOn } from '../data/flags';
-import { browseAllowed, showBrowse } from './registry.js';
+import { browseAllowed, showBrowse } from './registry';
 import { app, detailEl, toastError } from './dom';
 import { showFiche, teardownFiche } from './fiche';
 import { ensembleTabOf } from './ensembleTabs';
@@ -65,7 +65,7 @@ const lazy = {
   forum: lazyView('forum', () => import('./forum.js')),
   pick: lazyView('pick', () => import('./pick')),
   scenes: lazyView('scenes', () => import('./scenes')),
-  channels: lazyView('channels', () => import('./channels/page.js')),
+  channels: lazyView('channels', () => import('./channels/page')),
   words: lazyView('words', () => import('./words')),
   tvHub: lazyView('tvHub', () => import('./tvHub')),
   device: lazyView('device', () => import('./deviceApprove')),
@@ -196,7 +196,7 @@ export function parseRoute() {
   // Forum : service en ligne seulement (serveur auto-hébergé : désactivé).
   // Visiteur du forum (sans compte ou sans abonnement) : lecture seule, avant la connexion.
   if (r && r.kind === 'forum' && !hasCommunity() && !isForumVisitor()) return null;
-  if (r && r.kind === 'browse' && !(r.id === 'ai' ? !isKidProfile() : browseAllowed(r.id))) return null;
+  if (r && r.kind === 'browse' && !(r.id === 'ai' ? !isKidProfile() : browseAllowed(r.id as string))) return null;
   // Pages d'addon (catalogue, fiche) : refusées sur le profil enfant, comme le navigateur.
   if (r && (r.kind === 'addonCatalog' || r.kind === 'addonFiche') && isKidProfile()) return null;
   return r;
@@ -273,7 +273,7 @@ function parseRouteRaw() {
   if (h === '#/search') return { kind: 'search' };
   if (h === '#/calendar') return { kind: 'calendar' };
   // Chaînes YouTube et Twitch : #/chaines(/yt|/tw|/tv), #/video/yt/<id>, #/live/tw/<login>, espace Streaming
-  // #/streaming(/live|/videos|/plus-tard) (détail dans channels/page.js).
+  // #/streaming(/live|/videos|/plus-tard) (détail dans channels/page.ts).
   if (/^#\/(chaines(\/(yt|tw|tv))?|video\/yt\/[\w-]{11}|live\/tw\/[a-z0-9_]{3,25}|streaming(\/(live|videos|plus-tard))?)$/.test(h)) return { kind: 'ch', h };
   // Espace TV : #/tele (en direct), #/tele/soir (soirée), #/tele/chaines (guide ouvert sur les favoris, sans onglet à part).
   if (h === '#/tele/chaines') return { kind: 'tvlive', fav: true };

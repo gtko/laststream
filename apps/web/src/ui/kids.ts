@@ -7,7 +7,7 @@ import type { RowDef } from '../data/rows';
 import { userStore } from '../data/userStore';
 import { getDetail } from './catalog';
 import { HERO_MAX, heroCarousel } from './hero';
-import { resolveHomeRow } from './registry.js';
+import { resolveHomeRow } from './registry';
 import { continueSection } from './home.js';
 import { brand } from './fragments';
 import { topActionsHTML } from './topnav';

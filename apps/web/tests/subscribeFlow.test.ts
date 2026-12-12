@@ -1,4 +1,4 @@
-// Abonnement de soutien (src/ui/subscribe-ui.js) : le chemin du paiement. Montant envoyé à Stripe selon le tarif choisi
+// Abonnement de soutien (src/ui/subscribe-ui.ts) : le chemin du paiement. Montant envoyé à Stripe selon le tarif choisi
 // (« Soutenir » ou prix libre « J'adore »), garde-fous de saisie, titulaire seul, essai, retour de Stripe, et résiliation
 // en deux temps dans les réglages. La version Google Play est couverte par subscribeStore.test.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,7 +40,7 @@ async function load(profiles: unknown[] = [MAIN], active: unknown = MAIN) {
   auth.auth.profiles = profiles as typeof auth.auth.profiles;
   auth.auth.profile = active as typeof auth.auth.profile;
   auth.auth.locked = false;
-  return import('../src/ui/subscribe-ui.js');
+  return import('../src/ui/subscribe-ui');
 }
 
 async function mountPanel(b: Billing, search = '') {
