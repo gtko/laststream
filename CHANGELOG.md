@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.252 – 2026-12-12
+
+- Répare main : focus collé sur Titres masqués et la fiche série (TV) (#364) — @gtko
+
 ## v1.0.251 – 2026-12-12
 
 - Lecture : lien préparé avant le clic + écran d'attente à lire (#365) — @gtko
