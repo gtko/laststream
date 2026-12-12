@@ -294,6 +294,19 @@ describe('ordinateur (survol)', () => {
     expect(hk.open(a)).toBe(true);
     expect(pk.el?.classList.contains('is-mouse')).toBe(true);
   });
+
+  it('mode TV : l’aperçu ouvert à la télécommande ne se ferme pas par la carte de survol (défilement, clic)', () => {
+    startDeskPeek();
+    const hk = h.hook;
+    const { a } = page(600, 650);
+    focus(a);
+    vi.advanceTimersByTime(PEEK_OPEN_MS);
+    expect(pk.el).not.toBeNull();
+    expect(hk.isOpen()).toBe(false);
+    expect(hk.owns(pk.el?.querySelector('.tp-title') ?? null)).toBe(false);
+    hk.close(); // hover.ts au défilement provoqué par l'aperçu lui-même
+    expect(pk.el).not.toBeNull();
+  });
 });
 
 describe('son de la bande-annonce', () => {
