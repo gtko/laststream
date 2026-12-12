@@ -22,6 +22,20 @@ import { fieldRow } from './settings-ui';
 import { detailEl, toast } from './dom';
 import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
+import type { Json } from '../data/lt';
+import type { AddonLogEntry } from '../data/migration/addons';
+import type { PlexPin, PlexServer } from '../data/migration/plex';
+import type { MigrationJob } from '../data/migration/runner';
+import type { MigrationBundle, MigrationItem } from '../data/migration/types';
+
+/** Autorisation Plex en cours (pin, page à rouvrir) puis jeton et serveurs du compte. */
+type PlexState = { pin?: PlexPin; authUrl?: string; waiting?: boolean; token?: string; servers?: PlexServer[] };
+/** État de la carte d'import. */
+type UiState = {
+  phase: string; source: string; error: string; step: string; bundle: MigrationBundle | null; cats: Set<string>; addonsOn: boolean;
+  addonsPicked: Set<string>; readAddons: boolean; job: MigrationJob | null; addonLog: AddonLogEntry[] | null; plex: PlexState | null;
+  abort: AbortController | null; busy: boolean;
+};
 
 const OPEN_KEY = 'laststream.migrationOpen';
 /** Page publique du programme bêta des migrants (site laststream.app). */
@@ -39,15 +53,15 @@ const SOURCES = [
 
 /** Catégories de l'aperçu, cochées par défaut. */
 const CATS = [
-  { id: 'library', label: tr('Bibliothèque'), test: (i) => i.action === 'library' },
-  { id: 'watchlist', label: tr('Liste « À voir »'), test: (i) => i.action === 'list' && i.list === 'watchlist' },
-  { id: 'favorites', label: tr('Favoris'), test: (i) => i.action === 'list' && i.list === 'favorites' },
-  { id: 'watched', label: tr('Vus'), test: (i) => i.action === 'watched' },
-  { id: 'progress', label: tr('Progression de lecture'), test: (i) => i.action === 'progress' },
+  { id: 'library', label: tr('Bibliothèque'), test: (i: MigrationItem) => i.action === 'library' },
+  { id: 'watchlist', label: tr('Liste « À voir »'), test: (i: MigrationItem) => i.action === 'list' && i.list === 'watchlist' },
+  { id: 'favorites', label: tr('Favoris'), test: (i: MigrationItem) => i.action === 'list' && i.list === 'favorites' },
+  { id: 'watched', label: tr('Vus'), test: (i: MigrationItem) => i.action === 'watched' },
+  { id: 'progress', label: tr('Progression de lecture'), test: (i: MigrationItem) => i.action === 'progress' },
 ];
 
 /** État de la carte : survit aux re-rendus de la page Réglages et aux navigations. */
-const ui = {
+const ui: UiState = {
   phase: 'choose',
   source: '',
   error: '',
@@ -66,7 +80,7 @@ const ui = {
 
 const profileId = () => { try { return userStore.currentProfile().id || 'local'; } catch { return 'local'; } };
 const isOpen = () => { try { return localStorage.getItem(OPEN_KEY) === '1'; } catch { return false; } };
-const card = () => detailEl.querySelector('#mg-card');
+const card = () => detailEl.querySelector<HTMLElement>('#mg-card');
 
 function restoreJob() {
   if (ui.job || ui.busy) return;
@@ -88,7 +102,7 @@ function summary() {
 const CHEV = '<svg class="si-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const LOCK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
-const note = (title, lines) => '<div class="si-priv"><span class="si-lock">' + LOCK + '</span><div><p class="si-priv-t">' + esc(title) + '</p><ul>' + lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul></div></div>';
+const note = (title: string, lines: string[]) => '<div class="si-priv"><span class="si-lock">' + LOCK + '</span><div><p class="si-priv-t">' + esc(title) + '</p><ul>' + lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul></div></div>';
 const alertHTML = () => '<div class="si-alert" id="mg-alert" role="alert"' + (ui.error ? '' : ' hidden') + '>' + esc(ui.error) + '</div>';
 const back = (label = tr('Retour')) => '<button type="button" class="btn btn-ghost" data-mg-back>' + esc(label) + '</button>';
 
@@ -126,14 +140,14 @@ function stremioFormHTML() {
 }
 
 function fileHTML() {
-  const what = { 'stremio-file': [tr('fichier d’export Stremio'), '.json,application/json'], nuvio: [tr('fichier de sauvegarde Nuvio'), '.json,application/json'], simkl: [tr('fichier d’export Simkl'), '.json,.csv,application/json,text/csv'] }[ui.source];
+  const what = { 'stremio-file': [tr('fichier d’export Stremio'), '.json,application/json'], nuvio: [tr('fichier de sauvegarde Nuvio'), '.json,application/json'], simkl: [tr('fichier d’export Simkl'), '.json,.csv,application/json,text/csv'] }[ui.source]!;
   return note(tr('Le fichier reste sur cet appareil'), [tr('Il est lu ici, sans aucun envoi réseau.'), tr('Seuls les titres que tu choisis ensuite sont ajoutés à ton profil.')]) + alertHTML() +
     '<form id="mg-file" class="set-form" novalidate>' + fieldRow(tr('Ton {v}', { v: what[0] }), '', (id) => '<input class="set-input" id="' + id + '" type="file" name="file" accept="' + what[1] + '" required>', { stack: true }) +
     '<div class="si-actions"><button type="submit" class="btn btn-primary">' + tr('Lire le fichier') + '</button>' + back() + '</div></form>';
 }
 
 function plexHTML() {
-  const p = ui.plex || {};
+  const p: PlexState = ui.plex || {};
   if (p.servers) {
     return note(tr('Autorisation Plex donnée'), [tr('Le jeton reste en mémoire le temps de l’import.'), tr('Seul l’historique de visionnage est lu.')]) + alertHTML() +
       '<form id="mg-plex" class="set-form" novalidate><fieldset class="mg-fs"><legend class="set-row-l">' + tr('Serveur à lire') + '</legend>' +
@@ -141,7 +155,7 @@ function plexHTML() {
       '</fieldset><div class="si-actions"><button type="submit" class="btn btn-primary">' + tr('Lire l’historique') + '</button>' + back() + '</div></form>';
   }
   return note(tr('Autorisation sur Plex'), [tr('La page Plex s’ouvre : connecte-toi et autorise Laststream.'), tr('Laststream lit les titres vus et leurs dates, rien d’autre.'), tr('Ton mot de passe Plex n’est jamais saisi ici.')]) + alertHTML() +
-    (p.waiting ? '<p class="set-hint" role="status">' + tr('En attente de ton autorisation sur la page Plex…') + ' <a href="' + esc(p.authUrl) + '" target="_blank" rel="noopener">' + tr('Rouvrir la page') + '</a></p>' : '') +
+    (p.waiting ? '<p class="set-hint" role="status">' + tr('En attente de ton autorisation sur la page Plex…') + ' <a href="' + esc(p.authUrl as string) + '" target="_blank" rel="noopener">' + tr('Rouvrir la page') + '</a></p>' : '') +
     '<div class="si-actions"><button type="button" class="btn btn-primary" data-mg-plex-auth' + (p.waiting ? ' disabled' : '') + '>' + tr('Autoriser sur Plex') + '</button>' + back() + '</div>';
 }
 
@@ -150,7 +164,7 @@ function readingHTML() {
 }
 
 function previewHTML() {
-  const b = ui.bundle;
+  const b = ui.bundle!;
   const usable = b.items.filter((i) => !i.skipReason);
   const pre = b.items.length - usable.length;
   const rows = CATS.map((c) => {
@@ -171,7 +185,7 @@ function previewHTML() {
 
 /** Étape séparée des addons : désactivée par défaut, aucun addon coché d'avance, rien de recommandé. */
 function addonsStepHTML() {
-  const list = ui.bundle.addons;
+  const list = ui.bundle!.addons;
   if (!list.length || !addonImportAvailable()) return '';
   const items = ui.addonsOn ? '<ul class="mg-addons">' + list.map((a) => '<li><label class="mg-chk"><input type="checkbox" data-mg-addon="' + esc(a.manifestUrl) + '"' +
     (ui.addonsPicked.has(a.manifestUrl) ? ' checked' : '') + (a.official ? ' disabled' : '') + '> ' + esc(a.name) + (a.official ? ' <span class="mg-off">' + tr('(officiel, déjà couvert)') + '</span>' : '') + '</label></li>').join('') + '</ul>' +
@@ -181,7 +195,7 @@ function addonsStepHTML() {
 }
 
 function runningHTML() {
-  const j = ui.job;
+  const j = ui.job!;
   const rep = reportOf(j);
   const pct = j.items.length ? Math.round((rep.done / j.items.length) * 100) : 100;
   const paused = j.status === 'paused';
@@ -194,8 +208,8 @@ function runningHTML() {
 }
 
 function reportScreenHTML() {
-  const rep = reportOf(ui.job);
-  return '<p class="mg-lead" id="mg-done" tabindex="-1">' + tr('Import {v} terminé.', { v: esc(SOURCE_LABEL[ui.job.source]) }) + '</p>' + reportHTML(rep) + addonLogHTML(ui.addonLog) +
+  const rep = reportOf(ui.job!);
+  return '<p class="mg-lead" id="mg-done" tabindex="-1">' + tr('Import {v} terminé.', { v: esc(SOURCE_LABEL[ui.job!.source]) }) + '</p>' + reportHTML(rep) + addonLogHTML(ui.addonLog) +
     '<div class="si-actions"><a class="btn btn-primary" href="#/library" data-go data-libnav>' + tr('Voir ma bibliothèque') + '</a>' +
     '<button type="button" class="btn btn-ghost" data-mg-copy>' + tr('Copier le rapport') + '</button><button type="button" class="btn btn-ghost" data-mg-dl>' + tr('Télécharger') + '</button>' +
     '<button type="button" class="btn btn-ghost" data-mg-new>' + tr('Nouvel import') + '</button></div>';
@@ -225,38 +239,38 @@ export function migrationCard() {
     '<div class="si-body" id="mg-body"' + (open ? '' : ' inert') + '><div class="si-body-in" id="mg-in" data-phase="' + ui.phase + '">' + bodyHTML() + '</div></div></div>';
 }
 
-function paint(focusSel) {
+function paint(focusSel?: string) {
   const c = card();
   if (!c) return;
-  const inner = c.querySelector('#mg-in');
+  const inner = c.querySelector('#mg-in') as HTMLElement;
   inner.dataset.phase = ui.phase;
   // eslint-disable-next-line laststream/no-html-sink -- titres, noms d'addons et raisons échappés par esc dans chaque gabarit
   inner.innerHTML = bodyHTML();
-  c.querySelector('#mg-sum').textContent = summary();
-  const f = focusSel && inner.querySelector(focusSel);
+  c.querySelector('#mg-sum')!.textContent = summary();
+  const f = focusSel && inner.querySelector<HTMLElement>(focusSel);
   if (f) f.focus();
 }
 
-function go(phase, focusSel) {
+function go(phase: string, focusSel?: string) {
   ui.phase = phase;
   ui.error = '';
   paint(focusSel);
 }
 
-function fail(text) {
+function fail(text: string) {
   ui.error = text;
   paint();
 }
 
-function setOpen(open) {
+function setOpen(open: boolean) {
   const c = card();
   if (!c) return;
   c.dataset.expanded = String(open);
-  c.querySelector('[data-mg-toggle]').setAttribute('aria-expanded', String(open));
-  const body = c.querySelector('#mg-body');
+  c.querySelector('[data-mg-toggle]')!.setAttribute('aria-expanded', String(open));
+  const body = c.querySelector('#mg-body')!;
   if (open) body.removeAttribute('inert');
   else {
-    if (body.contains(document.activeElement)) c.querySelector('[data-mg-toggle]').focus();
+    if (body.contains(document.activeElement)) c.querySelector<HTMLElement>('[data-mg-toggle]')!.focus();
     body.setAttribute('inert', '');
   }
   try { localStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch { /* stockage indisponible */ }
@@ -264,7 +278,7 @@ function setOpen(open) {
 
 // ---------- Lecture des sources ----------
 
-function showPreview(bundle) {
+function showPreview(bundle: MigrationBundle) {
   ui.bundle = bundle;
   ui.cats = new Set(CATS.map((c) => c.id));
   ui.addonsOn = false;
@@ -274,7 +288,7 @@ function showPreview(bundle) {
 
 const selectedItems = () => (ui.bundle ? ui.bundle.items.filter((i) => i.skipReason || CATS.some((c) => ui.cats.has(c.id) && c.test(i))) : []);
 
-async function readStremio(form) {
+async function readStremio(form: Json) {
   const email = form.elements.email.value.trim();
   const password = form.elements.password.value;
   if (!email || !password) { fail(tr('Renseigne l’e-mail et le mot de passe de ton compte Stremio.')); return; }
@@ -290,11 +304,11 @@ async function readStremio(form) {
     showPreview(bundle);
   } catch (err) {
     ui.phase = 'stremio';
-    fail(err instanceof StremioError ? err.message : tr('Lecture impossible : {v}.', { v: (err && err.message ? err.message : tr('erreur inconnue')) }));
+    fail(err instanceof StremioError ? err.message : tr('Lecture impossible : {v}.', { v: (err && (err as Error).message ? (err as Error).message : tr('erreur inconnue')) }));
   }
 }
 
-async function readFile(form) {
+async function readFile(form: Json) {
   const file = form.elements.file.files && form.elements.file.files[0];
   if (!file) { fail(tr('Choisis un fichier.')); return; }
   if (file.size > 50 * 1024 * 1024) { fail(tr('Fichier trop volumineux (plus de 50 Mo).')); return; }
@@ -312,7 +326,7 @@ async function readFile(form) {
     showPreview(bundle);
   } catch (err) {
     ui.phase = 'file';
-    fail(err && err.message ? err.message : tr('Fichier illisible.'));
+    fail(err && (err as Error).message ? (err as Error).message : tr('Fichier illisible.'));
   }
 }
 
@@ -323,7 +337,7 @@ async function plexAuthorize() {
     window.open(pin.authUrl, '_blank', 'noopener');
     paint();
     const until = Date.now() + PLEX_WAIT_MS;
-    let token = null;
+    let token: string | null = null;
     while (!token && Date.now() < until && ui.phase === 'plex' && ui.plex && ui.plex.pin === pin) {
       await new Promise((r) => setTimeout(r, PLEX_POLL_MS));
       token = await checkPlexPin(pin.id).catch((e) => { if (e instanceof PlexError && e.kind === 'expired') throw e; return null; });
@@ -340,14 +354,14 @@ async function plexAuthorize() {
   }
 }
 
-async function readPlex(form) {
+async function readPlex(form: Json) {
   const p = ui.plex;
-  const server = p && p.servers[Number(form.elements.server.value) || 0];
+  const server = p && p.servers![Number(form.elements.server.value) || 0];
   if (!server) return;
   ui.step = tr('Lecture de l’historique de « {name} »…', { name: server.name });
   go('reading');
   try {
-    const bundle = await readPlexHistory(server, p.token, { onProgress: (d, t) => { ui.step = tr('Identification des titres : {d} sur {t}', { d, t }); paint(); } });
+    const bundle = await readPlexHistory(server, p!.token as string, { onProgress: (d, t) => { ui.step = tr('Identification des titres : {d} sur {t}', { d, t }); paint(); } });
     ui.plex = null; // jeton oublié dès la lecture terminée
     showPreview(bundle);
   } catch (err) {
@@ -358,9 +372,9 @@ async function readPlex(form) {
 
 // ---------- Import ----------
 
-let resumeOnline = null;
+let resumeOnline: (() => void) | null = null;
 
-async function execute(job) {
+async function execute(job: MigrationJob) {
   if (ui.busy) return;
   ui.busy = true;
   ui.job = job;
@@ -376,7 +390,7 @@ async function execute(job) {
     });
   } catch (err) {
     job.status = 'paused';
-    job.pausedReason = tr('Import interrompu ({v}) : il reprendra là où il s’est arrêté.', { v: (err && err.message ? err.message : tr('erreur inconnue')) });
+    job.pausedReason = tr('Import interrompu ({v}) : il reprendra là où il s’est arrêté.', { v: (err && (err as Error).message ? (err as Error).message : tr('erreur inconnue')) });
   } finally {
     ui.busy = false;
     ui.abort = null;
@@ -404,10 +418,10 @@ async function execute(job) {
 function startImport() {
   const items = selectedItems();
   if (!items.some((i) => !i.skipReason) && !(ui.addonsOn && ui.addonsPicked.size)) return;
-  void execute(createJob({ source: ui.bundle.source, items }, profileId()));
+  void execute(createJob({ source: ui.bundle!.source, items }, profileId()));
 }
 
-function download(text) {
+function download(text: string) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   a.download = 'laststream-import-' + new Date().toISOString().slice(0, 10) + '.txt';
@@ -423,10 +437,10 @@ detailEl.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   const c = card();
   if (!t || !c || !c.contains(t)) return;
-  const src = t.closest('[data-mg-src]');
+  const src = t.closest<HTMLElement>('[data-mg-src]');
   if (t.closest('[data-mg-toggle]')) setOpen(c.dataset.expanded !== 'true');
   else if (src) {
-    ui.source = src.dataset.mgSrc;
+    ui.source = src.dataset.mgSrc as string;
     ui.plex = null;
     go(ui.source === 'stremio' ? 'warn' : ui.source === 'plex' ? 'plex' : 'file', ui.source === 'stremio' ? '[data-mg-ack]' : 'input, [data-mg-plex-auth]');
   } else if (t.closest('[data-mg-ack]')) go('stremio', 'input[name=email]');
@@ -438,11 +452,11 @@ detailEl.addEventListener('click', (e) => {
     go('choose');
   } else if (t.closest('[data-mg-last]')) { ui.addonLog = null; go('report', '#mg-done'); } else if (t.closest('[data-mg-new]')) go('choose', '[data-mg-src]');
   else if (t.closest('[data-mg-copy]')) {
-    const text = reportText(reportOf(ui.job), ui.job.finishedAt);
+    const text = reportText(reportOf(ui.job!), ui.job!.finishedAt);
     navigator.clipboard?.writeText(text).then(() => toast(tr('Rapport copié')), () => download(text));
-  } else if (t.closest('[data-mg-dl]')) download(reportText(reportOf(ui.job), ui.job.finishedAt));
+  } else if (t.closest('[data-mg-dl]')) download(reportText(reportOf(ui.job!), ui.job!.finishedAt));
   else if (t.closest('[data-mg-addon-remove]')) {
-    setAddonCatalog(t.closest('[data-mg-addon-remove]').dataset.mgAddonRemove, null);
+    setAddonCatalog(t.closest<HTMLElement>('[data-mg-addon-remove]')!.dataset.mgAddonRemove as string, null);
     paint();
   }
 });
@@ -453,7 +467,7 @@ detailEl.addEventListener('change', (e) => {
   if (!t || !c || !c.contains(t)) return;
   if (t.dataset.mgCat) { if (t.checked) ui.cats.add(t.dataset.mgCat); else ui.cats.delete(t.dataset.mgCat); paint('[data-mg-cat="' + t.dataset.mgCat + '"]'); } else if (t.hasAttribute('data-mg-addons-on')) { ui.addonsOn = t.checked; paint('[data-mg-addons-on]'); } else if (t.dataset.mgAddon) {
     if (t.checked) ui.addonsPicked.add(t.dataset.mgAddon); else ui.addonsPicked.delete(t.dataset.mgAddon);
-    const run = c.querySelector('[data-mg-run]');
+    const run = c.querySelector<HTMLButtonElement>('[data-mg-run]');
     if (run) run.disabled = !(selectedItems().some((i) => !i.skipReason) || ui.addonsPicked.size);
   } else if (t.dataset.mgAddonHome) {
     const key = t.dataset.mgAddonHome;
@@ -463,8 +477,8 @@ detailEl.addEventListener('change', (e) => {
 });
 
 detailEl.addEventListener('submit', (e) => {
-  const f = e.target;
-  if (!f || !card() || !card().contains(f)) return;
+  const f = e.target as Json;
+  if (!f || !card() || !card()!.contains(f)) return;
   e.preventDefault();
   if (f.id === 'mg-stremio') void readStremio(f);
   else if (f.id === 'mg-file') void readFile(f);

@@ -29,16 +29,16 @@
   "src/ui/feedback.ts"
  ],
  "(officiel, déjà couvert)": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "(partagé)": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "(sans message)": [
   "src/data/feedbackSend.ts"
  ],
  "(sans équivalent dans Laststream) : le rapport dira pourquoi.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "(son non vérifié)": [
   "src/ui/partypanel.js"
@@ -293,7 +293,7 @@
   "src/player/sessionCast.ts"
  ],
  ": tes retours et nos corrections, publiés et datés.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  ": {fmtInt} sur {length}": [
   "src/ui/admin/users.ts"
@@ -317,7 +317,7 @@
   "src/sources/picker.ts"
  ],
  "<b>Import {v} en pause</b> · {done}/{length}. {v2}": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "<b>Inviter quelqu’un</b>": [
   "src/ui/socialSidebar.js"
@@ -429,7 +429,7 @@
   "src/player/engine.ts"
  ],
  "Abandonner": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Abandons avant 15 % : {p}": [
   "src/ui/admin/reco.ts"
@@ -726,7 +726,7 @@
   "src/data/migration/addons.ts"
  ],
  "Addons (étape facultative)": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Addons amont": [
   "src/data/adminModel.ts",
@@ -1250,7 +1250,7 @@
   "src/ui/hidden.ts",
   "src/ui/homeRowMenu.ts",
   "src/ui/homeprefs.ts",
-  "src/ui/migration.js",
+  "src/ui/migration.ts",
   "src/ui/partylobby.js",
   "src/ui/profile-editor.js",
   "src/ui/reset-ui.ts",
@@ -1725,7 +1725,7 @@
   "src/ui/parties.ts"
  ],
  "Aucun serveur Plex trouvé sur ce compte.": [
-  "src/ui/migration.js",
+  "src/ui/migration.ts",
   "src/ui/settings-media.js"
  ],
  "Aucun serveur {kind} ne répond à cette adresse.": [
@@ -2105,24 +2105,24 @@
   "src/ui/settingsPanels.ts"
  ],
  "Autorisation Plex donnée": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Autorisation Plex impossible.": [
-  "src/ui/migration.js",
+  "src/ui/migration.ts",
   "src/ui/settings-media.js"
  ],
  "Autorisation non reçue. Réessaie quand la page Plex est ouverte.": [
-  "src/ui/migration.js",
+  "src/ui/migration.ts",
   "src/ui/settings-media.js"
  ],
  "Autorisation sur Plex": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Autorise l’installation depuis Laststream dans les réglages qui viennent de s’ouvrir, puis reviens et appuie de nouveau sur Installer.": [
   "src/data/appUpdate.ts"
  ],
  "Autoriser sur Plex": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Autre": [
   "src/data/feedbackSend.ts",
@@ -2177,7 +2177,7 @@
   "src/ui/discover.ts"
  ],
  "Avant de continuer": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Avataaars": [
   "src/data/avatars.ts"
@@ -2333,7 +2333,7 @@
   "src/data/adminModel.ts",
   "src/data/migration/types.ts",
   "src/ui/constants.ts",
-  "src/ui/migration.js",
+  "src/ui/migration.ts",
   "src/ui/settingsPanels.ts",
   "src/ui/socialCard.ts"
  ],
@@ -2344,7 +2344,7 @@
   "src/ui/friendLibrary.ts"
  ],
  "Bibliothèque et positions de lecture.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Bibliothèque indisponible.": [
   "src/ui/friendLibrary.ts",
@@ -2354,7 +2354,7 @@
   "src/ui/friendLibrary.ts"
  ],
  "Bibliothèque, vus et progression, lus depuis cet appareil.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Bien": [
   "src/data/ratingSummary.ts",
@@ -2726,7 +2726,7 @@
   "src/downloads/webMessages.ts"
  ],
  "Ce fichier n’est pas un JSON lisible.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Ce fichier n’est pas un export IMDb ou Letterboxd.": [
   "src/ui/homeCreate.ts"
@@ -3680,7 +3680,7 @@
   "src/player/sessionActions.ts"
  ],
  "Choisis d’où viennent tes données. Tu vois ce qui sera importé avant que rien ne change.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Choisis les amis qui la verront et pourront y ajouter des titres.": [
   "src/ui/shareDialog.js"
@@ -3701,7 +3701,7 @@
   "src/ui/shareDialog.js"
  ],
  "Choisis un fichier.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Choisis un film ou une série. Chacun lit avec sa propre source : seuls les amis Laststream sont invités.": [
   "src/ui/partyCreate.ts"
@@ -4138,7 +4138,7 @@
   "src/ui/settings.js"
  ],
  "Compte Stremio": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Compte Xtream reconnu : toutes les chaînes et le guide des programmes seront ajoutés.": [
   "src/ui/settingsTv.ts"
@@ -4382,7 +4382,7 @@
   "src/party/join.ts"
  ],
  "Connexion à Stremio…": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Connexion à la chaîne…": [
   "src/ui/tvStatus.ts"
@@ -4408,7 +4408,7 @@
   "src/ui/socialCard.ts"
  ],
  "Contenu à importer": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Contexte": [
   "src/ui/model-combobox.ts"
@@ -4502,7 +4502,7 @@
   "src/ui/shareDialog.js"
  ],
  "Copier le rapport": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Copier l’URL": [
   "src/ui/settings-sources.js"
@@ -5040,7 +5040,7 @@
   "src/ui/shareDialog.js"
  ],
  "Dernier import : {v}, le {v2}": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Dernier passage": [
   "src/ui/admin/platform.ts"
@@ -5764,7 +5764,7 @@
   "src/ui/channels/upcoming.ts"
  ],
  "E-mail Stremio": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "E-mail ou mot de passe Stremio incorrect.": [
   "src/data/migration/stremio.ts"
@@ -5859,7 +5859,7 @@
   "src/ui/settings-media.js"
  ],
  "En attente de ton autorisation sur la page Plex…": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "En attente de ton téléphone…": [
   "src/ui/qrLogin.ts"
@@ -5896,7 +5896,7 @@
   "src/ui/ficheModel.ts",
   "src/ui/forum.js",
   "src/ui/homeSocialRows.ts",
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "En cours de lecture": [
   "src/sources/picker.ts",
@@ -6429,7 +6429,7 @@
   "src/ui/discover.ts"
  ],
  "Export Simkl": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Export tronqué par le serveur : {n} comptes exportés.": [
   "src/ui/admin/users.ts"
@@ -6537,7 +6537,7 @@
  "Favoris": [
   "src/data/migration/types.ts",
   "src/data/tvChannelList.ts",
-  "src/ui/migration.js",
+  "src/ui/migration.ts",
   "src/ui/socialProfileModel.ts",
   "src/ui/tv.js"
  ],
@@ -6668,10 +6668,10 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Fichier d’export Stremio": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Fichier illisible.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Fichier importé sur cet appareil": [
   "src/ui/settingsTv.ts"
@@ -6686,7 +6686,7 @@
   "src/data/tvBox.ts"
  ],
  "Fichier trop volumineux (plus de 50 Mo).": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Fichier téléchargé trouvé": [
   "src/player/session.ts"
@@ -6824,7 +6824,7 @@
   "src/ui/search.js"
  ],
  "Films, séries et animes (JSON ou CSV).": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Films, séries et dessins animés dans la langue du profil. Décoche pour un enfant qui regarde aussi en version originale.": [
   "src/ui/profile-editor.js"
@@ -7418,7 +7418,7 @@
   "src/ui/admin/services.ts"
  ],
  "Identifiants envoyés à Stremio seulement, jamais à Laststream.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Identifiants et fiches d’émissions :": [
   "src/ui/credits.ts"
@@ -7427,7 +7427,7 @@
   "src/ui/auth-ui.ts"
  ],
  "Identification des titres : {d} sur {t}": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Identique à la langue principale": [
   "src/ui/settingsPanels.ts"
@@ -7455,7 +7455,7 @@
   "src/ui/shareModel.ts"
  ],
  "Il est lu ici, sans aucun envoi réseau.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Il est {heure}": [
   "src/player/sessionTick.ts"
@@ -7543,32 +7543,32 @@
   "src/ui/feedback.ts"
  ],
  "Import": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Import en cours : {done} sur {length}": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Import en cours…": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Import en pause.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Import interrompu ({v}) : il reprendra là où il s’est arrêté.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Import interrompu : il reprendra là où il s’est arrêté.": [
   "src/data/migration/runner.ts",
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Import {v} en pause": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Import {v} terminé": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Import {v} terminé.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Import {v} vers Laststream, {v2}": [
   "src/data/migration/runner.ts"
@@ -7579,16 +7579,16 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Importer aussi des addons ({length} trouvé{v})": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Importer depuis mon compte": [
   "src/ui/admin/services.ts"
  ],
  "Importer depuis une autre app": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Importer les addons": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Importer mes abonnements YouTube": [
   "src/ui/channels/page.ts"
@@ -7600,7 +7600,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Importer {total}": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Importée d’un fichier": [
   "src/ui/homeCreate.ts"
@@ -8241,7 +8241,7 @@
  ],
  "J’ai compris, continuer": [
   "src/ui/addonConfig.ts",
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "J’ai déjà un accès": [
   "src/ui/foyer-join.ts"
@@ -8378,7 +8378,7 @@
   "src/ui/update-banner.ts"
  ],
  "La page Plex s’ouvre : connecte-toi et autorise Laststream.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "La page de configuration est celle de l’addon, pas celle de Laststream. Ne saisis ta clé de débrideur que dans les addons dont tu acceptes qu’ils débrident depuis leurs serveurs.": [
   "src/ui/addonConfig.ts"
@@ -8615,7 +8615,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Laststream lit les titres vus et leurs dates, rien d’autre.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Laststream ne fournit ni n’installe aucune extension Stremio : tu ajoutes toi-même les sources que tu utilises.": [
   "src/ui/subscribe-ui.ts"
@@ -8725,7 +8725,7 @@
   "src/downloads/webMessages.ts"
  ],
  "Le fichier reste sur cet appareil": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Le fichier téléchargé est corrompu : mise à jour annulée.": [
   "src/data/appUpdate.ts"
@@ -8770,7 +8770,7 @@
   "src/ui/tvHub.ts"
  ],
  "Le jeton reste en mémoire le temps de l’import.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Le lecteur est indisponible : recharge la page.": [
   "src/data/socialText.ts"
@@ -9116,19 +9116,19 @@
   "src/ui/trailerPlay.ts"
  ],
  "Lecture de la bibliothèque…": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Lecture de la liste des addons…": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Lecture de la playlist…": [
   "src/ui/settingsTv.ts"
  ],
  "Lecture de l’historique de « {name} »…": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Lecture de l’historique impossible.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Lecture depuis l’appareil": [
   "src/player/session.ts"
@@ -9154,7 +9154,7 @@
   "src/player/session.ts"
  ],
  "Lecture du fichier…": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Lecture du guide des programmes…": [
   "src/ui/settingsTv.ts"
@@ -9164,7 +9164,7 @@
  ],
  "Lecture en cours": [
   "src/remote/phoneView.ts",
-  "src/ui/migration.js",
+  "src/ui/migration.ts",
   "src/ui/settings-media.js"
  ],
  "Lecture en cours…": [
@@ -9183,7 +9183,7 @@
   "src/player/sessionFailover.ts"
  ],
  "Lecture impossible : {v}.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Lecture impossible.": [
   "src/ui/settings-media.js"
@@ -9204,7 +9204,7 @@
   "src/ui/partyjoin.ts"
  ],
  "Lecture seule, depuis cet appareil": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Lecture sur": [
   "src/player/castLogic.ts"
@@ -9222,7 +9222,7 @@
   "src/ui/admin/reco.ts"
  ],
  "Lecture…": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Leo": [
   "src/data/avatars.ts"
@@ -9246,10 +9246,10 @@
   "src/ui/settingsPanels.ts"
  ],
  "Les adresses des addons, qui peuvent contenir des clés, restent sur cet appareil. Laststream ne vérifie ni ne recommande aucun addon : tu choisis.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Les animes gardent leur catégorie : filtre « Anime » dans ta bibliothèque.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Les années": [
   "src/data/featured.ts"
@@ -9785,7 +9785,7 @@
   "src/ui/socialConvDom.ts"
  ],
  "Lire aussi la liste de mes addons (étape séparée, facultative)": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Lire en streaming": [
   "src/player/offlinePlay.ts"
@@ -9805,7 +9805,7 @@
   "src/ui/why.ts"
  ],
  "Lire le fichier": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Lire le film": [
   "src/ui/search.js"
@@ -9817,13 +9817,13 @@
   "src/ui/previously.ts"
  ],
  "Lire l’historique": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Lire l’épisode": [
   "src/ui/search.js"
  ],
  "Lire ma bibliothèque": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Lire maintenant": [
   "src/player/ui.ts",
@@ -9890,7 +9890,7 @@
   "src/ui/shareDialog.js"
  ],
  "Liste « À voir »": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Listes": [
   "src/data/migration/types.ts"
@@ -10064,7 +10064,7 @@
   "src/ui/retro.js"
  ],
  "L’import <strong>lit</strong> ta bibliothèque Stremio. Il ne modifie jamais ton compte Stremio : aucun titre, addon, réglage ni historique n’y est changé ou supprimé, et tu peux continuer à utiliser Stremio comme avant.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "L’interface sera rechargée sur la même page.": [
   "src/ui/update-banner.ts"
@@ -10603,7 +10603,7 @@
  ],
  "Mettre en pause": [
   "src/ui/downloads.js",
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Mettre en pause le téléchargement": [
   "src/ui/downloadBtn.js"
@@ -10948,7 +10948,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Mot de passe Stremio": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Mot de passe incorrect.": [
   "src/data/adminApi.ts",
@@ -11379,7 +11379,7 @@
   "src/data/rows.ts"
  ],
  "Nouvel import": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Nouvel épisode": [
   "src/ui/shows.js"
@@ -11570,7 +11570,7 @@
   "src/player/notesView.ts"
  ],
  "Oubliés dès la lecture terminée.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Oui, retirer": [
   "src/ui/settings-media.js"
@@ -12734,7 +12734,7 @@
   "src/data/homeLayout.ts"
  ],
  "Programme bêta des migrants": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Programme indisponible": [
   "src/ui/tv.js"
@@ -12754,7 +12754,7 @@
   "src/player/miniview.ts"
  ],
  "Progression de lecture": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Progression de {item}": [
   "src/ui/downloads.js"
@@ -13203,7 +13203,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Rapport copié": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Rapprocher du bord": [
   "src/player/panels.ts"
@@ -13661,7 +13661,7 @@
   "src/data/homeLayout.ts"
  ],
  "Renseigne l’e-mail et le mot de passe de ton compte Stremio.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Replay": [
   "src/ui/hubTabs.ts",
@@ -13681,7 +13681,7 @@
   "src/ui/ctxmenu.ts",
   "src/ui/downloads.js",
   "src/ui/hero.ts",
-  "src/ui/migration.js",
+  "src/ui/migration.ts",
   "src/ui/pick.ts"
  ],
  "Reprendre du début": [
@@ -13907,7 +13907,7 @@
   "src/ui/foyer-join.ts",
   "src/ui/fragments.ts",
   "src/ui/homeCreate.ts",
-  "src/ui/migration.js",
+  "src/ui/migration.ts",
   "src/ui/pickSwipe.js",
   "src/ui/profile-editor.js",
   "src/ui/referral-join.ts",
@@ -14012,7 +14012,7 @@
   "src/ui/pickSwipe.js"
  ],
  "Rien n’est modifié sur ton compte Stremio.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Rien pour le moment": [
   "src/ui/admin/users.ts"
@@ -14041,7 +14041,7 @@
   "src/ui/admin/system.ts"
  ],
  "Rien à importer dans cette source.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Rien à montrer pour le moment.": [
   "src/ui/channels/discover.ts"
@@ -14122,7 +14122,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Rouvrir la page": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Rouvrir la page Plex": [
   "src/ui/settings-media.js"
@@ -14830,7 +14830,7 @@
   "src/player/panels.ts"
  ],
  "Sans connexion : le fichier est lu sur cet appareil.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Sans début, l’annonce part dès qu’elle est active. Sans fin, elle reste affichée.": [
   "src/ui/admin/system.ts"
@@ -14898,7 +14898,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Sauvegarde Nuvio": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Scanne ce QR code avec l’appareil photo de ton téléphone.": [
   "src/ui/qrLogin.ts"
@@ -15080,7 +15080,7 @@
  ],
  "Serveur Plex": [
   "src/data/migration/plex.ts",
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Serveur de streaming": [
   "src/player/sessionActions.ts"
@@ -15129,7 +15129,7 @@
   "src/ui/settings.js"
  ],
  "Serveur à lire": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Serveurs de médias": [
   "src/ui/sourceCatalog.ts"
@@ -15196,7 +15196,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Seul l’historique de visionnage est lu.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Seul l’hôte du salon change d’épisode": [
   "src/player/sessionActions.ts"
@@ -15247,7 +15247,7 @@
   "src/ui/downloads.js"
  ],
  "Seuls les titres que tu choisis ensuite sont ajoutés à ton profil.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Signal": [
   "src/ui/admin/reco.ts"
@@ -15671,7 +15671,7 @@
   "src/data/migration/stremio.ts"
  ],
  "Stremio, Nuvio, Simkl, Plex": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Studio": [
   "src/ui/homeAdd.ts"
@@ -16684,7 +16684,7 @@
   "src/ui/fiche.ts"
  ],
  "Titres vus et leurs dates, après ton autorisation.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Titres vus par décennie de sortie": [
   "src/ui/stats.ts"
@@ -16802,7 +16802,7 @@
   "src/ui/retro.js"
  ],
  "Ton e-mail et ton mot de passe partent directement de cet appareil vers Stremio. Ni Laststream ni ton serveur ne les reçoivent ; ils ne sont pas enregistrés. La session ouverte pour la lecture est fermée aussitôt.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Ton genre de l’année": [
   "src/ui/retro.js"
@@ -16839,7 +16839,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Ton mot de passe Plex n’est jamais saisi ici.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Ton mot, affiché sur sa page d’arrivée": [
   "src/ui/invites.js"
@@ -16890,7 +16890,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Ton {v}": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Toon": [
   "src/data/avatars.ts"
@@ -17293,7 +17293,7 @@
   "src/data/ratingSummary.ts"
  ],
  "Tu arrives de Stremio ?": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Tu as aimé ?": [
   "src/ui/rate.ts"
@@ -17608,7 +17608,7 @@
   "src/ui/ctxmenu.ts",
   "src/ui/deviceSave.ts",
   "src/ui/downloadBtn.js",
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Télécharger : {ep}": [
   "src/ui/downloadBtn.js"
@@ -18206,7 +18206,7 @@
   "src/ui/scenes.ts"
  ],
  "Voir le rapport du dernier import": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Voir le sens": [
   "src/ui/words.ts"
@@ -18224,7 +18224,7 @@
   "src/ui/collections.ts"
  ],
  "Voir ma bibliothèque": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Voir ma carte du goût": [
   "src/ui/recs-ui.ts"
@@ -18331,7 +18331,7 @@
  "Vus": [
   "src/data/migration/types.ts",
   "src/ui/libraryPage.ts",
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "Vérification du lien…": [
   "src/ui/auth-ui.ts",
@@ -18862,7 +18862,7 @@
  "erreur inconnue": [
   "src/data/migration/stremio.ts",
   "src/ui/ctxmenu.ts",
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "esprit soufflé": [
   "src/player/notesView.ts"
@@ -18925,13 +18925,13 @@
   "src/data/lt.ts"
  ],
  "fichier de sauvegarde Nuvio": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "fichier d’export Simkl": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "fichier d’export Stremio": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "film ni série": [
   "src/ui/search.js"
@@ -20211,7 +20211,7 @@
   "src/ui/onboarding.ts"
  ],
  "{ok} réussis · {skipped} ignorés · {failed} échoués": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "{openReports} signalements": [
   "src/ui/forum.js"
@@ -20378,7 +20378,7 @@
   "src/ui/rate.ts"
  ],
  "{v} : voici ce qui peut être importé sur ce profil. Décoche ce que tu ne veux pas.": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "{v} Go": [
   "src/data/sources.ts"
@@ -20963,22 +20963,22 @@
   "src/ui/migrationReport.ts"
  ],
  "élément": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "élément n’a": [
   "src/ui/migrationReport.ts"
  ],
  "élément sera ignoré": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "éléments": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "éléments n’ont": [
   "src/ui/migrationReport.ts"
  ],
  "éléments seront ignorés": [
-  "src/ui/migration.js"
+  "src/ui/migration.ts"
  ],
  "émission": [
   "src/ui/shows.js"

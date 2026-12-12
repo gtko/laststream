@@ -23,7 +23,7 @@ import { homePanelHTML } from './homeprefs';
 import { tvPanelHTML } from './settingsTv';
 import { appearancePanel } from './settings-appearance';
 import { invitesCard, refreshInvites } from './invites.js';
-import { migrationCard } from './migration.js';
+import { migrationCard } from './migration';
 import { householdInvitesCard, refreshHouseholdInvites, resetHouseholdList } from './household';
 import { CATEGORIES, card, fieldRow, flip, isOn, moreHTML, navHTML, panelHTML, rowHTML, setSeg } from './settings-ui';
 import { backToMenu, goCategory, openedMore, reopenMore, showMenu, toggleMore, view } from './settingsPage';
