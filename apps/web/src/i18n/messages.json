@@ -17058,6 +17058,7 @@
   "src/ui/home.ts"
  ],
  "Top 10 cette semaine, numéro {rank}": [
+  "src/ui/offlineHome.ts",
   "src/ui/tiles.ts"
  ],
  "Top 10 des émissions": [
