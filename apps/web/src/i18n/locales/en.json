@@ -6082,8 +6082,6 @@
  "Les scènes du jour n’ont pas pu être chargées. Vérifie ta connexion, puis rouvre la page.": "Today's scenes could not be loaded. Check your connection, then open the page again.",
  "Les scènes que tout le monde connaît": "The scenes everyone knows",
  "Mettre le défilement en pause": "Pause the slideshow",
- "Moment exact introuvable : le film peut quand même démarrer au début.": "Exact moment not found: the film can still start from the beginning.",
- "Moment exact introuvable pour cette scène.": "Exact moment not found for this scene.",
  "Moments épiques": "Epic moments",
  "Pour rire": "For a laugh",
  "Regarder le film depuis ici": "Watch the film from here",
@@ -6611,5 +6609,11 @@
  "Tous les amis": "All friends",
  "Tu y vas": "You’re going",
  "{length} confirmé{v}": "{length} confirmed",
- "Une nouvelle version de Laststream est disponible.": "A new version of Laststream is available."
+ "Une nouvelle version de Laststream est disponible.": "A new version of Laststream is available.",
+ "Pas dans les sous-titres en ligne : je cherche la réplique dans la copie disponible.": "Not in the online subtitles: looking for the line in the available copy.",
+ "Je cherche la réplique dans la copie disponible…": "Looking for the line in the available copy…",
+ "Réplique introuvable, même dans les copies disponibles : tu peux lancer le film depuis le début.": "Line not found, even in the available copies: you can start the film from the beginning.",
+ "Je cherche la réplique dans cette copie du film…": "Looking for the line in this copy of the film…",
+ "Réplique introuvable dans cette copie : le film continue depuis le début.": "Line not found in this copy: the film keeps playing from the beginning.",
+ "Réplique retrouvée dans cette copie.": "Line found in this copy."
 }

@@ -29,4 +29,14 @@ describe('recalage d’une scène culte', () => {
     expect(refinedWindow(scene, null)).toBeNull();
     expect(refinedWindow({ ...scene, at: 30 }, 10)).toEqual({ start: 0, stop: 45, at: 10 });
   });
+
+  it('moment inconnu (introuvable en ligne) : la réplique la mieux notée dans tout le film, et la fenêtre suit toujours', () => {
+    const blind = { ...scene, at: null };
+    expect(sceneLaunchOf({ scene: blind })).toEqual(blind);
+    expect(sceneLaunchOf({ scene: { ...blind, open: true } })).toEqual({ ...blind, open: true });
+    expect(refinedAt([src([[100, 'You talking to me, man?'], [5400, 'You talkin’ to me?']])], blind)).toBe(5400);
+    expect(refinedAt([src([[5400, 'Something else entirely, really.']])], blind)).toBeNull();
+    expect(refinedWindow(blind, 5400)).toEqual({ start: 5375, stop: 5435, at: 5400 });
+    expect(refinedWindow(blind, null)).toBeNull();
+  });
 });
