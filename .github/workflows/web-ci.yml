@@ -101,7 +101,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
 
       # Suite complète et e2e sur chaque PR comme sur main (≈ 3-4 min) : une PR ne peut pas fusionner
-      # en ne testant que les fichiers qu'elle touche, puisque chaque merge part en release.
+      # en ne testant que les fichiers qu'elle touche, puisque main part en release chaque matin.
       - name: Tests (avec couverture)
         run: npm test -- --coverage
 
