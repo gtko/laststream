@@ -58,7 +58,7 @@ beforeEach(() => {
 
 // Ouverture de la page avec ces sources : relit les manifests (comme à l'ouverture réelle), puis rend la liste.
 const openPage = async (sources: Array<Record<string, unknown>>): Promise<void> => {
-  const { initSources, sourcesHTML } = await import('../src/ui/settings-sources.js');
+  const { initSources, sourcesHTML } = await import('../src/ui/settings-sources');
   initSources(sources);
   const fresh = new DOMParser().parseFromString(sourcesHTML(), 'text/html').getElementById('set-sources')!;
   document.getElementById('set-sources')!.replaceWith(document.importNode(fresh, true));
@@ -97,7 +97,7 @@ describe('catalogues d’un addon : interrupteur et avertissement', () => {
   });
 
   it('manifestInfo garde les catalogues du manifest (parseManifestCatalogs)', async () => {
-    const { manifestInfo } = await import('../src/ui/settings-sources.js');
+    const { manifestInfo } = await import('../src/ui/settings-sources');
     const info = manifestInfo(CATALOG_MANIFEST);
     expect(info.manifestCatalogs.catalogs.map((c) => c.id)).toEqual(['top']);
     expect(info.manifestCatalogs.idPrefixes).toEqual(['cat:']);

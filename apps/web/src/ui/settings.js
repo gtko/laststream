@@ -1,7 +1,7 @@
 /* Page #/settings[/<catégorie>] : un menu de catégories et un seul panneau affiché à la fois (Lecture, Langues, Apparence,
  * Accueil, Famille, Sources, Cet appareil, Compte). Peu de réglages par panneau, le reste sous « Plus de réglages ». */
 import { rememberDecoded, rememberSources } from '../mediaServers/presence';
-import { applyTestResults, boardSummaryHTML, initSources, serializeSources, setSourcesAutosave, sourcesHTML } from './settings-sources.js';
+import { applyTestResults, boardSummaryHTML, initSources, serializeSources, setSourcesAutosave, sourcesHTML } from './settings-sources';
 import { pruneCatalogsFor } from './addonCatalogSettings';
 import { decodeConfig, encodeConfig, testConfig } from '../data/configApi';
 import { testServer } from '../data/serverTest';

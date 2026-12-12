@@ -614,7 +614,7 @@
  "Activer": [
   "src/ui/admin/system.ts",
   "src/ui/settings-downloads.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/settingsTv.ts"
  ],
  "Activer la maintenance": [
@@ -672,7 +672,7 @@
   "src/player/panels.ts",
   "src/ui/admin/system.ts",
   "src/ui/settings-media.js",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Activés": [
   "src/player/panels.ts"
@@ -717,7 +717,7 @@
   "src/ui/addonFiche.ts"
  ],
  "Addon amont": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Addon installé sur l’ancien appareil (adresse locale) : injoignable depuis celui-ci.": [
   "src/data/migration/addons.ts"
@@ -909,7 +909,7 @@
   "src/ui/onboardingSteps.ts"
  ],
  "Ajoute tes films (un dossier, un NAS, Plex, Jellyfin…) ou une extension Stremio avec « Ajouter une source ».": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Ajoute un membre du foyer dans les réglages.": [
   "src/ui/featureCatalog.ts"
@@ -1151,10 +1151,10 @@
   "src/player/sessionTracks.ts"
  ],
  "Ancienne source": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Ancienne source (inactive) ·": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Anglais": [
   "src/data/langPrefs.ts",
@@ -1187,7 +1187,7 @@
  ],
  "Animés": [
   "src/ui/settings-langrules.ts",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Animés jeunesse": [
   "src/data/rows.ts"
@@ -1988,7 +1988,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Aucune source pour l’instant": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Aucune source trouvée": [
   "src/party/lobbyModel.ts"
@@ -3488,7 +3488,7 @@
   "src/ui/channels/page.ts",
   "src/ui/fiche.ts",
   "src/ui/player.js",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/tvPanels.ts"
  ],
  "Chaînes TV": [
@@ -3927,7 +3927,7 @@
   "src/ui/partylobby.js"
  ],
  "Clé API": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Clé API TMDB (v3)": [
   "src/ui/admin/services.ts"
@@ -4249,13 +4249,13 @@
   "src/ui/auth-ui.ts"
  ],
  "Configurer": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Configurer l’addon": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Configurer l’addon {name}": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Configurer {name}": [
   "src/ui/addonConfig.ts"
@@ -4467,7 +4467,7 @@
  "Copie impossible": [
   "src/player/externalScreen.ts",
   "src/ui/events.ts",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Copie impossible : ouvre le lien et copie-le": [
   "src/ui/shareDialog.js"
@@ -4522,7 +4522,7 @@
   "src/ui/migration.ts"
  ],
  "Copier l’URL": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Copier mon Nom#TAG": [
   "src/ui/socialSidebar.js"
@@ -5136,7 +5136,7 @@
  "Descendre": [
   "src/ui/homeRowMenu.ts",
   "src/ui/settings-media.js",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Descendre {label} dans la file": [
   "src/ui/downloads.ts"
@@ -5274,7 +5274,7 @@
   "src/ui/hero.ts"
  ],
  "Disponible mais sans ressource « stream »": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Disponible quand l’historique du compte a des dates de lecture.": [
   "src/ui/stats.ts"
@@ -5688,7 +5688,7 @@
   "src/ui/forum.js"
  ],
  "Déplacer la source {name} (flèches haut et bas)": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Déplacer vers": [
   "src/ui/forum.js"
@@ -5701,7 +5701,7 @@
  ],
  "Désactiver": [
   "src/ui/admin/system.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/settingsTv.ts"
  ],
  "Désactiver la maintenance": [
@@ -5716,7 +5716,7 @@
  "Désactivée": [
   "src/player/panels.ts",
   "src/ui/admin/system.ts",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Désactivés": [
   "src/player/panels.ts",
@@ -6162,10 +6162,10 @@
  ],
  "Enregistrée": [
   "src/ui/admin/services.ts",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Enregistrée ({last4})": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Enregistrée uniquement dans ce navigateur. Les identifiants sont transmis à ton serveur local pour lire la playlist, sans être enregistrés ni journalisés.": [
   "src/ui/tv.js"
@@ -6462,7 +6462,7 @@
   "src/ui/admin/users.ts"
  ],
  "Extension Stremio": [
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/sourceCatalog.ts"
  ],
  "Extensions du foyer incluses": [
@@ -6818,7 +6818,7 @@
   "src/ui/recs-ui.ts",
   "src/ui/search.js",
   "src/ui/services.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRail.ts"
  ],
@@ -7161,7 +7161,7 @@
   "src/ui/libraryPage.ts"
  ],
  "Glisser pour changer la priorité": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Go": [
   "src/downloads/viewModel.ts",
@@ -7289,7 +7289,7 @@
   "src/data/openrouterModels.ts",
   "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Halloween jeunesse": [
   "src/data/rows.ts"
@@ -8506,7 +8506,7 @@
   "src/ui/settings-media.js"
  ],
  "Laisse vide pour garder la clé enregistrée.": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Lance la lecture : le décalage est cherché en comparant la parole aux sous-titres.": [
   "src/player/panels.ts"
@@ -8855,7 +8855,7 @@
   "src/data/migration/addons.ts"
  ],
  "Le manifest est lu à la saisie : nom, logo et état s’affichent.": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Le membre pourra encore lire le forum, mais plus y écrire.": [
   "src/ui/forum.js"
@@ -10801,7 +10801,7 @@
   "src/ui/eveningCard.ts",
   "src/ui/forum.js",
   "src/ui/friendNotes.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/settingsThemeEditor.ts"
  ],
  "Modifier la note": [
@@ -10938,7 +10938,7 @@
  "Monter": [
   "src/ui/homeRowMenu.ts",
   "src/ui/settings-media.js",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Monter le volume": [
   "src/remote/phoneView.ts"
@@ -11114,7 +11114,7 @@
   "src/ui/remoteDialog.ts"
  ],
  "Ne renvoie que des torrents : aucune source lisible": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Netflix jeunesse": [
   "src/data/rows.ts"
@@ -11135,7 +11135,7 @@
  "Nom": [
   "src/ui/homeCreate.ts",
   "src/ui/model-combobox.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/settingsTv.ts"
  ],
@@ -11209,7 +11209,7 @@
  ],
  "Non définie": [
   "src/ui/admin/services.ts",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Non identifié": [
   "src/player/whoView.ts"
@@ -11676,7 +11676,7 @@
   "src/player/externalScreen.ts"
  ],
  "Ouvrir la configuration": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Ouvrir la discussion": [
   "src/player/messageBubble.ts"
@@ -11939,7 +11939,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Pas de ressource « stream »": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Pas de résumé disponible pour cette série.": [
   "src/ui/previously.ts"
@@ -12055,7 +12055,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Pas encore testée": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Pas encore vus par moi": [
   "src/ui/friendLibrary.ts"
@@ -12413,7 +12413,7 @@
  ],
  "Plus d’actions pour {name}": [
   "src/ui/settings-media.js",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Plus d’actions pour {title}": [
   "src/ui/tileActions.ts"
@@ -12539,7 +12539,7 @@
   "src/ui/settings-media.js"
  ],
  "Pour chaque titre, on cherche dans cet ordre. Glisse une ligne ou passe par « … » pour la déplacer ; ce qui est placé sous une extension passe après les extensions.": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Pour confirmer, saisis le nom du profil : <strong>{name}</strong>": [
   "src/ui/profile-editor.js"
@@ -12625,7 +12625,7 @@
   "src/ui/search.js"
  ],
  "Priorité {pos}": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Privé": [
   "src/ui/admin/community.ts",
@@ -13845,7 +13845,7 @@
   "src/ui/migrationReport.ts",
   "src/ui/partylobby.js",
   "src/ui/settings-media.js",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/settingsTv.ts",
   "src/ui/sharedList.ts",
   "src/ui/socialCard.ts",
@@ -15509,7 +15509,7 @@
  "Source": [
   "src/player/panels.ts",
   "src/player/sessionState.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/tv.js",
   "src/ui/tvControls.ts"
  ],
@@ -15520,19 +15520,19 @@
   "src/party/sourceChoice.ts"
  ],
  "Source disponible": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Source en erreur": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Source indisponible, essai de la suivante : {v} · hors langue du salon": [
   "src/party/sourceChoice.ts"
  ],
  "Source injoignable": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Source retirée : {v}": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Sources": [
   "src/player/sessionActions.ts",
@@ -15545,7 +15545,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Sources, par ordre de priorité": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Sous-titres": [
   "index.html",
@@ -16199,7 +16199,7 @@
   "src/ui/search.js",
   "src/ui/services.ts",
   "src/ui/settings-langrules.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/settingsPanels.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRail.ts"
@@ -17010,7 +17010,7 @@
   "src/data/rows.ts"
  ],
  "Torznab": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Touche l’horloge d’une vidéo YouTube : elle se range ici, et dans Ma liste, pour la regarder quand tu as le temps.": [
   "src/ui/channels/streaming.ts"
@@ -17772,16 +17772,16 @@
   "src/ui/shows.js"
  ],
  "URL Torznab (baseUrl)": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "URL copiée": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "URL de la playlist M3U": [
   "src/ui/tv.js"
  ],
  "URL de l’addon amont": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Ultra HD 4K": [
   "src/ui/tvControls.ts"
@@ -18050,7 +18050,7 @@
  ],
  "Utiliser {name}": [
   "src/ui/settings-media.js",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "Utiliser « {q} » comme identifiant": [
   "src/ui/model-combobox.ts"
@@ -18437,7 +18437,7 @@
  "Vérification…": [
   "src/ui/admin/shell.ts",
   "src/ui/homeCreate.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/subscribe-ui.ts"
  ],
  "Vérifie l’orthographe ou essaie le titre original.": [
@@ -18909,7 +18909,7 @@
   "src/ui/admin/services.ts"
  ],
  "déplacée en position {v} sur {length}": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "désactivée": [
   "src/ui/settingsTv.ts"
@@ -19077,7 +19077,7 @@
   "src/ui/remoteDialog.ts"
  ],
  "https://addon.exemple/manifest.json ou stremio://…": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "https://… ou stremio://…/manifest.json": [
   "src/ui/addonConfig.ts"
@@ -19463,7 +19463,7 @@
   "src/player/sessionSensitive.ts"
  ],
  "sans adresse": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "sans compte : {slots} place{v}, 12 h": [
   "src/ui/partylobby.js"
@@ -19475,7 +19475,7 @@
   "src/ui/forum.js"
  ],
  "sans nom": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "scène d’environ 1 min": [
   "src/ui/scenes.ts"
@@ -20452,7 +20452,7 @@
   "src/ui/admin/users.ts"
  ],
  "{total} source(s) · {on} activée(s)": [
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.ts"
  ],
  "{total} élément(s)": [
   "src/ui/admin/pilotage.ts"
@@ -21064,7 +21064,7 @@
  "échec": [
   "src/player/failover.ts",
   "src/ui/admin/users.ts",
-  "src/ui/settings-sources.js",
+  "src/ui/settings-sources.ts",
   "src/ui/settings.js"
  ],
  "échoué": [

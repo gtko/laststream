@@ -21,7 +21,8 @@
   "cross-package-relative-imports": [],
   "css-scroller-without-ring-room": [
     "apps/web/src/styles/admin.css: .adm-table-wrap",
-    "apps/web/src/styles/forum.css: .fm-pre"
+    "apps/web/src/styles/forum.css: .fm-pre",
+    "apps/web/src/styles/hidden.css: .hid-pills"
   ],
   "debrid-legacy": [],
   "disabled-tests": {},
@@ -478,7 +479,7 @@
     "apps/web/src/ui/services.ts": 1,
     "apps/web/src/ui/settings-appearance.ts": 1,
     "apps/web/src/ui/settings-media.js": 3,
-    "apps/web/src/ui/settings-sources.js": 3,
+    "apps/web/src/ui/settings-sources.ts": 3,
     "apps/web/src/ui/settings.js": 4,
     "apps/web/src/ui/shareDialog.js": 4,
     "apps/web/src/ui/shows.js": 6,
@@ -680,7 +681,6 @@
     "apps/web/src/ui/retro.js": 118,
     "apps/web/src/ui/search.js": 145,
     "apps/web/src/ui/settings-media.js": 116,
-    "apps/web/src/ui/settings-sources.js": 117,
     "apps/web/src/ui/settings.js": 88,
     "apps/web/src/ui/shareDialog.js": 305,
     "apps/web/src/ui/shows.js": 120,
@@ -1065,7 +1065,6 @@
     "apps/web/src/ui/retro.js",
     "apps/web/src/ui/search.js",
     "apps/web/src/ui/settings-media.js",
-    "apps/web/src/ui/settings-sources.js",
     "apps/web/src/ui/settings.js",
     "apps/web/src/ui/shareDialog.js",
     "apps/web/src/ui/shows.js",

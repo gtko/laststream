@@ -68,7 +68,7 @@ beforeAll(async () => {
 
 describe('manifest', () => {
   it('normalise les adresses (stremio://, sans manifest.json)', async () => {
-    const { normalizeManifestUrl, manifestInfo } = await import('../src/ui/settings-sources.js');
+    const { normalizeManifestUrl, manifestInfo } = await import('../src/ui/settings-sources');
     expect(normalizeManifestUrl('stremio://addon.example/abc/manifest.json')).toBe('https://addon.example/abc/manifest.json');
     expect(normalizeManifestUrl('https://addon.example/abc/')).toBe('https://addon.example/abc/manifest.json');
     expect(normalizeManifestUrl('addon.example')).toBe('https://addon.example/manifest.json');
@@ -125,7 +125,7 @@ describe('cartes de sources', () => {
   });
 
   it('désactive une source (interrupteur et menu) sans la perdre, et enregistre tout seul', async () => {
-    const { serializeSources } = await import('../src/ui/settings-sources.js');
+    const { serializeSources } = await import('../src/ui/settings-sources');
     const cards = () => Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
     expect(cards()[2]!.classList.contains('is-off')).toBe(true); // enabled:false du serveur
     const sw = cards()[0]!.querySelector('[data-src-enabled]') as HTMLElement;
@@ -148,7 +148,7 @@ describe('cartes de sources', () => {
   });
 
   it('réordonne par le menu et au clavier ; l’ordre est enregistré comme priorité', async () => {
-    const { serializeSources } = await import('../src/ui/settings-sources.js');
+    const { serializeSources } = await import('../src/ui/settings-sources');
     const cards = () => Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
     (cards()[0]!.querySelector('[data-src-menu]') as HTMLElement).click();
     (cards()[0]!.querySelector('[data-src-down]') as HTMLElement).click();
@@ -189,7 +189,7 @@ describe('configuration de l’addon', () => {
   const clip = { readText: vi.fn(async () => 'stremio://configurable.example/cfg456/manifest.json'), writeText: vi.fn(async () => undefined) };
 
   it('calcule la page /configure (préfixe de config et query gardés) et convertit stremio://', async () => {
-    const { configureUrl, toHttpsUrl, manifestInfo } = await import('../src/ui/settings-sources.js');
+    const { configureUrl, toHttpsUrl, manifestInfo } = await import('../src/ui/settings-sources');
     expect(configureUrl('https://addon.example/manifest.json')).toBe('https://addon.example/configure');
     expect(configureUrl('stremio://addon.example/eyJhIjoxfQ/manifest.json')).toBe('https://addon.example/eyJhIjoxfQ/configure');
     expect(configureUrl('https://addon.example/eyJhIjoxfQ/manifest.json?lang=fr')).toBe('https://addon.example/eyJhIjoxfQ/configure?lang=fr');
@@ -276,7 +276,7 @@ describe('avertissement « torrents seulement » (diagnostic quotidien)', () => 
     (globalThis.fetch as unknown as { mock: { calls: unknown[][] } }).mock.calls.filter(([u]) => String(u).includes(marker)).length;
   // Ouverture de la page : relit les sources (diagnostic en arrière-plan), puis rend la liste.
   const openPage = async (sources: Array<Record<string, unknown>>): Promise<void> => {
-    const { initSources, sourcesHTML } = await import('../src/ui/settings-sources.js');
+    const { initSources, sourcesHTML } = await import('../src/ui/settings-sources');
     initSources(sources);
     const fresh = new DOMParser().parseFromString(sourcesHTML(), 'text/html').getElementById('set-sources')!;
     document.getElementById('set-sources')!.replaceWith(document.importNode(fresh, true));
