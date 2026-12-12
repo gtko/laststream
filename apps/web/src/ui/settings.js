@@ -211,7 +211,7 @@ let mediaCards = null;
  * la carte des serveurs de médias disparaissait dès que la configuration du serveur finissait de charger (LAST-1675).
  */
 function mountLazyCards() {
-  if (isServerMode()) void import('./subscribe-ui.js').then((m) => m.refreshBillingCard()).catch(() => undefined);
+  if (isServerMode()) void import('./subscribe-ui').then((m) => m.refreshBillingCard()).catch(() => undefined);
   if (isServerMode()) void import('./syncTrakt').then((m) => m.mountSyncCard()).catch(() => undefined);
   if (isServerMode()) void import('./settings-push').then((m) => m.mountPushCard()).catch(() => undefined);
   if (!detailEl.querySelector('#ms-card')) return;
