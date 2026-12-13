@@ -3309,6 +3309,9 @@
  "Chaque ami qui s’abonne avec un de tes billets t’offre {rewardMonths} mois, et paie sa première année à moitié prix.": [
   "src/ui/subscribe-ui.ts"
  ],
+ "Chaque changement s’enregistre aussi tout seul.": [
+  "src/ui/settings.ts"
+ ],
  "Chaque fonction te donne un badge la première fois que tu t’en sers. Combien en as-tu découvert ?": [
   "src/ui/featuresPage.ts"
  ],
@@ -4263,6 +4266,9 @@
  ],
  "Configuration lastAddon invalide : enregistre-la d’abord dans les réglages.": [
   "src/ui/auth-ui.ts"
+ ],
+ "Configuration pas encore chargée : réessaie dans un instant.": [
+  "src/ui/settings.ts"
  ],
  "Configurer": [
   "src/ui/settings-sources.ts",
@@ -6176,7 +6182,7 @@
  "Enregistré dans « {name} » : {name2}": [
   "src/ui/deviceSave.ts"
  ],
- "Enregistré tout seul : pas besoin de bouton « Enregistrer ».": [
+ "Enregistré à {time}.": [
   "src/ui/settings.ts"
  ],
  "Enregistré.": [

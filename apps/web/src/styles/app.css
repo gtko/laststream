@@ -488,7 +488,8 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .src-card-media > .src-pos { margin-top: 26px; }
 .src-card-media > .ms-item { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; }
 .src-card-media > .ms-item .ms-head { padding-inline-start: 0; }
-.src-saved { margin-top: 10px; }
+.src-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+.src-save .src-saved { margin: 0; }
 .src-tv { margin-top: 28px; }
 .src-tv-h { margin: 0 0 4px; font-family: var(--ff-title); font-size: 18px; font-weight: 700; }
 .src-tv .set-card { margin-top: 12px; }
