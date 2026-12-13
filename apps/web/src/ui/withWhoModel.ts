@@ -4,7 +4,7 @@
 import type { ActivityItem, FriendV3 } from '../data/socialV3Api';
 
 /** Raison mise en avant, de la plus forte à la plus faible. `room` et `watching` se rejoignent ; les autres se cochent. */
-export type WhoReason = 'room' | 'watching' | 'listed' | 'started' | 'online' | 'loved' | 'seen' | 'offline';
+type WhoReason = 'room' | 'watching' | 'listed' | 'started' | 'online' | 'loved' | 'seen' | 'offline';
 
 export interface WhoRow {
   friend: FriendV3;
@@ -20,7 +20,7 @@ export interface WhoMedia { type: string; tmdbId: number }
 
 const ORDER: WhoReason[] = ['room', 'watching', 'listed', 'started', 'online', 'loved', 'seen', 'offline'];
 /** Note à partir de laquelle « il a adoré » (sur 5). */
-export const LOVED_RATING = 4;
+const LOVED_RATING = 4;
 
 const sameMedia = (m: { type: string; tmdbId: number }, t: WhoMedia) => m.type === t.type && Number(m.tmdbId) === Number(t.tmdbId);
 

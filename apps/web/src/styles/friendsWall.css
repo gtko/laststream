@@ -47,7 +47,7 @@
 .fw-qr { flex: none; width: 112px; height: 112px; border-radius: 10px; overflow: hidden; background: var(--on-media); }
 .fw-qr svg { width: 100%; height: 100%; display: block; }
 .fw-inv-t { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.fw-inv-btn { align-self: flex-start; }
+.fw-inv-btn { align-self: flex-start; max-width: 100%; white-space: normal; }
 .fw-me { font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
 .fw-home { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .fw-home-p { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; padding: 8px 4px; border: 0; border-radius: 12px; background: none; color: var(--soft); font: inherit; font-size: 13px; cursor: pointer; }
@@ -64,10 +64,11 @@
   .fw-txt b { font-size: 15px; }
   .fw-txt span { font-size: 12px; }
   .fw-live { left: 8px; top: 8px; height: 20px; font-size: 10px; padding: 0 7px; }
-  .fw-join { align-self: stretch; }
+  .fw-join { align-self: stretch; min-width: 0; padding-inline: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; justify-content: center; }
 }
 /* TV : tuiles plus grandes, lisibles à 3 m ; le focus grossit la carte (×1,05) et porte l'anneau, l'écart évite qu'elle touche ses voisines. */
-:root[data-device="tv"] .fw-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px 26px; }
+:root[data-device="tv"] .fw-body { grid-template-columns: minmax(0, 1fr) 380px; }
+:root[data-device="tv"] .fw-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 26px; }
 :root[data-device="tv"] .fw-card:focus-visible, :root[data-device="tv"] .fw-card:focus { transform: scale(1.05); outline: 4px solid var(--text-hi); outline-offset: 4px; }
 :root[data-device="tv"] .fw-txt b { font-size: 20px; }
 :root[data-device="tv"] .fw-txt span { font-size: 16px; }
@@ -75,5 +76,5 @@
 :root[data-device="tv"] .fw-join, :root[data-device="tv"] .fw-req-btn { min-height: 48px; font-size: 17px; }
 :root[data-device="tv"] .fw-req-acts { gap: 20px; }
 :root[data-device="tv"] .fw-home { gap: 20px; }
-:root[data-device="tv"] .fw-qr { width: 150px; height: 150px; }
+:root[data-device="tv"] .fw-qr { width: 136px; height: 136px; }
 :root[data-device="tv"] .fw-add { gap: 20px; }
