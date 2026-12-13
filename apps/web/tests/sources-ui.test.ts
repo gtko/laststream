@@ -137,8 +137,17 @@ describe('cartes de sources', () => {
     expect(document.querySelector('#src-summary')!.textContent).toBe('3 source(s) · 1 activée(s)');
     await vi.waitFor(() => expect(encodes.length).toBeGreaterThan(0), { timeout: 3000 });
     expect(encodes.at(-1)!.config!.sources!.map((x) => x.name)).toEqual(['Mon Addon', 'Prowlarr', 'Bloqué']);
-    await vi.waitFor(() => expect(document.querySelector('#src-saved')!.textContent).toBe('Enregistré.'));
+    await vi.waitFor(() => expect(document.querySelector('#src-saved')!.textContent).toMatch(/^Enregistré à \d\d:\d\d\.$/));
     expect(serializeSources().map((s) => s.enabled)).toEqual([false, undefined, false]);
+    // Bouton « Enregistrer » : force l'enregistrement tout de suite et le confirme.
+    encodes.length = 0;
+    document.querySelector('#src-saved')!.textContent = '';
+    const save = document.querySelector('[data-src-save]') as HTMLButtonElement;
+    expect(save.textContent).toBe('Enregistrer');
+    save.click();
+    await vi.waitFor(() => expect(encodes.length).toBe(1));
+    await vi.waitFor(() => expect(document.querySelector('#src-saved')!.textContent).toMatch(/^Enregistré à /));
+    expect(save.disabled).toBe(false);
     // Menu « … » : Activer.
     (cards()[0]!.querySelector('[data-src-menu]') as HTMLElement).click();
     expect(cards()[0]!.querySelector('.ep-menu')!.hasAttribute('hidden')).toBe(false);
