@@ -3,7 +3,8 @@
 //! scripts. Les plugins Kotlin repris de l'app Capacitor (lecteur libVLC, téléchargements, mise à jour, écran) sont compilés
 //! par le projet Gradle (`gen/android`) et servis par le plugin Tauri `capacitor` (`CapacitorBridgePlugin`).
 //!
-//! Démarrage : `android.html` (dans `splash/`) sonde le serveur puis s'y rend ; hors ligne, elle propose de réessayer.
+//! Démarrage : `android.html` (dans `splash/`) sonde le serveur puis s'y rend ; hors ligne, elle s'y rend quand même si l'app
+//! a déjà été ouverte (copie gardée par le service worker, accueil hors connexion), sinon elle propose de réessayer.
 
 use tauri::plugin::{Builder as PluginBuilder, PluginHandle, TauriPlugin};
 use tauri::{Manager, Runtime, WebviewUrl, WebviewWindowBuilder};

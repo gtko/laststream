@@ -164,6 +164,37 @@ fn with_downloads_dir(current: Option<&str>, path: &str) -> io::Result<String> {
     serde_json::to_string_pretty(&value).map_err(|error| invalid(&error.to_string()))
 }
 
+/// Fichier qui retient les adresses déjà ouvertes avec succès (une par ligne) : leur copie est gardée par le service
+/// worker de l'app, qui peut donc démarrer hors ligne (accueil hors connexion) au lieu de la boîte « Réessayer ».
+fn opened_path() -> Option<PathBuf> {
+    Some(dirs::config_dir()?.join("Laststream").join("opened.txt"))
+}
+
+/// `url` figure-t-elle dans le contenu du fichier des adresses ouvertes ?
+pub fn opened_contains(content: &str, url: &str) -> bool {
+    content.lines().any(|line| line.trim() == url)
+}
+
+/// L'adresse a-t-elle déjà été ouverte avec succès sur cet ordinateur ?
+pub fn was_opened(url: &str) -> bool {
+    opened_path()
+        .and_then(|path| fs::read_to_string(path).ok())
+        .is_some_and(|content| opened_contains(&content, url))
+}
+
+/// Retient l'adresse après un chargement réussi (sans effet si elle l'est déjà ; erreurs ignorées).
+pub fn remember_opened(url: &str) {
+    let Some(path) = opened_path() else { return };
+    let current = fs::read_to_string(&path).unwrap_or_default();
+    if opened_contains(&current, url) {
+        return;
+    }
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let _ = fs::write(&path, format!("{current}{url}\n"));
+}
+
 /// Retire la marque d'ordre des octets UTF-8 qu'écrit parfois un éditeur Windows.
 fn strip_bom(text: &str) -> &str {
     text.trim_start_matches('\u{feff}')
@@ -469,6 +500,15 @@ mod tests {
         let err = probe(&url, Duration::from_secs(3), 1, FAST).unwrap_err();
         assert!(!err.contains("ssl-dns-tls"), "{}", err);
         assert!(err.starts_with("erreur réseau"), "{}", err);
+    }
+
+    #[test]
+    fn opened_addresses_are_matched_line_by_line() {
+        let content = "https://app.laststream.app/\nhttps://perso.example/\n";
+        assert!(opened_contains(content, "https://app.laststream.app/"));
+        assert!(opened_contains(content, "https://perso.example/"));
+        assert!(!opened_contains(content, "https://app.laststream.app"));
+        assert!(!opened_contains("", "https://app.laststream.app/"));
     }
 
     #[test]
