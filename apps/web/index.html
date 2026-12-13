@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <script>
   // Désinscrit l'ancien service worker (fork de stremio-web) laissé sur cette origine, puis enregistre
-  // le service worker minimal /ls-sw.js (installabilité + écran hors ligne), qui est épargné.
+  // le service worker /ls-sw.js (installabilité + app ouvrable hors ligne), qui est épargné. Aussi sur Android.
   if ('serviceWorker' in navigator) {
     var isNew = function (reg) {
       var w = reg.active || reg.waiting || reg.installing;
@@ -29,7 +29,17 @@
     navigator.serviceWorker.getRegistrations()
       .then(function (regs) { return Promise.all(regs.filter(function (r) { return !isNew(r); }).map(function (r) { return r.unregister(); })); })
       .catch(function () {})
-      .then(function () { if (!window.Capacitor) return navigator.serviceWorker.register('/ls-sw.js', { scope: '/' }); })
+      .then(function () { return navigator.serviceWorker.register('/ls-sw.js', { scope: '/' }); })
+      .then(function () { return navigator.serviceWorker.ready; })
+      .then(function (reg) {
+        // Fichiers déjà chargés par cette page (avant que le service worker ne la contrôle) : copiés pour l'ouverture hors ligne.
+        var send = function () {
+          var urls = performance.getEntriesByType('resource').map(function (e) { return e.name; }).filter(function (u) { return u.indexOf('/assets/') !== -1; });
+          if (reg.active && urls.length) reg.active.postMessage({ type: 'ls-keep-assets', urls: urls });
+        };
+        send();
+        setTimeout(send, 15000);
+      })
       .catch(function () {});
   }
 </script>

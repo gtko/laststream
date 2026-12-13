@@ -1,6 +1,7 @@
 //! Démarrage de l'interface et des services, selon `shell.json` (même fichier et mêmes règles que la coque Windows) :
 //! - public (par défaut) ou URL personnalisée : sonde `<url>/health` (3 essais), puis chargement ; en cas d'échec,
-//!   boîte « Réessayer / Quitter » avec la cause ;
+//!   boîte « Réessayer / Quitter » avec la cause, sauf si l'adresse a déjà été ouverte (démarrage hors ligne sur la copie
+//!   gardée par le service worker de l'app) ;
 //! - local : serveur de streaming et lastAddon embarqués (`local.rs`), page chargée quand lastAddon est prêt ;
 //! - `--webui-url` : page chargée une fois le serveur de streaming prêt ; `--development` : page chargée tout de suite.
 
@@ -50,6 +51,13 @@ fn load_remote<R: Runtime>(shell: &Arc<Shell<R>>, url: &str) {
     loop {
         match shell_config::probe(url, PROBE_TIMEOUT, PROBE_ATTEMPTS, PROBE_BACKOFF) {
             Ok(()) => {
+                shell_config::remember_opened(url);
+                crate::splash::hide(&shell.app);
+                crate::navigate(shell, url);
+                return;
+            }
+            // Déjà ouverte sur cet ordinateur : sa copie (service worker) démarre sur l'accueil hors connexion.
+            Err(_) if shell_config::was_opened(url) => {
                 crate::splash::hide(&shell.app);
                 crate::navigate(shell, url);
                 return;

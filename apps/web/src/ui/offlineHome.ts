@@ -50,7 +50,7 @@ let token = 0;
 /** Page complète. `entries` : téléchargements puis serveurs locaux. */
 export function offlineHomeHTML(dl: OfflineEntry[], lib: OfflineEntry[], header = '<header class="topbar">' + brand() + '</header>', noNetwork = true): string {
   const none = !dl.length && !lib.length;
-  const banner = '<div class="off-banner" role="status">' + ICON_OFF + '<div><strong>' + (noNetwork ? t('Pas de connexion internet') : t('Le catalogue ne répond pas')) + '</strong><span>' +
+  const banner = '<div class="off-banner" role="status">' + ICON_OFF + '<div class="off-text"><strong>' + (noNetwork ? t('Pas de connexion internet') : t('Le catalogue ne répond pas')) + '</strong><span>' +
     (none ? t('Rien n’est disponible hors connexion pour l’instant. Télécharge des films ou ajoute un dossier, un NAS ou un serveur de la maison dans Sources.')
       : t('Seul ce qui se lit sans internet est affiché : tes téléchargements et ta médiathèque de la maison.')) +
     '</span></div><div class="off-acts"><button type="button" class="btn btn-ghost" data-retry>' + t('Réessayer') + '</button>' +
