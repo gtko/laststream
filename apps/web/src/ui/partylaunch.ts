@@ -78,7 +78,7 @@ export function openPartyDialog(btn: Element | null, model: PartyModel | null = 
 }
 
 // Salon créé à la volée (« Lancer tout de suite ») : amis choisis invités, échec expliqué (PIN redemandé si besoin).
-partyBridge.onInvites = (room, pids) => { void partyBridge.waitForHost().then((ok) => { if (ok) return import('./partylobby.js').then((m) => m.inviteMany(room.id, pids), () => toast(t('Impossible de charger cet écran, vérifiez la connexion.'))); }); };
+partyBridge.onInvites = (room, pids) => { void partyBridge.waitForHost().then((ok) => { if (ok) return import('./partylobby').then((m) => m.inviteMany(room.id, pids), () => toast(t('Impossible de charger cet écran, vérifiez la connexion.'))); }); };
 partyBridge.onCreateError = (err, retry, cancel) => { void handlePartyCreateError(err, { retry, cancel }); };
 
 (modalBody as HTMLElement).addEventListener('submit', (e) => {
@@ -97,7 +97,7 @@ partyBridge.onCreateError = (err, retry, cancel) => { void handlePartyCreateErro
   if (req && (model || !(btn as HTMLElement).dataset.playKey)) {
     const m = model || state.model;
     // Pas deux salons pour un même titre sur un double envoi.
-    void runOnce('party-create:' + req.key, () => import('./partylobby.js').then((l) => l.createLobbyFor(req, (m && m.posterPath) || null, visibility, btn, invite), () => toast(t('Impossible de charger cet écran, vérifiez la connexion.'))), { cooldown: TOGGLE_COOLDOWN_MS, maxMs: 60000 });
+    void runOnce('party-create:' + req.key, () => import('./partylobby').then((l) => l.createLobbyFor(req, (m && m.posterPath) || null, visibility, btn, invite), () => toast(t('Impossible de charger cet écran, vérifiez la connexion.'))), { cooldown: TOGGLE_COOLDOWN_MS, maxMs: 60000 });
     return;
   }
   partyBridge.pending = { visibility };

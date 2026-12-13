@@ -8,7 +8,7 @@ const lobby = vi.hoisted(() => ({ createLobbyFor: vi.fn(async () => undefined), 
 const social = vi.hoisted(() => ({ setItemVisibility: vi.fn(async () => undefined), setAllVisibility: vi.fn(async () => ({ updated: 2 })) }));
 const removed = vi.hoisted(() => [] as string[]);
 vi.mock('../src/ui/sources-ui', () => sources);
-vi.mock('../src/ui/partylobby.js', () => lobby);
+vi.mock('../src/ui/partylobby', () => lobby);
 vi.mock('../src/ui/partyfriends', () => ({ sortedFriends: () => [] }));
 vi.mock('../src/data/socialApi', async (orig) => ({ ...(await orig<typeof import('../src/data/socialApi')>()), ...social }));
 vi.mock('../src/data/auth', async (orig) => {

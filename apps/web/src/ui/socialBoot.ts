@@ -6,7 +6,7 @@ import { mountSocialSidebar, openSidebar, setConversationRenderer, setWatchWithH
 import { createConversationRenderer } from './socialChat';
 import { configureSocialConv } from './socialConv';
 import './socialProfile'; // enregistre openProfileEditor (F2) et la page #/social/profile
-import './partylobby.js'; // enregistre inviteToParty et openPartyLobby
+import './partylobby'; // enregistre inviteToParty et openPartyLobby
 import { configureShareDialog } from './shareDialog.js';
 import { markSocialReady, registerSocialHook } from './socialHooks';
 import { createWatchWithHandler } from '../data/watchWith';
