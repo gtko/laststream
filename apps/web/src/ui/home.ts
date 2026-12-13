@@ -39,7 +39,7 @@ import { homeSocialMobileSlotHTML, homeSocialNowSlotHTML, homeSocialSlotHTML, mo
 import { getState as socialState } from '../data/socialStore';
 import { state } from './state.js';
 import { observeTiles, posterCard, topCard } from './tiles';
-import { renderTvRows } from './shows.js';
+import { renderTvRows } from './shows';
 import { renderLive } from './tv';
 import { cut, esc } from './util';
 import { t } from '../i18n';

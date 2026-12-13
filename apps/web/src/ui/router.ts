@@ -22,7 +22,7 @@ import { showCollection, showCollections } from './collections';
 import { parseAddonHash, resolveAddonSlug } from './addonRoutes';
 import { showService, showServices } from './services';
 import { state } from './state.js';
-import { showShow, showShowsPage, renderTvRows } from './shows.js';
+import { showShow, showShowsPage, renderTvRows } from './shows';
 import { renderLive, showTvLive } from './tv';
 import { t as tr } from '../i18n';
 import { motionHooks } from './motionHooks';
@@ -43,14 +43,14 @@ const lazy = {
   homeEdit: lazyView('homeEdit', () => import('./homeEdit')),
   stats: lazyView('stats', () => import('./stats')),
   taste: lazyView('taste', () => import('./taste')),
-  retro: lazyView('retro', () => import('./retro.js')),
+  retro: lazyView('retro', () => import('./retro')),
   friendLibrary: lazyView('friendLibrary', () => import('./friendLibrary')),
   friendsWall: lazyView('friendsWall', () => import('./friendsWall')),
   sharedList: lazyView('sharedList', () => import('./sharedList')),
   publicTitle: lazyView('publicTitle', () => import('./publicTitle')),
   parties: lazyView('parties', () => import('./parties')),
   ensemble: lazyView('ensemble', () => import('./ensemble')),
-  socialProfile: lazyView('socialProfile', () => import('./socialProfile.js')),
+  socialProfile: lazyView('socialProfile', () => import('./socialProfile')),
   partyjoin: lazyView('partyjoin', () => import('./partyjoin')),
   admin: lazyView('admin', () => import('./admin')),
   recs: lazyView('recs', () => import('./recs-ui')),

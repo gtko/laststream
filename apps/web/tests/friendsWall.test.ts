@@ -24,7 +24,7 @@ vi.mock('../src/ui/socialButton', async (orig) => ({ ...(await orig<Record<strin
 vi.mock('../src/ui/socialSidebar.js', () => ({
   openFriendCard: vi.fn(), openSidebarTab: vi.fn(), watchWithFriend: vi.fn(), acceptJoin: vi.fn(() => Promise.resolve()), declineJoin: vi.fn(() => Promise.resolve()),
 }));
-vi.mock('../src/ui/invites.js', () => ({
+vi.mock('../src/ui/invites', () => ({
   refreshInvites: vi.fn(() => Promise.resolve(null)),
   usableInvite: vi.fn(() => null),
   linkOf: (inv: { code: string }) => 'https://laststream.test/?invite=' + inv.code,
@@ -33,7 +33,7 @@ vi.mock('../src/ui/invites.js', () => ({
 
 import * as store from '../src/data/socialStore';
 import * as sidebar from '../src/ui/socialSidebar.js';
-import * as invites from '../src/ui/invites.js';
+import * as invites from '../src/ui/invites';
 import { UserApiError } from '../src/data/userApi';
 
 let fw: typeof import('../src/ui/friendsWall');

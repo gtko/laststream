@@ -801,8 +801,8 @@ detailEl.addEventListener('input', (e) => {
 
 detailEl.addEventListener('keydown', (e) => {
   const t = e.target;
-  if (!(t instanceof HTMLInputElement) || t.name !== 'q' || e.key !== 'ArrowDown') return;
-  // Depuis la barre : flèche bas rejoint le premier élément des résultats (télécommande, clavier).
+  // Barre : bas rejoint le premier résultat au clavier ; en TV, bas descend au clavier à l'écran (navigation commune).
+  if (!(t instanceof HTMLInputElement) || t.name !== 'q' || e.key !== 'ArrowDown' || isTvSearch()) return;
   const first = Array.from(detailEl.querySelectorAll('#search-body [data-nav] :is(button, a[href])')).find((el) => el.getClientRects().length > 0);
   if (first) { e.preventDefault(); first.focus(); }
 });

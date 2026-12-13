@@ -24,7 +24,7 @@ describe('billets : containment de la feuille du bas', () => {
   });
 
   it('le panneau et la feuille ne sont pas dans le conteneur de requête', () => {
-    const src = readFileSync(resolve(process.cwd(), 'src/ui/invites.js'), 'utf8');
+    const src = readFileSync(resolve(process.cwd(), 'src/ui/invites.ts'), 'utf8');
     const row = src.indexOf('class="tk-row-wrap"');
     const close = src.indexOf("'</div></div>' + dots + legend", row);
     expect(row).toBeGreaterThan(-1);

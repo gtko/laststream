@@ -5,7 +5,7 @@ import * as api from '../../data/adminApi';
 import { fmtAgo, fmtDateTime, fmtDay, fmtInt } from '../../data/adminModel';
 import { confirmDialog, openLayer } from '../admin-dialog';
 import { toast } from '../dom';
-import { shareBase } from '../invites.js';
+import { shareBase } from '../invites';
 import { esc } from '../util';
 import { adminErr, attempt, badge, empty, statusBadge } from './common';
 import { t as tr } from '../../i18n';

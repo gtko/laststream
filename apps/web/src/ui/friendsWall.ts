@@ -16,7 +16,7 @@ import { teardownFiche } from './fiche';
 import { brand } from './fragments';
 import { tabbar } from './home';
 import { ICON } from './icons';
-import { copyInvite, linkOf, refreshInvites, usableInvite } from './invites.js';
+import { copyInvite, linkOf, refreshInvites, usableInvite } from './invites';
 import { qrSvg } from './qrcode';
 import { wallSections } from './friendsWallModel';
 import { ADD_ERRORS, agoText, avatarHTML, customStatusText, episodeCode, nameOf, posterSrc, shortName, socialErrorMessage } from './socialFmt';

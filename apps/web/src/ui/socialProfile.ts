@@ -5,7 +5,7 @@
  * avec textContent. Le brouillon et ses différences sont dans socialProfileModel.js. */
 import '../styles/socialProfile.css';
 import { auth, isKidProfile, isServerMode, saveProfile as saveAuthProfile } from '../data/auth';
-import { tmdb } from '../data/lt';
+import { tmdb, type Json } from '../data/lt';
 import * as store from '../data/socialStore';
 import { UserApiError } from '../data/userApi';
 import { openAvatarStudio } from './avatar-studio';
@@ -47,33 +47,33 @@ const TOG = {
 };
 
 const isMobile = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(MOBILE_Q).matches;
-const getPath = (obj, path) => path.reduce((o, k) => o[k], obj);
-const setPath = (obj, path, v) => { path.slice(0, -1).reduce((o, k) => o[k], obj)[path[path.length - 1]] = v; };
-const labelOf = (list, v) => (list.find((x) => x[0] === v) || [])[1] || '';
+const getPath = (obj: Json, path: string[]) => path.reduce((o: Json, k: string) => o[k], obj);
+const setPath = (obj: Json, path: string[], v: Json) => { path.slice(0, -1).reduce((o: Json, k: string) => o[k], obj)[path[path.length - 1]] = v; };
+const labelOf = (list: Json[], v: Json) => (list.find((x: Json) => x[0] === v) || [])[1] || '';
 
 /** Crée un élément : attrs { class, text, on: { click }, … autres → setAttribute }, puis enfants (nœuds ou texte). */
-function h(tag, attrs = {}, ...kids) {
+function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, Json> = {}, ...kids: Json[]): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (v === undefined || v === null || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k === 'text') el.textContent = v;
-    else if (k === 'on') for (const [ev, fn] of Object.entries(v)) el.addEventListener(ev, fn);
+    else if (k === 'on') for (const [ev, fn] of Object.entries(v)) el.addEventListener(ev, fn as EventListener);
     else if (k === 'style') el.style.cssText = v;
     else el.setAttribute(k, v === true ? '' : String(v));
   }
   for (const c of kids.flat()) if (c !== undefined && c !== null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
   return el;
 }
-const SVG = {
+const SVG: Record<string, string> = {
   reroll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
 };
-const icon = (name, cls = 'spf-ic') => { const s = h('span', { class: cls, 'aria-hidden': 'true' }); s.innerHTML = SVG[name] || ICON[name] || ''; return s; };
-const btn = (cls, text, fn, extra = {}) => h('button', { type: 'button', class: cls, text, on: { click: fn }, ...extra });
-const plain = (obj) => (obj ? JSON.parse(JSON.stringify(obj)) : obj);
+const icon = (name: string, cls = 'spf-ic') => { const s = h('span', { class: cls, 'aria-hidden': 'true' }); s.innerHTML = SVG[name] || (ICON as Record<string, string>)[name] || ''; return s; }; // eslint-disable-line laststream/no-html-sink -- icônes SVG constantes du module
+const btn = (cls: string, text: string, fn: () => void, extra = {}) => h('button', { type: 'button', class: cls, text, on: { click: fn }, ...extra });
+const plain = (obj: Json) => (obj ? JSON.parse(JSON.stringify(obj)) : obj);
 
-function errorText(e) {
+function errorText(e: unknown) {
   if (e instanceof UserApiError) {
     if (e.status === 429) return tr('Trop de demandes, réessaie dans un instant.');
     if (e.status === 401 || e.status === 403) return tr('Action refusée pour ce profil.');
@@ -84,26 +84,26 @@ function errorText(e) {
 }
 
 /** Initiale d'un nom pour l'avatar sans illustration. */
-const initialOf = (name) => (String(name || '?').trim().slice(0, 1) || '?').toUpperCase();
+const initialOf = (name: string) => (String(name || '?').trim().slice(0, 1) || '?').toUpperCase();
 
 /** Pastille d'avatar (initiale sur la couleur, illustration posée par hydrateAvatars). */
-function avatarEl(cls, name, avatar, color) {
+function avatarEl(cls: string, name: string, avatar: string | null, color: string) {
   const el = h('span', { class: cls, text: initialOf(name) });
   el.style.backgroundColor = color;
   if (avatar) { el.dataset.avatar = avatar; void hydrateAvatars(el); }
   return el;
 }
 
-const IMG = (size, p) => safeTmdbImage(p, size) || '';
+const IMG = (size: string, p: Json) => safeTmdbImage(p, size) || '';
 /** `background-image` sûr : seule une image TMDB validée y entre (jamais une URL brute du serveur). */
-const bgOf = (size, p, pre = '') => { const u = cssUrl(IMG(size, p)); return u ? pre + u : ''; };
-const posterBg = (f) => POSTER_BGS[Math.abs(Number(f.tmdbId) || 0) % POSTER_BGS.length];
+const bgOf = (size: string, p: Json, pre = '') => { const u = cssUrl(IMG(size, p)); return u ? pre + u : ''; };
+const posterBg = (f: Json) => POSTER_BGS[Math.abs(Number(f.tmdbId) || 0) % POSTER_BGS.length];
 
 /**
  * Monte l'éditeur dans `root` avec les données déjà chargées.
  * deps : { profile, prefs, status, onBack() } ; renvoie { destroy, draft, save, isDirty } pour les tests.
  */
-export function mountProfileEditor(root, deps) {
+export function mountProfileEditor(root: HTMLElement, deps: Json) {
   let profile = deps.profile;
   // Même source que la sidebar et le chat (store.me) ; le profil local ne sert que si le store n'a pas encore de « moi ».
   const baseAvatar = store.myAvatar() || (auth.profile ? auth.profile.avatar : null);
@@ -116,9 +116,9 @@ export function mountProfileEditor(root, deps) {
   let reorderIdx = -1;
   let dragFrom = -1;
   let pressTimer = 0;
-  const fieldErrors = {};
-  const dyn = {};
-  const cleanups = [];
+  const fieldErrors: Record<string, string> = {};
+  const dyn: Record<string, () => void> = {};
+  const cleanups: (() => void)[] = [];
   const pid = auth.profile ? auth.profile.id : '';
 
   const page = h('div', { class: 'spf' + (mobile ? ' spf--m' : '') });
@@ -126,33 +126,33 @@ export function mountProfileEditor(root, deps) {
 
   const diff = () => diffDraft(base, draft);
   const dirty = () => Object.keys(diff()).length > 0;
-  const paint = (...names) => { for (const n of names) if (dyn[n]) dyn[n](); };
+  const paint = (...names: string[]) => { for (const n of names) if (dyn[n]) dyn[n](); };
   const touched = () => { formError = ''; paint('head', 'preview', 'banner', 'favs'); };
 
   /** Zone repeinte à la demande : container + fonction de rendu. */
-  const zone = (name, el, render) => { dyn[name] = () => { el.replaceChildren(...[].concat(render()).filter(Boolean)); }; dyn[name](); return el; };
+  const zone = (name: string, el: HTMLElement, render: () => Json) => { dyn[name] = () => { el.replaceChildren(...([] as Json[]).concat(render()).filter(Boolean)); }; dyn[name](); return el; };
 
   // ---------- Contrôles ----------
   /** Interrupteur (role switch) lié à un chemin de préférence. */
-  function toggle(t) {
+  function toggle(t: Json) {
     const el = h('button', { type: 'button', class: 'spf-tg', role: 'switch', 'aria-label': t.aria || t.label });
     const sync = () => { const on = getPath(draft.prefs, t.path) === true; el.setAttribute('aria-checked', String(on)); el.classList.toggle('off', !on); };
     el.addEventListener('click', () => { setPath(draft.prefs, t.path, !getPath(draft.prefs, t.path)); sync(); touched(); });
     sync();
     return el;
   }
-  const toggleRow = (t) => h('div', { class: mobile ? 'spf-li' : 'spf-pr' },
+  const toggleRow = (t: Json) => h('div', { class: mobile ? 'spf-li' : 'spf-pr' },
     h('div', { class: 'spf-t' }, h('div', { text: t.label }), (mobile ? t.mSub || t.sub : t.sub) ? h('div', { text: mobile ? t.mSub || t.sub : t.sub }) : null),
     toggle(t));
 
   /** Segments (bureau) : radiogroup, flèches gauche/droite. */
-  function seg(def, choices, label) {
+  function seg(def: Json, choices: Json[], label: string) {
     const group = h('div', { class: 'spf-seg', role: 'radiogroup', 'aria-label': label });
     const bs = choices.map(([v, text]) => h('button', { type: 'button', class: 'spf-segb', role: 'radio', text, 'data-v': v }));
-    const sync = () => bs.forEach((b) => { const on = b.dataset.v === def.get(); b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-    bs.forEach((b, i) => {
+    const sync = () => bs.forEach((b: HTMLButtonElement) => { const on = b.dataset.v === def.get(); b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    bs.forEach((b: HTMLButtonElement, i: number) => {
       b.addEventListener('click', () => { def.set(b.dataset.v); sync(); touched(); });
-      b.addEventListener('keydown', (e) => {
+      b.addEventListener('keydown', (e: Json) => {
         const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
         if (!d) return;
         e.preventDefault();
@@ -166,29 +166,29 @@ export function mountProfileEditor(root, deps) {
   }
 
   /** Feuille de choix (Android) : liste d'options radio en bas de l'écran. */
-  function openSheet(title, choices, current, onPick) {
-    const prev = document.activeElement;
+  function openSheet(title: string, choices: Json[], current: string, onPick: (v: Json) => void) {
+    const prev = document.activeElement as HTMLElement | null;
     const close = () => { sheet.remove(); document.removeEventListener('keydown', onKey, true); if (prev && prev.isConnected) prev.focus(); };
-    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    const onKey = (e: Json) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
     const opts = choices.map(([v, text, color]) => h('button', { type: 'button', class: 'spf-opt' + (v === current ? ' on' : ''), role: 'radio', 'aria-checked': String(v === current), on: { click: () => { onPick(v); close(); } } },
       color ? h('i', { class: 'spf-dot', style: 'background:' + color }) : null, h('span', { text }), v === current ? icon('check') : null));
-    const sheet = h('div', { class: 'spf-sheet', on: { click: (e) => { if (e.target === sheet) close(); } } },
+    const sheet = h('div', { class: 'spf-sheet', on: { click: (e: Json) => { if (e.target === sheet) close(); } } },
       h('div', { class: 'spf-sheet-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
         h('div', { class: 'spf-sheet-t', text: title }), h('div', { role: 'radiogroup', 'aria-label': title }, ...opts), btn('spf-btn spf-sec', tr('Fermer'), close)));
     document.addEventListener('keydown', onKey, true);
     page.append(sheet);
-    (opts.find((o) => o.classList.contains('on')) || opts[0]).focus();
+    (opts.find((o: Json) => o.classList.contains('on')) || opts[0]).focus();
   }
 
   /** Réglage à choix : segments (bureau) ou ligne + feuille (Android). */
-  function choice(def) {
+  function choice(def: Json) {
     const choices = PREF_CHOICES[def.key];
-    const acc = { get: () => draft.prefs[def.key], set: (v) => { draft.prefs[def.key] = v; } };
+    const acc = { get: (): Json => draft.prefs[def.key], set: (v: Json) => { draft.prefs[def.key] = v; } };
     if (!mobile) {
       return h('div', {}, h('span', { class: 'spf-lb', text: def.label }), seg(acc, choices, def.label), def.hint ? h('div', { class: 'spf-hint', text: def.hint }) : null);
     }
     const val = h('span', { class: 'spf-vl' });
-    const row = h('button', { type: 'button', class: 'spf-li', on: { click: () => openSheet(def.mLabel || def.label, choices, acc.get(), (v) => { acc.set(v); sync(); touched(); }) } },
+    const row = h('button', { type: 'button', class: 'spf-li', on: { click: () => openSheet(def.mLabel || def.label, choices, acc.get(), (v: Json) => { acc.set(v); sync(); touched(); }) } },
       h('div', { class: 'spf-t' }, h('div', { text: def.mLabel || def.label }), def.mSub ? h('div', { text: def.mSub }) : null), val);
     const sync = () => { val.textContent = labelOf(choices, acc.get()) + ' ›'; };
     sync();
@@ -204,23 +204,23 @@ export function mountProfileEditor(root, deps) {
   }
 
   /** Fenêtre de recherche d'un titre TMDB (bannière ou favori) : `onPick(media)`. */
-  function openTitlePicker(titleText, onPick, needBackdrop) {
-    const prev = document.activeElement;
+  function openTitlePicker(titleText: string, onPick: (v: Json) => void, needBackdrop: boolean) {
+    const prev = document.activeElement as HTMLElement | null;
     let token = 0;
     let timer = 0;
     const input = h('input', { type: 'search', class: 'spf-fi', placeholder: tr('Rechercher un film ou une série'), 'aria-label': tr('Rechercher un titre'), autocomplete: 'off', maxlength: '60' });
     const list = h('div', { class: 'spf-res', 'aria-live': 'polite' });
     const close = () => { clearTimeout(timer); token += 1; modalEl.remove(); document.removeEventListener('keydown', onKey, true); if (prev && prev.isConnected) prev.focus(); };
-    const onKey = (e) => {
+    const onKey = (e: Json) => {
       if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
       if (e.key === 'Tab') {
-        const f = Array.from(modalEl.querySelectorAll('button, input')).filter((x) => !x.disabled);
+        const f = Array.from(modalEl.querySelectorAll<HTMLInputElement>('button, input')).filter((x) => !x.disabled);
         if (!f.length) return;
         const first = f[0]; const last = f[f.length - 1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     };
-    const msg = (t) => list.replaceChildren(h('p', { class: 'spf-hint', text: t }));
+    const msg = (t: Json) => list.replaceChildren(h('p', { class: 'spf-hint', text: t }));
     const run = async () => {
       const q = input.value.trim();
       const mine = ++token;
@@ -229,9 +229,9 @@ export function mountProfileEditor(root, deps) {
       let json;
       try { json = await tmdb('search/multi', { query: q, include_adult: 'false' }); } catch { if (mine === token) msg(tr('La recherche ne répond pas. Réessaie.')); return; }
       if (mine !== token) return;
-      const found = ((json && json.results) || []).map(mediaOf).filter((m) => m && (!needBackdrop || m.backdrop)).slice(0, 12);
+      const found = ((json && json.results) || []).map(mediaOf).filter((m: Json) => m && (!needBackdrop || m.backdrop)).slice(0, 12);
       if (!found.length) { msg(tr('Aucun titre trouvé.')); return; }
-      list.replaceChildren(...found.map((m) => {
+      list.replaceChildren(...found.map((m: Json) => {
         const year = '';
         const thumb = h('span', { class: 'spf-th' });
         const img = m.poster ? IMG('w92', m.poster) : '';
@@ -240,11 +240,11 @@ export function mountProfileEditor(root, deps) {
           h('span', { class: 'spf-rt' }, h('b', { text: m.title }), h('small', { text: (m.type === 'series' ? tr('Série') : tr('Film')) + year })));
       }));
     };
-    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 300); });
-    const modalEl = h('div', { class: 'spf-modal', on: { click: (e) => { if (e.target === modalEl) close(); } } },
+    input.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(run, 300); });
+    const modalEl = h('div', { class: 'spf-modal', on: { click: (e: Json) => { if (e.target === modalEl) close(); } } },
       h('div', { class: 'spf-modal-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': titleText },
         h('div', { class: 'spf-modal-h' }, h('h2', { class: 'spf-h2', text: titleText }), btn('spf-x', '', close, { 'aria-label': tr('Fermer') })), input, list));
-    modalEl.querySelector('.spf-x').append(icon('close'));
+    modalEl.querySelector('.spf-x')!.append(icon('close'));
     document.addEventListener('keydown', onKey, true);
     page.append(modalEl);
     msg(tr('Tape au moins deux lettres.'));
@@ -276,7 +276,7 @@ export function mountProfileEditor(root, deps) {
   const tagRow = zone('tag', h('div', { class: 'spf-tagwrap' }), () => {
     const cd = tagCooldown(profile);
     const rr = h('button', { type: 'button', class: 'spf-rr', 'aria-label': tr('Tirer un nouveau tag'), disabled: cd.locked || busy,
-      title: cd.locked ? cd.label : tr('Tirer un nouveau tag'), on: { click: () => { rerollAsk = true; paint('tag'); const y = page.querySelector('[data-reroll-yes]'); if (y) y.focus(); } } }, icon('reroll'));
+      title: cd.locked ? cd.label : tr('Tirer un nouveau tag'), on: { click: () => { rerollAsk = true; paint('tag'); const y = page.querySelector<HTMLElement>('[data-reroll-yes]'); if (y) y.focus(); } } }, icon('reroll'));
     const field = h('div', { class: 'spf-fi spf-tagf', id: 'spf-tg', role: 'group', 'aria-label': tr('Tag') }, h('span', { text: '#' + profile.handle.tag }), rr);
     const out = [field];
     if (rerollAsk) {
@@ -336,7 +336,7 @@ export function mountProfileEditor(root, deps) {
   stInput.value = draft.statusText;
   stInput.addEventListener('input', () => { draft.statusText = stInput.value; touched(); });
   const emojiBtn = zone('emoji', h('span', { class: 'spf-emojiwrap' }), () => {
-    const out = [h('button', { type: 'button', class: 'spf-fi spf-emoji', 'aria-label': tr('Choisir un emoji'), 'aria-haspopup': 'true', text: draft.emoji || '🙂', on: { click: () => { emojiOpen = !emojiOpen; paint('emoji'); } } })];
+    const out: HTMLElement[] = [h('button', { type: 'button', class: 'spf-fi spf-emoji', 'aria-label': tr('Choisir un emoji'), 'aria-haspopup': 'true', text: draft.emoji || '🙂', on: { click: () => { emojiOpen = !emojiOpen; paint('emoji'); } } })];
     if (emojiOpen) {
       out.push(h('div', { class: 'spf-pop', role: 'group', 'aria-label': tr('Emojis') },
         ...EMOJIS.map((e) => h('button', { type: 'button', class: 'spf-e', text: e, on: { click: () => { draft.emoji = e; emojiOpen = false; paint('emoji'); touched(); } } })),
@@ -351,10 +351,10 @@ export function mountProfileEditor(root, deps) {
     draft.expiry === 'keep' && draft.expiresAt ? h('span', { class: 'spf-hint', text: tr('Efface le {v}', { v: new Date(draft.expiresAt).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) }) : null,
   ]);
   const presence = zone('presence', h('div', {}), () => {
-    const acc = { get: () => draft.presence, set: (v) => { draft.presence = v; } };
+    const acc = { get: () => draft.presence, set: (v: Json) => { draft.presence = v; } };
     if (!mobile) return [h('span', { class: 'spf-lb', text: tr('Présence') }), seg(acc, PRESENCE.map(([v, l]) => [v, l]), tr('Présence'))];
     const cur = PRESENCE.find((p) => p[0] === draft.presence) || PRESENCE[0];
-    return [h('div', { class: 'spf-card' }, h('button', { type: 'button', class: 'spf-li', on: { click: () => openSheet(tr('Présence'), PRESENCE, draft.presence, (v) => { draft.presence = v; paint('presence'); touched(); }) } },
+    return [h('div', { class: 'spf-card' }, h('button', { type: 'button', class: 'spf-li', on: { click: () => openSheet(tr('Présence'), PRESENCE, draft.presence, (v: Json) => { draft.presence = v; paint('presence'); touched(); }) } },
       h('i', { class: 'spf-dot', style: 'background:' + cur[2] }), h('div', { class: 'spf-t' }, h('div', { text: cur[1] })), h('span', { class: 'spf-vl', text: '›' })))];
   });
   const statusErr = h('div', { class: 'spf-err', role: 'alert', hidden: true });
@@ -389,7 +389,7 @@ export function mountProfileEditor(root, deps) {
    * Règle le cadrage sans repeindre la zone (sinon le curseur ou le glissé en cours seraient coupés) : le brouillon, les
    * éléments visibles et l'aperçu suivent. 50 (centre) n'est pas stocké.
    */
-  function setPosY(y) {
+  function setPosY(y: number) {
     if (!draft.banner) return;
     const v = bannerPosY({ posY: y });
     if (v === bannerPosY(draft.banner)) return;
@@ -398,16 +398,16 @@ export function mountProfileEditor(root, deps) {
     draft.banner = v === 50 ? next : { ...next, posY: v };
     const css = bannerPosCss(draft.banner);
     bannerEl0.style.backgroundPosition = css;
-    const hero = page.querySelector('.spf-hero-bn');
+    const hero = page.querySelector<HTMLElement>('.spf-hero-bn');
     if (hero) hero.style.backgroundPosition = css;
-    posRow.querySelectorAll('.spf-range').forEach((r) => { r.value = String(v); });
+    posRow.querySelectorAll<HTMLInputElement>('.spf-range').forEach((r) => { r.value = String(v); });
     posRow.querySelectorAll('.spf-pos-v').forEach((s) => { s.textContent = v + ' %'; });
     formError = '';
     paint('head', 'preview');
   }
   /** Glisser l'image pour la cadrer (souris ou doigt) ; les boutons posés sur l'image gardent leur clic. */
-  function enablePan(el) {
-    el.addEventListener('pointerdown', (e) => {
+  function enablePan(el: HTMLElement) {
+    el.addEventListener('pointerdown', (e: Json) => {
       if (!draft.banner || !draft.banner.backdrop || (e.button && e.button !== 0) || (e.target.closest && e.target.closest('button'))) return;
       const r = el.getBoundingClientRect();
       const y0 = e.clientY;
@@ -415,7 +415,7 @@ export function mountProfileEditor(root, deps) {
       try { el.setPointerCapture(e.pointerId); } catch { /* pas de capture : le glissé suit tant que le pointeur reste dessus */ }
       el.classList.add('is-pan');
       const end = () => { el.classList.remove('is-pan'); for (const t of ['pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']) el.removeEventListener(t, t === 'pointermove' ? move : end); };
-      const move = (ev) => {
+      const move = (ev: Json) => {
         if (ev.pointerId !== e.pointerId) return;
         if (ev.buttons === 0 && ev.pointerType === 'mouse') { end(); return; }
         setPosY(panBannerY(p0, ev.clientY - y0, r.width, r.height));
@@ -425,43 +425,43 @@ export function mountProfileEditor(root, deps) {
     });
   }
   function pickBanner() {
-    openTitlePicker(tr('Choisir une bannière'), (m) => { draft.banner = { tmdbId: m.tmdbId, type: m.type, backdrop: m.backdrop, title: m.title }; touched(); }, true);
+    openTitlePicker(tr('Choisir une bannière'), (m: Json) => { draft.banner = { tmdbId: m.tmdbId, type: m.type, backdrop: m.backdrop, title: m.title }; touched(); }, true);
   }
 
   const favsBox = zone('favs', h('div', { class: 'spf-favs', role: 'list', 'aria-label': tr('Mes favoris') }), () => {
-    const tiles = draft.favorites.map((f, i) => favTile(f, i));
+    const tiles: HTMLElement[] = draft.favorites.map((f, i) => favTile(f, i));
     for (let k = draft.favorites.length; k < FAVORITES_MAX; k++) tiles.push(h('button', { type: 'button', class: 'spf-fav spf-fav--add', 'aria-label': tr('Ajouter un favori'), on: { click: addFav } }, icon('plus', 'spf-ic spf-ic--lg')));
     return tiles;
   });
   function addFav() {
-    openTitlePicker(tr('Ajouter un favori'), (m) => {
+    openTitlePicker(tr('Ajouter un favori'), (m: Json) => {
       draft.favorites = addFavorite(draft.favorites, { tmdbId: m.tmdbId, type: m.type, title: m.title, ...(m.poster ? { poster: m.poster } : {}) });
       touched();
     }, false);
   }
-  function moveFav(i, to) {
+  function moveFav(i: number, to: number) {
     draft.favorites = moveItem(draft.favorites, i, to);
     reorderIdx = to >= 0 && to < draft.favorites.length ? to : i;
     touched();
-    const t = favsBox.querySelectorAll('.spf-fav[data-i]')[reorderIdx];
+    const t = favsBox.querySelectorAll<HTMLElement>('.spf-fav[data-i]')[reorderIdx];
     if (t) t.focus();
   }
-  function favTile(f, i) {
+  function favTile(f: Json, i: number) {
     const reorder = reorderIdx === i;
     const t = h('div', { class: 'spf-fav' + (reorder ? ' is-reorder' : ''), role: 'listitem', tabindex: '0', draggable: 'true', 'data-i': i,
       'aria-label': tr('{title}, favori {v} sur {length}. Alt et flèches pour réordonner.', { title: f.title, v: (i + 1), length: draft.favorites.length }) });
     t.style.backgroundColor = posterBg(f);
     if (bgOf('w185', f.poster)) { t.style.backgroundImage = bgOf('w185', f.poster); t.classList.add('has-img'); } else t.append(h('span', { class: 'spf-fav-t', text: f.title }));
-    const act = (cls, label, ic, fn) => h('button', { type: 'button', class: 'spf-fa ' + cls, 'aria-label': label, on: { click: (e) => { e.stopPropagation(); fn(); } } }, icon(ic));
-    t.append(...[
+    const act = (cls: string, label: string, ic: string, fn: () => void) => h('button', { type: 'button', class: 'spf-fa ' + cls, 'aria-label': label, on: { click: (e: Json) => { e.stopPropagation(); fn(); } } }, icon(ic));
+    t.append(...([
       act('spf-fa-rm', tr('Retirer {title}', { title: f.title }), 'close', () => { draft.favorites = draft.favorites.filter((_, k) => k !== i); reorderIdx = -1; touched(); }),
       i > 0 ? act('spf-fa-l', tr('Déplacer {title} vers la gauche', { title: f.title }), 'back', () => moveFav(i, i - 1)) : null,
-      i < draft.favorites.length - 1 ? act('spf-fa-r', tr('Déplacer {title} vers la droite', { title: f.title }), 'chev', () => moveFav(i, i + 1)) : null].filter(Boolean));
+      i < draft.favorites.length - 1 ? act('spf-fa-r', tr('Déplacer {title} vers la droite', { title: f.title }), 'chev', () => moveFav(i, i + 1)) : null].filter(Boolean) as HTMLButtonElement[]));
     t.addEventListener('keydown', (e) => {
       if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); moveFav(i, i - 1); } else if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); moveFav(i, i + 1); } else if (e.key === 'Delete') { e.preventDefault(); draft.favorites = draft.favorites.filter((_, k) => k !== i); touched(); } else if (e.key === 'Escape' && reorderIdx !== -1) { reorderIdx = -1; paint('favs'); }
     });
     // Appui long : mode réordonner (flèches visibles). Glisser-déposer au bureau.
-    t.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; clearTimeout(pressTimer); pressTimer = setTimeout(() => { reorderIdx = i; paint('favs'); }, 450); });
+    t.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; clearTimeout(pressTimer); pressTimer = window.setTimeout(() => { reorderIdx = i; paint('favs'); }, 450); });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave', 'pointermove']) t.addEventListener(ev, () => clearTimeout(pressTimer));
     t.addEventListener('dragstart', (e) => { dragFrom = i; if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); } });
     t.addEventListener('dragover', (e) => { if (dragFrom >= 0) e.preventDefault(); });
@@ -491,7 +491,7 @@ export function mountProfileEditor(root, deps) {
           h('div', { class: 'spf-prev-f' }, ...Array.from({ length: FAVORITES_MAX }, (_, i) => {
             const f = draft.favorites[i];
             const c = h('div', { class: 'spf-pf' + (f ? '' : ' empty'), title: f ? f.title : null });
-            if (f) { c.style.backgroundColor = posterBg(f); if (bgOf('w154', f.poster)) c.style.backgroundImage = bgOf('w154', f.poster); else c.textContent = f.title; }
+            if (f) { c.style.backgroundColor = posterBg(f); if (bgOf('w154', f.poster)) c.style.backgroundImage = bgOf('w154', f.poster); else c.textContent = f.title as string; }
             return c;
           })),
           stats ? h('div', { class: 'spf-prev-st' }, h('span', {}, h('b', { text: String(stats.hoursWatched) }), ' h vues'), h('span', {}, h('b', { text: String(stats.notes) }), ' notes'), h('span', {}, h('b', { text: String(stats.friends) }), ' amis')) : null)),
@@ -554,21 +554,21 @@ export function mountProfileEditor(root, deps) {
     const d = diff();
     if (!Object.keys(d).length) return;
     busy = true; formError = ''; paint('head', 'tag');
-    const jobs = [];
-    const job = (key, fn) => jobs.push(Promise.resolve().then(fn).then((value) => ({ key, ok: true, value }), (error) => ({ key, ok: false, error })));
-    if (d.profile) job('profile', () => store.saveProfile(d.profile));
-    if (d.prefs) job('prefs', () => store.savePrefs(d.prefs));
-    if (d.presence) job('presence', () => store.setStatus(d.presence));
+    const jobs: Promise<Json>[] = [];
+    const job = (key: string, fn: () => Json) => jobs.push(Promise.resolve().then(fn).then((value) => ({ key, ok: true, value }), (error) => ({ key, ok: false, error })));
+    if (d.profile) job('profile', () => store.saveProfile(d.profile!));
+    if (d.prefs) job('prefs', () => store.savePrefs(d.prefs!));
+    if (d.presence) job('presence', () => store.setStatus(d.presence as Parameters<typeof store.setStatus>[0]));
     if (d.avatar !== undefined) job('avatar', () => saveAuthProfile(pid, { avatar: d.avatar }));
     const res = await Promise.all(jobs);
     const nextBase = cloneDraft(base);
-    const failed = [];
+    const failed: Json[] = [];
     for (const r of res) {
       if (!r.ok) { failed.push(r); continue; }
       if (r.key === 'profile') {
         profile = r.value;
         const fresh = makeDraft(profile, base.prefs, base.presence, base.avatar);
-        for (const k of ['name', 'avatarColor', 'bio', 'emoji', 'statusText', 'expiry', 'expiresAt', 'banner', 'favorites']) { nextBase[k] = fresh[k]; draft[k] = plain(fresh[k]); }
+        for (const k of ['name', 'avatarColor', 'bio', 'emoji', 'statusText', 'expiry', 'expiresAt', 'banner', 'favorites']) { (nextBase as Json)[k] = (fresh as Json)[k]; (draft as Json)[k] = plain((fresh as Json)[k]); }
       } else if (r.key === 'prefs') { nextBase.prefs = plain(r.value); draft.prefs = plain(r.value); } else if (r.key === 'presence') nextBase.presence = draft.presence;
       else if (r.key === 'avatar') { nextBase.avatar = draft.avatar; if (!auth.profile || auth.profile.id === pid) store.setMyAvatar(draft.avatar); }
     }
@@ -597,7 +597,7 @@ export function mountProfileEditor(root, deps) {
     ];
   }
   function mobilePrefs() {
-    const sec = (label, ...rows) => h('section', { class: 'spf-sec' }, h('div', { class: 'spf-lbu', text: label }), h('div', { class: 'spf-card' }, ...rows));
+    const sec = (label: string, ...rows: HTMLElement[]) => h('section', { class: 'spf-sec' }, h('div', { class: 'spf-lbu', text: label }), h('div', { class: 'spf-card' }, ...rows));
     return [
       sec(tr('Confidentialité'), choice(CHOICES[0]), choice(CHOICES[1]), choice(CHOICES[2]), choice(CHOICES[3]), toggleRow(TOG.history)),
       sec(tr('Pendant la lecture'), choice(PLAYBACK), toggleRow(TOG.spoiler), toggleRow(TOG.vibrate)),
@@ -646,13 +646,13 @@ export function mountProfileEditor(root, deps) {
       h('button', { type: 'button', class: 'spf-hero-av', 'aria-label': tr('Changer l’avatar'), on: { click: pickAvatar } }, avatarBox, h('span', { class: 'spf-pen' }, icon('pencil'))),
       zone('herocap', h('div', { class: 'spf-hero-cap' }), () => {
         const b = draft.banner;
-        const bn = page.querySelector('.spf-hero-bn');
+        const bn = page.querySelector<HTMLElement>('.spf-hero-bn');
         if (bn) {
           bn.style.backgroundImage = b && b.backdrop ? bgOf('w780', b.backdrop) : '';
           bn.style.backgroundPosition = bannerPosCss(b);
           bn.classList.toggle('spf-pan', Boolean(b && b.backdrop));
         }
-        return b ? [tr('Bannière : {title}', { title: b.title }), ' ', btn('spf-chip spf-chip--sm', tr('Retirer'), () => { draft.banner = null; touched(); })] : tr('Aucune bannière');
+        return b ? [tr('Bannière : {title}', { title: String(b.title) }), ' ', btn('spf-chip spf-chip--sm', tr('Retirer'), () => { draft.banner = null; touched(); })] : tr('Aucune bannière');
       }));
     // La bannière du héros se repeint avec la zone 'banner' (même source).
     const baseBanner = dyn.banner;
@@ -680,10 +680,10 @@ export function mountProfileEditor(root, deps) {
     mountProfileEditor(root, { ...deps, profile, prefs: base.prefs, status: base.presence });
   };
   if (mq && mq.addEventListener) { mq.addEventListener('change', onMq); cleanups.push(() => mq.removeEventListener('change', onMq)); }
-  const onDoc = (e) => { if (emojiOpen && !e.target.closest('.spf-emojiwrap')) { emojiOpen = false; paint('emoji'); } if (reorderIdx !== -1 && !e.target.closest('.spf-fav')) { reorderIdx = -1; paint('favs'); } };
+  const onDoc = (e: Json) => { if (emojiOpen && !e.target.closest('.spf-emojiwrap')) { emojiOpen = false; paint('emoji'); } if (reorderIdx !== -1 && !e.target.closest('.spf-fav')) { reorderIdx = -1; paint('favs'); } };
   document.addEventListener('click', onDoc);
   cleanups.push(() => document.removeEventListener('click', onDoc));
-  const onBefore = (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } };
+  const onBefore = (e: Json) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } };
   window.addEventListener('beforeunload', onBefore);
   cleanups.push(() => window.removeEventListener('beforeunload', onBefore));
 
@@ -694,7 +694,7 @@ export function mountProfileEditor(root, deps) {
   };
 }
 
-let current = null;
+let current: ReturnType<typeof mountProfileEditor> | null = null;
 
 /** Page #/social/profile : charge profil et préférences, puis monte le formulaire. */
 export async function showSocialProfile() {
@@ -715,7 +715,7 @@ export async function showSocialProfile() {
       const [profile, prefs] = await Promise.all([store.loadProfile(), store.loadPrefs()]);
       if (!root.isConnected) return;
       current = mountProfileEditor(root, { profile, prefs, status: store.getState().status, onBack: back });
-      const t = root.querySelector('.spf-h1');
+      const t = root.querySelector<HTMLElement>('.spf-h1');
       if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
     } catch (e) {
       if (!root.isConnected) return;

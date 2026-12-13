@@ -4,11 +4,6 @@
       "count": 13
     }
   },
-  "src/ui/invites.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/partylobby.js": {
     "laststream/no-html-sink": {
       "count": 6
@@ -32,16 +27,6 @@
   "src/ui/shareDialog.js": {
     "laststream/no-html-sink": {
       "count": 6
-    }
-  },
-  "src/ui/shows.js": {
-    "laststream/no-html-sink": {
-      "count": 18
-    }
-  },
-  "src/ui/socialProfile.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   },
   "src/ui/socialSidebar.js": {

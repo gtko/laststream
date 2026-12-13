@@ -1,5 +1,5 @@
 /* Modèle de l'édition du profil social (Social v3, lot F2) : brouillon, validation, différences à envoyer, cooldown du tag,
- * réordonnancement des favoris. Fonctions pures, sans DOM ni réseau : le formulaire (socialProfile.js) les appelle. */
+ * réordonnancement des favoris. Fonctions pures, sans DOM ni réseau : le formulaire (socialProfile.ts) les appelle. */
 import { validateHandle } from '../data/socialV2Api';
 import { t as tr } from '../i18n';
 

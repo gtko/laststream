@@ -9,7 +9,7 @@ import * as store from '../data/socialStore';
 import { validateHandle } from '../data/socialV2Api';
 import { partyBridge } from '../party/bridge';
 import { toast, toastError } from './dom';
-import { copyInvite, refreshInvites, shareInvite, usableInvite } from './invites.js';
+import { copyInvite, refreshInvites, shareInvite, usableInvite } from './invites';
 import { createFriendCard } from './socialCard';
 import { activityHTML } from './socialActivity';
 import {

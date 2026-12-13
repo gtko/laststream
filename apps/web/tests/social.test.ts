@@ -320,7 +320,7 @@ describe('Mes invitations', () => {
     id, code, state, createdAt: '2026-01-01T00:00:00Z', sentAt: state === 'free' ? null : '2026-01-02T00:00:00Z', usedAt: state === 'used' ? '2026-01-03T00:00:00Z' : null, invitee,
     number: 1039 + Number(id.slice(1)) - 1, expiresAt: state === 'sent' ? new Date(Date.now() + 9 * 86400000 - 60000).toISOString() : null,
   });
-  let mod: typeof import('../src/ui/invites.js');
+  let mod: typeof import('../src/ui/invites');
   let authMod: typeof import('../src/data/auth');
   let list: ReturnType<typeof inv>[];
 
@@ -337,7 +337,7 @@ describe('Mes invitations', () => {
     };
     authMod = await import('../src/data/auth');
     authMod.auth.username = 'greg';
-    mod = await import('../src/ui/invites.js');
+    mod = await import('../src/ui/invites');
     document.getElementById('detail')!.innerHTML = mod.invitesCard();
     Object.assign(navigator, { clipboard: { writeText: vi.fn(async () => undefined) } });
     vi.stubGlobal('confirm', () => true);

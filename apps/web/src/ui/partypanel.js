@@ -10,7 +10,7 @@ import { UserApiError } from '../data/userApi';
 import { toast } from './dom';
 import { LI } from '../player/icons';
 import { requestWake } from '../player/idle';
-import { shareBase } from './invites.js';
+import { shareBase } from './invites';
 import { copyToClipboard, esc } from './util';
 import { avatarAttrs } from './avatar-art';
 import { friendPickerHTML, friendsListHTML, invitedPids, inviteInto } from './partyfriends';

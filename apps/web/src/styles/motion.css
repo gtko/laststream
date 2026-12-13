@@ -132,6 +132,8 @@ img.m-img.m-loaded { opacity: 1; }
 /* Focus lisible à 3 m : anneau épais et clair, carte un peu plus grande et détachée du fond (remote/spatial.ts la centre). */
 [data-device="tv"] { --focus-ring: 4px solid var(--text-hi); --focus-ring-offset: 4px; --ring-room: 16px; /* anneau 4 + 4 px et carte agrandie de 8 % */ }
 [data-device="tv"] .card:focus-visible { transform: scale(1.08); }
+[data-device="tv"] :is(.row, .f-posters, .wk-track) { --grow: 0.08; } /* voisines écartées d'autant (styles.css) */
+@media (prefers-reduced-motion: no-preference) { [data-device="tv"] :is(.row, .f-posters, .wk-track) > :is(*, .card, .wk-card) { transition: translate 200ms var(--m-ease), transform 200ms var(--m-ease); } }
 /* Rangées qui défilent : de la place tout autour pour la carte agrandie et son anneau (sinon la rangée les rogne à gauche,
    à droite et en bas). La rangée déborde dans la marge de la page, le contenu reste aligné. */
 [data-device="tv"] :is(.row, .wk-track, .ch-row, .tvh-zap), [data-device="tv"] :is(#emissions, #ce-soir) .row {
