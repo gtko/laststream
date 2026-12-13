@@ -59,7 +59,7 @@
   "src/ui/socialConvDom.ts"
  ],
  "+ Nouvelle": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "+ {v} autres": [
   "src/player/notesView.ts"
@@ -80,7 +80,7 @@
   "src/ui/tvPanels.ts"
  ],
  ", choisi": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  ", connu pour {v}": [
   "src/ui/search.ts"
@@ -894,7 +894,7 @@
   "src/ui/admin/reco.ts"
  ],
  "Ajout impossible pour le moment": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Ajoute au moins un titre.": [
   "src/ui/homeCreate.ts"
@@ -958,7 +958,7 @@
   "src/ui/socialProfile.ts"
  ],
  "Ajouter un mot…": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Ajouter un partage réseau": [
   "src/ui/settings-media.ts"
@@ -986,10 +986,10 @@
   "src/player/whoView.ts"
  ],
  "Ajouter « {title} » à une liste que tu partages avec tes amis.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Ajouter à la liste": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Ajouter à ma bibliothèque": [
   "src/ui/friendLibrary.ts",
@@ -1004,10 +1004,10 @@
   "src/ui/socialConvDom.ts"
  ],
  "Ajouter à une liste": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Ajouter à une liste partagée": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Ajouter à « À regarder plus tard »": [
   "src/ui/library.ts"
@@ -1024,7 +1024,7 @@
   "src/data/migration/runner.ts"
  ],
  "Ajouté à la liste": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Ajouté à ta bibliothèque": [
   "src/ui/friendLibrary.ts",
@@ -1032,7 +1032,7 @@
   "src/ui/socialCard.ts"
  ],
  "Ajouté à « {name} »": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Ajouté à « À regarder plus tard »": [
   "src/ui/library.ts"
@@ -1104,13 +1104,13 @@
   "src/ui/referral-join.ts"
  ],
  "Ami, groupe ou Nom#TAG": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Amis": [
   "index.html",
   "src/ui/ensemble.ts",
   "src/ui/friendRailSlot.ts",
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/socialButton.ts",
   "src/ui/socialProfileModel.ts",
   "src/ui/socialSidebar.ts",
@@ -1120,7 +1120,7 @@
   "src/ui/socialCard.ts"
  ],
  "Amis et groupes": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Amis indisponibles : le serveur ne répond pas.": [
   "src/ui/socialSidebar.ts"
@@ -1546,7 +1546,7 @@
   "src/ui/socialSidebar.ts"
  ],
  "Aucun ami ni groupe ne correspond.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Aucun ami n’est en ligne pour le moment. Planifie une soirée : ils recevront l’invitation.": [
   "src/ui/watchWith.ts"
@@ -1714,7 +1714,7 @@
   "src/ui/avatar-studio.ts",
   "src/ui/partyCreate.ts",
   "src/ui/partylobby.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Aucun résultat. Essaie un autre titre ou retire un filtre.": [
   "src/ui/friendLibrary.ts"
@@ -2154,10 +2154,10 @@
   "src/data/sources.ts",
   "src/player/native.ts",
   "src/ui/downloadBtn.js",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Autres applis": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Autres mondes, science-fiction, fantastique": [
   "src/data/pick.ts"
@@ -2175,7 +2175,7 @@
  ],
  "Avancer de 10 secondes": [
   "src/remote/phoneView.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Avant": [
   "src/player/sessionPicture.ts"
@@ -2224,7 +2224,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Avec les amis choisis": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Avec tes amis, maintenant": [
   "src/ui/homeSocialNow.ts"
@@ -2236,7 +2236,7 @@
   "src/ui/admin/services.ts"
  ],
  "Avec une invitation": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Avec {title}": [
   "src/ui/calendar.ts"
@@ -2818,13 +2818,13 @@
   "src/ui/retro.ts"
  ],
  "Ce moment": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Ce moment précis": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Ce moment · {pos}": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Ce montant n’est pas accepté : choisis un nombre entier d’euros.": [
   "src/ui/subscribe-ui.ts"
@@ -2917,7 +2917,7 @@
   "src/player/cinemaView.ts"
  ],
  "Ce que tu partages": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Ce que voient tes amis": [
   "src/ui/socialProfile.ts"
@@ -3354,7 +3354,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Chargement de tes liens…": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Chargement de ton profil social…": [
   "src/ui/socialProfile.ts"
@@ -3539,7 +3539,7 @@
   "src/ui/person.ts"
  ],
  "Cherche le film ou la série à envoyer.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Cherche un film ou une série": [
   "src/ui/homeCreate.ts"
@@ -3579,7 +3579,7 @@
   "src/ui/socialSidebar.ts"
  ],
  "Chercher un ami ou un groupe": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Chercher un ami ou un proche": [
   "src/ui/eveningForm.ts"
@@ -3707,7 +3707,7 @@
   "src/ui/migration.ts"
  ],
  "Choisis les amis qui la verront et pourront y ajouter des titres.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Choisis ton nom d’utilisateur et ton mot de passe.": [
   "src/ui/auth-ui.ts"
@@ -3719,10 +3719,10 @@
   "src/ui/profile-editor.ts"
  ],
  "Choisis un début et une fin (5 min max)": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Choisis un extrait de 1 s à 5 min.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Choisis un fichier.": [
   "src/ui/migration.ts"
@@ -4487,11 +4487,11 @@
   "src/ui/settings-sources.ts"
  ],
  "Copie impossible : ouvre le lien et copie-le": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Copie impossible : sélectionne le lien et copie-le": [
   "src/ui/invites.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Copie impossible : sélectionne le lien et copie-le.": [
   "src/ui/household.ts"
@@ -4518,7 +4518,7 @@
   "src/ui/admin/invite-create.ts",
   "src/ui/household.ts",
   "src/ui/partylobby.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Copier le lien": [
   "src/player/externalScreen.ts",
@@ -4527,13 +4527,13 @@
   "src/ui/invites.ts",
   "src/ui/partypanel.ts",
   "src/ui/settingsThemeEditor.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Copier le lien d’invitation": [
   "src/ui/partypanel.ts"
  ],
  "Copier le lien {title}": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Copier le rapport": [
   "src/ui/migration.ts"
@@ -4701,7 +4701,7 @@
   "src/party/createError.ts"
  ],
  "Création impossible pour le moment.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Créatrice": [
   "src/ui/person.ts"
@@ -4725,7 +4725,7 @@
   "src/ui/homeAdd.ts"
  ],
  "Créer et ajouter": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Créer et l’ajouter à l’accueil": [
   "src/ui/homeCreate.ts"
@@ -4778,7 +4778,7 @@
   "src/ui/admin/invite-create.ts"
  ],
  "Créer une liste partagée": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Créer une watch party": [
   "src/ui/parties.ts"
@@ -5071,7 +5071,7 @@
   "src/ui/admin/system.ts"
  ],
  "Depuis le début": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Dernier import : {v}, le {v2}": [
   "src/ui/migration.ts"
@@ -5473,13 +5473,13 @@
   "src/player/durationCheck.ts"
  ],
  "Durée du titre {duration}": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Durée d’un épisode": [
   "src/ui/pick.ts"
  ],
  "Durée {v}": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Dylan": [
   "src/data/avatars.ts"
@@ -5545,7 +5545,7 @@
  ],
  "Début": [
   "src/ui/admin/platform.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Début (facultatif)": [
   "src/ui/admin/system.ts"
@@ -5554,7 +5554,7 @@
   "src/player/markbar.ts"
  ],
  "Début de l’extrait": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Début du clip": [
   "src/player/clipView.ts"
@@ -5638,7 +5638,7 @@
   "src/data/adminModel.ts"
  ],
  "Déjà dans cette liste": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Déjà dans la liste « {name} »": [
   "src/data/migration/runner.ts"
@@ -6263,7 +6263,7 @@
   "src/ui/partylobby.ts",
   "src/ui/partypanel.ts",
   "src/ui/settings-push.ts",
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/shareModel.ts",
   "src/ui/socialChat.ts",
   "src/ui/socialConvThread.ts"
@@ -6296,13 +6296,13 @@
  ],
  "Envoyé": [
   "src/ui/invites.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Envoyé seulement à ton serveur ; Laststream ne le garde pas.": [
   "src/ui/settings-media.ts"
  ],
  "Envoyé à {n} destinataires": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Envoyé, en attente": [
   "src/ui/invites.ts"
@@ -6454,7 +6454,7 @@
  "Expiré": [
   "src/ui/admin/account-drawer.ts",
   "src/ui/admin/users.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Expirée": [
   "src/ui/admin/system.ts",
@@ -6504,7 +6504,7 @@
   "src/ui/scenes.ts"
  ],
  "Extrait · {v} · de {clipStart} à {clipEnd}": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "FLAC · audio sans perte": [
   "src/sources/badges.ts"
@@ -6624,7 +6624,7 @@
   "src/ui/retro.ts",
   "src/ui/scenes.ts",
   "src/ui/settings-media.ts",
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/socialProfile.ts",
   "src/ui/tvPanels.ts"
  ],
@@ -6776,7 +6776,7 @@
   "src/ui/person.ts",
   "src/ui/publicTitle.ts",
   "src/ui/search.ts",
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/sharedList.ts",
   "src/ui/socialProfile.ts",
   "src/ui/tiles.ts",
@@ -6912,7 +6912,7 @@
  ],
  "Fin": [
   "src/ui/admin/platform.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Fin (facultatif)": [
   "src/ui/admin/system.ts"
@@ -6934,7 +6934,7 @@
  ],
  "Fin de l’extrait": [
   "src/player/sessionTick.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Fin du clip": [
   "src/player/clipView.ts"
@@ -7221,7 +7221,7 @@
  ],
  "Groupe": [
   "src/ui/admin/platform.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Groupe créé.": [
   "src/ui/socialConvList.ts"
@@ -7388,7 +7388,7 @@
   "src/ui/downloads.ts"
  ],
  "Hors de Laststream": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Hors ligne": [
   "src/ui/downloadBtn.js",
@@ -7698,7 +7698,7 @@
   "src/ui/channels/page.ts"
  ],
  "Impossible de créer le lien pour le moment.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Impossible de joindre {s} pour le moment.": [
   "src/ui/syncTrakt.ts"
@@ -8025,7 +8025,7 @@
   "src/ui/household.ts"
  ],
  "Invitation à la watch party envoyée": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Invitation à une watch party": [
   "src/ui/socialConvDom.ts"
@@ -8056,7 +8056,7 @@
   "src/data/adminModel.ts"
  ],
  "Invitations à la watch party envoyées": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Invite quelqu’un à regarder avec toi. Le billet peut déjà contenir un mot et 3 coups de cœur.": [
   "src/ui/ensembleSide.ts"
@@ -8252,7 +8252,7 @@
   "src/data/avatars.ts"
  ],
  "Joindre une invitation": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Jointes": [
   "src/ui/admin/platform.ts"
@@ -8370,7 +8370,7 @@
   "src/ui/household.ts"
  ],
  "La fiche, avec ton conseil": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "La fin de la série doit tomber après la première soirée.": [
   "src/data/eveningForm.ts"
@@ -8582,7 +8582,7 @@
   "src/ui/homeSocialNow.ts"
  ],
  "Lancer une watch party": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Lancer une watch party avec {name}": [
   "src/ui/socialConvThread.ts"
@@ -8872,10 +8872,10 @@
   "src/ui/auth-ui.ts"
  ],
  "Le lien est créé quand tu le copies": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Le lien montre la fiche et ta recommandation, jamais ta position ni ta bibliothèque, sauf « ce moment » ou « un extrait ».": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Le lien {exp}.": [
   "src/ui/invites.ts"
@@ -9077,7 +9077,7 @@
   "src/ui/settings-appearance.ts"
  ],
  "Le titre": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Le titre doit faire au moins 3 caractères.": [
   "src/ui/forum.js"
@@ -9677,7 +9677,7 @@
   "src/ui/ctxmenu.ts",
   "src/ui/events.ts",
   "src/ui/invites.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Lien copié : il ajoute « {name} » à qui l’ouvre.": [
   "src/ui/settingsThemeEditor.ts"
@@ -9693,7 +9693,7 @@
  ],
  "Lien de partage": [
   "src/ui/settingsThemeEditor.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Lien de playlist : le guide des programmes sera cherché dans la playlist.": [
   "src/ui/settingsTv.ts"
@@ -9801,7 +9801,7 @@
  ],
  "Lien révoqué": [
   "src/ui/household.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Lien révoqué : il ne fonctionne plus. « Nouveau lien » en crée un autre.": [
   "src/ui/household.ts"
@@ -9949,7 +9949,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Liste partagée": [
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/sharedList.ts"
  ],
  "Liste partagée · Laststream": [
@@ -9968,7 +9968,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Liste « {name} » créée": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Liste « À voir »": [
   "src/ui/migration.ts"
@@ -10540,10 +10540,10 @@
   "src/ui/socialProfile.ts"
  ],
  "Mes liens": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Mes liens de partage": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Mes listes": [
   "src/ui/ctxSections.ts"
@@ -10562,7 +10562,7 @@
   "src/ui/admin/system.ts",
   "src/ui/guestchat.ts",
   "src/ui/partypanel.ts",
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialChat.ts",
   "src/ui/socialConvThread.ts"
@@ -10616,7 +10616,7 @@
  ],
  "Messages": [
   "src/ui/forum.js",
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/socialProfile.ts",
   "src/ui/socialSidebar.ts"
  ],
@@ -11204,7 +11204,7 @@
   "src/ui/tv.ts"
  ],
  "Nom de la liste": [
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/sharedList.ts"
  ],
  "Nom de la playlist": [
@@ -11478,7 +11478,7 @@
   "src/ui/socialConvList.ts"
  ],
  "Nouvelle liste partagée": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Nouvelle pile": [
   "src/ui/pickSwipe.ts"
@@ -11858,7 +11858,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Partage Android : WhatsApp, SMS…": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Partage avec mes amis": [
   "src/ui/libshare.ts"
@@ -11867,10 +11867,10 @@
   "src/ui/partypanel.ts"
  ],
  "Partage du système": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Partage impossible : copie le lien à la main.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Partage impossible avec cette source": [
   "src/ui/partypanel.ts"
@@ -11895,7 +11895,7 @@
   "src/player/ui.ts",
   "src/ui/ctxmenu.ts",
   "src/ui/fragments.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Partager avec mes amis": [
   "src/ui/libshare.ts"
@@ -11904,14 +11904,14 @@
   "src/ui/retro.ts"
  ],
  "Partager un titre": [
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/socialConvThread.ts"
  ],
  "Partager un titre ou un moment, créer un sondage": [
   "src/ui/socialConvThread.ts"
  ],
  "Partager {t}": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Partager…": [
   "src/ui/household.ts",
@@ -12670,7 +12670,7 @@
   "src/player/sessionChapters.ts"
  ],
  "Prendre la position actuelle": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Presque : un seul n’a pas gardé": [
   "src/ui/pickSwipe.ts"
@@ -13061,7 +13061,7 @@
   "src/ui/admin/platform.ts"
  ],
  "QR code": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "QR code de connexion": [
   "src/ui/qrLogin.ts"
@@ -13076,10 +13076,10 @@
   "src/ui/qrcode.ts"
  ],
  "QR code du lien vers": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "QR code indisponible pour ce lien.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "QR code vers la page {s}": [
   "src/ui/syncTrakt.ts"
@@ -13150,13 +13150,13 @@
   "src/ui/pickSwipe.ts"
  ],
  "Quelqu’un sans compte peut s’inscrire avec ce lien. Il devient ton ami automatiquement.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Quelqu’un sans compte peut s’inscrire avec ce lien. {invitesLeft} Il devient ton ami automatiquement.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Quelqu’un sans compte pourrait s’inscrire avec ce lien, mais {v}": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Question (ex. film de dimanche)": [
   "src/ui/socialConvThread.ts"
@@ -13402,7 +13402,7 @@
  ],
  "Recherche indisponible pour le moment.": [
   "src/ui/partyCreate.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Recherche indisponible pour l’instant.": [
   "src/ui/search.ts"
@@ -13450,7 +13450,7 @@
   "src/ui/admin/shell.ts"
  ],
  "Rechercher un film ou une série": [
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/socialProfile.ts"
  ],
  "Rechercher un film, une série ou une personnalité": [
@@ -13503,7 +13503,7 @@
   "src/ui/partyCreate.ts",
   "src/ui/partylobby.ts",
   "src/ui/settingsTv.ts",
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/socialProfile.ts"
  ],
  "Recommandation · Laststream": [
@@ -13565,7 +13565,7 @@
  ],
  "Reculer de 10 secondes": [
   "src/remote/phoneView.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Redemander": [
   "src/ui/settings-downloads.ts"
@@ -14029,7 +14029,7 @@
   "src/ui/profile-editor.ts",
   "src/ui/referral-join.ts",
   "src/ui/settings-media.ts",
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/socialConvThread.ts",
   "src/ui/socialProfile.ts"
  ],
@@ -14743,14 +14743,14 @@
   "src/ui/admin/account-drawer.ts",
   "src/ui/admin/users.ts",
   "src/ui/household.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Révoquer le lien": [
   "src/ui/admin/users.ts",
   "src/ui/household.ts"
  ],
  "Révoquer le lien {title}": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Révoquer les sessions": [
   "src/ui/admin/account-drawer.ts",
@@ -14988,7 +14988,7 @@
  ],
  "Sans invitation": [
   "src/ui/admin/users.ts",
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Sans le son : le format audio de cette source n’est pas pris en charge ici.": [
   "src/player/clipView.ts"
@@ -15061,7 +15061,7 @@
   "src/remote/phone.ts"
  ],
  "Scanne pour ouvrir la fiche.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Sci-fi": [
   "src/data/heroes/render.ts"
@@ -15259,7 +15259,7 @@
  "Serveur injoignable pour le moment.": [
   "src/ui/forum.js",
   "src/ui/publicTitle.ts",
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/shareModel.ts",
   "src/ui/sharedList.ts",
   "src/ui/socialChat.ts",
@@ -16246,7 +16246,7 @@
   "src/ui/person.ts",
   "src/ui/publicTitle.ts",
   "src/ui/search.ts",
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/sharedList.ts",
   "src/ui/socialProfile.ts",
   "src/ui/tiles.ts",
@@ -16342,7 +16342,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "S’ouvre chez eux à {pos}": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "TV": [
   "src/ui/qrLogin.ts",
@@ -16496,7 +16496,7 @@
  ],
  "Tape au moins deux lettres.": [
   "src/ui/partyCreate.ts",
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/socialProfile.ts"
  ],
  "Tape le préfixe de cache à purger.": [
@@ -16546,7 +16546,7 @@
   "src/ui/settings-appearance.ts"
  ],
  "Temps illisible : écris par exemple 41:12 ou 1:02:03.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Temps regardé": [
   "src/ui/stats.ts"
@@ -16813,7 +16813,7 @@
   "src/ui/friendLibrary.ts"
  ],
  "Titre d’un film ou d’une série": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Titre et logo en version originale (alphabet latin) au lieu du titre utilisé dans ton pays. Le titre traduit reste dans les infos de la fiche.": [
   "src/ui/settingsPanels.ts"
@@ -17401,7 +17401,7 @@
   "src/ui/socialChat.ts"
  ],
  "Trop de liens créés d’un coup : réessaie dans une minute.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Trop de messages : ralentis un peu.": [
   "src/party/protocol.ts"
@@ -17493,7 +17493,7 @@
   "src/ui/rate.ts"
  ],
  "Tu as atteint le nombre maximal de listes.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Tu as atteint ta limite{v}. Supprime des titres ou augmente la limite pour continuer.": [
   "src/ui/downloadBtn.js"
@@ -17572,7 +17572,7 @@
   "src/party/protocol.ts"
  ],
  "Tu en es à {pos}": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Tu en étais à <strong>{pos}</strong>": [
   "src/player/ui.ts"
@@ -17641,16 +17641,16 @@
   "src/ui/eveningActions.ts"
  ],
  "Tu n’as pas encore créé de lien.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Tu n’as pas encore d’ami. Ajoute-en depuis la barre des amis.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Tu n’as pas encore d’amis ici.": [
   "src/ui/watchWith.ts"
  ],
  "Tu n’as plus d’invitation libre : le lien se copie sans invitation.": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Tu n’as posé aucune note pour l’instant.": [
   "src/ui/friendNotes.ts"
@@ -17944,7 +17944,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Un extrait": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "Un fichier vidéo, lisible avec ton lecteur habituel": [
   "src/ui/downloads.ts"
@@ -18608,7 +18608,7 @@
   "src/ui/partyjoin.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partypanel.ts",
-  "src/ui/shareDialog.js",
+  "src/ui/shareDialog.ts",
   "src/ui/socialConvModel.ts"
  ],
  "Watch party : {title}": [
@@ -19326,7 +19326,7 @@
   "src/data/recoAdmin.ts"
  ],
  "le titre": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "lecteur fermé": [
   "src/player/webaudio/reader.ts"
@@ -19987,7 +19987,7 @@
   "src/ui/admin/platform.ts"
  ],
  "{label} : {v} d’une seconde": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "{label}, chiffre {v} sur 4": [
   "src/ui/profile-editor.ts"
@@ -20869,7 +20869,7 @@
   "src/ui/admin/users.ts"
  ],
  "· {n} restante": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "· {yes} sur {length} invité{v} confirmé": [
   "src/ui/eveningCard.ts"
@@ -20881,7 +20881,7 @@
   "src/ui/homeCreate.ts"
  ],
  "À des amis": [
-  "src/ui/shareDialog.js"
+  "src/ui/shareDialog.ts"
  ],
  "À découvrir": [
   "src/ui/channels/discover.ts",

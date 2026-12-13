@@ -25,7 +25,7 @@ import * as store from '../src/data/socialStore';
 import * as api from '../src/data/socialV3Api';
 import { qrMatrix, rsRemainder, formatBits } from '../src/ui/qrcode';
 import * as M from '../src/ui/shareModel';
-import { openShareDialog, closeShareDialog, configureShareDialog } from '../src/ui/shareDialog.js';
+import { openShareDialog, closeShareDialog, configureShareDialog } from '../src/ui/shareDialog';
 import { messageText } from '../src/ui/socialConvModel';
 import { registerSocialHook } from '../src/ui/socialHooks';
 
