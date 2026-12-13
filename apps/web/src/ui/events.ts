@@ -24,7 +24,7 @@ import { buildSvcRows } from './services';
 import { playFrom } from './sources-ui';
 import { openShareDialog } from './socialHooks';
 import { socialAvailable } from './socialButton';
-import { state } from './state.js';
+import { state } from './state';
 import { allChannels, boxLocked, boxStatus, playerEl, refreshCats, renderEpgGrid, setCategory, showProg, snapChannel, toggleFav, tv, tvTest } from './tv';
 import { esc, store } from './util';
 import { handlePopState } from './backStack';

@@ -3,7 +3,7 @@ import { keepVisible } from '../data/homeFilters';
 import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
-import { state } from './state.js';
+import { state } from './state';
 import { observeTiles, posterCard } from './tiles';
 import { t } from '../i18n';
 

@@ -14,7 +14,7 @@
 import { motionHooks } from './motionHooks';
 import { detailEl } from './dom';
 import { hv } from './hover';
-import { state } from './state.js';
+import { state } from './state';
 
 const NAME = 'ls-art';
 const detail = detailEl as HTMLElement;

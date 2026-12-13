@@ -9,7 +9,7 @@ import { hasLayers } from './backStack';
 import { isWebOs } from './device';
 import { toast } from './dom';
 import { goBack } from './router';
-import { state } from './state.js';
+import { state } from './state';
 import { t } from '../i18n';
 
 export const WEBOS_BACK = 461;

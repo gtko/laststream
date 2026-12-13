@@ -11,7 +11,7 @@ vi.mock('@capacitor/app', () => ({ App: { addListener: vi.fn() } }));
 vi.mock('../src/player/sessionLoader.js', () => ({ isPlayerFull: () => false, leavePlayer: vi.fn() }));
 vi.mock('../src/ui/backStack.js', () => ({ hasLayers: () => false }));
 vi.mock('../src/ui/router', () => ({ goBack: vi.fn() }));
-vi.mock('../src/ui/state.js', () => ({ state: {} }));
+vi.mock('../src/ui/state', () => ({ state: {} }));
 
 describe('notification push touchée', () => {
   it('ouvre la route interne du message et ignore toute autre adresse', async () => {

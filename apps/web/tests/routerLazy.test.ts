@@ -12,7 +12,7 @@ vi.mock('../src/ui/stats', async () => {
   await statsGate;
   return { showStats };
 });
-vi.mock('../src/ui/search.js', () => ({ showSearch }));
+vi.mock('../src/ui/search', () => ({ showSearch }));
 // Module qui n'arrive pas (réseau coupé, fichier retiré après une mise en ligne).
 vi.mock('../src/ui/hidden', () => {
   throw new Error('chunk introuvable');

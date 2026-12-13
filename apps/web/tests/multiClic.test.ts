@@ -15,7 +15,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 let ctx: typeof import('../src/ui/ctxmenu');
 let busy: typeof import('../src/ui/busy');
 let watched: typeof import('../src/ui/watched');
-let state: typeof import('../src/ui/state.js').state;
+let state: typeof import('../src/ui/state').state;
 let ServerUserStore: typeof import('../src/data/serverUserStore').ServerUserStore;
 let SETTINGS_STORAGE_KEY: string;
 let reloadSettings: () => void;
@@ -29,7 +29,7 @@ beforeAll(async () => {
   ctx = await import('../src/ui/ctxmenu');
   busy = await import('../src/ui/busy');
   watched = await import('../src/ui/watched');
-  ({ state } = await import('../src/ui/state.js'));
+  ({ state } = await import('../src/ui/state'));
   ({ ServerUserStore } = await import('../src/data/serverUserStore'));
   ({ SETTINGS_STORAGE_KEY, reloadSettings } = await import('../src/data/config'));
   ({ reloadSession, setSession } = await import('../src/data/session'));

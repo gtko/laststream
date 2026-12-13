@@ -7,7 +7,7 @@ import { userStore } from '../data/userStore';
 import { avatarAttrs } from './avatar-art';
 import { ICON } from './icons';
 import { friendsButtonHTML } from './socialButton';
-import { downloadsNavHTML } from './downloadBtn.js';
+import { downloadsNavHTML } from './downloadBtn';
 import { esc } from './util';
 import { toast } from './dom';
 import { t as tr } from '../i18n';

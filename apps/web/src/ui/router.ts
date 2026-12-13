@@ -21,7 +21,7 @@ import { cancelDwell, setupPreviews, stopPreview } from './preview';
 import { showCollection, showCollections } from './collections';
 import { parseAddonHash, resolveAddonSlug } from './addonRoutes';
 import { showService, showServices } from './services';
-import { state } from './state.js';
+import { state } from './state';
 import { showShow, showShowsPage, renderTvRows } from './shows';
 import { renderLive, showTvLive } from './tv';
 import { t as tr } from '../i18n';
@@ -54,7 +54,7 @@ const lazy = {
   partyjoin: lazyView('partyjoin', () => import('./partyjoin')),
   admin: lazyView('admin', () => import('./admin')),
   recs: lazyView('recs', () => import('./recs-ui')),
-  search: lazyView('search', () => import('./search.js')),
+  search: lazyView('search', () => import('./search')),
   downloads: lazyView('downloads', () => import('./downloads')),
   person: lazyView('person', () => import('./person')),
   discover: lazyView('discover', () => import('./discover')),
@@ -63,7 +63,7 @@ const lazy = {
   hubs: lazyView('hubs', () => import('./hubs')),
   settings: lazyView('settings', () => import('./settings')),
   calendar: lazyView('calendar', () => import('./calendarPage')),
-  forum: lazyView('forum', () => import('./forum.js')),
+  forum: lazyView('forum', () => import('./forum')),
   pick: lazyView('pick', () => import('./pick')),
   scenes: lazyView('scenes', () => import('./scenes')),
   channels: lazyView('channels', () => import('./channels/page')),

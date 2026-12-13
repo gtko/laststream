@@ -25,7 +25,7 @@ import {
 } from './socialFmt';
 import { createFriendNotes } from './friendNotes';
 import { playDirect } from './sources-ui';
-import { state } from './state.js';
+import { state } from './state';
 import { observeTiles, posterCard } from './tiles';
 import { esc } from './util';
 import { t, intlLocale } from '../i18n';

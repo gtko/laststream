@@ -72,12 +72,12 @@ afterEach(async () => {
 
 const load = async () => ({
   watch: await import('../src/ui/dlBadgeWatch'),
-  ui: await import('../src/ui/downloadBtn.js'),
+  ui: await import('../src/ui/downloadBtn'),
   svc: await import('../src/downloads/service'),
 });
 
 /** Accueil simulé : barre du haut et onglet mobile, rendus comme le fait topnav.js / home.js. */
-const renderHome = (ui: typeof import('../src/ui/downloadBtn.js')) => {
+const renderHome = (ui: typeof import('../src/ui/downloadBtn')) => {
   document.getElementById('probe')!.innerHTML = '<header>' + ui.downloadsNavHTML() + '</header><nav>' + ui.downloadsTabBadgeHTML() + '</nav>';
 };
 const badges = () => Array.from(document.querySelectorAll<HTMLElement>('[data-dl-badge]'));

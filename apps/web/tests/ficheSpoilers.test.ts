@@ -18,7 +18,7 @@ vi.mock('../src/data/lt', async (importOriginal) => ({
 }));
 
 let loadSeason: (m: unknown, n: number, token: number) => Promise<void>;
-let state: typeof import('../src/ui/state.js').state;
+let state: typeof import('../src/ui/state').state;
 let userStore: typeof import('../src/data/userStore').userStore;
 let prefs: typeof import('../src/data/prefs');
 let nextId = 500;
@@ -31,7 +31,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   document.getElementById('detail')!.innerHTML = '<ul id="f-eplist"></ul>';
   ({ loadSeason } = await import('../src/ui/ficheSections'));
-  ({ state } = await import('../src/ui/state.js'));
+  ({ state } = await import('../src/ui/state'));
   ({ userStore } = await import('../src/data/userStore'));
   prefs = await import('../src/data/prefs');
 });

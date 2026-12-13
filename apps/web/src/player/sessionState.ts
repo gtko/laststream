@@ -4,7 +4,7 @@ import { getLangPrefs, GENRE_KINDS } from '../data/langPrefs';
 import { langKindsOf, resolveTitleLangPrefs } from '../data/langResolve';
 import { addonNextEpisode } from './addonRequest';
 import { audioLangsFor } from '../sources/load';
-import { state as appState } from '../ui/state.js';
+import { state as appState } from '../ui/state';
 import { originSummary } from '../sources/info';
 import { browserCaps } from './caps';
 import { partLabel } from '../data/episodeParts';

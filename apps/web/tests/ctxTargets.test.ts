@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let ctx: typeof import('../src/ui/ctxmenu');
-let stateMod: typeof import('../src/ui/state.js');
+let stateMod: typeof import('../src/ui/state');
 let partyLaunch: typeof import('../src/ui/partylaunch');
 let auth: any;
 
@@ -18,7 +18,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
   ctx = await import('../src/ui/ctxmenu');
-  stateMod = await import('../src/ui/state.js');
+  stateMod = await import('../src/ui/state');
   partyLaunch = await import('../src/ui/partylaunch');
   ({ auth } = await import('../src/data/auth'));
 });

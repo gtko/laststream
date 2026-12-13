@@ -25,7 +25,7 @@ vi.mock('../src/data/userStore', async (orig) => {
 });
 
 let ctx: typeof import('../src/ui/ctxmenu');
-let stateMod: typeof import('../src/ui/state.js');
+let stateMod: typeof import('../src/ui/state');
 let auth: any;
 
 const ADULT = { id: 'p1', name: 'Greg', avatarColor: '#3b82f6', avatar: null, isKid: false, kidMaxAge: null, hasPin: false, allowedCatalogs: [] };
@@ -35,7 +35,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
   ctx = await import('../src/ui/ctxmenu');
-  stateMod = await import('../src/ui/state.js');
+  stateMod = await import('../src/ui/state');
   // Entrées « Suivre » et « Noter » : leurs modules s’inscrivent au menu à l’import.
   await import('../src/ui/follows');
   await import('../src/ui/rate');

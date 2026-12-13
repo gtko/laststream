@@ -21,7 +21,7 @@ vi.mock('../src/data/socialStore', async (importOriginal) => ({
 }));
 
 const sidebar = vi.hoisted(() => ({ openSidebar: vi.fn(), openFriendCard: vi.fn() }));
-vi.mock('../src/ui/socialSidebar.js', () => sidebar);
+vi.mock('../src/ui/socialSidebar', () => sidebar);
 
 let railSlotHTML: () => string;
 let mountRail: () => void;

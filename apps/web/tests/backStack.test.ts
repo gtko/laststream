@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/ui/router', () => ({ goBack: vi.fn() }));
-vi.mock('../src/ui/state.js', () => ({ state: { inDetail: false } }));
+vi.mock('../src/ui/state', () => ({ state: { inDetail: false } }));
 vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => false, leavePlayer: vi.fn() }));
 
 const { handlePopState, hasLayers, pushLayer, resetBackStack } = await import('../src/ui/backStack');

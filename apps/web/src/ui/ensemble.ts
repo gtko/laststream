@@ -17,7 +17,7 @@ import { tabbar } from './home';
 import { ICON } from './icons';
 import { mountPartiesPane, openCreateParty } from './parties';
 import { ensFriendsBadgeHTML, socialAvailable } from './socialButton';
-import { state } from './state.js';
+import { state } from './state';
 import { mainNavHTML, topActionsHTML } from './topnav';
 import { esc } from './util';
 import { t as tr } from '../i18n';

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({ kid: false, subs: new Set<(s: any) => void>(), st: { friends: [] as any[], household: [] as any[] } }));
 
 vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => false }));
-vi.mock('../src/ui/downloadBtn.js', () => ({ downloadsAllowed: () => true, avail: () => ({ ok: true }), badgeHTML: (cls: string) => '<span class="dl-badge ' + cls + '" data-dl-badge hidden>0</span>' }));
+vi.mock('../src/ui/downloadBtn', () => ({ downloadsAllowed: () => true, avail: () => ({ ok: true }), badgeHTML: (cls: string) => '<span class="dl-badge ' + cls + '" data-dl-badge hidden>0</span>' }));
 vi.mock('../src/data/auth', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   isKidProfile: () => h.kid,

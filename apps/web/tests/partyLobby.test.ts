@@ -38,8 +38,8 @@ function fakeClient(isHost: boolean, over: Record<string, unknown> = {}) {
   return c;
 }
 
-let mod: typeof import('../src/ui/partylobby.js');
-let panel: typeof import('../src/ui/partypanel.js');
+let mod: typeof import('../src/ui/partylobby');
+let panel: typeof import('../src/ui/partypanel');
 let partyBridge: typeof import('../src/party/bridge')['partyBridge'];
 let auth: typeof import('../src/data/auth')['auth'];
 
@@ -52,8 +52,8 @@ beforeAll(async () => {
   Element.prototype.scrollIntoView = () => undefined;
   ({ auth } = await import('../src/data/auth'));
   ({ partyBridge } = await import('../src/party/bridge'));
-  panel = await import('../src/ui/partypanel.js');
-  mod = await import('../src/ui/partylobby.js');
+  panel = await import('../src/ui/partypanel');
+  mod = await import('../src/ui/partylobby');
 });
 
 beforeEach(() => {

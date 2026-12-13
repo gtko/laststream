@@ -72,7 +72,7 @@ describe('visibilité de la bibliothèque', () => {
 
   it('partage global, filtré sur les séries', async () => {
     const m = await import('../src/ui/libshare');
-    const { state } = await import('../src/ui/state.js');
+    const { state } = await import('../src/ui/state');
     state.libView.type = 'tv';
     routes = (c) => (c.method === 'PUT' && c.path.endsWith('/library/visibility') ? json({ updated: 3 }) : undefined);
     expect(await m.setAll('friends')).toBe(true);
@@ -309,7 +309,7 @@ describe('panneau de la watch party', () => {
   const users = [{ username: 'alice', host: true, avatarColor: '#ff5a36' }, { username: 'bob', muted: true }, { username: 'carl' }];
 
   it('l’hôte voit les outils de modération ; un invité non', async () => {
-    const { participantsHTML } = await import('../src/ui/partypanel.js');
+    const { participantsHTML } = await import('../src/ui/partypanel');
     const asHost = participantsHTML(users, { username: 'alice', host: true, muted: false }, true);
     expect(asHost).toContain('data-wp-kick="bob"');
     expect(asHost).toContain('data-wp-mute="carl"');
@@ -323,7 +323,7 @@ describe('panneau de la watch party', () => {
   });
 
   it('chat : signalement possible sur les messages des autres seulement, texte échappé', async () => {
-    const { chatHTML } = await import('../src/ui/partypanel.js');
+    const { chatHTML } = await import('../src/ui/partypanel');
     const html = chatHTML([{ id: 'm1', from: 'alice', text: '<b>salut</b>', at: 1 }, { id: 'm2', from: 'carl', text: 'moi', at: 2 }], { username: 'carl', host: false, muted: false });
     expect(html).toContain('&lt;b&gt;salut&lt;/b&gt;');
     expect(html).toContain('data-wp-report="m1"');

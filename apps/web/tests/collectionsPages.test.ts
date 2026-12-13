@@ -39,7 +39,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   col = await import('../src/ui/collections');
-  ({ state } = await import('../src/ui/state.js') as unknown as { state: { kind: string; token: number; status: string } });
+  ({ state } = await import('../src/ui/state') as unknown as { state: { kind: string; token: number; status: string } });
 });
 
 beforeEach(() => {

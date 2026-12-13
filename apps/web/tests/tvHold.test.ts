@@ -7,7 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 let hold: typeof import('../src/ui/tvHold');
 let ring: typeof import('../src/ui/holdRing');
 let REMOTE_SKIP: string;
-let stateMod: typeof import('../src/ui/state.js');
+let stateMod: typeof import('../src/ui/state');
 
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
@@ -17,7 +17,7 @@ beforeAll(async () => {
   hold = await import('../src/ui/tvHold');
   ring = await import('../src/ui/holdRing');
   ({ REMOTE_SKIP } = await import('../src/remote/spatial'));
-  stateMod = await import('../src/ui/state.js');
+  stateMod = await import('../src/ui/state');
 });
 
 const key = (type: 'keydown' | 'keyup', k = 'Enter', init: KeyboardEventInit = {}) => new KeyboardEvent(type, { key: k, bubbles: true, cancelable: true, ...init });

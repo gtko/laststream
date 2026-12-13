@@ -188,7 +188,7 @@ export function showFriendsWall() {
   root.querySelector<HTMLElement>('#fw-title')?.focus({ preventScroll: true });
 }
 
-const sidebar = (): Promise<Sidebar> => ensureSocial().then(() => import('./socialSidebar.js') as Promise<Sidebar>);
+const sidebar = (): Promise<Sidebar> => ensureSocial().then(() => import('./socialSidebar') as Promise<Sidebar>);
 
 /** Action d'une demande (`act:pid`) : le store répond, un toast dit le résultat. */
 export async function runRequest(code: string) {

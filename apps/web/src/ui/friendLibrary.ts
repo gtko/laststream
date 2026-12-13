@@ -17,7 +17,7 @@ import { stopInfinite } from './infinite';
 import { directPlayRequest } from './playRequest';
 import { openShareDialog } from './socialHooks';
 import { playDirect } from './sources-ui';
-import { state } from './state.js';
+import { state } from './state';
 import { observeTiles, posterCard } from './tiles';
 import { esc } from './util';
 import { t as tr } from '../i18n';

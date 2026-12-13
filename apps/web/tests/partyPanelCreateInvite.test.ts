@@ -20,7 +20,7 @@ vi.mock('../src/data/socialApi', async (importOriginal) => ({
   inviteFriendToParty: api.inviteFriendToParty,
 }));
 
-let panel: typeof import('../src/ui/partypanel.js');
+let panel: typeof import('../src/ui/partypanel');
 let partyBridge: typeof import('../src/party/bridge')['partyBridge'];
 let auth: typeof import('../src/data/auth')['auth'];
 let isKidProfile: typeof import('../src/data/auth')['isKidProfile'];
@@ -40,7 +40,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
-  panel = await import('../src/ui/partypanel.js');
+  panel = await import('../src/ui/partypanel');
   ({ partyBridge } = await import('../src/party/bridge'));
   ({ auth, isKidProfile } = await import('../src/data/auth'));
   const root = document.createElement('div');

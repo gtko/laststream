@@ -16,7 +16,7 @@ const BASE = 'http://localhost:7000';
 
 let userStore: typeof import('../src/data/userStore').userStore;
 let events: typeof import('../src/data/events');
-let state: typeof import('../src/ui/state.js').state;
+let state: typeof import('../src/ui/state').state;
 let home: typeof import('../src/ui/home');
 let hideTitle: typeof import('../src/data/homeFilters').hideTitle;
 let resetFiltersCache: typeof import('../src/data/homeFilters').resetFiltersCache;
@@ -30,7 +30,7 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', vi.fn(async () => json({ error: 'not_found' }, 404)));
   ({ userStore } = await import('../src/data/userStore'));
   events = await import('../src/data/events');
-  ({ state } = await import('../src/ui/state.js'));
+  ({ state } = await import('../src/ui/state'));
   home = await import('../src/ui/home');
   ({ hideTitle, resetFiltersCache } = await import('../src/data/homeFilters'));
 });

@@ -4,7 +4,7 @@
  * Possède aussi les points d'entrée partagés `inviteToParty` et `openPartyLobby` (socialHooks.js).
  * Tout texte venu d'un participant passe par esc() ; l'interface est entièrement accessible au clavier. */
 import { auth, isKidProfile, isServerMode, onAuthChange } from '../data/auth';
-import { tmdb } from '../data/lt';
+import { tmdb, type Json } from '../data/lt';
 import { onPartyInvite, subscribe as socialSubscribe } from '../data/socialStore';
 import { UserApiError } from '../data/userApi';
 import { userStore } from '../data/userStore';
@@ -20,7 +20,7 @@ import { sourceKeyOf } from '../sources/info';
 import { webCompatContext } from '../sources/load';
 import { webCompatOf } from '../sources/webCompat';
 import { CHAT_MAX_CHARS, COUNTDOWN_DEFAULT_SEC, VOTE_MAX_OPTIONS, partyErrorText } from '../party/protocol';
-import { loadSources, pollSources } from '../sources/load';
+import { loadSources, pollSources, type SourceRequest } from '../sources/load';
 import { avatarAttrs } from './avatar-art';
 import { openPartyCreate } from './partyCreate';
 import { friendsListHTML, invitedPids, inviteInto } from './partyfriends';
@@ -29,7 +29,7 @@ import { cssUrl, safeTmdbImage } from './safeImg';
 import { toast } from './dom';
 import { shareBase } from './invites';
 import { registerSocialHook } from './socialHooks';
-import { togglePartyPanel } from './partypanel.js';
+import { togglePartyPanel } from './partypanel';
 import { pushLayer } from './backStack';
 import { copyToClipboard, esc } from './util';
 import { t as tr } from '../i18n';
@@ -53,9 +53,9 @@ const ICON = {
 };
 
 /** Vue du salon d'attente (null : fermé). */
-let root = null;
-let client = null;
-let offs = [];
+let root: HTMLElement | null = null;
+let client: Json = null;
+let offs: (() => void)[] = [];
 let tab = 'chat';
 let linkCopied = false;
 let copiedTimer = 0;
@@ -64,22 +64,22 @@ let renderQueued = false;
 let countTimer = 0;
 let launched = false;
 /** Compte à rebours vu dans ce salon : échéance (heure du serveur) tant qu'il court, et drapeau pour retenir la lecture au départ. */
-let countdownDue = null;
+let countdownDue: number | null = null;
 let countdownSeen = false;
 let declareTimer = 0;
 let myVote = '';
-let lastVoteOptions = [];
-let feed = [];
+let lastVoteOptions: Json[] = [];
+let feed: Json[] = [];
 let prep = { phase: 'idle', quality: '' };
 let prepRun = 0;
 /** Sources du participant : liste reçue (progressive), choix explicite (clé stable), source retenue, libellé déjà annoncé au salon et ordre des lignes déjà affichées (elles ne bougent plus). */
-const freshSources = () => ({ views: [], loaded: null, searching: false, explicit: '', selected: null, declared: '', order: [] });
+const freshSources = (): Json => ({ views: [], loaded: null, searching: false, explicit: '', selected: null, declared: '', order: [] });
 let src = freshSources();
-let picker = null;
-let socialOff = null;
-let opener = null;
+let picker: Json = null;
+let socialOff: (() => void) | null = null;
+let opener: Json = null;
 /** Retire le salon d'attente de la pile du bouton retour (voir backStack.js). */
-let releaseBack = null;
+let releaseBack: (() => void) | null = null;
 /** Ouverture en cours : une seconde ouverture pendant l'attente du serveur rend la première sans effet. */
 let openSeq = 0;
 /** Lien d'invitation que la copie automatique n'a pas pu poser dans le presse-papiers : affiché dans un champ à copier à la main. */
@@ -90,10 +90,10 @@ const myName = () => (client && client.you ? client.you.username : '');
 const sNow = () => (client ? client.serverNow() : Date.now());
 
 // ---------- Rendu ----------
-const avatar = (p, size) => '<span class="pl-av' + (size ? ' is-' + size : '') + '"' + avatarAttrs(p.avatar, p.avatarColor) + ' aria-hidden="true"><span class="pl-av-ini">' +
+const avatar = (p: Json, size?: string) => '<span class="pl-av' + (size ? ' is-' + size : '') + '"' + avatarAttrs(p.avatar, p.avatarColor) + ' aria-hidden="true"><span class="pl-av-ini">' +
   esc(initialsOf(p.username, !!p.guest)) + '</span></span>';
 
-function participantCard(p) {
+function participantCard(p: Json) {
   const me = p.username === myName();
   const v = prepView(p.guest ? { ...p, ready: true, status: p.status === 'buffering' ? 'buffering' : 'ready' } : p);
   const tags = (p.host ? '<span class="pl-tag is-host">' + tr('· hôte') + '</span>' : '') + (p.guest ? '<span class="pl-tag">' + tr('· invité') + '</span>' : '');
@@ -107,7 +107,7 @@ function participantCard(p) {
     '<span class="pl-state is-' + v.state + '">' + stateIcon + '<span>' + esc(v.label) + '</span></span>' + tools + '</li>';
 }
 
-function seg(name, label, options, current, host) {
+function seg(name: string, label: string, options: readonly (readonly [string, string])[], current: Json, host: boolean) {
   return '<div class="pl-set"><div class="pl-lb" id="pl-set-' + name + '">' + esc(label) + '</div>' +
     '<div class="pl-seg" role="radiogroup" aria-labelledby="pl-set-' + name + '">' +
     options.map(([value, text]) => '<button type="button" role="radio" class="' + (value === current ? 'on' : '') + '" aria-checked="' + (value === current ? 'true' : 'false') + '"' +
@@ -117,7 +117,7 @@ function seg(name, label, options, current, host) {
 
 function linkBoxHTML() {
   if (!isHost()) return '<div class="pl-link is-empty"><span class="pl-link-note">' + tr('Les réglages et le départ sont à l’hôte.') + '</span></div>';
-  const guests = client.participants.filter((p) => p.guest).length;
+  const guests = client.participants.filter((p: Json) => p.guest).length;
   const slots = Math.max(0, GUEST_SLOTS - guests);
   let shown = tr('lien d’invitation');
   try { shown = new URL(shareBase()).host + '/…'; } catch { /* base relative : libellé générique */ }
@@ -127,7 +127,7 @@ function linkBoxHTML() {
     (manualLink ? '<input type="text" class="pl-link-manual" data-pl-manual readonly value="' + esc(manualLink) + '" aria-label="' + tr('Lien d’invitation à copier') + '">' : '');
 }
 
-function footerHTML(sum) {
+function footerHTML(sum: Json) {
   const left = countdownLeft(client.countdownAt, sNow());
   if (!isHost()) {
     return linkBoxHTML() + (left !== null ? '' : '<p class="pl-wait" role="status">' + tr('En attente du départ par {v}…', { v: esc(client.room ? client.room.host : tr('l’hôte')) }) + '</p>');
@@ -144,7 +144,7 @@ function footerHTML(sum) {
 function mainHTML() {
   const room = client.room;
   const list = client.participants;
-  const sum = readySummary(list.map((p) => (p.guest ? { ...p, ready: true, status: 'ready' } : p)));
+  const sum = readySummary(list.map((p: Json) => (p.guest ? { ...p, ready: true, status: 'ready' } : p)));
   const max = room && room.maxParticipants ? room.maxParticipants : MAX_PARTICIPANTS_FALLBACK;
   const host = isHost();
   const poster = room && room.poster ? cssUrl(safeTmdbImage(room.poster, 'w780')) : '';
@@ -174,21 +174,21 @@ const roomLang = () => (client && client.room ? roomLangOf(client.room.language,
 /** Libellé de la version lue par l'hôte (son « prêt » porte la source) ; null pour l'hôte lui-même. */
 const hostLabelOf = () => {
   if (!client || isHost()) return null;
-  const h = client.participants.find((p) => p.host);
+  const h = client.participants.find((p: Json) => p.host);
   return h && h.quality ? h.quality : null;
 };
 
 /** Identifiants opaques des lignes de sources : la clé d'une source peut contenir un lien (jeton de débrideur), le DOM ne reçoit que « s1 », « s2 »… */
 const rowIds = new Map();
 const rowKeys = new Map();
-function rowIdOf(key) {
+function rowIdOf(key: string) {
   let id = rowIds.get(key);
   if (!id) { id = 's' + (rowIds.size + 1); rowIds.set(key, id); rowKeys.set(id, key); }
   return id;
 }
 
 /** Fournisseur d'une ligne (« Lumpi ») et doublons regroupés (« +2 fournisseurs », essayés en premier si la source échoue). */
-function sourceProviderHTML(r) {
+function sourceProviderHTML(r: Json) {
   if (!r.provider && !r.others) return '';
   const more = r.others > 0 ? ' <span class="pl-src-more" title="' + tr('Même fichier chez {others} autre{v} fournisseur{v} : essayé{v} en premier si celui-ci échoue', { others: r.others, v: (r.others > 1 ? 's' : '') }) + '">+' + r.others + '</span>' : '';
   return '<span class="pl-src-prov">' + esc(r.provider || tr('Fournisseur inconnu')) + more + '</span>';
@@ -204,7 +204,7 @@ function sourcesHTML() {
     selectedKey: src.selected ? sourceKeyOf(src.selected) : '', hostLabel, roomLanguage: lang, order: src.order,
     compat: (v) => { const w = webCompatOf(v, ctx); return w.level === 'ok' ? null : w.reason; },
   });
-  const found = src.views.filter((v) => v.playable).length;
+  const found = src.views.filter((v: Json) => v.playable).length;
   if (!rows.length && !src.searching) return '';
   const hostLine = hostSourceLine(hostLabel);
   const roomName = client.room && client.room.language ? String(client.room.language).toUpperCase() : '';
@@ -241,8 +241,8 @@ function countdownHTML() {
 }
 
 // ---------- Discussion ----------
-function chatItem(line) {
-  const author = client.participants.find((p) => p.username === line.from) || { username: line.from };
+function chatItem(line: Json) {
+  const author = client.participants.find((p: Json) => p.username === line.from) || { username: line.from };
   const mine = line.from === myName();
   return '<div class="pl-msg' + (mine ? ' is-mine' : '') + '" data-pl-line="' + esc(line.id) + '">' + avatar(author) +
     '<div><b>' + esc(mine ? tr('Moi') : line.from) + '</b>' + (author.guest ? ' <span class="pl-tag">' + tr('invité') + '</span>' : '') + '<div class="pl-msg-t">' + esc(line.text) + '</div></div></div>';
@@ -253,7 +253,7 @@ function voteHTML() {
   if (!options) return '';
   const host = isHost();
   return '<div class="pl-vote" role="group" aria-label="' + tr('Vote du titre') + '"><div class="pl-vote-h">' + esc((client.room ? client.room.host : tr('L’hôte')) + ' ' + tr('propose de voter le film')) + '</div>' +
-    options.map((o) => {
+    options.map((o: Json) => {
       const share = voteShare(o, options);
       return '<button type="button" class="pl-vote-o' + (o.id === myVote ? ' is-mine' : '') + '" data-pl-vote="' + esc(o.id) + '" aria-pressed="' + (o.id === myVote ? 'true' : 'false') + '">' +
         '<span class="pl-vote-bar" style="width:' + share + '%"></span><span class="pl-vote-t">' + esc(o.title) + '</span><b>' + o.votes + '</b></button>';
@@ -274,38 +274,38 @@ function paintSide() {
   const body = root.querySelector('[data-pl-feed]');
   if (!body) return;
   const stick = body.scrollHeight - body.scrollTop - body.clientHeight < 60;
-  body.innerHTML = sideBodyHTML();
+  body.innerHTML = sideBodyHTML(); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   // Seulement si le fil était déjà en bas : remonter dans la discussion ne doit pas être annulé à chaque rafraîchissement.
   if (stick) body.scrollTop = body.scrollHeight;
-  root.querySelectorAll('[data-pl-tab]').forEach((b) => {
+  root.querySelectorAll<HTMLElement>('[data-pl-tab]').forEach((b: HTMLElement) => {
     const on = b.dataset.plTab === tab;
     b.setAttribute('aria-selected', on ? 'true' : 'false');
     b.tabIndex = on ? 0 : -1;
   });
-  const chatOnly = root.querySelectorAll('[data-pl-chatonly]');
-  chatOnly.forEach((el) => { el.hidden = tab !== 'chat'; });
+  const chatOnly = root.querySelectorAll<HTMLElement>('[data-pl-chatonly]');
+  chatOnly.forEach((el: HTMLElement) => { el.hidden = tab !== 'chat'; });
 }
 
 function paintMain() {
   if (!root || !client) return;
-  const main = root.querySelector('[data-pl-main]');
+  const main = root.querySelector<HTMLElement>('[data-pl-main]');
   if (!main) return;
-  const keep = main.contains(document.activeElement) ? focusKey(document.activeElement) : '';
+  const keep = main.contains(document.activeElement) ? focusKey(document.activeElement as HTMLElement) : '';
   const scroll = main.scrollTop;
-  main.innerHTML = mainHTML();
+  main.innerHTML = mainHTML(); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   main.scrollTop = scroll;
   if (keep) restoreFocus(main, keep);
 }
 
 /** Repère stable d'un contrôle du salon, pour lui rendre le focus après un nouveau rendu. */
-function focusKey(el) {
+function focusKey(el: HTMLElement) {
   for (const a of ['plSource', 'plSet', 'plStart', 'plStartNow', 'plCopy', 'plInviteTile', 'plChange', 'plLeave', 'plRetry']) {
     if (el.dataset && a in el.dataset) return '[data-' + a.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) + ']' + (a === 'plSet' ? '[data-value="' + el.dataset.value + '"]' : a === 'plSource' ? '[data-key="' + String(el.dataset.key).replace(/["\\]/g, '\\$&') + '"]' : '');
   }
   return '';
 }
-function restoreFocus(main, sel) {
-  const target = main.querySelector(sel);
+function restoreFocus(main: HTMLElement, sel: string) {
+  const target = main.querySelector<HTMLButtonElement>(sel);
   if (target && !target.disabled) target.focus({ preventScroll: true });
 }
 
@@ -323,10 +323,10 @@ function renderSoon() {
 }
 
 // ---------- Fil de discussion ----------
-const pushSys = (text) => { feed.push({ kind: 'sys', text, at: Date.now() }); feed = feed.slice(-200); };
+const pushSys = (text: string) => { feed.push({ kind: 'sys', text, at: Date.now() }); feed = feed.slice(-200); };
 
 function seedFeed() {
-  feed = client.chat.map((line) => ({ kind: 'chat', line, at: line.at }));
+  feed = client.chat.map((line: Json) => ({ kind: 'chat', line, at: line.at }));
 }
 
 // ---------- Préparation (recherche de source) ----------
@@ -334,7 +334,7 @@ function seedFeed() {
  * Source retenue : le choix explicite du participant, sinon la version de l'hôte, sinon la meilleure dans la langue du salon (sans
  * source dans cette langue, la meilleure : l'avertissement le dit). Se déclare prêt avec ce libellé dès qu'une source existe.
  */
-function applyChoice(opts = {}) {
+function applyChoice(opts: { defer?: boolean } = {}) {
   const c = client;
   if (!c || !c.room) return;
   const choice = currentChoice();
@@ -352,27 +352,27 @@ function applyChoice(opts = {}) {
 }
 
 /** Sources choisies d'office : celles que le navigateur lit (comme player/session.ts), sans les mémorisées en échec ; toute la liste si rien ne reste. */
-function eligibleViews(views) {
+function eligibleViews(views: Json[]) {
   const req = roomRequest();
   const bad = req ? badSources(req.key + ':' + (req.season ?? '') + ':' + (req.episode ?? '')) : new Map();
-  const good = views.filter((v) => !bad.has(badSourceKey(v)));
+  const good = views.filter((v: Json) => !bad.has(badSourceKey(v)));
   const usable = good.length ? good : views;
   const ctx = webCompatContext();
-  const compatible = ctx.web ? usable.filter((v) => webCompatOf(v, ctx).level === 'ok') : usable;
+  const compatible = ctx.web ? usable.filter((v: Json) => webCompatOf(v, ctx).level === 'ok') : usable;
   return compatible.length ? compatible : views;
 }
 
 /** Choix courant : l'explicite du participant (même hors sources compatibles), sinon la présélection parmi les sources compatibles. */
 function currentChoice() {
   const c = client;
-  const explicit = src.explicit ? src.views.find((v) => sourceKeyOf(v) === src.explicit) : null;
+  const explicit = src.explicit ? src.views.find((v: Json) => sourceKeyOf(v) === src.explicit) : null;
   return chooseSource(explicit ? src.views : eligibleViews(src.views), { explicit, fingerprint: c.room.fingerprint, hostLabel: hostLabelOf(), roomLanguage: roomLang() });
 }
 
 /** Annonce au salon le dernier choix, 300 ms après la dernière sélection (une flèche enchaînée ne sature pas la limite de débit). */
 function declareSoon() {
   clearTimeout(declareTimer);
-  declareTimer = setTimeout(() => {
+  declareTimer = window.setTimeout(() => {
     declareTimer = 0;
     if (!client) return;
     applyChoice();
@@ -381,9 +381,9 @@ function declareSoon() {
 }
 
 /** Choix explicite d'une source : il prime sur la présélection ; l'hôte l'annonce tout de suite pour que les autres s'alignent. */
-function chooseSourceKey(id) {
+function chooseSourceKey(id: string) {
   const key = rowKeys.get(id);
-  const view = key ? src.views.find((v) => sourceKeyOf(v) === key) : null;
+  const view = key ? src.views.find((v: Json) => sourceKeyOf(v) === key) : null;
   if (!view || !client) return;
   src.explicit = key;
   applyChoice({ defer: true });
@@ -402,7 +402,7 @@ async function prepare() {
   c.sendStatus('searching');
   const req = roomRequest();
   if (!req) { src.searching = false; prep = { phase: 'none', quality: '' }; renderSoon(); return; }
-  const take = (loaded) => { src.loaded = loaded; src.views = loaded.views; applyChoice(); renderSoon(); };
+  const take = (loaded: Json) => { src.loaded = loaded; src.views = loaded.views; applyChoice(); renderSoon(); };
   try {
     let loaded = await loadSources(req);
     if (!alive()) return;
@@ -421,7 +421,7 @@ async function prepare() {
   renderSoon();
 }
 
-function roomRequest() {
+function roomRequest(): SourceRequest | null {
   const room = client && client.room;
   if (!room || room.media.tmdbId == null) return null;
   const type = room.media.type === 'series' ? 'tv' : 'movie';
@@ -440,7 +440,7 @@ function tickCountdown() {
 function syncCountdownTimer() {
   const counting = client && client.countdownAt !== null;
   if (counting) { countdownDue = client.countdownAt; countdownSeen = true; }
-  if (counting && !countTimer) countTimer = setInterval(tickCountdown, 250);
+  if (counting && !countTimer) countTimer = window.setInterval(tickCountdown, 250);
   if (!counting && countTimer) { clearInterval(countTimer); countTimer = 0; }
 }
 
@@ -448,7 +448,7 @@ function syncCountdownTimer() {
  * Fin du compte à rebours (ou salon déjà en lecture) : le salon d'attente se ferme et chacun lance sa lecture. `hold` : vrai après un
  * compte à rebours vu dans ce salon (la lecture attend les sources), faux à l'arrivée en cours de film.
  */
-function launch(hold) {
+function launch(hold: boolean) {
   if (launched || !client) return;
   launched = true;
   clearTimeout(declareTimer);
@@ -465,8 +465,8 @@ function launch(hold) {
 }
 
 // ---------- Liaison avec le salon ----------
-function bind(c) {
-  const on = (event, fn) => { offs.push(c.on(event, fn)); };
+function bind(c: Json) {
+  const on = (event: string, fn: (...args: Json[]) => void) => { offs.push(c.on(event, fn)); };
   on('welcome', () => {
     seedFeed();
     if (c.state && c.state.playing) { launch(false); return; }
@@ -478,7 +478,7 @@ function bind(c) {
   on('participants', () => { applyChoice(); renderSoon(); });
   on('source', () => { applyChoice(); renderSoon(); });
   on('settings', () => renderSoon());
-  on('countdown', (at) => {
+  on('countdown', (at: Json) => {
     if (at === null) {
       const due = countdownDue;
       countdownDue = null;
@@ -491,17 +491,17 @@ function bind(c) {
     if (at !== null) pushSys(tr('Départ dans quelques secondes…'));
     renderSoon();
   });
-  on('state', (st) => { if (st && st.playing && c.countdownAt === null && c.status === 'open') launch(countdownSeen); });
-  on('chat', (line) => { if (!feed.some((f) => f.kind === 'chat' && f.line.id === line.id)) feed.push({ kind: 'chat', line, at: line.at }); renderSoon(); });
+  on('state', (st: Json) => { if (st && st.playing && c.countdownAt === null && c.status === 'open') launch(countdownSeen); });
+  on('chat', (line: Json) => { if (!feed.some((f) => f.kind === 'chat' && f.line.id === line.id)) feed.push({ kind: 'chat', line, at: line.at }); renderSoon(); });
   on('removed', ({ messageId }) => { feed = feed.filter((f) => !(f.kind === 'chat' && f.line.id === messageId)); renderSoon(); });
-  on('event', (ev) => {
+  on('event', (ev: Json) => {
     if (ev.kind === 'join') {
-      const who = c.participants.find((p) => p.username === ev.by);
+      const who = c.participants.find((p: Json) => p.username === ev.by);
       pushSys(ev.by + (who && who.guest ? ' ' + tr('a rejoint par le lien') : ' ' + tr('a rejoint le salon')));
     } else if (ev.kind === 'leave') pushSys(eventText(ev));
     renderSoon();
   });
-  on('vote', (options) => {
+  on('vote', (options: Json[]) => {
     if (options) lastVoteOptions = options;
     if (!options) myVote = '';
     renderSoon();
@@ -521,8 +521,8 @@ function bind(c) {
     if (c.status === 'closed' && partyBridge.client !== c) { closeLobby(true); return; }
     renderSoon();
   });
-  on('error', (code) => { const t = partyErrorText(code); if (t) toast(t); });
-  on('end', (reason) => {
+  on('error', (code: string) => { const t = partyErrorText(code); if (t) toast(t); });
+  on('end', (reason: string) => {
     toast(endReasonText(reason));
     closeLobby(false);
   });
@@ -556,7 +556,7 @@ function mount() {
   root.setAttribute('aria-labelledby', 'pl-title');
   // Visible aussi par-dessus le lecteur ouvert en grand (invitation acceptée pendant une lecture).
   root.setAttribute('data-over-player', '');
-  root.innerHTML = shellHTML();
+  root.innerHTML = shellHTML(); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   document.body.appendChild(root);
   releaseBack = pushLayer(onBack);
   document.body.classList.add('has-party-lobby');
@@ -576,7 +576,7 @@ function onBack() {
   toast(host ? tr('Salon fermé') : tr('Tu as quitté le salon'));
 }
 
-function closeLobby(keepClient) {
+function closeLobby(keepClient: boolean) {
   if (releaseBack) { releaseBack(); releaseBack = null; }
   manualLink = '';
   clearTimeout(declareTimer);
@@ -603,7 +603,7 @@ function pauseOtherPlayback() {
 }
 
 /** Ouvre le salon d'attente d'une watch party (connexion au salon si besoin). Rien pour un profil enfant ou hors compte. */
-export async function openLobby(partyId, from) {
+export async function openLobby(partyId: string, from?: Json) {
   if (isKidProfile() || !isServerMode()) return;
   const seq = ++openSeq;
   if (root) closeLobby(true);
@@ -649,7 +649,7 @@ export async function openLobby(partyId, from) {
     syncCountdownTimer();
   }
   render();
-  const title = root.querySelector('#pl-title');
+  const title = root!.querySelector<HTMLElement>('#pl-title');
   if (title) title.focus({ preventScroll: true });
 }
 
@@ -658,7 +658,7 @@ export async function openLobby(partyId, from) {
  * Crée le salon d'attente d'un titre (hôte) puis l'ouvre. `req` : cible de lecture (type, id, name, season, episode) ;
  * `invite` : amis (pid) à inviter tout de suite. Un échec donne un message humain ; profil verrouillé : saisie du PIN puis nouvel essai.
  */
-export async function createLobbyFor(req, poster, visibility, from, invite = []) {
+export async function createLobbyFor(req: Json, poster: string | null, visibility: Parameters<typeof partyBridge.createLobby>[2], from: Json, invite: string[] = []) {
   try {
     const room = await partyBridge.createLobby(req, poster || null, visibility);
     await openLobby(room.id, from);
@@ -669,18 +669,18 @@ export async function createLobbyFor(req, poster, visibility, from, invite = [])
 }
 
 /** Invite plusieurs amis dans un salon dont on est membre ; un seul message récapitulatif. */
-export async function inviteMany(roomId, pids) {
+export async function inviteMany(roomId: string, pids: string[]) {
   if (!pids || !pids.length) return;
-  const done = await Promise.all(pids.map((pid) => inviteInto(roomId, pid)));
+  const done = await Promise.all(pids.map((pid: string) => inviteInto(roomId, pid)));
   const n = done.filter(Boolean).length;
   if (n) toast(n === 1 ? tr('Invitation envoyée') : tr('{n} invitations envoyées', { n }));
 }
 
 // ---------- Invitation d'un ami ----------
 /** Création de salon lancée par `inviteToParty`, tant qu'elle n'a pas abouti. */
-let creating = null;
+let creating: Promise<Json> | null = null;
 /** Point d'entrée partagé : invite `pid` dans ma watch party active, ou en crée une sur le titre en cours de lecture. */
-export async function inviteToParty(pid) {
+export async function inviteToParty(pid: string) {
   if (isKidProfile() || !isServerMode()) return;
   // Une création de salon est en cours (plusieurs amis choisis, double clic) : on l'attend au lieu d'en créer un second.
   if (creating) await creating.catch(() => undefined);
@@ -727,7 +727,7 @@ function openPicker() {
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-labelledby', 'pl-pick-t');
-  el.innerHTML = '<div class="pl-pick-box"><h2 id="pl-pick-t">' + tr('Changer de titre') + '</h2>' +
+  el.innerHTML = '<div class="pl-pick-box"><h2 id="pl-pick-t">' + tr('Changer de titre') + '</h2>' + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     '<p class="pl-note">' + tr('Choisis 2 à {VOTE_MAX_OPTIONS} titres : le salon vote, le plus voté est lu.', { VOTE_MAX_OPTIONS }) + '</p>' +
     '<form data-pl-pick-form role="search"><label for="pl-pick-q" class="sr-only">' + tr('Chercher un film ou une série') + '</label>' +
     '<input id="pl-pick-q" type="search" placeholder="' + tr('Chercher un film ou une série…') + '" autocomplete="off"><button type="submit" class="pl-btn is-sec">' + tr('Chercher') + '</button></form>' +
@@ -738,30 +738,30 @@ function openPicker() {
   root.appendChild(el);
   picker.el = el;
   paintPicker();
-  el.querySelector('#pl-pick-q').focus();
+  el.querySelector<HTMLElement>('#pl-pick-q')!.focus();
 }
 
 function closePicker() {
   if (!picker) return;
   picker.el.remove();
   picker = null;
-  const b = root && root.querySelector('[data-pl-change]');
+  const b = root && root.querySelector<HTMLElement>('[data-pl-change]');
   if (b) b.focus({ preventScroll: true });
 }
 
 function paintPicker() {
   if (!picker) return;
   const res = picker.el.querySelector('[data-pl-pick-res]');
-  res.innerHTML = picker.results.length
-    ? picker.results.map((r, i) => '<li><button type="button" class="pl-pick-r" data-pl-pick-add="' + i + '"' + (picker.options.length >= VOTE_MAX_OPTIONS ? ' disabled' : '') + '>' +
+  res.innerHTML = picker.results.length // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+    ? picker.results.map((r: Json, i: number) => '<li><button type="button" class="pl-pick-r" data-pl-pick-add="' + i + '"' + (picker.options.length >= VOTE_MAX_OPTIONS ? ' disabled' : '') + '>' +
       '<span>' + esc(r.title) + '</span><span class="pl-tag">' + (r.type === 'series' ? tr('Série') : tr('Film')) + (r.year ? ' · ' + esc(r.year) : '') + '</span></button></li>').join('')
     : '<li class="pl-empty">' + (picker.busy ? tr('Recherche…') : picker.query ? tr('Aucun résultat.') : '') + '</li>';
-  picker.el.querySelector('[data-pl-pick-sel]').innerHTML = picker.options.map((o, i) =>
+  picker.el.querySelector('[data-pl-pick-sel]').innerHTML = picker.options.map((o: Json, i: number) => // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     '<li><span>' + esc(o.title) + '</span><button type="button" class="pl-mini" data-pl-pick-del="' + i + '" aria-label="' + tr('Retirer {title}', { title: esc(o.title) }) + '">' + tr('Retirer') + '</button></li>').join('');
   picker.el.querySelector('[data-pl-pick-go]').disabled = picker.options.length < 2;
 }
 
-async function pickerSearch(query) {
+async function pickerSearch(query: string) {
   if (!picker) return;
   const q = query.trim();
   picker.query = q;
@@ -776,7 +776,7 @@ async function pickerSearch(query) {
   } catch { rows = []; }
   if (!picker || seq !== picker.seq) return;
   picker.busy = false;
-  picker.results = rows.filter((r) => (r.media_type === 'movie' || r.media_type === 'tv') && Number.isInteger(r.id) && (r.title || r.name)).slice(0, 8).map((r) => ({
+  picker.results = rows.filter((r: Json) => (r.media_type === 'movie' || r.media_type === 'tv') && Number.isInteger(r.id) && (r.title || r.name)).slice(0, 8).map((r: Json) => ({
     type: r.media_type === 'tv' ? 'series' : 'movie', tmdbId: r.id, title: String(r.title || r.name), year: String(r.release_date || r.first_air_date || '').slice(0, 4),
   }));
   paintPicker();
@@ -793,7 +793,7 @@ async function copyInvite() {
       manualLink = '';
       linkCopied = true;
       clearTimeout(copiedTimer);
-      copiedTimer = setTimeout(() => { linkCopied = false; renderSoon(); }, 2000);
+      copiedTimer = window.setTimeout(() => { linkCopied = false; renderSoon(); }, 2000);
       toast(tr('Lien d’invitation copié'));
     } else {
       // Le lien reste affiché dans un champ sélectionnable : un toast ne se copie pas.
@@ -807,10 +807,10 @@ async function copyInvite() {
   renderSoon();
 }
 
-function onClick(e) {
+function onClick(e: MouseEvent) {
   const t = e.target instanceof Element ? e.target : null;
   if (!t || !client) return;
-  if (t.closest('[data-pl-leave]')) {
+  if (t.closest<HTMLElement>('[data-pl-leave]')) {
     if (isHost() ? window.confirm(tr('Fermer le salon d’attente pour tout le monde ?')) : true) {
       const host = isHost();
       closeLobby(false);
@@ -818,77 +818,77 @@ function onClick(e) {
     }
     return;
   }
-  const tabBtn = t.closest('[data-pl-tab]');
-  if (tabBtn) { tab = tabBtn.dataset.plTab; paintSide(); return; }
-  if (t.closest('[data-pl-invite-tile]')) { tab = 'friends'; paintSide(); const b = root.querySelector('#pl-tab-friends'); if (b) b.focus(); return; }
-  if (t.closest('[data-pl-copy]')) { void copyInvite(); return; }
-  const source = t.closest('[data-pl-source]');
-  if (source) { chooseSourceKey(source.dataset.key); return; }
-  if (t.closest('[data-pl-retry]')) { void prepare(); renderSoon(); return; }
-  if (t.closest('[data-pl-start]')) { client.startPlayback(COUNTDOWN_DEFAULT_SEC); return; }
-  if (t.closest('[data-pl-start-now]')) { client.startPlayback(1); return; }
-  if (t.closest('[data-pl-change]')) { openPicker(); return; }
-  const set = t.closest('[data-pl-set]');
-  if (set && isHost()) { client.sendSettings({ [set.dataset.plSet]: set.dataset.value }); return; }
-  const emoji = t.closest('[data-pl-emoji]');
+  const tabBtn = t.closest<HTMLElement>('[data-pl-tab]');
+  if (tabBtn) { tab = tabBtn.dataset.plTab as string; paintSide(); return; }
+  if (t.closest<HTMLElement>('[data-pl-invite-tile]')) { tab = 'friends'; paintSide(); const b = root!.querySelector<HTMLElement>('#pl-tab-friends'); if (b) b.focus(); return; }
+  if (t.closest<HTMLElement>('[data-pl-copy]')) { void copyInvite(); return; }
+  const source = t.closest<HTMLElement>('[data-pl-source]');
+  if (source) { chooseSourceKey(source.dataset.key as string); return; }
+  if (t.closest<HTMLElement>('[data-pl-retry]')) { void prepare(); renderSoon(); return; }
+  if (t.closest<HTMLElement>('[data-pl-start]')) { client.startPlayback(COUNTDOWN_DEFAULT_SEC); return; }
+  if (t.closest<HTMLElement>('[data-pl-start-now]')) { client.startPlayback(1); return; }
+  if (t.closest<HTMLElement>('[data-pl-change]')) { openPicker(); return; }
+  const set = t.closest<HTMLElement>('[data-pl-set]');
+  if (set && isHost()) { client.sendSettings({ [set.dataset.plSet as string]: set.dataset.value }); return; }
+  const emoji = t.closest<HTMLElement>('[data-pl-emoji]');
   if (emoji) { client.sendReact(emoji.dataset.plEmoji, partyBridge.position()); return; }
-  const vote = t.closest('[data-pl-vote]');
-  if (vote) { myVote = vote.dataset.plVote; client.castVote(myVote); renderSoon(); return; }
-  if (t.closest('[data-pl-vote-close]')) { client.closeVote(); return; }
-  const friend = t.closest('[data-pl-friend]');
+  const vote = t.closest<HTMLElement>('[data-pl-vote]');
+  if (vote) { myVote = vote.dataset.plVote as string; client.castVote(myVote); renderSoon(); return; }
+  if (t.closest<HTMLElement>('[data-pl-vote-close]')) { client.closeVote(); return; }
+  const friend = t.closest<HTMLElement>('[data-pl-friend]');
   if (friend) {
-    const pid = friend.dataset.plFriend;
-    friend.disabled = true;
+    const pid = friend.dataset.plFriend as string;
+    (friend as HTMLButtonElement).disabled = true;
     void inviteInto(client.room.id, pid).then(() => paintSide());
     return;
   }
-  const kick = t.closest('[data-pl-kick]');
+  const kick = t.closest<HTMLElement>('[data-pl-kick]');
   if (kick) { if (window.confirm(tr('Exclure {plKick} du salon ?', { plKick: kick.dataset.plKick }))) client.kick(kick.dataset.plKick); return; }
-  const host = t.closest('[data-pl-host]');
+  const host = t.closest<HTMLElement>('[data-pl-host]');
   if (host) { if (window.confirm(tr('Céder le rôle d’hôte à {plHost} ?', { plHost: host.dataset.plHost }))) client.transfer(host.dataset.plHost); return; }
   // Sélecteur de titre
-  if (t.closest('[data-pl-pick-cancel]')) { closePicker(); return; }
-  const add = t.closest('[data-pl-pick-add]');
+  if (t.closest<HTMLElement>('[data-pl-pick-cancel]')) { closePicker(); return; }
+  const add = t.closest<HTMLElement>('[data-pl-pick-add]');
   if (add && picker) {
     const r = picker.results[Number(add.dataset.plPickAdd)];
-    if (r && picker.options.length < VOTE_MAX_OPTIONS && !picker.options.some((o) => o.tmdbId === r.tmdbId && o.type === r.type)) picker.options.push({ type: r.type, tmdbId: r.tmdbId, title: r.title });
+    if (r && picker.options.length < VOTE_MAX_OPTIONS && !picker.options.some((o: Json) => o.tmdbId === r.tmdbId && o.type === r.type)) picker.options.push({ type: r.type, tmdbId: r.tmdbId, title: r.title });
     paintPicker();
     return;
   }
-  const del = t.closest('[data-pl-pick-del]');
+  const del = t.closest<HTMLElement>('[data-pl-pick-del]');
   if (del && picker) { picker.options.splice(Number(del.dataset.plPickDel), 1); paintPicker(); return; }
-  if (t.closest('[data-pl-pick-go]') && picker) {
-    const options = picker.options.map((o) => ({ type: o.type, tmdbId: o.tmdbId, title: o.title }));
+  if (t.closest<HTMLElement>('[data-pl-pick-go]') && picker) {
+    const options = picker.options.map((o: Json) => ({ type: o.type, tmdbId: o.tmdbId, title: o.title }));
     if (options.length >= 2 && client.openVote(options)) { closePicker(); tab = 'chat'; paintSide(); }
   }
 }
 
-function onSubmit(e) {
+function onSubmit(e: Event) {
   const f = e.target;
   if (!(f instanceof HTMLFormElement) || !client) return;
   e.preventDefault();
   if (f.matches('[data-pl-send]')) {
-    const input = f.elements.text;
+    const input = (f.elements as Json).text;
     if (client.sendChat(input.value, partyBridge.position())) input.value = '';
     return;
   }
-  if (f.matches('[data-pl-pick-form]')) void pickerSearch(f.querySelector('input').value);
+  if (f.matches('[data-pl-pick-form]')) void pickerSearch(f.querySelector('input')!.value);
 }
 
 /** Flèches dans un groupe de boutons radio (réglages) ou d'onglets ; Échap ferme le sélecteur de titre. */
-function onKey(e) {
+function onKey(e: KeyboardEvent) {
   // Les raccourcis de la page et du lecteur restés dessous (retour, navigation aux flèches, lecture) ne s'appliquent pas ici.
   e.stopPropagation();
   if (e.key === 'Escape' && picker) { closePicker(); return; }
   const vertical = e.key === 'ArrowUp' || e.key === 'ArrowDown';
   if (!vertical && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const t = e.target instanceof Element ? e.target : null;
-  const group = t && t.closest('[role="radiogroup"], [role="tablist"]');
+  const group = t && t.closest<HTMLElement>('[role="radiogroup"], [role="tablist"]');
   if (!group || !t || (vertical && group.getAttribute('role') !== 'radiogroup')) return;
   // Touche maintenue : une seule sélection (chaque flèche clique la ligne et peut envoyer des messages au salon).
   if (e.repeat) { e.preventDefault(); return; }
-  const items = [...group.querySelectorAll('[role="radio"]:not(:disabled), [role="tab"]')];
-  const i = items.indexOf(t);
+  const items = [...group.querySelectorAll<HTMLElement>('[role="radio"]:not(:disabled), [role="tab"]')];
+  const i = items.indexOf(t as HTMLElement);
   if (i < 0) return;
   e.preventDefault();
   const next = items[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length];
@@ -897,7 +897,7 @@ function onKey(e) {
 }
 
 // ---------- Invitations reçues ----------
-let inviteOff = null;
+let inviteOff: (() => void) | null = null;
 function listenInvites() {
   if (inviteOff) return;
   inviteOff = onPartyInvite((ev) => {

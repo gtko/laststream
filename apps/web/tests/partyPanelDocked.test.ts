@@ -5,7 +5,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 
-let panel: typeof import('../src/ui/partypanel.js');
+let panel: typeof import('../src/ui/partypanel');
 let root: HTMLElement;
 const panelOf = () => document.querySelector('aside.lp-party') as HTMLElement;
 
@@ -16,7 +16,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
-  panel = await import('../src/ui/partypanel.js');
+  panel = await import('../src/ui/partypanel');
   root = document.createElement('div');
   root.className = 'lp';
   document.body.appendChild(root);

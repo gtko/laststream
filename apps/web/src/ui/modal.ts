@@ -6,7 +6,7 @@ import { closeHover } from './hover';
 import { noCaptions, stopPreview, ytSrc } from './preview';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback';
 import { attachTrailerRemote, tvTrailerParams } from './trailerRemote';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 import { pushLayer } from './backStack.js';
 import { t as tr } from '../i18n';

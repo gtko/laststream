@@ -14,7 +14,7 @@ import { card } from './settings-ui';
 import { detailEl, toast } from './dom';
 import { fmtShort } from './dates';
 import { IMG } from './constants';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 import type { Json } from '../data/lt';

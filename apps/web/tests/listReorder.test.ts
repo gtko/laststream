@@ -6,7 +6,7 @@ const ctx = vi.hoisted(() => ({ cancelLongPress: vi.fn(), ctxTarget: vi.fn((el: 
 vi.mock('../src/ui/ctxmenu', () => ctx);
 
 import { arrowTarget, cellsOf, columnsOf, enableReorder, HOLD_KEY_MS, HOLD_TOUCH_MS, keysOf } from '../src/ui/listReorder';
-import { state } from '../src/ui/state.js';
+import { state } from '../src/ui/state';
 
 const COLS = 3;
 const W = 100;

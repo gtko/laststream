@@ -7,7 +7,7 @@ import { IMG } from './constants';
 import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
 import { row, svcError, topBar } from './fragments';
-import { state } from './state.js';
+import { state } from './state';
 import { observeTiles, posterCard, tileCard } from './tiles';
 import { esc } from './util';
 import { t } from '../i18n';

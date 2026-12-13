@@ -8,7 +8,7 @@ const lobby = vi.hoisted(() => ({ createLobbyFor: vi.fn(async () => undefined), 
 const social = vi.hoisted(() => ({ setItemVisibility: vi.fn(async () => undefined), setAllVisibility: vi.fn(async () => ({ updated: 2 })) }));
 const removed = vi.hoisted(() => [] as string[]);
 vi.mock('../src/ui/sources-ui', () => sources);
-vi.mock('../src/ui/partylobby.js', () => lobby);
+vi.mock('../src/ui/partylobby', () => lobby);
 vi.mock('../src/ui/partyfriends', () => ({ sortedFriends: () => [] }));
 vi.mock('../src/data/socialApi', async (orig) => ({ ...(await orig<typeof import('../src/data/socialApi')>()), ...social }));
 vi.mock('../src/data/auth', async (orig) => {
@@ -25,7 +25,7 @@ vi.mock('../src/downloads/viewModel', async (orig) => ({
   ...(await orig<typeof import('../src/downloads/viewModel')>()),
   gauge: () => ({ percent: 95, label: '9,5 Go sur 10 Go', usedLabel: '9,5 Go', level: 'warn' }),
 }));
-vi.mock('../src/ui/downloadBtn.js', () => ({
+vi.mock('../src/ui/downloadBtn', () => ({
   DL_ICON: { trash: '' },
   openSheet: ({ render }: { render: (body: HTMLElement, close: () => void) => void }) => {
     const body = document.createElement('div');
@@ -65,7 +65,7 @@ describe('boîte « Watch party »', () => {
 
 describe('partage de la bibliothèque', () => {
   it('l’œil bascule un titre, les boutons du haut changent toute la bibliothèque', async () => {
-    const { state } = await import('../src/ui/state.js');
+    const { state } = await import('../src/ui/state');
     const { visButtonHTML, shareControlsHTML, visibilityOf } = await import('../src/ui/libshare');
     const detail = document.getElementById('detail') as HTMLElement;
     state.kind = 'library';

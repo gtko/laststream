@@ -6,7 +6,7 @@ import { getShareLink } from '../data/socialV3Api';
 import type { ShareLinkView } from '../data/socialV3Api';
 import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
-import { state } from './state.js';
+import { state } from './state';
 import { h, posterSrc, avatarEl } from './socialConvDom';
 import * as M from './shareModel';
 import { t as tr } from '../i18n';

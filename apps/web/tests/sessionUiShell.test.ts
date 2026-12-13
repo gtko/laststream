@@ -23,8 +23,8 @@ vi.mock('../src/player/engines', () => ({ HtmlEngine: class { kind = 'html'; on(
 vi.mock('../src/player/thumbview', () => ({ Thumbs: class { request() {} cancel() {} } }));
 vi.mock('../src/player/messageBubble', () => ({ createMessageBubble: () => ({ start() {} }) }));
 vi.mock('../src/sources/debridClient', () => ({ debrid: () => ({ setHandlers: vi.fn() }), PROVIDER_LABEL: {} }));
-vi.mock('../src/ui/socialSidebar.js', () => ({ openConversation: vi.fn(), openSidebar: vi.fn() }));
-vi.mock('../src/ui/partypanel.js', () => ({ mountPartyPanel: vi.fn(), setPartyPanelDocked: vi.fn(), togglePartyPanel: vi.fn() }));
+vi.mock('../src/ui/socialSidebar', () => ({ openConversation: vi.fn(), openSidebar: vi.fn() }));
+vi.mock('../src/ui/partypanel', () => ({ mountPartyPanel: vi.fn(), setPartyPanelDocked: vi.fn(), togglePartyPanel: vi.fn() }));
 vi.mock('../src/player/sessionActions', () => ({
   onAction: vi.fn(), onKey: vi.fn(), panelData: vi.fn(), playEpisode: vi.fn(), playerFeedbackContext: vi.fn(), seekTo, sendSegment, togglePlay: vi.fn(),
 }));

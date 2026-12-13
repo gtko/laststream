@@ -19,7 +19,7 @@ import {
   bannerPosCss, bannerPosY, cloneDraft, diffDraft, makeDraft, mediaOf, moveItem, panBannerY, tagCooldown, validateDraft,
 } from './socialProfileModel';
 import { registerSocialHook } from './socialHooks';
-import { state as uiState } from './state.js';
+import { state as uiState } from './state';
 import { t as tr, intlLocale } from '../i18n';
 
 const POSTER_BGS = ['#3a2a1c', '#1f3b5c', '#5c1f2e', '#1f4a3a', '#3b2a5c', '#5c4a1f'];

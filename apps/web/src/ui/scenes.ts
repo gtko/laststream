@@ -20,7 +20,7 @@ import { laterButtonHTML } from './library';
 import { ytSrc } from './preview';
 import { startScenePreview, type PreviewHandle, type SceneFind } from './scenePreview';
 import { SCENE_SEARCH_STOP } from '../player/sceneRefine';
-import { state as appState } from './state.js';
+import { state as appState } from './state';
 import { esc } from './util';
 import { getLocale, t } from '../i18n';
 

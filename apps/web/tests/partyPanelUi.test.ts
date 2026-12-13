@@ -32,7 +32,7 @@ const hostParticipants = (): Participant[] => [
   { username: 'dana', guest: true },
 ];
 
-let panel: typeof import('../src/ui/partypanel.js');
+let panel: typeof import('../src/ui/partypanel');
 let partyBridge: typeof import('../src/party/bridge')['partyBridge'];
 let clip: { writeText: ReturnType<typeof vi.fn> };
 const TOKEN = 'tok-abcdefgh12';
@@ -44,7 +44,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
-  panel = await import('../src/ui/partypanel.js');
+  panel = await import('../src/ui/partypanel');
   ({ partyBridge } = await import('../src/party/bridge'));
   const root = document.createElement('div');
   document.body.appendChild(root);
@@ -387,6 +387,23 @@ describe('chat : rendu, échappement, envoi, limite', () => {
     input.value = 'salut';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     expect(panelOf().querySelector('[data-wp-chars]')!.textContent).toBe('5/500');
+  });
+
+  it('un nouveau rendu pendant la frappe garde le brouillon, le focus et la position du curseur', () => {
+    const c = busClient(false, hostParticipants());
+    partyBridge.client = c;
+    panel.togglePartyPanel(true);
+    const input = panelOf().querySelector('input[name="text"]') as HTMLInputElement;
+    input.focus();
+    input.value = 'bonjour';
+    input.setSelectionRange(3, 3);
+    panel.togglePartyPanel(true);
+    const again = panelOf().querySelector('input[name="text"]') as HTMLInputElement;
+    expect(again).not.toBe(input);
+    expect(again.value).toBe('bonjour');
+    expect(document.activeElement).toBe(again);
+    expect(again.selectionStart).toBe(3);
+    expect(again.selectionEnd).toBe(3);
   });
 
   it('chat replié : badge « N nouveaux messages » pour ceux des autres ; ni historique ni mes messages ; ouvrir remet à zéro', async () => {
