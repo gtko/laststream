@@ -17,6 +17,14 @@ afterEach(() => {
 });
 
 describe('choix de la cible', () => {
+  it('bas : une voisine un peu plus haute de la même rangée (nom sur deux lignes) n’est pas « dessous »', () => {
+    const from = { left: 0, top: 0, width: 150, height: 180 };
+    const taller = { left: 170, top: 0, width: 150, height: 210 };
+    const below = { left: 0, top: 300, width: 300, height: 120 };
+    expect(pickNext(from, [taller, below], 'down')).toBe(1);
+    expect(pickNext({ ...taller }, [from, { left: 0, top: -300, width: 150, height: 48 }], 'up')).toBe(1);
+  });
+
   it('bas : la rangée la plus proche d’abord, même si une rangée plus loin est mieux alignée', () => {
     const from = box(0, 0, 400, 200);
     // Pastilles juste dessous mais décalées à droite, rangée d'affiches bien alignée mais plus bas.
@@ -409,6 +417,24 @@ describe('rangées et pages', () => {
     key.remove();
     first.focus();
     expect(spatialMove('left')).toBe(false); // rien à côté : tvNav ouvre le menu
+  });
+
+  it('haut / bas : la rangée où l’on entre ne glisse pas de côté si l’affiche y est entière (les rangées n’avancent plus seules)', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const a = row(100, [0, 200, 400]);
+    const b = row(300, [0, 200, 400]);
+    for (const r of [a.el, b.el]) {
+      Object.defineProperty(r, 'scrollWidth', { value: 3000 });
+      Object.defineProperty(r, 'clientWidth', { value: 1280 });
+    }
+    a.items[2]!.focus();
+    vi.mocked(glideTo).mockClear();
+    spatialMove('down');
+    expect(document.activeElement).toBe(b.items[2]);
+    expect(vi.mocked(glideTo).mock.calls.some(([box, axis]) => box === b.el && axis === 'left')).toBe(false);
+    vi.mocked(glideTo).mockClear();
+    spatialMove('left'); // de côté : la rangée suit l'affiche choisie (centrée) comme avant
+    expect(vi.mocked(glideTo).mock.calls.some(([box, axis]) => box === b.el && axis === 'left')).toBe(true);
   });
 
   it('entrée dans une bande de pastilles : la pastille choisie (saison affichée)', () => {

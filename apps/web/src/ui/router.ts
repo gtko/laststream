@@ -27,6 +27,7 @@ import { showShow, showShowsPage, renderTvRows } from './shows';
 import { renderLive, showTvLive } from './tv';
 import { t as tr } from '../i18n';
 import { motionHooks } from './motionHooks';
+import { reloadIfNewBuild } from './staleBuild';
 import type { Json } from '../data/lt';
 
 /** Vue chargée à la demande : chargeur qui retient le module, `ok` une fois chargé. */
@@ -82,8 +83,14 @@ function showLoadError() {
   // eslint-disable-next-line laststream/no-html-sink -- HTML fixe (barre du haut + textes traduits)
   el.innerHTML = topBar(false) + '<div class="load-error" role="alert"><p>' + tr('Impossible de charger cette page.') + '</p><div class="load-error-actions"><button type="button" class="btn" data-load-retry>' + tr('Réessayer') + '</button><button type="button" class="btn btn-ghost" data-load-home>' + tr('Retour à l’accueil') + '</button></div></div>';
   const b = el.querySelector('button[data-load-retry]');
-  if (b) { b.addEventListener('click', () => route()); (b as HTMLButtonElement).focus({ preventScroll: true }); }
+  if (b) { b.addEventListener('click', () => { void retryLoad(); }); (b as HTMLButtonElement).focus({ preventScroll: true }); }
   el.querySelector('[data-load-home]')?.addEventListener('click', () => { location.hash = '#/'; });
+}
+/** « Réessayer » : nouvelle version en ligne → rechargement dessus ; sinon, en ligne, rechargement complet (le navigateur garde
+ * en mémoire l'échec d'un import, le redemander tel quel échouerait encore) ; hors ligne, nouvel essai de la route. */
+async function retryLoad() {
+  if (await reloadIfNewBuild()) return;
+  if (navigator.onLine !== false) location.reload(); else route();
 }
 /** Charge la vue puis l'ouvre, sauf si l'utilisateur a navigué ailleurs entre-temps ; un échec de chargement s'affiche. */
 function open<M>(load: Lazy<M>, run: (m: M) => void) {
@@ -93,7 +100,7 @@ function open<M>(load: Lazy<M>, run: (m: M) => void) {
   // Première ouverture : squelette animé tout de suite, jamais d'écran vide ni de la page précédente pendant le chargement.
   // eslint-disable-next-line laststream/no-html-sink -- HTML fixe
   if (!load.ok) detailEl.innerHTML = topBar(false) + '<div class="sk-view" aria-busy="true"><span class="sk sk-title"></span><span class="sk sk-line"></span><div class="row">' + '<span class="sk sk-card"></span>'.repeat(5) + '</div></div>';
-  load().then((m) => { done(); if (token === navToken && m) run(m); }, () => { done(); if (token === navToken) showLoadError(); });
+  load().then((m) => { done(); if (token === navToken && m) run(m); }, () => { done(); if (token === navToken) { showLoadError(); void reloadIfNewBuild(); } });
 }
 /** Barre des amis par-dessus la page en cours : le Social est chargé au besoin. */
 const openSidebar = () => { void ensureSocial().then(() => import('./socialSidebar.js')).then((m) => m.openSidebar()).catch((e) => toastError(tr('Impossible de charger les amis.'), e, 'amis')); };

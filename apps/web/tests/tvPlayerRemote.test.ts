@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const moves: string[] = [];
 vi.mock('../src/remote/spatial', () => ({ spatialMove: (d: string) => { moves.push(d); return true; } }));
 
-import { focusPlayerMain, isTvUi, playerRemoteKey } from '../src/ui/tvPlayerRemote';
+import { focusPlayerMain, isTvUi, isVolumeEditing, playerRemoteKey } from '../src/ui/tvPlayerRemote';
 
 let root: HTMLElement;
 const zaps: number[] = [];
@@ -90,11 +90,38 @@ describe('playerRemoteKey', () => {
     expect(moves).toEqual([]);
   });
 
-  it('le curseur du volume garde gauche / droite, mais haut / bas en sortent', () => {
+  it('le curseur du volume se traverse aux flèches : gauche / droite partent au voisin sans régler le son', () => {
     btn('[data-pvol]').focus();
-    expect(press('ArrowLeft', false)).toBe(false);
+    expect(press('ArrowLeft', false)).toBe(true);
+    expect(press('ArrowRight', false)).toBe(true);
     expect(press('ArrowUp', false)).toBe(true);
-    expect(moves).toEqual(['up']);
+    expect(moves).toEqual(['left', 'right', 'up']);
+  });
+
+  it('OK sur le volume passe en réglage (← → au curseur), OK ou Retour valident, haut / bas valident et sortent', () => {
+    const vol = btn('[data-pvol]');
+    vol.focus();
+    expect(press('Enter', false)).toBe(true);
+    expect(isVolumeEditing(vol)).toBe(true);
+    expect(press('ArrowLeft', false)).toBe(false);
+    expect(press('ArrowRight', false)).toBe(false);
+    expect(press('Enter', false)).toBe(true);
+    expect(isVolumeEditing(vol)).toBe(false);
+    expect(press('ArrowLeft', false)).toBe(true);
+    press('Enter', false);
+    expect(press('Escape', false)).toBe(true);
+    expect(isVolumeEditing(vol)).toBe(false);
+    press('Enter', false);
+    expect(press('ArrowDown', false)).toBe(true);
+    expect(isVolumeEditing(vol)).toBe(false);
+    expect(moves).toEqual(['left', 'down']);
+  });
+
+  it('interface masquée : OK sur le volume fait seulement revenir l’interface', () => {
+    const vol = btn('[data-pvol]');
+    vol.focus();
+    expect(press('Enter', true)).toBe(true);
+    expect(isVolumeEditing(vol)).toBe(false);
   });
 
   it('OK interface visible, Échap, raccourcis, combinaisons et lecteur absent : laissés au lecteur', () => {

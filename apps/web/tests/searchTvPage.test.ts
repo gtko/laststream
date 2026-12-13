@@ -43,6 +43,20 @@ describe('recherche en mode TV', () => {
     expect(document.activeElement).toBe(key('a'));
   });
 
+  it('bas depuis le champ : la page ne l’envoie pas vers les résultats (il reste à la colonne du clavier)', () => {
+    const body = document.querySelector('#search-body')!;
+    const res = document.createElement('div');
+    res.dataset.nav = '';
+    res.innerHTML = '<button type="button">raipo</button>';
+    res.querySelector('button')!.getClientRects = () => [DOMRect.fromRect({ width: 80, height: 40 })] as unknown as DOMRectList;
+    body.append(res);
+    input().focus();
+    const e = press(input(), 'ArrowDown');
+    res.remove();
+    expect(e.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(input());
+  });
+
   it('tape au clavier à l’écran et lance la recherche', async () => {
     key('n').click();
     key('u').click();

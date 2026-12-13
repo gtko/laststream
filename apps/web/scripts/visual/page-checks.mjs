@@ -273,7 +273,9 @@ export function focusRingIssues(opts = {}) {
       if (gap(base, n.r) < MIN_GAP + TOL) continue;
       // Hors de la zone qui défile de l'élément (voisin masqué par la rangée) : sans objet.
       if (clip.some((c) => !c.el.contains(n.el) && c.el.contains(el) && (gap(c, n.r) > 0))) continue;
-      const d = gap(shape, n.r);
+      let d = gap(shape, n.r);
+      // Voisin écarté par le focus (rangée qui s'ouvre, styles.css --grow) : on juge sa place actuelle, pas celle au repos.
+      if (d < MIN_GAP) d = gap(shape, n.el.getBoundingClientRect());
       if (grows ? d < MIN_GAP : d < -TOL) issues.add(`focus collé à un voisin : ${name(el)} touche ${name(n.el)} (${d < 0 ? 'chevauche de ' + Math.round(-d) : 'à ' + Math.round(d)} px)`);
     }
   };
