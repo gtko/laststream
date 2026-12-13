@@ -14,7 +14,7 @@ import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { columnsSvg, rowsSvg } from './statsCharts';
-import { state } from './state.js';
+import { state } from './state';
 import { esc, fmtMin } from './util';
 import { t as tr, intlLocale } from '../i18n';
 import type { MetaEntry, StatsResult, TitleMeta, TmdbTitleRaw } from '../data/stats';

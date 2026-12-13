@@ -9,7 +9,7 @@ import { getLangPrefs } from '../data/langPrefs';
 import { episodeLabel } from '../data/calendar';
 import { toast } from './dom';
 import { ICON } from './icons';
-import { registerCtxItems } from './state.js';
+import { registerCtxItems } from './state';
 import { esc } from './util';
 import { intlLocale, t as tr } from '../i18n';
 import { unlockFeature } from '../data/features';

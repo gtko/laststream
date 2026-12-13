@@ -11,7 +11,7 @@ import { register, toItem } from './catalog';
 import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
-import { state } from './state.js';
+import { state } from './state';
 import { observeTiles, posterCard } from './tiles';
 import { esc } from './util';
 import { t } from '../i18n';

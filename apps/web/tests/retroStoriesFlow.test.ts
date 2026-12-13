@@ -76,7 +76,7 @@ beforeAll(async () => {
   URL.createObjectURL = () => 'blob:retro';
   URL.revokeObjectURL = () => undefined;
   mod = await import('../src/ui/retro');
-  ({ state } = await import('../src/ui/state.js') as unknown as { state: { kind: string } });
+  ({ state } = await import('../src/ui/state') as unknown as { state: { kind: string } });
 });
 
 afterEach(() => { mod.teardownRetro(); h.fail = false; h.toasts = []; });

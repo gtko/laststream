@@ -25,7 +25,7 @@ const { auth } = await import('../src/data/auth');
 const { flushReco } = await import('../src/data/recoApi');
 const { emitDataEvent } = await import('../src/data/events');
 const { userStore } = await import('../src/data/userStore');
-const { state } = await import('../src/ui/state.js');
+const { state } = await import('../src/ui/state');
 const collect = await import('../src/ui/recoCollect');
 
 const flushed = async () => { await flushReco(); const out = sent.splice(0); return out; };

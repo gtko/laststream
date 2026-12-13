@@ -2,7 +2,7 @@
 import { recoSignal } from '../data/recoApi';
 import { userStore } from '../data/userStore';
 import { detailEl, toast } from './dom';
-import { registerCtxItems, state } from './state.js';
+import { registerCtxItems, state } from './state';
 import { esc, fmtNum } from './util';
 import { t as tr } from '../i18n';
 

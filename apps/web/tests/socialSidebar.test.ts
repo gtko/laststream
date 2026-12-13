@@ -71,7 +71,7 @@ import * as v2 from '../src/data/socialV2Api';
 import * as v3 from '../src/data/socialV3Api';
 import * as invites from '../src/ui/invites';
 import { registerSocialHook } from '../src/ui/socialHooks';
-import type * as SidebarModule from '../src/ui/socialSidebar.js';
+import type * as SidebarModule from '../src/ui/socialSidebar';
 import type * as ButtonModule from '../src/ui/socialButton';
 
 let sb: typeof SidebarModule;
@@ -132,7 +132,7 @@ beforeAll(async () => {
   ({ auth } = await import('../src/data/auth'));
   auth.status = 'ready';
   auth.profile = { id: 'p1', name: 'Greg', isKid: false };
-  sb = await import('../src/ui/socialSidebar.js');
+  sb = await import('../src/ui/socialSidebar');
   btn = await import('../src/ui/socialButton');
   registerSocialHook('openProfileEditor', hooks.openProfileEditor);
   registerSocialHook('renderConversationList', hooks.renderConversationList);
@@ -834,6 +834,45 @@ describe('barre, clavier et adresse', () => {
     expect((document.activeElement as HTMLElement).dataset.pid).toBe('f2');
     clickEl('[data-ss-act="toggle-add"]');
     expect($('#ss-add')!.classList.contains('is-open')).toBe(true);
+  });
+
+  it('menu du statut : flèches haut/bas d’un choix à l’autre, en boucle', () => {
+    setSocial({});
+    sb.openSidebar();
+    clickEl('[data-ss-act="status-menu"]');
+    const items = [...document.querySelectorAll<HTMLElement>('#ss-status-menu [role^="menuitem"]')];
+    items[0]!.focus();
+    pressKey(items[0]!, 'ArrowDown');
+    expect(document.activeElement).toBe(items[1]);
+    pressKey(items[1]!, 'ArrowUp');
+    pressKey(items[0]!, 'ArrowUp');
+    expect(document.activeElement).toBe(items[items.length - 1]);
+  });
+
+  it('glisser une ligne vers la gauche montre ses actions ; une autre ligne referme la première, vers la droite tout se ferme', () => {
+    setSocial({ friends: [friend('f1', 'Anna'), friend('f2', 'Bob')] });
+    sb.openSidebar();
+    const touch = (target: Element, type: string, x: number) => {
+      const ev = new Event(type, { bubbles: true });
+      Object.defineProperty(ev, 'touches', { value: type === 'touchend' ? [] : [{ clientX: x, clientY: 100 }] });
+      target.dispatchEvent(ev);
+    };
+    const swipeRow = (pid: string, to: number) => {
+      const row = $<HTMLElement>('[data-ss-act="open"][data-pid="' + pid + '"]')!;
+      touch(row, 'touchstart', 200);
+      touch(row, 'touchmove', to);
+      touch(row, 'touchend', to);
+      return row.closest('.ss-sw') as HTMLElement;
+    };
+    const a = swipeRow('f1', 120);
+    expect(a.classList.contains('is-open')).toBe(true);
+    expect([...a.querySelectorAll<HTMLElement>('.ss-sw-b')].every((b) => b.tabIndex === 0)).toBe(true);
+    const b = swipeRow('f2', 120);
+    expect(b.classList.contains('is-open')).toBe(true);
+    expect(a.classList.contains('is-open')).toBe(false);
+    expect([...a.querySelectorAll<HTMLElement>('.ss-sw-b')].every((x) => x.tabIndex === -1)).toBe(true);
+    swipeRow('f1', 260);
+    expect(b.classList.contains('is-open')).toBe(false);
   });
 
   it('#/friends ouvre la barre sans remplacer la page en cours', async () => {

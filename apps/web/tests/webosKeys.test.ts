@@ -6,7 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 const layers = { open: false };
 const player = { full: false };
 vi.mock('../src/ui/router', () => ({ goBack: vi.fn() }));
-vi.mock('../src/ui/state.js', () => ({ state: { inDetail: false } }));
+vi.mock('../src/ui/state', () => ({ state: { inDetail: false } }));
 vi.mock('../src/ui/dom', () => ({ toast: vi.fn() }));
 vi.mock('../src/ui/backStack', () => ({ hasLayers: () => layers.open }));
 vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => player.full, leavePlayer: vi.fn() }));
@@ -18,7 +18,7 @@ const setUa = (ua: string) => Object.defineProperty(navigator, 'userAgent', { va
 const { isTvDevice, isWebOs } = await import('../src/ui/device');
 const { startWebOsKeys, webosBackAction, webosMediaKey, WEBOS_BACK } = await import('../src/ui/webosKeys');
 const { goBack } = await import('../src/ui/router');
-const { state } = await import('../src/ui/state.js');
+const { state } = await import('../src/ui/state');
 const { toast } = await import('../src/ui/dom');
 const { leavePlayer } = await import('../src/player/sessionLoader');
 

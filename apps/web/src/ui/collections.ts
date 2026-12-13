@@ -15,7 +15,7 @@ import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
 import { svcError, topBar } from './fragments';
 import { infiniteList } from './infinite';
-import { state } from './state.js';
+import { state } from './state';
 import { observeTiles, posterCard } from './tiles';
 import { palette } from './typo';
 import { esc } from './util';

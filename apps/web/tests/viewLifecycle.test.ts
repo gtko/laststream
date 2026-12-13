@@ -18,14 +18,14 @@ vi.mock('../src/data/appUpdate', async (importOriginal) => ({
   checkForUpdate: async () => null,
 }));
 
-let partypanel: typeof import('../src/ui/partypanel.js');
+let partypanel: typeof import('../src/ui/partypanel');
 let home: typeof import('../src/ui/home');
 let banners: typeof import('../src/ui/update-banner');
 
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  partypanel = await import('../src/ui/partypanel.js');
+  partypanel = await import('../src/ui/partypanel');
   home = await import('../src/ui/home');
   banners = await import('../src/ui/update-banner');
 });

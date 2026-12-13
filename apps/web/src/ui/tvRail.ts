@@ -9,7 +9,7 @@ import { channelsOn } from '../data/flags';
 import { getState, subscribe } from '../data/socialStore';
 import { userStore } from '../data/userStore';
 import { avatarAttrs } from './avatar-art';
-import { avail, badgeHTML, downloadsAllowed } from './downloadBtn.js';
+import { avail, badgeHTML, downloadsAllowed } from './downloadBtn';
 import { inProfileMode, profileMenuHTML, setProfileMode, type ProfileMenuOptions } from './tvRailProfile';
 import { pushLayer } from './backStack';
 import { brandMark } from './fragments';

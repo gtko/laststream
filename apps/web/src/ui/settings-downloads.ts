@@ -6,7 +6,7 @@ import { formatBytes, gauge } from '../downloads/viewModel';
 import { LANG_CHOICES } from '../data/langPrefs';
 import { isAndroidApp } from '../data/config';
 import { isShellEnvironment } from '../player/shell';
-import { DL_ICON, openSheet } from './downloadBtn.js';
+import { DL_ICON, openSheet } from './downloadBtn';
 import { detailEl, toast } from './dom';
 import { card, fieldRow, rowHTML, switchRow } from './settings-ui';
 import { esc } from './util';

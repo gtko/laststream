@@ -80,7 +80,7 @@ const sheetText = () => document.querySelector('.dl-sheet')?.textContent ?? '';
 
 /** Monte l'en-tête d'une saison de 3 épisodes diffusés et ouvre la feuille d'un clic. */
 async function mountSeason(extraEps: Array<{ episode_number: number; air_date?: string }> = []) {
-  const ui = await import('../src/ui/downloadBtn.js');
+  const ui = await import('../src/ui/downloadBtn');
   detail().innerHTML = '<div class="f-eps-head">' + ui.seasonDownloadHTML() + '</div>';
   const all = [...eps, ...extraEps];
   ui.setSeasonDownload(ui.airedSeasonTargets(show, 2, all, '2024-06-01'));
@@ -89,7 +89,7 @@ async function mountSeason(extraEps: Array<{ episode_number: number; air_date?: 
 
 describe('bouton « Télécharger la saison »', () => {
   it('visible, avec une cible par épisode diffusé : les épisodes futurs sont exclus', async () => {
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     const targets = ui.airedSeasonTargets(show, 2, [...eps, { episode_number: 4, air_date: '2099-01-01' }, { episode_number: 5 }], '2024-06-01');
     expect(targets.map((t: { episode: number }) => t.episode)).toEqual([1, 2, 3, 5]); // sans date : traité comme diffusé
     expect(targets.every((t: { season: number; key: string }) => t.season === 2 && t.key === 'tv:9')).toBe(true);
@@ -109,7 +109,7 @@ describe('bouton « Télécharger la saison »', () => {
   });
 
   it('masqué quand la saison n’a aucun épisode diffusé', async () => {
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     detail().innerHTML = ui.seasonDownloadHTML();
     ui.setSeasonDownload(ui.airedSeasonTargets(show, 2, [{ episode_number: 1, air_date: '2099-01-01' }], '2024-06-01'));
     expect((detail().querySelector('[data-dl-season]') as HTMLElement).hidden).toBe(true);

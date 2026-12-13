@@ -25,7 +25,7 @@ vi.mock('../src/data/socialStore', () => ({
 
 import * as store from '../src/data/socialStore';
 import { createConversationRenderer, posLabel, sendErrorMessage } from '../src/ui/socialChat';
-import { state } from '../src/ui/state.js';
+import { state } from '../src/ui/state';
 
 const ME = 'me';
 const PID = 'p1';

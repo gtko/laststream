@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { auth } from '../src/data/auth';
-import { state } from '../src/ui/state.js';
+import { state } from '../src/ui/state';
 
 let topBar: (withActions: boolean) => string;
 let tabbar: (current?: string) => string;
@@ -103,7 +103,7 @@ describe('LAST-488 : onglet Accueil de la barre du bas hors de l’accueil', () 
   });
 
   it('la page Recherche rend sa barre sans neutraliser Accueil', async () => {
-    const { showSearch } = await import('../src/ui/search.js');
+    const { showSearch } = await import('../src/ui/search');
     document.getElementById('detail')!.hidden = false;
     showSearch();
     expectAccueilCliquable(document.getElementById('detail')!);

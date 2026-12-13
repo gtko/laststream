@@ -3,7 +3,7 @@ import { tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
 import { IMG } from './constants';
 import { detailEl } from './dom';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 import { t } from '../i18n';
 import type { Json } from '../data/lt';

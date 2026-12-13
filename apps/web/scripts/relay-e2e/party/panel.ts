@@ -1,6 +1,6 @@
 // Panneau hôte de la watch party, rendu hors de l'application avec des données factices (scripts/relay-e2e/party.mjs, capture
 // 07-hote-panneau.png) : participants, bandeau d'attente, lien d'invitation, avertissement de compatibilité et chat (HTML à
-// échapper). Seule l'état du salon est simulé : le panneau réel (src/ui/partypanel.js) est celui de l'application.
+// échapper). Seule l'état du salon est simulé : le panneau réel (src/ui/partypanel.ts) est celui de l'application.
 import '../../../src/styles/styles.css';
 import '../../../src/styles/app.css';
 import '../../../src/styles/social.css';
@@ -8,7 +8,7 @@ import '../../../src/styles/player.css';
 import '../../../src/styles/player-ui.css';
 import '../../../src/styles/player-panels.css';
 import { partyBridge } from '../../../src/party/bridge';
-import { mountPartyPanel, togglePartyPanel } from '../../../src/ui/partypanel.js';
+import { mountPartyPanel, togglePartyPanel } from '../../../src/ui/partypanel';
 
 const NOW = Date.now();
 const room = { id: 'room-demo', title: 'Clip de test', visibility: 'private', media: { type: 'movie', tmdbId: 603 } };

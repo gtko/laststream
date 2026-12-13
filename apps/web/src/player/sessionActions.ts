@@ -29,7 +29,7 @@ import { normalizeSubStyle, writeSubStyle } from './subs';
 import { rateChoice } from './subsync';
 import { groupAudioTracks, sectionSubtitleTracks } from './trackgroups';
 import { partyBridge } from '../party/bridge';
-import { togglePartyPanel } from '../ui/partypanel.js';
+import { togglePartyPanel } from '../ui/partypanel';
 import { toggleOpen } from '../ui/disclosure';
 import { playBest } from './session';
 import { closePlayer } from './sessionClose';

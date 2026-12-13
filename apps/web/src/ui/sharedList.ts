@@ -6,7 +6,7 @@ import { isKidProfile, isServerMode } from '../data/auth';
 import { detailEl, toast, toastError } from './dom';
 import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
-import { state } from './state.js';
+import { state } from './state';
 import { avatarEl, h, posterSrc } from './socialConvDom';
 import { openDialog } from './socialConvDialog';
 import { dayLabel } from './socialConvModel';

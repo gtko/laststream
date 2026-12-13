@@ -16,7 +16,7 @@ import { listOf, register, toItem } from './catalog';
 import { addDays, isFuture, isReleasedItem, releasedParams, todayStr } from './dates';
 import { row } from './fragments';
 import { observeTiles, posterCard, upCard } from './tiles';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 import { getLocale, intlLocale, t } from '../i18n';
 

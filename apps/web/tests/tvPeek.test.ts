@@ -36,7 +36,7 @@ vi.mock('../src/ui/trailerFallback', () => ({ guardAmbient: (_f: unknown, _d: un
 vi.mock('../src/player/playerState', () => ({ trailersAllowed: () => h.trailers }));
 vi.mock('../src/remote/glide', () => ({ glideTo: (_el: Element, _a: string, v: number) => { h.glides.push(v); } }));
 
-import { state } from '../src/ui/state.js';
+import { state } from '../src/ui/state';
 import {
   MIN_STAGE, PEEK_OPEN_MS, PEEK_SWAP_MS, PEEK_TRAILER_MS, bottomScroll, closePeek, onPeekFocus, onPeekKey, peekHTML, pk, bgImages, hdUrl, onHdLoad,
   mouseStage, peekActions, peekSound, togglePeekSound, rowLabel, showPeek, stageHeight, startDeskPeek, startTvPeek,

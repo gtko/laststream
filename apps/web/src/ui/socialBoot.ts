@@ -2,12 +2,12 @@
  * partage, profil social et salon d'attente. Hors du premier chargement de l'application (LAST-129). */
 import '../styles/convwin.css';
 import { toast } from './dom';
-import { mountSocialSidebar, openSidebar, setConversationRenderer, setWatchWithHandler } from './socialSidebar.js';
+import { mountSocialSidebar, openSidebar, setConversationRenderer, setWatchWithHandler } from './socialSidebar';
 import { createConversationRenderer } from './socialChat';
 import { configureSocialConv } from './socialConv';
 import './socialProfile'; // enregistre openProfileEditor (F2) et la page #/social/profile
-import './partylobby.js'; // enregistre inviteToParty et openPartyLobby
-import { configureShareDialog } from './shareDialog.js';
+import './partylobby'; // enregistre inviteToParty et openPartyLobby
+import { configureShareDialog } from './shareDialog';
 import { markSocialReady, registerSocialHook } from './socialHooks';
 import { createWatchWithHandler } from '../data/watchWith';
 import { playBest } from '../player/sessionLoader';

@@ -6,7 +6,7 @@ import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { pillsHTML } from './collections';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 import { filters, profileId, sel } from './pickSel';
 import { resetSwipe, showSwipe, teardownSwipe } from './pickSwipe';

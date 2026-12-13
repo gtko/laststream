@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-let state: typeof import('../src/ui/state.js').state;
+let state: typeof import('../src/ui/state').state;
 let nav: (route: () => void) => void;
 const animated: Element[] = [];
 const transitions: Promise<unknown>[] = [];
@@ -43,7 +43,7 @@ beforeAll(async () => {
     },
   });
   Element.prototype.animate = function animate(this: Element) { animated.push(this); return {} as Animation; } as typeof Element.prototype.animate;
-  ({ state } = await import('../src/ui/state.js'));
+  ({ state } = await import('../src/ui/state'));
   const { initViewMorph } = await import('../src/ui/viewMorph');
   const { motionHooks } = await import('../src/ui/motionHooks');
   initViewMorph(() => true);

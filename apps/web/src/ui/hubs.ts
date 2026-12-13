@@ -9,7 +9,7 @@ import { brand } from './fragments';
 import { tabbar } from './home';
 import { loadHubRows } from './registry';
 import { socialAvailable } from './socialButton';
-import { state } from './state.js';
+import { state } from './state';
 import { mainNavHTML, topActionsHTML } from './topnav';
 import { esc } from './util';
 import { t } from '../i18n';

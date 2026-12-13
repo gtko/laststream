@@ -36,7 +36,7 @@ import { esc } from './util';
 import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { applyDownloadToggle } from './settings-downloads';
-import { state } from './state.js';
+import { state } from './state';
 import { t as tr, setLocaleSetting } from '../i18n';
 import type { Json } from '../data/lt';
 

@@ -10,7 +10,7 @@ import { topBar } from '../fragments';
 import { streamingTabsHTML } from '../hubTabs';
 import { ICON } from '../icons';
 import { MoreVideos, VideoPager } from './moreVideos';
-import { state } from '../state.js';
+import { state } from '../state';
 import { esc } from '../util';
 import type { ChannelHit, Feed, FeedVideo, UpcomingItem } from '../../data/channels';
 

@@ -6,7 +6,7 @@ import { onDataEvent, type DataEvent } from '../data/events';
 import { flushReco, recoSignal, setRecoHooks, type RecoDevice, type RecoFeatures } from '../data/recoApi';
 import { userStore } from '../data/userStore';
 import { isTvDevice } from './device';
-import { state } from './state.js';
+import { state } from './state';
 
 /** Temps d'affichage d'une affiche (à moitié visible au moins) avant de compter une impression. */
 export const IMPRESSION_MS = 1000;

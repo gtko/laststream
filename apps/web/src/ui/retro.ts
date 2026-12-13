@@ -15,7 +15,7 @@ import { IMG } from './constants';
 import { detailEl, toast } from './dom';
 import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
 import type { Json } from '../data/lt';

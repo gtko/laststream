@@ -15,7 +15,7 @@ import { badgeShown, elevationBoxHTML, pageHTML, statusHTML } from './admin/shel
 import { findSection, SECTIONS } from './admin/sections';
 import { detailEl, toast } from './dom';
 import { teardownFiche } from './fiche';
-import { state } from './state.js';
+import { state } from './state';
 import { t as tr } from '../i18n';
 
 /** Donnée chargée d'une section : état de chargement, valeur, erreur. */

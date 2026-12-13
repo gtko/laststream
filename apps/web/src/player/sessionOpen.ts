@@ -11,7 +11,7 @@ import { userStore } from '../data/userStore';
 import { addonProgressKey, addonOf, addonResumeSource } from './addonRequest';
 import { getAddonProgress } from '../data/addonUserStore';
 import { IMG } from '../ui/constants';
-import { state as appState } from '../ui/state.js';
+import { state as appState } from '../ui/state';
 import { applyFillers, isAired, isPlayable, localDay, markParts, nextPart, normalizeCanonical } from './episodes';
 import { TrackApplier } from './trackApply';
 import { resumeDecision } from './progress';
@@ -42,7 +42,7 @@ import type { PlayerSession, PlayerUI } from './sessionTypes';
 
 /** Options d'ouverture et de reprise (session.ts, actions du lecteur). */
 interface OpenOpts { opener?: Element | null; notice?: string; resume?: string; startAt?: unknown }
-/** Fiche du titre ouverte dans l'app (ui/state.js), si c'est celle qu'on lit. */
+/** Fiche du titre ouverte dans l'app (ui/state.ts), si c'est celle qu'on lit. */
 type AppModel = NonNullable<PlayerSession['model']> & { seasons?: Array<{ season_number: number; episode_count?: number }> };
 /** Épisode d'une saison TMDB (champs lus). */
 interface TmdbEpisode { episode_number: number; name?: string; runtime?: number; overview?: string; still_path?: string; air_date?: string }

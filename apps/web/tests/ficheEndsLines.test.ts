@@ -15,7 +15,7 @@ vi.mock('../src/data/userStore', () => ({
 vi.mock('../src/ui/dom', () => ({ get detailEl() { return detail.el; } }));
 
 import { movieEndsText, refreshFicheEnds, setFicheSeason } from '../src/ui/ficheEnds';
-import { state } from '../src/ui/state.js';
+import { state } from '../src/ui/state';
 
 const S = state as unknown as { model: unknown };
 

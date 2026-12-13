@@ -17,7 +17,7 @@ import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';
 import { fetchProviders, type Providers } from './providers';
 import { favoriteAirings, showCard, tonightTile } from './shows';
-import { state } from './state.js';
+import { state } from './state';
 import { playerEl } from './tv';
 import { startLivePreview, stopLivePreview } from './tvLivePreview.js';
 import { fallbackHTML } from './typo';

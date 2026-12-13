@@ -8,7 +8,7 @@ import { UserApiError } from '../data/userApi';
 import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 

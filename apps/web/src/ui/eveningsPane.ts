@@ -11,7 +11,7 @@ import { CONFIRM_KINDS, openEveningAction } from './eveningActions';
 import { eveningCardHTML } from './eveningCard';
 import { openEveningForm } from './eveningForm';
 import { ICON } from './icons';
-import { state } from './state.js';
+import { state } from './state';
 import { esc, rewriteKeepingFocus } from './util';
 import { t as tr } from '../i18n';
 

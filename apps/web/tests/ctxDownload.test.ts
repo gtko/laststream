@@ -20,14 +20,14 @@ vi.mock('../src/downloads/service', () => ({
 vi.mock('../src/data/auth', async (orig) => ({ ...(await orig<typeof import('../src/data/auth')>()), isKidProfile: () => h.kid }));
 
 let ctx: typeof import('../src/ui/ctxmenu');
-let stateMod: typeof import('../src/ui/state.js');
+let stateMod: typeof import('../src/ui/state');
 
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
   ctx = await import('../src/ui/ctxmenu');
-  stateMod = await import('../src/ui/state.js');
+  stateMod = await import('../src/ui/state');
   (stateMod.state as any).byKey.set('movie:5', { key: 'movie:5', id: 5, name: 'Alien', type: 'movie' });
   (stateMod.state as any).byKey.set('tv:9', { key: 'tv:9', id: 9, name: 'Nuits', type: 'tv' });
 });

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { auth } from '../src/data/auth';
 import { HUBS, rowById } from '../src/data/rows';
-import { state } from '../src/ui/state.js';
+import { state } from '../src/ui/state';
 
 beforeAll(() => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');

@@ -11,7 +11,7 @@ import { hhmm, localDate } from '../data/shows';
 import { listOf, register } from './catalog';
 import { addDays, countdown, fmtShort, todayStr } from './dates';
 import { row, section } from './fragments';
-import { state } from './state.js';
+import { state } from './state';
 import { observeTiles, tileCard } from './tiles';
 import { t as tr } from '../i18n';
 

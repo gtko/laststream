@@ -9,7 +9,7 @@ import { tmdb } from '../data/lt';
 import { getDetail, register, toItem } from './catalog';
 import { detailEl } from './dom';
 import { ficheHash } from './ficheRoute';
-import { state } from './state.js';
+import { state } from './state';
 import { t } from '../i18n';
 
 /** Titre tel que le téléphone le reçoit : clé, nom, chemin d'affiche TMDB, année. */

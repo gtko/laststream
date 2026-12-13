@@ -12,7 +12,7 @@ import { textFade } from './playback';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback';
 import { summaryChip } from './ratings';
 import { trailersAllowed } from '../player/playerState';
-import { state } from './state.js';
+import { state } from './state';
 import { playerEl } from './tv';
 import { esc } from './util';
 import { intentTimer } from './intent';

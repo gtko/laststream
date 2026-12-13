@@ -22,7 +22,7 @@ beforeAll(async () => {
   ({ startPreview, stopPreview, scheduleDwell } = await import('../src/ui/preview'));
   ({ heroVideoSetup, heroVideoStop } = await import('../src/ui/heroVideo'));
   ({ initTrailersGate } = await import('../src/ui/trailersGate'));
-  ({ state } = await import('../src/ui/state.js') as unknown as { state: typeof state });
+  ({ state } = await import('../src/ui/state') as unknown as { state: typeof state });
 });
 
 let off: () => void;

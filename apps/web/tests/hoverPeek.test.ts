@@ -16,7 +16,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.matchMedia = ((q: string) => ({ matches: q.includes('hover'), media: q, addEventListener() {}, removeEventListener() {} })) as any;
   H = await import('../src/ui/hover');
-  ({ state } = await import('../src/ui/state.js'));
+  ({ state } = await import('../src/ui/state'));
   H.setPeekHook({
     open: (t) => { if (!hook.open) return false; hook.opened.push(t); hook.el = document.getElementById('tv-peek'); return true; },
     close: () => { hook.closed++; hook.el = null; },
