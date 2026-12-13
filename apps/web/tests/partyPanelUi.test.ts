@@ -389,6 +389,23 @@ describe('chat : rendu, échappement, envoi, limite', () => {
     expect(panelOf().querySelector('[data-wp-chars]')!.textContent).toBe('5/500');
   });
 
+  it('un nouveau rendu pendant la frappe garde le brouillon, le focus et la position du curseur', () => {
+    const c = busClient(false, hostParticipants());
+    partyBridge.client = c;
+    panel.togglePartyPanel(true);
+    const input = panelOf().querySelector('input[name="text"]') as HTMLInputElement;
+    input.focus();
+    input.value = 'bonjour';
+    input.setSelectionRange(3, 3);
+    panel.togglePartyPanel(true);
+    const again = panelOf().querySelector('input[name="text"]') as HTMLInputElement;
+    expect(again).not.toBe(input);
+    expect(again.value).toBe('bonjour');
+    expect(document.activeElement).toBe(again);
+    expect(again.selectionStart).toBe(3);
+    expect(again.selectionEnd).toBe(3);
+  });
+
   it('chat replié : badge « N nouveaux messages » pour ceux des autres ; ni historique ni mes messages ; ouvrir remet à zéro', async () => {
     const c = busClient(false, hostParticipants()); // je suis bob
     partyBridge.client = c;
