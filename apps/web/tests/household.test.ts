@@ -16,7 +16,7 @@ vi.mock('../src/data/householdApi', async (importOriginal) => ({
 // Modules d'interface : importés une fois le DOM posé (dom.js lit #detail, #toast… à l'import).
 let house: typeof import('../src/ui/household');
 let picker: typeof import('../src/ui/auth-ui');
-let invites: typeof import('../src/ui/invites.js');
+let invites: typeof import('../src/ui/invites');
 let authMod: typeof import('../src/data/auth');
 let foyer: typeof import('../src/data/foyerLink');
 
@@ -61,7 +61,7 @@ beforeAll(async () => {
     '<div id="modal-body"></div><button id="modal-close"></button><div id="toast"></div>';
   house = await import('../src/ui/household');
   picker = await import('../src/ui/auth-ui');
-  invites = await import('../src/ui/invites.js');
+  invites = await import('../src/ui/invites');
   authMod = await import('../src/data/auth');
   foyer = await import('../src/data/foyerLink');
 });

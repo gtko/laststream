@@ -13,7 +13,7 @@ interface Call { method: string; path: string; body: any }
 const calls: Call[] = [];
 let routes: (c: Call) => Response | undefined = () => undefined;
 let list: Array<Record<string, any>> = [];
-let mod: typeof import('../src/ui/invites.js');
+let mod: typeof import('../src/ui/invites');
 
 // Bibliothèque du profil actif : les 4 titres proposés comme coups de cœur (type local « tv » = série côté serveur).
 const LIB: Array<{ id: number; type: 'movie' | 'tv'; title: string; poster: string }> = [
@@ -63,7 +63,7 @@ beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="modal"><div class="modal"></div></div>' +
     '<div id="modal-body"></div><button id="modal-close"></button><div id="toast"></div>';
   for (const e of LIB) userStore.addToLibrary({ ...e });
-  mod = await import('../src/ui/invites.js');
+  mod = await import('../src/ui/invites');
 });
 
 beforeEach(() => {

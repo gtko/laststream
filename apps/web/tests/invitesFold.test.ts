@@ -11,7 +11,7 @@ const future = (ms: number) => new Date(Date.now() + ms).toISOString();
 const OPEN_KEY = 'ls_tickets_open';
 
 let list: Array<Record<string, any>> = [];
-let mod: typeof import('../src/ui/invites.js');
+let mod: typeof import('../src/ui/invites');
 let mobile = false;
 
 const BASE = { createdAt: '2026-10-01T10:00:00.000Z', sentAt: null, usedAt: null, invitee: null, revokedAt: null, message: null, picks: [] as unknown[] };
@@ -53,7 +53,7 @@ beforeAll(async () => {
     configurable: true,
     value: (q: string) => ({ matches: q.includes('max-width: 640px') ? mobile : false, media: q, addEventListener() {}, removeEventListener() {} }),
   });
-  mod = await import('../src/ui/invites.js');
+  mod = await import('../src/ui/invites');
 });
 
 beforeEach(() => {
