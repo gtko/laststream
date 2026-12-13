@@ -17,6 +17,7 @@ import { IMG } from './constants';
 import { state } from './state.js';
 import { esc } from './util';
 import { t as tr } from '../i18n';
+import type { Json } from '../data/lt';
 
 /** Mot du parrain : 280 caractères au plus (unités UTF-16, comme le serveur). */
 export const MESSAGE_MAX = 280;
@@ -29,10 +30,10 @@ const VALID_DAYS = 14;
 const DAY_MS = 86_400_000;
 
 /** État affiché : `null` avant le premier chargement, `'error'` si le serveur ne répond pas. */
-let data = null;
+let data: Json = null;
 let busy = false;
 /** Billet ouvert dans le panneau du bas. */
-let selectedId = null;
+let selectedId: string | null = null;
 /** Mot tapé et pas encore enregistré, par billet. */
 const drafts = new Map();
 /** Enregistrements (PUT) mis en file : ils partent l'un après l'autre. */
@@ -46,31 +47,31 @@ let personalisationOff = false;
 /** Vrai entre l'ouverture de la carte et l'arrivée des données : les billets se distribuent alors, pas à chaque redessin. */
 let dealPending = false;
 
-const revOf = (id) => revs.get(id) || 0;
-const bump = (id) => revs.set(id, revOf(id) + 1);
+const revOf = (id: string) => revs.get(id) || 0;
+const bump = (id: string) => revs.set(id, revOf(id) + 1);
 
 /** Adresse des liens (voir data/shareBase.ts), réexportée pour les écrans qui importent les invitations. */
 export { shareBase };
 
-export const linkOf = (inv) => inviteLink(shareBase(), inv.code);
+export const linkOf = (inv: Json) => inviteLink(shareBase(), inv.code);
 
 /** Révoqué par l'administrateur (état `revoked`, ou date `revokedAt` renseignée). */
-const isRevoked = (inv) => inv.state === 'revoked' || !!inv.revokedAt;
+const isRevoked = (inv: Json) => inv.state === 'revoked' || !!inv.revokedAt;
 /** Adresse d'image acceptée (https, hôte autorisé : voir data/imageUrl.ts), sinon null. */
-const httpsUrl = (u) => safeImageUrl(u) || null;
-const pickKey = (p) => p.type + ':' + p.id;
-const initialOf = (name) => (Array.from(String(name || '').trim())[0] || '?').toUpperCase();
-const shortDate = (iso) => (iso ? fmtShort(iso) : '');
+const httpsUrl = (u: Json) => safeImageUrl(u) || null;
+const pickKey = (p: Json) => p.type + ':' + p.id;
+const initialOf = (name: Json) => (Array.from(String(name || '').trim())[0] || '?').toUpperCase();
+const shortDate = (iso: Json) => (iso ? fmtShort(iso) : '');
 /** Numéro affiché : 4 chiffres. Sans numéro serveur (serveur antérieur), la position dans la liste. */
-const ticketNumber = (inv, index) => {
+const ticketNumber = (inv: Json, index: number) => {
   const n = inv.number;
   return String(n == null || n === '' ? index + 1 : n).padStart(4, '0');
 };
-const messageOf = (inv) => (drafts.has(inv.id) ? drafts.get(inv.id) : typeof inv.message === 'string' ? inv.message : '');
-const dirty = (inv) => drafts.has(inv.id) && drafts.get(inv.id) !== (typeof inv.message === 'string' ? inv.message : '');
+const messageOf = (inv: Json) => (drafts.has(inv.id) ? drafts.get(inv.id) : typeof inv.message === 'string' ? inv.message : '');
+const dirty = (inv: Json) => drafts.has(inv.id) && drafts.get(inv.id) !== (typeof inv.message === 'string' ? inv.message : '');
 
 /** « expire dans 9 j » / « expire dans 5 h », « expiré » si la date est passée, '' si elle est absente. */
-export function expiryText(expiresAt, now = Date.now()) {
+export function expiryText(expiresAt: string, now = Date.now()) {
   const end = Date.parse(expiresAt);
   if (!Number.isFinite(end)) return '';
   const ms = end - now;
@@ -85,16 +86,16 @@ export function expiryText(expiresAt, now = Date.now()) {
  * Coup de cœur normalisé pour l'API : identifiant en chaîne (le serveur refuse un nombre), type tel quel, nom, affiche et fond
  * en https ou chaîne vide (le serveur refuse null).
  */
-const toPick = (p) => ({ id: String(p.id), type: p.type, name: String(p.name), poster: httpsUrl(p.poster) || '', background: httpsUrl(p.background) || '' });
+const toPick = (p: Json) => ({ id: String(p.id), type: p.type, name: String(p.name), poster: httpsUrl(p.poster) || '', background: httpsUrl(p.background) || '' });
 /** Coups de cœur du billet, limités à 3. Un type inconnu du client est gardé tel quel (16 caractères au plus). */
-const picksOf = (inv) =>
+const picksOf = (inv: Json) =>
   (Array.isArray(inv.picks) ? inv.picks : [])
-    .filter((p) => p && p.id != null && typeof p.type === 'string' && p.type.length > 0 && p.type.length <= 16 && typeof p.name === 'string')
+    .filter((p: Json) => p && p.id != null && typeof p.type === 'string' && p.type.length > 0 && p.type.length <= 16 && typeof p.name === 'string')
     .slice(0, PICKS_MAX)
     .map(toPick);
 
 /** Affiche d'un titre de la bibliothèque du profil actif (même source que « Ma bibliothèque »). */
-function libraryPick(entry) {
+function libraryPick(entry: Json) {
   const type = entry.type === 'tv' ? 'series' : 'movie';
   const poster = httpsUrl(IMG('w342', entry.poster));
   const known = state.byKey.get(entry.type + ':' + entry.id);
@@ -105,7 +106,7 @@ function libraryPick(entry) {
  * Affiches du composeur : les plus récentes de la bibliothèque dont l'affiche est une adresse acceptée par le serveur (sinon le
  * PUT serait refusé), puis les coups de cœur déjà choisis qui n'y figurent pas.
  */
-function pickOptions(picks) {
+function pickOptions(picks: Json[]) {
   const lib = userStore.getLibrary()
     .slice()
     .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))
@@ -113,12 +114,12 @@ function pickOptions(picks) {
     .filter((o) => o.poster)
     .slice(0, PICK_GRID_MAX);
   const shown = new Set(lib.map((o) => o.key));
-  return lib.concat(picks.filter((p) => !shown.has(pickKey(p))).map((p) => ({ ...p, key: pickKey(p) })));
+  return lib.concat(picks.filter((p: Json) => !shown.has(pickKey(p))).map((p: Json) => ({ ...p, key: pickKey(p) })));
 }
 
 /** Icônes d'état (le texte dit toujours l'état : la couleur et l'icône ne sont qu'un renfort). */
-const icon = (d) => '<svg class="tk-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
-const ICONS = {
+const icon = (d: string) => '<svg class="tk-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
+const ICONS: Record<string, string> = {
   free: icon('<path d="M12 5v14M5 12h14"></path>'),
   sent: icon('<path d="M22 2 11 13"></path><path d="M22 2 15 22l-4-9-9-4 20-7z"></path>'),
   used: icon('<path d="M20 6 9 17l-5-5"></path>'),
@@ -137,11 +138,11 @@ const LEGEND = [
 /** Carte repliée par défaut ; ouverte ou repliée, l'état est mémorisé sur l'appareil. */
 const OPEN_KEY = 'ls_tickets_open';
 const readOpen = () => { try { return globalThis.localStorage?.getItem(OPEN_KEY) === '1'; } catch { return false; } };
-const writeOpen = (on) => { try { globalThis.localStorage?.setItem(OPEN_KEY, on ? '1' : '0'); } catch { /* stockage indisponible : l'état n'est pas gardé */ } };
+const writeOpen = (on: boolean) => { try { globalThis.localStorage?.setItem(OPEN_KEY, on ? '1' : '0'); } catch { /* stockage indisponible : l'état n'est pas gardé */ } };
 let cardOpen = false;
 /** Écran étroit (≤ 640 px) : billets en carrousel, personnalisation en feuille du bas. */
 const SHEET_MQ = '(max-width: 640px)';
-const media = (q) => (typeof window.matchMedia === 'function' ? window.matchMedia(q).matches : false);
+const media = (q: string) => (typeof window.matchMedia === 'function' ? window.matchMedia(q).matches : false);
 const isSheet = () => media(SHEET_MQ);
 /** Au-delà, les points de position laissent la place au seul texte « Billet n sur N ». */
 const DOTS_MAX = 8;
@@ -149,7 +150,7 @@ const DOTS_MAX = 8;
 const MINIS_MAX = 8;
 
 /** État visuel d'un billet : libellés, classe de couleur et libellé lu par les lecteurs d'écran. */
-function ticketView(inv, index) {
+function ticketView(inv: Json, index: number) {
   const num = ticketNumber(inv, index);
   if (isRevoked(inv)) return { kind: 'revoked', num, head: tr('Révoqué'), sub: tr('Par l’administrateur'), stub: tr('Révoqué'), aria: tr('Révoqué par l’administrateur, ne peut plus être envoyé') };
   if (inv.state === 'used') {
@@ -165,7 +166,7 @@ function ticketView(inv, index) {
 }
 
 /** Billet (design d'origine : dégradé, encoches, talon). Un billet révoqué reste lisible au clavier mais ne s'ouvre pas. */
-function ticketHTML(inv, index, selected, deal) {
+function ticketHTML(inv: Json, index: number, selected: boolean, deal: boolean) {
   const v = ticketView(inv, index);
   const id = esc(inv.id);
   const off = v.kind === 'revoked';
@@ -179,8 +180,8 @@ function ticketHTML(inv, index, selected, deal) {
     (v.kind === 'free' ? '<span class="tk-shine" aria-hidden="true"></span>' : '') + '</button>';
 }
 
-function pickHTML(o, picks, off) {
-  const on = picks.some((p) => pickKey(p) === o.key);
+function pickHTML(o: Json, picks: Json[], off: boolean) {
+  const on = picks.some((p: Json) => pickKey(p) === o.key);
   const full = picks.length >= PICKS_MAX;
   const key = esc(o.key);
   const img = o.poster
@@ -195,7 +196,7 @@ function pickHTML(o, picks, off) {
  * Composeur d'un billet libre : mot (à gauche), coups de cœur (à droite), copier ou partager. `sheet` : feuille du bas (mobile),
  * fenêtre modale dont Copier et Partager restent collés en bas.
  */
-function composerHTML(inv, index, sheet) {
+function composerHTML(inv: Json, index: number, sheet: boolean) {
   const id = esc(inv.id);
   const off = personalisationOff;
   // Serveur sans personnalisation : on affiche ce qu'il a, pas le brouillon qui ne peut pas être enregistré.
@@ -230,7 +231,7 @@ function composerHTML(inv, index, sheet) {
 }
 
 /** Panneau du billet ouvert : composeur (libre), nom du filleul (validé), relance ou annulation (envoyé), rien (révoqué). */
-function panelHTML(inv, index, sheet) {
+function panelHTML(inv: Json, index: number, sheet: boolean) {
   const id = esc(inv.id);
   if (isRevoked(inv)) {
     return '<section class="tk-panel tk-panel-revoked" aria-live="polite"><div class="tk-panel-b">' +
@@ -259,20 +260,20 @@ function panelHTML(inv, index, sheet) {
 }
 
 /** Billet ouvert : seulement celui que l'on a choisi (aucun n'est présélectionné). Oublie un choix qui n'existe plus. */
-function currentSelection(list) {
-  const sel = selectedId == null ? null : list.find((i) => i.id === selectedId) || null;
+function currentSelection(list: Json[]) {
+  const sel = selectedId == null ? null : list.find((i: Json) => i.id === selectedId) || null;
   if (!sel) selectedId = null;
   return sel;
 }
 
-const plural = (n, word) => n + ' ' + word + (n > 1 ? 's' : '');
+const plural = (n: number, word: string) => n + ' ' + word + (n > 1 ? 's' : '');
 
 /** Résumé de l'en-tête : « 4 billets disponibles · 0 validé » (les envoyés s'ajoutent s'il y en a). */
-function summaryText(list) {
+function summaryText(list: Json[]) {
   if (!list.length) return tr('Aucun billet pour le moment');
-  const free = list.filter((i) => i.state === 'free' && !isRevoked(i)).length;
-  const sent = list.filter((i) => i.state === 'sent' && !isRevoked(i)).length;
-  const used = list.filter((i) => i.state === 'used').length;
+  const free = list.filter((i: Json) => i.state === 'free' && !isRevoked(i)).length;
+  const sent = list.filter((i: Json) => i.state === 'sent' && !isRevoked(i)).length;
+  const used = list.filter((i: Json) => i.state === 'used').length;
   const parts = [free ? tr('{free} disponible', { free: plural(free, 'billet') }) + (free > 1 ? 's' : '') : tr('Aucun billet disponible')];
   if (sent) parts.push(plural(sent, tr('envoyé')));
   parts.push(plural(used, tr('validé')));
@@ -280,15 +281,15 @@ function summaryText(list) {
 }
 
 /** Miniatures de l'en-tête replié : le design des billets en petit, coloré par état (décoratif, le résumé dit tout). */
-function minisHTML(list) {
+function minisHTML(list: Json[]) {
   if (!list.length) return '';
-  const minis = list.slice(0, MINIS_MAX).map((inv, n) => '<span class="tk-mini tk-is-' + ticketView(inv, n).kind + '"></span>').join('');
+  const minis = list.slice(0, MINIS_MAX).map((inv: Json, n: number) => '<span class="tk-mini tk-is-' + ticketView(inv, n).kind + '"></span>').join('');
   const more = list.length > MINIS_MAX ? '<span class="tk-mini-more">+' + (list.length - MINIS_MAX) + '</span>' : '';
   return '<span class="tk-minis" aria-hidden="true">' + minis + more + '</span>';
 }
 
 /** En-tête de la carte : bouton d'accordéon (titre, résumé, miniatures, chevron). */
-function foldHeadHTML(d) {
+function foldHeadHTML(d: Json) {
   const list = d && d !== 'error' ? d.invites : null;
   const sub = d === null ? tr('Chargement des billets…') : list ? summaryText(list) : tr('Billets indisponibles pour le moment');
   return '<h3 class="tk-fold-hd"><button type="button" class="tk-fold" id="tk-fold-b" aria-expanded="' + (cardOpen ? 'true' : 'false') + '" aria-controls="tk-fold-r" data-tk-fold data-tk-focus="fold">' +
@@ -297,7 +298,7 @@ function foldHeadHTML(d) {
 }
 
 /** Rangée de billets (grille ; carrousel sur mobile), points de position, légende, puis le panneau du billet choisi. */
-function inviteTicketsHTML(list) {
+function inviteTicketsHTML(list: Json[]) {
   const deal = dealPending;
   dealPending = false;
   const sel = currentSelection(list);
@@ -305,24 +306,24 @@ function inviteTicketsHTML(list) {
   const n = list.length;
   const sheet = !!sel && sel.state === 'free' && !isRevoked(sel) && isSheet();
   const dots = n > 1
-    ? '<div class="tk-dots">' + (n <= DOTS_MAX ? '<span class="tk-dots-i" aria-hidden="true">' + list.map((_, i) => '<span class="tk-dot' + (i === 0 ? ' is-on' : '') + '"></span>').join('') + '</span>' : '') +
+    ? '<div class="tk-dots">' + (n <= DOTS_MAX ? '<span class="tk-dots-i" aria-hidden="true">' + list.map((_: Json, i: number) => '<span class="tk-dot' + (i === 0 ? ' is-on' : '') + '"></span>').join('') + '</span>' : '') +
       '<span class="tk-dots-t' + (n <= DOTS_MAX ? ' sr-only' : '') + '" data-tk-pos>' + tr('Billet 1 sur {n}', { n }) + '</span></div>'
     : '';
   const legend = '<ul class="tk-legend" aria-label="' + tr('États des billets') + '">' +
     LEGEND.map(([k, t]) => '<li><span class="tk-mini tk-is-' + k + '" aria-hidden="true"></span>' + ICONS[k] + '<span>' + t + '</span></li>').join('') + '</ul>';
   // Seule la rangée est un conteneur de requête : un conteneur englobant ferait de la carte le bloc de référence de la feuille du bas (position: fixed).
   return '<div class="tk-row-wrap"><div class="tk-row" role="group" aria-label="' + tr('Billets de parrainage') + '" data-tk-row>' +
-    list.map((inv, i) => ticketHTML(inv, i, i === at, deal)).join('') + '</div></div>' + dots + legend +
+    list.map((inv: Json, i: number) => ticketHTML(inv, i, i === at, deal)).join('') + '</div></div>' + dots + legend +
     (sel ? '<div class="tk-pane' + (sheet ? ' is-sheet-host' : '') + '" data-tk-pane data-tk-at="' + at + '">' + panelHTML(sel, at, sheet) + '</div>' : '');
 }
 
 /** Corps de la carte : en-tête repliable et région (chargement, erreur, ou billets). */
-export function invitesBodyHTML(d) {
+export function invitesBodyHTML(d: Json) {
   return foldHeadHTML(d) + '<div class="tk-fold-r" id="tk-fold-r" role="region" aria-labelledby="tk-fold-b"' + (cardOpen ? '' : ' hidden') + '>' +
     '<div class="tk-fold-in">' + regionHTML(d) + '</div></div>';
 }
 
-function regionHTML(d) {
+function regionHTML(d: Json) {
   if (d === null) return '<p class="set-hint" role="status">' + tr('Chargement des billets…') + '</p>';
   if (d === 'error') return '<p class="set-hint" role="alert">' + tr('Billets indisponibles : le serveur ne répond pas.') + ' <button type="button" class="link-btn" data-inv-reload>' + tr('Réessayer') + '</button></p>';
   const list = d.invites;
@@ -353,8 +354,8 @@ export function invitesCard() {
 }
 
 /** Pointe du panneau (bureau) sous le billet choisi, mesurée sur la mise en page réelle. */
-function placePointer(slot) {
-  const pane = slot.querySelector('[data-tk-pane]');
+function placePointer(slot: HTMLElement) {
+  const pane = slot.querySelector<HTMLElement>('[data-tk-pane]');
   const ticket = pane && slot.querySelector('.tk-ticket[aria-pressed="true"]');
   if (!pane || !ticket) return;
   const p = pane.getBoundingClientRect();
@@ -365,8 +366,8 @@ function placePointer(slot) {
 }
 
 /** Points de position du carrousel (mobile) : billet le plus proche du bord gauche, ou le dernier en fin de défilement. */
-function syncDots(slot, row) {
-  const items = Array.from(row.querySelectorAll('[data-tk-ticket]'));
+function syncDots(slot: HTMLElement, row: HTMLElement) {
+  const items = Array.from(row.querySelectorAll<HTMLElement>('[data-tk-ticket]'));
   if (!items.length) return;
   const max = row.scrollWidth - row.clientWidth;
   let n = 0;
@@ -379,7 +380,7 @@ function syncDots(slot, row) {
       if (gap < best) { best = gap; n = i; }
     });
   }
-  slot.querySelectorAll('.tk-dot').forEach((dot, i) => dot.classList.toggle('is-on', i === n));
+  slot.querySelectorAll('.tk-dot').forEach((dot: Element, i: Json) => dot.classList.toggle('is-on', i === n));
   const pos = slot.querySelector('[data-tk-pos]');
   const text = tr('Billet {v} sur {length}', { v: (n + 1), length: items.length });
   if (pos && pos.textContent !== text) pos.textContent = text;
@@ -389,14 +390,14 @@ function syncDots(slot, row) {
  * Redessine le panneau. `focus` (valeur de `data-tk-focus`) rend le focus à cet élément ; sans valeur, le focus déjà dans le panneau est gardé.
  * La position du carrousel est conservée ; une feuille du bas ouverte reçoit le focus (fenêtre modale).
  */
-function paint(focus) {
-  const slot = detailEl.querySelector('#inv-slot');
+function paint(focus?: string | null) {
+  const slot = detailEl.querySelector<HTMLElement>('#inv-slot');
   if (!slot) return;
-  const active = slot.contains(document.activeElement) ? document.activeElement.dataset.tkFocus : undefined;
+  const active = slot.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.tkFocus : undefined;
   const oldRow = slot.querySelector('[data-tk-row]');
   const x = oldRow ? oldRow.scrollLeft : 0;
-  slot.innerHTML = invitesBodyHTML(data);
-  const row = slot.querySelector('[data-tk-row]');
+  slot.innerHTML = invitesBodyHTML(data); // eslint-disable-line laststream/no-html-sink -- gabarit local échappé par esc()
+  const row = slot.querySelector<HTMLElement>('[data-tk-row]');
   if (row) {
     if (x) row.scrollLeft = x;
     syncDots(slot, row);
@@ -404,22 +405,22 @@ function paint(focus) {
   placePointer(slot);
   const target = focus || active;
   if (target) {
-    const el = Array.from(slot.querySelectorAll('[data-tk-focus]')).find((n) => n.dataset.tkFocus === target);
+    const el = Array.from(slot.querySelectorAll<HTMLElement>('[data-tk-focus]')).find((n) => n.dataset.tkFocus === target);
     if (el) el.focus({ preventScroll: true });
   }
   const sheet = slot.querySelector('[data-tk-sheet]');
   if (sheet && !sheet.contains(document.activeElement)) {
-    const close = sheet.querySelector('.tk-close');
+    const close = sheet.querySelector<HTMLElement>('.tk-close');
     if (close) close.focus({ preventScroll: true });
   }
 }
 
 /** Ouvre ou replie la carte (accordéon) sans redessiner : le focus reste sur l'en-tête. */
-let foldAnim = null;
+let foldAnim: Animation | null = null;
 function toggleCard() {
-  const slot = detailEl.querySelector('#inv-slot');
+  const slot = detailEl.querySelector<HTMLElement>('#inv-slot');
   const btn = slot && slot.querySelector('[data-tk-fold]');
-  const region = slot && slot.querySelector('#tk-fold-r');
+  const region = slot && slot.querySelector<HTMLElement>('#tk-fold-r');
   if (!btn || !region) return;
   cardOpen = !cardOpen;
   writeOpen(cardOpen);
@@ -430,7 +431,7 @@ function toggleCard() {
   if (open) region.hidden = false;
   if (open) {
     placePointer(slot);
-    const row = slot.querySelector('[data-tk-row]');
+    const row = slot.querySelector<HTMLElement>('[data-tk-row]');
     if (row) syncDots(slot, row);
   }
   if (typeof region.animate !== 'function' || media('(prefers-reduced-motion: reduce)')) {
@@ -463,13 +464,13 @@ export async function refreshInvites() {
   return data;
 }
 
-const find = (id) => (data && data !== 'error' ? data.invites.find((i) => i.id === id) : undefined);
+const find = (id: string | null) => (data && data !== 'error' ? data.invites.find((i: Json) => i.id === id) : undefined);
 
 /** Premier lien encore utilisable (libre ou envoyé) : bloc « Inviter quelqu’un » de la barre latérale des amis. */
-export const usableInvite = () => (data && data !== 'error' ? data.invites.find((i) => i.state !== 'used' && !isRevoked(i)) ?? null : null);
-const patch = (inv) => { data.invites = data.invites.map((i) => (i.id === inv.id ? { ...i, ...inv } : i)); };
+export const usableInvite = () => (data && data !== 'error' ? data.invites.find((i: Json) => i.state !== 'used' && !isRevoked(i)) ?? null : null);
+const patch = (inv: Json) => { data.invites = data.invites.map((i: Json) => (i.id === inv.id ? { ...i, ...inv } : i)); };
 
-async function copyText(text) {
+async function copyText(text: string) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     try { await navigator.clipboard.writeText(text); return true; } catch { /* repli ci-dessous */ }
   }
@@ -483,7 +484,7 @@ async function copyText(text) {
   try { return document.execCommand('copy'); } catch { return false; } finally { field.remove(); }
 }
 
-async function markSent(inv) {
+async function markSent(inv: Json) {
   if (inv.state !== 'free') return;
   try {
     await markInviteSent(inv.id, true);
@@ -494,7 +495,7 @@ async function markSent(inv) {
   } catch { /* indicatif : l'état « envoyé » n'est pas essentiel */ }
 }
 
-export async function copyInvite(id) {
+export async function copyInvite(id: string) {
   const inv = find(id);
   if (!inv) return false;
   const ok = await copyText(linkOf(inv));
@@ -503,7 +504,7 @@ export async function copyInvite(id) {
   return ok;
 }
 
-export async function shareInvite(id) {
+export async function shareInvite(id: string) {
   const inv = find(id);
   if (!inv) return false;
   const url = linkOf(inv);
@@ -513,19 +514,19 @@ export async function shareInvite(id) {
       await markSent(inv);
       return true;
     } catch (err) {
-      if (err && err.name === 'AbortError') return false; // partage annulé
+      if (err && (err as Error).name === 'AbortError') return false; // partage annulé
     }
   }
   return copyInvite(id);
 }
 
-export async function revokeOne(id) {
+export async function revokeOne(id: string) {
   const inv = find(id);
   if (!inv || inv.state === 'used') return false;
   try {
     const res = await revokeInvite(id);
     const fresh = res && res.invite ? res.invite : { ...inv, state: 'free', sentAt: null, expiresAt: null };
-    data.invites = data.invites.map((i) => (i.id === id ? fresh : i));
+    data.invites = data.invites.map((i: Json) => (i.id === id ? fresh : i));
     paint('ticket:' + id);
     toast(tr('Billet annulé : il est de nouveau libre'));
     return true;
@@ -538,7 +539,7 @@ export async function revokeOne(id) {
   }
 }
 
-export async function applyQuota(user, quota) {
+export async function applyQuota(user: string, quota: number) {
   try {
     const res = await setInviteQuota(user.trim().toLowerCase(), quota);
     toast(tr('Quota de {username} : {quota}', { username: res.username, quota: res.quota }));
@@ -554,18 +555,18 @@ export async function applyQuota(user, quota) {
  * Enregistre mot et coups de cœur d'un billet libre (PUT /user/invites/:id), à la suite des enregistrements en cours.
  * Un état déjà en file (même révision) n'est pas renvoyé : un seul PUT en vol ou en attente par état et par billet.
  */
-function saveDraft(id) {
+function saveDraft(id: string) {
   const rev = revOf(id);
   const pending = queued.get(id);
   if (pending && pending.rev === rev) return pending.promise;
-  const entry = { rev, promise: null };
+  const entry: { rev: number; promise: Promise<boolean> | null } = { rev, promise: null };
   entry.promise = chain.then(() => doSave(id)).then((ok) => {
     // Échec : l'état n'est plus en file, un nouveau copier ou un nouveau blur peut réessayer.
     if (!ok && queued.get(id) === entry) queued.delete(id);
     return ok;
   });
   queued.set(id, entry);
-  chain = entry.promise.catch(() => false);
+  chain = entry.promise!.catch(() => false);
   return entry.promise;
 }
 
@@ -573,7 +574,7 @@ function saveDraft(id) {
  * Envoie l'état courant du billet. La réponse du serveur ne s'applique que si le billet n'a pas été modifié entre-temps :
  * sinon la modification locale est plus récente, et le PUT suivant (déjà en file) l'enverra.
  */
-async function doSave(id) {
+async function doSave(id: string) {
   const inv = find(id);
   if (!inv || inv.state !== 'free' || isRevoked(inv) || personalisationOff) return true;
   const rev = revOf(id);
@@ -602,7 +603,7 @@ async function doSave(id) {
 }
 
 /** Après un échec, le billet reprend l'état du serveur (pas d'ancien tableau de coups de cœur rétabli). Une modification plus récente l'emporte. */
-async function reloadTicket(id) {
+async function reloadTicket(id: string) {
   const rev = revOf(id);
   let fresh;
   try {
@@ -613,12 +614,12 @@ async function reloadTicket(id) {
   if (revOf(id) !== rev || !data || data === 'error' || !fresh || !Array.isArray(fresh.invites)) return;
   const server = fresh.invites.find((i) => i.id === id);
   if (!server) return;
-  data.invites = data.invites.map((i) => (i.id === id ? server : i));
+  data.invites = data.invites.map((i: Json) => (i.id === id ? server : i));
   paint();
 }
 
 /** Avant de copier ou partager : le mot tapé est enregistré, pour que le filleul voie ce qu'on a écrit. */
-async function flush(id) {
+async function flush(id: string) {
   if (personalisationOff) return true;
   const inv = find(id);
   if (inv && dirty(inv)) return saveDraft(id);
@@ -626,18 +627,18 @@ async function flush(id) {
   return true;
 }
 
-async function copyTicket(id) {
+async function copyTicket(id: string) {
   if (!(await flush(id))) return false;
   return copyInvite(id);
 }
 
-async function shareTicket(id) {
+async function shareTicket(id: string) {
   if (!(await flush(id))) return false;
   return shareInvite(id);
 }
 
 /** Choisit un billet (son panneau s'ouvre) ; choisi à nouveau, il se referme. Un billet révoqué ne s'ouvre pas. */
-function selectTicket(id) {
+function selectTicket(id: string) {
   const inv = find(id);
   if (!inv || isRevoked(inv)) return;
   if (id === selectedId) { closePanel(); return; }
@@ -656,8 +657,8 @@ function closePanel() {
 }
 
 /** Tab reste dans la feuille du bas (fenêtre modale). */
-function trapTab(e, sheet) {
-  const items = Array.from(sheet.querySelectorAll('button:not([disabled]), textarea, input, [href]'));
+function trapTab(e: KeyboardEvent, sheet: Element) {
+  const items = Array.from(sheet.querySelectorAll<HTMLElement>('button:not([disabled]), textarea, input, [href]'));
   if (!items.length) return;
   const first = items[0];
   const last = items[items.length - 1];
@@ -665,20 +666,20 @@ function trapTab(e, sheet) {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 
-function setPickStatus(text) {
+function setPickStatus(text: string) {
   const el = detailEl.querySelector('#tk-pick-status');
   if (el) el.textContent = text;
 }
 
 /** Ajoute ou retire un coup de cœur du billet ouvert ; au-delà de 3, le choix est refusé sans appel réseau. */
-async function togglePick(key) {
+async function togglePick(key: string) {
   const inv = find(selectedId);
   if (!inv || inv.state !== 'free' || isRevoked(inv) || personalisationOff) return;
   const id = inv.id;
   const picks = picksOf(inv);
   let next;
-  if (picks.some((p) => pickKey(p) === key)) {
-    next = picks.filter((p) => pickKey(p) !== key);
+  if (picks.some((p: Json) => pickKey(p) === key)) {
+    next = picks.filter((p: Json) => pickKey(p) !== key);
   } else {
     if (picks.length >= PICKS_MAX) {
       setPickStatus(tr('Trois coups de cœur au maximum : retire-en un pour en choisir un autre.'));
@@ -700,21 +701,21 @@ detailEl.addEventListener('click', async (e) => {
   if (!t) return;
   if (t.closest('[data-tk-fold]')) { toggleCard(); return; }
   if (t.closest('[data-tk-close]')) { closePanel(); return; }
-  const sel = t.closest('[data-tk-sel]');
-  if (sel) { selectTicket(sel.dataset.tkSel); return; }
-  const pick = t.closest('[data-tk-pick]');
-  if (pick) { await runOnce('tk-pick:' + pick.dataset.tkPick, () => togglePick(pick.dataset.tkPick)); return; }
+  const sel = t.closest<HTMLElement>('[data-tk-sel]');
+  if (sel) { selectTicket(sel.dataset.tkSel as string); return; }
+  const pick = t.closest<HTMLElement>('[data-tk-pick]');
+  if (pick) { await runOnce('tk-pick:' + pick.dataset.tkPick, () => togglePick(pick.dataset.tkPick as string)); return; }
   if (busy) return;
-  const run = async (fn, el = null) => { busy = true; try { await runOnce('tk-act', fn, { el }); } finally { busy = false; } };
-  const copy = t.closest('[data-tk-copy]');
-  if (copy) { e.preventDefault(); await run(() => copyTicket(copy.dataset.tkCopy), copy); return; }
-  const share = t.closest('[data-tk-share]');
-  if (share) { e.preventDefault(); await run(() => shareTicket(share.dataset.tkShare), share); return; }
-  const rev = t.closest('[data-tk-revoke]');
+  const run = async (fn: () => Promise<unknown>, el: HTMLElement | null = null) => { busy = true; try { await runOnce('tk-act', fn, { el }); } finally { busy = false; } };
+  const copy = t.closest<HTMLElement>('[data-tk-copy]');
+  if (copy) { e.preventDefault(); await run(() => copyTicket(copy.dataset.tkCopy as string), copy); return; }
+  const share = t.closest<HTMLElement>('[data-tk-share]');
+  if (share) { e.preventDefault(); await run(() => shareTicket(share.dataset.tkShare as string), share); return; }
+  const rev = t.closest<HTMLElement>('[data-tk-revoke]');
   if (rev) {
     e.preventDefault();
     if (!window.confirm(tr('Annuler ce billet ? Son lien cessera de fonctionner et le billet redevient libre.'))) return;
-    await run(() => revokeOne(rev.dataset.tkRevoke));
+    await run(() => revokeOne(rev.dataset.tkRevoke as string));
     return;
   }
   if (t.closest('[data-inv-reload]')) { e.preventDefault(); data = null; paint(); refreshInvites(); }
@@ -724,7 +725,7 @@ detailEl.addEventListener('input', (e) => {
   const field = e.target instanceof HTMLTextAreaElement && e.target.dataset.tkMsg ? e.target : null;
   if (!field) return;
   if (field.value.length > MESSAGE_MAX) field.value = field.value.slice(0, MESSAGE_MAX);
-  bump(field.dataset.tkMsg);
+  bump(field.dataset.tkMsg as string);
   drafts.set(field.dataset.tkMsg, field.value);
   const count = field.parentElement && field.parentElement.querySelector('.tk-count');
   if (count) count.textContent = field.value.length + ' / ' + MESSAGE_MAX;
@@ -733,7 +734,7 @@ detailEl.addEventListener('input', (e) => {
 detailEl.addEventListener('change', (e) => {
   const field = e.target instanceof HTMLTextAreaElement && e.target.dataset.tkMsg ? e.target : null;
   if (!field) return;
-  const inv = find(field.dataset.tkMsg);
+  const inv = find(field.dataset.tkMsg as string);
   if (inv && dirty(inv)) saveDraft(inv.id).catch(() => {});
 });
 
@@ -742,7 +743,7 @@ const ROW_KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
 /** Clavier : Échap ferme le panneau ou la feuille, Tab reste dans la feuille, flèches (Début, Fin) dans la rangée de billets. */
 detailEl.addEventListener('keydown', (e) => {
   const t = e.target instanceof Element ? e.target : null;
-  const slot = t && t.closest('#inv-slot');
+  const slot = t && t.closest<HTMLElement>('#inv-slot');
   if (!slot) return;
   if (e.key === 'Escape' && cardOpen && selectedId != null) {
     // Avant la navigation globale (events.js), qui reviendrait à la page précédente.
@@ -754,8 +755,8 @@ detailEl.addEventListener('keydown', (e) => {
   const sheet = t.closest('[data-tk-sheet]');
   if (e.key === 'Tab' && sheet) { trapTab(e, sheet); return; }
   if (!ROW_KEYS.includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || !t.matches('[data-tk-ticket]')) return;
-  const all = Array.from(slot.querySelectorAll('[data-tk-ticket]'));
-  const i = all.indexOf(t);
+  const all = Array.from(slot.querySelectorAll<HTMLElement>('[data-tk-ticket]'));
+  const i = all.indexOf(t as HTMLElement);
   const j = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : i + (e.key === 'ArrowRight' ? 1 : -1);
   e.preventDefault();
   e.stopPropagation();
@@ -766,11 +767,11 @@ detailEl.addEventListener('keydown', (e) => {
 /** Défilement du carrousel : points de position et pointe du panneau suivent (une fois par image). */
 let scrollFrame = 0;
 detailEl.addEventListener('scroll', (e) => {
-  const row = e.target instanceof Element && e.target.matches('[data-tk-row]') ? e.target : null;
+  const row = e.target instanceof HTMLElement && e.target.matches('[data-tk-row]') ? e.target : null;
   if (!row || scrollFrame) return;
   const run = () => {
     scrollFrame = 0;
-    const slot = row.closest('#inv-slot');
+    const slot = row.closest<HTMLElement>('#inv-slot');
     if (!slot) return;
     syncDots(slot, row);
     placePointer(slot);
@@ -786,13 +787,13 @@ if (typeof window.matchMedia === 'function') {
   if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onChange);
 }
 window.addEventListener('resize', () => {
-  const slot = detailEl.querySelector('#inv-slot');
+  const slot = detailEl.querySelector<HTMLElement>('#inv-slot');
   if (slot) placePointer(slot);
 }, { passive: true });
 
 detailEl.addEventListener('submit', (e) => {
-  const f = e.target instanceof Element ? e.target.closest('[data-inv-quota]') : null;
+  const f = e.target instanceof Element ? e.target.closest<HTMLFormElement>('[data-inv-quota]') : null;
   if (!f) return;
   e.preventDefault();
-  applyQuota(f.elements.user.value, Number(f.elements.quota.value));
+  applyQuota((f.elements as Json).user.value, Number((f.elements as Json).quota.value));
 });

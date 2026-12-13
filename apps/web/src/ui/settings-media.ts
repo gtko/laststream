@@ -16,7 +16,9 @@ import { directStream, linkDebrids, linkKey, parseDirectLink } from '../mediaSer
 import { addServer, cachedIndex, getIndex, getServers, MEDIA_SERVERS_CHANGED, newServerId, removeServer, updateServer } from '../mediaServers/store';
 import { clearEpisodeCache } from '../mediaServers/streams';
 import { isSyncing, syncServer } from '../mediaServers/sync';
-import { KIND_LABEL, MediaServerError } from '../mediaServers/types';
+import { KIND_LABEL, MediaServerError, type MediaServer } from '../mediaServers/types';
+import type { DebridLib } from '../mediaServers/debridLibrary';
+import type { Json } from '../data/lt';
 import { clearSourceCache } from '../sources/load';
 import { fieldRow } from './settings-ui';
 import { detailEl } from './dom';
@@ -28,36 +30,43 @@ import { intlLocale, t as tr } from '../i18n';
 const PLEX_POLL_MS = 2000;
 const PLEX_WAIT_MS = 5 * 60_000;
 
+/** Connexion Plex en cours : code à valider, puis serveurs du compte. */
+interface PlexFlow { pin?: Json; authUrl?: string; servers?: Json[] }
+interface MediaUi {
+  adding: string; peek: string; find: string; plex: PlexFlow | null; progress: Record<string, Json>; msg: string;
+  openUnmatched: string; menu: string; renaming: string; confirm: string; errors: Record<string, string>;
+}
+
 /**
  * État de l'écran. `adding` : '' (liste), 'choose' (choix du type de source), 'plex', 'jellyfin' ou 'emby' (connexion guidée).
  * `menu` : serveur dont le menu « … » est ouvert ; `renaming` : serveur en cours de renommage ; `confirm` : retrait à confirmer ;
  * `errors` : dernière erreur de lecture par serveur (affichée sur sa ligne).
  */
-const ui = { adding: '', peek: '', find: '', plex: null, progress: {}, msg: '', openUnmatched: '', menu: '', renaming: '', confirm: '', errors: {} };
+const ui: MediaUi = { adding: '', peek: '', find: '', plex: null, progress: {}, msg: '', openUnmatched: '', menu: '', renaming: '', confirm: '', errors: {} };
 
-const hostOf = (url) => { try { return new URL(url).host; } catch (_) { return ''; } };
+const hostOf = (url: string) => { try { return new URL(url).host; } catch (_) { return ''; } };
 
 
 /** Pastille du logo d'une source (vrai logo de la marque, ou pictogramme générique). Couleur : `data-kind` (settings.css). */
-const icon = (kind) => '<span class="ms-ic" data-kind="' + esc(kind) + '">' + logoOf(kind) + '</span>';
+const icon = (kind: string) => '<span class="ms-ic" data-kind="' + esc(kind) + '">' + logoOf(kind) + '</span>';
 
 /** Variantes WebDAV : logo et nom affichés (partage d'un NAS, Nextcloud, pCloud). */
-const DAV_FLAVORS = ['webdav', 'nextcloud', 'pcloud'];
-const DAV_NAME = { webdav: 'WebDAV', nextcloud: 'Nextcloud', pcloud: 'pCloud' };
-const iconKind = (sv) => (sv.kind === 'debrid' ? sv.debrid || 'realdebrid' : sv.kind === 'ftp' ? 'share' : sv.kind === 'webdav' ? (sv.dav === 'nextcloud' || sv.dav === 'pcloud' ? sv.dav : 'share') : sv.kind);
-const kindName = (sv) => (sv.kind === 'folder' ? tr('Dossier') : sv.kind === 'webdav' ? DAV_NAME[sv.dav || 'webdav'] : sv.kind === 'debrid' ? debridLabel(sv.debrid) : KIND_LABEL[sv.kind]);
+const DAV_FLAVORS: string[] = ['webdav', 'nextcloud', 'pcloud'];
+const DAV_NAME: Record<string, string> = { webdav: 'WebDAV', nextcloud: 'Nextcloud', pcloud: 'pCloud' };
+const iconKind = (sv: MediaServer) => (sv.kind === 'debrid' ? sv.debrid || 'realdebrid' : sv.kind === 'ftp' ? 'share' : sv.kind === 'webdav' ? (sv.dav === 'nextcloud' || sv.dav === 'pcloud' ? sv.dav : 'share') : sv.kind);
+const kindName = (sv: MediaServer) => (sv.kind === 'folder' ? tr('Dossier') : sv.kind === 'webdav' ? DAV_NAME[sv.dav || 'webdav'] : sv.kind === 'debrid' ? debridLabel(sv.debrid) : KIND_LABEL[sv.kind]);
 
-function counts(index) {
-  const movies = index.titles.filter((x) => x.type === 'movie').length;
+function counts(index: Json) {
+  const movies = index.titles.filter((x: Json) => x.type === 'movie').length;
   return { movies, shows: index.titles.length - movies };
 }
 
-function whenLabel(at) {
+function whenLabel(at: number) {
   return new Date(at).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
 /** État affiché sous le nom : { dot, text } (dot : ok, ko, load, unk, off). */
-function stateOf(sv) {
+function stateOf(sv: MediaServer) {
   const prog = ui.progress[sv.id];
   if (prog !== undefined) {
     const text = prog && prog.phase === 'match' && prog.total ? tr('Reconnaissance des films et séries… {done}/{total}', prog)
@@ -73,9 +82,9 @@ function stateOf(sv) {
   return { dot: 'ok', text: tr('{movies} film(s) · {shows} série(s) · à jour du {when}', { movies, shows, when: whenLabel(index.at) }) };
 }
 
-const DOT_LABEL = () => ({ ok: tr('Prêt'), ko: tr('Problème'), load: tr('Lecture en cours'), unk: tr('Pas encore lu'), warn: tr('Vide'), off: tr('En pause') });
+const DOT_LABEL = (): Record<string, string> => ({ ok: tr('Prêt'), ko: tr('Problème'), load: tr('Lecture en cours'), unk: tr('Pas encore lu'), warn: tr('Vide'), off: tr('En pause') });
 
-function serverRow(sv) {
+function serverRow(sv: MediaServer) {
   const index = cachedIndex(sv.id);
   const st = stateOf(sv);
   const where = sv.kind === 'folder' ? (sv.path || '') : hostOf(sv.url);
@@ -111,7 +120,7 @@ function serverRow(sv) {
     (open ? unmatchedHTML(sv, unmatched) : '') + '</div>';
 }
 
-function confirmHTML(sv) {
+function confirmHTML(sv: MediaServer) {
   return '<div class="ms-confirm" role="alertdialog" aria-label="' + esc(tr('Retirer {name}', { name: sv.name })) + '"><p>' +
     esc(sv.kind === 'folder'
       ? tr('Retirer « {name} » ? Ses films et séries ne seront plus proposés. Tes fichiers restent où ils sont, rien n’est effacé.', { name: sv.name })
@@ -122,17 +131,17 @@ function confirmHTML(sv) {
     '<button type="button" class="btn btn-ghost btn-sm" data-ms-keep>' + tr('Annuler') + '</button></div></div>';
 }
 
-function unmatchedHTML(sv, list) {
+function unmatchedHTML(sv: MediaServer, list: Json[]) {
   return '<div class="ms-unmatched"><p class="set-hint">' + esc(tr('Pour chaque fichier, colle le lien de sa fiche sur themoviedb.org (par exemple https://www.themoviedb.org/movie/603). Pour une série, un seul épisode suffit.')) + '</p>' +
-    list.slice(0, 100).map((f) => '<div class="ms-um-row"><span class="set-row-l">' + esc(f.name) + '</span>' + (f.guess ? '<span class="set-row-d">' + esc(tr('Compris : {guess}', { guess: f.guess })) + '</span>' : '') +
+    list.slice(0, 100).map((f: Json) => '<div class="ms-um-row"><span class="set-row-l">' + esc(f.name) + '</span>' + (f.guess ? '<span class="set-row-d">' + esc(tr('Compris : {guess}', { guess: f.guess })) + '</span>' : '') +
       '<input class="set-input" type="url" placeholder="https://www.themoviedb.org/movie/…" aria-label="' + esc(tr('Lien TMDB pour {name}', { name: f.name })) + '" data-ms-assign="' + esc(sv.id) + '" data-ms-file="' + esc(f.ref) + '" autocomplete="off" spellcheck="false"></div>').join('') +
     (list.length > 100 ? '<p class="set-hint">' + esc(tr('… et {n} autre(s).', { n: list.length - 100 })) + '</p>' : '') + '</div>';
 }
 
 /** Badge d'état d'une tuile : « Bientôt » ou la plateforme qui manque. */
-const BADGE = () => ({ soon: tr('Bientôt'), off: tr('Indisponible ici') });
+const BADGE = (): Record<string, string> => ({ soon: tr('Bientôt'), off: tr('Indisponible ici') });
 
-function tileHTML(it) {
+function tileHTML(it: Json) {
   const peek = ui.peek === it.id;
   const desc = it.state === 'off' ? it.note : it.desc;
   return '<button type="button" class="ms-tile is-' + it.state + '" data-kind="' + esc(it.id) + '" data-ms-add="' + esc(it.id) + '" data-ms-q="' + esc((it.name + ' ' + it.desc + ' ' + (it.kw || '')).toLowerCase()) + '"' +
@@ -143,14 +152,14 @@ function tileHTML(it) {
 }
 
 /** Ce que fera une source « bientôt », sous sa catégorie. */
-function peekHTML(it) {
+function peekHTML(it: Json) {
   return '<div class="ms-peek" role="note" data-kind="' + esc(it.id) + '">' + icon(it.id) + '<div><p><strong>' + esc(tr('{name} arrive bientôt.', { name: it.name })) + '</strong> ' + esc(soonDetail(it.id)) + '</p>' +
     (it.note ? '<p class="ms-tile-note">' + esc(it.note) + '</p>' : '') + '</div>' +
     '<button type="button" class="btn btn-ghost btn-sm" data-ms-peek-close>' + tr('Fermer') + '</button></div>';
 }
 
 /** « Que veux-tu ajouter ? » : toutes les sources, rangées par catégories, avec un champ de recherche. */
-function chooserHTML(hasList) {
+function chooserHTML(hasList: boolean) {
   const cats = sourceCatalog();
   return '<div class="ms-choose">' +
     (hasList
@@ -166,21 +175,21 @@ function chooserHTML(hasList) {
 }
 
 /** Filtre les tuiles sans redessiner (le champ garde le focus). */
-function filterTiles(q) {
+function filterTiles(q: string) {
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let any = false;
-  detailEl.querySelectorAll('#ms-dyn .ms-cat').forEach((cat) => {
+  detailEl.querySelectorAll<HTMLElement>('#ms-dyn .ms-cat').forEach((cat) => {
     let shown = 0;
-    cat.querySelectorAll('.ms-tile').forEach((tile) => {
+    cat.querySelectorAll<HTMLElement>('.ms-tile').forEach((tile) => {
       const hay = (tile.getAttribute('data-ms-q') || '') + ' ' + (cat.querySelector('.ms-cat-h')?.textContent || '').toLowerCase();
-      const ok = words.every((w) => hay.includes(w));
+      const ok = words.every((w: string) => hay.includes(w));
       tile.hidden = !ok;
       if (ok) shown++;
     });
     cat.hidden = !shown;
     if (shown) any = true;
   });
-  const none = detailEl.querySelector('#ms-dyn .ms-none');
+  const none = detailEl.querySelector<HTMLElement>('#ms-dyn .ms-none');
   if (none) none.hidden = any;
 }
 
@@ -202,15 +211,15 @@ function goM3u() {
   if (field instanceof HTMLElement) setTimeout(() => field.focus({ preventScroll: true }), 400);
 }
 
-function flowHead(kind, title, desc) {
+function flowHead(kind: string, title: string, desc: string) {
   return '<div class="ms-flow-h">' + icon(kind) + '<div><h4>' + esc(title) + '</h4>' + (desc ? '<p>' + esc(desc) + '</p>' : '') + '</div></div>';
 }
 
 /** Connexion guidée à un serveur (Plex, Jellyfin, Emby). */
-function davFormHTML(flavor) {
-  const pass = (hint) => fieldRow(tr('Mot de passe'), hint, (id) => '<input class="set-input" id="' + id + '" type="password" data-ms-pass autocomplete="current-password">', { stack: true });
-  const user = (label, hint) => fieldRow(label, hint, (id) => '<input class="set-input" id="' + id + '" type="text" data-ms-user autocomplete="username" spellcheck="false">', { stack: true });
-  const url = (hint, ph) => fieldRow(tr('Adresse'), hint, (id) => '<input class="set-input" id="' + id + '" type="url" placeholder="' + esc(ph) + '" data-ms-url autocomplete="off" spellcheck="false">', { stack: true });
+function davFormHTML(flavor: string) {
+  const pass = (hint: string) => fieldRow(tr('Mot de passe'), hint, (id) => '<input class="set-input" id="' + id + '" type="password" data-ms-pass autocomplete="current-password">', { stack: true });
+  const user = (label: string, hint: string) => fieldRow(label, hint, (id) => '<input class="set-input" id="' + id + '" type="text" data-ms-user autocomplete="username" spellcheck="false">', { stack: true });
+  const url = (hint: string, ph: string) => fieldRow(tr('Adresse'), hint, (id) => '<input class="set-input" id="' + id + '" type="url" placeholder="' + esc(ph) + '" data-ms-url autocomplete="off" spellcheck="false">', { stack: true });
   let fields = '';
   if (flavor === 'nextcloud') {
     fields = url(tr('Celle de ton Nextcloud dans le navigateur, par exemple https://cloud.exemple.fr.'), 'https://cloud.exemple.fr') +
@@ -231,7 +240,7 @@ function davFormHTML(flavor) {
     (flavor === 'webdav' ? protoTabs() : '') + fields + formActions(tr('Se connecter')) + '</div>';
 }
 
-const formActions = (label) => '<div class="set-actions"><button type="button" class="btn btn-primary btn-sm" data-ms-login>' + label + '</button><button type="button" class="btn btn-ghost btn-sm" data-ms-back>' + tr('Retour') + '</button></div>';
+const formActions = (label: string) => '<div class="set-actions"><button type="button" class="btn btn-primary btn-sm" data-ms-login>' + label + '</button><button type="button" class="btn btn-ghost btn-sm" data-ms-back>' + tr('Retour') + '</button></div>';
 
 /** Partage réseau : WebDAV, FTP ou SMB (un onglet chacun). */
 function protoTabs() {
@@ -263,12 +272,12 @@ function smbHTML() {
 
 async function loginFtp() {
   const form = detailEl.querySelector('[data-ms-form]');
-  const target = ftpTarget(form?.querySelector('[data-ms-url]')?.value || '');
+  const target = ftpTarget(form?.querySelector<HTMLInputElement>('[data-ms-url]')?.value || '');
   if (!target) { say(tr('Adresse invalide.')); return; }
-  const user = (form?.querySelector('[data-ms-user]')?.value || '').trim();
-  const pass = form?.querySelector('[data-ms-pass]')?.value || '';
+  const user = (form?.querySelector<HTMLInputElement>('[data-ms-user]')?.value || '').trim();
+  const pass = form?.querySelector<HTMLInputElement>('[data-ms-pass]')?.value || '';
   say(tr('Connexion…'));
-  const sv = { id: newServerId(), kind: 'ftp', name: target.host, url: ftpUrl(target), token: pass, userId: user, enabled: true, addedAt: Date.now() };
+  const sv: MediaServer = { id: newServerId(), kind: 'ftp', name: target.host, url: ftpUrl(target), token: pass, userId: user, enabled: true, addedAt: Date.now() };
   try {
     // La lecture complète vérifie l'accès : le partage n'est ajouté que si elle réussit.
     const { files } = await scanFtp(sv);
@@ -294,8 +303,8 @@ function linkFormHTML() {
 }
 
 async function playLink() {
-  const btn = detailEl.querySelector('[data-ms-form="link"] [data-ms-login]');
-  const link = parseDirectLink(detailEl.querySelector('[data-ms-form="link"] [data-ms-url]')?.value || '');
+  const btn = detailEl.querySelector<HTMLButtonElement>('[data-ms-form="link"] [data-ms-login]');
+  const link = parseDirectLink(detailEl.querySelector<HTMLInputElement>('[data-ms-form="link"] [data-ms-url]')?.value || '');
   if (!link) { say(tr('Colle l’adresse d’une vidéo (http ou https) ou un lien magnet.')); return; }
   say(link.kind === 'magnet' ? tr('Préparation par ton débrideur…') : tr('Ouverture…'));
   if (btn) btn.disabled = true;
@@ -323,10 +332,10 @@ function kodiFormHTML() {
 }
 
 /** Page du compte où copier la clé d'API de chaque débrideur. */
-const DEBRID_KEY_PAGE = { realdebrid: 'https://real-debrid.com/apitoken', alldebrid: 'https://alldebrid.com/apikeys/', torbox: 'https://torbox.app/settings' };
+const DEBRID_KEY_PAGE: Record<string, string> = { realdebrid: 'https://real-debrid.com/apitoken', alldebrid: 'https://alldebrid.com/apikeys/', torbox: 'https://torbox.app/settings' };
 
 /** Bibliothèque d'un débrideur : la clé d'API du compte, rien d'autre. */
-function debridFormHTML(p) {
+function debridFormHTML(p: DebridLib) {
   const name = debridLabel(p);
   return '<div class="ms-flow" data-ms-form="' + p + '">' +
     flowHead(p, tr('Connecter {kind}', { kind: name }), tr('Les films et séries déjà dans ton compte {kind} apparaissent sur leurs fiches, en tête des sources.', { kind: name })) +
@@ -340,11 +349,11 @@ function flowHTML() {
   if (DAV_FLAVORS.includes(ui.adding)) return davFormHTML(ui.adding);
   if (ui.adding === 'ftp') return ftpFormHTML();
   if (ui.adding === 'smb') return smbHTML();
-  if (DEBRID_LIBS.includes(ui.adding)) return debridFormHTML(ui.adding);
+  if ((DEBRID_LIBS as readonly string[]).includes(ui.adding)) return debridFormHTML(ui.adding as DebridLib);
   if (ui.adding === 'kodi') return kodiFormHTML();
   if (ui.adding === 'link') return linkFormHTML();
   if (ui.adding === 'jellyfin' || ui.adding === 'emby') {
-    const label = KIND_LABEL[ui.adding];
+    const label = KIND_LABEL[ui.adding as MediaServer['kind']];
     return '<div class="ms-flow" data-ms-form="' + ui.adding + '">' +
       flowHead(ui.adding, tr('Connecter {kind}', { kind: label }), tr('Les mêmes informations que pour ouvrir {kind} dans ton navigateur.', { kind: label })) +
       fieldRow(tr('Adresse du serveur'), tr('Celle de la barre d’adresse quand tu ouvres {kind}, par exemple http://192.168.1.20:8096.', { kind: label }), (id) =>
@@ -353,10 +362,10 @@ function flowHTML() {
       fieldRow(tr('Mot de passe'), tr('Envoyé seulement à ton serveur ; Laststream ne le garde pas.'), (id) => '<input class="set-input" id="' + id + '" type="password" data-ms-pass autocomplete="current-password">', { stack: true }) +
       '<div class="set-actions"><button type="button" class="btn btn-primary btn-sm" data-ms-login>' + tr('Se connecter') + '</button><button type="button" class="btn btn-ghost btn-sm" data-ms-back>' + tr('Retour') + '</button></div></div>';
   }
-  const p = ui.plex || {};
+  const p: PlexFlow = ui.plex || {};
   if (p.servers) {
     return '<div class="ms-flow">' + flowHead('plex', tr('Choisis ton serveur Plex'), tr('Ton compte Plex donne accès à plusieurs serveurs. Tu pourras ajouter les autres ensuite.')) +
-      '<div class="ms-tiles">' + p.servers.map((sv, i) => '<button type="button" class="ms-tile" data-ms-plex-pick="' + i + '">' + icon('plex') +
+      '<div class="ms-tiles">' + p.servers.map((sv: Json, i: number) => '<button type="button" class="ms-tile" data-ms-plex-pick="' + i + '">' + icon('plex') +
         '<span class="ms-tile-t"><strong>' + esc(sv.name) + '</strong><span>' + esc(sv.owned ? tr('Ton serveur') : tr('Partagé avec toi')) + '</span></span></button>').join('') + '</div>' +
       '<div class="set-actions"><button type="button" class="btn btn-ghost btn-sm" data-ms-cancel>' + tr('Annuler') + '</button></div></div>';
   }
@@ -382,7 +391,7 @@ export function mediaServersCardHTML() {
 }
 
 /** Contenu d'une ligne de serveur dans la liste unique. */
-export function mediaRowHTML(id) {
+export function mediaRowHTML(id: string) {
   const sv = getServers().find((x) => x.id === id);
   return sv ? serverRow(sv) : '';
 }
@@ -398,7 +407,7 @@ function paint() {
   else {
     rows.forEach((r) => {
       // eslint-disable-next-line laststream/no-html-sink -- gabarit local : noms, chemins et messages échappés par esc
-      r.outerHTML = mediaRowHTML(r.getAttribute('data-ms-row'));
+      r.outerHTML = mediaRowHTML(r.getAttribute('data-ms-row') as string);
     });
   }
   detailEl.querySelectorAll('#set-sources .src-card-media').forEach((c) => {
@@ -420,15 +429,15 @@ function openChooser() {
   }
 }
 
-const say = (text) => { ui.msg = text || ''; const el = detailEl.querySelector('#ms-msg'); if (el) el.textContent = ui.msg; };
-const errText = (err, fallback) => (err instanceof MediaServerError || err instanceof PlexError ? err.message : fallback);
+const say = (text: string) => { ui.msg = text || ''; const el = detailEl.querySelector('#ms-msg'); if (el) el.textContent = ui.msg; };
+const errText = (err: unknown, fallback: string) => (err instanceof MediaServerError || err instanceof PlexError ? err.message : fallback);
 
 function afterIndexChange() {
   clearSourceCache();
   clearEpisodeCache();
 }
 
-async function runSync(sv) {
+async function runSync(sv: MediaServer) {
   ui.progress[sv.id] = null;
   delete ui.errors[sv.id];
   paint();
@@ -477,25 +486,25 @@ async function addPlex() {
   }
 }
 
-async function choosePlex(px) {
-  const sv = { id: newServerId(), kind: 'plex', name: px.name, url: px.uris[0], uris: px.uris, token: px.token, enabled: true, addedAt: Date.now() };
+async function choosePlex(px: Json) {
+  const sv: MediaServer = { id: newServerId(), kind: 'plex', name: px.name, url: px.uris[0], uris: px.uris, token: px.token, enabled: true, addedAt: Date.now() };
   ui.adding = '';
   ui.plex = null;
   addServer(sv);
   await runSync(sv);
 }
 
-async function loginDav(flavor) {
+async function loginDav(flavor: string) {
   const form = detailEl.querySelector('[data-ms-form]');
-  const user = (form?.querySelector('[data-ms-user]')?.value || '').trim();
-  const pass = form?.querySelector('[data-ms-pass]')?.value || '';
-  const region = form?.querySelector('[data-ms-region]')?.value === 'us' ? 'us' : 'eu';
-  const url = davBase(flavor, { url: form?.querySelector('[data-ms-url]')?.value || '', user, region });
+  const user = (form?.querySelector<HTMLInputElement>('[data-ms-user]')?.value || '').trim();
+  const pass = form?.querySelector<HTMLInputElement>('[data-ms-pass]')?.value || '';
+  const region = form?.querySelector<HTMLInputElement>('[data-ms-region]')?.value === 'us' ? 'us' : 'eu';
+  const url = davBase(flavor as Parameters<typeof davBase>[0], { url: form?.querySelector<HTMLInputElement>('[data-ms-url]')?.value || '', user, region });
   if (!url) { say(flavor === 'nextcloud' && !user ? tr('Indique ton nom d’utilisateur.') : tr('Adresse invalide.')); return; }
   if (flavor !== 'webdav' && (!user || !pass)) { say(tr('Indique ton identifiant et ton mot de passe.')); return; }
   say(tr('Connexion…'));
   const host = (() => { try { return new URL(url).host; } catch (_) { return ''; } })();
-  const sv = { id: newServerId(), kind: 'webdav', dav: flavor, name: flavor === 'webdav' ? host || 'WebDAV' : DAV_NAME[flavor], url, token: pass, userId: user, enabled: true, addedAt: Date.now() };
+  const sv: MediaServer = { id: newServerId(), kind: 'webdav', dav: flavor as MediaServer['dav'], name: flavor === 'webdav' ? host || 'WebDAV' : DAV_NAME[flavor], url, token: pass, userId: user, enabled: true, addedAt: Date.now() };
   try {
     await checkDav(sv);
     ui.adding = '';
@@ -506,12 +515,12 @@ async function loginDav(flavor) {
   }
 }
 
-async function loginDebrid(p) {
-  const key = (detailEl.querySelector('[data-ms-form] [data-ms-pass]')?.value || '').trim();
+async function loginDebrid(p: DebridLib) {
+  const key = (detailEl.querySelector<HTMLInputElement>('[data-ms-form] [data-ms-pass]')?.value || '').trim();
   if (!key) { say(tr('Colle ta clé d’API.')); return; }
   if (getServers().some((x) => x.kind === 'debrid' && x.debrid === p && x.token === key)) { say(tr('Ce compte est déjà dans la liste.')); return; }
   say(tr('Connexion…'));
-  const sv = { id: newServerId(), kind: 'debrid', debrid: p, name: debridLabel(p), url: '', token: key, enabled: true, addedAt: Date.now() };
+  const sv: MediaServer = { id: newServerId(), kind: 'debrid', debrid: p, name: debridLabel(p), url: '', token: key, enabled: true, addedAt: Date.now() };
   try {
     await checkDebridKey(p, key);
     ui.adding = '';
@@ -524,12 +533,12 @@ async function loginDebrid(p) {
 
 async function loginKodi() {
   const form = detailEl.querySelector('[data-ms-form]');
-  const url = normalizeServerUrl(form?.querySelector('[data-ms-url]')?.value || '');
-  const user = (form?.querySelector('[data-ms-user]')?.value || '').trim();
-  const pass = form?.querySelector('[data-ms-pass]')?.value || '';
+  const url = normalizeServerUrl(form?.querySelector<HTMLInputElement>('[data-ms-url]')?.value || '');
+  const user = (form?.querySelector<HTMLInputElement>('[data-ms-user]')?.value || '').trim();
+  const pass = form?.querySelector<HTMLInputElement>('[data-ms-pass]')?.value || '';
   if (!url) { say(tr('Adresse du serveur invalide.')); return; }
   say(tr('Connexion…'));
-  const sv = { id: newServerId(), kind: 'kodi', name: hostOf(url) ? tr('Kodi ({host})', { host: hostOf(url) }) : 'Kodi', url, token: pass, userId: user, enabled: true, addedAt: Date.now() };
+  const sv: MediaServer = { id: newServerId(), kind: 'kodi', name: hostOf(url) ? tr('Kodi ({host})', { host: hostOf(url) }) : 'Kodi', url, token: pass, userId: user, enabled: true, addedAt: Date.now() };
   try {
     await checkKodi(sv);
     ui.adding = '';
@@ -544,7 +553,7 @@ async function loginKodi() {
 function submitForm() {
   const kind = detailEl.querySelector('[data-ms-form]')?.getAttribute('data-ms-form') || '';
   if (DAV_FLAVORS.includes(kind)) loginDav(kind);
-  else if (DEBRID_LIBS.includes(kind)) loginDebrid(kind);
+  else if ((DEBRID_LIBS as readonly string[]).includes(kind)) loginDebrid(kind as DebridLib);
   else if (kind === 'kodi') loginKodi();
   else if (kind === 'link') playLink();
   else if (kind === 'ftp') loginFtp();
@@ -552,18 +561,18 @@ function submitForm() {
   else login(kind === 'emby' ? 'emby' : 'jellyfin');
 }
 
-async function login(kind) {
+async function login(kind: 'jellyfin' | 'emby') {
   const form = detailEl.querySelector('[data-ms-form]');
-  const url = normalizeServerUrl(form?.querySelector('[data-ms-url]')?.value || '');
-  const user = (form?.querySelector('[data-ms-user]')?.value || '').trim();
-  const pass = form?.querySelector('[data-ms-pass]')?.value || '';
+  const url = normalizeServerUrl(form?.querySelector<HTMLInputElement>('[data-ms-url]')?.value || '');
+  const user = (form?.querySelector<HTMLInputElement>('[data-ms-user]')?.value || '').trim();
+  const pass = form?.querySelector<HTMLInputElement>('[data-ms-pass]')?.value || '';
   if (!url) { say(tr('Adresse du serveur invalide.')); return; }
   if (mixedContentBlocked(url)) { say(tr('Un navigateur ne peut pas joindre une adresse http : utilise l’adresse https du serveur, ou l’app ordinateur ou Android.')); return; }
   if (!user) { say(tr('Indique ton nom d’utilisateur.')); return; }
   say(tr('Connexion…'));
   try {
     const session = await loginJellyfin(kind, url, user, pass);
-    const sv = { id: newServerId(), kind, name: session.serverName || KIND_LABEL[kind], url: session.url, token: session.token, userId: session.userId, enabled: true, addedAt: Date.now() };
+    const sv: MediaServer = { id: newServerId(), kind, name: session.serverName || KIND_LABEL[kind], url: session.url, token: session.token, userId: session.userId, enabled: true, addedAt: Date.now() };
     ui.adding = '';
     addServer(sv);
     await runSync(sv);
@@ -578,7 +587,7 @@ async function addFolder() {
     if (!picked) return;
     const existing = getServers().find((x) => x.kind === 'folder' && x.userId === picked.id);
     if (existing) { say(tr('Ce dossier est déjà dans la liste.')); return; }
-    const sv = { id: newServerId(), kind: 'folder', name: picked.name, url: '', token: '', userId: picked.id, path: picked.path, enabled: true, addedAt: Date.now() };
+    const sv: MediaServer = { id: newServerId(), kind: 'folder', name: picked.name, url: '', token: '', userId: picked.id, path: picked.path, enabled: true, addedAt: Date.now() };
     addServer(sv);
     await runSync(sv);
   } catch (err) {
@@ -586,10 +595,10 @@ async function addFolder() {
   }
 }
 
-async function assign(input) {
+async function assign(input: HTMLInputElement) {
   const sv = getServers().find((x) => x.id === input.dataset.msAssign);
   if (!sv) return;
-  const file = input.dataset.msFile;
+  const file = input.dataset.msFile as string;
   const index = await getIndex(sv.id);
   const um = index && index.unmatched ? index.unmatched.find((f) => f.ref === file) : null;
   const ref = tmdbRefOf(input.value, um && /S\d+E\d+/.test(um.guess || '') ? 'tv' : 'movie');
@@ -622,27 +631,27 @@ function closeMenu() {
   return true;
 }
 
-function startRename(id) {
+function startRename(id: string) {
   ui.renaming = id;
   ui.menu = '';
   paint();
-  const inp = detailEl.querySelector('[data-ms-rename]');
+  const inp = detailEl.querySelector<HTMLInputElement>('[data-ms-rename]');
   if (inp) { inp.focus(); inp.select(); }
 }
 
-function finishRename(input) {
+function finishRename(input: HTMLInputElement) {
   const name = input.value.trim().slice(0, 60);
-  const id = input.dataset.msRename;
+  const id = input.dataset.msRename as string;
   ui.renaming = '';
   if (name) { updateServer(id, { name }); afterIndexChange(); } else paint();
 }
 
-function openFlow(kind) {
+function openFlow(kind: string) {
   say('');
   ui.menu = '';
   const it = sourceCatalog().flatMap((c) => c.items).find((x) => x.id === kind);
   if (!it || it.state === 'off') { paint(); return; }
-  if (it.state === 'soon') { ui.peek = ui.peek === kind ? '' : kind; paint(); detailEl.querySelector('[data-ms-add="' + CSS.escape(kind) + '"]')?.focus(); return; }
+  if (it.state === 'soon') { ui.peek = ui.peek === kind ? '' : kind; paint(); detailEl.querySelector<HTMLElement>('[data-ms-add="' + CSS.escape(kind) + '"]')?.focus(); return; }
   ui.peek = '';
   ui.find = '';
   if (kind === 'stremio') { goStremio(); return; }
@@ -653,7 +662,7 @@ function openFlow(kind) {
   if (kind === 'folder') { ui.adding = ''; paint(); addFolder(); return; }
   ui.adding = kind;
   paint();
-  detailEl.querySelector('[data-ms-form] input, [data-ms-form] select')?.focus();
+  detailEl.querySelector<HTMLElement>('[data-ms-form] input, [data-ms-form] select')?.focus();
 }
 
 detailEl.addEventListener('click', (e) => {
@@ -662,30 +671,30 @@ detailEl.addEventListener('click', (e) => {
   if (ui.menu && !t.closest('[data-ms-menu-wrap]')) closeMenu();
   if (t.closest('[data-src-add]')) { e.preventDefault(); openChooser(); return; }
   if (!t.closest('#ms-dyn, [data-ms-row]')) return;
-  const by = (attr) => t.closest('[' + attr + ']');
+  const by = (attr: string) => t.closest('[' + attr + ']');
   let el;
-  if ((el = by('data-ms-add'))) { e.preventDefault(); openFlow(el.getAttribute('data-ms-add')); return; }
-  if (by('data-ms-peek-close')) { e.preventDefault(); const back = ui.peek; ui.peek = ''; paint(); detailEl.querySelector('[data-ms-add="' + CSS.escape(back) + '"]')?.focus(); return; }
+  if ((el = by('data-ms-add'))) { e.preventDefault(); openFlow(el.getAttribute('data-ms-add') as string); return; }
+  if (by('data-ms-peek-close')) { e.preventDefault(); const back = ui.peek; ui.peek = ''; paint(); detailEl.querySelector<HTMLElement>('[data-ms-add="' + CSS.escape(back) + '"]')?.focus(); return; }
   if (by('data-ms-cancel')) { e.preventDefault(); ui.peek = ''; ui.find = ''; ui.adding = ''; ui.plex = null; say(''); paint(); return; }
   if (by('data-ms-back')) { e.preventDefault(); ui.adding = 'choose'; say(''); paint(); return; }
   if (by('data-ms-login')) { e.preventDefault(); submitForm(); return; }
-  if ((el = by('data-ms-proto'))) { e.preventDefault(); ui.adding = el.getAttribute('data-ms-proto') || 'webdav'; say(''); paint(); detailEl.querySelector('[data-ms-proto][aria-selected="true"]')?.focus(); return; }
+  if ((el = by('data-ms-proto'))) { e.preventDefault(); ui.adding = el.getAttribute('data-ms-proto') || 'webdav'; say(''); paint(); detailEl.querySelector<HTMLElement>('[data-ms-proto][aria-selected="true"]')?.focus(); return; }
   if ((el = by('data-ms-plex-pick'))) { e.preventDefault(); const px = ui.plex && ui.plex.servers ? ui.plex.servers[Number(el.getAttribute('data-ms-plex-pick'))] : null; if (px) choosePlex(px); return; }
   if (by('data-ms-keep')) { e.preventDefault(); ui.confirm = ''; paint(); return; }
-  const id = (attr) => { el = by(attr); return el ? el.getAttribute(attr) : ''; };
-  const sv = (x) => getServers().find((s) => s.id === x);
+  const id = (attr: string) => { el = by(attr); return el ? el.getAttribute(attr) : ''; };
+  const sv = (x: string | null) => getServers().find((s) => s.id === x);
   let v;
   if ((v = id('data-ms-menu'))) {
     e.preventDefault();
     ui.menu = ui.menu === v ? '' : v;
     paint();
-    if (ui.menu) detailEl.querySelector('[data-ms-row="' + CSS.escape(v) + '"] .ep-menu button:not([disabled])')?.focus();
+    if (ui.menu) detailEl.querySelector<HTMLElement>('[data-ms-row="' + CSS.escape(v) + '"] .ep-menu button:not([disabled])')?.focus();
     return;
   }
   if ((v = id('data-ms-toggle'))) { e.preventDefault(); const s = sv(v); if (s) { updateServer(v, { enabled: !s.enabled }); afterIndexChange(); } return; }
   if ((v = id('data-ms-sync'))) { e.preventDefault(); ui.menu = ''; const s = sv(v); if (s) runSync(s); else paint(); return; }
   if ((v = id('data-ms-rename-start'))) { e.preventDefault(); startRename(v); return; }
-  if ((v = id('data-ms-ask-remove'))) { e.preventDefault(); ui.menu = ''; ui.confirm = v; paint(); detailEl.querySelector('[data-ms-keep]')?.focus(); return; }
+  if ((v = id('data-ms-ask-remove'))) { e.preventDefault(); ui.menu = ''; ui.confirm = v; paint(); detailEl.querySelector<HTMLElement>('[data-ms-keep]')?.focus(); return; }
   if ((v = id('data-ms-unmatched'))) { e.preventDefault(); ui.openUnmatched = ui.openUnmatched === v ? '' : v; paint(); return; }
   if ((v = id('data-ms-remove'))) {
     e.preventDefault();
@@ -725,7 +734,7 @@ detailEl.addEventListener('keydown', (e) => {
     const back = ui.menu || ui.renaming || ui.confirm;
     ui.menu = ''; ui.renaming = ''; ui.confirm = '';
     paint();
-    detailEl.querySelector('[data-ms-menu="' + CSS.escape(back) + '"]')?.focus();
+    detailEl.querySelector<HTMLElement>('[data-ms-menu="' + CSS.escape(back) + '"]')?.focus();
     return;
   }
   if (e.key !== 'Enter' || !(t instanceof HTMLInputElement)) return;

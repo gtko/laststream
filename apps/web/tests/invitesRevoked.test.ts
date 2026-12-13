@@ -12,7 +12,7 @@ vi.mock('../src/data/socialApi', async (importOriginal) => ({
   setInviteQuota: vi.fn(),
 }));
 
-let inv: typeof import('../src/ui/invites.js');
+let inv: typeof import('../src/ui/invites');
 
 const BASE = { id: 'i1', code: 'abc123', createdAt: '2026-10-01T10:00:00.000Z', sentAt: null, usedAt: null, revokedAt: null, message: null, picks: [], expiresAt: null, number: 1001, invitee: null };
 const toastText = () => document.getElementById('toast')!.textContent ?? '';
@@ -21,7 +21,7 @@ beforeAll(async () => {
   // dom.js attend ces éléments à l'import (détail, modale, toast).
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="modal"><div class="modal"></div></div>' +
     '<div id="modal-body"></div><button id="modal-close"></button><div id="toast"></div>';
-  inv = await import('../src/ui/invites.js');
+  inv = await import('../src/ui/invites');
 });
 
 beforeEach(() => {

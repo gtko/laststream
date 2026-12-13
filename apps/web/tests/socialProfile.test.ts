@@ -37,7 +37,7 @@ vi.mock('../src/ui/friendNotes', () => ({
 vi.mock('../src/ui/state.js', () => ({ state: { depth: 0 } }));
 
 import { UserApiError } from '../src/data/userApi';
-import { mountProfileEditor } from '../src/ui/socialProfile.js';
+import { mountProfileEditor } from '../src/ui/socialProfile';
 import {
   addFavorite, bannerPosCss, bannerPosY, diffDraft, makeDraft, mediaOf, moveItem, panBannerY, tagCooldown, validateDraft,
 } from '../src/ui/socialProfileModel';

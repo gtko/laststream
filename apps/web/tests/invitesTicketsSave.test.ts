@@ -13,7 +13,7 @@ type Reply = Response | Promise<Response> | undefined;
 const calls: Call[] = [];
 let routes: (c: Call) => Reply = () => undefined;
 let list: Array<Record<string, any>> = [];
-let mod: typeof import('../src/ui/invites.js');
+let mod: typeof import('../src/ui/invites');
 
 // Bibliothèque du profil actif : les titres proposés comme coups de cœur.
 const LIB: Array<{ id: number; type: 'movie' | 'tv'; title: string; poster: string }> = [
@@ -74,7 +74,7 @@ beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="modal"><div class="modal"></div></div>' +
     '<div id="modal-body"></div><button id="modal-close"></button><div id="toast"></div>';
   for (const e of LIB) userStore.addToLibrary({ ...e });
-  mod = await import('../src/ui/invites.js');
+  mod = await import('../src/ui/invites');
 });
 
 beforeEach(() => {

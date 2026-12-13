@@ -22,7 +22,7 @@ import { creditsLinkHTML } from './credits';
 import { homePanelHTML } from './homeprefs';
 import { tvPanelHTML } from './settingsTv';
 import { appearancePanel } from './settings-appearance';
-import { invitesCard, refreshInvites } from './invites.js';
+import { invitesCard, refreshInvites } from './invites';
 import { migrationCard } from './migration';
 import { householdInvitesCard, refreshHouseholdInvites, resetHouseholdList } from './household';
 import { CATEGORIES, card, fieldRow, flip, isOn, moreHTML, navHTML, panelHTML, rowHTML, setSeg } from './settings-ui';
@@ -204,7 +204,7 @@ function rerender() {
 }
 
 /** Module de la carte « Ma médiathèque », une fois chargé : la carte est alors posée dès le rendu de la page. */
-let mediaCards: typeof import('./settings-media.js') | null = null;
+let mediaCards: typeof import('./settings-media') | null = null;
 
 /**
  * Cartes chargées à la demande (hors budget de démarrage) : « Abonnement de soutien » et « Ma médiathèque ».
@@ -216,7 +216,7 @@ function mountLazyCards() {
   if (isServerMode()) void import('./syncTrakt').then((m) => m.mountSyncCard()).catch(() => undefined);
   if (isServerMode()) void import('./settings-push').then((m) => m.mountPushCard()).catch(() => undefined);
   if (!detailEl.querySelector('#ms-card')) return;
-  void import('./settings-media.js').then((m) => { mediaCards = m; m.mountMediaServers(); }).catch(() => undefined);
+  void import('./settings-media').then((m) => { mediaCards = m; m.mountMediaServers(); }).catch(() => undefined);
 }
 
 /** Efface la clé de débrideur résiduelle de la configuration serveur (jamais affichée), sans toucher au reste. */
