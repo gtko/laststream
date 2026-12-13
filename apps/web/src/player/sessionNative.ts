@@ -2,16 +2,18 @@
 import { wantedSubLang } from '../data/langPrefs';
 import { whoOffered } from './sessionWho';
 import { userStore } from '../data/userStore';
-import { POLL_EVERY_MS, pollSources } from '../sources/load';
+import { POLL_EVERY_MS, pollSources, recommendFor, sourceLangFor } from '../sources/load';
 import { originSummary } from '../sources/info';
-import { getMemory, remember } from './memory';
+import { badSources, getMemory, remember, sourceKey } from './memory';
 import { toNativeEpisodes, toNativeSegments, toNativeSources } from './native';
 import { getBufferLevel, vlcNetworkCachingMs } from './bufferLevel';
 import { playView } from './sessionPlay';
-import { S, activeLangPrefs, audioPreference, headingFor, nextRef, sourceLine } from './sessionState';
+import { langLabel, langUpgradeOf } from './langUpgrade';
+import { S, activeLangPrefs, audioPreference, badKey, headingFor, langPrefsOf, nextRef, originalLangOf, sourceLine } from './sessionState';
+import { t } from '../i18n';
 import { effectiveSubMode } from './sessionTracks';
 import type { NativeEngine } from './engines';
-import type { PlayerSession } from './sessionTypes';
+import type { PlayerSession, PlayerUI } from './sessionTypes';
 
 /** Évènement du panneau natif : piste choisie (`kind`, `lang`) ou source choisie (`id`, `position`). */
 interface NativePick { kind?: string; lang?: string; id?: unknown; position?: unknown }
@@ -55,6 +57,32 @@ function nativeLists() {
   return { sources, episodes };
 }
 
+/**
+ * Lecture partie dans une autre langue que celle du profil (repli de langue) : dès qu'une source dans la langue du profil arrive
+ * d'un addon plus lent, on propose d'y passer à la même position (une fois par lecture). Appelé à chaque liste complétée.
+ */
+export function offerLangUpgrade(p: PlayerSession): void {
+  if (S.P !== p || !p.engine || !p.langFallback || p.langUpgradeOffered) return;
+  const lp = langPrefsOf(p);
+  const orig = originalLangOf(p) || undefined;
+  const bad = badSources(badKey(p));
+  const ok = p.views.filter((v) => !bad.has(sourceKey(v)));
+  const target = langUpgradeOf({ fallbackKey: p.langFallback, offered: p.langUpgradeOffered, current: p.view }, recommendFor(ok, null, orig, undefined, lp), sourceKey);
+  if (!target) return;
+  p.langUpgradeOffered = true;
+  const lang = langLabel(sourceLangFor(lp, orig));
+  const ui = S.ui as PlayerUI;
+  ui.toast(t('Une source en {lang} vient d’arriver', { lang }), 15000, {
+    label: t('Passer en {lang}', { lang }),
+    run: () => {
+      if (S.P !== p || !p.engine) return;
+      p.attempts = 0;
+      p.tried = new Set();
+      playView(target, Math.max(0, p.engine.state().time || 0));
+    },
+  });
+}
+
 /** Sources trouvées après le démarrage : le panneau natif se complète. */
 export async function pollMoreSources(p: PlayerSession): Promise<void> {
   const token = p.token;
@@ -72,6 +100,7 @@ export async function pollMoreSources(p: PlayerSession): Promise<void> {
       p.pending = next.pending;
       p.ranked = [...next.views];
       syncNative();
+      offerLangUpgrade(p);
     }
   }
 }

@@ -256,6 +256,11 @@ export const POLL_MAX_MS = 20_000;
 export const LAUNCH_GRACE_MS = 2_500;
 /** Délai global, depuis le début de l'attente, au-delà duquel on lance dès qu'une source lisible existe. */
 export const LAUNCH_MAX_MS = 8_000;
+/**
+ * Seule la source proposée est dans une autre langue que celle du profil (repli de langue) : tant que des addons cherchent
+ * encore, on attend jusqu'à ce délai depuis le début, la version dans la langue principale arrive souvent d'un addon plus lent.
+ */
+export const LANG_FALLBACK_WAIT_MS = 12_000;
 
 /**
  * Une interrogation de l'état : renvoie la nouvelle liste si la recherche a avancé, la liste actuelle sans `pending` si elle est
@@ -335,7 +340,7 @@ export interface LaunchOptions {
   onUpdate?: (next: LoadedSources) => void;
   /** Avant chaque pause : l'écran de chargement affiche l'état courant. */
   onWait?: (cur: LoadedSources, rec: Recommendation | null) => void;
-  /** Salon, langue imposée : tant que la recommandation est un repli de langue, attendre jusqu'à ce délai (ms depuis `since`) pendant que des addons répondent. */
+  /** Repli de langue : attendre jusqu'à ce délai (ms depuis `since`) pendant que des addons répondent ; `LANG_FALLBACK_WAIT_MS` par défaut (salon : sa langue imposée). */
   fallbackWaitMs?: number;
 }
 
@@ -347,7 +352,8 @@ export interface LaunchChoice {
 /**
  * Attente avant lancement. Une recommandation qui satisfait les préférences part tout de suite. Sinon, dès qu'une source lisible
  * est là, on attend la fenêtre de grâce (2,5 s), sans dépasser 8 s depuis `since` ; sans source lisible, on attend le délai
- * existant (20 s). La recherche qui reste n'est pas attendue : `loaded` renferme ce qui est reçu à cet instant.
+ * existant (20 s). Une recommandation dans une autre langue (repli de langue) attend jusqu'à 12 s la langue principale.
+ * La recherche qui reste n'est pas attendue : `loaded` renferme ce qui est reçu à cet instant.
  */
 export async function awaitLaunchable(start: LoadedSources, opts: LaunchOptions): Promise<LaunchChoice> {
   const t0 = opts.since ?? Date.now();
@@ -357,9 +363,9 @@ export async function awaitLaunchable(start: LoadedSources, opts: LaunchOptions)
   while (!opts.stop?.() && cur.pending.length && !opts.good(rec)) {
     const now = Date.now();
     if (!readableAt && opts.readable(cur.views)) readableAt = now;
-    const deadline = opts.fallbackWaitMs !== undefined && rec?.languageFallback
-      ? t0 + opts.fallbackWaitMs
-      : readableAt ? Math.min(readableAt + LAUNCH_GRACE_MS, t0 + LAUNCH_MAX_MS) : t0 + POLL_MAX_MS;
+    const usual = readableAt ? Math.min(readableAt + LAUNCH_GRACE_MS, t0 + LAUNCH_MAX_MS) : t0 + POLL_MAX_MS;
+    // Repli de langue : la langue principale (ou celle du salon) passe avant la vitesse de lancement.
+    const deadline = rec?.languageFallback ? Math.max(usual, t0 + (opts.fallbackWaitMs ?? LANG_FALLBACK_WAIT_MS)) : usual;
     if (now >= deadline) break;
     opts.onWait?.(cur, rec);
     await new Promise((r) => setTimeout(r, Math.min(POLL_EVERY_MS, deadline - now)));

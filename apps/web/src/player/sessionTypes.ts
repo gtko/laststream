@@ -160,6 +160,10 @@ export interface PlayerSession {
   hlsQuery?: string;
   /** Options de lancement (reprise, départ, salon…) gardées pour une relance. */
   launchOpts?: Record<string, unknown>;
+  /** Source lancée d'office dans une autre langue que celle du profil (repli de langue) : sa clé (`sourceKey`), '' sinon. */
+  langFallback?: string;
+  /** Le passage à une source dans la langue du profil, arrivée après le lancement, a déjà été proposé. */
+  langUpgradeOffered?: boolean;
   resumeMode?: string;
   startAt?: number;
   seekStart?: number | null;

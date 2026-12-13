@@ -6704,5 +6704,7 @@
  "Cette collection n’a pas pu être chargée": "This collection couldn't be loaded",
  "Le catalogue ne répond pas pour le moment.": "The catalog isn't responding right now.",
  "Rien à voir ici pour le moment": "Nothing to see here yet",
- "Aucun titre sorti dans cette collection pour ton pays.": "No released titles in this collection for your country."
+ "Aucun titre sorti dans cette collection pour ton pays.": "No released titles in this collection for your country.",
+ "Passer en {lang}": "Switch to {lang}",
+ "Une source en {lang} vient d’arriver": "A {lang} source just arrived"
 }

@@ -12129,6 +12129,9 @@
   "src/ui/pickSwipe.ts",
   "src/ui/previously.ts"
  ],
+ "Passer en {lang}": [
+  "src/player/sessionNative.ts"
+ ],
  "Passer la scène post-générique": [
   "src/player/skip.ts"
  ],
@@ -18131,6 +18134,9 @@
  ],
  "Une seule piste audio sur cette chaîne.": [
   "src/ui/tvPanels.ts"
+ ],
+ "Une source en {lang} vient d’arriver": [
+  "src/player/sessionNative.ts"
  ],
  "Une synchro est déjà en cours.": [
   "src/ui/syncTrakt.ts"

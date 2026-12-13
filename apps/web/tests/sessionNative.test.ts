@@ -12,7 +12,9 @@ vi.mock('../src/sources/load', async (orig) => ({
 }));
 
 const { S } = await import('../src/player/sessionState');
-const { nativeOptions, onNativeSource, pollMoreSources, syncNative } = await import('../src/player/sessionNative');
+const { nativeOptions, offerLangUpgrade, onNativeSource, pollMoreSources, syncNative } = await import('../src/player/sessionNative');
+const { toSourceViews } = await import('../src/sources/info');
+const { sourceKey } = await import('../src/player/memory');
 const { POLL_EVERY_MS } = await import('../src/sources/load');
 import type { PlayerSession } from '../src/player/sessionTypes';
 
@@ -100,5 +102,49 @@ describe('lecteur natif', () => {
     await vi.advanceTimersByTimeAsync(POLL_EVERY_MS);
     await Promise.all([first, second]);
     expect(p.views.length).toBe(2);
+  });
+});
+
+describe('repli de langue : passage proposé quand la VF arrive', () => {
+  const stream = (n: number, languages: string[]) => ({
+    url: 'https://x/play/c/' + n,
+    laststream: { resolution: '1080p', height: 1080, source: 'WEB-DL', codec: 'AVC', hdr: [], languages, cached: true, score: 50 + n, estBitrateKbps: 5000 },
+  });
+  function fallbackSession() {
+    const [en, fr] = toSourceViews([stream(1, ['en']), stream(2, ['fr'])]);
+    const toast = vi.fn();
+    S.ui = { toast } as unknown as typeof S.ui;
+    const p = session({
+      req: { type: 'movie', key: 'movie:1', name: 'Film' }, views: [en], view: en, langFallback: sourceKey(en!),
+      engine: { kind: 'html', update: vi.fn(), state: () => ({ time: 300 }) },
+    });
+    S.P = p;
+    return { p, en: en!, fr: fr!, toast };
+  }
+
+  it('VF arrivée pendant la lecture en VO : une seule proposition, qui bascule à la même position', () => {
+    const { p, en, fr, toast } = fallbackSession();
+    offerLangUpgrade(p);
+    expect(toast).not.toHaveBeenCalled();
+    p.views = [en, fr];
+    offerLangUpgrade(p);
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(toast.mock.calls[0]![0]).toBe('Une source en VF vient d’arriver');
+    const action = toast.mock.calls[0]![2] as { label: string; run: () => void };
+    expect(action.label).toBe('Passer en VF');
+    offerLangUpgrade(p);
+    expect(toast).toHaveBeenCalledTimes(1);
+    action.run();
+    expect(playView).toHaveBeenCalledWith(fr, 300);
+    expect(p.attempts).toBe(0);
+  });
+
+  it('session fermée entre-temps : rien ne bascule', () => {
+    const { p, en, fr, toast } = fallbackSession();
+    p.views = [en, fr];
+    offerLangUpgrade(p);
+    S.P = null;
+    (toast.mock.calls[0]![2] as { run: () => void }).run();
+    expect(playView).not.toHaveBeenCalled();
   });
 });

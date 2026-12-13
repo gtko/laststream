@@ -11,6 +11,7 @@ import { SlowLinkWatch, StallWatch } from './failover';
 import { ENGINE_LOAD_MS, raceCandidates, withDeadline } from './race';
 import { isOfflineView } from './offlinePlay';
 import { rememberLaunch } from './launchCache';
+import { isFallbackLaunch } from './langUpgrade';
 import { markBad, sourceKey } from './memory';
 import { NativePlayer, isNativePlayer } from './native';
 import { connectShell, setShellFullscreen, shellHasLibvlc } from './shell';
@@ -409,7 +410,8 @@ async function startPlan(p: PlayerSession, plan: Prepared, startAt: number | nul
   closeCompare();
   void applyPicture(p);
   // Relance (ODY-206) : la source qui vient de démarrer est mémorisée pour la prochaine fois (choix manuel compris), sauf en salon.
-  if (!isOfflineView(p.view) && !p.noLaunchCache && !p.partySwitch && !p.addon) {
+  // Repli de langue lancé d'office : pas mémorisé, la relance cherche de nouveau une source dans la langue du profil.
+  if (!isOfflineView(p.view) && !p.noLaunchCache && !p.partySwitch && !p.addon && !isFallbackLaunch(p.langFallback, p.view, sourceKey)) {
     rememberLaunch(requestKey(p.req), { source: sourceKey(p.view as SourceView), stream: (p.view as SourceView).stream, imdb: p.imdb || p.req.imdb || '', lang: launchLang(p) });
   }
   ui().setPipAvailable((p.engine as PlayerEngine).supportsPip());
