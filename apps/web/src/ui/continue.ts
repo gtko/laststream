@@ -95,7 +95,7 @@ async function episodeAfter(id: string, season: number, episode: number) {
 async function hydrateCard(card: HTMLElement) {
   const key = card.dataset.resume as string;
   const [type, id] = key.split(':');
-  const it = (await import('./state.js')).state.byKey.get(key);
+  const it = (await import('./state')).state.byKey.get(key);
   const media = card.querySelector('.card-media');
   // Logo de la série ou du film (sinon son nom reste affiché).
   if (it) {
@@ -170,7 +170,7 @@ export async function resumeCard(card: HTMLElement): Promise<void> {
   const key = card.dataset.resume as string;
   const [type, id] = key.split(':') as [string, string];
   const entry = userStore.continueWatching().find((p) => p.key === key);
-  const it = (await import('./state.js')).state.byKey.get(key);
+  const it = (await import('./state')).state.byKey.get(key);
   const season = card.dataset.season !== '' ? Number(card.dataset.season) : null;
   const episode = card.dataset.episode !== '' ? Number(card.dataset.episode) : null;
   await playDirect({ type, id, name: (it && it.name) || (entry && entry.title) || '', season: type === 'tv' ? season : null, episode: type === 'tv' ? episode : null, key }, card,

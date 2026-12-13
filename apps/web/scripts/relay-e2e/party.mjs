@@ -9,7 +9,7 @@
 //   (c) plein écran disponible (document.fullscreenEnabled, bouton présent, clic et touche F sans erreur) ;
 //   (d) pause manuelle pendant l'attente : une fois l'attente terminée, la lecture n'est pas relancée ;
 //   (e) réactions en direct (LAST-1621) : une réaction envoyée par une page apparaît chez l'autre en moins de 2 s sous forme
-//       d'élément flottant visible (page invitée, et panneau du lecteur src/ui/partypanel.js branché sur un vrai PartyClient
+//       d'élément flottant visible (page invitée, et panneau du lecteur src/ui/partypanel.ts branché sur un vrai PartyClient
 //       via party/live.html) ; l'émetteur voit aussi sa propre réaction. Le lecteur vidéo complet n'est pas lancé : seuls le
 //       panneau, le bridge et le client du salon le sont.
 // Captures (--shots <dossier>) : commandes, infos « i », sous-titres, chat, bandeau d'attente, plein écran (invité) et panneau hôte
@@ -343,7 +343,7 @@ const watch = setInterval(async () => {
   }
 }, 250);
 
-/** Panneau hôte rendu par le vrai module (src/ui/partypanel.js) avec un salon factice : participants, attente, lien, chat. */
+/** Panneau hôte rendu par le vrai module (src/ui/partypanel.ts) avec un salon factice : participants, attente, lien, chat. */
 async function hostPanelShot() {
   const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
@@ -551,7 +551,7 @@ try {
   const dGuestFloat = await within(ana.page, VISIBLE_FLOAT, '.gc-fl');
   check('e3', 'réaction de l’hôte : emoji flottant visible chez l’invité en moins de 2 s', dGuestFloat >= 0, dGuestFloat >= 0 ? `${dGuestFloat} ms` : 'aucun emoji visible');
 
-  // Panneau du lecteur (src/ui/partypanel.js) sur un vrai client du salon : Zoe, invitée par lien.
+  // Panneau du lecteur (src/ui/partypanel.ts) sur un vrai client du salon : Zoe, invitée par lien.
   const zInv = await api('POST', `/party/${room.id}/invite-link`, { token: room.token, body: { profileId: room.profile } });
   const zEntry = await api('POST', `/party/${room.id}/guest`, { body: { token: zInv.body.token, name: 'Zoe' } });
   if (zEntry.status !== 200 && zEntry.status !== 201) throw new Error(`entrée invitée refusée (${zEntry.status})`);

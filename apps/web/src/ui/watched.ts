@@ -10,7 +10,7 @@ import { markNext, updatePlayLabel } from './fiche';
 import { detailEl, toast } from './dom';
 import { ICON } from './icons';
 import { progressResume } from './resume';
-import { state } from './state.js';
+import { state } from './state';
 import { refreshFicheEnds } from './ficheEnds';
 import { t as tr } from '../i18n';
 import type { WatchedRef } from '../data/userStore';

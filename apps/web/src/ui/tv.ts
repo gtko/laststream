@@ -18,7 +18,7 @@ import { searchSelectHTML } from './searchSelect';
 import { ICON } from './icons';
 import { initialStatus } from './tvStatus';
 import { cellFlags, guideHint, watchGuideFocus } from './tvGuideRemote';
-import { state } from './state.js';
+import { state } from './state';
 import { esc, names, store } from './util';
 import { N_, t as tr, intlLocale } from '../i18n';
 import type { Json } from '../data/lt';

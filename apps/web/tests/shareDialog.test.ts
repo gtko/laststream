@@ -25,7 +25,7 @@ import * as store from '../src/data/socialStore';
 import * as api from '../src/data/socialV3Api';
 import { qrMatrix, rsRemainder, formatBits } from '../src/ui/qrcode';
 import * as M from '../src/ui/shareModel';
-import { openShareDialog, closeShareDialog, configureShareDialog } from '../src/ui/shareDialog.js';
+import { openShareDialog, closeShareDialog, configureShareDialog } from '../src/ui/shareDialog';
 import { messageText } from '../src/ui/socialConvModel';
 import { registerSocialHook } from '../src/ui/socialHooks';
 
@@ -252,6 +252,36 @@ describe('fenêtre Partager', () => {
     expect(api.createShareLink).toHaveBeenCalledTimes(1); // même choix : même lien
     expect(q('.shd-qr svg')).not.toBeNull();
     expect(q('.shd-qr svg').getAttribute('role')).toBe('img');
+  });
+
+  it('« Autres » passe par le partage du système avec le lien créé', async () => {
+    const share = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    openShareDialog({ media, pos: 4354 });
+    await flush();
+    (Array.from(document.querySelectorAll('.shd-sh')).find((b) => b.textContent === 'Autres') as HTMLElement).click();
+    await flush();
+    expect(share).toHaveBeenCalledWith(expect.objectContaining({ url: 'https://x.test/t/ABCDEFGHIJKLMN' }));
+    Reflect.deleteProperty(navigator, 'share');
+  });
+
+  it('Tab et Maj+Tab restent dans la fenêtre (le focus boucle)', async () => {
+    const desc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetParent')!;
+    Object.defineProperty(HTMLElement.prototype, 'offsetParent', { configurable: true, get() { return document.body; } });
+    try {
+      openShareDialog({ media, pos: 4354 });
+      await flush();
+      const box = q('.shd');
+      const f = Array.from(box.querySelectorAll<HTMLButtonElement>('button, input, textarea, select, [tabindex]')).filter((x) => !x.disabled && x.tabIndex >= 0);
+      const tab = (shiftKey: boolean) => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true }));
+      f[f.length - 1]!.focus();
+      tab(false);
+      expect(document.activeElement).toBe(f[0]);
+      tab(true);
+      expect(document.activeElement).toBe(f[f.length - 1]);
+    } finally {
+      Object.defineProperty(HTMLElement.prototype, 'offsetParent', desc);
+    }
   });
 
   it('l’interrupteur d’invitation est un switch clavier et retire withInvite', async () => {

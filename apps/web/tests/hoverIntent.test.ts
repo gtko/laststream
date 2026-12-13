@@ -51,7 +51,7 @@ let catalog: typeof import('../src/ui/catalog');
 let hero: typeof import('../src/ui/hero');
 let hover: typeof import('../src/ui/hover');
 let loader: typeof import('../src/player/sessionLoader');
-let state: typeof import('../src/ui/state.js');
+let state: typeof import('../src/ui/state');
 
 const flushOnce = () => new Promise((r) => setImmediate(r));
 /** Laisse tourner les promesses (fetch simulé) jusqu'à la condition, sans avancer les minuteries fictives. */
@@ -105,7 +105,7 @@ beforeAll(async () => {
   hover = await import('../src/ui/hover');
   await import('../src/ui/sources-ui');
   loader = await import('../src/player/sessionLoader');
-  state = await import('../src/ui/state.js');
+  state = await import('../src/ui/state');
 });
 
 beforeEach(() => {

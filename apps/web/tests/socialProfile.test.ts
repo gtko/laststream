@@ -34,7 +34,7 @@ vi.mock('../src/ui/dom', () => ({ detailEl: document.createElement('div'), toast
 vi.mock('../src/ui/friendNotes', () => ({
   createFriendNotes: (o: { onDeleted?: () => void }) => { h.notes.opts = o; return { bind: vi.fn(), load: vi.fn(), reset: vi.fn(), loaded: false }; },
 }));
-vi.mock('../src/ui/state.js', () => ({ state: { depth: 0 } }));
+vi.mock('../src/ui/state', () => ({ state: { depth: 0 } }));
 
 import { UserApiError } from '../src/data/userApi';
 import { mountProfileEditor } from '../src/ui/socialProfile';

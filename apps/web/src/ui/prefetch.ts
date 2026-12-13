@@ -11,7 +11,7 @@
 
 import { detailEl } from './dom';
 import { fetchFull } from './ficheModel';
-import { state } from './state.js';
+import { state } from './state';
 import { warmTint } from './tint';
 
 const HOVER_MS = 180;
@@ -63,11 +63,11 @@ function warmTitle(key: string) {
 /* Pages chargées à la demande : mêmes modules que router.js (Vite partage le morceau, rien n'est téléchargé deux fois). */
 const ROUTES: [RegExp, () => Promise<unknown>][] = [
   [/^#\/settings$/, () => import('./settings')],
-  [/^#\/search$/, () => import('./search.js')],
+  [/^#\/search$/, () => import('./search')],
   [/^#\/discover$/, () => import('./discover')],
   [/^#\/stats$/, () => import('./stats')],
   [/^#\/ensemble/, () => import('./ensemble')],
-  [/^#\/forum/, () => import('./forum.js')],
+  [/^#\/forum/, () => import('./forum')],
   [/^#\/downloads$/, () => import('./downloads')],
   [/^#\/(films|series|documentaires)$/, () => import('./hubs')],
   [/^#\/person\//, () => import('./person')],

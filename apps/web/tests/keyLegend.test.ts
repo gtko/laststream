@@ -4,14 +4,14 @@ import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let lg: typeof import('../src/ui/keyLegend');
-let stateMod: typeof import('../src/ui/state.js');
+let stateMod: typeof import('../src/ui/state');
 
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
   lg = await import('../src/ui/keyLegend');
-  stateMod = await import('../src/ui/state.js');
+  stateMod = await import('../src/ui/state');
 });
 
 const zone = (): HTMLElement => document.getElementById('lg-zone') as HTMLElement;

@@ -6,7 +6,7 @@ vi.mock('../src/data/lt', () => ({ tmdb }));
 import { keepRowState } from '../src/ui/rows';
 import { openSheet } from '../src/ui/sheet';
 import { cachedArt, resetArt, resolveArt } from '../src/ui/socialArt';
-import { state } from '../src/ui/state.js';
+import { state } from '../src/ui/state';
 
 afterEach(() => { document.body.innerHTML = ''; });
 

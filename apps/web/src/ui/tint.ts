@@ -14,7 +14,7 @@
 
 import '../styles/tint.css';
 import { app, detailEl } from './dom';
-import { state } from './state.js';
+import { state } from './state';
 
 const root = document.documentElement;
 /** clé du titre → teinte calculée (null : pas de teinte possible), ou promesse en cours. */

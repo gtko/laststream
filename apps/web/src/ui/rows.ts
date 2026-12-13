@@ -1,7 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { REDUCE } from './constants';
 import { ICON } from './icons';
-import { state } from './state.js';
+import { state } from './state';
 import { t } from '../i18n';
 
 // ---------- Rangées horizontales : glisser, molette, flèches ----------

@@ -86,7 +86,7 @@ const CHILD = /<\/?[a-z]/i; // garde-fou : le HTML rendu n’est pas vide
 let detailSeason: (m: unknown, n: number, token: number) => Promise<void>;
 let refreshWatched: () => void;
 let userStore: typeof import('../src/data/userStore').userStore;
-let stateMod: typeof import('../src/ui/state.js').state;
+let stateMod: typeof import('../src/ui/state').state;
 let continueCardHTML: typeof import('../src/ui/continue').continueCardHTML;
 let posterCard: (it: unknown, o?: unknown) => string;
 let toItem: (raw: unknown, type: string) => unknown;
@@ -95,7 +95,7 @@ const M = { key: 'tv:1399', id: 1399, type: 'tv', name: 'Série test', backdropP
 const showEp = (n: number, e: number, position: number, duration = 3023) =>
   userStore.setProgress({ key: 'tv:1399', type: 'tv', id: 1399, title: 'Série test', poster: '', season: n, episode: e, position, duration });
 const li = (e: number) => document.querySelector<HTMLElement>('#f-eplist .ep[data-ep="1:' + e + '"]')!;
-// `state.model` (fiche ouverte) n’est pas déclaré dans state.js : accès typé ici seulement.
+// `state.model` (fiche ouverte) : accès typé ici.
 const setModel = (m: unknown) => { (stateMod as unknown as Record<string, unknown>).model = m; };
 
 beforeAll(async () => {
@@ -109,7 +109,7 @@ beforeAll(async () => {
   ({ continueCardHTML } = await import('../src/ui/continue'));
   ({ posterCard } = await import('../src/ui/tiles'));
   ({ toItem } = await import('../src/ui/catalog'));
-  ({ state: stateMod } = await import('../src/ui/state.js'));
+  ({ state: stateMod } = await import('../src/ui/state'));
 });
 
 beforeEach(() => {

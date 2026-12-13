@@ -13,7 +13,7 @@ let state: {
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  ({ state } = await import('../src/ui/state.js') as unknown as { state: typeof state });
+  ({ state } = await import('../src/ui/state') as unknown as { state: typeof state });
 });
 
 const settle = () => new Promise((r) => setTimeout(r, 0));

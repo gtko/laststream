@@ -17,7 +17,7 @@ import { countdown, dayDiff, fmtShort, todayStr } from './dates';
 import { getRemind } from './fiche';
 import { ICON } from './icons';
 import { progressResume, resumePillHTML } from './resume';
-import { state } from './state.js';
+import { state } from './state';
 import { esc, fmtDate, fmtMin, typeLabel } from './util';
 import type { Json } from '../data/lt';
 

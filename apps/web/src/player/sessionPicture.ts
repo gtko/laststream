@@ -2,7 +2,7 @@
  * Le rendu lui-même est dans les moteurs (engines.ts) : WebGL2 chargé à la demande dans le navigateur, shaders de la coque
  * avec mpv. */
 import '../styles/player-picture.css';
-import { state as appState } from '../ui/state.js';
+import { state as appState } from '../ui/state';
 import { isTvDevice } from '../ui/device';
 import { autoPicture, effectivePicture, mpvPicture, pictureChoice, pictureLabel, storePictureChoice } from './picture';
 import { shellHasPictures } from './shell';

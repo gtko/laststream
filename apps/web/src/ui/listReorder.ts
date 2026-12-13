@@ -8,7 +8,7 @@
  * une affiche `[data-tile]`.
  */
 import { cancelLongPress, ctxTarget, openCtx } from './ctxmenu';
-import { state } from './state.js';
+import { state } from './state';
 import { t as tr } from '../i18n';
 
 export const HOLD_TOUCH_MS = 350;

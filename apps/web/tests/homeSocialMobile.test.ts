@@ -11,7 +11,7 @@ vi.mock('../src/data/socialStore', async (importOriginal) => ({
   subscribe: () => () => undefined,
 }));
 const sidebar = vi.hoisted(() => ({ openSidebar: vi.fn(), openFriendCard: vi.fn() }));
-vi.mock('../src/ui/socialSidebar.js', () => sidebar);
+vi.mock('../src/ui/socialSidebar', () => sidebar);
 const api = vi.hoisted(() => ({ listParties: vi.fn(), homeWatching: vi.fn(), homeRecommendations: vi.fn() }));
 vi.mock('../src/data/socialApi', async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), listParties: api.listParties }));
 vi.mock('../src/data/socialV3Api', async (importOriginal) => ({

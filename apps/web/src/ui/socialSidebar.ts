@@ -21,6 +21,7 @@ import { SI } from './socialIcons';
 import { openStatusEditor } from './socialStatusEditor';
 import { paintSocialBadges, socialAvailable } from './socialButton';
 import { esc } from './util';
+import type { Json } from '../data/lt';
 import { t as tr } from '../i18n';
 
 export { clock, episodeCode, livePos, socialErrorMessage, watchLine };
@@ -33,7 +34,7 @@ const PARTY_ID = /^[A-Za-z0-9_-]{1,64}$/;
 // ---------- Rendu des lignes ----------
 
 /** Sous-titre d'un ami qui ne regarde rien : statut personnalisé, sinon présence (avec l'ancienneté). */
-function presenceText(f) {
+function presenceText(f: Json) {
   const cs = customStatusText(f.customStatus);
   if (cs && f.status !== 'offline') return cs;
   const base = SEEN_LABEL[f.status] || '';
@@ -43,14 +44,14 @@ function presenceText(f) {
 }
 
 /** Ligne glissante (mobile) : actions « Écrire » et « Inviter » révélées par un glissement vers la gauche. */
-function swipeActs(pid) {
+function swipeActs(pid: string) {
   return '<div class="ss-sw-acts">' +
     '<button type="button" class="ss-sw-b" tabindex="-1" data-ss-act="message" data-pid="' + pid + '">' + SI.chat + tr('Écrire') + '</button>' +
     '<button type="button" class="ss-sw-b is-pri" tabindex="-1" data-ss-act="party" data-pid="' + pid + '">' + SI.room + tr('Inviter') + '</button></div>';
 }
 
 /** Ligne d'un ami : bouton qui ouvre sa fiche. */
-function friendRowHTML(f) {
+function friendRowHTML(f: Json) {
   const pid = esc(f.pid);
   const w = f.watching;
   const sub = w
@@ -63,7 +64,7 @@ function friendRowHTML(f) {
 }
 
 /** Carte riche d'un ami en ligne qui regarde un titre : état (lecture / pause), affiche, progression, « Regarder avec … », écrire, plus d'actions. */
-function watchCardHTML(f) {
+function watchCardHTML(f: Json) {
   const pid = esc(f.pid);
   const w = f.watching;
   const pct = progressPct(w);
@@ -88,7 +89,7 @@ function watchCardHTML(f) {
 }
 
 /** Demande reçue (accepter, refuser) ou envoyée (annuler). */
-function requestRowHTML(r, incoming) {
+function requestRowHTML(r: Json, incoming: boolean) {
   const pid = esc(r.pid);
   const acts = incoming
     ? '<button type="button" class="ss-ico ss-ico-pri" data-ss-act="accept" data-pid="' + pid + '" data-fk="accept:' + pid + '" aria-label="' + tr('Accepter {r}', { r: esc(shortName(r)) }) + '">' + SI.check + '</button>' +
@@ -100,7 +101,7 @@ function requestRowHTML(r, incoming) {
 }
 
 /** Demande de rejoindre ma watch party. */
-function joinRowHTML(f) {
+function joinRowHTML(f: Json) {
   const pid = esc(f.pid);
   return '<li class="ss-item"><div class="ss-row ss-req">' + avatarHTML(f, 'ss-av-m') +
     '<span class="ss-row-t"><span class="ss-name">' + nameHTML(f) + '</span><span class="ss-sub">' + tr('demande à rejoindre ta watch party') + '</span></span>' +
@@ -108,7 +109,7 @@ function joinRowHTML(f) {
     '<button type="button" class="ss-ico" data-ss-act="join-decline" data-pid="' + pid + '" data-fk="join-no:' + pid + '" aria-label="' + tr('Refuser la demande de {f}', { f: esc(shortName(f)) }) + '">' + SI.x + '</button></div></li>';
 }
 
-function groupHTML(id, title, items, collapsed) {
+function groupHTML(id: string, title: string, items: string[], collapsed: Set<string>) {
   const folded = collapsed.has(id);
   return '<section class="ss-group" data-group="' + id + '">' +
     '<h3 class="ss-hd"><button type="button" class="ss-fold" data-ss-act="fold" data-gid="' + id + '" data-fk="fold:' + id + '"' +
@@ -119,16 +120,16 @@ function groupHTML(id, title, items, collapsed) {
 }
 
 /** Rang d'un ami dans son groupe : les favoris d'abord, puis par nom. */
-const byRank = (a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || byName(a, b);
-const matches = (p, q) => !q || (shortName(p) + ' ' + nameOf(p)).toLowerCase().includes(q);
+const byRank = (a: Json, b: Json) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || byName(a, b);
+const matches = (p: Json, q: string) => !q || (shortName(p) + ' ' + nameOf(p)).toLowerCase().includes(q);
 
 /** Groupes de la liste : demandes, en train de regarder, en ligne, profils du compte, hors ligne. `q` : filtre par nom. */
-export function groupsHTML(s, q = '', collapsed = new Set(['offline'])) {
-  const rows = { requests: [], watching: [], online: [], account: [], offline: [] };
+export function groupsHTML(s: Json, q = '', collapsed = new Set(['offline'])) {
+  const rows: Record<string, string[]> = { requests: [], watching: [], online: [], account: [], offline: [] };
   const query = q.trim().toLowerCase();
-  (s.joinRequests || []).filter((r) => matches(r, query)).forEach((r) => rows.requests.push(joinRowHTML(r)));
-  s.incoming.filter((r) => matches(r, query)).forEach((r) => rows.requests.push(requestRowHTML(r, true)));
-  s.outgoing.filter((r) => matches(r, query)).forEach((r) => rows.requests.push(requestRowHTML(r, false)));
+  (s.joinRequests || []).filter((r: Json) => matches(r, query)).forEach((r: Json) => rows.requests.push(joinRowHTML(r)));
+  s.incoming.filter((r: Json) => matches(r, query)).forEach((r: Json) => rows.requests.push(requestRowHTML(r, true)));
+  s.outgoing.filter((r: Json) => matches(r, query)).forEach((r: Json) => rows.requests.push(requestRowHTML(r, false)));
   [...s.friends, ...s.household].filter((f) => matches(f, query)).sort(byRank).forEach((f) => {
     const g = f.watching ? 'watching' : f.household ? 'account' : f.status === 'offline' ? 'offline' : 'online';
     rows[g].push(g === 'watching' && (f.status === 'online' || f.status === 'away') ? watchCardHTML(f) : friendRowHTML(f));
@@ -182,43 +183,43 @@ function shellHTML() {
 
 // ---------- État du module ----------
 
-let root = null;
+let root: HTMLElement | null = null;
 let mounted = false;
 /** Vue courante : { name: 'list' } | { name: 'friend', pid } | { name: 'conversation', pid }. */
-let view = { name: 'list' };
+let view: Json = { name: 'list' };
 let tab = 'friends';
-let lastOpener = null;
-let watchHandler = null;
-let conversationRenderer = null;
+let lastOpener: HTMLElement | null = null;
+let watchHandler: ((...args: Json[]) => Json) | null = null;
+let conversationRenderer: ((...args: Json[]) => Json) | null = null;
 /** Groupes repliés ; « Hors ligne » l'est par défaut. */
 const collapsed = new Set(['offline']);
 let loadError = false;
 let started = false;
-let startedPid = null;
+let startedPid: string | null = null;
 let filterQ = '';
-let cleanupMessages = null;
+let cleanupMessages: (() => void) | null = null;
 let activityStatus = 'ok';
-let card = null;
-let seenJoin = new Set();
-let offJoinAnswer = null;
+let card: Json = null;
+let seenJoin = new Set<string>();
+let offJoinAnswer: (() => void) | null = null;
 
 /** Hook du lot « Regarder avec lui » : appelé avec la fiche de l'ami (FriendView) quand il regarde un titre. */
-export function setWatchWithHandler(fn) {
+export function setWatchWithHandler(fn: ((...args: Json[]) => Json) | null) {
   watchHandler = typeof fn === 'function' ? fn : null;
 }
 
 /** Hook du lot « Discussion » : `fn({ el, pid, friend })` remplit `el` ; `null` remet le texte provisoire. */
-export function setConversationRenderer(fn) {
+export function setConversationRenderer(fn: ((...args: Json[]) => Json) | null) {
   conversationRenderer = typeof fn === 'function' ? fn : null;
 }
 
-const $ = (sel) => (root ? root.querySelector(sel) : null);
+const $ = <T extends HTMLElement = HTMLElement>(sel: string) => (root ? root.querySelector<T>(sel) : null) as T;
 export const isSidebarOpen = () => !!root && !root.hidden;
-const findFriend = (pid, s = store.getState()) =>
+const findFriend = (pid: string, s = store.getState()) =>
   s.friends.find((f) => f.pid === pid) || s.household.find((f) => f.pid === pid) || null;
 
 /** Exécute une action du store : toast du résultat, ou du message d'erreur. */
-async function run(fn, ok) {
+async function run(fn: () => Json, ok: Json) {
   try {
     const r = await Promise.resolve().then(fn);
     if (ok) toast(typeof ok === 'function' ? ok(r) : ok);
@@ -229,7 +230,7 @@ async function run(fn, ok) {
   }
 }
 
-async function copyText(text, ok) {
+async function copyText(text: string, ok: Json) {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);
@@ -242,35 +243,35 @@ async function copyText(text, ok) {
 }
 
 /** Clé de focus (data-fk) de l'élément actif dans `box`, pour le retrouver après un nouvel affichage. */
-function focusKeyIn(box) {
+function focusKeyIn(box: HTMLElement) {
   const a = document.activeElement;
   return a && box.contains(a) ? a.getAttribute('data-fk') : null;
 }
 
-function restoreFocusIn(box, key) {
+function restoreFocusIn(box: HTMLElement, key: string | null) {
   if (!key) return;
-  const el = Array.from(box.querySelectorAll('[data-fk]')).find((x) => x.getAttribute('data-fk') === key);
+  const el = Array.from(box.querySelectorAll<HTMLElement>('[data-fk]')).find((x) => x.getAttribute('data-fk') === key);
   if (el) el.focus({ preventScroll: true });
 }
 
-function syncOpeners(open) {
+function syncOpeners(open: boolean) {
   document.querySelectorAll('[data-soc-open]').forEach((b) => b.setAttribute('aria-expanded', String(open)));
   syncTabCurrent(open);
 }
 
 /** Mobile : l'onglet « Amis » de la barre du bas est l'onglet actif tant que la page Amis est ouverte (l'ancien reprend ensuite). */
-function syncTabCurrent(open) {
-  document.querySelectorAll('.tabbar .tab[data-soc-open]').forEach((amis) => {
+function syncTabCurrent(open: boolean) {
+  document.querySelectorAll<HTMLElement>('.tabbar .tab[data-soc-open]').forEach((amis) => {
     const bar = amis.closest('.tabbar');
     if (!bar) return;
     if (open && root && root.classList.contains('ss-tabbed')) {
       if (amis.dataset.ssWas === 'amis') return;
-      bar.querySelectorAll('.tab.is-current').forEach((t) => { t.classList.remove('is-current'); t.dataset.ssWas = '1'; });
+      bar.querySelectorAll<HTMLElement>('.tab.is-current').forEach((t) => { t.classList.remove('is-current'); t.dataset.ssWas = '1'; });
       amis.classList.add('is-current');
       amis.dataset.ssWas = 'amis';
     } else {
       if (amis.dataset.ssWas === 'amis') { amis.classList.remove('is-current'); delete amis.dataset.ssWas; }
-      bar.querySelectorAll('.tab[data-ss-was="1"]').forEach((t) => { t.classList.add('is-current'); delete t.dataset.ssWas; });
+      bar.querySelectorAll<HTMLElement>('.tab[data-ss-was="1"]').forEach((t) => { t.classList.add('is-current'); delete t.dataset.ssWas; });
     }
   });
 }
@@ -283,23 +284,23 @@ function focusTop() {
 
 // ---------- Peinture ----------
 
-function paintMe(s) {
+function paintMe(s: Json) {
   const me = s.me;
   const holder = $('#ss-me-av');
-  if (holder) holder.innerHTML = avatarHTML({ ...s.profile, ...me, handle: me && me.handle }, 'ss-av-l', s.status === 'invisible' ? 'offline' : s.status);
+  if (holder) holder.innerHTML = avatarHTML({ ...s.profile, ...me, handle: me && me.handle }, 'ss-av-l', s.status === 'invisible' ? 'offline' : s.status); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   const h = $('#ss-me-handle');
-  if (h) h.innerHTML = me ? nameHTML({ handle: me.handle }) + '<span class="ss-copy">' + SI.copy + '</span>' : '…';
+  if (h) h.innerHTML = me ? nameHTML({ handle: me.handle }) + '<span class="ss-copy">' + SI.copy + '</span>' : '…'; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   if (h) h.setAttribute('aria-label', me ? tr('Copier mon identifiant {me}', { me: nameOf(me) }) : tr('Mon identifiant'));
   const st = $('#ss-status-btn');
   if (st) {
     const label = STATUS_OPTIONS.find(([v]) => v === s.status);
     const custom = s.profile ? customStatusText(s.profile.customStatus) : '';
     const color = s.status === 'invisible' ? 'offline' : s.status;
-    st.innerHTML = '<i class="ss-pdot-i is-' + esc(color) + '" aria-hidden="true"></i><span class="ss-ell">' + esc(label ? label[1] : tr('En ligne')) +
+    st.innerHTML = '<i class="ss-pdot-i is-' + esc(color) + '" aria-hidden="true"></i><span class="ss-ell">' + esc(label ? label[1] : tr('En ligne')) + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
       (custom ? ' · « ' + esc(custom) + ' »' : '') + '</span>' + SI.chevDown;
     st.setAttribute('aria-label', tr('Mon statut :') + ' ' + (label ? label[1] : tr('En ligne')) + (custom ? ', ' + custom : ''));
   }
-  $('#ss-status-menu')?.querySelectorAll('[data-status]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.status === s.status)));
+  $('#ss-status-menu')?.querySelectorAll<HTMLElement>('[data-status]').forEach((b: HTMLElement) => b.setAttribute('aria-checked', String(b.dataset.status === s.status)));
   const unread = $('#ss-unread');
   if (unread) {
     unread.textContent = s.unread > 99 ? '99+' : String(s.unread);
@@ -307,7 +308,7 @@ function paintMe(s) {
   }
 }
 
-function paintGroups(s) {
+function paintGroups(s: Json) {
   const box = $('#ss-groups');
   if (!box) return;
   const keep = focusKeyIn(box);
@@ -320,15 +321,15 @@ function paintGroups(s) {
     box.innerHTML = '<p class="ss-empty" role="status">' + tr('Chargement…') + '</p>';
     return;
   }
-  box.innerHTML = groupsHTML(s, filterQ, collapsed);
+  box.innerHTML = groupsHTML(s, filterQ, collapsed); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   restoreFocusIn(box, keep);
 }
 
-function paintActivity(s) {
+function paintActivity(s: Json) {
   const box = $('#ss-p-activity');
   if (!box) return;
   const keep = focusKeyIn(box);
-  box.innerHTML = activityHTML(s.activity || [], activityStatus);
+  box.innerHTML = activityHTML(s.activity || [], activityStatus); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   restoreFocusIn(box, keep);
 }
 
@@ -363,10 +364,10 @@ function enterMessages() {
 }
 
 /** Affiche l'onglet `id` (Amis, Messages, Activité). */
-function setTab(id, focus = false) {
+function setTab(id: string, focus = false) {
   if (tab === 'messages' && id !== 'messages') leaveMessages();
   tab = id;
-  root.querySelectorAll('.ss-tab').forEach((b) => {
+  root!.querySelectorAll<HTMLElement>('.ss-tab').forEach((b: HTMLElement) => {
     const on = b.dataset.tab === id;
     b.setAttribute('aria-selected', String(on));
     b.tabIndex = on ? 0 : -1;
@@ -385,32 +386,32 @@ function setTab(id, focus = false) {
 // ---------- Invitation ----------
 
 // Un lien révoqué par l'administrateur ne compte pas (même règle que usableInvite dans invites.js).
-const usableCount = (d) => (d && d !== 'error' ? d.invites.filter((i) => i.state !== 'used' && i.state !== 'revoked' && !i.revokedAt).length : 0);
+const usableCount = (d: Json) => (d && d !== 'error' ? d.invites.filter((i: Json) => i.state !== 'used' && i.state !== 'revoked' && !i.revokedAt).length : 0);
 
-function paintInvite(d) {
+function paintInvite(d: Json) {
   const box = $('#ss-inv-slot');
   const fab = $('#ss-fab');
   if (!box) return;
   const head = '<div class="ss-inv-t">' + tr('<b>Inviter quelqu’un</b>');
   if (d === 'error') {
-    box.innerHTML = head + '<span role="alert">' + tr('Invitations indisponibles.') + ' <button type="button" class="ss-link" data-ss-act="inv-reload">' + tr('Réessayer') + '</button></span></div>';
+    box.innerHTML = head + '<span role="alert">' + tr('Invitations indisponibles.') + ' <button type="button" class="ss-link" data-ss-act="inv-reload">' + tr('Réessayer') + '</button></span></div>'; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     if (fab) fab.hidden = true;
     return;
   }
   if (d === 'loading') {
-    box.innerHTML = head + '<span role="status">' + tr('Chargement…') + '</span></div>';
+    box.innerHTML = head + '<span role="status">' + tr('Chargement…') + '</span></div>'; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     if (fab) fab.hidden = true;
     return;
   }
   const inv = usableInvite();
   if (!inv) {
-    box.innerHTML = head + '<span role="status">' + tr('Aucun lien disponible pour le moment.') + '</span></div>';
+    box.innerHTML = head + '<span role="status">' + tr('Aucun lien disponible pour le moment.') + '</span></div>'; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     if (fab) fab.hidden = true;
     return;
   }
   const n = usableCount(d);
   const id = esc(inv.id);
-  box.innerHTML = head + '<span>' + tr('{n} invitation{v} restante', { n, v: (n > 1 ? 's' : '') }) + (n > 1 ? 's' : '') + '</span></div>' +
+  box.innerHTML = head + '<span>' + tr('{n} invitation{v} restante', { n, v: (n > 1 ? 's' : '') }) + (n > 1 ? 's' : '') + '</span></div>' + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     '<button type="button" class="ss-btn2 ss-sec" data-ss-act="copy-invite" data-id="' + id + '" data-fk="copy-invite:' + id + '">' + SI.link + tr('Copier un lien') + '</button>';
   if (fab) {
     fab.hidden = false;
@@ -474,7 +475,7 @@ function paintConversation() {
     }
     return;
   }
-  box.innerHTML = '<div class="ss-placeholder"><p class="ss-sub">' + tr('Discussion') + '</p>' +
+  box.innerHTML = '<div class="ss-placeholder"><p class="ss-sub">' + tr('Discussion') + '</p>' + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     '<p class="ss-hint">' + tr('La messagerie avec {v} arrive bientôt.', { v: esc(f ? nameOf(f) : tr('ce profil')) }) + '</p></div>';
 }
 
@@ -483,7 +484,7 @@ function paintConversation() {
 /** La barre de navigation du bas est-elle affichée ? Alors la page « Amis » s'arrête au-dessus d'elle (mobile). */
 function syncTabbed() {
   const bar = document.querySelector('#app:not([hidden]) .tabbar, #detail:not([hidden]) .tabbar');
-  root.classList.toggle('ss-tabbed', !!bar);
+  root!.classList.toggle('ss-tabbed', !!bar);
 }
 
 /** Ouvre la barre latérale (sans effet si le social n'est pas disponible). */
@@ -513,7 +514,7 @@ export function closeSidebar() {
   document.body.classList.remove('ss-open');
   view = { name: 'list' };
   filterQ = '';
-  const q = $('#ss-add-in');
+  const q = $<HTMLInputElement>('#ss-add-in');
   if (q) q.value = '';
   closeStatusMenu();
   syncOpeners(false);
@@ -528,7 +529,7 @@ export function toggleSidebar() {
 }
 
 /** Ouvre la fiche d'un ami (la barre s'ouvre si besoin). */
-export function openFriendCard(pid) {
+export function openFriendCard(pid: string) {
   if (!root || !socialAvailable()) return;
   openSidebar();
   if (!findFriend(pid)) {
@@ -542,13 +543,13 @@ export function openFriendCard(pid) {
 }
 
 /** Ouvre la discussion avec un ami : fenêtres de discussion Social v3 (hook F3). */
-export function openConversation(pid) {
+export function openConversation(pid: string) {
   if (!socialAvailable()) return;
   openConvHook(pid.startsWith('dm:') || pid.startsWith('g:') ? pid : `dm:${pid}`);
 }
 
 /** Ancienne discussion v2 dans la barre (gardée pour repli, plus appelée). */
-export function openLegacyConversation(pid) {
+export function openLegacyConversation(pid: string) {
   if (!root || !socialAvailable()) return;
   openSidebar();
   if (card) card.close();
@@ -569,7 +570,7 @@ function ensureLoaded() {
 
 // ---------- Demandes de rejoindre (toasts) ----------
 
-function acceptJoin(pid) {
+function acceptJoin(pid: string) {
   const room = partyBridge.isActive() && partyBridge.room ? partyBridge.room.id : undefined;
   return run(async () => {
     await store.answerJoin(pid, room ? { accept: true, partyId: room } : { accept: true });
@@ -577,18 +578,18 @@ function acceptJoin(pid) {
   }, tr('Demande acceptée'));
 }
 
-const declineJoin = (pid) => run(() => store.answerJoin(pid, { accept: false }), tr('Demande refusée'));
+const declineJoin = (pid: string) => run(() => store.answerJoin(pid, { accept: false }), tr('Demande refusée'));
 
-function announceJoinRequests(s) {
-  const now = new Set((s.joinRequests || []).map((r) => r.pid));
-  (s.joinRequests || []).forEach((r) => {
+function announceJoinRequests(s: Json) {
+  const now = new Set<string>((s.joinRequests || []).map((r: Json) => r.pid));
+  (s.joinRequests || []).forEach((r: Json) => {
     if (seenJoin.has(r.pid)) return;
     toast(tr('{r} demande à rejoindre ta watch party', { r: shortName(r) }), { action: { label: tr('Accepter'), run: () => acceptJoin(r.pid) }, ms: 9000 });
   });
   seenJoin = now;
 }
 
-function onJoinAnswer(ev) {
+function onJoinAnswer(ev: Json) {
   const f = findFriend(ev.pid);
   const name = f ? shortName(f) : tr('Ton ami');
   if (!ev.accept) {
@@ -602,7 +603,7 @@ function onJoinAnswer(ev) {
   toast(tr('{name} a accepté ta demande.', { name }));
 }
 
-function onStore(s) {
+function onStore(s: Json) {
   paintSocialBadges(s);
   announceJoinRequests(s);
   if (!isSidebarOpen()) return;
@@ -644,7 +645,7 @@ export function mountSocialSidebar() {
   if (!el || mounted) return;
   mounted = true;
   root = el;
-  root.innerHTML = shellHTML();
+  root.innerHTML = shellHTML(); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   card = createFriendCard({
     root,
     box: $('#ss-friend'),
@@ -690,8 +691,8 @@ function onHashChange() {
   if (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches) closeSidebar();
 }
 
-function onOpenerClick(e) {
-  const t = e.target instanceof Element ? e.target.closest('[data-soc-open]') : null;
+function onOpenerClick(e: MouseEvent) {
+  const t = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-soc-open]') : null;
   if (t) {
     e.preventDefault();
     if (isSidebarOpen()) {
@@ -703,13 +704,13 @@ function onOpenerClick(e) {
     return;
   }
   // Un autre onglet de la barre du bas (Accueil, Rechercher, Ma liste) quitte la page « Amis ».
-  if (isSidebarOpen() && root.classList.contains('ss-tabbed') && e.target instanceof Element && e.target.closest('.tabbar')) closeSidebar();
+  if (isSidebarOpen() && root!.classList.contains('ss-tabbed') && e.target instanceof Element && e.target.closest('.tabbar')) closeSidebar();
   // Clic à l'extérieur du menu de statut.
   if (e.target instanceof Element && !e.target.closest('.ss-me-id')) closeStatusMenu();
 }
 
-async function addFriend(form) {
-  const input = form.elements.namedItem('handle');
+async function addFriend(form: HTMLFormElement) {
+  const input = form.elements.namedItem('handle') as HTMLInputElement;
   const msg = $('#ss-add-msg');
   const raw = input.value.trim();
   if (!raw) return;
@@ -734,11 +735,11 @@ async function addFriend(form) {
 }
 
 /** « Inviter » : ajoute l'ami à ma watch party active, ou en crée une sur le titre en cours (lot F6). */
-function inviteFriend(f) {
+function inviteFriend(f: Json) {
   if (f) inviteToParty(f.pid);
 }
 
-function watchWith(f) {
+function watchWith(f: Json) {
   if (typeof watchHandler !== 'function') {
     toast(tr('« Regarder avec {v} » arrive bientôt.', { v: (f ? shortName(f) : 'lui') }));
     return;
@@ -751,16 +752,16 @@ function watchWith(f) {
 }
 
 /** Menu ⋯ d'une carte de la liste : ouvre la fiche avec son menu déployé. */
-function openCardMenu(pid) {
+function openCardMenu(pid: string) {
   openFriendCard(pid);
   card.handle('c-menu', null);
 }
 
-function onClick(e) {
-  const t = e.target instanceof Element ? e.target.closest('[data-ss-act]') : null;
-  if (!t || !root.contains(t)) return;
+function onClick(e: MouseEvent) {
+  const t = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-ss-act]') : null;
+  if (!t || !root!.contains(t)) return;
   const act = t.dataset.ssAct;
-  const pid = t.dataset.pid;
+  const pid = t.dataset.pid as string;
   if (view.name === 'friend' && card.handle(act, t)) return;
   if (act !== 'status-menu' && act !== 'set-status' && act !== 'profile') closeStatusMenu();
   switch (act) {
@@ -771,7 +772,7 @@ function onClick(e) {
       ensureLoaded();
       paintGroups(store.getState());
       break;
-    case 'tab': setTab(t.dataset.tab); break;
+    case 'tab': setTab(t.dataset.tab as string); break;
     case 'toggle-add': {
       const f = $('#ss-add');
       f.classList.toggle('is-open');
@@ -779,7 +780,7 @@ function onClick(e) {
       break;
     }
     case 'fold': {
-      const gid = t.dataset.gid;
+      const gid = t.dataset.gid as string;
       if (collapsed.has(gid)) collapsed.delete(gid);
       else collapsed.add(gid);
       paintGroups(store.getState());
@@ -788,7 +789,7 @@ function onClick(e) {
     case 'open': openFriendCard(pid); break;
     case 'open-menu': openCardMenu(pid); break;
     case 'accept':
-      run(() => store.accept(pid), (f) => tr('{f} est maintenant ton ami.', { f: nameOf(f) }));
+      run(() => store.accept(pid), (f: Json) => tr('{f} est maintenant ton ami.', { f: nameOf(f) }));
       break;
     case 'decline':
       run(() => store.decline(pid), t.dataset.kind === 'in' ? tr('Demande refusée') : tr('Demande annulée'));
@@ -799,17 +800,17 @@ function onClick(e) {
     case 'watch': watchWith(findFriend(pid)); break;
     case 'party': inviteFriend(findFriend(pid)); break;
     case 'profile': closeStatusMenu(); openProfileEditor(); break;
-    case 'status-edit': closeStatusMenu(); openStatusEditor(root, $('#ss-status-btn')); break;
+    case 'status-edit': closeStatusMenu(); openStatusEditor(root!, $('#ss-status-btn')); break;
     case 'status-menu': {
       const m = $('#ss-status-menu');
       m.hidden = !m.hidden;
       t.setAttribute('aria-expanded', String(!m.hidden));
-      if (!m.hidden) m.querySelector('[aria-checked="true"], .ss-mi')?.focus();
+      if (!m.hidden) m.querySelector<HTMLElement>('[aria-checked="true"], .ss-mi')?.focus();
       break;
     }
     case 'set-status':
       closeStatusMenu();
-      run(() => store.setStatus(t.dataset.status), tr('Statut mis à jour')).then((r) => {
+      run(() => store.setStatus(t.dataset.status as Parameters<typeof store.setStatus>[0]), tr('Statut mis à jour')).then((r) => {
         if (r === undefined) paintMe(store.getState());
       });
       $('#ss-status-btn')?.focus({ preventScroll: true });
@@ -819,13 +820,13 @@ function onClick(e) {
       break;
     case 'act-retry': loadActivityFeed(); break;
     case 'inv-reload': loadInvite(); break;
-    case 'copy-invite': copyInvite(t.dataset.id); break;
+    case 'copy-invite': copyInvite(t.dataset.id as string); break;
     case 'share-invite': shareInvite(t.dataset.id || (usableInvite() || {}).id); break;
     default: break;
   }
 }
 
-function onSubmit(e) {
+function onSubmit(e: Event) {
   if (!(e.target instanceof HTMLFormElement)) return;
   if (e.target.id === 'ss-add') {
     e.preventDefault();
@@ -837,7 +838,7 @@ function onSubmit(e) {
 }
 
 /** Saisie dans le champ : sans « # », c'est une recherche dans la liste ; avec « # », un pseudo à ajouter (liste intacte). */
-function onInput(e) {
+function onInput(e: Event) {
   if (!(e.target instanceof HTMLInputElement) || e.target.id !== 'ss-add-in') return;
   const v = e.target.value;
   filterQ = v.includes('#') ? '' : v;
@@ -847,7 +848,7 @@ function onInput(e) {
 }
 
 /** Écouteurs : Échap ferme dialogue, menu, fiche puis barre ; flèches haut/bas passent d'une action à l'autre. */
-function onKey(e) {
+function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape') {
     e.preventDefault();
     e.stopPropagation();
@@ -864,8 +865,8 @@ function onKey(e) {
   const tablist = el.closest('[role="tablist"]');
   if (tablist && el.matches('[role="tab"]') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
     e.preventDefault();
-    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
-    const next = tabs[(tabs.indexOf(el) + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+    const tabs = Array.from(tablist.querySelectorAll<HTMLElement>('[role="tab"]'));
+    const next = tabs[(tabs.indexOf(el as HTMLElement) + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
     next.focus();
     next.click();
     return;
@@ -873,8 +874,8 @@ function onKey(e) {
   const menu = el.closest('[role="menu"]');
   if (menu && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
     e.preventDefault();
-    const items = Array.from(menu.querySelectorAll('[role^="menuitem"]'));
-    const i = items.indexOf(el);
+    const items = Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
+    const i = items.indexOf(el as HTMLElement);
     items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
     return;
   }
@@ -886,37 +887,36 @@ function onKey(e) {
 }
 
 /** Focus sur l'action suivante (dir = 1) ou précédente (dir = -1), dans l'ordre du document ; boucle en fin de liste. */
-function moveFocus(dir) {
-  const items = Array.from(root.querySelectorAll('button:not([disabled]):not([tabindex="-1"]), a[href], input:not([disabled]), select:not([disabled])'))
+function moveFocus(dir: number) {
+  const items = Array.from(root!.querySelectorAll<HTMLElement>('button:not([disabled]):not([tabindex="-1"]), a[href], input:not([disabled]), select:not([disabled])'))
     .filter((el) => !el.closest('[hidden]'));
   const n = items.length;
   if (!n) return;
-  const i = items.indexOf(document.activeElement);
+  const i = items.indexOf(document.activeElement as HTMLElement);
   const next = i < 0 ? (dir > 0 ? 0 : n - 1) : (i + dir + n) % n;
-  items[next].focus();
+  items[next]!.focus();
 }
 
 // ---------- Glissement des lignes (mobile) ----------
-
 const SWIPE_OPEN = 144;
-let swipe = null;
+let swipe: Json = null;
 
-function closeSwipes(except) {
-  root.querySelectorAll('.ss-sw.is-open').forEach((li) => {
+function closeSwipes(except?: Element) {
+  root!.querySelectorAll<HTMLElement>('.ss-sw.is-open').forEach((li: HTMLElement) => {
     if (li !== except) {
       li.classList.remove('is-open');
-      li.querySelectorAll('.ss-sw-b').forEach((b) => { b.tabIndex = -1; });
+      li.querySelectorAll<HTMLElement>('.ss-sw-b').forEach((b: HTMLElement) => { b.tabIndex = -1; });
     }
   });
 }
 
-function onTouchStart(e) {
+function onTouchStart(e: TouchEvent) {
   const li = e.target instanceof Element ? e.target.closest('.ss-sw') : null;
   if (!li || e.touches.length !== 1) { swipe = null; return; }
   swipe = { li, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, locked: false };
 }
 
-function onTouchMove(e) {
+function onTouchMove(e: TouchEvent) {
   if (!swipe) return;
   const dx = e.touches[0].clientX - swipe.x;
   const dy = e.touches[0].clientY - swipe.y;
@@ -932,7 +932,7 @@ function onTouchEnd() {
   if (dx < -40) {
     closeSwipes(li);
     li.classList.add('is-open');
-    li.querySelectorAll('.ss-sw-b').forEach((b) => { b.tabIndex = 0; });
+    li.querySelectorAll('.ss-sw-b').forEach((b: HTMLElement) => { b.tabIndex = 0; });
     li.style.setProperty('--ss-sw', SWIPE_OPEN + 'px');
   } else if (dx > 30) {
     closeSwipes();

@@ -70,7 +70,7 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 describe('menu « … » de la fiche : actions du téléchargement (LAST-500)', () => {
   const film = { key: 'movie:1', type: 'movie', id: 1, name: 'Film' };
   const ids = async () => {
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     return ui.ficheDownloadMenuItems(film, null, document.body).map((x: { id: string; group: string }) => x.id + '/' + x.group);
   };
 
@@ -86,7 +86,7 @@ describe('menu « … » de la fiche : actions du téléchargement (LAST-500)', 
     h.s.items = [item('movie:1', 'error')];
     expect(await ids()).toEqual(['dl-retry/dl', 'dl-remove/dl']);
     h.s.items = [item('movie:1', 'done')];
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     expect(ui.ficheDownloadMenuItems(film, null, document.body).map((x: { label: string }) => x.label)).toEqual(['Supprimer le téléchargement']);
   });
 });
@@ -94,7 +94,7 @@ describe('menu « … » de la fiche : actions du téléchargement (LAST-500)', 
 describe('bouton large de la fiche', () => {
   const movie = { key: 'movie:1', type: 'movie', id: 1, name: 'Le Phare' };
   const mount = async (it?: Item, off = '') => {
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     detail().innerHTML = '<div class="f-actions">' + ui.ficheDownloadHTML(movie, null, off) + '</div>';
     h.s.items = it ? [it] : [];
     ui.paintControls(h.s.items);
@@ -120,7 +120,7 @@ describe('bouton large de la fiche', () => {
   });
 
   it('en cours : la progression remplit le bouton, mise à jour en place', async () => {
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     const b = await mount(item('movie:1', 'running'));
     expect(b.textContent).toContain('Téléchargement');
     expect(b.querySelector('.dl-sub')!.textContent).toBe('62 %');
@@ -162,7 +162,7 @@ describe('bouton large de la fiche', () => {
 describe('pastille ronde d’un épisode', () => {
   const show = { key: 'tv:9', type: 'tv', id: 9, name: 'Nuits' };
   it('anneau de progression, et le clic ne remonte pas jusqu’à la lecture (data-play)', async () => {
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     detail().innerHTML = '<ol><li class="ep" data-ep="2:3"><button class="ep-main" data-play>Lire</button>' + ui.episodeDownloadHTML(show, 2, 3, 'La clé') + '</li></ol>';
     h.s.items = [item('tv:9:2:3', 'running', { season: 2, episode: 3 })];
     ui.paintControls(h.s.items);
@@ -181,7 +181,7 @@ describe('pastille ronde d’un épisode', () => {
   });
 
   it('épisode terminé : feuille « Lire hors ligne » / « Supprimer »', async () => {
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     detail().innerHTML = '<ol><li class="ep">' + ui.episodeDownloadHTML(show, 1, 1, '') + '</li></ol>';
     h.s.items = [item('tv:9:1:1', 'done', { season: 1, episode: 1 })];
     ui.paintControls(h.s.items);
@@ -198,7 +198,7 @@ describe('pastille ronde d’un épisode', () => {
   });
 
   it('Échap ferme la feuille et rend le focus au bouton', async () => {
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     detail().innerHTML = '<button id="opener">x</button>';
     const opener = document.getElementById('opener') as HTMLButtonElement;
     opener.focus();
@@ -218,7 +218,7 @@ describe('pastille ronde d’un épisode', () => {
     const svc = await import('../src/downloads/service');
     h.s.space = space;
     vi.mocked(svc.listSourceChoices).mockResolvedValueOnce(choices as never);
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     detail().innerHTML = '<button id="opener">x</button>';
     const opener = document.getElementById('opener') as HTMLButtonElement;
     const done = ui.startDownload(target, opener);
@@ -233,7 +233,7 @@ describe('pastille ronde d’un épisode', () => {
     vi.mocked(svc.listSourceChoices).mockReturnValueOnce(new Promise((r) => { release = r as never; }));
     const { setDownloadSettings } = await import('../src/downloads/settings');
     setDownloadSettings({ asked: true });
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     detail().innerHTML = '<button id="opener">x</button>';
     void ui.startDownload(target, document.getElementById('opener') as HTMLElement);
     await flush();
@@ -330,7 +330,7 @@ describe('pastille ronde d’un épisode', () => {
   it('source en échec : « Choisir une autre source » liste les autres, puis remplace le téléchargement en erreur', async () => {
     const svc = await import('../src/downloads/service');
     vi.mocked(svc.requestDownload).mockClear();
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     const match = { filename: 'a.mkv', size: GB };
     const failed = { ...item('movie:1', 'error', { error: { code: 'resolve_failed' } }), source: { copies: [], ref: { type: 'movie', id: '1', name: 'Le Phare', key: 'movie:1', match } } };
     h.s.space = { used: 0, limit: null, ratio: 0, warn: false, full: false };
@@ -359,7 +359,7 @@ describe('pastille ronde d’un épisode', () => {
       got.signal = opts?.signal;
       return new Promise((r) => { finish = r as never; }) as never;
     });
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     detail().innerHTML = '<button id="opener">x</button>';
     const done = ui.startDownload(target, document.getElementById('opener') as HTMLElement);
     await pump();
@@ -708,7 +708,7 @@ describe('retour immédiat au clic (ODY-238)', () => {
   });
   const movie = { key: 'movie:1', type: 'movie', id: 1, name: 'Le Phare' };
   const mount = async () => {
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     detail().innerHTML = '<div class="f-actions">' + ui.ficheDownloadHTML(movie, null, '') + '</div>';
     ui.paintControls([]);
     return { ui, btn: detail().querySelector('[data-dl-ctl]') as HTMLButtonElement };

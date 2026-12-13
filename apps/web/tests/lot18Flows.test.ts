@@ -27,7 +27,7 @@ beforeAll(async () => {
   prov = await import('../src/ui/providers');
   src = await import('../src/ui/sources-ui');
   cont = await import('../src/ui/continue');
-  ({ state } = (await import('../src/ui/state.js')) as unknown as { state: { model: unknown; token: unknown } });
+  ({ state } = (await import('../src/ui/state')) as unknown as { state: { model: unknown; token: unknown } });
   region = (await import('../src/data/prefs')).getRegion().code;
 });
 

@@ -214,7 +214,7 @@ a.soc-name:hover { color: var(--accent); }
 }
 @media (prefers-reduced-motion: reduce) { .wp-float { animation-duration: 1.2s; } }
 
-/* ---------- Barre latérale des amis (socialSidebar.js, socialCard.js) : Social v3 ---------- */
+/* ---------- Barre latérale des amis (socialSidebar.ts, socialCard.ts) : Social v3 ---------- */
 .ss { position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: 380px; max-width: 100%; display: flex; flex-direction: column;
   background: var(--surface); border-inline-start: 1px solid var(--line); color: var(--text); font-size: 14px;
   box-shadow: -18px 0 40px rgba(var(--shade-rgb), 0.45); animation: ss-in 0.22s ease-out; }

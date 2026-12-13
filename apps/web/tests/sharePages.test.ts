@@ -24,7 +24,7 @@ import * as api from '../src/data/socialV3Api';
 import * as store from '../src/data/socialStore';
 import { showShareLink } from '../src/ui/publicTitle';
 import { showSharedList } from '../src/ui/sharedList';
-import { state } from '../src/ui/state.js';
+import { state } from '../src/ui/state';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const view = { type: 'movie', tmdbId: 438631, title: 'Dune : Deuxième partie', poster: 'https://image.tmdb.org/t/p/w500/p.jpg', pos: 4354, from: { handle: { name: 'Léa', tag: 'AB23', full: 'Léa#AB23' }, avatarColor: '#7b5cff' }, note: 'CETTE scène <b>x</b>', inviteCode: 'inv-code-1' };

@@ -24,7 +24,7 @@ vi.mock('../src/data/lt', async (importOriginal) => ({
 
 let sections: typeof import('../src/ui/ficheSections');
 let preview: typeof import('../src/ui/preview');
-let state: typeof import('../src/ui/state.js').state;
+let state: typeof import('../src/ui/state').state;
 let nextId = 500;
 const show = () => ({ key: 'tv:' + nextId, id: nextId++, type: 'tv', name: 'Série test', backdropPath: '', posterPath: '', seasons: [], lastAired: null });
 const detail = () => document.getElementById('detail')!;
@@ -35,7 +35,7 @@ beforeAll(async () => {
   Element.prototype.scrollIntoView = () => {};
   sections = await import('../src/ui/ficheSections');
   preview = await import('../src/ui/preview');
-  ({ state } = await import('../src/ui/state.js'));
+  ({ state } = await import('../src/ui/state'));
 });
 
 beforeEach(() => {

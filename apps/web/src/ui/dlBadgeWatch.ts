@@ -4,7 +4,7 @@
  * Note : s'abonner démarre le gestionnaire dès le lancement (reprise des transferts inachevés), d'où la condition. */
 import { platformAvailability, subscribeDownloads } from '../downloads/service';
 import type { DownloadItem } from '../downloads/types';
-import { activeCount, downloadsAllowed, paintDlBadges } from './downloadBtn.js';
+import { activeCount, downloadsAllowed, paintDlBadges } from './downloadBtn';
 
 let started = false;
 /** Dernier nombre de téléchargements en cours peint : une notification au même compte ne touche pas le DOM. */

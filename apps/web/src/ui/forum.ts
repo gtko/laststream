@@ -4,6 +4,7 @@
  * profil (voir isForumVisitor), le reste de l'app lui propose l'abonnement.
  * Les sections réservées aux abonnés (watch parties) arrivent sans titre (`restricted`) : cartes floutées. Tout texte de
  * membre passe par textContent ou par le rendu Markdown en nœuds DOM (forumMarkdown.js). */
+import type { Json } from '../data/lt';
 import '../styles/convwin.css';
 import '../styles/forum.css';
 import * as api from '../data/forumApi';
@@ -22,7 +23,7 @@ import { quoteOf, renderMarkdown } from './forumMarkdown';
 import { t as tr, tn, intlLocale } from '../i18n';
 
 /** Accueil en cache le temps de la visite (rôle, catégories) : rafraîchi à chaque ouverture de l'accueil. */
-let homeCache = null;
+let homeCache: Json = null;
 /** Jeton de rendu : un chargement qui revient après une autre navigation n'affiche rien. */
 let renderSeq = 0;
 
@@ -37,7 +38,7 @@ const REASONS = [
 const REASON_LABEL = Object.fromEntries(REASONS);
 const BAN_CHOICES = [[1, tr('1 jour')], [7, tr('7 jours')], [30, tr('30 jours')], [null, tr('Sans limite')]];
 
-function errText(e) {
+function errText(e: Json) {
   const code = e && e.code;
   if (e && e.status === 402) return tr('Le forum est réservé aux membres qui soutiennent Laststream.');
   if (code === 'forum_banned') return tr('Tu ne peux plus écrire sur le forum pour le moment.');
@@ -66,9 +67,9 @@ const visitor = () => !homeCache || homeCache.me.guest === true;
 const paid = () => !!homeCache && (homeCache.me.paid === true || staff());
 const canWrite = () => !visitor() && !banned();
 /** Titre factice d'un sujet réservé, flouté à l'écran (le vrai titre n'est pas envoyé aux non-abonnés). */
-const titleOf = (t) => (t.restricted ? tr('Séance réservée aux membres qui soutiennent') : t.title);
+const titleOf = (t: Json) => (t.restricted ? tr('Séance réservée aux membres qui soutiennent') : t.title);
 /** Floute un titre de sujet réservé ; les lecteurs d'écran entendent « réservé aux abonnés ». */
-function blurIf(el, t) {
+function blurIf(el: HTMLElement, t: Json) {
   if (!t.restricted) return el;
   el.classList.add('fo-blur');
   el.setAttribute('aria-label', tr('Sujet réservé aux abonnés de soutien'));
@@ -92,7 +93,7 @@ function accessButton(label = accessLabel(), cls = 'btn btn-primary') {
   return b;
 }
 /** Encart d'invitation : `text` dit ce que la connexion (ou l'abonnement) débloque. */
-function accessPanel(text) {
+function accessPanel(text: string) {
   const box = h('div', 'fo-access', null, { role: 'note' });
   box.append(h('p', null, text), accessButton());
   return box;
@@ -102,32 +103,32 @@ const paidInvite = () => (isStoreBuild()
   // Version Google Play : ni prix ni invitation à payer hors de la facturation Google.
   ? tr('Les watch parties sont réservées aux membres qui soutiennent Laststream : séances, inscriptions et salons de visionnage.')
   : tr('Les watch parties sont réservées aux membres qui soutiennent Laststream (24 € par an) : séances, inscriptions et salons de visionnage.'));
-const nameOf = (a) => (a && a.handle ? a.handle.name : tr('Compte supprimé'));
-const fullOf = (a) => (a && a.handle ? a.handle.full : '');
-const roleBadge = (a) => (a.role === 'owner' ? h('span', 'fo-badge is-owner', tr('Équipe')) : a.role === 'mod' ? h('span', 'fo-badge is-mod', tr('Modération')) : null);
-const av = (a, size) => avatarEl({ name: nameOf(a), avatarColor: a.avatarColor, avatar: a.avatar }, size);
-const dateText = (ms) => new Date(ms).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const link = (href, cls, text) => h('a', cls, text, { href, 'data-go': '' });
+const nameOf = (a: Json) => (a && a.handle ? a.handle.name : tr('Compte supprimé'));
+const fullOf = (a: Json) => (a && a.handle ? a.handle.full : '');
+const roleBadge = (a: Json) => (a.role === 'owner' ? h('span', 'fo-badge is-owner', tr('Équipe')) : a.role === 'mod' ? h('span', 'fo-badge is-mod', tr('Modération')) : null);
+const av = (a: Json, size: number) => avatarEl({ name: nameOf(a), avatarColor: a.avatarColor, avatar: a.avatar }, size);
+const dateText = (ms: number) => new Date(ms).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const link = (href: string, cls: string | null, text?: string) => h('a', cls, text, { href, 'data-go': '' });
 
 /** Coquille de page : barre du haut et article ; rend le conteneur du contenu. */
-function shell(title) {
+function shell(title: string) {
   teardownFiche();
   document.title = tr('{title} · Laststream', { title });
   // eslint-disable-next-line laststream/no-html-sink -- gabarit constant (barre du haut du module fragments, sans texte de membre)
   detailEl.innerHTML = topBar(false) + '<article class="svc-page fo-page" tabindex="-1"><div class="fo-body"></div></article>';
-  return detailEl.querySelector('.fo-body');
+  return detailEl.querySelector<HTMLElement>('.fo-body')!;
 }
 
-function crumbs(parts) {
+function crumbs(parts: Json[]) {
   const nav = h('nav', 'fo-crumbs', null, { 'aria-label': tr('Fil d’Ariane') });
-  parts.forEach(([label, href], i) => {
+  parts.forEach(([label, href]: Json, i: number) => {
     if (i) nav.append(h('span', 'fo-sep', '›', { 'aria-hidden': 'true' }));
     nav.append(href ? link(href, null, label) : h('span', null, label, { 'aria-current': 'page' }));
   });
   return nav;
 }
 
-function stateMsg(body, msg, retry) {
+function stateMsg(body: HTMLElement, msg: string, retry?: Json) {
   body.replaceChildren(h('p', 'row-msg fo-msg', msg, { role: 'alert' }));
   if (retry) {
     const b = h('button', 'btn btn-ghost', tr('Réessayer'), { type: 'button' });
@@ -148,9 +149,8 @@ function banNotice() {
 }
 
 // ---------- Éditeur ----------
-
 /** Insère un balisage autour de la sélection du champ (ou en début de ligne pour `line`). */
-function wrap(ta, before, after = before, line = false) {
+function wrap(ta: HTMLTextAreaElement, before: string, after = before, line = false) {
   const { selectionStart: s, selectionEnd: e, value } = ta;
   if (line) {
     const start = value.lastIndexOf('\n', s - 1) + 1;
@@ -168,13 +168,13 @@ function wrap(ta, before, after = before, line = false) {
  * Champ de saisie Markdown avec barre d'outils et aperçu. `onSubmit(text)` publie (rejette une Error lisible) ;
  * rend { el, textarea, setText(t), focus() }.
  */
-function composer({ placeholder, submitLabel, initial = '', onSubmit, onCancel, autofocus = false }) {
+function composer({ placeholder, submitLabel, initial = '', onSubmit, onCancel, autofocus = false }: { placeholder: string; submitLabel: string; initial?: string; onSubmit: (text: string) => Json; onCancel?: () => void; autofocus?: boolean }) {
   const box = h('form', 'fo-compose');
   const bar = h('div', 'fo-tools', null, { role: 'toolbar', 'aria-label': tr('Mise en forme') });
   const ta = h('textarea', 'fo-ta', null, { placeholder, rows: 6, maxlength: 10000, 'aria-label': placeholder });
   ta.value = initial;
   const preview = h('div', 'fo-preview', null, { hidden: '' });
-  const tools = [
+  const tools: [string, string, () => void][] = [
     ['B', tr('Gras'), () => wrap(ta, '**')],
     ['I', tr('Italique'), () => wrap(ta, '*')],
     ['S', tr('Barré'), () => wrap(ta, '~~')],
@@ -221,7 +221,7 @@ function composer({ placeholder, submitLabel, initial = '', onSubmit, onCancel, 
     err.textContent = '';
     try {
       await onSubmit(ta.value);
-    } catch (x) {
+    } catch (x: Json) {
       err.textContent = x && x.message ? x.message : tr('Action impossible pour le moment.');
     } finally {
       refresh();
@@ -232,8 +232,8 @@ function composer({ placeholder, submitLabel, initial = '', onSubmit, onCancel, 
   return {
     el: box,
     textarea: ta,
-    setText(t) { ta.value = t; refresh(); },
-    insert(t) { ta.value = (ta.value.trim() ? ta.value.replace(/\s*$/, '\n\n') : '') + t; refresh(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); },
+    setText(t: Json) { ta.value = t; refresh(); },
+    insert(t: Json) { ta.value = (ta.value.trim() ? ta.value.replace(/\s*$/, '\n\n') : '') + t; refresh(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); },
   };
 }
 
@@ -246,7 +246,7 @@ const OPEN_GRACE = 3 * 60 * MIN;
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** « dans 2 h », « en cours », « terminée ». */
-function untilText(ms, now = Date.now()) {
+function untilText(ms: number, now = Date.now()) {
   const d = ms - now;
   if (d <= 0) return d > -OPEN_GRACE ? tr('en cours') : tr('terminée');
   const min = Math.ceil(d / MIN);
@@ -255,10 +255,10 @@ function untilText(ms, now = Date.now()) {
   if (hrs < 24) return tr('dans {hrs} h', { hrs });
   return tr('dans {plural}', { plural: tn(Math.round(hrs / 24), '{n} jour', '{n} jours') });
 }
-const whenText = (ms) => new Date(ms).toLocaleString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-const timeText = (ms) => new Date(ms).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
+const whenText = (ms: number) => new Date(ms).toLocaleString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const timeText = (ms: number) => new Date(ms).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 
-function dateChip(ms, big = false) {
+function dateChip(ms: number, big = false) {
   const d = new Date(ms);
   const chip = h('span', 'fo-ev-date' + (big ? ' is-big' : ''), null, { 'aria-hidden': 'true' });
   chip.append(h('span', 'fo-ev-day', String(d.getDate())), h('span', 'fo-ev-mon', d.toLocaleDateString(intlLocale(), { month: 'short' }).replace('.', '')));
@@ -266,7 +266,7 @@ function dateChip(ms, big = false) {
 }
 
 /** Bouton « Je participe » / « Inscrit » ; `after(event)` reçoit la séance à jour. */
-function rsvpButton(topic, after) {
+function rsvpButton(topic: Json, after: Json) {
   const ev = topic.event;
   const b = h('button', 'btn ' + (ev.mine ? 'btn-ghost fo-going' : 'btn-primary'), ev.mine ? tr('Inscrit') : tr('Je participe'), { type: 'button', 'aria-pressed': String(!!ev.mine) });
   if (!canWrite() || Date.now() > ev.startsAt + OPEN_GRACE) b.disabled = true;
@@ -278,7 +278,7 @@ function rsvpButton(topic, after) {
       homeCache = null;
       toast(r.event.mine ? tr('Inscrit : rendez-vous le {startsAt}.', { startsAt: whenText(r.event.startsAt) }) : tr('Inscription retirée.'));
       after(r.event);
-    } catch (e) {
+    } catch (e: Json) {
       toast(errText(e));
       b.disabled = false;
     }
@@ -286,7 +286,7 @@ function rsvpButton(topic, after) {
   return b;
 }
 
-function eventCard(t, now) {
+function eventCard(t: Json, now: number) {
   const ev = t.event;
   const card = h('article', 'fo-ev fo-rise');
   const live = now >= ev.startsAt;
@@ -300,7 +300,7 @@ function eventCard(t, now) {
     acts.replaceChildren();
     if (t.restricted) acts.append(accessButton(tr('🔒 Débloquer'), 'btn btn-ghost'));
     else if (ev.roomId) acts.append(link('#/party/' + encodeURIComponent(ev.roomId), 'btn btn-primary', tr('Rejoindre le salon')));
-    else acts.append(rsvpButton(t, (next) => { Object.assign(ev, next); main.lastChild.textContent = tn(ev.going, '{n} inscrit', '{n} inscrits') + ' · proposée par ' + nameOf(t.author); draw(); }));
+    else acts.append(rsvpButton(t, (next: Json) => { Object.assign(ev, next); main.lastChild!.textContent = tn(ev.going, '{n} inscrit', '{n} inscrits') + ' · proposée par ' + nameOf(t.author); draw(); }));
   };
   draw();
   card.append(main, acts);
@@ -308,7 +308,7 @@ function eventCard(t, now) {
 }
 
 /** Salons publics ouverts en ce moment (tout Laststream) ; la section reste cachée sans salon ou si le serveur n'en a pas. */
-async function liveRoomsInto(section, seq) {
+async function liveRoomsInto(section: HTMLElement, seq: number) {
   const pid = auth.profile && auth.profile.id;
   if (!pid || !paid()) return;
   let rooms;
@@ -331,7 +331,7 @@ async function liveRoomsInto(section, seq) {
 
 // ---------- Accueil ----------
 
-function categoryCard(c) {
+function categoryCard(c: Json) {
   const a = link('#/forum/c/' + encodeURIComponent(c.id), 'fo-cat');
   a.append(h('span', 'fo-cat-ic', c.icon, { 'aria-hidden': 'true' }));
   const main = h('span', 'fo-cat-main');
@@ -343,7 +343,7 @@ function categoryCard(c) {
   return a;
 }
 
-function topicRow(t, cats) {
+function topicRow(t: Json, cats?: Json[]) {
   const li = h('li', 'fo-topic' + (t.pinned ? ' is-pinned' : '') + (t.hidden ? ' is-hidden' : ''));
   li.append(t.event ? dateChip(t.event.startsAt) : av(t.author, 36));
   const main = h('div', 'fo-topic-main');
@@ -357,7 +357,7 @@ function topicRow(t, cats) {
   sub.append(h('span', null, nameOf(t.author)));
   if (t.event) sub.append(h('span', 'fo-dim', '· ' + whenText(t.event.startsAt) + ' · ' + tn(t.event.going, '{n} inscrit', '{n} inscrits')));
   if (cats) {
-    const cat = cats.find((c) => c.id === t.categoryId);
+    const cat = cats.find((c: Json) => c.id === t.categoryId);
     if (cat) sub.append(h('span', 'fo-dim', '· ' + cat.icon + ' ' + cat.name));
   }
   main.append(title, sub);
@@ -370,7 +370,7 @@ function topicRow(t, cats) {
   return li;
 }
 
-function sectionHead(title, lede, action) {
+function sectionHead(title: string, lede: string | null, action?: Json) {
   const head = h('div', 'fo-sechead');
   const t = h('div');
   t.append(h('h2', 'fo-h2', title));
@@ -381,11 +381,11 @@ function sectionHead(title, lede, action) {
 }
 
 /** Compteur animé (ou direct si l'utilisateur limite les animations). */
-function countUp(el, to) {
-  const fmt = (n) => n.toLocaleString(intlLocale());
+function countUp(el: HTMLElement, to: number) {
+  const fmt = (n: number) => n.toLocaleString(intlLocale());
   if (reduceMotion() || to < 10) { el.textContent = fmt(to); return; }
   const start = performance.now();
-  const step = (t) => {
+  const step = (t: Json) => {
     const k = Math.min(1, (t - start) / 700);
     el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 3))));
     if (k < 1 && el.isConnected) requestAnimationFrame(step);
@@ -393,7 +393,7 @@ function countUp(el, to) {
   requestAnimationFrame(step);
 }
 
-function statsEl(stats) {
+function statsEl(stats: Json) {
   const dl = h('dl', 'fo-stats');
   for (const [label, n] of [[tr('Sujets'), stats.topics], [tr('Messages'), stats.posts], [tr('Membres qui écrivent'), stats.members], [tr('Messages aujourd’hui'), stats.postsToday]]) {
     const box = h('div', 'fo-stat');
@@ -405,7 +405,7 @@ function statsEl(stats) {
   return dl;
 }
 
-function feedItem(t, cats, i) {
+function feedItem(t: Json, cats: Json[], i: number) {
   const li = h('li', 'fo-feed-item fo-rise', null, { style: '--i:' + i });
   li.append(av(t.lastPoster, 38));
   const main = h('div', 'fo-feed-main');
@@ -414,7 +414,7 @@ function feedItem(t, cats, i) {
   main.append(who, blurIf(link('#/forum/t/' + encodeURIComponent(t.id), 'fo-feed-t', titleOf(t)), t));
   if (t.excerpt) main.append(h('p', 'fo-feed-ex', t.excerpt));
   const meta = h('div', 'fo-feed-meta');
-  const cat = cats.find((c) => c.id === t.categoryId);
+  const cat = cats.find((c: Json) => c.id === t.categoryId);
   if (cat) meta.append(link('#/forum/c/' + encodeURIComponent(cat.id), 'fo-tag', cat.icon + ' ' + cat.name));
   meta.append(h('span', 'fo-dim', tn(t.replyCount, '{n} réponse', '{n} réponses')));
   main.append(meta);
@@ -422,10 +422,10 @@ function feedItem(t, cats, i) {
   return li;
 }
 
-function trendingEl(list) {
+function trendingEl(list: Json[]) {
   const ol = h('ol', 'fo-trend');
-  const max = Math.max(1, ...list.map((t) => t.heat));
-  list.forEach((t, i) => {
+  const max = Math.max(1, ...list.map((t: Json) => t.heat));
+  list.forEach((t: Json, i: number) => {
     const li = h('li', 'fo-trend-item fo-rise', null, { style: '--i:' + i });
     li.append(h('span', 'fo-trend-rank', String(i + 1), { 'aria-hidden': 'true' }));
     const main = h('div', 'fo-trend-main');
@@ -439,9 +439,9 @@ function trendingEl(list) {
   return ol;
 }
 
-function membersEl(list) {
+function membersEl(list: Json[]) {
   const ul = h('ul', 'fo-members');
-  list.forEach((m, i) => {
+  list.forEach((m: Json, i: number) => {
     const li = h('li', 'fo-member fo-rise', null, { style: '--i:' + i });
     li.append(av(m.author, 32));
     const main = h('div', 'fo-member-main');
@@ -456,7 +456,7 @@ function membersEl(list) {
 }
 
 /** Sections vivantes de l'accueil (séances, discussions, tendances, membres), reconstruites à chaque rafraîchissement. */
-function pulseInto(box, data) {
+function pulseInto(box: HTMLElement, data: Json) {
   const { pulse, categories } = data;
   const now = Date.now();
   box.replaceChildren();
@@ -466,7 +466,7 @@ function pulseInto(box, data) {
   if (!paid()) events.append(accessPanel(paidInvite()));
   if (pulse.events.length) {
     const row = h('div', 'fo-evs');
-    pulse.events.forEach((t) => row.append(eventCard(t, now)));
+    pulse.events.forEach((t: Json) => row.append(eventCard(t, now)));
     events.append(row);
   } else {
     events.append(h('p', 'fo-empty fo-evempty', tr('Aucune séance de prévue. Propose la première : choisis une date, les membres s’inscrivent et le salon s’ouvre 15 minutes avant.')));
@@ -478,7 +478,7 @@ function pulseInto(box, data) {
   feed.append(sectionHead(tr('Dernières discussions'), null, canWrite() ? link('#/forum/new', 'btn btn-ghost', tr('Nouveau sujet')) : null));
   if (pulse.recent.length) {
     const ul = h('ul', 'fo-feed-list');
-    pulse.recent.forEach((t, i) => ul.append(feedItem(t, categories, i)));
+    pulse.recent.forEach((t: Json, i: number) => ul.append(feedItem(t, categories, i)));
     feed.append(ul);
   } else {
     feed.append(h('p', 'fo-empty', tr('Le forum attend son premier sujet. Une question, un bug, une idée : lance-toi !')));
@@ -500,13 +500,13 @@ function pulseInto(box, data) {
 }
 
 /** Rafraîchissement de l'accueil toutes les 60 s tant qu'il est affiché et visible. */
-let pulseTimer = null;
+let pulseTimer: number | null = null;
 function stopPulse() {
   if (pulseTimer) clearInterval(pulseTimer);
   pulseTimer = null;
 }
 
-async function showHome(seq) {
+async function showHome(seq: number) {
   stopPulse();
   const body = shell(tr('Communauté'));
   body.classList.add('is-wide');
@@ -515,7 +515,7 @@ async function showHome(seq) {
   try {
     homeCache = null;
     data = await ensureHome();
-  } catch (e) {
+  } catch (e: Json) {
     if (seq !== renderSeq) return;
     stateMsg(body, errText(e), () => route());
     return;
@@ -560,7 +560,7 @@ async function showHome(seq) {
       const ul = h('ul', 'fo-topics');
       r.topics.forEach((t) => ul.append(topicRow(t, data.categories)));
       results.append(ul);
-    } catch (x) {
+    } catch (x: Json) {
       results.replaceChildren(h('p', 'row-msg', errText(x)));
     }
   });
@@ -572,13 +572,13 @@ async function showHome(seq) {
   const cats = h('section', 'fo-sec', null, { 'aria-label': tr('Catégories') });
   cats.append(sectionHead(tr('Catégories'), null));
   const catGrid = h('div', 'fo-cats');
-  data.categories.forEach((c) => catGrid.append(categoryCard(c)));
+  data.categories.forEach((c: Json) => catGrid.append(categoryCard(c)));
   cats.append(catGrid);
   home.append(live, pulseBox, cats);
   pulseInto(pulseBox, data);
   void liveRoomsInto(live, seq);
 
-  pulseTimer = setInterval(async () => {
+  pulseTimer = window.setInterval(async () => {
     if (seq !== renderSeq) { stopPulse(); return; }
     if (document.hidden || !home.isConnected) return;
     try {
@@ -595,21 +595,21 @@ async function showHome(seq) {
 
 // ---------- Catégorie ----------
 
-async function showCategory(seq, id) {
+async function showCategory(seq: number, id: string) {
   const body = shell(tr('Forum'));
   body.append(h('p', 'row-msg', tr('Chargement…')));
   let data;
-  let page;
+  let page: Json;
   try {
     data = await ensureHome();
     page = await api.topics(id);
-  } catch (e) {
+  } catch (e: Json) {
     if (seq !== renderSeq) return;
     stateMsg(body, errText(e), () => route());
     return;
   }
   if (seq !== renderSeq) return;
-  const cat = data.categories.find((c) => c.id === id);
+  const cat = data.categories.find((c: Json) => c.id === id);
   if (!cat) { stateMsg(body, tr('Catégorie introuvable.')); return; }
   document.title = tr('{name} · Forum · Laststream', { name: cat.name });
   body.replaceChildren(crumbs([[tr('Forum'), '#/forum'], [cat.name]]));
@@ -625,8 +625,8 @@ async function showCategory(seq, id) {
   if (notice) body.append(notice);
   const ul = h('ul', 'fo-topics');
   const more = h('button', 'btn btn-ghost fo-more', tr('Plus de sujets'), { type: 'button' });
-  const fill = (p) => {
-    p.topics.forEach((t) => ul.append(topicRow(t)));
+  const fill = (p: Json) => {
+    p.topics.forEach((t: Json) => ul.append(topicRow(t)));
     more.hidden = !p.more;
   };
   if (!page.topics.length) body.append(h('p', 'fo-empty', tr('Aucun sujet pour l’instant. Lance la discussion !')));
@@ -638,7 +638,7 @@ async function showCategory(seq, id) {
     try {
       page = await api.topics(id, lastNormal.lastPostAt);
       fill(page);
-    } catch (e) {
+    } catch (e: Json) {
       toast(errText(e));
     } finally {
       more.disabled = false;
@@ -649,21 +649,21 @@ async function showCategory(seq, id) {
 
 // ---------- Nouveau sujet ----------
 
-async function showNew(seq, catId) {
+async function showNew(seq: number, catId: string) {
   const body = shell(tr('Nouveau sujet'));
   let data;
   try {
     data = await ensureHome();
-  } catch (e) {
+  } catch (e: Json) {
     if (seq !== renderSeq) return;
     stateMsg(body, errText(e), () => route());
     return;
   }
   if (seq !== renderSeq) return;
-  const allowed = data.categories.filter((c) => (!c.staffOnly || staff()) && (!c.paidOnly || paid()));
+  const allowed = data.categories.filter((c: Json) => (!c.staffOnly || staff()) && (!c.paidOnly || paid()));
   body.append(crumbs([[tr('Forum'), '#/forum'], [tr('Nouveau sujet')]]), h('h1', 'fo-h1', tr('Nouveau sujet')));
   if (visitor()) { body.append(accessPanel(writeInvite())); return; }
-  if (banned()) { body.append(banNotice()); return; }
+  if (banned()) { body.append(banNotice()!); return; }
   const form = h('div', 'fo-newform');
   const catLab = h('label', 'fo-field');
   const select = h('select', 'fo-select', null, { 'aria-label': tr('Catégorie') });
@@ -674,7 +674,7 @@ async function showNew(seq, catId) {
   }
   catLab.append(h('span', 'fo-lab', tr('Catégorie')), select);
   const hint = h('p', 'fo-hint');
-  const hints = {
+  const hints: Record<string, string> = {
     bugs: tr('Indique ton appareil (Android, Windows, TV…), la version de Laststream et les étapes pour reproduire le problème.'),
     extensions: tr('Pas de lien vers du contenu piraté : ces messages sont retirés.'),
     films: tr('Pense à masquer les révélations avec ||spoiler||.'),
@@ -702,7 +702,7 @@ async function showNew(seq, catId) {
     placeholder: tr('Ton message (Markdown : **gras**, *italique*, > citation, ||spoiler||)'),
     submitLabel: tr('Publier'),
     onCancel: () => history.back(),
-    async onSubmit(text) {
+    async onSubmit(text: string) {
       if (title.value.trim().length < 3) throw new Error(tr('Le titre doit faire au moins 3 caractères.'));
       let startsAt;
       if (select.value === EVENT_CAT) {
@@ -713,7 +713,7 @@ async function showNew(seq, catId) {
         const r = await api.createTopic(select.value, title.value, text, startsAt);
         homeCache = null;
         go('#/forum/t/' + encodeURIComponent(r.topic.id));
-      } catch (e) {
+      } catch (e: Json) {
         throw new Error(errText(e));
       }
     },
@@ -725,7 +725,7 @@ async function showNew(seq, catId) {
 
 // ---------- Sujet ----------
 
-function reactionBar(post, onChange) {
+function reactionBar(post: Json, onChange?: Json) {
   const bar = h('div', 'fo-reacts');
   const draw = () => {
     bar.replaceChildren();
@@ -740,19 +740,19 @@ function reactionBar(post, onChange) {
     const pal = h('div', 'fo-palette', null, { hidden: '' });
     for (const emoji of api.FORUM_REACTIONS) {
       const e = h('button', 'fo-pal', emoji, { type: 'button', 'aria-label': tr('Réagir {emoji}', { emoji }) });
-      e.addEventListener('click', () => { pal.hidden = true; const mine = post.reactions.find((r) => r.emoji === emoji && r.mine); toggle(emoji, !mine); });
+      e.addEventListener('click', () => { pal.hidden = true; const mine = post.reactions.find((r: Json) => r.emoji === emoji && r.mine); toggle(emoji, !mine); });
       pal.append(e);
     }
     add.addEventListener('click', () => { pal.hidden = !pal.hidden; add.setAttribute('aria-expanded', String(!pal.hidden)); });
     bar.append(add, pal);
   };
-  async function toggle(emoji, on) {
+  async function toggle(emoji: string, on: boolean) {
     try {
       const r = await api.react(post.id, emoji, on);
       post.reactions = r.reactions;
       draw();
       if (onChange) onChange();
-    } catch (e) {
+    } catch (e: Json) {
       toast(errText(e));
     }
   }
@@ -760,9 +760,9 @@ function reactionBar(post, onChange) {
   return bar;
 }
 
-function reportDialog(post, opener) {
+function reportDialog(post: Json, opener: Json) {
   let reason = '';
-  let details;
+  let details!: HTMLTextAreaElement;
   openDialog({
     title: tr('Signaler ce message'),
     confirmLabel: tr('Signaler'),
@@ -781,19 +781,19 @@ function reportDialog(post, opener) {
     },
     async onConfirm() {
       try {
-        await api.report(post.id, reason, details.value.trim() || undefined);
+        await api.report(post.id, reason as api.ReportReason, details.value.trim() || undefined);
         post.reported = true;
         toast(tr('Merci, l’équipe va regarder.'));
-      } catch (e) {
+      } catch (e: Json) {
         throw new Error(errText(e));
       }
     },
   });
 }
 
-function banDialog(author, opener, after) {
-  let days = 7;
-  let reason;
+function banDialog(author: Json, opener: Json, after?: Json) {
+  let days: Json = 7;
+  let reason: Json;
   openDialog({
     title: tr('Exclure {v} du forum', { v: (fullOf(author) || tr('ce membre')) }),
     confirmLabel: tr('Exclure'),
@@ -818,14 +818,14 @@ function banDialog(author, opener, after) {
         await api.ban(author.pid, days, reason.value.trim() || undefined);
         toast(tr('Membre exclu du forum.'));
         if (after) after();
-      } catch (e) {
+      } catch (e: Json) {
         throw new Error(errText(e));
       }
     },
   });
 }
 
-function postEl(post, topic, ctx) {
+function postEl(post: Json, topic: Json, ctx: Json) {
   const art = h('article', 'fo-post' + (post.hidden ? ' is-hidden' : ''), null, { id: 'p-' + post.id });
   const side = h('div', 'fo-post-side');
   side.append(av(post.author, 40));
@@ -854,7 +854,7 @@ function postEl(post, topic, ctx) {
   if (post.hidden !== 'author') main.append(reactionBar(post));
 
   const acts = h('div', 'fo-post-acts');
-  const act = (label, fn, cls) => {
+  const act = (label: string, fn: Json, cls?: string) => {
     const b = h('button', 'fo-act' + (cls ? ' ' + cls : ''), label, { type: 'button' });
     b.addEventListener('click', () => fn(b));
     acts.append(b);
@@ -870,7 +870,7 @@ function postEl(post, topic, ctx) {
         initial: post.body,
         autofocus: true,
         onCancel: () => editor.el.replaceWith(content),
-        async onSubmit(text) {
+        async onSubmit(text: string) {
           try {
             const r = await api.editPost(post.id, text);
             Object.assign(post, r.post);
@@ -878,14 +878,14 @@ function postEl(post, topic, ctx) {
             editor.el.replaceWith(content);
             const edited = head.querySelector('.fo-edited');
             if (!edited) head.append(h('span', 'fo-dim fo-edited', tr('· modifié')));
-          } catch (e) {
+          } catch (e: Json) {
             throw new Error(errText(e));
           }
         },
       });
       content.replaceWith(editor.el);
     });
-    act(tr('Supprimer'), async (b) => {
+    act(tr('Supprimer'), async (b: HTMLElement) => {
       if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = tr('Confirmer la suppression'); setTimeout(() => { b.dataset.confirm = ''; b.textContent = tr('Supprimer'); }, 4000); return; }
       try {
         const r = await api.deletePost(post.id);
@@ -894,13 +894,13 @@ function postEl(post, topic, ctx) {
         post.hidden = 'author';
         post.body = '';
         art.replaceWith(postEl(post, topic, ctx));
-      } catch (e) {
+      } catch (e: Json) {
         toast(errText(e));
       }
     }, 'is-danger');
   }
   if (!visitor() && ctx.me.pid !== post.author.pid && post.hidden !== 'author') {
-    const rep = act(post.reported ? tr('Signalé') : tr('Signaler'), (b) => reportDialog(post, b));
+    const rep = act(post.reported ? tr('Signalé') : tr('Signaler'), (b: HTMLElement) => reportDialog(post, b));
     if (post.reported) rep.disabled = true;
   }
   if (staff() && post.hidden !== 'author') {
@@ -908,35 +908,35 @@ function postEl(post, topic, ctx) {
       try {
         await api.moderatePost(post.id, !post.hidden);
         ctx.reload();
-      } catch (e) {
+      } catch (e: Json) {
         toast(errText(e));
       }
     }, 'is-mod');
-    if (post.author.role === 'member' && post.author.handle) act(tr('Exclure l’auteur'), (b) => banDialog(post.author, b), 'is-mod');
+    if (post.author.role === 'member' && post.author.handle) act(tr('Exclure l’auteur'), (b: HTMLElement) => banDialog(post.author, b), 'is-mod');
   }
   main.append(acts);
   art.append(side, main);
   return art;
 }
 
-function staffBar(topic, cats, reload) {
+function staffBar(topic: Json, cats: Json[], reload: Json) {
   const bar = h('div', 'fo-staffbar', null, { role: 'group', 'aria-label': tr('Modération du sujet') });
-  const flag = (label, key) => {
+  const flag = (label: (on: boolean) => string, key: string) => {
     const b = h('button', 'fo-act is-mod', label(topic[key]), { type: 'button', 'aria-pressed': String(topic[key]) });
     b.addEventListener('click', async () => {
       try {
         await api.setTopic(topic.id, { [key]: !topic[key] });
         homeCache = null;
         reload();
-      } catch (e) {
+      } catch (e: Json) {
         toast(errText(e));
       }
     });
     bar.append(b);
   };
-  flag((on) => (on ? tr('Désépingler') : tr('Épingler')), 'pinned');
-  flag((on) => (on ? tr('Déverrouiller') : tr('Verrouiller')), 'locked');
-  flag((on) => (on ? tr('Rendre visible') : tr('Masquer le sujet')), 'hidden');
+  flag((on: boolean) => (on ? tr('Désépingler') : tr('Épingler')), 'pinned');
+  flag((on: boolean) => (on ? tr('Déverrouiller') : tr('Verrouiller')), 'locked');
+  flag((on: boolean) => (on ? tr('Rendre visible') : tr('Masquer le sujet')), 'hidden');
   const move = h('select', 'fo-select fo-select-sm', null, { 'aria-label': tr('Déplacer vers') });
   for (const c of cats) {
     const o = h('option', null, tr('Déplacer : {name}', { name: c.name }), { value: c.id });
@@ -949,7 +949,7 @@ function staffBar(topic, cats, reload) {
       homeCache = null;
       toast(tr('Sujet déplacé.'));
       reload();
-    } catch (e) {
+    } catch (e: Json) {
       toast(errText(e));
     }
   });
@@ -961,12 +961,12 @@ function staffBar(topic, cats, reload) {
  * Sujet alimenté par le bouton feedback de l'app (LAST-1654) : nombre de membres concernés ; pour l'équipe, références des
  * événements Sentry (le détail technique, privé, est là-bas), à copier pour la recherche Sentry.
  */
-function feedbackPanel(fb) {
+function feedbackPanel(fb: Json) {
   const box = h('div', 'fo-fbpanel');
   box.append(h('p', 'fo-fbpanel-t', tr('🐞 Signalé depuis l’app par {reporters}', { reporters: tn(fb.reporters, '{n} membre', '{n} membres') })));
   if (fb.sentryEventIds && fb.sentryEventIds.length) {
     const refs = h('p', 'fo-dim fo-fbpanel-refs', tr('Équipe · références Sentry :') + ' ');
-    fb.sentryEventIds.slice(0, 5).forEach((id, i) => {
+    fb.sentryEventIds.slice(0, 5).forEach((id: string, i: number) => {
       if (i) refs.append(document.createTextNode(', '));
       refs.append(h('code', '', id));
     });
@@ -975,7 +975,7 @@ function feedbackPanel(fb) {
   return box;
 }
 
-async function showTopic(seq, id) {
+async function showTopic(seq: number, id: string) {
   const body = shell(tr('Forum'));
   body.append(h('p', 'row-msg', tr('Chargement…')));
   let data;
@@ -983,7 +983,7 @@ async function showTopic(seq, id) {
   try {
     data = await ensureHome();
     topic = (await api.topic(id)).topic;
-  } catch (e) {
+  } catch (e: Json) {
     if (seq !== renderSeq) return;
     if (e && e.code === 'paid_only') {
       body.replaceChildren(crumbs([[tr('Forum'), '#/forum'], [tr('Watch parties'), '#/forum/c/' + EVENT_CAT], [tr('Séance réservée')]]), h('h1', 'fo-h1', tr('🔒 Séance réservée')));
@@ -994,7 +994,7 @@ async function showTopic(seq, id) {
     return;
   }
   if (seq !== renderSeq) return;
-  const cat = data.categories.find((c) => c.id === topic.categoryId);
+  const cat = data.categories.find((c: Json) => c.id === topic.categoryId);
   document.title = tr('{title} · Forum · Laststream', { title: topic.title });
   body.replaceChildren(crumbs([[tr('Forum'), '#/forum'], [cat ? cat.name : tr('Catégorie'), '#/forum/c/' + encodeURIComponent(topic.categoryId)], [topic.title]]));
   const head = h('header', 'fo-topichead');
@@ -1012,11 +1012,11 @@ async function showTopic(seq, id) {
   if (notice) body.append(notice);
 
   const list = h('div', 'fo-posts');
-  let comp = null;
+  let comp: Json = null;
   const ctx = {
     me: data.me,
     reload,
-    quote(post) {
+    quote(post: Json) {
       if (!comp) return;
       comp.insert(quoteOf(fullOf(post.author), post.body));
       comp.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1033,7 +1033,7 @@ async function showTopic(seq, id) {
       const next = (await api.topic(id, last.createdAt)).topic;
       next.posts.forEach((p) => { topic.posts.push(p); list.append(postEl(p, topic, ctx)); });
       more.hidden = !next.more;
-    } catch (e) {
+    } catch (e: Json) {
       toast(errText(e));
     } finally {
       more.disabled = false;
@@ -1047,7 +1047,7 @@ async function showTopic(seq, id) {
   comp = composer({
     placeholder: tr('Ta réponse (Markdown : **gras**, *italique*, > citation, ||spoiler||). Ctrl+Entrée pour envoyer.'),
     submitLabel: tr('Répondre'),
-    async onSubmit(text) {
+    async onSubmit(text: string) {
       try {
         const r = await api.reply(id, text);
         homeCache = null;
@@ -1056,7 +1056,7 @@ async function showTopic(seq, id) {
         list.append(postEl(r.post, topic, ctx));
         comp.setText('');
         document.getElementById('p-' + r.post.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } catch (e) {
+      } catch (e: Json) {
         throw new Error(errText(e));
       }
     },
@@ -1067,7 +1067,7 @@ async function showTopic(seq, id) {
 }
 
 /** Carte de séance d'un sujet de watch party : date, compte à rebours, inscrits, inscription, ouverture du salon. */
-function eventPanel(topic, me, reload) {
+function eventPanel(topic: Json, me: Json, reload: Json) {
   const ev = topic.event;
   const now = Date.now();
   const sec = h('section', 'fo-evpanel', null, { 'aria-label': tr('Séance de watch party') });
@@ -1078,7 +1078,7 @@ function eventPanel(topic, me, reload) {
   main.append(h('h2', 'fo-h2 fo-evpanel-t', tr('Séance du {startsAt}', { startsAt: whenText(ev.startsAt) })));
   const who = h('div', 'fo-attendees');
   const stack = h('span', 'fo-stack', null, { 'aria-hidden': 'true' });
-  (topic.attendees || []).slice(0, 8).forEach((a) => stack.append(av(a, 28)));
+  (topic.attendees || []).slice(0, 8).forEach((a: Json) => stack.append(av(a, 28)));
   who.append(stack, h('span', 'fo-dim', tn(ev.going, '{n} inscrit', '{n} inscrits')));
   main.append(who);
   const acts = h('div', 'fo-ev-acts');
@@ -1095,7 +1095,7 @@ function eventPanel(topic, me, reload) {
         const r = await api.openEvent(topic.id);
         homeCache = null;
         go('#/party/' + encodeURIComponent(r.roomId));
-      } catch (e) {
+      } catch (e: Json) {
         toast(errText(e));
         open.disabled = false;
       }
@@ -1110,12 +1110,12 @@ function eventPanel(topic, me, reload) {
 
 // ---------- Modération ----------
 
-async function showMod(seq) {
+async function showMod(seq: number) {
   const body = shell(tr('Modération du forum'));
   let data;
   try {
     data = await ensureHome();
-  } catch (e) {
+  } catch (e: Json) {
     if (seq !== renderSeq) return;
     stateMsg(body, errText(e), () => route());
     return;
@@ -1145,9 +1145,9 @@ async function showMod(seq) {
       card.append(quote);
       const acts = h('div', 'fo-post-acts');
       const b1 = h('button', 'fo-act', tr('Garder le message'), { type: 'button' });
-      b1.addEventListener('click', async () => { try { await api.dismissReports(r.postId); reload(); } catch (e) { toast(errText(e)); } });
+      b1.addEventListener('click', async () => { try { await api.dismissReports(r.postId); reload(); } catch (e: Json) { toast(errText(e)); } });
       const b2 = h('button', 'fo-act is-danger', tr('Masquer le message'), { type: 'button' });
-      b2.addEventListener('click', async () => { try { await api.moderatePost(r.postId, true); reload(); } catch (e) { toast(errText(e)); } });
+      b2.addEventListener('click', async () => { try { await api.moderatePost(r.postId, true); reload(); } catch (e: Json) { toast(errText(e)); } });
       acts.append(b1, b2);
       if (r.author.role === 'member' && r.author.handle) {
         const b3 = h('button', 'fo-act is-mod', tr('Exclure l’auteur'), { type: 'button' });
@@ -1157,7 +1157,7 @@ async function showMod(seq) {
       card.append(acts);
       repSec.append(card);
     }
-  } catch (e) {
+  } catch (e: Json) {
     repSec.append(h('p', 'row-msg', errText(e)));
   }
 
@@ -1174,12 +1174,12 @@ async function showMod(seq) {
       li.append(av(b.author, 28), h('span', 'fo-person-n', fullOf(b.author) || tr('Compte supprimé')));
       li.append(h('span', 'fo-dim', (b.until === null ? tr('sans limite') : tr('jusqu’au {until}', { until: dateText(b.until) })) + (b.reason ? ' · ' + b.reason : '')));
       const lift = h('button', 'fo-act', tr('Lever'), { type: 'button' });
-      lift.addEventListener('click', async () => { try { await api.unban(b.pid); reload(); } catch (e) { toast(errText(e)); } });
+      lift.addEventListener('click', async () => { try { await api.unban(b.pid); reload(); } catch (e: Json) { toast(errText(e)); } });
       li.append(lift);
       ul.append(li);
     }
     banSec.append(ul);
-  } catch (e) {
+  } catch (e: Json) {
     banSec.append(h('p', 'row-msg', errText(e)));
   }
 
@@ -1196,7 +1196,7 @@ async function showMod(seq) {
       li.append(av(m, 28), h('span', 'fo-person-n', fullOf(m) || tr('Compte supprimé')));
       if (data.me.role === 'owner') {
         const rm = h('button', 'fo-act is-danger', tr('Retirer'), { type: 'button' });
-        rm.addEventListener('click', async () => { try { await api.removeModerator(m.pid); reload(); } catch (e) { toast(errText(e)); } });
+        rm.addEventListener('click', async () => { try { await api.removeModerator(m.pid); reload(); } catch (e: Json) { toast(errText(e)); } });
         li.append(rm);
       }
       ul.append(li);
@@ -1214,20 +1214,20 @@ async function showMod(seq) {
           await api.addModerator(input.value.trim());
           toast(tr('Modérateur nommé.'));
           reload();
-        } catch (x) {
+        } catch (x: Json) {
           toast(x && x.status === 404 ? tr('Aucun membre avec ce Nom#TAG.') : errText(x));
         }
       });
       modSec.append(form);
     }
-  } catch (e) {
+  } catch (e: Json) {
     modSec.append(h('p', 'row-msg', errText(e)));
   }
 }
 
 // ---------- Entrée ----------
 
-let current = { view: 'home' };
+let current: Json = { view: 'home' };
 
 function route() {
   stopPulse();

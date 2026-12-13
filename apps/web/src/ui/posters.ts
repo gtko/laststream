@@ -3,7 +3,7 @@
 import { tmdb } from '../data/lt';
 import { userStore } from '../data/userStore';
 import { IMG } from './constants';
-import { state } from './state.js';
+import { state } from './state';
 
 /** Titre dont on cherche l'affiche. */
 interface PosterItem { key: string; type: string; id: string | number; poster?: string; posterPath?: string; backdropPath?: string; noImage?: boolean }

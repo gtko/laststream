@@ -55,7 +55,7 @@ beforeAll(async () => {
   catalog = await import('../src/ui/catalog');
   hero = await import('../src/ui/hero');
   preview = await import('../src/ui/preview');
-  state = (await import('../src/ui/state.js')).state as unknown as typeof state;
+  state = (await import('../src/ui/state')).state as unknown as typeof state;
 });
 
 beforeEach(() => {

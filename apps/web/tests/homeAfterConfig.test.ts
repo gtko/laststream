@@ -8,7 +8,7 @@ const NOT_CONFIGURED = 'n’est pas configuré';
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 let config: typeof import('../src/data/config');
-let state: typeof import('../src/ui/state.js').state;
+let state: typeof import('../src/ui/state').state;
 let home: typeof import('../src/ui/home');
 const calls: string[] = [];
 const app = () => document.getElementById('app')!;
@@ -21,7 +21,7 @@ beforeAll(async () => {
     return json({ error: 'not_found' }, 404);
   }));
   config = await import('../src/data/config');
-  ({ state } = await import('../src/ui/state.js'));
+  ({ state } = await import('../src/ui/state'));
   home = await import('../src/ui/home');
 });
 

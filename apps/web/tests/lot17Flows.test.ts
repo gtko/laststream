@@ -18,7 +18,7 @@ beforeAll(async () => {
   tiles = await import('../src/ui/tiles');
   catalog = await import('../src/ui/catalog');
   panels = await import('../src/ui/tvPanels');
-  ({ state } = (await import('../src/ui/state.js')) as unknown as { state: { byKey: Map<string, unknown> } });
+  ({ state } = (await import('../src/ui/state')) as unknown as { state: { byKey: Map<string, unknown> } });
   region = (await import('../src/data/prefs')).getRegion().code;
 });
 afterAll(() => { (window as unknown as { IntersectionObserver?: unknown }).IntersectionObserver = origIO; });

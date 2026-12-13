@@ -5,7 +5,7 @@ import { closePlayer, playBest, prelaunch } from '../player/sessionLoader';
 import { setReadyKeyOf } from './prelaunchBadge';
 import { nextToWatch } from './fiche';
 import { hv } from './hover';
-import { state } from './state.js';
+import { state } from './state';
 import type { Json } from '../data/lt';
 
 type Best = Parameters<typeof playBest>;

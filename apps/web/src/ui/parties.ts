@@ -12,7 +12,7 @@ import { topBar } from './fragments';
 import { ICON } from './icons';
 import { sortedFriends } from './partyfriends';
 import { agoText } from './socialFmt';
-import { state } from './state.js';
+import { state } from './state';
 import { esc, rewriteKeepingFocus } from './util';
 import { t as tr } from '../i18n';
 

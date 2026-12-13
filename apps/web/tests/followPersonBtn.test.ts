@@ -9,7 +9,7 @@ vi.mock('../src/data/userStore', () => ({
   },
 }));
 vi.mock('../src/ui/dom', () => ({ toast: vi.fn(), detailEl: document.createElement('div') }));
-vi.mock('../src/ui/state.js', () => ({ state: { model: null, byKey: new Map() }, registerCtxItems: vi.fn() }));
+vi.mock('../src/ui/state', () => ({ state: { model: null, byKey: new Map() }, registerCtxItems: vi.fn() }));
 
 describe('suivre une personne', () => {
   it('bouton à libellé : pas d’info-bulle ; le clic passe à « Suivi » (aria-pressed, is-on)', async () => {

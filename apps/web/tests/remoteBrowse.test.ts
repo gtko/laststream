@@ -18,7 +18,7 @@ const detail = document.createElement('div');
 vi.mock('../src/ui/dom', () => ({ detailEl: detail }));
 const byKey = new Map<string, unknown>();
 const st = { byKey, data: null as unknown, ficheKey: '' };
-vi.mock('../src/ui/state.js', () => ({ state: st }));
+vi.mock('../src/ui/state', () => ({ state: st }));
 let kid = false;
 
 const { findTitles, homeRows, openTitle, posterPathOf, titleDetail } = await import('../src/ui/remoteBrowse');

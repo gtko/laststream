@@ -8,7 +8,7 @@ import { getOriginalTitles, getRegion, getVideoLang } from '../data/prefs';
 import { displayTitle, IMAGE_LANGS, logoRank, showsOriginal, type TitleContext } from '../data/titles';
 import { EMPTY_DETAIL, GENRE_FR, IMG } from './constants';
 import { fetchProviders } from './providers';
-import { state } from './state.js';
+import { state } from './state';
 import { fmtMin, fmtNum } from './util';
 import { t as tr, intlLocale } from '../i18n';
 import type { Json } from '../data/lt';

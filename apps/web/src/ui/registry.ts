@@ -17,7 +17,7 @@ import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
 import { row, section, topBar } from './fragments';
 import { loadServices } from './services';
-import { state } from './state.js';
+import { state } from './state';
 import { observeTiles, posterCard, tileCard, topCard } from './tiles';
 import { esc } from './util';
 import { addonCardHTML } from './addonCatalogPage';

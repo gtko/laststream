@@ -10,7 +10,7 @@ vi.mock('../src/data/userStore', () => ({
   },
 }));
 vi.mock('../src/ui/dom', () => ({ toast: vi.fn(), detailEl: document.createElement('div') }));
-vi.mock('../src/ui/state.js', () => ({ state: { model: null, byKey: new Map() }, registerCtxItems: vi.fn() }));
+vi.mock('../src/ui/state', () => ({ state: { model: null, byKey: new Map() }, registerCtxItems: vi.fn() }));
 
 const click = (el: Element) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 

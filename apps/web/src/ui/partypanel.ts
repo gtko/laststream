@@ -1,5 +1,6 @@
 /* Panneau « Watch party » du lecteur : création du salon, participants (rôle d'hôte, muet, exclusion), chat, réactions rapides.
  * La synchronisation de la lecture est dans src/party (contrôleur) ; ici, seulement l'interface. */
+import type { Json } from '../data/lt';
 import { isKidProfile } from '../data/auth';
 import { partyVisibilityChoices, partyBridge } from '../party/bridge';
 import { endReasonText, joinLinkOf } from '../party/join';
@@ -18,11 +19,11 @@ import { safeTmdbImage } from './safeImg';
 import { handlePartyCreateError } from './partyerrors';
 import { t as tr } from '../i18n';
 
-let rootEl = null;
-let panel = null;
-let floats = null;
-let getAdapter = () => null;
-let attached = null;
+let rootEl: HTMLElement | null = null;
+let panel: HTMLElement | null = null;
+let floats: HTMLElement | null = null;
+let getAdapter = (): Json => null;
+let attached: Json = null;
 let open = false;
 let chatDraft = '';
 /** Dernier lien d'invitation créé pour le salon affiché (le jeton ne vit que dans ce panneau). */
@@ -49,18 +50,18 @@ let renderQueued = false;
 let composing = false;
 let renderDeferred = false;
 /** Pastille des participants (barre d'icônes du haut à droite du lecteur) et bandeau d'événement (haut centre) ; événements lisibles du salon pour le chat. */
-let band = null;
-let eventEl = null;
+let band: HTMLElement | null = null;
+let eventEl: HTMLElement | null = null;
 let eventTimer = 0;
-let sysLines = [];
+let sysLines: Json[] = [];
 /** Compte à rebours, débit et synchro (1 s), abonnement au bridge et écouteurs du panneau : défaits par unmountPartyPanel. */
 let tickTimer = 0;
-let offBridge = null;
-let listenersAc = null;
+let offBridge: (() => void) | null = null;
+let listenersAc: AbortController | null = null;
 
 const CLOSE_BTN = '<button type="button" class="wp-close" data-wp-close aria-label="' + tr('Fermer le panneau') + '">' + LI.close + '</button>';
-const fmtRate =(bps) => (bps / 1048576).toFixed(1).replace('.', ',') + ' Mo/s';
-const guestCount = (c) => c.participants.filter((p) => p.guest).length;
+const fmtRate =(bps: number) => (bps / 1048576).toFixed(1).replace('.', ',') + ' Mo/s';
+const guestCount = (c: Json) => c.participants.filter((p: Json) => p.guest).length;
 
 /** Ligne compacte du partage : débit montant et nombre d’invités (secondaire). Texte seulement, jamais d’URL. */
 function rateHTML() {
@@ -101,7 +102,7 @@ function inviteHTML() {
 }
 
 /** Lien d'un salon (ouvre la page de connexion au salon). */
-export const roomLink = (id) => shareBase().replace(/\/+$/, '') + '/#/party/' + encodeURIComponent(id);
+export const roomLink = (id: string) => shareBase().replace(/\/+$/, '') + '/#/party/' + encodeURIComponent(id);
 
 /** États de la pastille d’un participant, avec leur libellé (infobulle et nom accessible). */
 const STATE_TEXT = new Map([['ready', tr('Prêt')], ['buffering', tr('Tampon')], ['no-audio', tr('Sans son')], ['unplayable', tr('Illisible')]]);
@@ -110,14 +111,14 @@ const STATE_TEXT = new Map([['ready', tr('Prêt')], ['buffering', tr('Tampon')],
  * État affiché : `p.state` si le salon le fournit (tampon, etc.), sinon le verdict de compatibilité d’un invité (sans son,
  * illisible), sinon « prêt ». Un verdict n’existe que pendant le partage aux invités.
  */
-export function participantState(p, verdicts = new Map()) {
+export function participantState(p: Json, verdicts = new Map()) {
   if (p.state && STATE_TEXT.has(p.state)) return p.state;
   const v = verdicts.get(p.username);
   return v === 'unplayable' || v === 'no-audio' ? v : 'ready';
 }
 
 /** Vrai si la couleur d’avatar est claire : l’initiale y est sombre (le blanc y contrasterait trop peu). Couleur absente : repli d’avatarAttrs. */
-export function avatarIsLight(color) {
+export function avatarIsLight(color: string) {
   const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(color ?? '').trim());
   const hex = m ? m[1] : '94a3b8';
   const full = hex.length === 3 ? [...hex].map((ch) => ch + ch).join('') : hex;
@@ -131,12 +132,12 @@ export function avatarIsLight(color) {
 }
 
 /** Avatar rond : l’illustration si elle est en cache (sinon hydratée par avatar-art), sur la couleur du participant ; l’initiale par-dessus. */
-const avatarHTML = (p) => '<span class="wp-av' + (avatarIsLight(p.avatarColor) ? ' is-light' : '') + '"' + avatarAttrs(p.avatar, p.avatarColor) +
+const avatarHTML = (p: Json) => '<span class="wp-av' + (avatarIsLight(p.avatarColor) ? ' is-light' : '') + '"' + avatarAttrs(p.avatar, p.avatarColor) +
   ' aria-hidden="true"><span class="wp-av-ini">' + esc(initialsOf(p.username, !!p.guest)) + '</span></span>';
 
 /** Liste des participants. `waitWho` : pseudos retardés par le tampon (pastille « Tampon », prime sur le reste). */
-export function participantsHTML(list, you, youHost, verdicts = new Map(), waitWho = []) {
-  return list.map((p) => {
+export function participantsHTML(list: Json[], you: Json, youHost: boolean, verdicts = new Map(), waitWho: string[] = []) {
+  return list.map((p: Json) => {
     const me = you && p.username === you.username;
     const tools = youHost && !me
       ? '<span class="wp-tools"><button type="button" class="wp-mini" data-wp-mute="' + esc(p.username) + '" data-muted="' + (p.muted ? '1' : '0') + '">' + (p.muted ? tr('Rétablir') : tr('Muet')) + '</button>' +
@@ -152,7 +153,7 @@ export function participantsHTML(list, you, youHost, verdicts = new Map(), waitW
 }
 
 /** Heure locale HH:MM d’un message ; vide si l’horodatage est absent ou invalide. */
-export function timeHTML(at) {
+export function timeHTML(at: number) {
   if (typeof at !== 'number' || !Number.isFinite(at)) return '';
   const d = new Date(at);
   const hh = String(d.getHours()).padStart(2, '0');
@@ -164,7 +165,7 @@ export function timeHTML(at) {
  * Horodatage d’une ligne : la position du film (« 1:12:34 ») quand le salon la fournit, sinon l’heure locale. L’élément
  * garde la classe `wp-time`.
  */
-export function stampHTML(l) {
+export function stampHTML(l: Json) {
   if (l && typeof l.pos === 'number' && Number.isFinite(l.pos)) {
     return '<time class="wp-time is-film" title="' + tr('Position dans le film') + '">' + esc(formatTimecode(l.pos)) + '</time>';
   }
@@ -172,9 +173,9 @@ export function stampHTML(l) {
 }
 
 /** Lignes du chat : messages (avatar, pseudo, horodatage film) et événements du salon (`sys`). `people` : participants pour les avatars. */
-export function chatHTML(lines, you, people = []) {
+export function chatHTML(lines: Json[], you: Json, people: Json[] = []) {
   if (!lines.length) return '<p class="wp-empty">' + tr('Aucun message pour l’instant.') + '</p>';
-  return lines.map((l) => {
+  return lines.map((l: Json) => {
     if (l.sys) return '<p class="wp-sys">' + esc(l.text) + '</p>';
     const mine = you && l.from === you.username;
     const who = people.find((p) => p.username === l.from) || { username: l.from };
@@ -185,13 +186,13 @@ export function chatHTML(lines, you, people = []) {
 }
 
 /** Chat affiché : l’historique du salon et les événements lisibles, dans l’ordre du temps. */
-function chatLines(c) {
+function chatLines(c: Json) {
   if (!sysLines.length) return c.chat;
   return [...c.chat, ...sysLines].sort((a, b) => (a.at || 0) - (b.at || 0));
 }
 
 /** Bandeau d’attente de tampon : retardataires (« Léa, Tom »), spinner et compte à rebours. Vide hors attente. */
-function waitInnerHTML(w) {
+function waitInnerHTML(w: Json) {
   if (!w) return '';
   return '<span class="wp-spin" aria-hidden="true"></span>' +
     '<span class="wp-wait-txt" role="status">' + tr('En attente de <b>{v}</b>…', { v: esc(w.who.join(', ')) }) + '</span>' +
@@ -199,15 +200,14 @@ function waitInnerHTML(w) {
 }
 
 /** Temps restant (ms) avant la reprise sans les retardataires : début serveur + délai, borné à [0, délai]. */
-function remainingMs(w) {
+function remainingMs(w: Json) {
   const max = Number.isFinite(w.maxMs) && w.maxMs > 0 ? w.maxMs : PARTY_WAIT_MAX_MS;
   const c = partyBridge.client;
   const now = c && typeof c.serverNow === 'function' ? c.serverNow() : Date.now();
   const left = w.since + max - now;
   return Number.isFinite(left) ? Math.min(max, Math.max(0, left)) : max;
 }
-
-const countdownText = (w) => Math.ceil(remainingMs(w) / 1000) + ' s';
+const countdownText = (w: Json) => Math.ceil(remainingMs(w) / 1000) + ' s';
 
 /** En-tête du chat : titre repliable, badge « nouveaux messages » quand il est replié. */
 function chatHeadHTML() {
@@ -217,15 +217,15 @@ function chatHeadHTML() {
 }
 
 /** Invitation ciblée d'un ami (réservée aux comptes : ni profil enfant, ni invité). */
-function friendsHTML(c) {
+function friendsHTML(c: Json) {
   if (isKidProfile() || !c.room || (c.you && c.you.guest)) return '';
   return '<section class="wp-sec" data-wp-friends><h4 class="wp-sub">' + tr('Inviter des amis') + '</h4>' + friendsListHTML('wp-friend') + '</section>';
 }
 
 /** Réglages du salon (hôte) : trois groupes de choix, comme le salon d’attente. */
-function settingsHTML(c) {
+function settingsHTML(c: Json) {
   const s = { ...DEFAULT_SETTINGS, ...c.settings };
-  const group = (name, label, options) => '<div class="wp-set"><span class="wp-set-l">' + label + '</span><div class="wp-seg" role="radiogroup" aria-label="' + label + '">' +
+  const group = (name: string, label: string, options: readonly (readonly [string, string])[]) => '<div class="wp-set"><span class="wp-set-l">' + label + '</span><div class="wp-seg" role="radiogroup" aria-label="' + label + '">' +
     options.map(([v, t]) => '<button type="button" role="radio" aria-checked="' + (s[name] === v ? 'true' : 'false') + '" class="' + (s[name] === v ? 'on' : '') + '" data-wp-set="' + name + '" data-value="' + v + '">' + esc(t) + '</button>').join('') + '</div></div>';
   return '<details class="wp-more-box" data-wp-settings><summary>' + tr('Réglages du salon') + '</summary>' +
     group('control', tr('Qui contrôle la lecture'), CONTROL_OPTIONS) + group('waitLate', tr('Attendre les retardataires'), WAIT_LATE_OPTIONS) + group('reactions', tr('Réactions à l’écran'), REACTION_OPTIONS) + '</details>';
@@ -239,7 +239,7 @@ function createHTML() {
   const name = a && a.req && a.req.name ? String(a.req.name) : tr('Ce titre');
   const poster = a ? safeTmdbImage(a.poster, 'w185') : null;
   const kind = a && a.req && a.req.type === 'tv' ? tr('Série') : tr('Film');
-  const opt = (value, label, hint, on) => '<label class="wp-vopt"><input type="radio" name="vis" value="' + value + '"' + (on ? ' checked' : '') + '><span><b>' + esc(label) + '</b><i>' + esc(hint) + '</i></span></label>';
+  const opt = (value: string, label: string, hint: string, on: boolean) => '<label class="wp-vopt"><input type="radio" name="vis" value="' + value + '"' + (on ? ' checked' : '') + '><span><b>' + esc(label) + '</b><i>' + esc(hint) + '</i></span></label>';
   const friends = friendPickerHTML();
   return '<div class="wp-cbar"><h3 class="wp-title">' + tr('Watch party') + '</h3>' + CLOSE_BTN + '</div>' +
     '<form class="wp-cform" data-wp-create><div class="wp-cbody">' +
@@ -255,14 +255,14 @@ function createHTML() {
     '<p class="wp-fine">' + tr('Un lien d’invitation est copié à la création. Chacun lit avec sa propre source : aucun flux vidéo n’est partagé.') + '</p></div></form>';
 }
 
-function roomHTML(c) {
+function roomHTML(c: Json) {
   const you = c.you;
   const host = !!(you && you.host);
   const inviter = host || createdHere;
   const status = c.status === 'open' ? '' : '<p class="wp-status" role="status">' + (c.status === 'closed' ? tr('Déconnecté du salon.') : tr('Connexion au salon… reprise automatique.')) + '</p>';
   const room = c.room;
   const wait = c.waiting && Array.isArray(c.waiting.who) && c.waiting.who.length ? c.waiting : null;
-  const hostName = (c.participants.find((p) => p.host) || {}).username;
+  const hostName = (c.participants.find((p: Json) => p.host) || {}).username;
   const menu =
     '<section class="wp-menu" id="wp-menu" data-wp-menubox aria-label="' + tr('Réglages du salon') + '"' + (menuOpen ? '' : ' hidden') + '>' +
     '<div class="wp-sec"><h4 class="wp-sub">' + tr('Participants · {length}', { length: c.participants.length }) + '</h4><ul class="wp-users" data-wp-users>' + participantsHTML(c.participants, you, host, partyBridge.guestVerdicts(), wait ? wait.who : []) + '</ul></div>' +
@@ -273,7 +273,7 @@ function roomHTML(c) {
     (host ? '<button type="button" class="wp-btn is-danger" data-wp-end>' + tr('Terminer pour tous') + '</button>' : '') + '</div>' +
     '</section>';
   const muted = !!(you && you.muted);
-  const hostPerson = c.participants.find((p) => p.host);
+  const hostPerson = c.participants.find((p: Json) => p.host);
   return '<div class="wp-head">' + (hostPerson ? avatarHTML(hostPerson).replace('class="wp-av', 'class="wp-av wp-head-av') : '') +
     '<div class="wp-head-t"><h3 class="wp-title">' + esc(hostName ? tr('Salon de {hostName}', { hostName }) : tr('Salon')) + '</h3>' +
     '<p class="wp-film">' + esc(room ? room.title : '') + '</p></div>' +
@@ -297,29 +297,29 @@ function roomHTML(c) {
 function render() {
   if (!panel) return;
   panel.hidden = !open;
-  rootEl.classList.toggle('has-party-panel', open);
+  (rootEl as HTMLElement).classList.toggle('has-party-panel', open);
   renderBand();
   if (!open) return;
   const c = partyBridge.client;
-  const typing = panel.contains(document.activeElement) && document.activeElement.name === 'text';
+  const typing = panel.contains(document.activeElement) && (document.activeElement as HTMLInputElement).name === 'text';
   // Saisie en cours de composition (clavier prédictif Android, IME) : remplacer le champ couperait le mot en cours. Le rendu
   // attend la fin de la composition.
   if (typing && composing) { renderDeferred = true; return; }
   renderDeferred = false;
-  const caret = typing ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
-  if (typing) chatDraft = document.activeElement.value;
+  const caret = typing ? [(document.activeElement as HTMLInputElement).selectionStart, (document.activeElement as HTMLInputElement).selectionEnd] : null;
+  if (typing) chatDraft = (document.activeElement as HTMLInputElement).value;
   const chatBox = panel.querySelector('[data-wp-chat]');
   const keepScroll = stickBottom || (chatBox ? chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight < 40 : true);
   stickBottom = false;
-  panel.innerHTML = (c && c.status !== 'idle' ? roomHTML(c) : createHTML()) +
+  panel.innerHTML = (c && c.status !== 'idle' ? roomHTML(c) : createHTML()) + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     (partyBridge.endReason ? '<p class="wp-msg" role="alert">' + esc(endReasonText(partyBridge.endReason)) + '</p>' : '') +
     (partyBridge.lastError ? '<p class="wp-msg" role="alert">' + esc(partyBridge.lastError) + '</p>' : '');
   const box = panel.querySelector('[data-wp-chat]');
   if (box && keepScroll) box.scrollTop = box.scrollHeight;
   if (typing) {
-    const input = panel.querySelector('input[name="text"]');
+    const input = panel.querySelector<HTMLInputElement>('input[name="text"]');
     // Le curseur reste où il était (il sautait en fin de champ à chaque message reçu).
-    if (input) { input.focus(); try { input.setSelectionRange(caret[0] ?? input.value.length, caret[1] ?? input.value.length); } catch { /* champ sans sélection */ } }
+    if (input) { input.focus(); try { input.setSelectionRange(caret![0] ?? input.value.length, caret![1] ?? input.value.length); } catch { /* champ sans sélection */ } }
   }
 }
 
@@ -336,28 +336,28 @@ function renderSoon() {
 }
 
 /** Ligne de chat reçue : compte les messages des autres pendant que le chat est replié (pas l’historique de connexion). */
-function onChatLine(c, line) {
+function onChatLine(c: Json, line: Json) {
   const me = c.you ? c.you.username : null;
   if (!replaying && !chatOpen && line.from !== me) unread += 1;
   renderSoon();
 }
 
 /** Déplie ou replie le menu « … ». `focusSel` : élément du menu à focaliser ; sinon `refocus` rend le focus au bouton « … » à la fermeture. */
-function setMenu(on, refocus, focusSel) {
+function setMenu(on: boolean, refocus?: boolean, focusSel?: string) {
   menuOpen = on;
   render();
   if (!panel) return;
   if (on && focusSel) {
-    const el = panel.querySelector(focusSel);
+    const el = panel.querySelector<HTMLElement>(focusSel);
     if (el) { el.scrollIntoView({ block: 'nearest' }); el.focus(); }
   } else if (refocus) {
-    const b = panel.querySelector('[data-wp-menu]');
+    const b = panel.querySelector<HTMLElement>('[data-wp-menu]');
     if (b) b.focus();
   }
 }
 
 /** Échap replie le menu « … » (et rend le focus à son bouton) sans fermer le lecteur. */
-function onKeyDown(e) {
+function onKeyDown(e: Json) {
   if (e.key !== 'Escape') return;
   if (menuOpen) {
     e.stopPropagation();
@@ -382,13 +382,13 @@ function toggleChat() {
 /** Compteur de caractères du champ d’envoi, sans reconstruire le panneau. */
 function updateChars() {
   if (!panel) return;
-  const input = panel.querySelector('input[name="text"]');
+  const input = panel.querySelector<HTMLInputElement>('input[name="text"]');
   const counter = panel.querySelector('[data-wp-chars]');
   if (input && counter) counter.textContent = input.value.length + '/' + CHAT_MAX_CHARS;
 }
 
 /** Saisie dans le champ d’envoi : brouillon gardé entre deux rendus, compteur mis à jour. */
-function onInput(e) {
+function onInput(e: Json) {
   const f = e.target;
   if (!(f instanceof HTMLInputElement) || f.name !== 'text' || !f.closest('[data-wp-send]')) return;
   chatDraft = f.value;
@@ -404,36 +404,36 @@ function updateCountdown() {
 }
 
 /** Réaction signée : l’avatar de son auteur à côté de l’emoji, qui monte puis s’efface. Réglage « discrètes » : plus petite ; « off » : rien. */
-function floatReaction(c, r) {
+function floatReaction(c: Json, r: Json) {
   if (!floats) return;
   const mode = (c.settings && c.settings.reactions) || 'float';
   if (mode === 'off') return;
   const by = r.by || r.user;
-  const who = (c.participants || []).find((p) => p.username === by) || { username: by };
+  const who = (c.participants || []).find((p: Json) => p.username === by) || { username: by };
   const s = document.createElement('span');
   s.className = 'wp-float ps-float' + (mode === 'discreet' ? ' is-discreet' : '');
   s.style.left = 8 + Math.random() * 80 + '%';
   s.title = by;
-  s.innerHTML = avatarHTML(who).replace('class="wp-av', 'class="wp-av ps-float-av') + '<span class="ps-float-e"></span>';
-  s.querySelector('.ps-float-e').textContent = r.emoji;
+  s.innerHTML = avatarHTML(who).replace('class="wp-av', 'class="wp-av ps-float-av') + '<span class="ps-float-e"></span>'; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  s.querySelector('.ps-float-e')!.textContent = r.emoji;
   floats.appendChild(s);
   setTimeout(() => s.remove(), 3200);
 }
 
 /** Bandeau d’événement (« Hugo a reculé de 10 s · pour tout le monde »), quelques secondes ; le texte passe par textContent. */
-function showEvent(c, ev) {
+function showEvent(c: Json, ev: Json) {
   if (!eventEl || !isPlaybackEvent(ev.kind)) return;
-  const who = (c.participants || []).find((p) => p.username === ev.by) || { username: ev.by };
-  eventEl.innerHTML = avatarHTML(who) + '<span class="ps-event-t"></span>';
-  eventEl.querySelector('.ps-event-t').textContent = tr('{ev} · pour tout le monde', { ev: eventText(ev) });
+  const who = (c.participants || []).find((p: Json) => p.username === ev.by) || { username: ev.by };
+  eventEl.innerHTML = avatarHTML(who) + '<span class="ps-event-t"></span>'; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  eventEl.querySelector('.ps-event-t')!.textContent = tr('{ev} · pour tout le monde', { ev: eventText(ev) });
   eventEl.hidden = false;
   requestWake(eventEl);
   clearTimeout(eventTimer);
-  eventTimer = setTimeout(() => { eventEl.hidden = true; }, 4000);
+  eventTimer = window.setTimeout(() => { eventEl!.hidden = true; }, 4000);
 }
 
 /** Événement du salon : bandeau pour la lecture, et ligne discrète dans le chat. */
-function onEvent(c, ev) {
+function onEvent(c: Json, ev: Json) {
   showEvent(c, ev);
   const text = eventText(ev);
   if (!text) return;
@@ -448,16 +448,16 @@ let hoverOn = false;
 const CHIP_AVS = 3;
 
 /** Texte lu par un lecteur d'écran sur la pastille : le détail visible (nombre, synchro) sans l'ouvrir. */
-function chipLabel(n, sync) {
+function chipLabel(n: number, sync: Json) {
   return tr('Salon : {n} en salle, {text}', { n, text: sync.text.toLowerCase() });
 }
 
 /** Ouvre ou ferme le détail de la pastille (aria-expanded suit). `refocus` rend le focus au bouton à la fermeture. */
-function setPop(on, refocus) {
+function setPop(on: boolean, refocus?: boolean) {
   popOpen = on;
   if (!band) return;
-  const pop = band.querySelector('.ps-pop');
-  const chip = band.querySelector('[data-ps-chip]');
+  const pop = band.querySelector<HTMLElement>('.ps-pop');
+  const chip = band.querySelector<HTMLElement>('[data-ps-chip]');
   const shown = popOpen || hoverOn;
   if (pop) pop.hidden = !shown;
   if (chip) {
@@ -480,7 +480,7 @@ function renderBand() {
   const sync = syncText(partyBridge.controller ? partyBridge.controller.drift : null);
   const label = chipLabel(list.length, sync);
   const chatLbl = open ? tr('Masquer la discussion') : tr('Afficher la discussion');
-  band.innerHTML = '<button type="button" class="ps-chip" data-ps-chip aria-expanded="false" aria-controls="ps-pop" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
+  band.innerHTML = '<button type="button" class="ps-chip" data-ps-chip aria-expanded="false" aria-controls="ps-pop" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     '<span class="ps-avs" aria-hidden="true">' + shown.map((p) => avatarHTML(p).replace('class="wp-av', 'class="wp-av ps-av')).join('') +
     (more > 0 ? '<span class="wp-av ps-av ps-more">+' + more + '</span>' : '') + '</span>' +
     '<span class="ps-dot' + (sync.ok ? '' : ' is-off') + '" data-ps-dot aria-hidden="true"></span></button>' +
@@ -502,9 +502,9 @@ function updateSync() {
   const sync = syncText(partyBridge.controller ? partyBridge.controller.drift : null);
   if (el.textContent !== sync.text) {
     el.textContent = sync.text;
-    const chip = band.querySelector('[data-ps-chip]');
+    const chip = band.querySelector<HTMLElement>('[data-ps-chip]');
     if (chip) {
-      const label = chipLabel((partyBridge.client.participants || []).length, sync);
+      const label = chipLabel((partyBridge.client!.participants || []).length, sync);
       chip.setAttribute('aria-label', label);
       chip.title = label;
     }
@@ -520,12 +520,12 @@ function updateSync() {
 function updateRelayLine() {
   if (!panel || !open) return;
   const relay = panel.querySelector('[data-wp-relay]');
-  if (relay) relay.innerHTML = rateHTML();
+  if (relay) relay.innerHTML = rateHTML(); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   const box = panel.querySelector('[data-wp-compatbox]');
   const compat = compatHTML();
   if (box && compat !== compatShown) {
     compatShown = compat;
-    box.innerHTML = compat;
+    box.innerHTML = compat; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   }
 }
 
@@ -533,7 +533,7 @@ function updateRelayLine() {
 function flashCopied() {
   inviteCopied = true;
   clearTimeout(copiedTimer);
-  copiedTimer = setTimeout(() => {
+  copiedTimer = window.setTimeout(() => {
     inviteCopied = false;
     render();
   }, 2000);
@@ -574,7 +574,7 @@ function attach() {
 }
 
 /** Crée le panneau dans la racine du lecteur (une seule fois). `opts.adapter` : titre en cours de lecture. */
-export function mountPartyPanel(root, opts) {
+export function mountPartyPanel(root: HTMLElement, opts: Json) {
   if (rootEl) return;
   rootEl = root;
   getAdapter = opts.adapter;
@@ -618,7 +618,7 @@ export function mountPartyPanel(root, opts) {
   document.addEventListener('pointerdown', (e) => { if (popOpen && band && !band.contains(e.target instanceof Node ? e.target : null)) setPop(false, false); }, { signal });
   band.addEventListener('keydown', onBandKey, { signal });
   band.addEventListener('focusout', onBandFocusOut, { signal });
-  tickTimer = setInterval(() => { updateRelayLine(); updateCountdown(); updateSync(); }, 1000);
+  tickTimer = window.setInterval(() => { updateRelayLine(); updateCountdown(); updateSync(); }, 1000);
 }
 
 /**
@@ -633,12 +633,12 @@ export function unmountPartyPanel() {
   copiedTimer = 0;
   clearTimeout(eventTimer);
   eventTimer = 0;
-  listenersAc.abort();
+  listenersAc!.abort();
   listenersAc = null;
-  offBridge();
+  offBridge!();
   offBridge = null;
   partyBridge.onCreated = null;
-  for (const el of [band, eventEl, floats, panel]) el.remove();
+  for (const el of [band, eventEl, floats, panel]) el!.remove();
   rootEl.classList.remove('has-party-panel');
   rootEl = null;
   popOpen = false;
@@ -650,7 +650,7 @@ export function unmountPartyPanel() {
   open = false;
 }
 
-export function togglePartyPanel(force) {
+export function togglePartyPanel(force?: boolean) {
   open = typeof force === 'boolean' ? force : !open;
   partyBridge.lastError = '';
   attach();
@@ -663,36 +663,36 @@ export const isPartyPanelOpen = () => open;
  * Lecteur natif Android réduit en vignette : le lecteur web (et le panneau qu'il contient) est masqué. Le panneau passe alors
  * sur la page (`is-docked`, fixe), puis revient dans le lecteur quand celui-ci réapparaît. Écouteurs portés par le panneau : intacts.
  */
-export function setPartyPanelDocked(on) {
+export function setPartyPanelDocked(on: boolean) {
   if (!panel || !rootEl) return;
   panel.classList.toggle('is-docked', on);
   const host = on ? document.body : rootEl;
   if (panel.parentNode !== host) host.appendChild(panel);
 }
 
-async function onSubmit(e) {
+async function onSubmit(e: Json) {
   const f = e.target;
   if (!(f instanceof HTMLFormElement)) return;
   e.preventDefault();
   e.stopPropagation();
   if (f.matches('[data-wp-send]')) {
     const c = partyBridge.client;
-    const text = f.elements.text.value.slice(0, CHAT_MAX_CHARS);
+    const text = (f.elements as Json).text.value.slice(0, CHAT_MAX_CHARS);
     const pos = partyBridge.position();
-    if (c && (pos === null ? c.sendChat(text) : c.sendChat(text, pos))) { chatDraft = ''; f.elements.text.value = ''; stickBottom = true; updateChars(); }
+    if (c && (pos === null ? c.sendChat(text) : c.sendChat(text, pos))) { chatDraft = ''; (f.elements as Json).text.value = ''; stickBottom = true; updateChars(); }
     return;
   }
   if (f.matches('[data-wp-create]')) {
     const a = getAdapter();
     const msg = f.querySelector('[data-wp-msg]');
     if (!a || !a.ready) return;
-    const vis = (f.querySelector('input[name="vis"]:checked') || {}).value === 'public' ? 'public' : 'private';
-    const pids = isKidProfile() ? [] : [...f.querySelectorAll('input[name="friend"]:checked')].map((i) => i.value);
+    const vis = (f.querySelector<HTMLInputElement>('input[name="vis"]:checked') || {} as Json).value === 'public' ? 'public' : 'private';
+    const pids = isKidProfile() ? [] : [...f.querySelectorAll<HTMLInputElement>('input[name="friend"]:checked')].map((i) => i.value);
     // Le formulaire est redessiné pendant la création (le pont émet) : le verrou vit hors du DOM, sinon un second appui
     // créait un second salon.
     if (creating) return;
     creating = true;
-    f.querySelector('[type=submit]').disabled = true;
+    f.querySelector<HTMLButtonElement>('[type=submit]')!.disabled = true;
     try {
       const room = await partyBridge.create(a, vis);
       creating = false;
@@ -702,7 +702,7 @@ async function onSubmit(e) {
       creating = false;
       // Le formulaire d'origine a pu être remplacé : le message va dans celui qui est affiché.
       const cur = () => document.querySelector('[data-wp-create]');
-      const btn = cur()?.querySelector('[type=submit]');
+      const btn = cur()?.querySelector<HTMLButtonElement>('[type=submit]');
       if (btn) btn.disabled = false;
       void handlePartyCreateError(err, { retry: () => { const form = cur(); if (form instanceof HTMLFormElement) form.requestSubmit(); }, say: (t) => { const m = cur()?.querySelector('[data-wp-msg]') || msg; if (m) m.textContent = t; } });
     }
@@ -710,7 +710,7 @@ async function onSubmit(e) {
 }
 
 /** Amis cochés à la création : invités dans le salon (un seul toast pour le lot). */
-async function inviteChosen(roomId, pids) {
+async function inviteChosen(roomId: string, pids: string[]) {
   // À la suite et arrêt au premier échec : un refus (trop d'invitations, etc.) ne donne qu'un seul message.
   let n = 0;
   for (const pid of pids) {
@@ -721,7 +721,7 @@ async function inviteChosen(roomId, pids) {
   render();
 }
 
-async function copyText(url, okText) {
+async function copyText(url: string, okText: string) {
   if (await copyToClipboard(url)) {
     toast(okText);
     return true;
@@ -730,7 +730,7 @@ async function copyText(url, okText) {
   return false;
 }
 
-export function copyLink(id) {
+export function copyLink(id: string) {
   return copyText(roomLink(id), tr('Lien du salon copié'));
 }
 
@@ -768,7 +768,7 @@ async function switchCompatible() {
   if (compatBusy) return;
   compatBusy = true;
   toast(tr('Recherche d’une source compatible…'), { ms: 4000 });
-  let r = { status: 'none' };
+  let r: Json = { status: 'none' };
   try {
     r = await partyBridge.switchToCompatible();
   } catch {
@@ -816,7 +816,7 @@ async function inviteAfterCreate() {
 }
 
 /** Bandeau : « Masquer / Afficher la discussion » (le micro est désactivé, bientôt). */
-function onBandClick(e) {
+function onBandClick(e: Json) {
   const t = e.target instanceof Element ? e.target : null;
   if (!t) return;
   if (t.closest('[data-ps-chat]')) { togglePartyPanel(); return; }
@@ -824,24 +824,24 @@ function onBandClick(e) {
 }
 
 /** Survol : le détail s'ouvre ; il se referme à la sortie du pointeur (sauf s'il a été ouvert au clic ou au clavier). */
-function onBandHover(on) {
+function onBandHover(on: boolean) {
   hoverOn = on;
   setPop(popOpen, false);
 }
 
 /** Échap ferme le détail (focus rendu à la pastille) sans fermer le lecteur ; le focus qui sort de la pastille le referme aussi. */
-function onBandKey(e) {
+function onBandKey(e: Json) {
   if (e.key !== 'Escape' || !(popOpen || hoverOn)) return;
   e.stopPropagation();
   e.preventDefault();
   hoverOn = false;
   setPop(false, true);
 }
-function onBandFocusOut(e) {
+function onBandFocusOut(e: Json) {
   if (popOpen && band && !band.contains(e.relatedTarget)) setPop(false, false);
 }
 
-function onClick(e) {
+function onClick(e: Json) {
   const t = e.target instanceof Element ? e.target : null;
   if (!t) return;
   e.stopPropagation();
