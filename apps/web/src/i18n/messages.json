@@ -183,7 +183,7 @@
   "src/ui/admin/platform.ts"
  ],
  "1 jour": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "1 min": [
   "src/ui/downloads.ts"
@@ -256,7 +256,7 @@
   "src/ui/admin/platform.ts"
  ],
  "30 jours": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "5.1 · surround (6 canaux)": [
   "src/sources/badges.ts"
@@ -271,7 +271,7 @@
   "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.ts",
   "src/ui/admin/reco.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/household.ts"
  ],
  "7.1 · surround (8 canaux)": [
@@ -561,7 +561,7 @@
  ],
  "Action impossible pour le moment.": [
   "src/ui/admin-palette.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/sharedList.ts"
  ],
  "Action impossible sur toi-même.": [
@@ -577,7 +577,7 @@
   "src/ui/socialFmt.ts"
  ],
  "Action réservée.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Action · mode élevé": [
   "src/ui/admin-palette.ts"
@@ -1249,7 +1249,7 @@
   "src/ui/downloads.ts",
   "src/ui/eveningForm.ts",
   "src/ui/feedback.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/friendNotes.ts",
   "src/ui/hidden.ts",
   "src/ui/homeRowMenu.ts",
@@ -1344,7 +1344,7 @@
   "src/player/ui.ts",
   "src/ui/admin/account-drawer.ts",
   "src/ui/avatar-studio.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/settings-appearance.ts"
  ],
  "Aperçu : {name}": [
@@ -1663,7 +1663,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "Aucun membre avec ce Nom#TAG.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Aucun message": [
   "src/ui/socialConvModel.ts"
@@ -1754,10 +1754,10 @@
   "src/player/panels.ts"
  ],
  "Aucun sujet pour l’instant. Lance la discussion !": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Aucun sujet pour « {q} »": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Aucun titre": [
   "src/ui/addonCatalogPage.ts"
@@ -1932,7 +1932,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Aucune exclusion en cours.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Aucune invitation sur un profil ces 30 derniers jours.": [
   "src/ui/household.ts"
@@ -2013,7 +2013,7 @@
   "src/ui/addonFiche.ts"
  ],
  "Aucune séance de prévue. Propose la première : choisis une date, les membres s’inscrivent et le salon s’ouvre 15 minutes avant.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Aucune série vue": [
   "src/ui/libraryPage.ts"
@@ -2134,7 +2134,7 @@
  "Autre": [
   "src/data/feedbackSend.ts",
   "src/ui/feedback.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/socialCard.ts"
  ],
  "Autre application": [
@@ -2319,7 +2319,7 @@
   "src/ui/socialProfile.ts"
  ],
  "Barré": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Bas": [
   "src/player/panels.ts",
@@ -2657,14 +2657,14 @@
   "src/ui/admin/services.ts"
  ],
  "Catégorie": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/tv.ts"
  ],
  "Catégorie introuvable.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Catégories": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/homeAdd.ts",
   "src/ui/tv.ts",
   "src/ui/tvPanels.ts"
@@ -2995,7 +2995,7 @@
   "src/player/sessionTracks.ts"
  ],
  "Ce sujet est verrouillé.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Ce titre": [
   "src/player/whoView.ts",
@@ -3421,7 +3421,7 @@
   "src/ui/ensembleHome.ts",
   "src/ui/ensembleSide.ts",
   "src/ui/eveningsPane.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/friendNotes.ts",
   "src/ui/model-combobox.ts",
@@ -3765,10 +3765,10 @@
   "src/ui/onboardingSteps.ts"
  ],
  "Choisis une date de séance entre 5 minutes et 90 jours à partir de maintenant.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Choisis une date et une heure à venir pour la séance.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Choisis une date et une heure.": [
   "src/data/eveningForm.ts"
@@ -3831,10 +3831,10 @@
   "src/data/homeLayout.ts"
  ],
  "Citation": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Citer": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Clair": [
   "src/ui/settings-appearance.ts"
@@ -4015,7 +4015,7 @@
   "src/data/avatars.ts"
  ],
  "Code": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Code PIN du profil": [
   "src/ui/profile-editor.ts"
@@ -4142,7 +4142,7 @@
  ],
  "Communauté": [
   "src/ui/admin/sections.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Comparer avant / après": [
   "src/player/sessionPicture.ts"
@@ -4195,7 +4195,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "Compte supprimé": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/invites.ts"
  ],
  "Compte supprimé.": [
@@ -4291,7 +4291,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Confirmer la suppression": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Confirmer la suppression de ma réaction à {n}": [
   "src/player/notesView.ts"
@@ -4309,7 +4309,7 @@
   "src/ui/eveningForm.ts"
  ],
  "Connecte-toi pour poser une question, répondre ou réagir. La lecture reste libre, sans abonnement.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Connecte-toi à ton compte Laststream pour lancer une watch party.": [
   "src/ui/partylobby.ts"
@@ -4980,10 +4980,10 @@
   "src/ui/admin/platform.ts",
   "src/ui/admin/system.ts",
   "src/ui/eveningForm.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Date de la séance": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Date de mise à jour inconnue": [
   "src/ui/admin/platform.ts"
@@ -5136,7 +5136,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "Dernières discussions": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Dernières erreurs": [
   "src/ui/admin/platform.ts"
@@ -5216,7 +5216,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Dis ce que vous regarderez et comment le trouver. Les membres s’inscrivent, et tu ouvres le salon à partir de 15 minutes avant le début.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Dis à Laststream où sont tes films : un dossier ou un NAS, Plex, Jellyfin, Emby, ou une extension Stremio.": [
   "src/ui/onboardingSteps.ts"
@@ -5433,7 +5433,7 @@
   "src/data/langRules.ts"
  ],
  "Doucement : réessaie dans {v} min.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Draftbit": [
   "src/data/avatars.ts"
@@ -5706,13 +5706,13 @@
   "src/ui/sourcesTv.ts"
  ],
  "Déplacer : {name}": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Déplacer la source {name} (flèches haut et bas)": [
   "src/ui/settings-sources.ts"
  ],
  "Déplacer vers": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Déplacer {title} vers la droite": [
   "src/ui/socialProfile.ts"
@@ -5753,7 +5753,7 @@
   "src/ui/admin/users.ts"
  ],
  "Désépingler": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Détail": [
   "src/ui/admin/system.ts",
@@ -5791,7 +5791,7 @@
   "src/ui/household.ts"
  ],
  "Déverrouiller": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "D’après la dernière lecture de chaque titre, à l’heure locale.": [
   "src/ui/stats.ts"
@@ -5937,7 +5937,7 @@
  "En cours": [
   "src/player/panels.ts",
   "src/ui/ficheModel.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/migration.ts"
  ],
@@ -5968,7 +5968,7 @@
   "src/ui/admin/pilotage.ts",
   "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/hubTabs.ts",
   "src/ui/shows.ts",
   "src/ui/tv.ts",
@@ -6085,7 +6085,7 @@
   "src/ui/collections.ts"
  ],
  "En vue cette semaine": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Enchaîne les épisodes": [
   "src/ui/settingsPreview.ts"
@@ -6160,7 +6160,7 @@
   "src/ui/admin/services.ts",
   "src/ui/admin/system.ts",
   "src/ui/eveningForm.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/friendNotes.ts",
   "src/ui/profile-editor.ts",
   "src/ui/settings.ts",
@@ -6216,7 +6216,7 @@
   "src/ui/player.ts"
  ],
  "Entraide, bugs, idées, guides, cinéma et watch parties : l’espace des membres qui font vivre Laststream.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Entrer": [
   "src/ui/parties.ts"
@@ -6429,18 +6429,18 @@
   "src/ui/referral-join.ts"
  ],
  "Exclure": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/partylobby.ts",
   "src/ui/partypanel.ts"
  ],
  "Exclure l’auteur": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Exclure {plKick} du salon ?": [
   "src/ui/partylobby.ts"
  ],
  "Exclure {v} du forum": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Exclure {wpKick} du salon ?": [
   "src/ui/partypanel.ts"
@@ -6744,7 +6744,7 @@
   "src/ui/avatar-studio.ts"
  ],
  "Fil d’Ariane": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "File d’attente": [
   "src/ui/downloads.ts"
@@ -7035,11 +7035,11 @@
  ],
  "Forum": [
   "src/ui/featureCatalog.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/topnav.ts"
  ],
  "Forum des membres": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Fournisseur": [
   "src/player/sessionActions.ts",
@@ -7115,7 +7115,7 @@
   "src/ui/profile-editor.ts"
  ],
  "Garder le message": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Garder mon abonnement": [
   "src/ui/subscribe-ui.ts"
@@ -7206,7 +7206,7 @@
   "src/data/avatars.ts"
  ],
  "Gras": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Gratuit": [
   "src/data/openrouterModels.ts",
@@ -7318,13 +7318,13 @@
   "src/data/avatars.ts"
  ],
  "Handle du nouveau modérateur": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Harcèlement": [
   "src/ui/socialCard.ts"
  ],
  "Harcèlement ou propos haineux": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Haut": [
   "src/player/panels.ts",
@@ -7335,10 +7335,10 @@
  ],
  "Heure": [
   "src/ui/eveningForm.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Heure de la séance": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Heures par mois": [
   "src/ui/stats.ts"
@@ -7400,7 +7400,7 @@
   "src/ui/socialSidebar.ts"
  ],
  "Hors-sujet": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Humeur": [
   "src/ui/scenes.ts"
@@ -7807,7 +7807,7 @@
   "src/ui/admin/reco.ts"
  ],
  "Indique ton appareil (Android, Windows, TV…), la version de Laststream et les étapes pour reproduire le problème.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Indique ton identifiant et ton mot de passe.": [
   "src/ui/settings-media.ts"
@@ -7896,7 +7896,7 @@
   "src/ui/profile-editor.ts"
  ],
  "Inscription retirée.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Inscription sur invitation : demande un lien de parrainage à un ami déjà inscrit.": [
   "src/ui/auth-ui.ts"
@@ -7911,10 +7911,10 @@
   "src/ui/admin/system.ts"
  ],
  "Inscrit": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Inscrit : rendez-vous le {startsAt}.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Inscrit le {createdAt}": [
   "src/ui/admin/account-drawer.ts"
@@ -7962,7 +7962,7 @@
   "src/ui/settings-ui.ts"
  ],
  "Introuvable : le sujet a peut-être été retiré.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Introuvable sur TMDB": [
   "src/data/migration/resolve.ts"
@@ -8137,7 +8137,7 @@
   "src/ui/parties.ts"
  ],
  "Italique": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Jade": [
   "src/data/avatars.ts"
@@ -8194,7 +8194,7 @@
   "src/player/sessionWho.ts"
  ],
  "Je participe": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Je prépare la scène…": [
   "src/ui/scenes.ts"
@@ -8809,10 +8809,10 @@
   "src/player/clipView.ts"
  ],
  "Le forum attend son premier sujet. Une question, un bug, une idée : lance-toi !": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Le forum est réservé aux membres qui soutiennent Laststream.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Le forum limite les envois : ton message est parti à l’équipe, mais pas sur le forum.": [
   "src/ui/feedback.ts"
@@ -8821,10 +8821,10 @@
   "src/ui/feedback.ts"
  ],
  "Le forum n’est pas disponible sur un profil enfant.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Le forum n’existe que sur le service en ligne Laststream.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Le groupe n’a pas pu être modifié. Réessaie.": [
   "src/ui/socialChat.ts"
@@ -8887,7 +8887,7 @@
   "src/ui/settings-sources.ts"
  ],
  "Le membre pourra encore lire le forum, mais plus y écrire.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Le message est requis ({ANNOUNCEMENT_MESSAGE_MAX} caractères au plus).": [
   "src/ui/admin/system.ts"
@@ -9002,7 +9002,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Le salon s’ouvre 15 minutes avant le début de la séance (et jusqu’à 3 h après).": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Le salon s’ouvre 15 minutes avant le début et jusqu’à 2 heures après.": [
   "src/ui/eveningsPane.ts"
@@ -9080,7 +9080,7 @@
   "src/ui/shareDialog.ts"
  ],
  "Le titre doit faire au moins 3 caractères.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Le titre est maintenant « {v} »": [
   "src/ui/partylobby.ts"
@@ -9517,7 +9517,7 @@
   "src/ui/scenes.ts"
  ],
  "Les salons de visionnage ne sont pas disponibles sur ce serveur.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Les salons ne sont pas disponibles sur ce serveur.": [
   "src/ui/eveningsPane.ts"
@@ -9604,10 +9604,10 @@
   "src/data/socialText.ts"
  ],
  "Les watch parties sont réservées aux membres qui soutiennent Laststream (24 € par an) : séances, inscriptions et salons de visionnage.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Les watch parties sont réservées aux membres qui soutiennent Laststream : séances, inscriptions et salons de visionnage.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Les {lang} sont trop lourdes pour ta connexion{v} : meilleure VO": [
   "src/sources/rank.ts"
@@ -9629,7 +9629,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Lever": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Liaison avec l’hôte interrompue": [
   "src/ui/partyjoin.ts"
@@ -9655,7 +9655,7 @@
  "Lien": [
   "src/player/session.ts",
   "src/player/sessionOpen.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/shareModel.ts"
  ],
  "Lien M3U": [
@@ -9811,7 +9811,7 @@
   "src/ui/household.ts"
  ],
  "Lien vers du contenu piraté": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Lien à usage unique, valable jusqu’au {expiresAt}. Il ne sera plus affiché : copie-le maintenant.": [
   "src/ui/admin/account-drawer.ts"
@@ -9934,7 +9934,7 @@
  ],
  "Liste": [
   "src/ui/ensembleHome.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Liste IPTV (M3U)": [
   "src/ui/sourceCatalog.ts"
@@ -10339,7 +10339,7 @@
  "Masquer": [
   "src/player/cinemaView.ts",
   "src/player/messageBubble.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/settings-media.ts"
  ],
  "Masquer cette rangée": [
@@ -10355,7 +10355,7 @@
   "src/ui/channels/page.ts"
  ],
  "Masquer le message": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Masquer le mot de passe": [
   "src/ui/auth-ui.ts",
@@ -10365,7 +10365,7 @@
   "src/ui/retro.ts"
  ],
  "Masquer le sujet": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Masquer les notes au-delà de ma position": [
   "src/ui/socialProfile.ts"
@@ -10389,13 +10389,13 @@
   "src/ui/homeEdit.ts"
  ],
  "Masqué": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Masqué : visible par l’équipe seulement.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Masqué automatiquement (signalements) : visible par l’équipe seulement.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Masqués récemment": [
   "src/ui/hidden.ts"
@@ -10465,10 +10465,10 @@
   "src/data/collections/catalog.ts"
  ],
  "Membre exclu du forum.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Membres actifs": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Membres de la liste": [
   "src/ui/sharedList.ts"
@@ -10477,10 +10477,10 @@
   "src/ui/socialConvThread.ts"
  ],
  "Membres exclus": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Membres qui écrivent": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Menthe": [
   "src/ui/avatar-studio.ts"
@@ -10501,7 +10501,7 @@
   "src/ui/feedback.ts"
  ],
  "Merci, l’équipe va regarder.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Merci, segment envoyé et utilisable tout de suite": [
   "src/player/sessionActions.ts"
@@ -10583,10 +10583,10 @@
   "src/party/protocol.ts"
  ],
  "Message masqué après plusieurs signalements, en attente de l’équipe.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Message masqué par l’équipe.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Message non envoyé : connexion au salon en cours.": [
   "src/ui/guestchat.ts"
@@ -10605,7 +10605,7 @@
   "src/ui/admin/community.ts"
  ],
  "Message supprimé par son auteur.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Message trop long : {MESSAGE_MAX} caractères au maximum.": [
   "src/ui/socialChat.ts",
@@ -10615,7 +10615,7 @@
   "src/party/protocol.ts"
  ],
  "Messages": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/shareDialog.ts",
   "src/ui/socialProfile.ts",
   "src/ui/socialSidebar.ts"
@@ -10624,7 +10624,7 @@
   "src/ui/admin/system.ts"
  ],
  "Messages aujourd’hui": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Messages de salon signalés par les participants.": [
   "src/ui/admin/community.ts"
@@ -10648,10 +10648,10 @@
   "src/ui/socialProfileModel.ts"
  ],
  "Messages signalés": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Messages suivants": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Mesure de ta connexion pour choisir la meilleure source…": [
   "src/sources/picker.ts"
@@ -10749,7 +10749,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Mise en forme": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Mise à jour des chaînes TV.": [
   "src/ui/admin/platform.ts"
@@ -10846,7 +10846,7 @@
   "src/player/notesView.ts",
   "src/ui/admin/system.ts",
   "src/ui/eveningCard.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/friendNotes.ts",
   "src/ui/settings-sources.ts",
   "src/ui/settingsThemeEditor.ts"
@@ -10891,20 +10891,20 @@
   "src/ui/model-combobox.ts"
  ],
  "Modérateur nommé.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Modérateurs": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Modération": [
   "src/ui/admin/community.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Modération du forum": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Modération du sujet": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Moi": [
   "src/ui/partylobby.ts",
@@ -11055,11 +11055,11 @@
  ],
  "Motif": [
   "src/ui/feedback.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/socialCard.ts"
  ],
  "Motif (visible par l’équipe)": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Mots calés sur la voix par le modèle NeMo Conformer-CTC de NVIDIA (CC BY 4.0), sur ton appareil. Définitions : Wiktionnaire (CC BY-SA 4.0).": [
   "src/ui/words.ts"
@@ -11238,7 +11238,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Nom#TAG du membre": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Nombre de billets": [
   "src/ui/invites.ts"
@@ -11247,7 +11247,7 @@
   "src/ui/admin/system.ts"
  ],
  "Nommer": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Non": [
   "src/party/lobbyModel.ts",
@@ -11423,7 +11423,7 @@
   "src/ui/socialConvThread.ts"
  ],
  "Nouveau sujet": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Nouveau tag : {full}": [
   "src/ui/socialProfile.ts"
@@ -11750,7 +11750,7 @@
  ],
  "Ouvrir le salon": [
   "src/ui/eveningCard.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Ouvrir le salon d’attente": [
   "src/ui/partyCreate.ts",
@@ -11979,7 +11979,7 @@
   "src/ui/household.ts"
  ],
  "Pas de lien vers du contenu piraté : ces messages sont retirés.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Pas de mot de passe à taper : ton téléphone, déjà connecté à Laststream, connecte cet appareil.": [
   "src/ui/auth-ui.ts"
@@ -12068,7 +12068,7 @@
   "src/ui/stats.ts"
  ],
  "Pas encore de modérateur nommé : le propriétaire du serveur modère seul.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Pas encore de source ? Les « Classiques libres » de l’accueil se regardent tout de suite, gratuitement.": [
   "src/ui/onboardingSteps.ts"
@@ -12224,7 +12224,7 @@
   "src/ui/onboardingSteps.ts"
  ],
  "Pense à masquer les révélations avec ||spoiler||.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Performance": [
   "src/ui/admin/platform.ts"
@@ -12452,7 +12452,7 @@
   "src/ui/settings-ui.ts"
  ],
  "Plus de sujets": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Plus d’actions": [
   "src/ui/fiche.ts",
@@ -12751,7 +12751,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Prochaines watch parties": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Producteur": [
   "src/ui/person.ts"
@@ -12869,11 +12869,11 @@
   "src/ui/homeSocialRows.ts"
  ],
  "Proposer une séance": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Proposer une watch party": [
   "src/ui/ctxmenu.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/partyCreate.ts",
   "src/ui/socialConvThread.ts"
  ],
@@ -12900,11 +12900,11 @@
   "src/ui/settings-media.ts"
  ],
  "Précisions": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Précisions (facultatif)": [
   "src/ui/feedback.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Précédemment": [
   "src/ui/featureCatalog.ts",
@@ -13015,7 +13015,7 @@
   "src/ui/partypanel.ts"
  ],
  "Publier": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Publier aussi dans le forum, catégorie": [
   "src/ui/feedback.ts"
@@ -13429,7 +13429,7 @@
   "src/ui/addonCatalogPage.ts"
  ],
  "Rechercher dans le forum": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Rechercher dans l’administration": [
   "src/ui/admin/shell.ts"
@@ -13469,7 +13469,7 @@
   "src/ui/admin/users.ts"
  ],
  "Rechercher un sujet, un message…": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Rechercher un titre": [
   "src/remote/phoneView.ts",
@@ -13499,7 +13499,7 @@
   "src/ui/avatar-studio.ts",
   "src/ui/channels/page.ts",
   "src/ui/downloadBtn.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/partyCreate.ts",
   "src/ui/partylobby.ts",
   "src/ui/settingsTv.ts",
@@ -13681,7 +13681,7 @@
   "src/ui/ensemble.ts"
  ],
  "Rejoindre le salon": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/homeSocialNow.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/parties.ts"
@@ -13706,7 +13706,7 @@
   "src/ui/partyfriends.ts"
  ],
  "Rejoins un salon public et regarde en même temps que les autres.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Rejoins {name} sur Laststream :": [
   "src/ui/household.ts"
@@ -13754,7 +13754,7 @@
   "src/player/engine.ts"
  ],
  "Rendre visible": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Rendre visibles par tes amis les titres {scope} ?": [
   "src/ui/libshare.ts"
@@ -13910,7 +13910,7 @@
   "src/player/panels.ts"
  ],
  "Retirer": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/migrationReport.ts",
   "src/ui/partylobby.ts",
   "src/ui/settings-media.ts",
@@ -14173,7 +14173,7 @@
   "src/ui/channels/discover.ts"
  ],
  "Rien à prévisualiser.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Rien à regarder plus tard pour l’instant. Sur une fiche, touche le bouton horloge ; sur une affiche, clic droit, appui long ou touche L.": [
   "src/ui/libraryPage.ts"
@@ -14194,7 +14194,7 @@
   "src/ui/admin/pilotage.ts"
  ],
  "Rien à traiter. 🎉": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Rien à voir ici pour le moment": [
   "src/ui/collections.ts"
@@ -14348,7 +14348,7 @@
   "src/ui/hidden.ts"
  ],
  "Réagir": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/socialConvDom.ts"
  ],
  "Réagir : {name}": [
@@ -14367,7 +14367,7 @@
   "src/player/ui.ts"
  ],
  "Réagir {emoji}": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Réagir à": [
   "src/player/notesView.ts"
@@ -14462,7 +14462,7 @@
   "src/ui/eveningsPane.ts",
   "src/ui/fiche.ts",
   "src/ui/ficheSections.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/foyer-join.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/friendNotes.ts",
@@ -14578,7 +14578,7 @@
   "src/player/sessionDialog.ts"
  ],
  "Répondre": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/socialConvDom.ts"
  ],
  "Répondre par un emoji : {label}": [
@@ -14631,7 +14631,7 @@
   "src/player/messageBubble.ts"
  ],
  "Réponses": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Répéter": [
   "src/ui/eveningForm.ts"
@@ -14649,13 +14649,13 @@
   "src/ui/admin/common.ts"
  ],
  "Réservé aux abonnés": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Réservé aux membres qui soutiennent Laststream.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Réservé à l’équipe de modération.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Résiliable quand tu veux": [
   "src/ui/cloud-promo.ts"
@@ -14692,7 +14692,7 @@
  "Résultats pour « {q} »": [
   "src/ui/avatar-studio.ts",
   "src/ui/channels/discover.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Résumé": [
   "src/player/sessionOpen.ts",
@@ -14708,7 +14708,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Rétablir": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/partypanel.ts"
  ],
  "Rétrospective": [
@@ -14917,7 +14917,7 @@
   "src/ui/partypanel.ts"
  ],
  "Salon de {host} · {n}": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Salon de {host}.": [
   "src/ui/homeSocialRows.ts"
@@ -14995,7 +14995,7 @@
  ],
  "Sans limite": [
   "src/ui/admin/system.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/settings-downloads.ts"
  ],
  "Sans lui, le navigateur peut effacer les vidéos téléchargées quand l’espace manque. Active-le pour les garder.": [
@@ -15143,7 +15143,7 @@
  ],
  "Se connecter": [
   "src/ui/auth-ui.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/parties.ts",
   "src/ui/reset-ui.ts",
   "src/ui/settings-media.ts"
@@ -15155,7 +15155,7 @@
   "src/ui/settings.ts"
  ],
  "Se connecter pour participer": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Se déconnecter": [
   "src/ui/auth-ui.ts",
@@ -15257,7 +15257,7 @@
   "src/mediaServers/http.ts"
  ],
  "Serveur injoignable pour le moment.": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/publicTitle.ts",
   "src/ui/shareDialog.ts",
   "src/ui/shareModel.ts",
@@ -15372,7 +15372,7 @@
   "src/ui/household.ts"
  ],
  "Seule l’équipe peut publier dans cette catégorie.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Seulement avec une clé v4 personnelle.": [
   "src/ui/admin/services.ts"
@@ -15421,11 +15421,11 @@
  ],
  "Signaler": [
   "src/ui/dom.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/partypanel.ts"
  ],
  "Signaler ce message": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/partypanel.ts"
  ],
  "Signaler ce problème": [
@@ -15436,7 +15436,7 @@
   "src/ui/feedback.ts"
  ],
  "Signalé": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Signaux": [
   "src/ui/admin/reco.ts"
@@ -15693,7 +15693,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Soutenir Laststream": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Soutenir, J’adore": [
   "src/ui/subscribe-ui.ts"
@@ -15702,19 +15702,19 @@
   "src/ui/socialCard.ts"
  ],
  "Spam ou publicité": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Spark": [
   "src/data/avatars.ts"
  ],
  "Spoiler": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Spoiler : afficher": [
   "src/ui/forumMarkdown.ts"
  ],
  "Spoiler non masqué": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Sport": [
   "src/data/featured.ts",
@@ -15919,16 +15919,16 @@
   "src/ui/channels/streaming.ts"
  ],
  "Sujet déplacé.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Sujet réservé aux abonnés de soutien": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Sujet supprimé.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Sujets": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Super-héros": [
   "src/data/featured.ts"
@@ -15947,7 +15947,7 @@
   "src/ui/admin/community.ts",
   "src/ui/admin/system.ts",
   "src/ui/downloadBtn.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/friendNotes.ts",
   "src/ui/settings.ts",
   "src/ui/settingsThemeEditor.ts"
@@ -16193,19 +16193,19 @@
   "src/ui/referral-join.ts"
  ],
  "Séance": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Séance de watch party": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Séance du {startsAt}": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Séance réservée": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Séance réservée aux membres qui soutiennent": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Sélection": [
   "src/data/collections/catalog.ts",
@@ -16429,7 +16429,7 @@
   "src/ui/eveningCard.ts"
  ],
  "Ta réponse (Markdown : **gras**, *italique*, > citation, ||spoiler||). Ctrl+Entrée pour envoyer.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Ta réponse n’a pas pu être enregistrée.": [
   "src/ui/eveningsPane.ts"
@@ -16732,7 +16732,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Texte invalide : vérifie la longueur du titre (3 à 120 caractères) et du message.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Texte peu contrasté ({r} sur 1) : il sera ajusté pour rester lisible.": [
   "src/ui/settingsThemeEditor.ts"
@@ -16794,7 +16794,7 @@
   "src/ui/admin/reco.ts",
   "src/ui/admin/system.ts",
   "src/ui/eveningForm.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Titre #": [
   "src/ui/friendNotes.ts"
@@ -16929,10 +16929,10 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Ton accès en écriture au forum est suspendu jusqu’au {until}.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Ton accès en écriture au forum est suspendu.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Ton accès est créé, connecte-toi avec ton identifiant.": [
   "src/ui/foyer-join.ts"
@@ -17013,10 +17013,10 @@
  ],
  "Ton message": [
   "src/ui/feedback.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Ton message (Markdown : **gras**, *italique*, > citation, ||spoiler||)": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Ton message.": [
   "src/ui/feedback.ts"
@@ -17514,7 +17514,7 @@
   "src/party/createError.ts"
  ],
  "Tu as déjà trop de salons ouverts : ferme-en un d’abord.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Tu as déjà trop de salons ouverts.": [
   "src/ui/eveningsPane.ts"
@@ -17617,7 +17617,7 @@
   "src/ui/socialChat.ts"
  ],
  "Tu ne peux plus écrire sur le forum pour le moment.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Tu ne peux écrire qu’à tes amis et à ton foyer.": [
   "src/ui/socialChat.ts"
@@ -17665,7 +17665,7 @@
   "src/ui/downloadBtn.ts"
  ],
  "Tu pourras ouvrir le salon à partir de {timeText} le jour J. Chaque participant lance ensuite sa propre source.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Tu recommandes": [
   "src/ui/socialConvDom.ts"
@@ -18021,7 +18021,7 @@
   "src/ui/feedback.ts"
  ],
  "Un titre clair et précis": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Un titre masqué": [
   "src/ui/collections.ts"
@@ -18051,7 +18051,7 @@
   "src/player/panels.ts"
  ],
  "Une date, un film, et tout le monde lance la lecture en même temps.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Une demande est déjà en attente.": [
   "src/ui/socialFmt.ts"
@@ -18273,10 +18273,10 @@
   "src/data/avatars.ts"
  ],
  "Verrouiller": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Verrouillé": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Version doublée pour tous les titres, les règles ci-dessous sont ignorées. Activé d’office sur les profils enfants.": [
   "src/ui/settings-langrules.ts"
@@ -18593,10 +18593,10 @@
  "Watch parties": [
   "src/data/adminModel.ts",
   "src/ui/admin/community.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Watch parties en direct": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Watch parties indisponibles sur ce serveur (mode Node).": [
   "src/ui/admin/common.ts"
@@ -18718,7 +18718,7 @@
   "src/ui/socialActivity.ts"
  ],
  "a ouvert le sujet": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "a partagé :": [
   "src/ui/socialConvModel.ts"
@@ -18736,7 +18736,7 @@
   "src/ui/partylobby.ts"
  ],
  "a répondu": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "a terminé": [
   "src/ui/socialActivity.ts"
@@ -18754,7 +18754,7 @@
   "src/ui/household.ts"
  ],
  "actif il y a {lastPostAt}": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "activée": [
   "src/ui/sourcesTv.ts"
@@ -18877,7 +18877,7 @@
   "src/ui/admin/users.ts"
  ],
  "ce membre": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "ce profil": [
   "src/ui/foyer-join.ts",
@@ -18948,16 +18948,16 @@
   "src/ui/socialConvDom.ts"
  ],
  "dans {hrs} h": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "dans {min} min": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "dans {n} jours": [
   "src/ui/dates.ts"
  ],
  "dans {plural}": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "dans {v} mois": [
   "src/ui/dates.ts"
@@ -19055,7 +19055,7 @@
  ],
  "en cours": [
   "src/player/sessionActions.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "en lecture": [
   "src/ui/admin/pilotage.ts"
@@ -19260,7 +19260,7 @@
   "src/ui/retro.ts"
  ],
  "jusqu’au {until}": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "la nuit": [
   "src/data/recoAdmin.ts"
@@ -19593,7 +19593,7 @@
   "src/player/clipView.ts"
  ],
  "sans limite": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "sans nom": [
   "src/ui/settings-sources.ts"
@@ -19703,7 +19703,7 @@
   "src/ui/socialFmt.ts"
  ],
  "terminée": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "titre sera effacé": [
   "src/ui/downloads.ts"
@@ -20118,7 +20118,7 @@
   "src/ui/publicTitle.ts"
  ],
  "{name} · Forum · Laststream": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "{name} · Laststream": [
   "src/ui/addonFiche.ts",
@@ -20244,7 +20244,7 @@
   "src/ui/settingsTv.ts"
  ],
  "{n} inscrit\u0005{n} inscrits": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "{n} invitations envoyées": [
   "src/ui/partylobby.ts",
@@ -20260,7 +20260,7 @@
   "src/party/compat.ts"
  ],
  "{n} jour\u0005{n} jours": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/previously.ts",
   "src/ui/words.ts"
  ],
@@ -20268,10 +20268,10 @@
   "src/ui/retro.ts"
  ],
  "{n} membre\u0005{n} membres": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "{n} message\u0005{n} messages": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "{n} min": [
   "src/ui/util.ts",
@@ -20320,7 +20320,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "{n} réponse\u0005{n} réponses": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "{n} résultat\u0005{n} résultats": [
   "src/ui/search.ts"
@@ -20344,14 +20344,14 @@
   "src/player/sessionOpen.ts"
  ],
  "{n} spectateur\u0005{n} spectateurs": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "{n} spectateurs": [
   "src/ui/channels/cards.ts",
   "src/ui/channels/streaming.ts"
  ],
  "{n} sujet\u0005{n} sujets": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "{n} sur {total}": [
   "src/ui/pickSwipe.ts"
@@ -20445,7 +20445,7 @@
   "src/ui/migration.ts"
  ],
  "{openReports} signalements": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "{pct} vs période précédente": [
   "src/ui/admin/pilotage.ts"
@@ -20469,7 +20469,7 @@
   "src/sources/rank.ts"
  ],
  "{replyCount} réponses": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "{requests} sur {name}": [
   "src/ui/admin/pilotage.ts"
@@ -20541,12 +20541,12 @@
   "src/ui/vfWatch.ts"
  ],
  "{title} · Forum · Laststream": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "{title} · Laststream": [
   "src/ui/addonCatalogPage.ts",
   "src/ui/collections.ts",
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/hubs.ts",
   "src/ui/publicTitle.ts",
   "src/ui/registry.ts"
@@ -20797,10 +20797,10 @@
   "src/sources/rank.ts"
  ],
  "· masqué automatiquement": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "· modifié": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "· motif : {reason}": [
   "src/ui/admin/community.ts"
@@ -20815,7 +20815,7 @@
   "src/ui/parties.ts"
  ],
  "· ouvert par {author}": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "· parrainé par {referrer}": [
   "src/ui/admin/account-drawer.ts"
@@ -21023,7 +21023,7 @@
   "src/ui/retro.ts"
  ],
  "Écrire": [
-  "src/ui/forum.js",
+  "src/ui/forum.ts",
   "src/ui/keyLegend.ts",
   "src/ui/socialSidebar.ts"
  ],
@@ -21080,10 +21080,10 @@
   "src/data/pick.ts"
  ],
  "Épingler": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Épinglé": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Épique": [
   "src/ui/scenes.ts"
@@ -21137,10 +21137,10 @@
   "src/ui/settingsPanels.ts"
  ],
  "Équipe": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Équipe · références Sentry :": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "Étape 2 sur 3": [
   "src/ui/foyer-join.ts"
@@ -21306,15 +21306,15 @@
   "src/ui/socialConvDom.ts"
  ],
  "🐞 Signalé depuis l’app par {reporters}": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "🔒 Ce sujet est verrouillé : on ne peut plus y répondre.": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "🔒 Débloquer": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ],
  "🔒 Séance réservée": [
-  "src/ui/forum.js"
+  "src/ui/forum.ts"
  ]
 }
