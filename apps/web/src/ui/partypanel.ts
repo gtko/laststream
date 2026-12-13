@@ -207,7 +207,6 @@ function remainingMs(w: Json) {
   const left = w.since + max - now;
   return Number.isFinite(left) ? Math.min(max, Math.max(0, left)) : max;
 }
-
 const countdownText = (w: Json) => Math.ceil(remainingMs(w) / 1000) + ' s';
 
 /** En-tête du chat : titre repliable, badge « nouveaux messages » quand il est replié. */
