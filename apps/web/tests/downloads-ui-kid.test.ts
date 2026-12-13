@@ -23,7 +23,7 @@ describe('profil enfant', () => {
   });
 
   it('ni bouton de fiche, ni pastille d’épisode, ni entrée de navigation', async () => {
-    const ui = await import('../src/ui/downloadBtn.js');
+    const ui = await import('../src/ui/downloadBtn');
     const m = { key: 'movie:1', type: 'movie', id: 1, name: 'X' };
     expect(ui.ficheDownloadHTML(m, null, '')).toBe('');
     expect(ui.episodeDownloadHTML({ ...m, key: 'tv:1', type: 'tv' }, 1, 1, '')).toBe('');

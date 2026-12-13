@@ -15,7 +15,7 @@ import { isAndroidApp } from '../data/config';
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { isShellEnvironment } from '../player/shell';
 import { closeSheet, confirmRemove, DL_ICON, itemLabel, itemName, openDoneSheet, openErrorSheet, openSpaceFullSheet, openSheet, pauseItem, paintDlBadges,
-  playOffline, resumeItem, retryItem, RING, teardownDownloadControls, visibleItems } from './downloadBtn.js';
+  playOffline, resumeItem, retryItem, RING, teardownDownloadControls, visibleItems } from './downloadBtn';
 import { isTvDevice } from './device';
 import { detailEl, toast } from './dom';
 import { focusStorageSettings } from './settings-downloads';
@@ -28,7 +28,7 @@ import { IMG } from './constants';
 import '../styles/downloads-page.css';
 import type { Json } from '../data/lt';
 
-/** Téléchargement tel que le gestionnaire le publie (lu par downloadBtn.js, non typé). */
+/** Téléchargement tel que le gestionnaire le publie (lu par downloadBtn.ts). */
 type Item = Json;
 /** État de la visite de l'écran. */
 type Visit = {

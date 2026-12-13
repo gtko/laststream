@@ -20,7 +20,7 @@ import { fillRow, ROW_PAGES_MAX, TOP_COUNT } from '../data/rows';
 import { getDetail, listOf, register, toItem } from './catalog';
 import { rankItems } from './recoRank';
 import { TABS } from './constants';
-import { downloadsTabBadgeHTML } from './downloadBtn.js';
+import { downloadsTabBadgeHTML } from './downloadBtn';
 import { app } from './dom';
 import { brand, row, section } from './fragments';
 import { ICON } from './icons';

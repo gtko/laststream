@@ -12,7 +12,7 @@ import { ratingRows } from './ratings';
 import { summarize, tmdbVoteFallback as voteFallback } from '../data/ratingSummary';
 import { ICON } from './icons';
 import { setFicheSeason } from './ficheEnds';
-import { airedSeasonTargets, episodeDownloadHTML, hydrateDownloads, setSeasonDownload } from './downloadBtn.js';
+import { airedSeasonTargets, episodeDownloadHTML, hydrateDownloads, setSeasonDownload } from './downloadBtn';
 import { episodeParts, partLabel } from '../data/episodeParts';
 import './epStill';
 import { state } from './state.js';

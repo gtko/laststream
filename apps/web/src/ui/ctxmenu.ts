@@ -14,7 +14,7 @@ import { getDetail } from './catalog';
 import { isFuture } from './dates';
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { toast, toastError } from './dom';
-import { downloadsAllowed, ficheDownloadMenuItems, startDownload } from './downloadBtn.js';
+import { downloadsAllowed, ficheDownloadMenuItems, startDownload } from './downloadBtn';
 import { platformAvailability } from '../downloads/service';
 import { nextToWatch, partyKind } from './fiche';
 import { ICON } from './icons';

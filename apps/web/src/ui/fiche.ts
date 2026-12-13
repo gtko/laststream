@@ -20,7 +20,7 @@ import { heroVideoSetup, heroVideoStop } from './heroVideo';
 import { ICON } from './icons';
 import { syncReadyBadges } from './prelaunchBadge';
 import { laterButtonHTML } from './library';
-import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downloadBtn.js';
+import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downloadBtn';
 import { autoPlayOn, createTrailerPlay } from './trailerPlay';
 import { fillProviders } from './providers';
 import { movieEndsText, refreshFicheEnds } from './ficheEnds';

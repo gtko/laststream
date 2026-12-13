@@ -19,7 +19,7 @@ import { isTvDevice } from './device.js';
 import { availOf, register, toItem } from './catalog';
 import { detailEl, toast } from './dom';
 import { teardownFiche } from './fiche';
-import { libraryDownloadsCardHTML } from './downloadBtn.js';
+import { libraryDownloadsCardHTML } from './downloadBtn';
 import { socialAvailable } from './socialButton';
 import { topBar } from './fragments';
 import { laterItems, libItems, renderLater, renderLibrary } from './library';

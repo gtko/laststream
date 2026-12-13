@@ -3,7 +3,7 @@
   "src/ui/credits.ts"
  ],
  "(aucune source)": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "(audio : {audio})": [
   "src/player/langPolicy.ts"
@@ -134,7 +134,7 @@
   "src/ui/auth-ui.ts"
  ],
  ", {n} en cours": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  ", {n} notification": [
   "src/ui/socialButton.ts"
@@ -1245,7 +1245,7 @@
   "src/ui/auth-ui.ts",
   "src/ui/avatar-studio.ts",
   "src/ui/ctxmenu.ts",
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/downloads.ts",
   "src/ui/eveningForm.ts",
   "src/ui/feedback.ts",
@@ -1842,7 +1842,7 @@
   "src/ui/admin/system.ts"
  ],
  "Aucune autre source n’est disponible pour ce titre.": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Aucune bannière": [
   "src/ui/socialProfile.ts"
@@ -1989,10 +1989,10 @@
   "src/sources/rank.ts"
  ],
  "Aucune source ne tient dans ton espace libre.": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Aucune source n’est disponible pour cette saison.": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Aucune source pour l’instant": [
   "src/ui/settings-sources.ts"
@@ -2062,7 +2062,7 @@
   "src/player/trackgroups.ts"
  ],
  "Augmenter la limite à {next}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Aujourd’hui": [
   "src/data/calendar.ts",
@@ -2153,7 +2153,7 @@
   "src/data/adminModel.ts",
   "src/data/sources.ts",
   "src/player/native.ts",
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/shareDialog.ts"
  ],
  "Autres applis": [
@@ -3021,7 +3021,7 @@
   "src/ui/settings-media.ts"
  ],
  "Certaines sources répondent lentement, tu peux choisir maintenant.": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Ces réglages s’appliquent à tout le serveur et à tous les comptes.": [
   "src/ui/admin/system.ts"
@@ -3683,7 +3683,7 @@
   "src/ui/hero.ts"
  ],
  "Choisir une autre source": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Choisir une bannière": [
   "src/ui/socialProfile.ts"
@@ -5917,7 +5917,7 @@
   "src/ui/partylobby.ts"
  ],
  "En attente, annuler : {ep}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "En bas": [
   "src/ui/homeAdd.ts"
@@ -5956,7 +5956,7 @@
   "src/ui/player.ts"
  ],
  "En cours, {p}mettre en pause : {ep}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "En cours…": [
   "src/ui/admin/platform.ts"
@@ -6034,7 +6034,7 @@
  ],
  "En pause": [
   "src/downloads/viewModel.ts",
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/downloads.ts",
   "src/ui/homeSocialNow.ts",
   "src/ui/settings-media.ts",
@@ -6053,7 +6053,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "En pause, {p}reprendre : {ep}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "En postproduction": [
   "src/ui/ficheModel.ts"
@@ -6152,7 +6152,7 @@
   "src/ui/socialProfile.ts"
  ],
  "Enregistrement… {p}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Enregistrer": [
   "src/player/clipView.ts",
@@ -6343,7 +6343,7 @@
   "src/data/migration/runner.ts"
  ],
  "Erreur, réessayer : {ep}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Erreurs 5xx": [
   "src/ui/admin/pilotage.ts",
@@ -6357,19 +6357,19 @@
   "src/ui/downloads.ts"
  ],
  "Espace insuffisant : libère de la place ou augmente la limite.": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Espace libre : {free} sur ta limite de {limit}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Espace plein": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Espace plein : les téléchargements sont arrêtés.": [
   "src/ui/downloads.ts"
  ],
  "Espace utilisé": [
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/downloads.ts",
   "src/ui/settings-downloads.ts"
  ],
@@ -6615,7 +6615,7 @@
   "src/ui/auth-ui.ts",
   "src/ui/avatar-studio.ts",
   "src/ui/credits.ts",
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/feedback.ts",
   "src/ui/household.ts",
   "src/ui/invites.ts",
@@ -6726,7 +6726,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Fichier inaccessible : supprime-le et relance.": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Fichier lisible par le navigateur.": [
   "src/player/engine.ts"
@@ -7279,7 +7279,7 @@
   "src/ui/homeprefs.ts"
  ],
  "Gérer l’espace": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Gérer mon abonnement": [
   "src/ui/subscribe-ui.ts"
@@ -7391,7 +7391,7 @@
   "src/ui/shareDialog.ts"
  ],
  "Hors ligne": [
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/friendRail.ts",
   "src/ui/partyfriends.ts",
   "src/ui/partylaunch.ts",
@@ -7821,10 +7821,10 @@
  "Indisponible": [
   "src/downloads/viewModel.ts",
   "src/ui/admin/pilotage.ts",
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Indisponible :": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Indisponible : la source refuse la lecture du son par le navigateur": [
   "src/player/sessionPlay.ts"
@@ -8493,7 +8493,7 @@
   "src/player/externalScreen.ts"
  ],
  "La suppression a échoué": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "La synchro s’arrête pour ce profil. Rien n’est effacé, ni ici ni sur {s}.": [
   "src/ui/syncTrakt.ts"
@@ -8505,7 +8505,7 @@
   "src/ui/homeEditorial.ts"
  ],
  "La taille de cette saison est introuvable : le téléchargement n’est pas lancé.": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "La télécommande est ouverte dans un autre onglet.": [
   "src/remote/phone.ts"
@@ -9647,7 +9647,7 @@
   "src/ui/settings-downloads.ts"
  ],
  "Libère {size}.": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Libérer de l’espace": [
   "src/ui/downloads.ts"
@@ -9845,10 +9845,10 @@
   "src/downloads/viewModel.ts"
  ],
  "Limite d’espace retirée": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Limite portée à {next}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Linux : monte le partage dans ton gestionnaire de fichiers.": [
   "src/ui/settings-media.ts"
@@ -9875,7 +9875,7 @@
   "src/player/panels.ts"
  ],
  "Lire hors ligne": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Lire la partie": [
   "src/player/episodes.ts"
@@ -10688,7 +10688,7 @@
   "src/ui/migration.ts"
  ],
  "Mettre en pause le téléchargement": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Mettre en pause {label}": [
   "src/ui/downloads.ts"
@@ -11613,7 +11613,7 @@
   "src/sources/badges.ts"
  ],
  "Opération annulée, réessaie": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Opérationnel": [
   "src/data/adminModel.ts"
@@ -12156,7 +12156,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Passer sans limite": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Passer à une source compatible": [
   "src/ui/partypanel.ts"
@@ -12932,7 +12932,7 @@
   "src/player/whoView.ts"
  ],
  "Préparation de la saison": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Préparation du clip…": [
   "src/player/clipView.ts"
@@ -13374,7 +13374,7 @@
  ],
  "Recherche des sources…": [
   "src/ui/addonFiche.ts",
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Recherche des titres…": [
   "src/ui/homeCreate.ts"
@@ -13498,7 +13498,7 @@
   "src/ui/admin-palette.ts",
   "src/ui/avatar-studio.ts",
   "src/ui/channels/page.ts",
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/forum.js",
   "src/ui/partyCreate.ts",
   "src/ui/partylobby.ts",
@@ -13520,7 +13520,7 @@
  ],
  "Recommandé": [
   "src/sources/rank.ts",
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/socialConvDom.ts"
  ],
  "Recommandé de {pos} à {end}": [
@@ -13595,7 +13595,7 @@
   "src/ui/rate.ts"
  ],
  "Regarde tes titres sans connexion": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Regarde {title}": [
   "src/ui/partyfriends.ts",
@@ -13815,7 +13815,7 @@
   "src/ui/scenes.ts"
  ],
  "Reprendre le téléchargement": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Reprendre là": [
   "src/player/remoteResume.ts"
@@ -14457,7 +14457,7 @@
   "src/ui/admin/common.ts",
   "src/ui/channels/moreVideos.ts",
   "src/ui/collections.ts",
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/downloads.ts",
   "src/ui/eveningsPane.ts",
   "src/ui/fiche.ts",
@@ -14498,7 +14498,7 @@
   "src/ui/socialConvThread.ts"
  ],
  "Réessayer le téléchargement": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Région du compte": [
   "src/ui/settings-media.ts"
@@ -14640,7 +14640,7 @@
   "src/ui/downloads.ts"
  ],
  "Réseau coupé : reprise automatique au retour du réseau.": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Réservé au propriétaire du serveur": [
   "src/ui/invites.ts"
@@ -14850,7 +14850,7 @@
   "src/ui/partyCreate.ts"
  ],
  "Saison en file": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Saison finie vers {heure} si tu enchaînes": [
   "src/ui/ficheEnds.ts"
@@ -14865,7 +14865,7 @@
   "src/ui/watched.ts"
  ],
  "Saison téléchargée": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Saison vue": [
   "src/ui/fiche.ts",
@@ -15946,7 +15946,7 @@
   "src/player/notesView.ts",
   "src/ui/admin/community.ts",
   "src/ui/admin/system.ts",
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/forum.js",
   "src/ui/friendNotes.ts",
   "src/ui/settings.ts",
@@ -15986,7 +15986,7 @@
   "src/ui/profile-editor.ts"
  ],
  "Supprimer le téléchargement": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Supprimer l’annonce": [
   "src/ui/admin/system.ts"
@@ -16005,7 +16005,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "Supprimer « {item} » ?": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Supprimés": [
   "src/ui/admin/community.ts"
@@ -16441,7 +16441,7 @@
   "src/ui/retro.ts"
  ],
  "Ta source n’est plus proposée : la recommandée est présélectionnée.": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Ta séance la plus tardive": [
   "src/ui/retro.ts"
@@ -16474,7 +16474,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "Taille inconnue": [
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/downloads.ts"
  ],
  "Talk-show": [
@@ -17463,7 +17463,7 @@
   "src/ui/vfWatch.ts"
  ],
  "Trop grand pour ton espace libre ({free})": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Trouver des amis": [
   "src/ui/ensembleSide.ts"
@@ -17496,7 +17496,7 @@
   "src/ui/shareDialog.ts"
  ],
  "Tu as atteint ta limite{v}. Supprime des titres ou augmente la limite pour continuer.": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Tu as déjà 10 soirées à venir (ou 5 séries) : annule-en une avant d’en planifier une autre.": [
   "src/data/eveningForm.ts"
@@ -17662,7 +17662,7 @@
   "src/sources/picker.ts"
  ],
  "Tu pourras le retélécharger quand tu veux.": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Tu pourras ouvrir le salon à partir de {timeText} le jour J. Chaque participant lance ensuite sa propre source.": [
   "src/ui/forum.js"
@@ -17744,10 +17744,10 @@
  ],
  "Téléchargement": [
   "src/player/offlinePlay.ts",
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Téléchargement annulé": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Téléchargement annulé.": [
   "src/downloads/viewModel.ts",
@@ -17763,16 +17763,16 @@
   "src/data/appUpdate.ts"
  ],
  "Téléchargement lancé ·": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Téléchargement supprimé": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Téléchargement {percent} %": [
   "src/downloads/viewModel.ts"
  ],
  "Téléchargements": [
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/downloads.ts",
   "src/ui/featureCatalog.ts",
   "src/ui/tvRail.ts"
@@ -17784,7 +17784,7 @@
   "src/ui/downloads.ts"
  ],
  "Téléchargements indisponibles sur cet appareil.": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Téléchargements supprimés": [
   "src/ui/downloads.ts",
@@ -17805,20 +17805,20 @@
   "src/downloads/viewModel.ts",
   "src/ui/ctxmenu.ts",
   "src/ui/deviceSave.ts",
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/migration.ts"
  ],
  "Télécharger : {ep}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Télécharger : {season}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Télécharger en Wi-Fi seulement": [
   "src/ui/settings-downloads.ts"
  ],
  "Télécharger la saison": [
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/episodeTvItems.ts"
  ],
  "Télécharger l’app": [
@@ -17834,16 +17834,16 @@
   "src/player/external.ts"
  ],
  "Télécharger · {totalBytes}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Téléchargé": [
   "src/downloads/viewModel.ts",
   "src/player/session.ts",
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/offlineEntries.ts"
  ],
  "Téléchargé : {ep}, ouvrir le menu": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Téléchargé · hors ligne": [
   "src/player/offlinePlay.ts",
@@ -18390,7 +18390,7 @@
   "src/player/panels.ts"
  ],
  "Voir": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Voir comment faire": [
   "src/ui/onboarding.ts"
@@ -18481,7 +18481,7 @@
   "src/ui/socialCard.ts"
  ],
  "Voir {rest}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Voisin de {from}, que tu aimes": [
   "src/ui/taste.ts"
@@ -18636,7 +18636,7 @@
   "src/ui/discover.ts"
  ],
  "Wi-Fi seulement : connecte-toi à un réseau Wi-Fi pour télécharger": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Wikidata": [
   "src/data/imdbResolve.ts",
@@ -18795,7 +18795,7 @@
   "src/data/prefs.ts"
  ],
  "au moins": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "au moins un épisode vu": [
   "src/ui/stats.ts"
@@ -18816,7 +18816,7 @@
   "src/ui/stats.ts"
  ],
  "audio {code}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "aujourd’hui": [
   "src/ui/dates.ts"
@@ -18831,13 +18831,13 @@
   "src/data/feedbackSend.ts"
  ],
  "autre source": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "autres invités": [
   "src/ui/eveningCard.ts"
  ],
  "autres sources": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "avant {y}": [
   "src/ui/homeCreate.ts"
@@ -19390,7 +19390,7 @@
   "src/player/cinemaView.ts"
  ],
  "mettre en pause": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "min": [
   "src/ui/retro.ts"
@@ -19651,11 +19651,11 @@
  ],
  "source trouvée": [
   "src/party/lobbyModel.ts",
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "sources trouvées": [
   "src/party/lobbyModel.ts",
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "suggestion": [
   "src/ui/cloud-promo.ts"
@@ -19792,7 +19792,7 @@
   "src/ui/vfWatch.ts"
  ],
  "version originale": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "veulent le voir": [
   "src/data/homeSocial.ts"
@@ -19808,7 +19808,7 @@
   "src/sources/release.ts"
  ],
  "via {origin}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "vidéo précédente, suivante": [
   "src/ui/channels/page.ts"
@@ -19892,7 +19892,7 @@
   "src/ui/downloads.ts"
  ],
  "{done} téléchargé": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "{downloads} téléch.": [
   "src/player/trackgroups.ts"
@@ -20600,7 +20600,7 @@
   "src/downloads/viewModel.ts"
  ],
  "{used} utilisés · sans limite": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "{user} est maintenant l’hôte": [
   "src/ui/partypanel.ts"
@@ -20749,7 +20749,7 @@
   "src/ui/socialChat.ts"
  ],
  "· Saison {season}": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "· ajouté par {addedBy} · {addedAt}": [
   "src/ui/sharedList.ts"
@@ -20824,7 +20824,7 @@
   "src/ui/model-combobox.ts"
  ],
  "· recherche en cours…": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "· reste {rem}": [
   "src/ui/tiles.ts"
@@ -20860,7 +20860,7 @@
   "src/ui/deviceSave.ts"
  ],
  "· {items} en cours": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "· {language} conseillé par l’hôte": [
   "src/ui/partylobby.ts"
@@ -20875,7 +20875,7 @@
   "src/ui/eveningCard.ts"
  ],
  "· à toi de choisir": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "À (année)": [
   "src/ui/homeCreate.ts"
@@ -20984,7 +20984,7 @@
   "src/player/failover.ts"
  ],
  "Échec · Réessayer": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "Échecs": [
   "src/ui/admin/platform.ts"
@@ -21220,16 +21220,16 @@
  ],
  "épisode": [
   "src/ui/deviceSave.ts",
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "épisode au-delà de la limite de 50": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "épisode filler": [
   "src/ui/ficheSections.ts"
  ],
  "épisode indisponible": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "épisode le {date}": [
   "src/ui/shows.ts"
@@ -21239,14 +21239,14 @@
  ],
  "épisodes": [
   "src/ui/deviceSave.ts",
-  "src/ui/downloadBtn.js",
+  "src/ui/downloadBtn.ts",
   "src/ui/retro.ts"
  ],
  "épisodes au-delà de la limite de 50": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "épisodes indisponibles": [
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.ts"
  ],
  "épisodes vus": [
   "src/data/watchedHistory.ts"

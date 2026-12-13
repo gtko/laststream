@@ -25,7 +25,7 @@ vi.mock('../src/downloads/viewModel', async (orig) => ({
   ...(await orig<typeof import('../src/downloads/viewModel')>()),
   gauge: () => ({ percent: 95, label: '9,5 Go sur 10 Go', usedLabel: '9,5 Go', level: 'warn' }),
 }));
-vi.mock('../src/ui/downloadBtn.js', () => ({
+vi.mock('../src/ui/downloadBtn', () => ({
   DL_ICON: { trash: '' },
   openSheet: ({ render }: { render: (body: HTMLElement, close: () => void) => void }) => {
     const body = document.createElement('div');
