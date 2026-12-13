@@ -407,6 +407,9 @@
  "> **{v}** a écrit :\n{quoted}": [
   "src/ui/forumMarkdown.ts"
  ],
+ "A adoré ({r}/5) · déjà vu": [
+  "src/ui/watchWith.ts"
+ ],
  "AAC · audio compressé": [
   "src/sources/badges.ts"
  ],
@@ -444,6 +447,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Absent": [
+  "src/ui/friendsWall.ts",
   "src/ui/socialFmt.ts",
   "src/ui/socialProfileModel.ts"
  ],
@@ -454,6 +458,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Accepter": [
+  "src/ui/friendsWall.ts",
   "src/ui/socialSidebar.js"
  ],
  "Accepter la demande de {f}": [
@@ -644,6 +649,7 @@
  ],
  "Activité": [
   "src/ui/admin/account-drawer.ts",
+  "src/ui/friendsWall.ts",
   "src/ui/socialSidebar.js"
  ],
  "Activité affichée": [
@@ -911,6 +917,9 @@
  "Ajoute les membres de ton foyer": [
   "src/ui/onboardingSteps.ts"
  ],
+ "Ajoute tes amis pour regarder ensemble.": [
+  "src/ui/friendsWall.ts"
+ ],
  "Ajoute tes films (un dossier, un NAS, Plex, Jellyfin…) ou une extension Stremio avec « Ajouter une source ».": [
   "src/ui/settings-sources.ts"
  ],
@@ -919,6 +928,7 @@
  ],
  "Ajouter": [
   "src/ui/channels/streaming.ts",
+  "src/ui/friendsWall.ts",
   "src/ui/homeAdd.ts",
   "src/ui/settingsTv.ts",
   "src/ui/sharedList.ts",
@@ -953,6 +963,12 @@
   "src/ui/ensembleHome.ts",
   "src/ui/friendRail.ts",
   "src/ui/socialSidebar.js"
+ ],
+ "Ajouter un ami : Nom#TAG": [
+  "src/ui/friendsWall.ts"
+ ],
+ "Ajouter un ami avec son Nom#TAG": [
+  "src/ui/friendsWall.ts"
  ],
  "Ajouter un favori": [
   "src/ui/socialProfile.js"
@@ -1110,6 +1126,7 @@
   "index.html",
   "src/ui/ensemble.ts",
   "src/ui/friendRailSlot.ts",
+  "src/ui/friendsWall.ts",
   "src/ui/shareDialog.js",
   "src/ui/socialButton.ts",
   "src/ui/socialProfileModel.ts",
@@ -1129,6 +1146,9 @@
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
+ ],
+ "Amis · Laststream": [
+  "src/ui/friendsWall.ts"
  ],
  "Amis à ajouter": [
   "src/ui/socialConvList.ts"
@@ -1251,6 +1271,7 @@
   "src/ui/feedback.ts",
   "src/ui/forum.js",
   "src/ui/friendNotes.ts",
+  "src/ui/friendsWall.ts",
   "src/ui/hidden.ts",
   "src/ui/homeRowMenu.ts",
   "src/ui/homeprefs.ts",
@@ -1547,9 +1568,6 @@
  ],
  "Aucun ami ni groupe ne correspond.": [
   "src/ui/shareDialog.js"
- ],
- "Aucun ami n’est en ligne pour le moment. Planifie une soirée : ils recevront l’invitation.": [
-  "src/ui/watchWith.ts"
  ],
  "Aucun ami pour l’instant : tu pourras partager le lien depuis le salon.": [
   "src/ui/partylaunch.ts"
@@ -2225,6 +2243,13 @@
  ],
  "Avec les amis choisis": [
   "src/ui/shareDialog.js"
+ ],
+ "Avec qui ?": [
+  "src/ui/fiche.ts",
+  "src/ui/watchWith.ts"
+ ],
+ "Avec qui regarder {title} ?": [
+  "src/ui/watchWith.ts"
  ],
  "Avec tes amis, maintenant": [
   "src/ui/homeSocialNow.ts"
@@ -3144,6 +3169,7 @@
  ],
  "Cette page n’est pas disponible sur un profil enfant.": [
   "src/ui/friendLibrary.ts",
+  "src/ui/friendsWall.ts",
   "src/ui/sharedList.ts"
  ],
  "Cette personne n’accepte pas cette demande.": [
@@ -4321,7 +4347,8 @@
   "src/ui/ensemble.ts"
  ],
  "Connecte-toi à un compte Laststream pour utiliser les fonctions sociales.": [
-  "src/ui/friendLibrary.ts"
+  "src/ui/friendLibrary.ts",
+  "src/ui/friendsWall.ts"
  ],
  "Connecte-toi à un compte Laststream pour utiliser les listes partagées.": [
   "src/ui/sharedList.ts"
@@ -4523,6 +4550,7 @@
  "Copier le lien": [
   "src/player/externalScreen.ts",
   "src/ui/ctxmenu.ts",
+  "src/ui/friendsWall.ts",
   "src/ui/household.ts",
   "src/ui/invites.js",
   "src/ui/partypanel.js",
@@ -4956,7 +4984,7 @@
  "Dans un navigateur, l’adresse doit commencer par https.": [
   "src/ui/sourceCatalog.ts"
  ],
- "Dans un salon : {title}": [
+ "Dans un salon, rejoins-le": [
   "src/ui/watchWith.ts"
  ],
  "Dans {m} min": [
@@ -5030,12 +5058,17 @@
   "src/ui/socialSidebar.js"
  ],
  "Demande annulée": [
+  "src/ui/friendsWall.ts",
   "src/ui/socialSidebar.js"
  ],
  "Demande d’autorisation expirée.": [
   "src/data/migration/plex.ts"
  ],
+ "Demande envoyée : tu rejoins dès qu’il accepte.": [
+  "src/ui/watchWith.ts"
+ ],
  "Demande envoyée à {full}.": [
+  "src/ui/friendsWall.ts",
   "src/ui/socialSidebar.js"
  ],
  "Demande envoyée à {f}": [
@@ -5046,6 +5079,7 @@
   "src/ui/socialChat.ts"
  ],
  "Demande refusée": [
+  "src/ui/friendsWall.ts",
   "src/ui/socialSidebar.js"
  ],
  "Demande refusée : rien n’a été connecté.": [
@@ -5059,6 +5093,7 @@
   "src/ui/socialCard.ts"
  ],
  "Demandes": [
+  "src/ui/friendsWall.ts",
   "src/ui/socialSidebar.js"
  ],
  "Demandes de watch party": [
@@ -5270,6 +5305,7 @@
   "src/ui/shows.js"
  ],
  "Disponible": [
+  "src/ui/friendsWall.ts",
   "src/ui/invites.js"
  ],
  "Disponible dans les apps Windows et Android : un navigateur ne peut pas joindre ta box.": [
@@ -5304,6 +5340,9 @@
  ],
  "Disponible sur {name}": [
   "src/ui/services.ts"
+ ],
+ "Disponible · a vu {title}": [
+  "src/ui/friendsWall.ts"
  ],
  "Disponible à la maison": [
   "src/data/tvBox.ts"
@@ -5969,6 +6008,7 @@
   "src/ui/channels/page.ts",
   "src/ui/channels/streaming.ts",
   "src/ui/forum.js",
+  "src/ui/friendsWall.ts",
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
   "src/ui/tv.ts",
@@ -6016,15 +6056,18 @@
   "src/data/adminModel.ts",
   "src/ui/admin/users.ts",
   "src/ui/friendRail.ts",
+  "src/ui/friendsWall.ts",
   "src/ui/partyfriends.ts",
   "src/ui/socialConvThread.ts",
   "src/ui/socialFmt.ts",
   "src/ui/socialProfileModel.ts",
-  "src/ui/socialSidebar.js",
-  "src/ui/watchWith.ts"
+  "src/ui/socialSidebar.js"
  ],
  "En ligne · regarde {title}": [
   "src/ui/ensembleSide.ts"
+ ],
+ "En ligne, pas encore vu": [
+  "src/ui/watchWith.ts"
  ],
  "En numérique": [
   "src/ui/homeEditorial.ts"
@@ -6251,6 +6294,7 @@
  "Envoi…": [
   "src/player/markbar.ts",
   "src/ui/feedback.ts",
+  "src/ui/friendsWall.ts",
   "src/ui/settings-push.ts",
   "src/ui/socialSidebar.js"
  ],
@@ -7393,11 +7437,17 @@
  "Hors ligne": [
   "src/ui/downloadBtn.js",
   "src/ui/friendRail.ts",
+  "src/ui/friendsWall.ts",
   "src/ui/partyfriends.ts",
   "src/ui/partylaunch.ts",
   "src/ui/socialConvThread.ts",
   "src/ui/socialFmt.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.js",
+  "src/ui/watchWith.ts"
+ ],
+ "Hors ligne · {seen}": [
+  "src/ui/friendsWall.ts",
+  "src/ui/watchWith.ts"
  ],
  "Hors-sujet": [
   "src/ui/forum.js"
@@ -7686,7 +7736,7 @@
   "src/player/langPolicy.ts"
  ],
  "Impossible de charger les amis.": [
-  "src/ui/router.ts"
+  "src/ui/friendsWall.ts"
  ],
  "Impossible de charger les soirées pour l’instant.": [
   "src/ui/eveningsPane.ts"
@@ -8072,8 +8122,7 @@
   "src/ui/partyfriends.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
-  "src/ui/socialSidebar.js",
-  "src/ui/watchWith.ts"
+  "src/ui/socialSidebar.js"
  ],
  "Inviter dans ma watch party": [
   "src/ui/socialCard.ts"
@@ -8086,19 +8135,24 @@
  "Inviter des amis maintenant": [
   "src/ui/partylaunch.ts"
  ],
+ "Inviter et profils du compte": [
+  "src/ui/friendsWall.ts"
+ ],
  "Inviter quelqu’un sur ce profil": [
   "src/ui/household.ts"
  ],
  "Inviter sur ce profil": [
   "src/ui/household.ts"
  ],
+ "Inviter un ami": [
+  "src/ui/friendsWall.ts"
+ ],
  "Inviter {f}": [
   "src/ui/partyfriends.ts",
   "src/ui/partylaunch.ts"
  ],
  "Inviter {name}": [
-  "src/ui/eveningForm.ts",
-  "src/ui/watchWith.ts"
+  "src/ui/eveningForm.ts"
  ],
  "Inviter {name} dans un salon": [
   "src/ui/ensembleSide.ts"
@@ -8978,6 +9032,9 @@
  "Le quota va de 0 à 100.": [
   "src/ui/admin/users.ts"
  ],
+ "Le regarde en ce moment": [
+  "src/ui/watchWith.ts"
+ ],
  "Le retour réduit la lecture en cours en miniature ; en pause, il ferme le lecteur.": [
   "src/player/panels.ts"
  ],
@@ -9503,6 +9560,9 @@
  ],
  "Les prochains épisodes et sorties de tes séries.": [
   "src/ui/featureCatalog.ts"
+ ],
+ "Les profils de ton foyer, à part de tes amis.": [
+  "src/ui/friendsWall.ts"
  ],
  "Les profils enfants n’ont pas de profil social.": [
   "src/ui/socialProfile.js"
@@ -10054,6 +10114,15 @@
  ],
  "L’IA regarde l’image…": [
   "src/player/whoView.ts"
+ ],
+ "L’a commencé": [
+  "src/ui/watchWith.ts"
+ ],
+ "L’a dans sa liste": [
+  "src/ui/watchWith.ts"
+ ],
+ "L’a déjà vu": [
+  "src/ui/watchWith.ts"
  ],
  "L’abonnement de soutien couvre tout ton foyer. Laststream ne fournit aucune extension Stremio : tes sources restent les tiennes. Le code est public sur": [
   "src/ui/subscribe-ui.ts"
@@ -10616,6 +10685,7 @@
  ],
  "Messages": [
   "src/ui/forum.js",
+  "src/ui/friendsWall.ts",
   "src/ui/shareDialog.js",
   "src/ui/socialProfile.js",
   "src/ui/socialSidebar.js"
@@ -11133,6 +11203,7 @@
   "src/ui/home.ts"
  ],
  "Ne pas déranger": [
+  "src/ui/friendsWall.ts",
   "src/ui/socialFmt.ts",
   "src/ui/socialProfileModel.ts"
  ],
@@ -11766,9 +11837,6 @@
  "Ouvrir sur YouTube": [
   "src/ui/channels/ytWatch.ts"
  ],
- "Ouvrir un salon pour ce titre": [
-  "src/ui/watchWith.ts"
- ],
  "Ouvrir {title} à {pos}": [
   "src/ui/friendNotes.ts"
  ],
@@ -12090,6 +12158,9 @@
  ],
  "Pas encore d’abonnement actif sur ce compte.": [
   "src/ui/subscribe-ui.ts"
+ ],
+ "Pas encore d’ami. Ajoute quelqu’un avec son Nom#TAG, ou envoie-lui ton lien d’invitation.": [
+  "src/ui/friendsWall.ts"
  ],
  "Pas encore d’ami. Ajoute quelqu’un avec son Nom#TAG, ou invite-le ci-dessous.": [
   "src/ui/socialSidebar.js"
@@ -12442,6 +12513,9 @@
  "Plus courts d’abord": [
   "src/ui/libraryPage.ts"
  ],
+ "Plus de lien d’invitation libre : donne ton pseudo.": [
+  "src/ui/friendsWall.ts"
+ ],
  "Plus de mises à jour à surveiller, de sauvegardes à faire ou de ports à ouvrir. On s’occupe des serveurs, tu profites de tes séries.": [
   "src/ui/cloud-promo.ts"
  ],
@@ -12683,6 +12757,7 @@
  ],
  "Principale": [
   "src/ui/ensemble.ts",
+  "src/ui/friendsWall.ts",
   "src/ui/home.ts",
   "src/ui/hubs.ts",
   "src/ui/kids.ts",
@@ -13074,6 +13149,9 @@
  ],
  "QR code du lien": [
   "src/ui/qrcode.ts"
+ ],
+ "QR code du lien d’invitation": [
+  "src/ui/friendsWall.ts"
  ],
  "QR code du lien vers": [
   "src/ui/shareDialog.js"
@@ -13574,7 +13652,8 @@
   "src/player/clipView.ts"
  ],
  "Refuser": [
-  "src/ui/eveningCard.ts"
+  "src/ui/eveningCard.ts",
+  "src/ui/friendsWall.ts"
  ],
  "Refuser la demande de {f}": [
   "src/ui/socialSidebar.js"
@@ -13599,8 +13678,7 @@
  ],
  "Regarde {title}": [
   "src/ui/partyfriends.ts",
-  "src/ui/partylaunch.ts",
-  "src/ui/watchWith.ts"
+  "src/ui/partylaunch.ts"
  ],
  "Regarde {v}{ep} · {pos}": [
   "src/ui/socialConvModel.ts"
@@ -13626,8 +13704,7 @@
   "src/ui/socialConvThread.ts"
  ],
  "Regarder avec…": [
-  "src/ui/ctxmenu.ts",
-  "src/ui/watchWith.ts"
+  "src/ui/ctxmenu.ts"
  ],
  "Regarder en direct": [
   "src/ui/shows.js",
@@ -13697,7 +13774,9 @@
   "src/ui/watchWith.ts"
  ],
  "Rejoindre {name}": [
-  "src/ui/homeSocialNow.ts"
+  "src/ui/friendsWall.ts",
+  "src/ui/homeSocialNow.ts",
+  "src/ui/watchWith.ts"
  ],
  "Rejoindre à nouveau": [
   "src/ui/partyjoin.ts"
@@ -15051,6 +15130,9 @@
  "Scanne : le clavier s’ouvre tout seul": [
   "src/ui/tvInputPanel.ts"
  ],
+ "Scanne avec un téléphone ou envoie le lien : la personne arrive directement dans tes amis.": [
+  "src/ui/friendsWall.ts"
+ ],
  "Scanne ce QR code avec l’appareil photo de ton téléphone.": [
   "src/ui/qrLogin.ts"
  ],
@@ -16009,6 +16091,9 @@
  ],
  "Supprimés": [
   "src/ui/admin/community.ts"
+ ],
+ "Sur ce compte": [
+  "src/ui/friendsWall.ts"
  ],
  "Sur cet appareil": [
   "src/ui/downloads.ts"
@@ -17065,6 +17150,9 @@
  ],
  "Ton propre mot de passe": [
   "src/ui/foyer-join.ts"
+ ],
+ "Ton pseudo : {me}": [
+  "src/ui/friendsWall.ts"
  ],
  "Ton récap de {month} est prêt": [
   "src/ui/retro.js"
@@ -18979,9 +19067,11 @@
   "src/ui/socialConvModel.ts"
  ],
  "demande envoyée": [
+  "src/ui/friendsWall.ts",
   "src/ui/socialSidebar.js"
  ],
  "demande à rejoindre ta watch party": [
+  "src/ui/friendsWall.ts",
   "src/ui/socialSidebar.js"
  ],
  "depuis le <strong>{cinemaSince}</strong> · pas encore disponible en streaming": [
@@ -19798,6 +19888,7 @@
   "src/data/homeSocial.ts"
  ],
  "veut devenir ton ami": [
+  "src/ui/friendsWall.ts",
   "src/ui/socialSidebar.js"
  ],
  "veut le voir": [
@@ -19836,6 +19927,9 @@
  ],
  "{TITLE_MAX} caractères au maximum.": [
   "src/ui/eveningForm.ts"
+ ],
+ "{all} amis, personne en ligne pour le moment": [
+  "src/ui/friendsWall.ts"
  ],
  "{a} / {b}": [
   "src/ui/words.ts"
@@ -19922,6 +20016,7 @@
   "src/ui/downloads.ts"
  ],
  "{full} est maintenant ton ami.": [
+  "src/ui/friendsWall.ts",
   "src/ui/socialSidebar.js"
  ],
  "{full} t’invite à rejoindre « {title} »": [
@@ -19937,6 +20032,7 @@
   "src/ui/socialCard.ts"
  ],
  "{f} est maintenant ton ami.": [
+  "src/ui/friendsWall.ts",
   "src/ui/socialSidebar.js"
  ],
  "{genre}, {share} % de ton goût": [
@@ -20443,6 +20539,9 @@
  ],
  "{ok} réussis · {skipped} ignorés · {failed} échoués": [
   "src/ui/migration.ts"
+ ],
+ "{on} en ligne sur {all}": [
+  "src/ui/friendsWall.ts"
  ],
  "{openReports} signalements": [
   "src/ui/forum.js"

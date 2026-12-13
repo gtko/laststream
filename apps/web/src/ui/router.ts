@@ -1,11 +1,10 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { ensureSocial } from './socialHooks';
 import { listIdFrom, shareCodeFrom } from './shareModel';
 import { joinRouteOf } from '../party/join';
 import { canAdmin, hasCommunity, isForumVisitor, isKidProfile, kidSection } from '../data/auth';
 import { channelsOn } from '../data/flags';
 import { browseAllowed, showBrowse } from './registry';
-import { app, detailEl, toastError } from './dom';
+import { app, detailEl } from './dom';
 import { showFiche, teardownFiche } from './fiche';
 import { ensembleTabOf } from './ensembleTabs';
 import { ficheHash, parseFicheHash } from './ficheRoute';
@@ -46,6 +45,7 @@ const lazy = {
   taste: lazyView('taste', () => import('./taste')),
   retro: lazyView('retro', () => import('./retro.js')),
   friendLibrary: lazyView('friendLibrary', () => import('./friendLibrary')),
+  friendsWall: lazyView('friendsWall', () => import('./friendsWall')),
   sharedList: lazyView('sharedList', () => import('./sharedList')),
   publicTitle: lazyView('publicTitle', () => import('./publicTitle')),
   parties: lazyView('parties', () => import('./parties')),
@@ -102,8 +102,6 @@ function open<M>(load: Lazy<M>, run: (m: M) => void) {
   if (!load.ok) detailEl.innerHTML = topBar(false) + '<div class="sk-view" aria-busy="true"><span class="sk sk-title"></span><span class="sk sk-line"></span><div class="row">' + '<span class="sk sk-card"></span>'.repeat(5) + '</div></div>';
   load().then((m) => { done(); if (token === navToken && m) run(m); }, () => { done(); if (token === navToken) { showLoadError(); void reloadIfNewBuild(); } });
 }
-/** Barre des amis par-dessus la page en cours : le Social est chargé au besoin. */
-const openSidebar = () => { void ensureSocial().then(() => import('./socialSidebar.js')).then((m) => m.openSidebar()).catch((e) => toastError(tr('Impossible de charger les amis.'), e, 'amis')); };
 const teardownDownloads = () => loaded.downloads?.teardownDownloads();
 const teardownPartyJoin = () => loaded.partyjoin?.teardownPartyJoin();
 const teardownForum = () => loaded.forum?.teardownForum();
@@ -157,7 +155,7 @@ export function showView(r: Route) {
   else if (r.kind === 'device') open(lazy.device, (m) => m.showDeviceApprove(r.code));
   else if (r.kind === 'features') open(lazy.features, (m) => m.showFeatures());
   else if (r.kind === 'retro') open(lazy.retro, (m) => m.showRetro(r.year, r.month));
-  else if (r.kind === 'friends') openSidebar();
+  else if (r.kind === 'friends') open(lazy.friendsWall, (m) => m.showFriendsWall());
   else if (r.kind === 'friend') open(lazy.friendLibrary, (m) => m.showFriendLibrary(r.id));
   else if (r.kind === 'socialprofile') open(lazy.socialProfile, (m) => m.showSocialProfile());
   else if (r.kind === 'ensemble') open(lazy.ensemble, (m) => m.showEnsemble(r.tab));
@@ -310,11 +308,6 @@ export function route() {
     return;
   }
   if (!r || r.kind !== 'partyjoin') teardownPartyJoin();
-  // Amis (#/friends) : la barre latérale s'ouvre par-dessus la page en cours, qui reste affichée.
-  if (r && r.kind === 'friends') {
-    openSidebar();
-    return;
-  }
   teardownDownloads(); // téléchargements : abonnement de la vue quittée libéré (la vue suivante se réabonne)
   teardownAddonView(); // page d'addon quittée : défilement et chargements arrêtés
   teardownForum(); // forum quitté : un chargement en cours n'affiche plus rien

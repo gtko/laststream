@@ -519,13 +519,16 @@ export function closeSidebar() {
   syncOpeners(false);
   if (wasOpen && inside && lastOpener && lastOpener.isConnected) lastOpener.focus({ preventScroll: true });
   lastOpener = null;
-  if (wasOpen && location.hash === '#/friends') history.replaceState(null, '', location.pathname + location.search);
 }
 
 export function toggleSidebar() {
   if (isSidebarOpen()) closeSidebar();
   else openSidebar();
 }
+/** Ouvre la barre sur un onglet (page Amis : « Messages », « Activité »). @param {string} id */
+export function openSidebarTab(id) { openSidebar(); setTab(id, true); }
+/** « Rejoindre » d'une tuile de la page Amis : même lancement que « Regarder avec … » de la barre. @param {string} pid */
+export const watchWithFriend = (pid) => watchWith(findFriend(pid));
 
 /** Ouvre la fiche d'un ami (la barre s'ouvre si besoin). */
 export function openFriendCard(pid) {
@@ -569,7 +572,7 @@ function ensureLoaded() {
 
 // ---------- Demandes de rejoindre (toasts) ----------
 
-function acceptJoin(pid) {
+export function acceptJoin(pid) {
   const room = partyBridge.isActive() && partyBridge.room ? partyBridge.room.id : undefined;
   return run(async () => {
     await store.answerJoin(pid, room ? { accept: true, partyId: room } : { accept: true });
@@ -577,7 +580,7 @@ function acceptJoin(pid) {
   }, tr('Demande acceptée'));
 }
 
-const declineJoin = (pid) => run(() => store.answerJoin(pid, { accept: false }), tr('Demande refusée'));
+export const declineJoin = (pid) => run(() => store.answerJoin(pid, { accept: false }), tr('Demande refusée'));
 
 function announceJoinRequests(s) {
   const now = new Set((s.joinRequests || []).map((r) => r.pid));
@@ -636,8 +639,8 @@ function syncSocial() {
 }
 
 /**
- * Monte la barre dans #social-sidebar (une fois, à l'amorçage), branche le store et le changement de profil. Ouvre la barre si
- * l'adresse est #/friends. Sans conteneur (tests, pages sans coque) : sans effet.
+ * Monte la barre dans #social-sidebar (une fois, à l'amorçage), branche le store et le changement de profil. La page des amis
+ * (#/friends) est le mur de friendsWall.ts. Sans conteneur (tests, pages sans coque) : sans effet.
  */
 export function mountSocialSidebar() {
   const el = document.getElementById('social-sidebar');
@@ -666,7 +669,6 @@ export function mountSocialSidebar() {
   onAuthChange(syncSocial);
   syncSocial();
   setTab('friends');
-  if (location.hash === '#/friends') openSidebar();
 }
 
 /** Démontage (tests). */
@@ -694,12 +696,8 @@ function onOpenerClick(e) {
   const t = e.target instanceof Element ? e.target.closest('[data-soc-open]') : null;
   if (t) {
     e.preventDefault();
-    if (isSidebarOpen()) {
-      closeSidebar();
-      return;
-    }
-    openSidebar();
-    if (isSidebarOpen()) lastOpener = t;
+    if (isSidebarOpen()) closeSidebar();
+    if (location.hash !== '#/friends') location.hash = '#/friends';
     return;
   }
   // Un autre onglet de la barre du bas (Accueil, Rechercher, Ma liste) quitte la page « Amis ».

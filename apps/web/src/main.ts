@@ -197,7 +197,7 @@ startAndroidBack(); // bouton retour Android : couche, page précédente, puis a
 try { if (!joinPage && !demoMode && localStorage.getItem('laststream.remote.screen')) import('./remote/screen').then((m) => m.resume(), () => {}); } catch (_) { /* stockage indisponible */ }
 state.curHash = location.hash || '';
 const first = parseRoute();
-if (first && first.kind !== 'friends') {
+if (first) {
   // Ouverture directe d'une page : l'accueil se charge en arrière-plan.
   state.inDetail = true;
   app.hidden = true;

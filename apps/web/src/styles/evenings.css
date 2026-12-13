@@ -117,7 +117,7 @@
   .evf-foot .evf-btn { width: 100%; }
 }
 
-/* Feuille « Regarder avec… ». */
+/* Feuille « Avec qui ? » (watchWith.ts) : amis à cocher, Rejoindre, pied « Lancer avec … » / « Planifier une soirée ». */
 .ww-lead { margin: 0; font-size: 14px; color: var(--dim); }
 .ww-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .ww-row { display: flex; align-items: center; gap: 12px; min-height: 52px; }
@@ -128,7 +128,17 @@
 .ww-empty { margin: 0; font-size: 14px; line-height: 1.5; color: var(--dim); }
 .ww-empty a { color: var(--text); text-decoration: underline; }
 .ww-plan { min-height: 48px; width: 100%; }
-.ww-link { align-self: center; min-height: 44px; padding: 0 8px; font: inherit; font-size: 13px; font-weight: 700; color: var(--soft); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ww-pick { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 10px; border: 0; border-radius: 12px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ww-pick:hover { background: var(--surface-2); }
+.ww-pick.is-on { background: rgba(var(--accent-rgb), 0.12); }
+.ww-pick:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.ww-check { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 7px; border: 2px solid var(--line-3); display: grid; place-items: center; }
+.ww-pick.is-on .ww-check { border-color: var(--accent); background: var(--accent); }
+.ww-pick.is-on .ww-check::after { content: ""; width: 10px; height: 6px; margin-top: -3px; border-left: 3px solid var(--on-accent); border-bottom: 3px solid var(--on-accent); transform: rotate(-45deg); }
+.ww-foot { display: flex; flex-direction: column; gap: 10px; }
+.ww-launch { min-height: 50px; width: 100%; }
+:root[data-device="tv"] .ww-pick { min-height: 64px; }
+:root[data-device="tv"] .ww-foot { gap: 20px; }
 
 /* Télécommande (formTvStep.ts) : champs date / heure / liste remplacés par un bouton « ◀ valeur ▶ ». */
 .tv-step-src { display: none; }
