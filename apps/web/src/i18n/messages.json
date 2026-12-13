@@ -41,7 +41,7 @@
   "src/ui/migration.ts"
  ],
  "(son non vérifié)": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "({length} affichées)": [
   "src/sources/picker.ts"
@@ -189,7 +189,7 @@
   "src/ui/downloads.ts"
  ],
  "1 nouveau message": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "1 nouvel épisode": [
   "src/ui/tiles.ts",
@@ -833,7 +833,7 @@
   "src/ui/featuresPage.ts"
  ],
  "Afficher la discussion": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Afficher la liste des modèles": [
   "src/ui/model-combobox.ts"
@@ -1128,7 +1128,7 @@
  "Amis invités": [
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Amis à ajouter": [
   "src/ui/socialConvList.ts"
@@ -1497,10 +1497,10 @@
  ],
  "Attendre les retardataires": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Attends que la lecture démarre pour créer le salon.": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Attention": [
   "src/ui/admin/system.ts",
@@ -1670,7 +1670,7 @@
  ],
  "Aucun message pour l’instant.": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Aucun message pour l’instant. Écris le premier !": [
   "src/ui/socialChat.ts",
@@ -1974,7 +1974,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Aucune source compatible avec tous les invités": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Aucune source en {v} pour l’instant.": [
   "src/ui/partylobby.js"
@@ -2797,7 +2797,7 @@
   "src/player/castLogic.ts"
  ],
  "Ce lien ne peut pas être partagé depuis le navigateur : les invités ne reçoivent pas la vidéo.": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Ce lien ne peut pas être partagé depuis le navigateur de l’hôte.": [
   "src/party/join.ts"
@@ -3000,7 +3000,7 @@
  "Ce titre": [
   "src/player/whoView.ts",
   "src/ui/partylaunch.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Celle choisie à la création du compte pCloud.": [
   "src/ui/settings-media.ts"
@@ -3190,7 +3190,7 @@
   "src/ui/eveningForm.ts"
  ],
  "Cette source (torrent ou lien protégé) ne peut pas être envoyée aux invités par lien : choisis une source débridée ou un lien direct.": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Cette source ne permet pas d’analyser l’image.": [
   "src/player/whoView.ts"
@@ -3233,7 +3233,7 @@
  ],
  "Chacun lit avec sa propre source": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Chacun lit avec sa propre source : la watch party cale vos lectures l’une sur l’autre, aucun flux vidéo n’est partagé.": [
   "src/ui/parties.ts"
@@ -3313,7 +3313,7 @@
   "src/ui/featuresPage.ts"
  ],
  "Chaque invité consomme ~ le débit du fichier en envoi depuis votre connexion.": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Chaque lettre s’affiche en direct sur la TV. « Valider » fait comme OK sur l’écran.": [
   "src/remote/phoneView.ts"
@@ -3446,7 +3446,7 @@
  ],
  "Chat": [
   "src/ui/channels/page.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Chat du live": [
   "src/ui/channels/page.ts"
@@ -4372,7 +4372,7 @@
  ],
  "Connexion au salon… reprise automatique.": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Connexion au serveur Laststream…": [
   "src/ui/server-setup.ts"
@@ -4505,7 +4505,7 @@
  ],
  "Copie impossible : {url}": [
   "src/ui/ctxmenu.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Copie impossible, sélectionne le tag à la main.": [
   "src/ui/socialProfile.ts"
@@ -4525,12 +4525,12 @@
   "src/ui/ctxmenu.ts",
   "src/ui/household.ts",
   "src/ui/invites.ts",
-  "src/ui/partypanel.js",
+  "src/ui/partypanel.ts",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/shareDialog.js"
  ],
  "Copier le lien d’invitation": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Copier le lien {title}": [
   "src/ui/shareDialog.js"
@@ -4558,7 +4558,7 @@
  ],
  "Copié": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Copié !": [
   "src/ui/household.ts"
@@ -4740,7 +4740,7 @@
   "src/ui/profile-editor.ts"
  ],
  "Créer le salon": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Créer ma collection": [
   "src/ui/homeAdd.ts"
@@ -4801,13 +4801,13 @@
   "src/data/avatars.ts"
  ],
  "Céder le rôle d’hôte": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Céder le rôle d’hôte à {plHost} ?": [
   "src/ui/partylobby.js"
  ],
  "Céder le rôle d’hôte à {wpHost} ?": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Céder l’hôte": [
   "src/ui/partylobby.js"
@@ -5601,7 +5601,7 @@
  ],
  "Déconnecté du salon.": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Déconnexion impossible pour le moment.": [
   "src/ui/syncTrakt.ts"
@@ -5887,7 +5887,7 @@
   "src/ui/invites.ts"
  ],
  "En attente de <b>{v}</b>…": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "En attente de l’hôte : la lecture partagée démarre quand il lit le titre.": [
   "src/party/join.ts"
@@ -5943,7 +5943,7 @@
  ],
  "En cours de lecture": [
   "src/sources/picker.ts",
-  "src/ui/partypanel.js",
+  "src/ui/partypanel.ts",
   "src/ui/syncTrakt.ts"
  ],
  "En cours · {pos}": [
@@ -6261,7 +6261,7 @@
   "src/ui/friendLibrary.ts",
   "src/ui/guestchat.ts",
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js",
+  "src/ui/partypanel.ts",
   "src/ui/settings-push.ts",
   "src/ui/shareDialog.js",
   "src/ui/shareModel.ts",
@@ -6431,7 +6431,7 @@
  "Exclure": [
   "src/ui/forum.js",
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Exclure l’auteur": [
   "src/ui/forum.js"
@@ -6443,7 +6443,7 @@
   "src/ui/forum.js"
  ],
  "Exclure {wpKick} du salon ?": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Expire le": [
   "src/ui/admin/users.ts"
@@ -6658,7 +6658,7 @@
  ],
  "Fermer le panneau": [
   "src/player/panels.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Fermer le salon": [
   "src/ui/admin/community.ts"
@@ -6772,7 +6772,7 @@
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js",
+  "src/ui/partypanel.ts",
   "src/ui/person.ts",
   "src/ui/publicTitle.ts",
   "src/ui/search.ts",
@@ -7416,7 +7416,7 @@
  "Hôte": [
   "src/ui/admin/community.ts",
   "src/ui/admin/platform.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Hôte : {hostLabel}": [
   "src/party/lobbyModel.ts"
@@ -7428,7 +7428,7 @@
   "src/ui/parties.ts"
  ],
  "Hôte</em>": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "IA": [
   "src/ui/search.ts",
@@ -7542,7 +7542,7 @@
   "src/ui/ensembleSide.ts"
  ],
  "Illisible": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Illumination": [
   "src/data/rows.ts"
@@ -8014,12 +8014,12 @@
  ],
  "Invitation envoyée": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Invitation impossible pour le moment.": [
   "src/ui/partyfriends.ts",
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Invitation révoquée.": [
   "src/ui/household.ts"
@@ -8071,7 +8071,7 @@
   "src/ui/ensembleSide.ts",
   "src/ui/partyfriends.ts",
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js",
+  "src/ui/partypanel.ts",
   "src/ui/socialSidebar.js",
   "src/ui/watchWith.ts"
  ],
@@ -8081,7 +8081,7 @@
  "Inviter des amis": [
   "src/ui/partylaunch.ts",
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Inviter des amis maintenant": [
   "src/ui/partylaunch.ts"
@@ -8394,7 +8394,7 @@
   "src/player/sessionTick.ts"
  ],
  "La lecture est partagée : pause, reprise et sauts valent pour tout le salon. Seul l’hôte change d’épisode.": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "La lecture reste en pause pendant que tu écris.": [
   "src/ui/feedback.ts"
@@ -9279,7 +9279,7 @@
   "src/player/castLogic.ts"
  ],
  "Lecture sur une source compatible avec tous les invités": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Lecture terminée sur": [
   "src/player/sessionCast.ts"
@@ -9707,7 +9707,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Lien du salon copié": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Lien détecté dans le presse-papiers : {link}. Clique « Utiliser ce lien ».": [
   "src/ui/addonConfig.ts"
@@ -9718,11 +9718,11 @@
  "Lien d’invitation": [
   "src/ui/admin/invite-create.ts",
   "src/ui/household.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Lien d’invitation copié": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Lien d’invitation enregistré (vérifié à l’inscription).": [
   "src/ui/auth-ui.ts"
@@ -9794,10 +9794,10 @@
   "src/player/session.ts"
  ],
  "Lien renouvelé après exclusion": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Lien renouvelé après exclusion : recopie-le avec « Copier le lien d’invitation ».": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Lien révoqué": [
   "src/ui/household.ts",
@@ -9979,7 +9979,7 @@
  "Listé dans « Watch parties »": [
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Live": [
   "src/ui/channels/upcoming.ts"
@@ -10095,7 +10095,7 @@
   "src/data/config.ts"
  ],
  "L’ancien lien cesse de fonctionner ; les invités déjà dans le salon restent": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "L’annonce <strong>{title}</strong> ne sera plus affichée. Cette suppression est définitive.": [
   "src/ui/admin/system.ts"
@@ -10346,7 +10346,7 @@
   "src/ui/homeRowMenu.ts"
  ],
  "Masquer la discussion": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Masquer le chat": [
   "src/ui/channels/page.ts"
@@ -10561,7 +10561,7 @@
   "src/ui/admin/platform.ts",
   "src/ui/admin/system.ts",
   "src/ui/guestchat.ts",
-  "src/ui/partypanel.js",
+  "src/ui/partypanel.ts",
   "src/ui/shareDialog.js",
   "src/ui/socialCard.ts",
   "src/ui/socialChat.ts",
@@ -10599,7 +10599,7 @@
   "src/ui/socialChat.ts"
  ],
  "Message signalé, merci": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Message supprimé": [
   "src/ui/admin/community.ts"
@@ -10712,10 +10712,10 @@
   "src/data/avatars.ts"
  ],
  "Micro (bientôt disponible)": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Micro : bientôt": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Milo": [
   "src/data/avatars.ts"
@@ -10908,7 +10908,7 @@
  ],
  "Moi": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Moins de 2 h": [
   "src/data/pick.ts"
@@ -11065,10 +11065,10 @@
   "src/ui/words.ts"
  ],
  "Muet": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Muet</em>": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Multi": [
   "src/sources/picker.ts"
@@ -11404,10 +11404,10 @@
  ],
  "Nouveau lien": [
   "src/ui/household.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Nouveau lien copié : l’ancien ne fonctionne plus": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Nouveau mot de passe": [
   "src/ui/reset-ui.ts"
@@ -11864,7 +11864,7 @@
   "src/ui/libshare.ts"
  ],
  "Partage bloqué": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Partage du système": [
   "src/ui/shareDialog.js"
@@ -11873,10 +11873,10 @@
   "src/ui/shareDialog.js"
  ],
  "Partage impossible avec cette source": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Partage inactif": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Partage injoignable depuis cet appareil.": [
   "src/mediaServers/ftp.ts"
@@ -11928,7 +11928,7 @@
   "src/ui/partylobby.js"
  ],
  "Participants · {length}": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Participants · {length} / {max}": [
   "src/ui/partylobby.js"
@@ -12159,7 +12159,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Passer à une source compatible": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Passé": [
   "src/player/sessionActions.ts",
@@ -12563,7 +12563,7 @@
   "src/ui/trailerRemote.ts"
  ],
  "Position dans le film": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Position de lecture absente": [
   "src/data/migration/runner.ts"
@@ -12696,7 +12696,7 @@
   "src/ui/libshare.ts",
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Privé (partager avec mes amis)": [
   "src/ui/libshare.ts"
@@ -12792,7 +12792,7 @@
  ],
  "Profil enfant : salon privé uniquement": [
   "src/ui/partylaunch.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Profil enfant : seulement les collections pour les enfants": [
   "src/ui/avatar-studio.ts"
@@ -12980,7 +12980,7 @@
  ],
  "Prêt": [
   "src/party/lobbyModel.ts",
-  "src/ui/partypanel.js",
+  "src/ui/partypanel.ts",
   "src/ui/prelaunchBadge.ts",
   "src/ui/settings-media.ts"
  ],
@@ -13012,7 +13012,7 @@
   "src/ui/admin/community.ts",
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Publier": [
   "src/ui/forum.js"
@@ -13169,7 +13169,7 @@
  ],
  "Qui contrôle la lecture": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Qui est à l’écran ?": [
   "src/player/ui.ts",
@@ -13185,7 +13185,7 @@
  "Qui peut rejoindre": [
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Qui regarde ?": [
   "src/ui/auth-ui.ts",
@@ -13200,7 +13200,7 @@
  "Quitter": [
   "src/ui/eveningActions.ts",
   "src/ui/partyjoin.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Quitter cette soirée ?": [
   "src/ui/eveningActions.ts"
@@ -13383,7 +13383,7 @@
   "src/ui/parties.ts"
  ],
  "Recherche d’une source compatible…": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Recherche en cours": [
   "src/ui/search.ts"
@@ -14305,14 +14305,14 @@
   "src/ui/socialConvDom.ts"
  ],
  "Réaction {e}": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Réaction à venir à {clock}": [
   "src/player/notesView.ts"
  ],
  "Réactions": [
   "src/ui/guestchat.ts",
-  "src/ui/partypanel.js",
+  "src/ui/partypanel.ts",
   "src/ui/socialConvModel.ts"
  ],
  "Réactions rapides": [
@@ -14321,7 +14321,7 @@
  ],
  "Réactions à l’écran": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Réactiver": [
   "src/ui/admin/account-drawer.ts"
@@ -14526,7 +14526,7 @@
   "src/ui/downloads.ts"
  ],
  "Réglages du salon": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Réglages du serveur enregistrés": [
   "src/ui/admin/system.ts"
@@ -14709,7 +14709,7 @@
  ],
  "Rétablir": [
   "src/ui/forum.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Rétrospective": [
   "src/ui/featureCatalog.ts",
@@ -14899,10 +14899,10 @@
  ],
  "Salon": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Salon : {n} en salle, {text}": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Salon <code>{roomId}</code> · message <code>{messageId}</code>": [
   "src/ui/admin/community.ts"
@@ -14911,10 +14911,10 @@
   "src/ui/partylobby.js"
  ],
  "Salon créé. Lien d’invitation indisponible : utilise « Copier le lien d’invitation » dans le panneau.": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Salon de {hostName}": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Salon de {host} · {n}": [
   "src/ui/forum.js"
@@ -15007,7 +15007,7 @@
  ],
  "Sans son": [
   "src/player/sessionActions.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Sans son (DTS)": [
   "src/sources/picker.ts"
@@ -15363,7 +15363,7 @@
   "src/party/protocol.ts"
  ],
  "Seul l’hôte peut inviter.": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Seul toi le vois. Il remplace le nom de {name} dans ta liste.": [
   "src/ui/socialCard.ts"
@@ -15414,7 +15414,7 @@
   "src/ui/socialChat.ts"
  ],
  "Signalement reçu : {against}": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Signalements en attente": [
   "src/ui/admin/pilotage.ts"
@@ -15422,11 +15422,11 @@
  "Signaler": [
   "src/ui/dom.ts",
   "src/ui/forum.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Signaler ce message": [
   "src/ui/forum.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Signaler ce problème": [
   "src/player/ui.ts"
@@ -16242,7 +16242,7 @@
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js",
+  "src/ui/partypanel.ts",
   "src/ui/person.ts",
   "src/ui/publicTitle.ts",
   "src/ui/search.ts",
@@ -16489,7 +16489,7 @@
  ],
  "Tampon": [
   "src/ui/guestplayer.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Tampon en cours…": [
   "src/party/lobbyModel.ts"
@@ -16584,13 +16584,13 @@
   "src/ui/pickSwipe.ts"
  ],
  "Terminer le salon pour tous les participants ?": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Terminer maintenant": [
   "src/player/panels.ts"
  ],
  "Terminer pour tous": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Terminé": [
   "src/ui/auth-ui.ts",
@@ -17542,7 +17542,7 @@
  ],
  "Tu as quitté le salon": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Tu as quitté le salon.": [
   "src/party/join.ts"
@@ -17587,7 +17587,7 @@
   "src/ui/socialConvThread.ts"
  ],
  "Tu es muet": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Tu es prêt": [
   "src/party/lobbyModel.ts"
@@ -17959,7 +17959,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Un lien d’invitation est copié à la création. Chacun lit avec sa propre source : aucun flux vidéo n’est partagé.": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Un lien magnet se lit avec un débrideur : ajoute Real-Debrid, AllDebrid ou TorBox à ta médiathèque.": [
   "src/mediaServers/directLink.ts"
@@ -18607,7 +18607,7 @@
   "src/ui/parties.ts",
   "src/ui/partyjoin.ts",
   "src/ui/partylaunch.ts",
-  "src/ui/partypanel.js",
+  "src/ui/partypanel.ts",
   "src/ui/shareDialog.js",
   "src/ui/socialConvModel.ts"
  ],
@@ -19244,7 +19244,7 @@
  ],
  "invité": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "jamais": [
   "src/data/adminModel.ts",
@@ -19910,7 +19910,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "{ev} · pour tout le monde": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "{fmtInt} titre(s)": [
   "src/ui/admin/account-drawer.ts"
@@ -19978,7 +19978,7 @@
  ],
  "{kind} · chacun lit avec sa propre source": [
   "src/ui/partylaunch.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "{label} : pas assez de données": [
   "src/ui/admin-charts.ts"
@@ -20018,7 +20018,7 @@
   "src/ui/admin/users.ts"
  ],
  "{length} en salle": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "{length} propriétaires ignorés": [
   "src/ui/admin/users.ts"
@@ -20248,7 +20248,7 @@
  ],
  "{n} invitations envoyées": [
   "src/ui/partylobby.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "{n} invitation{v} restante": [
   "src/ui/socialSidebar.js"
@@ -20585,7 +20585,7 @@
   "src/ui/admin/pilotage.ts"
  ],
  "{unread} nouveaux messages": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "{updated} titre": [
   "src/ui/libshare.ts"
@@ -20603,7 +20603,7 @@
   "src/ui/downloadBtn.js"
  ],
  "{user} est maintenant l’hôte": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "{v} / 5 · OK pour valider": [
   "src/ui/rate.ts"
@@ -21038,7 +21038,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Écrire… (Entrée pour envoyer)": [
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.ts"
  ],
  "Écris # puis 6 chiffres ou lettres de A à F, par exemple #FF5A36.": [
   "src/ui/settings-appearance.ts"

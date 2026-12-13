@@ -29,7 +29,7 @@ import { cssUrl, safeTmdbImage } from './safeImg';
 import { toast } from './dom';
 import { shareBase } from './invites';
 import { registerSocialHook } from './socialHooks';
-import { togglePartyPanel } from './partypanel.js';
+import { togglePartyPanel } from './partypanel';
 import { pushLayer } from './backStack';
 import { copyToClipboard, esc } from './util';
 import { t as tr } from '../i18n';

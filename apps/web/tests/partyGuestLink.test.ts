@@ -45,7 +45,7 @@ const becomeHost = (c: FakeClient) => {
   c.emit('welcome', {});
 };
 
-let panel: typeof import('../src/ui/partypanel.js');
+let panel: typeof import('../src/ui/partypanel');
 let partyBridge: typeof import('../src/party/bridge')['partyBridge'];
 let clip: { writeText: ReturnType<typeof vi.fn> };
 let calls: { method: string; path: string }[] = [];
@@ -62,7 +62,7 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
   // Les modules lisent #detail au chargement : le DOM est prêt avant les imports.
-  panel = await import('../src/ui/partypanel.js');
+  panel = await import('../src/ui/partypanel');
   ({ partyBridge } = await import('../src/party/bridge'));
   const root = document.createElement('div');
   document.body.appendChild(root);

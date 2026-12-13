@@ -32,7 +32,7 @@ const hostParticipants = (): Participant[] => [
   { username: 'dana', guest: true },
 ];
 
-let panel: typeof import('../src/ui/partypanel.js');
+let panel: typeof import('../src/ui/partypanel');
 let partyBridge: typeof import('../src/party/bridge')['partyBridge'];
 let clip: { writeText: ReturnType<typeof vi.fn> };
 const TOKEN = 'tok-abcdefgh12';
@@ -44,7 +44,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
-  panel = await import('../src/ui/partypanel.js');
+  panel = await import('../src/ui/partypanel');
   ({ partyBridge } = await import('../src/party/bridge'));
   const root = document.createElement('div');
   document.body.appendChild(root);

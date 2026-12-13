@@ -1,4 +1,4 @@
-// Panneau du lecteur (src/ui/partypanel.js) branché sur un VRAI PartyClient du vrai salon (invité par lien), pour vérifier le trajet
+// Panneau du lecteur (src/ui/partypanel.ts) branché sur un VRAI PartyClient du vrai salon (invité par lien), pour vérifier le trajet
 // WebSocket du salon -> élément flottant du DOM (scripts/relay-e2e/party.mjs, contrôle des réactions en direct).
 // Seul le lecteur vidéo manque : le panneau, le bridge et le client du salon sont ceux de l'application.
 import '../../../src/styles/styles.css';
@@ -10,7 +10,7 @@ import '../../../src/styles/player-panels.css';
 import '../../../src/styles/partylobby.css';
 import { PartyClient, type SocketLike } from '../../../src/party/client';
 import { partyBridge } from '../../../src/party/bridge';
-import { mountPartyPanel, togglePartyPanel } from '../../../src/ui/partypanel.js';
+import { mountPartyPanel, togglePartyPanel } from '../../../src/ui/partypanel';
 
 const ws = new URLSearchParams(location.search).get('ws') ?? '';
 const reacts: Array<{ by: string; emoji: string }> = [];
