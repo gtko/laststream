@@ -60,6 +60,10 @@ const adapterOf = (p: PlayerSession): SessionAdapter => partyAdapter(p) as Sessi
 export function onEnded() {
   const p = S.P;
   if (!p || p.finished) return;
+  // Fausse vidéo du débrideur finie avant d'être jugée (moins de quelques secondes) : autre copie, ni « vu » ni épisode suivant.
+  let bogus = false;
+  if (p.engine) durationTick(p, { ...p.engine.state(), ended: true }, (reason) => { bogus = true; failover(reason); });
+  if (bogus) return;
   saveProgress(true);
   markWatched();
   if (partyBridge.guestLocked()) return; // en salon, c'est l'hôte qui passe à l'épisode suivant

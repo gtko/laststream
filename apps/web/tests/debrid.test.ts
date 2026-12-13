@@ -65,13 +65,16 @@ describe('domaines autorisés', () => {
 });
 
 describe('AllDebrid (réponses simulées)', () => {
-  function server(opts: { ready: Set<string>; existing?: number[]; suspended?: boolean }) {
+  function server(opts: { ready: Set<string>; existing?: number[]; suspended?: boolean; statusCode?: number; uploadDate?: number; dead?: { error: number[]; expired: number[] } }) {
     return recorder((c) => {
       if (opts.suspended) return res(200, { status: 'error', error: { code: 'AUTH_BLOCKED', message: 'blocked' } });
       const form = new URLSearchParams(c.body);
       switch (c.url.pathname) {
         case '/v4.1/magnet/status':
-          if (form.has('id')) return res(200, { status: 'success', data: { magnets: { id: 7, statusCode: 4 } } });
+          if (form.has('id')) return res(200, { status: 'success', data: { magnets: { id: Number(form.get('id')), statusCode: opts.statusCode ?? 4, uploadDate: opts.uploadDate ?? 0 } } });
+          if (form.get('status') === 'error' || form.get('status') === 'expired') {
+            return res(200, { status: 'success', data: { magnets: (opts.dead?.[form.get('status') as 'error' | 'expired'] ?? []).map((id) => ({ id })) } });
+          }
           return res(200, { status: 'success', data: { magnets: (opts.existing ?? []).map((id) => ({ id })) } });
         case '/v4/magnet/upload': {
           const hashes = form.getAll('magnets[]');
@@ -92,9 +95,9 @@ describe('AllDebrid (réponses simulées)', () => {
     const found = await ad.checkCache([H1, H2, H3]);
     expect(found.get(H1)).toBe(true);
     expect(found.get(H2)).toBe(false);
-    // Ids renvoyés : H1=100, H2=101 (déjà au compte : jamais supprimé), H3=102 (créé par nous, non prêt : supprimé).
+    // Ids renvoyés : H1=100 (créé par nous, prêt : supprimé aussi), H2=101 (déjà au compte : jamais supprimé), H3=102 (créé par nous : supprimé).
     const deleted = s.calls.filter((c) => c.url.pathname === '/v4/magnet/delete').map((c) => new URLSearchParams(c.body).get('id'));
-    expect(deleted).toEqual(['102']);
+    expect(deleted).toEqual(['100', '102']);
     expect(s.calls.every((c) => c.headers.Authorization === `Bearer ${KEY}` && c.url.hostname === 'api.alldebrid.com')).toBe(true);
     expect(s.calls.some((c) => c.url.href.includes(KEY) || c.body.includes(KEY))).toBe(false);
     expect(s.calls.every((c) => c.url.searchParams.get('agent') === 'laststream')).toBe(true);
@@ -105,6 +108,26 @@ describe('AllDebrid (réponses simulées)', () => {
     const link = await createAllDebrid({ apiKey: KEY, http: s.http, sleep: noSleep }).resolve(H1, { filename: 'Film.2024.mkv' });
     expect(link).toEqual({ url: 'https://x1.debrid.it/dl/film.mkv', filename: 'Film.2024.mkv', size: 4_000 });
     expect(new URLSearchParams(s.calls.find((c) => c.url.pathname === '/v4/link/unlock')?.body).get('link')).toBe('https://alldebrid.com/f/abc');
+  });
+
+  it('copie pas en cache : le magnet ajouté par la résolution est retiré, les magnets morts du compte sont nettoyés', async () => {
+    const now = Date.parse('2026-12-13T01:00:00Z');
+    const s = server({ ready: new Set(), statusCode: 1, uploadDate: now / 1000, dead: { error: [501, 502], expired: [503] } });
+    const ad = createAllDebrid({ apiKey: KEY, http: s.http, sleep: noSleep, now: () => now });
+    await expect(ad.resolve(H1, {})).rejects.toMatchObject({ code: 'not_ready', kind: 'content' });
+    await new Promise((r) => setTimeout(r, 0));
+    const deleted = s.calls.filter((c) => c.url.pathname === '/v4/magnet/delete').map((c) => new URLSearchParams(c.body).get('id'));
+    expect(deleted).toEqual(expect.arrayContaining(['100', '501', '502', '503']));
+  });
+
+  it('magnet déjà au compte avant la résolution (ajouté par l’utilisateur) : jamais retiré', async () => {
+    const now = Date.parse('2026-12-13T01:00:00Z');
+    const s = server({ ready: new Set(), statusCode: 1, uploadDate: now / 1000 - 86_400 });
+    const ad = createAllDebrid({ apiKey: KEY, http: s.http, sleep: noSleep, now: () => now });
+    await expect(ad.resolve(H1, {})).rejects.toMatchObject({ code: 'not_ready' });
+    await new Promise((r) => setTimeout(r, 0));
+    const deleted = s.calls.filter((c) => c.url.pathname === '/v4/magnet/delete').map((c) => new URLSearchParams(c.body).get('id'));
+    expect(deleted).not.toContain('100');
   });
 
   it('compte suspendu : erreur de compte avec état « suspended » et heure de fin', async () => {

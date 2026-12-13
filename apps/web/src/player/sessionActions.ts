@@ -153,7 +153,7 @@ export function showSourcesPanel(reasons: string[] = []) {
   ui().root.classList.remove('is-searching');
   const host = ui().mountPanel('sources', tr('Sources'));
   openSourcePicker(p.req, null, {
-    host, views: p.views, pending: p.pending || [], imdb: p.imdb, currentIndex: p.view ? p.view.index : null, notice: reasons, originalLang: originalLangOf(p), lp: langPrefsOf(p),
+    host, views: p.views, pending: p.pending || [], imdb: p.imdb, currentIndex: p.view && !p.failing ? p.view.index : null, notice: reasons, originalLang: originalLangOf(p), lp: langPrefsOf(p),
     onPick: (view, views) => {
       if (!S.P || S.P.token !== p.token) return;
       // Choix manuel : la bascule salon et son filtre de repli ne s'appliquent plus, ni la bascule d'office vers une source
@@ -164,7 +164,8 @@ export function showSourcesPanel(reasons: string[] = []) {
       p.views = views;
       p.ranked = [...views];
       if (!p.view) { p.req.imdb = p.req.imdb || p.imdb; continueWith(view, { resume: p.resumeMode || 'ask' }); return; }
-      if (view.index === p.view.index) { ui().focusFirst(); return; }
+      // Même source : rien à changer si elle joue ; après un échec (« Lecture impossible »), la choisir la relance.
+      if (view.index === p.view.index && !p.failing) { ui().focusFirst(); return; }
       if (p.casting) endCasting(p, 'pause'); // la nouvelle source part de la position du téléviseur
       const st = eng(p).state();
       p.attempts = 0;
