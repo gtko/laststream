@@ -9,7 +9,7 @@ import { filterAvailable } from './avail';
 import { todayStr } from './dates';
 import { auth, canAdmin, isKidProfile, isServerMode, kidSection } from '../data/auth';
 import { kidGenreOk } from '../data/kid';
-import { postLt, tmdb } from '../data/lt';
+import { postLt, tmdb, type Json } from '../data/lt';
 import { register, toItem } from './catalog';
 import { IMG } from './constants';
 import { detailEl, modal, toast } from './dom';
@@ -38,16 +38,16 @@ const BEST_MIN_SCORE = 60; // correspondance exacte ou préfixe du titre
 const RECENT_BASE = 'laststream.search.recent';
 const PILLS = [['all', tr('Tout')], ['movie', tr('Films')], ['tv', tr('Séries')], ['people', tr('Personnalités')]];
 const KINDS = ['movie', 'tv']; // ordre des groupes : Films, puis Séries, puis Personnalités
-const GROUP_TITLE = { movie: tr('Films'), tv: tr('Séries') };
+const GROUP_TITLE: Record<string, string> = { movie: tr('Films'), tv: tr('Séries') };
 /** Suffixe des ids des menus de la barre de recherche : la barre de l'accueil (masquée) garde les siens. */
 const BAR_ID = '-search';
 
-let timer = null;
+let timer: Json = null;
 let seq = 0; // jeton de la dernière recherche lancée : une réponse plus ancienne est ignorée
-let session = null; // { q, token, media, held, people, raw, seen, next, total, done, best, filter, shown, lots, gen, loading, failed, ai }
+let session: Json = null; // { q, token, media, held, people, raw, seen, next, total, done, best, filter, shown, lots, gen, loading, failed, ai }
 
 /** Champ de recherche de la barre du haut (remplace la loupe). */
-const searchFieldHTML = (q, tv = false) =>
+const searchFieldHTML = (q: string, tv = false) =>
   '<form id="search-form" class="search-form" role="search">' +
   '<div class="search-bar"><label class="sr-only" for="search-input">' + tr('Rechercher un film, une série ou une personnalité') + '</label>' +
   '<span class="search-ico" aria-hidden="true">' + ICON.search + '</span>' +
@@ -56,7 +56,7 @@ const searchFieldHTML = (q, tv = false) =>
   '</div></form>';
 
 /** Barre du haut de la page Recherche : logo, liens de l'app, champ, puis profil (même menu que l'accueil). */
-function topbarHTML(q, field = true) {
+function topbarHTML(q: string, field = true) {
   const kid = isKidProfile();
   const server = isServerMode();
   const nav = kid
@@ -78,7 +78,7 @@ export function showSearch() {
   const q = state.searchQ || '';
   const side = sideLayout(); const tv = side === 'tv'; // colonne de gauche (searchTv.ts) : clavier en TV, récentes au bureau
   const body = '<div class="search-body" id="search-body"></div>';
-  detailEl.innerHTML = '<div class="s-a search-root' + (side ? ' is-side' : '') + (tv ? ' is-tvs' : '') + '">' + (tv && !isKidProfile() ? '' : topbarHTML(q, !side)) +
+  detailEl.innerHTML = '<div class="s-a search-root' + (side ? ' is-side' : '') + (tv ? ' is-tvs' : '') + '">' + (tv && !isKidProfile() ? '' : topbarHTML(q, !side)) + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     '<article class="svc-page search-page" aria-labelledby="search-title">' +
     '<h1 class="sr-only" id="search-title" tabindex="-1">' + tr('Recherche') + '</h1>' + (side ? tvSearchHTML(searchFieldHTML(q, tv), body, tv) : body) +
     '<p class="sr-only" id="search-status" role="status" aria-live="polite"></p>' +
@@ -88,19 +88,19 @@ export function showSearch() {
 }
 
 /** Résultats utilisables : jamais de personne ni de titre sans affiche ; pour un enfant, genres jeunesse uniquement. */
-export function filterResults(results, kid) {
-  return (results || []).filter((r) => (r.media_type === 'movie' || r.media_type === 'tv') && r.poster_path &&
+export function filterResults(results: Json[], kid: boolean) {
+  return (results || []).filter((r: Json) => (r.media_type === 'movie' || r.media_type === 'tv') && r.poster_path &&
     (r.release_date || r.first_air_date || '9999').slice(0, 10) <= todayStr() && (!kid || kidGenreOk(r.genre_ids)));
 }
 
-const input = () => detailEl.querySelector('#search-input');
+const input = () => detailEl.querySelector<HTMLInputElement>('#search-input');
 const bodyEl = () => detailEl.querySelector('#search-body');
 const groupsEl = () => detailEl.querySelector('#srch-groups');
-const isLive = (s) => s.token === seq && state.kind === 'search';
-const fetchPage = (q, page) => tmdb('search/multi', { query: q, include_adult: 'false', ...(page > 1 ? { page } : {}) });
+const isLive = (s: Json) => s.token === seq && state.kind === 'search';
+const fetchPage = (q: string, page: number) => tmdb('search/multi', { query: q, include_adult: 'false', ...(page > 1 ? { page } : {}) });
 
 /** Lance une recherche ; une requête identique à la requête affichée ne refait rien. */
-async function run(raw) {
+async function run(raw: Json) {
   // Débounce arrivé après avoir quitté la page : ne touche pas à la page courante.
   if (state.kind !== 'search') return;
   const q = String(raw || '').trim();
@@ -110,7 +110,7 @@ async function run(raw) {
   session = null;
   state.searchQ = q;
   if (q.length < 2) { paintEmpty(my); return; }
-  const s = { q, token: my, media: [], held: [], people: [], raw: new Map(), seen: new Set(), next: 3, total: 1, done: false, best: null, filter: 'all', shown: false, lots: freshLots(), gen: 0, loading: false, failed: null };
+  const s: Json = { q, token: my, media: [], held: [], people: [], raw: new Map(), seen: new Set(), next: 3, total: 1, done: false, best: null, filter: 'all', shown: false, lots: freshLots(), gen: 0, loading: false, failed: null };
   session = s;
   paintLoading();
   if (looksLikeQuote(q)) s.quote = 'loading';
@@ -136,7 +136,7 @@ async function run(raw) {
   if (s.done && !s.media.length && !s.people.length && !s.ai && !s.quote) { paintNone(s); return; }
   paintSession(s);
   if (!s.quote) void loadStudio(s);
-  const described = s.ai ? loadDescribe(s) : Promise.resolve([]);
+  const described: Promise<Json[]> = s.ai ? loadDescribe(s) : Promise.resolve([]);
   if (s.quote === 'loading') void described.then((items) => loadQuote(s, items));
 }
 
@@ -146,13 +146,13 @@ async function run(raw) {
 const STUDIO_FIRST_PAGES = 2;
 
 /** Ajoute la page suivante des films du studio (disponibles, sans genre banni, sans doublon). */
-async function studioNext(st) {
+async function studioNext(st: Json) {
   const page = st.page + 1;
   const json = await tmdb('discover/movie', studioParams(st.ids, page));
   st.page = page;
   st.done = page >= Math.min(Number(json.total_pages) || 1, 500);
-  const fresh = (json.results || []).filter((r) => r && r.id != null && !st.seen.has(r.id) && st.seen.add(r.id)).map((r) => ({ ...r, media_type: 'movie' }));
-  const items = await filterAvailable(filterResults(fresh, isKidProfile()).map((r) => register(toItem(r, 'movie'))));
+  const fresh = (json.results || []).filter((r: Json) => r && r.id != null && !st.seen.has(r.id) && st.seen.add(r.id)).map((r: Json) => ({ ...r, media_type: 'movie' }));
+  const items = await filterAvailable(filterResults(fresh, isKidProfile()).map((r: Json) => register(toItem(r, 'movie'))));
   st.items.push(...items.filter((it) => !isBannedGenre(it)));
 }
 
@@ -160,7 +160,7 @@ async function studioNext(st) {
  * Cherche si la requête est un studio et, si oui, ajoute la section « Films {studio} » au-dessus des groupes.
  * Silencieux en cas d'échec : la recherche classique reste affichée telle quelle.
  */
-async function loadStudio(s) {
+async function loadStudio(s: Json) {
   let st = null;
   try {
     if (!(await supports('with_companies'))) return;
@@ -180,10 +180,10 @@ async function loadStudio(s) {
   observeTiles(slot);
 }
 
-const studioLimit = (s) => sectionLimit('movie', s.filter, s.studio.lots);
+const studioLimit = (s: Json) => sectionLimit('movie', s.filter, s.studio.lots);
 
 /** Section « Films {studio} » : grille des films produits, avec son propre « Charger plus ». Vue Tout et Films seulement. */
-function studioHtml(s) {
+function studioHtml(s: Json) {
   const st = s.studio;
   if (!st || (s.filter !== 'all' && s.filter !== 'movie')) return '';
   const limit = studioLimit(s);
@@ -196,18 +196,18 @@ function studioHtml(s) {
   return '<section class="srch-group srch-studio" aria-labelledby="srch-h-studio">' +
     '<h2 class="row-title" id="srch-h-studio">' + esc(tr('Films {studio}', { studio: st.name })) + '</h2>' +
     '<p class="srch-ai-note">' + esc(tr('Tous les films produits par les studios {studio}, les plus regardés d’abord.', { studio: st.name })) + '</p>' +
-    '<div class="srch-grid" id="srch-grid-studio" data-nav>' + st.items.slice(0, limit).map((it) => posterCard(it)).join('') + '</div>' + more + '</section>';
+    '<div class="srch-grid" id="srch-grid-studio" data-nav>' + st.items.slice(0, limit).map((it: Json) => posterCard(it)).join('') + '</div>' + more + '</section>';
 }
 
 /** « Charger plus » de la section studio : lot suivant, après avoir chargé les pages manquantes. */
-async function showMoreStudio(keyboard) {
+async function showMoreStudio(keyboard: boolean) {
   const s = session;
   const st = s && s.studio;
   if (!st || st.loading || !isLive(s)) return;
   st.failed = false;
   const prev = Math.min(st.items.length, studioLimit(s));
   const next = sectionLimit('movie', s.filter, st.lots + 1);
-  const slot = () => detailEl.querySelector('#srch-studio');
+  const slot = () => detailEl.querySelector<HTMLElement>('#srch-studio')!;
   if (needsMore(st.items.length, next, st.done)) {
     st.loading = true;
     if (slot()) slot().innerHTML = studioHtml(s); // eslint-disable-line laststream/no-html-sink -- titres échappés
@@ -224,9 +224,9 @@ async function showMoreStudio(keyboard) {
   if (!el) return;
   el.innerHTML = studioHtml(s); // eslint-disable-line laststream/no-html-sink -- titres échappés
   observeTiles(el);
-  const fresh = el.querySelector('#srch-grid-studio') && el.querySelector('#srch-grid-studio').children[prev];
+  const fresh = el.querySelector('#srch-grid-studio') && el.querySelector('#srch-grid-studio')!.children[prev];
   const target = (fresh && (fresh.matches('[tabindex], button, a[href]') ? fresh : fresh.querySelector('[tabindex], button, a[href]'))) || el.querySelector('[data-studio-more]');
-  if (target) target.focus({ preventScroll: !keyboard });
+  if (target) (target as HTMLElement).focus({ preventScroll: !keyboard });
 }
 
 // ---------- Recherche en langage naturel (LAST-1689) ----------
@@ -237,14 +237,14 @@ const TITLE_HIT_SCORE = 60;
 const DESCRIBE_FALLBACK_WORDS = 3;
 
 /** L'IA est sollicitée si la requête ressemble à une phrase (ou n'a rien donné), et qu'aucun des premiers titres ne correspond déjà. */
-function wantsDescribe(s) {
+function wantsDescribe(s: Json) {
   if (s.forceAi) return true;
   const none = s.done && !s.media.length && !s.people.length;
   if (!looksLikeDescription(s.q) && !(none && s.q.split(/\s+/).length >= DESCRIBE_FALLBACK_WORDS)) return false;
-  return !s.media.slice(0, 5).some((it) => titleMatch(s.raw.get(it.key), s.q) >= TITLE_HIT_SCORE);
+  return !s.media.slice(0, 5).some((it: Json) => titleMatch(s.raw.get(it.key), s.q) >= TITLE_HIT_SCORE);
 }
 
-const aiSlot = () => detailEl.querySelector('#srch-ai');
+const aiSlot = () => detailEl.querySelector<HTMLElement>('#srch-ai')!;
 
 /** Squelette de la section IA, le temps de la réponse (quelques secondes). */
 function aiLoadingHtml() {
@@ -259,7 +259,7 @@ function aiLoadingHtml() {
  * Échec de la recherche par description : dit pourquoi et propose de réessayer, au lieu d'un « Aucun résultat » trompeur
  * (LAST-1731 : une erreur du modèle était avalée et la page affichait « Aucun résultat »).
  */
-function aiErrorHtml(code) {
+function aiErrorHtml(code: Json) {
   const quota = code === 'ai_quota';
   return '<section class="srch-ai srch-ai-fail" role="alert" aria-labelledby="srch-ai-h">' +
     '<div class="srch-ai-head"><span class="srch-ai-badge" aria-hidden="true">✦ ' + tr('IA') + '</span>' +
@@ -277,10 +277,10 @@ function aiOfferHtml() {
 
 /** Mots à partir desquels on propose la recherche par description quand elle n'a pas été lancée d'elle-même. */
 const DESCRIBE_OFFER_WORDS = 3;
-const offersDescribe = (s) => !s.ai && s.q.split(/\s+/).length >= DESCRIBE_OFFER_WORDS;
+const offersDescribe = (s: Json) => !s.ai && s.q.split(/\s+/).length >= DESCRIBE_OFFER_WORDS;
 
 /** Code de la section IA selon son état : en cours, liste trouvée, échec, proposition, ou rien. */
-const aiHtml = (s) =>
+const aiHtml = (s: Json) =>
   s.ai === 'loading' ? aiLoadingHtml()
     : s.ai === 'error' ? aiErrorHtml(s.aiError)
       : Array.isArray(s.ai) && s.ai.length ? s.aiHtml
@@ -290,15 +290,15 @@ const aiHtml = (s) =>
  * Interroge le serveur, puis remplit la section : titres trouvés, échec avec « Réessayer », ou rien. Renvoie les titres
  * trouvés (vide en cas d'échec).
  */
-async function loadDescribe(s) {
+async function loadDescribe(s: Json) {
   let items = [];
-  let failed = null;
+  let failed: Json = null;
   try {
-    items = await describeItems(s.q, (raws) => filterAvailable(filterResults(raws, isKidProfile()).filter((r) => !isBannedGenre(homeFacts(r))).map((r) => register(toItem(r, r.media_type)))));
+    items = await describeItems(s.q, (raws: Json[]) => filterAvailable(filterResults(raws, isKidProfile()).filter((r: Json) => !isBannedGenre(homeFacts(r))).map((r: Json) => register(toItem(r, r.media_type)))));
     if (isLive(s)) s.aiHtml = items.length ? describeHtml(items) : '';
   } catch (e) {
     items = [];
-    failed = (e && e.code) || 'error'; // IA indisponible ou quota du jour atteint : on le dit, sans masquer les résultats classiques
+    failed = (e && (e as Json).code) || 'error'; // IA indisponible ou quota du jour atteint : on le dit, sans masquer les résultats classiques
   }
   if (!isLive(s)) return items;
   s.ai = failed ? 'error' : items;
@@ -315,7 +315,7 @@ async function loadDescribe(s) {
 }
 
 /** Lance (ou relance) la recherche par description sur la recherche affichée. */
-function startDescribe(s) {
+function startDescribe(s: Json) {
   s.ai = 'loading';
   s.aiError = null;
   const slot = aiSlot();
@@ -325,7 +325,7 @@ function startDescribe(s) {
 }
 
 /** Ajoute un lot de résultats bruts : dédoublonnage, classement, filtres, disponibilité. Renvoie les titres, classés. */
-async function ingest(s, raws) {
+async function ingest(s: Json, raws: Json[]) {
   const kid = isKidProfile();
   const fresh = [];
   for (const r of raws || []) {
@@ -339,13 +339,13 @@ async function ingest(s, raws) {
   const ranked = rankResults(fresh, s.q, { today: todayStr() });
   if (!kid) s.people.push(...ranked.filter((r) => kindOf(r) === 'person'));
   const media = filterResults(ranked, kid);
-  const { keep, banned } = splitBanned(await filterAvailable(media.map((r) => register(toItem(r, r.media_type)))), (it) => isBannedGenre(it));
+  const { keep, banned } = splitBanned(await filterAvailable(media.map((r: Json) => register(toItem(r, r.media_type)))), (it) => isBannedGenre(it));
   s.held.push(...banned); // genres bannis : en fin de liste, ajoutés quand la dernière page est reçue
   return keep;
 }
 
 /** Ajoute en fin de liste les résultats de genre banni, une fois la liste complète. Renvoie ceux ajoutés. */
-function releaseBanned(s) {
+function releaseBanned(s: Json) {
   if (!s.done || !s.held.length) return [];
   const tail = s.held;
   s.held = [];
@@ -354,7 +354,7 @@ function releaseBanned(s) {
 }
 
 /** Meilleur résultat : premier titre classé, avec affiche large, si son titre commence exactement par la requête. */
-function pickBest(s) {
+function pickBest(s: Json) {
   const first = s.media[0];
   if (!first || !first.backdropPath || isBannedGenre(first)) return null; // jamais un genre banni
   const raw = s.raw.get(first.key);
@@ -362,7 +362,7 @@ function pickBest(s) {
 }
 
 /** Charge la page suivante et l'ajoute aux résultats chargés (rien n'est dessiné ici). Renvoie false s'il n'y a plus rien à charger ; les pages en échec sont rejouées. */
-async function fetchNext(s) {
+async function fetchNext(s: Json) {
   if (s.done || !isLive(s)) return false;
   const page = s.next;
   s.next += 1;
@@ -384,28 +384,28 @@ async function fetchNext(s) {
   return true;
 }
 
-const inFilter = (it, f) => f === 'all' || (f === 'movie' && it.type === 'movie') || (f === 'tv' && it.type === 'tv');
+const inFilter = (it: Json, f: string) => f === 'all' || (f === 'movie' && it.type === 'movie') || (f === 'tv' && it.type === 'tv');
 /** Le meilleur résultat a sa propre carte dans la vue « Tout » : il n'est pas répété dans les groupes. */
-const visibleInGrid = (s, it) => inFilter(it, s.filter) && !(s.filter === 'all' && s.best && it.key === s.best.key);
-const gridItems = (s) => s.media.filter((it) => visibleInGrid(s, it));
+const visibleInGrid = (s: Json, it: Json) => inFilter(it, s.filter) && !(s.filter === 'all' && s.best && it.key === s.best.key);
+const gridItems = (s: Json) => s.media.filter((it: Json) => visibleInGrid(s, it));
 const freshLots = () => ({ movie: 0, tv: 0, people: 0 });
 /** Résultats chargés d'une section (Films, Séries ou Personnalités), tous les lots confondus. */
-const sectionItems = (s, kind) => (kind === 'people' ? s.people : gridItems(s).filter((it) => it.type === kind));
-const limitOf = (s, kind) => sectionLimit(kind, s.filter, s.lots[kind]);
+const sectionItems = (s: Json, kind: string) => (kind === 'people' ? s.people : gridItems(s).filter((it: Json) => it.type === kind));
+const limitOf = (s: Json, kind: string) => sectionLimit(kind, s.filter, s.lots[kind]);
 /** Nombre affiché à côté d'un filtre : suivi de « + » tant que d'autres pages peuvent encore compléter la liste. */
-const countText = (s, n) => String(n) + (s.done ? '' : '+');
+const countText = (s: Json, n: number) => String(n) + (s.done ? '' : '+');
 
-function counts(s) {
-  const movie = s.media.filter((it) => it.type === 'movie').length;
+function counts(s: Json): Record<string, Json> {
+  const movie = s.media.filter((it: Json) => it.type === 'movie').length;
   return { all: s.media.length + s.people.length, movie, tv: s.media.length - movie, people: s.people.length };
 }
 
-const statusText = (s) => {
+const statusText = (s: Json) => {
   const n = s.media.length + s.people.length;
   return n ? (s.done ? '' : tr('Au moins') + ' ') + tn(n, '{n} résultat', '{n} résultats') + ' ' + tr('pour « {q} »', { q: s.q }) : tr('Aucun résultat pour « {q} »', { q: s.q });
 };
 
-function setStatus(text) {
+function setStatus(text: string) {
   const el = detailEl.querySelector('#search-status');
   if (el) el.textContent = text;
 }
@@ -425,7 +425,7 @@ const languageOf = () => {
  * enregistrement). Code gardé dans ce module (déjà chargé à la demande) : un module séparé faisait découper les chunks
  * du démarrage et dépasser le budget. Échec du serveur : l'erreur remonte (`ai_quota` compris).
  */
-async function describeItems(query, prepare) {
+async function describeItems(query: string, prepare: Json) {
   const json = await postLt('describe', { query, language: languageOf() }, { timeoutMs: DESCRIBE_TIMEOUT_MS });
   return prepare(Array.isArray(json && json.items) ? json.items : []);
 }
@@ -444,7 +444,7 @@ const QUOTE_CANDIDATES = 4;
  * « la scène où il dit "je suis ton père" » : film et moment retrouvé dans les sous-titres (/lt/quote). Les films viennent
  * de la recherche par description déjà faite (`described`, aucun appel IA de plus), puis de Wikiquote côté serveur.
  */
-async function loadQuote(s, described = []) {
+async function loadQuote(s: Json, described: Json[] = []) {
   let found = null;
   try {
     const candidates = described.filter((it) => it.type === 'movie').slice(0, QUOTE_CANDIDATES).map((it) => ({ id: Number(String(it.key).split(':')[1]), type: 'movie' })).filter((c) => Number.isInteger(c.id) && c.id > 0);
@@ -473,7 +473,7 @@ function quoteLoadingHtml() {
 }
 
 /** Section « La réplique » : affiche, titre, épisode et moment, la réplique, puis « Lire à ce moment » et la fiche. */
-function quoteHtml(s) {
+function quoteHtml(s: Json) {
   if (s.quote === 'loading') return quoteLoadingHtml();
   const qd = s.quote;
   if (!qd || typeof qd !== 'object') return '';
@@ -495,34 +495,34 @@ function quoteHtml(s) {
     '</span></div></section>';
 }
 
-function playQuote(opener) {
+function playQuote(opener: HTMLElement | null) {
   const qd = session && session.quote;
   if (!qd || typeof qd !== 'object') return;
   const it = qd.it;
   const tmdbId = Number(String(it.key).split(':')[1]);
   const start = qd.at != null ? Math.max(0, qd.at - QUOTE_LEAD_SEC) : 0;
-  const launch = (request, op, opts) => Promise.resolve(playBest(request, op, qd.at != null ? opts : { resume: 'ask' }));
+  const launch = (request: Json, op: Json, opts: Json) => Promise.resolve(playBest(request, op, qd.at != null ? opts : { resume: 'ask' }));
   playAt({ launch, toast }, { type: it.type === 'tv' ? 'series' : 'movie', tmdbId, title: it.name, imdbId: qd.imdb || undefined, season: qd.season ?? undefined, episode: qd.episode ?? undefined }, start, opener);
 }
 
 // ---------- Rendu ----------
 
 /** Message d'un groupe vide ; marqué data-empty pour être retiré quand des résultats arrivent. */
-function emptyMsg(s) {
+function emptyMsg(s: Json) {
   if (!s.done || (s.filter === 'all' && s.best)) return '';
   const what = s.filter === 'movie' ? 'film' : s.filter === 'tv' ? tr('série') : tr('film ni série');
   return '<p class="row-msg" data-empty>' + tr('Aucun {what} pour cette recherche.', { what }) + '</p>';
 }
 
 /** Groupe « Films » ou « Séries » : titre, puis grille dense de jaquettes. */
-function groupHtml(kind, inner, s) {
+function groupHtml(kind: string, inner: string, s: Json) {
   return '<section class="srch-group" id="srch-sec-' + kind + '" aria-labelledby="srch-h-' + kind + '">' +
     '<h2 class="row-title" id="srch-h-' + kind + '">' + GROUP_TITLE[kind] + '</h2>' +
     '<div class="srch-grid" id="srch-grid-' + kind + '" data-nav>' + inner + '</div>' + moreHtml(s, kind) + '</section>';
 }
 
 /** Bouton « Charger plus » d'une section : absent quand tout est affiché et que la liste est finie. */
-function moreHtml(s, kind) {
+function moreHtml(s: Json, kind: string) {
   const loaded = sectionItems(s, kind).length;
   const limit = limitOf(s, kind);
   if (!hasMore(loaded, limit, s.done)) return '';
@@ -532,7 +532,7 @@ function moreHtml(s, kind) {
     (busy ? ' aria-disabled="true" aria-busy="true"' : '') + '>' + esc(label) + '</button></div>';
 }
 
-function filtersHtml(s) {
+function filtersHtml(s: Json) {
   const c = counts(s);
   return PILLS.filter(([f]) => !(f === 'people' && isKidProfile())).map(([f, label]) =>
     '<button type="button" class="pill" data-filter="' + f + '" aria-pressed="' + (s.filter === f) + '">' + label +
@@ -540,7 +540,7 @@ function filtersHtml(s) {
 }
 
 /** Meilleur résultat en bandeau compact : vignette, titre, méta, synopsis court, bouton. */
-function bestHtml(it) {
+function bestHtml(it: Json) {
   const meta = [it.type === 'tv' ? tr('Série') : tr('Film'), it.year, it.vote ? '★ ' + it.vote : ''].filter(Boolean);
   return '<section class="srch-best" data-nav aria-label="' + tr('Meilleur résultat') + '">' +
     '<div class="srch-best-media"><img src="' + esc(IMG('w780', it.backdropPath)) + '" alt="" decoding="async"></div>' +
@@ -552,11 +552,11 @@ function bestHtml(it) {
     '</div></section>';
 }
 
-function personHtml(p) {
+function personHtml(p: Json) {
   const name = p.name || tr('Sans nom');
-  const known = (p.known_for || []).map((k) => k.title || k.name).filter(Boolean).slice(0, 2);
+  const known = (p.known_for || []).map((k: Json) => k.title || k.name).filter(Boolean).slice(0, 2);
   const photo = IMG('w185', p.profile_path);
-  const ini = name.split(' ').map((w) => Array.from(w)[0] || '').slice(0, 2).join('');
+  const ini = name.split(' ').map((w: string) => Array.from(w)[0] || '').slice(0, 2).join('');
   return '<li><a class="cast" href="#/person/' + esc(p.id) + '" data-person="' + esc(p.id) + '"' +
     ' aria-label="' + esc(name) + (known.length ? tr(', connu pour {v}', { v: esc(known.join(', ')) }) : '') + '">' +
     '<span class="cast-ph' + (photo ? '' : ' no-img') + '">' + (photo ? '<img src="' + esc(photo) + '" alt="" loading="lazy" decoding="async">' : '') +
@@ -566,7 +566,7 @@ function personHtml(p) {
 }
 
 /** Rangée « Personnalités » (dernier groupe), seulement s'il y en a ; hors profil enfant. */
-function peopleHtml(s) {
+function peopleHtml(s: Json) {
   if (isKidProfile() || (s.filter !== 'all' && s.filter !== 'people')) return '';
   if (!s.people.length && (s.filter === 'all' || s.done)) return s.filter === 'people' ? '<p class="row-msg" data-empty>' + tr('Aucune personnalité pour cette recherche.') + '</p>' : '';
   return '<section class="srch-people row-section" id="srch-people" aria-labelledby="srch-people-h"><h2 class="row-title" id="srch-people-h">' + tr('Personnalités') + '</h2>' +
@@ -574,26 +574,26 @@ function peopleHtml(s) {
 }
 
 /** Haut de page : meilleur résultat (vue « Tout ») et filtres. */
-function topHtml(s) {
+function topHtml(s: Json) {
   return (s.best && s.filter === 'all' ? bestHtml(s.best) : '') +
     '<div class="pills srch-filters" role="group" aria-label="' + tr('Filtrer les résultats') + '" data-nav>' + filtersHtml(s) + '</div>';
 }
 
 /** Groupes visibles selon le filtre : Films, Séries (grilles), puis Personnalités. */
-function groupsHtml(s) {
+function groupsHtml(s: Json) {
   const kinds = s.filter === 'all' ? KINDS : KINDS.filter((k) => k === s.filter);
   let h = '';
   for (const k of kinds) {
     const list = sectionItems(s, k);
     // Vue « Tout » : une section sans résultat chargé n'apparaît que si d'autres pages peuvent encore en apporter.
-    if (list.length) h += groupHtml(k, list.slice(0, limitOf(s, k)).map((it) => posterCard(it)).join(''), s);
+    if (list.length) h += groupHtml(k, list.slice(0, limitOf(s, k)).map((it: Json) => posterCard(it)).join(''), s);
     else if (s.filter !== 'all' || !s.done) h += groupHtml(k, emptyMsg(s), s);
   }
   if (s.filter === 'all' && s.done && !gridItems(s).length) h += emptyMsg(s);
   return colsSlotHTML(s.q, s.filter) + '<div id="srch-studio">' + studioHtml(s) + '</div>' + h + peopleHtml(s);
 }
 
-function bodyHtml(s) {
+function bodyHtml(s: Json) {
   const slot = '<div class="srch-ai-slot" id="srch-quote">' + quoteHtml(s) + '</div><div class="srch-ai-slot" id="srch-ai">' + aiHtml(s) + '</div>';
   // Aucun résultat classique : seules les sections IA s'affichent (sans filtres à zéro ni groupes vides).
   if ((s.ai || s.quote || s.studio) && s.done && !s.media.length && !s.people.length) return slot + '<div id="srch-studio">' + studioHtml(s) + '</div>';
@@ -601,11 +601,11 @@ function bodyHtml(s) {
     '<div class="srch-groups" id="srch-groups">' + groupsHtml(s) + '</div>';
 }
 
-function paintSession(s) {
+function paintSession(s: Json) {
   const body = bodyEl();
   if (!body) return;
   s.shown = true;
-  body.innerHTML = bodyHtml(s);
+  body.innerHTML = bodyHtml(s); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   observeTiles(body);
   setStatus(statusText(s)); paintSuggest(body.closest('.search-root'), s.q, [...s.media, ...s.people]);
   applyRestore();
@@ -614,15 +614,15 @@ function paintSession(s) {
 function paintLoading() {
   const body = bodyEl();
   if (!body) return;
-  body.innerHTML = '<div class="srch-skel" aria-hidden="true"><span class="sk srch-skel-best"></span><span class="sk srch-skel-pill"></span>' +
+  body.innerHTML = '<div class="srch-skel" aria-hidden="true"><span class="sk srch-skel-best"></span><span class="sk srch-skel-pill"></span>' + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     '<div class="srch-grid">' + Array.from({ length: 12 }, () => '<span class="sk sk-card"></span>').join('') + '</div></div>';
   setStatus(tr('Recherche en cours'));
 }
 
-function paintNone(s) {
+function paintNone(s: Json) {
   const body = bodyEl();
   if (!body) return;
-  body.innerHTML = '<div class="srch-none">' +
+  body.innerHTML = '<div class="srch-none">' + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     '<span class="srch-none-ico" aria-hidden="true">' + ICON.search + '</span>' +
     '<h2 class="srch-none-title">' + tr('Aucun résultat pour « {q} »', { q: esc(s.q) }) + '</h2>' +
     '<p class="srch-none-hint">' + (s.ai ? tr('Essaie de décrire autrement : l’histoire, un personnage, l’époque, le genre.') : tr('Vérifie l’orthographe ou essaie le titre original.')) + '</p>' +
@@ -639,12 +639,12 @@ function paintError() {
 }
 
 /** État vide : recherches récentes, tendances, puis Sélections, Collections et filtres libres (searchExplore.ts). */
-function paintEmpty(my) {
+function paintEmpty(my: number) {
   const body = bodyEl();
   if (!body) return;
   const recent = loadRecent();
   const aside = body.closest('.search-root')?.querySelector('#srch-side-recent'); if (aside) aside.innerHTML = recent.length ? recentHtml(recent) : ''; // eslint-disable-line laststream/no-html-sink -- requêtes échappées par esc()
-  body.innerHTML = (recent.length && !aside ? recentHtml(recent) : '') +
+  body.innerHTML = (recent.length && !aside ? recentHtml(recent) : '') + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     '<section class="row-section srch-trend" aria-labelledby="srch-trend-h"><h2 class="row-title" id="srch-trend-h">' + tr('Tendances de la semaine') + '</h2>' +
     '<div class="row srch-row" id="srch-trend" data-nav>' + Array.from({ length: 6 }, () => '<span class="sk sk-card"></span>').join('') + '</div></section><div id="srch-explore"></div>';
   setStatus(''); paintSuggest(body.closest('.search-root'), '', []);
@@ -652,32 +652,32 @@ function paintEmpty(my) {
   if (!isTvSearch()) void paintExplore(body.querySelector('#srch-explore'), () => my === seq && state.kind === 'search');
 }
 
-async function loadTrending(my) {
+async function loadTrending(my: number) {
   const row = detailEl.querySelector('#srch-trend');
   if (!row) return;
   try {
     const json = await tmdb('trending/all/week');
     if (my !== seq || state.kind !== 'search' || !row.isConnected) return;
     // Tendances : les genres bannis sont retirés (et non rangés en fin de liste).
-    const items = await filterAvailable(filterResults(json.results, isKidProfile()).filter((r) => !isBannedGenre(homeFacts(r))).map((r) => register(toItem(r, r.media_type))));
+    const items = await filterAvailable(filterResults(json.results, isKidProfile()).filter((r: Json) => !isBannedGenre(homeFacts(r))).map((r: Json) => register(toItem(r, r.media_type))));
     if (my !== seq || state.kind !== 'search' || !row.isConnected) return;
-    row.innerHTML = items.length ? items.map((it) => posterCard(it)).join('') : '<p class="row-msg">' + tr('Rien à afficher pour le moment.') + '</p>';
+    row.innerHTML = items.length ? items.map((it) => posterCard(it)).join('') : '<p class="row-msg">' + tr('Rien à afficher pour le moment.') + '</p>'; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
     observeTiles(row);
   } catch (_) {
-    const sec = row.closest('.srch-trend');
+    const sec = row.closest<HTMLElement>('.srch-trend');
     if (sec && my === seq) sec.hidden = true;
   }
 }
 
-function recentHtml(list) {
+function recentHtml(list: Json[]) {
   return '<section class="row-section srch-recent" aria-labelledby="srch-recent-h">' +
     '<div class="srch-sec-head"><h2 class="row-title" id="srch-recent-h">' + tr('Recherches récentes') + '</h2>' +
     '<button type="button" class="link-btn" data-recent-clear>' + tr('Effacer') + '</button></div>' +
-    '<div class="pills" data-nav>' + list.map((q) => '<button type="button" class="pill" data-recent="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div></section>';
+    '<div class="pills" data-nav>' + list.map((q: string) => '<button type="button" class="pill" data-recent="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div></section>';
 }
 
 /** Changement de filtre : aucune requête, le haut et les groupes sont redessinés depuis les résultats déjà chargés. */
-function setFilter(f) {
+function setFilter(f: string) {
   const s = session;
   if (!s || !s.shown || f === s.filter) return;
   s.filter = f;
@@ -687,24 +687,24 @@ function setFilter(f) {
   const top = detailEl.querySelector('#srch-top');
   const wrap = groupsEl();
   if (!top || !wrap) return;
-  top.innerHTML = topHtml(s);
-  const pressed = top.querySelector('[data-filter="' + f + '"]');
+  top.innerHTML = topHtml(s); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  const pressed = top.querySelector<HTMLElement>('[data-filter="' + f + '"]');
   if (pressed) pressed.focus({ preventScroll: true });
-  wrap.innerHTML = groupsHtml(s);
+  wrap.innerHTML = groupsHtml(s); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   observeTiles(wrap);
   updateCounts(s);
 }
 
-function updateCounts(s) {
+function updateCounts(s: Json) {
   const c = counts(s);
-  detailEl.querySelectorAll('[data-count]').forEach((el) => { el.textContent = countText(s, c[el.dataset.count] ?? ''); });
+  detailEl.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => { el.textContent = countText(s, c[el.dataset.count as string] ?? ''); });
 }
 
 /** Redessine les sections après un clic sur « Charger plus » ; le focus passe au premier résultat ajouté (ou reste sur le bouton s'il n'y en a pas). */
-function repaintGroups(s, kind, prevCount, keyboard) {
+function repaintGroups(s: Json, kind: string, prevCount: number, keyboard: boolean) {
   const wrap = groupsEl();
   if (!wrap || !isLive(s)) return;
-  wrap.innerHTML = groupsHtml(s);
+  wrap.innerHTML = groupsHtml(s); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   observeTiles(wrap);
   updateCounts(s);
   if (prevCount == null) return; // le filtre a changé pendant le chargement : rien à annoncer ni à focaliser
@@ -712,17 +712,17 @@ function repaintGroups(s, kind, prevCount, keyboard) {
   setStatus(s.failed === kind ? tr('Chargement impossible, réessaie') : (GROUP_TITLE[kind] || tr('Personnalités')) + ' : ' + tn(shown, '{n} résultat affiché', '{n} résultats affichés'));
   const list = wrap.querySelector(kind === 'people' ? '#srch-people .srch-cast' : '#srch-grid-' + kind);
   const fresh = list && list.children[prevCount];
-  const inside = (el) => (el && (el.matches('button, a[href]') ? el : el.querySelector('button, a[href]'))) || null;
+  const inside = (el: Element | null) => (el && (el.matches('button, a[href]') ? el : el.querySelector('button, a[href]'))) || null;
   // Premier résultat ajouté, sinon le bouton ; sans bouton (liste finie), dernier résultat de la section, son titre, puis le filtre actif.
   const heading = wrap.querySelector(kind === 'people' ? '#srch-people-h' : '#srch-h-' + kind);
   if (heading && !heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
   const target = inside(fresh) || wrap.querySelector('[data-more="' + kind + '"]') || inside(list && list.lastElementChild) || heading ||
     detailEl.querySelector('.srch-filters [aria-pressed="true"]');
-  if (target) target.focus({ preventScroll: !keyboard });
+  if (target) (target as HTMLElement).focus({ preventScroll: !keyboard });
 }
 
 /** « Charger plus » d'une section : affiche le lot suivant, après avoir chargé les pages manquantes si besoin. */
-async function showMore(kind, keyboard) {
+async function showMore(kind: string, keyboard: boolean) {
   const s = session;
   if (!s || !s.shown || s.loading || !isLive(s)) return;
   s.failed = null;
@@ -742,7 +742,7 @@ async function showMore(kind, keyboard) {
     }
     s.loading = false;
     if (!isLive(s)) return;
-    if (s.gen !== gen) { repaintGroups(s, kind, null, keyboard); return; }
+    if (s.gen !== gen) { repaintGroups(s, kind, null as unknown as number, keyboard); return; }
     if (s.failed) { repaintGroups(s, kind, prevCount, keyboard); return; }
   }
   s.lots[kind] += 1;
@@ -765,7 +765,7 @@ function loadRecent() {
   }
 }
 
-function saveRecent(q) {
+function saveRecent(q: string) {
   try {
     const list = loadRecent().filter((x) => x.toLowerCase() !== q.toLowerCase());
     list.unshift(q);
@@ -779,12 +779,12 @@ function clearRecent() {
 
 // ---------- Interactions ----------
 
-const syncClear = (el) => {
+const syncClear = (el: Json) => {
   const btn = el.closest('.search-bar') && el.closest('.search-bar').querySelector('[data-search-clear]');
   if (btn) btn.hidden = !el.value;
 };
 
-function searchNow(q) {
+function searchNow(q: string) {
   const inp = input();
   if (inp) { inp.value = q; syncClear(inp); }
   clearTimeout(timer);
@@ -803,23 +803,23 @@ detailEl.addEventListener('keydown', (e) => {
   const t = e.target;
   // Barre : bas rejoint le premier résultat au clavier ; en TV, bas descend au clavier à l'écran (navigation commune).
   if (!(t instanceof HTMLInputElement) || t.name !== 'q' || e.key !== 'ArrowDown' || isTvSearch()) return;
-  const first = Array.from(detailEl.querySelectorAll('#search-body [data-nav] :is(button, a[href])')).find((el) => el.getClientRects().length > 0);
+  const first = Array.from(detailEl.querySelectorAll<HTMLElement>('#search-body [data-nav] :is(button, a[href])')).find((el) => el.getClientRects().length > 0);
   if (first) { e.preventDefault(); first.focus(); }
 });
 
 wireTvSearch(detailEl, () => state.kind === 'search'); // touches du clavier TV : rejouées comme une frappe dans le champ
 
 detailEl.addEventListener('submit', (e) => {
-  if (e.target && e.target.id === 'search-form') { e.preventDefault(); clearTimeout(timer); run(e.target.elements.q.value); }
+  if (e.target && (e.target as HTMLElement).id === 'search-form') { e.preventDefault(); clearTimeout(timer); run((e.target as Json).elements.q.value); }
 });
 
 detailEl.addEventListener('click', (e) => {
   const t = e.target;
   if (!(t instanceof Element)) return;
-  const filter = t.closest('[data-filter]');
-  if (filter && detailEl.contains(filter)) { setFilter(filter.dataset.filter); return; }
-  const recent = t.closest('[data-recent]');
-  if (recent && detailEl.contains(recent)) { searchNow(recent.dataset.recent); return; }
+  const filter = t.closest<HTMLElement>('[data-filter]');
+  if (filter && detailEl.contains(filter)) { setFilter(filter.dataset.filter as string); return; }
+  const recent = t.closest<HTMLElement>('[data-recent]');
+  if (recent && detailEl.contains(recent)) { searchNow(recent.dataset.recent as string); return; }
   if (t.closest('[data-recent-clear]')) {
     clearRecent();
     const sec = t.closest('.srch-recent');
@@ -832,11 +832,11 @@ detailEl.addEventListener('click', (e) => {
     searchNow('');
     return;
   }
-  const qp = t.closest('[data-quote-play]');
+  const qp = t.closest<HTMLElement>('[data-quote-play]');
   if (qp && detailEl.contains(qp)) { playQuote(qp); return; }
   if (t.closest('[data-studio-more]')) { showMoreStudio(e.detail === 0); return; }
-  const more = t.closest('[data-more]');
-  if (more && detailEl.contains(more)) { showMore(more.dataset.more, e.detail === 0); return; }
+  const more = t.closest<HTMLElement>('[data-more]');
+  if (more && detailEl.contains(more)) { showMore(more.dataset.more as string, e.detail === 0); return; }
   if (t.closest('[data-search-retry]')) { session = null; run(state.searchQ); }
   if (session && (t.closest('[data-ai-retry]') || t.closest('[data-ai-force]'))) { session.forceAi = true; startDescribe(session); }
 });

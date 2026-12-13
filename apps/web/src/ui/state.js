@@ -17,6 +17,7 @@ export const state = {
   ficheKey: '',
   ficheName: '', // nom du titre affiché (tiroir « Sources »)
   model: /** @type {any} */ (null), // titre de la fiche ouverte (modèle de catalogue), null hors fiche
+  searchQ: '', // requête de la page Recherche (search.ts), rendue au retour
   kind: '', // page affichée dans la vue détail (library, fiche, calendar…), vide à l'accueil
   libView: /** @type {{ type: string, sort: string, avail?: boolean }} */ ({ type: 'all', sort: 'date' }),
   libMode: 'later', // onglet de « Ma liste » : « later » (À regarder plus tard), « library » (Ma bibliothèque) ou « watched » (Vus)

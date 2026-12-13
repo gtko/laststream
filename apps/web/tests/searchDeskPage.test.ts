@@ -14,7 +14,7 @@ beforeAll(async () => {
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('min-width'), media: q, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ results: [], total_pages: 1 }), { status: 200 })));
   window.scrollTo = () => undefined;
-  ({ showSearch } = await import('../src/ui/search.js'));
+  ({ showSearch } = await import('../src/ui/search'));
 });
 
 describe('recherche au bureau, écran large', () => {

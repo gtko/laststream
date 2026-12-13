@@ -103,7 +103,7 @@ describe('LAST-488 : onglet Accueil de la barre du bas hors de l’accueil', () 
   });
 
   it('la page Recherche rend sa barre sans neutraliser Accueil', async () => {
-    const { showSearch } = await import('../src/ui/search.js');
+    const { showSearch } = await import('../src/ui/search');
     document.getElementById('detail')!.hidden = false;
     showSearch();
     expectAccueilCliquable(document.getElementById('detail')!);

@@ -83,7 +83,7 @@
   "src/ui/shareDialog.js"
  ],
  ", connu pour {v}": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  ", en cours": [
   "src/ui/homeSocialRows.ts",
@@ -1519,7 +1519,7 @@
   "src/ui/avatar-picker.ts"
  ],
  "Au moins": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Au-delà, les téléchargements s’arrêtent. Avertissement à 90 %.": [
   "src/ui/settings-downloads.ts"
@@ -1704,7 +1704,7 @@
   "src/ui/admin-palette.ts"
  ],
  "Aucun résultat pour « {q} »": [
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/searchSelect.ts"
  ],
  "Aucun résultat pour « {q} ».": [
@@ -1806,7 +1806,7 @@
   "src/ui/socialConvList.ts"
  ],
  "Aucun {what} pour cette recherche.": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Aucun épisode disponible sur cet addon": [
   "src/ui/addonFiche.ts"
@@ -1944,7 +1944,7 @@
   "src/ui/friendNotes.ts"
  ],
  "Aucune personnalité pour cette recherche.": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Aucune purge récente.": [
   "src/ui/admin/platform.ts"
@@ -3409,7 +3409,7 @@
   "src/player/ui.ts"
  ],
  "Chargement impossible, réessaie": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Chargement…": [
   "src/player/panels.ts",
@@ -3426,7 +3426,7 @@
   "src/ui/friendNotes.ts",
   "src/ui/model-combobox.ts",
   "src/ui/parties.ts",
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/shows.ts",
   "src/ui/socialActivity.ts",
   "src/ui/socialCard.ts",
@@ -3570,7 +3570,7 @@
   "src/ui/avatar-studio.ts"
  ],
  "Chercher d’après cette description": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Chercher ou ajouter Nom#TAG": [
   "src/ui/socialSidebar.js"
@@ -4433,7 +4433,7 @@
   "src/ui/settings-media.ts"
  ],
  "Connu pour {v}": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Console d’administration": [
   "src/ui/settings.ts"
@@ -5325,7 +5325,7 @@
   "src/player/panels.ts"
  ],
  "Dite dans": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Divertissement": [
   "src/data/tvChannelList.ts",
@@ -5832,7 +5832,7 @@
   "src/ui/admin/system.ts",
   "src/ui/auth-ui.ts",
   "src/ui/channels/discover.ts",
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/searchTv.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialProfile.ts",
@@ -5852,7 +5852,7 @@
  ],
  "Effacer la recherche": [
   "src/ui/hidden.ts",
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Effacer le statut": [
   "src/ui/socialStatusEditor.ts"
@@ -6400,7 +6400,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Essaie de décrire autrement : l’histoire, un personnage, l’époque, le genre.": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Essaie un autre mot, ou utilise un identifiant personnalisé.": [
   "src/ui/model-combobox.ts"
@@ -6775,7 +6775,7 @@
   "src/ui/partypanel.js",
   "src/ui/person.ts",
   "src/ui/publicTitle.ts",
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/shareDialog.js",
   "src/ui/sharedList.ts",
   "src/ui/socialProfile.ts",
@@ -6835,7 +6835,7 @@
   "src/ui/person.ts",
   "src/ui/pick.ts",
   "src/ui/recs-ui.ts",
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/services.ts",
   "src/ui/settings-sources.ts",
   "src/ui/topnav.ts",
@@ -6865,7 +6865,7 @@
   "src/ui/stats.ts"
  ],
  "Films {studio}": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Films, séries et animes (JSON ou CSV).": [
   "src/ui/migration.ts"
@@ -6874,7 +6874,7 @@
   "src/ui/profile-editor.ts"
  ],
  "Films, séries, personnalités…": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Filtrer": [
   "src/ui/admin/system.ts",
@@ -6889,7 +6889,7 @@
   "src/ui/admin/users.ts"
  ],
  "Filtrer les résultats": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Filtrer les sorties": [
   "src/ui/homeEditorial.ts"
@@ -7431,7 +7431,7 @@
   "src/ui/partypanel.js"
  ],
  "IA": [
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/searchExplore.ts"
  ],
  "IA · d’après ta phrase": [
@@ -8164,7 +8164,7 @@
   "src/ui/avatar-studio.ts"
  ],
  "Je cherche d’après ta description…": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Je cherche la réplique dans cette copie du film…": [
   "src/player/sessionDialog.ts"
@@ -8182,7 +8182,7 @@
   "src/player/whoView.ts"
  ],
  "Je cherche qui dit ça…": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Je cherche une copie 1080p légère…": [
   "src/ui/scenes.ts"
@@ -8456,7 +8456,7 @@
   "src/ui/socialProfile.ts"
  ],
  "La recherche par description n’a pas répondu": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "La reconnaissance n’est pas disponible ici.": [
   "src/player/sessionWho.ts",
@@ -8970,7 +8970,7 @@
   "src/ui/socialProfileModel.ts"
  ],
  "Le quota du jour est atteint. Réessaie demain, ou cherche par titre.": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Le quota par défaut va de 0 à 100.": [
   "src/ui/admin/system.ts"
@@ -9889,7 +9889,7 @@
   "src/ui/migration.ts"
  ],
  "Lire le film": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Lire le forum de la communauté": [
   "src/ui/subscribe-ui.ts"
@@ -9901,7 +9901,7 @@
   "src/ui/migration.ts"
  ],
  "Lire l’épisode": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Lire ma bibliothèque": [
   "src/ui/migration.ts"
@@ -9927,7 +9927,7 @@
   "src/ui/socialConvDom.ts"
  ],
  "Lire à {time}": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Lisa Wischofsky": [
   "src/data/avatars.ts"
@@ -10446,7 +10446,7 @@
   "src/ui/tiles.ts"
  ],
  "Meilleur résultat": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Meilleure": [
   "src/ui/settingsPanels.ts"
@@ -10536,7 +10536,7 @@
   "src/ui/kids.ts",
   "src/ui/library.ts",
   "src/ui/libraryPage.ts",
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/socialProfile.ts"
  ],
  "Mes liens": [
@@ -12265,7 +12265,7 @@
   "src/ui/person.ts"
  ],
  "Personnalités": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Personne": [
   "src/data/calendar.ts",
@@ -12483,7 +12483,7 @@
   "src/ui/fragments.ts",
   "src/ui/hover.ts",
   "src/ui/scenes.ts",
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/tvPeek.ts"
  ],
  "Plus d’options": [
@@ -12686,7 +12686,7 @@
   "src/ui/home.ts",
   "src/ui/hubs.ts",
   "src/ui/kids.ts",
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Priorité {pos}": [
   "src/ui/settings-sources.ts"
@@ -13138,7 +13138,7 @@
   "src/ui/settings-media.ts"
  ],
  "Quelques secondes, l’IA lit ta phrase et retrouve les titres qui correspondent.": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Quelqu’un": [
   "src/ui/forumMarkdown.ts",
@@ -13343,7 +13343,7 @@
   "src/player/sessionUi.ts"
  ],
  "Recherche": [
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/searchTv.ts",
   "src/ui/tv.ts"
  ],
@@ -13386,7 +13386,7 @@
   "src/ui/partypanel.js"
  ],
  "Recherche en cours": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Recherche en cours…": [
   "src/party/lobbyModel.ts"
@@ -13398,23 +13398,23 @@
   "src/sources/rank.ts"
  ],
  "Recherche indisponible": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Recherche indisponible pour le moment.": [
   "src/ui/partyCreate.ts",
   "src/ui/shareDialog.js"
  ],
  "Recherche indisponible pour l’instant.": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Recherche par description": [
   "src/ui/featureCatalog.ts"
  ],
  "Recherche par description en pause pour aujourd’hui": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Recherche · Laststream": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Rechercher": [
   "src/ui/addonCatalogPage.ts",
@@ -13454,7 +13454,7 @@
   "src/ui/socialProfile.ts"
  ],
  "Rechercher un film, une série ou une personnalité": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Rechercher un modèle": [
   "src/ui/model-combobox.ts"
@@ -13491,7 +13491,7 @@
   "src/ui/socialConvList.ts"
  ],
  "Recherches récentes": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Recherche…": [
   "src/remote/phoneBrowse.ts",
@@ -14069,7 +14069,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Retrouvée au bon moment": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Revenir à la liste": [
   "src/ui/model-combobox.ts"
@@ -14157,7 +14157,7 @@
   "src/ui/pickTonight.ts"
  ],
  "Rien à afficher pour le moment.": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Rien à enchaîner pour l’instant : suis des chaînes pour remplir le mode TV.": [
   "src/ui/channels/page.ts"
@@ -14440,7 +14440,7 @@
   "src/player/ui.ts"
  ],
  "Réessaie dans un instant.": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Réessaie dans {retryAfterSec} s.": [
   "src/ui/admin/common.ts",
@@ -14479,7 +14479,7 @@
   "src/ui/publicTitle.ts",
   "src/ui/retro.ts",
   "src/ui/router.ts",
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/server-setup.ts",
   "src/ui/settings-media.ts",
   "src/ui/socialActivity.ts",
@@ -14557,7 +14557,7 @@
   "src/ui/settings-appearance.ts"
  ],
  "Réplique": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Réplique introuvable dans cette copie : le film continue depuis le début.": [
   "src/player/sessionDialog.ts"
@@ -15003,7 +15003,7 @@
  ],
  "Sans nom": [
   "src/ui/profile-editor.ts",
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Sans son": [
   "src/player/sessionActions.ts",
@@ -16187,7 +16187,7 @@
  ],
  "S{s} É{e}": [
   "src/ui/previously.ts",
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "SÉANCE QUAND TU VEUX": [
   "src/ui/referral-join.ts"
@@ -16245,7 +16245,7 @@
   "src/ui/partypanel.js",
   "src/ui/person.ts",
   "src/ui/publicTitle.ts",
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/shareDialog.js",
   "src/ui/sharedList.ts",
   "src/ui/socialProfile.ts",
@@ -16290,7 +16290,7 @@
   "src/ui/person.ts",
   "src/ui/pick.ts",
   "src/ui/recs-ui.ts",
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/services.ts",
   "src/ui/settings-langrules.ts",
   "src/ui/settings-sources.ts",
@@ -16366,7 +16366,7 @@
  "TV jeunesse": [
   "src/data/kid.ts",
   "src/ui/kids.ts",
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "TV · Laststream": [
   "src/ui/tvHub.ts"
@@ -16571,7 +16571,7 @@
   "src/data/rows.ts"
  ],
  "Tendances de la semaine": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Termine le paiement dans ton navigateur, puis reviens ici.": [
   "src/ui/subscribe-ui.ts"
@@ -17160,7 +17160,7 @@
   "src/ui/settings-downloads.ts"
  ],
  "Tous les films produits par les studios {studio}, les plus regardés d’abord.": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Tous les genres": [
   "src/ui/collections.ts"
@@ -17196,7 +17196,7 @@
   "src/ui/person.ts",
   "src/ui/recs-ui.ts",
   "src/ui/scenes.ts",
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/shows.ts",
   "src/ui/socialProfileModel.ts"
  ],
@@ -18558,7 +18558,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Vérifie l’orthographe ou essaie le titre original.": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "Vérifie que ce code est bien celui affiché sur l’appareil. Il aura accès à tes profils, comme s’il s’était connecté avec ton mot de passe.": [
   "src/ui/deviceApprove.ts"
@@ -19152,7 +19152,7 @@
   "src/ui/migration.ts"
  ],
  "film ni série": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "fini vers {time}": [
   "src/ui/pickTonight.ts"
@@ -19493,7 +19493,7 @@
   "src/data/openrouterModels.ts"
  ],
  "pour « {q} »": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "privé": [
   "src/ui/partylobby.js"
@@ -19689,7 +19689,7 @@
  ],
  "série": [
   "src/ui/person.ts",
-  "src/ui/search.js",
+  "src/ui/search.ts",
   "src/ui/stats.ts"
  ],
  "séries": [
@@ -20323,10 +20323,10 @@
   "src/ui/forum.js"
  ],
  "{n} résultat\u0005{n} résultats": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "{n} résultat affiché\u0005{n} résultats affichés": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "{n} saison\u0005{n} saisons": [
   "src/player/whoView.ts",
@@ -20381,7 +20381,7 @@
   "src/ui/hidden.ts"
  ],
  "{n} titre trouvé d’après ta description\u0005{n} titres trouvés d’après ta description": [
-  "src/ui/search.js"
+  "src/ui/search.ts"
  ],
  "{n} titres correspondent": [
   "src/ui/homeCreate.ts"

@@ -63,7 +63,7 @@ function warmTitle(key: string) {
 /* Pages chargées à la demande : mêmes modules que router.js (Vite partage le morceau, rien n'est téléchargé deux fois). */
 const ROUTES: [RegExp, () => Promise<unknown>][] = [
   [/^#\/settings$/, () => import('./settings')],
-  [/^#\/search$/, () => import('./search.js')],
+  [/^#\/search$/, () => import('./search')],
   [/^#\/discover$/, () => import('./discover')],
   [/^#\/stats$/, () => import('./stats')],
   [/^#\/ensemble/, () => import('./ensemble')],

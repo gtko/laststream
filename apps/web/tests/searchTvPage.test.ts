@@ -30,7 +30,7 @@ beforeAll(async () => {
   localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: 'http://localhost:7000', config: 'CFG' }));
   vi.stubGlobal('fetch', vi.fn(async (url: string) => mockFetch(String(url))));
   window.scrollTo = () => undefined;
-  ({ showSearch } = await import('../src/ui/search.js'));
+  ({ showSearch } = await import('../src/ui/search'));
 });
 
 describe('recherche en mode TV', () => {
