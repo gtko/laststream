@@ -1,5 +1,50 @@
 # Changelog
 
+## v1.0.256 – 2026-12-13
+
+- Sources : bouton « Enregistrer » visible, en plus de l'enregistrement automatique (#409) — @gtko
+- Ouvrir l'app sans connexion (service worker + coques Windows/Android) (#407) — @gtko
+- Migration ui/ lots 82 à 89 : les derniers .js de l'interface passent en TypeScript (#406) — @gtko
+- Migration ui/ lots 78 à 81 : profil social, serveurs de médias, rétrospective, billets en TypeScript (#404) — @gtko
+- Migration ui/ lot 77 : séries en TypeScript (#403) — @gtko
+- TV : haut/bas ne partent plus de côté (casting, recherche, rangées) (#402) — @gtko
+- Recherche « Impossible de charger cette page » après des mises en ligne rapprochées (#401) — @gtko
+- Lecteur TV : OK pour régler le volume, les flèches ne restent plus bloquées (#400) — @gtko
+- Focus : les vignettes voisines s'écartent au lieu d'être recouvertes (#399) — @gtko
+- Migration ui/ lot 76 : fil d'une discussion en TypeScript (#398) — @gtko
+- Ensemble : tuiles de création côte à côte (#397) — @gtko
+- Scènes cultes : comparer plus de sous-titres et recaler la fenêtre sur la copie lue (#396) — @gtko
+- Acteurs : filmographie complète et titres traduits (#395) — @gtko
+- Migration ui/ lot 75 : studio d'avatars en TypeScript (#394) — @gtko
+- Migration ui/ lot 74 : éditeur de profil en TypeScript (#393) — @gtko
+- Toucher bref : plus de cercle qui clignote (contour d'appui long après 200 ms) (#392) — @gtko
+- Collections : saga Star Wars complète et dans l'ordre, état vide qui explique (#391) — @gtko
+- Sources à la télécommande : une ligne = un arrêt, OK ouvre ses actions (#390) — @gtko
+- Migration ui/ lot 73 : « Garder ou passer » en TypeScript (#389) — @gtko
+- Titre et logo comme dans le pays du profil (#388) — @gtko
+- Scènes cultes : une panne des sous-titres ne fige plus « Réplique introuvable » (#387) — @gtko
+- TV : retour au clavier depuis la recherche, haut/bas cohérents sur la fiche (#386) — @gtko
+- Menu : « Ne plus jamais proposer » avec une ligne d'explication (#385) — @gtko
+- Réalisateurs : filmographie complète et titres traduits (#384) — @gtko
+- Aperçu : fond retrouvé pour les recommandations IA (#382) — @gtko
+- Accueil hors connexion : seulement ce qui se lit sans internet (#381) — @gtko
+- Migration ui/ lot 72 : lecteur TV en TypeScript (#380) — @gtko
+- Recherche TV : proposer le clavier du téléphone (QR) comme sur les autres champs (#379) — @gtko
+- Reprise synchronisée en direct entre les appareils (#378) — @gtko
+- Téléchargements : courbe de débit lissée (#377) — @gtko
+- Migration ui/ lot 71 : guide TV en TypeScript (#376) — @gtko
+- TV : sortir de la note en étoiles, suivre un acteur qui marche (#375) — @gtko
+- Aperçu : le son de la bande-annonce part avec l'image (#374) — @gtko
+- Scènes cultes : la scène dans la langue audio du profil (#373) — @gtko
+- Ce soir ? : la page occupe toute la hauteur de l'écran (#372) — @gtko
+- Migration ui/ lot 70 : Réglages en TypeScript + code parental réparé (#371) — @gtko
+- Notes : un seul cache pour la fiche, le bandeau et les aperçus (1 h / 1 j / 30 j) (#369) — @gtko
+- TV : haut/bas garde la colonne, plus de mini-lecteur flottant (#368) — @gtko
+- Migration ui/ lot 69 : réglages des sources en TypeScript (#362) — @gtko
+- Lecteur : plus de fenêtre transparente au lancement d'une chaîne TV ou d'un film (#360) — @gtko
+- Menu : entrée « Amis » et rail d'amis rendu au bureau (#359) — @gtko
+- Durée incohérente : la fausse vidéo du débrideur fait passer à une autre source (#355) — @gtko
+
 ## v1.0.255 – 2026-12-12
 
 - Aperçu : image de fond nette en grande taille (#367) — @gtko
