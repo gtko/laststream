@@ -5,7 +5,7 @@
  * cliquable « à 12:34 dans Dune » qui ouvre le média à cette position. Tout texte passe par textContent. */
 import * as store from '../data/socialStore';
 import { playAt } from '../data/watchWith';
-import { state } from './state.js';
+import { state } from './state';
 import { t } from '../i18n';
 import type { PlaybackDeps } from '../data/watchWith';
 import type { SocialState } from '../data/socialStore';

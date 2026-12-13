@@ -25,7 +25,7 @@ import { autoPlayOn, createTrailerPlay } from './trailerPlay';
 import { fillProviders } from './providers';
 import { movieEndsText, refreshFicheEnds } from './ficheEnds';
 import { applyRestore } from './router';
-import { state } from './state.js';
+import { state } from './state';
 import { observeTiles, posterCard } from './tiles';
 import { tv } from './tv';
 import { esc, fmtDate, fmtMin, store } from './util';

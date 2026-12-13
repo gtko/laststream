@@ -52,7 +52,7 @@ function mockFetch(url: string, init?: RequestInit): Response {
 
 let userStoreMod: typeof import('../src/data/userStore');
 let libraryMod: typeof import('../src/ui/library');
-let stateMod: typeof import('../src/ui/state.js');
+let stateMod: typeof import('../src/ui/state');
 
 const grid = (): HTMLElement => document.getElementById('lib-grid') as HTMLElement;
 const tiles = (): string[] => [...grid().querySelectorAll<HTMLElement>('[data-tile]')].map((el) => el.dataset.tile ?? '');
@@ -66,7 +66,7 @@ beforeAll(async () => {
   Element.prototype.scrollIntoView = () => undefined;
   // Importé après le faux fetch et le DOM : library.js lit #detail au chargement.
   libraryMod = await import('../src/ui/library');
-  stateMod = await import('../src/ui/state.js');
+  stateMod = await import('../src/ui/state');
   userStoreMod = await import('../src/data/userStore');
   const { ServerUserStore } = await import('../src/data/serverUserStore');
   const store = new ServerUserStore([PROFILE], PROFILE);

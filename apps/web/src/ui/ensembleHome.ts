@@ -19,7 +19,7 @@ import { safeTmdbImage } from './safeImg';
 import { ensFriendsBadgeHTML } from './socialButton';
 import { ensureSocial } from './socialHooks';
 import { ICON } from './icons';
-import { state } from './state.js';
+import { state } from './state';
 import { esc, rewriteKeepingFocus } from './util';
 import { t } from '../i18n';
 import type { SocialState } from '../data/socialStore';

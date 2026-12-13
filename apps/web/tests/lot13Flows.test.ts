@@ -49,7 +49,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.stubGlobal('IntersectionObserver', u
 describe('services de streaming', () => {
   it('page des services puis page d’un service : rangées chargées, service inconnu signalé', async () => {
     delete (window as { IntersectionObserver?: unknown }).IntersectionObserver;
-    const { state } = await import('../src/ui/state.js');
+    const { state } = await import('../src/ui/state');
     const svc = await import('../src/ui/services');
     const detail = document.getElementById('detail')!;
     await svc.showServices();
@@ -75,7 +75,7 @@ describe('services de streaming', () => {
     }
     vi.stubGlobal('IntersectionObserver', FakeIO);
     lt.tmdb.mockImplementation(async (p: string) => { if (p === 'discover/tv') throw new Error('hors ligne'); return tmdbAnswer(p); });
-    const { state } = await import('../src/ui/state.js');
+    const { state } = await import('../src/ui/state');
     const svc = await import('../src/ui/services');
     await svc.showService('netflix');
     svc.buildSvcRows(state.svc!.sv, 'tv', state.token);
@@ -85,7 +85,7 @@ describe('services de streaming', () => {
   });
 
   it('la rangée d’accueil s’affiche dans #svc-slot quand l’accueil est prêt', async () => {
-    const { state } = await import('../src/ui/state.js');
+    const { state } = await import('../src/ui/state');
     const svc = await import('../src/ui/services');
     const slot = document.createElement('div');
     slot.id = 'svc-slot';

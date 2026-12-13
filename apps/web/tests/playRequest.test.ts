@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const cw = vi.hoisted(() => ({ list: [] as unknown[] }));
 vi.mock('../src/data/userStore', () => ({ userStore: { continueWatching: () => cw.list } }));
 import { directPlayRequest } from '../src/ui/playRequest';
-import { state } from '../src/ui/state.js';
+import { state } from '../src/ui/state';
 
 afterEach(() => { state.byKey.clear(); cw.list = []; });
 

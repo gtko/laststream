@@ -4,10 +4,10 @@ import { esc } from './util';
 import { userStore, type FollowEntry } from '../data/userStore';
 import { toast } from './dom';
 import { ICON } from './icons';
-import { registerCtxItems, state } from './state.js';
+import { registerCtxItems, state } from './state';
 import { t as tr } from '../i18n';
 
-/** Fiche ouverte (state.model, non déclaré dans state.js). */
+/** Fiche ouverte (state.model). */
 interface WithModel { model?: { key: string; name: string; posterPath?: string } | null }
 /** Cible du menu contextuel. */
 interface CtxTarget { kind: string; id?: number | string; key: string; el: HTMLElement; model?: { key: string; cinemaSince?: unknown } }

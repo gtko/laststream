@@ -224,7 +224,7 @@ describe('interface portée', () => {
 
   it('IA : une seule liste de 50+ titres par jour, réutilisée ensuite', async () => {
     const { loadAI } = await import('../src/ui/home');
-    const { state } = await import('../src/ui/state.js');
+    const { state } = await import('../src/ui/state');
     state.ai = { status: 'idle', items: [] };
     await loadAI();
     expect(recCalls).toHaveLength(1);
@@ -429,7 +429,7 @@ describe('interface portée', () => {
   it('fiche : reprise sous l’action principale, mise à jour quand la progression change (LAST-500)', async () => {
     const { userStore } = await import('../src/data/userStore');
     const { updatePlayLabel } = await import('../src/ui/fiche');
-    const { state } = await import('../src/ui/state.js');
+    const { state } = await import('../src/ui/state');
     userStore.setProgress({ key: 'movie:100', type: 'movie', id: 100, title: 'Film', poster: '', position: 1200, duration: 6000 });
     location.hash = '#/movie/100';
     await settle(300);

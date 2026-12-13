@@ -27,7 +27,7 @@ import { openPartyDialog } from './partylaunch';
 import { socialAvailable } from './socialButton';
 import { openShareDialog } from './socialHooks';
 import { openSources } from './sources-ui';
-import { state } from './state.js';
+import { state } from './state';
 import { getFavs } from './tv';
 import { mark } from './watched';
 import { ficheHash } from './ficheRoute';

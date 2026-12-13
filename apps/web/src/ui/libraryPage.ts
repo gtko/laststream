@@ -23,7 +23,7 @@ import { libraryDownloadsCardHTML } from './downloadBtn';
 import { socialAvailable } from './socialButton';
 import { topBar } from './fragments';
 import { laterItems, libItems, renderLater, renderLibrary } from './library';
-import { state } from './state.js';
+import { state } from './state';
 import { fillMissingPosters } from './posters';
 import { observeTiles, posterCard } from './tiles';
 import { loadVisibility, sharingAvailable, shareControlsHTML, visButtonHTML } from './libshare';

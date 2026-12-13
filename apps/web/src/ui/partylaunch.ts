@@ -13,7 +13,7 @@ import { sortedFriends } from './partyfriends';
 import { safeTmdbImage } from './safeImg';
 import { playFrom, requestFrom } from './sources-ui';
 import { avatarHTML, nameOf, SEEN_LABEL } from './socialFmt';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 import { t } from '../i18n';
 

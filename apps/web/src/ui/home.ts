@@ -37,7 +37,7 @@ import { watchHeroSocial } from './heroSocial';
 import { pickCardHTML } from './pickCard';
 import { homeSocialMobileSlotHTML, homeSocialNowSlotHTML, homeSocialSlotHTML, mountHomeSocial } from './homeSocialSlot';
 import { getState as socialState } from '../data/socialStore';
-import { state } from './state.js';
+import { state } from './state';
 import { observeTiles, posterCard, topCard } from './tiles';
 import { renderTvRows } from './shows';
 import { renderLive } from './tv';

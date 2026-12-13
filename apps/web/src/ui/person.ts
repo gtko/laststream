@@ -12,7 +12,7 @@ import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
 import { row, section, svcError, topBar } from './fragments';
 import { applyRestore } from './router';
-import { state } from './state.js';
+import { state } from './state';
 import { observeTiles, tileCard } from './tiles';
 import { esc, fmtDate, fmtNum } from './util';
 import { t, tn } from '../i18n';

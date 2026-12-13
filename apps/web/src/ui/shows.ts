@@ -19,7 +19,7 @@ import { ICON } from './icons';
 import { openPlayer } from './player';
 import { fetchProviders, providersHTML } from './providers';
 import { go } from './router';
-import { state } from './state.js';
+import { state } from './state';
 import { fallbackHTML } from './typo';
 import { ensureEpg, epgKey, favSnaps, getFavs, logoOf, normChannel, snapChannel, tv } from './tv';
 import { esc, fmtMin } from './util';

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { state } from '../src/ui/state.js';
+import { state } from '../src/ui/state';
 
 let onNavKey: (e: KeyboardEvent) => boolean;
 

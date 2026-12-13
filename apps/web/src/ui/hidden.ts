@@ -16,7 +16,7 @@ import { detailEl, toast } from './dom';
 import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { SET_ICON } from './settings-ui';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 import { t as tr, tn } from '../i18n';
 

@@ -13,7 +13,7 @@ import { playBest } from '../player/sessionLoader';
 import { IMG } from './constants';
 import { app } from './dom';
 import { brand, row } from './fragments';
-import { state } from './state.js';
+import { state } from './state';
 import { posterCard } from './tiles';
 import { t } from '../i18n';
 

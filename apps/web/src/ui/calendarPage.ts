@@ -10,7 +10,7 @@ import { detailEl } from './dom';
 import { getRemind, teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { ICON } from './icons';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 import { loadEvents } from './calendar';

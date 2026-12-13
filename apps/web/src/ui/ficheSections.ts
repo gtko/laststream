@@ -15,7 +15,7 @@ import { setFicheSeason } from './ficheEnds';
 import { airedSeasonTargets, episodeDownloadHTML, hydrateDownloads, setSeasonDownload } from './downloadBtn';
 import { episodeParts, partLabel } from '../data/episodeParts';
 import './epStill';
-import { state } from './state.js';
+import { state } from './state';
 import { preloadSources } from '../sources/load';
 import { observeTiles, posterCard } from './tiles';
 import { progressResume, resumePillHTML } from './resume';

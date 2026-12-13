@@ -65,7 +65,7 @@ describe('boîte « Watch party »', () => {
 
 describe('partage de la bibliothèque', () => {
   it('l’œil bascule un titre, les boutons du haut changent toute la bibliothèque', async () => {
-    const { state } = await import('../src/ui/state.js');
+    const { state } = await import('../src/ui/state');
     const { visButtonHTML, shareControlsHTML, visibilityOf } = await import('../src/ui/libshare');
     const detail = document.getElementById('detail') as HTMLElement;
     state.kind = 'library';

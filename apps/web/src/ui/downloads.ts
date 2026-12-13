@@ -21,7 +21,7 @@ import { detailEl, toast } from './dom';
 import { focusStorageSettings } from './settings-downloads';
 import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 import { intlLocale, t as tr } from '../i18n';
 import { IMG } from './constants';

@@ -22,7 +22,7 @@ import { cancelDwell, setupPreviews, stopPreview } from './preview';
 import { showCollection, showCollections } from './collections';
 import { parseAddonHash, resolveAddonSlug } from './addonRoutes';
 import { showService, showServices } from './services';
-import { state } from './state.js';
+import { state } from './state';
 import { showShow, showShowsPage, renderTvRows } from './shows';
 import { renderLive, showTvLive } from './tv';
 import { t as tr } from '../i18n';

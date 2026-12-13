@@ -11,7 +11,7 @@ import { closePlayer, isPlayerFull, isPlayerOpen, leavePlayer, loadedPlayer } fr
 import { toast } from '../ui/dom';
 import { hasLayers } from '../ui/backStack';
 import { goBack } from '../ui/router';
-import { state } from '../ui/state.js';
+import { state } from '../ui/state';
 import { CLOSE, SCREEN_KEY, pairUrl, readPair, writePair, type StoredPair } from './link';
 import { spatialMove } from './spatial';
 import { showRemoteFocus, withVisibleFocus } from './visibleFocus';

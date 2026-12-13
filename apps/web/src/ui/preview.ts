@@ -7,7 +7,7 @@ import { textFade } from './playback';
 import { quietGlide, HERO_QUIET } from './ficheQuiet';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback';
 import { trailersAllowed } from '../player/playerState';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 import { t } from '../i18n';
 

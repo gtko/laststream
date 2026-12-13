@@ -1,7 +1,7 @@
 /* Menu contextuel en mode TV (OK maintenu, ui/tvHold.ts) : nom de l'élément en tête, « ↩ Retour pour fermer » au pied,
  * menu placé à côté de l'élément choisi plutôt que par-dessus (pas de pointeur à la télécommande). */
 import { t as tr } from '../i18n';
-import { state } from './state.js';
+import { state } from './state';
 
 /** Cible du menu, telle que la donne ctxTarget (ui/ctxmenu.ts) : seuls les champs utiles ici. */
 interface TvTarget { kind: string; key?: string; name?: string; season?: number; episode?: number; model?: { name?: string } }

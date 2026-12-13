@@ -14,7 +14,7 @@ import { summarize, tmdbVoteFallback } from '../data/ratingSummary';
 import { vibe } from '../data/lt';
 import { trailersAllowed } from '../player/playerState';
 import { canPlayTitle } from '../mediaServers/owned';
-import { state } from './state.js';
+import { state } from './state';
 import { esc, fmtNum } from './util';
 import { intentTimer } from './intent';
 import { heroEveningHTML, heroSocialHTML } from './heroSocial';

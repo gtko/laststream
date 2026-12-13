@@ -13,7 +13,7 @@ import { inLib, libButton } from './library';
 import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound, stopPreview, whenEnded, whenPlaying } from './preview';
 import { summaryChip } from './ratings';
 import { guardAmbient } from './trailerFallback';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 import { glideTo } from '../remote/glide';
 import { trailersAllowed } from '../player/playerState';

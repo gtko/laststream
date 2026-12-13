@@ -9,7 +9,7 @@ import { applyOrder, getOrder, type OrderedList } from '../data/listOrder';
 import { ICON } from './icons';
 import { row } from './fragments';
 import { keepRowState } from './rows';
-import { state } from './state.js';
+import { state } from './state';
 import { fillMissingPosters } from './posters';
 import { posterCard } from './tiles';
 import { t as tr } from '../i18n';

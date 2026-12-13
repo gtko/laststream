@@ -17,7 +17,7 @@ import { teardownFiche } from './fiche';
 import { brand } from './fragments';
 import { tabbar } from './home';
 import { ICON } from './icons';
-import { state } from './state.js';
+import { state } from './state';
 import { observeTiles, posterCard } from './tiles';
 import { mainNavHTML, topActionsHTML } from './topnav';
 import { esc } from './util';

@@ -18,7 +18,7 @@ beforeAll(async () => {
     (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
   }
   ({ startPreview, stopPreview } = await import('../src/ui/preview'));
-  ({ state } = await import('../src/ui/state.js') as unknown as { state: typeof state });
+  ({ state } = await import('../src/ui/state') as unknown as { state: typeof state });
 });
 
 beforeEach(() => {

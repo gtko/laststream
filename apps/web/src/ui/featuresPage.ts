@@ -15,7 +15,7 @@ import { runFeatureChecks } from './featureChecks';
 import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { ICON } from './icons';
-import { state } from './state.js';
+import { state } from './state';
 import { esc } from './util';
 
 /** Filtre de la page. */

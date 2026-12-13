@@ -11,7 +11,7 @@
 
 import { detailEl } from './dom';
 import { fetchFull } from './ficheModel';
-import { state } from './state.js';
+import { state } from './state';
 import { warmTint } from './tint';
 
 const HOVER_MS = 180;

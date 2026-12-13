@@ -1,7 +1,7 @@
 // Menu contextuel en mode TV : nom en tête, « Retour pour fermer » au pied, placé à côté de l'élément choisi.
 import { describe, expect, it } from 'vitest';
 import { placeBeside, tvFrame, tvHeading } from '../src/ui/ctxTv';
-import { state } from '../src/ui/state.js';
+import { state } from '../src/ui/state';
 
 const rect = (left: number, right: number, top = 120) => ({ left, right, top, bottom: top + 225, width: right - left, height: 225, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
 

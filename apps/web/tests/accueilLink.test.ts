@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { auth } from '../src/data/auth';
-import { state } from '../src/ui/state.js';
+import { state } from '../src/ui/state';
 
 let topBar: (withActions: boolean) => string;
 let tabbar: (current?: string) => string;

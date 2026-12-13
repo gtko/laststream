@@ -49,7 +49,7 @@ import { applyDeviceMode, isTvDevice } from './ui/device';
 import { resetToken, runResetFlow } from './ui/reset-ui';
 import { ensureServerSetup } from './ui/server-setup';
 import { app as appNode, detailEl as detailNode, toast } from './ui/dom';
-import { state } from './ui/state.js';
+import { state } from './ui/state';
 import { load } from './ui/home';
 import { parseRoute, showView } from './ui/router';
 import { startDlBadgeWatch } from './ui/dlBadgeWatch';

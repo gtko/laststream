@@ -102,7 +102,7 @@ describe('fiche personnalité', () => {
 
   it('filmographie complète : filtres et tris', async () => {
     await open('#/person/7');
-    const { state } = await import('../src/ui/state.js');
+    const { state } = await import('../src/ui/state');
     const { renderFilmography } = await import('../src/ui/person');
     expect(listNames()[0]).toBe('Bientôt');
     for (const [filter, sort, first] of [['tv', 'recent', 'Talk-show'], ['movie', 'pop', 'Premier film'], ['all', 'rating', 'Série culte']] as const) {

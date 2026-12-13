@@ -23,7 +23,7 @@ import { topBar } from '../fragments';
 import { streamingTabsHTML } from '../hubTabs';
 import { ICON } from '../icons';
 import { goBack } from '../router';
-import { state } from '../state.js';
+import { state } from '../state';
 import { esc } from '../util';
 import type { Json } from '../../data/lt';
 import type { Feed } from '../../data/channels';

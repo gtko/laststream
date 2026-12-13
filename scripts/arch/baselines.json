@@ -685,7 +685,6 @@
     "apps/web/src/ui/socialSidebar.ts": 14,
     "apps/web/src/ui/socialStatusEditor.ts": 4,
     "apps/web/src/ui/sources-ui.ts": 2,
-    "apps/web/src/ui/state.js": 1,
     "apps/web/src/ui/stats.ts": 4,
     "apps/web/src/ui/tint.ts": 9,
     "apps/web/src/ui/topnav.ts": 1,
@@ -1001,9 +1000,7 @@
     "apps/web/src/ui/tvHub.css": 2
   },
   "web-inter-domain-scc": [],
-  "web-js-files": [
-    "apps/web/src/ui/state.js"
-  ],
+  "web-js-files": [],
   "web-localstorage-legacy": [],
   "web-non-ui-importing-ui": [
     "apps/web/src/main.ts",

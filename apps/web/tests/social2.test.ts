@@ -72,7 +72,7 @@ describe('visibilité de la bibliothèque', () => {
 
   it('partage global, filtré sur les séries', async () => {
     const m = await import('../src/ui/libshare');
-    const { state } = await import('../src/ui/state.js');
+    const { state } = await import('../src/ui/state');
     state.libView.type = 'tv';
     routes = (c) => (c.method === 'PUT' && c.path.endsWith('/library/visibility') ? json({ updated: 3 }) : undefined);
     expect(await m.setAll('friends')).toBe(true);
