@@ -741,7 +741,6 @@
     "apps/web/src/ui/ensembleTabs.ts",
     "apps/web/src/ui/ficheScore.ts",
     "apps/web/src/ui/focusRing.ts",
-    "apps/web/src/ui/forum.ts",
     "apps/web/src/ui/hubTabs.ts",
     "apps/web/src/ui/profile-editor.ts",
     "apps/web/src/ui/recs-ui.ts",
