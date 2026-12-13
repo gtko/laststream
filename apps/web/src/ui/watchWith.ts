@@ -143,7 +143,7 @@ export function openWatchWith(opener: Element | null, model: Model | null) {
   const paint = () => {
     if (sheet.closed || !same()) return;
     const friends = friendsNow();
-    const rows = whoRows(friends, getState().activity || [], media, roomsByFriend(friends, rooms), ROWS_MAX);
+    const rows = whoRows(friends, getState().activity || [], media, roomsByFriend(friends, rooms)).slice(0, ROWS_MAX);
     for (const pid of [...picked]) if (!rows.some((r) => r.friend.pid === pid && isPickable(r))) picked.delete(pid);
     if (launch) launch.textContent = launchLabel(pickedNames(rows, picked), tr);
     const html = watchWithListHTML(rows, picked);

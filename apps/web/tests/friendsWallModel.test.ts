@@ -67,7 +67,7 @@ describe('« Avec qui ? »', () => {
     const rows = whoRows(friends, [act('3', 'listed', 1)], media, none);
     expect(rows.map((r) => r.friend.handle.name)).toEqual(['Cy', 'Al', 'Bea', 'Zed']);
     expect(rows.map(isPickable)).toEqual([false, true, true, true]);
-    expect(whoRows(friends, [], media, none, 2)).toHaveLength(2);
+    expect(whoRows(friends, [], media, none)).toHaveLength(4);
   });
 
   it('libellé du bouton selon le nombre d’amis cochés', () => {

@@ -181,7 +181,7 @@ export function showFriendsWall() {
     // eslint-disable-next-line laststream/no-html-sink -- gabarit : textes traduits, données passées par esc
     root.innerHTML = pageHTML(store.getState());
     paintWall();
-    void ensureSocial().then(() => { if (!store.getState().me) return store.refresh(); }).then(() => { paintWall(); return loadInvite(); }, () => {});
+    void ensureSocial().then(() => (store.getState().me ? undefined : store.refresh())).then(() => { paintWall(); return loadInvite(); }, () => {});
     void store.loadActivity({ limit: 40 }).catch(() => {});
     if (!subscribed) { subscribed = true; store.subscribe((s) => paintWall(s)); }
   }
