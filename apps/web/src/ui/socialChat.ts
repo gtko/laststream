@@ -1,5 +1,5 @@
 /* Discussion avec un ami (Social v2, lot 3a) : contenu de la vue « conversation » de la barre latérale, branché par
- * setConversationRenderer (socialSidebar.js). Bulles (miennes à droite, les leurs à gauche, heure, « Lu »), messages
+ * setConversationRenderer (socialSidebar.ts). Bulles (miennes à droite, les leurs à gauche, heure, « Lu »), messages
  * précédents par pages (loadMessages avant le plus ancien), saisie (Entrée envoie, 1 à 1000 caractères, compteur), lu à
  * l’ouverture et à la réception tant que la discussion est visible, défilement en bas sur un nouveau message, contexte
  * cliquable « à 12:34 dans Dune » qui ouvre le média à cette position. Tout texte passe par textContent. */

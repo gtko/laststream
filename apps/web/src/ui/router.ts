@@ -103,7 +103,7 @@ function open<M>(load: Lazy<M>, run: (m: M) => void) {
   load().then((m) => { done(); if (token === navToken && m) run(m); }, () => { done(); if (token === navToken) { showLoadError(); void reloadIfNewBuild(); } });
 }
 /** Barre des amis par-dessus la page en cours : le Social est chargé au besoin. */
-const openSidebar = () => { void ensureSocial().then(() => import('./socialSidebar.js')).then((m) => m.openSidebar()).catch((e) => toastError(tr('Impossible de charger les amis.'), e, 'amis')); };
+const openSidebar = () => { void ensureSocial().then(() => import('./socialSidebar')).then((m) => m.openSidebar()).catch((e) => toastError(tr('Impossible de charger les amis.'), e, 'amis')); };
 const teardownDownloads = () => loaded.downloads?.teardownDownloads();
 const teardownPartyJoin = () => loaded.partyjoin?.teardownPartyJoin();
 const teardownForum = () => loaded.forum?.teardownForum();

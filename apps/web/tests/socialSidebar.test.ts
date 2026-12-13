@@ -71,7 +71,7 @@ import * as v2 from '../src/data/socialV2Api';
 import * as v3 from '../src/data/socialV3Api';
 import * as invites from '../src/ui/invites';
 import { registerSocialHook } from '../src/ui/socialHooks';
-import type * as SidebarModule from '../src/ui/socialSidebar.js';
+import type * as SidebarModule from '../src/ui/socialSidebar';
 import type * as ButtonModule from '../src/ui/socialButton';
 
 let sb: typeof SidebarModule;
@@ -132,7 +132,7 @@ beforeAll(async () => {
   ({ auth } = await import('../src/data/auth'));
   auth.status = 'ready';
   auth.profile = { id: 'p1', name: 'Greg', isKid: false };
-  sb = await import('../src/ui/socialSidebar.js');
+  sb = await import('../src/ui/socialSidebar');
   btn = await import('../src/ui/socialButton');
   registerSocialHook('openProfileEditor', hooks.openProfileEditor);
   registerSocialHook('renderConversationList', hooks.renderConversationList);

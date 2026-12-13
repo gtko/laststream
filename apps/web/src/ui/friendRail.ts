@@ -49,7 +49,7 @@ export function railHTML(s: Pick<SocialState, 'friends'> & { household?: FriendV
 
 /** Ouvre la barre des amis (Social chargé au besoin) : la fiche de l'ami `pid`, ou la liste avec le champ d'ajout. */
 function openSidebar(pid: string) {
-  void ensureSocial().then(() => import('./socialSidebar.js')).then((m: { openFriendCard: (pid: string) => void; openSidebar: () => void }) => {
+  void ensureSocial().then(() => import('./socialSidebar')).then((m: { openFriendCard: (pid: string) => void; openSidebar: () => void }) => {
     if (pid) { m.openFriendCard(pid); return; }
     m.openSidebar();
     const input = document.getElementById('ss-add-in');

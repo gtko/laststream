@@ -320,7 +320,7 @@
   "src/ui/migration.ts"
  ],
  "<b>Inviter quelqu’un</b>": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "<b>Recommandé</b>": [
   "src/sources/picker.ts"
@@ -454,13 +454,13 @@
   "src/ui/foyer-join.ts"
  ],
  "Accepter": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Accepter la demande de {f}": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Accepter {r}": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Acclamés par la critique": [
   "src/data/rows.ts"
@@ -644,7 +644,7 @@
  ],
  "Activité": [
   "src/ui/admin/account-drawer.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Activité affichée": [
   "src/ui/socialCard.ts"
@@ -952,7 +952,7 @@
  "Ajouter un ami": [
   "src/ui/ensembleHome.ts",
   "src/ui/friendRail.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Ajouter un favori": [
   "src/ui/socialProfile.ts"
@@ -1113,7 +1113,7 @@
   "src/ui/shareDialog.js",
   "src/ui/socialButton.ts",
   "src/ui/socialProfileModel.ts",
-  "src/ui/socialSidebar.js",
+  "src/ui/socialSidebar.ts",
   "src/ui/tvRail.ts"
  ],
  "Amis depuis {v}": [
@@ -1123,7 +1123,7 @@
   "src/ui/shareDialog.js"
  ],
  "Amis indisponibles : le serveur ne répond pas.": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Amis invités": [
   "src/ui/partyCreate.ts",
@@ -1137,7 +1137,7 @@
   "src/ui/ensemble.ts"
  ],
  "Amis, messages et activité": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Améliorer l’image": [
   "src/player/sessionPicture.ts"
@@ -1278,7 +1278,7 @@
   "src/ui/eveningActions.ts"
  ],
  "Annuler la demande à {r}": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Annuler la réponse": [
   "src/ui/socialConvThread.ts"
@@ -1543,7 +1543,7 @@
   "src/ui/partyCreate.ts"
  ],
  "Aucun ami ne correspond à « {q} ».": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Aucun ami ni groupe ne correspond.": [
   "src/ui/shareDialog.js"
@@ -1654,7 +1654,7 @@
   "src/downloads/webMessages.ts"
  ],
  "Aucun lien disponible pour le moment.": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Aucun lien lisible.": [
   "src/sources/picker.ts"
@@ -2881,7 +2881,7 @@
   "src/ui/household.ts"
  ],
  "Ce profil n’est plus dans tes amis.": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Ce profil n’existe plus : il a peut-être été supprimé.": [
   "src/ui/household.ts"
@@ -3430,7 +3430,7 @@
   "src/ui/shows.ts",
   "src/ui/socialActivity.ts",
   "src/ui/socialCard.ts",
-  "src/ui/socialSidebar.js",
+  "src/ui/socialSidebar.ts",
   "src/ui/tv.ts"
  ],
  "Charger les messages précédents": [
@@ -3573,10 +3573,10 @@
   "src/ui/search.ts"
  ],
  "Chercher ou ajouter Nom#TAG": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Chercher un ami ou ajouter Nom#TAG": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Chercher un ami ou un groupe": [
   "src/ui/shareDialog.js"
@@ -4501,7 +4501,7 @@
   "src/ui/admin/invite-create.ts"
  ],
  "Copie impossible : sélectionne le texte et copie-le": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Copie impossible : {url}": [
   "src/ui/ctxmenu.ts",
@@ -4542,13 +4542,13 @@
   "src/ui/settings-sources.ts"
  ],
  "Copier mon Nom#TAG": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Copier mon identifiant {me}": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Copier un lien": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Copier {full}": [
   "src/ui/socialProfile.ts"
@@ -5027,16 +5027,16 @@
   "src/ui/channels/upcoming.ts"
  ],
  "Demande acceptée": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Demande annulée": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Demande d’autorisation expirée.": [
   "src/data/migration/plex.ts"
  ],
  "Demande envoyée à {full}.": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Demande envoyée à {f}": [
   "src/ui/homeSocialRows.ts",
@@ -5046,7 +5046,7 @@
   "src/ui/socialChat.ts"
  ],
  "Demande refusée": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Demande refusée : rien n’a été connecté.": [
   "src/ui/deviceApprove.ts"
@@ -5059,7 +5059,7 @@
   "src/ui/socialCard.ts"
  ],
  "Demandes": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Demandes de watch party": [
   "src/player/playbackSocial.ts"
@@ -5231,7 +5231,7 @@
   "src/ui/partylobby.ts",
   "src/ui/socialConv.ts",
   "src/ui/socialConvThread.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Discussion avec {name}": [
   "src/ui/socialConvThread.ts"
@@ -5243,7 +5243,7 @@
   "src/ui/partylobby.ts"
  ],
  "Discussion indisponible pour le moment.": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Discussions": [
   "src/ui/socialConvList.ts"
@@ -6020,7 +6020,7 @@
   "src/ui/socialConvThread.ts",
   "src/ui/socialFmt.ts",
   "src/ui/socialProfileModel.ts",
-  "src/ui/socialSidebar.js",
+  "src/ui/socialSidebar.ts",
   "src/ui/watchWith.ts"
  ],
  "En ligne · regarde {title}": [
@@ -6077,7 +6077,7 @@
   "src/ui/friendRail.ts",
   "src/ui/homeSocialNow.ts",
   "src/ui/socialCard.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "En vedette": [
   "src/data/collections/catalog.ts",
@@ -6252,7 +6252,7 @@
   "src/player/markbar.ts",
   "src/ui/feedback.ts",
   "src/ui/settings-push.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Envoyer": [
   "src/player/markbar.ts",
@@ -6638,7 +6638,7 @@
   "src/ui/model-combobox.ts"
  ],
  "Fermer la liste des amis": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Fermer la recherche": [
   "src/player/panels.ts"
@@ -6689,7 +6689,7 @@
   "src/data/migration/plex.ts"
  ],
  "Fiche de {f}": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Fiche ouverte": [
   "src/data/recoAdmin.ts"
@@ -7397,7 +7397,7 @@
   "src/ui/partylaunch.ts",
   "src/ui/socialConvThread.ts",
   "src/ui/socialFmt.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Hors-sujet": [
   "src/ui/forum.js"
@@ -7709,7 +7709,7 @@
  "Impossible de lancer la lecture.": [
   "src/data/watchWith.ts",
   "src/ui/scenes.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Impossible de lire ce fichier.": [
   "src/ui/channels/page.ts",
@@ -8047,7 +8047,7 @@
   "src/ui/household.ts"
  ],
  "Invitations indisponibles.": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Invitations reçues": [
   "src/ui/eveningsPane.ts"
@@ -8072,7 +8072,7 @@
   "src/ui/partyfriends.ts",
   "src/ui/partylobby.ts",
   "src/ui/partypanel.ts",
-  "src/ui/socialSidebar.js",
+  "src/ui/socialSidebar.ts",
   "src/ui/watchWith.ts"
  ],
  "Inviter dans ma watch party": [
@@ -8104,7 +8104,7 @@
   "src/ui/ensembleSide.ts"
  ],
  "Inviter · {n}": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Invité": [
   "src/ui/partyfriends.ts"
@@ -8421,7 +8421,7 @@
   "src/ui/settingsPanels.ts"
  ],
  "La messagerie avec {v} arrive bientôt.": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "La mise en avant n’a pas pu être chargée.": [
   "src/ui/fragments.ts"
@@ -10618,7 +10618,7 @@
   "src/ui/forum.js",
   "src/ui/shareDialog.js",
   "src/ui/socialProfile.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Messages affichés aux utilisateurs dans l’application, avec début et fin facultatifs.": [
   "src/ui/admin/system.ts"
@@ -10635,7 +10635,7 @@
  "Messages indisponibles pour le moment.": [
   "src/ui/socialChat.ts",
   "src/ui/socialConvThread.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Messages précédents": [
   "src/ui/socialConvThread.ts"
@@ -10876,7 +10876,7 @@
   "src/player/notesView.ts"
  ],
  "Modifier mon profil social": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Modifier tout l’accueil…": [
   "src/ui/homeRowMenu.ts"
@@ -10950,7 +10950,7 @@
   "src/ui/words.ts"
  ],
  "Mon identifiant": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Mon mois de {period} sur Laststream": [
   "src/ui/retro.ts"
@@ -10959,7 +10959,7 @@
   "src/ui/libraryPage.ts"
  ],
  "Mon profil": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Mon profil social": [
   "src/ui/socialProfile.ts"
@@ -10971,11 +10971,11 @@
   "src/ui/settings.ts"
  ],
  "Mon statut": [
-  "src/ui/socialSidebar.js",
+  "src/ui/socialSidebar.ts",
   "src/ui/socialStatusEditor.ts"
  ],
  "Mon statut :": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Mono": [
   "src/player/panels.ts",
@@ -11834,7 +11834,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Paramètres sociaux": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Parce que tu as aimé": [
   "src/ui/registry.ts"
@@ -12092,7 +12092,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Pas encore d’ami. Ajoute quelqu’un avec son Nom#TAG, ou invite-le ci-dessous.": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Pas encore lu": [
   "src/ui/settings-media.ts"
@@ -12459,7 +12459,7 @@
   "src/ui/keyLegend.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialConvThread.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Plus d’actions pour {label}": [
   "src/ui/downloads.ts"
@@ -12827,7 +12827,7 @@
   "src/ui/admin/reco.ts"
  ],
  "Profils du compte": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Profils, bibliothèque et progression synchronisés sur tous tes écrans, pour tout ton foyer.": [
   "src/ui/subscribe-ui.ts"
@@ -12853,7 +12853,7 @@
  "Progression": [
   "src/data/migration/types.ts",
   "src/ui/admin/platform.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Progression de la lecture": [
   "src/player/miniview.ts"
@@ -13000,7 +13000,7 @@
   "src/ui/partyjoin.ts"
  ],
  "Pseudo copié": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Pseudo invalide : écris Nom#TAG (2 à 20 caractères, puis # et 4 caractères).": [
   "src/ui/socialFmt.ts"
@@ -13577,10 +13577,10 @@
   "src/ui/eveningCard.ts"
  ],
  "Refuser la demande de {f}": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Refuser {r}": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Refusé par le serveur ({code})": [
   "src/data/migration/runner.ts"
@@ -13619,7 +13619,7 @@
   "src/ui/vfWatch.ts"
  ],
  "Regarder avec {f}": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Regarder avec {name}": [
   "src/ui/socialCard.ts",
@@ -13671,7 +13671,7 @@
   "src/ui/partylobby.ts",
   "src/ui/pick.ts",
   "src/ui/socialConvDom.ts",
-  "src/ui/socialSidebar.js",
+  "src/ui/socialSidebar.ts",
   "src/ui/watchWith.ts"
  ],
  "Rejoindre Laststream": [
@@ -14048,7 +14048,7 @@
   "src/ui/ctxTv.ts"
  ],
  "Retour à la liste des amis": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Retour à l’accueil": [
   "src/ui/addonFiche.ts",
@@ -14485,7 +14485,7 @@
   "src/ui/socialActivity.ts",
   "src/ui/socialCard.ts",
   "src/ui/socialProfile.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Réessayer la liaison avec l’hôte": [
   "src/ui/partyjoin.ts"
@@ -15768,7 +15768,7 @@
   "src/ui/socialProfile.ts"
  ],
  "Statut mis à jour": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Statut non enregistré : {e}": [
   "src/ui/socialStatusEditor.ts"
@@ -15778,7 +15778,7 @@
   "src/ui/socialStatusEditor.ts"
  ],
  "Statut personnalisé…": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Statuts": [
   "src/ui/admin/platform.ts"
@@ -16640,7 +16640,7 @@
   "src/ui/tvHub.ts"
  ],
  "Tes conversations apparaîtront ici.": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Tes derniers choix sur ce profil": [
   "src/ui/avatar-studio.ts"
@@ -16940,7 +16940,7 @@
  "Ton ami": [
   "src/ui/homeSocialRows.ts",
   "src/ui/partyCreate.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Ton année de films et de séries, racontée en images.": [
   "src/ui/featureCatalog.ts"
@@ -18881,7 +18881,7 @@
  ],
  "ce profil": [
   "src/ui/foyer-join.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "ce soir": [
   "src/ui/socialProfileModel.ts"
@@ -18979,10 +18979,10 @@
   "src/ui/socialConvModel.ts"
  ],
  "demande envoyée": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "demande à rejoindre ta watch party": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "depuis le <strong>{cinemaSince}</strong> · pas encore disponible en streaming": [
   "src/ui/fiche.ts"
@@ -19798,7 +19798,7 @@
   "src/data/homeSocial.ts"
  ],
  "veut devenir ton ami": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "veut le voir": [
   "src/data/homeSocial.ts"
@@ -19922,7 +19922,7 @@
   "src/ui/downloads.ts"
  ],
  "{full} est maintenant ton ami.": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "{full} t’invite à rejoindre « {title} »": [
   "src/ui/partylobby.ts"
@@ -19937,7 +19937,7 @@
   "src/ui/socialCard.ts"
  ],
  "{f} est maintenant ton ami.": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "{genre}, {share} % de ton goût": [
   "src/ui/taste.ts"
@@ -20075,13 +20075,13 @@
   "src/player/whoView.ts"
  ],
  "{name} a accepté ta demande.": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "{name} a lancé une séance à plusieurs": [
   "src/ui/pick.ts"
  ],
  "{name} accepte : rejoins sa watch party": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "{name} arrive bientôt.": [
   "src/ui/settings-media.ts"
@@ -20100,7 +20100,7 @@
  ],
  "{name} ne peut pas t’accueillir pour le moment.": [
   "src/ui/homeSocialRows.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "{name} ne regarde rien pour le moment.": [
   "src/data/watchWith.ts"
@@ -20251,7 +20251,7 @@
   "src/ui/partypanel.ts"
  ],
  "{n} invitation{v} restante": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "{n} invité ne peut pas lire cette vidéo ({codec})\u0005{n} invités ne peuvent pas lire cette vidéo ({codec})": [
   "src/party/compat.ts"
@@ -20484,7 +20484,7 @@
   "src/player/panels.ts"
  ],
  "{r} demande à rejoindre ta watch party": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "{r} min": [
   "src/ui/addonFiche.ts"
@@ -20701,7 +20701,7 @@
   "src/ui/socialCard.ts"
  ],
  "« Regarder avec {v} » arrive bientôt.": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "« Remontée de bugs »": [
   "src/ui/feedback.ts"
@@ -20809,7 +20809,7 @@
   "src/player/failover.ts"
  ],
  "· ne pas déranger</em>": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "· ouvert": [
   "src/ui/parties.ts"
@@ -21025,7 +21025,7 @@
  "Écrire": [
   "src/ui/forum.js",
   "src/ui/keyLegend.ts",
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Écrire au salon…": [
   "src/ui/partylobby.ts"
@@ -21035,7 +21035,7 @@
   "src/ui/socialChat.ts"
  ],
  "Écrire à {f}": [
-  "src/ui/socialSidebar.js"
+  "src/ui/socialSidebar.ts"
  ],
  "Écrire… (Entrée pour envoyer)": [
   "src/ui/partypanel.ts"

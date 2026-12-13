@@ -10,7 +10,7 @@ import { Thumbs } from './thumbview';
 import { debrid, PROVIDER_LABEL } from '../sources/debridClient';
 import { createPlayerUI } from './ui';
 import { createMessageBubble } from './messageBubble';
-import { openConversation, openSidebar } from '../ui/socialSidebar.js';
+import { openConversation, openSidebar } from '../ui/socialSidebar';
 import { mountPartyPanel, setPartyPanelDocked, togglePartyPanel } from '../ui/partypanel';
 import { getState as getSocialState, sendMessage as sendSocialMessage, subscribe as subscribeSocial } from '../data/socialStore';
 import { onAction, onKey, panelData, playEpisode, playerFeedbackContext, seekTo, sendSegment, togglePlay } from './sessionActions';

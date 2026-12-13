@@ -205,5 +205,5 @@ document.addEventListener('click', (e) => {
   if (!tile || state.kind !== 'ensemble') return;
   e.preventDefault();
   const pid = tile.dataset.enshFriend as string;
-  void ensureSocial().then(() => import('./socialSidebar.js')).then((m: { openFriendCard: (pid: string) => void }) => m.openFriendCard(pid), () => {});
+  void ensureSocial().then(() => import('./socialSidebar')).then((m: { openFriendCard: (pid: string) => void }) => m.openFriendCard(pid), () => {});
 });
