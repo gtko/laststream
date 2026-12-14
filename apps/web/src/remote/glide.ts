@@ -55,19 +55,16 @@ function prepareTvRail(el: HTMLElement): void {
   el.style.contain = 'layout style';
   const parent = el.parentElement;
   if (parent && parent !== document.body && parent !== document.documentElement) {
-    // La rangée déborde du parent de sa réserve d'anneau (--ring-room, marge négative). overflow-x: clip est obligatoire :
-    // un simple clip-path ne retire pas le contenu glissé de la zone défilable, la page entière défilait alors de côté
-    // (menu et textes coupés à gauche, rangées coupées à droite). Pour garder l'anneau de focus de la carte du bord, le
-    // parent est élargi de cette réserve (marge négative + padding égal) : son contenu ne bouge pas, sa zone de rognage
-    // couvre la rangée entière. Une seule lecture de géométrie par rangée.
+    // Rognage sur la boîte de la rangée, pas sur celle du parent : la rangée déborde du parent de sa réserve d'anneau
+    // (--ring-room, marge négative), où l'anneau de focus de la carte du bord doit rester visible. Un overflow-x: clip
+    // sur le parent coupait cet anneau (règle tvnav « anneau rogné »). La page ne défile pas de côté pour autant : le
+    // conteneur de page (.s-a) est déjà en overflow-x: clip. Une seule lecture de géométrie par rangée.
     const pr = parent.getBoundingClientRect();
     const rr = el.getBoundingClientRect();
-    const cs = getComputedStyle(parent);
-    const l = Math.max(0, Math.round(pr.left - rr.left));
-    const r = Math.max(0, Math.round(rr.right - pr.right));
-    if (l) { parent.style.marginLeft = (parseFloat(cs.marginLeft) - l) + 'px'; parent.style.paddingLeft = (parseFloat(cs.paddingLeft) + l) + 'px'; }
-    if (r) { parent.style.marginRight = (parseFloat(cs.marginRight) - r) + 'px'; parent.style.paddingRight = (parseFloat(cs.paddingRight) + r) + 'px'; }
-    parent.style.overflowX = 'clip';
+    const left = Math.min(0, Math.round(rr.left - pr.left));
+    const right = Math.min(0, Math.round(pr.right - rr.right));
+    parent.style.clipPath = 'inset(-100vh ' + right + 'px -100vh ' + left + 'px)';
+    parent.style.overflowY = 'visible';
   }
 }
 
