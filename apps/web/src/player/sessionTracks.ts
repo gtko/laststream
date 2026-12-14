@@ -183,7 +183,7 @@ function lateTracks() {
   // Lecteur externe : pas de moteur dans la page, les sous-titres arrivés ensuite n'ont rien à compléter.
   if (!p || !p.engine || !p.defaultsDone) return;
   const pick = p.applier.late(eng(p).audioTracks(), eng(p).kind === 'native' ? eng(p).subtitleTracks() : allSubtitleTracks(), activeLangPrefs(), trackContext(), trackSink());
-  if (pick) { p.autoAppliedAt = Date.now(); announceAuto(pick); }
+  if (pick) { p.autoAppliedAt = Date.now(); if (pick.audioLang) p.audioLang = pick.audioLang; announceAuto(pick); }
   announceLearn();
 }
 

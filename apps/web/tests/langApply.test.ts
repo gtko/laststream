@@ -98,6 +98,50 @@ describe('mpv : application des langues', () => {
     expect(props('sid')).toEqual([]);
   });
 
+  it('pistes audio annoncées après les sous-titres : la VF du fichier est choisie, et les sous-titres posés d’office retirés', () => {
+    const { engine, emit, sink, props } = mpvSetup();
+    const applier = new TrackApplier();
+    const VF = [
+      { id: 1, type: 'audio', lang: 'eng', selected: true, 'audio-channels': 6 },
+      { id: 2, type: 'audio', lang: 'fre', selected: false, 'audio-channels': 6 },
+    ];
+    const SUBS = [{ id: 1, type: 'sub', lang: 'fre', selected: false, codec: 'subrip' }];
+    emit('track-list', SUBS); // le moteur annonce d'abord les sous-titres seuls
+    applier.apply(engine.audioTracks(), engine.subtitleTracks(), prefs(), {}, sink, true);
+    expect(props('sid')).toEqual([1]); // audio inconnu : sous-titres français posés
+    expect(props('aid')).toEqual([]);
+    emit('track-list', [...VF, ...SUBS]);
+    expect(applier.late(engine.audioTracks(), engine.subtitleTracks(), prefs(), {}, sink)).toMatchObject({ audioId: '2', audioLang: 'fr', subId: null });
+    expect(props('aid')).toEqual([2]);
+    expect(props('sid')).toEqual([1, 'no']);
+    // Une seule fois : la liste ré-annoncée (VF désormais en lecture) ne rejoue rien.
+    emit('track-list', [{ ...VF[0], selected: false }, { ...VF[1], selected: true }, ...SUBS]);
+    expect(applier.late(engine.audioTracks(), engine.subtitleTracks(), prefs(), {}, sink)).toBeNull();
+    expect(props('aid')).toEqual([2]);
+  });
+
+  it('pistes audio tardives après un choix manuel : rien ne bouge', () => {
+    const { engine, emit, sink, props } = mpvSetup();
+    const applier = new TrackApplier();
+    applier.apply([], [], prefs(), {}, sink, true);
+    applier.markManual();
+    emit('track-list', [TRACKS[0], TRACKS[1]]);
+    expect(applier.late(engine.audioTracks(), engine.subtitleTracks(), prefs(), {}, sink)).toBeNull();
+    expect(props('aid')).toEqual([]);
+  });
+
+  it('pistes audio tardives en apprentissage : audio appris et second sous-titre posés', () => {
+    const { engine, emit, sink, props } = mpvSetup();
+    const applier = new TrackApplier();
+    const learn = prefs({ learn: true, learnLang: 'en' });
+    const ctx = { canSecondary: () => true };
+    applier.apply([], [], learn, ctx, sink, true);
+    emit('track-list', TRACKS);
+    expect(applier.late(engine.audioTracks(), engine.subtitleTracks(), learn, ctx, sink)).toMatchObject({ audioId: '2', subId: '1', secondarySubId: '2' });
+    expect(props('aid')).toEqual([2]);
+    expect(props('secondary-sid')).toEqual([2]);
+  });
+
   it('sous-titres externes chargés après coup : appliqués une seule fois', () => {
     const { engine, emit, sink, props } = mpvSetup();
     const applier = new TrackApplier();
