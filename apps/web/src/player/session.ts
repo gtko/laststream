@@ -30,6 +30,7 @@ import { notYetAiredMessage, showSourcesPanel } from './sessionActions';
 export { playerBack } from './sessionActions';
 import { switchToView, withoutBad } from './sessionFailover';
 import { pollMoreSources, syncNative } from './sessionNative';
+import { fallbackKeyOf } from './langUpgrade';
 import { continueWith, initSession, loaderExtra } from './sessionOpen';
 import { partyAdapter } from './sessionSocial';
 import { S, badKey, langPrefsOf, originalLangOf, sourceLine } from './sessionState';
@@ -229,6 +230,7 @@ async function playPrepared(p: PlayerSession, request: PlayRequest): Promise<boo
   if (!S.P || S.P.token !== token) return true;
   const view = pre && pre.view;
   if (!view || badSources(badKey(p)).has(sourceKey(view))) return false;
+  p.langFallback = pre.languageFallback ? sourceKey(view) : '';
   return startKnown(p, request, view, { msg: t('Lien préparé à l’avance ⚡'), steps: PREPARED_STEPS });
 }
 
@@ -385,6 +387,9 @@ export async function searchAndPlay(p: PlayerSession, request: PlayRequest, opts
   });
   if (!alive() || p.pickMine) return;
   if (!rec) { showSourcesPanel(); return; }
+  // Repli de langue (hors salon) : source non mémorisée pour la relance, et mieux proposé si ça arrive (voir langUpgrade.ts).
+  p.langFallback = roomLang ? '' : fallbackKeyOf(rec, sourceKey);
+  p.langUpgradeOffered = false;
   ui().setLoading(p.meta.title || t('Lecture'), rec.reason, loaderExtra(2, { source: sourceLine(rec.view) + (rec.view.status === 'cached' ? ' ⚡' : '') }));
   await continueWith(rec.view, { resume: p.resumeMode, notice: rec.languageFallback ? rec.reason : '' });
 }
