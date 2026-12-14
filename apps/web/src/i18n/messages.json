@@ -2323,7 +2323,8 @@
   "src/ui/hover.ts"
  ],
  "Bande-annonce en arrière-plan, sans son": [
-  "src/ui/heroVideo.ts"
+  "src/ui/heroVideo.ts",
+  "src/ui/preview.ts"
  ],
  "Bande-annonce indisponible": [
   "src/ui/fiche.ts",
@@ -20661,7 +20662,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "{time} sur {dur}": [
-  "src/player/ui.ts"
+  "src/player/hudSync.ts"
  ],
  "{title} de {pos} à {end} sur Laststream": [
   "src/ui/shareModel.ts"
