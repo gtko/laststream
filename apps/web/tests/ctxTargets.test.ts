@@ -185,13 +185,14 @@ describe('entrées « Partager » et « Proposer une watch party »', () => {
     expect(document.querySelector('.pld')).toBeNull();
   });
 
-  it('titre disponible (profil enfant) : la fenêtre de lancement porte le titre de la fiche', () => {
+  it('titre disponible (profil enfant) : la fenêtre de lancement porte le titre de la fiche', async () => {
     asKid();
     onFiche(MODEL);
     mount('<div class="f-bg"><img src="/bg.jpg" alt=""></div>');
     rightClick(pick('.f-bg img'));
     (menu()!.querySelector('[data-ctx="party"]') as HTMLElement).click();
-    expect(document.querySelector('.pld-name')?.textContent).toBe('Sherlock');
+    // Boîte chargée au premier usage (hors démarrage) : elle arrive un instant après le clic.
+    await vi.waitFor(() => expect(document.querySelector('.pld-name')?.textContent).toBe('Sherlock'));
   });
 
   it('openPartyDialog : le titre passé en paramètre est celui de la fenêtre', () => {

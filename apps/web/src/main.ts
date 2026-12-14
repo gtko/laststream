@@ -3,6 +3,7 @@
  * ?still désactive les aperçus vidéo. */
 import './demoBoot'; // premier module : en démo, stockage du navigateur remplacé par la mémoire avant toute lecture
 import './shellCompat'; // anciennes coques Windows : initShellComm appelée au chargement (LASTSTREAM-WEB-1)
+import './ui/perf'; // mode économie des petits appareils (data-lite) posé avant le premier rendu
 import { initSentry } from './observability/sentry';
 import { initAnalytics } from './observability/posthog';
 import { initFlags } from './data/flags';
@@ -62,6 +63,8 @@ import { joinRouteOf } from './party/join';
 import { parseFoyerToken } from './data/foyerLink';
 import './ui/events';
 import './ui/scrollbars';
+import './ui/rowFocus';
+import './ui/imgProgressive';
 import './ui/focusRing';
 // Mouvement (onde au clic, apparitions, transitions) : chargé à part, sans attendre, hors du budget du démarrage.
 void import('./ui/motion').catch(() => undefined);

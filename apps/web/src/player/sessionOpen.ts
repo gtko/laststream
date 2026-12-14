@@ -57,6 +57,8 @@ const cur = (): PlayerSession => S.P as PlayerSession;
 /** Crée la session et ouvre le lecteur tout de suite, sans source : l'écran de chargement prend le relais. */
 export async function initSession(request: SourceRequest & { addon?: Partial<AddonPlayback> | null }, views: SourceView[], view: SourceView | null, opts: OpenOpts = {}): Promise<PlayerSession> {
   if (isDemo() && !demoFilmFor(request.key)) throw new Error(DEMO_BLOCKED_MSG); // mode démo : films libres de la démo seulement
+  // Prévient l'interface (bandes-annonces YouTube en fond / aperçu TV) de libérer immédiatement son iframe avant la lecture.
+  try { globalThis.window?.dispatchEvent?.(new CustomEvent('ls-player-starting')); } catch { /* hors navigateur */ }
   ensureUI();
   ui().syncFeedback();
   ui().closeMark(false);

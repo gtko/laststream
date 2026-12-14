@@ -183,6 +183,19 @@ describe('interrupteurs', () => {
     expect(page().querySelector('.set-saved')!.textContent).toBe('Enregistré.');
   });
 
+  it('taille de l’interface (box Android TV) : retenue sur l’appareil, valeur inconnue ignorée', () => {
+    const panel = page().querySelector('#set-p-device') as HTMLElement;
+    panel.insertAdjacentHTML('beforeend', '<div class="set-seg" data-set-seg="tv-width"><button type="button" data-val="1600"></button><button type="button" data-val="42"></button></div>');
+    const group = panel.querySelector('[data-set-seg="tv-width"]') as HTMLElement;
+    click(group.querySelector('[data-val="42"]'));
+    expect(localStorage.getItem('laststream.ui.tvWidth')).toBeNull();
+    click(group.querySelector('[data-val="1600"]'));
+    expect(localStorage.getItem('laststream.ui.tvWidth')).toBe('1600');
+    expect(group.querySelector('[data-val="1600"]')!.getAttribute('aria-checked')).toBe('true');
+    group.remove();
+    localStorage.removeItem('laststream.ui.tvWidth');
+  });
+
   it('un clic sur la ligne bascule l’interrupteur, et le formulaire lit aria-checked', () => {
     const row = page().querySelector('[data-sw-row] [data-set-pref="skip-recap"]')!.closest('[data-sw-row]') as HTMLElement;
     const sw = row.querySelector('[role="switch"]') as HTMLElement;

@@ -6,7 +6,7 @@ import { fetchStreamsResult, fetchStreamStatus, planBandwidth, readStoredBandwid
 import type { DeviceTarget } from '../data/sources';
 import type { Lang, Stream } from '../data/stream';
 import { deviceAddonName, fetchDeviceStreams, mergeDeviceStreams } from './deviceFetch';
-import { browserCaps, inShell } from '../player/caps';
+import { browserCaps, deviceHardwareCaps, inShell } from '../player/caps';
 import { externalSourceRule } from '../player/external';
 import { avUsable } from '../player/avSupport';
 import { serverLikelyUp } from '../player/server';
@@ -250,7 +250,7 @@ export function statusChanged(known: { count: number; pending: readonly string[]
   return status.count !== known.count || status.pending.length !== known.pending.length;
 }
 
-export const POLL_EVERY_MS = 2_000;
+export const POLL_EVERY_MS = 600;
 export const POLL_MAX_MS = 20_000;
 /** Fenêtre de grâce après la première source lisible (lien HTTP) : le reste de la recherche n'est pas attendu. */
 export const LAUNCH_GRACE_MS = 2_500;
@@ -432,7 +432,13 @@ export function recommendFor(views: readonly SourceView[], bwKbps: number | null
   // Dans le navigateur, seules les sources dont la vidéo et le son passent sont choisies d'office (ODY-189) ; sinon aucune.
   const ctx = webCompatContext();
   const eligible = web ? checked.filter((v) => webCompatOf(v, ctx).level === 'ok') : checked;
-  return recommend(eligible, bwKbps, sourceLangFor(lp, originalLang), { preferDirect: web, preferAac: web && browserCaps().dolbyNative !== true, alsoAccept: alsoAccepted(lp), maxHeight: maxHeight === undefined ? currentCapHeight() : maxHeight });
+  return recommend(eligible, bwKbps, sourceLangFor(lp, originalLang), {
+    preferDirect: web,
+    preferAac: web && browserCaps().dolbyNative !== true,
+    alsoAccept: alsoAccepted(lp),
+    maxHeight: maxHeight === undefined ? currentCapHeight() : maxHeight,
+    hwCaps: web ? null : deviceHardwareCaps(),
+  });
 }
 
 /** Débit connu sans mesurer (réglage fixe ou mesure récente), sinon null. */

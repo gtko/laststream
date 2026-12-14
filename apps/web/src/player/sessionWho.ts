@@ -16,6 +16,7 @@ import type { MpvEngine, NativeEngine } from './engines';
 import type { Work, WhoSource } from './whoView';
 import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
 import { unlockFeature } from '../data/features';
+import { lowEndDevice } from './lowEnd';
 
 /** Interface du lecteur : posée à l'ouverture, avant toute pause. */
 const ui = (): PlayerUI => S.ui as PlayerUI;
@@ -243,7 +244,8 @@ let autoAt: number | null = null;
 /** Position où le calque a été fermé à la main : pas de réouverture automatique sur la même image. */
 let dismissedAt: number | null = null;
 
-export const whoAutoEnabled = () => storeGet(WHO_AUTO_KEY) !== '0';
+/** Activé par défaut, sauf sur un appareil modeste (lowEnd.ts) : la reconnaissance s'y lance au bouton seulement. */
+export const whoAutoEnabled = () => { const v = storeGet(WHO_AUTO_KEY); return v === null || v === undefined || v === '' ? !lowEndDevice() : v !== '0'; };
 export function toggleWhoAuto() { storeSet(WHO_AUTO_KEY, whoAutoEnabled() ? '0' : '1'); }
 
 /** Appelé à chaque changement d'état du moteur : programme l'analyse après une seconde de pause sur une nouvelle image. */
@@ -286,7 +288,8 @@ function preloadWho(p: PlayerSession): void {
     }
     return;
   }
-  if (!whoAvailable(p)) return;
+  // Appareil modeste : modèles et empreintes chargés pendant la lecture faisaient tuer le rendu de la WebView.
+  if (!whoAvailable(p) || lowEndDevice()) return;
   p.whoPreload = setTimeout(() => {
     if (S.P !== p || document.hidden) { p.whoPreload = 0; return; }
     S.whoUsed = true;

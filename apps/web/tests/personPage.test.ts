@@ -58,6 +58,8 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })));
   window.scrollTo = () => undefined;
   router = await import('../src/ui/router');
+  // Page chargée à la demande par le routeur (plus au démarrage) : déjà en mémoire, elle s'ouvre dans le même tour.
+  await import('../src/ui/person');
 });
 
 async function open(hash: string) {

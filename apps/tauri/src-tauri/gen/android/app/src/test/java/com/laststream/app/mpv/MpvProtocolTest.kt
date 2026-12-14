@@ -76,4 +76,60 @@ class MpvProtocolTest {
         assertEquals(640 to 360, MpvProtocol.scaledSize(640, 360, 1280))
         assertEquals(0 to 0, MpvProtocol.scaledSize(0, 10, 1280))
     }
+
+    @Test fun bufferIsCappedOnSmallMemoryDevices() {
+        val gib = 1024L * 1024 * 1024
+        assertEquals("${48L * 1024 * 1024}", MpvProtocol.capBuffer("demuxer-max-bytes", "512MiB", 2 * gib))
+        assertEquals("${16L * 1024 * 1024}", MpvProtocol.capBuffer("demuxer-max-back-bytes", "64MiB", 2 * gib))
+        assertEquals("${128L * 1024 * 1024}", MpvProtocol.capBuffer("demuxer-max-bytes", "1GiB", 3 * gib))
+        assertEquals("512MiB", MpvProtocol.capBuffer("demuxer-max-bytes", "512MiB", 8 * gib))
+        assertEquals("512MiB", MpvProtocol.capBuffer("demuxer-max-bytes", "512MiB", 0))
+        assertEquals("20MiB", MpvProtocol.capBuffer("demuxer-max-bytes", "20MiB", 2 * gib))
+        assertEquals("3600", MpvProtocol.capBuffer("cache-secs", "3600", 2 * gib))
+        assertEquals("beaucoup", MpvProtocol.capBuffer("demuxer-max-bytes", "beaucoup", 2 * gib))
+    }
+
+    @Test fun bytesAreParsedWithUnits() {
+        assertEquals(150L * 1024 * 1024, MpvProtocol.parseBytes("150MiB"))
+        assertEquals(1024L * 1024 * 1024, MpvProtocol.parseBytes("1GiB"))
+        assertEquals(2048L, MpvProtocol.parseBytes("2K"))
+        assertEquals(67108864L, MpvProtocol.parseBytes("67108864"))
+        assertNull(MpvProtocol.parseBytes("x"))
+    }
+
+    @Test fun tvZeroCopyAndFastStartOptions() {
+        assertEquals("mediacodec,mediacodec-copy", MpvProtocol.hwdecFor(false))
+        assertEquals("gpu", MpvProtocol.videoOutput(false))
+        assertEquals("mediacodec", MpvProtocol.hwdecFor(true))
+        assertEquals("mediacodec_embed", MpvProtocol.videoOutput(true))
+        val map = MpvProtocol.TV_FAST_OPTIONS.toMap()
+        assertEquals("yes", map["gpu-dumb-mode"])
+        assertEquals("1048576", map["demuxer-lavf-probesize"])
+        assertEquals("1", map["demuxer-lavf-analyzeduration"])
+        assertEquals("yes", map["cache-pause-initial"])
+        assertEquals("1.5", map["cache-pause-wait"])
+        assertEquals("3", map["vd-lavc-threads"])
+        assertEquals("auto-safe", map["audio-channels"])
+        assertEquals("no", map["blend-subtitles"])
+        assertEquals(MpvProtocol.Call.Set("alang", "fr,fra,fre"), MpvProtocol.parse("""["mpv-set-prop",["alang","fr,fra,fre"]]"""))
+        assertEquals(MpvProtocol.Call.Set("slang", "fr,fra,fre"), MpvProtocol.parse("""["mpv-set-prop",["slang","fr,fra,fre"]]"""))
+    }
+
+    @Test fun lowMemCapsPauseWaitTrimMemoryAndFrames() {
+        val gib = 1024L * 1024 * 1024
+        val mib = 1024L * 1024
+        assertEquals("1.5", MpvProtocol.capBuffer("cache-pause-wait", "5", 2 * gib))
+        assertEquals("1", MpvProtocol.capBuffer("cache-pause-wait", "1", 2 * gib))
+        assertEquals("5", MpvProtocol.capBuffer("cache-pause-wait", "5", 4 * gib))
+        assertNull(MpvProtocol.trimBufferBytes(0, 2 * gib))
+        assertEquals((24 * mib) to (8 * mib), MpvProtocol.trimBufferBytes(5, 2 * gib))
+        assertEquals((16 * mib) to (8 * mib), MpvProtocol.trimBufferBytes(10, 2 * gib))
+        assertEquals((8 * mib) to (4 * mib), MpvProtocol.trimBufferBytes(15, 2 * gib))
+        assertEquals(640, MpvProtocol.frameMaxWidth(1280, 2 * gib))
+        assertEquals(480, MpvProtocol.frameMaxWidth(480, 2 * gib))
+        assertEquals(1280, MpvProtocol.frameMaxWidth(1280, 4 * gib))
+        assertEquals(2, MpvProtocol.sampleSizeFor(1920, 1080, 640))
+        assertEquals(4, MpvProtocol.sampleSizeFor(3840, 2160, 640))
+        assertEquals(1, MpvProtocol.sampleSizeFor(640, 360, 640))
+    }
 }

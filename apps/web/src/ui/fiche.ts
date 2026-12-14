@@ -8,7 +8,7 @@ import { eveningsAvailable } from '../data/eveningsStore';
 import { kidAllows } from '../data/kid';
 import { watchedBefore } from '../data/prevDue';
 import { getRegion } from '../data/prefs';
-import { IMG, REDUCE } from './constants';
+import { IMG, isTvLite, REDUCE } from './constants';
 import { countdown, isFuture } from './dates';
 import { detailEl } from './dom';
 import { fetchFull } from './ficheModel';
@@ -17,6 +17,7 @@ import { fillCollection, fillNext, fillRatings, loadSeason } from './ficheSectio
 import { topBar } from './fragments';
 import { ficheQuietSetup, ficheQuietStop } from './ficheQuiet';
 import { heroVideoSetup, heroVideoStop } from './heroVideo';
+import { startFichePoolPreview, stopFichePoolPreview } from './preview';
 import { ICON } from './icons';
 import { syncReadyBadges } from './prelaunchBadge';
 import { laterButtonHTML } from './library';
@@ -229,7 +230,7 @@ export const partyKind = (m: { key: string; releaseFR?: string | null; cinemaSin
 
 
 /** « Avec qui ? » (maquette « Refonte Amis », 2026-12-12) : feuille des amis classés pour ce titre (watchWith.ts), ouverte par events.ts. */
-const withBtn = () => '<button type="button" class="btn btn-ghost f-with" data-fiche-with>' + ICON.users + '<span>' + tr('Avec qui ?') + '</span></button>';
+const withBtn = () => '<button type="button" class="btn-round f-with" data-fiche-with data-tip="' + tr('Avec qui ?') + '" aria-label="' + tr('Avec qui regarder ?') + '">' + ICON.users + '</button>';
 
 /** Menu « … » de la fiche : bande-annonce, bibliothèque, vu, sources, suivre, partage, watch party, « Ne plus proposer » (menu contextuel de l'app, voir ctxmenu.js). Les boutons ronds y sont rangés pour libérer la place. */
 const moreBtn = () =>
@@ -361,7 +362,9 @@ export function teardownFiche() {
   state.model = null;
   state.token++;
   heroVideoStop();
+  stopFichePoolPreview();
   ficheQuietStop();
+  window.dispatchEvent(new CustomEvent('ls-tint-sync', { detail: { key: '' } }));
   if (ficheIO) ficheIO.disconnect();
   ficheIO = null;
 }
@@ -444,7 +447,9 @@ export async function showFiche(type: string, id: string | number, target: { s: 
   observeTiles(detailEl);
   applyRestore();
   setupSticky();
-  heroVideoSetup(m, trailerPlayFor(m, token));
+  if (isTvLite()) startFichePoolPreview(m, trailerPlayFor(m, token));
+  else heroVideoSetup(m, trailerPlayFor(m, token));
+  window.dispatchEvent(new CustomEvent('ls-tint-sync', { detail: { key: m.key } }));
   if (m.cinemaSince) void checkCinemaSources(m as Parameters<typeof checkCinemaSources>[0], detailEl, () => state.token === token && state.model === m);
   ficheQuietSetup(detailEl);
   fillRatings(m, token);

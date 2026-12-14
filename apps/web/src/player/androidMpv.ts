@@ -89,3 +89,20 @@ export function setAndroidDevice(v: { volume?: number; brightness?: number }): P
   if (!hasAndroidMpv()) return Promise.resolve(null);
   return LaststreamMpv.setDevice(v).catch(() => null);
 }
+
+const ISO3: Record<string, string[]> = {
+  fr: ['fr', 'fra', 'fre'], en: ['en', 'eng'], es: ['es', 'spa'], de: ['de', 'deu', 'ger'],
+  it: ['it', 'ita'], pt: ['pt', 'por'], nl: ['nl', 'nld', 'dut'], pl: ['pl', 'pol'],
+  ja: ['ja', 'jpn'], ko: ['ko', 'kor'], ru: ['ru', 'rus'], zh: ['zh', 'zho', 'chi'],
+};
+
+/** Liste `alang`/`slang` mpv (« fr,fra,fre ») à partir des codes langue préférés, envoyée avant `loadfile` sur Android. */
+export function mpvLangPref(codes: readonly string[]): string {
+  const out: string[] = [];
+  for (const raw of codes) {
+    const c = raw.trim().toLowerCase().slice(0, 2);
+    if (!c || c === 'or' || c === 'mu') continue;
+    for (const tag of ISO3[c] ?? [c]) if (!out.includes(tag)) out.push(tag);
+  }
+  return out.join(',');
+}

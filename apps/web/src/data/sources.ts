@@ -328,17 +328,79 @@ export async function measureBandwidthKbps(): Promise<number | null> {
   return testBandwidthKbps();
 }
 
+interface DeviceHwCodecs {
+  avc: boolean;
+  hevc: boolean;
+  vp9: boolean;
+  av1: boolean;
+  dolbyVision: boolean;
+}
+
+export interface DeviceHardwareCaps {
+  totalMemMb: number;
+  isTv: boolean;
+  hwCodecs: DeviceHwCodecs;
+}
+
+const LOW_MEM_MB = 3072;
+const HEAVY_REMUX_KBPS = 20_000;
+
+/** Flux encodé en AV1 (codec déclaré ou nom de release). */
+export function isAv1Info(info: Pick<LastStreamInfo, 'codec' | 'filename'>): boolean {
+  return /\bav1\b|av01/i.test(`${info.codec} ${info.filename ?? ''}`);
+}
+
+/** Flux Dolby Vision seul (profil 5 sans couche HDR10 de secours). */
+export function isDolbyVisionOnlyInfo(info: Pick<LastStreamInfo, 'hdr' | 'filename'>): boolean {
+  const fn = info.filename ?? '';
+  const hasDv = info.hdr.some((h) => /^dv$/i.test(h) || /dolby.?vision|dovi/i.test(h)) || /\b(dv|dovi)\b|dolby.?vision/i.test(fn);
+  if (!hasDv) return false;
+  const hasHdr10 = info.hdr.some((h) => /hdr10/i.test(h)) || /\bhdr10\+?\b/i.test(fn);
+  return !hasHdr10;
+}
+
+/** REMUX lourd (> 20 Mb/s ou débit inconnu) : pénalisé sur les appareils de moins de 3 Go de RAM. */
+export function isHeavyRemuxInfo(info: Pick<LastStreamInfo, 'source' | 'filename' | 'estBitrateKbps'>): boolean {
+  const isRemux = /remux/i.test(`${info.source} ${info.filename ?? ''}`);
+  return isRemux && (info.estBitrateKbps === null || info.estBitrateKbps > HEAVY_REMUX_KBPS);
+}
+
+/** Pénalité matérielle d'un flux (0 = idéal) : AV1 sans décodeur matériel, DV seul, REMUX lourd / non en cache sous 3 Go. */
+export function devicePenalty(info: LastStreamInfo, hw: DeviceHardwareCaps): number {
+  let penalty = 0;
+  if (!hw.hwCodecs.av1 && isAv1Info(info)) penalty += 1000;
+  if (!hw.hwCodecs.dolbyVision && isDolbyVisionOnlyInfo(info)) penalty += 100;
+  const lowMem = hw.totalMemMb > 0 && hw.totalMemMb < LOW_MEM_MB;
+  if (lowMem && isHeavyRemuxInfo(info)) penalty += 40;
+  if (lowMem && !info.cached) penalty += 20;
+  return penalty;
+}
+
 export interface AutoplayPick<T> {
   stream: T;
   languageFallback: boolean;
   fallbackReason?: 'no-vf' | 'vf-too-heavy';
 }
 
+export interface AutoplayOptions {
+  alsoAccept?: readonly Lang[];
+  hwCaps?: DeviceHardwareCaps | null;
+}
+
 /**
  * Meilleure source qui tient dans 80 % du débit (`bwKbps` null : pas de filtre). Une VF qui tient est préférée,
- * même en qualité inférieure ; sinon repli VO. Null si aucune source ne tient le débit.
+ * même en qualité inférieure ; sinon repli VO. Avec `hwCaps`, les codecs/remux pénalisés sur cet appareil sont déclassés.
  */
-export function pickAutoplay<T extends object>(streams: readonly T[], bwKbps: number | null, preferred: Lang = 'fr', alsoAccept: readonly Lang[] = []): AutoplayPick<T> | null {
+export function pickAutoplay<T extends object>(
+  streams: readonly T[],
+  bwKbps: number | null,
+  preferred: Lang = 'fr',
+  opts?: readonly Lang[] | AutoplayOptions,
+): AutoplayPick<T> | null {
+  const isArr = Array.isArray(opts);
+  const optObj = !isArr && opts ? (opts as AutoplayOptions) : null;
+  const alsoAccept: readonly Lang[] = isArr ? (opts as readonly Lang[]) : (optObj?.alsoAccept ?? []);
+  const hwCaps = optObj?.hwCaps ?? null;
   const budget = bwKbps === null || !Number.isFinite(bwKbps) ? Infinity : Math.max(0, bwKbps) * BANDWIDTH_HEADROOM;
   const scored: Array<{ stream: T; info: LastStreamInfo }> = [];
   sortStreams(streams).forEach((stream) => {
@@ -346,6 +408,7 @@ export function pickAutoplay<T extends object>(streams: readonly T[], bwKbps: nu
     if (info) scored.push({ stream, info });
   });
   const fitting = scored.filter(({ info }) => info.estBitrateKbps === null || info.estBitrateKbps <= budget);
+  if (hwCaps) fitting.sort((a, b) => devicePenalty(a.info, hwCaps) - devicePenalty(b.info, hwCaps));
   const [first] = fitting;
   if (!first) return null;
   const pref = fitting.find(({ info }) => matchesLanguage(info, preferred, alsoAccept));

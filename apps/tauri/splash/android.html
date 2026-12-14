@@ -58,9 +58,14 @@
       })
       .then(function () { clearTimeout(timer); });
   }
-  btn.addEventListener('click', probe);
-  window.addEventListener('online', probe);
-  probe();
+  // Déjà ouverte une fois : le service worker sert immédiatement la copie locale (stale-while-revalidate), sans bloquer sur /health.
+  if (seen()) {
+    location.replace(SERVER);
+  } else {
+    btn.addEventListener('click', probe);
+    window.addEventListener('online', probe);
+    probe();
+  }
 </script>
 </body>
 </html>

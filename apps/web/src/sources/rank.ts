@@ -1,4 +1,4 @@
-import { BANDWIDTH_HEADROOM, matchesLanguage, pickAutoplay, QUALITY_GROUP_ORDER, type QualityGroupKey } from '../data/sources';
+import { BANDWIDTH_HEADROOM, devicePenalty, matchesLanguage, pickAutoplay, QUALITY_GROUP_ORDER, type DeviceHardwareCaps, type QualityGroupKey } from '../data/sources';
 import type { Lang } from '../data/stream';
 import { fileCodecsOf } from '../party/compat';
 import { capLabel, capViews, GROUP_HEIGHT } from './resolutionCap';
@@ -116,6 +116,8 @@ export interface RecommendOptions {
   preferAac?: boolean;
   /** Plafond de résolution en pixels (ODY-236) : une source plus haute n'est choisie qu'à défaut de toute autre ; null ou absent : aucun. */
   maxHeight?: number | null;
+  /** Capacités matérielles Android (codecs HW, RAM) : déclasse AV1 sans décodeur HW, DV seul et REMUX lourds sous 3 Go. */
+  hwCaps?: DeviceHardwareCaps | null;
 }
 
 // 1440p entre le 4K et le 1080p sans changer l'écart d'un cran entre 4K et 1080p (conversion, son AAC de remplacement).
@@ -202,13 +204,16 @@ function recommendPool(playable: readonly SourceView[], bwKbps: number | null, p
     }
   } else {
     const streams = playable.map((v) => v.stream);
-    const pick = pickAutoplay(streams, bwKbps, preferred, opts.alsoAccept);
+    const pick = pickAutoplay(streams, bwKbps, preferred, { alsoAccept: opts.alsoAccept, hwCaps: opts.hwCaps ?? null });
     const view = pick && playable[streams.indexOf(pick.stream)];
     if (pick && view) {
       return { view, languageFallback: pick.languageFallback, reason: recommendationReason(view, bwKbps, preferred, pick.languageFallback ? pick.fallbackReason ?? 'no-vf' : false) };
     }
   }
-  const lighter = (a: SourceView, b: SourceView): number => (a.bitrateKbps ?? Infinity) - (b.bitrateKbps ?? Infinity) || b.score - a.score;
+  const hw = opts.hwCaps ?? null;
+  const penaltyOf = (v: SourceView): number => (hw && v.info ? devicePenalty(v.info, hw) : 0);
+  const lighter = (a: SourceView, b: SourceView): number =>
+    penaltyOf(a) - penaltyOf(b) || (a.bitrateKbps ?? Infinity) - (b.bitrateKbps ?? Infinity) || b.score - a.score;
   const lightest = playable.reduce((best, v) => (lighter(v, best) < 0 ? v : best));
   const usable = budget === Infinity ? 0 : Math.round(budget / 1000);
   return { view: lightest, languageFallback: !lightest.hasFrench, reason: t('Aucune source ne tient dans ta connexion{v} : la moins lourde est proposée', { v: (usable ? ' ' + t('({usable} Mb/s utiles)', { usable }) : '') }) };

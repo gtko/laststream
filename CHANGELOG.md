@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.0.258 – 2026-12-14
+
+- Android TV : navigation fluide (recalcul de style ÷5) et interface en 1600 px (#421) — @gtko
+- Android TV : rien de lourd pendant la lecture sur un appareil modeste (#419) — @gtko
+- Performances : démarrage allégé de 75 Ko, mode économie automatique des petits appareils (#418) — @gtko
+
+## v1.0.257 – 2026-12-14
+
+- Android TV : interface à la bonne taille, rendu allégé, lecteur plus léger (#417) — @gtko
+- « Avec qui ? » : Lancer ouvre directement le salon, bouton rond sur la fiche (#414) — @gtko
+- Forum : salon Bêta-testeurs pour les retours des 100 testeurs (#413) — @gtko
+- Lecture : la piste VF du fichier est choisie même quand les pistes audio arrivent tard (#412) — @gtko
+- Reprendre la lecture : la VF trouvée s'affiche en grand sur la carte (#411) — @gtko
+- Lecture : la langue principale passe avant la vitesse de lancement (#410) — @gtko
+- Amis : page en mur de tuiles et « Avec qui ? » sur les fiches (#405) — @gtko
+
 ## v1.0.256 – 2026-12-13
 
 - Sources : bouton « Enregistrer » visible, en plus de l'enregistrement automatique (#409) — @gtko

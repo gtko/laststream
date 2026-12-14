@@ -30,7 +30,7 @@ import { backToMenu, goCategory, openedMore, reopenMore, showMenu, toggleMore, v
 import { audioPanel, capStatus, devicePanel, ENGINE_CHOICES, msgP, playbackPanel, preferredCardHTML, sensitiveCard, showPreferredPlayer, startDesc } from './settingsPanels';
 import { capOfPreset, navSubs, qualityLine, qualityPresetOf, refreshPreviews } from './settingsPreview';
 import { syncSteps } from './settingsTvStep';
-import { isTvDevice, setTvMode } from './device';
+import { isTvDevice, setPeekVideoOn, setTvMode, setTvUiWidth, TV_WIDTHS, type TvWidth } from './device';
 import { detailEl, toast, toastError } from './dom';
 import { esc } from './util';
 import { teardownFiche } from './fiche';
@@ -448,6 +448,9 @@ function applySeg(group: HTMLElement, value: string) {
     setAutoplay(value === '1');
     setTimeout(pushPrefs, 0);
     if (desc) desc.textContent = startDesc(value === '1');
+  } else if (pref === 'tv-width') {
+    if (!(TV_WIDTHS as readonly string[]).includes(value)) return;
+    setTvUiWidth(value as TvWidth);
   } else if (pref === 'quality') {
     const cap = capOfPreset(value);
     if (!cap) return;
@@ -481,6 +484,7 @@ function applyToggle(pref: string, on: boolean) {
   if (pref === 'push-recap') { void import('./settings-push').then((m) => m.togglePush(on)).catch(() => undefined); return; }
   if (pref === 'original-titles') { setOriginalTitles(on); location.reload(); return; } // titres déjà en cache : la page se recharge
   if (pref === 'ambient') { try { localStorage.setItem('laststream.ambient', on ? '1' : '0'); } catch (_) { /* stockage indisponible */ } return; }
+  if (pref === 'peek-video') { setPeekVideoOn(on); return; }
   setTimeout(pushPrefs, 0);
   if (pref === 'autoplay') setAutoplay(on);
   else if (pref === 'skip-intro') setSkipPref('intro', on);

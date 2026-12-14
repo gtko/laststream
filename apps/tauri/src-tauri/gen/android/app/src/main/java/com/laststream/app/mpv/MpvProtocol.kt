@@ -24,6 +24,7 @@ object MpvProtocol {
         "demuxer-cache-time" to Kind.DOUBLE,
         "volume" to Kind.DOUBLE, "mute" to Kind.DOUBLE, "af" to Kind.TEXT,
         "aid" to Kind.INT, "vid" to Kind.INT, "sid" to Kind.INT, "secondary-sid" to Kind.INT, "track-list" to Kind.TEXT,
+        "alang" to Kind.TEXT, "slang" to Kind.TEXT,
         "sub-delay" to Kind.DOUBLE, "sub-scale" to Kind.DOUBLE, "sub-pos" to Kind.DOUBLE, "sub-ass-override" to Kind.TEXT,
         "sub-color" to Kind.TEXT, "sub-back-color" to Kind.TEXT, "sub-border-color" to Kind.TEXT,
         "sub-text" to Kind.TEXT, "secondary-sub-text" to Kind.TEXT, "sub-visibility" to Kind.FLAG, "secondary-sub-visibility" to Kind.FLAG,
@@ -36,6 +37,95 @@ object MpvProtocol {
         "cache" to Kind.TEXT, "cache-secs" to Kind.TEXT, "cache-pause-wait" to Kind.TEXT, "demuxer-readahead-secs" to Kind.TEXT,
         "demuxer-max-bytes" to Kind.TEXT, "demuxer-max-back-bytes" to Kind.TEXT,
     )
+
+    /**
+     * Tampon de lecture plafonné selon la mémoire de l'appareil : sur une box de 2 Go, le réglage « Grand » (512 Mio d'avance)
+     * faisait tuer l'app par le système. Moins de 3 Go : 48 Mio devant, 16 Mio derrière, reprise à 1,5 s ; moins de 4 Go : 128 / 32 Mio.
+     * Rend la valeur à donner à mpv (inchangée si elle est déjà sous le plafond, illisible ou sans rapport).
+     */
+    fun capBuffer(name: String, value: String, totalMemBytes: Long): String {
+        val gib = 1024L * 1024 * 1024
+        val mib = 1024L * 1024
+        if (totalMemBytes <= 0 || totalMemBytes >= 4 * gib) return value
+        if (name == "cache-pause-wait" && totalMemBytes < 3 * gib) {
+            val secs = value.trim().toDoubleOrNull() ?: return value
+            return if (secs > LOW_MEM_PAUSE_WAIT_SECS) LOW_MEM_PAUSE_WAIT_SECS.toString() else value
+        }
+        val cap = when (name) {
+            "demuxer-max-bytes" -> if (totalMemBytes < 3 * gib) 48 * mib else 128 * mib
+            "demuxer-max-back-bytes" -> if (totalMemBytes < 3 * gib) 16 * mib else 32 * mib
+            else -> return value
+        }
+        val bytes = parseBytes(value) ?: return value
+        return if (bytes > cap) cap.toString() else value
+    }
+
+    const val LOW_MEM_BYTES = 3L * 1024 * 1024 * 1024
+    const val LOW_MEM_PAUSE_WAIT_SECS = 1.5
+    const val LOW_MEM_FRAME_MAX_WIDTH = 640
+
+    /** Réduction dynamique du tampon sous pression mémoire (ComponentCallbacks2.TRIM_MEMORY_*). Null si aucun ajustement. */
+    fun trimBufferBytes(level: Int, totalMemBytes: Long): Pair<Long, Long>? {
+        val mib = 1024L * 1024
+        val target = when {
+            level >= 15 -> (8 * mib) to (4 * mib)   // RUNNING_CRITICAL / BACKGROUND / COMPLETE
+            level >= 10 -> (16 * mib) to (8 * mib)  // RUNNING_LOW
+            level >= 5 -> (24 * mib) to (8 * mib)   // RUNNING_MODERATE
+            else -> return null
+        }
+        if (totalMemBytes <= 0 || totalMemBytes >= 4L * 1024 * 1024 * 1024) return target
+        val maxFwd = if (totalMemBytes < LOW_MEM_BYTES) 48 * mib else 128 * mib
+        val maxBack = if (totalMemBytes < LOW_MEM_BYTES) 16 * mib else 32 * mib
+        return minOf(target.first, maxFwd) to minOf(target.second, maxBack)
+    }
+
+    /** Sortie vidéo mpv : `mediacodec_embed` (optionnel) ou `gpu` (par défaut, compatible libass/PGS). */
+    fun videoOutput(useEmbed: Boolean): String = if (useEmbed) "mediacodec_embed" else "gpu"
+
+    /** Décodage matériel zéro-copie d'abord (`mediacodec`), repli sur `mediacodec-copy` si la surface refuse. */
+    fun hwdecFor(useEmbed: Boolean): String = if (useEmbed) "mediacodec" else "mediacodec,mediacodec-copy"
+
+    /** Largeur max de capture d'image bornée à 640 px sous 3 Go pour éviter un pic mémoire Bitmap en JVM. */
+    fun frameMaxWidth(requested: Int, totalMemBytes: Long): Int {
+        val bounded = requested.coerceIn(64, FRAME_MAX_WIDTH)
+        return if (totalMemBytes in 1 until LOW_MEM_BYTES) minOf(bounded, LOW_MEM_FRAME_MAX_WIDTH) else bounded
+    }
+
+    /** Facteur `BitmapFactory.Options.inSampleSize` (puissance de 2) pour décoder directement à la taille cible. */
+    fun sampleSizeFor(srcWidth: Int, srcHeight: Int, targetMaxWidth: Int): Int {
+        if (srcWidth <= 0 || srcHeight <= 0 || targetMaxWidth <= 0 || srcWidth <= targetMaxWidth) return 1
+        var sample = 1
+        while (srcWidth / (sample * 2) >= targetMaxWidth) sample *= 2
+        return sample
+    }
+
+    /**
+     * Options mpv pour Android TV (GPU Mali-G31 MP2 / 4× Cortex-A55 / 2 Go) : rendu GPU minimal, sonde démuxeur rapide,
+     * pause tampon courte (1,5 s), 3 fils de décodage logiciel de secours, sous-titres non fusionnés, audio sûr.
+     */
+    val TV_FAST_OPTIONS: List<Pair<String, String>> = listOf(
+        "gpu-dumb-mode" to "yes",
+        "scale" to "bilinear", "dscale" to "bilinear", "cscale" to "bilinear",
+        "correct-downscaling" to "no", "linear-downscaling" to "no", "sigmoid-upscaling" to "no",
+        "dither-depth" to "no", "deband" to "no", "interpolation" to "no", "hdr-compute-peak" to "no",
+        "vd-lavc-fast" to "yes", "vd-lavc-skiploopfilter" to "nonref", "vd-lavc-threads" to "3",
+        "demuxer-lavf-probesize" to "1048576", "demuxer-lavf-analyzeduration" to "1",
+        "cache-pause-initial" to "yes", "cache-pause-wait" to LOW_MEM_PAUSE_WAIT_SECS.toString(),
+        "audio-channels" to "auto-safe", "blend-subtitles" to "no",
+    )
+
+    /** « 512MiB », « 1GiB », « 150000000 » → octets ; null si illisible. */
+    fun parseBytes(value: String): Long? {
+        val m = Regex("""^\s*(\d+(?:\.\d+)?)\s*([KMG]i?B?)?\s*$""", RegexOption.IGNORE_CASE).find(value) ?: return null
+        val n = m.groupValues[1].toDoubleOrNull() ?: return null
+        val unit = when (m.groupValues[2].uppercase().firstOrNull()) {
+            'K' -> 1024.0
+            'M' -> 1024.0 * 1024
+            'G' -> 1024.0 * 1024 * 1024
+            else -> 1.0
+        }
+        return (n * unit).toLong()
+    }
 
     /** Propriétés texte dont mpv renvoie du JSON : la page les reçoit déjà décodées. */
     val JSON_PROPERTIES = setOf("track-list", "video-params", "metadata")

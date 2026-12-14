@@ -11,6 +11,7 @@
 
 import { detailEl } from './dom';
 import { fetchFull } from './ficheModel';
+import { isFastScrolling } from './focusSettle';
 import { state } from './state';
 import { warmTint } from './tint';
 
@@ -57,7 +58,8 @@ function warmTitle(key: string) {
     img.decoding = 'async';
     img.src = it.backdrop;
   }
-  warmTint(key);
+  // Box Android TV (data-tv-lite) : pas d'extraction de teinte sur canvas pendant le préchargement.
+  if (document.documentElement.dataset.tvLite !== '1') warmTint(key);
 }
 
 /* Pages chargées à la demande : mêmes modules que router.js (Vite partage le morceau, rien n'est téléchargé deux fois). */
@@ -99,6 +101,7 @@ function arm(target: EventTarget | null, ms: number) {
   timer = window.setTimeout(() => {
     timer = 0;
     armedFor = null;
+    if (isFastScrolling()) return;
     if (key) warmTitle(key); else warmRoute(hash);
   }, ms);
 }

@@ -1,4 +1,5 @@
 import { auth, isKidProfile } from '../data/auth';
+import { launchSlot } from './launchSlot';
 import { requireBase } from '../data/config';
 import { getLangPrefs } from '../data/langPrefs';
 import { getSession } from '../data/session';
@@ -169,7 +170,9 @@ class PartyBridge {
   pending: { visibility: PartyVisibility } | null = null;
   /** Dernier motif de fin (exclusion, salon terminé…), pour l'interface. */
   endReason = '';
-  launcher: LaunchFn | null = null;
+  /** Lanceur de lecture (party/launchSlot.ts, posé par player/sessionLoader.ts sans charger ce module). */
+  get launcher(): LaunchFn | null { return launchSlot.fn; }
+  set launcher(fn: LaunchFn | null) { launchSlot.fn = fn; }
   /** Salon créé depuis la fiche (création différée) : l'interface copie le lien et ouvre le panneau. */
   onCreated: ((room: PartyRoom) => void) | null = null;
   /** Amis à inviter dès la création du salon (choisis dans la boîte « Watch party » de la fiche). */

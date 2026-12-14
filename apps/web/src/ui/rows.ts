@@ -1,4 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
+import { setTvRailX } from '../remote/glide';
 import { REDUCE } from './constants';
 import { ICON } from './icons';
 import { state } from './state';
@@ -6,9 +7,9 @@ import { t } from '../i18n';
 
 // ---------- Rangées horizontales : glisser, molette, flèches ----------
 const ROW_SEL = '.row,.cast-row,.vid-row';
+const isTv = () => document.documentElement.dataset.device === 'tv';
 let rowsRaf = 0;
-
-
+const pendingRoots = new Set<ParentNode>();
 
 function updateArrows(wrap: Element) {
   const r = wrap.querySelector(ROW_SEL);
@@ -20,48 +21,79 @@ function updateArrows(wrap: Element) {
   if (next) next.hidden = max <= 2 || r.scrollLeft >= max - 2;
 }
 
+function restoreRowScroll(row: HTMLElement | null, left: number, railX: number) {
+  if (!row) return;
+  if (isTv() && railX > 0) setTvRailX(row, railX, true);
+  else row.scrollLeft = left;
+}
+
 /**
  * Change le contenu d'une rangée (`change`) sans perdre le défilement horizontal ni le focus clavier / télécommande.
  * La carte focalisée est retrouvée par l'attribut `attr` (ex. `data-resume`) ; si elle a disparu, la carte de même rang.
  */
 export function keepRowState(slot: Element, change: () => void, attr: string) {
-  const before = slot.querySelector(ROW_SEL);
-  const left = before ? before.scrollLeft : 0;
+  const before = slot.querySelector<HTMLElement>(ROW_SEL);
+  const left = before?.scrollLeft ?? 0;
+  const railX = Number(before?.dataset.railX ?? 0);
   const act = document.activeElement;
   const focused = act instanceof HTMLElement && attr && act.hasAttribute(attr) && slot.contains(act) ? act : null;
   const cards = () => Array.from(slot.querySelectorAll<HTMLElement>('[' + attr + ']'));
   const idx = focused ? cards().indexOf(focused) : -1;
-  const id = focused ? focused.getAttribute(attr) : null;
+  const id = focused?.getAttribute(attr) ?? null;
   change();
-  const after = slot.querySelector(ROW_SEL);
-  if (after) after.scrollLeft = left;
+  restoreRowScroll(slot.querySelector<HTMLElement>(ROW_SEL), left, railX);
   if (!focused) return;
   const all = cards();
   const back = all.find((el) => el.getAttribute(attr) === id) || all[Math.min(idx, all.length - 1)];
   if (back) back.focus({ preventScroll: true });
 }
 
-function decorateRows() {
+function decorateOne(r: HTMLElement) {
+  if (r.dataset.rw || !r.parentNode) return;
+  r.dataset.rw = '1';
+  // Mode TV : les flèches souris (.row-arrow) sont masquées en CSS — inutile de créer des boutons ni d'écouter scroll.
+  if (isTv()) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'row-wrap';
+  r.parentNode.insertBefore(wrap, r);
+  wrap.appendChild(r);
+  wrap.insertAdjacentHTML('beforeend', // eslint-disable-line laststream/no-html-sink -- boutons fixes, libellés traduits
+    '<button type="button" class="row-arrow prev" tabindex="-1" aria-label="' + t('Faire défiler vers la gauche') + '" hidden>' + ICON.chev + '</button>' +
+    '<button type="button" class="row-arrow next" tabindex="-1" aria-label="' + t('Faire défiler vers la droite') + '" hidden>' + ICON.chev + '</button>');
+  r.addEventListener('scroll', () => updateArrows(wrap), { passive: true });
+  wrap.addEventListener('mouseenter', () => updateArrows(wrap));
+  updateArrows(wrap);
+}
+
+function flushDecorate() {
   rowsRaf = 0;
-  document.querySelectorAll<HTMLElement>(ROW_SEL).forEach((r) => {
-    if (r.dataset.rw || !r.parentNode) return;
-    r.dataset.rw = '1';
-    const wrap = document.createElement('div');
-    wrap.className = 'row-wrap';
-    r.parentNode.insertBefore(wrap, r);
-    wrap.appendChild(r);
-    wrap.insertAdjacentHTML('beforeend', // eslint-disable-line laststream/no-html-sink -- boutons fixes, libellés traduits
-      '<button type="button" class="row-arrow prev" tabindex="-1" aria-label="' + t('Faire défiler vers la gauche') + '" hidden>' + ICON.chev + '</button>' +
-      '<button type="button" class="row-arrow next" tabindex="-1" aria-label="' + t('Faire défiler vers la droite') + '" hidden>' + ICON.chev + '</button>');
-    r.addEventListener('scroll', () => updateArrows(wrap), { passive: true });
-    wrap.addEventListener('mouseenter', () => updateArrows(wrap));
-    updateArrows(wrap);
+  if (isTv()) { pendingRoots.clear(); return; }
+  const roots = Array.from(pendingRoots);
+  pendingRoots.clear();
+  for (const root of roots) {
+    if (root instanceof HTMLElement && root.matches(ROW_SEL)) decorateOne(root);
+    root.querySelectorAll<HTMLElement>(ROW_SEL).forEach(decorateOne);
+  }
+}
+
+function observeRows() {
+  const mo = new MutationObserver((records) => {
+    if (isTv()) return;
+    for (const rec of records) {
+      for (const n of rec.addedNodes) {
+        if (n instanceof HTMLElement && (n.matches(ROW_SEL) || n.firstElementChild)) pendingRoots.add(n);
+      }
+    }
+    if (pendingRoots.size && !rowsRaf) rowsRaf = requestAnimationFrame(flushDecorate);
   });
+  const targets = [document.getElementById('app'), document.getElementById('detail')].filter((n): n is HTMLElement => !!n);
+  if (targets.length) targets.forEach((n) => mo.observe(n, { childList: true, subtree: true }));
+  else if (document.body) mo.observe(document.body, { childList: true, subtree: true });
 }
 
 if ('MutationObserver' in window) {
-  new MutationObserver(() => { if (!rowsRaf) rowsRaf = requestAnimationFrame(decorateRows); })
-    .observe(document.body, { childList: true, subtree: true });
+  if (document.body) observeRows();
+  else document.addEventListener('DOMContentLoaded', observeRows, { once: true });
 }
 
 // La molette verticale fait toujours défiler la page : les rangées se parcourent au glisser, aux flèches ou au trackpad.

@@ -1395,6 +1395,9 @@
  "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.": [
   "src/ui/settingsPanels.ts"
  ],
+ "Aperçus vidéo sur l’accueil": [
+  "src/ui/settingsPanels.ts"
+ ],
  "Apex": [
   "src/data/avatars.ts"
  ],
@@ -2248,6 +2251,9 @@
   "src/ui/fiche.ts",
   "src/ui/watchWith.ts"
  ],
+ "Avec qui regarder ?": [
+  "src/ui/fiche.ts"
+ ],
  "Avec qui regarder {title} ?": [
   "src/ui/watchWith.ts"
  ],
@@ -2317,7 +2323,8 @@
   "src/ui/hover.ts"
  ],
  "Bande-annonce en arrière-plan, sans son": [
-  "src/ui/heroVideo.ts"
+  "src/ui/heroVideo.ts",
+  "src/ui/preview.ts"
  ],
  "Bande-annonce indisponible": [
   "src/ui/fiche.ts",
@@ -7249,6 +7256,9 @@
  "Grand sourire": [
   "src/data/avatars.ts"
  ],
+ "Grande": [
+  "src/ui/settingsPanels.ts"
+ ],
  "Grandes oreilles": [
   "src/data/avatars.ts"
  ],
@@ -8032,9 +8042,6 @@
  "Intégré (Safari)": [
   "src/player/external.ts"
  ],
- "Intégré (libVLC)": [
-  "src/player/external.ts"
- ],
  "Intégré (mpv)": [
   "src/player/external.ts"
  ],
@@ -8319,6 +8326,9 @@
  ],
  "Jolt": [
   "src/data/avatars.ts"
+ ],
+ "Joue la bande-annonce dans l’aperçu des affiches ; coupé par défaut sur box TV pour garder 60 images par seconde.": [
+  "src/ui/settingsPanels.ts"
  ],
  "Jour et moment préférés": [
   "src/ui/stats.ts"
@@ -11140,6 +11150,9 @@
  "Mots calés sur la voix par le modèle NeMo Conformer-CTC de NVIDIA (CC BY 4.0), sur ton appareil. Définitions : Wiktionnaire (CC BY-SA 4.0).": [
   "src/ui/words.ts"
  ],
+ "Moyenne": [
+  "src/ui/settingsPanels.ts"
+ ],
  "Muet": [
   "src/ui/partypanel.ts"
  ],
@@ -12378,6 +12391,9 @@
  "Personnes": [
   "src/data/calendar.ts"
  ],
+ "Petite": [
+  "src/ui/settingsPanels.ts"
+ ],
  "Peur, suspense, cœur qui bat": [
   "src/data/pick.ts"
  ],
@@ -12574,6 +12590,9 @@
  ],
  "Plus jamais proposé": [
   "src/ui/homeprefs.ts"
+ ],
+ "Plus petit : plus de titres à l’écran.": [
+  "src/ui/settingsPanels.ts"
  ],
  "Plus qu’un badge à gagner": [
   "src/ui/featureHome.ts"
@@ -16565,6 +16584,9 @@
   "src/ui/admin/platform.ts"
  ],
  "Taille de la mémoire tampon": [
+  "src/ui/settingsPanels.ts"
+ ],
+ "Taille de l’interface": [
   "src/ui/settingsPanels.ts"
  ],
  "Taille inconnue": [
@@ -20637,7 +20659,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "{time} sur {dur}": [
-  "src/player/ui.ts"
+  "src/player/hudSync.ts"
  ],
  "{title} de {pos} à {end} sur Laststream": [
   "src/ui/shareModel.ts"
@@ -20732,6 +20754,9 @@
   "src/data/sources.ts",
   "src/ui/deviceSave.ts",
   "src/ui/guestplayer.ts"
+ ],
+ "{v} disponible": [
+  "src/ui/continue.ts"
  ],
  "{v} estimée": [
   "src/ui/vfWatch.ts"

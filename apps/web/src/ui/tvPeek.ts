@@ -7,9 +7,12 @@
 import { getDetail } from './catalog';
 import { tmdbVoteFallback } from '../data/ratingSummary';
 import { REDUCE, STILL, ambientOn } from './constants';
+import { peekVideoOn } from './device';
+import { pushLayer } from './backStack';
 import { hoverMeta, hoverTileOf, setPeekHook } from './hover';
 import { ICON } from './icons';
 import { inLib, libButton } from './library';
+import * as previewMod from './preview';
 import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound, stopPreview, whenEnded, whenPlaying } from './preview';
 import { summaryChip } from './ratings';
 import { guardAmbient } from './trailerFallback';
@@ -61,8 +64,9 @@ interface Peek {
   openTimer: Timer | null;
   trailerTimer: Timer | null;
   stops: (() => void)[];
+  popLayer: (() => void) | null;
 }
-export const pk: Peek = { el: null, tile: null, key: '', token: 0, openTimer: null, trailerTimer: null, stops: [] };
+export const pk: Peek = { el: null, tile: null, key: '', token: 0, openTimer: null, trailerTimer: null, stops: [], popLayer: null };
 
 const isTv = (): boolean => document.documentElement.dataset.device === 'tv';
 const page = (): Element => document.scrollingElement ?? document.documentElement;
@@ -126,9 +130,9 @@ export function rowLabel(row: Element | null): string {
   return s.trim();
 }
 
-/** Taille TMDB de l'image de fond : l'aperçu couvre tout l'écran, w1280 suffit jusqu'à 1600 px réels, au-delà l'original. */
+/** Taille TMDB de l'image de fond : jamais l'originale (w780 sur box Android TV, w1280 ailleurs). */
 export function hdSize(): string {
-  return (screen.width || innerWidth) * (devicePixelRatio || 1) > 1600 ? 'original' : 'w1280';
+  return document.documentElement.dataset.tvLite ? 'w780' : 'w1280';
 }
 
 /** Même image TMDB en grande taille (les vignettes donnent du w780, flou en plein écran). */
@@ -149,9 +153,7 @@ export function peekHTML(it: Json, eyebrow: string): string {
   const meta = [it.year, it.type === 'tv' ? t('Série') : t('Film')].filter(Boolean).join(' · ');
   // Sans image de fond (le détail la complète) : l'affiche floutée plutôt qu'un écran noir.
   const bg = it.backdrop ? bgImages(it.backdrop) : it.poster ? '<img class="tp-poster" src="' + esc(it.poster) + '" alt="" decoding="async">' : '';
-  // Un seul masque (dégradé du bas) pour tous les calques ; le flou de la page dessous n'est qu'une bande en bas (.tp-blur) :
-  // un backdrop-filter plein écran se recalculait à chaque image du fondu et du défilement (saccades en 4K).
-  return '<div class="tp-blur"></div><div class="tp-layers"><div class="tp-veil"></div><div class="tp-bg">' + bg + '</div>' +
+  return '<div class="tp-layers"><div class="tp-veil"></div><div class="tp-bg">' + bg + '</div>' +
     '<div class="tp-video"></div><div class="tp-shade"></div></div>' +
     '<p class="tp-sound-hint" hidden></p>' +
     '<div class="tp-info">' +
@@ -175,6 +177,9 @@ export function closePeek(): void {
   pk.openTimer = null;
   pk.token++;
   stopMedia();
+  const pop = pk.popLayer;
+  pk.popLayer = null;
+  pop?.();
   const el = pk.el;
   pk.el = null;
   if (pk.tile) lineOf(pk.tile)?.classList.remove('tp-row');
@@ -211,14 +216,36 @@ export function togglePeekSound(): void {
   paintPeekSound(pk.el);
 }
 
-/** Bande-annonce de l'extrait, après l'image : muette, sauf si le son a été remis. */
+/** Bande-annonce de l'extrait, après l'image : muette, sauf si le son a été remis. Coupée par défaut sur box TV (Ken Burns). */
 function startTrailer(d: Json, token: number): void {
   const el = pk.el;
-  if (!el || token !== pk.token || !d.trailer || REDUCE || STILL || !ambientOn() || !trailersAllowed()) return;
+  if (!el || token !== pk.token || !d.trailer || REDUCE || STILL || !ambientOn() || !peekVideoOn() || !trailersAllowed()) return;
   const box = el.querySelector<HTMLElement>('.tp-video');
   if (!box) return;
-  box.innerHTML = '<iframe title="' + esc(t('Aperçu vidéo sans son')) + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(clipSrc(d.trailer)) + '"></iframe>'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
-  const fr = box.querySelector('iframe') as HTMLIFrameElement;
+  const onReady = (fr: HTMLIFrameElement) => {
+    if (token !== pk.token) return;
+    setPreviewSound(fr, false);
+    postYT(fr, 'playVideo');
+    reveal();
+    loop();
+  };
+  let acquire: typeof previewMod.acquireYoutubeIframe | undefined;
+  try { acquire = previewMod.acquireYoutubeIframe; } catch (_) { /* mock partiel en test */ }
+  let fr: HTMLIFrameElement;
+  if (typeof acquire === 'function') {
+    fr = acquire(box, d.trailer, {
+      src: clipSrc(d.trailer),
+      title: t('Aperçu vidéo sans son'),
+      start: CLIP_START,
+      end: 50,
+      onLoad: onReady,
+      onDestroy: () => { box.classList.remove('is-on'); paintPeekSound(el); },
+    });
+  } else {
+    box.innerHTML = '<iframe title="' + esc(t('Aperçu vidéo sans son')) + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(clipSrc(d.trailer)) + '"></iframe>'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+    fr = box.querySelector('iframe') as HTMLIFrameElement;
+    fr.addEventListener('load', () => onReady(fr), { once: true });
+  }
   noCaptions(fr);
   const loop = (): void => {
     pk.stops.push(whenEnded(fr, () => { postYT(fr, 'seekTo', [CLIP_START, true]); postYT(fr, 'playVideo'); loop(); }));
@@ -227,13 +254,6 @@ function startTrailer(d: Json, token: number): void {
     // Le son ne part qu'avec l'image : muette tant qu'elle est cachée (titre YouTube), puis le choix de son est appliqué.
     pk.stops.push(whenPlaying(fr, () => { if (token === pk.token) { box.classList.add('is-on'); setPreviewSound(fr, peekSound()); } }, PEEK_REVEAL_MS));
   };
-  fr.addEventListener('load', () => {
-    if (token !== pk.token) return;
-    setPreviewSound(fr, false);
-    postYT(fr, 'playVideo');
-    reveal();
-    loop();
-  }, { once: true });
   paintPeekSound(el);
   // Vidéo indisponible : candidate suivante ; plus aucune : l'image reste.
   pk.stops.push(guardAmbient(fr, d, d.trailer, {
@@ -332,6 +352,8 @@ function createPeek(): HTMLElement {
   fresh.addEventListener('load', onHdLoad, true); // « load » ne remonte pas : écouté en capture
   document.body.appendChild(fresh);
   pk.el = fresh;
+  // Empile l'aperçu dans backStack : le bouton Retour d'Android TV ferme l'aperçu au lieu de réduire l'app.
+  pk.popLayer = pushLayer(() => closePeek());
   stopPreview(); // l'aperçu du bandeau de l'accueil, caché dessous, s'arrête
   requestAnimationFrame(() => { if (pk.el === fresh) fresh.classList.add('is-on'); });
   return fresh;
@@ -451,4 +473,6 @@ export function startTvPeek(): void {
   document.addEventListener('focusin', onPeekFocus);
   window.addEventListener('keydown', onPeekKey, true);
   window.addEventListener('hashchange', closePeek);
+  window.addEventListener('ls-player-starting', closePeek);
+  window.addEventListener('ls-trim-memory', closePeek);
 }

@@ -38,9 +38,10 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 test('plateforme android, plugins natifs disponibles', () => {
   assert.equal(Capacitor.getPlatform(), 'android');
   assert.equal(Capacitor.isNativePlatform(), true);
-  for (const name of ['LaststreamPlayer', 'LaststreamDownloads', 'LaststreamUpdate', 'LaststreamDisplay', 'LaststreamPush', 'CapacitorHttp', 'App']) {
+  for (const name of ['LaststreamMpv', 'LaststreamDownloads', 'LaststreamUpdate', 'LaststreamDisplay', 'LaststreamPush', 'CapacitorHttp', 'App']) {
     assert.equal(Capacitor.isPluginAvailable(name), true, name);
   }
+  assert.equal(Capacitor.isPluginAvailable('LaststreamPlayer'), false);
   assert.equal(Capacitor.isPluginAvailable('Share'), false);
 });
 
@@ -49,6 +50,9 @@ test('appel : commande capacitor|call, résultat rendu tel quel', async () => {
   const display = registerPlugin('LaststreamDisplay');
   assert.deepEqual(await display.getOutput(), { width: 3840, height: 2160 });
   assert.deepEqual(invoked.at(-1), ['plugin:capacitor|call', { plugin: 'LaststreamDisplay', method: 'getOutput', options: {} }]);
+  answer = () => Promise.resolve({ totalMemMb: 2048, isTv: true, hwCodecs: { avc: true, hevc: true, vp9: true, av1: false, dolbyVision: false } });
+  assert.equal((await display.getCapabilities()).hwCodecs.av1, false);
+  assert.deepEqual(invoked.at(-1), ['plugin:capacitor|call', { plugin: 'LaststreamDisplay', method: 'getCapabilities', options: {} }]);
   answer = (args) => Promise.resolve({ status: 200, data: args.options.url, headers: {} });
   const r = await CapacitorHttp.request({ url: 'http://192.168.1.2:11470/', method: 'GET' });
   assert.equal(r.data, 'http://192.168.1.2:11470/');
@@ -66,11 +70,11 @@ test('rejet : Error avec message et code (format Capacitor)', async () => {
 });
 
 test('écouteur : canal Tauri, messages remis dans l’ordre, retrait', async () => {
-  const player = registerPlugin('LaststreamPlayer');
+  const mpv = registerPlugin('LaststreamMpv');
   const got = [];
-  const handle = await player.addListener('progress', (d) => got.push(d.position));
+  const handle = await mpv.addListener('signal', (d) => got.push(d.position));
   const reg = invoked.findLast(([cmd]) => cmd === 'plugin:capacitor|registerListener');
-  assert.equal(reg[1].event, 'LaststreamPlayer:progress');
+  assert.equal(reg[1].event, 'LaststreamMpv:signal');
   const id = Number(reg[1].handler.replace('__CHANNEL__:', ''));
   const cb = callbacks.get(id);
   cb({ message: { position: 2 }, index: 1 });
@@ -79,7 +83,7 @@ test('écouteur : canal Tauri, messages remis dans l’ordre, retrait', async ()
   await handle.remove();
   await tick();
   const rem = invoked.findLast(([cmd]) => cmd === 'plugin:capacitor|removeListener');
-  assert.deepEqual(rem[1], { event: 'LaststreamPlayer:progress', channelId: id });
+  assert.deepEqual(rem[1], { event: 'LaststreamMpv:signal', channelId: id });
   assert.equal(callbacks.has(id), false);
 });
 

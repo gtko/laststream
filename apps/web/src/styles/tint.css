@@ -4,7 +4,20 @@
 @property --ls-glow { syntax: '<color>'; inherits: true; initial-value: rgba(0, 0, 0, 0); }
 
 :root { --ls-glow: rgba(var(--shade-rgb), 0); transition: --bg 0.9s ease, --ls-glow 0.9s ease; }
+html[data-tv-lite] { transition: none; }
 @media (prefers-reduced-motion: reduce) { :root { transition: none; } }
+
+/* Box Android TV : 2 calques d'ambiance alternés composés par le GPU (opacity 0 → 1 uniquement, zéro recalcul :root ni mask-image). */
+.ls-tint-host { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.ls-tint-layer {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(85% 65% at 18% 42%, var(--ls-layer-glow, transparent) 0%, transparent 72%);
+  transition: opacity 0.7s ease; will-change: opacity;
+}
+.ls-tint-layer.is-on { opacity: 1; }
+html[data-tv-lite] .is-tinted .s-a .hero::after,
+html[data-tv-lite] .is-tinted .f-scrim::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .ls-tint-layer { transition: none; } }
 
 /* Fiche : les dégradés qui fondent l'image dans la page prennent la teinte, et un halo coloré monte du bas à gauche,
    derrière le titre et les boutons. */

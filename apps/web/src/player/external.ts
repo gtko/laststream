@@ -74,7 +74,7 @@ export function playerOptions(platform: Platform): PlayerOption[] {
       const plugin = hasAndroidPlugin();
       const chooser: PlayerOption = { id: 'chooser', label: tr('Autre application…'), disabled: !plugin };
       if (!plugin) chooser.hint = tr('Nécessite la mise à jour de l’app');
-      return [{ id: 'builtin', label: tr('Intégré (libVLC)') }, chooser];
+      return [{ id: 'builtin', label: tr('Intégré (mpv)') }, chooser];
     }
     case 'web-android':
       return [

@@ -6015,6 +6015,7 @@
  "version italienne": "Italian dub",
  "VF": "French dub",
  "{title} {ep} est sorti en {v} ({tag})": "{title} {ep} is out as {v} ({tag})",
+ "{v} disponible": "{v} available",
  "Ajoute au moins un titre.": "Add at least one title.",
  "Ajouter un titre": "Add a title",
  "Ajouter une rangée": "Add a row",
@@ -6736,5 +6737,13 @@
  "{all} amis, personne en ligne pour le moment": "{all} friends, nobody online right now",
  "{on} en ligne sur {all}": "{on} online out of {all}",
  "Passer en {lang}": "Switch to {lang}",
- "Une source en {lang} vient d’arriver": "A {lang} source just arrived"
+ "Une source en {lang} vient d’arriver": "A {lang} source just arrived",
+ "Taille de l’interface": "Interface size",
+ "Plus petit : plus de titres à l’écran.": "Smaller: more titles on screen.",
+ "Grande": "Large",
+ "Moyenne": "Medium",
+ "Petite": "Small",
+ "Aperçus vidéo sur l’accueil": "Video previews on Home",
+ "Joue la bande-annonce dans l’aperçu des affiches ; coupé par défaut sur box TV pour garder 60 images par seconde.": "Play trailers in poster previews; off by default on TV boxes to keep 60 fps.",
+ "Avec qui regarder ?": "Who to watch with?"
 }

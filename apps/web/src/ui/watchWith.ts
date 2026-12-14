@@ -15,7 +15,7 @@ import { openEveningForm } from './eveningForm';
 import { friendRooms } from './homeSocialRows';
 import { hostFriend } from './parties';
 import { sortedFriends } from './partyfriends';
-import { openPartyDialog } from './partylaunch';
+import { launchWith } from './partylaunch';
 import { openSheet } from './sheet';
 import { agoText, avatarHTML, socialErrorMessage } from './socialFmt';
 import { esc, rewriteKeepingFocus } from './util';
@@ -105,7 +105,7 @@ function onSheetClick(t: Element, ctx: { picked: Set<string>; repaint: () => voi
     return true;
   }
   if (t.closest('[data-ww-launch]')) {
-    if (ctx.opener) openPartyDialog(ctx.opener, ctx.model, [...ctx.picked]);
+    if (ctx.opener) launchWith(ctx.opener, ctx.model, [...ctx.picked]);
     return true;
   }
   return false;
