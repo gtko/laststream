@@ -28,7 +28,6 @@ import './styles/player-ui.css';
 import './styles/player-panels.css';
 import './styles/tv-panels.css';
 import './styles/player-loading.css';
-import './styles/badges.css';
 import './styles/shows.css';
 import './styles/scrollbars.css';
 import './styles/credits.css';
