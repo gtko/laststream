@@ -2248,6 +2248,9 @@
   "src/ui/fiche.ts",
   "src/ui/watchWith.ts"
  ],
+ "Avec qui regarder ?": [
+  "src/ui/fiche.ts"
+ ],
  "Avec qui regarder {title} ?": [
   "src/ui/watchWith.ts"
  ],
@@ -20747,6 +20750,9 @@
   "src/data/sources.ts",
   "src/ui/deviceSave.ts",
   "src/ui/guestplayer.ts"
+ ],
+ "{v} disponible": [
+  "src/ui/continue.ts"
  ],
  "{v} estimée": [
   "src/ui/vfWatch.ts"

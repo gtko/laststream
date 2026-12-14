@@ -171,6 +171,12 @@ function predictionHTML(w: VfWatch): string {
     ' · <a href="' + esc(w.predicted.source) + '" target="_blank" rel="noopener noreferrer">' + tr('source') + '</a></span>';
 }
 
+/** Doublage trouvé pour cet épisode de cette série (carte « Reprendre la lecture »), le plus récent s'il y en a plusieurs. */
+export function vfFoundFor(key: string, season: number, episode: number): VfFound | null {
+  const list = vfFound(profileId()).filter((f) => f.key === key && f.season === season && f.episode === episode);
+  return list[list.length - 1] ?? null;
+}
+
 /** Rien de suivi ni d'attendu en VF : le Calendrier affiche son message d'accueil. */
 export const vfNothing = (): boolean => !vfWatches(profileId()).length && !vfFound(profileId()).length;
 
