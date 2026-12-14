@@ -11,9 +11,10 @@ const h = vi.hoisted(() => ({
   playing: null as null | (() => void),
   posted: [] as string[],
   hook: null as any,
+  asked: [] as string[],
 }));
 
-vi.mock('../src/ui/catalog', () => ({ getDetail: () => Promise.resolve(h.detail) }));
+vi.mock('../src/ui/catalog', () => ({ getDetail: (it: any) => { h.asked.push(it.key); return Promise.resolve(h.detail); } }));
 vi.mock('../src/ui/constants', () => ({ REDUCE: false, STILL: false, ambientOn: () => true }));
 vi.mock('../src/ui/hover', () => ({
   hoverTileOf: (t: EventTarget | null) => (t instanceof Element ? t.closest('[data-tile]') : null),
@@ -72,6 +73,7 @@ beforeEach(() => {
   h.trailers = true;
   h.glides = [];
   h.posted = [];
+  h.asked = [];
 });
 afterEach(() => {
   closePeek();
@@ -102,6 +104,42 @@ describe('calculs', () => {
     expect(html).toContain('<p class="tp-ov" hidden>');
     expect(html).not.toContain('tp-eyebrow');
     expect(peekHTML(state.byKey.get('movie:1'), 'Rangée')).toContain('tp-reason');
+  });
+});
+
+describe('fluidité', () => {
+  it('demande le détail dès le focus, avant l’ouverture', () => {
+    const { a } = page(600, 650);
+    focus(a);
+    expect(h.asked).toEqual(['movie:1']);
+    expect(pk.el).toBeNull();
+  });
+  it('sans image de fond : l’affiche floutée, puis l’image du détail par-dessus', async () => {
+    state.byKey.set('movie:2', { key: 'movie:2', name: 'Horizon', type: 'tv', poster: '/p2.jpg' });
+    const { b } = page(600, 650);
+    focus(b);
+    vi.advanceTimersByTime(PEEK_OPEN_MS);
+    const el = document.getElementById('tv-peek') as HTMLElement;
+    expect(el.querySelector('.tp-bg img.tp-poster')?.getAttribute('src')).toBe('/p2.jpg');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(el.querySelector('.tp-bg img:not(.tp-old)')?.getAttribute('src')).toBe('/b2.jpg');
+    vi.advanceTimersByTime(600);
+    expect(el.querySelector('.tp-poster')).toBeNull();
+  });
+  it('à la fermeture, la vidéo est mise en pause tout de suite', async () => {
+    const { a } = page(600, 650);
+    focus(a);
+    vi.advanceTimersByTime(PEEK_OPEN_MS);
+    await vi.advanceTimersByTimeAsync(PEEK_TRAILER_MS);
+    expect(document.querySelector('#tv-peek .tp-video iframe')).not.toBeNull();
+    h.posted = [];
+    closePeek();
+    expect(h.posted).toContain('pauseVideo');
+  });
+  it('un seul calque masqué, flou limité à la bande du bas', () => {
+    const html = peekHTML(state.byKey.get('movie:1'), '');
+    expect(html).toContain('tp-layers');
+    expect(html).toContain('tp-blur');
   });
 });
 
@@ -173,7 +211,7 @@ describe('ouverture et suivi', () => {
     expect(pk.el).toBe(el);
     expect(pk.key).toBe('movie:2');
     await vi.advanceTimersByTimeAsync(0);
-    expect(el?.querySelector('.tp-bg img')?.getAttribute('src')).toBe('/b2.jpg');
+    expect(el?.querySelector('.tp-bg img:not(.tp-old)')?.getAttribute('src')).toBe('/b2.jpg');
     expect(el?.querySelector('.tp-ov')?.textContent).toBe('Résumé du détail.');
     expect(el?.querySelector('.tp-rates')?.hasAttribute('hidden')).toBe(true);
     showPeek(b); // même titre : rien ne change
