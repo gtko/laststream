@@ -4873,5 +4873,7 @@
  "🔒 Ce sujet est verrouillé : on ne peut plus y répondre.": "🔒 Dit onderwerp is vergrendeld: er kan niet meer op worden gereageerd.",
  "🔒 Débloquer": "🔒 Ontgrendelen",
  "🔒 Séance réservée": "🔒 Gereserveerde sessie",
- "{note} · Passage à une source avec du son : {view}": "{note} · Overschakelen naar een bron met geluid: {view}"
+ "{note} · Passage à une source avec du son : {view}": "{note} · Overschakelen naar een bron met geluid: {view}",
+ "Passer en {lang}": "Overschakelen naar {lang}",
+ "Une source en {lang} vient d’arriver": "Er is net een bron in {lang} binnengekomen"
 }

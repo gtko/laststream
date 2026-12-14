@@ -4971,5 +4971,7 @@
  "Cette collection n’a pas pu être chargée": "No se pudo cargar esta colección",
  "Le catalogue ne répond pas pour le moment.": "El catálogo no responde por ahora.",
  "Rien à voir ici pour le moment": "Nada que ver aquí por ahora",
- "Aucun titre sorti dans cette collection pour ton pays.": "Ningún título estrenado en esta colección para tu país."
+ "Aucun titre sorti dans cette collection pour ton pays.": "Ningún título estrenado en esta colección para tu país.",
+ "Passer en {lang}": "Cambiar a {lang}",
+ "Une source en {lang} vient d’arriver": "Acaba de llegar una fuente en {lang}"
 }

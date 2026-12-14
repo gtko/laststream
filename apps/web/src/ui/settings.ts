@@ -37,7 +37,7 @@ import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { applyDownloadToggle } from './settings-downloads';
 import { state } from './state';
-import { t as tr, setLocaleSetting } from '../i18n';
+import { intlLocale, t as tr, setLocaleSetting } from '../i18n';
 import type { Json } from '../data/lt';
 
 
@@ -137,7 +137,8 @@ function sourcesPanelInner() {
   return card(tr('Mes sources'), bar + sourcesHTML() +
     '<div id="ms-card">' + (mediaCards ? mediaCards.mediaServersCardHTML() : '') + '</div>' +
     '<div class="set-tests" id="set-tests-sources" aria-live="polite"></div>' +
-    '<p class="set-hint src-saved" id="src-saved" role="status">' + tr('Enregistré tout seul : pas besoin de bouton « Enregistrer ».') + '</p>',
+    '<div class="src-save"><button type="button" class="btn btn-primary btn-sm" data-src-save>' + tr('Enregistrer') + '</button>' +
+    '<p class="set-hint src-saved" id="src-saved" role="status">' + tr('Chaque changement s’enregistre aussi tout seul.') + '</p></div>',
   { desc: tr('Ta médiathèque (dossier, NAS, Plex, Jellyfin…) et tes extensions Stremio. Ton débrideur se règle dans l’extension elle-même.') }) +
     '<section id="tv-sources" class="src-tv" aria-labelledby="tv-sources-h"><h3 class="src-tv-h" id="tv-sources-h">' + tr('TV et chaînes') + '</h3>' +
     '<p class="set-hint">' + tr('Elles ne servent pas aux films et séries : elles remplissent l’onglet TV.') + '</p>' + tvPanelHTML() + '</section>' +
@@ -376,8 +377,10 @@ async function autosaveSources() {
   const root = detailEl;
   const form = root.querySelector<HTMLFormElement>('#set-la');
   const base = getBase();
-  if (!form || !base || (getConfig() && !ed.loaded)) return;
   const note = root.querySelector('#src-saved');
+  const notReady = !form || !base || (getConfig() && !ed.loaded);
+  if (notReady && note) note.textContent = ed.error || tr('Configuration pas encore chargée : réessaie dans un instant.');
+  if (notReady) return;
   try {
     const body = buildConfig(form);
     body.sources = body.sources.filter((x: { type?: string; url?: string }) => x.type !== 'upstream' || x.url);
@@ -387,7 +390,7 @@ async function autosaveSources() {
     clearCache();
     pruneCatalogsFor(body.sources);
     ed.cfg = Object.assign({}, ed.cfg, { sources: body.sources, resolutions: body.resolutions });
-    if (note) note.textContent = tr('Enregistré.');
+    if (note) note.textContent = tr('Enregistré à {time}.', { time: new Date().toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' }) });
   } catch (err) {
     if (note) note.textContent = tr('Enregistrement refusé :') + ' ' + (issuesText(err) || (err instanceof Error && err.message) || 'erreur');
   }
@@ -554,6 +557,18 @@ detailEl.addEventListener('click', async (e) => {
   }
   const srvMode = t.closest<HTMLElement>('[data-set-srvmode]');
   if (srvMode) { e.preventDefault(); chooseServerMode(srvMode.dataset.setSrvmode as string); return; }
+  // « Enregistrer » des Sources : tout s'enregistre déjà tout seul ; le bouton force l'enregistrement tout de suite et le confirme.
+  const saveBtn = t.closest<HTMLButtonElement>('[data-src-save]');
+  if (saveBtn) {
+    e.preventDefault();
+    clearTimeout(autosaveTimer);
+    saveBtn.disabled = true;
+    const note = detailEl.querySelector('#src-saved');
+    if (note) note.textContent = tr('Enregistrement…');
+    await autosaveSources();
+    saveBtn.disabled = false;
+    return;
+  }
   const test = t.closest<HTMLButtonElement>('[data-set-test]');
   if (test) { e.preventDefault(); runTest(test.dataset.setTest as string, test); return; }
   if (t.closest('[data-set-bw]')) {

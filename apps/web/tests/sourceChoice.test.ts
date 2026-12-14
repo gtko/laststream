@@ -5,7 +5,7 @@ import { clearCache } from '../src/data/transport';
 import {
   LANG_WAIT_MS, bestSource, chooseSource, languageChanged, languageFallbackNotice, roomAudioLang, roomLangOf, sourceLabel,
 } from '../src/party/sourceChoice';
-import { awaitLaunchable, clearSourceCache, loadSources, type LoadedSources, type SourceRequest } from '../src/sources/load';
+import { LANG_FALLBACK_WAIT_MS, awaitLaunchable, clearSourceCache, loadSources, type LoadedSources, type SourceRequest } from '../src/sources/load';
 import { toSourceViews, type SourceView } from '../src/sources/info';
 import { isGoodMatch, recommend, type Recommendation } from '../src/sources/rank';
 
@@ -167,14 +167,33 @@ describe('attente de la langue du salon (awaitLaunchable)', () => {
     expect(doneAt).toBeLessThan(8_000);
   });
 
-  it('hors salon : la VO part après la grâce de 2,5 s, sans attendre la VF lente', async () => {
+  it('hors salon : la VF lente (répond à 5 s) est aussi attendue, la langue principale passe avant la vitesse', async () => {
     const sim = simulatedAddons([
       { name: 'C411', at: 0, streams: [EN_LIGHT] },
       { name: 'YGG', at: 5_000, streams: [FR_1080] },
     ]);
     const first = await loadSources(REQ);
     const { choice, doneAt } = await launchAt(first, sim.start, (v) => recommend(v, null, 'fr'));
+    expect(choice.rec?.view.stream.url).toBe(FR_1080.url);
+    expect(choice.rec?.languageFallback).toBe(false);
+    expect(doneAt).toBeGreaterThanOrEqual(5_000);
+    expect(doneAt).toBeLessThan(8_000);
+  });
+
+  it('hors salon : sans VF au bout de 12 s, la VO part (repli de langue annoncé)', async () => {
+    const sim = simulatedAddons([
+      { name: 'C411', at: 0, streams: [EN_LIGHT] },
+      { name: 'YGG', at: 30_000, streams: [FR_1080] },
+    ]);
+    const first = await loadSources(REQ);
+    let doneAt = -1;
+    const promise = awaitLaunchable(first, { request: REQ, since: sim.start, readable, recommend: (v) => recommend(v, null, 'fr'), good: (r) => isGoodMatch(r) })
+      .then((c) => { doneAt = Date.now() - sim.start; return c; });
+    await vi.advanceTimersByTimeAsync(20_000);
+    const choice = await promise;
     expect(choice.rec?.view.stream.url).toBe(EN_LIGHT.url);
-    expect(doneAt).toBeLessThan(3_000);
+    expect(choice.rec?.languageFallback).toBe(true);
+    expect(doneAt).toBeGreaterThanOrEqual(LANG_FALLBACK_WAIT_MS);
+    expect(doneAt).toBeLessThan(LANG_FALLBACK_WAIT_MS + 2_500);
   });
 });

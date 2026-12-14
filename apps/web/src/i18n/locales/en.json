@@ -3182,6 +3182,9 @@
  "Portugais": "Portuguese",
  "Portée": "Range",
  "Poser": "Place",
+ "Chaque changement s’enregistre aussi tout seul.": "Every change is also saved automatically.",
+ "Configuration pas encore chargée : réessaie dans un instant.": "Settings not loaded yet: try again in a moment.",
+ "Enregistré à {time}.": "Saved at {time}.",
  "Pour chaque titre, on cherche dans cet ordre. OK sur une source : l’activer, la déplacer, la configurer ou la retirer.": "Each title is searched in this order. Press OK on a source to turn it on or off, move, configure or remove it.",
  "activée": "on",
  "Position": "Position",
@@ -6731,5 +6734,7 @@
  "Sur ce compte": "On this account",
  "Ton pseudo : {me}": "Your username: {me}",
  "{all} amis, personne en ligne pour le moment": "{all} friends, nobody online right now",
- "{on} en ligne sur {all}": "{on} online out of {all}"
+ "{on} en ligne sur {all}": "{on} online out of {all}",
+ "Passer en {lang}": "Switch to {lang}",
+ "Une source en {lang} vient d’arriver": "A {lang} source just arrived"
 }

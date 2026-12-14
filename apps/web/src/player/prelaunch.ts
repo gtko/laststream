@@ -34,6 +34,8 @@ export interface Prepared {
   view: SourceView | null;
   /** Raison du choix (« Meilleure qualité en VF… »), affichée par le chargeur. */
   reason: string;
+  /** Source dans une autre langue que celle du profil (repli de langue) : le lecteur ne la mémorise pas et propose mieux si ça arrive. */
+  languageFallback?: boolean;
 }
 
 /** Une préparation prête sert 10 min : au-delà, le lien peut avoir expiré et la liste des sources a pu bouger. */
@@ -115,7 +117,7 @@ export function setPrelaunchDeps(over?: Partial<PrelaunchDeps>): void {
 
 const busy = (r: Run) => r.status === 'searching' || r.status === 'resolving';
 const fresh = (r: Run) => r.status === 'ready' && deps.now() - r.at < PRELAUNCH_TTL_MS;
-const snapshot = (r: Run): Prepared => ({ key: r.key, status: r.status, at: r.at, view: r.view, reason: r.reason });
+const snapshot = (r: Run): Prepared => ({ key: r.key, status: r.status, at: r.at, view: r.view, reason: r.reason, ...(r.languageFallback ? { languageFallback: true } : {}) });
 
 function setStatus(r: Run, status: PrelaunchStatus): void {
   r.status = status;
@@ -152,6 +154,7 @@ export function prelaunch(req: PrelaunchRequest): Promise<Prepared | null> {
       if (!rec) { setStatus(run, 'failed'); return snapshot(run); }
       run.view = rec.view;
       run.reason = rec.reason;
+      run.languageFallback = rec.languageFallback;
       setStatus(run, 'resolving');
       await deps.resolve(rec.view, signal);
       if (!signal.aborted) setStatus(run, 'ready');
