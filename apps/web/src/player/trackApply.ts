@@ -15,6 +15,15 @@ export interface TrackSink {
   setSecondary(id: string | null): void;
 }
 
+/** Pistes annoncées par le moteur, préférences et contexte d'un choix. */
+interface TrackInput {
+  audio: readonly AudioTrack[];
+  subs: readonly SubtitleTrack[];
+  prefs: LangPrefs;
+  ctx: TrackContext;
+  sink: TrackSink;
+}
+
 export class TrackApplier {
   /** Première application faite. */
   done = false;
@@ -26,6 +35,11 @@ export class TrackApplier {
   private wantedSecondary = false;
   /** Mode apprentissage : le sous-titre appliqué est un repli (pas de piste dans la langue apprise au démarrage). */
   private subFallback = false;
+  /**
+   * Première application faite sans aucune piste audio annoncée (sous-titres arrivés d'abord, ou délai écoulé) : la piste audio
+   * sera choisie dès que le moteur les annonce, sinon le fichier restait sur sa piste par défaut (souvent l'anglais).
+   */
+  private audioPending = false;
   /** Dernier choix calculé (pour le message de démarrage). */
   pick: TrackPick | null = null;
 
@@ -37,6 +51,7 @@ export class TrackApplier {
     this.secondaryApplied = false;
     this.wantedSecondary = false;
     this.subFallback = false;
+    this.audioPending = false;
     this.pick = null;
   }
 
@@ -81,6 +96,7 @@ export class TrackApplier {
     // Le mode apprentissage attend le second sous-titre (souvent externe) s'il n'est pas encore là.
     this.wantedSecondary = prefs.learn && pick.secondarySubId === null;
     this.subFallback = pick.subId !== null && pick.learnSubMissing;
+    this.audioPending = !audio.length;
     return pick;
   }
 
@@ -90,6 +106,7 @@ export class TrackApplier {
    */
   late(audio: readonly AudioTrack[], subs: readonly SubtitleTrack[], prefs: LangPrefs, ctx: TrackContext, sink: TrackSink): TrackPick | null {
     if (!this.done) return null;
+    if (this.audioPending && audio.length) return this.lateAudio({ audio, subs, prefs, ctx, sink });
     const needSub = !this.manual && (!this.subApplied || this.subFallback);
     const needSecond = this.wantedSecondary && !this.secondaryApplied;
     if (!needSub && !needSecond) return null;
@@ -115,5 +132,25 @@ export class TrackApplier {
     if (!changed) return null;
     this.pick = pick;
     return this.manual ? null : pick;
+  }
+
+  /**
+   * Pistes audio annoncées après la première application : la langue du profil est choisie maintenant, et les sous-titres
+   * posés d'office sont recalculés d'après cet audio (plus de sous-titres français sur une VF). Un choix manuel ne bouge pas.
+   */
+  private lateAudio(input: TrackInput): TrackPick | null {
+    const { audio, subs, prefs, ctx, sink } = input;
+    this.audioPending = false;
+    if (this.manual) return null;
+    const pick = pickTracks(audio, subs, prefs, ctx);
+    const current = audio.find((t) => t.selected);
+    if (pick.audioId !== null && !(current && current.id === pick.audioId)) sink.setAudio(pick.audioId);
+    if (pick.subId !== this.subId) { sink.setSub(pick.subId); this.subId = pick.subId; }
+    this.subApplied = pick.subId !== null;
+    if (pick.secondarySubId !== null && !this.secondaryApplied) { sink.setSecondary(pick.secondarySubId); this.secondaryApplied = true; }
+    this.wantedSecondary = prefs.learn && !this.secondaryApplied;
+    this.subFallback = pick.subId !== null && pick.learnSubMissing;
+    this.pick = pick;
+    return pick;
   }
 }
