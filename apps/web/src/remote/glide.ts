@@ -50,7 +50,14 @@ function prepareTvRail(el: HTMLElement): void {
   el.style.overflowX = 'visible';
   const parent = el.parentElement;
   if (parent && parent !== document.body && parent !== document.documentElement) {
-    parent.style.overflowX = 'clip';
+    // Rognage sur la boîte de la rangée, pas sur celle du parent : la rangée déborde du parent de sa réserve d'anneau
+    // (--ring-room, marge négative), où l'anneau de focus de la carte du bord doit rester visible. Un overflow-x: clip
+    // sur le parent coupait cet anneau (règle tvnav « anneau rogné »). Une seule lecture de géométrie par rangée.
+    const pr = parent.getBoundingClientRect();
+    const rr = el.getBoundingClientRect();
+    const left = Math.min(0, Math.round(rr.left - pr.left));
+    const right = Math.min(0, Math.round(pr.right - rr.right));
+    parent.style.clipPath = 'inset(-100vh ' + right + 'px -100vh ' + left + 'px)';
     parent.style.overflowY = 'visible';
   }
 }
