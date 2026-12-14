@@ -23,7 +23,7 @@ beforeAll(() => {
 });
 
 describe('animation de recherche et de révélation', () => {
-  it('portraits qui défilent, points d’analyse sur les visages, puis cadre verrouillé', async () => {
+  it('portraits qui défilent, aucun masque sur les visages, puis cadre verrouillé', async () => {
     const root = document.createElement('div');
     document.body.append(root);
     const canvas = document.createElement('canvas');
@@ -34,17 +34,10 @@ describe('animation de recherche et de révélation', () => {
     await flush();
     // Les portraits du casting défilent (deux fois la liste, pour boucler).
     expect(root.querySelectorAll('.lp-who-reel-img')).toHaveLength(4);
-    // Analyse instantanée (LAST-1732, en pointillés fins façon iOS depuis LAST-1740) : dès la détection, avant toute
-    // comparaison, des points réguliers suivent les traits du visage, avec un reflet décalé ; ni maillage ni portrait.
+    // Plus de masque en pointillés sur les visages repérés (il se posait aussi sur les faux visages des scènes sombres).
     hooks!.spotted([{ box, points }]);
-    const dots = root.querySelector<SVGSVGElement>('.lp-who-dots')!;
-    expect(dots).not.toBeNull();
-    const circles = [...dots.querySelectorAll('circle')];
-    expect(circles.length).toBeGreaterThan(20);
-    expect(dots.querySelectorAll('path')).toHaveLength(0);
-    expect(Number(circles[0]!.getAttribute('r'))).toBeLessThanOrEqual(0.9);
-    const delays = circles.map((c) => parseInt(c.style.getPropertyValue('--d'), 10));
-    expect(Math.min(...delays)).toBeLessThan(Math.max(...delays));
+    expect(root.querySelector('.lp-who-dots')).toBeNull();
+    expect(root.querySelector('.lp-who-trace')).toBeNull();
     // Le même visage, retrouvé avec son empreinte, n'a pas de cadre de visée en plus de son tracé.
     hooks!.found([{ box }]);
     expect(root.querySelectorAll('.lp-who-aim')).toHaveLength(0);
@@ -53,7 +46,6 @@ describe('animation de recherche et de révélation', () => {
     finish();
     await flush();
     expect(root.querySelector('.lp-who-scan')).toBeNull();
-    expect(root.querySelector('.lp-who-trace')!.classList.contains('is-done')).toBe(true);
     expect(root.querySelector('.lp-who-face.is-lock')).not.toBeNull();
     expect(root.querySelector('.lp-who-card.is-reveal')).not.toBeNull();
     // Plus de morphing (LAST-1740) : aucun portrait posé sur le visage, le cadre se verrouille tout de suite.
