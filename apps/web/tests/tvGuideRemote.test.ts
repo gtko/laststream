@@ -26,19 +26,26 @@ describe('guide TV à la télécommande', () => {
     expect(guideHint()).toMatch(/OK lance la chaîne, OK maintenu/);
   });
 
-  it('en TV, le programme choisi montre son détail ; au bureau, rien au focus', () => {
+  it('en TV, le programme choisi montre son détail après 200 ms d’arrêt ; au bureau, rien au focus', () => {
+    vi.useFakeTimers();
     document.body.innerHTML = '<div id="g"><button data-tvprog="tf1|1700">A</button><button class="other">B</button></div>';
     const root = document.getElementById('g')!;
     const show = vi.fn();
-    watchGuideFocus(root, show);
+    const stop = watchGuideFocus(root, show);
     const cell = root.querySelector<HTMLElement>('[data-tvprog]')!;
     cell.focus();
+    vi.advanceTimersByTime(250);
     expect(show).not.toHaveBeenCalled();
     cell.blur();
     document.documentElement.dataset.device = 'tv';
     cell.focus();
+    expect(show).not.toHaveBeenCalled(); // pas encore : évite les rafales en parcourant la grille
+    vi.advanceTimersByTime(200);
     expect(show).toHaveBeenCalledWith('tf1', '1700');
     root.querySelector<HTMLElement>('.other')!.focus();
+    vi.advanceTimersByTime(250);
     expect(show).toHaveBeenCalledTimes(1);
+    stop();
+    vi.useRealTimers();
   });
 });

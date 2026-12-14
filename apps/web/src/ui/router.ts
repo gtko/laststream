@@ -11,8 +11,9 @@ import { ficheHash, parseFicheHash } from './ficheRoute';
 import { topBar } from './fragments';
 import { closeHover } from './hover';
 import { renderContinue, renderHome, startHomeLive, stopHomeLive } from './home';
+import { onDataEvent } from '../data/events';
 import { consumeLayoutDirty } from '../data/homeLayout';
-import { notifyHomeChange } from '../data/homeFilters';
+import { notifyHomeChange, onHomeChange } from '../data/homeFilters';
 import { unlockRoute } from '../data/features';
 import { renderLater, renderLibrary } from './library';
 import { closeModal } from './modal';
@@ -292,10 +293,101 @@ function parseRouteRaw() {
   return h === '#/tv-live' ? { kind: 'tvlive' } : null;
 }
 
+/** Routes de parcours mises en cache LRU (2 max) pour un retour instantané (0 ms, focus et défilement conservés). */
+const CACHEABLE_BROWSE = new Set(['#/films', '#/series', '#/documentaires', '#/search']);
+const VIEW_CACHE_MAX = 2;
+interface CachedView { nodes: Node[]; scrollY: number; focus: HTMLElement | null; title: string; kind: string }
+const viewCache = new Map<string, CachedView>();
+
+const homeDirty = { library: false, later: false, cont: false, filters: false };
+
+export function clearViewCache(): void {
+  viewCache.clear();
+}
+
+onDataEvent((e) => {
+  if (e.kind === 'profile') clearViewCache();
+  if (!state.inDetail) return;
+  if (e.kind === 'library') homeDirty.library = true;
+  else if (e.kind === 'later') homeDirty.later = true;
+  else if (e.kind === 'progress' || e.kind === 'player') homeDirty.cont = true;
+  else if (e.kind === 'watched' || e.kind === 'profile') {
+    homeDirty.library = true;
+    homeDirty.later = true;
+    homeDirty.cont = true;
+    homeDirty.filters = true;
+  }
+});
+onHomeChange(() => { if (state.inDetail) homeDirty.filters = true; });
+if (typeof window !== 'undefined') window.addEventListener('ls-trim-memory', clearViewCache);
+
+function saveBrowseCache(prevHash: string): void {
+  if (!state.inDetail || !CACHEABLE_BROWSE.has(prevHash) || !detailEl.childNodes.length) return;
+  if (detailEl.querySelector('.sk-view, .load-error')) return;
+  const focus = detailEl.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
+  viewCache.delete(prevHash);
+  viewCache.set(prevHash, { nodes: Array.from(detailEl.childNodes), scrollY: window.scrollY, focus, title: document.title, kind: state.kind });
+  if (viewCache.size > VIEW_CACHE_MAX) {
+    const oldest = viewCache.keys().next().value;
+    if (oldest !== undefined) viewCache.delete(oldest);
+  }
+  detailEl.replaceChildren();
+}
+
+function restoreBrowseCache(hash: string): boolean {
+  const entry = viewCache.get(hash);
+  if (!entry) return false;
+  viewCache.delete(hash);
+  detailEl.replaceChildren(...entry.nodes);
+  document.title = entry.title;
+  state.kind = entry.kind;
+  state.restoreY = null;
+  window.scrollTo(0, entry.scrollY);
+  if (entry.focus && entry.focus.isConnected) entry.focus.focus({ preventScroll: true });
+  return true;
+}
+
+function scheduleIdle(fn: () => void): void {
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: 1500 });
+  else setTimeout(fn, 60);
+}
+
+function syncDirtyHomeRows(): void {
+  if (homeDirty.library) { homeDirty.library = false; renderLibrary(); }
+  if (homeDirty.later) { homeDirty.later = false; renderLater(); }
+  if (homeDirty.cont) { homeDirty.cont = false; renderContinue(); }
+  if (homeDirty.filters) { homeDirty.filters = false; notifyHomeChange(); }
+  scheduleIdle(() => { if (!state.inDetail) { renderLive(); renderTvRows(); } });
+}
+
+function returnToHome(prevHash: string): void {
+  cancelPendingView(); // retour à l'accueil : une vue encore en chargement ne doit pas s'afficher dessus
+  closeModal(true);
+  if (!state.inDetail) return;
+  saveBrowseCache(prevHash);
+  startHomeLive(); // accueil de nouveau affiché : resynchronisation et écouteurs repris
+  teardownFiche();
+  state.inDetail = false;
+  state.depth = 0;
+  detailEl.hidden = true;
+  detailEl.replaceChildren();
+  app.hidden = false;
+  document.title = 'Laststream';
+  if (consumeLayoutDirty() && state.status === 'ready') renderHome(); // accueil réorganisé pendant l'absence : redessiné
+  window.scrollTo(0, state.homeScroll);
+  setupPreviews();
+  syncDirtyHomeRows();
+  motionHooks.returnView(app);
+  const t = state.lastFocus as HTMLElement | null;
+  state.lastFocus = null;
+  if (t && t.isConnected && t.focus) t.focus({ preventScroll: true });
+}
+
 export function route() {
   closeHover();
   closePlayer(true);
-  if (state.curHash) state.scrolls.set(state.curHash, window.scrollY);
+  const prevHash = state.curHash;
+  if (prevHash) state.scrolls.set(prevHash, window.scrollY);
   const pop = state.popping;
   state.popping = false;
   state.curHash = location.hash || '';
@@ -319,6 +411,7 @@ export function route() {
   teardownTvHub(); // espace TV quitté : plus de mise à jour des barres de progression
   teardownFeatures(); // tableau des fonctions quitté : plus de mise à jour aux déblocages
   if (r) {
+    if (prevHash && prevHash !== state.curHash) saveBrowseCache(prevHash);
     stopHomeLive(); // accueil masqué par la vue ouverte : pas de resynchronisation ni d'écouteurs d'accueil pendant ce temps
     if (!state.inDetail) {
       state.homeScroll = window.scrollY;
@@ -329,34 +422,13 @@ export function route() {
       detailEl.hidden = false;
     }
     closeModal(true);
-    window.scrollTo(0, 0);
-    showView(r);
+    if (!CACHEABLE_BROWSE.has(state.curHash) || !restoreBrowseCache(state.curHash)) {
+      window.scrollTo(0, 0);
+      showView(r);
+    }
     motionHooks.enterView(detailEl);
   } else {
-    cancelPendingView(); // retour à l'accueil : une vue encore en chargement ne doit pas s'afficher dessus
-    closeModal(true);
-    if (!state.inDetail) return;
-    startHomeLive(); // accueil de nouveau affiché : resynchronisation et écouteurs repris
-    teardownFiche();
-    state.inDetail = false;
-    state.depth = 0;
-    detailEl.hidden = true;
-    detailEl.innerHTML = '';
-    app.hidden = false;
-    document.title = 'Laststream';
-    if (consumeLayoutDirty() && state.status === 'ready') renderHome(); // accueil réorganisé pendant l'absence : redessiné
-    window.scrollTo(0, state.homeScroll);
-    setupPreviews();
-    renderLibrary();
-    renderLater();
-    renderContinue();
-    notifyHomeChange(); // un titre vu dans le lecteur ou la fiche sort des rangées de l'accueil
-    renderLive();
-    renderTvRows();
-    motionHooks.returnView(app);
-    const t = state.lastFocus as HTMLElement | null;
-    state.lastFocus = null;
-    if (t && t.isConnected && t.focus) t.focus({ preventScroll: true });
+    returnToHome(prevHash);
   }
 }
 

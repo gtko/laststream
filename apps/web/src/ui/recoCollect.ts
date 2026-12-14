@@ -6,6 +6,7 @@ import { onDataEvent, type DataEvent } from '../data/events';
 import { flushReco, recoSignal, setRecoHooks, type RecoDevice, type RecoFeatures } from '../data/recoApi';
 import { userStore } from '../data/userStore';
 import { isTvDevice } from './device';
+import { isFastScrolling } from './focusSettle';
 import { state } from './state';
 
 /** Temps d'affichage d'une affiche (à moitié visible au moins) avant de compter une impression. */
@@ -95,7 +96,7 @@ function onIntersect(entries: IntersectionObserverEntry[]): void {
   for (const entry of entries) {
     const el = entry.target as HTMLElement;
     const key = el.dataset.tile || '';
-    if (entry.isIntersecting && !seen.has(key) && !timers.has(el)) {
+    if (entry.isIntersecting && !seen.has(key) && !timers.has(el) && !isFastScrolling()) {
       timers.set(el, setTimeout(() => {
         timers.delete(el);
         if (!el.isConnected || seen.has(key)) return;
@@ -145,9 +146,29 @@ export function startRecoCollect(): void {
   if (typeof IntersectionObserver !== 'function') return;
   io = new IntersectionObserver(onIntersect, { threshold: 0.5 });
   let raf = 0;
-  new MutationObserver(() => {
-    if (raf) return;
-    raf = requestAnimationFrame(() => { raf = 0; watchTiles(document); });
-  }).observe(document.body, { childList: true, subtree: true });
+  const queued = new Set<ParentNode>();
+  const flush = () => {
+    raf = 0;
+    const roots = Array.from(queued);
+    queued.clear();
+    for (const r of roots) {
+      if (r instanceof HTMLElement && r.hasAttribute('data-tile') && !watched.has(r)) {
+        watched.add(r);
+        (io as IntersectionObserver).observe(r);
+      }
+      watchTiles(r);
+    }
+  };
+  const mo = new MutationObserver((records) => {
+    for (const rec of records) {
+      for (const n of rec.addedNodes) {
+        if (n instanceof HTMLElement && (n.hasAttribute('data-tile') || n.firstElementChild)) queued.add(n);
+      }
+    }
+    if (queued.size && !raf) raf = requestAnimationFrame(flush);
+  });
+  const targets = [document.getElementById('app'), document.getElementById('detail')].filter((n): n is HTMLElement => !!n);
+  if (targets.length) targets.forEach((n) => mo.observe(n, { childList: true, subtree: true }));
+  else mo.observe(document.body, { childList: true, subtree: true });
   watchTiles(document);
 }

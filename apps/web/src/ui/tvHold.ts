@@ -12,6 +12,9 @@ export const HOLD_MS = 500;
 /** Activés nativement par Entrée (clic) : l'appui court les reclique, comme le navigateur l'aurait fait. */
 const NATIVE_ENTER = 'button, a[href], summary, input[type="checkbox"], input[type="radio"], input[type="button"], input[type="submit"]';
 
+/** Activés immédiatement à l'appui (0 ms, sans attente du relâcher) : boutons simples, CTA Lecture, onglets, pastilles. */
+const INSTANT_OK = '[data-reorder], .ep.is-soon, [role="tab"], .pill, .f-round, .tvr-i, .btn:not(.ep-main), [data-play]:not(.ep-main), [data-heroplay]';
+
 interface Hold { el: HTMLElement; timer: number; opened: boolean; down: KeyboardEvent }
 let held: Hold | null = null;
 
@@ -19,8 +22,10 @@ const isTv = (): boolean => document.documentElement.dataset.device === 'tv';
 
 /** L'élément a-t-il un menu « OK maintenu » ? Exporté pour la légende et les tests. */
 export function holdable(el: Element | null): el is HTMLElement {
-  // Épisode à venir : OK = suivre (cloche relayée), pas de menu.
-  return el instanceof HTMLElement && !el.closest('[data-reorder], .ep.is-soon') && hasCtxMenu(el);
+  if (!(el instanceof HTMLElement)) return false;
+  // Boutons ordinaires, CTA Lecture, onglets et pastilles : court-circuit O(1), activation immédiate sur keydown (0 ms).
+  if (el.matches(INSTANT_OK) || el.closest('[data-reorder], .ep.is-soon')) return false;
+  return hasCtxMenu(el);
 }
 
 /** OK enfoncé : l'activation attend le relâcher ; au bout de HOLD_MS, le menu s'ouvre. Exporté pour les tests. */
