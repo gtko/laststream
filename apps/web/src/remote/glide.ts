@@ -49,6 +49,9 @@ function prepareTvRail(el: HTMLElement): void {
   el.dataset.tvRailPrep = '1';
   // Les deux axes : overflow-y: hidden (feuille de style) faisait calculer « visible » en « auto » sur X, la rangée restait
   // une boîte de défilement qui partait avec le translate3d et rognait les cartes.
+  // Marge intérieure de fin lue avant : une boîte en overflow: visible ne la compte plus dans scrollWidth, la dernière
+  // carte finissait collée au bord et son anneau était coupé.
+  el.dataset.railPadEnd = String(parseFloat(getComputedStyle(el).paddingInlineEnd) || 0);
   el.style.overflow = 'visible';
   // Pas de « contain: paint » sur une rangée glissée : il rogne sur la boîte de la rangée, qui part avec le translate3d.
   // Les cartes au-delà de sa largeur d'origine disparaissaient (rangée vide ou coupée net sur grand écran).
@@ -72,7 +75,7 @@ function prepareTvRail(el: HTMLElement): void {
 export function setTvRailX(el: HTMLElement, value: number, instant = false): number {
   prepareTvRail(el);
   const viewW = Math.min(el.clientWidth || innerWidth, el.parentElement?.clientWidth || innerWidth);
-  const rawMax = Math.max(0, el.scrollWidth - viewW);
+  const rawMax = Math.max(0, el.scrollWidth + (Number(el.dataset.railPadEnd) || 0) - viewW);
   const clamped = Math.round(Math.max(0, rawMax > 0 ? Math.min(rawMax, value) : value));
   const sign = document.documentElement.dir === 'rtl' ? 1 : -1;
   el.dataset.railX = String(clamped);

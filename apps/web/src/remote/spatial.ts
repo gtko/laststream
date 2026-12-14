@@ -450,7 +450,8 @@ type Mover = (box: Element, axis: 'left' | 'top', v: number) => void;
 function tvRailAnchorTarget(el: Element, p: HTMLElement): { target: number; whole: boolean } {
   const curX = Number(p.dataset.railX) || 0;
   const viewW = p.parentElement?.clientWidth || p.clientWidth || innerWidth;
-  const max = Math.max(0, p.scrollWidth - viewW);
+  // + marge intérieure de fin (glide.ts) : sans elle, la dernière carte finissait collée au bord, anneau coupé.
+  const max = Math.max(0, p.scrollWidth + (Number(p.dataset.railPadEnd) || 0) - viewW);
   const slot = slotOf(el, p);
   if (slot && slot.offsetWidth > 0) {
     const first = p.firstElementChild as HTMLElement | null;
