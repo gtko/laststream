@@ -15,8 +15,9 @@ export const ambientOn = () => {
   try {
     const v = localStorage.getItem('laststream.ambient');
     if (v === '0') return false;
-    // Mode économie (ui/perf.ts) : une vidéo derrière l'interface fait ramer un petit appareil ; coupé sauf réactivation explicite.
-    if (v === null && isLite()) return false;
+    // Mode économie (ui/perf.ts) ou box Android TV (data-tv-lite) : une vidéo derrière l'interface fait ramer un petit appareil ;
+    // coupé sauf réactivation explicite.
+    if (v === null && (isLite() || document.documentElement.dataset.tvLite)) return false;
   } catch (_) { /* stockage indisponible */ }
   const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   return !(c && (c.saveData || /2g/.test(c.effectiveType || '')));

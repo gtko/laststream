@@ -23,10 +23,14 @@ export function cleartextAllowed(url: string): boolean {
   return u.protocol === 'https:' || (u.protocol === 'http:' && isLanHost(u.hostname));
 }
 
-/** Serveur de streaming Stremio (port 11470) sur la machine qui héberge lastAddon ; chaîne vide si l'adresse est invalide. */
+/**
+ * Serveur de streaming Stremio (port 11470) sur la machine qui héberge lastAddon, seulement sur le réseau local ; chaîne vide si
+ * l'adresse est invalide ou publique (le serveur en ligne n'a pas de port 11470 : 2,5 s perdues à chaque lecture sur Android TV).
+ */
 export function streamingServerFor(lastAddonBase: string): string {
   try {
     const u = new URL(lastAddonBase);
+    if (!isLanHost(u.hostname)) return '';
     return `${u.protocol}//${u.hostname.includes(':') ? `[${u.hostname}]` : u.hostname}:11470`;
   } catch {
     return '';

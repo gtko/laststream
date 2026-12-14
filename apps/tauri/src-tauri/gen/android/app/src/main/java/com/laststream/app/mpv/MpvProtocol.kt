@@ -37,6 +37,37 @@ object MpvProtocol {
         "demuxer-max-bytes" to Kind.TEXT, "demuxer-max-back-bytes" to Kind.TEXT,
     )
 
+    /**
+     * Tampon de lecture plafonné selon la mémoire de l'appareil : sur une box de 2 Go, le réglage « Grand » (512 Mio d'avance)
+     * faisait tuer l'app par le système. Moins de 3 Go : 48 Mio devant, 16 Mio derrière ; moins de 4 Go : 128 / 32 Mio.
+     * Rend la valeur à donner à mpv (inchangée si elle est déjà sous le plafond, illisible ou sans rapport).
+     */
+    fun capBuffer(name: String, value: String, totalMemBytes: Long): String {
+        val gib = 1024L * 1024 * 1024
+        val mib = 1024L * 1024
+        val cap = when {
+            totalMemBytes <= 0 || totalMemBytes >= 4 * gib -> return value
+            name == "demuxer-max-bytes" -> if (totalMemBytes < 3 * gib) 48 * mib else 128 * mib
+            name == "demuxer-max-back-bytes" -> if (totalMemBytes < 3 * gib) 16 * mib else 32 * mib
+            else -> return value
+        }
+        val bytes = parseBytes(value) ?: return value
+        return if (bytes > cap) cap.toString() else value
+    }
+
+    /** « 512MiB », « 1GiB », « 150000000 » → octets ; null si illisible. */
+    fun parseBytes(value: String): Long? {
+        val m = Regex("""^\s*(\d+(?:\.\d+)?)\s*([KMG]i?B?)?\s*$""", RegexOption.IGNORE_CASE).find(value) ?: return null
+        val n = m.groupValues[1].toDoubleOrNull() ?: return null
+        val unit = when (m.groupValues[2].uppercase().firstOrNull()) {
+            'K' -> 1024.0
+            'M' -> 1024.0 * 1024
+            'G' -> 1024.0 * 1024 * 1024
+            else -> 1.0
+        }
+        return (n * unit).toLong()
+    }
+
     /** Propriétés texte dont mpv renvoie du JSON : la page les reçoit déjà décodées. */
     val JSON_PROPERTIES = setOf("track-list", "video-params", "metadata")
 

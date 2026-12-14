@@ -229,7 +229,7 @@ export const partyKind = (m: { key: string; releaseFR?: string | null; cinemaSin
 
 
 /** « Avec qui ? » (maquette « Refonte Amis », 2026-12-12) : feuille des amis classés pour ce titre (watchWith.ts), ouverte par events.ts. */
-const withBtn = () => '<button type="button" class="btn btn-ghost f-with" data-fiche-with>' + ICON.users + '<span>' + tr('Avec qui ?') + '</span></button>';
+const withBtn = () => '<button type="button" class="btn-round f-with" data-fiche-with data-tip="' + tr('Avec qui ?') + '" aria-label="' + tr('Avec qui regarder ?') + '">' + ICON.users + '</button>';
 
 /** Menu « … » de la fiche : bande-annonce, bibliothèque, vu, sources, suivre, partage, watch party, « Ne plus proposer » (menu contextuel de l'app, voir ctxmenu.js). Les boutons ronds y sont rangés pour libérer la place. */
 const moreBtn = () =>

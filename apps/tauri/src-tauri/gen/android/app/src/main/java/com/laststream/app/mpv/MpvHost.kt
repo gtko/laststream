@@ -1,5 +1,6 @@
 package com.laststream.app.mpv
 
+import android.app.ActivityManager
 import android.app.PictureInPictureParams
 import android.content.Context
 import android.content.pm.ActivityInfo
@@ -109,7 +110,17 @@ object MpvHost {
         }
     }
 
+    /** Mémoire de l'appareil (octets, 0 si inconnue) : plafonne le tampon de lecture demandé par la page. */
+    @Volatile private var totalMem = 0L
+
+    private fun readTotalMem(context: Context): Long = try {
+        val info = ActivityManager.MemoryInfo()
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(info)
+        info.totalMem
+    } catch (_: Throwable) { 0L }
+
     private fun configure(m: MPVLib, context: Context) {
+        totalMem = readTotalMem(context)
         val opts = mutableListOf(
             "config" to "no", "terminal" to "no", "msg-level" to "all=warn",
             "vo" to "gpu", "gpu-context" to "android", "opengl-es" to "yes",
@@ -120,10 +131,13 @@ object MpvHost {
             "network-timeout" to "30", "rtsp-transport" to "lavf",
             "stream-lavf-o" to "reconnect=1,reconnect_streamed=1,reconnect_on_network_error=1,reconnect_on_http_error=%23%408,429,500,502,503,504,reconnect_delay_max=15",
             "cache" to "yes", "cache-secs" to "3600", "demuxer-readahead-secs" to "3600",
-            "demuxer-max-bytes" to "${64 * 1024 * 1024}", "demuxer-max-back-bytes" to "${16 * 1024 * 1024}", "cache-pause-wait" to "5",
+            "demuxer-max-bytes" to MpvProtocol.capBuffer("demuxer-max-bytes", "${64 * 1024 * 1024}", totalMem),
+            "demuxer-max-back-bytes" to "${16 * 1024 * 1024}", "cache-pause-wait" to "5",
             "screenshot-format" to "jpg", "screenshot-jpeg-quality" to "85",
             "sub-visibility" to "yes", "sub-auto" to "no",
         )
+        // Box Android TV (processeur graphique modeste) : rendu le plus léger, sinon mpv perd des images en 1080p/4K.
+        if (isTv(context)) opts += TV_FAST_RENDER
         val ca = systemCaFile(context)
         if (ca != null) { opts += "tls-verify" to "yes"; opts += "tls-ca-file" to ca } else opts += "tls-verify" to "no"
         for ((k, v) in opts) {
@@ -213,7 +227,7 @@ object MpvHost {
                 if (kind == MpvProtocol.Kind.INT || (kind != MpvProtocol.Kind.DOUBLE && value == Math.floor(value))) m.setPropertyInt(name, value.toInt())
                 else m.setPropertyDouble(name, value)
             }
-            is String -> m.setPropertyString(name, value)
+            is String -> m.setPropertyString(name, MpvProtocol.capBuffer(name, value, totalMem))
         }
         if (name == "pause" && value is Boolean) onPauseChanged(value)
     }
@@ -280,7 +294,7 @@ object MpvHost {
         override fun event(eventId: Int) {
             when (eventId) {
                 MPVLib.MpvEvent.MPV_EVENT_START_FILE -> { fileOpen = false; phase = 0; stopping = false; eofSeen = false; lastPos = 0.0; lastDur = 0.0 }
-                MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED -> { fileOpen = true; phase = 1; main.post { syncScreenOn() } }
+                MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED -> { fileOpen = true; phase = 1; startStats(); main.post { syncScreenOn() } }
                 MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART -> if (phase == 1) {
                     phase = 2
                     emit("mpv-event-video-ready", JSONObject().put("loadId", latest).put("ready", true))
@@ -450,7 +464,42 @@ object MpvHost {
 
     val isFullscreen: Boolean get() = fullscreen
 
-    private fun isTv(a: AppCompatActivity): Boolean = a.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    private fun isTv(c: Context): Boolean = c.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+
+    /**
+     * Rendu allégé sur TV : mise à l'échelle bilinéaire (lanczos/hermite par défaut, trop lourds pour le GPU d'une box), ni
+     * tramage, ni débandage, ni mesure HDR ; décodage logiciel de secours accéléré (filtre de boucle sauté sur les images
+     * non référencées) quand MediaCodec refuse un format.
+     */
+    private val TV_FAST_RENDER = listOf(
+        "scale" to "bilinear", "dscale" to "bilinear", "cscale" to "bilinear",
+        "correct-downscaling" to "no", "linear-downscaling" to "no", "sigmoid-upscaling" to "no",
+        "dither-depth" to "no", "deband" to "no", "interpolation" to "no", "hdr-compute-peak" to "no",
+        "vd-lavc-fast" to "yes", "vd-lavc-skiploopfilter" to "nonref",
+    )
+
+    // ---------- Mesures (recette sur appareil : `adb logcat -s LaststreamMpv`) ----------
+
+    private const val STATS_EVERY_MS = 10_000L
+    private val statsTick = object : Runnable {
+        override fun run() {
+            val m = lib ?: return
+            if (!fileOpen) return
+            try {
+                fun p(n: String) = try { m.getPropertyString(n) } catch (_: Throwable) { null }
+                Log.i(TAG, "stats hwdec=${p("hwdec-current")} codec=${p("video-codec")} size=${p("width")}x${p("height")} " +
+                    "fps=${p("estimated-vf-fps")} drop=${p("frame-drop-count")} decdrop=${p("decoder-frame-drop-count")} " +
+                    "cache=${p("demuxer-cache-time")}s buffering=${p("paused-for-cache")} speed=${p("cache-speed")}")
+            } catch (_: Throwable) { /* mesure seulement */ }
+            calls.postDelayed(this, STATS_EVERY_MS)
+        }
+    }
+
+    /** Une ligne de mesures toutes les 10 s pendant la lecture (décodage matériel, images perdues, tampon). */
+    private fun startStats() {
+        calls.removeCallbacks(statsTick)
+        calls.postDelayed(statsTick, STATS_EVERY_MS)
+    }
 
     private fun canPip(a: AppCompatActivity): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && a.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)

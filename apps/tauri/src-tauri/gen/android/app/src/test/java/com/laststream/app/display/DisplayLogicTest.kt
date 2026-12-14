@@ -25,4 +25,13 @@ class DisplayLogicTest {
         assertNull(DisplayLogic.best(null, o(0, 1080), o(-1, -1)))
         assertNull(DisplayLogic.best())
     }
+
+    @Test fun smallMemoryBoxIsCappedAt1080p() {
+        val gib = 1024L * 1024 * 1024
+        assertEquals(o(1920, 1080), DisplayLogic.forMemory(o(3840, 2160), 2 * gib))
+        assertEquals(o(3840, 2160), DisplayLogic.forMemory(o(3840, 2160), 4 * gib))
+        assertEquals(o(3840, 2160), DisplayLogic.forMemory(o(3840, 2160), 0))
+        assertEquals(o(1280, 720), DisplayLogic.forMemory(o(1280, 720), 2 * gib))
+        assertNull(DisplayLogic.forMemory(null, 2 * gib))
+    }
 }

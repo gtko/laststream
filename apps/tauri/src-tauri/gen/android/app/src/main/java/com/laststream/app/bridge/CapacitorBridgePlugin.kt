@@ -2,6 +2,7 @@ package com.laststream.app.bridge
 
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.Uri
 import android.webkit.WebView
@@ -64,12 +65,25 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
     override fun load(webView: WebView) {
         bridge.webView = webView
         MpvHost.attach(activity as AppCompatActivity, webView)
+        // Le client de Tauri est posé juste après cet appel (même passage du fil principal) : le garde l'enveloppe ensuite.
+        webView.post { RendererGuard.install(webView, activity) }
+        // TV : la WebView compte en dp (960×540 sur une box 1080p en xhdpi), l'interface était donc 1,33× trop grande. La page
+        // fixe alors sa largeur par <meta name="viewport" content="width=1280"> (apps/web/src/ui/device.ts), que la WebView
+        // n'applique qu'avec useWideViewPort ; loadWithOverviewMode la met à la taille de l'écran.
+        if (isTelevision()) {
+            webView.settings.useWideViewPort = true
+            webView.settings.loadWithOverviewMode = true
+        }
         // L'interface (chargée depuis le serveur) masque alors achat et mise à jour : voir apps/web/src/data/distribution.ts.
         if (isPlayStore) {
             val ua = webView.settings.userAgentString.orEmpty()
             if (!ua.contains(STORE_UA)) webView.settings.userAgentString = "$ua $STORE_UA"
         }
     }
+
+    private fun isTelevision(): Boolean =
+        activity.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
+            (activity.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
 
     @Command
     fun call(invoke: Invoke) {
