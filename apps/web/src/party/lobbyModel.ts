@@ -141,6 +141,43 @@ export function voteShare(option: Pick<VoteView, 'votes'>, options: readonly Pic
   return total > 0 ? Math.round((option.votes / total) * 100) : 0;
 }
 
+/** Durée d'une bulle de discussion au-dessus d'un participant du salon d'attente. */
+const BUBBLE_MS = 8000;
+
+/**
+ * Bulles du salon d'attente : les `max` derniers messages encore récents (moins de `ms`), un par auteur (le plus récent),
+ * pour les afficher au-dessus de l'avatar de celui qui a écrit. `next` : instant où la plus ancienne s'efface (null sans bulle).
+ */
+export function recentBubbles(lines: readonly { from: string; text: string; at: number }[], now: number, ms = BUBBLE_MS, max = 2): { bubbles: Map<string, string>; next: number | null } {
+  const bubbles = new Map<string, string>();
+  let next: number | null = null;
+  for (let i = lines.length - 1; i >= 0 && bubbles.size < max; i--) {
+    const l = lines[i]!;
+    if (now - l.at >= ms) break;
+    if (bubbles.has(l.from)) continue;
+    bubbles.set(l.from, l.text);
+    next = l.at + ms;
+  }
+  return { bubbles, next };
+}
+
+/** Source voisine de la source choisie (◀ ▶ sur la ligne « Ta source ») ; null au bout de la liste ou sans liste. */
+export function neighborKey(keys: readonly string[], selected: string, step: 1 | -1): string | null {
+  if (!keys.length) return null;
+  const i = keys.indexOf(selected);
+  const j = i < 0 ? 0 : i + step;
+  return j >= 0 && j < keys.length && j !== i ? keys[j]! : null;
+}
+
+/** Résumé des réglages du salon sous le bouton « Réglages du salon » : « Tout le monde · 10 s max · Flottantes ». */
+export function settingsSummary(s: { control?: string; waitLate?: string; reactions?: string }): string {
+  const label = (opts: ReadonlyArray<readonly [string, string]>, v: string | undefined) => (opts.find(([k]) => k === v) ?? opts[0]!)[1];
+  return [label(CONTROL_OPTIONS, s.control), label(WAIT_LATE_OPTIONS, s.waitLate), label(REACTION_OPTIONS, s.reactions)].join(' · ');
+}
+
+/** Réponses rapides de la discussion du salon d'attente (une touche à la télécommande, sans clavier). */
+export const QUICK_REPLIES = [tr('Prêt !'), tr('J’arrive'), tr('On attend 2 min'), tr('Lancez sans moi')] as const;
+
 /** Réactions de la barre de lecture : sous-ensemble de la liste du salon (REACTIONS), la maquette en montre cinq ou six. */
 export const STAGE_EMOJIS = ['😂', '🔥', '😮', '❤️', '👏', '🎉'] as const;
 /** Réactions rapides du salon d'attente. */

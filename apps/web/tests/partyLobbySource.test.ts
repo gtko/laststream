@@ -212,7 +212,10 @@ describe('salon d’attente : Ma source', () => {
     mocks.loadSources.mockResolvedValue(loadedOf([FR_1080, FR_720, EN_720]));
     const c = fakeClient(false);
     await open(c);
+    await vi.waitFor(() => expect(radios()).toHaveLength(3));
+    (lobby()!.querySelector('[data-pl-src-sum]') as HTMLButtonElement).click();
     const first = radios()[0];
+    expect(document.activeElement).toBe(first);
     expect(first!.tabIndex).toBe(0);
     expect(radios()[1]!.tabIndex).toBe(-1);
     first!.focus();
@@ -231,6 +234,21 @@ describe('salon d’attente : Ma source', () => {
     c.emit('participants', c.participants);
     await vi.waitFor(() => expect(lobby()!.querySelector('.pl-src-host')).not.toBeNull());
     expect(document.activeElement).toBe(radios()[2]);
+  });
+
+  it('« Ta source » : une ligne, ◀ ▶ passe à la source voisine sans ouvrir la liste', async () => {
+    mocks.loadSources.mockResolvedValue(loadedOf([FR_1080, FR_720, EN_720]));
+    await open(fakeClient(false));
+    await vi.waitFor(() => expect(lobby()!.querySelector('.pl-sum-main b')!.textContent).toBe('VF · 1080p'));
+    const sum = () => lobby()!.querySelector('[data-pl-src-sum]') as HTMLButtonElement;
+    expect(sum().querySelector('.pl-sum-n')!.textContent).toBe('1 sur 3 · OK pour tout voir');
+    sum().focus();
+    sum().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    sum().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await vi.waitFor(() => expect(checked()).toEqual(['VF · 720p']));
+    await vi.waitFor(() => expect(lobby()!.querySelector('.pl-sum-main b')!.textContent).toBe('VF · 720p'));
+    expect(document.activeElement).toBe(sum());
+    expect((lobby()!.querySelector('[data-pl-pane="sources"]') as HTMLElement).hidden).toBe(true);
   });
 
   it('la ligne cliquée ne change pas de position (LAST-1615)', async () => {

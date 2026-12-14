@@ -1276,7 +1276,7 @@
   "src/ui/homeRowMenu.ts",
   "src/ui/homeprefs.ts",
   "src/ui/migration.ts",
-  "src/ui/partylobby.ts",
+  "src/ui/partyLobbyPicker.ts",
   "src/ui/profile-editor.ts",
   "src/ui/reset-ui.ts",
   "src/ui/settings-downloads.ts",
@@ -1734,7 +1734,7 @@
  "Aucun résultat.": [
   "src/ui/avatar-studio.ts",
   "src/ui/partyCreate.ts",
-  "src/ui/partylobby.ts",
+  "src/ui/partyLobbyPicker.ts",
   "src/ui/shareDialog.ts"
  ],
  "Aucun résultat. Essaie un autre titre ou retire un filtre.": [
@@ -3325,6 +3325,7 @@
   "src/ui/socialProfile.ts"
  ],
  "Changer de titre": [
+  "src/ui/partyLobbyPicker.ts",
   "src/ui/partylobby.ts"
  ],
  "Changer le mot de passe": [
@@ -3332,6 +3333,9 @@
  ],
  "Changer l’avatar": [
   "src/ui/socialProfile.ts"
+ ],
+ "Changés pour tout le monde": [
+  "src/ui/partylobby.ts"
  ],
  "Chapitres désactivés dans les réglages": [
   "src/player/chapterHub.ts"
@@ -3594,7 +3598,7 @@
  ],
  "Chercher": [
   "src/ui/channels/page.ts",
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyPicker.ts"
  ],
  "Chercher : Plex, NAS, Drive, débrideur…": [
   "src/ui/settings-media.ts"
@@ -3628,11 +3632,11 @@
  ],
  "Chercher un film ou une série": [
   "src/ui/partyCreate.ts",
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyPicker.ts"
  ],
  "Chercher un film ou une série…": [
   "src/ui/partyCreate.ts",
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyPicker.ts"
  ],
  "Chercher un réglage": [
   "src/ui/settings-ui.ts"
@@ -3683,6 +3687,9 @@
  "Choisir le dossier partagé": [
   "src/ui/settings-media.ts"
  ],
+ "Choisir ma source": [
+  "src/ui/partylobby.ts"
+ ],
  "Choisir moi-même": [
   "src/player/loaderView.ts"
  ],
@@ -3728,7 +3735,7 @@
   "src/ui/pickDuel.ts"
  ],
  "Choisis 2 à {VOTE_MAX_OPTIONS} titres : le salon vote, le plus voté est lu.": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyPicker.ts"
  ],
  "Choisis ce que tu as et suis les indications.": [
   "src/ui/onboardingSteps.ts"
@@ -3976,7 +3983,7 @@
   "src/ui/settings-media.ts"
  ],
  "Clore le vote": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "Clé API": [
   "src/ui/settings-sources.ts"
@@ -4557,7 +4564,7 @@
   "src/ui/admin/account-drawer.ts",
   "src/ui/admin/invite-create.ts",
   "src/ui/household.ts",
-  "src/ui/partylobby.ts",
+  "src/ui/partyLobbyView.ts",
   "src/ui/shareDialog.ts"
  ],
  "Copier le lien": [
@@ -4598,7 +4605,7 @@
   "src/ui/invites.ts"
  ],
  "Copié": [
-  "src/ui/partylobby.ts",
+  "src/ui/partyLobbyView.ts",
   "src/ui/partypanel.ts"
  ],
  "Copié !": [
@@ -4851,7 +4858,7 @@
   "src/ui/partypanel.ts"
  ],
  "Céder l’hôte": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "Cœur nostalgique": [
   "src/data/retro.ts"
@@ -5276,6 +5283,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Discussion": [
+  "src/ui/partyLobbyView.ts",
   "src/ui/partylobby.ts",
   "src/ui/socialConv.ts",
   "src/ui/socialConvThread.ts",
@@ -5283,12 +5291,6 @@
  ],
  "Discussion avec {name}": [
   "src/ui/socialConvThread.ts"
- ],
- "Discussion du salon": [
-  "src/ui/partylobby.ts"
- ],
- "Discussion et invitations": [
-  "src/ui/partylobby.ts"
  ],
  "Discussion indisponible pour le moment.": [
   "src/ui/socialSidebar.ts"
@@ -6317,7 +6319,7 @@
   "src/ui/feedback.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/guestchat.ts",
-  "src/ui/partylobby.ts",
+  "src/ui/partyLobbyView.ts",
   "src/ui/partypanel.ts",
   "src/ui/settings-push.ts",
   "src/ui/shareDialog.ts",
@@ -6349,7 +6351,7 @@
   "src/ui/friendLibrary.ts"
  ],
  "Envoyer {e}": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "Envoyé": [
   "src/ui/invites.ts",
@@ -6487,7 +6489,7 @@
  ],
  "Exclure": [
   "src/ui/forum.ts",
-  "src/ui/partylobby.ts",
+  "src/ui/partyLobbyView.ts",
   "src/ui/partypanel.ts"
  ],
  "Exclure l’auteur": [
@@ -6677,6 +6679,7 @@
   "src/ui/household.ts",
   "src/ui/invites.ts",
   "src/ui/keyLegend.ts",
+  "src/ui/partyLobbyView.ts",
   "src/ui/previously.ts",
   "src/ui/retro.ts",
   "src/ui/scenes.ts",
@@ -6827,8 +6830,8 @@
   "src/ui/offlineEntries.ts",
   "src/ui/parties.ts",
   "src/ui/partyCreate.ts",
+  "src/ui/partyLobbyPicker.ts",
   "src/ui/partylaunch.ts",
-  "src/ui/partylobby.ts",
   "src/ui/partypanel.ts",
   "src/ui/person.ts",
   "src/ui/publicTitle.ts",
@@ -7103,7 +7106,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Fournisseur inconnu": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "Fournisseurs amont": [
   "src/ui/admin/platform.ts"
@@ -8380,6 +8383,9 @@
  "J’ai un lien d’invitation": [
   "src/ui/auth-ui.ts"
  ],
+ "J’arrive": [
+  "src/party/lobbyModel.ts"
+ ],
  "Karaoké": [
   "src/player/panels.ts"
  ],
@@ -8643,7 +8649,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Lancer le vote": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyPicker.ts"
  ],
  "Lancer tout de suite": [
   "src/ui/partylaunch.ts"
@@ -8659,6 +8665,9 @@
  ],
  "Lancer {ep}": [
   "src/ui/previously.ts"
+ ],
+ "Lancez sans moi": [
+  "src/party/lobbyModel.ts"
  ],
  "Langue": [
   "src/player/sessionActions.ts",
@@ -9402,6 +9411,9 @@
  "Les autres comptent avec une durée estimée (médiane des titres détaillés) ; les séries non détaillées comptent en cours.": [
   "src/ui/stats.ts"
  ],
+ "Les autres gardent la leur": [
+  "src/ui/partylobby.ts"
+ ],
  "Les avatars illustrés sont l’œuvre de leurs auteurs, utilisés selon leurs licences.": [
   "src/ui/credits.ts"
  ],
@@ -9585,9 +9597,6 @@
  ],
  "Les profils enfants n’ont pas de profil social. Chaque profil adulte du compte a son propre pseudo et son propre tag.": [
   "src/ui/socialProfile.ts"
- ],
- "Les réglages et le départ sont à l’hôte.": [
-  "src/ui/partylobby.ts"
  ],
  "Les répliques qu’on cite encore au dîner": [
   "src/ui/scenes.ts"
@@ -9810,7 +9819,7 @@
   "src/ui/auth-ui.ts"
  ],
  "Lien d’invitation à copier": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "Lien d’une liste publique (MDBList, Trakt, TMDB)": [
   "src/ui/homeCreate.ts"
@@ -10656,7 +10665,7 @@
   "src/ui/admin/system.ts"
  ],
  "Message au salon": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "Message de statut": [
   "src/ui/socialProfile.ts"
@@ -10993,7 +11002,7 @@
   "src/ui/forum.ts"
  ],
  "Moi": [
-  "src/ui/partylobby.ts",
+  "src/ui/partyLobbyView.ts",
   "src/ui/partypanel.ts"
  ],
  "Moins de 2 h": [
@@ -11194,7 +11203,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Même fichier chez {others} autre{v} fournisseur{v} : essayé{v} en premier si celui-ci échoue": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "Même version que l’hôte": [
   "src/party/lobbyModel.ts"
@@ -11654,6 +11663,9 @@
  "Ombre": [
   "src/player/panels.ts"
  ],
+ "On attend 2 min": [
+  "src/party/lobbyModel.ts"
+ ],
  "On continue": [
   "src/player/sessionTick.ts"
  ],
@@ -11697,7 +11709,7 @@
   "src/ui/socialConvDom.ts"
  ],
  "Options du vote": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyPicker.ts"
  ],
  "Opus · audio compressé efficace": [
   "src/sources/badges.ts"
@@ -12967,6 +12979,9 @@
  "Progression de {item}": [
   "src/ui/downloads.ts"
  ],
+ "Proposer un vote": [
+  "src/ui/partylobby.ts"
+ ],
  "Proposer une soirée": [
   "src/ui/ensembleHome.ts",
   "src/ui/homeSocialRows.ts"
@@ -13087,6 +13102,9 @@
   "src/ui/prelaunchBadge.ts",
   "src/ui/settings-media.ts"
  ],
+ "Prêt !": [
+  "src/party/lobbyModel.ts"
+ ],
  "Prêt · via le lien": [
   "src/party/lobbyModel.ts"
  ],
@@ -13179,13 +13197,17 @@
   "src/ui/qrcode.ts"
  ],
  "QR code du lien d’invitation": [
-  "src/ui/friendsWall.ts"
+  "src/ui/friendsWall.ts",
+  "src/ui/partylobby.ts"
  ],
  "QR code du lien vers": [
   "src/ui/shareDialog.ts"
  ],
  "QR code indisponible pour ce lien.": [
   "src/ui/shareDialog.ts"
+ ],
+ "QR code pour rejoindre": [
+  "src/ui/partylobby.ts"
  ],
  "QR code vers la page {s}": [
   "src/ui/syncTrakt.ts"
@@ -13607,7 +13629,7 @@
   "src/ui/downloadBtn.ts",
   "src/ui/forum.ts",
   "src/ui/partyCreate.ts",
-  "src/ui/partylobby.ts",
+  "src/ui/partyLobbyPicker.ts",
   "src/ui/settingsTv.ts",
   "src/ui/shareDialog.ts",
   "src/ui/socialProfile.ts"
@@ -14019,7 +14041,7 @@
  "Retirer": [
   "src/ui/forum.ts",
   "src/ui/migrationReport.ts",
-  "src/ui/partylobby.ts",
+  "src/ui/partyLobbyPicker.ts",
   "src/ui/settings-media.ts",
   "src/ui/settings-sources.ts",
   "src/ui/settingsTv.ts",
@@ -14085,7 +14107,7 @@
  "Retirer {title}": [
   "src/ui/homeCreate.ts",
   "src/ui/homeEdit.ts",
-  "src/ui/partylobby.ts",
+  "src/ui/partyLobbyPicker.ts",
   "src/ui/socialProfile.ts"
  ],
  "Retirer {title} de Reprendre": [
@@ -14424,7 +14446,7 @@
  ],
  "Réactions rapides": [
   "src/player/notesView.ts",
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "Réactions à l’écran": [
   "src/ui/partylobby.ts",
@@ -14481,6 +14503,9 @@
  ],
  "Réagir à ce moment": [
   "src/player/notesView.ts"
+ ],
+ "Réagir, écrire": [
+  "src/ui/partylobby.ts"
  ],
  "Réalisateur": [
   "src/data/featured.ts",
@@ -14633,6 +14658,7 @@
   "src/ui/downloads.ts"
  ],
  "Réglages du salon": [
+  "src/ui/partylobby.ts",
   "src/ui/partypanel.ts"
  ],
  "Réglages du serveur enregistrés": [
@@ -14740,6 +14766,9 @@
  "Réponses": [
   "src/ui/forum.ts"
  ],
+ "Réponses rapides": [
+  "src/ui/partyLobbyView.ts"
+ ],
  "Répéter": [
   "src/ui/eveningForm.ts"
  ],
@@ -14794,7 +14823,7 @@
  "Résultats": [
   "src/ui/admin-palette.ts",
   "src/ui/partyCreate.ts",
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyPicker.ts"
  ],
  "Résultats pour « {q} »": [
   "src/ui/avatar-studio.ts",
@@ -15083,6 +15112,9 @@
  ],
  "Sans": [
   "src/player/panels.ts"
+ ],
+ "Sans compte, depuis un téléphone": [
+  "src/ui/partylobby.ts"
  ],
  "Sans connexion : le fichier est lu sur cet appareil.": [
   "src/ui/migration.ts"
@@ -16353,8 +16385,8 @@
   "src/ui/hover.ts",
   "src/ui/parties.ts",
   "src/ui/partyCreate.ts",
+  "src/ui/partyLobbyPicker.ts",
   "src/ui/partylaunch.ts",
-  "src/ui/partylobby.ts",
   "src/ui/partypanel.ts",
   "src/ui/person.ts",
   "src/ui/publicTitle.ts",
@@ -16553,6 +16585,9 @@
  "Ta soirée record": [
   "src/ui/retro.ts"
  ],
+ "Ta source": [
+  "src/ui/partylobby.ts"
+ ],
  "Ta source n’est plus proposée : la recommandée est présélectionnée.": [
   "src/ui/downloadBtn.ts"
  ],
@@ -16736,7 +16771,8 @@
   "src/ui/invites.ts"
  ],
  "Tes amis": [
-  "src/ui/ensembleHome.ts"
+  "src/ui/ensembleHome.ts",
+  "src/ui/partylobby.ts"
  ],
  "Tes amis regardent": [
   "src/data/homeLayout.ts"
@@ -18633,7 +18669,7 @@
   "src/ui/pickSwipe.ts"
  ],
  "Vote du titre": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "Vous ne serez plus amis et ne pourrez plus vous écrire ni vous voir. Le signalement est transmis au propriétaire du serveur.": [
   "src/ui/socialCard.ts"
@@ -19367,7 +19403,7 @@
   "src/ui/settingsPreview.ts"
  ],
  "invité": [
-  "src/ui/partylobby.ts",
+  "src/ui/partyLobbyView.ts",
   "src/ui/partypanel.ts"
  ],
  "jamais": [
@@ -19475,7 +19511,7 @@
   "src/player/engine.ts"
  ],
  "lien d’invitation": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "liste vide": [
   "src/ui/home.ts"
@@ -19626,7 +19662,7 @@
   "src/ui/fiche.ts"
  ],
  "propose de voter le film": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "propriétaire ignoré": [
   "src/ui/admin/users.ts"
@@ -19711,7 +19747,7 @@
   "src/ui/settings-sources.ts"
  ],
  "sans compte : {slots} place{v}, 12 h": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "sans le son, plus petit": [
   "src/player/clipView.ts"
@@ -20100,6 +20136,9 @@
  "{invitee} a validé ce billet": [
   "src/ui/invites.ts"
  ],
+ "{i} sur {n} · OK pour tout voir": [
+  "src/ui/partylobby.ts"
+ ],
  "{i} étoile": [
   "src/ui/rate.ts"
  ],
@@ -20415,6 +20454,12 @@
  ],
  "{n} mot à réviser\u0005{n} mots à réviser": [
   "src/ui/words.ts"
+ ],
+ "{n} nouveaux": [
+  "src/ui/partyLobbyView.ts"
+ ],
+ "{n} nouveaux messages": [
+  "src/ui/partylobby.ts"
  ],
  "{n} nouveaux épisodes": [
   "src/ui/tiles.ts",
@@ -20924,10 +20969,10 @@
   "src/ui/foyer-join.ts"
  ],
  "· hôte": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "· invité": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "· lecture directe": [
   "src/sources/rank.ts"
@@ -21164,7 +21209,7 @@
   "src/ui/socialSidebar.ts"
  ],
  "Écrire au salon…": [
-  "src/ui/partylobby.ts"
+  "src/ui/partyLobbyView.ts"
  ],
  "Écrire un message": [
   "src/ui/guestchat.ts",
