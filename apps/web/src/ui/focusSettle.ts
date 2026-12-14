@@ -18,6 +18,8 @@ function armSub(sub: Sub, el: HTMLElement): void {
   if (sub.timer !== null) clearTimeout(sub.timer);
   sub.timer = setTimeout(() => {
     sub.timer = null;
+    // Minuterie qui survit à l'environnement DOM (fin d'un test jsdom) : rien à faire.
+    if (typeof document === 'undefined') return;
     if (document.activeElement === el && el.isConnected) sub.cb(el);
   }, sub.delay);
 }
