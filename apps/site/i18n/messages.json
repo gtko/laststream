@@ -315,6 +315,9 @@
  "<strong>AppImage:</strong> make the file executable (Properties, or <code>chmod +x</code>), then run it.": [
   "/en/"
  ],
+ "<strong>Audience measurement</strong>: the app pages viewed (the section only, never the title you watch), the device type and the app version (PostHog). No cookie, no identifier, no link to your account, and nothing for a kids profile.": [
+  "/en/privacy/"
+ ],
  "<strong>Cancellation</strong>: anytime in the settings, free of charge. Nothing more is charged and access stays open until the end of the paid period. Deleting your account also stops the subscription.": [
   "/en/terms/"
  ],
@@ -372,6 +375,9 @@
  ],
  "<strong>Private by default.</strong> Your library stays private until you choose to share it.": [
   "/en/"
+ ],
+ "<strong>Questions asked to the AI</strong>: when you tap \"Ask the AI\" while paused, the movie frame on screen and the title are sent to the model to get an answer; your search by description is sent to it too. Nothing that identifies you is sent.": [
+  "/en/privacy/"
  ],
  "<strong>Recommendations for everyone.</strong> A daily list for each profile.": [
   "/en/"
@@ -1375,7 +1381,7 @@
  "Last key": [
   "/en/beta/"
  ],
- "Last updated: December 3, 2026": [
+ "Last updated: December 9, 2026": [
   "/en/privacy/"
  ],
  "Last updated: November 28, 2026": [
@@ -1741,7 +1747,7 @@
  "Only the main profile (or someone who knows its code) can add profiles.": [
   "/en/guides/create-a-profile/"
  ],
- "Only with our service providers, for these purposes: Cloudflare (hosting), Stripe (payment), Sentry (error reports), OpenRouter (title suggestions, without identifying data). Posters load from TMDB, which then receives your IP address. Some providers are located outside the European Union and Switzerland; these transfers rely on the European Commission's standard contractual clauses. We never sell data.": [
+ "Only with our service providers, for these purposes: Cloudflare (hosting), Stripe (payment), Sentry (error reports), PostHog (anonymous audience measurement), OpenRouter and the AI models it serves, including Google Gemini (title suggestions, search by description, \"Ask the AI\", without identifying data). Posters load from TMDB, which then receives your IP address. Some providers are located outside the European Union and Switzerland; these transfers rely on the European Commission's standard contractual clauses. We never sell data.": [
   "/en/privacy/"
  ],
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": [
@@ -2839,6 +2845,9 @@
  ],
  "Your online friends are listed, with “Invite”. To bring several people together, tap “Open a room for this title”.": [
   "/en/guides/watch-party/"
+ ],
+ "Your own space: the <a href=\"https://app.laststream.app/app/#/forum/c/beta\">Beta testers</a> room in the forum. Tell us what works, what is missing, what you would change. The developer answers every topic.": [
+  "/en/beta/"
  ],
  "Your plan": [
   "/en/payment/"

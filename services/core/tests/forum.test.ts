@@ -128,6 +128,7 @@ describe('forum : lecture et écriture', () => {
     expect(home.status).toBe(200);
     expect(home.body.categories.map((c) => c.id)).toEqual([
       'annonces',
+      'beta',
       'bugs',
       'idees',
       'aide',
@@ -358,6 +359,7 @@ describe('forum : accès abonné', () => {
     expect(home.body.me).toEqual({ pid: '', role: 'member', paid: false, guest: true });
     expect(home.body.categories.find((c) => c.id === 'watch-parties')?.paidOnly).toBe(true);
     expect(home.body.categories.find((c) => c.id === 'aide')?.paidOnly).toBe(false);
+    expect(home.body.categories.find((c) => c.id === 'beta')).toMatchObject({ staffOnly: false, paidOnly: false });
     const event = home.body.pulse.events.find((t) => t.id === watch.id);
     expect(event).toMatchObject({ title: '', restricted: true, event: { roomId: null, going: 1 } });
     const recent = home.body.pulse.recent.find((t) => t.id === watch.id);
