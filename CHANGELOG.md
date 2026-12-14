@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.258 – 2026-12-14
+
+- Android TV : navigation fluide (recalcul de style ÷5) et interface en 1600 px (#421) — @gtko
+- Android TV : rien de lourd pendant la lecture sur un appareil modeste (#419) — @gtko
+- Performances : démarrage allégé de 75 Ko, mode économie automatique des petits appareils (#418) — @gtko
+
 ## v1.0.257 – 2026-12-14
 
 - Android TV : interface à la bonne taille, rendu allégé, lecteur plus léger (#417) — @gtko
