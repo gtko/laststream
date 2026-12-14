@@ -4577,6 +4577,7 @@
   "src/ui/friendsWall.ts",
   "src/ui/household.ts",
   "src/ui/invites.ts",
+  "src/ui/partyLobbyView.ts",
   "src/ui/partypanel.ts",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/shareDialog.ts"
@@ -6726,10 +6727,11 @@
   "src/ui/partypanel.ts"
  ],
  "Fermer le salon": [
-  "src/ui/admin/community.ts"
+  "src/ui/admin/community.ts",
+  "src/ui/partyLobbyView.ts"
  ],
- "Fermer le salon d’attente pour tout le monde ?": [
-  "src/ui/partylobby.ts"
+ "Fermer le salon ?": [
+  "src/ui/partyLobbyView.ts"
  ],
  "Fermer les infos": [
   "src/ui/player.ts"
@@ -6958,6 +6960,9 @@
  ],
  "Filtrer les sorties": [
   "src/ui/homeEditorial.ts"
+ ],
+ "Filtrer les sources": [
+  "src/ui/partyLobbyView.ts"
  ],
  "Filtrer par action": [
   "src/ui/admin/system.ts"
@@ -12028,7 +12033,8 @@
  ],
  "Partager…": [
   "src/ui/household.ts",
-  "src/ui/invites.ts"
+  "src/ui/invites.ts",
+  "src/ui/partyLobbyView.ts"
  ],
  "Partagé avec toi": [
   "src/ui/settings-media.ts"
@@ -13066,6 +13072,9 @@
  "Préparation de la saison": [
   "src/ui/downloadBtn.ts"
  ],
+ "Préparation du QR code…": [
+  "src/ui/partyLobbyView.ts"
+ ],
  "Préparation du clip…": [
   "src/player/clipView.ts"
  ],
@@ -13219,9 +13228,6 @@
  ],
  "QR code indisponible pour ce lien.": [
   "src/ui/shareDialog.ts"
- ],
- "QR code pour rejoindre": [
-  "src/ui/partylobby.ts"
  ],
  "QR code vers la page {s}": [
   "src/ui/syncTrakt.ts"
@@ -13837,6 +13843,9 @@
  "Rejoindre le salon de {name}": [
   "src/ui/watchWith.ts"
  ],
+ "Rejoindre sans compte": [
+  "src/ui/partyLobbyView.ts"
+ ],
  "Rejoindre {name}": [
   "src/ui/friendsWall.ts",
   "src/ui/homeSocialNow.ts",
@@ -13853,6 +13862,9 @@
  ],
  "Rejoins {name} sur Laststream :": [
   "src/ui/household.ts"
+ ],
+ "Rejoins-moi pour regarder {title} sur Laststream": [
+  "src/ui/partylobby.ts"
  ],
  "Rejoins-moi sur Laststream :": [
   "src/ui/invites.ts"
@@ -14041,7 +14053,8 @@
   "src/ui/libraryPage.ts"
  ],
  "Rester": [
-  "src/ui/eveningActions.ts"
+  "src/ui/eveningActions.ts",
+  "src/ui/partyLobbyView.ts"
  ],
  "Resynchronisation… écart {shown} s": [
   "src/party/lobbyModel.ts"
@@ -15127,9 +15140,6 @@
  "Sans": [
   "src/player/panels.ts"
  ],
- "Sans compte, depuis un téléphone": [
-  "src/ui/partylobby.ts"
- ],
  "Sans connexion : le fichier est lu sur cet appareil.": [
   "src/ui/migration.ts"
  ],
@@ -15204,6 +15214,9 @@
  "Scanne : le clavier s’ouvre tout seul": [
   "src/ui/tvInputPanel.ts"
  ],
+ "Scanne avec ton téléphone pour rejoindre": [
+  "src/ui/partyLobbyView.ts"
+ ],
  "Scanne avec un téléphone ou envoie le lien : la personne arrive directement dans tes amis.": [
   "src/ui/friendsWall.ts"
  ],
@@ -15215,6 +15228,9 @@
  ],
  "Scanne le QR code affiché sur l’écran (Réglages › Lecture › Télécommande).": [
   "src/remote/phone.ts"
+ ],
+ "Scanne ou envoie le lien": [
+  "src/ui/partyLobbyView.ts"
  ],
  "Scanne pour ouvrir la fiche.": [
   "src/ui/shareDialog.ts"
@@ -17399,6 +17415,9 @@
  "Tout le monde est prêt": [
   "src/party/lobbyModel.ts"
  ],
+ "Tout le monde quitte le salon d’attente": [
+  "src/ui/partyLobbyView.ts"
+ ],
  "Tout le replay": [
   "src/ui/tvHub.ts"
  ],
@@ -17470,6 +17489,7 @@
   "src/ui/discover.ts",
   "src/ui/featuresPage.ts",
   "src/ui/parties.ts",
+  "src/ui/partyLobbyView.ts",
   "src/ui/tv.ts"
  ],
  "Toutes les 2 semaines": [

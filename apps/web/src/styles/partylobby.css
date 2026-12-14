@@ -11,7 +11,7 @@ body.has-party-lobby { overflow: hidden; }
 .pl *, .pl *::before, .pl *::after { box-sizing: border-box; }
 .pl [hidden] { display: none !important; }
 .pl-main { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; }
-.pl-hero { position: relative; flex: none; min-height: 210px; padding: 28px 56px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+.pl-hero { position: relative; flex: none; min-height: clamp(260px, 44vh, 480px); padding: 28px 56px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
   background: #2a1a10 var(--pl-poster, none) center 25% / cover no-repeat; }
 .pl-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(var(--bg-rgb), 0.45), rgba(var(--bg-rgb), 0.2) 40%, rgba(var(--bg-rgb), 0.95)); }
 .pl-hero > * { position: relative; }
@@ -26,6 +26,22 @@ body.has-party-lobby { overflow: hidden; }
 .pl-title { margin: 6px 0 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(30px, 4vw, 48px); line-height: 1.05; outline: 0; }
 .pl-sub { margin: 8px 0 0; color: var(--soft); font-size: 15px; }
 .pl-body { flex: 1; padding: 8px 56px 32px; display: flex; flex-direction: column; gap: 14px; }
+.pl-cols { display: flex; align-items: flex-start; gap: 40px; }
+.pl-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+/* Carte « Rejoindre sans compte » (hôte) : QR code à scanner + envoi du lien par messagerie. */
+.pl-inv { flex: none; width: 300px; margin-top: 8px; padding: 20px; border-radius: 22px; background: var(--surface); border: 1px solid var(--pl-chip); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.pl-inv-qr { width: 220px; height: 220px; display: grid; place-items: center; }
+.pl-inv-wait { font-size: 13px; color: var(--dim); }
+.pl-inv-s { margin: 0; font-size: 14px; color: var(--soft); }
+.pl-inv-s b { color: var(--text); }
+.pl-share { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pl-chip { min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--pl-chip); color: var(--text); font-weight: 700; font-size: 14px; }
+.pl-chip:hover:not(:disabled) { background: var(--pl-chip-on); }
+.pl-chip:disabled { opacity: 0.5; cursor: default; }
+.pl-chip.on { background: var(--accent); color: var(--on-accent); }
+.pl-chip span { opacity: 0.7; font-weight: 600; }
+.pl-src-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-acts.is-col { flex-direction: column; align-items: stretch; }
 .pl-row { display: flex; align-items: center; gap: 12px; }
 .pl-ready { font-size: 14px; color: var(--muted); }
 .pl-conn { margin: 0; padding: 6px 10px; border-radius: 8px; background: #3a2a10; color: var(--gold); font-size: 13px; }
@@ -105,7 +121,9 @@ body.has-party-lobby { overflow: hidden; }
 
 /* Panneau de droite (discussion, invitations, sources, réglages) : le salon reste visible, assombri. */
 .pl-sheet { position: fixed; top: 0; right: 0; bottom: 0; z-index: 7; width: min(540px, 100%); padding: 28px 32px; background: var(--surface); border-inline-start: 1px solid var(--pl-chip);
-  box-shadow: 0 0 0 100vmax rgba(var(--shade-rgb), 0.55); display: flex; flex-direction: column; gap: 16px; overflow-y: auto; animation: pl-sheet 0.22s ease-out; }
+  box-shadow: 0 0 0 100vmax rgba(var(--shade-rgb), 0.55); display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+/* Entrée glissée à l'ouverture seulement : un panneau repeint (compte à rebours, sources) ne doit pas clignoter. */
+.pl-sheet.is-enter { animation: pl-sheet 0.22s ease-out; }
 @keyframes pl-sheet { from { transform: translateX(40px); opacity: 0; } }
 .pl-pane-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .pl-pane-t { margin: 0; font-family: var(--ff-title); font-size: 26px; font-weight: 800; }
@@ -127,7 +145,7 @@ body.has-party-lobby { overflow: hidden; }
 .pl-link.is-empty { padding: 0 14px; }
 .pl-qr { display: flex; justify-content: center; }
 .pl-qr .pl-act { width: 100%; }
-.pl-qr svg { width: 220px; height: 220px; padding: 12px; border-radius: 16px; background: #fff; }
+.pl-qr svg, .pl-inv-qr svg { width: 220px; height: 220px; padding: 12px; border-radius: 16px; background: #fff; }
 
 /* Compte à rebours plein écran */
 .pl-count { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 8px; background: rgba(var(--bg-rgb), 0.9); backdrop-filter: blur(6px); pointer-events: none; }
@@ -190,7 +208,9 @@ body.has-party-lobby { overflow: hidden; }
 @media (max-width: 767px) {
   .pl { flex-direction: column; overflow-y: auto; }
   .pl-main { overflow: visible; flex: none; }
-  .pl-hero { min-height: 180px; padding: 18px 16px; }
+  .pl-hero { min-height: 220px; padding: 18px 16px; }
+  .pl-cols { flex-direction: column; align-items: stretch; gap: 20px; }
+  .pl-inv { width: 100%; }
   .pl-body { padding: 8px 16px 20px; }
   .pl-card { width: calc(50% - 7px); }
   .pl-sum { gap: 10px; padding: 12px 14px; }

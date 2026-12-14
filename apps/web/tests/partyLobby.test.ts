@@ -262,15 +262,44 @@ describe('salon d’attente : réglages, vote, discussion', () => {
     expect(document.activeElement).toBe(lobby()!.querySelector('[data-pl-open="settings"]'));
   });
 
-  it('inviter (hôte) : QR code du lien sans compte', async () => {
-    const c = fakeClient(true);
-    await open(c);
-    vi.spyOn(partyBridge, 'createInvite').mockResolvedValue({ roomId: 'r1', token: 'tok-abcdefgh12' } as never);
+  it('hôte : QR code du lien sans compte sur l’écran principal, envoi par WhatsApp', async () => {
+    const inv = vi.spyOn(partyBridge, 'createInvite').mockResolvedValue({ roomId: 'r1', token: 'tok-abcdefgh12' } as never);
+    const win = vi.spyOn(window, 'open').mockReturnValue(null);
+    await open(fakeClient(true));
+    await vi.waitFor(() => expect(lobby()!.querySelector('[data-pl-qr-main] svg')).not.toBeNull());
+    expect(inv).toHaveBeenCalledTimes(1);
+    (lobby()!.querySelector('[data-pl-share="whatsapp"]') as HTMLButtonElement).click();
+    expect(String(win.mock.calls[0]![0])).toMatch(/^https:\/\/wa\.me\/\?text=.*tok-abcdefgh12/);
     (lobby()!.querySelector('[data-pl-invite-tile]') as HTMLButtonElement).click();
     expect(lobby()!.querySelector('#pl-side-t')!.textContent).toBe('Inviter des amis');
-    (lobby()!.querySelector('[data-pl-qr]') as HTMLButtonElement).click();
+    win.mockRestore();
+    inv.mockRestore();
+  });
+
+  it('quitter : l’hôte confirme dans le salon (pas de boîte du système), Rester annule, Fermer le salon quitte', async () => {
+    const conf = vi.spyOn(window, 'confirm');
+    await open(fakeClient(true, { close: vi.fn() }));
+    (lobby()!.querySelector('[data-pl-leave]') as HTMLButtonElement).click();
+    const pane = lobby()!.querySelector<HTMLElement>('[data-pl-pane="leave"]')!;
+    expect(pane.hidden).toBe(false);
+    expect(document.activeElement).toBe(pane.querySelector('[data-pl-leave-ok]'));
+    (pane.querySelector('[data-pl-close]') as HTMLButtonElement).click();
+    expect(lobby()!.querySelector<HTMLElement>('[data-pl-pane="leave"]')!.hidden).toBe(true);
+    (lobby()!.querySelector('[data-pl-leave]') as HTMLButtonElement).click();
+    (lobby()!.querySelector('[data-pl-leave-ok]') as HTMLButtonElement).click();
+    expect(lobby()).toBeNull();
+    expect(conf).not.toHaveBeenCalled();
+    conf.mockRestore();
+  });
+
+  it('panneau repeint : pas de nouvelle entrée glissée (clignotement)', async () => {
+    const c = fakeClient(true);
+    await open(c);
+    (lobby()!.querySelector('[data-pl-open="settings"]') as HTMLButtonElement).click();
+    expect(lobby()!.querySelector('[data-pl-pane="settings"]')!.classList.contains('is-enter')).toBe(true);
+    c.emit('settings');
     await tick();
-    expect(lobby()!.querySelector('[data-pl-qr-slot] svg')).not.toBeNull();
+    expect(lobby()!.querySelector('[data-pl-pane="settings"]')!.classList.contains('is-enter')).toBe(false);
   });
 
   it('télécommande : une flèche hors des groupes déplace le focus dans le salon (navigation spatiale)', async () => {

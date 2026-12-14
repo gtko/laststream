@@ -213,14 +213,14 @@ export const SOURCE_BADGE_TEXT = { host: tr('Même version que l’hôte'), othe
 const STATUS_TEXT: Record<string, string> = { cached: tr('En cache'), uncached: tr('À la demande'), direct: tr('Direct') };
 
 /**
- * Lignes jouables, au plus SOURCE_ROWS_MAX. Une ligne ne change jamais de place sous le doigt ni sous le focus : `opts.order`
+ * Lignes jouables, au plus `opts.max` (SOURCE_ROWS_MAX par défaut). Une ligne ne change jamais de place sous le doigt ni sous le focus : `opts.order`
  * garde l'ordre des clés déjà affichées (la meilleure source d'abord au premier sondage), les nouvelles viennent à la suite. Le
  * tableau est mis à jour sur place ; l'appelant le garde le temps du titre et le vide quand le titre change. Une sélection qui
  * sort des lignes affichées prend la dernière place.
  */
 export function buildSourceRows(
   views: readonly SourceView[],
-  opts: { selectedKey: string; hostLabel: string | null; roomLanguage: Lang | null; compat?: (v: SourceView) => string | null; order?: string[] },
+  opts: { selectedKey: string; hostLabel: string | null; roomLanguage: Lang | null; compat?: (v: SourceView) => string | null; order?: string[]; max?: number },
 ): SourceRow[] {
   const sorted: SourceView[] = [];
   const seen = new Set<string>();
@@ -236,7 +236,7 @@ export function buildSourceRows(
   const order = opts.order ?? [];
   for (const key of byKey.keys()) if (!order.includes(key)) order.push(key);
   const keys = order.filter((key) => byKey.has(key));
-  const top = keys.slice(0, SOURCE_ROWS_MAX);
+  const top = keys.slice(0, opts.max ?? SOURCE_ROWS_MAX);
   if (byKey.has(opts.selectedKey) && !top.includes(opts.selectedKey)) top[top.length - 1] = opts.selectedKey;
   const shown = top.map((key) => byKey.get(key)!);
   return shown.map(({ lead: v, others }) => {
@@ -256,6 +256,19 @@ export function buildSourceRows(
     };
   });
 }
+
+/** Filtres du panneau des sources : « Toutes », puis chaque qualité et chaque langue présentes (au moins deux valeurs). */
+export function sourceFilters(labels: readonly string[]): { id: string; n: number }[] {
+  const count = (part: 0 | 1) => {
+    const m = new Map<string, number>();
+    for (const l of labels) { const v = l.split(' · ')[part]; if (v) m.set(v, (m.get(v) ?? 0) + 1); }
+    return m.size > 1 ? [...m].map(([id, n]) => ({ id, n })) : [];
+  };
+  return [{ id: '', n: labels.length }, ...count(1), ...count(0)];
+}
+
+/** Une ligne passe le filtre si sa langue ou sa qualité vaut `filter` (vide : tout passe). */
+export const matchesSourceFilter = (label: string, filter: string) => !filter || label.split(' · ').includes(filter);
 
 /** « Hôte : VF · 1080p » ; null sans libellé (l'hôte n'est pas prêt) ou pour l'hôte lui-même. */
 export const hostSourceLine = (hostLabel: string | null | undefined): string | null => (hostLabel ? tr('Hôte : {hostLabel}', { hostLabel }) : null);
