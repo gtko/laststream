@@ -30,7 +30,7 @@ const EDITO_TIMEOUT_MS = 60_000;
 const LANE_MAX = 12;
 /** Affiches montrées par jour avant la tuile « +N » qui déplie le jour. */
 const DAY_MAX = 4;
-const AHEAD = '0px 0px 900px 0px';
+const AHEAD = '0px 0px 1400px 0px'; // rangée prête bien avant d'arriver à l'écran
 const AVAIL_TYPES = 'flatrate|free|ads|rent|buy';
 
 /** Collection de la semaine écrite par l'IA (lt/editorial). */

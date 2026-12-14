@@ -10,7 +10,7 @@ import { IMG } from './constants';
 import { esc } from './util';
 import { getLocale, t } from '../i18n';
 
-const AHEAD = '0px 0px 900px 0px';
+const AHEAD = '0px 0px 1400px 0px'; // rangée prête bien avant d'arriver à l'écran
 
 /** Même tirage que le carrousel de #/scenes : jour local + profil. */
 const seed = (now: number): string => dayKey(now) + ':' + (userStore.currentProfile().id || 'local');

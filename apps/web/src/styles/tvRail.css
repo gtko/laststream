@@ -3,12 +3,27 @@
 :root { --tv-rail-w: 96px; --tv-rail-open: 320px; }
 
 .tv-rail {
-  position: fixed; top: 0; left: 0; bottom: 0; z-index: 60; width: var(--tv-rail-w); box-sizing: border-box;
-  display: flex; flex-direction: column; gap: 1vh; padding: 3vh 22px 3vh; overflow: hidden;
-  background: var(--bg); transition: width 0.22s var(--m-ease-out, ease), box-shadow 0.22s ease;
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 60; width: var(--tv-rail-open); box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 1vh; padding: 3vh 22px 3vh; overflow: visible;
+  background: transparent; pointer-events: none;
 }
 .tv-rail[hidden] { display: none; }
-.tv-rail.is-open { width: var(--tv-rail-open); box-shadow: 0 0 0 100vmax rgba(var(--shade-rgb), 0.55), 24px 0 60px rgba(var(--shade-rgb), 0.5); }
+.tv-rail.is-open { pointer-events: auto; }
+/* Voile d'assombrissement et panneau du rail composés 100 % GPU (opacity + translate3d, sans animation de width ni box-shadow 100vmax). */
+.tv-rail::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background: rgba(var(--shade-rgb), 0.55); opacity: 0; transition: opacity 0.22s ease;
+}
+.tv-rail.is-open::before { opacity: 1; }
+.tv-rail::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: auto;
+  background: var(--bg); border-inline-end: 1px solid var(--line);
+  transform: translate3d(calc(var(--tv-rail-w) - var(--tv-rail-open)), 0, 0);
+  transition: transform 0.22s var(--m-ease-out, ease);
+}
+[dir="rtl"] .tv-rail::after { transform: translate3d(calc(var(--tv-rail-open) - var(--tv-rail-w)), 0, 0); }
+.tv-rail.is-open::after { transform: translate3d(0, 0, 0); }
+.tv-rail:not(.is-open) > * { max-width: calc(var(--tv-rail-w) - 44px); pointer-events: auto; }
 
 .tvr-brand { display: flex; align-items: center; gap: 12px; height: 6vh; margin: 0 0 2vh 4px; flex: none; }
 .tvr-brand .logo-mark { width: min(44px, 6vh); height: min(44px, 6vh); flex: none; }
@@ -42,6 +57,7 @@
 /* Choix à la télécommande : pastille blanche, comme les boutons de l'interface TV. */
 .tvr-i:focus-visible, .tvr-i:focus { outline: none; background: var(--text-hi); color: var(--bg); }
 .tv-rail.is-open .tvr-i:focus-visible, .tv-rail.is-open .tvr-i:focus { box-shadow: 0 8px 24px rgba(var(--shade-rgb), 0.45); }
+[data-tv-lite] .tv-rail.is-open .tvr-i:focus-visible, [data-tv-lite] .tv-rail.is-open .tvr-i:focus { box-shadow: none; }
 .tvr-i:focus .tvr-online { color: var(--bg); }
 
 .tvr-me { height: min(60px, 7vh); cursor: default; }

@@ -21,10 +21,10 @@ import com.laststream.app.display.DisplayPlugin
 import com.laststream.app.downloads.DownloadsPlugin
 import com.laststream.app.mpv.LaststreamMpvPlugin
 import com.laststream.app.mpv.MpvHost
-import com.laststream.app.player.LaststreamPlayerPlugin
 import com.laststream.app.push.PushPlugin
 import com.laststream.app.update.AppUpdatePlugin
 import com.laststream.app.update.PlayUpdatePlugin
+import org.json.JSONObject
 import app.tauri.plugin.JSObject as TauriObject
 
 @InvokeArg
@@ -42,15 +42,14 @@ internal class OpenExternalArgs {
 class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
     private val bridge = Bridge(activity as AppCompatActivity, object : Bridge.Events {
         override fun hasListener(key: String): Boolean = this@CapacitorBridgePlugin.hasListener(key)
-        override fun trigger(key: String, data: JSObject) = this@CapacitorBridgePlugin.trigger(key, TauriObject(data.toString()))
+        override fun trigger(key: String, data: JSObject) = this@CapacitorBridgePlugin.trigger(key, toTauriObject(data))
         override fun requestPermissions(strings: Array<String>, done: () -> Unit) {
             PluginManager.requestPermissions(strings) { done() }
         }
     })
 
     init {
-        bridge.register(LaststreamPlayerPlugin())
-        // Lecteur unifié (LAST-1755) : mpv sous la page, piloté comme la coque PC.
+        // Lecteur unifié (LAST-1755) : mpv sous la page, piloté comme la coque PC (libVLC retiré sur Android).
         bridge.register(LaststreamMpvPlugin())
         // Version Google Play : mises à jour par le Play Store seulement (règles de Google), proposées par son API officielle.
         if (isPlayStore) bridge.register(PlayUpdatePlugin()) else bridge.register(AppUpdatePlugin())
@@ -94,14 +93,14 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
             invoke.reject("Appel invalide", "bad_request")
             return
         }
-        val options = args.optJSONObject("options")?.toString()?.let { JSObject(it) } ?: JSObject()
+        val options = args.optJSONObject("options")?.let { JSObject.fromJSONObject(it) } ?: JSObject()
         bridge.call(plugin, method, options, object : PluginCall.Sink {
             override fun resolve(data: JSObject?) {
-                if (data == null) invoke.resolve() else invoke.resolve(TauriObject(data.toString()))
+                if (data == null) invoke.resolve() else invoke.resolve(toTauriObject(data))
             }
 
             override fun reject(error: JSObject) {
-                val data = error.optJSONObject("data")?.let { TauriObject(it.toString()) }
+                val data = error.optJSONObject("data")?.let { toTauriObject(it) }
                 invoke.reject(error.optString("message", "Erreur native"), error.optString("code").ifEmpty { null }, data)
             }
         })
@@ -149,5 +148,16 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
 
         /** Pont en service (tests instrumentés, activité principale). */
         @Volatile var active: Bridge? = null
+
+        /** Copie les clés de premier niveau sans sérialiser/re-parser le JSON. */
+        private fun toTauriObject(src: JSONObject): TauriObject {
+            val out = TauriObject()
+            val it = src.keys()
+            while (it.hasNext()) {
+                val key = it.next()
+                out.put(key, src.opt(key))
+            }
+            return out
+        }
     }
 }

@@ -26,6 +26,13 @@
 .ct.no-img.has-logo .ct-name { display: none; }
 .ct:hover, .ct:focus-visible { transform: scale(1.04); z-index: 3; box-shadow: 0 14px 34px rgba(var(--shade-rgb), 0.55); }
 .ct:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
+/* Box Android TV : pas d'ombres animées, de flous GPU, de masques composites ni de mix-blend-mode sur Mali-G31 MP2. */
+[data-tv-lite] .ct { box-shadow: none; transition: transform 0.2s ease; }
+[data-tv-lite] .ct:hover, [data-tv-lite] .ct:focus-visible { box-shadow: none; }
+[data-tv-lite] .ct-logo, [data-tv-lite] .cf-logo { filter: none; }
+[data-tv-lite] .gt-bg { filter: none; opacity: 0.45; }
+[data-tv-lite] .gt-portrait { -webkit-mask-image: none; mask-image: none; -webkit-mask-composite: initial; mask-composite: add; }
+[data-tv-lite] .gt-mosaic::after { mix-blend-mode: normal; opacity: 0.28; }
 .ct-m { width: clamp(210px, 19vw, 340px); }
 .ct-l { width: clamp(240px, 24vw, 420px); }
 .ct-xl { width: clamp(280px, 33vw, 560px); }

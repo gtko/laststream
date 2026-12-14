@@ -13,7 +13,8 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import kotlin.concurrent.thread
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * `CapacitorHttp` natif (requête hors de la WebView : ni CORS ni blocage du contenu mixte), avec les options et la
@@ -31,12 +32,19 @@ class HttpPlugin : Plugin() {
     @PluginMethod fun delete(call: PluginCall) = run(call, "DELETE")
 
     private fun run(call: PluginCall, forced: String?) {
-        thread(name = "laststream-http") {
+        pool.execute {
             try {
                 call.resolve(HttpRequest.execute(call.data, forced))
             } catch (e: Exception) {
                 call.reject(e.message ?: e.toString(), "NETWORK", e)
             }
+        }
+    }
+
+    companion object {
+        private val threadIds = AtomicInteger(0)
+        private val pool = Executors.newFixedThreadPool(6) { r ->
+            Thread(r, "laststream-http-${threadIds.incrementAndGet()}").apply { isDaemon = true }
         }
     }
 }

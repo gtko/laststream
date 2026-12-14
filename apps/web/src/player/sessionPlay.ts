@@ -15,7 +15,8 @@ import { isFallbackLaunch } from './langUpgrade';
 import { markBad, sourceKey } from './memory';
 import { NativePlayer, isNativePlayer } from './native';
 import { connectShell, setShellFullscreen, shellHasLibvlc } from './shell';
-import { connectAndroidMpv } from './androidMpv';
+import { connectAndroidMpv, mpvLangPref } from './androidMpv';
+import { wantedSubLang } from '../data/langPrefs';
 import { getDesktopEngine } from '../data/prefs';
 import { fetchProbe, hlsMasterUrl, hlsQuery, newSessionId, proxyUrl, SERVER_STORAGE_KEY as SERVER_KEY, serverAlive, serverBase, setShellServerAddress } from './server';
 import { parseProbe } from './tracks';
@@ -34,7 +35,7 @@ import { partyAdapter, resolveRelayUrl } from './sessionSocial';
 import { roomAudioLang } from '../party/sourceChoice';
 import { originalLangOf } from './sessionState';
 import { applyPicture, closeCompare, preparePicture } from './sessionPicture';
-import { S, abortError, audioPreference, badKey, describeView, getCaps, hasEpisodesPanel, miniState, nextRef, sourceLine, storeGet } from './sessionState';
+import { S, abortError, activeLangPrefs, audioPreference, badKey, describeView, getCaps, hasEpisodesPanel, miniState, nextRef, sourceLine, storeGet } from './sessionState';
 import { refreshAddonThumbs } from './sessionThumbs';
 import { refreshUI, syncTicks } from './sessionTick';
 import { clearSecondary, stopAutoSync, toastBusy } from './sessionTracks';
@@ -373,7 +374,10 @@ async function startPlan(p: PlayerSession, plan: Prepared, startAt: number | nul
     // Android : lecteur plein écran (barres système masquées, paysage), comme l'ancien lecteur natif ; la vignette le quitte.
     if (choice.host === 'android' && !miniState.mini && S.shell && !S.shellFullscreen) { S.shellFullscreen = true; setShellFullscreen(S.shell, true); }
     preparePicture(p, S.mpv, choice.backend);
-    await withDeadline(S.mpv.load({ url: media.url, startAt, backend: choice.backend }), ENGINE_LOAD_MS, loadTimeout);
+    const alang = choice.host === 'android' ? mpvLangPref(audioPreference()) : undefined;
+    const subPref = choice.host === 'android' ? wantedSubLang(activeLangPrefs()) : '';
+    const slang = subPref ? mpvLangPref([subPref]) : undefined;
+    await withDeadline(S.mpv.load({ url: media.url, startAt, backend: choice.backend, alang, slang }), ENGINE_LOAD_MS, loadTimeout);
     if (miniState.mini && S.lastMiniRect) S.mpv.setMini(S.lastMiniRect);
   } else if (choice.engine === 'av') {
     // AVPlayer (LAST-1755) : chargé à la première lecture qui en a besoin, jamais au démarrage.

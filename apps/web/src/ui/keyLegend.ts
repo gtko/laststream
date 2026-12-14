@@ -36,6 +36,26 @@ function openVerb(kind: string): string {
 
 const railOn = (): boolean => document.documentElement.classList.contains('has-tv-rail');
 
+const ROW_SEL = '.row, .f-posters, .wk-track, .ch-row, .tvh-zap, .cast-row, .vid-row';
+
+/** Bord gauche : O(1) par rang dans une rangée (zéro getBoundingClientRect), repli géométrique ailleurs. */
+function nearLeftEdge(el: Element): boolean {
+  const row = el.closest<HTMLElement>(ROW_SEL);
+  if (row) {
+    if ((Number(row.dataset.railX) || row.scrollLeft) > 40) return false;
+    let slot: Element | null = el;
+    while (slot && slot.parentElement !== row) slot = slot.parentElement;
+    if (!slot) return false;
+    let prev = slot.previousElementSibling;
+    while (prev) {
+      if (!(prev instanceof HTMLElement && (prev.hidden || prev.getAttribute('aria-hidden') === 'true'))) return false;
+      prev = prev.previousElementSibling;
+    }
+    return true;
+  }
+  return el.getBoundingClientRect().left < EDGE_PX;
+}
+
 function tvEntries(el: Element): LegendEntry[] {
   const back: LegendEntry = { keys: ['↩'], label: tr('Retour') };
   if (el.closest('.ctxmenu')) return [{ keys: ['▲', '▼'], label: tr('Choisir') }, { keys: ['OK'], label: tr('Valider') }, { keys: ['↩'], label: tr('Fermer') }];
@@ -58,7 +78,7 @@ function tvEntries(el: Element): LegendEntry[] {
       if (document.documentElement.classList.contains('tv-peek-on') && t.kind === 'title') out.push({ keys: ['⏯'], label: tr('Son de l’aperçu') });
     } else out.push({ keys: ['OK'], label: tr('Valider') });
   }
-  if (railOn() && el.getBoundingClientRect().left < EDGE_PX) out.push({ keys: ['◀'], label: tr('Menu') });
+  if (railOn() && nearLeftEdge(el)) out.push({ keys: ['◀'], label: tr('Menu') });
   out.push(back);
   return out;
 }
@@ -100,13 +120,21 @@ let bar: HTMLElement | null = null;
 let mode: LegendMode = 'tv';
 let shown = false;
 let hideTimer = 0;
+let lastSig = '';
+
+const sigOf = (entries: LegendEntry[]): string =>
+  entries.map((e) => e.keys.join(',') + '|' + (e.sub ?? '') + '|' + e.label).join(';');
 
 function paint(): void {
   if (!bar) return;
   const blocked = document.body.classList.contains('modal-open');
   const entries = shown && !blocked ? legendFor(document.activeElement, mode) : [];
+  const on = entries.length > 0;
+  const sig = on ? sigOf(entries) : '';
+  if (sig === lastSig && bar.classList.contains('is-on') === on) return;
+  lastSig = sig;
   bar.replaceChildren(...entries.map(entryHTML));
-  bar.classList.toggle('is-on', entries.length > 0);
+  bar.classList.toggle('is-on', on);
 }
 
 function hide(): void {

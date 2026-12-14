@@ -96,4 +96,40 @@ class MpvProtocolTest {
         assertEquals(67108864L, MpvProtocol.parseBytes("67108864"))
         assertNull(MpvProtocol.parseBytes("x"))
     }
+
+    @Test fun tvZeroCopyAndFastStartOptions() {
+        assertEquals("mediacodec,mediacodec-copy", MpvProtocol.hwdecFor(false))
+        assertEquals("gpu", MpvProtocol.videoOutput(false))
+        assertEquals("mediacodec", MpvProtocol.hwdecFor(true))
+        assertEquals("mediacodec_embed", MpvProtocol.videoOutput(true))
+        val map = MpvProtocol.TV_FAST_OPTIONS.toMap()
+        assertEquals("yes", map["gpu-dumb-mode"])
+        assertEquals("1048576", map["demuxer-lavf-probesize"])
+        assertEquals("1", map["demuxer-lavf-analyzeduration"])
+        assertEquals("yes", map["cache-pause-initial"])
+        assertEquals("1.5", map["cache-pause-wait"])
+        assertEquals("3", map["vd-lavc-threads"])
+        assertEquals("auto-safe", map["audio-channels"])
+        assertEquals("no", map["blend-subtitles"])
+        assertEquals(MpvProtocol.Call.Set("alang", "fr,fra,fre"), MpvProtocol.parse("""["mpv-set-prop",["alang","fr,fra,fre"]]"""))
+        assertEquals(MpvProtocol.Call.Set("slang", "fr,fra,fre"), MpvProtocol.parse("""["mpv-set-prop",["slang","fr,fra,fre"]]"""))
+    }
+
+    @Test fun lowMemCapsPauseWaitTrimMemoryAndFrames() {
+        val gib = 1024L * 1024 * 1024
+        val mib = 1024L * 1024
+        assertEquals("1.5", MpvProtocol.capBuffer("cache-pause-wait", "5", 2 * gib))
+        assertEquals("1", MpvProtocol.capBuffer("cache-pause-wait", "1", 2 * gib))
+        assertEquals("5", MpvProtocol.capBuffer("cache-pause-wait", "5", 4 * gib))
+        assertNull(MpvProtocol.trimBufferBytes(0, 2 * gib))
+        assertEquals((24 * mib) to (8 * mib), MpvProtocol.trimBufferBytes(5, 2 * gib))
+        assertEquals((16 * mib) to (8 * mib), MpvProtocol.trimBufferBytes(10, 2 * gib))
+        assertEquals((8 * mib) to (4 * mib), MpvProtocol.trimBufferBytes(15, 2 * gib))
+        assertEquals(640, MpvProtocol.frameMaxWidth(1280, 2 * gib))
+        assertEquals(480, MpvProtocol.frameMaxWidth(480, 2 * gib))
+        assertEquals(1280, MpvProtocol.frameMaxWidth(1280, 4 * gib))
+        assertEquals(2, MpvProtocol.sampleSizeFor(1920, 1080, 640))
+        assertEquals(4, MpvProtocol.sampleSizeFor(3840, 2160, 640))
+        assertEquals(1, MpvProtocol.sampleSizeFor(640, 360, 640))
+    }
 }

@@ -64,6 +64,7 @@ import { parseFoyerToken } from './data/foyerLink';
 import './ui/events';
 import './ui/scrollbars';
 import './ui/rowFocus';
+import './ui/imgProgressive';
 import './ui/focusRing';
 // Mouvement (onde au clic, apparitions, transitions) : chargé à part, sans attendre, hors du budget du démarrage.
 void import('./ui/motion').catch(() => undefined);

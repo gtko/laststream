@@ -15,6 +15,8 @@
     <style name="AppTheme.NoActionBar" parent="AppTheme">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+        <!-- Supprime le remplissage plein écran 1080p redondant derrière la WebView après le splash. -->
+        <item name="android:windowBackground">@null</item>
         <item name="android:background">@null</item>
     </style>
 
@@ -23,14 +25,5 @@
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
         <item name="android:background">@drawable/splash</item>
-    </style>
-
-    <!-- Lecteur natif : plein écran noir. -->
-    <style name="PlayerTheme" parent="Theme.AppCompat.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-        <item name="android:windowNoTitle">true</item>
     </style>
 </resources>

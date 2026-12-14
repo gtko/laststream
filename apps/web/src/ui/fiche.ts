@@ -8,7 +8,7 @@ import { eveningsAvailable } from '../data/eveningsStore';
 import { kidAllows } from '../data/kid';
 import { watchedBefore } from '../data/prevDue';
 import { getRegion } from '../data/prefs';
-import { IMG, REDUCE } from './constants';
+import { IMG, isTvLite, REDUCE } from './constants';
 import { countdown, isFuture } from './dates';
 import { detailEl } from './dom';
 import { fetchFull } from './ficheModel';
@@ -17,6 +17,7 @@ import { fillCollection, fillNext, fillRatings, loadSeason } from './ficheSectio
 import { topBar } from './fragments';
 import { ficheQuietSetup, ficheQuietStop } from './ficheQuiet';
 import { heroVideoSetup, heroVideoStop } from './heroVideo';
+import { startFichePoolPreview, stopFichePoolPreview } from './preview';
 import { ICON } from './icons';
 import { syncReadyBadges } from './prelaunchBadge';
 import { laterButtonHTML } from './library';
@@ -361,7 +362,9 @@ export function teardownFiche() {
   state.model = null;
   state.token++;
   heroVideoStop();
+  stopFichePoolPreview();
   ficheQuietStop();
+  window.dispatchEvent(new CustomEvent('ls-tint-sync', { detail: { key: '' } }));
   if (ficheIO) ficheIO.disconnect();
   ficheIO = null;
 }
@@ -444,7 +447,9 @@ export async function showFiche(type: string, id: string | number, target: { s: 
   observeTiles(detailEl);
   applyRestore();
   setupSticky();
-  heroVideoSetup(m, trailerPlayFor(m, token));
+  if (isTvLite()) startFichePoolPreview(m, trailerPlayFor(m, token));
+  else heroVideoSetup(m, trailerPlayFor(m, token));
+  window.dispatchEvent(new CustomEvent('ls-tint-sync', { detail: { key: m.key } }));
   if (m.cinemaSince) void checkCinemaSources(m as Parameters<typeof checkCinemaSources>[0], detailEl, () => state.token === token && state.model === m);
   ficheQuietSetup(detailEl);
   fillRatings(m, token);

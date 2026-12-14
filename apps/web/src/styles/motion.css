@@ -129,9 +129,14 @@ img.m-img.m-loaded { opacity: 1; }
 [data-device="tv"] .card { transition: transform 200ms var(--m-ease); }
 [data-device="tv"] .modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
 [data-device="tv"] .m-progress { box-shadow: none; }
-/* Box Android TV (data-tv-lite, ui/device.ts) : le GPU d'une box recalcule chaque flou d'arrière-plan à chaque image, ce qui
-   faisait ramer toute l'interface. Plus aucun backdrop-filter : les panneaux gardent leur fond semi-opaque. */
+/* Box Android TV (data-tv-lite, ui/device.ts) : Mali-G31 MP2 — suppression des passes coûteuses (backdrop-filter,
+   flous GPU, ombres portées, masques, surdessin plein écran) tout en gardant les animations transform/opacity à 60 i/s. */
 [data-tv-lite] *, [data-tv-lite] ::before, [data-tv-lite] ::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+[data-tv-lite] .f-panels { background: var(--bg); }
+[data-tv-lite] :is(.logo-img, .f-title .logo-img, .t-logo, .tp-logo, .cf-logo, .ct-logo, .logo-dark, .logo-dim) { filter: none !important; }
+[data-tv-lite] :is(.pp-bg > img, .ep-still.is-fb > img, .is-upcoming .card-media > img, .soon.is-blur .soon-bg img, .tonight-card .card-media > img.tn-blur, .tvh-blur, .tvh-replay .card-media.is-poster > img.tn-blur, .gt-bg) { filter: none !important; opacity: 0.45; }
+[data-tv-lite] .ep.is-spoil:not(.is-seen) .ep-still img { filter: none !important; opacity: 0.08; }
+[data-tv-lite] .ep.is-spoil:not(.is-seen) .ep-ov { filter: none !important; opacity: 0.08; }
 /* Box Android TV : le GPU (Mali-G31) dessine chaque image de 1920 px jusqu'à 366 ms quand il y a des ombres floues, des
    masques et des agrandissements d'image plein écran. Carte choisie sans ombre portée ; aperçu (tvPeek) sans masque
    dégradé, sans recul de l'image, sans ombre du logo, fondus courts. */
@@ -145,8 +150,8 @@ img.m-img.m-loaded { opacity: 1; }
 /* Focus lisible à 3 m : anneau épais et clair, carte un peu plus grande et détachée du fond (remote/spatial.ts la centre). */
 [data-device="tv"] { --focus-ring: 4px solid var(--text-hi); --focus-ring-offset: 4px; --ring-room: 16px; /* anneau 4 + 4 px et carte agrandie de 8 % */ }
 [data-device="tv"] .card:focus-visible { transform: scale(1.08); }
-[data-device="tv"] :is(.row, .f-posters, .wk-track) { --grow: 0.08; } /* voisines écartées d'autant (styles.css) */
-@media (prefers-reduced-motion: no-preference) { [data-device="tv"] :is(.row, .f-posters, .wk-track) > :is(*, .card, .wk-card) { transition: translate 200ms var(--m-ease), transform 200ms var(--m-ease); } }
+[data-device="tv"] :is(.row, .f-posters, .wk-track) { --grow: 0.08; --card-shift: 14px; } /* voisines visibles écartées (styles.css) */
+@media (prefers-reduced-motion: no-preference) { [data-device="tv"] :is(.row, .f-posters, .wk-track) > :is(*, .card, .wk-card) { transition: transform 200ms var(--m-ease); } }
 /* Rangées qui défilent : de la place tout autour pour la carte agrandie et son anneau (sinon la rangée les rogne à gauche,
    à droite et en bas). La rangée déborde dans la marge de la page, le contenu reste aligné. */
 [data-device="tv"] :is(.row, .wk-track, .ch-row, .tvh-zap), [data-device="tv"] :is(#emissions, #ce-soir) .row {
@@ -165,7 +170,7 @@ img.m-img.m-loaded { opacity: 1; }
    un vrai espace entre eux, pour que l'anneau du bouton choisi ne touche jamais son voisin. */
 [data-device="tv"] .btn:focus-visible { transform: scale(1.05); }
 [data-device="tv"] :is(.f-actions, .hero-actions, .sv-hero-actions, .tvh-actions) { gap: 20px; }
-[data-device="tv"] .card:focus-visible .card-media { outline-offset: 0; box-shadow: 0 18px 40px rgba(var(--shade-rgb), 0.55); }
+[data-device="tv"] .card:focus-visible .card-media { outline-offset: 0; box-shadow: none; }
 /* Commandes pensées pour la souris, sautées par la télécommande (REMOTE_SKIP de remote/spatial.ts) : masquées sur TV. */
 [data-device="tv"] :is(.t-more, .t-remove, .hero-arrow, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell) { display: none; }
 /* Épisodes : « Vu jusqu'ici », coche, téléchargement et « Révéler » passent dans le menu « OK maintenu » (ui/tvHold.ts) ;

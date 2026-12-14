@@ -11,6 +11,7 @@ export function marksScrolling(el: Element): boolean {
 }
 
 document.addEventListener('scroll', (e) => {
+  if (root.dataset.device === 'tv') return;
   const el = e.target === document ? root : e.target;
   if (!(el instanceof Element) || !marksScrolling(el)) return;
   if (!el.classList.contains('is-scrolling')) el.classList.add('is-scrolling');
@@ -20,7 +21,10 @@ document.addEventListener('scroll', (e) => {
 
 // Barre de la page : visible quand la souris approche du bord droit.
 document.addEventListener('mousemove', (e) => {
+  if (root.dataset.device === 'tv') return;
   const near = root.clientWidth - e.clientX < 24;
   if (near !== root.classList.contains('sb-near')) root.classList.toggle('sb-near', near);
 }, { passive: true });
-document.addEventListener('mouseleave', () => root.classList.remove('sb-near'));
+document.addEventListener('mouseleave', () => {
+  if (root.dataset.device !== 'tv') root.classList.remove('sb-near');
+});

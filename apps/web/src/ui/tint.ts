@@ -13,6 +13,7 @@
  * la fiche, la couleur est souvent déjà là. */
 
 import '../styles/tint.css';
+import { isTvLite } from './constants';
 import { app, detailEl } from './dom';
 import { state } from './state';
 
@@ -101,13 +102,62 @@ export function toneOf(key: string, url?: string): Promise<Tone | null> {
 }
 
 /** Calcul anticipé (survol d'une affiche) : la fiche trouvera la couleur prête. */
-export function warmTint(key: string): void { void toneOf(key); }
+export function warmTint(key: string): void {
+  if (isTvLite()) return;
+  void toneOf(key);
+}
+
+/** Teinte déterministe sans décodage <canvas> pour la box Android TV (compositing pur GPU). */
+function liteGlowFor(key: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  return hsl((h >>> 0) % 360, 0.62, 0.44, 0.24);
+}
+
+let tintHost: HTMLElement | null = null;
+let tintActive = 0;
+
+function ensureTintLayers(): [HTMLElement, HTMLElement] | null {
+  if (typeof document === 'undefined' || !document.body) return null;
+  if (!tintHost || !tintHost.isConnected) {
+    tintHost = document.createElement('div');
+    tintHost.className = 'ls-tint-host';
+    tintHost.setAttribute('aria-hidden', 'true');
+    const a = document.createElement('div');
+    const b = document.createElement('div');
+    a.className = 'ls-tint-layer';
+    b.className = 'ls-tint-layer';
+    tintHost.append(a, b);
+    document.body.prepend(tintHost);
+  }
+  return [tintHost.children[0] as HTMLElement, tintHost.children[1] as HTMLElement];
+}
+
+/** Crossfade GPU (opacity 0 → 1 sur 2 calques alternés) sans animer @property --bg / --ls-glow sur :root. */
+export function applyLiteTint(key: string): void {
+  const layers = ensureTintLayers();
+  if (!layers) return;
+  if (!key || root.dataset.themeBase === 'light') {
+    layers[0].classList.remove('is-on');
+    layers[1].classList.remove('is-on');
+    return;
+  }
+  const nextIdx = tintActive ^ 1;
+  const next = layers[nextIdx]!;
+  const prev = layers[tintActive]!;
+  next.style.setProperty('--ls-layer-glow', liteGlowFor(key));
+  next.classList.add('is-on');
+  prev.classList.remove('is-on');
+  tintActive = nextIdx;
+}
 
 let shown = '';
 /** Applique la teinte d'un titre (ou retire toute teinte avec ''). La dernière demande gagne. */
 function show(key: string, url?: string) {
   if (key === shown) return;
   shown = key;
+  // Box Android TV : 2 calques alternés en pure opacité, zéro canvas getImageData ni recalcul :root.
+  if (isTvLite()) { applyLiteTint(key); return; }
   // Ambiance claire : la teinte (fond sombre teinté) n'a pas de sens, on garde le fond du thème.
   if (!key || root.dataset.themeBase === 'light') { clear(); return; }
   toneOf(key, url).then((tone) => {
@@ -148,8 +198,16 @@ const later = () => {
   requestAnimationFrame(() => { queued = false; sync(); });
 };
 
+if (typeof window !== 'undefined') {
+  window.addEventListener('ls-tint-sync', (e) => {
+    const detail = (e as CustomEvent<{ key?: string }>).detail;
+    if (isTvLite()) show(detail?.key || '');
+    else later();
+  });
+}
+
 const supported = typeof MutationObserver === 'function' && typeof document.createElement('canvas').getContext === 'function';
-if (supported && detailEl && app) {
+if (supported && detailEl && app && !isTvLite()) {
   // Fiche : contenu remplacé (squelette, puis fiche complète). Accueil : diapositive courante qui change.
   new MutationObserver(later).observe(detailEl, { childList: true });
   new MutationObserver((records) => {
