@@ -20733,6 +20733,9 @@
   "src/ui/deviceSave.ts",
   "src/ui/guestplayer.ts"
  ],
+ "{v} disponible": [
+  "src/ui/continue.ts"
+ ],
  "{v} estimée": [
   "src/ui/vfWatch.ts"
  ],

@@ -12,6 +12,7 @@ import { playDirect } from './sources-ui';
 import { moreButtonHTML, removeButtonHTML } from './tileActions';
 import { esc, fmtMin } from './util';
 import { t as tr } from '../i18n';
+import { dubName, vfFoundFor, VF_CHANGED } from './vfWatch';
 
 /** Progression (userStore) ou vidéo YouTube commencée, telle que la carte la lit. */
 interface ContinueEntry {
@@ -132,6 +133,7 @@ async function hydrateCard(card: HTMLElement) {
         card.dataset.episode = String(episode);
       }
     }
+    paintVf(card);
     if (!ep || !card.isConnected) return;
     const code = 'S' + season + ' · É' + episode + (placeholder(ep.name) ? '' : ' · ' + ep.name);
     (card.querySelector('.cont-code') as HTMLElement).textContent = card.dataset.next ? tr('À suivre : {code}', { code }) : code;
@@ -152,6 +154,31 @@ async function hydrateCard(card: HTMLElement) {
   } catch (_) { /* la carte reste telle quelle */ }
 }
 
+/**
+ * Doublage trouvé pour l'épisode de la carte : bandeau « VF disponible » en tête du bloc de texte et liseré de la carte,
+ * pour qu'il se voie dans la rangée (le message de la découverte, lui, ne dure que quelques secondes).
+ */
+export function paintVf(card: HTMLElement): void {
+  const key = card.dataset.resume || '';
+  const season = card.dataset.season === '' ? NaN : Number(card.dataset.season);
+  const episode = card.dataset.episode === '' ? NaN : Number(card.dataset.episode);
+  const found = key.startsWith('tv:') && Number.isInteger(season) && Number.isInteger(episode) ? vfFoundFor(key, season, episode) : null;
+  let tag = card.querySelector<HTMLElement>('.cont-vf');
+  card.classList.toggle('has-vf', !!found);
+  if (card.dataset.aria == null) card.dataset.aria = card.getAttribute('aria-label') || '';
+  if (!found) { tag?.remove(); card.setAttribute('aria-label', card.dataset.aria); return; }
+  if (!tag) {
+    tag = document.createElement('span');
+    tag.className = 'cont-vf';
+    const info = card.querySelector('.cont-info');
+    if (info) info.prepend(tag); else card.appendChild(tag);
+  }
+  const text = tr('{v} disponible', { v: dubName(found.lang) });
+  tag.textContent = text;
+  tag.title = found.tag ? text + ' (' + found.tag + ')' : text;
+  card.setAttribute('aria-label', card.dataset.aria + ', ' + text);
+}
+
 function removeCard(card: HTMLElement) {
   const sec = card.closest('.row-section');
   if (card.dataset.sig) endedSigs.add(card.dataset.sig);
@@ -162,7 +189,13 @@ function removeCard(card: HTMLElement) {
 /** Complète les cartes affichées : épisode en cours, visuel, logo, « Nouveau ». */
 export function hydrateContinue(root: ParentNode | null): void {
   if (!root) return;
-  root.querySelectorAll<HTMLElement>('.cont-card:not(.cont-yt)').forEach((c) => { if (!c.dataset.hyd) { c.dataset.hyd = '1'; hydrateCard(c); } });
+  root.querySelectorAll<HTMLElement>('.cont-card:not(.cont-yt)').forEach((c) => { paintVf(c); if (!c.dataset.hyd) { c.dataset.hyd = '1'; hydrateCard(c); } });
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener(VF_CHANGED, () => {
+    document.querySelectorAll<HTMLElement>('#cont-slot .cont-card:not(.cont-yt)').forEach(paintVf);
+  });
 }
 
 /** Reprend la lecture à la position enregistrée, sans passer par le tiroir de sources quand une source convient. */
