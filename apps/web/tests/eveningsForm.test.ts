@@ -15,7 +15,7 @@ const parties = vi.hoisted(() => ({ listParties: vi.fn() }));
 vi.mock('../src/data/socialApi', async (orig) => ({ ...(await orig<typeof import('../src/data/socialApi')>()), ...parties }));
 const hooks = vi.hoisted(() => ({ inviteToParty: vi.fn() }));
 vi.mock('../src/ui/socialHooks', async (orig) => ({ ...(await orig<any>()), ...hooks }));
-const launch = vi.hoisted(() => ({ openPartyDialog: vi.fn() }));
+const launch = vi.hoisted(() => ({ launchWith: vi.fn() }));
 vi.mock('../src/ui/partylaunch', async (orig) => ({ ...(await orig<any>()), ...launch }));
 
 let form: typeof import('../src/data/eveningForm');
@@ -79,7 +79,7 @@ beforeEach(() => {
   api.createEvening.mockResolvedValue(ev());
   [api.updateEvening, api.cancelEvening, api.inviteToEvening, api.removeEveningGuest, api.leaveEvening, api.stopEveningSeries, api.requestJoin].forEach((f) => f.mockResolvedValue(undefined));
   api.getActivity.mockResolvedValue({ items: [] });
-  launch.openPartyDialog.mockReset();
+  launch.launchWith.mockReset();
   parties.listParties.mockReset().mockResolvedValue({ rooms: [], nextCursor: null });
   hooks.inviteToParty.mockReset();
   const st = social.getState();
@@ -499,7 +499,7 @@ describe('feuille « Regarder avec… »', () => {
     q('[data-ww-pick="p3"]').click();
     q('[data-ww-launch]').click();
     expect(dialog()).toBeNull();
-    expect(launch.openPartyDialog).toHaveBeenCalledWith(opener, model, ['p2']);
+    expect(launch.launchWith).toHaveBeenCalledWith(opener, model, ['p2']);
     opener.remove();
   });
   it('un ami qui regarde déjà ce titre : Rejoindre envoie une demande et ferme la feuille', async () => {

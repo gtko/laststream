@@ -63,6 +63,21 @@ describe('boîte « Watch party »', () => {
   });
 });
 
+describe('« Lancer avec … » de la feuille « Avec qui ? »', () => {
+  it('amis choisis : salon privé créé tout de suite avec eux invités, sans repasser par la boîte ; sans ami : la boîte', async () => {
+    const { launchWith } = await import('../src/ui/partylaunch');
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    lobby.createLobbyFor.mockClear();
+    sources.requestFrom.mockReturnValueOnce({ key: 'movie:2' });
+    launchWith(opener, { key: 'movie:2', name: 'Bad Day', posterPath: '/b.jpg', type: 'movie' }, ['p2', 'p3']);
+    await vi.waitFor(() => expect(lobby.createLobbyFor).toHaveBeenCalledWith({ key: 'movie:2' }, '/b.jpg', 'private', opener, ['p2', 'p3']));
+    expect(document.querySelector('[data-wp-launch]')).toBeNull();
+    launchWith(opener, { key: 'movie:2', name: 'Bad Day', posterPath: '/b.jpg', type: 'movie' }, []);
+    expect(document.querySelector('[data-wp-launch]')).not.toBeNull();
+  });
+});
+
 describe('partage de la bibliothèque', () => {
   it('l’œil bascule un titre, les boutons du haut changent toute la bibliothèque', async () => {
     const { state } = await import('../src/ui/state');
