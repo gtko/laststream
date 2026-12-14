@@ -76,7 +76,7 @@ describe('ordre', () => {
     const l: HomeLayout = { order: ['ai', 'cont', 'top'], hidden: [], rows: [] };
     const o = fullOrder(l);
     expect(o.slice(0, 4)).toEqual(['ai', 'cont', 'scenes', 'later']);
-    expect(o.indexOf('ed')).toBe(o.indexOf('top') + 1);
+    expect(o.indexOf('svc')).toBe(o.indexOf('top') + 1);
     expect(fullOrder({ order: ['top'], hidden: [], rows: [] })[0]).toBe('cont');
   });
 

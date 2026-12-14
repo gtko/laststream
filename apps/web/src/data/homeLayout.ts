@@ -21,6 +21,7 @@ export const BLOCKS = [
   { id: 'follow', slot: 'follow-slot', label: tr('Cette semaine dans tes suivis'), kind: tr('Calendrier') },
   { id: 'ai', slot: 'ai-slot', label: tr('Recommandé pour toi par l’IA'), kind: tr('Selon tes goûts') },
   { id: 'top', slot: 'top-slot', label: tr('Top 10 aujourd’hui'), kind: tr('Tendances') },
+  { id: 'svc', slot: 'svc-slot', label: tr('Services de streaming'), kind: tr('Collections') },
   { id: 'ed', slot: 'ed-slot', label: tr('Sélection de la semaine'), kind: tr('Renouvelée chaque semaine') },
   { id: 'feat', slot: 'feat-slot', label: tr('En vedette'), kind: tr('Collections du jour') },
   { id: 'wk', slot: 'wk-slot', label: tr('Sorties de la semaine'), kind: tr('Cinéma et numérique') },
@@ -29,7 +30,6 @@ export const BLOCKS = [
   { id: 'tonight', slot: 'tonight-slot', label: tr('Ce soir à la TV'), kind: tr('Programme TV') },
   { id: 'shows', slot: 'shows-slot', label: tr('Émissions du moment'), kind: tr('Programme TV') },
   { id: 'reg', slot: 'reg-slot', label: tr('Plus de rangées à découvrir'), kind: tr('Populaires, genres, nouveautés…') },
-  { id: 'svc', slot: 'svc-slot', label: tr('Services de streaming'), kind: tr('Collections') },
   { id: 'col', slot: 'col-slot', label: tr('Collections du moment'), kind: tr('Collections') },
   { id: 'lib', slot: 'lib-slot', label: tr('Ma bibliothèque'), kind: tr('Tes titres') },
 ] as const;
