@@ -102,9 +102,9 @@ describe('gardes CSS 60 i/s Mali-G31 MP2 (data-tv-lite & data-device="tv")', () 
     expect(css).toContain('[data-device="tv"] :is(.row, .f-posters, .wk-track) > .is-shift-l');
     expect(css).toContain('[data-device="tv"] :is(.row, .f-posters, .wk-track) > .is-shift-r');
     expect(css).toContain('translate3d(');
-    expect(css).toMatch(/\.card\s*\{[^}]*contain:\s*layout style paint/);
-    expect(css).toMatch(/\.row-section\s*\{[^}]*contain:\s*layout style paint/);
-    expect(css).toMatch(/\.row\s*\{[^}]*contain:\s*layout style paint/);
+    expect(css).toMatch(/\.card\s*\{[^}]*contain:\s*layout style;/); // jamais paint : il rogne anneau, survol et rangées glissées
+    expect(css).toMatch(/\.row-section\s*\{[^}]*contain:\s*layout style;/); // jamais paint : il rogne anneau, survol et rangées glissées
+    expect(css).toMatch(/\.row\s*\{[^}]*contain:\s*layout style;/); // jamais paint : il rogne anneau, survol et rangées glissées
     expect(css).not.toContain('background-position: 200%');
   });
 

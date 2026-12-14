@@ -14,3 +14,17 @@ test('focus : chaque zone qui défile de côté laisse la place de l’anneau (v
   const found = files.flatMap((f) => findScrollersWithoutRingRoom(readRepoFile(f)).map((sel) => `${f}: ${sel}`));
   listRatchet('css-scroller-without-ring-room', 'Zones qui défilent sans place pour l’anneau de focus (ajouter padding/margin en var(--ring-room) dans le même bloc)', found);
 });
+
+// contain: paint (ou content / strict, qui l'incluent) rogne tout ce qui sort de la boîte : anneau de focus, carte agrandie,
+// réserve d'anneau des rangées, rangées glissées en translate3d (rangées vides et anneaux coupés du 2026-12-14). Interdit
+// sur les cartes et les rangées.
+test('focus : jamais de contain paint sur les cartes et les rangées', () => {
+  const css = readRepoFile('apps/web/src/styles/styles.css');
+  const bad = [];
+  for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+    const sel = m[1].trim();
+    if (!/(^|[\s,])\.(card|row|row-section)(?![\w-])/.test(sel)) continue;
+    if (/contain:\s*[^;]*\b(paint|content|strict)\b/.test(m[2])) bad.push(sel);
+  }
+  if (bad.length) throw new Error('contain paint/content/strict sur : ' + bad.join(' | '));
+});
