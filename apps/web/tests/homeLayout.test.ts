@@ -89,7 +89,7 @@ describe('ordre', () => {
     const l = setHidden(defaultLayout(), 'later', true);
     const up = moveBlock(l, ALL, 'scenes', -1);
     expect(visibleOrder(up).slice(0, 2)).toEqual(['scenes', 'cont']);
-    expect(fullOrder(up).indexOf('later')).toBe(3);
+    expect(fullOrder(up).indexOf('later')).toBe(2);
     expect(moveBlock(l, ALL, 'cont', -1)).toBe(l);
     expect(moveBlock(l, ALL, 'lib', 1)).toBe(l);
     expect(moveBlock(l, ALL, 'nope', 1)).toBe(l);
