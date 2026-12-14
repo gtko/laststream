@@ -11,6 +11,7 @@ import '../styles/chapters.css';
 import { S, storeGet, storeSet } from './sessionState';
 import { shellHasFrames } from './shell';
 import { grabMpvFrame } from './mpvFrame';
+import { lowEndDevice } from './lowEnd';
 import { fileKey } from './memory';
 import { addRange, CutDetector, decodeCuts, encodeCuts, frameSignature, MAX_GAP, mergeCuts } from './sceneCuts';
 import { buildChapters, chapterJump, cuesOnVideo } from './chapters';
@@ -170,7 +171,8 @@ function sample(p: ChapSession, st: TickState): void {
     try { push(c, st.time, webFrame(c, kind === 'av' ? (eng as AvEngine).surface() : null)); } catch (_) { c.noFrames = true; }
     return;
   }
-  if (kind === 'mpv' && shellHasFrames() && (eng as MpvIpcEngine).ipc) {
+  // Appareil modeste : une capture toutes les 2 s occupait jusqu'à un cœur entier et la mémoire de la box.
+  if (kind === 'mpv' && shellHasFrames() && !lowEndDevice() && (eng as MpvIpcEngine).ipc) {
     if (now - c.sampledAt < 1900) return;
     c.sampledAt = now;
     c.busy = true;
