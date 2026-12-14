@@ -76,4 +76,24 @@ class MpvProtocolTest {
         assertEquals(640 to 360, MpvProtocol.scaledSize(640, 360, 1280))
         assertEquals(0 to 0, MpvProtocol.scaledSize(0, 10, 1280))
     }
+
+    @Test fun bufferIsCappedOnSmallMemoryDevices() {
+        val gib = 1024L * 1024 * 1024
+        assertEquals("${48L * 1024 * 1024}", MpvProtocol.capBuffer("demuxer-max-bytes", "512MiB", 2 * gib))
+        assertEquals("${16L * 1024 * 1024}", MpvProtocol.capBuffer("demuxer-max-back-bytes", "64MiB", 2 * gib))
+        assertEquals("${128L * 1024 * 1024}", MpvProtocol.capBuffer("demuxer-max-bytes", "1GiB", 3 * gib))
+        assertEquals("512MiB", MpvProtocol.capBuffer("demuxer-max-bytes", "512MiB", 8 * gib))
+        assertEquals("512MiB", MpvProtocol.capBuffer("demuxer-max-bytes", "512MiB", 0))
+        assertEquals("20MiB", MpvProtocol.capBuffer("demuxer-max-bytes", "20MiB", 2 * gib))
+        assertEquals("3600", MpvProtocol.capBuffer("cache-secs", "3600", 2 * gib))
+        assertEquals("beaucoup", MpvProtocol.capBuffer("demuxer-max-bytes", "beaucoup", 2 * gib))
+    }
+
+    @Test fun bytesAreParsedWithUnits() {
+        assertEquals(150L * 1024 * 1024, MpvProtocol.parseBytes("150MiB"))
+        assertEquals(1024L * 1024 * 1024, MpvProtocol.parseBytes("1GiB"))
+        assertEquals(2048L, MpvProtocol.parseBytes("2K"))
+        assertEquals(67108864L, MpvProtocol.parseBytes("67108864"))
+        assertNull(MpvProtocol.parseBytes("x"))
+    }
 }

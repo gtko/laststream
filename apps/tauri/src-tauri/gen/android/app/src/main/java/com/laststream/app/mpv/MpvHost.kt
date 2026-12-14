@@ -1,5 +1,6 @@
 package com.laststream.app.mpv
 
+import android.app.ActivityManager
 import android.app.PictureInPictureParams
 import android.content.Context
 import android.content.pm.ActivityInfo
@@ -109,7 +110,17 @@ object MpvHost {
         }
     }
 
+    /** Mémoire de l'appareil (octets, 0 si inconnue) : plafonne le tampon de lecture demandé par la page. */
+    @Volatile private var totalMem = 0L
+
+    private fun readTotalMem(context: Context): Long = try {
+        val info = ActivityManager.MemoryInfo()
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(info)
+        info.totalMem
+    } catch (_: Throwable) { 0L }
+
     private fun configure(m: MPVLib, context: Context) {
+        totalMem = readTotalMem(context)
         val opts = mutableListOf(
             "config" to "no", "terminal" to "no", "msg-level" to "all=warn",
             "vo" to "gpu", "gpu-context" to "android", "opengl-es" to "yes",
@@ -120,7 +131,8 @@ object MpvHost {
             "network-timeout" to "30", "rtsp-transport" to "lavf",
             "stream-lavf-o" to "reconnect=1,reconnect_streamed=1,reconnect_on_network_error=1,reconnect_on_http_error=%23%408,429,500,502,503,504,reconnect_delay_max=15",
             "cache" to "yes", "cache-secs" to "3600", "demuxer-readahead-secs" to "3600",
-            "demuxer-max-bytes" to "${64 * 1024 * 1024}", "demuxer-max-back-bytes" to "${16 * 1024 * 1024}", "cache-pause-wait" to "5",
+            "demuxer-max-bytes" to MpvProtocol.capBuffer("demuxer-max-bytes", "${64 * 1024 * 1024}", totalMem),
+            "demuxer-max-back-bytes" to "${16 * 1024 * 1024}", "cache-pause-wait" to "5",
             "screenshot-format" to "jpg", "screenshot-jpeg-quality" to "85",
             "sub-visibility" to "yes", "sub-auto" to "no",
         )
@@ -215,7 +227,7 @@ object MpvHost {
                 if (kind == MpvProtocol.Kind.INT || (kind != MpvProtocol.Kind.DOUBLE && value == Math.floor(value))) m.setPropertyInt(name, value.toInt())
                 else m.setPropertyDouble(name, value)
             }
-            is String -> m.setPropertyString(name, value)
+            is String -> m.setPropertyString(name, MpvProtocol.capBuffer(name, value, totalMem))
         }
         if (name == "pause" && value is Boolean) onPauseChanged(value)
     }

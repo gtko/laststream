@@ -65,6 +65,8 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
     override fun load(webView: WebView) {
         bridge.webView = webView
         MpvHost.attach(activity as AppCompatActivity, webView)
+        // Le client de Tauri est posé juste après cet appel (même passage du fil principal) : le garde l'enveloppe ensuite.
+        webView.post { RendererGuard.install(webView, activity) }
         // TV : la WebView compte en dp (960×540 sur une box 1080p en xhdpi), l'interface était donc 1,33× trop grande. La page
         // fixe alors sa largeur par <meta name="viewport" content="width=1280"> (apps/web/src/ui/device.ts), que la WebView
         // n'applique qu'avec useWideViewPort ; loadWithOverviewMode la met à la taille de l'écran.

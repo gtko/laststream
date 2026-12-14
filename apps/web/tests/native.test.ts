@@ -23,6 +23,7 @@ describe('réseau local (http Android)', () => {
     expect(streamingServerFor('http://192.168.1.20:7000')).toBe('http://192.168.1.20:11470');
     expect(streamingServerFor('https://nas.local/addon')).toBe('https://nas.local:11470');
     expect(streamingServerFor('pas une adresse')).toBe('');
+    expect(streamingServerFor('https://app.laststream.app')).toBe('');
   });
   it('hors Android, normalizeBase garde l’ancien comportement', () => {
     expect(normalizeBase('http://example.com/')).toBe('http://example.com');
