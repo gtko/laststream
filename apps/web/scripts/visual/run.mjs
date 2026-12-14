@@ -226,7 +226,9 @@ async function capture(context, screen, viewport) {
     r.problems.unshift(...errors);
     await page.close();
   }
-  console.log(`${r.problems.length ? 'ÉCHEC' : 'OK   '} ${file}${r.compare ? ` (${(r.compare.ratio * 100).toFixed(2)} %)` : ''}`);
+  // Autotest : la panne est provoquée exprès ; « PANNE VUE » évite de lire ces 100 % comme une vraie régression.
+  const ko = SELF_TEST ? 'PANNE VUE (autotest, attendu)' : 'ÉCHEC';
+  console.log(`${r.problems.length ? ko : 'OK   '} ${file}${r.compare ? ` (${(r.compare.ratio * 100).toFixed(2)} %)` : ''}`);
   for (const p of r.problems) console.log(`      ${p}`);
   return r;
 }
