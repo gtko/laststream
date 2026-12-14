@@ -14,7 +14,7 @@ export interface HomeAvail {
 /** Rangées de l'application proposées sur cet accueil (amis et chaînes selon le compte et les réglages). */
 export function availableBlocks(o: HomeAvail): string[] {
   const off = new Set([...(o.social ? [] : ['social']), ...(o.channels ? [] : ['chan'])]);
-  return ['cont', 'scenes', 'pick', 'later', 'chan', 'social', 'follow', 'ai', 'top', 'ed', 'feat', 'wk', 'up', 'live', 'tonight', 'shows', 'reg', 'svc', 'col', 'lib'].filter((id) => !off.has(id));
+  return ['cont', 'scenes', 'later', 'chan', 'social', 'follow', 'ai', 'top', 'svc', 'ed', 'feat', 'wk', 'up', 'live', 'tonight', 'shows', 'reg', 'col', 'lib'].filter((id) => !off.has(id));
 }
 
 /** L'encart promotionnel suit la troisième rangée affichée. */

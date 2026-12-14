@@ -808,8 +808,7 @@
   "src/data/config.ts"
  ],
  "Adrénaline": [
-  "src/data/pick.ts",
-  "src/ui/pickCard.ts"
+  "src/data/pick.ts"
  ],
  "Aegis": [
   "src/data/avatars.ts"
@@ -3697,9 +3696,6 @@
  "Choisir moi-même": [
   "src/player/loaderView.ts"
  ],
- "Choisir pour moi": [
-  "src/data/homeLayout.ts"
- ],
  "Choisir pour moi · Laststream": [
   "src/ui/pick.ts"
  ],
@@ -3819,9 +3815,6 @@
  ],
  "Choisis une date et une heure.": [
   "src/data/eveningForm.ts"
- ],
- "Choisis une humeur, on te propose un titre tout de suite.": [
-  "src/ui/pickCard.ts"
  ],
  "Choix": [
   "index.html"
@@ -7146,7 +7139,6 @@
  ],
  "Frissons": [
   "src/data/pick.ts",
-  "src/ui/pickCard.ts",
   "src/ui/scenes.ts"
  ],
  "Fritz!Box (câble)": [
@@ -7592,12 +7584,6 @@
  ],
  "Il est {time} : un film d’1 h 30 au plus, pour finir avant minuit.": [
   "src/ui/pickTonight.ts"
- ],
- "Il est {time}. Choisis une humeur, on te propose un titre court.": [
-  "src/ui/pickCard.ts"
- ],
- "Il est {time}. Choisis une humeur, on te propose un titre fini avant minuit.": [
-  "src/ui/pickCard.ts"
  ],
  "Il ne reste que des épisodes filler": [
   "src/player/sessionActions.ts"
@@ -8295,8 +8281,7 @@
   "src/ui/subscribe-ui.ts"
  ],
  "Je veux pleurer": [
-  "src/data/pick.ts",
-  "src/ui/pickCard.ts"
+  "src/data/pick.ts"
  ],
  "Je viens": [
   "src/ui/ensembleHome.ts",
@@ -10141,8 +10126,7 @@
   "src/ui/previously.ts"
  ],
  "Léger": [
-  "src/data/pick.ts",
-  "src/ui/pickCard.ts"
+  "src/data/pick.ts"
  ],
  "Léo": [
   "src/data/demo.ts"
@@ -12152,10 +12136,6 @@
  "Pas d’idée ? Choisir pour moi": [
   "src/ui/discover.ts"
  ],
- "Pas d’idée pour ce soir ?": [
-  "src/data/homeLayout.ts",
-  "src/ui/pickCard.ts"
- ],
  "Pas d’image à analyser pour l’instant.": [
   "src/player/whoView.ts"
  ],
@@ -12616,9 +12596,6 @@
   "src/ui/scenes.ts",
   "src/ui/search.ts",
   "src/ui/tvPeek.ts"
- ],
- "Plus d’options": [
-  "src/ui/pickCard.ts"
  ],
  "Plus jamais proposé": [
   "src/ui/homeprefs.ts"
@@ -21376,8 +21353,7 @@
   "src/ui/settings-media.ts"
  ],
  "Évasion": [
-  "src/data/pick.ts",
-  "src/ui/pickCard.ts"
+  "src/data/pick.ts"
  ],
  "Évite que le navigateur efface les vidéos quand l’espace manque. Safari et iOS peuvent supprimer les fichiers après 7 jours sans visite.": [
   "src/ui/settings-downloads.ts"
