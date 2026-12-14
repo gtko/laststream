@@ -6743,5 +6743,10 @@
  "Grande": "Large",
  "Moyenne": "Medium",
  "Petite": "Small",
- "Avec qui regarder ?": "Who to watch with?"
+ "Avec qui regarder ?": "Who to watch with?",
+ "Actif sur cet appareil.": "On for this device.",
+ "Inactif sur cet appareil.": "Off for this device.",
+ "Mode économie": "Lite mode",
+ "Images plus légères, sans flous, animations ni vidéos en fond : plus fluide sur un petit appareil ou une connexion lente.": "Lighter images, no blur, animations or background videos: smoother on a small device or a slow connection.",
+ "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Coupés d’office en mode économie et en économie de données.": "Silent video previews when hovering a poster, on the home screen and behind the title page. Always off in lite mode and in data saver mode."
 }
