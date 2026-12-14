@@ -142,7 +142,7 @@ export function voteShare(option: Pick<VoteView, 'votes'>, options: readonly Pic
 }
 
 /** Durée d'une bulle de discussion au-dessus d'un participant du salon d'attente. */
-export const BUBBLE_MS = 8000;
+const BUBBLE_MS = 8000;
 
 /**
  * Bulles du salon d'attente : les `max` derniers messages encore récents (moins de `ms`), un par auteur (le plus récent),
