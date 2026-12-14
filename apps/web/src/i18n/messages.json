@@ -8042,9 +8042,6 @@
  "Intégré (Safari)": [
   "src/player/external.ts"
  ],
- "Intégré (libVLC)": [
-  "src/player/external.ts"
- ],
  "Intégré (mpv)": [
   "src/player/external.ts"
  ],

@@ -235,7 +235,6 @@ function rowOf(el: Element): HTMLElement | null {
 }
 
 // ---------- Voies rapides O(1) dans les rangées et sections ----------
-const rowSavedCol = new WeakMap<Element, number>();
 
 function slotOf(el: Element, row: HTMLElement): HTMLElement | null {
   let n: Element | null = el;
@@ -289,7 +288,19 @@ function hydrateIfVirt(block: HTMLElement): void {
   if (block.dataset.virt === '1') block.dispatchEvent(new CustomEvent('ls-hydrate-block', { bubbles: true }));
 }
 
-function firstFocusableInSection(sec: HTMLElement, colIdx: number): HTMLElement | null {
+/** Élément de la rangée le plus proche de la colonne `cx` (centre horizontal) : une seule rangée lue, pas le document. */
+export function nearestToColumn(items: readonly HTMLElement[], cx: number): HTMLElement | null {
+  let best: HTMLElement | null = null;
+  let bestD = Infinity;
+  for (const el of items) {
+    const r = el.getBoundingClientRect();
+    const d = Math.abs(r.left + r.width / 2 - cx);
+    if (d < bestD) { bestD = d; best = el; }
+  }
+  return best;
+}
+
+function firstFocusableInSection(sec: HTMLElement, cx: number): HTMLElement | null {
   hydrateIfVirt(sec);
   const row = sec.querySelector<HTMLElement>(FAST_ROW);
   if (row && !row.closest(HIDDEN_ANCESTOR)) {
@@ -297,9 +308,9 @@ function firstFocusableInSection(sec: HTMLElement, colIdx: number): HTMLElement 
     if (!items.length) return null;
     const chosen = items.find((el) => el.matches(SELECTED));
     if (chosen) return chosen;
-    const saved = rowSavedCol.get(row);
-    const idx = saved !== undefined ? saved : colIdx;
-    return items[Math.max(0, Math.min(idx, items.length - 1))] ?? null;
+    // On entre par l'élément le plus proche de la colonne (règle tvnav : haut/bas ne dérive pas de côté). Un indice de
+    // colonne retenu par rangée dérivait dès que les tuiles n'ont pas la même largeur ou que la rangée a défilé.
+    return nearestToColumn(items, cx);
   }
   const btn = sec.querySelector<HTMLElement>(FOCUSABLE);
   return btn && !btn.matches(REMOTE_SKIP) && !btn.closest(HIDDEN_ANCESTOR) ? btn : null;
@@ -321,12 +332,11 @@ function fastSectionStep(cur: HTMLElement, dir: 'up' | 'down'): HTMLElement | un
   if (topLayer()) return undefined;
   const sec = cur.closest<HTMLElement>('.hb') ?? cur.closest<HTMLElement>('.row-section');
   if (!sec || !sec.parentElement) return undefined;
-  const curRow = cur.closest<HTMLElement>(FAST_ROW);
-  const colIdx = curRow ? indexInRow(cur, curRow) : 0;
-  if (curRow) rowSavedCol.set(curRow, colIdx);
+  const r = cur.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
   let nextSec = adjacentSection(sec, dir);
   while (nextSec) {
-    const target = firstFocusableInSection(nextSec, colIdx);
+    const target = firstFocusableInSection(nextSec, cx);
     if (target) return target;
     nextSec = adjacentSection(nextSec, dir);
   }
@@ -347,7 +357,6 @@ export function rememberInRow(el: Element): void {
   const fastRow = el.closest<HTMLElement>(FAST_ROW);
   if (fastRow && el instanceof HTMLElement) {
     const col = indexInRow(el, fastRow);
-    rowSavedCol.set(fastRow, col);
     if (isTv()) { last = { box: null, page: location.hash, row: fastRow, col }; return; }
   }
   last = { box: boxOf(el), page: location.hash };
@@ -446,7 +455,10 @@ function tvRailAnchorTarget(el: Element, p: HTMLElement): { target: number; whol
   if (slot && slot.offsetWidth > 0) {
     const first = p.firstElementChild as HTMLElement | null;
     const pad = first ? first.offsetLeft : 0;
-    const start = Math.max(0, slot.offsetLeft - pad);
+    // Carte agrandie au focus depuis son centre (TV : scale 1.08, motion.css) : 4 % de sa largeur dépasse à gauche ;
+    // l'ancrage laisse cette place, sinon la rangée rognait l'anneau de focus (règle visuelle « anneau rogné »).
+    const grow = Math.ceil(slot.offsetWidth * 0.04);
+    const start = Math.max(0, slot.offsetLeft - pad - grow);
     const whole = start >= curX - 1 && start + slot.offsetWidth <= curX + viewW + 1;
     return { target: Math.min(max, start), whole };
   }

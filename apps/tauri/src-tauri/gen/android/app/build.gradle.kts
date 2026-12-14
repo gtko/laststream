@@ -33,6 +33,9 @@ val lsKeystore = findProperty("lsKeystore") as String?
 // AppUpdatePlugin n'est pas branché, PlayUpdatePlugin propose la mise à jour du Play Store) ; la WebView s'annonce « LaststreamStore/play » (interface sans achat ni mise à jour).
 val lsStore = (findProperty("lsStore") as String?)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: "direct"
 val lsPlay = lsStore == "play"
+// APK de test de la CI (-PlsWebDebug=true, tauri-ci.yml) : WebView inspectable (chrome://inspect, adb forward) pour la recette
+// sur appareil. Jamais dans les APK et AAB de release.
+val lsWebDebug = (findProperty("lsWebDebug") as String?)?.trim() == "true"
 val lsUploadKeystore = findProperty("lsUploadKeystore") as String?
 // Modèle de floutage embarqué (LAST-1736) : -PlsModels=<dossier> contenant models/<nom> (scripts/fetch-models.sh, release
 // CI), ajouté aux assets de l'APK et lu par la coque (src/models.rs). Sans lui, l'app télécharge le modèle à l'activation.
@@ -48,6 +51,7 @@ android {
         versionCode = lsVersionCode
         versionName = lsVersionName
         buildConfigField("String", "LS_STORE", "\"$lsStore\"")
+        buildConfigField("boolean", "LS_WEB_DEBUG", lsWebDebug.toString())
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {

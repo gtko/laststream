@@ -32,6 +32,8 @@ class MainActivity : TauriActivity() {
         // Écran de démarrage Android 12+ (thème AppTheme.NoActionBarLaunch), puis thème de l'app.
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        // APK de test de la CI : page inspectable depuis un PC (recette sur TV). Faux dans toute release.
+        if (BuildConfig.LS_WEB_DEBUG) android.webkit.WebView.setWebContentsDebuggingEnabled(true)
         isTv = packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
             (resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
         WindowCompat.setDecorFitsSystemWindows(window, false)
