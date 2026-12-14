@@ -1,0 +1,81 @@
+name: Nettoyage des Previews Cloudflare
+
+# Chaque Preview de branche du Worker lastaddon-core (créée par Workers Builds à chaque push hors main) porte ses
+# propres namespaces Durable Objects (UserStoreDO, PartyRoom, RemoteRoom, Metrics). Rien ne les supprime quand la PR
+# se ferme : le compte atteint sa limite de 500 namespaces et le check « Workers Builds » de chaque PR passe au rouge.
+# Ce workflow supprime la Preview de la branche à la fermeture de sa PR (fusionnée ou non).
+# Lancé à la main (workflow_dispatch), il balaie les Previews des PR déjà fermées (les plus récentes d'abord).
+# Ne touche jamais au Worker de production ni à ses données : seulement des Previews nommées d'après une branche
+# dont la PR est fermée, et jamais « main ».
+# Secrets : CLOUDFLARE_API_TOKEN (droit « Workers Scripts : Edit » sur le compte) et CLOUDFLARE_ACCOUNT_ID.
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      max:
+        description: Nombre maximal de PR fermées à balayer
+        default: '400'
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: preview-cleanup-${{ github.event.pull_request.number || 'sweep' }}
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WORKER: lastaddon-core
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      MAX: ${{ github.event.inputs.max || '400' }}
+    steps:
+    - name: Supprimer les Previews
+      run: |
+        set -euo pipefail
+        if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACCOUNT" ]; then
+          echo "::warning::Secrets CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID absents : rien à faire."
+          exit 0
+        fi
+        delete_preview() {
+          local name="$1"
+          if [ -z "$name" ] || [ "$name" = "main" ]; then return 0; fi
+          if grep -qxF -- "$name" <<< "$open_refs"; then echo "PR ouverte, gardée : $name"; return 0; fi
+          local enc code
+          enc=$(jq -rn --arg s "$name" '$s|@uri')
+          code=$(curl -s -o /tmp/cf.json -w '%{http_code}' -X DELETE \
+            -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/workers/$WORKER/previews/$enc")
+          case "$code" in
+            200|204) echo "Supprimée : $name"; deleted=$((deleted + 1)) ;;
+            404) echo "Absente : $name" ;;
+            *) echo "::warning::$name → HTTP $code $(head -c 300 /tmp/cf.json)" ;;
+          esac
+        }
+        deleted=0
+        # Une branche réutilisée par une PR encore ouverte garde sa Preview.
+        open_refs=$(gh api "repos/$REPO/pulls?state=open&per_page=100" --jq '.[].head.ref')
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          delete_preview "$BRANCH"
+        else
+          page=1; seen=0
+          while [ "$seen" -lt "$MAX" ]; do
+            refs=$(gh api "repos/$REPO/pulls?state=closed&sort=updated&direction=desc&per_page=100&page=$page" \
+              --jq '.[] | select(.head.repo.full_name == "'"$REPO"'") | .head.ref')
+            [ -z "$refs" ] && break
+            while IFS= read -r ref; do
+              [ "$seen" -ge "$MAX" ] && break
+              seen=$((seen + 1))
+              delete_preview "$ref"
+            done <<< "$refs"
+            page=$((page + 1))
+          done
+        fi
+        echo "Previews supprimées : $deleted" >> "$GITHUB_STEP_SUMMARY"
