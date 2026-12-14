@@ -1,4 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
+import { silenceYoutubeIframes } from './ytSilence';
 import { getDetail } from './catalog';
 import { DWELL_MS, FICHE_IDLE_MS, REDUCE, STILL, YT_ORIGIN, ambientOn, isTvLite } from './constants';
 import { peekVideoOn } from './device';
@@ -198,7 +199,7 @@ export function destroyYoutubePool(): void {
 
 const DPAD_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 if (typeof window !== 'undefined') {
-  window.addEventListener('ls-player-starting', () => { destroyYoutubePool(); });
+  window.addEventListener('ls-player-starting', () => { destroyYoutubePool(); stopFichePoolPreview(); silenceYoutubeIframes(document); });
   window.addEventListener('ls-trim-memory', () => { destroyYoutubePool(); });
   window.addEventListener('keydown', (e) => {
     if (document.documentElement.dataset.device === 'tv' && DPAD_KEYS.has(e.key)) pauseYoutubePool();
