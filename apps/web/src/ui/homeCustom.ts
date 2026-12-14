@@ -14,7 +14,7 @@ import { observeTiles, posterCard } from './tiles';
 
 /** Une rangée ajoutée qui garde moins de titres que ça n'est pas affichée (pas de rangée presque vide). */
 export const MIN_TITLES = 3;
-const AHEAD = '0px 0px 700px 0px';
+const AHEAD = '0px 0px 1400px 0px'; // rangée prête bien avant d'arriver à l'écran
 
 export interface CustomDeps {
   rerender: () => void;

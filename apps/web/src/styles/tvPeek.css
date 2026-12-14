@@ -6,27 +6,30 @@
  * (masque alpha : seule la transparence compte). */
 #tv-peek {
   position: fixed; top: 0; left: 0; right: 0; z-index: 50; overflow: hidden; pointer-events: none;
-  opacity: 0; transition: opacity 0.28s ease, height 0.45s var(--m-ease-out, ease);
+  opacity: 0; transform: translate3d(0, -14px, 0);
+  transition: opacity 0.28s ease, transform 0.32s var(--m-ease-out, ease);
 }
 .has-tv-rail #tv-peek { left: var(--tv-rail-w, 96px); }
-#tv-peek.is-on { opacity: 1; transition-duration: 0.5s, 0.45s; }
+#tv-peek.is-on { opacity: 1; transform: translate3d(0, 0, 0); transition-duration: 0.38s, 0.32s; }
 /* Bandeau de l'accueil dessous : masqué tant que l'aperçu est ouvert (ses textes, boutons et pastilles passaient au
  * travers du bas en dégradé) ; il est en pause et ne lance pas sa bande-annonce (hero.ts, preview.ts). */
 .tv-peek-on .hero { opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
 .hero { transition: opacity 0.4s ease; }
 
 .tp-veil, .tp-bg, .tp-video, .tp-shade { position: absolute; inset: 0; }
-/* Dégradé du bas sur les calques et non sur #tv-peek : un masque sur le parent coupe le flou (backdrop-filter) du voile,
- * la page dessous restait alors nette et à peine assombrie. Les textes, hors masque, restent sur fond plein. */
-.tp-veil, .tp-bg, .tp-video, .tp-shade {
-  -webkit-mask-image: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 8vh), transparent 100%);
-  mask-image: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 8vh), transparent 100%);
-}
+/* Bas de l'aperçu fondu via un dégradé dans .tp-shade (0 passe FBO mask-image sur Mali-G31 MP2). */
 .tp-veil { background: rgba(var(--bg-rgb), 0.94); -webkit-backdrop-filter: blur(48px) saturate(1.2); backdrop-filter: blur(48px) saturate(1.2); }
 .tp-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
 /* Apparition : l'image se pose en douceur (léger recul), les textes montent un à un. */
 #tv-peek.is-on .tp-bg img:not(.tp-old) { animation: tp-settle 1.4s var(--m-ease-out, ease-out) both; }
 #tv-peek.is-swap .tp-bg img:not(.tp-old) { animation: tp-fade 0.6s ease both; }
+/* Box Android TV : Ken Burns GPU (scale3d/translate3d seul) par défaut à la place de la vidéo YouTube. */
+@keyframes tp-ken-burns {
+  0% { transform: scale3d(1, 1, 1) translate3d(0, 0, 0); }
+  100% { transform: scale3d(1.08, 1.08, 1) translate3d(-1.5%, -1%, 0); }
+}
+[data-tv-lite] #tv-peek.is-on .tp-bg img:not(.tp-old) { animation: tp-ken-burns 14s ease-in-out infinite alternate; }
+[data-tv-lite] #tv-peek.is-swap .tp-bg img:not(.tp-old) { animation: tp-fade 0.45s ease both, tp-ken-burns 14s ease-in-out 0.45s infinite alternate; }
 /* Grande image posée sur la petite, révélée en fondu une fois chargée ; son animation ne touche pas l'opacité. */
 .tp-bg img.tp-hd { opacity: 0; transition: opacity 0.4s ease; }
 .tp-bg img.tp-hd.is-ready { opacity: 1; }
@@ -46,7 +49,11 @@
 .tp-video.is-on { opacity: 1; }
 /* Recadrage large : 16:9 plus large que la scène, centré un peu haut ; titre et logo YouTube hors champ. */
 .tp-video iframe { position: absolute; border: 0; left: -10%; width: 120%; aspect-ratio: 16 / 9; height: auto; top: 42%; transform: translateY(-50%); pointer-events: none; }
-.tp-shade { background: linear-gradient(90deg, rgba(var(--bg-rgb), 0.96) 0%, rgba(var(--bg-rgb), 0.78) 30%, rgba(var(--bg-rgb), 0) 62%); }
+.tp-shade {
+  background:
+    linear-gradient(90deg, rgba(var(--bg-rgb), 0.96) 0%, rgba(var(--bg-rgb), 0.78) 30%, rgba(var(--bg-rgb), 0) 62%),
+    linear-gradient(0deg, var(--bg) 0%, rgba(var(--bg-rgb), 0.72) 10%, rgba(var(--bg-rgb), 0) 24%);
+}
 
 .tp-info {
   position: absolute; left: 64px; bottom: 11vh; width: min(44vw, 760px);
@@ -55,6 +62,7 @@
 .tp-eyebrow { margin: 0; font: 700 min(15px, 2.2vh) var(--ff-title); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-hover); }
 .tp-title { margin: 0; font: 800 min(60px, 6vh) / 1.04 var(--ff-title); letter-spacing: -0.01em; text-shadow: 0 2px 18px rgba(var(--shade-rgb), 0.5); }
 .tp-logo { display: block; width: auto; height: auto; max-width: min(36vw, 560px); max-height: 15vh; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 4px 24px rgba(var(--shade-rgb), 0.55)); }
+[data-tv-lite] .tp-logo { filter: none; }
 .tp-line { display: flex; align-items: center; flex-wrap: wrap; gap: 1.2vh 14px; }
 .tp-rates { margin: 0; padding: 0; list-style: none; display: flex; }
 .tp-rates[hidden] { display: none; }

@@ -1,6 +1,6 @@
 // Service worker de Laststream : rend l'app installable et la garde ouvrable SANS connexion.
-// - Pages (navigations) : le réseau d'abord ; la dernière page reçue est gardée et resservie hors ligne (l'app démarre
-//   alors sur son accueil hors connexion : téléchargements, médiathèque de la maison). Sans copie : écran hors ligne.
+// - Pages (navigations) : stale-while-revalidate (copie locale servie instantanément, rafraîchie en arrière-plan) ;
+//   hors ligne, la dernière page reçue est resservie (accueil hors connexion : téléchargements, médiathèque). Sans copie : écran hors ligne.
 // - Fichiers de l'app (/assets/*, noms à empreinte, donc immuables) : copie d'abord, sinon réseau puis copie. Les modèles
 //   lourds (.onnx, .bin, .wasm, vidéos) ne sont pas copiés. Une nouvelle version de l'app (page différente) repart d'un cache vide.
 // - Tout le reste (API, TMDB, flux) n'est jamais touché.
@@ -63,15 +63,24 @@ const isAppPage = (url) => url.origin === self.location.origin && (url.pathname 
 
 async function onNavigate(event) {
   const app = isAppPage(new URL(event.request.url));
-  // Copie de l'app disponible : réseau lent ou muet (box sans internet) → la copie au bout de quelques secondes.
   const kept = app ? await caches.match(PAGE, { cacheName: SHELL }) : undefined;
+  if (kept) {
+    // Stale-while-revalidate : démarre instantanément depuis le cache et met à jour la coque en arrière-plan.
+    event.waitUntil(
+      withTimeout(fetch(event.request), NAV_TIMEOUT_MS)
+        .then((res) => {
+          if (res.ok && (res.headers.get('content-type') || '').includes('text/html')) return keepPage(res);
+        })
+        .catch(() => undefined),
+    );
+    return kept;
+  }
   try {
-    const net = fetch(event.request);
-    const res = await (kept ? withTimeout(net, NAV_TIMEOUT_MS) : net);
+    const res = await fetch(event.request);
     if (app && res.ok && (res.headers.get('content-type') || '').includes('text/html')) event.waitUntil(keepPage(res).catch(() => undefined));
     return res;
   } catch (_) {
-    return kept || (await caches.match('/offline.html')) || Response.error();
+    return (await caches.match('/offline.html')) || Response.error();
   }
 }
 

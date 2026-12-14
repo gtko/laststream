@@ -19,14 +19,11 @@
     { name: 'removeAllListeners', rtype: 'promise' },
   ];
   var PLUGINS = {
-    LaststreamPlayer: ['isAvailable', 'open', 'update', 'addSubtitles', 'play', 'pause', 'seek', 'setRate', 'setAudioTrack',
-      'setSubtitleTrack', 'setSubtitleDelay', 'getState', 'close', 'minimize', 'expand', 'setSocial', 'setNotes', 'pushMessage', 'setNightMode',
-      'setWho', 'whoResult', 'setKaraoke', 'karaokeWordInfo', 'setSensitive', 'sensitiveResult'],
     LaststreamDownloads: ['start', 'cancel', 'size', 'truncate', 'write', 'finalize', 'remove', 'usage', 'localPath',
       'requestNotifications', 'checkPermissions', 'requestPermissions'],
     LaststreamUpdate: ['getVersion', 'canInstall', 'install'],
     LaststreamPlayUpdate: ['check', 'start'],
-    LaststreamDisplay: ['getOutput'],
+    LaststreamDisplay: ['getOutput', 'getCapabilities'],
     LaststreamPush: ['register', 'token', 'checkPermissions', 'requestPermissions'],
     LaststreamMpv: ['isAvailable', 'connect', 'send', 'getDevice', 'setDevice'],
     CapacitorHttp: ['request', 'get', 'post', 'put', 'patch', 'delete'],

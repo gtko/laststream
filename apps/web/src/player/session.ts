@@ -12,7 +12,7 @@ import { prevDue } from '../data/prevDue';
 import { addonStreamIdOf } from './addonRequest';
 import { addonKeyOf, readAddonCatalogs } from '../data/addonCatalog';
 import { loadAddonSources } from '../sources/addonSources';
-import { awaitLaunchable, loadSources, recommendFor, requestKey, sourceLangFor, viewFromStream, webCompatContext } from '../sources/load';
+import { awaitLaunchable, knownBandwidthKbps, loadSources, recommendFor, requestKey, sourceLangFor, viewFromStream, webCompatContext } from '../sources/load';
 import { webCompatOf } from '../sources/webCompat';
 import { describeLaunch, describePending, isGoodMatch } from '../sources/rank';
 import { currentCapHeight } from '../sources/resolutionCap';
@@ -23,6 +23,7 @@ import { MEMORY_INDEX, forgetLaunch, launchUsable, reconcileLaunch, recallLaunch
 import { badSources, sourceKey } from './memory';
 import { isNativePlayer } from './native';
 import { connectShell } from './shell';
+import { connectAndroidMpv } from './androidMpv';
 import { debrid } from '../sources/debridClient';
 import { partyBridge } from '../party/bridge';
 import { LANG_WAIT_MS, bestSource, choiceReason, chooseSource, languageChanged, languageFallbackNotice, roomLangOf, sourceLabel } from '../party/sourceChoice';
@@ -241,10 +242,11 @@ const PREPARED_WAIT_MS = 8_000;
 async function startKnown(p: PlayerSession, request: PlayRequest, view: SourceView, look: { msg: string; steps: string[] }): Promise<boolean> {
   const { msg, steps } = look;
   const token = p.token;
-  // Progression distante rattrapée (1,5 s au plus) pour reprendre là où l'on s'était arrêté.
-  if (userStore.loadProgress && navigator.onLine !== false) {
-    await Promise.race([Promise.resolve(userStore.loadProgress(request.key)).catch(() => undefined), new Promise((r) => setTimeout(r, 1500))]);
-  }
+  // Progression distante rattrapée (1,5 s au plus) en parallèle de la connexion mpv Android.
+  const prog = userStore.loadProgress && navigator.onLine !== false
+    ? Promise.race([Promise.resolve(userStore.loadProgress(request.key)).catch(() => undefined), new Promise((r) => setTimeout(r, 1500))])
+    : Promise.resolve();
+  await Promise.all([prog, connectAndroidMpv().catch(() => null)]);
   if (!S.P || S.P.token !== token) return true;
   p.imdb = p.imdb || request.imdb || '';
   p.views = [view];
@@ -323,8 +325,12 @@ export async function searchAndPlay(p: PlayerSession, request: PlayRequest, opts
   try {
     if (p.addon) loaded = await loadAddonLoaded(p, request);
     else {
-      if (userStore.loadProgress) await userStore.loadProgress(request.key);
-      loaded = await loadSources(request);
+      // Progression distante (bornée à 1,5 s), sources et connexion mpv Android partent en parallèle.
+      const prog = userStore.loadProgress && navigator.onLine !== false
+        ? Promise.race([Promise.resolve(userStore.loadProgress(request.key)).catch(() => undefined), new Promise((r) => setTimeout(r, 1500))])
+        : Promise.resolve();
+      const [, src] = await Promise.all([prog, loadSources(request), connectAndroidMpv().catch(() => null)]);
+      loaded = src;
     }
   } catch (_) { loaded = null; }
   if (!alive()) return;
@@ -343,7 +349,9 @@ export async function searchAndPlay(p: PlayerSession, request: PlayRequest, opts
   if (opts.picker || (!getAutoplay() && !opts.force)) { showSourcesPanel(); return; }
   ui().setLoading(p.meta.title || t('Lecture'), t('Choix de la meilleure source…'), loaderExtra(1));
   const t0 = Date.now();
-  const bw = await measureBandwidthKbps().catch(() => null);
+  // Débit connu (réglage ou mesure 24 h) sans jamais bloquer le démarrage ; une mesure fraîche tourne en arrière-plan.
+  const bw = knownBandwidthKbps();
+  if (bw === null) void measureBandwidthKbps().catch(() => undefined);
   if (!alive()) return;
   // Salon : la version de l'hôte (empreinte) passe avant la « meilleure » source ; chacun lit avec SA source.
   const compatCtx = webCompatContext();

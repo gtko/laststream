@@ -107,6 +107,10 @@ jobs:
       working-directory: apps/tauri
       env:
         NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.2.12479018
+        # APK de test : page inspectable (chrome://inspect) pour la recette sur TV ; jamais en release.
+        ORG_GRADLE_PROJECT_lsWebDebug: 'true'
+        # Clé de test fixe (apps/tauri/ci) : chaque APK de test s'installe par-dessus le précédent, sans perdre la connexion.
+        ORG_GRADLE_PROJECT_lsKeystore: ${{ github.workspace }}/apps/tauri/ci/ci-test.keystore
       run: |
         bun install --frozen-lockfile --ignore-scripts
         # Erreur réseau de Gradle (portail de plugins) : jusqu'à 3 essais (scripts/retry-network.sh).

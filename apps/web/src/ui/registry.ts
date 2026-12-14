@@ -33,7 +33,7 @@ type Item = Json;
 type Source = { key: string; type: string; id: string | number; title: string };
 type RowRes = { title: string; raw?: number; items: Item[] };
 
-const AHEAD_PX = 700; // environ deux rangées d'avance
+const AHEAD_PX = 1400; // environ quatre rangées d'avance : prêtes avant d'arriver à l'écran
 
 // ---------- Paramètres pris en charge par le serveur ----------
 const probes = new Map<string, Promise<boolean>>();

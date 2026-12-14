@@ -16,7 +16,7 @@ import { currentPlayer, detectPlatform, isExternalChoice, playerOptions } from '
 import { shellHasLibvlc } from '../player/shell';
 import { capHeightOf, capLabel, screenShortSide } from '../sources/resolutionCap';
 import { ambientOn } from './constants';
-import { isAndroidTvApp, isTvDevice, tvUiWidth, type TvWidth } from './device';
+import { isAndroidTvApp, isTvDevice, peekVideoOn, tvUiWidth, type TvWidth } from './device';
 import { deviceIsModest, perfMode } from './perf';
 import { langRulesCard } from './settings-langrules';
 import { card, fieldRow, moreHTML, rowHTML, segRow, switchRow } from './settings-ui';
@@ -200,7 +200,10 @@ function tvUiCardHTML(): string {
   return card(tr('Affichage'), segRow(tr('Mode économie'), perfDesc(), { pref: 'perf', choices: PERF_CHOICES, value: perfMode() }) +
     switchRow(tr('Interface TV'), tr('Navigation aux flèches, comme avec une télécommande : sur un ordinateur, essaie-la au clavier (flèches, Entrée, Retour arrière). Raccourci : Ctrl+Alt+T. La page se recharge.'),
     isTvDevice(), 'data-set-pref="tv-ui"') +
-    (isAndroidTvApp() ? segRow(tr('Taille de l’interface'), tr('Plus petit : plus de titres à l’écran.'), { pref: 'tv-width', choices: tvWidthChoices(), value: tvUiWidth() }) : ''));
+    (isAndroidTvApp()
+      ? segRow(tr('Taille de l’interface'), tr('Plus petit : plus de titres à l’écran.'), { pref: 'tv-width', choices: tvWidthChoices(), value: tvUiWidth() }) +
+        switchRow(tr('Aperçus vidéo sur l’accueil'), tr('Joue la bande-annonce dans l’aperçu des affiches ; coupé par défaut sur box TV pour garder 60 images par seconde.'), peekVideoOn(), 'data-set-pref="peek-video"')
+      : ''));
 }
 
 /** Taille de l'interface sur une box Android TV : largeur de mise en page (ui/device.ts). */

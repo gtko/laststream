@@ -129,12 +129,35 @@ export async function hydrateAvatars(root: ParentNode = document): Promise<void>
 // Tout élément [data-avatar] ajouté à la page (écran des profils, barre, amis, salon) reçoit son illustration.
 if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
   let pending = false;
-  const schedule = () => {
-    if (pending) return;
-    pending = true;
-    const run = () => { pending = false; void hydrateAvatars(document); };
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run); else setTimeout(run, 0);
+  const queued = new Set<ParentNode>();
+  const flush = () => {
+    pending = false;
+    const roots = Array.from(queued);
+    queued.clear();
+    for (const r of roots) {
+      if (r instanceof HTMLElement && r.matches('[data-avatar]') && !r.dataset.art && !r.dataset.artPending && !r.dataset.artFailed) {
+        void hydrateAvatars(r.parentElement ?? document);
+      } else {
+        void hydrateAvatars(r);
+      }
+    }
   };
-  const start = () => new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  const onMut = (records: MutationRecord[]) => {
+    for (const rec of records) {
+      for (const n of rec.addedNodes) {
+        if (n instanceof HTMLElement && (n.matches('[data-avatar]') || n.firstElementChild)) queued.add(n);
+      }
+    }
+    if (!queued.size || pending) return;
+    pending = true;
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(flush); else setTimeout(flush, 0);
+  };
+  const start = () => {
+    const mo = new MutationObserver(onMut);
+    const targets = [document.getElementById('app'), document.getElementById('detail'), document.getElementById('modal'), document.getElementById('tv-rail')]
+      .filter((n): n is HTMLElement => !!n);
+    if (targets.length) targets.forEach((n) => mo.observe(n, { childList: true, subtree: true }));
+    else mo.observe(document.body, { childList: true, subtree: true });
+  };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start, { once: true });
 }

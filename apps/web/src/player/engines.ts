@@ -501,33 +501,32 @@ export class MpvEngine extends Emitter {
     marginProps(m).forEach(([name, value]) => this.ipc.send('mpv-set-prop', [name, value]));
   }
 
-  async load({ url, startAt, backend = 'mpv' }: { url: string; startAt?: number | null; backend?: ShellBackend | string }): Promise<void> {
+  isAndroidHost(): boolean {
+    return this.ipc.kind === 'android' || this.ipc.info?.platform === 'android';
+  }
+
+  sendLoadOptions(opts: { backend: ShellBackend | string; alang?: string; slang?: string }, isAndroid: boolean): void {
+    this.setBackend(opts.backend);
+    mpvBufferProps(getBufferLevel()).forEach(([name, value]) => this.ipc.send('mpv-set-prop', [name, value]));
+    if (isAndroid && opts.alang) this.ipc.send('mpv-set-prop', ['alang', opts.alang]);
+    if (isAndroid && opts.slang) this.ipc.send('mpv-set-prop', ['slang', opts.slang]);
+    this.setNight(nightStored());
+  }
+
+  async load({ url, startAt, backend = 'mpv', alang, slang }: { url: string; startAt?: number | null; backend?: ShellBackend | string; alang?: string; slang?: string }): Promise<void> {
     this.live = true;
     this.loaded = false;
-    // Position et durée du fichier précédent oubliées : jusqu'aux premières mesures du nouveau fichier, elles seraient prises
-    // pour les siennes (une watch party y voyait un saut et l'envoyait à tout le salon).
-    this.p['time-pos'] = startAt || 0;
-    this.p.duration = 0;
-    this.p.seeking = false;
-    this.p['paused-for-cache'] = false;
-    this.p['video-params'] = null;
-    // Nouveau fichier (changement de source, épisode suivant) : la page redevient opaque jusqu'à sa première image, sinon le
-    // bureau apparaissait derrière la fenêtre le temps que mpv ouvre le fichier.
+    Object.assign(this.p, { 'time-pos': startAt || 0, duration: 0, seeking: false, 'paused-for-cache': false, 'video-params': null });
     this.frameShown = false;
     this.frameTimer?.(); this.frameTimer = null;
     this.clearCoverWait();
     if (this.transparent) { this.container.classList.remove('is-video'); this.setTransparent(false); }
     this.ipc.send('mpv-command', ['stop']);
-    // Pas de transparence ici : elle arrive avec la première image (showVideo).
-    // La syntaxe de loadfile dépend de la version de mpv, annoncée juste après l'observation de `mpv-version`.
-    if (!this.version) await new Promise((r) => setTimeout(r, 400));
-    // Ordre : stop, moteur, puis props de tampon (elles visent le moteur choisi, pas l'ancien), puis loadfile.
-    this.setBackend(backend);
-    // Mémoire tampon (réglage « Mémoire tampon ») : mpv la lit à l'ouverture du fichier, donc elle part avant le loadfile.
-    mpvBufferProps(getBufferLevel()).forEach(([name, value]) => this.ipc.send('mpv-set-prop', [name, value]));
-    // Mode nuit (filtre audio choisi par la coque) ; une coque antérieure refuse `af` sans autre effet.
-    this.setNight(nightStored());
-    this.ipc.send('mpv-command', ['loadfile', ...loadfileArgs(url, startAt || 0, mpvVersionAtLeast(this.version || '0.0', '0.39'))]);
+    const isAndroid = this.isAndroidHost();
+    if (!this.version && !isAndroid) await new Promise((r) => setTimeout(r, 400));
+    this.sendLoadOptions({ backend, alang, slang }, isAndroid);
+    const newSyntax = isAndroid || mpvVersionAtLeast(this.version || '0.0', '0.39');
+    this.ipc.send('mpv-command', ['loadfile', ...loadfileArgs(url, startAt || 0, newSyntax)]);
     this.ipc.send('mpv-set-prop', ['sid', 'no']);
     this.ipc.send('mpv-set-prop', ['secondary-sid', 'no']);
     this.ipc.send('mpv-set-prop', ['pause', false]);

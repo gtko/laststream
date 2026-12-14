@@ -19,6 +19,7 @@ import com.getcapacitor.annotation.CapacitorPlugin
 class LaststreamMpvPlugin : Plugin() {
     override fun load() {
         MpvHost.attach(activity, bridge.webView)
+        MpvHost.prewarm(context)
         MpvHost.sink = MpvHost.Sink { event, payload ->
             notifyListeners("signal", JSObject().put("event", event).put("payload", payload))
         }

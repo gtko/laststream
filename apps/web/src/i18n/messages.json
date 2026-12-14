@@ -1399,6 +1399,9 @@
  "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Coupés d’office en mode économie et en économie de données.": [
   "src/ui/settingsPanels.ts"
  ],
+ "Aperçus vidéo sur l’accueil": [
+  "src/ui/settingsPanels.ts"
+ ],
  "Apex": [
   "src/data/avatars.ts"
  ],
@@ -2324,7 +2327,8 @@
   "src/ui/hover.ts"
  ],
  "Bande-annonce en arrière-plan, sans son": [
-  "src/ui/heroVideo.ts"
+  "src/ui/heroVideo.ts",
+  "src/ui/preview.ts"
  ],
  "Bande-annonce indisponible": [
   "src/ui/fiche.ts",
@@ -8049,9 +8053,6 @@
  "Intégré (Safari)": [
   "src/player/external.ts"
  ],
- "Intégré (libVLC)": [
-  "src/player/external.ts"
- ],
  "Intégré (mpv)": [
   "src/player/external.ts"
  ],
@@ -8336,6 +8337,9 @@
  ],
  "Jolt": [
   "src/data/avatars.ts"
+ ],
+ "Joue la bande-annonce dans l’aperçu des affiches ; coupé par défaut sur box TV pour garder 60 images par seconde.": [
+  "src/ui/settingsPanels.ts"
  ],
  "Jour et moment préférés": [
   "src/ui/stats.ts"
@@ -20669,7 +20673,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "{time} sur {dur}": [
-  "src/player/ui.ts"
+  "src/player/hudSync.ts"
  ],
  "{title} de {pos} à {end} sur Laststream": [
   "src/ui/shareModel.ts"

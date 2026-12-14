@@ -588,6 +588,7 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 /* Visuel du guide de ratio inconnu : affiché entier (contain) sur une copie floutée de lui-même */
 .tonight-card .card-media { background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); }
 .tonight-card .card-media > img.tn-blur { object-fit: cover; filter: blur(22px) saturate(1.2); transform: scale(1.2); opacity: 0.65; }
+[data-tv-lite] .tonight-card .card-media > img.tn-blur { filter: none; opacity: 0.42; }
 .tonight-card .card-media > img.tn-fit { object-fit: contain; }
 /* Pas d'image : logo de la chaîne sur plaque blanche, au centre */
 .tonight-card .card-media:has(> .tn-plate:not(.no-img)) > .card-fallback { display: none; } /* plaque chargée : pas de repli typographique */

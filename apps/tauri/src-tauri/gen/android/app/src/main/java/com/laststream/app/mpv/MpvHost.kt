@@ -5,6 +5,7 @@ import android.app.PictureInPictureParams
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -16,8 +17,10 @@ import android.os.Looper
 import android.util.Base64
 import android.util.Log
 import android.util.Rational
+import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.WebView
@@ -30,6 +33,9 @@ import dev.jdtech.mpv.MPVLib
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * mpv sous la page web (lecteur unifié, LAST-1755) : comme la coque PC, la vidéo est dessinée par mpv dans une surface placée
@@ -52,7 +58,17 @@ object MpvHost {
     private var activity: AppCompatActivity? = null
     private var webView: WebView? = null
     private var surface: SurfaceView? = null
-    private var surfaceReady = false
+    @Volatile private var surfaceReady = false
+    @Volatile private var pendingSurface: Surface? = null
+    @Volatile private var attachedSurface: Surface? = null
+    @Volatile private var surfaceLatch: CountDownLatch? = null
+    @Volatile private var embedVo = false
+    private val prewarmStarted = AtomicBoolean(false)
+    @Volatile private var cachedCaPath: String? = null
+    private const val OPAQUE_BG = 0xFF0C0B11.toInt()
+    private const val SURFACE_WAIT_MS = 500L
+    private const val STOP_HIDE_DELAY_MS = 350L
+    private val hideSurfaceTask = Runnable { hideSurface() }
 
     private val main = Handler(Looper.getMainLooper())
     private val calls = Handler(HandlerThread("mpv-calls").apply { start() }.looper)
@@ -88,6 +104,45 @@ object MpvHost {
         if (webView != null) this.webView = webView
     }
 
+    /** Préchauffe les certificats CA et libmpv sur un fil IO en arrière-plan dès le lancement de l'app (évite le gel au 1er Play). */
+    @JvmStatic
+    fun prewarm(context: Context) {
+        if (!prewarmStarted.compareAndSet(false, true)) return
+        val appCtx = context.applicationContext
+        Thread({
+            try {
+                cachedCaPath = systemCaFile(appCtx)
+                ensureLib(appCtx)
+            } catch (t: Throwable) {
+                Log.w(TAG, "préchauffage libmpv ignoré", t)
+            }
+        }, "mpv-prewarm").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 }.start()
+    }
+
+    /** Active ou désactive la sortie `mediacodec_embed` (repli automatique sur `gpu` + `mediacodec` en cas de refus). */
+    @JvmStatic
+    fun setEmbedVo(enabled: Boolean) {
+        embedVo = enabled
+        val m = lib ?: return
+        calls.post { if (surfaceReady) applyVideoOutput(m) }
+    }
+
+    /** Pression mémoire Android (LMK) : réduit immédiatement le tampon démuxeur mpv sur les appareils à petite mémoire. */
+    @JvmStatic
+    fun onTrimMemory(level: Int) {
+        val m = lib ?: return
+        val trimmed = MpvProtocol.trimBufferBytes(level, totalMem) ?: return
+        calls.post {
+            try {
+                m.setPropertyString("demuxer-max-bytes", trimmed.first.toString())
+                m.setPropertyString("demuxer-max-back-bytes", trimmed.second.toString())
+                Log.i(TAG, "trimMemory level=$level → buffer=${trimmed.first / (1024 * 1024)}/${trimmed.second / (1024 * 1024)} MiB")
+            } catch (t: Throwable) {
+                Log.w(TAG, "réduction du tampon refusée", t)
+            }
+        }
+    }
+
     @Synchronized
     private fun ensureLib(context: Context): MPVLib? {
         lib?.let { return it }
@@ -121,10 +176,11 @@ object MpvHost {
 
     private fun configure(m: MPVLib, context: Context) {
         totalMem = readTotalMem(context)
+        val tv = isTv(context)
         val opts = mutableListOf(
             "config" to "no", "terminal" to "no", "msg-level" to "all=warn",
-            "vo" to "gpu", "gpu-context" to "android", "opengl-es" to "yes",
-            "hwdec" to "mediacodec-copy", "hwdec-codecs" to "all",
+            "vo" to MpvProtocol.videoOutput(embedVo), "gpu-context" to "android", "opengl-es" to "yes",
+            "hwdec" to MpvProtocol.hwdecFor(embedVo), "hwdec-codecs" to "all",
             "ao" to "audiotrack,opensles", "audio-client-name" to "Laststream",
             "input-default-bindings" to "no", "input-vo-keyboard" to "no", "osc" to "no",
             "keep-open" to "no", "save-position-on-quit" to "no",
@@ -132,13 +188,14 @@ object MpvHost {
             "stream-lavf-o" to "reconnect=1,reconnect_streamed=1,reconnect_on_network_error=1,reconnect_on_http_error=%23%408,429,500,502,503,504,reconnect_delay_max=15",
             "cache" to "yes", "cache-secs" to "3600", "demuxer-readahead-secs" to "3600",
             "demuxer-max-bytes" to MpvProtocol.capBuffer("demuxer-max-bytes", "${64 * 1024 * 1024}", totalMem),
-            "demuxer-max-back-bytes" to "${16 * 1024 * 1024}", "cache-pause-wait" to "5",
+            "demuxer-max-back-bytes" to "${16 * 1024 * 1024}",
+            "cache-pause-wait" to MpvProtocol.capBuffer("cache-pause-wait", "5", totalMem),
             "screenshot-format" to "jpg", "screenshot-jpeg-quality" to "85",
             "sub-visibility" to "yes", "sub-auto" to "no",
         )
-        // Box Android TV (processeur graphique modeste) : rendu le plus léger, sinon mpv perd des images en 1080p/4K.
-        if (isTv(context)) opts += TV_FAST_RENDER
-        val ca = systemCaFile(context)
+        // Box Android TV (Mali-G31 MP2 / 4× Cortex-A55 / 2 Go) : rendu GPU minimal, sonde démuxeur rapide, pause tampon courte.
+        if (tv) opts += MpvProtocol.TV_FAST_OPTIONS
+        val ca = cachedCaPath ?: systemCaFile(context)?.also { cachedCaPath = it }
         if (ca != null) { opts += "tls-verify" to "yes"; opts += "tls-ca-file" to ca } else opts += "tls-verify" to "no"
         for ((k, v) in opts) {
             try { m.setOptionString(k, v) } catch (t: Throwable) { Log.w(TAG, "option $k=$v refusée", t) }
@@ -242,7 +299,12 @@ object MpvHost {
             latest = issued
             phase = 0
             emit("mpv-event-video-ready", JSONObject().put("loadId", issued).put("ready", false))
-            if (call.opensFile) main.post { ensureSurface() } else { stopping = true; main.post { onStopped() } }
+            if (call.opensFile) {
+                prepareSurfaceBeforeLoad(m)
+            } else {
+                stopping = true
+                main.post { onStopped() }
+            }
         }
         try {
             m.command(call.args.toTypedArray())
@@ -253,19 +315,27 @@ object MpvHost {
         }
     }
 
-    /** Image affichée, sans sous-titres : capture JPEG de mpv, réduite à `maxWidth`, renvoyée en base64. */
+    /** Image affichée, sans sous-titres : capture JPEG de mpv, décodée à la bonne taille (inSampleSize) pour éviter les pics RAM. */
     private fun frame(m: MPVLib, context: Context, id: Long, maxWidth: Int) {
         val payload = JSONObject().put("id", id)
+        val capW = MpvProtocol.frameMaxWidth(maxWidth, totalMem)
         try {
             val f = File(context.cacheDir, "mpv-frame.jpg")
             f.delete()
             m.command(arrayOf("screenshot-to-file", f.absolutePath, "video"))
-            val bmp = if (f.exists()) BitmapFactory.decodeFile(f.absolutePath) else null
+            if (!f.exists()) { emit("mpv-frame", payload.put("error", "unavailable")); return }
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(f.absolutePath, bounds)
+            val decodeOpts = BitmapFactory.Options().apply {
+                inSampleSize = MpvProtocol.sampleSizeFor(bounds.outWidth, bounds.outHeight, capW)
+                inPreferredConfig = if (totalMem in 1 until MpvProtocol.LOW_MEM_BYTES) Bitmap.Config.RGB_565 else Bitmap.Config.ARGB_8888
+            }
+            val bmp = BitmapFactory.decodeFile(f.absolutePath, decodeOpts)
             f.delete()
             if (bmp == null) { emit("mpv-frame", payload.put("error", "unavailable")); return }
-            val (w, h) = MpvProtocol.scaledSize(bmp.width, bmp.height, maxWidth)
+            val (w, h) = MpvProtocol.scaledSize(bmp.width, bmp.height, capW)
             val scaled = if (w == bmp.width) bmp else Bitmap.createScaledBitmap(bmp, w, h, true)
-            val bytes = ByteArrayOutputStream().also { scaled.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray()
+            val bytes = ByteArrayOutputStream().also { scaled.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
             if (scaled !== bmp) scaled.recycle()
             bmp.recycle()
             emit("mpv-frame", payload.put("width", w).put("height", h).put("jpeg", Base64.encodeToString(bytes, Base64.NO_WRAP)))
@@ -351,23 +421,74 @@ object MpvHost {
 
     // ---------- Surface sous la page ----------
 
+    /** Attend brièvement que la SurfaceView soit prête et attachée avant `loadfile` (évite une réinit VO/EGL en plein chargement). */
+    private fun prepareSurfaceBeforeLoad(m: MPVLib) {
+        main.removeCallbacks(hideSurfaceTask)
+        if (surfaceReady && pendingSurface != null) {
+            main.post { ensureSurface() }
+            attachPendingSurface(m)
+            return
+        }
+        val latch = CountDownLatch(1)
+        surfaceLatch = latch
+        main.post { ensureSurface() }
+        try { latch.await(SURFACE_WAIT_MS, TimeUnit.MILLISECONDS) } catch (_: InterruptedException) {}
+        surfaceLatch = null
+        attachPendingSurface(m)
+    }
+
+    private fun attachPendingSurface(m: MPVLib) {
+        val s = pendingSurface ?: return
+        if (attachedSurface === s && surfaceReady) return
+        try {
+            m.attachSurface(s)
+            attachedSurface = s
+            m.setOptionString("force-window", "yes")
+            applyVideoOutput(m)
+            surfaceReady = true
+        } catch (t: Throwable) { Log.w(TAG, "surface refusée", t) }
+    }
+
+    /** Applique le VO/hwdec choisi (repli sûr sur `vo=gpu` + `mediacodec,mediacodec-copy` si `mediacodec_embed` échoue). */
+    private fun applyVideoOutput(m: MPVLib) {
+        val vo = MpvProtocol.videoOutput(embedVo)
+        val hw = MpvProtocol.hwdecFor(embedVo)
+        try {
+            m.setPropertyString("hwdec", hw)
+            m.setPropertyString("vo", vo)
+        } catch (t: Throwable) {
+            if (embedVo) {
+                Log.w(TAG, "mediacodec_embed refusé, repli sur vo=gpu + hwdec=mediacodec", t)
+                embedVo = false
+                try {
+                    m.setPropertyString("hwdec", MpvProtocol.hwdecFor(false))
+                    m.setPropertyString("vo", MpvProtocol.videoOutput(false))
+                } catch (e: Throwable) { Log.w(TAG, "repli vo=gpu refusé", e) }
+            } else {
+                Log.w(TAG, "sortie vidéo refusée", t)
+            }
+        }
+    }
+
     /** Surface vidéo glissée sous la WebView, qui devient transparente (la page masque le reste pendant la lecture). */
     private fun ensureSurface() {
-        if (surface != null) return
+        main.removeCallbacks(hideSurfaceTask)
+        val existing = surface
+        if (existing != null) {
+            if (existing.visibility != View.VISIBLE) existing.visibility = View.VISIBLE
+            webView?.setBackgroundColor(Color.TRANSPARENT)
+            if (existing.holder.surface?.isValid == true && pendingSurface != null) surfaceLatch?.countDown()
+            return
+        }
         val a = activity ?: return
         val wv = webView
         val sv = SurfaceView(a)
         sv.holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) {
+                pendingSurface = holder.surface
+                surfaceLatch?.countDown()
                 val m = lib ?: return
-                calls.post {
-                    try {
-                        m.attachSurface(holder.surface)
-                        m.setOptionString("force-window", "yes")
-                        m.setPropertyString("vo", "gpu")
-                        surfaceReady = true
-                    } catch (t: Throwable) { Log.w(TAG, "surface refusée", t) }
-                }
+                calls.post { attachPendingSurface(m) }
             }
             override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
                 val m = lib ?: return
@@ -376,6 +497,8 @@ object MpvHost {
             override fun surfaceDestroyed(holder: SurfaceHolder) {
                 val m = lib ?: return
                 surfaceReady = false
+                pendingSurface = null
+                attachedSurface = null
                 // Synchrone : la surface ne doit plus servir quand cette méthode rend la main.
                 try {
                     m.setPropertyString("vo", "null")
@@ -395,11 +518,21 @@ object MpvHost {
         surface = sv
     }
 
+    /** Masque la SurfaceView et rend la WebView opaque après un arrêt (supprime la surcouche transparente permanente en navigation). */
+    private fun hideSurface() {
+        if (fileOpen) return
+        surface?.visibility = View.GONE
+        webView?.setBackgroundColor(OPAQUE_BG)
+    }
+
     private fun onStopped() {
         paused = true
         syncScreenOn()
         abandonAudioFocus()
-        // Plein écran laissé tel quel : la page envoie `stop` avant chaque `loadfile` ; elle le quitte elle-même à la fermeture.
+        // Court délai : `stop` suivi aussitôt d'un `loadfile` (changement de source / épisode suivant) garde la surface chaude ;
+        // un arrêt réel masque la SurfaceView et remet la WebView opaque.
+        main.removeCallbacks(hideSurfaceTask)
+        main.postDelayed(hideSurfaceTask, STOP_HIDE_DELAY_MS)
     }
 
     private fun onPauseChanged(p: Boolean) {
@@ -464,19 +597,9 @@ object MpvHost {
 
     val isFullscreen: Boolean get() = fullscreen
 
-    private fun isTv(c: Context): Boolean = c.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
-
-    /**
-     * Rendu allégé sur TV : mise à l'échelle bilinéaire (lanczos/hermite par défaut, trop lourds pour le GPU d'une box), ni
-     * tramage, ni débandage, ni mesure HDR ; décodage logiciel de secours accéléré (filtre de boucle sauté sur les images
-     * non référencées) quand MediaCodec refuse un format.
-     */
-    private val TV_FAST_RENDER = listOf(
-        "scale" to "bilinear", "dscale" to "bilinear", "cscale" to "bilinear",
-        "correct-downscaling" to "no", "linear-downscaling" to "no", "sigmoid-upscaling" to "no",
-        "dither-depth" to "no", "deband" to "no", "interpolation" to "no", "hdr-compute-peak" to "no",
-        "vd-lavc-fast" to "yes", "vd-lavc-skiploopfilter" to "nonref",
-    )
+    private fun isTv(c: Context): Boolean =
+        c.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
+            (c.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
 
     // ---------- Mesures (recette sur appareil : `adb logcat -s LaststreamMpv`) ----------
 
@@ -533,10 +656,14 @@ object MpvHost {
 
     fun onHostDestroyed(a: AppCompatActivity) {
         if (activity !== a) return
+        main.removeCallbacks(hideSurfaceTask)
         val m = lib
         if (m != null) calls.post { try { m.command(arrayOf("stop")) } catch (_: Throwable) {} }
         abandonAudioFocus()
         surface = null
+        pendingSurface = null
+        attachedSurface = null
+        surfaceReady = false
         webView = null
         activity = null
     }

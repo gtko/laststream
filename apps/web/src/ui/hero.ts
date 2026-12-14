@@ -4,7 +4,7 @@ import { keepVisible, onHomeChange } from '../data/homeFilters';
 import { playTitle } from './ctxmenu';
 import { getRegion } from '../data/prefs';
 import { detailOf, getDetail } from './catalog';
-import { IMG, REDUCE } from './constants';
+import { IMG, isTvLite, REDUCE } from './constants';
 import { modal } from './dom';
 import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments';
 import { ICON } from './icons';
@@ -89,8 +89,10 @@ export function heroCarousel(items: HeroItem[] | null | undefined, eyebrow?: str
   const label = labelOf(eyebrow);
   if (items.length === 1) return heroA(items[0], label(items[0]));
   const n = items.length;
+  // Box Android TV : ne monte que 2 diapositives (courante + suivante) au lieu de 8 empilées, pour limiter la RAM image.
+  const mounted = isTvLite() ? items.slice(0, 2) : items;
   return '<section class="hero hero-carousel" aria-roledescription="carrousel" aria-label="' + tr('À la une') + '" tabindex="0" data-hero>' +
-    items.map((it, i: number) => slideHTML(it, label(it), i === 0, i === 0)).join('') +
+    mounted.map((it, i: number) => slideHTML(it, label(it), i === 0, i === 0)).join('') +
     '<button type="button" class="hero-arrow prev" data-hero-step="-1" tabindex="-1" aria-label="' + tr('Titre précédent') + '">' + ICON.back + '</button>' +
     '<button type="button" class="hero-arrow next" data-hero-step="1" tabindex="-1" aria-label="' + tr('Titre suivant') + '">' + ICON.chev + '</button>' +
     '<div class="hero-dots" role="group" aria-label="' + tr('Choisir un titre') + '">' +
@@ -182,6 +184,33 @@ export function prepareSingle(it: HeroItem) {
   loadDetail(single);
 }
 
+/** Monte la diapositive d'un titre dans le carrousel fenêtré (box Android TV : 2 diapositives au plus). */
+function ensureSlideMounted(it: HeroItem, current: boolean): HTMLElement | null {
+  if (!hero.el) return null;
+  const existing = hero.el.querySelector<HTMLElement>('.hero-slide[data-slide-key="' + it.key.replace(/"/g, '\\"') + '"]');
+  if (existing) return existing;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = slideHTML(it, hero.label(it), current, false); // eslint-disable-line laststream/no-html-sink -- slideHTML échappé par esc()
+  const node = tmp.firstElementChild as HTMLElement | null;
+  const anchor = hero.el.querySelector('.hero-arrow, .hero-dots');
+  if (node) hero.el.insertBefore(node, anchor);
+  return node;
+}
+
+/** Ne garde en DOM que la diapositive courante et la suivante (box Android TV). */
+function syncWindowedSlides(next: number) {
+  if (!hero.el || !isTvLite()) return;
+  const curItem = hero.items[next];
+  const afterItem = hero.items[(next + 1) % hero.items.length];
+  if (curItem) ensureSlideMounted(curItem, true);
+  if (afterItem && afterItem !== curItem) ensureSlideMounted(afterItem, false);
+  const keep = new Set([curItem?.key, afterItem?.key].filter(Boolean));
+  slides().forEach((s) => {
+    const key = (s as HTMLElement).dataset.slideKey;
+    if (!keep.has(key)) s.remove();
+  });
+}
+
 export function go(index: number, auto?: boolean | 'force') {
   const n = hero.items.length;
   if (!hero.el || n < 2) return;
@@ -190,14 +219,18 @@ export function go(index: number, auto?: boolean | 'force') {
   stopPreview();
   cancelDwell();
   hero.i = next;
-  slides().forEach((s, k: number) => {
-    s.classList.toggle('is-current', k === next);
-    if (k === next) s.removeAttribute('inert'); else s.setAttribute('inert', '');
+  syncWindowedSlides(next);
+  const nextKey = hero.items[next]?.key;
+  slides().forEach((s) => {
+    const isCur = (s as HTMLElement).dataset.slideKey === nextKey;
+    s.classList.toggle('is-current', isCur);
+    if (isCur) s.removeAttribute('inert'); else s.setAttribute('inert', '');
   });
   hero.el.querySelectorAll('.hero-dot').forEach((d, k: number) => {
     d.classList.toggle('is-current', k === next);
     if (k === next) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
   });
+  window.dispatchEvent(new CustomEvent('ls-tint-sync', { detail: { key: nextKey || '' } }));
   setupPreviews(); // la bande-annonce après inactivité concerne la diapositive courante
   preloadNext();
   loadDetail(hero.items[next]);
@@ -214,12 +247,12 @@ function dropSlide(key: string) {
   if (i < 0 || hero.items.length < 2) return;
   const wasCurrent = i === hero.i;
   hero.items.splice(i, 1);
-  const s = el.querySelectorAll('.hero-slide')[i];
-  if (s) s.remove();
+  el.querySelector('.hero-slide[data-slide-key="' + key.replace(/"/g, '\\"') + '"]')?.remove();
   el.querySelectorAll('.hero-dot')[i]?.remove();
   el.querySelectorAll<HTMLElement>('.hero-dot').forEach((dot, k) => { dot.textContent = String(k + 1); dot.dataset.heroGo = String(k); });
   if (hero.i > i || hero.i >= hero.items.length) hero.i = Math.max(0, hero.i - 1);
   if (wasCurrent) go(hero.i, 'force');
+  else syncWindowedSlides(hero.i);
 }
 
 export function refreshSlide(key: string) {
@@ -260,6 +293,7 @@ export function initHero(items: HeroItem[], eyebrow?: string) {
   items.slice(2).forEach((it: HeroItem) => getDetail(it).then((d: Json) => { if (d) refreshSlide(it.key); }));
   preloadNext();
   loadDetail(hero.items[hero.i]);
+  window.dispatchEvent(new CustomEvent('ls-tint-sync', { detail: { key: hero.items[hero.i]?.key || '' } }));
   schedule();
 }
 
@@ -314,7 +348,7 @@ function tvHeroKey(t: Element, step: number): boolean {
   go(hero.i + step, true);
   // Les boutons de la diapositive qui arrive ne deviennent focusables qu'une fois visibles (fondu) : quelques essais.
   const want = (tries: number) => {
-    const next = btns(slides()[hero.i]);
+    const next = btns(hero.el?.querySelector('.hero-slide.is-current') ?? undefined);
     const el = next[Math.min(i, next.length - 1)];
     el?.focus();
     if (el && document.activeElement !== el && tries > 0) requestAnimationFrame(() => want(tries - 1));

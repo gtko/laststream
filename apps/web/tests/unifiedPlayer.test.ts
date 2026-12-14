@@ -20,8 +20,8 @@ describe('choix du moteur', () => {
     expect(c.host).toBe('android');
   });
 
-  it('Android avec mpv mais « VLC » choisi, ou APK ancien : ancien lecteur natif', () => {
-    expect(chooseEngine({ ...base, native: true, androidMpv: true, desktopEngine: 'libvlc' }).engine).toBe('native');
+  it('Android avec mpv : toujours mpv même si « libvlc » était réglé ; APK ancien sans mpv : ancien lecteur natif', () => {
+    expect(chooseEngine({ ...base, native: true, androidMpv: true, desktopEngine: 'libvlc' }).engine).toBe('mpv');
     expect(chooseEngine({ ...base, native: true }).engine).toBe('native');
   });
 

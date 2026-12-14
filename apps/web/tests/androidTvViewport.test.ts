@@ -36,9 +36,9 @@ describe('box Android TV', () => {
     expect(device.isAndroidTvApp()).toBe(false);
   });
 
-  it('dessine la page sur 1280 px par défaut et allège le rendu', () => {
+  it('dessine la page sur 1600 px par défaut et allège le rendu', () => {
     device.applyDeviceMode();
-    expect(viewport()).toBe('width=1280, user-scalable=no');
+    expect(viewport()).toBe('width=1600, user-scalable=no');
     expect(document.documentElement.dataset.device).toBe('tv');
     expect(document.documentElement.dataset.tvLite).toBe('1');
   });
@@ -51,7 +51,7 @@ describe('box Android TV', () => {
 
   it('ignore une taille inconnue', () => {
     localStorage.setItem('laststream.ui.tvWidth', '999');
-    expect(device.tvUiWidth()).toBe('1280');
+    expect(device.tvUiWidth()).toBe('1600');
   });
 
   it('ne touche à rien hors d’une box', () => {
@@ -65,15 +65,20 @@ describe('box Android TV', () => {
 });
 
 describe('bandes-annonces en fond', () => {
-  it('coupées par défaut sur une box, réactivables', () => {
+  it('fiche active par défaut sur box TV ; aperçus vidéo accueil coupés par défaut et réactivables', () => {
     document.documentElement.dataset.tvLite = '1';
-    expect(ambientOn()).toBe(false);
-    localStorage.setItem('laststream.ambient', '1');
     expect(ambientOn()).toBe(true);
+    expect(device.peekVideoOn()).toBe(false);
+    device.setPeekVideoOn(true);
+    expect(device.peekVideoOn()).toBe(true);
+    localStorage.setItem('laststream.ambient', '0');
+    expect(ambientOn()).toBe(false);
+    expect(device.peekVideoOn()).toBe(false);
   });
 
   it('actives par défaut ailleurs, coupées à la demande', () => {
     expect(ambientOn()).toBe(true);
+    expect(device.peekVideoOn()).toBe(true);
     localStorage.setItem('laststream.ambient', '0');
     expect(ambientOn()).toBe(false);
   });
@@ -88,7 +93,7 @@ describe('Réglages › Cet appareil', () => {
     w.innerHTML = devicePanel();
     const seg = w.querySelector('[data-set-seg="tv-width"]')!;
     expect(Array.from(seg.querySelectorAll('[data-val]')).map((b) => b.getAttribute('data-val'))).toEqual(['1280', '1600', '1920']);
-    expect(seg.querySelector('[aria-checked="true"]')!.getAttribute('data-val')).toBe('1280');
+    expect(seg.querySelector('[aria-checked="true"]')!.getAttribute('data-val')).toBe('1600');
     app.android = false;
     w.innerHTML = devicePanel();
     expect(w.querySelector('[data-set-seg="tv-width"]')).toBeNull();

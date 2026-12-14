@@ -15,6 +15,7 @@ vi.mock('../src/player/memory', async (orig) => ({ ...(await orig<typeof import(
 vi.mock('../src/sources/load', async (orig) => ({
   ...(await orig<typeof import('../src/sources/load')>()),
   loadSources: vi.fn(async () => ({ imdb: 'tt1', views: [], pending: [] })),
+  knownBandwidthKbps: () => 20_000,
   awaitLaunchable: h.awaitLaunchable,
   recommendFor: h.recommendFor,
 }));

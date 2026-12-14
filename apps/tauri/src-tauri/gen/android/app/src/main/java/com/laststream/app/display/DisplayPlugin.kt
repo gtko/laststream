@@ -3,9 +3,13 @@ package com.laststream.app.display
 import android.app.ActivityManager
 import android.app.UiModeManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Point
 import android.hardware.display.DisplayManager
+import android.media.MediaCodecInfo
+import android.media.MediaCodecList
+import android.os.Build
 import android.view.Display
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
@@ -14,9 +18,9 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 
 /**
- * Résolution réelle de la sortie vidéo (ODY-251) : `getOutput()` donne `{width, height}` en pixels physiques. La WebView d'une
- * box Android TV déclare souvent 1920×1080 avec un ratio de 1 sur une TV 4K ; `Display.Mode` (API 23, minSdk 24) donne la
- * sortie réelle (sur une TV : le meilleur mode pris en charge), que l'app utilise pour le plafond de résolution automatique.
+ * Résolution réelle de la sortie vidéo (ODY-251) et capacités matérielles :
+ * - `getOutput()` donne `{width, height}` en pixels physiques ;
+ * - `getCapabilities()` donne `{totalMemMb, isTv, hwCodecs: {avc, hevc, vp9, av1, dolbyVision}}` pour le classement des sources.
  */
 @CapacitorPlugin(name = "LaststreamDisplay")
 class DisplayPlugin : Plugin() {
@@ -38,6 +42,41 @@ class DisplayPlugin : Plugin() {
         }
     }
 
+    @PluginMethod
+    fun getCapabilities(call: PluginCall) {
+        val hw = detectHwCodecs()
+        val codecs = JSObject()
+            .put("avc", hw.avc)
+            .put("hevc", hw.hevc)
+            .put("vp9", hw.vp9)
+            .put("av1", hw.av1)
+            .put("dolbyVision", hw.dolbyVision)
+        call.resolve(
+            JSObject()
+                .put("totalMemMb", DisplayLogic.totalMemMbFrom(totalMemory()))
+                .put("isTv", isTelevision())
+                .put("hwCodecs", codecs),
+        )
+    }
+
+    private fun detectHwCodecs(): DisplayLogic.HwCodecs = try {
+        val list = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.map { info ->
+            DisplayLogic.CodecDescriptor(
+                name = info.name,
+                isEncoder = info.isEncoder,
+                hardwareAccelerated = isHardwareDecoder(info),
+                mimeTypes = info.supportedTypes.toList(),
+            )
+        }
+        DisplayLogic.hwCodecsFrom(list)
+    } catch (_: Exception) {
+        DisplayLogic.HwCodecs()
+    }
+
+    private fun isHardwareDecoder(info: MediaCodecInfo): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) info.isHardwareAccelerated
+        else DisplayLogic.isHardwareCodecName(info.name)
+
     private fun totalMemory(): Long = try {
         val info = ActivityManager.MemoryInfo()
         (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(info)
@@ -45,5 +84,6 @@ class DisplayPlugin : Plugin() {
     } catch (_: Exception) { 0L }
 
     private fun isTelevision(): Boolean =
-        (context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager)?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
+            (context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager)?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
 }

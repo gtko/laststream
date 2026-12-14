@@ -31,7 +31,7 @@ import { audioPanel, capStatus, devicePanel, ENGINE_CHOICES, msgP, perfDesc, pla
 import { setPerfMode, type PerfMode } from './perf';
 import { capOfPreset, navSubs, qualityLine, qualityPresetOf, refreshPreviews } from './settingsPreview';
 import { syncSteps } from './settingsTvStep';
-import { isTvDevice, setTvMode, setTvUiWidth, TV_WIDTHS, type TvWidth } from './device';
+import { isTvDevice, setPeekVideoOn, setTvMode, setTvUiWidth, TV_WIDTHS, type TvWidth } from './device';
 import { detailEl, toast, toastError } from './dom';
 import { esc } from './util';
 import { teardownFiche } from './fiche';
@@ -489,6 +489,7 @@ function applyToggle(pref: string, on: boolean) {
   if (pref === 'push-recap') { void import('./settings-push').then((m) => m.togglePush(on)).catch(() => undefined); return; }
   if (pref === 'original-titles') { setOriginalTitles(on); location.reload(); return; } // titres déjà en cache : la page se recharge
   if (pref === 'ambient') { try { localStorage.setItem('laststream.ambient', on ? '1' : '0'); } catch (_) { /* stockage indisponible */ } return; }
+  if (pref === 'peek-video') { setPeekVideoOn(on); return; }
   setTimeout(pushPrefs, 0);
   if (pref === 'autoplay') setAutoplay(on);
   else if (pref === 'skip-intro') setSkipPref('intro', on);

@@ -44,7 +44,7 @@ import { renderLive } from './tv';
 import { cut, esc } from './util';
 import { t } from '../i18n';
 import { channelsOn, onFlags } from '../data/flags';
-import { arrangeHome } from './homeBlocks';
+import { arrangeHome, initHomeVirtualizer } from './homeBlocks';
 import type { HistoryEntry, Json } from '../data/lt';
 
 /** Titre du catalogue (forme de catalog.ts). */
@@ -410,6 +410,7 @@ export function renderHome() {
   renderLive();
   if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial').then((m) => m.mountHomeEditorial(), () => {}); void import('./homeScenes').then((m) => m.mountHomeScenes(), () => {}); void import('./recapCard').then((m) => m.mountRecapCard(), () => {}); void import('./onboarding').then((m) => m.mountOnboarding(), () => {}); void import('./featureHome').then((m) => m.mountFeatureHome(), () => {}); void import('./homeCustom').then((m) => m.mountHomeCustom({ rerender: renderHome, onScreen: homeOnScreen }), () => {}); if (channelsOn()) mountChan(); }
   observeTiles(app);
+  initHomeVirtualizer(app);
   setupPreviews();
   if (!state.data.kids) { mountRail(); mountHomeSocial(); syncContinueSocial(true); watchHeroSocial(() => (state.data && state.data.heroes) || []); } // social : rail d'amis et ligne du héros
   if (state.data.kids) {

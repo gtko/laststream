@@ -14,8 +14,8 @@ val tauriProperties = Properties().apply {
     }
 }
 
-// Plugins natifs (lecteur libVLC, téléchargements, mise à jour, écran : src/main/java/com/laststream/app/{player,
-// downloads,update,display}) repris de l'ancienne app Capacitor ; l'API `com.getcapacitor` qu'ils utilisent est recréée
+// Plugins natifs (mpv, téléchargements, mise à jour, écran : src/main/java/com/laststream/app/{mpv,
+// downloads,update,display}) ; l'API `com.getcapacitor` qu'ils utilisent est recréée
 // dans src/main/java/com/getcapacitor.
 
 // Version : -PlsVersionCode / -PlsVersionName (CI, même schéma AAAAMMJJNN que l'app Capacitor : la mise à jour en un tap
@@ -33,6 +33,9 @@ val lsKeystore = findProperty("lsKeystore") as String?
 // AppUpdatePlugin n'est pas branché, PlayUpdatePlugin propose la mise à jour du Play Store) ; la WebView s'annonce « LaststreamStore/play » (interface sans achat ni mise à jour).
 val lsStore = (findProperty("lsStore") as String?)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: "direct"
 val lsPlay = lsStore == "play"
+// APK de test de la CI (-PlsWebDebug=true, tauri-ci.yml) : WebView inspectable (chrome://inspect, adb forward) pour la recette
+// sur appareil. Jamais dans les APK et AAB de release.
+val lsWebDebug = (findProperty("lsWebDebug") as String?)?.trim() == "true"
 val lsUploadKeystore = findProperty("lsUploadKeystore") as String?
 // Modèle de floutage embarqué (LAST-1736) : -PlsModels=<dossier> contenant models/<nom> (scripts/fetch-models.sh, release
 // CI), ajouté aux assets de l'APK et lu par la coque (src/models.rs). Sans lui, l'app télécharge le modèle à l'activation.
@@ -48,6 +51,7 @@ android {
         versionCode = lsVersionCode
         versionName = lsVersionName
         buildConfigField("String", "LS_STORE", "\"$lsStore\"")
+        buildConfigField("boolean", "LS_WEB_DEBUG", lsWebDebug.toString())
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -96,9 +100,11 @@ android {
                     else -> "debug"
                 }
             )
-            // Pas de réduction : les plugins sont trouvés par réflexion (@PluginMethod, @Command).
-            isMinifyEnabled = false
+            // R8 activé en release : proguard-rules.pro conserve les plugins appelés par réflexion (@PluginMethod, @Command) et JNI libmpv.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
                 *fileTree(".") {
                   include("**/*.pro")
                   exclude("build/**")
@@ -110,11 +116,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    // libVLC : bibliothèques natives non compressées, comme dans l'app Capacitor. libVLC et libmpv livrent chacun
-    // libc++_shared.so : une seule copie, celle de libmpv, posée dans les jniLibs du module (prioritaires sur celles des
-    // dépendances, voir extractMpvCxx plus bas). Vérifié en CI par scripts/check-apk-natives.sh.
+    // Bibliothèques natives stockées alignées dans l'APK (pas d'extraction sur le stockage limité des box Android TV).
+    // libmpv est désormais le seul lecteur natif Android (libVLC retiré) et fournit directement libc++_shared.so.
     packaging {
-        jniLibs.useLegacyPackaging = true
+        jniLibs.useLegacyPackaging = false
         jniLibs.pickFirsts += "**/libc++_shared.so"
     }
     testOptions {
@@ -135,25 +140,7 @@ rust {
     rootDirRel = "../../../"
 }
 
-// libc++_shared.so de libmpv, plus récente que celle de libVLC (NDK plus récent) : elle sert aux deux. Avec celle de libVLC,
-// libmpv.so refusait de se charger (std::from_chars / std::to_chars absents) et l'app ouvrait toujours l'ancien lecteur natif.
 val mpvVersion = "1.0.0"
-val mpvCxx: Configuration by configurations.creating {
-    isCanBeConsumed = false
-    isTransitive = false
-}
-val mpvCxxDir = layout.buildDirectory.dir("generated/mpv-cxx/jniLibs").get().asFile
-val extractMpvCxx = tasks.register<Sync>("extractMpvCxx") {
-    from(zipTree(mpvCxx.singleFile)) {
-        include("jni/*/libc++_shared.so")
-        eachFile { path = path.removePrefix("jni/") }
-    }
-    includeEmptyDirs = false
-    into(mpvCxxDir)
-}
-android.sourceSets.getByName("main").jniLibs.srcDir(mpvCxxDir)
-tasks.matching { it.name.startsWith("merge") && (it.name.endsWith("JniLibFolders") || it.name.endsWith("NativeLibs")) }
-    .configureEach { dependsOn(extractMpvCxx) }
 
 dependencies {
     implementation("androidx.webkit:webkit:1.14.0")
@@ -164,8 +151,6 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.coordinatorlayout:coordinatorlayout:1.2.0")
-    // Moteur de lecture natif (décodage matériel, HEVC / AV1 / DTS / TrueHD / AC3 / EAC3), comme l'app Capacitor.
-    implementation("org.videolan.android:libvlc-all:3.6.5")
     // Notifications push (LAST-1701) : FCM, initialisé à l'exécution avec les identifiants envoyés par le serveur
     // (push/PushSetup.kt) ; ni google-services.json ni plugin Gradle google-services.
     implementation("com.google.firebase:firebase-messaging:26.0.2")
@@ -173,7 +158,6 @@ dependencies {
     implementation("dev.jdtech.mpv:libmpv:$mpvVersion")
     // Version Google Play : « Mise à jour disponible » par l'API officielle du Play Store (update/PlayUpdatePlugin.kt).
     implementation("com.google.android.play:app-update:2.1.0")
-    mpvCxx("dev.jdtech.mpv:libmpv:$mpvVersion@aar")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     androidTestImplementation("androidx.test.ext:junit:1.1.4")

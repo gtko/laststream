@@ -60,15 +60,40 @@ function onToggleKey(e: KeyboardEvent): void {
 /* ---------------------------------------------------------------- Box Android TV ---------------------------------------------------------------- */
 
 const TV_WIDTH_KEY = 'laststream.ui.tvWidth';
+const PEEK_VIDEO_KEY = 'laststream.ui.peekVideo';
 /** Largeurs de mise en page proposées (« Taille de l'interface ») : la page est dessinée sur cette largeur puis mise à l'écran. */
 export const TV_WIDTHS = ['1280', '1600', '1920'] as const;
 export type TvWidth = typeof TV_WIDTHS[number];
-/** 1280 : la largeur des captures TV de la CI (scripts/visual/screens.mjs), donc la mise en page vérifiée. */
-const TV_WIDTH_DEFAULT: TvWidth = '1280';
+/**
+ * 1600 par défaut (demande de gregoire, 2026-12-14 : à 1280 l'interface ressemblait à une page 720p agrandie). La
+ * mise en page TV est fluide entre 1280 (largeur des captures de la CI) et 1920.
+ */
+const TV_WIDTH_DEFAULT: TvWidth = '1600';
 
 /** App Android sur une TV (pas webOS, pas un ordinateur en interface TV forcée). */
 export function isAndroidTvApp(): boolean {
   return isTvDevice() && isAndroidApp() && !isWebOs();
+}
+
+/**
+ * Vidéo YouTube dans l'aperçu de l'accueil (#tv-peek / bandeau) : coupée par défaut sur box Android TV
+ * (Ken Burns GPU sur le fond par défaut, réactivable dans Réglages › Cet appareil).
+ */
+export function peekVideoOn(): boolean {
+  try {
+    if (localStorage.getItem('laststream.ambient') === '0') return false;
+    const v = localStorage.getItem(PEEK_VIDEO_KEY);
+    if (v === '1') return true;
+    if (v === '0') return false;
+  } catch (_) { /* stockage indisponible */ }
+  if (typeof document !== 'undefined' && document.documentElement.dataset.tvLite) return false;
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !(c && (c.saveData || /2g/.test(c.effectiveType || '')));
+}
+
+/** Active ou coupe les aperçus vidéo sur l'accueil (réglage propre à cet appareil). */
+export function setPeekVideoOn(on: boolean): void {
+  try { localStorage.setItem(PEEK_VIDEO_KEY, on ? '1' : '0'); } catch (_) { /* stockage indisponible */ }
 }
 
 export function tvUiWidth(): TvWidth {

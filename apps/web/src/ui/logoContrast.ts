@@ -63,6 +63,7 @@ function measure(src: string): Promise<LogoTone> {
 }
 
 function apply(img: HTMLImageElement) {
+  if (document.documentElement.dataset.tvLite) return;
   const src = img.currentSrc || img.src;
   if (!src || src.startsWith('data:') || img.dataset.tone === src) return;
   img.dataset.tone = src;
