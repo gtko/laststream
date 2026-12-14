@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- App Android Tauri : mêmes composants et permissions que l'ancienne app Capacitor, qu'elle remplace.
      Ressources (src/main/res) et plugins natifs (src/main/java/com/laststream/app) repris de cette app. -->
-<!-- API 36 : retour prédictif désactivé (enableOnBackInvokedCallback="false") : le lecteur natif et la télécommande TV
-     reçoivent toujours KEYCODE_BACK ; le retour de l'interface passe par OnBackPressedDispatcher (AppPlugin). -->
+<!-- API 36 : retour prédictif désactivé (enableOnBackInvokedCallback="false") : la télécommande TV reçoit toujours
+     KEYCODE_BACK ; le retour de l'interface passe par OnBackPressedDispatcher (AppPlugin). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <!-- libmpv (LAST-1755) demande Android 8 : l'app reste installable dès Android 7, mpv n'y est simplement pas chargé (MpvHost). -->
@@ -43,17 +43,6 @@
             </intent-filter>
 
         </activity>
-
-        <!-- Lecteur vidéo natif (libVLC) : plein écran, image dans l'image. -->
-        <activity
-            android:name=".player.PlayerActivity"
-            android:theme="@style/PlayerTheme"
-            android:launchMode="singleTop"
-            android:screenOrientation="sensorLandscape"
-            android:supportsPictureInPicture="true"
-            android:resizeableActivity="true"
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|navigation|layoutDirection|density|fontScale|colorMode"
-            android:exported="false" />
 
         <!-- Téléchargements hors ligne : service de premier plan, arrêté avec la tâche. -->
         <service
