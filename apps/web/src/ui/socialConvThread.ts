@@ -2,6 +2,8 @@
  * (bureau) et dans le plein écran mobile. `createThread` renvoie { el, update, focus, destroy } ; le gestionnaire
  * (socialConv.js) l'alimente avec l'état du store, sans abonnement propre côté contenu. Entrée envoie, Échap ferme (d'abord
  * le panneau ouvert, puis la discussion). Tout texte passe par textContent. */
+// Fenêtres de conversation : styles chargés avec elles (hors démarrage).
+import '../styles/convwin.css';
 import * as store from '../data/socialStore';
 import { createWatchWithHandler, playAt } from '../data/watchWith';
 import { userStore } from '../data/userStore';

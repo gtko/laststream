@@ -1,3 +1,4 @@
+import '../styles/badges.css';
 /* Badges des formats (vidéo, HDR, audio, canaux) et pastille d'adéquation au débit, pour le sélecteur de sources.
  * Logos officiels (Wikimedia Commons, dans public/badges/, sources et marques dans SOURCES.md) pour les formats qui en
  * ont un ; sinon badges maison : libellés, couleurs et pictogrammes originaux. Une valeur inconnue reste un texte

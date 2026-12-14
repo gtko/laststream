@@ -201,13 +201,9 @@ jobs:
       shell: bash
       run: |
         bun install --frozen-lockfile --ignore-scripts
-        # Modèle de floutage (LAST-1736) embarqué s'il est publié (release models-sensitive-v1), sinon téléchargé par l'app.
-        bash scripts/fetch-models.sh src-tauri/target/bundled-models
-        model=tinyclip40-vision-int8.onnx.gz
+        # Modèle de floutage (LAST-1736) plus embarqué (choix de gregoire, 2026-12-14) : option coupée par défaut, l'app le
+        # télécharge une fois à l'activation. Installeur plus léger pour tous (scripts/fetch-models.sh reste pour un build à la main).
         resources='"target/mpv-win/libmpv-2.dll":"libmpv-2.dll"'
-        if [ -s "src-tauri/target/bundled-models/models/$model" ]; then
-          resources="$resources,\"target/bundled-models/models/$model\":\"models/$model\""
-        fi
         bunx tauri build --bundles nsis --config "{\"bundle\":{\"resources\":{$resources}}}"
     - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
       with:

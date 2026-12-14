@@ -1,6 +1,8 @@
 /* Discussions Social v3 (lot F3) : liste des conversations (onglet Messages de la barre latérale) : recherche, groupes,
  * non-lus, saisie en cours, sondage ouvert sous la conversation, création de groupe. `renderConversationList(el)` renvoie
  * sa fonction de nettoyage (abonnement au store, minuteur). Tout texte passe par textContent. */
+// Fenêtres de conversation : styles chargés avec elles (hors démarrage).
+import '../styles/convwin.css';
 import * as store from '../data/socialStore';
 import { openConversation } from './socialHooks';
 import { openDialog } from './socialConvDialog';
