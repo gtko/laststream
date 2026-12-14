@@ -5,7 +5,7 @@
 // - `.kf-push` sur la rangée quand cet enfant est une carte (ou enveloppe une carte) qui grossit : les voisines
 //   s'écartent (styles.css) ; `.kf-last` en plus quand c'est la dernière de la rangée.
 
-export const ROWS = '.row, .f-posters, .wk-track, .ch-row, .tvh-zap';
+const ROWS = '.row, .f-posters, .wk-track, .ch-row, .tvh-zap';
 const PUSH_ROWS = '.row, .f-posters, .wk-track';
 
 let marked: { child: Element; row: Element } | null = null;
