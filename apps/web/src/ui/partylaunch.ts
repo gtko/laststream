@@ -47,7 +47,8 @@ function visibilityHTML(choices: readonly string[], kid: boolean) {
 }
 
 function friendsHTML(checked: ReadonlySet<string>) {
-  const friends = sortedFriends();
+  // Amis déjà choisis (« Avec qui ? ») en tête : visibles sans défiler.
+  const friends = sortedFriends().sort((a, b) => Number(checked.has(b.pid)) - Number(checked.has(a.pid)));
   if (!friends.length) return '<div class="pld-sec"><div class="pl-lb">' + t('Inviter des amis') + '</div><p class="pl-empty pld-empty">' + t('Aucun ami pour l’instant : tu pourras partager le lien depuis le salon.') + '</p></div>';
   return '<div class="pld-sec"><div class="pl-lb">' + t('Inviter des amis maintenant') + '</div><ul class="pld-friends">' + friends.map((f) =>
     '<li><label class="pld-friend">' + avatarHTML(f, 'ss-av-m', f.status === 'offline' ? '' : f.status) +
@@ -78,6 +79,21 @@ export function openPartyDialog(btn: Element | null, model: PartyModel | null = 
   if (first instanceof HTMLElement) first.focus();
 }
 
+/** Salon d'attente privé pour ce titre, amis invités (pas deux salons sur un double envoi). Faux si le salon d'attente est impossible. */
+function createLobby(btn: Element, model: PartyModel | null, visibility: 'private' | 'public', invite: readonly string[]): boolean {
+  const req = canUseLobby() ? requestFrom(btn, model as never) : null;
+  if (!req || (!model && (btn as HTMLElement).dataset.playKey)) return false;
+  const m = model || state.model;
+  void runOnce('party-create:' + req.key, () => import('./partylobby').then((l) => l.createLobbyFor(req, (m && m.posterPath) || null, visibility, btn, [...invite]), () => toast(t('Impossible de charger cet écran, vérifiez la connexion.'))), { cooldown: TOGGLE_COOLDOWN_MS, maxMs: 60000 });
+  return true;
+}
+
+/** « Lancer avec … » de la feuille « Avec qui ? » : salon privé ouvert tout de suite, amis choisis invités ; sinon la fenêtre Watch party. */
+export function launchWith(btn: Element | null, model: PartyModel | null, invite: readonly string[]) {
+  if (btn && invite.length && createLobby(btn, model, 'private', invite)) return;
+  openPartyDialog(btn, model, invite);
+}
+
 // Salon créé à la volée (« Lancer tout de suite ») : amis choisis invités, échec expliqué (PIN redemandé si besoin).
 partyBridge.onInvites = (room, pids) => { void partyBridge.waitForHost().then((ok) => { if (ok) return import('./partylobby').then((m) => m.inviteMany(room.id, pids), () => toast(t('Impossible de charger cet écran, vérifiez la connexion.'))); }); };
 partyBridge.onCreateError = (err, retry, cancel) => { void handlePartyCreateError(err, { retry, cancel }); };
@@ -94,13 +110,7 @@ partyBridge.onCreateError = (err, retry, cancel) => { void handlePartyCreateErro
   const mode = e.submitter instanceof HTMLElement ? e.submitter.dataset.wpMode : 'direct';
   closeModal(true);
   if (!btn) return;
-  const req = mode === 'lobby' && canUseLobby() ? requestFrom(btn, model as never) : null;
-  if (req && (model || !(btn as HTMLElement).dataset.playKey)) {
-    const m = model || state.model;
-    // Pas deux salons pour un même titre sur un double envoi.
-    void runOnce('party-create:' + req.key, () => import('./partylobby').then((l) => l.createLobbyFor(req, (m && m.posterPath) || null, visibility, btn, invite), () => toast(t('Impossible de charger cet écran, vérifiez la connexion.'))), { cooldown: TOGGLE_COOLDOWN_MS, maxMs: 60000 });
-    return;
-  }
+  if (mode === 'lobby' && createLobby(btn, model, visibility, invite)) return;
   partyBridge.pending = { visibility };
   partyBridge.pendingInvites = invite;
   playFrom(btn, model as never);
