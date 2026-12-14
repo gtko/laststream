@@ -13,7 +13,7 @@ import { keepVisible } from '../data/homeFilters';
 import { isKidProfile } from '../data/auth';
 import { filterAvailable } from './avail';
 import { listOf, register, toItem } from './catalog';
-import { addDays, isFuture, isReleasedItem, releasedParams, todayStr } from './dates';
+import { addDays, isReleasedItem, releasedParams, todayStr } from './dates';
 import { row } from './fragments';
 import { observeTiles, posterCard, upCard } from './tiles';
 import { state } from './state';
@@ -355,18 +355,18 @@ async function renderWeek(slot: Element) {
 /* ---------- Rangée « Prochainement » (déplacée de home.js : hors du démarrage) ---------- */
 async function loadUpcoming() {
   if (state.upcoming) return state.upcoming;
-  const today = todayStr();
-  const tomorrow = addDays(today, 1);
+  // Commence après la semaine en cours : ce qui sort d'ici dimanche est déjà dans « Sorties de la semaine ».
+  const from = addDays(mondayOf(todayStr()), 7);
   const [mu, md, td, ota] = await Promise.allSettled([
     tmdb('movie/upcoming'),
-    tmdb('discover/movie', { 'primary_release_date.gte': tomorrow, sort_by: 'popularity.desc' }),
-    tmdb('discover/tv', { 'first_air_date.gte': tomorrow, sort_by: 'popularity.desc' }),
+    tmdb('discover/movie', { 'primary_release_date.gte': from, sort_by: 'popularity.desc' }),
+    tmdb('discover/tv', { 'first_air_date.gte': from, sort_by: 'popularity.desc' }),
     tmdb('tv/on_the_air'),
   ]);
   const val = (r: PromiseSettledResult<Json>): Json[] => (r.status === 'fulfilled' && r.value && r.value.results ? r.value.results : []);
   const out = new Map<string, Json>();
   const add = (...[raw, type, date, label]: [raw: Json, type: string, date: string, label?: string]) => {
-    if (!raw.poster_path || !date || !isFuture(date)) return;
+    if (!raw.poster_path || !date || date < from) return;
     const c = register(toItem(raw, type));
     if (out.has(c.key)) return;
     c.upDate = date;
