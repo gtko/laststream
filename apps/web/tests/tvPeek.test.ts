@@ -39,7 +39,7 @@ vi.mock('../src/remote/glide', () => ({ glideTo: (_el: Element, _a: string, v: n
 import { state } from '../src/ui/state';
 import {
   MIN_STAGE, PEEK_OPEN_MS, PEEK_SWAP_MS, PEEK_TRAILER_MS, bottomScroll, closePeek, onPeekFocus, onPeekKey, peekHTML, pk, bgImages, hdUrl, onHdLoad,
-  mouseStage, peekActions, peekSound, togglePeekSound, rowLabel, showPeek, stageHeight, startDeskPeek, startTvPeek,
+  layoutSpan, mouseStage, peekActions, peekSound, togglePeekSound, rowLabel, showPeek, stageHeight, startDeskPeek, startTvPeek,
 } from '../src/ui/tvPeek';
 
 const box = (top: number, height: number) => ({ left: 0, top, width: 200, height, right: 200, bottom: top + height, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
@@ -88,6 +88,10 @@ describe('calculs', () => {
   });
   it('hauteur de la scène = haut de la rangée après défilement', () => {
     expect(stageHeight(700, 100)).toBe(600);
+    // Vignette agrandie (scale 1.08 centré) : même haut / bas que non agrandie, donc pas de sursaut vertical.
+    expect(layoutSpan({ top: 492, bottom: 708 }, 200)).toEqual({ top: 500, bottom: 700 });
+    expect(layoutSpan({ top: 500, bottom: 700 }, 0)).toEqual({ top: 500, bottom: 700 });
+    expect(layoutSpan({ top: 500, bottom: 700 }, 200)).toEqual({ top: 500, bottom: 700 });
     expect(stageHeight(50, 100)).toBe(0);
   });
   it('titre de la rangée sans son lien', () => {

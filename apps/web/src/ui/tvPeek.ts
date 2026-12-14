@@ -263,10 +263,21 @@ export function fillDetail(el: HTMLElement, it: Json, d: Json | null, token: num
   pk.trailerTimer = setTimeout(() => startTrailer(d, token), PEEK_TRAILER_MS);
 }
 
+/**
+ * Haut et bas de la vignette sans son agrandissement au focus (scale 1.08 en TV, centré en hauteur) : sinon le bas
+ * mesuré change d'une vignette à l'autre (agrandie, en cours d'agrandissement ou pas encore) et la page « sautille »
+ * de quelques pixels à chaque gauche / droite. Fonction pure, testée.
+ */
+export function layoutSpan(rect: { top: number; bottom: number }, height: number): { top: number; bottom: number } {
+  if (!height) return { top: rect.top, bottom: rect.bottom }; // pas de boîte mesurée : rien à corriger
+  const mid = (rect.top + rect.bottom) / 2;
+  return { top: mid - height / 2, bottom: mid + height / 2 };
+}
+
 /** Pose la rangée de la vignette en bas de l'écran ; renvoie la hauteur libre au-dessus (la scène de l'aperçu). */
 function alignRow(tile: HTMLElement, row: HTMLElement): number {
   const p = page();
-  const r = tile.getBoundingClientRect();
+  const r = layoutSpan(tile.getBoundingClientRect(), tile.offsetHeight);
   const top = bottomScroll({ scroll: p.scrollTop, bottom: r.bottom, view: innerHeight, max: p.scrollHeight - innerHeight });
   if (Math.abs(top - p.scrollTop) > 1) glideTo(p, 'top', top);
   // Grille : la vignette est sa propre bande, la scène s'arrête juste au-dessus de sa ligne.
