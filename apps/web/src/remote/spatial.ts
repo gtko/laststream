@@ -269,10 +269,22 @@ function indexInRow(cur: HTMLElement, row: HTMLElement): number {
   return i;
 }
 
+/** Colonne d'un jour de la frise « Sorties de la semaine » (plusieurs affiches par emplacement) : on avance
+ * d'abord d'élément en élément dans l'emplacement, sinon droite sautait d'une colonne à la suivante. */
+function stepInSlot(cur: HTMLElement, slot: HTMLElement, dir: 'left' | 'right'): HTMLElement | null {
+  if (slot === cur) return null;
+  const items = Array.from(slot.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !el.matches(REMOTE_SKIP) && !el.closest(HIDDEN_ANCESTOR));
+  const i = items.findIndex((el) => el === cur || el.contains(cur));
+  if (i < 0) return null;
+  return items[dir === 'right' ? i + 1 : i - 1] ?? null;
+}
+
 /** Gauche / droite O(1) dans une rangée connue : voisin DOM direct, zéro scan du document. */
 function fastRowStep(cur: HTMLElement, row: HTMLElement, dir: 'left' | 'right'): HTMLElement | null | undefined {
   const slot = slotOf(cur, row);
   if (!slot) return undefined;
+  const inSlot = row.matches('.wk-track') ? stepInSlot(cur, slot, dir) : null;
+  if (inSlot) return inSlot;
   let next: Element | null = dir === 'right' ? slot.nextElementSibling : slot.previousElementSibling;
   while (next) {
     const f = focusableInSlot(next);
