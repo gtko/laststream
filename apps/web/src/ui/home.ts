@@ -34,7 +34,6 @@ import { mainNavHTML, syncTopbar, topActionsHTML } from './topnav';
 import { socialAvailable } from './socialButton';
 import { mountRail, railSlotHTML, stripSlotHTML } from './friendRailSlot';
 import { watchHeroSocial } from './heroSocial';
-import { pickCardHTML } from './pickCard';
 import { homeSocialMobileSlotHTML, homeSocialNowSlotHTML, homeSocialSlotHTML, mountHomeSocial } from './homeSocialSlot';
 import { getState as socialState } from '../data/socialStore';
 import { state } from './state';
@@ -272,7 +271,6 @@ export function viewA(d: HomeData) {
     '<div class="rows">' + arrangeHome({
     cont: '<div id="cont-slot">' + continueSection() + '</div>' + homeSocialNowSlotHTML(),
     scenes: '<div id="scenes-slot"></div>',
-    pick: '<div id="pick-slot">' + pickCardHTML() + '</div>',
     later: '<div id="later-slot"></div>',
     chan: '<div id="chan-slot"></div>',
     social: homeSocialSlotHTML(),

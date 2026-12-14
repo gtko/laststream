@@ -10,7 +10,6 @@ vi.mock('../src/data/lt', () => ({ tmdb, postLt }));
 
 import { autoLength, type PickTitle } from '../src/data/pick';
 import { cardHTML, fetchDetail, liveDeps, metaLine, Tonight, tonightFilters, tonightNote, type TonightDeps } from '../src/ui/pickTonight';
-import { pickCardHTML, pickLead } from '../src/ui/pickCard';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 9, h, m);
 const title = (id: number, over: Partial<PickTitle> = {}): PickTitle => ({
@@ -147,20 +146,6 @@ describe('Tonight : proposer, Un autre, Lire', () => {
     const b = document.createElement('button');
     deps.play('movie:9', b);
     await vi.waitFor(() => expect(playTitle).toHaveBeenCalledWith('movie:9', b, false));
-  });
-});
-
-describe('carte « Pas d’idée pour ce soir ? » de l’accueil', () => {
-  it('humeurs en un clic vers #/choisir/humeur/{id}, plus d’options ; accroche selon l’heure', () => {
-    const host = document.getElementById('host')!;
-    host.innerHTML = pickCardHTML(at(21, 40));
-    expect(host.querySelector('h2')!.textContent).toBe('Pas d’idée pour ce soir ?');
-    const links = Array.from(host.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['#/choisir/humeur/leger', '#/choisir/humeur/frissons', '#/choisir/humeur/pleurer', '#/choisir/humeur/adrenaline', '#/choisir/humeur/evasion', '#/choisir']);
-    expect(pickLead(at(21, 40))).toContain('un titre fini avant minuit');
-    expect(pickLead(at(23, 31))).toContain('un titre court');
-    expect(pickLead(at(23, 31))).not.toContain('minuit');
-    expect(pickLead(at(10, 0))).toBe('Choisis une humeur, on te propose un titre tout de suite.');
   });
 });
 
