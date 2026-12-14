@@ -32,7 +32,8 @@ const onRejection = (ev: PromiseRejectionEvent) => keep(ev.reason);
 const release = (): string | undefined =>
   typeof __APP_VERSION__ === 'string' && __APP_VERSION__ ? `laststream-app@${__APP_VERSION__}` : undefined;
 
-function whenIdle(run: () => void): void {
+/** Quand le navigateur souffle : requestIdleCallback (5 s au plus), sinon 1,5 s (WebView sans cette API). */
+export function whenIdle(run: () => void): void {
   const ric = (globalThis as { requestIdleCallback?: (cb: () => void, o: { timeout: number }) => number }).requestIdleCallback;
   if (ric) ric(run, { timeout: IDLE_MAX_MS });
   else setTimeout(run, 1500);
@@ -58,10 +59,12 @@ export function armSentry(dsn: string, load: () => Promise<ClientModule> = () =>
   });
 }
 
+type BuildEnv = { VITE_SENTRY_DSN?: string; DEV?: boolean; MODE?: string };
+
 /** Démarre Sentry si un DSN est fourni au build. Sans effet en développement, dans les tests ou sans DSN. */
-export function initSentry(): void {
+export function initSentry(env: BuildEnv = import.meta.env): void {
   setFeedbackScrub((text) => scrubText(text));
-  const dsn: string | undefined = import.meta.env.VITE_SENTRY_DSN;
-  if (!dsn || import.meta.env.DEV || import.meta.env.MODE === 'test') return;
+  const dsn = env.VITE_SENTRY_DSN;
+  if (!dsn || env.DEV || env.MODE === 'test') return;
   armSentry(dsn);
 }
