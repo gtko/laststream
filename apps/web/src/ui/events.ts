@@ -15,7 +15,6 @@ import { closeHover, hv } from './hover';
 import { ICON } from './icons';
 import { libButton, paintToggle, renderLibraryPage, setLibMode, toggleLaterToast, toggleLibToast } from './library';
 import { closeModal, focusables, openModal, openTrailer, openVideo } from './modal';
-import { renderFilmography } from './person';
 import { openPlayer, playerKey } from './player';
 import { cancelDwell, paintSound, setPreviewSound, stopPreview } from './preview';
 import { go, goBack, openItem, route } from './router';
@@ -141,9 +140,9 @@ document.addEventListener('click', (e) => {
     return;
   }
   const ppf = t.closest<HTMLElement>('[data-ppf]');
-  if (ppf) { e.preventDefault(); if (state.pp) { state.pp.filter = ppf.dataset.ppf as string; state.pp.limit = 80; renderFilmography(); } return; }
+  if (ppf) { e.preventDefault(); if (state.pp) { state.pp.filter = ppf.dataset.ppf as string; state.pp.limit = 80; void import('./person').then((m) => m.renderFilmography()); } return; }
   const pps = t.closest<HTMLElement>('[data-pps]');
-  if (pps) { e.preventDefault(); if (state.pp) { state.pp.sort = pps.dataset.pps as string; state.pp.limit = 80; renderFilmography(); } return; }
+  if (pps) { e.preventDefault(); if (state.pp) { state.pp.sort = pps.dataset.pps as string; state.pp.limit = 80; void import('./person').then((m) => m.renderFilmography()); } return; }
   const ph = t.closest<HTMLElement>('[data-photo]');
   if (ph) {
     e.preventDefault();

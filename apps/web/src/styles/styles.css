@@ -249,6 +249,11 @@ body.modal-open { overflow: hidden; }
   background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite;
 }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+/* Mode économie (ui/perf.ts, petits appareils) : ce qui force le processeur graphique à redessiner à chaque image disparaît.
+   Le reflet des squelettes (background-position animé, redessin plein écran), les flous d'arrière-plan (recalculés à chaque
+   image sous un panneau) et les fondus de bord flous. Les panneaux gardent leur fond semi-opaque, les squelettes leur couleur. */
+[data-lite] .sk, [data-lite] .pk-card-sk, [data-lite] .wp-skel .wp-card, [data-lite] .mcb-sk i { animation: none; }
+[data-lite] *, [data-lite] ::before, [data-lite] ::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .sk-hero { height: max(56.25vw, 600px); border-radius: 0; }
 .sk-line { height: 20px; width: 260px; border-radius: 6px; margin: 0 0 4px; }
 .sk-line.short { width: 180px; }

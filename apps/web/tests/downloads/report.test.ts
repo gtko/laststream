@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({ broken: false }));
 const captureMessage = vi.fn();
-vi.mock('@sentry/browser', () => ({
-  captureMessage: (...args: unknown[]) => {
+vi.mock('../../src/data/monitor', () => ({
+  reportMessage: (...args: unknown[]) => {
     captureMessage(...args);
     if (state.broken) throw new Error('boom');
   },

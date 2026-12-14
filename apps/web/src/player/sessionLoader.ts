@@ -1,7 +1,7 @@
 /* Point d'entrée léger du lecteur pour l'interface : le lecteur (session.ts et tout ce qu'il tire, dont mediabunny)
  * est chargé par `import()` au premier appel, pas au démarrage de l'application (LAST-129). */
 import { toast } from '../ui/dom';
-import { partyBridge } from '../party/bridge';
+import { launchSlot } from '../party/launchSlot';
 import { t } from '../i18n';
 
 type SessionModule = typeof import('./session');
@@ -86,8 +86,10 @@ export const playSource = (...args: Parameters<SessionModule['playSource']>) => 
 // Salon (watch party) : le pont lance les épisodes demandés par l'hôte avec la source la plus proche de son empreinte.
 // Posé au chargement de ce module, et non à celui du lecteur : « Rejoindre » fonctionne avant la première lecture.
 // Un lancement annulé pendant le chargement du lecteur quitte le salon, sauf si un autre salon a été rejoint entre-temps.
-partyBridge.launcher = async (request, o) => {
+launchSlot.fn = async (request, o) => {
   const g = generation;
+  // Pont du salon déjà chargé ici : c'est lui qui appelle ce lanceur.
+  const { partyBridge } = await import('../party/bridge');
   const c = partyBridge.client;
   const r = await playBest(request, null, { resume: o.resume, force: true, prefer: o.prefer, partyLang: o.partyLang, partyFingerprint: o.partyFingerprint, hostLabel: o.hostLabel, chosen: o.chosen, chosenLoaded: o.chosenLoaded });
   if (g !== generation && partyBridge.client === c) partyBridge.leave();

@@ -11,7 +11,7 @@
  *   (`initShellUpdateBanner`). La coque télécharge et vérifie l'installeur puis envoie `autoupdater-show-notif`, mais ne l'installe
  *   qu'à la réception de `autoupdater-notif-clicked`, que la page n'envoyait jamais : sans ce bandeau, elle ne se mettait pas à
  *   jour. L'app Tauri affiche sa propre boîte « Redémarrer maintenant » : rien ici. */
-import { captureMessage } from '@sentry/browser';
+import { reportMessage } from '../data/monitor';
 import { getUiUpdateAuto, getUiUpdateNotify } from '../data/prefs';
 import {
   bannerModel, checkForUpdate, checkPlayUpdate, dismiss, dismissPlay, INSTALL_MESSAGES, installUpdate, playUpdateSupported, sizeLabel,
@@ -192,7 +192,7 @@ export function initUiUpdateBanner(deps: UiUpdateDeps = {}): { check: () => Prom
     if (tried && tried === current) (store as Storage).removeItem(TRIED_KEY);
     else if (tried) {
       blocked = tried;
-      const warn = deps.report || ((m: string) => { try { captureMessage(m, { level: 'warning' }); } catch { /* sans Sentry */ } console.warn(m); });
+      const warn = deps.report || ((m: string) => { try { reportMessage(m, { level: 'warning' }); } catch { /* sans Sentry */ } console.warn(m); });
       warn('uiupdate_auto_failed');
     }
   } catch { /* stockage de session indisponible */ }
