@@ -23,7 +23,7 @@ vi.mock('../src/sources/load', async (orig) => ({
 const { prelaunch, setPrelaunchDeps } = await import('../src/player/prelaunch');
 
 const http = { index: 0, playable: true, stream: { url: 'https://cdn/a.mkv' } };
-const client = { index: 1, playable: true, client: true, stream: { infoHash: 'abc', behaviorHints: { lastDebrid: 'client' }, laststream: { client: { copies: [{ infoHash: 'abc', fileIdx: 2 }], season: 1, episode: 3 } } } };
+const client = { index: 1, playable: true, client: true, status: 'cached', stream: { infoHash: 'abc', behaviorHints: { lastDebrid: 'client' }, laststream: { client: { copies: [{ infoHash: 'abc', fileIdx: 2 }], season: 1, episode: 3 } } } };
 const req = { type: 'tv', id: '7', name: 'S', season: 1, episode: 3, key: 'tv:7', model: { key: 'tv:7', origLang: 'English' } };
 
 afterEach(() => { setPrelaunchDeps(); vi.clearAllMocks(); h.bad.clear(); });
@@ -55,6 +55,15 @@ describe('prelaunch (dépendances réelles)', () => {
     h.hasAny.mockReturnValue(false);
     h.awaitLaunchable.mockImplementation(async (loaded) => ({ loaded, rec: { view: client, reason: '', languageFallback: false } }));
     expect((await prelaunch({ ...req, episode: 5, model: null } as never))?.status).toBe('ready');
+    expect(h.resolve).not.toHaveBeenCalled();
+  });
+
+  it('copie « client » pas en cache : rien n’est ajouté au débrideur sur un survol', async () => {
+    setPrelaunchDeps({ enabled: () => true, emit: () => undefined });
+    h.hasAny.mockReturnValue(true);
+    const uncached = { ...client, status: 'uncached' };
+    h.awaitLaunchable.mockImplementation(async (loaded) => ({ loaded, rec: { view: uncached, reason: '', languageFallback: false } }));
+    expect((await prelaunch({ ...req, episode: 6 } as never))?.status).toBe('ready');
     expect(h.resolve).not.toHaveBeenCalled();
   });
 });

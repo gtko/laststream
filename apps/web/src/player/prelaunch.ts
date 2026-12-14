@@ -93,9 +93,10 @@ async function chooseDefault(req: PrelaunchRequest, loaded: LoadedSources, signa
   return rec;
 }
 
-/** Préparation du lien : débridage sur l'appareil (mémorisé 1 h par le client). Lien HTTP direct : rien à faire. */
+/** Préparation du lien : débridage sur l'appareil (mémorisé 1 h par le client), seulement pour une copie en cache. Lien HTTP direct : rien à faire. */
 async function resolveDefault(view: SourceView, signal: AbortSignal): Promise<void> {
-  if (!isClientStream(view.stream) || !debrid().hasAny()) return;
+  // Copie pas en cache : rien n'est ajouté au débrideur sur un simple survol (chaque essai laisse un magnet au compte).
+  if (!isClientStream(view.stream) || !debrid().hasAny() || view.status !== 'cached') return;
   const { copies, season, episode } = clientCopiesOf(view.stream);
   await debrid().resolve(copies, { season, episode }, signal);
 }

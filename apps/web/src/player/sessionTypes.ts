@@ -188,6 +188,8 @@ export interface PlayerSession {
   sceneRefined?: boolean;
   /** Lien dont la durée a déjà été contrôlée (fausse vidéo du débrideur, durationCheck.ts). */
   durationFor?: string | null;
+  /** Durée suspecte en observation pour ce lien (durationCheck.ts). */
+  durationProbe?: { url: string; duration: number; time: number } | null;
   partySwitch?: boolean;
   mediaProxied?: boolean;
   /** Le serveur de streaming local répondait au lancement de ce média. */

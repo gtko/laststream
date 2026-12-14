@@ -1,6 +1,6 @@
 /* Fournisseur AllDebrid (API v4 / v4.1), appelé depuis l'appareil. Logique portée de l'ancien client serveur de lastAddon
  * (src/sources/alldebrid.ts) : contrôle « cache » par ajout du magnet (aucun endpoint de disponibilité instantanée), suppression
- * des seuls magnets créés par ce contrôle et non prêts, choix du fichier, déblocage du lien.
+ * des seuls magnets créés par ce contrôle, choix du fichier, déblocage du lien.
  * La clé ne part que dans l'en-tête Authorization ; aucune erreur ne la contient. */
 
 import { pickFile, type FlatFile } from './files';
@@ -16,6 +16,11 @@ const POLL_INTERVAL_MS = 1_500;
 const MIN_GAP_MS = 400;
 const STATUS_READY = 4;
 const STATUS_ERROR_FROM = 5;
+/** Ménage des magnets morts (en échec ou expirés) du compte : au plus une fois par période, et pas plus de N suppressions. */
+const CLEANUP_EVERY_MS = 6 * 3600_000;
+const CLEANUP_MAX = 60;
+/** Marge (s) sur l'horloge d'AllDebrid pour reconnaître un magnet ajouté par cette résolution. */
+const OWN_UPLOAD_SLACK_S = 120;
 
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -130,11 +135,48 @@ export function createAllDebrid(o: AllDebridOptions): DebridProvider {
       if (!batch.includes(hash) || typeof e.ready !== 'boolean') continue;
       found.set(hash, e.ready);
       const id = idOf(e.id);
-      // L'upload renvoie l'id existant si le magnet est déjà au compte : seul un id absent de la liste est à nous.
-      if (!e.ready && id !== null && !existing.has(id)) removable.push(id);
+      // L'upload renvoie l'id existant si le magnet est déjà au compte : seul un id absent de la liste est à nous. Prêt ou non,
+      // il ne servait qu'au contrôle : retiré (la lecture le rajoute aussitôt s'il est en cache), sinon le compte se remplit.
+      if (id !== null && !existing.has(id)) removable.push(id);
     }
     for (const id of removable) await removeMagnet(id);
     return found;
+  }
+
+  /** Date d'ajout (s) d'un magnet du compte, null si inconnue. */
+  async function uploadDateOf(id: string): Promise<number | null> {
+    try {
+      const data = await call('POST', '/v4.1/magnet/status', new URLSearchParams([['id', id]]));
+      const entry = (Array.isArray(data.magnets) ? data.magnets : [data.magnets]).find(isRec);
+      return entry && typeof entry.uploadDate === 'number' ? entry.uploadDate : null;
+    } catch { return null; }
+  }
+
+  /** Magnet ajouté par une résolution qui n'a pas abouti (pas en cache, torrent mort) : retiré, s'il est bien de nous. */
+  async function dropIfOurs(id: string, since: number): Promise<void> {
+    const at = await uploadDateOf(id);
+    if (at !== null && at >= since - OWN_UPLOAD_SLACK_S) await removeMagnet(id);
+  }
+
+  /** Ids des magnets du compte dans cet état (`error` ou `expired`). */
+  async function idsWithStatus(status: 'error' | 'expired'): Promise<string[]> {
+    try {
+      const data = await call('POST', '/v4.1/magnet/status', new URLSearchParams([['status', status]]));
+      return (Array.isArray(data.magnets) ? data.magnets : []).map((m) => (isRec(m) ? idOf(m.id) : null)).filter((id): id is string => id !== null);
+    } catch { return []; }
+  }
+
+  /**
+   * Magnets morts du compte (en échec ou expirés, inutilisables) supprimés en arrière-plan : ils s'accumulent à chaque copie
+   * pas en cache essayée (par Laststream ou par une extension) et AllDebrid refuse tout nouvel ajout une fois la limite atteinte.
+   */
+  let cleanedAt = -Infinity;
+  async function cleanupDead(): Promise<number> {
+    if (now() - cleanedAt < CLEANUP_EVERY_MS) return 0;
+    cleanedAt = now();
+    const ids = [...(await idsWithStatus('error')), ...(await idsWithStatus('expired'))].slice(0, CLEANUP_MAX);
+    for (const id of ids) await removeMagnet(id);
+    return ids.length;
   }
 
   async function waitReady(id: string, signal?: AbortSignal): Promise<void> {
@@ -148,6 +190,17 @@ export function createAllDebrid(o: AllDebridOptions): DebridProvider {
       if (attempt < POLL_ATTEMPTS) await sleep(POLL_INTERVAL_MS);
     }
     throw new DebridError('not_ready', 'content');
+  }
+
+  /** Attend qu'un magnet pas encore prêt le devienne ; sinon il est retiré du compte (s'il vient de nous) et le ménage passe. */
+  async function waitOrDrop(id: string, since: number, signal?: AbortSignal): Promise<void> {
+    try {
+      await waitReady(id, signal);
+    } catch (err) {
+      // Course perdue ou préparation abandonnée (`aborted`) : le magnet ajouté ne sert plus non plus.
+      if (err instanceof DebridError && (err.kind === 'content' || err.code === 'aborted')) { void dropIfOurs(id, since); void cleanupDead(); }
+      throw err;
+    }
   }
 
   return {
@@ -172,13 +225,14 @@ export function createAllDebrid(o: AllDebridOptions): DebridProvider {
     async resolve(hash, hint: FileHint, signal): Promise<ResolvedLink> {
       const h = normalizeHash(hash);
       if (h === null) throw new DebridError('invalid_hash', 'content');
+      const since = Math.floor(now() / 1000);
       const up = await call('POST', '/v4/magnet/upload', new URLSearchParams([['magnets[]', h]]), signal);
       const entry = (Array.isArray(up.magnets) ? up.magnets : []).find(isRec);
       if (!entry) throw new DebridError('invalid_response', 'transient');
-      if (has(entry.error)) throw classifyError(codeOf(entry.error), isRec(entry.error) ? entry.error.message : undefined, now());
+      if (has(entry.error)) { void cleanupDead(); throw classifyError(codeOf(entry.error), isRec(entry.error) ? entry.error.message : undefined, now()); }
       const id = idOf(entry.id);
       if (id === null) throw new DebridError('invalid_response', 'transient');
-      if (entry.ready !== true) await waitReady(id, signal);
+      if (entry.ready !== true) await waitOrDrop(id, since, signal);
       const filesData = await call('POST', '/v4/magnet/files', new URLSearchParams([['id[]', id]]), signal);
       const fe = (Array.isArray(filesData.magnets) ? filesData.magnets : []).find(isRec);
       if (!fe || !Array.isArray(fe.files)) throw new DebridError('invalid_response', 'transient');
