@@ -82,22 +82,46 @@ export function playDirect(request: Best[0], opener: Best[1], extra: Best[2] = {
 
 export const closeVideo = closePlayer;
 
-// Lancement anticipé (player/prelaunch.ts) : sur une vraie intention, sources, choix et lien sont préparés avant le clic. Intention =
-// focus maintenu 1 s sur « Lecture » (télécommande, clavier) ou souris posée 0,8 s dessus. Un simple passage de la souris ne lance rien.
+// Lancement anticipé (player/prelaunch.ts) : sur une vraie intention, sources, choix et lien sont préparés avant le clic.
+// Intention = focus maintenu sur « Lecture » (fiche, épisode) ou sur une carte « Reprendre la lecture », ou ouverture de fiche.
+// Une seule préparation active à la fois (prelaunch.ts annule la précédente).
 export const PREFETCH_FOCUS_MS = 1000;
+export const PREFETCH_FICHE_MS = 400;
+export const PREFETCH_RESUME_MS = 900;
 export const PREFETCH_HOVER_MS = 800;
 let focusTimer: ReturnType<typeof setTimeout> | undefined;
 let hoverTimer: ReturnType<typeof setTimeout> | undefined;
 const playBtn = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>('[data-play]:not([data-play-key])') : null);
+const resumeCard = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>('.cont-card[data-resume]:not(.cont-yt)') : null);
+
+function resumeRequestFrom(card: HTMLElement) {
+  const key = card.dataset.resume || '';
+  const [type, id] = key.split(':');
+  if ((type !== 'movie' && type !== 'tv') || !id) return null;
+  const it = state.byKey.get(key);
+  const season = type === 'tv' ? Number(card.dataset.season) || 1 : null;
+  const episode = type === 'tv' ? Number(card.dataset.episode) || 1 : null;
+  return { type: type as 'movie' | 'tv', id: String(id), name: (it && it.name) || '', season, episode, key };
+}
+
 function prepare(b: HTMLElement) {
   const r = requestFrom(b);
   if (r && getAutoplay()) prelaunch({ ...r, model: state.model && state.model.key === r.key ? state.model : null });
 }
+function prepareResume(card: HTMLElement) {
+  const r = resumeRequestFrom(card);
+  if (r && getAutoplay()) prelaunch(r);
+}
 function armPrefetch(e: FocusEvent) {
-  const b = playBtn(e.target);
-  if (!b) return;
   clearTimeout(focusTimer);
-  focusTimer = setTimeout(() => prepare(b), PREFETCH_FOCUS_MS);
+  const b = playBtn(e.target);
+  if (b) {
+    const delay = b.closest('#detail') ? PREFETCH_FICHE_MS : PREFETCH_FOCUS_MS;
+    focusTimer = setTimeout(() => prepare(b), delay);
+    return;
+  }
+  const c = resumeCard(e.target);
+  if (c) focusTimer = setTimeout(() => prepareResume(c), PREFETCH_RESUME_MS);
 }
 const disarmPrefetch = () => clearTimeout(focusTimer);
 function armHover(e: PointerEvent) {
@@ -108,7 +132,7 @@ function armHover(e: PointerEvent) {
   hoverTimer = setTimeout(() => prepare(b), PREFETCH_HOVER_MS);
 }
 document.addEventListener('focusin', armPrefetch);
-document.addEventListener('focusout', (e) => { if (playBtn(e.target)) disarmPrefetch(); });
+document.addEventListener('focusout', (e) => { if (playBtn(e.target) || resumeCard(e.target)) disarmPrefetch(); });
 document.addEventListener('pointerover', armHover);
 document.addEventListener('pointerout', (e) => { if (playBtn(e.target) && !playBtn(e.relatedTarget)) clearTimeout(hoverTimer); });
 

@@ -7,7 +7,7 @@
  * Jamais côté serveur : le lien est débloqué par le débrideur de l'appareil, comme une lecture normale, et mémorisé par le
  * client du débrideur (1 h). Une seule préparation tourne à la fois ; une préparation prête sert 10 min.
  */
-import { awaitLaunchable, loadSources, recommendFor, requestKey, webCompatContext } from '../sources/load';
+import { awaitLaunchable, knownBandwidthKbps, loadSources, recommendFor, requestKey, webCompatContext } from '../sources/load';
 import { webCompatOf } from '../sources/webCompat';
 import { isGoodMatch } from '../sources/rank';
 import { clientCopiesOf, isClientStream } from '../sources/info';
@@ -71,7 +71,8 @@ const badKeyOf = (req: SourceRequest) => req.key + ':' + (req.season ?? '') + ':
 /** Choix de la source : mêmes règles que la lecture automatique (débit, langue, sources en échec écartées, compatibilité web). */
 async function chooseDefault(req: PrelaunchRequest, loaded: LoadedSources, signal: AbortSignal): Promise<Recommendation | null> {
   const t0 = Date.now();
-  const bw = await measureBandwidthKbps().catch(() => null);
+  const bw = knownBandwidthKbps();
+  if (bw === null) void measureBandwidthKbps().catch(() => undefined);
   const title = titleOf(req);
   const lp = langPrefsOf(title);
   const orig = originalLangOf(title) || undefined;

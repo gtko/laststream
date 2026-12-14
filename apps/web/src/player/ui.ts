@@ -5,6 +5,7 @@
 import { esc } from '../ui/util';
 import { setOpenState } from '../ui/disclosure.js';
 import { LI } from './icons';
+import { syncVisibleHud } from './hudSync';
 import { loaderHTML, renderLoadContext, renderLoading } from './loaderView';
 import type { LoadContext } from './loadContext';
 import { feedbackAvailable, noteError } from '../data/feedback';
@@ -204,6 +205,8 @@ export function createPlayerUI(h: PlayerUIHandlers) {
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   let dragging = false;
   let last: UiPlayState | null = null;
+  let lastMarks: UiMark[] | undefined;
+  let lastEnds = '';
   let remaining = false;
   try { remaining = globalThis.localStorage.getItem(REMAIN_KEY) === '1'; } catch (_) { /* ignoré */ }
   let lastTap = { t: 0, side: '' };
@@ -213,9 +216,16 @@ export function createPlayerUI(h: PlayerUIHandlers) {
   /** Chapitres automatiques (LAST-1737) : { from, to (fractions), label, quote }. */
   let chapList: UiChapter[] = [];
 
+  function flushHud(): void {
+    if (!last) return;
+    syncVisibleHud({ root, seek, vs, q, setIcon, setMarks: (m) => api.setMarks(m) }, last, { dragging, remaining, marks: lastMarks, endsText: lastEnds });
+    lastMarks = undefined;
+  }
   // ---------- Surcouches : masquage après UI_IDLE_MS d'inactivité (horloge unique, voir idle.ts) ----------
   function wake() {
+    const wasHidden = !root.classList.contains('is-ui');
     root.classList.add('is-ui');
+    if (wasHidden) flushHud();
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
       if (panelName || !last || last.paused || dragging || document.activeElement === vs || react.isOpen() || noteMenu.isOpen() || mark.isOpen() || cinemaMenu.isOpen() || !q('.lp-resume').hidden || !q('.lp-error').hidden) return;
@@ -562,35 +572,14 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     update(st: UiPlayState, marks?: UiMark[]) {
       const resumed = !!last && last.paused && !st.paused;
       last = st;
+      if (marks) lastMarks = marks;
       mini.update(st);
-      const dur = st.duration || 0;
-      const pct = dur ? Math.min(100, (st.time / dur) * 100) : 0;
-      if (!dragging) {
-        q('.lp-played').style.width = pct + '%';
-        q('.lp-thumb').style.left = pct + '%';
-      }
-      let bufEnd = st.time;
-      for (const [s, e] of st.buffered as Array<[number, number]>) if (st.time >= s - 0.3 && st.time <= e) bufEnd = e;
-      q('.lp-buf').style.width = dur ? Math.min(100, (bufEnd / dur) * 100) + '%' : '0%';
-      q('.lp-time').textContent = remaining && dur ? '−' + formatClock(Math.max(0, dur - st.time)) + ' / ' + formatClock(dur) : formatClock(st.time) + ' / ' + formatClock(dur);
-      seek.setAttribute('aria-valuemax', String(Math.round(dur)));
-      seek.setAttribute('aria-valuenow', String(Math.round(st.time)));
-      seek.setAttribute('aria-valuetext', tr('{time} sur {dur}', { time: formatClock(st.time), dur: formatClock(dur) }));
-      for (const sel of ['[data-role="play"]', '[data-role="bigplay"]']) {
-        const b = q(sel);
-        const stt = st.paused ? 'paused' : 'playing';
-        if (b.dataset.state !== stt) { b.dataset.state = stt; b.innerHTML = st.paused ? LI.play : LI.pause; } // eslint-disable-line laststream/no-html-sink -- icône SVG statique interne
-      }
-      // Icônes réécrites seulement quand elles changent (cette fonction tourne ≈ 3 fois par seconde pendant des heures).
-      setIcon(q('[data-role="mute"]'), st.muted || st.volume === 0 ? LI.mute : LI.vol);
-      if (document.activeElement !== vs) vs.value = String(Math.round((st.muted ? 0 : st.volume) * 100));
       root.classList.toggle('is-buffering', !!st.buffering);
       root.classList.toggle('is-sound-wait', !!st.soundWait);
       root.classList.toggle('is-paused', !!st.paused);
-      setIcon(q('[data-role="full"]'), (st.fullscreen !== undefined ? st.fullscreen : document.fullscreenElement === root) ? LI.fullExit : LI.full);
-      q('[data-role="pip"]').classList.toggle('is-active', !!st.pip);
       if (st.paused) root.classList.add('is-ui');
       else if (resumed) wake();
+      if (root.classList.contains('is-ui')) flushHud();
       // Écran de pause : après 8 s à l'arrêt (hors panneau ouvert et hors « Qui est à l'écran ? », qui montre l'image).
       const who = root.classList.contains('is-who');
       if (st.paused && pauseInfo && !panelName && !who) {
@@ -600,7 +589,6 @@ export function createPlayerUI(h: PlayerUIHandlers) {
         pauseTimer = undefined;
         q('.lp-pause').hidden = true;
       }
-      if (marks) api.setMarks(marks);
     },
     /** `loading` : seuls retour, titre et « Sources » restent visibles ; `ready` : les contrôles apparaissent puis se masquent seuls. */
     setPhase(phase: string) {
@@ -829,8 +817,10 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       // Focus prêt pour la télécommande (Entrée) dès l'apparition, sans voler le focus d'un panneau ou d'une fenêtre ouverts.
       if (wasHidden && !panelName && !document.querySelector('#modal:not([hidden])')) b.focus({ preventScroll: true });
     },
-    /** « Fin à 23 h 52 » à côté du temps (LAST-1703) ; texte vide : masqué. Réécrit seulement quand la minute change. */
+    /** « Fin à 23 h 52 » à côté du temps (LAST-1703) ; texte vide : masqué. Réécrit seulement quand l'interface est visible. */
     setEndsAt(text: string) {
+      lastEnds = text;
+      if (!root.classList.contains('is-ui')) return;
       const el = q('.lp-ends');
       if (el.textContent !== text) el.textContent = text;
       el.hidden = !text;

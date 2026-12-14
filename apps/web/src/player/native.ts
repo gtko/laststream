@@ -167,10 +167,10 @@ export interface LaststreamPlayerPlugin {
 
 export const NativePlayer = registerPlugin<LaststreamPlayerPlugin>('LaststreamPlayer');
 
-/** Application Android (Capacitor) avec le lecteur natif ; faux dans le navigateur et la coque Windows. */
+/** Application Android (Capacitor) avec mpv (ou ancien lecteur natif) ; faux dans le navigateur et la coque Windows. */
 export function isNativePlayer(): boolean {
   try {
-    return Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('LaststreamPlayer');
+    return Capacitor.isNativePlatform() && (Capacitor.isPluginAvailable('LaststreamMpv') || Capacitor.isPluginAvailable('LaststreamPlayer'));
   } catch {
     return false;
   }

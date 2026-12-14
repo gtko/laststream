@@ -155,7 +155,7 @@ export function shouldRetryOnLibvlc(i: LibvlcRetryInput): boolean {
 }
 
 export function chooseEngine(i: EngineInput): EngineChoice {
-  if (i.native && i.androidMpv && pickShellBackend(i.desktopEngine ?? 'auto', true) === 'mpv') {
+  if (i.native && i.androidMpv) {
     return { engine: 'mpv', backend: 'mpv', host: 'android', viaServer: false, label: t('mpv (application Android)'), reason: t('Application Android : mpv lit tous les formats, avec le même lecteur que sur le web et Windows.') };
   }
   if (i.native) {

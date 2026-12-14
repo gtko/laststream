@@ -73,13 +73,19 @@ async function getJson<T>(url: string, timeoutMs = 8000, init?: RequestInit): Pr
 
 let aliveCache: { at: number; ok: boolean } | null = null;
 
-/** Version web simple (2026-12-05) : sans coque ni app Android, et sans adresse réglée, aucun sondage du serveur de streaming. */
+/** Aucun serveur de streaming à sonder : navigateur seul OU app Android sans adresse locale / manuelle configurée. */
 function plainWebWithoutServer(): boolean {
   try {
-    return !isNativePlayer() && !isShellEnvironment() && customBase() === '';
+    return !isShellEnvironment() && customBase() === '';
   } catch {
     return false;
   }
+}
+
+/** Tests : réinitialise le cache de disponibilité du serveur de streaming. */
+export function resetServerAliveCache(): void {
+  aliveCache = null;
+  resolved = '';
 }
 
 /** Réponse du dernier sondage, sans réseau : vrai si le serveur répondait, ou si une adresse est réglée et pas encore sondée. */

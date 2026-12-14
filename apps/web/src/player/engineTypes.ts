@@ -10,8 +10,8 @@ export type { WebAudioFallback } from './webaudio/engine';
 export interface VideoAudioTrack { language: string; label: string; enabled: boolean }
 /** `<video>` avec sa liste de pistes audio, quand le navigateur l'expose. */
 export type VideoWithTracks = HTMLVideoElement & { audioTracks?: ArrayLike<VideoAudioTrack> & { addEventListener?(ev: string, fn: EventListener): void } };
-/** Liaison avec la coque vue par mpv : envoi et écoute ; `info` absent des fausses coques de test. */
-export type MpvIpc = Pick<ShellTransport, 'send' | 'on'> & Partial<Pick<ShellTransport, 'info'>>;
+/** Liaison avec la coque vue par mpv : envoi et écoute ; `info` / `kind` absents des fausses coques de test. */
+export type MpvIpc = Pick<ShellTransport, 'send' | 'on'> & Partial<Pick<ShellTransport, 'info' | 'kind'>>;
 /** Écouteur d'évènement d'un moteur : chaque évènement a ses propres arguments. */
 export interface Listener { (...a: never[]): unknown }
 /** Message de la coque (propriété observée, évènement de fin, première image). */
