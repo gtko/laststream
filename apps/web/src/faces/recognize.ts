@@ -18,6 +18,7 @@ import tinyBin from '@vladmandic/face-api/model/tiny_face_detector_model.bin?url
 import tinyManifest from '@vladmandic/face-api/model/tiny_face_detector_model-weights_manifest.json?url';
 import { autoLevels } from './levels';
 import { prepareSface, sfacePrint } from './sface';
+import { upsideDownPrint } from './turned';
 import { distance, isProfile, largerPhoto, overlapRatio, plausibleFace, tiles, UNNAMED_MIN_SCORE, type CastPerson, type CastRef, type FaceFound, type FaceSpot } from './match';
 import { netFetch } from './net';
 
@@ -439,56 +440,13 @@ export async function facesIn(frame: HTMLCanvasElement, signal?: AbortSignal, sp
     if (box.width < MIN_FACE_PX || box.height < MIN_FACE_PX) continue;
     const descriptor = await inLane(() => printAt(s.src, s.f));
     const alt = s.orig === s.src ? [] : [await inLane(() => printAt(s.orig, s.f))];
-    const turned = await inLane(() => upsideDownPrint(s.src, s.f));
+    const turned = await inLane(() => upsideDownPrint(s.src, s.f, { detect: async (c) => (await faceapi.detectAllFaces(c, detector()).withFaceLandmarks()).filter(real), print: printAt, breathe }));
     if (turned) alt.push(turned);
     const face: FaceFound = { box, descriptor, alt, score: s.f.detection.score };
     if (isProfile(s.f.landmarks.positions)) face.profile = true;
     out.push(face);
   }
   return out;
-}
-
-/** Marge autour du visage pour le recadrage retourné : le détecteur a besoin d'un peu de tête et de cou autour. */
-const TURN_MARGIN = 0.45;
-
-/** Visage le plus grand d'un recadrage, droit ou retourné d'un demi-tour, avec ses repères (null si aucun). */
-async function bestFaceIn(src: HTMLCanvasElement, r: { x: number; y: number; w: number; h: number }, turned: boolean): Promise<{ c: HTMLCanvasElement; f: Located } | null> {
-  const c = document.createElement('canvas');
-  c.width = r.w;
-  c.height = r.h;
-  const ctx = c.getContext('2d');
-  if (!ctx) return null;
-  if (turned) {
-    ctx.translate(r.w, r.h);
-    ctx.rotate(Math.PI);
-  }
-  ctx.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
-  const f = (await faceapi.detectAllFaces(c, detector()).withFaceLandmarks())
-    .filter((x) => plausibleFace(x.landmarks.positions, x.detection.box))
-    .sort((p, q) => q.detection.box.area - p.detection.box.area)[0];
-  return f ? { c, f } : null;
-}
-
-/**
- * Tête à l'envers (personnage suspendu, allongé tête en bas) : le détecteur la trouve, mais les 68 repères sont posés comme
- * sur un visage droit et l'empreinte ne ressemble à personne (distance 0,5 à 0,8 au même visage droit, banc face-api). Le
- * visage est recadré et cherché droit puis retourné d'un demi-tour : s'il est plus net retourné, c'est une tête à l'envers
- * et l'empreinte du visage retourné est ajoutée (distance 0,04 à 0,16 au visage droit). Sur un visage droit, la version
- * retournée est toujours moins nette (banc : 35 visages, aucune exception) : rien n'est ajouté, donc pas de faux
- * rapprochement. Coût : deux détections sur un petit recadrage par visage.
- */
-async function upsideDownPrint(src: HTMLCanvasElement, face: Located): Promise<Float32Array | null> {
-  const b = face.detection.box;
-  const mx = b.width * TURN_MARGIN, my = b.height * TURN_MARGIN;
-  const x = Math.max(0, Math.floor(b.x - mx)), y = Math.max(0, Math.floor(b.y - my));
-  const r = { x, y, w: Math.min(src.width, Math.ceil(b.x + b.width + mx)) - x, h: Math.min(src.height, Math.ceil(b.y + b.height + my)) - y };
-  if (r.w < MIN_FACE_PX || r.h < MIN_FACE_PX) return null;
-  const turned = await bestFaceIn(src, r, true);
-  if (!turned) return null;
-  const straight = await bestFaceIn(src, r, false);
-  if (straight && straight.f.detection.score >= turned.f.detection.score) return null;
-  await breathe();
-  return printAt(turned.c, turned.f);
 }
 
 /** Morceau d'une image, en pleine résolution. */
