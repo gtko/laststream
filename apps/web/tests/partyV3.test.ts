@@ -194,3 +194,31 @@ describe('modèle du salon d’attente', () => {
     expect(initialsOf('greg')).toBe('G');
   });
 });
+
+describe('salon d’attente à la télécommande : bulles, source voisine, résumé des réglages', () => {
+  it('recentBubbles : 2 derniers messages récents, un par auteur, échéance de la plus ancienne', async () => {
+    const { recentBubbles } = await import('../src/party/lobbyModel');
+    const lines = [{ from: 'A', text: 'vieux', at: 0 }, { from: 'B', text: 'b1', at: 5000 }, { from: 'A', text: 'a2', at: 9000 }, { from: 'A', text: 'a3', at: 9500 }];
+    const r = recentBubbles(lines, 10000);
+    expect([...r.bubbles]).toEqual([['A', 'a3'], ['B', 'b1']]);
+    expect(r.next).toBe(13000);
+    expect(recentBubbles(lines, 20000)).toEqual({ bubbles: new Map(), next: null });
+    expect([...recentBubbles(lines, 10000, 8000, 1).bubbles]).toEqual([['A', 'a3']]);
+  });
+
+  it('neighborKey : voisine dans la liste, null aux bouts ou sans liste', async () => {
+    const { neighborKey } = await import('../src/party/lobbyModel');
+    expect(neighborKey(['a', 'b', 'c'], 'b', 1)).toBe('c');
+    expect(neighborKey(['a', 'b', 'c'], 'b', -1)).toBe('a');
+    expect(neighborKey(['a', 'b'], 'b', 1)).toBeNull();
+    expect(neighborKey(['a', 'b'], 'a', -1)).toBeNull();
+    expect(neighborKey(['a', 'b'], 'x', 1)).toBe('a');
+    expect(neighborKey([], 'a', 1)).toBeNull();
+  });
+
+  it('settingsSummary : libellés des réglages, valeur inconnue = premier choix', async () => {
+    const { settingsSummary } = await import('../src/party/lobbyModel');
+    expect(settingsSummary({ control: 'host', waitLate: 'always', reactions: 'off' })).toBe('L’hôte · Toujours · Off');
+    expect(settingsSummary({})).toBe('Tout le monde · Non · Flottantes');
+  });
+});

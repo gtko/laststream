@@ -4,24 +4,23 @@
  * Possède aussi les points d'entrée partagés `inviteToParty` et `openPartyLobby` (socialHooks.js).
  * Tout texte venu d'un participant passe par esc() ; l'interface est entièrement accessible au clavier. */
 import { auth, isKidProfile, isServerMode, onAuthChange } from '../data/auth';
-import { tmdb, type Json } from '../data/lt';
+import type { Json } from '../data/lt';
 import { onPartyInvite, subscribe as socialSubscribe } from '../data/socialStore';
 import { UserApiError } from '../data/userApi';
 import { userStore } from '../data/userStore';
 import { partyBridge } from '../party/bridge';
 import { endReasonText, joinLinkOf } from '../party/join';
 import {
-  buildSourceRows, CONTROL_OPTIONS, countdownLeft, eventText, hostSourceLine, initialsOf, launchText, LOBBY_EMOJIS, noSourceInRoomLanguage, prepView,
-  REACTION_OPTIONS, readySummary, readyText, SOURCE_BADGE_TEXT, sourceLanguageWarning, sourceSearchText, startWithoutText, voteShare, WAIT_LATE_OPTIONS,
+  buildSourceRows, CONTROL_OPTIONS, countdownLeft, eventText, hostSourceLine, launchText, neighborKey, noSourceInRoomLanguage, REACTION_OPTIONS, readySummary, readyText,
+  recentBubbles, settingsSummary, SOURCE_BADGE_TEXT, sourceLanguageWarning, sourceSearchText, startWithoutText, WAIT_LATE_OPTIONS, type SourceRow,
 } from '../party/lobbyModel';
 import { bestSource, chooseSource, roomLangOf, sourceLabel } from '../party/sourceChoice';
 import { badSources, sourceKey as badSourceKey } from '../player/memory';
 import { sourceKeyOf } from '../sources/info';
 import { webCompatContext } from '../sources/load';
 import { webCompatOf } from '../sources/webCompat';
-import { CHAT_MAX_CHARS, COUNTDOWN_DEFAULT_SEC, VOTE_MAX_OPTIONS, partyErrorText } from '../party/protocol';
+import { COUNTDOWN_DEFAULT_SEC, partyErrorText } from '../party/protocol';
 import { loadSources, pollSources, type SourceRequest } from '../sources/load';
-import { avatarAttrs } from './avatar-art';
 import { openPartyCreate } from './partyCreate';
 import { friendsListHTML, invitedPids, inviteInto } from './partyfriends';
 import { handlePartyCreateError } from './partyerrors';
@@ -31,11 +30,13 @@ import { shareBase } from './invites';
 import { registerSocialHook } from './socialHooks';
 import { togglePartyPanel } from './partypanel';
 import { pushLayer } from './backStack';
+import { qrSvg } from './qrcode';
+import { actBtn, chatItem, ICON, linkBoxHTML, paneHead, participantCard, seg, shellHTML, sourceProviderHTML, voteHTML } from './partyLobbyView';
+import { closePicker, openVotePicker, pickerOpen } from './partyLobbyPicker';
 import { copyToClipboard, esc } from './util';
 import { t as tr } from '../i18n';
 
 const MAX_PARTICIPANTS_FALLBACK = 20;
-const GUEST_SLOTS = 4;
 const SEARCH_POLL_MAX = 8;
 const SEARCH_POLL_MS = 2000;
 /** Écart toléré entre l'échéance du compte à rebours et l'instant où `countdown: null` arrive (horloges, réseau). */
@@ -43,14 +44,6 @@ const COUNTDOWN_TOLERANCE_MS = 1000;
 /** Délai avant d'envoyer au salon un choix de source (flèches enchaînées : seul le dernier part). */
 const DECLARE_DELAY_MS = 300;
 
-const ICON = {
-  back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
-  check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
-  plus: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-  link: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
-  play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',
-  send: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-};
 
 /** Vue du salon d'attente (null : fermé). */
 let root: HTMLElement | null = null;
@@ -75,9 +68,16 @@ let prepRun = 0;
 /** Sources du participant : liste reçue (progressive), choix explicite (clé stable), source retenue, libellé déjà annoncé au salon et ordre des lignes déjà affichées (elles ne bougent plus). */
 const freshSources = (): Json => ({ views: [], loaded: null, searching: false, explicit: '', selected: null, declared: '', order: [] });
 let src = freshSources();
-let picker: Json = null;
 let socialOff: (() => void) | null = null;
 let opener: Json = null;
+/** Panneau ouvert à droite : '' (aucun), 'chat', 'friends', 'sources' ou 'settings'. Un seul à la fois, Retour le ferme. */
+let sheet = '';
+let releaseSheet: (() => void) | null = null;
+/** Messages des autres arrivés pendant que la discussion est fermée (pastille du bouton Discussion). */
+let unread = 0;
+let bubbleTimer = 0;
+/** Lien d'invitation sans compte affiché en QR code dans « Inviter » (hôte). */
+let qrLink = '';
 /** Retire le salon d'attente de la pile du bouton retour (voir backStack.js). */
 let releaseBack: (() => void) | null = null;
 /** Ouverture en cours : une seconde ouverture pendant l'attente du serveur rend la première sans effet. */
@@ -90,55 +90,37 @@ const myName = () => (client && client.you ? client.you.username : '');
 const sNow = () => (client ? client.serverNow() : Date.now());
 
 // ---------- Rendu ----------
-const avatar = (p: Json, size?: string) => '<span class="pl-av' + (size ? ' is-' + size : '') + '"' + avatarAttrs(p.avatar, p.avatarColor) + ' aria-hidden="true"><span class="pl-av-ini">' +
-  esc(initialsOf(p.username, !!p.guest)) + '</span></span>';
-
-function participantCard(p: Json) {
-  const me = p.username === myName();
-  const v = prepView(p.guest ? { ...p, ready: true, status: p.status === 'buffering' ? 'buffering' : 'ready' } : p);
-  const tags = (p.host ? '<span class="pl-tag is-host">' + tr('· hôte') + '</span>' : '') + (p.guest ? '<span class="pl-tag">' + tr('· invité') + '</span>' : '');
-  const stateIcon = v.state === 'ready' ? ICON.check : '<span class="pl-spin" aria-hidden="true"></span>';
-  const tools = isHost() && !me && !p.host
-    ? '<span class="pl-card-tools"><button type="button" class="pl-mini" data-pl-host="' + esc(p.username) + '">' + tr('Céder l’hôte') + '</button>' +
-      '<button type="button" class="pl-mini is-danger" data-pl-kick="' + esc(p.username) + '">' + tr('Exclure') + '</button></span>'
-    : '';
-  return '<li class="pl-card' + (p.host ? ' is-host' : '') + '">' + avatar(p, 'lg') +
-    '<span class="pl-card-name">' + esc(p.username) + (me ? ' <span class="pl-tag">(toi)</span>' : '') + tags + '</span>' +
-    '<span class="pl-state is-' + v.state + '">' + stateIcon + '<span>' + esc(v.label) + '</span></span>' + tools + '</li>';
-}
-
-function seg(name: string, label: string, options: readonly (readonly [string, string])[], current: Json, host: boolean) {
-  return '<div class="pl-set"><div class="pl-lb" id="pl-set-' + name + '">' + esc(label) + '</div>' +
-    '<div class="pl-seg" role="radiogroup" aria-labelledby="pl-set-' + name + '">' +
-    options.map(([value, text]) => '<button type="button" role="radio" class="' + (value === current ? 'on' : '') + '" aria-checked="' + (value === current ? 'true' : 'false') + '"' +
-      ' data-pl-set="' + name + '" data-value="' + value + '" tabindex="' + (value === current ? '0' : '-1') + '"' + (host ? '' : ' disabled') + '>' + esc(text) + '</button>').join('') +
-    '</div></div>';
-}
-
-function linkBoxHTML() {
-  if (!isHost()) return '<div class="pl-link is-empty"><span class="pl-link-note">' + tr('Les réglages et le départ sont à l’hôte.') + '</span></div>';
-  const guests = client.participants.filter((p: Json) => p.guest).length;
-  const slots = Math.max(0, GUEST_SLOTS - guests);
-  let shown = tr('lien d’invitation');
-  try { shown = new URL(shareBase()).host + '/…'; } catch { /* base relative : libellé générique */ }
-  return '<div class="pl-link">' + ICON.link + '<span class="pl-link-t">' + esc(shown) + '</span>' +
-    '<span class="pl-link-note">' + tr('sans compte : {slots} place{v}, 12 h', { slots, v: (slots > 1 ? 's' : '') }) + '</span>' +
-    '<button type="button" class="pl-btn is-sec is-sm" data-pl-copy>' + (linkCopied ? tr('Copié') : tr('Copier')) + '</button></div>' +
-    (manualLink ? '<input type="text" class="pl-link-manual" data-pl-manual readonly value="' + esc(manualLink) + '" aria-label="' + tr('Lien d’invitation à copier') + '">' : '');
-}
-
-function footerHTML(sum: Json) {
+/** Rangée des actions : départ (hôte) ou attente (invité), puis Réglages, Discussion, Changer de titre / Inviter, Quitter. */
+function actionsHTML(sum: Json) {
   const left = countdownLeft(client.countdownAt, sNow());
+  const counting = left !== null;
+  const chat = actBtn('data-pl-open="chat" aria-haspopup="dialog"', tr('Discussion'), unread ? esc(tr('{n} nouveaux messages', { n: unread })) : tr('Réagir, écrire'), { badge: unread });
   if (!isHost()) {
-    return linkBoxHTML() + (left !== null ? '' : '<p class="pl-wait" role="status">' + tr('En attente du départ par {v}…', { v: esc(client.room ? client.room.host : tr('l’hôte')) }) + '</p>');
+    const wait = counting ? '' : '<p class="pl-wait" role="status">' + tr('En attente du départ par {v}…', { v: esc(client.room ? client.room.host : tr('l’hôte')) }) + '</p>';
+    return wait + chat + actBtn('data-pl-open="friends" aria-haspopup="dialog"', tr('Inviter'), tr('Tes amis')) + actBtn('data-pl-leave', tr('Quitter le salon'), '');
   }
   const waiting = sum.waiting;
-  const counting = left !== null;
-  const without = waiting.length > 0 && !counting
-    ? '<button type="button" class="pl-btn is-sec is-lg" data-pl-start-now>' + esc(startWithoutText(waiting)) + '</button>' : '';
-  return linkBoxHTML() + without +
-    '<button type="button" class="pl-btn is-pri is-lg is-xl" data-pl-start' + (waiting.length > 0 || counting ? ' disabled' : '') +
-    (waiting.length > 0 ? ' title="' + tr('En attente de {v}', { v: esc(waiting.join(', ')) }) + '"' : '') + '>' + ICON.play + esc(counting ? tr('Départ dans {left} s', { left }) : launchText(COUNTDOWN_DEFAULT_SEC)) + '</button>';
+  const start = waiting.length > 0 && !counting
+    ? actBtn('data-pl-start-now', ICON.play + esc(startWithoutText(waiting)), esc(tr('En attente de {v}', { v: waiting.join(', ') })), { cls: ' is-pri' })
+    : actBtn('data-pl-start' + (counting ? ' disabled' : ''), ICON.play + esc(counting ? tr('Départ dans {left} s', { left }) : launchText(COUNTDOWN_DEFAULT_SEC)), esc(readyText(sum)), { cls: ' is-pri' });
+  return start + actBtn('data-pl-open="settings" aria-haspopup="dialog"', tr('Réglages du salon'), esc(settingsSummary(client.settings))) + chat +
+    actBtn('data-pl-change aria-haspopup="dialog"', tr('Changer de titre'), tr('Proposer un vote'));
+}
+
+/** Panneau des réglages (hôte) : chaque réglage en gros boutons, ◀ ▶ pour changer. */
+function settingsPaneHTML() {
+  if (!isHost()) return '';
+  const s = client.settings;
+  return paneHead('settings', tr('Réglages du salon'), tr('Changés pour tout le monde')) +
+    '<div class="pl-sets">' + seg('control', tr('Qui contrôle la lecture'), CONTROL_OPTIONS, s.control) +
+    seg('waitLate', tr('Attendre les retardataires'), WAIT_LATE_OPTIONS, s.waitLate) +
+    seg('reactions', tr('Réactions à l’écran'), REACTION_OPTIONS, s.reactions) + '</div>';
+}
+
+/** Panneau de droite rendu avec l'écran : sources ou réglages. */
+function paneHTML(id: string, inner: string) {
+  if (!inner) return '';
+  return '<div class="pl-sheet" role="dialog" aria-modal="true" aria-labelledby="pl-pane-' + id + '" data-pl-pane="' + id + '"' + (sheet === id ? '' : ' hidden') + '>' + inner + '</div>';
 }
 
 function mainHTML() {
@@ -146,28 +128,25 @@ function mainHTML() {
   const list = client.participants;
   const sum = readySummary(list.map((p: Json) => (p.guest ? { ...p, ready: true, status: 'ready' } : p)));
   const max = room && room.maxParticipants ? room.maxParticipants : MAX_PARTICIPANTS_FALLBACK;
-  const host = isHost();
   const poster = room && room.poster ? cssUrl(safeTmdbImage(room.poster, 'w780')) : '';
   const media = room ? room.media : null;
   const ep = media && media.type === 'series' && media.season != null ? ' · S' + media.season + ' É' + media.episode : '';
   const status = client.status === 'open' ? '' : '<p class="pl-conn" role="status">' + (client.status === 'closed' ? tr('Déconnecté du salon.') : tr('Connexion au salon… reprise automatique.')) + '</p>';
-  const cards = list.map(participantCard).join('');
+  const said = bubblesNow();
+  const cards = list.map((p: Json) => participantCard(p, { me: myName(), host: isHost(), bubbles: said })).join('');
   const invite = '<li class="pl-card-wrap"><button type="button" class="pl-card is-invite" data-pl-invite-tile aria-label="' + tr('Inviter des amis') + '"><span class="pl-invite-plus">' + ICON.plus + '</span><span class="pl-card-name">' + tr('Inviter') + '</span></button></li>';
-  const s = client.settings;
   return '<header class="pl-hero"' + (poster ? ' style="--pl-poster:' + poster.replace(/"/g, '&quot;') + '"' : '') + '>' +
     '<div class="pl-hero-top"><button type="button" class="pl-ico" data-pl-leave aria-label="' + tr('Quitter le salon') + '">' + ICON.back + '</button>' +
     '<span class="pl-pill"><span class="pl-dot" aria-hidden="true"></span>' + tr('Salon de {v} ·', { v: esc(room ? room.host : '…') }) + ' ' + (room && room.visibility === 'public' ? 'public' : tr('privé')) + '</span>' +
-    '<span class="pl-grow"></span>' + (host ? '<button type="button" class="pl-btn is-sec is-glass" data-pl-change>' + tr('Changer de titre') + '</button>' : '') + '</div>' +
+    '</div>' +
     '<div class="pl-hero-bot"><div class="pl-lb is-soft">' + tr('Watch party · salon d’attente') + '</div>' +
     '<h1 class="pl-title" id="pl-title" tabindex="-1">' + esc(room ? room.title : tr('Salon')) + esc(ep) + '</h1>' +
     '<p class="pl-sub">' + tr('Chacun lit avec sa propre source') + (room && room.language ? ' ' + tr('· {language} conseillé par l’hôte', { language: esc(String(room.language).toUpperCase()) }) : '') + '</p></div></header>' +
     '<section class="pl-body">' + status +
     '<div class="pl-row"><div class="pl-lb pl-grow">' + tr('Participants · {length} / {max}', { length: list.length, max }) + '</div><span class="pl-ready" aria-live="polite">' + esc(readyText(sum)) + '</span></div>' +
-    '<ul class="pl-grid" aria-label="' + tr('Participants') + '">' + cards + invite + '</ul>' + prepNoteHTML() + sourcesHTML() +
-    '<div class="pl-sets">' + seg('control', tr('Qui contrôle la lecture'), CONTROL_OPTIONS, s.control, host) +
-    seg('waitLate', tr('Attendre les retardataires'), WAIT_LATE_OPTIONS, s.waitLate, host) +
-    seg('reactions', tr('Réactions à l’écran'), REACTION_OPTIONS, s.reactions, host) + '</div>' +
-    '<div class="pl-foot">' + footerHTML(sum) + '</div></section>' + countdownHTML();
+    '<ul class="pl-grid" aria-label="' + tr('Participants') + '">' + cards + invite + '</ul>' + prepNoteHTML() + sourceSummaryHTML() +
+    '<div class="pl-acts">' + actionsHTML(sum) + '</div></section>' +
+    paneHTML('sources', sourcesHTML()) + paneHTML('settings', settingsPaneHTML()) + countdownHTML();
 }
 
 const roomLang = () => (client && client.room ? roomLangOf(client.room.language, '') : null);
@@ -188,22 +167,38 @@ function rowIdOf(key: string) {
 }
 
 /** Fournisseur d'une ligne (« Lumpi ») et doublons regroupés (« +2 fournisseurs », essayés en premier si la source échoue). */
-function sourceProviderHTML(r: Json) {
-  if (!r.provider && !r.others) return '';
-  const more = r.others > 0 ? ' <span class="pl-src-more" title="' + tr('Même fichier chez {others} autre{v} fournisseur{v} : essayé{v} en premier si celui-ci échoue', { others: r.others, v: (r.others > 1 ? 's' : '') }) + '">+' + r.others + '</span>' : '';
-  return '<span class="pl-src-prov">' + esc(r.provider || tr('Fournisseur inconnu')) + more + '</span>';
+/** « Ma source » : les sources trouvées (langue, qualité), celle qui sera lancée au départ, et ce qui la rapproche de l'hôte. */
+function sourceRows(): SourceRow[] {
+  const ctx = webCompatContext();
+  return buildSourceRows(src.views, {
+    selectedKey: src.selected ? sourceKeyOf(src.selected) : '', hostLabel: hostLabelOf(), roomLanguage: roomLang(), order: src.order,
+    compat: (v) => { const w = webCompatOf(v, ctx); return w.level === 'ok' ? null : w.reason; },
+  });
 }
 
-/** « Ma source » : les sources trouvées (langue, qualité), celle qui sera lancée au départ, et ce qui la rapproche de l'hôte. */
+/** « Ta source » : une seule ligne, la source retenue ; ◀ ▶ passe à la voisine, OK ouvre la liste complète. */
+function sourceSummaryHTML() {
+  if (prep.phase === 'idle') return '';
+  const rows = sourceRows();
+  const i = rows.findIndex((r) => r.selected);
+  const r = i >= 0 ? rows[i] : null;
+  const found = src.views.filter((v: Json) => v.playable).length;
+  if (!r && !src.searching) return '';
+  const body = r
+    ? '<span class="pl-sum-main"><b>' + esc(r.label) + '</b>' + (r.meta ? ' <span class="pl-sum-meta">' + esc(r.meta) + '</span>' : '') +
+      '<span class="pl-sum-sub">' + esc([r.provider, r.detail].filter(Boolean).join(' · ')) + '</span></span>' +
+      '<span class="pl-sum-n">' + esc(tr('{i} sur {n} · OK pour tout voir', { i: i + 1, n: rows.length })) + '</span>'
+    : '<span class="pl-sum-main"><b>' + esc(sourceSearchText(found, true)) + '</b></span>';
+  return '<div class="pl-row"><div class="pl-lb pl-grow" id="pl-sum-t">' + tr('Ta source') + '</div></div>' +
+    '<button type="button" class="pl-sum" data-pl-src-sum aria-haspopup="dialog" aria-labelledby="pl-sum-t"' + (r ? '' : ' disabled') + '>' +
+    '<span class="pl-sum-arrow" aria-hidden="true">◀</span>' + body + '<span class="pl-sum-arrow" aria-hidden="true">▶</span></button>';
+}
+
 function sourcesHTML() {
   if (prep.phase === 'idle') return '';
   const lang = roomLang();
   const hostLabel = hostLabelOf();
-  const ctx = webCompatContext();
-  const rows = buildSourceRows(src.views, {
-    selectedKey: src.selected ? sourceKeyOf(src.selected) : '', hostLabel, roomLanguage: lang, order: src.order,
-    compat: (v) => { const w = webCompatOf(v, ctx); return w.level === 'ok' ? null : w.reason; },
-  });
+  const rows = sourceRows();
   const found = src.views.filter((v: Json) => v.playable).length;
   if (!rows.length && !src.searching) return '';
   const hostLine = hostSourceLine(hostLabel);
@@ -220,7 +215,8 @@ function sourcesHTML() {
     (r.release ? '<span class="pl-src-file" title="' + esc(r.release) + '">' + esc(r.release) + '</span>' : '') +
     (r.warn ? '<span class="pl-src-compat">' + esc(r.warn) + '</span>' : '') + '</span>' +
     (r.badge ? '<span class="pl-src-badge is-' + r.badge + '">' + esc(SOURCE_BADGE_TEXT[r.badge]) + '</span>' : '') + '</button>').join('');
-  return '<section class="pl-src" aria-labelledby="pl-src-t"><div class="pl-row"><div class="pl-lb pl-grow" id="pl-src-t">' + tr('Ma source') + '</div>' +
+  return paneHead('sources', tr('Choisir ma source'), tr('Les autres gardent la leur')) +
+    '<section class="pl-src" aria-labelledby="pl-src-t"><div class="pl-row"><div class="pl-lb pl-grow" id="pl-src-t">' + tr('Ma source') + '</div>' +
     '<span class="pl-src-status" role="status">' + esc(sourceSearchText(found, src.searching)) + '</span></div>' +
     (hostLine ? '<p class="pl-src-host">' + esc(hostLine) + '</p>' : '') + banner +
     '<div class="pl-src-list" role="radiogroup" aria-labelledby="pl-src-t">' + list + '</div>' +
@@ -241,32 +237,32 @@ function countdownHTML() {
 }
 
 // ---------- Discussion ----------
-function chatItem(line: Json) {
-  const author = client.participants.find((p: Json) => p.username === line.from) || { username: line.from };
-  const mine = line.from === myName();
-  return '<div class="pl-msg' + (mine ? ' is-mine' : '') + '" data-pl-line="' + esc(line.id) + '">' + avatar(author) +
-    '<div><b>' + esc(mine ? tr('Moi') : line.from) + '</b>' + (author.guest ? ' <span class="pl-tag">' + tr('invité') + '</span>' : '') + '<div class="pl-msg-t">' + esc(line.text) + '</div></div></div>';
-}
-
-function voteHTML() {
-  const options = client.vote;
-  if (!options) return '';
-  const host = isHost();
-  return '<div class="pl-vote" role="group" aria-label="' + tr('Vote du titre') + '"><div class="pl-vote-h">' + esc((client.room ? client.room.host : tr('L’hôte')) + ' ' + tr('propose de voter le film')) + '</div>' +
-    options.map((o: Json) => {
-      const share = voteShare(o, options);
-      return '<button type="button" class="pl-vote-o' + (o.id === myVote ? ' is-mine' : '') + '" data-pl-vote="' + esc(o.id) + '" aria-pressed="' + (o.id === myVote ? 'true' : 'false') + '">' +
-        '<span class="pl-vote-bar" style="width:' + share + '%"></span><span class="pl-vote-t">' + esc(o.title) + '</span><b>' + o.votes + '</b></button>';
-    }).join('') + (host ? '<button type="button" class="pl-btn is-sec is-sm" data-pl-vote-close>' + tr('Clore le vote') + '</button>' : '') + '</div>';
-}
-
 function feedHTML() {
-  const items = feed.map((it) => (it.kind === 'sys' ? '<div class="pl-sys">' + esc(it.text) + '</div>' : chatItem(it.line))).join('');
-  return (items || '<p class="pl-empty">' + tr('Aucun message pour l’instant.') + '</p>') + voteHTML();
+  const items = feed.map((it) => (it.kind === 'sys' ? '<div class="pl-sys">' + esc(it.text) + '</div>' : chatItem(it.line, client.participants.find((p: Json) => p.username === it.line.from) || { username: it.line.from }, it.line.from === myName()))).join('');
+  return (items || '<p class="pl-empty">' + tr('Aucun message pour l’instant.') + '</p>') + voteHTML(client.vote, { mine: myVote, host: isHost(), hostName: client.room ? client.room.host : tr('L’hôte') });
 }
 
 function sideBodyHTML() {
-  return tab === 'friends' ? friendsListHTML('pl-friend') : feedHTML();
+  return tab === 'friends' ? friendsListHTML('pl-friend') + inviteExtrasHTML() : feedHTML();
+}
+
+/** « Inviter » de l'hôte : lien à copier et QR code pour rejoindre sans compte depuis un téléphone (utile sur une TV). */
+function inviteExtrasHTML() {
+  if (!isHost()) return '';
+  return linkBoxHTML(client.participants.filter((p: Json) => p.guest).length, { copied: linkCopied, manual: manualLink }) + '<div class="pl-qr" data-pl-qr-slot>' + (qrLink ? '' : '<button type="button" class="pl-act" data-pl-qr><span class="pl-act-t">' + tr('QR code pour rejoindre') + '</span>' +
+    '<span class="pl-act-s">' + tr('Sans compte, depuis un téléphone') + '</span></button>') + '</div>';
+}
+
+/** Bulles des derniers messages au-dessus des avatars (pas quand la discussion est ouverte) ; repeint quand la plus ancienne s'efface. */
+function bubblesNow() {
+  clearTimeout(bubbleTimer);
+  bubbleTimer = 0;
+  if (sheet === 'chat') return new Map<string, string>();
+  const lines = feed.filter((f) => f.kind === 'chat').map((f) => f.line);
+  const now = sNow();
+  const { bubbles, next } = recentBubbles(lines, now);
+  if (next !== null) bubbleTimer = window.setTimeout(renderSoon, Math.max(50, next - now + 50));
+  return bubbles;
 }
 
 function paintSide() {
@@ -277,11 +273,12 @@ function paintSide() {
   body.innerHTML = sideBodyHTML(); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   // Seulement si le fil était déjà en bas : remonter dans la discussion ne doit pas être annulé à chaque rafraîchissement.
   if (stick) body.scrollTop = body.scrollHeight;
-  root.querySelectorAll<HTMLElement>('[data-pl-tab]').forEach((b: HTMLElement) => {
-    const on = b.dataset.plTab === tab;
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
-    b.tabIndex = on ? 0 : -1;
-  });
+  const side = root.querySelector<HTMLElement>('[data-pl-side]');
+  if (side) side.hidden = sheet !== 'chat' && sheet !== 'friends';
+  const title = root.querySelector<HTMLElement>('#pl-side-t');
+  if (title) title.textContent = tab === 'friends' ? tr('Inviter des amis') : tr('Discussion');
+  const slot = root.querySelector<HTMLElement>('[data-pl-qr-slot]');
+  if (slot && qrLink && !slot.firstChild) slot.appendChild(qrSvg(qrLink, tr('QR code du lien d’invitation')));
   const chatOnly = root.querySelectorAll<HTMLElement>('[data-pl-chatonly]');
   chatOnly.forEach((el: HTMLElement) => { el.hidden = tab !== 'chat'; });
 }
@@ -299,8 +296,8 @@ function paintMain() {
 
 /** Repère stable d'un contrôle du salon, pour lui rendre le focus après un nouveau rendu. */
 function focusKey(el: HTMLElement) {
-  for (const a of ['plSource', 'plSet', 'plStart', 'plStartNow', 'plCopy', 'plInviteTile', 'plChange', 'plLeave', 'plRetry']) {
-    if (el.dataset && a in el.dataset) return '[data-' + a.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) + ']' + (a === 'plSet' ? '[data-value="' + el.dataset.value + '"]' : a === 'plSource' ? '[data-key="' + String(el.dataset.key).replace(/["\\]/g, '\\$&') + '"]' : '');
+  for (const a of ['plSource', 'plSet', 'plStart', 'plStartNow', 'plCopy', 'plInviteTile', 'plChange', 'plLeave', 'plRetry', 'plSrcSum', 'plOpen', 'plClose']) {
+    if (el.dataset && a in el.dataset) return '[data-' + a.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) + ']' + (a === 'plSet' ? '[data-value="' + el.dataset.value + '"]' : a === 'plSource' ? '[data-key="' + String(el.dataset.key).replace(/["\\]/g, '\\$&') + '"]' : a === 'plOpen' ? '[data-pl-open="' + el.dataset.plOpen + '"]' : '');
   }
   return '';
 }
@@ -492,7 +489,12 @@ function bind(c: Json) {
     renderSoon();
   });
   on('state', (st: Json) => { if (st && st.playing && c.countdownAt === null && c.status === 'open') launch(countdownSeen); });
-  on('chat', (line: Json) => { if (!feed.some((f) => f.kind === 'chat' && f.line.id === line.id)) feed.push({ kind: 'chat', line, at: line.at }); renderSoon(); });
+  on('chat', (line: Json) => {
+    if (feed.some((f) => f.kind === 'chat' && f.line.id === line.id)) return;
+    feed.push({ kind: 'chat', line, at: line.at });
+    if (sheet !== 'chat' && line.from !== myName()) unread += 1;
+    renderSoon();
+  });
   on('removed', ({ messageId }) => { feed = feed.filter((f) => !(f.kind === 'chat' && f.line.id === messageId)); renderSoon(); });
   on('event', (ev: Json) => {
     if (ev.kind === 'join') {
@@ -534,19 +536,40 @@ function unbind() {
 }
 
 // ---------- Ouverture et fermeture ----------
-const shellHTML = () =>
-  '<div class="pl-main" data-pl-main></div>' +
-  '<aside class="pl-side" aria-label="' + tr('Discussion du salon') + '">' +
-  '<div role="tablist" class="pl-tabs" aria-label="' + tr('Discussion et invitations') + '">' +
-  '<button type="button" role="tab" id="pl-tab-chat" data-pl-tab="chat" aria-selected="true" aria-controls="pl-panel">' + tr('Discussion') + '</button>' +
-  '<button type="button" role="tab" id="pl-tab-friends" data-pl-tab="friends" aria-selected="false" aria-controls="pl-panel" tabindex="-1">' + tr('Inviter des amis') + '</button></div>' +
-  '<div class="pl-feed" id="pl-panel" role="tabpanel" data-pl-feed tabindex="0" aria-live="polite"></div>' +
-  '<div class="pl-emojis" data-pl-chatonly role="group" aria-label="' + tr('Réactions rapides') + '">' +
-  LOBBY_EMOJIS.map((e) => '<button type="button" data-pl-emoji="' + e + '" aria-label="' + tr('Envoyer {e}', { e }) + '">' + e + '</button>').join('') + '</div>' +
-  '<form class="pl-send" data-pl-chatonly data-pl-send autocomplete="off"><label for="pl-input" class="sr-only">' + tr('Message au salon') + '</label>' +
-  '<input id="pl-input" name="text" maxlength="' + CHAT_MAX_CHARS + '" placeholder="' + tr('Écrire au salon…') + '" autocomplete="off">' +
-  '<button type="submit" class="pl-send-b" aria-label="' + tr('Envoyer') + '">' + ICON.send + '</button></form></aside>' +
-  '<div class="pl-live sr-only" role="status" aria-live="polite" data-pl-live></div>';
+/** Ouvre un panneau de droite (discussion, invitations, sources, réglages) ; Retour ou Échap le ferme et rend le focus au bouton. */
+function openSheet(name: string) {
+  if (!root) return;
+  if (sheet) closeSheet(false);
+  sheet = name;
+  if (name === 'chat' || name === 'friends') tab = name;
+  if (name === 'chat') unread = 0;
+  releaseSheet = pushLayer(() => { releaseSheet = null; closeSheet(true); });
+  render();
+  const pane = name === 'chat' || name === 'friends' ? root.querySelector<HTMLElement>('[data-pl-side]') : root.querySelector<HTMLElement>('[data-pl-pane="' + name + '"]');
+  const first = pane && (pane.querySelector<HTMLElement>('[aria-checked="true"]:not(:disabled), [data-pl-quick], [data-pl-friend]:not(:disabled), [data-pl-copy]') ||
+    pane.querySelector<HTMLElement>('button:not(:disabled):not([data-pl-close])'));
+  if (first) first.focus({ preventScroll: true });
+}
+
+/** Ferme le panneau ouvert ; `refocus` : le focus revient au bouton qui l'a ouvert. */
+function closeSheet(refocus: boolean) {
+  if (!sheet) return;
+  const was = sheet;
+  sheet = '';
+  if (releaseSheet) { const r = releaseSheet; releaseSheet = null; r(); }
+  render();
+  if (!refocus || !root) return;
+  const back = root.querySelector<HTMLElement>(was === 'sources' ? '[data-pl-src-sum]' : was === 'friends' ? '[data-pl-open="friends"], [data-pl-invite-tile]' : '[data-pl-open="' + was + '"]');
+  if (back) back.focus({ preventScroll: true });
+}
+
+/** ◀ ▶ sur « Ta source » : passe à la source voisine sans ouvrir la liste. */
+function stepSource(step: 1 | -1) {
+  const rows = sourceRows();
+  const sel = rows.find((r) => r.selected);
+  const key = neighborKey(rows.map((r) => r.key), sel ? sel.key : '', step);
+  if (key) chooseSourceKey(rowIdOf(key));
+}
 
 function mount() {
   root = document.createElement('div');
@@ -577,6 +600,12 @@ function onBack() {
 }
 
 function closeLobby(keepClient: boolean) {
+  if (releaseSheet) { releaseSheet(); releaseSheet = null; }
+  sheet = '';
+  unread = 0;
+  qrLink = '';
+  clearTimeout(bubbleTimer);
+  bubbleTimer = 0;
   if (releaseBack) { releaseBack(); releaseBack = null; }
   manualLink = '';
   clearTimeout(declareTimer);
@@ -585,7 +614,7 @@ function closeLobby(keepClient: boolean) {
   countTimer = 0;
   prepRun += 1;
   unbind();
-  closePicker();
+  closePicker(false);
   if (socialOff) { socialOff(); socialOff = null; }
   if (root) { root.remove(); root = null; }
   document.body.classList.remove('has-party-lobby');
@@ -649,8 +678,9 @@ export async function openLobby(partyId: string, from?: Json) {
     syncCountdownTimer();
   }
   render();
-  const title = root!.querySelector<HTMLElement>('#pl-title');
-  if (title) title.focus({ preventScroll: true });
+  // Le focus va droit au bouton principal (Lancer chez l'hôte, Discussion chez les invités) : un appui suffit à la télécommande.
+  const first = root!.querySelector<HTMLElement>('[data-pl-start]:not(:disabled), [data-pl-start-now], [data-pl-open="chat"]') || root!.querySelector<HTMLElement>('#pl-title');
+  if (first) first.focus({ preventScroll: true });
 }
 
 // ---------- Création depuis une fiche ----------
@@ -716,70 +746,17 @@ export async function inviteToParty(pid: string) {
   if (await inviteInto(c.room.id, pid)) toast(tr('Invitation envoyée'));
 }
 
-// ---------- Vote du titre (sélecteur de l'hôte) ----------
+// ---------- Vote du titre ----------
+/** Sélecteur de titre de l'hôte (partyLobbyPicker.ts) : le vote lancé, la discussion s'ouvre pour le suivre. */
 function openPicker() {
-  if (!root || picker || !isHost()) return;
+  if (!root || !isHost()) return;
   const room = client.room;
   const first = room && room.media.tmdbId != null ? [{ type: room.media.type, tmdbId: room.media.tmdbId, title: room.title }] : [];
-  picker = { options: first, results: [], query: '', busy: false, seq: 0 };
-  const el = document.createElement('div');
-  el.className = 'pl-pick';
-  el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-modal', 'true');
-  el.setAttribute('aria-labelledby', 'pl-pick-t');
-  el.innerHTML = '<div class="pl-pick-box"><h2 id="pl-pick-t">' + tr('Changer de titre') + '</h2>' + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
-    '<p class="pl-note">' + tr('Choisis 2 à {VOTE_MAX_OPTIONS} titres : le salon vote, le plus voté est lu.', { VOTE_MAX_OPTIONS }) + '</p>' +
-    '<form data-pl-pick-form role="search"><label for="pl-pick-q" class="sr-only">' + tr('Chercher un film ou une série') + '</label>' +
-    '<input id="pl-pick-q" type="search" placeholder="' + tr('Chercher un film ou une série…') + '" autocomplete="off"><button type="submit" class="pl-btn is-sec">' + tr('Chercher') + '</button></form>' +
-    '<ul class="pl-pick-res" data-pl-pick-res aria-label="' + tr('Résultats') + '"></ul>' +
-    '<div class="pl-lb">' + tr('Options du vote') + '</div><ul class="pl-pick-sel" data-pl-pick-sel></ul>' +
-    '<div class="pl-pick-act"><button type="button" class="pl-btn is-sec" data-pl-pick-cancel>' + tr('Annuler') + '</button>' +
-    '<button type="button" class="pl-btn is-pri" data-pl-pick-go>' + tr('Lancer le vote') + '</button></div></div>';
-  root.appendChild(el);
-  picker.el = el;
-  paintPicker();
-  el.querySelector<HTMLElement>('#pl-pick-q')!.focus();
-}
-
-function closePicker() {
-  if (!picker) return;
-  picker.el.remove();
-  picker = null;
-  const b = root && root.querySelector<HTMLElement>('[data-pl-change]');
-  if (b) b.focus({ preventScroll: true });
-}
-
-function paintPicker() {
-  if (!picker) return;
-  const res = picker.el.querySelector('[data-pl-pick-res]');
-  res.innerHTML = picker.results.length // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
-    ? picker.results.map((r: Json, i: number) => '<li><button type="button" class="pl-pick-r" data-pl-pick-add="' + i + '"' + (picker.options.length >= VOTE_MAX_OPTIONS ? ' disabled' : '') + '>' +
-      '<span>' + esc(r.title) + '</span><span class="pl-tag">' + (r.type === 'series' ? tr('Série') : tr('Film')) + (r.year ? ' · ' + esc(r.year) : '') + '</span></button></li>').join('')
-    : '<li class="pl-empty">' + (picker.busy ? tr('Recherche…') : picker.query ? tr('Aucun résultat.') : '') + '</li>';
-  picker.el.querySelector('[data-pl-pick-sel]').innerHTML = picker.options.map((o: Json, i: number) => // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
-    '<li><span>' + esc(o.title) + '</span><button type="button" class="pl-mini" data-pl-pick-del="' + i + '" aria-label="' + tr('Retirer {title}', { title: esc(o.title) }) + '">' + tr('Retirer') + '</button></li>').join('');
-  picker.el.querySelector('[data-pl-pick-go]').disabled = picker.options.length < 2;
-}
-
-async function pickerSearch(query: string) {
-  if (!picker) return;
-  const q = query.trim();
-  picker.query = q;
-  const seq = ++picker.seq;
-  if (!q) { picker.results = []; paintPicker(); return; }
-  picker.busy = true;
-  paintPicker();
-  let rows = [];
-  try {
-    const out = await tmdb('search/multi', { query: q, page: 1 });
-    rows = Array.isArray(out && out.results) ? out.results : [];
-  } catch { rows = []; }
-  if (!picker || seq !== picker.seq) return;
-  picker.busy = false;
-  picker.results = rows.filter((r: Json) => (r.media_type === 'movie' || r.media_type === 'tv') && Number.isInteger(r.id) && (r.title || r.name)).slice(0, 8).map((r: Json) => ({
-    type: r.media_type === 'tv' ? 'series' : 'movie', tmdbId: r.id, title: String(r.title || r.name), year: String(r.release_date || r.first_air_date || '').slice(0, 4),
-  }));
-  paintPicker();
+  openVotePicker(root, first, (options) => {
+    if (!client.openVote(options)) return false;
+    openSheet('chat');
+    return true;
+  });
 }
 
 // ---------- Événements ----------
@@ -807,6 +784,20 @@ async function copyInvite() {
   renderSoon();
 }
 
+/** QR code du lien d'invitation sans compte (hôte), à scanner depuis un téléphone : la copie du lien ne sert à rien sur une TV. */
+async function showQr() {
+  if (linkBusy || !isHost()) return;
+  linkBusy = true;
+  try {
+    const inv = await partyBridge.createInvite(false);
+    qrLink = joinLinkOf(shareBase(), inv.roomId, inv.token);
+  } catch {
+    toast(tr('Invitation impossible pour le moment.'));
+  }
+  linkBusy = false;
+  paintSide();
+}
+
 function onClick(e: MouseEvent) {
   const t = e.target instanceof Element ? e.target : null;
   if (!t || !client) return;
@@ -818,16 +809,21 @@ function onClick(e: MouseEvent) {
     }
     return;
   }
-  const tabBtn = t.closest<HTMLElement>('[data-pl-tab]');
-  if (tabBtn) { tab = tabBtn.dataset.plTab as string; paintSide(); return; }
-  if (t.closest<HTMLElement>('[data-pl-invite-tile]')) { tab = 'friends'; paintSide(); const b = root!.querySelector<HTMLElement>('#pl-tab-friends'); if (b) b.focus(); return; }
+  const open = t.closest<HTMLElement>('[data-pl-open]');
+  if (open) { openSheet(open.dataset.plOpen as string); return; }
+  if (t.closest<HTMLElement>('[data-pl-invite-tile]')) { openSheet('friends'); return; }
+  if (t.closest<HTMLElement>('[data-pl-src-sum]')) { openSheet('sources'); return; }
+  if (t.closest<HTMLElement>('[data-pl-close]')) { closeSheet(true); return; }
+  if (t.closest<HTMLElement>('[data-pl-qr]')) { void showQr(); return; }
+  const quick = t.closest<HTMLElement>('[data-pl-quick]');
+  if (quick) { client.sendChat(quick.dataset.plQuick, partyBridge.position()); return; }
   if (t.closest<HTMLElement>('[data-pl-copy]')) { void copyInvite(); return; }
   const source = t.closest<HTMLElement>('[data-pl-source]');
   if (source) { chooseSourceKey(source.dataset.key as string); return; }
   if (t.closest<HTMLElement>('[data-pl-retry]')) { void prepare(); renderSoon(); return; }
   if (t.closest<HTMLElement>('[data-pl-start]')) { client.startPlayback(COUNTDOWN_DEFAULT_SEC); return; }
   if (t.closest<HTMLElement>('[data-pl-start-now]')) { client.startPlayback(1); return; }
-  if (t.closest<HTMLElement>('[data-pl-change]')) { openPicker(); return; }
+  if (t.closest<HTMLElement>('[data-pl-change]')) { closeSheet(false); openPicker(); return; }
   const set = t.closest<HTMLElement>('[data-pl-set]');
   if (set && isHost()) { client.sendSettings({ [set.dataset.plSet as string]: set.dataset.value }); return; }
   const emoji = t.closest<HTMLElement>('[data-pl-emoji]');
@@ -846,21 +842,6 @@ function onClick(e: MouseEvent) {
   if (kick) { if (window.confirm(tr('Exclure {plKick} du salon ?', { plKick: kick.dataset.plKick }))) client.kick(kick.dataset.plKick); return; }
   const host = t.closest<HTMLElement>('[data-pl-host]');
   if (host) { if (window.confirm(tr('Céder le rôle d’hôte à {plHost} ?', { plHost: host.dataset.plHost }))) client.transfer(host.dataset.plHost); return; }
-  // Sélecteur de titre
-  if (t.closest<HTMLElement>('[data-pl-pick-cancel]')) { closePicker(); return; }
-  const add = t.closest<HTMLElement>('[data-pl-pick-add]');
-  if (add && picker) {
-    const r = picker.results[Number(add.dataset.plPickAdd)];
-    if (r && picker.options.length < VOTE_MAX_OPTIONS && !picker.options.some((o: Json) => o.tmdbId === r.tmdbId && o.type === r.type)) picker.options.push({ type: r.type, tmdbId: r.tmdbId, title: r.title });
-    paintPicker();
-    return;
-  }
-  const del = t.closest<HTMLElement>('[data-pl-pick-del]');
-  if (del && picker) { picker.options.splice(Number(del.dataset.plPickDel), 1); paintPicker(); return; }
-  if (t.closest<HTMLElement>('[data-pl-pick-go]') && picker) {
-    const options = picker.options.map((o: Json) => ({ type: o.type, tmdbId: o.tmdbId, title: o.title }));
-    if (options.length >= 2 && client.openVote(options)) { closePicker(); tab = 'chat'; paintSide(); }
-  }
 }
 
 function onSubmit(e: Event) {
@@ -872,19 +853,20 @@ function onSubmit(e: Event) {
     if (client.sendChat(input.value, partyBridge.position())) input.value = '';
     return;
   }
-  if (f.matches('[data-pl-pick-form]')) void pickerSearch(f.querySelector('input')!.value);
 }
 
 /** Flèches dans un groupe de boutons radio (réglages) ou d'onglets ; Échap ferme le sélecteur de titre. */
 function onKey(e: KeyboardEvent) {
   // Les raccourcis de la page et du lecteur restés dessous (retour, navigation aux flèches, lecture) ne s'appliquent pas ici.
   e.stopPropagation();
-  if (e.key === 'Escape' && picker) { closePicker(); return; }
+  if (e.key === 'Escape' && pickerOpen()) { closePicker(); return; }
+  if (e.key === 'Escape' && sheet) { e.preventDefault(); closeSheet(true); return; }
   const vertical = e.key === 'ArrowUp' || e.key === 'ArrowDown';
   if (!vertical && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const t = e.target instanceof Element ? e.target : null;
+  if (t && !vertical && t.closest('[data-pl-src-sum]')) { e.preventDefault(); if (!e.repeat) stepSource(e.key === 'ArrowRight' ? 1 : -1); return; }
   const group = t && t.closest<HTMLElement>('[role="radiogroup"], [role="tablist"]');
-  if (!group || !t || (vertical && group.getAttribute('role') !== 'radiogroup')) return;
+  if (!group || !t || (vertical && group.getAttribute('role') !== 'radiogroup')) { remoteArrow(e); return; }
   // Touche maintenue : une seule sélection (chaque flèche clique la ligne et peut envoyer des messages au salon).
   if (e.repeat) { e.preventDefault(); return; }
   const items = [...group.querySelectorAll<HTMLElement>('[role="radio"]:not(:disabled), [role="tab"]')];
@@ -894,6 +876,16 @@ function onKey(e: KeyboardEvent) {
   const next = items[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length];
   next.focus();
   next.click();
+}
+
+/** Télécommande : les flèches que le salon ne prend pas déplacent le focus dans le salon (la navigation de la page est coupée dessous). */
+function remoteArrow(e: KeyboardEvent) {
+  if (document.documentElement.dataset.device !== 'tv' || e.ctrlKey || e.altKey || e.metaKey) return;
+  const t = e.target;
+  if (t instanceof HTMLInputElement && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+  e.preventDefault();
+  const dir = ({ ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' } as const)[e.key as 'ArrowUp'];
+  void import('../remote/spatial').then((m) => { m.spatialMove(dir); });
 }
 
 // ---------- Invitations reçues ----------

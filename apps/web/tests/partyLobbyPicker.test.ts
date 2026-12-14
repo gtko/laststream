@@ -142,6 +142,7 @@ describe('salon d’attente : invitations', () => {
 
   it('copier le lien : « Copié » pendant deux secondes', async () => {
     vi.spyOn(partyBridge, 'createInvite').mockResolvedValue({ roomId: 'r1', token: 'tok-abcdefgh12' } as never);
+    click('[data-pl-invite-tile]');
     click('[data-pl-copy]');
     await tick();
     expect(h.copy).toHaveBeenCalledTimes(1);

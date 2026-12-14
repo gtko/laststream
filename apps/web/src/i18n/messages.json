@@ -3329,6 +3329,9 @@
  "Changer l’avatar": [
   "src/ui/socialProfile.ts"
  ],
+ "Changés pour tout le monde": [
+  "src/ui/partylobby.ts"
+ ],
  "Chapitres désactivés dans les réglages": [
   "src/player/chapterHub.ts"
  ],
@@ -3678,6 +3681,9 @@
  ],
  "Choisir le dossier partagé": [
   "src/ui/settings-media.ts"
+ ],
+ "Choisir ma source": [
+  "src/ui/partylobby.ts"
  ],
  "Choisir moi-même": [
   "src/player/loaderView.ts"
@@ -5280,12 +5286,6 @@
  "Discussion avec {name}": [
   "src/ui/socialConvThread.ts"
  ],
- "Discussion du salon": [
-  "src/ui/partylobby.ts"
- ],
- "Discussion et invitations": [
-  "src/ui/partylobby.ts"
- ],
  "Discussion indisponible pour le moment.": [
   "src/ui/socialSidebar.ts"
  ],
@@ -6673,6 +6673,7 @@
   "src/ui/household.ts",
   "src/ui/invites.ts",
   "src/ui/keyLegend.ts",
+  "src/ui/partylobby.ts",
   "src/ui/previously.ts",
   "src/ui/retro.ts",
   "src/ui/scenes.ts",
@@ -8376,6 +8377,9 @@
  "J’ai un lien d’invitation": [
   "src/ui/auth-ui.ts"
  ],
+ "J’arrive": [
+  "src/party/lobbyModel.ts"
+ ],
  "Karaoké": [
   "src/player/panels.ts"
  ],
@@ -8655,6 +8659,9 @@
  ],
  "Lancer {ep}": [
   "src/ui/previously.ts"
+ ],
+ "Lancez sans moi": [
+  "src/party/lobbyModel.ts"
  ],
  "Langue": [
   "src/player/sessionActions.ts",
@@ -9397,6 +9404,9 @@
  ],
  "Les autres comptent avec une durée estimée (médiane des titres détaillés) ; les séries non détaillées comptent en cours.": [
   "src/ui/stats.ts"
+ ],
+ "Les autres gardent la leur": [
+  "src/ui/partylobby.ts"
  ],
  "Les avatars illustrés sont l’œuvre de leurs auteurs, utilisés selon leurs licences.": [
   "src/ui/credits.ts"
@@ -11650,6 +11660,9 @@
  "Ombre": [
   "src/player/panels.ts"
  ],
+ "On attend 2 min": [
+  "src/party/lobbyModel.ts"
+ ],
  "On continue": [
   "src/player/sessionTick.ts"
  ],
@@ -12963,6 +12976,9 @@
  "Progression de {item}": [
   "src/ui/downloads.ts"
  ],
+ "Proposer un vote": [
+  "src/ui/partylobby.ts"
+ ],
  "Proposer une soirée": [
   "src/ui/ensembleHome.ts",
   "src/ui/homeSocialRows.ts"
@@ -13083,6 +13099,9 @@
   "src/ui/prelaunchBadge.ts",
   "src/ui/settings-media.ts"
  ],
+ "Prêt !": [
+  "src/party/lobbyModel.ts"
+ ],
  "Prêt · via le lien": [
   "src/party/lobbyModel.ts"
  ],
@@ -13175,13 +13194,17 @@
   "src/ui/qrcode.ts"
  ],
  "QR code du lien d’invitation": [
-  "src/ui/friendsWall.ts"
+  "src/ui/friendsWall.ts",
+  "src/ui/partylobby.ts"
  ],
  "QR code du lien vers": [
   "src/ui/shareDialog.ts"
  ],
  "QR code indisponible pour ce lien.": [
   "src/ui/shareDialog.ts"
+ ],
+ "QR code pour rejoindre": [
+  "src/ui/partylobby.ts"
  ],
  "QR code vers la page {s}": [
   "src/ui/syncTrakt.ts"
@@ -14478,6 +14501,9 @@
  "Réagir à ce moment": [
   "src/player/notesView.ts"
  ],
+ "Réagir, écrire": [
+  "src/ui/partylobby.ts"
+ ],
  "Réalisateur": [
   "src/data/featured.ts",
   "src/ui/collections.ts",
@@ -14629,6 +14655,7 @@
   "src/ui/downloads.ts"
  ],
  "Réglages du salon": [
+  "src/ui/partylobby.ts",
   "src/ui/partypanel.ts"
  ],
  "Réglages du serveur enregistrés": [
@@ -14735,6 +14762,9 @@
  ],
  "Réponses": [
   "src/ui/forum.ts"
+ ],
+ "Réponses rapides": [
+  "src/ui/partylobby.ts"
  ],
  "Répéter": [
   "src/ui/eveningForm.ts"
@@ -15079,6 +15109,9 @@
  ],
  "Sans": [
   "src/player/panels.ts"
+ ],
+ "Sans compte, depuis un téléphone": [
+  "src/ui/partylobby.ts"
  ],
  "Sans connexion : le fichier est lu sur cet appareil.": [
   "src/ui/migration.ts"
@@ -16549,6 +16582,9 @@
  "Ta soirée record": [
   "src/ui/retro.ts"
  ],
+ "Ta source": [
+  "src/ui/partylobby.ts"
+ ],
  "Ta source n’est plus proposée : la recommandée est présélectionnée.": [
   "src/ui/downloadBtn.ts"
  ],
@@ -16732,7 +16768,8 @@
   "src/ui/invites.ts"
  ],
  "Tes amis": [
-  "src/ui/ensembleHome.ts"
+  "src/ui/ensembleHome.ts",
+  "src/ui/partylobby.ts"
  ],
  "Tes amis regardent": [
   "src/data/homeLayout.ts"
@@ -20096,6 +20133,9 @@
  "{invitee} a validé ce billet": [
   "src/ui/invites.ts"
  ],
+ "{i} sur {n} · OK pour tout voir": [
+  "src/ui/partylobby.ts"
+ ],
  "{i} étoile": [
   "src/ui/rate.ts"
  ],
@@ -20411,6 +20451,12 @@
  ],
  "{n} mot à réviser\u0005{n} mots à réviser": [
   "src/ui/words.ts"
+ ],
+ "{n} nouveaux": [
+  "src/ui/partylobby.ts"
+ ],
+ "{n} nouveaux messages": [
+  "src/ui/partylobby.ts"
  ],
  "{n} nouveaux épisodes": [
   "src/ui/tiles.ts",

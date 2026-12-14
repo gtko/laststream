@@ -109,14 +109,14 @@ describe('salon d’attente : participants et états', () => {
 });
 
 describe('salon d’attente : départ', () => {
-  it('hôte avec un retardataire : « Démarrer sans Hugo » actif, « Lancer » désactivé ; clic = départ en 1 s', async () => {
+  it('hôte avec un retardataire : le gros bouton devient « Démarrer sans Hugo », focalisé ; clic = départ en 1 s', async () => {
     const c = fakeClient(true);
     await open(c);
-    const start = lobby()!.querySelector('[data-pl-start]') as HTMLButtonElement;
-    expect(start.disabled).toBe(true);
-    expect(start.textContent).toContain('Lancer dans 5 s');
+    expect(lobby()!.querySelector('[data-pl-start]')).toBeNull();
     const now = lobby()!.querySelector('[data-pl-start-now]') as HTMLButtonElement;
-    expect(now.textContent).toBe('Démarrer sans Hugo');
+    expect(now.querySelector('.pl-act-t')!.textContent).toBe('Démarrer sans Hugo');
+    expect(now.querySelector('.pl-act-s')!.textContent).toBe('En attente de Hugo');
+    expect(document.activeElement).toBe(now);
     now.click();
     expect(c.startPlayback).toHaveBeenCalledWith(1);
   });
@@ -131,10 +131,14 @@ describe('salon d’attente : départ', () => {
     expect(lobby()!.querySelector('.pl-ready')!.textContent).toBe('Tout le monde est prêt');
   });
 
-  it('invité (non hôte) : pas de bouton de départ, réglages en lecture seule', async () => {
+  it('invité (non hôte) : ni départ, ni réglages, ni changement de titre ; le focus va à la discussion', async () => {
     await open(fakeClient(false));
     expect(lobby()!.querySelector('[data-pl-start]')).toBeNull();
-    expect((lobby()!.querySelector('[data-pl-set]') as HTMLButtonElement).disabled).toBe(true);
+    expect(lobby()!.querySelector('[data-pl-set]')).toBeNull();
+    expect(lobby()!.querySelector('[data-pl-open="settings"]')).toBeNull();
+    expect(lobby()!.querySelector('[data-pl-change]')).toBeNull();
+    expect(document.activeElement).toBe(lobby()!.querySelector('[data-pl-open="chat"]'));
+    expect(lobby()!.querySelector('[data-pl-open="friends"]')).not.toBeNull();
     expect(lobby()!.querySelector('.pl-wait')!.textContent).toContain('En attente du départ par Greg');
   });
 
@@ -204,6 +208,82 @@ describe('salon d’attente : réglages, vote, discussion', () => {
     c.emit('chat', c.chat[0]);
     await tick(60);
     expect(lobby()!.querySelector('.pl-feed')!.textContent).toContain('ça charge');
+  });
+
+  it('bulles : les 2 derniers messages au-dessus de l’avatar de leur auteur, pastille « nouveaux » sur Discussion', async () => {
+    const c = fakeClient(true);
+    await open(c);
+    const now = Date.now();
+    for (const [id, from, text] of [['m1', 'Hugo', 'premier'], ['m2', 'Léa', 'pop-corn prêt'], ['m3', 'Hugo', 'j’arrive']]) c.emit('chat', { id, from, text, at: now });
+    await tick(60);
+    const bubbles = [...lobby()!.querySelectorAll('.pl-card:not(.is-invite)')].map((card) => card.querySelector('.pl-bubble')?.textContent ?? '');
+    expect(bubbles).toEqual(['', 'pop-corn prêt', 'j’arrive', '']);
+    const chat = lobby()!.querySelector('[data-pl-open="chat"]') as HTMLButtonElement;
+    expect(chat.querySelector('.pl-badge')!.textContent).toBe('3');
+    // Ouvrir la discussion : bulles masquées, pastille remise à zéro, focus sur la première réponse rapide.
+    chat.click();
+    expect((lobby()!.querySelector('[data-pl-side]') as HTMLElement).hidden).toBe(false);
+    expect(lobby()!.querySelector('.pl-bubble')).toBeNull();
+    expect(lobby()!.querySelector('[data-pl-open="chat"] .pl-badge')).toBeNull();
+    expect(document.activeElement).toBe(lobby()!.querySelector('[data-pl-quick]'));
+    (document.activeElement as HTMLButtonElement).click();
+    expect(c.sendChat).toHaveBeenCalledWith('Prêt !', null);
+    // Échap ferme le panneau et rend le focus au bouton Discussion.
+    (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect((lobby()!.querySelector('[data-pl-side]') as HTMLElement).hidden).toBe(true);
+    expect(document.activeElement).toBe(lobby()!.querySelector('[data-pl-open="chat"]'));
+  });
+
+  it('bulle effacée après 8 s', async () => {
+    const c = fakeClient(true);
+    await open(c);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'requestAnimationFrame'] });
+    try {
+      c.emit('chat', { id: 'm1', from: 'Léa', text: 'coucou', at: Date.now() });
+      await vi.advanceTimersByTimeAsync(50);
+      expect(lobby()!.querySelector('.pl-bubble')!.textContent).toBe('coucou');
+      await vi.advanceTimersByTimeAsync(8200);
+      expect(lobby()!.querySelector('.pl-bubble')).toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('réglages dans leur panneau : ouverts par le bouton, résumé sous le bouton, fermés par la croix', async () => {
+    const c = fakeClient(true);
+    await open(c);
+    const btn = lobby()!.querySelector('[data-pl-open="settings"]') as HTMLButtonElement;
+    expect(btn.querySelector('.pl-act-s')!.textContent).toBe('Tout le monde · 10 s max · Flottantes');
+    const pane = () => lobby()!.querySelector('[data-pl-pane="settings"]') as HTMLElement;
+    expect(pane().hidden).toBe(true);
+    btn.click();
+    expect(pane().hidden).toBe(false);
+    expect(document.activeElement).toBe(pane().querySelector('[data-pl-set="control"][data-value="all"]'));
+    (pane().querySelector('[data-pl-close]') as HTMLButtonElement).click();
+    expect(pane().hidden).toBe(true);
+    expect(document.activeElement).toBe(lobby()!.querySelector('[data-pl-open="settings"]'));
+  });
+
+  it('inviter (hôte) : QR code du lien sans compte', async () => {
+    const c = fakeClient(true);
+    await open(c);
+    vi.spyOn(partyBridge, 'createInvite').mockResolvedValue({ roomId: 'r1', token: 'tok-abcdefgh12' } as never);
+    (lobby()!.querySelector('[data-pl-invite-tile]') as HTMLButtonElement).click();
+    expect(lobby()!.querySelector('#pl-side-t')!.textContent).toBe('Inviter des amis');
+    (lobby()!.querySelector('[data-pl-qr]') as HTMLButtonElement).click();
+    await tick();
+    expect(lobby()!.querySelector('[data-pl-qr-slot] svg')).not.toBeNull();
+  });
+
+  it('télécommande : une flèche hors des groupes déplace le focus dans le salon (navigation spatiale)', async () => {
+    const spatial = await import('../src/remote/spatial');
+    const move = vi.spyOn(spatial, 'spatialMove').mockReturnValue(true);
+    document.documentElement.dataset.device = 'tv';
+    try {
+      await open(fakeClient(true));
+      const ev = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
+      (document.activeElement as HTMLElement).dispatchEvent(ev);
+      expect(ev.defaultPrevented).toBe(true);
+      await vi.waitFor(() => expect(move).toHaveBeenCalledWith('right'));
+    } finally { delete document.documentElement.dataset.device; }
   });
 
   it('profil enfant : le salon d’attente ne s’ouvre pas', async () => {
