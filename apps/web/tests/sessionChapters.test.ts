@@ -115,6 +115,17 @@ describe('chapitres automatiques', () => {
     tick(session('mpv'), { time: 0, duration: 0 });
   });
 
+  it('appareil modeste : pas de capture mpv, les sous-titres seuls servent', () => {
+    document.documentElement.dataset.tvLite = '1';
+    try {
+      const before = grab.mock.calls.length;
+      tick(session('mpv', { mediaUrl: 'https://cdn.example/lite.mkv', view: { index: 0, filename: 'lite.mkv' } }), st(50));
+      expect(grab.mock.calls.length).toBe(before);
+    } finally {
+      delete document.documentElement.dataset.tvLite;
+    }
+  });
+
   it('garde au plus 40 fichiers en mémoire locale', () => {
     localStorage.setItem('laststream.chapters.v1', JSON.stringify(Array.from({ length: 40 }, (_, i) => 'k' + i)));
     localStorage.setItem('laststream.chapters.v1.k0', 'x');

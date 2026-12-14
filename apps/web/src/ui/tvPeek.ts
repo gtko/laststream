@@ -124,8 +124,12 @@ export function rowLabel(row: Element | null): string {
   return s.trim();
 }
 
-/** Taille TMDB de l'image de fond : l'aperçu couvre tout l'écran, w1280 suffit jusqu'à 1600 px réels, au-delà l'original. */
+/**
+ * Taille TMDB de l'image de fond : l'aperçu couvre tout l'écran, w1280 suffit jusqu'à 1600 px réels, au-delà l'original.
+ * Box Android TV (data-tv-lite) : w1280 toujours, l'original (jusqu'à 4K) coûte trop à décoder sur 2 Go.
+ */
 export function hdSize(): string {
+  if (document.documentElement.dataset.tvLite) return 'w1280';
   return (screen.width || innerWidth) * (devicePixelRatio || 1) > 1600 ? 'original' : 'w1280';
 }
 
