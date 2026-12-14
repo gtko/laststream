@@ -28,8 +28,10 @@ import '../styles/tvPeek.css';
 export const PEEK_OPEN_MS = 1000;
 /** Aperçu ouvert, titre voisin : le contenu suit après ce délai (pas de requête à chaque pas d'une touche maintenue). */
 export const PEEK_SWAP_MS = 350;
-/** L'image du titre d'abord, la bande-annonce ensuite. */
-export const PEEK_TRAILER_MS = 2000;
+/** L'image du titre d'abord ; la bande-annonce se charge ensuite, cachée sous l'image, et n'apparaît qu'une fois lancée. */
+export const PEEK_TRAILER_MS = 500;
+/** Lecture YouTube effective depuis ce délai : la vidéo apparaît (titre et logo YouTube sont hors champ, recadrés). */
+export const PEEK_REVEAL_MS = 900;
 /** Écart entre le bas de la vignette et le bas de l'écran. */
 const BOTTOM_GAP = 28;
 /** Scène moins haute : titre et notes seulement (résumé et raison masqués). */
@@ -149,8 +151,10 @@ export function bgImages(src: string | undefined): string {
 /** Lignes de l'aperçu, d'après l'élément du catalogue (le détail complète ensuite). */
 export function peekHTML(it: Json, eyebrow: string): string {
   const meta = [it.year, it.type === 'tv' ? t('Série') : t('Film')].filter(Boolean).join(' · ');
-  return '<div class="tp-veil"></div><div class="tp-bg">' + bgImages(it.backdrop) + '</div>' +
-    '<div class="tp-video"></div><div class="tp-shade"></div>' +
+  // Sans image de fond (le détail la complète) : l'affiche floutée plutôt qu'un écran noir.
+  const bg = it.backdrop ? bgImages(it.backdrop) : it.poster ? '<img class="tp-poster" src="' + esc(it.poster) + '" alt="" decoding="async">' : '';
+  return '<div class="tp-layers"><div class="tp-veil"></div><div class="tp-bg">' + bg + '</div>' +
+    '<div class="tp-video"></div><div class="tp-shade"></div></div>' +
     '<p class="tp-sound-hint" hidden></p>' +
     '<div class="tp-info">' +
     (eyebrow ? '<p class="tp-eyebrow">' + esc(eyebrow) + '</p>' : '') +
@@ -183,6 +187,8 @@ export function closePeek(): void {
   pk.key = '';
   document.documentElement.classList.remove('tv-peek-on');
   if (!el) return;
+  // La vidéo s'arrête tout de suite (plus de décodage pendant le fondu de sortie) ; l'iframe part avec l'aperçu.
+  postYT(el.querySelector('.tp-video iframe'), 'pauseVideo');
   el.classList.remove('is-on');
   // Fondu de sortie, puis retrait (l'iframe part avec : la vidéo s'arrête).
   setTimeout(() => el.remove(), REDUCE ? 0 : 320);
@@ -246,7 +252,7 @@ function startTrailer(d: Json, token: number): void {
   };
   const reveal = (): void => {
     // Le son ne part qu'avec l'image : muette tant qu'elle est cachée (titre YouTube), puis le choix de son est appliqué.
-    pk.stops.push(whenPlaying(fr, () => { if (token === pk.token) { box.classList.add('is-on'); setPreviewSound(fr, peekSound()); } }));
+    pk.stops.push(whenPlaying(fr, () => { if (token === pk.token) { box.classList.add('is-on'); setPreviewSound(fr, peekSound()); } }, PEEK_REVEAL_MS));
   };
   paintPeekSound(el);
   // Vidéo indisponible : candidate suivante ; plus aucune : l'image reste.
@@ -273,7 +279,13 @@ export function fillDetail(el: HTMLElement, it: Json, d: Json | null, token: num
   fillTitle(el, it, d);
   if (!it.backdrop && d.backdrop) {
     const bg = el.querySelector('.tp-bg');
-    if (bg) bg.innerHTML = bgImages(d.backdrop); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+    // Par-dessus l'affiche floutée, qui reste dessous le temps du fondu.
+    if (bg) {
+      const old = Array.from(bg.querySelectorAll('img'));
+      old.forEach((im) => im.classList.add('tp-old'));
+      bg.insertAdjacentHTML('beforeend', bgImages(d.backdrop)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+      setTimeout(() => old.forEach((im) => im.remove()), REDUCE ? 0 : SWAP_FADE_MS);
+    }
   }
   const rates = el.querySelector<HTMLElement>('.tp-rates');
   const fb = tmdbVoteFallback(d.vote, d.votes); // même repli que la fiche
@@ -396,12 +408,21 @@ export function showPeek(tile: HTMLElement, mouse = false): boolean {
  */
 const deskOpen = (tile: HTMLElement): boolean => (isTv() || document.documentElement.classList.contains('has-tv-rail')) && showPeek(tile, true);
 
+/** Pendant le temps d'arrêt : détail (logo, bande-annonce) et image de fond demandés d'avance, l'aperçu s'ouvre complet. */
+function prefetch(tile: HTMLElement): void {
+  const it = state.byKey.get(tile.dataset.tile || '');
+  if (!it) return;
+  void getDetail(it);
+  if (it.backdrop) { const im = new Image(); im.decoding = 'async'; im.src = it.backdrop; }
+}
+
 /** Focus sur une vignette : l'aperçu s'ouvre après un temps d'arrêt, ou suit le titre s'il est déjà ouvert. */
 export function onPeekFocus(e: FocusEvent): void {
   if (!isTv()) return;
   const tile = hoverTileOf(e.target);
   if (!tile || !rowOfTile(tile)) { if (pk.el || pk.openTimer) closePeek(); return; }
   clearTimeout(pk.openTimer ?? undefined);
+  prefetch(tile);
   // Haut / bas vers une autre rangée : l'aperçu s'efface tout de suite (pas de saut de la page), il revient après l'arrêt.
   if (pk.el && !followsRow(tile)) closePeek();
   if (pk.el) {

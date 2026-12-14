@@ -7,7 +7,7 @@
 #tv-peek {
   position: fixed; top: 0; left: 0; right: 0; z-index: 50; overflow: hidden; pointer-events: none;
   opacity: 0; transform: translate3d(0, -14px, 0);
-  transition: opacity 0.28s ease, transform 0.32s var(--m-ease-out, ease);
+  transition: opacity 0.28s ease, transform 0.32s var(--m-ease-out, ease); will-change: opacity, transform; contain: layout paint;
 }
 .has-tv-rail #tv-peek { left: var(--tv-rail-w, 96px); }
 #tv-peek.is-on { opacity: 1; transform: translate3d(0, 0, 0); transition-duration: 0.38s, 0.32s; }
@@ -16,13 +16,17 @@
 .tv-peek-on .hero { opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
 .hero { transition: opacity 0.4s ease; }
 
-.tp-veil, .tp-bg, .tp-video, .tp-shade { position: absolute; inset: 0; }
-/* Bas de l'aperçu fondu via un dégradé dans .tp-shade (0 passe FBO mask-image sur Mali-G31 MP2). */
-.tp-veil { background: rgba(var(--bg-rgb), 0.94); -webkit-backdrop-filter: blur(48px) saturate(1.2); backdrop-filter: blur(48px) saturate(1.2); }
+.tp-layers, .tp-veil, .tp-bg, .tp-video, .tp-shade { position: absolute; inset: 0; }
+/* Bas de l'aperçu fondu via un dégradé dans .tp-shade (0 passe FBO mask-image sur Mali-G31 MP2).
+ * Voile sans backdrop-filter : un flou de 48 px plein écran, invisible sous un voile quasi opaque, était recalculé à chaque
+ * image du fondu et du défilement (saccades à l'ouverture et à la fermeture en 4K, vidéo de gregoire du 2026-12-14). */
+.tp-veil { background: rgba(var(--bg-rgb), 0.96); }
 .tp-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
 /* Apparition : l'image se pose en douceur (léger recul), les textes montent un à un. */
 #tv-peek.is-on .tp-bg img:not(.tp-old) { animation: tp-settle 1.4s var(--m-ease-out, ease-out) both; }
 #tv-peek.is-swap .tp-bg img:not(.tp-old) { animation: tp-fade 0.6s ease both; }
+/* Pas d'image de fond encore : l'affiche, floutée et assombrie, le temps que le détail arrive. */
+#tv-peek .tp-bg img.tp-poster { filter: blur(28px) brightness(0.55); transform: scale(1.15); animation: tp-fade 0.6s ease both; }
 /* Box Android TV : Ken Burns GPU (scale3d/translate3d seul) par défaut à la place de la vidéo YouTube. */
 @keyframes tp-ken-burns {
   0% { transform: scale3d(1, 1, 1) translate3d(0, 0, 0); }
@@ -33,10 +37,6 @@
 /* Grande image posée sur la petite, révélée en fondu une fois chargée ; son animation ne touche pas l'opacité. */
 .tp-bg img.tp-hd { opacity: 0; transition: opacity 0.4s ease; }
 .tp-bg img.tp-hd.is-ready { opacity: 1; }
-#tv-peek.is-on .tp-bg img.tp-hd { animation-name: tp-settle-hd; }
-#tv-peek.is-swap .tp-bg img.tp-hd { animation: none; }
-@keyframes tp-settle { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
-@keyframes tp-settle-hd { from { transform: scale(1.06); } to { transform: none; } }
 @keyframes tp-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tp-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 #tv-peek.is-on .tp-info > * { animation: tp-rise 0.55s var(--m-ease-out, ease-out) both; }
