@@ -6736,5 +6736,6 @@
  "{all} amis, personne en ligne pour le moment": "{all} friends, nobody online right now",
  "{on} en ligne sur {all}": "{on} online out of {all}",
  "Passer en {lang}": "Switch to {lang}",
- "Une source en {lang} vient d’arriver": "A {lang} source just arrived"
+ "Une source en {lang} vient d’arriver": "A {lang} source just arrived",
+ "Avec qui regarder ?": "Who to watch with?"
 }
