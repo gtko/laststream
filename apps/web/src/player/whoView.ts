@@ -7,7 +7,7 @@
  * Chargé à la demande avec le lecteur ; le moteur de visages (../faces/recognize.ts et sface.ts, ~25 Mo) seulement au premier usage.
  */
 import '../styles/player-who.css';
-import { boxOnScreen, likeness, overlapRatio, screenScale, type Candidate, type CastPerson, type FaceMatch, type FaceSpot } from '../faces/match';
+import { boxOnScreen, likeness, overlapRatio, type Candidate, type CastPerson, type FaceMatch, type FaceSpot } from '../faces/match';
 import { t as tr, tn } from '../i18n';
 import { worksSideways } from './whoKeys';
 
@@ -142,65 +142,6 @@ export function videoSource(video: HTMLVideoElement): WhoSource {
 }
 
 let engineLoaded = false;
-const SVG_NS = 'http://www.w3.org/2000/svg';
-function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
-  const e = document.createElementNS(SVG_NS, tag);
-  for (const k in attrs) e.setAttribute(k, String(attrs[k]));
-  return e;
-}
-
-/** Traits suivis par les pointillés : contour, sourcils, arête et base du nez, yeux, bouche (fermés ou non). */
-const TRAITS: [number, number, boolean][] = [[0, 16, false], [17, 21, false], [22, 26, false], [27, 30, false], [31, 35, false], [36, 41, true], [42, 47, true], [48, 59, true]];
-
-/** Points réguliers le long d'un trait : courbe de Catmull-Rom passant par les repères, un point tous les `step` pixels. */
-function along(ps: [number, number][], closed: boolean, step: number): [number, number][] {
-  const n = ps.length;
-  const at = (i: number): [number, number] => (closed ? ps[(i + n) % n] : ps[Math.max(0, Math.min(n - 1, i))]) ?? [0, 0];
-  const dense: [number, number][] = [];
-  for (let i = 0; i < (closed ? n : n - 1); i++) {
-    const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
-    for (let k = 0; k < 8; k++) {
-      const t = k / 8, t2 = t * t, t3 = t2 * t;
-      const c = (j: 0 | 1) => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t3);
-      dense.push([c(0), c(1)]);
-    }
-  }
-  dense.push(at(closed ? 0 : n - 1));
-  const out: [number, number][] = [];
-  let acc = 0;
-  dense.forEach((p, i) => {
-    const prev = dense[i - 1];
-    acc += prev ? Math.hypot(p[0] - prev[0], p[1] - prev[1]) : step;
-    if (acc >= step) { out.push(p); acc = 0; }
-  });
-  return out;
-}
-
-/**
- * Analyse du visage (LAST-1740, façon iOS / macOS) : de fins pointillés réguliers suivent les traits du visage, et un
- * reflet les parcourt en diagonale du front au menton tant que la comparaison dure. Ni maillage, ni portrait.
- * Tout est en CSS (opacité) : joué par le compositeur pendant que le calcul continue. `pts` : 68 repères, pixels de l'écran.
- */
-function traceFace(pts: [number, number][], delay: number): SVGSVGElement | null {
-  if (pts.length < 68) return null;
-  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-  const pad = 4;
-  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
-  const w = Math.max(...xs) + pad - x0, h = Math.max(...ys) + pad - y0;
-  // Pas et taille à l'échelle du visage, mais toujours fins : point de 0,5 à 0,9 pixel de rayon.
-  const step = Math.max(2.6, w / 44), r = Math.max(0.5, Math.min(0.9, w / 260));
-  const svg = svgEl('svg', { class: 'lp-who-dots', viewBox: '0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1), width: w.toFixed(1), height: h.toFixed(1), 'aria-hidden': 'true' });
-  Object.assign(svg.style, { left: x0 + 'px', top: y0 + 'px', animationDelay: delay + 'ms' });
-  for (const [a, b, closed] of TRAITS) {
-    for (const [x, y] of along(pts.slice(a, b + 1), closed, step)) {
-      const dot = svgEl('circle', { cx: (x - x0).toFixed(1), cy: (y - y0).toFixed(1), r: r.toFixed(2) });
-      dot.style.setProperty('--d', Math.round(delay + 700 * (((x - x0) / w) * 0.35 + ((y - y0) / h) * 0.65)) + 'ms');
-      svg.append(dot);
-    }
-  }
-  return svg;
-}
-
 /** Durée de la montée du score à la révélation. */
 const COUNT_MS = 1400;
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -277,9 +218,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   // Filmographie de l'acteur survolé dans la liste du casting, à côté du panneau.
   const fly = el('aside', 'lp-who-fly');
   fly.hidden = true;
-  // Tracé du scan, posé dès la détection et effacé à la révélation (LAST-1732).
-  const trace = el('div', 'lp-who-trace');
-  layer.append(trace, faces, side, fly);
+  layer.append(faces, side, fly);
   root.append(layer);
   // Ouverture automatique : rien ne s'affiche tant qu'aucun visage n'est trouvé (sinon le panneau apparaît puis disparaît
   // sur une image sans visage). Ouverture à la main : le calque s'affiche tout de suite.
@@ -682,24 +621,12 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     scan.bar.style.transform = 'scaleX(' + Math.min(1, done / Math.max(1, total)) + ')';
   }
 
-  /** Visages repérés dès la pause (LAST-1732) : leur tracé apparaît tout de suite, avant toute comparaison. */
+  /** Visages repérés dès la pause : rien n'est dessiné dessus (plus de masque en pointillés, qui se posait aussi sur
+   *  les faux visages des scènes sombres) ; ils sont seulement retenus pour ne pas recevoir de cadre de visée. */
   let traced: FaceMatch['box'][] = [];
   function traceFaces(spots: FaceSpot[]) {
     if (list.length) return;
-    const area = source.surface();
-    const { sx, sy, ox, oy } = screenScale(frameSize, { width: area.width, height: area.height }, area.fit);
-    trace.replaceChildren();
     traced = spots.map((f) => f.box);
-    spots.forEach((f, i) => {
-      const node = traceFace(f.points.map(([x, y]) => [area.left + ox + x * sx, area.top + oy + y * sy]), i * 120);
-      if (node) trace.append(node);
-    });
-  }
-  /** Fin du scan : les points s'effacent pendant que le cadre se pose. */
-  function endTrace() {
-    if (!trace.childElementCount) return;
-    trace.classList.add('is-done');
-    setTimeout(() => trace.replaceChildren(), 600);
   }
 
   /** Visages trouvés, pendant la comparaison : cadres de visée sur ceux qui n'ont pas déjà leur tracé (petits visages des tuiles). */
@@ -1062,7 +989,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
         : tn(list.length, '{n} visage, pas de certitude', '{n} visages, pas de certitude'));
     setFoot(true);
     reveal = true;
-    endTrace();
     render();
     reveal = false;
     // Ouvert à la main (bouton, télécommande) : le visage choisi prend le focus. Ouverture automatique : on ne le vole pas.
@@ -1162,7 +1088,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       if (!open) return;
       // Plus aucun visage après le tri (détections hésitantes que personne n'explique, LAST-1732) : comme sans visage.
       if (!matches.length) {
-        trace.replaceChildren();
         if (h.auto) { close(); return; }
         body.replaceChildren();
         setStatus(tr('Aucun visage assez net sur cette image.'));
@@ -1178,7 +1103,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       scan = null;
       body.replaceChildren();
       faces.replaceChildren();
-      trace.replaceChildren();
       if (tooLong) {
         show();
         setStatus(tr('C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.'));

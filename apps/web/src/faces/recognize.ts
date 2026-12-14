@@ -18,6 +18,7 @@ import tinyBin from '@vladmandic/face-api/model/tiny_face_detector_model.bin?url
 import tinyManifest from '@vladmandic/face-api/model/tiny_face_detector_model-weights_manifest.json?url';
 import { autoLevels } from './levels';
 import { prepareSface, sfacePrint } from './sface';
+import { upsideDownPrint } from './turned';
 import { distance, isProfile, largerPhoto, overlapRatio, plausibleFace, tiles, UNNAMED_MIN_SCORE, type CastPerson, type CastRef, type FaceFound, type FaceSpot } from './match';
 import { netFetch } from './net';
 
@@ -439,6 +440,8 @@ export async function facesIn(frame: HTMLCanvasElement, signal?: AbortSignal, sp
     if (box.width < MIN_FACE_PX || box.height < MIN_FACE_PX) continue;
     const descriptor = await inLane(() => printAt(s.src, s.f));
     const alt = s.orig === s.src ? [] : [await inLane(() => printAt(s.orig, s.f))];
+    const turned = await inLane(() => upsideDownPrint(s.src, s.f, { detect: async (c) => (await faceapi.detectAllFaces(c, detector()).withFaceLandmarks()).filter(real), print: printAt, breathe }));
+    if (turned) alt.push(turned);
     const face: FaceFound = { box, descriptor, alt, score: s.f.detection.score };
     if (isProfile(s.f.landmarks.positions)) face.profile = true;
     out.push(face);

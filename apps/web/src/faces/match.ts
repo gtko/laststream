@@ -247,7 +247,7 @@ export function boxOnScreen(box: FaceBox, src: { width: number; height: number }
 }
 
 /** Passage des coordonnées de l'image source à l'élément affiché (object-fit contain, cover ou fill) : échelle et décalage. */
-export function screenScale(src: { width: number; height: number }, el: { width: number; height: number }, fit: string): { sx: number; sy: number; ox: number; oy: number } {
+function screenScale(src: { width: number; height: number }, el: { width: number; height: number }, fit: string): { sx: number; sy: number; ox: number; oy: number } {
   let sx = el.width / src.width;
   let sy = el.height / src.height;
   if (fit === 'contain' || fit === 'cover') {

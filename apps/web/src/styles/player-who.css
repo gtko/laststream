@@ -170,19 +170,6 @@
 .lp-who.is-pending .lp-who-side { bottom: auto; padding: 10px 14px; border-radius: 999px; width: auto; max-width: min(320px, calc(100% - 32px)); pointer-events: none; }
 .lp-who.is-pending .lp-who-body, .lp-who.is-pending .lp-who-foot { display: none; }
 
-/* Analyse du visage (LAST-1740, façon iOS / macOS) : dès la pause, de fins pointillés suivent les traits du visage, et un
-   reflet les parcourt en diagonale tant que la comparaison dure. Opacité seulement. */
-.lp-who-trace { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.45s ease-out; }
-.lp-who-trace.is-done { opacity: 0; }
-.lp-who-dots { position: absolute; overflow: visible; animation: lp-who-dots-in 0.35s ease-out both; }
-.lp-who-dots circle { fill: var(--on-media); opacity: 0.22; animation: lp-who-glint 2.4s ease-in-out var(--d, 0s) infinite; }
-@keyframes lp-who-dots-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes lp-who-glint { 0%, 100% { opacity: 0.22; } 12% { opacity: 0.95; } 30% { opacity: 0.22; } }
-@media (prefers-reduced-motion: reduce) {
-  .lp-who-dots, .lp-who-dots circle { animation: none; }
-  .lp-who-dots circle { opacity: 0.45; }
-}
-
 /* « Demander à l'IA » (LAST-1733) : bouton sous le visage choisi, puis réponse en fenêtre sur le film en pause : grande
    photo de l'acteur, tuiles (personnage, autre rôle, dates), puis l'anecdote. */
 .lp-who-ask { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(var(--on-media-rgb), 0.1); }
