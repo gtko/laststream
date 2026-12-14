@@ -374,10 +374,30 @@ describe('salon d’attente : critères de la source (LAST-1615)', () => {
     expect(radios().every((r) => /^s\d+$/.test(r.dataset.key ?? ''))).toBe(true);
   });
 
-  it('le compteur annonce les sources jouables, pas les 8 lignes affichées', async () => {
+  it('filtres du panneau : « 720p » ne garde que les lignes en 720p, « Toutes » les rend ; le défilement survit au repeint', async () => {
+    mocks.loadSources.mockResolvedValue(loadedOf([FR_1080, FR_720, EN_720]));
+    const c = fakeClient(false);
+    await open(c);
+    await vi.waitFor(() => expect(radios()).toHaveLength(3));
+    (lobby()!.querySelector('[data-pl-src-sum]') as HTMLButtonElement).click();
+    const chip = lobby()!.querySelector('[data-pl-src-filter="720p"]') as HTMLButtonElement;
+    chip.focus();
+    chip.click();
+    expect(radios()).toHaveLength(2);
+    expect((document.activeElement as HTMLElement).dataset.plSrcFilter).toBe('720p');
+    (lobby()!.querySelector('[data-pl-src-filter=""]') as HTMLButtonElement).click();
+    expect(radios()).toHaveLength(3);
+    const pane = lobby()!.querySelector<HTMLElement>('[data-pl-pane="sources"]')!;
+    pane.scrollTop = 120;
+    c.emit('settings');
+    await vi.waitFor(() => expect(lobby()!.querySelector('[data-pl-pane="sources"]')).not.toBe(pane));
+    expect(lobby()!.querySelector<HTMLElement>('[data-pl-pane="sources"]')!.scrollTop).toBe(120);
+  });
+
+  it('le panneau montre toutes les sources jouables (plus de limite à 8 lignes)', async () => {
     mocks.loadSources.mockResolvedValue(loadedOf(Array.from({ length: 10 }, (_, i) => stream(i + 1))));
     await open(fakeClient(false));
-    expect(radios()).toHaveLength(8);
+    expect(radios()).toHaveLength(10);
     await vi.waitFor(() => expect(lobby()!.querySelector('.pl-src-status')!.textContent).toBe('10 sources trouvées'));
   });
 });

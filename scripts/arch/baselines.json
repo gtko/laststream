@@ -669,7 +669,6 @@
     "apps/web/src/ui/household.ts": 1,
     "apps/web/src/ui/invites.ts": 4,
     "apps/web/src/ui/partylaunch.ts": 1,
-    "apps/web/src/ui/partylobby.ts": 2,
     "apps/web/src/ui/partypanel.ts": 6,
     "apps/web/src/ui/pickSwipe.ts": 4,
     "apps/web/src/ui/qrcode.ts": 21,

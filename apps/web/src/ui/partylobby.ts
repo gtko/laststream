@@ -12,7 +12,7 @@ import { partyBridge } from '../party/bridge';
 import { endReasonText, joinLinkOf } from '../party/join';
 import {
   buildSourceRows, CONTROL_OPTIONS, countdownLeft, eventText, hostSourceLine, launchText, neighborKey, noSourceInRoomLanguage, REACTION_OPTIONS, readySummary, readyText,
-  recentBubbles, settingsSummary, SOURCE_BADGE_TEXT, sourceLanguageWarning, sourceSearchText, startWithoutText, WAIT_LATE_OPTIONS, type SourceRow,
+  matchesSourceFilter, recentBubbles, settingsSummary, sourceFilters, sourceLanguageWarning, sourceSearchText, startWithoutText, WAIT_LATE_OPTIONS, type SourceRow,
 } from '../party/lobbyModel';
 import { bestSource, chooseSource, roomLangOf, sourceLabel } from '../party/sourceChoice';
 import { badSources, sourceKey as badSourceKey } from '../player/memory';
@@ -31,7 +31,11 @@ import { registerSocialHook } from './socialHooks';
 import { togglePartyPanel } from './partypanel';
 import { pushLayer } from './backStack';
 import { qrSvg } from './qrcode';
-import { actBtn, chatItem, ICON, linkBoxHTML, paneHead, participantCard, seg, shellHTML, sourceProviderHTML, voteHTML } from './partyLobbyView';
+import { groupArrow, isTv } from './partyLobbyKeys';
+import { isAndroidApp } from '../data/config';
+import {
+  actBtn, chatItem, ICON, inviteCardHTML, leavePaneHTML, linkBoxHTML, paneHead, participantCard, seg, shareUrl, shellHTML, sourceFiltersHTML, sourceListHTML, voteHTML,
+} from './partyLobbyView';
 import { closePicker, openVotePicker, pickerOpen } from './partyLobbyPicker';
 import { copyToClipboard, esc } from './util';
 import { t as tr } from '../i18n';
@@ -72,12 +76,15 @@ let socialOff: (() => void) | null = null;
 let opener: Json = null;
 /** Panneau ouvert à droite : '' (aucun), 'chat', 'friends', 'sources' ou 'settings'. Un seul à la fois, Retour le ferme. */
 let sheet = '';
+/** Filtre du panneau des sources (« 4K », « VF »… ; vide = toutes). */
+let srcFilter = '';
 let releaseSheet: (() => void) | null = null;
 /** Messages des autres arrivés pendant que la discussion est fermée (pastille du bouton Discussion). */
 let unread = 0;
 let bubbleTimer = 0;
 /** Lien d'invitation sans compte affiché en QR code dans « Inviter » (hôte). */
 let qrLink = '';
+let qrTried = false;
 /** Retire le salon d'attente de la pile du bouton retour (voir backStack.js). */
 let releaseBack: (() => void) | null = null;
 /** Ouverture en cours : une seconde ouverture pendant l'attente du serveur rend la première sans effet. */
@@ -128,7 +135,7 @@ function mainHTML() {
   const list = client.participants;
   const sum = readySummary(list.map((p: Json) => (p.guest ? { ...p, ready: true, status: 'ready' } : p)));
   const max = room && room.maxParticipants ? room.maxParticipants : MAX_PARTICIPANTS_FALLBACK;
-  const poster = room && room.poster ? cssUrl(safeTmdbImage(room.poster, 'w780')) : '';
+  const poster = room && room.poster ? cssUrl(safeTmdbImage(room.poster, 'w1280')) : '';
   const media = room ? room.media : null;
   const ep = media && media.type === 'series' && media.season != null ? ' · S' + media.season + ' É' + media.episode : '';
   const status = client.status === 'open' ? '' : '<p class="pl-conn" role="status">' + (client.status === 'closed' ? tr('Déconnecté du salon.') : tr('Connexion au salon… reprise automatique.')) + '</p>';
@@ -142,11 +149,12 @@ function mainHTML() {
     '<div class="pl-hero-bot"><div class="pl-lb is-soft">' + tr('Watch party · salon d’attente') + '</div>' +
     '<h1 class="pl-title" id="pl-title" tabindex="-1">' + esc(room ? room.title : tr('Salon')) + esc(ep) + '</h1>' +
     '<p class="pl-sub">' + tr('Chacun lit avec sa propre source') + (room && room.language ? ' ' + tr('· {language} conseillé par l’hôte', { language: esc(String(room.language).toUpperCase()) }) : '') + '</p></div></header>' +
-    '<section class="pl-body">' + status +
+    '<section class="pl-body">' + status + '<div class="pl-cols"><div class="pl-col">' +
     '<div class="pl-row"><div class="pl-lb pl-grow">' + tr('Participants · {length} / {max}', { length: list.length, max }) + '</div><span class="pl-ready" aria-live="polite">' + esc(readyText(sum)) + '</span></div>' +
     '<ul class="pl-grid" aria-label="' + tr('Participants') + '">' + cards + invite + '</ul>' + prepNoteHTML() + sourceSummaryHTML() +
-    '<div class="pl-acts">' + actionsHTML(sum) + '</div></section>' +
-    paneHTML('sources', sourcesHTML()) + paneHTML('settings', settingsPaneHTML()) + countdownHTML();
+    '<div class="pl-acts">' + actionsHTML(sum) + '</div></div>' +
+    (isHost() ? inviteCardHTML(qrLink, { tv: isTv(), canShare: typeof navigator.share === 'function', copied: linkCopied }) : '') + '</div></section>' +
+    paneHTML('sources', sourcesHTML()) + paneHTML('settings', settingsPaneHTML()) + paneHTML('leave', isHost() ? leavePaneHTML() : '') + countdownHTML();
 }
 
 const roomLang = () => (client && client.room ? roomLangOf(client.room.language, '') : null);
@@ -171,7 +179,7 @@ function rowIdOf(key: string) {
 function sourceRows(): SourceRow[] {
   const ctx = webCompatContext();
   return buildSourceRows(src.views, {
-    selectedKey: src.selected ? sourceKeyOf(src.selected) : '', hostLabel: hostLabelOf(), roomLanguage: roomLang(), order: src.order,
+    selectedKey: src.selected ? sourceKeyOf(src.selected) : '', hostLabel: hostLabelOf(), roomLanguage: roomLang(), order: src.order, max: Infinity,
     compat: (v) => { const w = webCompatOf(v, ctx); return w.level === 'ok' ? null : w.reason; },
   });
 }
@@ -207,19 +215,12 @@ function sourcesHTML() {
   const banner = !src.searching && noSourceInRoomLanguage(src.views, lang)
     ? '<p class="pl-src-banner" role="status"><span>' + tr('Aucune source en {v} pour l’instant.', { v: esc(roomName || tr('cette langue')) }) + '</span> <button type="button" class="pl-link-btn" data-pl-retry>' + tr('Réessayer la recherche') + '</button></p>'
     : '';
-  const focusable = rows.some((r) => r.selected) ? '' : rows[0] && rowIdOf(rows[0].key);
-  const list = rows.map((r) => '<button type="button" role="radio" class="pl-src-row' + (r.selected ? ' on' : '') + '" aria-checked="' + (r.selected ? 'true' : 'false') + '"' +
-    ' data-pl-source data-key="' + rowIdOf(r.key) + '" tabindex="' + (r.selected || rowIdOf(r.key) === focusable ? '0' : '-1') + '">' +
-    '<span class="pl-src-dot" aria-hidden="true"></span><span class="pl-src-main"><b>' + esc(r.label) + '</b>' + (r.meta ? '<span class="pl-src-meta">' + esc(r.meta) + '</span>' : '') + sourceProviderHTML(r) +
-    (r.detail ? '<span class="pl-src-detail">' + esc(r.detail) + '</span>' : '') +
-    (r.release ? '<span class="pl-src-file" title="' + esc(r.release) + '">' + esc(r.release) + '</span>' : '') +
-    (r.warn ? '<span class="pl-src-compat">' + esc(r.warn) + '</span>' : '') + '</span>' +
-    (r.badge ? '<span class="pl-src-badge is-' + r.badge + '">' + esc(SOURCE_BADGE_TEXT[r.badge]) + '</span>' : '') + '</button>').join('');
+  const list = sourceListHTML(rows.filter((r) => matchesSourceFilter(r.label, srcFilter)), rowIdOf);
   return paneHead('sources', tr('Choisir ma source'), tr('Les autres gardent la leur')) +
     '<section class="pl-src" aria-labelledby="pl-src-t"><div class="pl-row"><div class="pl-lb pl-grow" id="pl-src-t">' + tr('Ma source') + '</div>' +
     '<span class="pl-src-status" role="status">' + esc(sourceSearchText(found, src.searching)) + '</span></div>' +
     (hostLine ? '<p class="pl-src-host">' + esc(hostLine) + '</p>' : '') + banner +
-    '<div class="pl-src-list" role="radiogroup" aria-labelledby="pl-src-t">' + list + '</div>' +
+    sourceFiltersHTML(sourceFilters(rows.map((r) => r.label)), srcFilter) + '<div class="pl-src-list" role="radiogroup" aria-labelledby="pl-src-t">' + list + '</div>' +
     (warn ? '<p class="pl-src-warn" role="alert">' + esc(warn) + '</p>' : '') + '</section>';
 }
 
@@ -246,11 +247,9 @@ function sideBodyHTML() {
   return tab === 'friends' ? friendsListHTML('pl-friend') + inviteExtrasHTML() : feedHTML();
 }
 
-/** « Inviter » de l'hôte : lien à copier et QR code pour rejoindre sans compte depuis un téléphone (utile sur une TV). */
+/** « Inviter » de l'hôte : lien à copier (le QR code est sur l'écran principal). */
 function inviteExtrasHTML() {
-  if (!isHost()) return '';
-  return linkBoxHTML(client.participants.filter((p: Json) => p.guest).length, { copied: linkCopied, manual: manualLink }) + '<div class="pl-qr" data-pl-qr-slot>' + (qrLink ? '' : '<button type="button" class="pl-act" data-pl-qr><span class="pl-act-t">' + tr('QR code pour rejoindre') + '</span>' +
-    '<span class="pl-act-s">' + tr('Sans compte, depuis un téléphone') + '</span></button>') + '</div>';
+  return isHost() ? linkBoxHTML(client.participants.filter((p: Json) => p.guest).length, { copied: linkCopied, manual: manualLink }) : '';
 }
 
 /** Bulles des derniers messages au-dessus des avatars (pas quand la discussion est ouverte) ; repeint quand la plus ancienne s'efface. */
@@ -277,8 +276,6 @@ function paintSide() {
   if (side) side.hidden = sheet !== 'chat' && sheet !== 'friends';
   const title = root.querySelector<HTMLElement>('#pl-side-t');
   if (title) title.textContent = tab === 'friends' ? tr('Inviter des amis') : tr('Discussion');
-  const slot = root.querySelector<HTMLElement>('[data-pl-qr-slot]');
-  if (slot && qrLink && !slot.firstChild) slot.appendChild(qrSvg(qrLink, tr('QR code du lien d’invitation')));
   const chatOnly = root.querySelectorAll<HTMLElement>('[data-pl-chatonly]');
   chatOnly.forEach((el: HTMLElement) => { el.hidden = tab !== 'chat'; });
 }
@@ -289,15 +286,22 @@ function paintMain() {
   if (!main) return;
   const keep = main.contains(document.activeElement) ? focusKey(document.activeElement as HTMLElement) : '';
   const scroll = main.scrollTop;
+  // Le panneau ouvert est repeint avec le reste (compte à rebours, sondage des sources) : il garde son défilement.
+  const paneScroll = main.querySelector<HTMLElement>('[data-pl-pane]:not([hidden])')?.scrollTop ?? 0;
   main.innerHTML = mainHTML(); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
   main.scrollTop = scroll;
+  const pane = main.querySelector<HTMLElement>('[data-pl-pane]:not([hidden])');
+  if (pane) pane.scrollTop = paneScroll;
+  const qr = main.querySelector<HTMLElement>('[data-pl-qr-main]');
+  if (qr && qrLink) qr.appendChild(qrSvg(qrLink, tr('QR code du lien d’invitation')));
+  else if (qr && !qrTried) void showQr();
   if (keep) restoreFocus(main, keep);
 }
 
 /** Repère stable d'un contrôle du salon, pour lui rendre le focus après un nouveau rendu. */
 function focusKey(el: HTMLElement) {
-  for (const a of ['plSource', 'plSet', 'plStart', 'plStartNow', 'plCopy', 'plInviteTile', 'plChange', 'plLeave', 'plRetry', 'plSrcSum', 'plOpen', 'plClose']) {
-    if (el.dataset && a in el.dataset) return '[data-' + a.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) + ']' + (a === 'plSet' ? '[data-value="' + el.dataset.value + '"]' : a === 'plSource' ? '[data-key="' + String(el.dataset.key).replace(/["\\]/g, '\\$&') + '"]' : a === 'plOpen' ? '[data-pl-open="' + el.dataset.plOpen + '"]' : '');
+  for (const a of ['plSource', 'plSet', 'plStart', 'plStartNow', 'plCopy', 'plInviteTile', 'plChange', 'plLeave', 'plRetry', 'plSrcSum', 'plOpen', 'plClose', 'plSrcFilter', 'plShare']) {
+    if (el.dataset && a in el.dataset) return '[data-' + a.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) + ']' + (a === 'plSet' ? '[data-value="' + el.dataset.value + '"]' : a === 'plSource' ? '[data-key="' + String(el.dataset.key).replace(/["\\]/g, '\\$&') + '"]' : a === 'plOpen' ? '[data-pl-open="' + el.dataset.plOpen + '"]' : a === 'plSrcFilter' ? '[data-pl-src-filter="' + CSS.escape(String(el.dataset.plSrcFilter)) + '"]' : '');
   }
   return '';
 }
@@ -549,6 +553,8 @@ function openSheet(name: string) {
   const first = pane && (pane.querySelector<HTMLElement>('[aria-checked="true"]:not(:disabled), [data-pl-quick], [data-pl-friend]:not(:disabled), [data-pl-copy]') ||
     pane.querySelector<HTMLElement>('button:not(:disabled):not([data-pl-close])'));
   if (first) first.focus({ preventScroll: true });
+  // L'entrée glissée ne joue qu'à l'ouverture : un panneau repeint ne doit pas clignoter.
+  if (pane) pane.classList.add('is-enter');
 }
 
 /** Ferme le panneau ouvert ; `refocus` : le focus revient au bouton qui l'a ouvert. */
@@ -593,17 +599,17 @@ function mount() {
 function onBack() {
   releaseBack = null;
   if (!root) return;
-  if (isHost() && !window.confirm(tr('Fermer le salon d’attente pour tout le monde ?'))) { releaseBack = pushLayer(onBack); return; }
-  const host = isHost();
-  closeLobby(false);
-  toast(host ? tr('Salon fermé') : tr('Tu as quitté le salon'));
+  if (isHost()) { releaseBack = pushLayer(onBack); openSheet('leave'); return; }
+  leaveNow();
 }
 
 function closeLobby(keepClient: boolean) {
   if (releaseSheet) { releaseSheet(); releaseSheet = null; }
   sheet = '';
+  srcFilter = '';
   unread = 0;
   qrLink = '';
+  qrTried = false;
   clearTimeout(bubbleTimer);
   bubbleTimer = 0;
   if (releaseBack) { releaseBack(); releaseBack = null; }
@@ -784,37 +790,53 @@ async function copyInvite() {
   renderSoon();
 }
 
-/** QR code du lien d'invitation sans compte (hôte), à scanner depuis un téléphone : la copie du lien ne sert à rien sur une TV. */
+/** Lien d'invitation sans compte de l'hôte (le même à chaque appel), pour le QR code et l'envoi par messagerie ; essayé une fois. */
 async function showQr() {
   if (linkBusy || !isHost()) return;
   linkBusy = true;
+  qrTried = true;
   try {
     const inv = await partyBridge.createInvite(false);
     qrLink = joinLinkOf(shareBase(), inv.roomId, inv.token);
-  } catch {
-    toast(tr('Invitation impossible pour le moment.'));
-  }
+  } catch { /* la carte reste sur « Préparation… » ; Copier le lien réessaie */ }
   linkBusy = false;
-  paintSide();
+  renderSoon();
+}
+
+/** Envoi du lien par WhatsApp / Telegram (page de partage), Discord ou « Partager… » du système (copie / feuille native). */
+function shareInvite(app: string) {
+  const text = tr('Rejoins-moi pour regarder {title} sur Laststream', { title: client.room ? client.room.title : '' });
+  const url = shareUrl(app, qrLink, text);
+  if (url) { window.open(url, isAndroidApp() ? '_system' : '_blank', 'noopener'); return; }
+  if (app === 'native' && typeof navigator.share === 'function') { navigator.share({ title: text, url: qrLink }).catch(() => {}); return; }
+  void copyInvite();
+}
+
+/** Quitter : l'invité part ; l'hôte confirme dans le salon (fermer pour tout le monde). */
+function askLeave() {
+  if (isHost()) { openSheet('leave'); return; }
+  leaveNow();
+}
+function leaveNow() {
+  const host = isHost();
+  closeLobby(false);
+  toast(host ? tr('Salon fermé') : tr('Tu as quitté le salon'));
 }
 
 function onClick(e: MouseEvent) {
   const t = e.target instanceof Element ? e.target : null;
   if (!t || !client) return;
-  if (t.closest<HTMLElement>('[data-pl-leave]')) {
-    if (isHost() ? window.confirm(tr('Fermer le salon d’attente pour tout le monde ?')) : true) {
-      const host = isHost();
-      closeLobby(false);
-      if (host) toast(tr('Salon fermé')); else toast(tr('Tu as quitté le salon'));
-    }
-    return;
-  }
+  if (t.closest<HTMLElement>('[data-pl-leave-ok]')) { leaveNow(); return; }
+  if (t.closest<HTMLElement>('[data-pl-leave]')) { askLeave(); return; }
+  const share = t.closest<HTMLElement>('[data-pl-share]');
+  if (share) { shareInvite(share.dataset.plShare as string); return; }
   const open = t.closest<HTMLElement>('[data-pl-open]');
   if (open) { openSheet(open.dataset.plOpen as string); return; }
   if (t.closest<HTMLElement>('[data-pl-invite-tile]')) { openSheet('friends'); return; }
   if (t.closest<HTMLElement>('[data-pl-src-sum]')) { openSheet('sources'); return; }
+  const filter = t.closest<HTMLElement>('[data-pl-src-filter]');
+  if (filter) { srcFilter = filter.dataset.plSrcFilter ?? ''; render(); return; }
   if (t.closest<HTMLElement>('[data-pl-close]')) { closeSheet(true); return; }
-  if (t.closest<HTMLElement>('[data-pl-qr]')) { void showQr(); return; }
   const quick = t.closest<HTMLElement>('[data-pl-quick]');
   if (quick) { client.sendChat(quick.dataset.plQuick, partyBridge.position()); return; }
   if (t.closest<HTMLElement>('[data-pl-copy]')) { void copyInvite(); return; }
@@ -865,27 +887,7 @@ function onKey(e: KeyboardEvent) {
   if (!vertical && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const t = e.target instanceof Element ? e.target : null;
   if (t && !vertical && t.closest('[data-pl-src-sum]')) { e.preventDefault(); if (!e.repeat) stepSource(e.key === 'ArrowRight' ? 1 : -1); return; }
-  const group = t && t.closest<HTMLElement>('[role="radiogroup"], [role="tablist"]');
-  if (!group || !t || (vertical && group.getAttribute('role') !== 'radiogroup')) { remoteArrow(e); return; }
-  // Touche maintenue : une seule sélection (chaque flèche clique la ligne et peut envoyer des messages au salon).
-  if (e.repeat) { e.preventDefault(); return; }
-  const items = [...group.querySelectorAll<HTMLElement>('[role="radio"]:not(:disabled), [role="tab"]')];
-  const i = items.indexOf(t as HTMLElement);
-  if (i < 0) return;
-  e.preventDefault();
-  const next = items[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length];
-  next.focus();
-  next.click();
-}
-
-/** Télécommande : les flèches que le salon ne prend pas déplacent le focus dans le salon (la navigation de la page est coupée dessous). */
-function remoteArrow(e: KeyboardEvent) {
-  if (document.documentElement.dataset.device !== 'tv' || e.ctrlKey || e.altKey || e.metaKey) return;
-  const t = e.target;
-  if (t instanceof HTMLInputElement && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
-  e.preventDefault();
-  const dir = ({ ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' } as const)[e.key as 'ArrowUp'];
-  void import('../remote/spatial').then((m) => { m.spatialMove(dir); });
+  groupArrow(e, t, vertical);
 }
 
 // ---------- Invitations reçues ----------
