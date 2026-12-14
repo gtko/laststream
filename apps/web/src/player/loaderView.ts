@@ -3,6 +3,8 @@
  * en bas à droite l'état en une barre de 4 segments (sources → choix → lien → première image) et les boutons. Sans rien à lire,
  * le tout reste centré. Rendu seul : ui.ts lui délègue, la session fournit les données (loaderExtra, loadContext.ts).
  */
+// Styles du chargeur : chargés avec le lecteur, hors du démarrage (budget). Toutes leurs règles sont sous .lp.
+import '../styles/player-loading.css';
 import { escapeHtml as esc } from '../data/format';
 import { t as tr } from '../i18n';
 import type { LoadContext } from './loadContext';
