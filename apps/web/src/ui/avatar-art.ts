@@ -127,31 +127,44 @@ export async function hydrateAvatars(root: ParentNode = document): Promise<void>
 }
 
 // Tout élément [data-avatar] ajouté à la page (écran des profils, barre, amis, salon) reçoit son illustration.
+let pending = false;
+const queued = new Set<ParentNode>();
+const flush = () => {
+  pending = false;
+  const roots = Array.from(queued);
+  queued.clear();
+  for (const r of roots) {
+    if (r instanceof HTMLElement && r.matches('[data-avatar]') && !r.dataset.art && !r.dataset.artPending && !r.dataset.artFailed) {
+      void hydrateAvatars(r.parentElement ?? document);
+    } else {
+      void hydrateAvatars(r);
+    }
+  }
+};
+const onMut = (records: MutationRecord[]) => {
+  for (const rec of records) {
+    for (const n of rec.addedNodes) {
+      if (n instanceof HTMLElement && (n.matches('[data-avatar]') || n.firstElementChild)) queued.add(n);
+    }
+  }
+  if (!queued.size || pending) return;
+  pending = true;
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(flush); else setTimeout(flush, 0);
+};
+
+/**
+ * Surveille un conteneur posé hors des zones observées (feuille ou boîte ajoutée directement à <body>, comme « Avec qui ? ») :
+ * ses avatars actuels et futurs reçoivent leur illustration. Rend la fonction qui arrête la surveillance.
+ */
+export function observeAvatars(root: HTMLElement): () => void {
+  void hydrateAvatars(root);
+  if (typeof MutationObserver === 'undefined') return () => undefined;
+  const mo = new MutationObserver(onMut);
+  mo.observe(root, { childList: true, subtree: true });
+  return () => mo.disconnect();
+}
+
 if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
-  let pending = false;
-  const queued = new Set<ParentNode>();
-  const flush = () => {
-    pending = false;
-    const roots = Array.from(queued);
-    queued.clear();
-    for (const r of roots) {
-      if (r instanceof HTMLElement && r.matches('[data-avatar]') && !r.dataset.art && !r.dataset.artPending && !r.dataset.artFailed) {
-        void hydrateAvatars(r.parentElement ?? document);
-      } else {
-        void hydrateAvatars(r);
-      }
-    }
-  };
-  const onMut = (records: MutationRecord[]) => {
-    for (const rec of records) {
-      for (const n of rec.addedNodes) {
-        if (n instanceof HTMLElement && (n.matches('[data-avatar]') || n.firstElementChild)) queued.add(n);
-      }
-    }
-    if (!queued.size || pending) return;
-    pending = true;
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(flush); else setTimeout(flush, 0);
-  };
   const start = () => {
     const mo = new MutationObserver(onMut);
     const targets = [document.getElementById('app'), document.getElementById('detail'), document.getElementById('modal'), document.getElementById('tv-rail')]
