@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.0.259 – 2026-12-14
+
+- Main au vert : anneau de la dernière carte TV + budget de démarrage (#428) — @gtko
+- Cartes et rangées plus rognées (régression #422) (#427) — @gtko
+- Nettoyage auto des Previews Cloudflare à la fermeture des PR (#426) — @gtko
+- Salon d'attente pilotable à la télécommande (version A) (#425) — @gtko
+- Visages à la pause : plus de masque en pointillés, têtes à l'envers reconnues (#424) — @gtko
+- Android TV : optimisations lastoptimisation + images progressives, jamais l'original (#422) — @gtko
+- Performances : styles page par page, réglage « Mode économie », modèle de floutage hors de l'APK (#420) — @gtko
+- Aperçu : ouverture et fermeture fluides, bande-annonce plus rapide (#416) — @gtko
+- Aperçu TV : plus de sursaut vertical en allant à gauche / droite (#415) — @gtko
+- Lecture refusée malgré des sources : magnets AllDebrid nettoyés, durée provisoire tolérée, relance de la source (#408) — @gtko
+
 ## v1.0.258 – 2026-12-14
 
 - Android TV : navigation fluide (recalcul de style ÷5) et interface en 1600 px (#421) — @gtko
