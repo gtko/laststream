@@ -6738,5 +6738,10 @@
  "{on} en ligne sur {all}": "{on} online out of {all}",
  "Passer en {lang}": "Switch to {lang}",
  "Une source en {lang} vient d’arriver": "A {lang} source just arrived",
+ "Taille de l’interface": "Interface size",
+ "Plus petit : plus de titres à l’écran.": "Smaller: more titles on screen.",
+ "Grande": "Large",
+ "Moyenne": "Medium",
+ "Petite": "Small",
  "Avec qui regarder ?": "Who to watch with?"
 }
