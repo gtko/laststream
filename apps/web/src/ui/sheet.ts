@@ -4,6 +4,7 @@
 import { onEveningsReset } from '../data/eveningsStore';
 import { esc } from './util';
 import { pushLayer } from './backStack';
+import { observeAvatars } from './avatar-art';
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -34,6 +35,8 @@ export function openSheet(o: SheetOpts): SheetHandle {
   veil.append(box);
   // Plein écran du navigateur (lecteur) : seul l'élément en plein écran est rendu, la feuille doit s'y trouver.
   (document.fullscreenElement || document.body).append(veil);
+  // La feuille vit hors des zones observées par avatar-art : ses avatars (amis, invités) y reçoivent quand même leur illustration.
+  const stopAvatars = observeAvatars(box);
   let closed = false;
   // Changer de page (retour Android, lien) ou de profil ferme la feuille : elle ne doit ni survivre à son contexte ni écrire pour un autre profil.
   const onHash = () => close(true);
@@ -49,6 +52,7 @@ export function openSheet(o: SheetOpts): SheetHandle {
   function close(silent?: boolean) {
     if (closed) return;
     closed = true;
+    stopAvatars();
     if (current === handle) current = null;
     document.removeEventListener('keydown', onKey, true);
     window.removeEventListener('hashchange', onHash);
