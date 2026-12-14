@@ -65,15 +65,20 @@ describe('box Android TV', () => {
 });
 
 describe('bandes-annonces en fond', () => {
-  it('coupées par défaut sur une box, réactivables', () => {
+  it('fiche active par défaut sur box TV ; aperçus vidéo accueil coupés par défaut et réactivables', () => {
     document.documentElement.dataset.tvLite = '1';
-    expect(ambientOn()).toBe(false);
-    localStorage.setItem('laststream.ambient', '1');
     expect(ambientOn()).toBe(true);
+    expect(device.peekVideoOn()).toBe(false);
+    device.setPeekVideoOn(true);
+    expect(device.peekVideoOn()).toBe(true);
+    localStorage.setItem('laststream.ambient', '0');
+    expect(ambientOn()).toBe(false);
+    expect(device.peekVideoOn()).toBe(false);
   });
 
   it('actives par défaut ailleurs, coupées à la demande', () => {
     expect(ambientOn()).toBe(true);
+    expect(device.peekVideoOn()).toBe(true);
     localStorage.setItem('laststream.ambient', '0');
     expect(ambientOn()).toBe(false);
   });

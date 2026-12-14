@@ -8,7 +8,7 @@ import { favAirings } from '../data/tvFavRow';
 import { replayAvail } from '../data/showsAvail';
 import { playBest } from '../player/sessionLoader';
 import { register, toItem } from './catalog';
-import { GENRE_FR, IMG } from './constants';
+import { GENRE_FR, IMG, tvLiteBlurSrc } from './constants';
 import { detailEl } from './dom';
 import { ficheHeroShell, ficheSkeleton, teardownFiche } from './fiche';
 import { STATUS_FR } from './ficheModel';
@@ -96,9 +96,9 @@ export function tonightTile(a: Json, known: Json, now: number, epgIds: Set<strin
   const label = [a.title, ch.name, hhmm(a.start)].join(', ') + (live ? tr(', en direct') : '');
   const chan = '<span class="tn-chan">' + (ch.num ? '<b class="ch-num">' + esc(String(ch.num)) + '</b>' : '') +
     (ch.logo ? '<img class="tn-logo" src="' + esc(ch.logo) + '" alt="" loading="lazy" decoding="async">' : '<span class="tn-name">' + esc(ch.name) + '</span>') + '</span>';
-  // Visuel du guide (ratio inconnu) : copie floutée en fond + image entière ; fond TMDB : plein cadre.
+  // Visuel du guide (ratio inconnu) : copie floutée en fond (w92 bilinéaire sur box TV) + image entière ; fond TMDB : plein cadre.
   const media = backdrop ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async">'
-    : img ? '<img class="tn-blur" src="' + esc(img) + '" alt="" loading="lazy" decoding="async"><img class="tn-fit" src="' + esc(img) + '" alt="" loading="lazy" decoding="async">' : '';
+    : img ? '<img class="tn-blur" src="' + esc(tvLiteBlurSrc(img)) + '" alt="" loading="lazy" decoding="async"><img class="tn-fit" src="' + esc(img) + '" alt="" loading="lazy" decoding="async">' : '';
   const plate = !img && ch.logo ? '<span class="tn-plate"><img src="' + esc(ch.logo) + '" alt="" loading="lazy" decoding="async"></span>' : '';
   return '<button type="button" class="card tile tile-land show-card tonight-card' + (live ? ' is-live' : '') + (known ? '' : ' is-epg') + '"' + attrs + ' aria-label="' + esc(label) + '">' +
     '<span class="card-media' + (img ? '' : ' no-img') + '">' + media + plate + fallbackHTML({ name: a.title, type: 'tv' }) +

@@ -2,19 +2,35 @@
 
 
 import { N_, t } from '../i18n';
-export const IMG = (size: string, p: string | null | undefined) => (p ? (/^https?:\/\//.test(p) ? p : 'https://image.tmdb.org/t/p/' + size + p) : '');
+
+/** Box Android TV à ressources modestes (posée par ui/device.ts sur <html data-tv-lite="1">). */
+export const isTvLite = (): boolean => typeof document !== 'undefined' && !!document.documentElement.dataset.tvLite;
+
+/** Plafond des tailles TMDB sur box Android TV (2 Go de RAM) : évite les bitmaps 4K (~33 Mo) et divise par 2,4 le décodage des vignettes paysage. */
+function tvLiteImageSize(size: string): string {
+  if (!isTvLite()) return size;
+  if (size === 'original') return 'w1280';
+  if (size === 'w780') return 'w500';
+  return size;
+}
+
+/** Miniature TMDB 92 px sur box Android TV : l'agrandissement bilinéaire GPU remplace les passes filter: blur(22px..26px). */
+export function tvLiteBlurSrc(url: string): string {
+  if (!url || !isTvLite()) return url;
+  return url.replace(/(\/t\/p\/)(?:w\d+|original)\//, '$1w92/');
+}
+
+export const IMG = (size: string, p: string | null | undefined) => (p ? (/^https?:\/\//.test(p) ? p : 'https://image.tmdb.org/t/p/' + tvLiteImageSize(size) + p) : '');
 export const YT_ORIGIN = 'https://www.youtube-nocookie.com'; // origine du lecteur YouTube (API IFrame) : cible de postMessage
 export const DWELL_MS = 4000; // accueil : aperçu après 4 s sur la mise en avant
 export const FICHE_IDLE_MS = 3000; // fiche : bande-annonce après 3 s
 export const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 export const STILL = new URLSearchParams(location.search).has('still');
-/** Bandes-annonces muettes en fond (survol, accueil, fiche) : réglage « Bandes-annonces en fond » et économiseur de données. */
+/** Bandes-annonces muettes en fond (fiche ; sur l'accueil TV voir peekVideoOn dans ui/device.ts) et économiseur de données. */
 export const ambientOn = () => {
   try {
     const v = localStorage.getItem('laststream.ambient');
     if (v === '0') return false;
-    // Box Android TV : une vidéo YouTube derrière l'interface fait ramer tout l'écran ; coupé tant qu'on ne l'a pas réactivé.
-    if (v === null && document.documentElement.dataset.tvLite) return false;
   } catch (_) { /* stockage indisponible */ }
   const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   return !(c && (c.saveData || /2g/.test(c.effectiveType || '')));

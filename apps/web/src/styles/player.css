@@ -22,7 +22,7 @@
 .lp::after { bottom: 0; height: 240px; background: linear-gradient(0deg, rgba(var(--shade-rgb), 0.82), transparent); }
 .lp.is-ui::before, .lp.is-ui::after { opacity: 1; }
 
-.lp-top { position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; align-items: center; gap: 16px; padding: 22px clamp(20px, 4vw, 64px); transition: opacity 0.3s; }
+.lp-top { position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; align-items: center; gap: 16px; padding: 22px clamp(20px, 4vw, 64px); transition: opacity 0.3s, visibility 0s; }
 .lp-heading { flex: 1; min-width: 0; }
 .lp-title { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(18px, 2.2vw, 26px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lp-sub { margin: 2px 0 0; font-size: 14px; font-weight: 600; color: var(--muted); }
@@ -47,7 +47,7 @@
 .lp-top .lp-btn[data-tip]:hover::after, .lp-top .lp-btn[data-tip]:focus-visible::after { bottom: auto; top: calc(100% + 10px); }
 
 /* Barre du bas */
-.lp-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 0 clamp(20px, 4vw, 64px) 20px; transition: opacity 0.3s, transform 0.3s; }
+.lp-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 0 clamp(20px, 4vw, 64px) 20px; transition: opacity 0.3s, transform 0.3s, visibility 0s; }
 .lp-seek { position: relative; height: 28px; display: flex; align-items: center; cursor: pointer; touch-action: none; outline: none; }
 .lp-track { position: relative; width: 100%; height: 5px; border-radius: 3px; background: rgba(var(--on-media-rgb), 0.24); transition: height 0.12s; }
 .lp-seek:hover .lp-track, .lp-seek:focus-visible .lp-track { height: 8px; }
@@ -71,8 +71,8 @@
 .lp-vslider { width: 0; opacity: 0; transition: width 0.2s, opacity 0.2s; accent-color: var(--accent); height: 4px; cursor: pointer; }
 .lp-vol:hover .lp-vslider, .lp-vol:focus-within .lp-vslider { width: 96px; opacity: 1; margin: 0 8px 0 4px; }
 
-/* Masquage automatique des contrôles. */
-.lp:not(.is-ui) .lp-top, .lp:not(.is-ui) .lp-bottom { opacity: 0; pointer-events: none; }
+/* Masquage automatique des contrôles : visibility: hidden évite les repaints WebView pendant la lecture. */
+.lp:not(.is-ui) .lp-top, .lp:not(.is-ui) .lp-bottom { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.3s, transform 0.3s, visibility 0s 0.3s; }
 .lp:not(.is-ui) .lp-bottom { transform: translateY(8px); }
 /* Surcouches sociales : même horloge (LAST-1613), fondu puis retrait du focus ; visibility attend la fin du fondu. */
 .lp-watchchip, .lp-bubble, .ps-band, .ps-event { transition: top 0.25s ease, opacity 0.3s ease, visibility 0s; }
@@ -196,7 +196,7 @@ body.lp-open .toast { z-index: 900; }
 
 /* Lecteur plein écran : tout le reste de la page est masqué (le backdrop le rend aussi inerte, voir player/backdrop.ts). Jamais sur
    lp-open seul : en miniature la page reste visible et interactive. lp-covered arrive une fois le lecteur opaque. */
-body.lp-covered > :not(#lsplayer, #modal, #toast, .toast, .ss, .cvw-root, .cvd-veil, .ctxmenu, .shd-veil, .sh-veil, [data-over-player]) { visibility: hidden !important; }
+body.lp-covered > :not(#lsplayer, #modal, #toast, .toast, .ss, .cvw-root, .cvd-veil, .ctxmenu, .shd-veil, .sh-veil, [data-over-player]) { content-visibility: hidden !important; visibility: hidden !important; }
 
 /* ---------- Sélecteur de sources ---------- */
 @media (min-width: 641px) { .modal.is-sources { width: min(640px, 100%); } }

@@ -10,7 +10,7 @@ import { type Folder, folderBackdrop, isSaga, type Media, newCtx, type ResolveCt
 import { featuredCollections, generatedFolder, type GenTile, rememberFeaturedCollections } from '../data/featured';
 import { filterAvailable } from './avail';
 import { register, toItem } from './catalog';
-import { REDUCE, STILL } from './constants';
+import { IMG, isTvLite, REDUCE, STILL, tvLiteBlurSrc } from './constants';
 import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
 import { svcError, topBar } from './fragments';
@@ -86,8 +86,6 @@ function dynTile(...[f, kicker, size, href]: [f: Folder, kicker: string, size: s
 
 // ---------- Tuiles dynamiques : fonds TMDB ----------
 
-const TMDB_IMG = 'https://image.tmdb.org/t/p/';
-
 /** Pose la mosaïque (1 à 3 fonds tirés du jour) dans la tuile ; rien si le dossier n'a pas de fond. */
 async function fillDynTile(tile: HTMLElement) {
   const id = tile.dataset.folder;
@@ -102,7 +100,7 @@ async function fillDynTile(tile: HTMLElement) {
   const box = tile.querySelector('.gt-mosaic');
   if (!paths.length || !box || !tile.isConnected) return;
   box.className = 'gt-mosaic gt-n' + paths.length;
-  box.innerHTML = paths.map((p, i) => genImg('gt-cell', TMDB_IMG + (i ? 'w300' : 'w780') + p)).join(''); // eslint-disable-line laststream/no-html-sink -- adresses échappées par esc
+  box.innerHTML = paths.map((p, i) => genImg('gt-cell', IMG(i ? 'w300' : 'w780', p))).join(''); // eslint-disable-line laststream/no-html-sink -- adresses échappées par esc
   const first = box.querySelector('img');
   const on = () => tile.classList.add('is-art');
   if (!first || first.complete) on(); else { first.addEventListener('load', on, { once: true }); first.addEventListener('error', on, { once: true }); }
@@ -147,7 +145,7 @@ export function stopGif() {
 
 /** Charge et joue le GIF de la tuile ; remplace celui d'une autre tuile. */
 function startGif(tile: HTMLElement) {
-  if (REDUCE || STILL || !tile || !tile.dataset.gif) return;
+  if (REDUCE || STILL || isTvLite() || !tile || !tile.dataset.gif) return;
   if (gifTile === tile) return;
   stopGif();
   gifTile = tile;
@@ -164,7 +162,7 @@ function startGif(tile: HTMLElement) {
 }
 
 function scheduleGif(tile: HTMLElement) {
-  if (REDUCE || STILL || gifTile === tile) return;
+  if (REDUCE || STILL || isTvLite() || gifTile === tile) return;
   if (gifTimer) clearTimeout(gifTimer);
   gifTimer = setTimeout(() => { gifTimer = null; startGif(tile); }, GIF_DELAY_MS);
 }
@@ -578,7 +576,7 @@ export function genTile(t: Pick<GenTile, 'id' | 'title' | 'portrait' | 'subtitle
   const bds = (t.backdrops || []).filter(Boolean).slice(0, 3);
   let art: string;
   if (kind === 'cast' || kind === 'crew') {
-    art = (bds[0] ? genImg('gt-bg', bds[0]) : '') + (t.portrait ? genImg('gt-portrait', t.portrait) : '');
+    art = (bds[0] ? genImg('gt-bg', tvLiteBlurSrc(bds[0])) : '') + (t.portrait ? genImg('gt-portrait', t.portrait) : '');
   } else {
     art = '<span class="gt-mosaic gt-n' + bds.length + '">' + bds.map((u) => genImg('gt-cell', u)).join('') + '</span>';
     if (kind === 'decade') {

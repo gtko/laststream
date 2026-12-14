@@ -1,14 +1,14 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { getDetail } from './catalog';
-import { DWELL_MS, REDUCE, STILL, YT_ORIGIN, ambientOn } from './constants';
+import { DWELL_MS, FICHE_IDLE_MS, REDUCE, STILL, YT_ORIGIN, ambientOn, isTvLite } from './constants';
+import { peekVideoOn } from './device';
 import { ICON } from './icons';
-import { app } from './dom';
+import { app, detailEl } from './dom';
 import { textFade } from './playback';
 import { quietGlide, HERO_QUIET } from './ficheQuiet';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback';
-import { trailersAllowed } from '../player/playerState';
+import { fullTrailerAllowed, trailersAllowed } from '../player/playerState';
 import { state } from './state';
-import { esc } from './util';
 import { t } from '../i18n';
 
 /** Bloc média qui peut recevoir un aperçu (`_visible` : moitié visible d'après l'observateur). */
@@ -87,11 +87,129 @@ export function paintSound(el: Element, muted: boolean) {
 export function ytSrc(key: string, extra: string) {
   return YT_ORIGIN + '/embed/' + encodeURIComponent(key) + '?' + extra;
 }
-/** Aperçu muet en boucle, sans sous-titres (voir noCaptions). */
+/** Aperçu muet en boucle, sans sous-titres (voir noCaptions). Sur TV : vq=medium (360p/480p) pour préserver la RAM et le GPU. */
 export const ambientSrc = (key: string, loop = true) =>
   ytSrc(key, 'autoplay=1&mute=1&controls=0&loop=' + (loop ? 1 : 0) + '&playlist=' + encodeURIComponent(key) +
     '&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&cc_load_policy=0' +
-    '&fs=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin));
+    '&fs=0&enablejsapi=1' +
+    (typeof document !== 'undefined' && (document.documentElement.dataset.tvLite || document.documentElement.dataset.device === 'tv') ? '&vq=medium' : '') +
+    '&origin=' + encodeURIComponent(location.origin));
+
+/* ---------- Pool unique et persistant d'iframe YouTube (Android TV : 1 seule iframe réutilisée via loadVideoById) ---------- */
+let pooledIframe: HTMLIFrameElement | null = null;
+let pooledReady = false;
+let pooledOnDestroy: (() => void) | null = null;
+
+/** Iframe du pool YouTube actuellement en vie (utile pour les diagnostics et tests). */
+export const getYoutubePoolIframe = (): HTMLIFrameElement | null => pooledIframe;
+
+export interface AcquireYoutubeOpts {
+  src: string;
+  title: string;
+  start?: number;
+  end?: number;
+  onLoad?: (iframe: HTMLIFrameElement) => void;
+  onDestroy?: () => void;
+}
+
+/**
+ * Acquiert l'unique iframe YouTube réutilisable et la monte dans `host`.
+ * Si elle existe déjà et est prête, bascule de vidéo via `loadVideoById` (`vq=medium`) sans recréer le lecteur YouTube.
+ */
+export function acquireYoutubeIframe(host: HTMLElement, videoId: string, opts: AcquireYoutubeOpts): HTMLIFrameElement {
+  if (pooledIframe) {
+    const prevDestroy = pooledOnDestroy;
+    pooledOnDestroy = null;
+    prevDestroy?.();
+    const iframe = pooledIframe;
+    iframe.title = opts.title;
+    pooledOnDestroy = opts.onDestroy ?? null;
+    const sameHost = iframe.parentElement === host;
+    if (!sameHost) {
+      const movable = host as HTMLElement & { moveBefore?: (node: Node, ref: Node | null) => void };
+      if (typeof movable.moveBefore === 'function' && iframe.isConnected) {
+        movable.moveBefore(iframe, null);
+      } else {
+        host.appendChild(iframe);
+        pooledReady = false;
+      }
+    }
+    if (pooledReady) {
+      postYT(iframe, 'mute');
+      const payload: Record<string, unknown> = { videoId, suggestedQuality: 'medium' };
+      if (opts.start != null) payload.startSeconds = opts.start;
+      if (opts.end != null) payload.endSeconds = opts.end;
+      postYT(iframe, 'loadVideoById', [payload]);
+      postYT(iframe, 'setPlaybackQuality', ['medium']);
+      postYT(iframe, 'unloadModule', ['captions']);
+      queueMicrotask(() => { if (pooledIframe === iframe) opts.onLoad?.(iframe); });
+      return iframe;
+    }
+    iframe.src = opts.src;
+    iframe.addEventListener('load', () => {
+      if (pooledIframe !== iframe) return;
+      pooledReady = true;
+      postYT(iframe, 'setPlaybackQuality', ['medium']);
+      opts.onLoad?.(iframe);
+    }, { once: true });
+    return iframe;
+  }
+  const iframe = document.createElement('iframe');
+  iframe.title = opts.title;
+  iframe.tabIndex = -1;
+  iframe.allow = 'autoplay; encrypted-media';
+  iframe.src = opts.src;
+  pooledIframe = iframe;
+  pooledReady = false;
+  pooledOnDestroy = opts.onDestroy ?? null;
+  host.appendChild(iframe);
+  iframe.addEventListener('load', () => {
+    if (pooledIframe !== iframe) return;
+    pooledReady = true;
+    postYT(iframe, 'setPlaybackQuality', ['medium']);
+    opts.onLoad?.(iframe);
+  }, { once: true });
+  return iframe;
+}
+
+/** Met immédiatement en pause l'iframe YouTube active (déplacement D-pad, perte de focus, arrière-plan). */
+export function pauseYoutubePool(): void {
+  if (pooledIframe) {
+    try { postYT(pooledIframe, 'pauseVideo'); } catch (_) { /* iframe fermée */ }
+  }
+  if (state.preview?.iframe && state.preview.iframe !== pooledIframe) {
+    try { postYT(state.preview.iframe, 'pauseVideo'); } catch (_) { /* iframe fermée */ }
+  }
+}
+
+/** Détruit immédiatement l'iframe YouTube du pool et libère sa mémoire (lancement lecteur vidéo, pression mémoire LMK). */
+export function destroyYoutubePool(): void {
+  const prevDestroy = pooledOnDestroy;
+  pooledOnDestroy = null;
+  prevDestroy?.();
+  if (pooledIframe) {
+    try { postYT(pooledIframe, 'stopVideo'); } catch (_) { /* iframe fermée */ }
+    pooledIframe.remove();
+    pooledIframe = null;
+  }
+  pooledReady = false;
+  stopPreview();
+}
+
+const DPAD_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+if (typeof window !== 'undefined') {
+  window.addEventListener('ls-player-starting', () => { destroyYoutubePool(); });
+  window.addEventListener('ls-trim-memory', () => { destroyYoutubePool(); });
+  window.addEventListener('keydown', (e) => {
+    if (document.documentElement.dataset.device === 'tv' && DPAD_KEYS.has(e.key)) pauseYoutubePool();
+  }, { capture: true, passive: true });
+  window.addEventListener('blur', () => {
+    if (document.documentElement.dataset.device === 'tv') pauseYoutubePool();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseYoutubePool();
+  });
+}
 
 /**
  * Mode cinéma du héros : son activé → seule la vidéo reste (logo réduit et Lecture en bas à gauche), la barre du haut
@@ -191,7 +309,7 @@ export function stopPreview() {
 const previewBlocked = () => state.inDetail || !trailersAllowed() || document.documentElement.classList.contains('tv-peek-on');
 
 export async function startPreview(media: MediaEl) {
-  if (REDUCE || STILL || !media.isConnected || !ambientOn() || previewBlocked()) return;
+  if (REDUCE || STILL || !media.isConnected || !ambientOn() || (isTvLite() && !peekVideoOn()) || previewBlocked()) return;
   const item = state.byKey.get(media.dataset.media);
   if (!item) return;
   const d = await getDetail(item);
@@ -201,7 +319,6 @@ export async function startPreview(media: MediaEl) {
   const carousel = !!media.closest('[data-hero]');
   const wrap = document.createElement('div');
   wrap.className = 'preview';
-  wrap.innerHTML = '<iframe title="' + t('Aperçu vidéo sans son') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(ambientSrc(d.trailer, !carousel)) + '"></iframe>'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'f-round preview-sound';
@@ -210,15 +327,8 @@ export async function startPreview(media: MediaEl) {
   paintSound(btn, true);
   media.appendChild(wrap);
   media.appendChild(btn);
-  const iframe = wrap.querySelector('iframe') as HTMLIFrameElement;
-  noCaptions(iframe);
-  const p: Preview = { media, wrap, btn, iframe, muted: true, vo: !!d.trailerVO, ro: null, unfade: null, unglide: null, unend: null, unguard: null };
-  state.preview = p;
-  const ro = new ResizeObserver(() => fitPreview(p));
-  p.ro = ro;
-  ro.observe(media);
-  fitPreview(p);
-  iframe.addEventListener('load', () => {
+  const p: Preview = { media, wrap, btn, iframe: null as unknown as HTMLIFrameElement, muted: true, vo: !!d.trailerVO, ro: null, unfade: null, unglide: null, unend: null, unguard: null };
+  const onLoad = (iframe: HTMLIFrameElement) => {
     if (state.preview !== p) return;
     postYT(iframe, 'mute');
     postYT(iframe, 'playVideo');
@@ -231,7 +341,20 @@ export async function startPreview(media: MediaEl) {
         if (state.preview === p) media.dispatchEvent(new CustomEvent('trailerend', { bubbles: true }));
       });
     }
-  }, { once: true });
+  };
+  const iframe = acquireYoutubeIframe(wrap, d.trailer, {
+    src: ambientSrc(d.trailer, !carousel),
+    title: t('Aperçu vidéo sans son'),
+    onLoad,
+    onDestroy: () => { if (state.preview === p) stopPreview(); },
+  });
+  p.iframe = iframe;
+  noCaptions(iframe);
+  state.preview = p;
+  const ro = new ResizeObserver(() => fitPreview(p));
+  p.ro = ro;
+  ro.observe(media);
+  fitPreview(p);
   // L'aperçu n'apparaît qu'une fois la lecture lancée : l'écran d'erreur de YouTube ne se voit jamais. Vidéo indisponible :
   // candidate suivante ; plus aucune, l'aperçu disparaît (le visuel reste) et les boutons « Bande-annonce » aussi.
   p.unguard = guardAmbient(iframe, d, d.trailer, {
@@ -253,6 +376,89 @@ export async function startPreview(media: MediaEl) {
       hideTrailerButtons(media.closest('.hero-slide') || media);
     },
   });
+}
+
+/* ---------- Fiche sur box Android TV : utilise le pool YouTube réutilisable (ON par défaut) ---------- */
+interface FichePooled {
+  wrap: HTMLDivElement | null;
+  ro: ResizeObserver | null;
+  io: IntersectionObserver | null;
+  unfade: (() => void) | null;
+  unguard: (() => void) | null;
+  timer: ReturnType<typeof setTimeout> | undefined;
+  auto: { start(): void; attach(iframe: HTMLIFrameElement): void; stop(): void } | null;
+}
+let fichePooled: FichePooled | null = null;
+
+/** Arrête l'aperçu YouTube de la fiche monté via le pool réutilisable. */
+export function stopFichePoolPreview(): void {
+  if (!fichePooled) return;
+  const cur = fichePooled;
+  fichePooled = null;
+  clearTimeout(cur.timer);
+  cur.io?.disconnect();
+  cur.ro?.disconnect();
+  cur.unfade?.();
+  cur.unguard?.();
+  cur.auto?.stop();
+  cur.wrap?.remove();
+}
+
+/**
+ * Fiche sur box Android TV (data-tv-lite) : bande-annonce YouTube active par défaut via l'unique iframe réutilisable
+ * (`loadVideoById`, `vq=medium`, pause au D-pad, destruction immédiate au lancement lecteur / trim mémoire).
+ */
+export function startFichePoolPreview(m: { trailer?: string; trailerVO?: boolean; trailers?: unknown }, auto: FichePooled['auto'] = null): void {
+  stopFichePoolPreview();
+  if (!m.trailer || REDUCE || STILL || !ambientOn() || !fullTrailerAllowed()) return;
+  const root = detailEl as HTMLElement;
+  const bg = root.querySelector('.f-bg');
+  const hero = root.querySelector('.f-first');
+  if (!bg || !hero) return;
+  const me: FichePooled = { wrap: null, ro: null, io: null, unfade: null, unguard: null, timer: undefined, auto };
+  fichePooled = me;
+  if (auto) auto.start();
+  const mount = () => {
+    if (fichePooled !== me) return;
+    if (document.hidden) { me.timer = setTimeout(mount, 1000); return; }
+    const wrap = document.createElement('div');
+    wrap.className = 'f-video';
+    bg.appendChild(wrap);
+    me.wrap = wrap;
+    const iframe = acquireYoutubeIframe(wrap, m.trailer as string, {
+      src: ambientSrc(m.trailer as string, !auto),
+      title: t('Bande-annonce en arrière-plan, sans son'),
+      onLoad: (fr) => {
+        if (fichePooled !== me) return;
+        postYT(fr, 'mute');
+        postYT(fr, 'playVideo');
+        me.unfade = textFade(root, fr);
+        if (auto) auto.attach(fr);
+      },
+      onDestroy: () => { if (fichePooled === me) stopFichePoolPreview(); },
+    });
+    noCaptions(iframe);
+    const p = { media: bg, iframe };
+    me.ro = new ResizeObserver(() => fitPreview(p));
+    me.ro.observe(bg);
+    fitPreview(p);
+    me.unguard = guardAmbient(iframe, m, m.trailer as string, {
+      srcFor: (k: string) => ambientSrc(k, !auto),
+      onReveal: () => { if (fichePooled === me) requestAnimationFrame(() => wrap.classList.add('is-on')); },
+      onSwap: () => { wrap.classList.remove('is-on'); },
+      onReload: () => { if (fichePooled === me) { postYT(iframe, 'mute'); postYT(iframe, 'playVideo'); } },
+      onExhausted: () => { if (fichePooled === me) { stopFichePoolPreview(); hideTrailerButtons(root, [m.trailer as string]); } },
+    });
+  };
+  me.timer = setTimeout(mount, FICHE_IDLE_MS);
+  if ('IntersectionObserver' in window) {
+    me.io = new IntersectionObserver((entries) => {
+      if (fichePooled !== me || !pooledIframe) return;
+      const play = entries[0]!.isIntersecting && !document.hidden && fullTrailerAllowed();
+      postYT(pooledIframe, play ? 'playVideo' : 'pauseVideo');
+    }, { threshold: 0.2 });
+    me.io.observe(hero);
+  }
 }
 
 export function cancelDwell() {
