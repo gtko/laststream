@@ -30,7 +30,7 @@ import { backToMenu, goCategory, openedMore, reopenMore, showMenu, toggleMore, v
 import { audioPanel, capStatus, devicePanel, ENGINE_CHOICES, msgP, playbackPanel, preferredCardHTML, sensitiveCard, showPreferredPlayer, startDesc } from './settingsPanels';
 import { capOfPreset, navSubs, qualityLine, qualityPresetOf, refreshPreviews } from './settingsPreview';
 import { syncSteps } from './settingsTvStep';
-import { isTvDevice, setTvMode } from './device';
+import { isTvDevice, setTvMode, setTvUiWidth, TV_WIDTHS, type TvWidth } from './device';
 import { detailEl, toast, toastError } from './dom';
 import { esc } from './util';
 import { teardownFiche } from './fiche';
@@ -448,6 +448,9 @@ function applySeg(group: HTMLElement, value: string) {
     setAutoplay(value === '1');
     setTimeout(pushPrefs, 0);
     if (desc) desc.textContent = startDesc(value === '1');
+  } else if (pref === 'tv-width') {
+    if (!(TV_WIDTHS as readonly string[]).includes(value)) return;
+    setTvUiWidth(value as TvWidth);
   } else if (pref === 'quality') {
     const cap = capOfPreset(value);
     if (!cap) return;

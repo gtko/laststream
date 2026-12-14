@@ -10,7 +10,12 @@ export const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduce
 export const STILL = new URLSearchParams(location.search).has('still');
 /** Bandes-annonces muettes en fond (survol, accueil, fiche) : réglage « Bandes-annonces en fond » et économiseur de données. */
 export const ambientOn = () => {
-  try { if (localStorage.getItem('laststream.ambient') === '0') return false; } catch (_) { /* stockage indisponible */ }
+  try {
+    const v = localStorage.getItem('laststream.ambient');
+    if (v === '0') return false;
+    // Box Android TV : une vidéo YouTube derrière l'interface fait ramer tout l'écran ; coupé tant qu'on ne l'a pas réactivé.
+    if (v === null && document.documentElement.dataset.tvLite) return false;
+  } catch (_) { /* stockage indisponible */ }
   const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   return !(c && (c.saveData || /2g/.test(c.effectiveType || '')));
 };

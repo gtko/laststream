@@ -7249,6 +7249,9 @@
  "Grand sourire": [
   "src/data/avatars.ts"
  ],
+ "Grande": [
+  "src/ui/settingsPanels.ts"
+ ],
  "Grandes oreilles": [
   "src/data/avatars.ts"
  ],
@@ -11140,6 +11143,9 @@
  "Mots calés sur la voix par le modèle NeMo Conformer-CTC de NVIDIA (CC BY 4.0), sur ton appareil. Définitions : Wiktionnaire (CC BY-SA 4.0).": [
   "src/ui/words.ts"
  ],
+ "Moyenne": [
+  "src/ui/settingsPanels.ts"
+ ],
  "Muet": [
   "src/ui/partypanel.ts"
  ],
@@ -12378,6 +12384,9 @@
  "Personnes": [
   "src/data/calendar.ts"
  ],
+ "Petite": [
+  "src/ui/settingsPanels.ts"
+ ],
  "Peur, suspense, cœur qui bat": [
   "src/data/pick.ts"
  ],
@@ -12574,6 +12583,9 @@
  ],
  "Plus jamais proposé": [
   "src/ui/homeprefs.ts"
+ ],
+ "Plus petit : plus de titres à l’écran.": [
+  "src/ui/settingsPanels.ts"
  ],
  "Plus qu’un badge à gagner": [
   "src/ui/featureHome.ts"
@@ -16565,6 +16577,9 @@
   "src/ui/admin/platform.ts"
  ],
  "Taille de la mémoire tampon": [
+  "src/ui/settingsPanels.ts"
+ ],
+ "Taille de l’interface": [
   "src/ui/settingsPanels.ts"
  ],
  "Taille inconnue": [

@@ -57,8 +57,54 @@ function onToggleKey(e: KeyboardEvent): void {
   setTvMode(!isTvDevice());
 }
 
+/* ---------------------------------------------------------------- Box Android TV ---------------------------------------------------------------- */
+
+const TV_WIDTH_KEY = 'laststream.ui.tvWidth';
+/** Largeurs de mise en page proposées (« Taille de l'interface ») : la page est dessinée sur cette largeur puis mise à l'écran. */
+export const TV_WIDTHS = ['1280', '1600', '1920'] as const;
+export type TvWidth = typeof TV_WIDTHS[number];
+/** 1280 : la largeur des captures TV de la CI (scripts/visual/screens.mjs), donc la mise en page vérifiée. */
+const TV_WIDTH_DEFAULT: TvWidth = '1280';
+
+/** App Android sur une TV (pas webOS, pas un ordinateur en interface TV forcée). */
+export function isAndroidTvApp(): boolean {
+  return isTvDevice() && isAndroidApp() && !isWebOs();
+}
+
+export function tvUiWidth(): TvWidth {
+  try {
+    const v = localStorage.getItem(TV_WIDTH_KEY);
+    if (v && (TV_WIDTHS as readonly string[]).includes(v)) return v as TvWidth;
+  } catch (_) { /* stockage indisponible */ }
+  return TV_WIDTH_DEFAULT;
+}
+
+/** Taille de l'interface sur la box : retenue sur l'appareil, appliquée tout de suite. */
+export function setTvUiWidth(w: TvWidth): void {
+  try { localStorage.setItem(TV_WIDTH_KEY, w); } catch (_) { /* stockage indisponible */ }
+  applyTvViewport();
+}
+
+/**
+ * La WebView d'une box compte en dp : 960×540 sur une TV 1080p (xhdpi), d'où une interface 1,33× trop grande. La page se dessine
+ * sur une largeur fixe que la WebView met à l'écran (useWideViewPort, réglé par CapacitorBridgePlugin) ; une app plus ancienne
+ * ignore la balise et garde l'ancien rendu.
+ */
+function applyTvViewport(): void {
+  const meta = document.querySelector('meta[name="viewport"]');
+  if (meta) meta.setAttribute('content', 'width=' + tvUiWidth() + ', user-scalable=no');
+}
+
 export function applyDeviceMode() {
   document.addEventListener('keydown', onToggleKey);
   const root = document.documentElement;
   if (isTvDevice()) root.dataset.device = 'tv'; else delete root.dataset.device;
+  // Box Android TV : rendu allégé (styles/motion.css, ambientOn) et largeur de page fixe.
+  if (isAndroidTvApp()) {
+    root.dataset.tvLite = '1';
+    applyTvViewport();
+  } else delete root.dataset.tvLite;
 }
+
+// Dès le chargement : l'écran de connexion et « Qui regarde ? » ont déjà la bonne taille.
+if (isAndroidTvApp()) applyTvViewport();
