@@ -1,0 +1,102 @@
+/* Scènes cultes à la suite, plein écran façon stories (ui/sceneReel.ts). Toujours sur fond d'image : textes en --on-media. */
+
+html.sc-reel-open { overflow: hidden; }
+.sc-reel {
+  position: fixed; inset: 0; z-index: 70; overflow: hidden; background: rgb(var(--shade-rgb)); color: var(--on-media);
+  outline: none; touch-action: pan-y; user-select: none;
+}
+.sc-rl-stage, .sc-rl-slot { position: absolute; inset: 0; }
+.sc-rl-slot { visibility: hidden; }
+.sc-rl-slot.is-now { visibility: visible; animation: sc-rl-in 0.35s ease both; }
+.sc-rl-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6); }
+.sc-rl-slot .sc-ov-video { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; background: rgb(var(--shade-rgb)); }
+.sc-rl-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(var(--shade-rgb), 0.6), rgba(var(--shade-rgb), 0) 20%, rgba(var(--shade-rgb), 0) 52%, rgba(var(--shade-rgb), 0.88));
+}
+
+.sc-rl-top { position: absolute; left: 0; right: 0; top: 0; z-index: 3; padding: 22px clamp(16px, 3.4vw, 48px) 0; }
+.sc-rl-segs { display: flex; gap: 5px; }
+.sc-rl-segs i { flex: 1; height: 4px; border-radius: 2px; overflow: hidden; background: rgba(var(--on-media-rgb), 0.28); }
+.sc-rl-segs b { display: block; height: 100%; width: 0; background: var(--on-media); }
+.sc-rl-segs .is-done b { width: 100%; }
+.sc-rl-segs .is-now b { transition: width 0.25s linear; }
+.sc-rl-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; }
+.sc-rl-kick { margin: 0; font-weight: 700; font-size: 14px; text-shadow: 0 1px 6px rgba(var(--shade-rgb), 0.7); }
+.sc-rl-ctl { display: flex; gap: 10px; }
+.sc-rl-btn {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; cursor: pointer;
+  background: rgba(var(--on-media-rgb), 0.14); color: var(--on-media);
+}
+.sc-rl-btn:hover { background: rgba(var(--on-media-rgb), 0.26); }
+.sc-rl-btn svg { width: 20px; height: 20px; }
+
+/* Côtés de l'écran : clic à gauche = scène précédente, à droite = suivante. */
+.sc-rl-side {
+  position: absolute; z-index: 2; top: 120px; bottom: 260px; width: min(22vw, 240px); border: 0; background: none; cursor: pointer;
+  color: rgba(var(--on-media-rgb), 0.5); display: flex; align-items: center; padding: 0 clamp(16px, 3vw, 40px); transition: color 0.2s;
+}
+.sc-rl-side:hover { color: var(--on-media); }
+.sc-rl-side svg { width: 40px; height: 40px; filter: drop-shadow(0 2px 8px rgba(var(--shade-rgb), 0.6)); }
+.sc-rl-side.is-prev { left: 0; }
+.sc-rl-side.is-prev svg { transform: scaleX(-1); }
+.sc-rl-side.is-next { right: 0; justify-content: flex-end; }
+
+.sc-rl-q {
+  position: absolute; z-index: 2; left: clamp(16px, 14vw, 220px); right: clamp(16px, 14vw, 220px); bottom: 250px; margin: 0; pointer-events: none;
+  text-align: center; font-family: var(--ff-title); font-weight: 800; font-size: clamp(24px, 2.9vw, 42px); line-height: 1.2; text-wrap: balance;
+  text-shadow: 0 2px 16px rgba(var(--shade-rgb), 0.9);
+}
+/* Pendant la lecture, la réplique s'efface : ce sont les sous-titres du film qui parlent. */
+.sc-reel:not(.is-wait) .sc-rl-q { opacity: 0; transition: opacity 0.6s 2.5s; }
+.sc-rl-msg {
+  position: absolute; z-index: 3; left: 50%; top: 96px; transform: translateX(-50%); margin: 0; max-width: min(640px, 90vw); text-align: center;
+  font-weight: 600; font-size: 15px; padding: 0; border-radius: 12px; background: rgba(var(--shade-rgb), 0.75);
+}
+.sc-rl-msg:not(:empty) { padding: 10px 16px; }
+.sc-reel.is-wait .sc-rl-m::before {
+  content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border-radius: 50%;
+  border: 2px solid rgba(var(--on-media-rgb), 0.35); border-top-color: var(--on-media); animation: sc-rl-spin 0.8s linear infinite;
+}
+
+.sc-rl-info { position: absolute; z-index: 3; left: clamp(16px, 3.4vw, 48px); bottom: clamp(20px, 5vh, 48px); max-width: min(640px, 60vw); }
+.sc-rl-t { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(22px, 2vw, 30px); line-height: 1.1; }
+.sc-rl-m { margin: 6px 0 16px; font-size: 15px; font-weight: 600; color: rgba(var(--on-media-rgb), 0.82); }
+.sc-rl-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sc-rl-acts .btn svg { width: 18px; height: 18px; }
+.sc-rl-acts .btn-round { width: 44px; height: 44px; }
+
+.sc-rl-next { position: absolute; z-index: 3; right: clamp(16px, 3.4vw, 48px); bottom: clamp(20px, 5vh, 48px); width: min(360px, 34vw); }
+.sc-rl-nx {
+  display: flex; gap: 12px; align-items: center; width: 100%; padding: 10px; border: 0; border-radius: 14px; text-align: left; cursor: pointer;
+  background: rgba(var(--surface-rgb), 0.86); color: var(--text);
+}
+.sc-rl-nx:hover { background: rgba(var(--surface-rgb), 0.96); }
+.sc-rl-nx-i { position: relative; flex: none; width: 128px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--surface-2); }
+.sc-rl-nx-i img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sc-rl-nx-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sc-rl-nx-t small { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.sc-rl-nx-t small.is-ok { color: var(--ok); }
+.sc-rl-nx-t small.is-fail { color: var(--muted); }
+.sc-rl-nx-t b { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sc-rl-nx-t span { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-rl-hint {
+  position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; pointer-events: none; white-space: nowrap;
+  font-size: 12px; color: rgba(var(--on-media-rgb), 0.6);
+}
+
+/* Téléphone : boutons et carte « Ensuite » empilés, réplique plus haut. */
+@media (max-width: 760px) {
+  .sc-rl-side { top: 90px; bottom: 300px; }
+  .sc-rl-q { bottom: 300px; }
+  .sc-rl-info { right: clamp(16px, 3.4vw, 48px); max-width: none; bottom: 120px; }
+  .sc-rl-next { left: 16px; right: 16px; width: auto; bottom: 16px; }
+  .sc-rl-nx-i { width: 96px; }
+  .sc-rl-hint { display: none; }
+}
+/* Télécommande : pas de souris, les côtés ne servent à rien (← → sur l'écran). */
+html[data-device="tv"] .sc-rl-side { display: none; }
+
+@keyframes sc-rl-in { from { opacity: 0; } }
+@keyframes sc-rl-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sc-rl-slot.is-now { animation: none; } }

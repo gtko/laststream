@@ -292,3 +292,82 @@ describe('sans copie légère', () => {
     expect(ev.fail).not.toHaveBeenCalled();
   });
 });
+
+describe('préparation d’avance (enchaînement des scènes)', () => {
+  function held(release = false) {
+    previewDeps.load = async () => ({ imdb: 'tt0172495', views: [view({})], pending: [] });
+    previewDeps.readable = async (v) => v;
+    previewDeps.lang = async () => 'fr';
+    previewDeps.link = async () => 'https://cdn.test/next.mp4';
+    const host = document.createElement('div');
+    document.body.append(host);
+    const ev = { playing: vi.fn(), end: vi.fn(), fail: vi.fn(), ready: vi.fn() };
+    const h = startScenePreview(host, { request: REQ, start: 100, stop: 160, hold: true, onReady: ev.ready, onPlaying: ev.playing, onEnd: ev.end, onFail: ev.fail });
+    if (release) h.release();
+    return { host, ev, h };
+  }
+  const soundOk = (v: HTMLVideoElement): void => {
+    Object.defineProperty(v, 'webkitAudioDecodedByteCount', { value: 2048 });
+    v.dispatchEvent(new Event('loadedmetadata'));
+    v.dispatchEvent(new Event('playing'));
+    v.currentTime = 102;
+    v.dispatchEvent(new Event('timeupdate'));
+  };
+
+  it('lue en silence le temps de vérifier le son, puis prête au début de la scène ; release() la lance avec le son', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    const { host, ev, h } = held();
+    await vi.waitFor(() => expect(host.querySelector('video')).not.toBeNull());
+    const v = host.querySelector('video') as HTMLVideoElement;
+    expect(v.muted).toBe(true);
+    soundOk(v);
+    expect(ev.ready).toHaveBeenCalledTimes(1);
+    expect(ev.playing).not.toHaveBeenCalled();
+    expect(pause).toHaveBeenCalled();
+    expect(v.currentTime).toBe(100);
+    // La fin de la scène ne compte pas tant qu'elle n'est pas lancée.
+    v.currentTime = 170;
+    v.dispatchEvent(new Event('timeupdate'));
+    expect(ev.end).not.toHaveBeenCalled();
+    v.currentTime = 100;
+    play.mockClear();
+    h.release();
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(v.muted).toBe(false);
+    expect(ev.playing).toHaveBeenCalledTimes(1);
+    v.currentTime = 161;
+    v.dispatchEvent(new Event('timeupdate'));
+    expect(ev.end).toHaveBeenCalledTimes(1);
+    h.stop();
+  });
+
+  it('release() avant que la copie soit choisie : lecture normale, avec le son, sans attente', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    const { host, ev, h } = held(true);
+    await vi.waitFor(() => expect(host.querySelector('video')).not.toBeNull());
+    const v = host.querySelector('video') as HTMLVideoElement;
+    soundOk(v);
+    expect(ev.ready).not.toHaveBeenCalled();
+    expect(ev.playing).toHaveBeenCalledTimes(1);
+    expect(v.muted).toBe(false);
+    h.stop();
+  });
+
+  it('release() pendant la vérification du son : la scène repart de son début, avec le son', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    const { host, ev, h } = held();
+    await vi.waitFor(() => expect(host.querySelector('video')).not.toBeNull());
+    const v = host.querySelector('video') as HTMLVideoElement;
+    expect(v.muted).toBe(true);
+    h.release();
+    soundOk(v);
+    expect(ev.ready).not.toHaveBeenCalled();
+    expect(ev.playing).toHaveBeenCalledTimes(1);
+    expect(v.currentTime).toBe(100);
+    expect(v.muted).toBe(false);
+    h.stop();
+  });
+});

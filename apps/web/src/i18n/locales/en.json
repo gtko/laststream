@@ -6774,5 +6774,16 @@
  "Inactif sur cet appareil.": "Off for this device.",
  "Mode économie": "Lite mode",
  "Images plus légères, sans flous, animations ni vidéos en fond : plus fluide sur un petit appareil ou une connexion lente.": "Lighter images, no blur, animations or background videos: smoother on a small device or a slow connection.",
- "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Coupés d’office en mode économie et en économie de données.": "Silent video previews when hovering a poster, on the home screen and behind the title page. Always off in lite mode and in data saver mode."
+ "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Coupés d’office en mode économie et en économie de données.": "Silent video previews when hovering a poster, on the home screen and behind the title page. Always off in lite mode and in data saver mode.",
+ "Aucune de ces scènes ne se lit ici pour l’instant. Réessaie plus tard ou lance un film.": "None of these scenes can play here right now. Try again later or start a movie.",
+ "Cette scène ne se lit pas ici.": "This scene can’t play here.",
+ "En préparation": "Getting ready",
+ "Prête": "Ready",
+ "Scène {n} sur {total}": "Scene {n} of {total}",
+ "Scènes cultes à la suite": "Iconic scenes back to back",
+ "Scènes du jour": "Today’s scenes",
+ "Tout enchaîner": "Play all",
+ "Voir le film depuis ici": "Watch the movie from here",
+ "je prépare la scène…": "getting the scene ready…",
+ "← → ou un clic sur un côté pour changer de scène": "← → or click a side to change scene"
 }
