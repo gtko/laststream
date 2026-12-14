@@ -46,20 +46,20 @@ function visibilityHTML(choices: readonly string[], kid: boolean) {
     (choices.includes('public') ? opt('public', t('Public'), t('Listé dans « Watch parties »'), false) : '') + '</div></fieldset>';
 }
 
-function friendsHTML() {
+function friendsHTML(checked: ReadonlySet<string>) {
   const friends = sortedFriends();
   if (!friends.length) return '<div class="pld-sec"><div class="pl-lb">' + t('Inviter des amis') + '</div><p class="pl-empty pld-empty">' + t('Aucun ami pour l’instant : tu pourras partager le lien depuis le salon.') + '</p></div>';
   return '<div class="pld-sec"><div class="pl-lb">' + t('Inviter des amis maintenant') + '</div><ul class="pld-friends">' + friends.map((f) =>
     '<li><label class="pld-friend">' + avatarHTML(f, 'ss-av-m', f.status === 'offline' ? '' : f.status) +
     '<span class="pld-friend-t"><b>' + esc(nameOf(f)) + '</b><span>' + (f.watching ? t('Regarde {title}', { title: esc(f.watching.title) }) : esc(SEEN_LABEL[f.status] || t('Hors ligne'))) + '</span></span>' +
-    '<input type="checkbox" name="friend" value="' + esc(f.pid) + '" aria-label="' + t('Inviter {f}', { f: esc(nameOf(f)) }) + '"><span class="pld-check" aria-hidden="true"></span></label></li>').join('') + '</ul></div>';
+    '<input type="checkbox" name="friend" value="' + esc(f.pid) + '"' + (checked.has(f.pid) ? ' checked' : '') + ' aria-label="' + t('Inviter {f}', { f: esc(nameOf(f)) }) + '"><span class="pld-check" aria-hidden="true"></span></label></li>').join('') + '</ul></div>';
 }
 
-/** Contenu de la boîte. `lobby` : le salon d'attente est possible (compte Laststream, profil adulte). */
-export function partyDialogHTML(kid: boolean, lobby = false, model: PartyModel | null = state.model) {
+/** Contenu de la boîte. `lobby` : le salon d'attente est possible (compte Laststream, profil adulte). `checked` : amis déjà cochés. */
+export function partyDialogHTML(kid: boolean, lobby = false, model: PartyModel | null = state.model, checked: ReadonlySet<string> = new Set()) {
   const choices = partyVisibilityChoices(kid);
   return '<form class="pld" data-wp-launch><h2 id="modal-title" class="sr-only">' + t('Watch party') + '</h2>' + titleCardHTML(model) + visibilityHTML(choices, kid) +
-    (lobby ? friendsHTML() : '<p class="pld-note">' + t('La lecture démarre et un salon est créé : tes amis te rejoignent avec le lien.') + '</p>') +
+    (lobby ? friendsHTML(checked) : '<p class="pld-note">' + t('La lecture démarre et un salon est créé : tes amis te rejoignent avec le lien.') + '</p>') +
     '<div class="pld-actions">' + (lobby
       ? '<button type="submit" class="pl-btn is-pri is-lg" data-wp-mode="lobby">' + ICON_USERS + esc(t('Ouvrir le salon d’attente')) + '</button>' +
         '<button type="submit" class="pld-link" data-wp-mode="direct">' + esc(t('Lancer tout de suite')) + '</button>'
@@ -68,11 +68,12 @@ export function partyDialogHTML(kid: boolean, lobby = false, model: PartyModel |
 
 /**
  * Fenêtre de lancement d'une watch party. `model` : titre de la fenêtre (menu contextuel d'une affiche) ; sans lui, c'est la fiche ouverte.
+ * `invite` : amis déjà cochés (feuille « Avec qui ? »).
  */
-export function openPartyDialog(btn: Element | null, model: PartyModel | null = null) {
+export function openPartyDialog(btn: Element | null, model: PartyModel | null = null, invite: readonly string[] = []) {
   opener = btn;
   partyModel = model;
-  openModal(partyDialogHTML(isKidProfile(), canUseLobby(), model || state.model), btn, 'pld-modal');
+  openModal(partyDialogHTML(isKidProfile(), canUseLobby(), model || state.model, new Set(invite)), btn, 'pld-modal');
   const first = (modalBody as HTMLElement).querySelector('.pld input[type="radio"]:checked');
   if (first instanceof HTMLElement) first.focus();
 }

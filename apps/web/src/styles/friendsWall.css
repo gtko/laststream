@@ -1,0 +1,80 @@
+/* Page Amis en mur de tuiles (friendsWall.ts) : bureau, téléphone et TV, mêmes tuiles 16:9 ; colonne « Inviter / Sur ce compte » à
+ * droite au bureau, dessous sur téléphone. Couleurs : jetons du thème seulement. */
+.fw-add { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 26px; }
+.fw-add-in { flex: 1 1 260px; max-width: 420px; height: 46px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1px solid var(--input-border); background: var(--surface); color: var(--text); font: inherit; font-size: 15px; }
+.fw-add-in:focus-visible { outline: var(--focus-ring-field); outline-offset: 2px; }
+.fw-add-msg { flex-basis: 100%; margin: 0; min-height: 0; font-size: 14px; color: var(--muted); }
+.fw-add-msg:empty { display: none; }
+.fw-badge { margin-left: 6px; }
+.fw-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: start; }
+.fw-main { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
+.fw-sec { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.fw-h { margin: 0; font-family: var(--ff-title); font-size: 20px; font-weight: 800; color: var(--text-hi); display: flex; align-items: center; gap: 10px; }
+.fw-count { font-style: normal; font-size: 13px; font-weight: 700; color: var(--dim); background: var(--surface); border-radius: 999px; padding: 2px 9px; }
+.fw-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+.fw-tile { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fw-card { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; padding: 0; border-radius: 16px; overflow: hidden; background: var(--surface-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.fw-card:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(var(--shade-rgb), 0.45); }
+.fw-card:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.fw-tile.is-live .fw-card { box-shadow: inset 0 0 0 2px var(--accent); }
+.fw-art { position: absolute; inset: 0; display: block; }
+.fw-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+.fw-art.no-img { background: linear-gradient(135deg, var(--surface-3), var(--surface-2)); }
+.fw-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(var(--bg-rgb), 0.96) 0%, rgba(var(--bg-rgb), 0.35) 55%, rgba(var(--bg-rgb), 0.1) 100%); pointer-events: none; }
+.fw-tile.is-offline .fw-art img { filter: grayscale(1) brightness(0.55); }
+.fw-tile.is-offline .fw-card { opacity: 0.85; }
+.fw-live { position: absolute; z-index: 1; left: 12px; top: 12px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; display: inline-flex; align-items: center; }
+.fw-who { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.fw-av.ss-av { width: 46px; height: 46px; border-radius: 50%; font-size: 18px; }
+.fw-tile.is-live .fw-av.ss-av { box-shadow: 0 0 0 3px var(--accent); }
+.fw-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fw-txt b { font-size: 17px; font-weight: 800; color: var(--text-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fw-txt span { font-size: 13px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fw-join { align-self: flex-start; }
+.fw-reqs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.fw-req { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); flex-wrap: wrap; }
+.fw-req-av.ss-av { width: 40px; height: 40px; border-radius: 50%; }
+.fw-req-t { display: flex; flex-direction: column; gap: 1px; flex: 1 1 120px; min-width: 0; }
+.fw-req-t b { font-weight: 800; color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-req-t span { font-size: 13px; color: var(--muted); }
+.fw-req-acts { display: flex; gap: 8px; }
+.fw-empty { margin: 0; padding: 28px; border-radius: 16px; border: 2px dashed var(--line-2); color: var(--muted); font-size: 16px; line-height: 1.5; }
+.fw-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 24px; }
+.fw-box { padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.fw-box-t { margin: 0; font-size: 17px; font-weight: 800; color: var(--text-hi); }
+.fw-box-s { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.fw-inv { display: flex; gap: 14px; align-items: flex-start; }
+.fw-qr { flex: none; width: 112px; height: 112px; border-radius: 10px; overflow: hidden; background: var(--on-media); }
+.fw-qr svg { width: 100%; height: 100%; display: block; }
+.fw-inv-t { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fw-inv-btn { align-self: flex-start; max-width: 100%; white-space: normal; }
+.fw-me { font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
+.fw-home { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.fw-home-p { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; padding: 8px 4px; border: 0; border-radius: 12px; background: none; color: var(--soft); font: inherit; font-size: 13px; cursor: pointer; }
+.fw-home-p:hover { background: var(--surface-2); }
+.fw-home-p:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.fw-home-p span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-home-av.ss-av { width: 44px; height: 44px; border-radius: 50%; }
+@media (max-width: 1023px) { .fw-body { grid-template-columns: minmax(0, 1fr); } .fw-side { position: static; } }
+@media (max-width: 767px) {
+  .fw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .fw-card { aspect-ratio: 4 / 3; border-radius: 14px; }
+  .fw-av.ss-av { width: 34px; height: 34px; font-size: 14px; }
+  .fw-who { left: 10px; right: 10px; bottom: 10px; gap: 8px; }
+  .fw-txt b { font-size: 15px; }
+  .fw-txt span { font-size: 12px; }
+  .fw-live { left: 8px; top: 8px; height: 20px; font-size: 10px; padding: 0 7px; }
+  .fw-join { align-self: stretch; min-width: 0; padding-inline: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; justify-content: center; }
+}
+/* TV : tuiles plus grandes, lisibles à 3 m ; le focus grossit la carte (×1,05) et porte l'anneau, l'écart évite qu'elle touche ses voisines. */
+:root[data-device="tv"] .fw-body { grid-template-columns: minmax(0, 1fr) 380px; }
+:root[data-device="tv"] .fw-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 26px; }
+:root[data-device="tv"] .fw-card:focus-visible, :root[data-device="tv"] .fw-card:focus { transform: scale(1.05); outline: 4px solid var(--text-hi); outline-offset: 4px; }
+:root[data-device="tv"] .fw-txt b { font-size: 20px; }
+:root[data-device="tv"] .fw-txt span { font-size: 16px; }
+:root[data-device="tv"] .fw-av.ss-av { width: 54px; height: 54px; font-size: 21px; }
+:root[data-device="tv"] .fw-join, :root[data-device="tv"] .fw-req-btn { min-height: 48px; font-size: 17px; }
+:root[data-device="tv"] .fw-req-acts { gap: 20px; }
+:root[data-device="tv"] .fw-home { gap: 20px; }
+:root[data-device="tv"] .fw-qr { width: 136px; height: 136px; }
+:root[data-device="tv"] .fw-add { gap: 20px; }

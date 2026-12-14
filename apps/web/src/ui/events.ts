@@ -208,6 +208,8 @@ document.addEventListener('click', (e) => {
     });
     return;
   }
+  const fw = t.closest<HTMLElement>('[data-fiche-with]');
+  if (fw) { e.preventDefault(); openFicheWith(fw); return; }
   const wl = t.closest<HTMLElement>('[data-later]');
   if (wl) {
     e.preventDefault();
@@ -412,6 +414,12 @@ export function onNavKey(e: KeyboardEvent) {
   items.forEach((el) => { if (Math.abs(cx(el) - x) < Math.abs(cx(best) - x)) best = el; });
   if (best) best.focus();
   return true;
+}
+
+/** « Avec qui ? » de la fiche : feuille des amis classés pour ce titre ; sans elle (pas de soirées), la boîte « Watch party ». */
+function openFicheWith(btn: HTMLElement) {
+  const party = () => import('./partylaunch').then((p) => p.openPartyDialog(btn), () => undefined);
+  import('./watchWith').then((w) => { if (!w.openWatchWith(btn, state.model)) void party(); }, () => { void party(); });
 }
 
 /** Titre visé par « À regarder plus tard » : la fiche ouverte, sinon une affiche connue (film ou série). */

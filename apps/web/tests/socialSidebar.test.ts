@@ -812,17 +812,33 @@ describe('pied « Inviter quelqu’un »', () => {
 });
 
 describe('barre, clavier et adresse', () => {
-  it('la barre du bas : « Amis » ouvre la page, un autre onglet la ferme', () => {
+  it('la barre du bas : « Amis » mène à la page des amis (#/friends) et referme la barre ouverte', () => {
     document.body.insertAdjacentHTML('beforeend', '<div id="fake-app"><nav class="tabbar"><a href="#/" class="tab" id="t-home">Accueil</a><a href="#/friends" class="tab" id="t-friends" data-soc-open>Amis</a></nav></div>');
     document.getElementById('app')!.hidden = false;
     document.getElementById('app')!.innerHTML = document.getElementById('fake-app')!.innerHTML;
     document.getElementById('fake-app')!.remove();
+    location.hash = '';
     clickEl('#t-friends');
-    expect(sb.isSidebarOpen()).toBe(true);
-    expect(root().classList.contains('ss-tabbed')).toBe(true);
-    clickEl('#t-home');
+    expect(location.hash).toBe('#/friends');
     expect(sb.isSidebarOpen()).toBe(false);
+    sb.openSidebar();
+    clickEl('#t-friends');
+    expect(sb.isSidebarOpen()).toBe(false);
+    location.hash = '';
     document.getElementById('app')!.innerHTML = '';
+  });
+
+  it('openSidebarTab ouvre la barre sur l’onglet demandé ; watchWithFriend lance « Regarder avec » pour cet ami', () => {
+    setSocial({ friends: [friend('f1', 'Anna')] });
+    sb.openSidebarTab('activity');
+    expect(sb.isSidebarOpen()).toBe(true);
+    expect($('#ss-tab-activity')!.getAttribute('aria-selected')).toBe('true');
+    sb.closeSidebar();
+    const seen: unknown[] = [];
+    sb.setWatchWithHandler((f: unknown) => seen.push(f));
+    sb.watchWithFriend('f1');
+    expect((seen[0] as { pid: string }).pid).toBe('f1');
+    sb.setWatchWithHandler(null);
   });
 
   it('flèches haut/bas passent d’une action à l’autre ; le bouton + affiche le champ sur mobile', () => {
@@ -875,19 +891,19 @@ describe('barre, clavier et adresse', () => {
     expect(b.classList.contains('is-open')).toBe(false);
   });
 
-  it('#/friends ouvre la barre sans remplacer la page en cours', async () => {
+  it('#/friends ouvre la page des amis (mur de tuiles), pas la barre', async () => {
     sb.closeSidebar();
+    setSocial({ friends: [friend('f1', 'Anna')] });
     const router = await import('../src/ui/router');
     location.hash = '#/friends';
     expect(router.parseRoute()).toEqual({ kind: 'friends' });
     const detail = document.getElementById('detail')!;
-    detail.hidden = true;
     router.route();
-    // La barre est chargée à la demande (LAST-129) : elle s'ouvre dès que le Social est arrivé.
-    await vi.waitFor(() => expect(sb.isSidebarOpen()).toBe(true));
-    expect(detail.hidden).toBe(true);
-    sb.closeSidebar();
+    await vi.waitFor(() => expect(detail.querySelector('#fw-title')).not.toBeNull());
+    expect(detail.hidden).toBe(false);
+    expect(sb.isSidebarOpen()).toBe(false);
     location.hash = '';
+    router.route();
   });
 
   it('profil enfant : #/friends ne renvoie aucune route', async () => {

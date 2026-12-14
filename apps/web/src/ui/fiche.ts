@@ -228,6 +228,9 @@ export const partyKind = (m: { key: string; releaseFR?: string | null; cinemaSin
 };
 
 
+/** « Avec qui ? » (maquette « Refonte Amis », 2026-12-12) : feuille des amis classés pour ce titre (watchWith.ts), ouverte par events.ts. */
+const withBtn = () => '<button type="button" class="btn btn-ghost f-with" data-fiche-with>' + ICON.users + '<span>' + tr('Avec qui ?') + '</span></button>';
+
 /** Menu « … » de la fiche : bande-annonce, bibliothèque, vu, sources, suivre, partage, watch party, « Ne plus proposer » (menu contextuel de l'app, voir ctxmenu.js). Les boutons ronds y sont rangés pour libérer la place. */
 const moreBtn = () =>
   '<button type="button" class="btn-round f-more" data-fiche-more aria-haspopup="menu" aria-expanded="false" data-tip="' + tr('Plus d’actions') + '" aria-label="' + tr('Plus d’actions') + '">' + ICON.dots + '</button>';
@@ -256,6 +259,7 @@ function ficheHTML(m: M) {
     // Au cinéma ou pas encore sorti : la ligne de sortie le dit déjà, ni téléchargement ni note (LAST-500).
     (soon ? '' : resumeBarHTML(m) + ficheDownloadHTML(m, nextToWatch(m), '')) +
     laterButtonHTML(m.key) +
+    (partyKind(m) === 'with' ? withBtn() : '') +
     moreBtn() +
     '</div>' + (m.type === 'tv' && !soon ? '<div class="f-prev" id="f-prev" data-nav hidden></div>' : '') +
     (soon ? '' : '<div class="f-rate" id="f-rate" data-nav>' + ficheRateHTML(m) + '</div>') + '</div>';

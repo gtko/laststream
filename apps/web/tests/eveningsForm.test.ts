@@ -8,13 +8,15 @@ import { UserApiError } from '../src/data/userApi';
 
 const api = vi.hoisted(() => ({
   listEvenings: vi.fn(), getEvening: vi.fn(), createEvening: vi.fn(), updateEvening: vi.fn(), cancelEvening: vi.fn(), inviteToEvening: vi.fn(),
-  removeEveningGuest: vi.fn(), leaveEvening: vi.fn(), stopEveningSeries: vi.fn(),
+  removeEveningGuest: vi.fn(), leaveEvening: vi.fn(), stopEveningSeries: vi.fn(), getActivity: vi.fn(), requestJoin: vi.fn(),
 }));
 vi.mock('../src/data/socialV3Api', async (orig) => ({ ...(await orig<typeof import('../src/data/socialV3Api')>()), ...api }));
 const parties = vi.hoisted(() => ({ listParties: vi.fn() }));
 vi.mock('../src/data/socialApi', async (orig) => ({ ...(await orig<typeof import('../src/data/socialApi')>()), ...parties }));
 const hooks = vi.hoisted(() => ({ inviteToParty: vi.fn() }));
 vi.mock('../src/ui/socialHooks', async (orig) => ({ ...(await orig<any>()), ...hooks }));
+const launch = vi.hoisted(() => ({ openPartyDialog: vi.fn() }));
+vi.mock('../src/ui/partylaunch', async (orig) => ({ ...(await orig<any>()), ...launch }));
 
 let form: typeof import('../src/data/eveningForm');
 let store: typeof import('../src/data/eveningsStore');
@@ -75,7 +77,9 @@ beforeEach(() => {
   Object.values(api).forEach((f) => f.mockReset());
   api.listEvenings.mockResolvedValue({ items: [], nextCursor: null });
   api.createEvening.mockResolvedValue(ev());
-  [api.updateEvening, api.cancelEvening, api.inviteToEvening, api.removeEveningGuest, api.leaveEvening, api.stopEveningSeries].forEach((f) => f.mockResolvedValue(undefined));
+  [api.updateEvening, api.cancelEvening, api.inviteToEvening, api.removeEveningGuest, api.leaveEvening, api.stopEveningSeries, api.requestJoin].forEach((f) => f.mockResolvedValue(undefined));
+  api.getActivity.mockResolvedValue({ items: [] });
+  launch.openPartyDialog.mockReset();
   parties.listParties.mockReset().mockResolvedValue({ rooms: [], nextCursor: null });
   hooks.inviteToParty.mockReset();
   const st = social.getState();
@@ -464,26 +468,50 @@ describe('carte et onglets', () => {
 describe('feuille « Regarder avec… »', () => {
   const room = (o: Record<string, unknown> = {}) => ({ id: 'r1', title: 'Severance', host: 'Léa', participants: 1, maxParticipants: 6, mediaType: 'series', ...o });
 
-  it('amis en salon : Rejoindre ; amis et foyer en ligne : Inviter ; hors ligne et sourdine absents', async () => {
+  it('« Avec qui ? » : salon (Rejoindre) en tête, puis amis et foyer à cocher ; hors ligne en bas, sourdine absente', async () => {
     parties.listParties.mockResolvedValue({ rooms: [room()], nextCursor: null });
     social.getState().friends = [person('p2', 'Tom'), person('p3', 'Léa'), person('p4', 'Malo', { status: 'offline' }), person('p5', 'Zoé', { muted: true })] as any;
-    ww.openWatchWith(null, { name: 'Severance' });
+    ww.openWatchWith(null, { name: 'Severance', type: 'tv', id: 95396 });
     await tick();
     const d = dialog()!;
     expect(d.getAttribute('aria-modal')).toBe('true');
-    expect(d.querySelector('h2')!.textContent).toBe('Regarder avec…');
+    expect(d.querySelector('h2')!.textContent).toBe('Avec qui regarder Severance ?');
     expect(d.querySelector<HTMLAnchorElement>('a[href="#/party/r1"]')!.textContent).toBe('Rejoindre');
-    expect(d.querySelector('[data-ww-invite="p2"]')).not.toBeNull();
-    expect(d.textContent).not.toContain('Malo');
+    expect(d.querySelector('[data-ww-pick="p2"]')!.getAttribute('aria-pressed')).toBe('false');
     expect(d.textContent).not.toContain('Zoé');
-    // Le foyer compte comme ami : invitable comme les autres.
-    expect(d.querySelector('[data-ww-invite="p9"]')).not.toBeNull();
+    // Le foyer compte comme ami : invitable comme les autres ; l'ami hors ligne aussi (il recevra l'invitation), mais en bas.
+    expect(d.querySelector('[data-ww-pick="p9"]')).not.toBeNull();
+    const picks = [...d.querySelectorAll<HTMLElement>('[data-ww-pick]')].map((b) => b.dataset.wwPick);
+    expect(picks[picks.length - 1]).toBe('p4');
+    expect(q('[data-ww-launch]').textContent).toBe('Ouvrir un salon pour ce titre');
   });
-  it('Inviter ferme la feuille et lance le flux d’invitation de salon existant', () => {
-    ww.openWatchWith(null, { name: 'Severance' });
-    q('[data-ww-invite="p2"]').click();
+  it('cocher puis « Lancer avec … » : la boîte Watch party s’ouvre avec les amis cochés', () => {
+    social.getState().friends = [person('p2', 'Tom'), person('p3', 'Léa')] as any;
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    const model = { name: 'Severance', type: 'tv', id: 95396 };
+    ww.openWatchWith(opener, model);
+    q('[data-ww-pick="p2"]').click();
+    expect(q('[data-ww-pick="p2"]').getAttribute('aria-pressed')).toBe('true');
+    expect(q('[data-ww-launch]').textContent).toBe('Lancer avec Tom');
+    q('[data-ww-pick="p3"]').click();
+    expect(q('[data-ww-launch]').textContent).toBe('Lancer avec Léa et Tom');
+    q('[data-ww-pick="p3"]').click();
+    q('[data-ww-launch]').click();
     expect(dialog()).toBeNull();
-    expect(hooks.inviteToParty).toHaveBeenCalledWith('p2');
+    expect(launch.openPartyDialog).toHaveBeenCalledWith(opener, model, ['p2']);
+    opener.remove();
+  });
+  it('un ami qui regarde déjà ce titre : Rejoindre envoie une demande et ferme la feuille', async () => {
+    social.getState().friends = [person('p2', 'Tom', { watching: { type: 'tv', tmdbId: 95396, title: 'Severance', paused: false } })] as any;
+    social.getState().household = [] as any;
+    ww.openWatchWith(null, { name: 'Severance', type: 'tv', id: 95396 });
+    expect(q('[data-ww-pick="p2"]')).toBeNull();
+    q('[data-ww-join="p2"]').click();
+    expect(dialog()).toBeNull();
+    await tick();
+    expect(api.requestJoin).toHaveBeenCalledWith('p2');
+    expect(toasts()).toMatch(/Demande envoyée/);
   });
   it('sans ami : message clair, « Planifier une soirée » reste proposé', () => {
     social.getState().friends = [] as any;
@@ -492,11 +520,18 @@ describe('feuille « Regarder avec… »', () => {
     expect(dialog()!.textContent).toMatch(/pas encore d’amis/);
     expect(dialog()!.querySelector('[data-ww-plan]')).not.toBeNull();
   });
-  it('amis tous hors ligne : message dédié', () => {
-    social.getState().friends = [person('p4', 'Malo', { status: 'offline' })] as any;
+  it('raisons tirées de l’activité des amis pour ce titre : liste, commencé, adoré, déjà vu', async () => {
+    const act = (pid: string, kind: string, rating?: number) => ({ id: pid + kind, pid, handle: { name: pid, tag: 'A1B2', full: pid + '#A1B2' }, avatarColor: '#a00', kind, media: { type: 'tv', tmdbId: 95396, title: 'Severance' }, rating, at: 1 });
+    social.getState().friends = [person('p2', 'Tom'), person('p3', 'Léa'), person('p4', 'Malo'), person('p6', 'Inès', { status: 'offline' })] as any;
     social.getState().household = [] as any;
-    ww.openWatchWith(null, { name: 'Severance' });
-    expect(dialog()!.textContent).toMatch(/Aucun ami n’est en ligne/);
+    social.getState().activity = [act('p2', 'listed'), act('p3', 'rated', 4.5), act('p4', 'started')] as any;
+    ww.openWatchWith(null, { name: 'Severance', type: 'tv', id: 95396 });
+    const text = (pid: string) => q('[data-ww-pick="' + pid + '"] small').textContent;
+    expect(text('p2')).toBe('L’a dans sa liste');
+    expect(text('p4')).toBe('L’a commencé');
+    expect(text('p3')).toBe('A adoré (4,5/5) · déjà vu');
+    expect(text('p6')).toBe('Hors ligne');
+    social.getState().activity = [] as any;
   });
   it('« Planifier une soirée » : ouvre la création avec le titre du film prérempli', () => {
     ww.openWatchWith(null, { name: 'Dune : Deuxième partie' });
@@ -517,7 +552,7 @@ describe('feuille « Regarder avec… »', () => {
     parties.listParties.mockImplementation(() => new Promise((r) => { done = r; }));
     social.getState().friends = [person('p3', 'Léa')] as any;
     const sheet = ww.openWatchWith(null, { name: 'Severance' });
-    expect(q('[data-ww-invite="p3"]')).not.toBeNull();
+    expect(q('[data-ww-pick="p3"]')).not.toBeNull();
     setAccount({ ...ADULT, id: 'p7' });
     done({ rooms: [room()], nextCursor: null });
     await tick();
