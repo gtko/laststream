@@ -2,7 +2,9 @@
 
 
 import { N_, t } from '../i18n';
-export const IMG = (size: string, p: string | null | undefined) => (p ? (/^https?:\/\//.test(p) ? p : 'https://image.tmdb.org/t/p/' + size + p) : '');
+import { imgSize, isLite } from './perf';
+/** Image TMDB : taille adaptée à l'écran et au mode économie (ui/perf.ts imgSize). */
+export const IMG = (size: string, p: string | null | undefined) => (p ? (/^https?:\/\//.test(p) ? p : 'https://image.tmdb.org/t/p/' + imgSize(size) + p) : '');
 export const YT_ORIGIN = 'https://www.youtube-nocookie.com'; // origine du lecteur YouTube (API IFrame) : cible de postMessage
 export const DWELL_MS = 4000; // accueil : aperçu après 4 s sur la mise en avant
 export const FICHE_IDLE_MS = 3000; // fiche : bande-annonce après 3 s
@@ -13,8 +15,9 @@ export const ambientOn = () => {
   try {
     const v = localStorage.getItem('laststream.ambient');
     if (v === '0') return false;
-    // Box Android TV : une vidéo YouTube derrière l'interface fait ramer tout l'écran ; coupé tant qu'on ne l'a pas réactivé.
-    if (v === null && document.documentElement.dataset.tvLite) return false;
+    // Mode économie (ui/perf.ts) ou box Android TV (data-tv-lite) : une vidéo derrière l'interface fait ramer un petit appareil ;
+    // coupé sauf réactivation explicite.
+    if (v === null && (isLite() || document.documentElement.dataset.tvLite)) return false;
   } catch (_) { /* stockage indisponible */ }
   const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   return !(c && (c.saveData || /2g/.test(c.effectiveType || '')));

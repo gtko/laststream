@@ -23,9 +23,9 @@ const root = document.documentElement;
 const reduceMq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 const hasIndividualTransforms = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('scale', '1');
 
-/** Animations riches permises : ni mouvement réduit, ni TV, ni navigateur trop ancien. */
+/** Animations riches permises : ni mouvement réduit, ni TV, ni mode économie (ui/perf.ts), ni navigateur trop ancien. */
 export function motionOn() {
-  return !(reduceMq && reduceMq.matches) && root.dataset.device !== 'tv' && hasIndividualTransforms && typeof Element.prototype.animate === 'function';
+  return !(reduceMq && reduceMq.matches) && root.dataset.device !== 'tv' && !root.dataset.lite && hasIndividualTransforms && typeof Element.prototype.animate === 'function';
 }
 
 /* Courbes Material 3 : « emphasized decelerate » pour ce qui arrive, « standard » pour le reste. */

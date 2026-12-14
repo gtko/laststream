@@ -179,8 +179,8 @@ describe('watch party d’une série depuis le menu d’une affiche', () => {
     expect(spies.loadWatched).toHaveBeenCalledWith('tv:56');
     expect(document.querySelector('.pld-name')).toBeNull();
     release();
-    await flush();
-    expect(document.querySelector('.pld-name')?.textContent).toBe('Sherlock');
+    // Boîte « Watch party » chargée au premier usage (hors démarrage) : elle arrive un instant après.
+    await vi.waitFor(() => expect(document.querySelector('.pld-name')?.textContent).toBe('Sherlock'));
   });
 });
 

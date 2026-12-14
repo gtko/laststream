@@ -2,7 +2,9 @@
 import { getClient, getDefaultIntegrations, type Breadcrumb, type ErrorEvent } from '@sentry/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { auth } from '../src/data/auth';
-import { buildSentryOptions, initSentry, resolveEnvironment } from '../src/observability/sentry';
+import { initSentry, resolveEnvironment } from '../src/observability/sentry';
+import { reportMessage } from '../src/data/monitor';
+import { buildSentryOptions } from '../src/observability/sentryClient';
 
 const platform = vi.hoisted(() => ({ native: false }));
 vi.mock('@capacitor/core', async (importOriginal) => {
@@ -89,6 +91,11 @@ describe('environnement', () => {
 describe('initialisation', () => {
   it('sans effet en test : aucun client Sentry créé', () => {
     initSentry();
+    expect(getClient()).toBeUndefined();
+  });
+
+  it('sans client (pas de DSN) : un message d’alerte ne lève pas et ne charge rien', () => {
+    expect(() => reportMessage('update_blocked', { level: 'warning' })).not.toThrow();
     expect(getClient()).toBeUndefined();
   });
 });

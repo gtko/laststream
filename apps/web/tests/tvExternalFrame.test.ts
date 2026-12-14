@@ -12,6 +12,8 @@ vi.mock('../src/player/shell', async (orig) => ({
 }));
 
 const { startExternal, stopExternal } = await import('../src/ui/tvExternal');
+// Moteur mpv chargé à la demande par tvExternal (hors démarrage) : déjà en mémoire ici, il arrive dans le même tour.
+await import('../src/player/engines');
 
 afterEach(() => { stopExternal(); document.body.innerHTML = ''; });
 
