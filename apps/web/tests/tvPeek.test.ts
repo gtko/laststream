@@ -432,6 +432,9 @@ describe('grilles (Ma liste, collections…)', () => {
   it('fond net : grande image TMDB par-dessus la petite, révélée une fois chargée et gardée au titre voisin', async () => {
     const small = 'https://image.tmdb.org/t/p/w780/b1.jpg';
     expect(hdUrl(small)).toMatch(/\/t\/p\/(w1280|original)\/b1\.jpg$/);
+    document.documentElement.dataset.tvLite = '1'; // box Android TV : jamais l'original
+    expect(hdUrl(small)).toMatch(/\/t\/p\/w1280\/b1\.jpg$/);
+    delete document.documentElement.dataset.tvLite;
     expect(bgImages('')).toBe('');
     expect(bgImages('/local.jpg')).not.toContain('tp-hd'); // pas une image TMDB : une seule
     state.byKey.set('movie:1', { ...state.byKey.get('movie:1'), backdrop: small });

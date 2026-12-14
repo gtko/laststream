@@ -744,7 +744,6 @@
     "apps/web/src/ui/profile-editor.ts",
     "apps/web/src/ui/recs-ui.ts",
     "apps/web/src/ui/remoteDialog.ts",
-    "apps/web/src/ui/scrollbars.ts",
     "apps/web/src/ui/settings-appearance.ts",
     "apps/web/src/ui/socialActivity.ts",
     "apps/web/src/ui/socialCard.ts",

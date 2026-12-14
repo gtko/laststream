@@ -613,15 +613,15 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
    recouvertes. --grow = agrandissement au focus (scale 1.05 → 0.05, TV 1.08 dans motion.css) ; le décalage est en % de
    la largeur de la voisine, même gabarit que la carte choisie. Carte du bord (zoom depuis le bord intérieur) : tout
    l'agrandissement part d'un seul côté. `translate` se cumule au `transform` de la voisine (survol, origine du zoom).
-   Navigateur sans :has (vieux webOS) : règles ignorées, comportement d'avant. Contrôle : focusRingIssues (« focus collé »). */
+   Contrôle : focusRingIssues (« focus collé »). */
 :is(.row, .f-posters, .wk-track) { --grow: 0.05; --push-dir: 1; }
 [dir="rtl"] :is(.row, .f-posters, .wk-track) { --push-dir: -1; }
 :is(.row, .f-posters, .wk-track) > :is(*, .card, .wk-card) { transition: translate var(--m-med, 280ms) var(--m-ease, ease), transform var(--m-med, 280ms) var(--m-ease, ease); }
-:is(.row, .f-posters, .wk-track) > :is(:is(.card, .wk-card):focus-visible, :has(> .card:focus-visible)) ~ * { translate: calc(var(--push-dir) * var(--grow) * 50%) 0; }
-:is(.row, .f-posters, .wk-track) > :has(~ :is(:is(.card, .wk-card):focus-visible, :has(> .card:focus-visible))) { translate: calc(var(--push-dir) * var(--grow) * -50%) 0; }
-:is(.row, .f-posters, .wk-track) > :is(:is(.card, .wk-card):focus-visible, :has(> .card:focus-visible)):first-child ~ * { translate: calc(var(--push-dir) * var(--grow) * 100%) 0; }
-:is(.row, .f-posters, .wk-track) > :has(~ :is(:is(.card, .wk-card):focus-visible, :has(> .card:focus-visible)):last-child) { translate: calc(var(--push-dir) * var(--grow) * -100%) 0; }
-:is(.row, .f-posters, .wk-track) > :is(:is(.card, .wk-card):focus-visible, :has(> .card:focus-visible)):first-child:last-child { translate: none; }
+/* Classes posées par ui/rowFocus.ts (pas de :has, qui recalculait le style de toute la page à chaque pas). */
+:is(.row, .f-posters, .wk-track).kf-push > .is-kf ~ * { translate: calc(var(--push-dir) * var(--grow) * 50%) 0; }
+:is(.row, .f-posters, .wk-track).kf-push > :not(.is-kf, .is-kf ~ *) { translate: calc(var(--push-dir) * var(--grow) * -50%) 0; }
+:is(.row, .f-posters, .wk-track).kf-push > .is-kf:first-child ~ * { translate: calc(var(--push-dir) * var(--grow) * 100%) 0; }
+:is(.row, .f-posters, .wk-track).kf-push.kf-last > :not(.is-kf, .is-kf ~ *) { translate: calc(var(--push-dir) * var(--grow) * -100%) 0; }
 @media (prefers-reduced-motion: reduce) { :is(.row, .f-posters, .wk-track) > :is(*, .card, .wk-card) { transition: none; } }
 .card:focus-visible, .card:focus-within { z-index: 2; }
 .card:focus-visible { outline: none; }
