@@ -1,7 +1,7 @@
 /* Journal des échecs de téléchargement vers Sentry (ODY-240). Seuls la plateforme, le code d'erreur, la cause brute du magasin
  * (un mot : `io`, `store_full`, `timeout`…) et les tailles partent : jamais de lien, de chemin ni de titre. Sans DSN au build,
  * Sentry n'a pas de client et l'appel ne fait rien. */
-import { captureMessage } from '@sentry/browser';
+import { reportMessage } from '../data/monitor';
 
 type LogData = Record<string, string | number> | undefined;
 
@@ -12,7 +12,7 @@ export function reportDownloadEvent(platform: string, event: string, data: LogDa
   try {
     const code = String(data.code ?? 'unknown');
     const detail = typeof data.detail === 'string' ? data.detail : 'none';
-    captureMessage('download_failed', {
+    reportMessage('download_failed', {
       level: 'warning',
       tags: { appPlatform: platform, code, detail },
       extra: { bytesDone: data.bytes, bytesTotal: data.total },

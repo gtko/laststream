@@ -184,6 +184,9 @@ function sync() {
     show(state.ficheKey, img ? img.currentSrc || img.src : '');
     return;
   }
+  // Box Android TV : pas de teinte qui suit la une. Chaque changement de teinte recalcule le style de toute la page
+  // (variables sur la racine), soit ~60 ms par diapositive sur la box ; la fiche garde la sienne (un seul calcul).
+  if (root.dataset.tvLite) { show(''); return; }
   const slide = (app as HTMLElement).querySelector<HTMLElement>('.hero-slide.is-current[data-slide-key]');
   show(slide ? slide.dataset.slideKey || '' : '');
 }

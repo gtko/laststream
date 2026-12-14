@@ -50,6 +50,31 @@ describe('ensureWhoCast', () => {
   });
 });
 
+describe('appareil modeste (box Android TV de 2 Go)', () => {
+  it('rien ne se prépare pendant la lecture et l’analyse à la pause attend le bouton', async () => {
+    const prepare = vi.fn(async () => {});
+    vi.doMock('../src/faces/recognize', () => ({ prepare, warm: vi.fn(async () => {}) }));
+    document.documentElement.dataset.tvLite = '1';
+    try {
+      localStorage.removeItem('laststream.player.whoAuto');
+      expect(who.whoAutoEnabled()).toBe(false);
+      vi.useFakeTimers();
+      const engine = { kind: 'html', state: () => ({ paused: false, time: 10 }) };
+      const p = { req: { type: 'movie', id: 8 }, model: { cast: CAST }, engine } as unknown as PlayerSession;
+      Object.assign(S, { P: p });
+      who.whoOnState(engine as never);
+      await vi.advanceTimersByTimeAsync(9000);
+      vi.useRealTimers();
+      expect(prepare).not.toHaveBeenCalled();
+      expect((p as unknown as { whoPreload?: unknown }).whoPreload).toBeFalsy();
+    } finally {
+      delete document.documentElement.dataset.tvLite;
+      vi.useRealTimers();
+    }
+    expect(who.whoAutoEnabled()).toBe(true);
+  });
+});
+
 describe('préchargement des modèles pendant la lecture', () => {
   it('lecture en cours : les modèles se chargent une fois, quelques secondes après', async () => {
     const prepare = vi.fn(async () => {});

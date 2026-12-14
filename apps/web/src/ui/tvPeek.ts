@@ -128,11 +128,9 @@ export function rowLabel(row: Element | null): string {
   return s.trim();
 }
 
-/** Taille TMDB de l'image de fond : jamais 'original' sur TV (w780 sur box Android TV, w1280 sur autre TV). */
+/** Taille TMDB de l'image de fond : jamais l'originale (w780 sur box Android TV, w1280 ailleurs). */
 export function hdSize(): string {
-  if (document.documentElement.dataset.tvLite) return 'w780';
-  if (isTv()) return 'w1280';
-  return (screen.width || innerWidth) * (devicePixelRatio || 1) > 1600 ? 'original' : 'w1280';
+  return document.documentElement.dataset.tvLite ? 'w780' : 'w1280';
 }
 
 /** Même image TMDB en grande taille (les vignettes donnent du w780, flou en plein écran). */

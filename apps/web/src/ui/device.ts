@@ -64,8 +64,11 @@ const PEEK_VIDEO_KEY = 'laststream.ui.peekVideo';
 /** Largeurs de mise en page proposées (« Taille de l'interface ») : la page est dessinée sur cette largeur puis mise à l'écran. */
 export const TV_WIDTHS = ['1280', '1600', '1920'] as const;
 export type TvWidth = typeof TV_WIDTHS[number];
-/** 1280 : la largeur des captures TV de la CI (scripts/visual/screens.mjs), donc la mise en page vérifiée. */
-const TV_WIDTH_DEFAULT: TvWidth = '1280';
+/**
+ * 1600 par défaut (demande de gregoire, 2026-12-14 : à 1280 l'interface ressemblait à une page 720p agrandie). La
+ * mise en page TV est fluide entre 1280 (largeur des captures de la CI) et 1920.
+ */
+const TV_WIDTH_DEFAULT: TvWidth = '1600';
 
 /** App Android sur une TV (pas webOS, pas un ordinateur en interface TV forcée). */
 export function isAndroidTvApp(): boolean {

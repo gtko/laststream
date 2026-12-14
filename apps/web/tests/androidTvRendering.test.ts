@@ -21,9 +21,9 @@ beforeAll(() => {
 describe('plafond images TMDB sur data-tv-lite', () => {
   afterEach(() => { delete document.documentElement.dataset.tvLite; });
 
-  it('IMG() ramène original → w1280 et w780 → w500 sous data-tv-lite, inchangé ailleurs', async () => {
+  it('IMG() : jamais l’original (w1280), et w780 → w500 sous data-tv-lite', async () => {
     const { IMG, tvLiteBlurSrc } = await import('../src/ui/constants');
-    expect(IMG('original', '/bg.jpg')).toBe('https://image.tmdb.org/t/p/original/bg.jpg');
+    expect(IMG('original', '/bg.jpg')).toBe('https://image.tmdb.org/t/p/w1280/bg.jpg');
     expect(IMG('w780', '/land.jpg')).toBe('https://image.tmdb.org/t/p/w780/land.jpg');
 
     document.documentElement.dataset.tvLite = '1';
@@ -64,7 +64,7 @@ describe('tvPeek : hdSize() jamais original sur TV + backStack + Ken Burns par d
     delete document.documentElement.dataset.tvLite;
     expect(hdSize()).toBe('w1280');
     delete document.documentElement.dataset.device;
-    expect(hdSize()).toBe('original');
+    expect(hdSize()).toBe('w1280'); // jamais l'original
   });
 
   it('enregistre #tv-peek dans backStack et le ferme au retour Android sans réduire l’app', async () => {
@@ -97,11 +97,8 @@ describe('tvPeek : hdSize() jamais original sur TV + backStack + Ken Burns par d
 describe('gardes CSS 60 i/s Mali-G31 MP2 (data-tv-lite & data-device="tv")', () => {
   it('styles.css : aucun :has(~) actif sur TV, .is-shift-l/.is-shift-r en translate3d, contain sur row/card, shimmer GPU', () => {
     const css = readCss('styles/styles.css');
-    const hasSiblingRules = css.split('\n').filter((line) => line.includes(':has(~'));
-    expect(hasSiblingRules.length).toBeGreaterThan(0);
-    for (const rule of hasSiblingRules) {
-      expect(rule).toContain(':root:not([data-device="tv"])');
-    }
+    // Plus aucun :has(~) (recalcul de style de toute la page à chaque pas) : écartement par classes (ui/rowFocus.ts).
+    expect(css.split('\n').filter((line) => line.includes(':has(~'))).toEqual([]);
     expect(css).toContain('[data-device="tv"] :is(.row, .f-posters, .wk-track) > .is-shift-l');
     expect(css).toContain('[data-device="tv"] :is(.row, .f-posters, .wk-track) > .is-shift-r');
     expect(css).toContain('translate3d(');

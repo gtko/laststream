@@ -328,7 +328,7 @@ export async function measureBandwidthKbps(): Promise<number | null> {
   return testBandwidthKbps();
 }
 
-export interface DeviceHwCodecs {
+interface DeviceHwCodecs {
   avc: boolean;
   hevc: boolean;
   vp9: boolean;

@@ -253,6 +253,11 @@ body.modal-open { overflow: hidden; }
   transform: translate3d(-100%, 0, 0); animation: shimmer 1.4s ease-in-out infinite;
 }
 @keyframes shimmer { from { transform: translate3d(-100%, 0, 0); } to { transform: translate3d(100%, 0, 0); } }
+/* Mode économie (ui/perf.ts, petits appareils) : ce qui force le processeur graphique à redessiner à chaque image disparaît.
+   Le reflet des squelettes (background-position animé, redessin plein écran), les flous d'arrière-plan (recalculés à chaque
+   image sous un panneau) et les fondus de bord flous. Les panneaux gardent leur fond semi-opaque, les squelettes leur couleur. */
+[data-lite] .sk, [data-lite] .sk::after, [data-lite] .pk-card-sk, [data-lite] .wp-skel .wp-card, [data-lite] .mcb-sk i { animation: none; }
+[data-lite] *, [data-lite] ::before, [data-lite] ::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .sk-hero { height: max(56.25vw, 600px); border-radius: 0; }
 .sk-line { height: 20px; width: 260px; border-radius: 6px; margin: 0 0 4px; }
 .sk-line.short { width: 180px; }
@@ -612,15 +617,15 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
    recouvertes. --grow = agrandissement au focus (scale 1.05 → 0.05, TV 1.08 dans motion.css) ; le décalage est en % de
    la largeur de la voisine, même gabarit que la carte choisie. Carte du bord (zoom depuis le bord intérieur) : tout
    l'agrandissement part d'un seul côté. `translate` se cumule au `transform` de la voisine (survol, origine du zoom).
-   Navigateur sans :has (vieux webOS) : règles ignorées, comportement d'avant. Contrôle : focusRingIssues (« focus collé »). */
+   Contrôle : focusRingIssues (« focus collé »). */
 :is(.row, .f-posters, .wk-track) { --grow: 0.05; --push-dir: 1; }
 [dir="rtl"] :is(.row, .f-posters, .wk-track) { --push-dir: -1; }
 :root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track) > :is(*, .card, .wk-card) { transition: translate var(--m-med, 280ms) var(--m-ease, ease), transform var(--m-med, 280ms) var(--m-ease, ease); }
-:root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track) > :is(:is(.card, .wk-card):focus-visible, :has(> .card:focus-visible)) ~ * { translate: calc(var(--push-dir) * var(--grow) * 50%) 0; }
-:root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track) > :has(~ :is(:is(.card, .wk-card):focus-visible, :has(> .card:focus-visible))) { translate: calc(var(--push-dir) * var(--grow) * -50%) 0; }
-:root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track) > :is(:is(.card, .wk-card):focus-visible, :has(> .card:focus-visible)):first-child ~ * { translate: calc(var(--push-dir) * var(--grow) * 100%) 0; }
-:root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track) > :has(~ :is(:is(.card, .wk-card):focus-visible, :has(> .card:focus-visible)):last-child) { translate: calc(var(--push-dir) * var(--grow) * -100%) 0; }
-:root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track) > :is(:is(.card, .wk-card):focus-visible, :has(> .card:focus-visible)):first-child:last-child { translate: none; }
+/* Classes posées par ui/rowFocus.ts (pas de :has, qui recalculait le style de toute la page à chaque pas). */
+:root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track).kf-push > .is-kf ~ * { translate: calc(var(--push-dir) * var(--grow) * 50%) 0; }
+:root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track).kf-push > :not(.is-kf, .is-kf ~ *) { translate: calc(var(--push-dir) * var(--grow) * -50%) 0; }
+:root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track).kf-push > .is-kf:first-child ~ * { translate: calc(var(--push-dir) * var(--grow) * 100%) 0; }
+:root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track).kf-push.kf-last > :not(.is-kf, .is-kf ~ *) { translate: calc(var(--push-dir) * var(--grow) * -100%) 0; }
 /* TV : écartement limité aux voisines visibles (±4, classes posées par la navigation TV) — 100 % GPU sans :has(~). */
 [data-device="tv"] :is(.row, .f-posters, .wk-track) > .is-shift-l { transform: translate3d(calc(var(--push-dir) * -1 * var(--card-shift, 14px)), 0, 0); }
 [data-device="tv"] :is(.row, .f-posters, .wk-track) > .is-shift-r { transform: translate3d(calc(var(--push-dir) * var(--card-shift, 14px)), 0, 0); }
@@ -1371,3 +1376,5 @@ html:not([data-theme-base="light"]) :is(img.logo-img, .lp-load-logo img, img.cf-
 [data-device="tv"] .pk-card-moods { gap: 14px; }
 [data-device="tv"] .pk-card-moods .pill { min-height: 60px; padding: 0 28px; font-size: 20px; }
 [data-device="tv"] .pk-card-moods .pill:focus-visible { background: var(--text-hi); color: var(--bg); border-color: var(--text-hi); outline-offset: 3px; }
+/* Image TMDB en deux temps (ui/imgProgressive.ts) : miniature en fond, recouverte par la grande une fois décodée. */
+img.lqip { background-size: cover; background-position: center; background-repeat: no-repeat; }

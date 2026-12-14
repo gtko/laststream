@@ -2,6 +2,7 @@
 
 
 import { N_, t } from '../i18n';
+import { imgSize, isLite } from './perf';
 
 /** Box Android TV à ressources modestes (posée par ui/device.ts sur <html data-tv-lite="1">). */
 export const isTvLite = (): boolean => typeof document !== 'undefined' && !!document.documentElement.dataset.tvLite;
@@ -20,7 +21,10 @@ export function tvLiteBlurSrc(url: string): string {
   return url.replace(/(\/t\/p\/)(?:w\d+|original)\//, '$1w92/');
 }
 
-export const IMG = (size: string, p: string | null | undefined) => (p ? (/^https?:\/\//.test(p) ? p : 'https://image.tmdb.org/t/p/' + tvLiteImageSize(size) + p) : '');
+/** Image TMDB : plafond box Android TV, sinon taille adaptée à l'écran et au mode économie (ui/perf.ts imgSize). */
+/** Jamais l'image originale (jusqu'à 4K et plusieurs Mo) : w1280 au plus, puis plafond box TV ou mode économie. */
+const capOriginal = (size: string): string => (size === 'original' ? 'w1280' : size);
+export const IMG = (size: string, p: string | null | undefined) => (p ? (/^https?:\/\//.test(p) ? p : 'https://image.tmdb.org/t/p/' + (isTvLite() ? tvLiteImageSize(capOriginal(size)) : imgSize(capOriginal(size))) + p) : '');
 export const YT_ORIGIN = 'https://www.youtube-nocookie.com'; // origine du lecteur YouTube (API IFrame) : cible de postMessage
 export const DWELL_MS = 4000; // accueil : aperçu après 4 s sur la mise en avant
 export const FICHE_IDLE_MS = 3000; // fiche : bande-annonce après 3 s
@@ -31,6 +35,9 @@ export const ambientOn = () => {
   try {
     const v = localStorage.getItem('laststream.ambient');
     if (v === '0') return false;
+    // Mode économie (ui/perf.ts) : une vidéo derrière l'interface fait ramer un petit appareil ; coupé sauf réactivation.
+    // Box Android TV : la fiche garde sa bande-annonce, l'accueil a son propre réglage (peekVideoOn, ui/device.ts).
+    if (v === null && isLite() && !document.documentElement.dataset.tvLite) return false;
   } catch (_) { /* stockage indisponible */ }
   const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   return !(c && (c.saveData || /2g/.test(c.effectiveType || '')));

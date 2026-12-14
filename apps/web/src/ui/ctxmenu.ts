@@ -23,7 +23,6 @@ import { openTrailer, openVideo } from './modal';
 import { hv } from './hover';
 import { go } from './router';
 import { removeVideoResume } from '../data/videoResume';
-import { openPartyDialog } from './partylaunch';
 import { socialAvailable } from './socialButton';
 import { openShareDialog } from './socialHooks';
 import { openSources } from './sources-ui';
@@ -40,6 +39,9 @@ import { t as tr } from '../i18n';
 import { hideHoldRing, showHoldRing } from './holdRing';
 import { setCtxProbe } from './ctxProbe';
 import { placeBeside, tvFrame, tvHeading } from './ctxTv';
+
+/** Boîte « Watch party » : chargée au premier usage (elle tire tout le pont du salon, inutile au démarrage). */
+const openPartyDialog = (...a: Parameters<typeof import('./partylaunch').openPartyDialog>) => { void import('./partylaunch').then((m) => m.openPartyDialog(...a)); };
 
 const LONG_PRESS_MS = 500;
 /** Cible du menu : titre, émission, épisode, chaîne, personne ou fiche ouverte (champs selon `kind`). */
