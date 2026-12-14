@@ -530,6 +530,9 @@
   "src/ui/admin/common.ts",
   "src/ui/admin/users.ts"
  ],
+ "Actif sur cet appareil.": [
+  "src/ui/settingsPanels.ts"
+ ],
  "Actifs": [
   "src/ui/admin/users.ts"
  ],
@@ -674,7 +677,8 @@
   "src/ui/ensembleSide.ts"
  ],
  "Activé": [
-  "src/player/panels.ts"
+  "src/player/panels.ts",
+  "src/ui/settingsPanels.ts"
  ],
  "Activée": [
   "src/player/panels.ts",
@@ -1392,7 +1396,7 @@
   "src/ui/preview.ts",
   "src/ui/tvPeek.ts"
  ],
- "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.": [
+ "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Coupés d’office en mode économie et en économie de données.": [
   "src/ui/settingsPanels.ts"
  ],
  "Apex": [
@@ -5778,7 +5782,8 @@
   "src/ui/admin-palette.ts"
  ],
  "Désactivé": [
-  "src/player/panels.ts"
+  "src/player/panels.ts",
+  "src/ui/settingsPanels.ts"
  ],
  "Désactivé : les liens d’invitation sont refusés.": [
   "src/ui/admin/system.ts"
@@ -7649,6 +7654,9 @@
  "Image saccadée": [
   "src/ui/feedback.ts"
  ],
+ "Images plus légères, sans flous, animations ni vidéos en fond : plus fluide sur un petit appareil ou une connexion lente.": [
+  "src/ui/settingsPanels.ts"
+ ],
  "Import": [
   "src/ui/migration.ts"
  ],
@@ -7845,6 +7853,9 @@
  ],
  "Impossible pour le moment.": [
   "src/ui/socialConvDialog.ts"
+ ],
+ "Inactif sur cet appareil.": [
+  "src/ui/settingsPanels.ts"
  ],
  "Inactifs 30 j": [
   "src/ui/admin/users.ts"
@@ -10909,6 +10920,9 @@
  ],
  "Mode nuit indisponible pour cette source dans le navigateur": [
   "src/player/sessionActions.ts"
+ ],
+ "Mode économie": [
+  "src/ui/settingsPanels.ts"
  ],
  "Mode élevé ·": [
   "src/ui/admin/shell.ts"

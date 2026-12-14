@@ -300,11 +300,9 @@ jobs:
         ORG_GRADLE_PROJECT_lsVersionCode: ${{ needs.prepare.outputs.version_code }}
         ORG_GRADLE_PROJECT_lsVersionName: ${{ needs.prepare.outputs.version }}
         ORG_GRADLE_PROJECT_lsKeystore: ${{ runner.temp }}/ls-signing.keystore
-        ORG_GRADLE_PROJECT_lsModels: ${{ runner.temp }}/bundled-models
       run: |
         bun install --frozen-lockfile --ignore-scripts
-        # Modèle de floutage (LAST-1736) dans les assets de l'APK s'il est publié, sinon téléchargé par l'app.
-        bash scripts/fetch-models.sh "$ORG_GRADLE_PROJECT_lsModels"
+        # Modèle de floutage (LAST-1736) plus dans l'APK (choix de gregoire, 2026-12-14) : téléchargé une fois à l'activation.
         bash scripts/retry-network.sh bunx tauri android build --target aarch64 --target armv7 --apk
     # Garde-fou : libmpv doit pouvoir se charger (libc++_shared.so commune avec libVLC), sinon l'app retombe sur l'ancien
     # lecteur natif, à l'interface différente du web et de Windows.
@@ -442,14 +440,12 @@ jobs:
         ORG_GRADLE_PROJECT_lsVersionCode: ${{ needs.prepare.outputs.version_code }}
         ORG_GRADLE_PROJECT_lsVersionName: ${{ needs.prepare.outputs.version }}
         ORG_GRADLE_PROJECT_lsStore: play
-        ORG_GRADLE_PROJECT_lsModels: ${{ runner.temp }}/bundled-models
         ORG_GRADLE_PROJECT_lsUploadKeystore: ${{ runner.temp }}/play-upload.keystore
         ORG_GRADLE_PROJECT_lsUploadStorePassword: ${{ secrets.PLAY_UPLOAD_STORE_PASSWORD }}
         ORG_GRADLE_PROJECT_lsUploadKeyAlias: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
         ORG_GRADLE_PROJECT_lsUploadKeyPassword: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
       run: |
         bun install --frozen-lockfile --ignore-scripts
-        bash scripts/fetch-models.sh "$ORG_GRADLE_PROJECT_lsModels"
         bash scripts/retry-network.sh bunx tauri android build --target aarch64 --target armv7 --aab
     # Garde-fous : un seul AAB, signé (jarsigner), sans la permission d'installation de paquets.
     - name: Check and rename the AAB

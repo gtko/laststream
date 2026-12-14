@@ -1,4 +1,6 @@
 /* Page Calendrier des suivis (#/calendar), chargée à la première ouverture (hors du démarrage). */
+// Styles du calendrier, chargés avec la page (hors démarrage).
+import '../styles/calendar.css';
 import { countdownText, isPlaceholderTitle } from './soon';
 import {
   type CalEvent, type CalKind, CAL_KINDS, cellPreview, countByKind, dayAriaLabel, dayTitle, dotKinds, eventStatus, eventSubtitle, filterByKinds, groupByDate, hueOf, initials, isoDate,

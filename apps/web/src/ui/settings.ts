@@ -27,7 +27,8 @@ import { migrationCard } from './migration';
 import { householdInvitesCard, refreshHouseholdInvites, resetHouseholdList } from './household';
 import { CATEGORIES, card, fieldRow, flip, isOn, moreHTML, navHTML, panelHTML, rowHTML, setSeg } from './settings-ui';
 import { backToMenu, goCategory, openedMore, reopenMore, showMenu, toggleMore, view } from './settingsPage';
-import { audioPanel, capStatus, devicePanel, ENGINE_CHOICES, msgP, playbackPanel, preferredCardHTML, sensitiveCard, showPreferredPlayer, startDesc } from './settingsPanels';
+import { audioPanel, capStatus, devicePanel, ENGINE_CHOICES, msgP, perfDesc, playbackPanel, preferredCardHTML, sensitiveCard, showPreferredPlayer, startDesc } from './settingsPanels';
+import { setPerfMode, type PerfMode } from './perf';
 import { capOfPreset, navSubs, qualityLine, qualityPresetOf, refreshPreviews } from './settingsPreview';
 import { syncSteps } from './settingsTvStep';
 import { isTvDevice, setTvMode, setTvUiWidth, TV_WIDTHS, type TvWidth } from './device';
@@ -451,6 +452,10 @@ function applySeg(group: HTMLElement, value: string) {
   } else if (pref === 'tv-width') {
     if (!(TV_WIDTHS as readonly string[]).includes(value)) return;
     setTvUiWidth(value as TvWidth);
+  } else if (pref === 'perf') {
+    // Propre à l'appareil, appliqué tout de suite (data-lite) ; les images déjà affichées gardent leur taille.
+    setPerfMode(value as PerfMode);
+    if (desc) desc.textContent = perfDesc();
   } else if (pref === 'quality') {
     const cap = capOfPreset(value);
     if (!cap) return;

@@ -17,6 +17,7 @@ import { shellHasLibvlc } from '../player/shell';
 import { capHeightOf, capLabel, screenShortSide } from '../sources/resolutionCap';
 import { ambientOn } from './constants';
 import { isAndroidTvApp, isTvDevice, tvUiWidth, type TvWidth } from './device';
+import { deviceIsModest, perfMode } from './perf';
 import { langRulesCard } from './settings-langrules';
 import { card, fieldRow, moreHTML, rowHTML, segRow, switchRow } from './settings-ui';
 import { downloadsStorageCard } from './settings-downloads';
@@ -166,7 +167,7 @@ export function playbackPanel(): string {
         switchRow(tr('Lancer automatiquement après la bande-annonce'), tr('Sur la fiche d’un titre, la bande-annonce se lance puis enchaîne sur la lecture.'),
           getTrailerAutoplay(isKidProfile()), 'data-set-pref="trailer-autoplay"') +
         // Propre à l'appareil (données mobiles, TV modeste) : jamais envoyé au compte.
-        switchRow(tr('Bandes-annonces en fond'), tr('Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.'),
+        switchRow(tr('Bandes-annonces en fond'), tr('Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Coupés d’office en mode économie et en économie de données.'),
           ambientOn(), 'data-set-pref="ambient"')) +
       card(tr('Séries et épisodes'),
         switchRow(tr('Passer les épisodes filler (anime)'), tr('L’enchaînement et « prochain non vu » sautent les épisodes filler et récap repérés. Ils restent lançables à la main.'), getSkipPref('filler'), 'data-set-pref="skip-filler"') +
@@ -186,9 +187,18 @@ export function playbackPanel(): string {
           '<select class="set-input" id="' + id + '" data-set-pref="buffer-level">' + BUFFER_CHOICES.map(([c, l]) => '<option value="' + c + '"' + (c === getBufferLevel() ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>')));
 }
 
-/** Interface TV : navigation aux flèches de la télécommande, à essayer aussi au clavier d'un ordinateur. */
+const PERF_CHOICES: ReadonlyArray<readonly [string, string]> = [['auto', tr('Automatique')], ['lite', tr('Activé')], ['full', tr('Désactivé')]];
+/** Légende du mode économie : ce qu'il fait et, en automatique, s'il est actif ici. */
+export function perfDesc(): string {
+  const what = tr('Images plus légères, sans flous, animations ni vidéos en fond : plus fluide sur un petit appareil ou une connexion lente.');
+  if (perfMode() !== 'auto') return what;
+  return what + ' ' + (deviceIsModest() ? tr('Actif sur cet appareil.') : tr('Inactif sur cet appareil.'));
+}
+
+/** Interface TV : navigation aux flèches de la télécommande, à essayer aussi au clavier d'un ordinateur. Mode économie (ui/perf.ts). */
 function tvUiCardHTML(): string {
-  return card(tr('Affichage'), switchRow(tr('Interface TV'), tr('Navigation aux flèches, comme avec une télécommande : sur un ordinateur, essaie-la au clavier (flèches, Entrée, Retour arrière). Raccourci : Ctrl+Alt+T. La page se recharge.'),
+  return card(tr('Affichage'), segRow(tr('Mode économie'), perfDesc(), { pref: 'perf', choices: PERF_CHOICES, value: perfMode() }) +
+    switchRow(tr('Interface TV'), tr('Navigation aux flèches, comme avec une télécommande : sur un ordinateur, essaie-la au clavier (flèches, Entrée, Retour arrière). Raccourci : Ctrl+Alt+T. La page se recharge.'),
     isTvDevice(), 'data-set-pref="tv-ui"') +
     (isAndroidTvApp() ? segRow(tr('Taille de l’interface'), tr('Plus petit : plus de titres à l’écran.'), { pref: 'tv-width', choices: tvWidthChoices(), value: tvUiWidth() }) : ''));
 }

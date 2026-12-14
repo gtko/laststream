@@ -196,6 +196,21 @@ describe('interrupteurs', () => {
     localStorage.removeItem('laststream.ui.tvWidth');
   });
 
+  it('mode économie (Cet appareil) : appliqué tout de suite sur la page, retenu sur l’appareil', async () => {
+    click(page().querySelector('[data-set-cat="device"]'));
+    const seg = (val: string) => page().querySelector('[data-set-seg="perf"] [data-val="' + val + '"]') as HTMLElement;
+    expect(seg('auto').getAttribute('aria-checked')).toBe('true');
+    expect(page().querySelector('[data-seg-desc="perf"]')!.textContent).toContain('cet appareil');
+    click(seg('lite'));
+    expect(document.documentElement.dataset.lite).toBe('1');
+    expect(localStorage.getItem('laststream.perf')).toBe('lite');
+    expect(page().querySelector('[data-seg-desc="perf"]')!.textContent).not.toContain('cet appareil');
+    click(seg('full'));
+    expect(document.documentElement.dataset.lite).toBeUndefined();
+    click(seg('auto'));
+    expect(localStorage.getItem('laststream.perf')).toBeNull();
+  });
+
   it('un clic sur la ligne bascule l’interrupteur, et le formulaire lit aria-checked', () => {
     const row = page().querySelector('[data-sw-row] [data-set-pref="skip-recap"]')!.closest('[data-sw-row]') as HTMLElement;
     const sw = row.querySelector('[role="switch"]') as HTMLElement;
