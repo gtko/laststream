@@ -48,5 +48,24 @@ class LibraryDataTest {
         applyAction(graph.watched, LibraryTab.Hidden, t)
         assertTrue(loadTab(graph.watched, graph.catalog, LibraryTab.Hidden, 1).titles.isEmpty())
     }
-}
 
+    @Test
+    fun afficherPlusGardeLaListeEtEnrichitSeulementLaNouvelleTranche() = runBlocking {
+        Strings.current = Strings.fr
+        (1..5).forEach { graph.watched.setWatched(MediaType.Movie, "90$it", null, true) }
+        val first = loadTab(graph.watched, graph.catalog, LibraryTab.Watched, 3)
+        val counting = object : app.laststream.core.repo.CatalogRepository by graph.catalog {
+            val asked = mutableListOf<String>()
+            override suspend fun detail(type: MediaType, id: String): app.laststream.core.model.TitleDetail {
+                asked += id
+                return graph.catalog.detail(type, id)
+            }
+        }
+        val more = extendWatched(graph.watched, counting, first, 5)
+        assertEquals(5, more.titles.size)
+        assertEquals(first.titles, more.titles.take(3))
+        assertEquals(2, counting.asked.size)
+        assertFalse(more.hasMore)
+        assertEquals(LibraryTab.Watched, more.tab)
+    }
+}

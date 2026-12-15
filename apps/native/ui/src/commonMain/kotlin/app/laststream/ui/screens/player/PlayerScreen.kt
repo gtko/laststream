@@ -262,6 +262,14 @@ fun PlayerScreen(request: PlayRequest) {
         }
     }
     // Bouton « Passer… » : pris par la sélection quand il apparaît pendant que les commandes sont masquées.
+    // Quand l'offre disparaît alors que le bouton a le focus, le drapeau retombe (sinon OK serait ignoré) et la racine reprend la main.
+    LaunchedEffect(skipOffer) {
+        if (skipOffer == null) {
+            val hadFocus = skipFocused
+            skipFocused = false
+            if (hadFocus) focusLater(rootFocus)
+        }
+    }
     LaunchedEffect(skipOffer, uiShown, panel) {
         if (skipOffer != null && !uiShown && panel == PlayerPanel.None && (tv || input.isRemote)) focusLater(skipFocus)
     }

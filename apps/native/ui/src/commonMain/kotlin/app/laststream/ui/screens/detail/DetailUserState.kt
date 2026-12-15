@@ -56,8 +56,9 @@ internal class WatchedState(private val repo: WatchedRepository, private val typ
         private set
     private val marks = mutableStateMapOf<EpisodeRef, Boolean>()
 
+    /** Un film se lit sur le titre ; pour une série, « tout vu » n'est pas connu sans les épisodes : faux jusqu'à un marquage. */
     suspend fun load() {
-        title = readOr(false) { repo.isWatched(type, id) }
+        title = type == MediaType.Movie && readOr(false) { repo.isWatched(type, id) }
     }
 
     /** Vu d'un épisode : la marque locale d'abord, sinon l'état connu du catalogue. */
@@ -68,23 +69,23 @@ internal class WatchedState(private val repo: WatchedRepository, private val typ
         return commit({ title = !before }, { title = before }) { repo.setWatched(type, id, null, !before) }
     }
 
-    /** Marque ou démarque plusieurs épisodes ; `withTitle` marque aussi la série entière. */
+    /**
+     * Marque ou démarque plusieurs épisodes en une seule écriture ; `withTitle` marque aussi la série entière.
+     * En cas d'échec, tout revient à l'état d'avant cet appel. Démarquer un épisode retire « série vue ».
+     */
     suspend fun setEpisodes(refs: List<EpisodeRef>, watched: Boolean, withTitle: Boolean = false): Boolean {
         val before = refs.associateWith { marks[it] }
         val beforeTitle = title
         return commit(
             apply = {
                 refs.forEach { marks[it] = watched }
-                if (withTitle) title = watched
+                if (withTitle) title = watched else if (!watched) title = false
             },
             revert = {
                 before.forEach { (ref, old) -> if (old == null) marks.remove(ref) else marks[ref] = old }
                 title = beforeTitle
             },
-        ) {
-            refs.forEach { repo.setWatched(type, id, it, watched) }
-            if (withTitle) repo.setWatched(type, id, null, watched)
-        }
+        ) { repo.setEpisodesWatched(type, id, refs, watched) }
     }
 }
 
@@ -115,8 +116,19 @@ internal class DetailUser(
     private val scope: CoroutineScope,
     private val toast: LsToastState,
 ) {
+    /** Une écriture à la fois : un appui pendant qu'une autre est en cours est ignoré (pas de retours en arrière croisés). */
+    private var busy = false
+
     private fun launchAction(okMessage: () -> String?, action: suspend () -> Boolean) {
-        scope.launch { if (action()) okMessage()?.let { toast.show(it) } else toast.show(DetailStrings.saveFailed) }
+        if (busy) return
+        busy = true
+        scope.launch {
+            try {
+                if (action()) okMessage()?.let { toast.show(it) } else toast.show(DetailStrings.saveFailed)
+            } finally {
+                busy = false
+            }
+        }
     }
 
     fun toggleTitleWatched() = launchAction({ DetailStrings.watchedToast(watched.title) }) { watched.toggleTitle() }
@@ -128,14 +140,15 @@ internal class DetailUser(
         val aired = airedRefs(episodes, today)
         val known = episodes.associate { EpisodeRef(it.season, it.number) to it.watched }
         val seasonAll = aired.isNotEmpty() && aired.all { watched.episode(it, known[it] == true) }
+        val seriesAll = watched.title
         fun isWatched(e: Episode) = watched.episode(EpisodeRef(e.season, e.number), e.watched)
         return EpisodeWatch(
             isWatched = ::isWatched,
             onToggle = { e -> launchAction({ null }) { watched.setEpisodes(listOf(EpisodeRef(e.season, e.number)), !isWatched(e)) } },
             seasonAll = seasonAll,
             onSeason = { launchAction({ null }) { watched.setEpisodes(aired, !seasonAll) } },
-            seriesAll = watched.title,
-            onSeries = { markSeries(detail, today, !watched.title) },
+            seriesAll = seriesAll,
+            onSeries = { markSeries(detail, today, !seriesAll) },
         )
     }
 

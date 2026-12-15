@@ -43,8 +43,23 @@ class RealWatchedRepository(
             }
         }
 
-    override suspend fun setWatched(type: MediaType, tmdbId: String, episode: EpisodeRef?, watched: Boolean) = writeAs { client, pid ->
-        val episodes = episode?.takeIf { type == MediaType.Series }?.let { listOf(EpisodeWire(it.season, it.episode)) }
+    override suspend fun setWatched(type: MediaType, tmdbId: String, episode: EpisodeRef?, watched: Boolean) {
+        if (type == MediaType.Series) {
+            // Le serveur refuse une série sans épisodes : jamais d'écriture au niveau du titre.
+            requireNotNull(episode) { "episode_requis_pour_une_serie" }
+            setEpisodesWatched(type, tmdbId, listOf(episode), watched)
+        } else {
+            write(type, tmdbId, null, watched)
+        }
+    }
+
+    override suspend fun setEpisodesWatched(type: MediaType, tmdbId: String, episodes: List<EpisodeRef>, watched: Boolean) {
+        require(type == MediaType.Series) { "serie_requise" }
+        // Un seul PUT par tranche : le serveur accepte de 1 à 2000 épisodes par écriture.
+        episodes.chunked(MAX_EPISODES_PER_WRITE).forEach { write(type, tmdbId, it.map { ref -> EpisodeWire(ref.season, ref.episode) }, watched) }
+    }
+
+    private suspend fun write(type: MediaType, tmdbId: String, episodes: List<EpisodeWire>?, watched: Boolean) = writeAs { client, pid ->
         val body = WatchedWriteWire(RealLibraryRepository.kind(type), tmdbId.toLong(), episodes, watched)
         client.userUnit("${base(pid)}/watched", HttpMethod.Put, client.encode(WatchedWriteWire.serializer(), body), profileId = pid)
     }
@@ -143,6 +158,7 @@ class RealWatchedRepository(
         const val HIDDEN_PAGE = 500
         const val MAX_HIDDEN_PAGES = 40
         const val MAX_TITLE = 200
+        const val MAX_EPISODES_PER_WRITE = 2000
         const val MAX_POSTER = 200
     }
 }

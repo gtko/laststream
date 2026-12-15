@@ -24,7 +24,7 @@ import kotlin.test.Test
 class LibraryScreenTest {
     private val matrix = TitleSummary("603", MediaType.Movie, "Matrix")
 
-    private fun render(tab: LibraryTab, graph: DemoGraph, check: androidx.compose.ui.test.ComposeUiTest.() -> Unit) {
+    private fun render(tab: LibraryTab, graph: app.laststream.core.repo.AppGraph, check: androidx.compose.ui.test.ComposeUiTest.() -> Unit) {
         Strings.current = Strings.fr
         runDesktopComposeUiTest(1280, 720) {
             setContent {
@@ -62,6 +62,34 @@ class LibraryScreenTest {
             onNodeWithText("Démasquer").performClick()
             waitForIdle()
             onNodeWithText("Aucun titre masqué").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun echecDActionPrevientSansPlanter() {
+        val failing = object : app.laststream.core.repo.WatchedRepository by DemoGraph().watched {
+            override suspend fun setWatchLater(title: TitleSummary, inList: Boolean) = error("réseau")
+        }
+        val toast = app.laststream.ui.design.LsToastState()
+        runBlocking { runAction(failing, LibraryTab.WatchLater, matrix, toast) }
+        kotlin.test.assertEquals("Action impossible, réessaie.", toast.current?.message)
+    }
+
+    @Test
+    fun pannePuisReessayerAfficheLaListe() {
+        val graph = DemoGraph()
+        runBlocking { graph.watched.setWatchLater(matrix, inList = true) }
+        var broken = true
+        val flaky = object : app.laststream.core.repo.WatchedRepository by graph.watched {
+            override suspend fun watchLater(): List<TitleSummary> = if (broken) error("réseau") else graph.watched.watchLater()
+        }
+        val g = object : app.laststream.core.repo.AppGraph by graph { override val watched = flaky }
+        render(LibraryTab.WatchLater, g) {
+            onNodeWithText("Chargement impossible.").assertIsDisplayed()
+            broken = false
+            onNodeWithText("Réessayer").performClick()
+            waitForIdle()
+            onNodeWithText("Matrix").assertIsDisplayed()
         }
     }
 }

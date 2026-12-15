@@ -29,7 +29,6 @@
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/LsBrand.kt",
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/LsButtons.kt",
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/LsChips.kt",
-    "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/LsFeedback.kt",
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/LsFocus.kt",
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/LsIcons.kt",
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/LsMotion.kt",

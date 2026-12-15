@@ -18,6 +18,16 @@ class DetailUserStateTest {
     private class Failing(private val inner: WatchedRepository = DemoWatchedRepository()) : WatchedRepository by inner {
         override suspend fun isWatched(type: MediaType, tmdbId: String, episode: EpisodeRef?): Boolean = error("réseau")
         override suspend fun setWatched(type: MediaType, tmdbId: String, episode: EpisodeRef?, watched: Boolean) = error("réseau")
+        override suspend fun setEpisodesWatched(type: MediaType, tmdbId: String, episodes: List<EpisodeRef>, watched: Boolean) = error("réseau")
+    }
+
+    /** Compte les écritures groupées pour vérifier « un appel par lot ». */
+    private class Counting(private val inner: DemoWatchedRepository = DemoWatchedRepository()) : WatchedRepository by inner {
+        val batches = mutableListOf<List<EpisodeRef>>()
+        override suspend fun setEpisodesWatched(type: MediaType, tmdbId: String, episodes: List<EpisodeRef>, watched: Boolean) {
+            batches += episodes
+            inner.setEpisodesWatched(type, tmdbId, episodes, watched)
+        }
     }
 
     private class FailingFollows(private val inner: FollowRepository = DemoFollowRepository()) : FollowRepository by inner {
@@ -45,8 +55,6 @@ class DetailUserStateTest {
         val state = WatchedState(Failing(), MediaType.Series, "1399")
         state.load()
         assertFalse(state.title)
-        assertFalse(state.toggleTitle())
-        assertFalse(state.title)
         val ref = EpisodeRef(1, 1)
         assertFalse(state.setEpisodes(listOf(ref), true, withTitle = true))
         // La marque locale est retirée : l'état connu du catalogue reprend la main.
@@ -65,6 +73,38 @@ class DetailUserStateTest {
         assertTrue(state.setEpisodes(listOf(refs[0]), false))
         assertFalse(state.episode(refs[0], known = true))
         assertTrue(state.episode(refs[1], known = false))
+    }
+
+    @Test
+    fun filmEnEchecRetabliLeTitre() = runTest {
+        val state = WatchedState(Failing(), MediaType.Movie, "603")
+        assertFalse(state.toggleTitle())
+        assertFalse(state.title)
+    }
+
+    @Test
+    fun uneSerieEntiereSEcritEnUnSeulAppelEtSeDemarqueEnRetirantLeTitre() = runTest {
+        val repo = Counting()
+        val state = WatchedState(repo, MediaType.Series, "1399")
+        val refs = (1..30).map { EpisodeRef(1 + it / 10, it) }
+        assertTrue(state.setEpisodes(refs, true, withTitle = true))
+        assertEquals(listOf(refs), repo.batches)
+        assertTrue(state.title)
+        assertTrue(state.setEpisodes(listOf(refs[0]), false))
+        assertFalse(state.title)
+        assertEquals(2, repo.batches.size)
+    }
+
+    @Test
+    fun echecRestaureLesMarquesEtLeTitreDAvantLAppel() = runTest {
+        val state = WatchedState(Counting(), MediaType.Series, "1399")
+        val a = EpisodeRef(1, 1)
+        assertTrue(state.setEpisodes(listOf(a), true, withTitle = true))
+        val failing = WatchedState(Failing(), MediaType.Series, "1399")
+        assertFalse(failing.setEpisodes(listOf(a), true, withTitle = true))
+        assertFalse(failing.title)
+        assertFalse(failing.episode(a, known = false))
+        assertTrue(state.title && state.episode(a, known = false))
     }
 
     @Test

@@ -25,6 +25,10 @@ class DemoWatchedRepository : WatchedRepository {
         if (watched) marks += mark else marks -= mark
     }
 
+    override suspend fun setEpisodesWatched(type: MediaType, tmdbId: String, episodes: List<EpisodeRef>, watched: Boolean) {
+        episodes.forEach { setWatched(type, tmdbId, it, watched) }
+    }
+
     override suspend fun watchLater(): List<TitleSummary> = watchLaterTitles.toList()
     override suspend fun setWatchLater(title: TitleSummary, inList: Boolean) = watchLaterTitles.setPresent(title, inList)
     override suspend fun library(): List<TitleSummary> = libraryTitles.toList()

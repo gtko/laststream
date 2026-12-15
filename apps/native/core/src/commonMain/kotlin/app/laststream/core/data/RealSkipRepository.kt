@@ -8,6 +8,7 @@ import app.laststream.core.api.str
 import app.laststream.core.model.EpisodeRef
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.SkipKind
+import kotlinx.coroutines.CancellationException
 import app.laststream.core.model.SkipSegment
 import app.laststream.core.repo.SkipRepository
 import kotlinx.serialization.json.JsonObject
@@ -20,13 +21,21 @@ import kotlinx.serialization.json.JsonObject
 class RealSkipRepository(private val api: ApiClient? = null) : SkipRepository {
     override suspend fun segments(type: MediaType, imdbId: String, episode: EpisodeRef?): List<SkipSegment> {
         val client = api ?: return emptyList()
+        if (!IMDB_ID.matches(imdbId)) return emptyList()
         val kind = if (type == MediaType.Series) "series" else "movie"
         val path = "skip/$kind/$imdbId/${episode?.season ?: 0}/${episode?.episode ?: 0}"
-        val body = runCatching { client.lt(path) }.getOrNull() as? JsonObject ?: return emptyList()
+        val body = try {
+            client.lt(path) as? JsonObject
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        } ?: return emptyList()
         return parse(body)
     }
 
     internal companion object {
+        private val IMDB_ID = Regex("^tt\\d+$")
         private const val MIN_LENGTH_SEC = 3.0
         private const val MIN_CONFIDENCE = 0.5
         private const val MIN_CREDITS_CONFIDENCE = 0.6

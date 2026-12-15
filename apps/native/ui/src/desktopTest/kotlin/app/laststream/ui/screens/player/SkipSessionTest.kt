@@ -6,6 +6,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import app.laststream.core.demo.DemoGraph
 import app.laststream.core.i18n.Strings
@@ -46,11 +49,11 @@ class SkipSessionTest {
         onLoad = { it.copy(started = true, paused = false, durationSec = 1400.0, positionSec = position) }
     }
 
-    private fun play(graph: AppGraph, engine: FakePlayerEngine, request: PlayRequest, block: androidx.compose.ui.test.ComposeUiTest.() -> Unit) {
+    private fun play(graph: AppGraph, engine: FakePlayerEngine, request: PlayRequest, device: LsDevice = LsDevice.Desktop, block: androidx.compose.ui.test.ComposeUiTest.() -> Unit) {
         Strings.current = Strings.forLanguage("fr")
         runDesktopComposeUiTest(1440, 900) {
             setContent {
-                LsTheme(LsDevice.Desktop) {
+                LsTheme(device) {
                     CompositionLocalProvider(
                         LocalAppGraph provides graph,
                         LocalNavigator provides FakeNavigator(),
@@ -120,6 +123,22 @@ class SkipSessionTest {
             onNodeWithText("Passer le générique").performClick()
             settle()
             assertEquals(2, e.loads.size)
+        }
+    }
+
+    @Test
+    fun boutonDisparuAvecLeFocusRendLaTelecommande() {
+        val e = engine(5.0)
+        play(Graph(listOf(intro)), e, PlayRequest(series, 1, 1, 5.0), LsDevice.Tv) {
+            settle()
+            onNodeWithText("Passer l’intro").assertIsDisplayed()
+            // La lecture sort du segment : le bouton disparaît alors qu'il a le focus.
+            e.mutableState.value = e.mutableState.value.copy(positionSec = 300.0)
+            settle()
+            assertTrue(onAllNodesWithTextCount("Passer l’intro") == 0)
+            onRoot().performKeyInput { keyDown(Key.Enter); keyUp(Key.Enter) }
+            settle()
+            assertTrue(e.mutableState.value.paused)
         }
     }
 

@@ -66,6 +66,17 @@ class RealFollowRepositoryTest {
     }
 
     @Test
+    fun titreVideOuTropLongEstCorrigeAvantEnvoi() = runTest {
+        val server = FakeServer().also(Fixtures::account)
+        server.on(HttpMethod.Put, "/user/profiles/p1/follows/.*") { Reply(204) }
+        val repo = repo(server)
+        repo.setFollowing(FollowKind.Movie, "603", "   ", following = true)
+        assertEquals("""{"title":"603","notify":false}""", server.last(HttpMethod.Put, "/user/profiles/p1/follows/movie/603").body)
+        repo.setFollowing(FollowKind.Movie, "604", "x".repeat(300), following = true)
+        assertEquals("""{"title":"${"x".repeat(200)}","notify":false}""", server.last(HttpMethod.Put, "/user/profiles/p1/follows/movie/604").body)
+    }
+
+    @Test
     fun ecritureSansProfilEtRefusServeur() = runTest {
         val server = FakeServer().also(Fixtures::account)
         assertFailsWith<ApiException> { repo(server, withProfile = false).setFollowing(FollowKind.Movie, "1", "X", true) }

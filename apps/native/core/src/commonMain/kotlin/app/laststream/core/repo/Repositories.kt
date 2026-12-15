@@ -76,8 +76,11 @@ interface WatchedRepository {
     /** Film vu, ou épisode vu si `episode` est donné. GET /profiles/:id/watched/:type/:tmdbId. */
     suspend fun isWatched(type: MediaType, tmdbId: String, episode: EpisodeRef? = null): Boolean
 
-    /** Marque vu (ou non vu) un film, ou un épisode si `episode` est donné. PUT /profiles/:id/watched. */
+    /** Marque vu (ou non vu) un film, ou un épisode d'une série (`episode` obligatoire pour une série). PUT /profiles/:id/watched. */
     suspend fun setWatched(type: MediaType, tmdbId: String, episode: EpisodeRef? = null, watched: Boolean)
+
+    /** Marque vus (ou non vus) des épisodes d'une série : un PUT par tranche de 2000 épisodes au plus. */
+    suspend fun setEpisodesWatched(type: MediaType, tmdbId: String, episodes: List<EpisodeRef>, watched: Boolean)
 
     /** « À voir plus tard ». GET /profiles/:id/watchlater ; PUT ou DELETE /profiles/:id/watchlater/:type/:itemId. */
     suspend fun watchLater(): List<TitleSummary>

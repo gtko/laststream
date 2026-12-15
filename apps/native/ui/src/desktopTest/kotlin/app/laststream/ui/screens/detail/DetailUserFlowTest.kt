@@ -36,6 +36,7 @@ import kotlinx.coroutines.runBlocking
 /** Dépôt « vu » dont les écritures échouent : la fiche doit annuler l'affichage optimiste et prévenir. */
 private class FailingWatched(private val inner: WatchedRepository = DemoWatchedRepository()) : WatchedRepository by inner {
     override suspend fun setWatched(type: MediaType, tmdbId: String, episode: EpisodeRef?, watched: Boolean) = error("réseau")
+    override suspend fun setEpisodesWatched(type: MediaType, tmdbId: String, episodes: List<EpisodeRef>, watched: Boolean) = error("réseau")
 }
 
 private class TestGraph(base: DemoGraph, override val watched: WatchedRepository, override val follows: FollowRepository) : AppGraph by base
@@ -118,7 +119,7 @@ class DetailUserFlowTest {
         assertTrue(runBlocking { (1..3).all { watched.isWatched(MediaType.Series, "demo-s1", EpisodeRef(1, it)) } })
         onAllNodesWithText("Marquer la série vue").onFirst().performSemanticsAction(SemanticsActions.OnClick)
         until("serie") { hasText("Marquer la série non vue") }
-        assertTrue(runBlocking { watched.isWatched(MediaType.Series, "demo-s1") })
+        assertTrue(runBlocking { watched.isWatched(MediaType.Series, "demo-s1", EpisodeRef(1, 3)) })
         onAllNodesWithText("Marquer la série non vue").onFirst().performSemanticsAction(SemanticsActions.OnClick)
         until("serie2") { hasText("Marquer la série vue") }
         assertFalse(runBlocking { watched.isWatched(MediaType.Series, "demo-s1", EpisodeRef(1, 2)) })

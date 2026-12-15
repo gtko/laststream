@@ -75,6 +75,35 @@ class RealWatchedRepositoryTest {
     }
 
     @Test
+    fun serieVueSEcritEnUnPutAvecTousLesEpisodesSansJamaisEcrireLeTitre() = runTest {
+        val server = FakeServer().also(Fixtures::account)
+        server.on(HttpMethod.Put, "/user/profiles/p1/watched") { Reply(204) }
+        val repo = ready(server)
+
+        repo.setEpisodesWatched(MediaType.Series, "1399", listOf(EpisodeRef(1, 1), EpisodeRef(1, 2), EpisodeRef(2, 1)), watched = true)
+        assertEquals(1, server.count(HttpMethod.Put, "/user/profiles/p1/watched"))
+        assertEquals(
+            """{"type":"series","tmdbId":1399,"episodes":[{"season":1,"episode":1},{"season":1,"episode":2},{"season":2,"episode":1}],"watched":true}""",
+            server.last(HttpMethod.Put, "/user/profiles/p1/watched").body,
+        )
+        // Une série sans épisode précisé est refusée côté client : aucune requête de plus, jamais d'écriture au niveau du titre.
+        assertFailsWith<IllegalArgumentException> { repo.setWatched(MediaType.Series, "1399", null, watched = true) }
+        repo.setEpisodesWatched(MediaType.Series, "1399", emptyList(), watched = true)
+        assertEquals(1, server.count(HttpMethod.Put, "/user/profiles/p1/watched"))
+        assertTrue(server.requests.filter { it.method == HttpMethod.Put }.all { "\"episodes\"" in it.body.orEmpty() })
+    }
+
+    @Test
+    fun plusDeDeuxMilleEpisodesSeDecoupentEnTranches() = runTest {
+        val server = FakeServer().also(Fixtures::account)
+        server.on(HttpMethod.Put, "/user/profiles/p1/watched") { Reply(204) }
+        val repo = ready(server)
+
+        repo.setEpisodesWatched(MediaType.Series, "1399", (1..4500).map { EpisodeRef(1, it) }, watched = false)
+        assertEquals(3, server.count(HttpMethod.Put, "/user/profiles/p1/watched"))
+    }
+
+    @Test
     fun aVoirPlusTardEtMaListe() = runTest {
         val server = FakeServer().also(Fixtures::account)
         server.on(HttpMethod.Get, "/user/profiles/p1/watchlater") { Reply(200, """{"items":[{"type":"movie","tmdbId":603,"title":"Matrix"}]}""") }

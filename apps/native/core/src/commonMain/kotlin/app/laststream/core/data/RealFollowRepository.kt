@@ -44,7 +44,7 @@ class RealFollowRepository(
         val pid = profileState?.profile?.id ?: throw ApiException(ApiException.NO_PROFILE)
         val path = "${base(pid)}/follows/${typeOf(kind)}/${tmdbId.encodeURLPathPart()}"
         if (following) {
-            client.userUnit(path, HttpMethod.Put, buildJsonObject { put("title", title); put("notify", false) }, profileId = pid)
+            client.userUnit(path, HttpMethod.Put, buildJsonObject { put("title", title.trim().ifBlank { tmdbId }.take(MAX_TITLE)); put("notify", false) }, profileId = pid)
         } else {
             client.userUnit(path, HttpMethod.Delete, profileId = pid)
         }
@@ -59,4 +59,8 @@ class RealFollowRepository(
     }
 
     private fun kindOf(type: String): FollowKind? = FollowKind.entries.firstOrNull { typeOf(it) == type }
+
+    private companion object {
+        const val MAX_TITLE = 200
+    }
 }

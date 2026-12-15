@@ -15,6 +15,11 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import app.laststream.ui.design.LsToastHost
+import app.laststream.ui.design.LsToastState
+import app.laststream.ui.design.rememberToastState
+import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -63,14 +68,15 @@ fun LibraryScreen(tab: LibraryTab) {
     val insets = LocalPageInsets.current
     val memory = rememberFocusMemory()
     val scope = rememberCoroutineScope()
+    val toast = rememberToastState()
     var reload by remember { mutableIntStateOf(0) }
     var limit by remember(tab) { mutableIntStateOf(WATCHED_PAGE) }
-    var data by remember { mutableStateOf(TabRows(emptyList())) }
-    LaunchedEffect(tab, reload, limit) {
-        data = runCatching { loadTab(graph.watched, graph.catalog, tab, limit) }.getOrDefault(TabRows(emptyList()))
-    }
-    val rows = data.titles
+    val load = rememberTabLoad(tab, reload, limit)
+    // Les données d'un autre onglet ne s'affichent jamais : tant que celui-ci n'est pas chargé, rien n'est montré.
+    val data = load.data?.takeIf { it.tab == tab }
+    val rows = data?.titles.orEmpty()
     val g = metrics.gutter
+    Box(Modifier.fillMaxSize()) {
     LazyVerticalGrid(
         GridCells.Adaptive(if (metrics.isMobile) 104.dp else 150.dp),
         Modifier.fillMaxSize(),
@@ -89,8 +95,16 @@ fun LibraryScreen(tab: LibraryTab) {
                 )
             }
         }
+        if (load.failed) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "error") {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    EmptyBox(tx("Chargement impossible.", "Could not load."))
+                    LsChip(tx("Réessayer", "Retry"), false, { reload++ }, Modifier.focusKey(memory, "retry"))
+                }
+            }
+        }
         if (rows.isEmpty()) {
-            item(span = { GridItemSpan(maxLineSpan) }, key = "empty") { EmptyBox(emptyLabel(tab)) }
+            if (data != null && !load.failed) item(span = { GridItemSpan(maxLineSpan) }, key = "empty") { EmptyBox(emptyLabel(tab)) }
         } else {
             items(rows, key = { "${it.type}:${it.id}" }) { title ->
                 LibraryCell(
@@ -98,15 +112,57 @@ fun LibraryScreen(tab: LibraryTab) {
                     action = actionLabel(tab),
                     memory = memory,
                     onOpen = { nav.go(Route.Detail(title.type, title.id)) },
-                    onAction = { scope.launch { applyAction(graph.watched, tab, title); reload++ } },
+                    onAction = { scope.launch { try { runAction(graph.watched, tab, title, toast) } finally { reload++ } } },
                 )
             }
-            if (data.hasMore) {
+            if (data?.hasMore == true) {
                 item(span = { GridItemSpan(maxLineSpan) }, key = "more") {
                     LsChip(tx("Afficher plus", "Show more"), false, { limit += WATCHED_PAGE }, Modifier.focusKey(memory, "more"))
                 }
             }
         }
+    }
+    LsToastHost(toast, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/** Données d'un onglet et dernier échec de chargement. */
+private class TabLoad {
+    var data by mutableStateOf<TabRows?>(null)
+    var failed by mutableStateOf(false)
+}
+
+/** Relit l'onglet quand il change, après une action (`reload`) ou pour « Afficher plus » (`limit`) ; une panne n'est pas une liste vide. */
+@Composable
+private fun rememberTabLoad(tab: LibraryTab, reload: Int, limit: Int): TabLoad {
+    val graph = LocalAppGraph.current
+    val load = remember { TabLoad() }
+    LaunchedEffect(tab, reload, limit) {
+        val previous = load.data?.takeIf { it.tab == tab }
+        load.failed = false
+        try {
+            load.data = if (tab == LibraryTab.Watched && previous != null) {
+                extendWatched(graph.watched, graph.catalog, previous, limit)
+            } else {
+                loadTab(graph.watched, graph.catalog, tab, limit)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            load.failed = true
+        }
+    }
+    return load
+}
+
+/** Applique l'action d'un titre ; un échec prévient par une notification (l'annulation est relancée). */
+internal suspend fun runAction(repo: WatchedRepository, tab: LibraryTab, title: TitleSummary, toast: LsToastState) {
+    try {
+        applyAction(repo, tab, title)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        toast.show(tx("Action impossible, réessaie.", "Could not do that, try again."))
     }
 }
 

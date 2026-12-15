@@ -5,14 +5,15 @@ import app.laststream.core.model.TitleSummary
 import app.laststream.core.model.WatchedEntry
 import app.laststream.core.repo.CatalogRepository
 import app.laststream.core.repo.WatchedRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
-/** Titres affichés pour un onglet ; `hasMore` : « Vus » a d'autres entrées au-delà de la limite demandée. */
-internal data class TabRows(val titles: List<TitleSummary>, val hasMore: Boolean = false)
+/** Titres affichés pour un onglet (`tab`) ; `hasMore` : « Vus » a d'autres entrées au-delà de la limite demandée. */
+internal data class TabRows(val titles: List<TitleSummary>, val hasMore: Boolean = false, val tab: LibraryTab? = null)
 
 /** Taille d'une page « Vus » : un appel de fiche par entrée, donc plafonné ; on en charge davantage à la demande. */
 internal const val WATCHED_PAGE = 60
@@ -27,7 +28,18 @@ internal suspend fun loadTab(repo: WatchedRepository, catalog: CatalogRepository
     LibraryTab.WatchLater -> TabRows(repo.watchLater())
     LibraryTab.Library -> TabRows(repo.library())
     LibraryTab.Hidden -> TabRows(repo.hidden())
-    LibraryTab.Watched -> repo.watched().let { all -> TabRows(enrich(catalog, all.take(limit)), all.size > limit) }
+    LibraryTab.Watched -> extendWatched(repo, catalog, TabRows(emptyList()), limit)
+}.copy(tab = tab)
+
+/**
+ * « Vus » jusqu'à [limit] entrées en gardant les titres de [have] déjà enrichis : seule la nouvelle tranche appelle le
+ * catalogue (« Afficher plus » ne relit pas ce qui est déjà affiché).
+ */
+internal suspend fun extendWatched(repo: WatchedRepository, catalog: CatalogRepository, have: TabRows, limit: Int): TabRows {
+    val all = repo.watched()
+    val kept = have.titles.take(limit)
+    val fresh = enrich(catalog, all.take(limit).drop(kept.size))
+    return TabRows(kept + fresh, all.size > limit, LibraryTab.Watched)
 }
 
 private suspend fun enrich(catalog: CatalogRepository, entries: List<WatchedEntry>): List<TitleSummary> = coroutineScope {
@@ -36,7 +48,13 @@ private suspend fun enrich(catalog: CatalogRepository, entries: List<WatchedEntr
 }
 
 private suspend fun summaryOf(catalog: CatalogRepository, entry: WatchedEntry): TitleSummary {
-    val found = runCatching { catalog.detail(entry.type, entry.tmdbId).summary }.getOrNull()
+    val found = try {
+        catalog.detail(entry.type, entry.tmdbId).summary
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
     if (found != null && found.title.isNotBlank()) return found
     val kind = if (entry.type == MediaType.Series) tx("Série", "Series") else tx("Film", "Movie")
     return TitleSummary(entry.tmdbId, entry.type, "$kind ${entry.tmdbId}")

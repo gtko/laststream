@@ -64,4 +64,13 @@ class RealSkipRepositoryTest {
         server.json(HttpMethod.Get, "$cfg/lt/skip/movie/tt2/0/0", """[1,2]""")
         assertTrue(repo.segments(MediaType.Movie, "tt2").isEmpty())
     }
+
+    @Test
+    fun identifiantImdbInvalideNeFaitAucuneRequete() = runTest {
+        val server = FakeServer().also(Fixtures::account)
+        val repo = repo(server)
+        assertTrue(repo.segments(MediaType.Movie, "../admin").isEmpty())
+        assertTrue(repo.segments(MediaType.Movie, "603").isEmpty())
+        assertTrue(server.requests.none { "skip" in it.path })
+    }
 }
