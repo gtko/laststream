@@ -82,4 +82,8 @@ interface AppGraph {
     val library: LibraryRepository
     val sources: SourceRepository
     val settings: Settings
+    /** Page Sources unifiée : médiathèque de l'appareil et extensions du compte. */
+    val sourceList: SourceListRepository
+    /** Téléchargements hors ligne. */
+    val downloads: DownloadsRepository
 }

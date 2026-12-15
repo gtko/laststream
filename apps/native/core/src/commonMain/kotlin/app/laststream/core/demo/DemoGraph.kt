@@ -2,11 +2,17 @@ package app.laststream.core.demo
 
 import app.laststream.core.model.*
 import app.laststream.core.repo.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-/** Données de démonstration (films libres Blender), pour développer et tester l'interface sans compte. */
-class DemoGraph : AppGraph {
+/**
+ * Données de démonstration (films libres Blender), pour développer et tester l'interface sans compte. [simulate] : les
+ * téléchargements avancent tout seuls (désactivé dans les tests).
+ */
+class DemoGraph(simulate: Boolean = true) : AppGraph {
     private val profile = Profile("p1", "Démo", color = "#7C5CFF")
     private val account = Account("demo", null, listOf(profile, Profile("p2", "Enfants", color = "#FFB020", kid = true)))
 
@@ -83,6 +89,11 @@ class DemoGraph : AppGraph {
             StreamSource("demo", "Démo 1080p", "https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_1080p_h264.mov", "Films libres", "1080p"),
         )
     }
+
+    override val sourceList: SourceListRepository = DemoSourceList(titles)
+
+    override val downloads: DownloadsRepository =
+        DemoDownloads(titles, if (simulate) CoroutineScope(SupervisorJob() + Dispatchers.Default) else null)
 
     override val settings = object : Settings {
         override fun get(key: String) = store[key]
