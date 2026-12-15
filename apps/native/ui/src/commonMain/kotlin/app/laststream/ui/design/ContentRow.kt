@@ -243,7 +243,7 @@ private fun RowArrows(
 ) {
     val alpha by animateFloatAsState(if (hovered) 1f else 0f, LsMotion.tween(LsDurations.HOVER, LsEasing.Standard, reduced = reduced), label = "arrows")
     Box(modifier.graphicsLayer { this.alpha = alpha }) {
-        val step = { dir: Int ->
+        val step: (Int) -> Unit = { dir ->
             scope.launch {
                 val w = state.layoutInfo.viewportSize.width - state.layoutInfo.beforeContentPadding - state.layoutInfo.afterContentPadding
                 state.animateScrollBy(dir * w.toFloat(), LsMotion.glide(reduced))

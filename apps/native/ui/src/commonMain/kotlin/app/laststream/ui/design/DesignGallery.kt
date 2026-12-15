@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.delete
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -232,15 +235,17 @@ private fun GalleryControls(onToast: () -> Unit, onDialog: () -> Unit) {
 @Composable
 private fun GallerySearch() {
     val metrics = LocalLsMetrics.current
-    var query by remember { mutableStateOf("gard") }
+    val query = rememberTextFieldState("gard")
     Row(
         Modifier.fillMaxWidth().padding(start = metrics.gutter, end = metrics.gutter, top = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(32.dp),
     ) {
         Column(Modifier.width(if (metrics.isMobile) 340.dp else 360.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            LsSearchField(query, { query = it }, readOnly = true)
+            LsSearchField(query, readOnly = true)
             OnScreenKeyboard(
-                onChar = { query += it }, onBackspace = { query = query.dropLast(1) }, onClear = { query = "" },
+                onChar = { c -> query.edit { append(c) } },
+                onBackspace = { query.edit { if (length > 0) delete(length - 1, length) } },
+                onClear = { query.clearText() },
                 onPhone = {}, onVoice = {},
             )
         }

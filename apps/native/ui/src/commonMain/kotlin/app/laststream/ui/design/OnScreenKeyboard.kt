@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -144,12 +146,11 @@ private fun KeyPill(icon: ImageVector, text: String, accent: Boolean, onClick: (
 
 /**
  * Champ de recherche (`.search-bar`) : pastille sombre, loupe, bord accent et halo au focus. En TV le champ est en lecture
- * seule (le clavier à l'écran tape dedans) et plus haut.
+ * seule et hors du parcours de la télécommande (le clavier à l'écran tape dedans : `state.edit { append(c) }`) et plus haut.
  */
 @Composable
 fun LsSearchField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     modifier: Modifier = Modifier,
     placeholder: String = "Titres, personnes, genres",
     readOnly: Boolean = LocalLsMetrics.current.isTv,
@@ -184,12 +185,11 @@ fun LsSearchField(
     ) {
         LsIcon(LsIcons.Search, tint = colors.dim, size = if (tall) 22.dp else 18.dp)
         Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.CenterStart) {
-            if (value.isEmpty()) LsText(placeholder, style = textStyle, color = colors.dim, maxLines = 1)
+            if (state.text.isEmpty()) LsText(placeholder, style = textStyle, color = colors.dim, maxLines = 1)
             BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
+                state = state,
                 readOnly = readOnly,
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = textStyle,
                 cursorBrush = SolidColor(colors.accent),
                 modifier = Modifier.fillMaxWidth().focusProperties { canFocus = !readOnly }.onFocusChanged { focused = it.isFocused },

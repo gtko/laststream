@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -125,3 +127,20 @@ fun Modifier.onBackKey(enabled: Boolean = true, onBack: () -> Unit): Modifier =
             true
         } else false
     }
+
+/**
+ * Navigation spatiale aux flèches (remote/spatial.ts du web) : sur Android TV le D-pad déplace déjà le focus, mais pas
+ * les flèches du clavier au bureau. Posé à la racine par [LsTheme] : seulement si personne n'a consommé la touche
+ * (un champ de texte garde ses flèches).
+ */
+fun Modifier.dpadFocusNavigation(focusManager: FocusManager): Modifier = onKeyEvent { e ->
+    if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+    val dir = when (e.dpad()) {
+        Dpad.Left -> FocusDirection.Left
+        Dpad.Right -> FocusDirection.Right
+        Dpad.Up -> FocusDirection.Up
+        Dpad.Down -> FocusDirection.Down
+        null -> return@onKeyEvent false
+    }
+    focusManager.moveFocus(dir)
+}

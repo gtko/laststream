@@ -12,6 +12,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
 
 /**
@@ -80,7 +81,8 @@ fun LsTheme(
             LocalTextSelectionColors provides selection,
             LocalLsTextStyle provides textStyle,
         ) {
-            Box(Modifier.fillMaxSize().background(colors.bg).trackInputMode(input)) { content() }
+            val focusManager = LocalFocusManager.current
+            Box(Modifier.fillMaxSize().background(colors.bg).trackInputMode(input).dpadFocusNavigation(focusManager)) { content() }
         }
     }
 }

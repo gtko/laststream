@@ -192,7 +192,13 @@ fun LsDialog(
     }
     if (!present) return
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(Unit) {
+        // La fenêtre est composée au passage suivant : quelques essais.
+        repeat(10) {
+            if (runCatching { focus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrElse { false }) return@LaunchedEffect
+            delay(32)
+        }
+    }
     Box(
         modifier
             .fillMaxSize()
