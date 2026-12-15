@@ -56,6 +56,8 @@ import app.laststream.ui.design.LsText
 import app.laststream.ui.design.PosterCard
 import app.laststream.ui.design.rememberShimmer
 import app.laststream.ui.nav.LocalAppGraph
+import app.laststream.ui.nav.LocalNavigator
+import app.laststream.ui.nav.Route
 import app.laststream.ui.screens.player.SourceChoice
 import app.laststream.ui.screens.player.SourceRow
 
@@ -170,10 +172,12 @@ internal fun CastSection(cast: List<CastMember>) {
     val colors = Ls.colors
     val type = Ls.type
     val photo = if (metrics.isMobile) 96.dp else 120.dp
+    val nav = LocalNavigator.current
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SectionTitle(Strings.current.cast)
         ContentRow(cast, key = { it.id }, itemSpacing = 22.dp, grow = 1.05f) { _, p ->
-            FocusableCard({}, Modifier.width(if (metrics.isMobile) 110.dp else 140.dp), grow = 1.05f, contentDescription = p.name) {
+            // Ouvre la page de la personne (id TMDB) ; un id non numérique reste sans effet.
+            FocusableCard({ p.id.toIntOrNull()?.let { nav.go(Route.Person(it)) } }, Modifier.width(if (metrics.isMobile) 110.dp else 140.dp), grow = 1.05f, contentDescription = p.name) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.size(photo).cardMedia(photo / 2)) {
                         LsImage(p.photoUrl, p.name, Modifier.matchParentSize(), fallback = {

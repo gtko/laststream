@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
+import app.laststream.core.RealAppGraph
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.FollowKind
 import app.laststream.core.model.PersonDetail
@@ -50,9 +51,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
- * Source des fiches personnes de l'écran. Par défaut la démo locale ([DemoPeople]) : le branchement sur
- * `RealPersonSource` se fait par un `CompositionLocalProvider(LocalPeople provides …)` au-dessus de `App` (point
- * d'intégration de l'orchestrateur, comme `LocalAppGraph`).
+ * Source des fiches personnes hors graphe réel (démo, tests) ; sur le graphe réel, l'écran prend `RealAppGraph.people`.
  */
 val LocalPeople = staticCompositionLocalOf<People> { DemoPeople }
 
@@ -72,8 +71,9 @@ private const val BIO_FOLD = 380
  */
 @Composable
 fun PersonScreen(id: Int) {
-    val people = LocalPeople.current
     val graph = LocalAppGraph.current
+    // Graphe réel : sa source TMDB ; démo et tests : celle de LocalPeople.
+    val people = (graph as? RealAppGraph)?.people ?: LocalPeople.current
     val nav = LocalNavigator.current
     val insets = LocalPageInsets.current
     val metrics = LocalLsMetrics.current
