@@ -19,6 +19,7 @@ import { ICON } from './icons';
 import { laterButtonHTML } from './library';
 import { ytSrc } from './preview';
 import { startScenePreview, type PreviewHandle, type SceneFind } from './scenePreview';
+import { closeReel, openReel, reelOpen } from './sceneReel';
 import { SCENE_SEARCH_STOP } from '../player/sceneRefine';
 import { state as appState } from './state';
 import { esc } from './util';
@@ -82,6 +83,7 @@ export function teardownScenes(): void {
   token++;
   stopPeek();
   stopCarousel();
+  closeReel(false);
   closeScene(false);
 }
 
@@ -169,7 +171,7 @@ function slideHTML(c: Carousel): string {
     (bg ? '<img class="sc-slide-bg" src="' + esc(bg) + '" alt="" decoding="async">' : '') + '<div class="sc-shade" aria-hidden="true"></div>' +
     '<div class="sc-slide-in"><p class="sc-kick">' + esc(t('Scènes cultes')) + ' · ' + esc(t('Scène du jour {n} sur {total}', { n: c.index + 1, total: c.films.length })) + '</p>' +
     '<h2 class="sc-quote">« ' + esc(line(f.def)) + ' »</h2><p class="sc-meta">' + esc(f.title) + (f.year ? ' · ' + esc(f.year) : '') + '</p>' +
-    '<div class="sc-acts" data-nav><button type="button" class="btn btn-primary" data-scopen="' + esc(f.def.id) + '">' + ICON.play + t('Voir la scène') + '</button>' +
+    '<div class="sc-acts" data-nav><button type="button" class="btn btn-primary" data-screel="day" data-scid="' + esc(f.def.id) + '">' + ICON.play + t('Voir la scène') + '</button>' +
     '<button type="button" class="btn btn-ghost" data-scplay="here" data-scid="' + esc(f.def.id) + '">' + t('Regarder le film depuis ici') + '</button>' +
     laterButtonHTML(keyOf(f)) + '</div></div>' +
     '<div class="sc-strip"><div class="sc-thumbs" data-nav>' + thumbs + '</div><div class="sc-ctl"><button type="button" class="sc-arrow" data-scnav="-1" aria-label="' + t('Scène précédente') + '">' + ICON.chev + '</button>' +
@@ -195,6 +197,7 @@ function focusSelector(el: HTMLElement): string {
   if (el.dataset.scslide) return '[data-scslide="' + el.dataset.scslide + '"]';
   if (el.hasAttribute('data-scpause')) return '[data-scpause]';
   if (el.dataset.scplay) return '[data-scplay]';
+  if (el.dataset.screel) return '[data-screel]';
   if (el.hasAttribute('data-later')) return '[data-later]';
   return '[data-scopen]';
 }
@@ -202,7 +205,7 @@ function focusSelector(el: HTMLElement): string {
 function arm(): void {
   if (!car) return;
   clearTimeout(car.timer);
-  if (car.paused || car.held || open) return;
+  if (car.paused || car.held || open || reelOpen()) return;
   const my = token;
   car.timer = window.setTimeout(() => { if (my === token) step(1); }, SLIDE_MS);
 }
@@ -252,13 +255,15 @@ async function paintRows(my: number): Promise<void> {
   const rows = ROWS.filter((r) => !mood || r.mood === mood);
   // eslint-disable-next-line laststream/no-html-sink -- textes traduits, identifiants fixes
   host.innerHTML = rows.map((r) => '<section class="sc-row' + (mood ? ' is-grid' : '') + '" aria-labelledby="sc-h-' + r.mood + '"><h2 class="row-title" id="sc-h-' + r.mood + '">' + esc(r.title) +
-    ' <small>' + esc(r.hint) + '</small></h2><div class="sc-track" id="sc-tr-' + r.mood + '" data-nav>' + '<span class="sk sc-card-sk"></span>'.repeat(4) + '</div></section>').join('');
+    ' <small>' + esc(r.hint) + '</small><button type="button" class="sc-all" data-screel="' + r.mood + '">' + ICON.play + t('Tout enchaîner') + '</button></h2><div class="sc-track" id="sc-tr-' + r.mood + '" data-nav>' + '<span class="sk sc-card-sk"></span>'.repeat(4) + '</div></section>').join('');
   await Promise.all(rows.map(async (r) => {
     const films = await resolveAll(rowDefs(r));
     const track = host.querySelector('#sc-tr-' + r.mood);
     if (my !== token || !track) return;
     // eslint-disable-next-line laststream/no-html-sink -- textes TMDB et du catalogue échappés par esc (cardHTML)
     track.innerHTML = films.length ? films.map(cardHTML).join('') : '<p class="sc-empty">' + t('Aucune scène pour le moment.') + '</p>';
+    // Rien à enchaîner dans une rangée vide (ou faite seulement de révélations) : pas de bouton « Tout enchaîner ».
+    if (!films.some((f) => !f.def.spoiler || watched(f))) track.closest('.sc-row')?.querySelector('.sc-all')?.remove();
   }));
 }
 
@@ -482,15 +487,16 @@ function playClip(): void {
 
 // ---------- Lecture ----------
 
-function launch(id: string, mode: string, opener: HTMLElement | null): void {
+/** `given` : position et moment fournis par l'enchaînement plein écran (sinon pris dans la fenêtre ouverte). */
+function launch(id: string, mode: string, opener: HTMLElement | null, given?: { pos: number | null; at: number | null }): void {
   const film = filmsById.get(id);
   if (!film) return;
   const request = playRequestOf({ type: 'movie', tmdbId: film.tmdbId, title: film.title, imdbId: film.def.imdb });
   if (!request) return;
   const same = !!open && open.film === film;
-  const pos = same ? open?.preview?.position() ?? null : null;
+  const pos = given ? given.pos : same ? open?.preview?.position() ?? null : null;
   // Moment retrouvé par la fenêtre dans sa copie (introuvable en ligne) : il sert d'estimation au lecteur complet.
-  const known = same && typeof open?.at === 'number' ? open.at : null;
+  const known = given ? given.at : same && typeof open?.at === 'number' ? open.at : null;
   void (known !== null ? Promise.resolve(known) : locateScene(film).catch(() => null)).then((at) => {
     const opts = playOpts(film, mode, at, pos);
     if (!opts) return;
@@ -534,7 +540,7 @@ function armPeek(card: HTMLElement): void {
   if (peek && peek.card === card) return;
   stopPeek();
   const film = filmsById.get(card.dataset.scopen ?? '');
-  if (!film || open || card.classList.contains('is-spoil') || reduceMotion()) return;
+  if (!film || open || reelOpen() || card.classList.contains('is-spoil') || reduceMotion()) return;
   void locateScene(film).catch(() => null); // le moment se cherche déjà : l'aperçu, puis Entrée, partent plus vite
   const my = token;
   peek = { card, timer: window.setTimeout(() => { if (my === token) void startPeek(card, film); }, PEEK_DELAY_MS), handle: null };
@@ -543,7 +549,7 @@ function armPeek(card: HTMLElement): void {
 async function startPeek(card: HTMLElement, film: SceneFilm): Promise<void> {
   const at = await locateScene(film).catch(() => null);
   const host = card.querySelector<HTMLElement>('.sc-thumb');
-  if (!peek || peek.card !== card || open || !host || !card.isConnected) return;
+  if (!peek || peek.card !== card || open || reelOpen() || !host || !card.isConnected) return;
   const w = typeof at === 'number' ? sceneWindow(film.def, at) : null;
   peek.handle = sceneDeps.preview(host, {
     request: { type: 'movie', id: String(film.tmdbId), name: film.title, key: keyOf(film), imdb: film.def.imdb },
@@ -589,7 +595,8 @@ function onFocusIn(e: FocusEvent): void {
 
 /** Actions des boutons de la page, par attribut `data-*` (dans l'ordre de priorité). */
 const CLICKS: ReadonlyArray<readonly [string, (el: HTMLElement) => void]> = [
-  ['scopen', (el) => openScene(el.dataset.scopen ?? '', el)],
+  ['screel', (el) => reelFrom(el)],
+  ['scopen', (el) => (el.matches('.sc-card:not(.is-spoil)') ? reelFrom(el) : openScene(el.dataset.scopen ?? '', el))],
   ['scplay', (el) => { if (el.dataset.scid) launch(el.dataset.scid, el.dataset.scplay ?? '', el); }],
   ['scnav', (el) => step(Number(el.dataset.scnav))],
   ['scslide', (el) => step(0, Number(el.dataset.scslide))],
@@ -611,6 +618,40 @@ function onClick(e: MouseEvent): void {
   e.preventDefault();
   const hit = CLICKS.find(([k]) => el.hasAttribute('data-' + k));
   if (hit) hit[1](el);
+}
+
+// ---------- Enchaînement plein écran ----------
+
+/**
+ * Scènes à la suite, façon stories (sceneReel.ts) : depuis le carrousel, les 10 du jour à partir de celle affichée ; depuis
+ * une carte ou « Tout enchaîner », les scènes de la rangée (révélations exclues) à partir de celle choisie.
+ */
+function reelFrom(el: HTMLElement): void {
+  const which = el.dataset.screel ?? '';
+  let films: SceneFilm[] = [];
+  let start = 0;
+  let label = '';
+  if (which === 'day') {
+    films = car ? car.films : [];
+    start = Math.max(0, films.findIndex((f) => f.def.id === el.dataset.scid));
+    label = t('Scènes du jour');
+  } else {
+    const section = el.closest('.sc-row');
+    const cards = Array.from(section?.querySelectorAll<HTMLElement>('.sc-card[data-scopen]:not(.is-spoil)') ?? []);
+    films = cards.map((c) => filmsById.get(c.dataset.scopen ?? '')).filter((f): f is SceneFilm => !!f);
+    start = Math.max(0, films.findIndex((f) => f.def.id === el.dataset.scopen));
+    label = section?.querySelector('.row-title')?.firstChild?.textContent?.trim() ?? '';
+  }
+  if (!films.length) return;
+  stopPeek();
+  if (car) clearTimeout(car.timer);
+  openReel({
+    films, index: start, label, opener: el, host: detailEl,
+    line: (f) => line(f.def),
+    preview: (host, o) => sceneDeps.preview(host, o),
+    launch: (f, pos, at) => launch(f.def.id, pos !== null ? 'continue' : 'here', el, { pos, at }),
+    onClose: () => arm(),
+  });
 }
 
 function togglePause(): void {

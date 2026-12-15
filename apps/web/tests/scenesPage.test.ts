@@ -58,7 +58,7 @@ beforeAll(async () => {
   const page = await import('../src/ui/scenes');
   page.sceneDeps.play = async (request, _opener, opts) => { played.push({ request: request as unknown as Record<string, unknown>, opts }); };
   // Lecture dans la fenêtre en attente par défaut (sans sources dans jsdom, un échec ouvrirait le lecteur complet).
-  page.sceneDeps.preview = () => ({ stop: () => undefined, position: () => null, video: () => null });
+  page.sceneDeps.preview = () => ({ stop: () => undefined, release: () => undefined, position: () => null, video: () => null });
 }, 30000);
 
 describe('page Scènes cultes', () => {
@@ -69,7 +69,7 @@ describe('page Scènes cultes', () => {
     await vi.waitFor(() => expect($$('#sc-tr-rire .sc-card').length).toBeGreaterThan(2));
     expect($$('.sc-row')).toHaveLength(6);
     const spoilerIds = new Set(SCENES.filter((s) => s.spoiler).map((s) => s.id));
-    const slideId = $('.sc-slide-in [data-scopen]')?.dataset.scopen ?? '';
+    const slideId = $('.sc-slide-in [data-screel]')?.dataset.scid ?? '';
     expect(spoilerIds.has(slideId)).toBe(false);
   });
 
@@ -102,9 +102,9 @@ describe('page Scènes cultes', () => {
 
   it('fenêtre d’une scène : moment retrouvé, extrait officiel, Échap ferme', async () => {
     await vi.waitFor(() => expect($('#sc-tr-rire .sc-card')).not.toBeNull());
-    const card = $('#sc-tr-rire .sc-card') as HTMLElement;
-    card.click();
-    expect($('#sc-ov')?.hidden).toBe(false);
+    const card = $('#sc-tr-rire .sc-card:not(.is-spoil)') as HTMLElement;
+    location.hash = '#/scenes/' + (card.dataset.scopen ?? '');
+    await vi.waitFor(() => expect($('#sc-ov')?.hidden).toBe(false), { timeout: 5000 });
     await vi.waitFor(() => expect($('#sc-ov-status')?.textContent).toBe('Réplique retrouvée à 0 h 10.'));
     expect(($('[data-scplay="scene"]') as HTMLButtonElement).disabled).toBe(false);
     await vi.waitFor(() => expect($('[data-scclip]')).not.toBeNull());
@@ -115,9 +115,11 @@ describe('page Scènes cultes', () => {
   });
 
   it('Voir la scène : lecture depuis les sources de 25 s avant à 35 s après la réplique, scène notée vue', async () => {
-    const card = $('#sc-tr-rire .sc-card') as HTMLElement;
-    const id = card.dataset.scopen ?? '';
-    card.click();
+    await vi.waitFor(() => expect($('#sc-tr-rire .sc-card:not(.is-spoil)')).not.toBeNull(), { timeout: 5000 });
+    const id = ($('#sc-tr-rire .sc-card:not(.is-spoil)') as HTMLElement).dataset.scopen ?? '';
+    location.hash = '#/scenes';
+    location.hash = '#/scenes/' + id;
+    await vi.waitFor(() => expect($('#sc-ov')?.hidden).toBe(false), { timeout: 5000 });
     await vi.waitFor(() => expect(($('[data-scplay="scene"]') as HTMLButtonElement).disabled).toBe(false));
     $('[data-scplay="scene"]')?.click();
     await vi.waitFor(() => expect(played).toHaveLength(1));
@@ -134,10 +136,14 @@ describe('page Scènes cultes', () => {
     $('.sc-slide-in [data-scplay="here"]')?.click();
     await vi.waitFor(() => expect(played).toHaveLength(1));
     expect(played[0]?.opts).toEqual({ resume: 'none', startAt: expect.any(Number) });
-    ($('#sc-tr-rire .sc-card') as HTMLElement).click();
+    location.hash = '#/scenes/jaws-boat-q';
+    location.hash = '#/scenes/jaws-boat';
+    await vi.waitFor(() => expect($('#sc-ov')?.hidden).toBe(false), { timeout: 5000 });
     $('[data-scplay="start"]')?.click();
     await vi.waitFor(() => expect(played).toHaveLength(2));
     expect(played[1]?.opts).toEqual({ resume: 'ask' });
+    location.hash = '#/scenes';
+    await vi.waitFor(() => expect($('.sc-kick')).not.toBeNull(), { timeout: 5000 });
   });
 
   it('#/scenes/<id> (rangée de l’accueil) ouvre directement la fenêtre de cette scène ; un identifiant inconnu laisse la page seule', async () => {
@@ -159,7 +165,7 @@ describe('page Scènes cultes', () => {
     Object.defineProperty(video, 'paused', { value: false, configurable: true });
     video.pause = () => undefined;
     let pos: number | null = null;
-    page.sceneDeps.preview = (_host, o) => { calls.push(o); return { stop: () => undefined, position: () => pos, video: () => video }; };
+    page.sceneDeps.preview = (_host, o) => { calls.push(o); return { stop: () => undefined, release: () => undefined, position: () => pos, video: () => video }; };
     try {
       location.hash = '#/scenes/jaws-boat';
       await vi.waitFor(() => expect(calls).toHaveLength(1), { timeout: 5000 });
@@ -225,7 +231,7 @@ describe('page Scènes cultes', () => {
     const { resetSceneCaches } = await import('../src/data/scenes');
     const real = page.sceneDeps.preview;
     const calls: Array<Parameters<typeof real>[1]> = [];
-    page.sceneDeps.preview = (_host, o) => { calls.push(o); return { stop: () => undefined, position: () => null, video: () => null }; };
+    page.sceneDeps.preview = (_host, o) => { calls.push(o); return { stop: () => undefined, release: () => undefined, position: () => null, video: () => null }; };
     quoteEmpty = true;
     resetSceneCaches();
     try {
@@ -262,7 +268,7 @@ describe('page Scènes cultes', () => {
     const real = page.sceneDeps.preview;
     const calls: Array<{ host: HTMLElement; o: Parameters<typeof real>[1] }> = [];
     let stopped = 0;
-    page.sceneDeps.preview = (host, o) => { calls.push({ host, o }); return { stop: () => { stopped++; }, position: () => null, video: () => null }; };
+    page.sceneDeps.preview = (host, o) => { calls.push({ host, o }); return { stop: () => { stopped++; }, release: () => undefined, position: () => null, video: () => null }; };
     try {
       location.hash = '#/scenes';
       await vi.waitFor(() => expect($$('#sc-tr-rire .sc-card:not(.is-spoil)').length).toBeGreaterThan(1), { timeout: 5000 });
@@ -280,6 +286,84 @@ describe('page Scènes cultes', () => {
       $('.pill')?.focus();
       expect(b.classList.contains('is-peek')).toBe(false);
       expect(stopped).toBeGreaterThan(0);
+    } finally {
+      page.sceneDeps.preview = real;
+    }
+  });
+
+  it('Voir la scène : les scènes du jour à la suite en plein écran, les 2 suivantes préparées d’avance, ← → et fin de scène enchaînent', async () => {
+    const page = await import('../src/ui/scenes');
+    const real = page.sceneDeps.preview;
+    type Call = { o: Parameters<typeof real>[1]; released: number; stopped: number };
+    const calls: Call[] = [];
+    const video = document.createElement('video');
+    page.sceneDeps.preview = (_host, o) => {
+      const c: Call = { o, released: 0, stopped: 0 };
+      calls.push(c);
+      return { stop: () => { c.stopped++; }, release: () => { c.released++; }, position: () => null, video: () => video };
+    };
+    try {
+      location.hash = '#/scenes';
+      await vi.waitFor(() => expect($('.sc-slide-in [data-screel="day"]')).not.toBeNull(), { timeout: 5000 });
+      const firstId = $('.sc-slide-in [data-screel]')?.dataset.scid ?? '';
+      $('.sc-slide-in [data-screel]')?.click();
+      expect($('.sc-reel')).not.toBeNull();
+      const n0 = Number(/Scène (\d+)/.exec($('.sc-rl-kick')?.textContent ?? '')?.[1]);
+      expect($('.sc-rl-kick')?.textContent).toBe('Scène ' + n0 + ' sur 10 · Scènes du jour');
+      await vi.waitFor(() => expect(calls).toHaveLength(3));
+      // Toutes préparées en attente ; seule la scène affichée est lancée.
+      expect(calls.every((c) => c.o.hold === true)).toBe(true);
+      expect(calls.map((c) => c.released)).toEqual([1, 0, 0]);
+      expect(calls[0]?.o.request.key).toBe('movie:' + idOf(SCENES.find((d) => d.id === firstId)?.imdb ?? ''));
+      expect($$('.sc-rl-segs i')).toHaveLength(10);
+      calls[1]?.o.onReady?.();
+      expect($('.sc-rl-nx small')?.textContent).toBe('Ensuite · Prête');
+      calls[0]?.o.onPlaying();
+      expect(JSON.parse(localStorage.getItem('laststream.scenes.seen') ?? '{}')[firstId]).toBeTypeOf('number');
+      // Fin de la scène : la suivante (déjà prête) part, une nouvelle est préparée, la première est libérée.
+      calls[0]?.o.onEnd();
+      expect($('.sc-rl-kick')?.textContent).toBe('Scène ' + ((n0 % 10) + 1) + ' sur 10 · Scènes du jour');
+      expect(calls[1]?.released).toBe(1);
+      expect(calls[0]?.stopped).toBe(1);
+      await vi.waitFor(() => expect(calls).toHaveLength(4));
+      // ← revient en arrière, et boucle de la première à la dernière.
+      const reel = $('.sc-reel') as HTMLElement;
+      reel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+      expect($('.sc-rl-kick')?.textContent).toBe('Scène ' + n0 + ' sur 10 · Scènes du jour');
+      for (let i = 0; i < n0; i++) reel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+      expect($('.sc-rl-kick')?.textContent).toBe('Scène 10 sur 10 · Scènes du jour');
+      // Film complet depuis la scène : ferme l'enchaînement, part du moment de la scène.
+      played.length = 0;
+      $('[data-rlfilm]')?.click();
+      expect($('.sc-reel')).toBeNull();
+      await vi.waitFor(() => expect(played).toHaveLength(1));
+      expect(played[0]?.opts).toMatchObject({ resume: 'none', startAt: expect.any(Number) });
+      expect(calls.every((c) => c.stopped === 1)).toBe(true);
+    } finally {
+      page.sceneDeps.preview = real;
+    }
+  });
+
+  it('carte d’une rangée : ses scènes à la suite ; scène illisible = message puis la suivante ; Échap ferme', async () => {
+    const page = await import('../src/ui/scenes');
+    const real = page.sceneDeps.preview;
+    const calls: Array<Parameters<typeof real>[1]> = [];
+    page.sceneDeps.preview = (_host, o) => { calls.push(o); return { stop: () => undefined, release: () => undefined, position: () => null, video: () => null }; };
+    try {
+      location.hash = '#/scenes-x';
+      location.hash = '#/scenes';
+      await vi.waitFor(() => expect($$('#sc-tr-rire .sc-card:not(.is-spoil)').length).toBeGreaterThan(2), { timeout: 5000 });
+      await settle(300);
+      const cards = $$('#sc-tr-rire .sc-card:not(.is-spoil)');
+      cards[1]?.click();
+      expect($('.sc-rl-kick')?.textContent).toBe('Scène 2 sur ' + cards.length + ' · Pour rire');
+      await vi.waitFor(() => expect(calls).toHaveLength(3));
+      calls[0]?.onFail('Aucune copie prête pour ce film pour l’instant.');
+      expect($('.sc-rl-msg')?.textContent).toContain('Aucune copie prête');
+      await vi.waitFor(() => expect($('.sc-rl-kick')?.textContent).toBe('Scène 3 sur ' + cards.length + ' · Pour rire'), { timeout: 5000 });
+      ($('.sc-reel') as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect($('.sc-reel')).toBeNull();
+      expect($('#sc-ov')?.hidden).toBe(true);
     } finally {
       page.sceneDeps.preview = real;
     }

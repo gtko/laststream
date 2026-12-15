@@ -140,6 +140,12 @@ export interface PreviewOptions {
   find?: SceneFind;
   /** Copie muette (aperçu d'une carte) : pas de vérification du son. */
   muted?: boolean;
+  /**
+   * Préparation d'avance (scènes suivantes de l'enchaînement) : la copie se lit en silence le temps de vérifier le son, puis
+   * revient au début de la scène et attend `release()`. `onReady` signale qu'elle est prête ; `onPlaying` vient au `release()`.
+   */
+  hold?: boolean;
+  onReady?(): void;
   /** Réplique retrouvée dans la copie (moment du film, secondes). */
   onLocated?(at: number): void;
   /** La lecture a démarré (pour masquer l'attente) / la scène est finie / aucune lecture possible ici. */
@@ -150,6 +156,8 @@ export interface PreviewOptions {
 
 export interface PreviewHandle {
   stop(): void;
+  /** Lance une scène préparée avec `hold` (tout de suite si elle est prête, sinon dès qu'elle l'est). */
+  release(): void;
   /** Position actuelle dans le film (secondes), ou null si rien ne joue encore. */
   position(): number | null;
   video(): HTMLVideoElement | null;
@@ -278,9 +286,22 @@ export function startScenePreview(host: HTMLElement, o: PreviewOptions): Preview
   let video: HTMLVideoElement | null = null;
   let ended = false;
   let started = false;
+  let holding = !!o.hold;
+  /** Copie prête et en attente du `release()` (préparation d'avance). */
+  let waiting: HTMLVideoElement | null = null;
   let cur = { start: o.start ?? 0, stop: o.stop ?? 0 };
   const fail = (msg: string): void => { if (!ctl.signal.aborted) o.onFail(msg); };
   const drop = (v: HTMLVideoElement): void => { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); };
+  const go = (v: HTMLVideoElement): void => {
+    v.muted = !!o.muted;
+    v.play().catch(() => { v.muted = true; return v.play(); }).catch(() => undefined);
+    if (!started) { started = true; o.onPlaying(); }
+  };
+  /** Son vérifié sur une copie préparée d'avance : retour au début de la scène, puis attente ou lecture. */
+  const heldReady = (v: HTMLVideoElement): void => {
+    v.currentTime = cur.start;
+    if (holding) { v.pause(); waiting = v; o.onReady?.(); } else go(v);
+  };
 
   /** Lit une copie ; résout « ok », « error » (illisible) ou « silent » (image sans son). */
   const tryCopy = (url: string, { start, stop }: Window): Promise<CopyResult> => new Promise((resolve) => {
@@ -291,11 +312,18 @@ export function startScenePreview(host: HTMLElement, o: PreviewOptions): Preview
     v.className = 'sc-ov-video';
     v.playsInline = true;
     v.preload = 'auto';
-    if (o.muted) v.muted = true;
+    // Préparation d'avance : lecture muette le temps de vérifier le son (les octets audio sont décodés même en muet).
+    const held = holding;
+    if (o.muted || held) v.muted = true;
     v.src = url;
     let settled = false;
     let bogus = false;
-    const settle = (r: CopyResult): void => { if (!settled) { settled = true; resolve(r); } };
+    const settle = (r: CopyResult): void => {
+      if (settled) return;
+      settled = true;
+      if (r === 'ok' && held) heldReady(v);
+      resolve(r);
+    };
     v.addEventListener('loadedmetadata', () => {
       // Durée incohérente (vidéo trop courte pour être le film, ou finie avant la scène) : on passe à la copie suivante.
       if (implausibleDuration({ duration: v.duration, type: 'movie', needAt: stop })) { bogus = true; v.pause(); settle('bogus'); return; }
@@ -304,10 +332,10 @@ export function startScenePreview(host: HTMLElement, o: PreviewOptions): Preview
     v.addEventListener('playing', () => {
       if (bogus) return;
       if (prev && prev !== v) { drop(prev); }
-      if (!started) { started = true; o.onPlaying(); }
+      if (!started && !held) { started = true; o.onPlaying(); }
     }, { once: true });
     v.addEventListener('timeupdate', () => {
-      if (!ended && v.currentTime >= cur.stop) { ended = true; v.pause(); o.onEnd(); }
+      if (!ended && v.currentTime >= cur.stop && (!held || started)) { ended = true; v.pause(); o.onEnd(); }
       if (!settled && v.currentTime >= cur.start + SOUND_CHECK_AFTER_S) settle(!o.muted && hasDecodedAudio(v) === false ? 'silent' : 'ok');
     });
     v.addEventListener('error', () => { if (settled) { if (!ended) fail(t('Cette copie ne se lit pas ici : lance la scène en plein écran.')); } else settle('error'); }, { once: true });
@@ -326,6 +354,12 @@ export function startScenePreview(host: HTMLElement, o: PreviewOptions): Preview
 
   void runPreview({ o, signal: ctl.signal, tryCopy, retime, fail, discard: () => { if (video) { drop(video); video = null; } } });
   return {
+    release() {
+      holding = false;
+      const v = waiting;
+      waiting = null;
+      if (v && v === video && !ctl.signal.aborted) go(v);
+    },
     stop() {
       ctl.abort();
       if (video) drop(video);

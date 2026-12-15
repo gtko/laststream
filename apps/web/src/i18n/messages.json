@@ -638,6 +638,7 @@
   "src/ui/fragments.ts",
   "src/ui/player.ts",
   "src/ui/preview.ts",
+  "src/ui/sceneReel.ts",
   "src/ui/scenes.ts",
   "src/ui/tvPeek.ts"
  ],
@@ -1934,6 +1935,9 @@
  "Aucune couleur exploitable dans ce contenu.": [
   "src/ui/settingsThemeEditor.ts"
  ],
+ "Aucune de ces scènes ne se lit ici pour l’instant. Réessaie plus tard ou lance un film.": [
+  "src/ui/sceneReel.ts"
+ ],
  "Aucune de ces émissions n’est annoncée au guide TV pour le moment.": [
   "src/ui/shows.ts"
  ],
@@ -3192,6 +3196,9 @@
  "Cette rangée n’a pas pu être chargée.": [
   "src/ui/fragments.ts",
   "src/ui/services.ts"
+ ],
+ "Cette scène ne se lit pas ici.": [
+  "src/ui/sceneReel.ts"
  ],
  "Cette scène serait sans son ici : lance-la en plein écran.": [
   "src/ui/scenePreview.ts"
@@ -4671,6 +4678,7 @@
   "src/remote/phoneView.ts",
   "src/ui/player.ts",
   "src/ui/preview.ts",
+  "src/ui/sceneReel.ts",
   "src/ui/scenes.ts",
   "src/ui/tvPeek.ts"
  ],
@@ -6118,6 +6126,9 @@
  "En production": [
   "src/ui/ficheModel.ts"
  ],
+ "En préparation": [
+  "src/ui/sceneReel.ts"
+ ],
  "En retard": [
   "src/ui/admin/platform.ts"
  ],
@@ -6263,9 +6274,11 @@
   "src/ui/homeSocialRows.ts"
  ],
  "Ensuite": [
-  "src/ui/player.ts"
+  "src/ui/player.ts",
+  "src/ui/sceneReel.ts"
  ],
  "Ensuite : {title}": [
+  "src/ui/sceneReel.ts",
   "src/ui/tv.ts",
   "src/ui/tvHub.ts"
  ],
@@ -7910,6 +7923,7 @@
   "src/ui/admin/common.ts"
  ],
  "Indisponible ici": [
+  "src/ui/sceneReel.ts",
   "src/ui/settings-media.ts"
  ],
  "Indisponible pour ce flux.": [
@@ -12287,7 +12301,8 @@
   "src/player/miniview.ts",
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
-  "src/ui/player.ts"
+  "src/ui/player.ts",
+  "src/ui/sceneReel.ts"
  ],
  "Pause (Espace)": [
   "index.html",
@@ -12593,6 +12608,7 @@
   "src/ui/ctxmenu.ts",
   "src/ui/fragments.ts",
   "src/ui/hover.ts",
+  "src/ui/sceneReel.ts",
   "src/ui/scenes.ts",
   "src/ui/search.ts",
   "src/ui/tvPeek.ts"
@@ -13111,6 +13127,9 @@
  "Prêt · {quality}": [
   "src/party/lobbyModel.ts"
  ],
+ "Prête": [
+  "src/ui/sceneReel.ts"
+ ],
  "Pseudo": [
   "src/data/adminModel.ts",
   "src/ui/admin/users.ts",
@@ -13325,7 +13344,8 @@
  "Quitter": [
   "src/ui/eveningActions.ts",
   "src/ui/partyjoin.ts",
-  "src/ui/partypanel.ts"
+  "src/ui/partypanel.ts",
+  "src/ui/sceneReel.ts"
  ],
  "Quitter cette soirée ?": [
   "src/ui/eveningActions.ts"
@@ -13927,7 +13947,8 @@
   "src/ui/downloads.ts",
   "src/ui/hero.ts",
   "src/ui/migration.ts",
-  "src/ui/pick.ts"
+  "src/ui/pick.ts",
+  "src/ui/sceneReel.ts"
  ],
  "Reprendre du début": [
   "src/ui/episodeTvItems.ts"
@@ -15247,9 +15268,11 @@
   "src/player/ui.ts"
  ],
  "Scène précédente": [
+  "src/ui/sceneReel.ts",
   "src/ui/scenes.ts"
  ],
  "Scène suivante": [
+  "src/ui/sceneReel.ts",
   "src/ui/scenes.ts"
  ],
  "Scène {n}": [
@@ -15257,6 +15280,9 @@
  ],
  "Scène {n} : {title}": [
   "src/ui/scenes.ts"
+ ],
+ "Scène {n} sur {total}": [
+  "src/ui/sceneReel.ts"
  ],
  "Scènes cultes": [
   "src/ui/featureCatalog.ts",
@@ -15269,6 +15295,12 @@
   "src/ui/homeScenes.ts"
  ],
  "Scènes cultes · Laststream": [
+  "src/ui/scenes.ts"
+ ],
+ "Scènes cultes à la suite": [
+  "src/ui/sceneReel.ts"
+ ],
+ "Scènes du jour": [
   "src/ui/scenes.ts"
  ],
  "Scènes sensibles": [
@@ -17368,6 +17400,9 @@
  "Tout ce qui se regarde à plusieurs : salons ouverts, soirées planifiées, amis disponibles.": [
   "src/ui/ensemble.ts"
  ],
+ "Tout enchaîner": [
+  "src/ui/scenes.ts"
+ ],
  "Tout est débloqué. Bravo !": [
   "src/ui/featuresPage.ts"
  ],
@@ -18585,6 +18620,9 @@
   "src/ui/homeScenes.ts",
   "src/ui/scenes.ts"
  ],
+ "Voir le film depuis ici": [
+  "src/ui/sceneReel.ts"
+ ],
  "Voir le rapport du dernier import": [
   "src/ui/migration.ts"
  ],
@@ -19423,6 +19461,9 @@
  ],
  "janvier": [
   "src/ui/retro.ts"
+ ],
+ "je prépare la scène…": [
+  "src/ui/sceneReel.ts"
  ],
  "juillet": [
   "src/ui/retro.ts"
@@ -21471,6 +21512,9 @@
  ],
  "← Saison {v}": [
   "src/player/panels.ts"
+ ],
+ "← → ou un clic sur un côté pour changer de scène": [
+  "src/ui/sceneReel.ts"
  ],
  "−1 invitation": [
   "src/ui/admin/users.ts"
