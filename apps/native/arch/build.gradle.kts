@@ -18,6 +18,9 @@ dependencies {
 val nativeRoot = rootProject.layout.projectDirectory
 val checkedModules = listOf("core", "player", "ui", "androidApp", "desktopApp")
 tasks.test {
+    // Concept 2 : les rapports detekt des modules sont comparés aux plafonds gelés.
+    dependsOn(checkedModules.map { ":$it:detekt" })
+    checkedModules.forEach { inputs.file(nativeRoot.file("$it/build/reports/detekt/detekt.xml")).optional().withPathSensitivity(PathSensitivity.RELATIVE) }
     systemProperty("native.root", nativeRoot.asFile.absolutePath)
     environment("ARCH_UPDATE_BASELINES", System.getenv("ARCH_UPDATE_BASELINES") ?: "0")
     // Les gardes lisent les sources, les cliquets et les rapports detekt : à relancer dès que l'un d'eux change.

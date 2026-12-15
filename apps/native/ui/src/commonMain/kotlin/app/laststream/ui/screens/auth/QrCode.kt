@@ -160,10 +160,16 @@ object QrCode {
         var dark = 0
         for (y in 0 until n) for (x in 0 until n) {
             if (m[y][x]) dark++
-            if (x + 1 < n && y + 1 < n && m[y][x] == m[y][x + 1] && m[y][x] == m[y + 1][x] && m[y][x] == m[y + 1][x + 1]) p += 3
+            if (x + 1 < n && y + 1 < n && sameSquare(m, x, y)) p += 3
         }
         p += abs(dark * 20 - n * n * 10) / (n * n) * 10
         return p
+    }
+
+    /** Carré 2×2 de même couleur dont le coin haut gauche est (x, y). */
+    private fun sameSquare(m: Array<BooleanArray>, x: Int, y: Int): Boolean {
+        val c = m[y][x]
+        return m[y][x + 1] == c && m[y + 1][x] == c && m[y + 1][x + 1] == c
     }
 
     /** Matrice du QR code de [text] (UTF-8), `true` = module sombre. Lève une erreur au-delà de 213 octets. */
