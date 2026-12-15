@@ -1,12 +1,15 @@
 name: native-ci
 
-# App native Kotlin (apps/native) : tests, APK Android / Android TV, app de bureau.
+# App native Kotlin (apps/native) : tests, APK Android / Android TV, app de bureau, gardes d'architecture Kotlin
+# (scripts/arch/kt), TLA+ du cycle de vie du lecteur (services/core/spec/player-lifecycle) et performances
+# (paquets et démarrage du bureau installé). Les scripts de performance vivent dans apps/native/scripts/perf et
+# apps/native/perf : ils sont couverts par apps/native/**.
 on:
   pull_request:
-    paths: ['apps/native/**', '.github/workflows/native-ci.yml']
+    paths: ['apps/native/**', 'scripts/arch/kt/**', 'scripts/arch/helpers.mjs', 'scripts/arch/repo.mjs', 'scripts/arch/formal-check.mjs', 'scripts/arch/ratchet-shrink-only.mjs', 'scripts/arch/baselines.json', 'services/core/spec/player-lifecycle/**', '.github/workflows/native-ci.yml']
   push:
     branches: [main]
-    paths: ['apps/native/**', '.github/workflows/native-ci.yml']
+    paths: ['apps/native/**', 'scripts/arch/kt/**', 'scripts/arch/helpers.mjs', 'scripts/arch/repo.mjs', 'scripts/arch/formal-check.mjs', 'scripts/arch/ratchet-shrink-only.mjs', 'scripts/arch/baselines.json', 'services/core/spec/player-lifecycle/**', '.github/workflows/native-ci.yml']
 
 permissions:
   contents: read
@@ -63,6 +66,160 @@ jobs:
       with:
         name: native-apk
         path: apps/native/androidApp/build/outputs/apk/debug/*.apk
+    - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      with:
+        name: native-deb
+        path: apps/native/desktopApp/build/compose/binaries/main/deb/*.deb
+        if-no-files-found: error
+
+  # Performances : mesures sur les paquets produits par `native` et sur le démarrage du .deb installé.
+  # Le tableau va dans le résumé du job ($GITHUB_STEP_SUMMARY) ; un dépassement bloquant fait échouer le job.
+  native-perf:
+    name: Performances (paquets et démarrage du bureau installé)
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/native
+    env:
+      BASE_REF: ${{ github.base_ref }}
+      EVENT_NAME: ${{ github.event_name }}
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        # fetch-depth 0 : git log <base>..HEAD et budgets.json de la base (--base).
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      with:
+        node-version: 22
+    - name: Tests du script de performance
+      run: node --test scripts/perf/
+    - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      with:
+        name: native-apk
+        path: ${{ runner.temp }}/artifacts/apk
+    - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      with:
+        name: native-deb
+        path: ${{ runner.temp }}/artifacts/deb
+    - name: Installer xvfb et le paquet .deb
+      run: |
+        set -euo pipefail
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq --no-install-recommends xvfb xauth
+        deb=$(ls "$RUNNER_TEMP"/artifacts/deb/*.deb | head -1)
+        # apt installe aussi libmpv2 (Depends du paquet, voir desktopApp/build.gradle.kts).
+        sudo apt-get install -y -qq --no-install-recommends "$deb"
+        pkg=$(dpkg-deb -f "$deb" Package)
+        bin=$(dpkg -L "$pkg" | grep -E '^/opt/[^/]+/bin/[^/]+$' | head -1)
+        test -x "$bin"
+        echo "LS_BIN=$bin" >> "$GITHUB_ENV"
+        echo "LS_RUNTIME=$(dirname "$(dirname "$bin")")" >> "$GITHUB_ENV"
+    - name: Démarrage du bureau installé (--smoke sous xvfb, 5 exécutions)
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/smoke"
+        : > "$RUNNER_TEMP/smoke/runs.txt"
+        for i in 1 2 3 4 5; do
+          xvfb-run -a "$LS_BIN" --smoke | tee -a "$RUNNER_TEMP/smoke/runs.txt"
+        done
+    - name: Médiane du démarrage
+      run: |
+        node -e '
+          const fs = require("node:fs");
+          const [input, output] = process.argv.slice(1);
+          const runs = fs.readFileSync(input, "utf8").split(/\r?\n/).filter((l) => l.startsWith("{")).map((l) => JSON.parse(l));
+          if (runs.length !== 5) { console.error("attendu 5 exécutions du smoke, lues : " + runs.length); process.exit(1); }
+          const sorted = runs.map((r) => r.startupMs).sort((a, b) => a - b);
+          const median = sorted[2];
+          const reference = runs.find((r) => r.startupMs === median);
+          const merged = Object.assign({}, reference, { startupMs: median, playerClassesOk: runs.every((r) => r.playerClassesOk) });
+          fs.writeFileSync(output, JSON.stringify(merged) + "\n");
+          console.log("startupMs médiane : " + median + " ms (exécutions : " + sorted.join(", ") + ")");
+        ' "$RUNNER_TEMP/smoke/runs.txt" "$RUNNER_TEMP/smoke/median.json"
+    - name: Budgets et tableau de performances
+      run: |
+        set -euo pipefail
+        apk=$(ls "$RUNNER_TEMP"/artifacts/apk/*.apk | head -1)
+        deb=$(ls "$RUNNER_TEMP"/artifacts/deb/*.deb | head -1)
+        base=()
+        if [ "$EVENT_NAME" = "pull_request" ]; then base=(--base "origin/$BASE_REF"); fi
+        node scripts/perf/native-perf.mjs --apk "$apk" --deb "$deb" --runtime "$LS_RUNTIME" --smoke "$RUNNER_TEMP/smoke/median.json" "${base[@]}"
+
+  # Gardes d'architecture Kotlin, ratchet, couverture, mutation ciblée et preuve TLA+.
+  native-arch:
+    name: Architecture Kotlin, couverture et mutation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      BASE_REF: ${{ github.base_ref }}
+      # Même épingle que core-ci (tla2tools.jar vérifié par SHA-256).
+      TLA_VERSION: v1.7.4
+      TLA_SHA256: 936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        # fetch-depth 0 : origin/<base> pour le ratchet, la couverture de diff et les cibles de mutation.
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      with:
+        node-version: 22
+    - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+      with:
+        distribution: temurin
+        java-version: '21'
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        packages: 'platforms;android-37.1 build-tools;36.0.0'
+    - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper/dists
+        key: native-gradle-${{ runner.os }}-${{ hashFiles('apps/native/**/*.gradle.kts', 'apps/native/gradle/libs.versions.toml', 'apps/native/gradle/wrapper/gradle-wrapper.properties') }}
+        restore-keys: native-gradle-${{ runner.os }}-
+    # Les gardes kt n'importent que node:* et des helpers locaux : pas de bun install.
+    - name: Gardes d'architecture Kotlin (dette gelée)
+      run: node --test scripts/arch/kt/
+    - name: Ratchet des exceptions (en baisse seulement)
+      if: github.event_name == 'pull_request'
+      run: node scripts/arch/ratchet-shrink-only.mjs "origin/$BASE_REF"
+    - name: Kover XML et modules requis du runtime bureau
+      working-directory: apps/native
+      run: ./gradlew --no-daemon koverXmlReport :desktopApp:checkJlinkModules
+    - name: Couverture des lignes Kotlin modifiées
+      if: github.event_name == 'pull_request'
+      run: node scripts/arch/kt/kt-diff-coverage.mjs "origin/$BASE_REF" apps/native/build/reports/kover/report.xml
+    # Cibles Pitest : les classes Main de :core modifiées par la PR (fichier Foo.kt -> app.….Foo*).
+    - name: Classes de :core modifiées (cibles Pitest)
+      id: targets
+      if: github.event_name == 'pull_request'
+      run: |
+        set -euo pipefail
+        files=$(git diff --name-only --diff-filter=ACMR "origin/$BASE_REF...HEAD" -- apps/native/core/src)
+        # commonMain et desktopMain seulement (Pitest mute les classes desktop) ; Foo.desktop.kt -> Foo.
+        targets=$(printf '%s\n' "$files" | grep -E '/src/(commonMain|desktopMain)/kotlin/.*\.kt$' | sed -E 's#^.*/kotlin/##; s#\.kt$##; s#\.(desktop|android)$##; s#/#.#g; s#$#*#' | sort -u | paste -sd, - || true)
+        echo "targets=$targets" >> "$GITHUB_OUTPUT"
+        echo "Cibles Pitest : ${targets:-aucune, mutation sautée}"
+    - name: Tests de mutation Pitest (classes de :core modifiées)
+      if: github.event_name == 'pull_request' && steps.targets.outputs.targets != ''
+      working-directory: apps/native
+      env:
+        TARGETS: ${{ steps.targets.outputs.targets }}
+      run: ./gradlew --no-daemon :core:pitestDesktop -PpitestTargets="$TARGETS"
+    - name: Planchers de mutation et propriétés (concept 9)
+      if: github.event_name == 'pull_request' && steps.targets.outputs.targets != ''
+      run: node --test scripts/arch/kt/concept-9-proprietes-mutation.test.mjs
+    # Concept 10 : TLC sur services/core/spec. Déclenché par les chemins de ce workflow (apps/native/player/** inclus).
+    - name: Télécharger et vérifier tla2tools.jar
+      run: |
+        curl -fsSL -o "$RUNNER_TEMP/tla2tools.jar" "https://github.com/tlaplus/tlaplus/releases/download/$TLA_VERSION/tla2tools.jar"
+        echo "$TLA_SHA256  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c -
+    - name: Vérifier les modèles avec TLC
+      run: node scripts/arch/formal-check.mjs "$RUNNER_TEMP/tla2tools.jar"
 
   windows:
     runs-on: windows-2025
@@ -90,3 +247,14 @@ jobs:
       with:
         name: native-windows
         path: apps/native/desktopApp/build/compose/binaries/main/exe/*.exe
+    # Non bloquant : taille de l'installeur dans le résumé du job.
+    - name: Taille de l'installeur Windows (résumé, non bloquant)
+      continue-on-error: true
+      shell: bash
+      run: |
+        shopt -s nullglob
+        echo "### Installeur Windows" >> "$GITHUB_STEP_SUMMARY"
+        for exe in desktopApp/build/compose/binaries/main/exe/*.exe; do
+          bytes=$(wc -c < "$exe")
+          echo "- $(basename "$exe") : $((bytes / 1048576)) MiB ($bytes octets)" >> "$GITHUB_STEP_SUMMARY"
+        done
