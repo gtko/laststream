@@ -950,3 +950,25 @@ export function findScrollersWithoutRingRoom(css) {
   }
   return out;
 }
+
+/**
+ * Lignes couvertes par fichier Kotlin d'un rapport XML Kover (format JaCoCo) : clé « paquet/Fichier.kt »
+ * (ex. app/laststream/core/api/JsonExt.kt), valeur : numéro de ligne -> instructions exécutées (0 = non couverte).
+ * @param {string} xml
+ * @returns {Map<string, Map<number, number>>}
+ */
+export function parseKoverXml(xml) {
+  const out = new Map();
+  for (const pkg of xml.matchAll(/<package name="([^"]*)">([\s\S]*?)<\/package>/g)) {
+    for (const sf of pkg[2].matchAll(/<sourcefile name="([^"]+)">([\s\S]*?)<\/sourcefile>/g)) {
+      const key = `${pkg[1]}/${sf[1]}`;
+      const lines = out.get(key) ?? new Map();
+      for (const l of sf[2].matchAll(/<line nr="(\d+)" mi="\d+" ci="(\d+)"/g)) {
+        const nr = Number(l[1]);
+        lines.set(nr, Math.max(lines.get(nr) ?? 0, Number(l[2])));
+      }
+      out.set(key, lines);
+    }
+  }
+  return out;
+}

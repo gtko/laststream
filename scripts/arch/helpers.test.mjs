@@ -25,6 +25,7 @@ import {
   hasRuntimeLogic,
   parseAddedLines,
   mutationScores,
+  parseKoverXml,
   parseLcov,
   resolveRelativeImport,
   stripJsComments,
@@ -435,4 +436,15 @@ test('findScrollersWithoutRingRoom: zones overflow-x auto/scroll sans var(--ring
     '.h { overflow-x: auto; /* var(--ring-room) */ }',
   ].join('\n');
   assert.deepEqual(findScrollersWithoutRingRoom(css), ['.a', '.d .e', '.h']);
+});
+
+test('parseKoverXml: lignes couvertes par fichier Kotlin (paquet/Fichier.kt)', () => {
+  const xml = `<report><package name="app/x"><class name="app/x/A" sourcefilename="A.kt"></class>
+<sourcefile name="A.kt"><line nr="3" mi="0" ci="4" mb="0" cb="0"/><line nr="5" mi="2" ci="0" mb="0" cb="0"/></sourcefile></package>
+<package name="app/y"><sourcefile name="A.kt"><line nr="1" mi="0" ci="1" mb="0" cb="0"/></sourcefile></package></report>`;
+  const r = parseKoverXml(xml);
+  assert.deepEqual([...r.keys()], ['app/x/A.kt', 'app/y/A.kt']);
+  assert.equal(r.get('app/x/A.kt').get(3), 4);
+  assert.equal(r.get('app/x/A.kt').get(5), 0);
+  assert.equal(r.get('app/x/A.kt').has(4), false);
 });

@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.androidKmpLibrary)
+    // Concept 7 : couverture (rapport XML lu par scripts/arch/native-diff-coverage.mjs).
+    alias(libs.plugins.kover)
 }
 
 kotlin {

@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.androidKmpLibrary)
+    // Concept 7 : couverture (rapport XML lu par scripts/arch/native-diff-coverage.mjs).
+    alias(libs.plugins.kover)
 }
 
 kotlin {

@@ -73,8 +73,12 @@
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/shell/MainShell.kt :: LongMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/shell/MobileChrome.kt :: CognitiveComplexMethod": 1
   },
+  "native-assumed-tests": {
+    "apps/native/player/src/desktopTest/kotlin/app/laststream/player/mpv/MpvSmokeTest.kt": 1
+  },
   "native-cqrs-port-violations": [],
   "native-cqrs-queries-that-write": [],
+  "native-disabled-tests": [],
   "native-domain-cycles": [
     "player <-> player.mpv",
     "ui.screens <-> ui.shell"
