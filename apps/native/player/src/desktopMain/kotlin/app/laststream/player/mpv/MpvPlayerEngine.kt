@@ -1,12 +1,16 @@
 package app.laststream.player.mpv
 
 import app.laststream.player.LoadOptions
+import app.laststream.player.PictureMode
+import app.laststream.player.PlayerCapabilities
 import app.laststream.player.PlayerEngine
 import app.laststream.player.PlayerEvent
+import app.laststream.player.PlayerFx
 import app.laststream.player.PlayerState
 import app.laststream.player.TrackKind
 import com.sun.jna.Native
 import com.sun.jna.Pointer
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +20,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.withContext
+import java.io.File
 
 /**
  * Lecteur bureau : libmpv par JNA.
@@ -89,6 +95,33 @@ internal class MpvPlayerEngine(
         // `sub-add` échoue tant que le fichier n'est pas ouvert : mis de côté jusqu'à FILE_LOADED.
         val now = synchronized(loadLock) { if (fileLoaded) true else { pendingSubtitles += cmd; false } }
         if (now) command(cmd)
+    }
+
+    override val capabilities = PlayerCapabilities(
+        nightAudio = true,
+        pictureModes = setOf(PictureMode.Film, PictureMode.Anime),
+        clips = true,
+        subtitleSync = true,
+    )
+
+    override fun setSubtitleDelay(sec: Double) = setProperty("sub-delay", PlayerFx.subtitleDelay(sec))
+    override fun setSubtitleSpeed(ratio: Double) = setProperty("sub-speed", PlayerFx.subtitleSpeed(ratio))
+    override fun setSubtitleVisible(visible: Boolean) = setProperty("sub-visibility", if (visible) "yes" else "no")
+    override fun setNightAudio(enabled: Boolean) = setProperty("af", PlayerFx.audioFilter(enabled))
+
+    // Rendu logiciel : les shaders GLSL ne s'appliquent pas, le profil passe par des filtres vidéo de ffmpeg.
+    override fun setPicture(mode: PictureMode) = setProperty("vf", PlayerFx.softwarePictureFilter(mode))
+
+    override suspend fun saveClip(fromSec: Double, toSec: Double, name: String): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            check(!released) { "lecteur libéré" }
+            val dir = ClipFolder.pick(System.getProperty("user.home") ?: ".").apply { mkdirs() }
+            val file = File(dir, PlayerFx.clipFileName(name, toSec))
+            // Commande synchrone (hors du fil de l'interface) : on sait quand le fichier est écrit.
+            val err = lib.mpv_command(handle, (PlayerFx.clipCommand(fromSec, toSec, file.absolutePath) + null).toTypedArray())
+            check(err >= 0 && file.length() > 0) { lib.mpv_error_string(err) ?: "extrait impossible" }
+            file.absolutePath
+        }
     }
 
     override fun stop() {

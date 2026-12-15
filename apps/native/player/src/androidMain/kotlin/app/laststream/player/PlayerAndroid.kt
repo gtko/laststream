@@ -51,7 +51,7 @@ object PlayerAndroid {
     @Volatile private var caDone = false
     @Volatile private var fonts: SubFonts.Selection? = null
     @Volatile private var fontsDone = false
-    @Volatile internal var capabilities = PlayerCapabilities(frameCapture = true)
+    @Volatile internal var capabilities = PlayerCapabilities(frameCapture = true).withPlayerFeatures()
         private set
 
     /** Instance mpv libre (préchauffée, ou rendue par un lecteur libéré) : une seule, pour la mémoire des box 2 Go. */
@@ -129,7 +129,7 @@ object PlayerAndroid {
             }
             m.init()
             if (defaultUserAgent == null) defaultUserAgent = m.getPropertyString("user-agent")
-            MpvEngine.observeAll(m)
+            MpvReaders.observeAll(m)
             m
         } catch (t: Throwable) {
             Log.e(TAG, "libmpv indisponible", t)
@@ -235,6 +235,6 @@ object PlayerAndroid {
             maxVideoHeight = MpvConfig.maxVideoHeight(shortSide, device.totalMemBytes),
             hardwareDecoders = hw,
             frameCapture = true,
-        )
+        ).withPlayerFeatures()
     }
 }

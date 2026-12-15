@@ -37,7 +37,15 @@ data class PlayerState(
     val started: Boolean = false,
     val videoWidth: Int = 0,
     val videoHeight: Int = 0,
+    /** Chapitres nommés du fichier (MKV, MP4), dans l'ordre (ajout au contrat). */
+    val chapters: List<MediaChapter> = emptyList(),
 )
+
+/** Chapitre du conteneur : titre (vide si le fichier n'en donne pas) et début en secondes. */
+data class MediaChapter(val title: String, val startSec: Double)
+
+/** Profil d'image (« image améliorée ») : aucun, film (débruitage, netteté, couleurs) ou animation (aplats, traits). */
+enum class PictureMode { Off, Film, Anime }
 
 sealed interface PlayerEvent {
     data object Ended : PlayerEvent
@@ -55,6 +63,14 @@ data class PlayerCapabilities(
     val hardwareDecoders: Set<String> = emptySet(),
     /** [PlayerEngine.captureFrame] est pris en charge. */
     val frameCapture: Boolean = false,
+    /** Mode nuit audio ([PlayerEngine.setNightAudio]) : compression de la dynamique. */
+    val nightAudio: Boolean = false,
+    /** Profils d'image proposés ([PlayerEngine.setPicture]) ; vide si aucun. */
+    val pictureModes: Set<PictureMode> = emptySet(),
+    /** Extrait vidéo ([PlayerEngine.saveClip]) tiré du tampon de lecture. */
+    val clips: Boolean = false,
+    /** Décalage, vitesse et masquage des sous-titres du moteur ([PlayerEngine.setSubtitleDelay]…). */
+    val subtitleSync: Boolean = false,
 )
 
 /** Image affichée (sans sous-titres), en JPEG. Ajout au contrat. */
@@ -94,6 +110,30 @@ interface PlayerEngine {
      * Ajout au contrat, défaut : non prise en charge. Ne bloque pas l'appelant (travail hors du fil principal).
      */
     suspend fun captureFrame(maxWidth: Int = 1280): VideoFrame? = null
+
+    // ---------- Ajouts au contrat (lecteur complet), sans effet par défaut : voir [capabilities] ----------
+
+    /** Décalage des sous-titres en secondes (positif : affichés plus tard). */
+    fun setSubtitleDelay(sec: Double) {}
+
+    /** Rapport de vitesse des sous-titres (correction 25 ↔ 23,976 i/s), 1 par défaut. */
+    fun setSubtitleSpeed(ratio: Double) {}
+
+    /** Affiche ou masque les sous-titres dessinés par le moteur (le mode karaoké les dessine lui-même). */
+    fun setSubtitleVisible(visible: Boolean) {}
+
+    /** Mode nuit : compresse la dynamique (dialogues audibles, explosions moins fortes). */
+    fun setNightAudio(enabled: Boolean) {}
+
+    /** Profil d'image (« image améliorée »). */
+    fun setPicture(mode: PictureMode) {}
+
+    /**
+     * Enregistre l'extrait [fromSec]..[toSec] tiré du tampon de lecture (sans réencodage) dans un fichier du dossier
+     * vidéo de l'appareil nommé d'après [name]. Renvoie le chemin du fichier écrit. Défaut : non pris en charge.
+     */
+    suspend fun saveClip(fromSec: Double, toSec: Double, name: String): Result<String> =
+        Result.failure(UnsupportedOperationException("clip"))
 }
 
 expect fun createPlayerEngine(): PlayerEngine
