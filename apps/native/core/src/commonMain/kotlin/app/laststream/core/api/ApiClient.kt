@@ -85,6 +85,27 @@ class ApiClient(
 
     fun <T> encode(ser: KSerializer<T>, value: T): JsonElement = json.encodeToJsonElement(ser, value)
 
+    // ---------- /party ----------
+
+    /** Appel `/party{path}` (salons de visionnage), mêmes en-têtes que `/user`, décodé avec `ser`. */
+    suspend fun <T> party(
+        path: String,
+        ser: KSerializer<T>,
+        method: HttpMethod = HttpMethod.Get,
+        body: JsonElement? = null,
+        profileId: String? = null,
+        headers: Map<String, String> = emptyMap(),
+    ): T {
+        val el = userRaw(path, method, body, profileId, false, headers, prefix = "/party")
+            ?: throw ApiException(ApiException.INVALID_RESPONSE)
+        return runCatching { json.decodeFromJsonElement(ser, el) }.getOrElse { throw ApiException(ApiException.INVALID_RESPONSE, cause = it) }
+    }
+
+    /** Appel `/party{path}` dont la réponse est ignorée. */
+    suspend fun partyUnit(path: String, method: HttpMethod, body: JsonElement? = null, profileId: String? = null, headers: Map<String, String> = emptyMap()) {
+        userRaw(path, method, body, profileId, false, headers, prefix = "/party")
+    }
+
     private suspend fun userRaw(
         path: String,
         method: HttpMethod,
@@ -92,6 +113,7 @@ class ApiClient(
         profileId: String?,
         anonymous: Boolean,
         extra: Map<String, String>,
+        prefix: String = "/user",
     ): JsonElement? {
         val all = buildMap {
             put("accept", "application/json")
@@ -100,7 +122,7 @@ class ApiClient(
             if (profileId != null) session.validProfileToken(profileId)?.let { put("x-profile-token", it) }
             putAll(extra)
         }
-        val res = send(base.trimEnd('/') + "/user" + path, method, body, all, USER_TIMEOUT_MS)
+        val res = send(base.trimEnd('/') + prefix + path, method, body, all, USER_TIMEOUT_MS)
         val text = res.bodyAsText()
         if (res.status.value == 204) return null
         val parsed = if (text.isBlank()) null else runCatching { json.parseToJsonElement(text) }.getOrNull()

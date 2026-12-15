@@ -156,3 +156,9 @@ interface DiscoveryRepository {
     /** Espace Streaming (chaînes YouTube et Twitch suivies). */
     val streaming: StreamingRepository
 }
+
+    /** Amis, présence, messages, soirées (SocialRepositories.kt). */
+    val social: SocialRepository
+    /** Watch parties : salons et séances temps réel. */
+    val party: PartyRepository
+}

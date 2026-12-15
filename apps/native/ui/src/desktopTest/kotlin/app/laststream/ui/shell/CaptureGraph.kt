@@ -95,6 +95,10 @@ class CaptureGraph(private val art: File?, initial: Initial = Initial.Profile) :
     )
     private val list = MutableStateFlow(listOf("1002", "2001", "1007", "2003", "1009", "1005").mapNotNull { id -> titles.firstOrNull { it.id == id } })
 
+    private val demoSocial = app.laststream.core.demo.DemoGraph()
+    override val social = demoSocial.social
+    override val party = demoSocial.party
+
     override val auth = object : AuthRepository {
         override val state: StateFlow<AuthState> = this@CaptureGraph.authState
         override suspend fun restore() {}

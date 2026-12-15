@@ -65,6 +65,7 @@ val Route.isTopLevel: Boolean
     get() = this == Route.Home || this == Route.Movies || this == Route.Series || this == Route.Search || this == Route.MyList || this == Route.Settings ||
         this == Route.Pick() || this == Route.Scenes()
         this == Route.Tv || this == Route.Streaming
+        this == Route.Ensemble || this == Route.Friends
 
 /** Identifiant du rail (`RailEntries`) ou des onglets pour une page. */
 val Route.railId: String
@@ -79,6 +80,8 @@ val Route.railId: String
         Route.Scenes() -> "scenes"
         Route.Tv -> "tv"
         Route.Streaming -> "streaming"
+        Route.Ensemble -> "ensemble"
+        Route.Friends -> "friends"
         else -> "home"
     }
 
@@ -94,5 +97,7 @@ fun routeForRailId(id: String): Route? = when (id) {
     "scenes" -> Route.Scenes()
     "tv" -> Route.Tv
     "streaming" -> Route.Streaming
+    "ensemble" -> Route.Ensemble
+    "friends" -> Route.Friends
     else -> null
 }

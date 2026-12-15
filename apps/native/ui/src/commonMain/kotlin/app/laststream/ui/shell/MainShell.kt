@@ -38,6 +38,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.TvStrings
+import app.laststream.core.i18n.SocialStrings
 import app.laststream.core.model.Account
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.Profile
@@ -72,6 +73,11 @@ import app.laststream.core.i18n.DiscoveryText
 import app.laststream.ui.screens.streaming.StreamingScreen
 import app.laststream.ui.screens.tv.LivePlayerScreen
 import app.laststream.ui.screens.tv.TvScreen
+import app.laststream.ui.screens.social.ConversationScreen
+import app.laststream.ui.screens.social.EnsembleScreen
+import app.laststream.ui.screens.social.FriendProfileScreen
+import app.laststream.ui.screens.social.FriendsScreen
+import app.laststream.ui.screens.social.party.PartyScreen
 import kotlinx.coroutines.launch
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -89,6 +95,8 @@ private fun railEntries(t: ShellText, streaming: Boolean, tv: Boolean): List<Rai
     RailEntry("scenes", DiscoveryText.current.scenes, LsIcons.Star),
     if (tv) RailEntry("tv", TvStrings.current.tv, LsIcons.Tv) else null,
     if (streaming) RailEntry("streaming", TvStrings.current.streaming, LsIcons.Party) else null,
+    RailEntry("ensemble", SocialStrings.current.ensemble, LsIcons.Users),
+    RailEntry("friends", SocialStrings.current.friends, LsIcons.Forum),
     RailEntry("library", t.s.myList, LsIcons.List),
 )
 
@@ -96,6 +104,7 @@ private fun railEntries(t: ShellText, streaming: Boolean, tv: Boolean): List<Rai
 private fun tabEntries(t: ShellText): List<RailEntry> = listOf(
     RailEntry("home", t.s.home, LsIcons.Home),
     RailEntry("search", t.s.search, LsIcons.Search),
+    RailEntry("ensemble", SocialStrings.current.ensemble, LsIcons.Users),
     RailEntry("library", t.library, LsIcons.List),
 )
 
@@ -299,6 +308,13 @@ private fun Page(route: Route) {
         Route.Tv -> TvScreen()
         Route.Streaming -> StreamingScreen()
         is Route.LiveTv -> LivePlayerScreen(route.channel, route.list)
+    }
+
+        Route.Ensemble -> EnsembleScreen()
+        Route.Friends -> FriendsScreen()
+        is Route.FriendProfile -> FriendProfileScreen(route.pid)
+        is Route.Conversation -> ConversationScreen(route.conv, route.title)
+        is Route.Party -> PartyScreen(route.roomId)
     }
 }
 

@@ -102,4 +102,7 @@ class DemoGraph : AppGraph {
         override fun get(key: String) = store[key]
         override fun set(key: String, value: String?) { if (value == null) store.remove(key) else store[key] = value }
     }
+
+    override val social = DemoSocialRepository(titles, ::demoNow)
+    override val party = DemoPartyRepository(titles, ::demoNow)
 }

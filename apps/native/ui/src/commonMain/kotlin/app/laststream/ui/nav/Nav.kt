@@ -44,6 +44,14 @@ sealed interface Route {
     data class LiveTv(val channel: TvChannel, val list: List<TvChannel> = listOf(channel)) : Route
 }
 
+    /** Social (ensemble.ts, friendsPage.ts, socialProfile.ts, socialConvThread.ts, party/) : pages du lot social. */
+    data object Ensemble : Route
+    data object Friends : Route
+    data class FriendProfile(val pid: String) : Route
+    data class Conversation(val conv: String, val title: String) : Route
+    data class Party(val roomId: String) : Route
+}
+
 interface Navigator {
     val current: Route
     fun go(route: Route)
