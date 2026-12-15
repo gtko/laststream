@@ -92,6 +92,13 @@ class AppPreferences(private val settings: Settings) {
         if (pid == profileId) PrefsMapping.apply(remote, this)
     }
 
+    /** Mode économie : `lite` / `full` choisis dans Réglages › Cet appareil, sinon automatique ([tv] : allégé). */
+    fun lite(tv: Boolean): Boolean = when (options.perfMode.value) {
+        "lite" -> true
+        "full" -> false
+        else -> tv
+    }
+
     /** Applique des valeurs reçues sans les renvoyer au compte. */
     internal fun silently(block: () -> Unit) {
         quiet = true

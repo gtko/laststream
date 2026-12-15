@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import app.laststream.core.model.AvatarCatalog
 import app.laststream.core.model.AvatarChoice
+import app.laststream.core.model.AvatarCollection
+import app.laststream.core.repo.AccountRepository
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsImage
 import app.laststream.ui.design.LsRings
@@ -48,7 +50,8 @@ internal fun AvatarPicker(kid: Boolean, current: String?, onPick: (AvatarChoice?
     var collection by remember { mutableStateOf<String?>(null) }
     var avatars by remember { mutableStateOf<List<AvatarChoice>>(emptyList()) }
     LaunchedEffect(Unit) {
-        catalog = try { accounts.avatarCatalog() } catch (e: CancellationException) { throw e } catch (_: Exception) { failed = true; null }
+        catalog = loadCatalog(accounts)
+        failed = catalog == null
     }
     LaunchedEffect(collection) {
         avatars = collection?.let { id -> runCatching { accounts.avatarsOf(id) }.getOrDefault(emptyList()) }.orEmpty()
@@ -56,16 +59,35 @@ internal fun AvatarPicker(kid: Boolean, current: String?, onPick: (AvatarChoice?
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (failed) SettingMessage(tx("Les avatars ne sont pas disponibles pour le moment.", "Avatars aren’t available right now."), error = true)
         val cat = catalog ?: return@Column
-        val cols = cat.collections.filter { !kid || it.kid }
+        val cols = avatarCollections(cat, kid)
         SettingAction(tx("Initiale sur la couleur", "Initial on the colour"), { onPick(null) })
-        if (collection == null && cat.featured.isNotEmpty()) {
+        val featured = featuredFor(cat, kid)
+        if (collection == null && featured.isNotEmpty()) {
             LsText(tx("Les plus choisis", "Most picked"), style = Ls.type.eyebrow, color = Ls.colors.dim, uppercase = true)
-            AvatarGrid(cat.featured.filter { f -> !kid || cols.any { f.value.startsWith("col:${it.id}:") } }, current, onPick)
+            AvatarGrid(featured, current, onPick)
         }
         LsText(tx("Collections", "Collections"), style = Ls.type.eyebrow, color = Ls.colors.dim, uppercase = true)
         SettingChips(cols.map { it.id to it.name }, selected = { it == collection }) { collection = if (collection == it) null else it }
         if (collection != null) AvatarGrid(avatars, current, onPick)
     }
+}
+
+private suspend fun loadCatalog(accounts: AccountRepository): AvatarCatalog? = try {
+    accounts.avatarCatalog()
+} catch (e: CancellationException) {
+    throw e
+} catch (_: Exception) {
+    null
+}
+
+/** Collections proposées : toutes, ou celles permises aux enfants. */
+internal fun avatarCollections(cat: AvatarCatalog, kid: Boolean): List<AvatarCollection> = cat.collections.filter { !kid || it.kid }
+
+/** « Les plus choisis » limités aux collections proposées. */
+internal fun featuredFor(cat: AvatarCatalog, kid: Boolean): List<AvatarChoice> {
+    if (!kid) return cat.featured
+    val ids = avatarCollections(cat, kid).map { "col:${it.id}:" }
+    return cat.featured.filter { f -> ids.any { f.value.startsWith(it) } }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -100,10 +101,16 @@ internal fun SettingsScreen(initial: SettingsSection?) {
     var section by rememberSaveable { mutableStateOf(initial ?: SettingsSection.Playback) }
     val overlay = remember { SettingsOverlay() }
     CompositionLocalProvider(LocalSettingsOverlay provides overlay) {
+        // Page posée : seule à l'écran (le focus de la télécommande ne passe pas derrière) ; la page des Réglages garde
+        // son état (rubrique ouverte, défilement) pour le retour.
+        val pages = rememberSaveableStateHolder()
         Box(Modifier.fillMaxSize().background(Ls.colors.bg)) {
-            if (Ls.metrics.isMobile) MobileSettings(sections, initial, ctx, section) { section = it }
-            else WideSettings(sections, ctx, section) { section = it }
-            overlay.content?.let { c -> Box(Modifier.fillMaxSize().background(Ls.colors.bg)) { c() } }
+            val c = overlay.content
+            if (c != null) c()
+            else pages.SaveableStateProvider("settings") {
+                if (Ls.metrics.isMobile) MobileSettings(sections, initial, ctx, section) { section = it }
+                else WideSettings(sections, ctx, section) { section = it }
+            }
         }
     }
 }

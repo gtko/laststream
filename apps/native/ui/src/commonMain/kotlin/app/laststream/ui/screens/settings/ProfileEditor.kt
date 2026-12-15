@@ -62,17 +62,16 @@ internal fun ProfileEditor(profile: Profile?, owner: Boolean, main: Profile?, on
         }
         return
     }
-    val canKid = owner && profile?.isMain != true
-    val needsParental = canKid && profile == null && form.kid && main?.hasPin != true
+    val canKid = canEditKid(profile, owner)
+    val needsParental = needsParentalPin(profile, owner, main, form.kid)
     OverlayPage(title, onClose) {
-        val preview = (profile ?: Profile(id = "", name = "")).copy(name = name.text.toString().ifBlank { "?" }, color = form.color, avatarUrl = pickedUrl)
-        ProfileAvatar(preview, 96.dp)
+        ProfileAvatar(previewOf(profile, name.text.toString(), form.color, pickedUrl), 96.dp)
         if (owner) SettingTextField(tx("Nom", "Name"), name, invalid = error != null && name.text.isBlank())
         SettingAction(tx("Changer d’avatar", "Change avatar"), { picking = true })
         ColorChoices(form.color) { form = form.copy(color = it) }
         if (canKid) KidOptions(form, dubOnly, { form = it }, { dubOnly = it })
         PinFields(profile, form, pin, if (needsParental) parental else null) { form = it }
-        if (owner && profile != null && !profile.isMain) DeleteProfileRow(profile, onClose)
+        if (canEditKid(profile, owner) && profile != null) DeleteProfileRow(profile, onClose)
         SettingMessage(error, error = true)
         SaveButtons(profile, owner, main, dubOnly, onClose, onError = { error = it }) {
             val f = form.copy(name = name.text.toString(), pin = pin.text.toString(), parentalPin = parental.text.toString())
@@ -89,18 +88,21 @@ internal fun ProfileEditor(profile: Profile?, owner: Boolean, main: Profile?, on
 private fun ColorChoices(selected: String, onPick: (String) -> Unit) {
     SettingRow(tx("Couleur", "Colour"), first = true, stack = true) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (hex in PROFILE_COLORS) {
-                val i = rememberLsInteraction()
-                val on = hex.equals(selected, ignoreCase = true)
-                Box(
-                    Modifier.size(36.dp).ring(LsRings.control(), 18.dp) { if (i.state.ringVisible) 1f else 0f }
-                        .clip(CircleShape).background(Color(0xFF000000 or hex.removePrefix("#").toLong(16)))
-                        .border(if (on) 3.dp else 0.dp, if (on) Ls.colors.textHi else Color.Transparent, CircleShape)
-                        .lsClickable(i, { onPick(hex) }, label = hex),
-                )
-            }
+            for (hex in PROFILE_COLORS) ColorDot(hex, hex.equals(selected, ignoreCase = true)) { onPick(hex) }
         }
     }
+}
+
+@Composable
+private fun ColorDot(hex: String, on: Boolean, onClick: () -> Unit) {
+    val i = rememberLsInteraction()
+    val edge = if (on) Ls.colors.textHi else Color.Transparent
+    Box(
+        Modifier.size(36.dp).ring(LsRings.control(), 18.dp) { if (i.state.ringVisible) 1f else 0f }
+            .clip(CircleShape).background(Color(PrefsMapping.argbOf(hex) ?: 0xFF94A3B8))
+            .border(3.dp, edge, CircleShape)
+            .lsClickable(i, onClick, label = hex),
+    )
 }
 
 /** Profil enfant : interrupteur, âge maximal, version française seulement. */
@@ -149,18 +151,17 @@ private fun DeleteProfileRow(profile: Profile, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     var confirm by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    SettingRow(
-        tx("Supprimer le profil", "Delete the profile"),
-        if (confirm) tx("Sa bibliothèque, sa progression et ses réglages seront effacés.", "Its library, progress and settings will be erased.") else null,
-        first = true,
-    ) {
-        SettingAction(if (confirm) tx("Supprimer définitivement", "Delete for good") else tx("Supprimer", "Delete"), {
-            if (!confirm) { confirm = true; return@SettingAction }
-            scope.launch {
-                val r = accounts.deleteProfile(profile.id)
-                if (r.isSuccess) onClose() else error = errorText(r.exceptionOrNull())
-            }
-        }, kind = if (confirm) LsButtonKind.Primary else LsButtonKind.Ghost)
+    val warning = tx("Sa bibliothèque, sa progression et ses réglages seront effacés.", "Its library, progress and settings will be erased.")
+    val delete: () -> Unit = {
+        scope.launch {
+            val r = accounts.deleteProfile(profile.id)
+            error = r.exceptionOrNull()?.let(::errorText)
+            if (r.isSuccess) onClose()
+        }
+    }
+    SettingRow(tx("Supprimer le profil", "Delete the profile"), warning.takeIf { confirm }, first = true) {
+        if (confirm) SettingAction(tx("Supprimer définitivement", "Delete for good"), delete, kind = LsButtonKind.Primary)
+        else SettingAction(tx("Supprimer", "Delete"), { confirm = true })
     }
     SettingMessage(error, error = true)
 }

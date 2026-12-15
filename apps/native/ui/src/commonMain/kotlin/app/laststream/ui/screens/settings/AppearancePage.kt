@@ -46,23 +46,36 @@ import app.laststream.ui.screens.detail.tx
 internal fun AppearancePage(prefs: AppPreferences) {
     SettingsCard(tx("Thème", "Theme")) {
         SettingRow(tx("Ambiance", "Ambiance"), tx("Fond, textes et couleurs de toute l’application. Chaque profil garde la sienne.", "Background, text and colours of the whole app. Each profile keeps its own."), first = true, stack = true) {
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val cols = if (maxWidth < 500.dp) 2 else 4
-                val w = (maxWidth - 10.dp * (cols - 1)) / cols
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    for (p in LsPalettes.all) {
-                        val c = remember(p) { LsPalettes.colors(p) }
-                        val tag = if (p.credit != null) "MIT" else if (p.light) tx("Clair", "Light") else tx("Maison", "House")
-                        ThemeCard(p.name, c.bg, c.surface, c.accent, c.text, tag, prefs.paletteId == p.id, { prefs.updatePalette(p.id) }, Modifier.width(w))
-                    }
-                }
-            }
+            ThemeGrid(prefs)
         }
-        LsPalettes.byId(prefs.paletteId).credit?.let { SettingHint(tx("Palette ${LsPalettes.byId(prefs.paletteId).name} : $it, licence MIT.", "${LsPalettes.byId(prefs.paletteId).name} palette: $it, MIT licence.")) }
+        val current = LsPalettes.byId(prefs.paletteId)
+        current.credit?.let { SettingHint(tx("Palette ${current.name} : $it, licence MIT.", "${current.name} palette: $it, MIT licence.")) }
         SettingRow(tx("Couleur d’accent", "Accent colour"), tx("Celle de l’ambiance, une autre palette, ou compose ta couleur.", "The theme’s own, another one, or make your own colour."), stack = true) {
             AccentChoices(prefs)
         }
     }
+}
+
+/** Grille des ambiances : 2 colonnes sur téléphone, 4 au-delà. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ThemeGrid(prefs: AppPreferences) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val cols = if (maxWidth < 500.dp) 2 else 4
+        val w = (maxWidth - 10.dp * (cols - 1)) / cols
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (p in LsPalettes.all) {
+                val c = remember(p) { LsPalettes.colors(p) }
+                ThemeCard(p.name, c.bg, c.surface, c.accent, c.text, paletteTag(p.credit != null, p.light), prefs.paletteId == p.id, { prefs.updatePalette(p.id) }, Modifier.width(w))
+            }
+        }
+    }
+}
+
+internal fun paletteTag(credited: Boolean, light: Boolean): String = when {
+    credited -> "MIT"
+    light -> tx("Clair", "Light")
+    else -> tx("Maison", "House")
 }
 
 @OptIn(ExperimentalLayoutApi::class)

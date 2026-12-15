@@ -141,16 +141,16 @@ internal fun canAddProfile(account: Account): Boolean {
 @Composable
 private fun AddProfileTile(modifier: Modifier, onClick: () -> Unit) {
     val colors = LocalLsColors.current
-    val mobile = LocalLsMetrics.current.isMobile
+    val av: Dp = if (LocalLsMetrics.current.isMobile) 92.dp else 112.dp
     val i = rememberLsInteraction()
-    val scale by animateFloatAsState(if (i.state.active) 1.06f else 1f, label = "pfAddScale")
-    val border by animateColorAsState(if (i.state.active) colors.text else Color.Transparent, label = "pfAddBorder")
+    val lit = i.state.active
+    val scale by animateFloatAsState(if (lit) 1.06f else 1f, label = "pfAddScale")
+    val border by animateColorAsState(if (lit) colors.text else Color.Transparent, label = "pfAddBorder")
     val ring = animateFloatAsState(if (i.state.ringVisible) 1f else 0f, label = "pfAddRing")
-    val av: Dp = if (mobile) 92.dp else 112.dp
     val shape = RoundedCornerShape(av * 22f / 112f)
     val label = ShellText.current.s.addProfile
     Column(
-        modifier.width(if (mobile) 104.dp else 132.dp).lsClickable(i, onClick, label = label),
+        modifier.width(av + 20.dp).lsClickable(i, onClick, label = label),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -159,8 +159,8 @@ private fun AddProfileTile(modifier: Modifier, onClick: () -> Unit) {
                 .ring(LsRings.control(), av * 22f / 112f) { ring.value }
                 .clip(shape).background(colors.surface2).border(3.dp, border, shape),
             contentAlignment = Alignment.Center,
-        ) { LsIcon(LsIcons.Plus, tint = colors.text, size = if (mobile) 36.dp else 44.dp) }
-        LsText(label, style = LocalLsType.current.pill.copy(fontSize = 16.sp), color = if (i.state.active || i.state.focused) colors.text else colors.muted, maxLines = 1)
+        ) { LsIcon(LsIcons.Plus, tint = colors.text, size = av * 0.4f) }
+        LsText(label, style = LocalLsType.current.pill.copy(fontSize = 16.sp), color = if (lit) colors.text else colors.muted, maxLines = 1)
     }
 }
 

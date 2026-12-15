@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,19 +50,6 @@ internal fun SettingTextField(label: String?, state: TextFieldState, modifier: M
     val border by animateColorAsState(if (invalid) colors.danger else if (focused) colors.accent else colors.line2, label = "setField")
     val shape = RoundedCornerShape(10.dp)
     val style = Ls.type.body15.copy(fontSize = if (Ls.metrics.isTv) 18.sp else 15.sp, color = colors.text)
-    val limit = when (kind) {
-        FieldKind.Pin -> InputTransformation.maxLength(4)
-        FieldKind.Hex -> InputTransformation.maxLength(7)
-        else -> InputTransformation.maxLength(256)
-    }
-    val keyboard = KeyboardOptions(
-        keyboardType = when (kind) {
-            FieldKind.Pin -> KeyboardType.NumberPassword
-            FieldKind.Password -> KeyboardType.Password
-            else -> KeyboardType.Ascii
-        },
-        autoCorrectEnabled = false,
-    )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
         if (label != null) LsText(label, style = Ls.type.chip.copy(fontSize = 13.sp), color = colors.soft)
         Box(
@@ -72,17 +60,34 @@ internal fun SettingTextField(label: String?, state: TextFieldState, modifier: M
             contentAlignment = Alignment.CenterStart,
         ) {
             if (placeholder != null && state.text.isEmpty()) LsText(placeholder, style = style, color = colors.dim, maxLines = 1)
-            val m = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }
-            if (kind == FieldKind.Password || kind == FieldKind.Pin) {
-                BasicSecureTextField(state = state, modifier = m, inputTransformation = limit, textStyle = style, cursorBrush = SolidColor(colors.accent), keyboardOptions = keyboard)
-            } else {
-                BasicTextField(
-                    state = state, modifier = m, inputTransformation = limit, textStyle = style, cursorBrush = SolidColor(colors.accent),
-                    lineLimits = TextFieldLineLimits.SingleLine, keyboardOptions = keyboard,
-                )
-            }
+            FieldInput(state, kind, style, Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused })
         }
     }
+}
+
+/** Saisie elle-même : masquée pour un mot de passe ou un code, sur une ligne sinon. */
+@Composable
+private fun FieldInput(state: TextFieldState, kind: FieldKind, style: TextStyle, m: Modifier) {
+    val limit = InputTransformation.maxLength(maxLengthOf(kind))
+    val keyboard = KeyboardOptions(keyboardType = keyboardOf(kind), autoCorrectEnabled = false)
+    val cursor = SolidColor(Ls.colors.accent)
+    if (kind == FieldKind.Password || kind == FieldKind.Pin) {
+        BasicSecureTextField(state = state, modifier = m, inputTransformation = limit, textStyle = style, cursorBrush = cursor, keyboardOptions = keyboard)
+    } else {
+        BasicTextField(state = state, modifier = m, inputTransformation = limit, textStyle = style, cursorBrush = cursor, lineLimits = TextFieldLineLimits.SingleLine, keyboardOptions = keyboard)
+    }
+}
+
+internal fun maxLengthOf(kind: FieldKind): Int = when (kind) {
+    FieldKind.Pin -> 4
+    FieldKind.Hex -> 7
+    else -> 256
+}
+
+internal fun keyboardOf(kind: FieldKind): KeyboardType = when (kind) {
+    FieldKind.Pin -> KeyboardType.NumberPassword
+    FieldKind.Password -> KeyboardType.Password
+    else -> KeyboardType.Ascii
 }
 
 /** Message d'état sous un formulaire (`.set-msg`) : erreur en `--danger-text`, sinon atténué. */

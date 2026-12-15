@@ -156,9 +156,16 @@ private fun CredentialsPanel(auth: AuthRepository, onQr: () -> Unit, onDemo: (()
                 AuthButton(t.tryDemo, onDemo, primary = false, enabled = !busy)
             }
         }
-        AuthNote(t.inviteNote)
-        if (onSignup != null) AuthLink(t.haveInvite, onSignup)
+        InviteNote(onSignup)
     }
+}
+
+/** Note « comptes sur invitation » et, si l'inscription est branchée, le lien vers « Rejoindre Laststream ». */
+@Composable
+private fun InviteNote(onSignup: (() -> Unit)?) {
+    val t = ShellText.current
+    AuthNote(t.inviteNote)
+    if (onSignup != null) AuthLink(t.haveInvite, onSignup)
 }
 
 /**

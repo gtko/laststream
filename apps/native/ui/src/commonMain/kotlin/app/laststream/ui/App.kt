@@ -73,7 +73,7 @@ fun App(
         prefs.load(profile?.id)
         // Réglages du profil synchronisés avec le compte (comme le web) : relus à l'ouverture, renvoyés à chaque changement.
         prefs.bind(active.accounts, scope)
-        runCatching { prefs.pull() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+        prefs.pull()
     }
     val paletteId = prefs.paletteId.takeIf { prefs.profileId != null && it != LsPalettes.DEFAULT_ID } ?: profile?.themeId
     val palette = remember(paletteId) { LsPalettes.byId(paletteId) }
@@ -82,12 +82,7 @@ fun App(
     // La langue de l'interface n'est pas observable dans Strings : on recompose tout quand elle change.
     key(prefs.uiLang) {
     // Mode économie (Réglages › Cet appareil) : automatique = selon l'appareil (TV), sinon le choix.
-    val lite = when (prefs.options.perfMode.value) {
-        "lite" -> true
-        "full" -> false
-        else -> device == LsDevice.Tv
-    }
-    LsTheme(device = device, palette = palette, accent = prefs.accent, lite = lite, tvWidth = width) {
+    LsTheme(device = device, palette = palette, accent = prefs.accent, lite = prefs.lite(device == LsDevice.Tv), tvWidth = width) {
         CompositionLocalProvider(LocalAppGraph provides active) {
             AuthGate(
                 active,

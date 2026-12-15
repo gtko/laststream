@@ -39,6 +39,8 @@ kotlin {
             implementation(compose.uiTest)
             // Concept 9 : tests de propriétés (graine fixe : déterministes).
             implementation(libs.kotest.property)
+            // Réglages synchronisés (envoi regroupé après 800 ms) : temps virtuel.
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

@@ -71,3 +71,14 @@ internal fun profileDraftOf(original: Profile?, f: ProfileForm, owner: Boolean):
 
 /** Vrai si le brouillon ne change rien (rien à envoyer). */
 internal fun ProfileDraft.isEmpty(): Boolean = this == ProfileDraft()
+
+/** Le profil principal règle « enfant » et supprime les autres profils, jamais le sien. */
+internal fun canEditKid(profile: Profile?, owner: Boolean): Boolean = owner && profile?.isMain != true
+
+/** Code parental exigé : création d'un profil enfant alors que le profil principal n'a pas de code. */
+internal fun needsParentalPin(profile: Profile?, owner: Boolean, main: Profile?, kid: Boolean): Boolean =
+    canEditKid(profile, owner) && profile == null && kid && main?.hasPin != true
+
+/** Aperçu de l'avatar avec la saisie en cours. */
+internal fun previewOf(profile: Profile?, name: String, color: String, avatarUrl: String?): Profile =
+    (profile ?: Profile(id = "", name = "")).copy(name = name.ifBlank { "?" }, color = color, avatarUrl = avatarUrl)

@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.laststream.core.model.ProfileDraft
+import app.laststream.core.repo.AccountRepository
 import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.screens.auth.errorText
@@ -84,19 +85,20 @@ private fun ParentalCard(mainId: String, hasPin: Boolean, hasKid: Boolean) {
             SettingTextField(tx("Code parental (4 chiffres)", "Parental code (4 digits)"), pin, kind = FieldKind.Pin, invalid = msg?.second == true)
             msg?.let { SettingMessage(it.first, it.second) }
             SettingAction(tx("Définir le code", "Set the code"), {
-                val code = pin.text.toString()
-                if (!Regex("^\\d{4}$").matches(code)) {
-                    msg = tx("Le code PIN compte 4 chiffres.", "The PIN has 4 digits.") to true
-                    return@SettingAction
-                }
                 scope.launch {
-                    val r = accounts.updateProfile(mainId, ProfileDraft(pin = code))
-                    msg = if (r.isSuccess) tx("Code parental enregistré.", "Parental code saved.") to false else errorText(r.exceptionOrNull()) to true
-                    if (r.isSuccess) pin.clearText()
+                    msg = saveParentalPin(accounts, mainId, pin.text.toString())
+                    if (msg?.second == false) pin.clearText()
                 }
             }, kind = LsButtonKind.Primary)
         }
     }
+}
+
+/** Enregistre le code parental du profil principal ; message à afficher (texte, erreur ?). */
+internal suspend fun saveParentalPin(accounts: AccountRepository, mainId: String, code: String): Pair<String, Boolean> {
+    if (!Regex("^\\d{4}$").matches(code)) return tx("Le code PIN compte 4 chiffres.", "The PIN has 4 digits.") to true
+    val r = accounts.updateProfile(mainId, ProfileDraft(pin = code))
+    return if (r.isSuccess) tx("Code parental enregistré.", "Parental code saved.") to false else errorText(r.exceptionOrNull()) to true
 }
 
 /** Scènes sensibles (settingsPanels.ts `sensitiveCard`) : une catégorie à la fois, propre au profil ; flouter ou cacher. */
