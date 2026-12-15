@@ -189,6 +189,7 @@ class DiscoveryLogicTest {
         val (req, found) = scenePlay(g.tonight, film, 5L)
         assertTrue(found)
         assertTrue(req.startSec >= 0)
+        assertTrue(req.pauseAtSec!! > req.startSec, "pause à la fin de la scène")
         assertEquals(5L, g.tonight.seenScenes()[film.def.id])
     }
 

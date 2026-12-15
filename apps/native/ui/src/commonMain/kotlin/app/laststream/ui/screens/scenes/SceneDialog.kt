@@ -38,12 +38,12 @@ import app.laststream.ui.screens.discover.rememberLoad
 import app.laststream.ui.screens.discover.wallClockMs
 import kotlinx.coroutines.launch
 
-/** Lecture d'une scène : moment de la réplique (null : le film part du début), scène marquée vue. */
+/** Lecture d'une scène : moment de la réplique (null : le film part du début), pause à la fin de la scène, scène marquée vue. */
 suspend fun scenePlay(repo: TonightRepository, film: SceneFilm, now: Long): Pair<PlayRequest, Boolean> {
     val at = runCatching { repo.sceneMoment(film) }.getOrNull()
     repo.markSceneSeen(film.def.id, now)
-    val start = at?.let { Scenes.window(film.def, it).start } ?: 0
-    return PlayRequest(film.title, startSec = start.toDouble()) to (at != null)
+    val window = at?.let { Scenes.window(film.def, it) }
+    return PlayRequest(film.title, startSec = (window?.start ?: 0).toDouble(), pauseAtSec = window?.stop?.toDouble()) to (at != null)
 }
 
 /**
