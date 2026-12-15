@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { countLines } from './helpers.mjs';
-import { REPO_ROOT, SOURCE_ROOTS, ceilingRatchet, readRepoFile, sourceFiles } from './repo.mjs';
+import { REPO_ROOT, SOURCE_ROOTS, nodeBin, ceilingRatchet, readRepoFile, sourceFiles } from './repo.mjs';
 
 const MAX_FILE_LINES = 800;
 
@@ -16,7 +16,7 @@ test(`concept 2 (SOLID): source files stay under ${MAX_FILE_LINES} lines (legacy
 // Fonctions : 80 lignes, 4 paramètres, 4 niveaux d'imbrication, complexité cyclomatique 15, 4 callbacks imbriqués
 // (règles dans solid.oxlintrc.json). Plafond par fichier = nombre de fonctions hors limites aujourd'hui.
 test('concept 2 (SOLID): function size and complexity limits (legacy files may not get worse)', () => {
-  const bin = path.join(REPO_ROOT, 'node_modules', '.bin', process.platform === 'win32' ? 'oxlint.cmd' : 'oxlint');
+  const bin = nodeBin(REPO_ROOT, 'oxlint');
   const out = spawnSync(bin, ['-c', 'scripts/arch/solid.oxlintrc.json', '--format', 'json', ...SOURCE_ROOTS], {
     cwd: REPO_ROOT,
     encoding: 'utf8',

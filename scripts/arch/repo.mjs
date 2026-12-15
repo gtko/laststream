@@ -10,6 +10,13 @@ import { fileURLToPath } from 'node:url';
 import { assertExactRatchet, walkFiles } from './helpers.mjs';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+/** Lanceur d'un binaire de node_modules/.bin. Sous Windows, bun installe des .exe et npm des .cmd : on prend celui qui existe. */
+export function nodeBin(dir, name) {
+  const bin = path.join(dir, 'node_modules', '.bin', name);
+  if (process.platform !== 'win32') return bin;
+  return ['.exe', '.cmd'].map((ext) => bin + ext).find((p) => fs.existsSync(p)) ?? bin + '.cmd';
+}
 export const JS_TS_EXTS = ['.ts', '.tsx', '.js', '.jsx', '.mts', '.mjs', '.cts', '.cjs'];
 export const BASELINES_FILE = 'scripts/arch/baselines.json';
 const BASELINES_PATH = path.join(REPO_ROOT, BASELINES_FILE);
