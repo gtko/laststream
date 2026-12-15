@@ -1,19 +1,28 @@
 package app.laststream.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import app.laststream.core.Platform
+import app.laststream.ui.design.Brand
+import app.laststream.ui.design.LsDevice
+import app.laststream.ui.design.LsTheme
 
-/** Racine de l'interface, identique sur Android, Android TV et bureau. */
+/** Appareil du design system pour une plateforme. */
+fun Platform.lsDevice(): LsDevice = when (this) {
+    Platform.AndroidPhone -> LsDevice.Phone
+    Platform.AndroidTv -> LsDevice.Tv
+    Platform.Desktop -> LsDevice.Desktop
+}
+
+/** Racine de l'interface, identique sur Android, Android TV et bureau. Les écrans viendront dans LsTheme. */
 @Composable
 fun App(platform: Platform) {
-    Box(Modifier.fillMaxSize().background(Color(0xFF0B0B0F)), contentAlignment = Alignment.Center) {
-        BasicText("Laststream")
+    LsTheme(device = platform.lsDevice()) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Brand()
+        }
     }
 }
