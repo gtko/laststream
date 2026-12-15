@@ -71,6 +71,7 @@ internal fun AccountPage(ctx: SettingsContext) {
     }
     ProfilesCard(ctx)
     SyncCard(profile?.id)
+    if (ctx.owner) ReferralCard()
     if (ctx.owner) HouseholdCard(ctx.account?.profiles.orEmpty())
 }
 

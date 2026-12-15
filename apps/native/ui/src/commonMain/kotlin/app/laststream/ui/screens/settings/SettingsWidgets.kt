@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,6 +42,9 @@ import app.laststream.ui.screens.detail.tx
 @Composable
 internal fun MoreSettings(content: @Composable () -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
+    // Un résultat de la recherche replié ici déplie la section.
+    val expand = LocalSettingsHighlight.current.expandMore
+    LaunchedEffect(expand) { if (expand) open = true }
     val reduced = Ls.perf.reducedMotion
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
         val i = rememberLsInteraction()

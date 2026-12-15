@@ -100,7 +100,8 @@ internal fun SettingsScreen(initial: SettingsSection?) {
     val sections = SettingsSection.entries.filter { it != SettingsSection.Home || !ctx.kid }
     var section by rememberSaveable { mutableStateOf(initial ?: SettingsSection.Playback) }
     val overlay = remember { SettingsOverlay() }
-    CompositionLocalProvider(LocalSettingsOverlay provides overlay) {
+    val highlight = remember { SettingsHighlight() }
+    CompositionLocalProvider(LocalSettingsOverlay provides overlay, LocalSettingsHighlight provides highlight) {
         // Page posée : seule à l'écran (le focus de la télécommande ne passe pas derrière) ; la page des Réglages garde
         // son état (rubrique ouverte, défilement) pour le retour.
         val pages = rememberSaveableStateHolder()
@@ -131,10 +132,13 @@ private fun MobileSettings(sections: List<SettingsSection>, initial: SettingsSec
             return@Column
         }
         LsText(Strings.current.settings, style = Ls.type.pageTitle.copy(fontSize = 34.sp))
-        Column {
-            sections.forEachIndexed { i, sec ->
-                if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Ls.colors.line))
-                SettingsNavItem(sectionTitle(sec), sectionSummary(sec, ctx), false, mobile = true, onClick = { onSection(sec); open = true })
+        val highlight = LocalSettingsHighlight.current
+        SettingsFinder(settingsIndex(sections), mobile = true, onPick = { onSection(it.section); open = true; highlight.show(it) }) {
+            Column {
+                sections.forEachIndexed { i, sec ->
+                    if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Ls.colors.line))
+                    SettingsNavItem(sectionTitle(sec), sectionSummary(sec, ctx), false, mobile = true, onClick = { onSection(sec); open = true })
+                }
             }
         }
         SavedNote()
@@ -158,13 +162,16 @@ private fun WideSettings(sections: List<SettingsSection>, ctx: SettingsContext, 
                 if (tv) LaunchedEffect(Unit) {
                     repeat(10) { if (runCatching { navFocus.requestFocus() }.isSuccess) return@LaunchedEffect; delay(32) }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    for (sec in sections) {
-                        SettingsNavItem(
-                            sectionTitle(sec), null, sec == section, mobile = false,
-                            onClick = { onSection(sec) }, onFocus = { onSection(sec) },
-                            focusRequester = if (sec == section) navFocus else null,
-                        )
+                val highlight = LocalSettingsHighlight.current
+                SettingsFinder(settingsIndex(sections), mobile = false, onPick = { onSection(it.section); highlight.show(it) }) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        for (sec in sections) {
+                            SettingsNavItem(
+                                sectionTitle(sec), null, sec == section, mobile = false,
+                                onClick = { onSection(sec) }, onFocus = { onSection(sec) },
+                                focusRequester = if (sec == section) navFocus else null,
+                            )
+                        }
                     }
                 }
             }
@@ -218,7 +225,7 @@ private fun SectionPage(section: SettingsSection, ctx: SettingsContext) {
             SettingsSection.Appearance -> AppearancePage(ctx.prefs)
             SettingsSection.Home -> HomePage(ctx.prefs.options)
             SettingsSection.Family -> FamilyPage(ctx)
-            SettingsSection.Device -> DevicePage(ctx.prefs)
+            SettingsSection.Device -> DevicePage(ctx.prefs, ctx.profile?.name)
             SettingsSection.Account -> AccountPage(ctx)
         }
     }

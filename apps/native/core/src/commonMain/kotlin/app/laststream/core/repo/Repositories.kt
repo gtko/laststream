@@ -50,6 +50,8 @@ interface CatalogRepository {
     suspend fun trending(): List<TitleSummary>
     suspend fun detail(type: MediaType, id: String): TitleDetail
     suspend fun episodes(seriesId: String, season: Int): List<Episode>
+    /** Vide les réponses mémorisées du catalogue, rien d'autre (Réglages › Cet appareil, « Vider le cache »). */
+    suspend fun clearCache() {}
 }
 
 interface LibraryRepository {

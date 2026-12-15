@@ -23,6 +23,7 @@ import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.shell.AuthGate
 import app.laststream.ui.shell.ConfigureImageLoader
 import app.laststream.ui.screens.settings.AppPreferences
+import app.laststream.ui.screens.settings.CustomPalettes
 import kotlinx.coroutines.launch
 
 /** Appareil du design system pour une plateforme. */
@@ -56,9 +57,9 @@ fun App(
     tvWidth: Int = LsTvWidth.DEFAULT,
     initialRoute: Route = Route.Home,
 ) {
-    val device = platform.lsDevice()
+    val platformDevice = platform.lsDevice()
     val scope = rememberCoroutineScope()
-    ConfigureImageLoader(imageCacheDir, lowMemory = device == LsDevice.Tv)
+    ConfigureImageLoader(imageCacheDir, lowMemory = platformDevice == LsDevice.Tv)
     var demoGraph by remember { mutableStateOf<AppGraph?>(if (demo) DemoGraph() else null) }
     val active = demoGraph ?: graph
     val state by active.auth.state.collectAsState()
@@ -69,6 +70,7 @@ fun App(
     val profile = (state as? AuthState.SignedIn)?.profile
     // Réglages de l'appareil et du profil (thème, accent, taille TV, langue) : rechargés à l'ouverture du profil.
     val prefs = remember(active) { AppPreferences.of(active.settings) }
+    val device = prefs.deviceFor(platformDevice)
     LaunchedEffect(prefs, profile?.id) {
         prefs.load(profile?.id)
         // Réglages du profil synchronisés avec le compte (comme le web) : relus à l'ouverture, renvoyés à chaque changement.
@@ -76,7 +78,7 @@ fun App(
         prefs.pull()
     }
     val paletteId = prefs.paletteId.takeIf { prefs.profileId != null && it != LsPalettes.DEFAULT_ID } ?: profile?.themeId
-    val palette = remember(paletteId) { LsPalettes.byId(paletteId) }
+    val palette = remember(paletteId, prefs.customPalettes) { CustomPalettes.find(paletteId, prefs.customPalettes) }
     // Taille de l'interface TV : réglage de l'appareil s'il existe, sinon celle passée par la plateforme.
     val width = if (active.settings.get(AppPreferences.TV_WIDTH) != null) prefs.tvWidth else tvWidth
     // La langue de l'interface n'est pas observable dans Strings : on recompose tout quand elle change.

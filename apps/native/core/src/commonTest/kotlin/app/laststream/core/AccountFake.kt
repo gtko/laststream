@@ -52,6 +52,36 @@ class AccountFake(private val server: FakeServer) {
         server.json(HttpMethod.Get, "/avatars/c/amiibo-mario.json", """{"id":"amiibo-mario","characters":[{"id":"mario","name":"Mario"},{"id":"Bad id","name":"X"}]}""")
         sync()
         household()
+        referrals()
+    }
+
+    /** Billets de parrainage (`/user/invites`) : l'état change avec « envoyé », le mot et la régénération. */
+    val tickets = mutableListOf("free", "used")
+    var ticketMessage: String? = null
+
+    private fun ticket(i: Int): String {
+        val msg = ticketMessage?.let { "\"$it\"" } ?: "null"
+        val invitee = if (tickets[i] == "used") "\"Camille\"" else "null"
+        return """{"id":"t$i","code":"LS-CODE-$i","state":"${tickets[i]}","createdAt":"x","sentAt":null,"usedAt":null,"revokedAt":null,"message":$msg,"picks":[],"expiresAt":null,"number":${1000 + i},"invitee":$invitee}"""
+    }
+
+    private fun referrals() {
+        server.on(HttpMethod.Get, "/user/invites") { Reply(200, """{"quota":2,"invites":[${tickets.indices.joinToString(",") { ticket(it) }}]}""") }
+        server.on(HttpMethod.Put, "/user/invites/t[0-9]+/sent") { r ->
+            val i = r.path.split('/')[3].drop(1).toInt()
+            if (tickets[i] == "used") return@on Reply(409, """{"error":"invite_used"}""")
+            tickets[i] = if (body(r).b("sent") == true) "sent" else "free"
+            Reply(204)
+        }
+        server.on(HttpMethod.Put, "/user/invites/t[0-9]+") { r ->
+            ticketMessage = body(r).s("message")
+            Reply(200, """{"invite":${ticket(r.path.substringAfterLast('/').drop(1).toInt())}}""")
+        }
+        server.on(HttpMethod.Delete, "/user/invites/t[0-9]+") { r ->
+            val i = r.path.substringAfterLast('/').drop(1).toInt()
+            tickets[i] = "free"
+            Reply(200, """{"invite":${ticket(i)}}""")
+        }
     }
 
     private fun sync() {

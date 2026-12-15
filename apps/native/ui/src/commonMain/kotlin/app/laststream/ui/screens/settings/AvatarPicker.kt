@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +51,7 @@ internal fun AvatarPicker(kid: Boolean, current: String?, onPick: (AvatarChoice?
     var failed by remember { mutableStateOf(false) }
     var collection by remember { mutableStateOf<String?>(null) }
     var avatars by remember { mutableStateOf<List<AvatarChoice>>(emptyList()) }
+    val query = rememberTextFieldState()
     LaunchedEffect(Unit) {
         catalog = loadCatalog(accounts)
         failed = catalog == null
@@ -67,7 +70,10 @@ internal fun AvatarPicker(kid: Boolean, current: String?, onPick: (AvatarChoice?
             AvatarGrid(featured, current, onPick)
         }
         LsText(tx("Collections", "Collections"), style = Ls.type.eyebrow, color = Ls.colors.dim, uppercase = true)
-        SettingChips(cols.map { it.id to it.name }, selected = { it == collection }) { collection = if (collection == it) null else it }
+        SettingTextField(null, query, Modifier.widthIn(max = 360.dp), placeholder = tx("Chercher une collection", "Search a collection"))
+        val shown = filterCollections(cols, query.text.toString())
+        if (shown.isEmpty()) SettingHint(tx("Aucune collection ne correspond.", "No collection matches."))
+        SettingChips(shown.map { it.id to it.name }, selected = { it == collection }) { collection = if (collection == it) null else it }
         if (collection != null) AvatarGrid(avatars, current, onPick)
     }
 }
@@ -82,6 +88,12 @@ private suspend fun loadCatalog(accounts: AccountRepository): AvatarCatalog? = t
 
 /** Collections proposées : toutes, ou celles permises aux enfants. */
 internal fun avatarCollections(cat: AvatarCatalog, kid: Boolean): List<AvatarCollection> = cat.collections.filter { !kid || it.kid }
+
+/** Collections dont le nom ou la famille contient tous les mots de [query] (sans accents ni majuscules). */
+internal fun filterCollections(cols: List<AvatarCollection>, query: String): List<AvatarCollection> {
+    val words = foldText(query).split(' ').filter { it.isNotBlank() }
+    return cols.filter { c -> foldText(c.name + " " + c.family).let { t -> words.all { it in t } } }
+}
 
 /** « Les plus choisis » limités aux collections proposées. */
 internal fun featuredFor(cat: AvatarCatalog, kid: Boolean): List<AvatarChoice> {

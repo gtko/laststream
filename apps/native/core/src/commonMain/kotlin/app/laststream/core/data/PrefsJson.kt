@@ -6,6 +6,7 @@ import app.laststream.core.api.str
 import app.laststream.core.model.GenreRule
 import app.laststream.core.model.LangPrefs
 import app.laststream.core.model.ProfilePrefs
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -18,7 +19,7 @@ import kotlinx.serialization.json.put
 /**
  * Réglages du profil ↔ JSON du compte, mêmes clés que `snapshotPrefs` / `applyPrefs` du web (data/prefsSync.ts) :
  * `theme {id, accent}`, `palette`, `region`, `autoplay`, `bandwidth`, `skip*`, `lateNight`, `hideSpoilers`, `sensitive`,
- * `trailerAutoplay`, `langPrefs {…}`, `langDubOnly`, `homeGenres`.
+ * `trailerAutoplay`, `langPrefs {…}`, `langDubOnly`, `homeGenres`, `customPalettes`.
  */
 object PrefsJson {
     fun decode(o: JsonObject): ProfilePrefs = ProfilePrefs(
@@ -39,6 +40,7 @@ object PrefsJson {
         langPrefs = o.obj("langPrefs")?.let(::langOf),
         langDubOnly = o.bool("langDubOnly"),
         homeGenres = (o["homeGenres"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content?.takeIf { s -> s.isNotBlank() } },
+        customPalettes = (o["customPalettes"] as? JsonArray)?.toString(),
     )
 
     fun encode(p: ProfilePrefs): JsonObject = buildJsonObject {
@@ -60,6 +62,7 @@ object PrefsJson {
         p.langPrefs?.let { put("langPrefs", langJson(it)) }
         opt("langDubOnly", p.langDubOnly)
         p.homeGenres?.let { g -> put("homeGenres", JsonArray(g.map { it.toIntOrNull()?.let(::JsonPrimitive) ?: JsonPrimitive(it) })) }
+        p.customPalettes?.let { raw -> runCatching { Json.parseToJsonElement(raw) as JsonArray }.getOrNull()?.let { put("customPalettes", it) } }
     }
 
     private fun JsonObjectBuilder.opt(key: String, v: String?) { if (v != null) put(key, v) }

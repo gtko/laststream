@@ -107,6 +107,8 @@ class RealCatalogRepository(
         detail.copy(seasons = seasons, inMyList = library.isInList(type, id))
     }
 
+    override suspend fun clearCache() = api.clearCache()
+
     override suspend fun episodes(seriesId: String, season: Int): List<Episode> = coroutineScope {
         val progress = async { runCatching { library.titleProgress(MediaType.Series, seriesId) }.getOrDefault(emptyList()) }
         val list = runCatching { seriesEpisodes(seriesId).season(season) }.getOrNull()?.takeIf { it.isNotEmpty() }

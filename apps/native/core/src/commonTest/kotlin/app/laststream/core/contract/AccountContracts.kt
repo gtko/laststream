@@ -53,13 +53,14 @@ abstract class AccountRepositoryContract {
     @Test
     fun lesReglagesEnregistresSontRelus() = runTest {
         val g = ready()
-        val prefs = ProfilePrefs(region = "BE", skipIntro = true, langPrefs = LangPrefs(audio = "en"), homeGenres = listOf("27", "anime"))
+        val prefs = ProfilePrefs(region = "BE", skipIntro = true, langPrefs = LangPrefs(audio = "en"), homeGenres = listOf("27", "anime"), customPalettes = PALETTES)
         assertTrue(g.accounts.savePrefs(profileId, prefs).isSuccess)
         val back = assertNotNull(g.accounts.prefsOf(profileId))
         assertEquals("BE", back.region)
         assertEquals(true, back.skipIntro)
         assertEquals("en", back.langPrefs?.audio)
         assertEquals(listOf("27", "anime"), back.homeGenres)
+        assertEquals(PALETTES, back.customPalettes)
     }
 
     @Test
@@ -78,6 +79,10 @@ abstract class AccountRepositoryContract {
         val g = ready()
         assertTrue(g.accounts.deleteAccount("motdepasse").isSuccess)
         assertEquals(AuthState.SignedOut, g.auth.state.value)
+    }
+
+    private companion object {
+        const val PALETTES = """[{"name":"Mer","colors":{"bg":"#001122","surface":"#112233","text":"#eeeeee","accent":"#33ccff"}}]"""
     }
 }
 
@@ -105,6 +110,20 @@ abstract class ConnectionsRepositoryContract {
         assertTrue(link.url.contains("/#/foyer/"))
         assertTrue(c.householdInvites().any { it.id == link.id && it.profileId == "p2" })
         assertTrue(c.revokeHouseholdInvite(link.id).isSuccess)
+    }
+
+    @Test
+    fun lesBilletsDeParrainageSEnvoient() = runTest {
+        val c = ready()
+        val tickets = c.referrals()
+        val free = tickets.first { it.state == "free" }
+        assertTrue(free.url.contains("/?invite="))
+        assertTrue(tickets.any { it.state == "used" && it.invitee != null })
+        assertTrue(c.markReferralSent(free.id, true).isSuccess)
+        assertEquals("sent", c.referrals().first { it.id == free.id }.state)
+        assertEquals("Salut", c.updateReferralMessage(free.id, "Salut").getOrThrow().message)
+        assertEquals("free", c.regenerateReferral(free.id).getOrThrow().state)
+        assertTrue(c.markReferralSent(tickets.first { it.state == "used" }.id, true).isFailure)
     }
 }
 

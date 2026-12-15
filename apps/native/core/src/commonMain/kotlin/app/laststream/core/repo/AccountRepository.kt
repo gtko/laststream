@@ -8,6 +8,7 @@ import app.laststream.core.model.InviteCheck
 import app.laststream.core.model.Profile
 import app.laststream.core.model.ProfileDraft
 import app.laststream.core.model.ProfilePrefs
+import app.laststream.core.model.ReferralTicket
 import app.laststream.core.model.SignupInfo
 import app.laststream.core.model.SyncDeviceCode
 import app.laststream.core.model.SyncService
@@ -37,8 +38,8 @@ interface AccountRepository {
 }
 
 /**
- * Services reliés au profil (syncTrakt.ts, household.ts du web) : synchro Trakt / Simkl par code « appareil » (le serveur
- * parle seul aux services) et invitations au foyer (un profil reçoit son propre identifiant).
+ * Services reliés au profil (syncTrakt.ts, household.ts, invites.ts du web) : synchro Trakt / Simkl par code « appareil »
+ * (le serveur parle seul aux services), invitations au foyer (un profil reçoit son propre identifiant) et parrainage.
  */
 interface ConnectionsRepository {
     suspend fun syncStates(profileId: String): List<SyncState>
@@ -50,4 +51,12 @@ interface ConnectionsRepository {
     suspend fun householdInvites(): List<HouseholdInvite>
     suspend fun createHouseholdInvite(profileId: String): Result<HouseholdLink>
     suspend fun revokeHouseholdInvite(inviteId: String): Result<Unit>
+    /** Billets de parrainage du compte (invites.ts du web) ; vide si le serveur n'en propose pas. */
+    suspend fun referrals(): List<ReferralTicket>
+    /** Mot du parrain joint au billet (280 caractères au plus). */
+    suspend fun updateReferralMessage(ticketId: String, message: String): Result<ReferralTicket>
+    /** Billet marqué envoyé (valable 14 jours) ou remis libre. */
+    suspend fun markReferralSent(ticketId: String, sent: Boolean): Result<Unit>
+    /** Régénère un billet non utilisé : l'ancien lien ne marche plus. */
+    suspend fun regenerateReferral(ticketId: String): Result<ReferralTicket>
 }

@@ -11,13 +11,14 @@ import app.laststream.ui.screens.detail.tx
  * aperçus vidéo), puis « À propos ». Réglages propres à l'appareil, jamais envoyés au compte.
  */
 @Composable
-internal fun DevicePage(prefs: AppPreferences) {
+internal fun DevicePage(prefs: AppPreferences, profileName: String? = null) {
     val o = prefs.options
     val tv = Ls.metrics.isTv
     SettingsCard(tx("Affichage", "Display")) {
         SettingRow(tx("Mode économie", "Saver mode"), perfDesc(o.perfMode.value), first = true) {
             SettingSegmented(listOf("auto" to tx("Automatique", "Automatic"), "lite" to tx("Activé", "On"), "full" to tx("Désactivé", "Off")), o.perfMode.value) { o.perfMode.set(it) }
         }
+        if (prefs.tvUi || Ls.metrics.device == LsDevice.Desktop) TvUiRow(prefs)
         if (tv) {
             SettingRow(tx("Taille de l’interface", "Interface size"), tx("Plus petit : plus de titres à l’écran.", "Smaller: more titles on screen.")) {
                 SettingSegmented(
@@ -32,6 +33,7 @@ internal fun DevicePage(prefs: AppPreferences) {
             )
         }
     }
+    DeviceDataCard(profileName)
     SettingsCard(tx("À propos", "About")) {
         SettingRow(tx("Version", "Version"), first = true) { SettingValue(LocalAppVersion.current) }
         LocalRenderInfo.current?.let { render -> SettingRow(tx("Rendu graphique", "Graphics rendering")) { SettingValue(render) } }
@@ -54,4 +56,13 @@ internal fun perfDesc(mode: String): String {
         "Lighter images, no blur, animations or background videos: smoother on a small device or a slow connection.",
     )
     return if (mode == "auto") what + " " + tx("Choisi selon l’appareil.", "Chosen based on the device.") else what
+}
+
+/** « Interface TV » (ordinateur) : navigation aux flèches, comme avec une télécommande ; appliquée tout de suite. */
+@Composable
+private fun TvUiRow(prefs: AppPreferences) {
+    val label = tx("Interface TV", "TV interface")
+    SettingRow(label, tx("Navigation aux flèches, comme avec une télécommande : essaie-la au clavier (flèches, Entrée, Retour arrière).", "Arrow navigation, like with a remote: try it on the keyboard (arrows, Enter, Backspace).")) {
+        SettingSwitch(prefs.tvUi, label) { prefs.updateTvUi(it) }
+    }
 }

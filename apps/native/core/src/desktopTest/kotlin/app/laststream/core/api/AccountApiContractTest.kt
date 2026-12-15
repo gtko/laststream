@@ -43,4 +43,14 @@ class AccountApiContractTest {
         roundTrip(HouseholdCreateDto.serializer(), """{"ttlHours":168}""")
         roundTrip(HouseholdCreatedDto.serializer(), """{"id":"i1","token":"t","expiresAt":"y"}""")
     }
+
+    @Test
+    fun allerRetourDesDtoDuParrainage() {
+        val inv = """{"id":"t1","code":"LS-A","state":"used","createdAt":"x","sentAt":"y","usedAt":"z","revokedAt":null,"message":"Salut","picks":[],"expiresAt":"w","number":1234,"invitee":"Camille"}"""
+        roundTrip(ReferralInviteDto.serializer(), inv)
+        roundTrip(ReferralInvitesDto.serializer(), """{"quota":4,"invites":[$inv]}""")
+        roundTrip(ReferralInviteWrapDto.serializer(), """{"invite":$inv}""")
+        roundTrip(ReferralMessageDto.serializer(), """{"message":"Salut"}""")
+        roundTrip(ReferralSentDto.serializer(), """{"sent":true}""")
+    }
 }

@@ -69,6 +69,8 @@ data class ProfilePrefs(
     val langPrefs: LangPrefs? = null,
     val langDubOnly: Boolean? = null,
     val homeGenres: List<String>? = null,
+    /** Ambiances personnelles (« Mes ambiances ») : tableau JSON brut `[{name, colors, fontTitle}]`, validé côté interface. */
+    val customPalettes: String? = null,
 )
 
 /** Collection d'avatars (`/avatars/catalog.json`) : [kid] = proposée aux profils enfants, [previews] = personnages connus. */
@@ -113,3 +115,14 @@ data class HouseholdInvite(val id: String, val profileId: String, val profileNam
 
 /** Lien d'invitation au foyer créé pour un profil (à envoyer au membre invité). */
 data class HouseholdLink(val id: String, val url: String, val expiresAt: String)
+
+/** Billet de parrainage du compte : état `free`, `sent`, `used` ou `revoked` ; [url] = lien d'inscription à envoyer. */
+data class ReferralTicket(
+    val id: String,
+    val number: Int,
+    val state: String,
+    val url: String,
+    val message: String? = null,
+    val expiresAt: String? = null,
+    val invitee: String? = null,
+)

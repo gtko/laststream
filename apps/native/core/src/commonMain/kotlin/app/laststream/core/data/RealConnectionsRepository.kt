@@ -5,6 +5,11 @@ import app.laststream.core.api.ApiException
 import app.laststream.core.api.HouseholdCreateDto
 import app.laststream.core.api.HouseholdCreatedDto
 import app.laststream.core.api.HouseholdInvitesDto
+import app.laststream.core.api.ReferralInviteDto
+import app.laststream.core.api.ReferralInviteWrapDto
+import app.laststream.core.api.ReferralInvitesDto
+import app.laststream.core.api.ReferralMessageDto
+import app.laststream.core.api.ReferralSentDto
 import app.laststream.core.api.SyncDeviceDto
 import app.laststream.core.api.SyncPendingDto
 import app.laststream.core.api.SyncPollDto
@@ -13,12 +18,14 @@ import app.laststream.core.api.SyncStatesDto
 import app.laststream.core.api.parseIsoMillis
 import app.laststream.core.model.HouseholdInvite
 import app.laststream.core.model.HouseholdLink
+import app.laststream.core.model.ReferralTicket
 import app.laststream.core.model.SyncDeviceCode
 import app.laststream.core.model.SyncService
 import app.laststream.core.model.SyncState
 import app.laststream.core.repo.AuthState
 import app.laststream.core.repo.ConnectionsRepository
 import io.ktor.http.HttpMethod
+import io.ktor.http.encodeURLParameter
 import io.ktor.http.encodeURLPathPart
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonObject
@@ -89,6 +96,26 @@ class RealConnectionsRepository(
         api.userUnit("/household-invites/${inviteId.encodeURLPathPart()}", HttpMethod.Delete)
     }.rethrowCancellation()
 
+    override suspend fun referrals(): List<ReferralTicket> =
+        api.user("/invites", ReferralInvitesDto.serializer()).invites.map(::ticketOf)
+
+    override suspend fun updateReferralMessage(ticketId: String, message: String): Result<ReferralTicket> = runCatching {
+        val body = api.encode(ReferralMessageDto.serializer(), ReferralMessageDto(message.take(REFERRAL_MESSAGE_MAX)))
+        ticketOf(api.user(invite(ticketId), ReferralInviteWrapDto.serializer(), HttpMethod.Put, body).invite)
+    }.rethrowCancellation()
+
+    override suspend fun markReferralSent(ticketId: String, sent: Boolean): Result<Unit> = runCatching {
+        api.userUnit(invite(ticketId) + "/sent", HttpMethod.Put, api.encode(ReferralSentDto.serializer(), ReferralSentDto(sent)))
+    }.rethrowCancellation()
+
+    override suspend fun regenerateReferral(ticketId: String): Result<ReferralTicket> = runCatching {
+        ticketOf(api.user(invite(ticketId), ReferralInviteWrapDto.serializer(), HttpMethod.Delete).invite)
+    }.rethrowCancellation()
+
+    private fun invite(id: String) = "/invites/${id.encodeURLPathPart()}"
+
+    private fun ticketOf(d: ReferralInviteDto) = ReferralTicket(d.id, d.number, d.state, referralLink(api.base, d.code), d.message, d.expiresAt, d.invitee)
+
     /** Une interrogation ; une erreur passagère (réseau, 429, 5xx) compte comme « en attente ». */
     private suspend fun poll(profileId: String, code: SyncDeviceCode): String = try {
         api.user(
@@ -107,5 +134,10 @@ class RealConnectionsRepository(
 
         /** Lien d'invitation au foyer (data/foyerLink.ts du web). */
         fun foyerLink(base: String, token: String): String = base.trimEnd('/') + "/#/foyer/" + token.encodeURLPathPart()
+
+        /** Lien de parrainage (data/invite.ts du web `inviteLink`). */
+        fun referralLink(base: String, code: String): String = base.trimEnd('/') + "/?invite=" + code.encodeURLParameter()
+
+        const val REFERRAL_MESSAGE_MAX = 280
     }
 }

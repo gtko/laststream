@@ -126,6 +126,7 @@ object PrefsMapping {
             langPrefs = langOf(p),
             langDubOnly = flag(o.dubOnly),
             homeGenres = genresOf(o.homeGenres.value),
+            customPalettes = CustomPalettes.write(p.customPalettes),
         )
     }
 
@@ -146,6 +147,7 @@ object PrefsMapping {
         val o = p.options
         r.themeId?.let { o.themeId.receive(it) }
         if (r.themeId != null || r.accent != null) p.updateAccent(if (r.themeId == "laststream") null else argbOf(r.accent))
+        r.customPalettes?.let { p.receiveCustomPalettes(CustomPalettes.read(it)) }
         p.updatePalette(r.palette ?: app.laststream.ui.design.LsPalettes.DEFAULT_ID)
         r.region?.let { o.region.receive(it) }
         r.autoplay?.let { p.updatePlayMode(if (it) AppPreferences.PlayMode.Start else AppPreferences.PlayMode.Choose) }

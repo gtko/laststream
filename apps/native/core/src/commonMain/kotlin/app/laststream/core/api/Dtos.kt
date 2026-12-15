@@ -205,3 +205,34 @@ data class HouseholdCreateDto(val ttlHours: Int = 72)
 
 @Serializable
 data class HouseholdCreatedDto(val id: String, val token: String, val expiresAt: String = "")
+
+/** Billet de parrainage (`InviteDto` de @laststream/protocol/social, `GET /user/invites`). */
+@Serializable
+data class ReferralInviteDto(
+    val id: String,
+    val code: String,
+    val state: String = "free",
+    val createdAt: String = "",
+    val sentAt: String? = null,
+    val usedAt: String? = null,
+    val revokedAt: String? = null,
+    val message: String? = null,
+    val expiresAt: String? = null,
+    val number: Int = 0,
+    val invitee: String? = null,
+)
+
+@Serializable
+data class ReferralInvitesDto(val quota: Int = 0, val invites: List<ReferralInviteDto> = emptyList())
+
+/** Réponse de `PUT` / `DELETE /user/invites/:id`. */
+@Serializable
+data class ReferralInviteWrapDto(val invite: ReferralInviteDto)
+
+/** Corps de `PUT /user/invites/:id` (mot du parrain, 280 caractères au plus). */
+@Serializable
+data class ReferralMessageDto(val message: String)
+
+/** Corps de `PUT /user/invites/:id/sent`. */
+@Serializable
+data class ReferralSentDto(val sent: Boolean)

@@ -10,6 +10,7 @@ import app.laststream.core.model.InviteCheck
 import app.laststream.core.model.Profile
 import app.laststream.core.model.ProfileDraft
 import app.laststream.core.model.ProfilePrefs
+import app.laststream.core.model.ReferralTicket
 import app.laststream.core.model.SignupInfo
 import app.laststream.core.model.SyncDeviceCode
 import app.laststream.core.model.SyncService
@@ -147,5 +148,29 @@ class DemoConnectionsRepository : ConnectionsRepository {
     override suspend fun revokeHouseholdInvite(inviteId: String): Result<Unit> {
         invites.replaceAll { if (it.id == inviteId) it.copy(state = "revoked") else it }
         return Result.success(Unit)
+    }
+
+    private val tickets = mutableListOf(
+        ReferralTicket("t1", 4821, "used", "$DEMO_BASE/?invite=LS-DEMO-0001", "Regarde ça !", invitee = "Camille"),
+        ReferralTicket("t2", 4822, "sent", "$DEMO_BASE/?invite=LS-DEMO-0002", expiresAt = "2026-12-29T10:00:00.000Z"),
+        ReferralTicket("t3", 4823, "free", "$DEMO_BASE/?invite=LS-DEMO-0003"),
+        ReferralTicket("t4", 4824, "free", "$DEMO_BASE/?invite=LS-DEMO-0004"),
+    )
+
+    override suspend fun referrals(): List<ReferralTicket> = tickets.toList()
+
+    override suspend fun updateReferralMessage(ticketId: String, message: String) = editTicket(ticketId) { it.copy(message = message.take(280).ifEmpty { null }) }
+
+    override suspend fun markReferralSent(ticketId: String, sent: Boolean): Result<Unit> =
+        editTicket(ticketId) { it.copy(state = if (sent) "sent" else "free", expiresAt = if (sent) "2026-12-29T10:00:00.000Z" else null) }.map { }
+
+    override suspend fun regenerateReferral(ticketId: String) = editTicket(ticketId) { it.copy(state = "free", url = it.url + "R", expiresAt = null) }
+
+    private fun editTicket(id: String, change: (ReferralTicket) -> ReferralTicket): Result<ReferralTicket> {
+        val i = tickets.indexOfFirst { it.id == id }
+        if (i < 0) return Result.failure(IllegalArgumentException("invite_not_found"))
+        if (tickets[i].state == "used") return Result.failure(IllegalStateException("invite_used"))
+        tickets[i] = change(tickets[i])
+        return Result.success(tickets[i])
     }
 }

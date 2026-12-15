@@ -41,6 +41,7 @@ class PrefsPropertyTest {
             skipNext = flag.bind(), skipFiller = flag.bind(), lateNight = flag.bind(), hideSpoilers = flag.bind(), sensitive = word.bind(),
             trailerAutoplay = flag.bind(), langPrefs = lang.orNull(0.3).bind(), langDubOnly = flag.bind(),
             homeGenres = Arb.list(Arb.element("27", "16", "anime", "telenovela"), 0..4).orNull(0.3).bind(),
+            customPalettes = Arb.element("[]", PALETTES).orNull(0.3).bind(),
         )
     }
 
@@ -58,6 +59,7 @@ class PrefsPropertyTest {
             assertEquals(p.region != null, "region" in keys)
             assertEquals(p.langPrefs != null, "langPrefs" in keys)
             assertEquals(p.homeGenres != null, "homeGenres" in keys)
+            assertEquals(p.customPalettes != null, "customPalettes" in keys)
         }
     }
 
@@ -78,5 +80,9 @@ class PrefsPropertyTest {
             if (d.clearAvatar) assertEquals(JsonNull, b["avatar"])
             assertTrue(b.keys.all { it in setOf("name", "avatarColor", "avatar", "isKid", "kidMaxAge", "pin") })
         }
+    }
+
+    private companion object {
+        const val PALETTES = """[{"name":"Mer","colors":{"bg":"#001122","surface":"#112233","text":"#eeeeee","accent":"#33ccff"}}]"""
     }
 }

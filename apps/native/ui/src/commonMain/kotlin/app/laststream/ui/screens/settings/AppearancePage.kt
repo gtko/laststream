@@ -48,12 +48,13 @@ internal fun AppearancePage(prefs: AppPreferences) {
         SettingRow(tx("Ambiance", "Ambiance"), tx("Fond, textes et couleurs de toute l’application. Chaque profil garde la sienne.", "Background, text and colours of the whole app. Each profile keeps its own."), first = true, stack = true) {
             ThemeGrid(prefs)
         }
-        val current = LsPalettes.byId(prefs.paletteId)
+        val current = prefs.palette
         current.credit?.let { SettingHint(tx("Palette ${current.name} : $it, licence MIT.", "${current.name} palette: $it, MIT licence.")) }
         SettingRow(tx("Couleur d’accent", "Accent colour"), tx("Celle de l’ambiance, une autre palette, ou compose ta couleur.", "The theme’s own, another one, or make your own colour."), stack = true) {
             AccentChoices(prefs)
         }
     }
+    MyThemesCard(prefs)
 }
 
 /** Grille des ambiances : 2 colonnes sur téléphone, 4 au-delà. */
@@ -64,9 +65,10 @@ private fun ThemeGrid(prefs: AppPreferences) {
         val cols = if (maxWidth < 500.dp) 2 else 4
         val w = (maxWidth - 10.dp * (cols - 1)) / cols
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (p in LsPalettes.all) {
+            for (p in LsPalettes.all + prefs.customPalettes) {
                 val c = remember(p) { LsPalettes.colors(p) }
-                ThemeCard(p.name, c.bg, c.surface, c.accent, c.text, paletteTag(p.credit != null, p.light), prefs.paletteId == p.id, { prefs.updatePalette(p.id) }, Modifier.width(w))
+                val tag = if (CustomPalettes.isCustom(p.id)) tx("Perso", "Custom") else paletteTag(p.credit != null, p.light)
+                ThemeCard(p.name, c.bg, c.surface, c.accent, c.text, tag, prefs.paletteId == p.id, { prefs.updatePalette(p.id) }, Modifier.width(w))
             }
         }
     }
@@ -82,7 +84,7 @@ internal fun paletteTag(credited: Boolean, light: Boolean): String = when {
 @Composable
 private fun AccentChoices(prefs: AppPreferences) {
     val o = prefs.options
-    val themeAccent = Color(LsPalettes.byId(prefs.paletteId).accent)
+    val themeAccent = Color(prefs.palette.accent)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for ((id, value) in PrefsMapping.ACCENT_PRESETS) {
             val own = id == "laststream"

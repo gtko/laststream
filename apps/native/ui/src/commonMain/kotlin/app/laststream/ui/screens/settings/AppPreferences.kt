@@ -14,6 +14,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import app.laststream.ui.design.LsDevice
+import app.laststream.ui.design.LsPalette
 import app.laststream.ui.design.LsPalettes
 import app.laststream.ui.design.LsTvWidth
 import app.laststream.ui.nav.LocalAppGraph
@@ -31,9 +33,13 @@ class AppPreferences(private val settings: Settings) {
 
     var uiLang: String by mutableStateOf(""); private set
     var paletteId: String by mutableStateOf(LsPalettes.DEFAULT_ID); private set
+    /** Ambiances personnelles de l'appareil (« Mes ambiances »). */
+    var customPalettes: List<LsPalette> by mutableStateOf(emptyList()); private set
     /** Accent choisi (#AARRGGBB), null : celui de l'ambiance. */
     var accent: Long? by mutableStateOf(null); private set
     var tvWidth: Int by mutableStateOf(LsTvWidth.DEFAULT); private set
+    /** « Interface TV » sur un ordinateur : navigation aux flèches comme avec une télécommande (réglage de l'appareil). */
+    var tvUi: Boolean by mutableStateOf(false); private set
     var audioLang: String by mutableStateOf("fr"); private set
     /** Langue audio de secours : « original » (langue d'origine du titre) ou un code. */
     var audioLang2: String by mutableStateOf(ORIGINAL); private set
@@ -59,8 +65,10 @@ class AppPreferences(private val settings: Settings) {
         this.profileId = profileId
         uiLang = get(UI_LANG, perProfile = true) ?: ""
         paletteId = get(PALETTE, perProfile = true) ?: LsPalettes.DEFAULT_ID
+        customPalettes = CustomPalettes.read(settings.get(CustomPalettes.STORAGE_KEY))
         accent = get(ACCENT, perProfile = true)?.toLongOrNull()
         tvWidth = settings.get(TV_WIDTH)?.toIntOrNull()?.takeIf { it in TV_WIDTHS } ?: LsTvWidth.DEFAULT
+        tvUi = settings.get(TV_UI) == "1"
         audioLang = get(AUDIO, perProfile = true) ?: "fr"
         audioLang2 = legacy(get(AUDIO2, perProfile = true)) ?: ORIGINAL
         subtitlesOn = get(SUBS_ON, perProfile = true) != "0"
@@ -132,8 +140,36 @@ class AppPreferences(private val settings: Settings) {
     }
 
     fun updatePalette(id: String) { paletteId = id; put(PALETTE, id) }
+    /** Ambiance affichée : intégrée ou personnelle. */
+    val palette: LsPalette get() = CustomPalettes.find(paletteId, customPalettes)
+
+    /** Ajoute (ou remplace) une ambiance personnelle et la choisit. */
+    fun saveCustomPalette(p: LsPalette) {
+        customPalettes = CustomPalettes.upsert(customPalettes, p)
+        settings.set(CustomPalettes.STORAGE_KEY, CustomPalettes.write(customPalettes))
+        paletteId = p.id
+        put(PALETTE, p.id)
+    }
+
+    /** Ambiances reçues du compte (sans les renvoyer). */
+    internal fun receiveCustomPalettes(list: List<LsPalette>) {
+        customPalettes = list
+        settings.set(CustomPalettes.STORAGE_KEY, CustomPalettes.write(list))
+    }
+
+    /** Retire une ambiance personnelle ; si elle était choisie, revient à Laststream. */
+    fun removeCustomPalette(id: String) {
+        customPalettes = customPalettes.filter { it.id != id }
+        settings.set(CustomPalettes.STORAGE_KEY, CustomPalettes.write(customPalettes))
+        if (paletteId == id) paletteId = LsPalettes.DEFAULT_ID
+        put(PALETTE, paletteId)
+    }
     fun updateAccent(value: Long?) { accent = value; put(ACCENT, value?.toString()) }
     fun updateTvWidth(w: Int) { tvWidth = w; settings.set(TV_WIDTH, w.toString()) }
+    fun updateTvUi(on: Boolean) { tvUi = on; settings.set(TV_UI, if (on) "1" else null) }
+
+    /** Appareil affiché : un ordinateur passe en interface TV si on l'a choisie. */
+    fun deviceFor(platform: LsDevice): LsDevice = if (platform == LsDevice.Desktop && tvUi) LsDevice.Tv else platform
     fun updateAudioLang(v: String) { audioLang = v; put(AUDIO, v) }
     fun updateAudioLang2(v: String) { audioLang2 = v; put(AUDIO2, v) }
     fun updateSubtitlesOn(v: Boolean) { subtitlesOn = v; put(SUBS_ON, if (v) "1" else "0") }
@@ -163,6 +199,7 @@ class AppPreferences(private val settings: Settings) {
         const val PALETTE = "laststream.theme"
         const val ACCENT = "laststream.accent"
         const val TV_WIDTH = "laststream.tvWidth"
+        const val TV_UI = "laststream.tvUi"
         const val AUDIO = "laststream.audioLang"
         const val AUDIO2 = "laststream.audioLang2"
         const val SUBS_ON = "laststream.subsOn"
