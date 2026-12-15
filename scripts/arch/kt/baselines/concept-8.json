@@ -1,7 +1,7 @@
 {
   "floors": {
-    "unit": 21,
-    "integration": 6,
+    "unit": 36,
+    "integration": 9,
     "e2e": 1
   }
 }

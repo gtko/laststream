@@ -85,11 +85,8 @@
     "lignes": 93
   },
   "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/detail/DetailScreen.kt#DetailContent": {
-    "complexite": 30,
-    "lignes": 116
-  },
-  "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/detail/DetailScreen.kt#FicheActions": {
-    "parametres": 9
+    "complexite": 18,
+    "lignes": 89
   },
   "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/detail/DetailSections.kt#InfosSection": {
     "complexite": 17
