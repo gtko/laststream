@@ -2,6 +2,7 @@ package app.laststream.desktop
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPlacement
 import app.laststream.ui.screens.player.LocalWindowControls
@@ -28,7 +29,7 @@ fun main() {
     val images = imageCacheDir()
     application {
         val state = rememberWindowState(width = 1440.dp, height = 900.dp)
-        Window(onCloseRequest = ::exitApplication, title = "Laststream", state = state) {
+        Window(onCloseRequest = ::exitApplication, title = "Laststream", state = state, icon = painterResource("laststream-icon.png")) {
             // Plein écran du lecteur (bouton et double-clic) : bascule la fenêtre entière.
             val controls = remember(state) {
                 object : WindowControls {
