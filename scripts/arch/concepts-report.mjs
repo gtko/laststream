@@ -37,5 +37,46 @@ const md = [
   '',
 ].join('\n');
 
-console.log(md);
-if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md}\n`);
+// Section Kotlin (apps/native) : dette gelée dans scripts/arch/kt/baselines/concept-N.json. Un fichier absent
+// (concept sans baseline, ou pas encore branché) affiche « — ». Une entrée = un élément gelé (ligne ou clé).
+const KT_BASELINES = path.join(REPO_ROOT, 'scripts/arch/kt/baselines');
+const ktBaseline = (concept) => {
+  const file = path.join(KT_BASELINES, `concept-${concept}.json`);
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+};
+const ktEntries = (value) => {
+  if (Array.isArray(value)) return value.length;
+  return value !== null && typeof value === 'object' ? Object.keys(value).length : 1;
+};
+const ktDebt = (data) => Object.values(data).reduce((total, value) => total + ktEntries(value), 0);
+
+const KT_RULES = [
+  [1, 'DDD', 'core n’importe ni ui, ni player, ni androidx.compose ; aucun cycle entre modules gradle'],
+  [2, 'SOLID', 'fichier ≤ 800 lignes ; fonction ≤ 80 lignes, ≤ 4 paramètres (8 pour @Composable), complexité ≤ 15'],
+  [3, 'Contrats', 'nombre de `!!`, ` as `, `@Suppress` et `lateinit` par fichier ; chaque compteur ne peut que baisser'],
+  [4, 'Hexagonal', 'io.ktor, java.io, java.nio et System.getenv seulement dans les paquets api, data, sources, tmdb'],
+  [5, 'Cœur pur', 'model et i18n de core sans effets de bord (réseau, E/S, horloge, aléatoire, println)'],
+  [6, 'CQRS', 'une lecture (get, find, load, list, is, has) n’écrit pas (heuristique)'],
+  [7, 'TDD', 'lignes modifiées couvertes par les tests (Kover, kt-diff-coverage.mjs)'],
+  [8, 'Pyramide', 'répartition des tests Kotlin par étage (unitaires, intégration, e2e)'],
+  [9, 'Propriétés & mutation', 'fichiers purs avec test de propriété (checkAll/forAll) ; score de mutation au-dessus des planchers'],
+  [10, 'Preuve formelle', 'modèles TLA+ de services/core/spec vérifiés par TLC (scripts/arch/formal-check.mjs)'],
+];
+const ktRows = KT_RULES.map(([c, name, rule]) => {
+  const data = ktBaseline(c);
+  return data ? `| ✅ ${c}. ${name} | ${rule} | ${ktDebt(data)} entrée(s) gelée(s) |` : `| ${c}. ${name} | ${rule} | — |`;
+});
+const ktMd = [
+  '## Les 10 concepts (Kotlin, apps/native)',
+  '',
+  'Gardes : `node --test scripts/arch/kt/` ; TLC, couverture et mutation sont lancés par native-ci. La dette gelée ne peut que baisser.',
+  '',
+  '| Concept | Règle vérifiée | Dette gelée |',
+  '|---|---|---|',
+  ...ktRows,
+  '',
+].join('\n');
+
+const out = `${md}\n${ktMd}`;
+console.log(out);
+if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${out}\n`);
