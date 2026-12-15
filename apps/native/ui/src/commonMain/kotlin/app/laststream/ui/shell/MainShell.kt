@@ -60,7 +60,9 @@ import app.laststream.ui.screens.auth.profileColor
 import app.laststream.ui.screens.browse.BrowseScreen
 import app.laststream.ui.screens.detail.DetailScreen
 import app.laststream.ui.screens.home.HomeScreen
-import app.laststream.ui.screens.library.MyListScreen
+import app.laststream.ui.screens.library.LibraryScreen
+import app.laststream.ui.screens.library.LibraryTab
+import app.laststream.ui.screens.person.PersonScreen
 import app.laststream.ui.screens.player.PlayerScreen
 import app.laststream.ui.screens.search.SearchScreen
 import app.laststream.ui.screens.settings.SettingsScreen
@@ -274,7 +276,9 @@ private fun Page(route: Route) {
         Route.Movies -> BrowseScreen(MediaType.Movie)
         Route.Series -> BrowseScreen(MediaType.Series)
         Route.Search -> SearchScreen()
-        Route.MyList -> MyListScreen()
+        Route.MyList -> LibraryScreen(LibraryTab.Library)
+        is Route.Library -> LibraryScreen(route.tab)
+        is Route.Person -> PersonScreen(route.id)
         Route.Settings -> SettingsScreen()
         is Route.Detail -> DetailScreen(route.type, route.id)
         is Route.Player -> PlayerScreen(route.request)

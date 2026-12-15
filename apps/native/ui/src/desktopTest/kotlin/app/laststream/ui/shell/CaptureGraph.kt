@@ -12,7 +12,13 @@ import app.laststream.core.model.Season
 import app.laststream.core.model.StreamSource
 import app.laststream.core.model.TitleDetail
 import app.laststream.core.model.TitleSummary
+import app.laststream.core.demo.DemoFollowRepository
+import app.laststream.core.demo.DemoSkipRepository
+import app.laststream.core.demo.DemoWatchedRepository
 import app.laststream.core.repo.AppGraph
+import app.laststream.core.repo.FollowRepository
+import app.laststream.core.repo.SkipRepository
+import app.laststream.core.repo.WatchedRepository
 import app.laststream.core.repo.AuthRepository
 import app.laststream.core.repo.AuthState
 import app.laststream.core.repo.CatalogRepository
@@ -138,6 +144,10 @@ class CaptureGraph(private val art: File?, initial: Initial = Initial.Profile) :
         }
         override suspend fun saveProgress(request: PlayRequest, positionSec: Double, durationSec: Double) {}
     }
+
+    override val watched: WatchedRepository = DemoWatchedRepository()
+    override val follows: FollowRepository = DemoFollowRepository()
+    override val skips: SkipRepository = DemoSkipRepository()
 
     override val sources = object : SourceRepository {
         override suspend fun streams(request: PlayRequest) = emptyList<StreamSource>()

@@ -78,6 +78,10 @@ class DemoGraph : AppGraph {
         override suspend fun saveProgress(request: PlayRequest, positionSec: Double, durationSec: Double) {}
     }
 
+    override val watched: WatchedRepository = DemoWatchedRepository()
+    override val follows: FollowRepository = DemoFollowRepository()
+    override val skips: SkipRepository = DemoSkipRepository()
+
     override val sources = object : SourceRepository {
         override suspend fun streams(request: PlayRequest) = listOf(
             StreamSource("demo", "Démo 1080p", "https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_1080p_h264.mov", "Films libres", "1080p"),

@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.sp
 import app.laststream.core.api.systemNowMillis
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.PlayRequest
+import app.laststream.core.model.SkipSegment
 import app.laststream.player.PlayerEngine
 import app.laststream.player.PlayerEvent
 import app.laststream.player.PlayerState
@@ -144,6 +145,9 @@ fun PlayerScreen(request: PlayRequest) {
     val errorFocus = remember { FocusRequester() }
     val cancelFocus = remember { FocusRequester() }
     val panelFocus = remember { FocusRequester() }
+    val skipFocus = remember { FocusRequester() }
+    var skipFocused by remember { mutableStateOf(false) }
+    val skipOffer by rememberSkipOffer(session, ps)
     var focusAsk by remember { mutableStateOf<Pair<Int, FocusRequester>?>(null) }
     val ripple = remember { Animatable(1f) }
     var rippleFwd by remember { mutableStateOf(true) }
@@ -257,6 +261,18 @@ fun PlayerScreen(request: PlayRequest) {
             if (runCatching { fr.requestFocus(); true }.getOrDefault(false)) return@LaunchedEffect
         }
     }
+    // Bouton « Passer… » : pris par la sélection quand il apparaît pendant que les commandes sont masquées.
+    // Quand l'offre disparaît alors que le bouton a le focus, le drapeau retombe (sinon OK serait ignoré) et la racine reprend la main.
+    LaunchedEffect(skipOffer) {
+        if (skipOffer == null) {
+            val hadFocus = skipFocused
+            skipFocused = false
+            if (hadFocus) focusLater(rootFocus)
+        }
+    }
+    LaunchedEffect(skipOffer, uiShown, panel) {
+        if (skipOffer != null && !uiShown && panel == PlayerPanel.None && (tv || input.isRemote)) focusLater(skipFocus)
+    }
     LaunchedEffect(session.notice) {
         session.notice?.let { toast.show(it); session.notice = null }
     }
@@ -341,7 +357,7 @@ fun PlayerScreen(request: PlayRequest) {
             Modifier
                 .fillMaxSize()
                 .background(colors.shade)
-                .onPreviewKeyEvent { handleKey(it) }
+                .onPreviewKeyEvent { !(skipFocused && it.isConfirm()) && handleKey(it) }
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
                         while (true) {
@@ -417,37 +433,11 @@ fun PlayerScreen(request: PlayRequest) {
                 }
             }
 
+            SkipOffer(skipOffer, panel == PlayerPanel.None, uiShown, hPad, skipFocus, { skipFocused = it }) { session.activateSkip(it) }
+
             // Préparation et erreur.
-            if (session.phase == PlayerPhase.Searching || session.phase == PlayerPhase.Loading) {
-                val step by remember { derivedStateOf { loadingStep(session.phase, ps) } }
-                Box(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) focusKind = PlayerRemote.Focus.Control }) {
-                    LoadingView(
-                        title.backdropUrl, title.logoUrl, title.title, episodeLine, step,
-                        when (step) {
-                            0 -> Strings.current.searchingSources
-                            1 -> tx("Connexion à la source…", "Connecting to the source…")
-                            else -> tx("Mise en mémoire tampon…", "Buffering…")
-                        },
-                        session.current?.let { SourceChoice.qualityTag(it) ?: it.origin },
-                        onCancel = { leave() }, cancelFocus = cancelFocus,
-                    )
-                }
-                Box(Modifier.fillMaxWidth()) {
-                    TopBar(title.title, null, hPad, showActions = false, onBack = { leave() }, onSettings = {}, settingsOpen = false, transparentTitle = true)
-                }
-            }
-            if (session.phase == PlayerPhase.Error) {
-                Box(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) focusKind = PlayerRemote.Focus.Control }) {
-                    ErrorView(
-                        session.errorMessage ?: Strings.current.somethingWentWrong,
-                        canChooseSource = session.sources.size > 1,
-                        onRetry = { session.retry() },
-                        onSources = { openPanel(PlayerPanel.Sources) },
-                        onBack = { leave() },
-                        retryFocus = errorFocus,
-                    )
-                }
-            }
+            PreparingLayer(session, ps, episodeLine, hPad, cancelFocus, { focusKind = PlayerRemote.Focus.Control }) { leave() }
+            ErrorLayer(session, errorFocus, { focusKind = PlayerRemote.Focus.Control }, { openPanel(PlayerPanel.Sources) }) { leave() }
 
             // Panneaux à droite, vidéo assombrie.
             val dim by animateFloatAsState(if (panel != PlayerPanel.None) 1f else 0f, tween(300), label = "dim")
@@ -483,6 +473,62 @@ fun PlayerScreen(request: PlayRequest) {
             LsToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = 110.dp))
         }
     }
+}
+
+/** Écran de préparation (recherche des sources, connexion, mémoire tampon) avec la barre du haut transparente. */
+@Composable
+private fun PreparingLayer(session: PlayerSession, ps: State<PlayerState>, episodeLine: String?, hPad: androidx.compose.ui.unit.Dp, cancelFocus: FocusRequester, onControlFocus: () -> Unit, onCancel: () -> Unit) {
+    if (session.phase != PlayerPhase.Searching && session.phase != PlayerPhase.Loading) return
+    val title = session.request.title
+    val step by remember { derivedStateOf { loadingStep(session.phase, ps) } }
+    Box(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onControlFocus() }) {
+        LoadingView(
+            title.backdropUrl, title.logoUrl, title.title, episodeLine, step,
+            when (step) {
+                0 -> Strings.current.searchingSources
+                1 -> tx("Connexion à la source…", "Connecting to the source…")
+                else -> tx("Mise en mémoire tampon…", "Buffering…")
+            },
+            session.current?.let { SourceChoice.qualityTag(it) ?: it.origin },
+            onCancel = onCancel, cancelFocus = cancelFocus,
+        )
+    }
+    Box(Modifier.fillMaxWidth()) {
+        TopBar(title.title, null, hPad, showActions = false, onBack = onCancel, onSettings = {}, settingsOpen = false, transparentTitle = true)
+    }
+}
+
+/** Écran d'erreur : « Réessayer », « Sources », « Retour ». */
+@Composable
+private fun ErrorLayer(session: PlayerSession, retryFocus: FocusRequester, onControlFocus: () -> Unit, onSources: () -> Unit, onBack: () -> Unit) {
+    if (session.phase != PlayerPhase.Error) return
+    Box(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onControlFocus() }) {
+        ErrorView(
+            session.errorMessage ?: Strings.current.somethingWentWrong,
+            canChooseSource = session.sources.size > 1,
+            onRetry = { session.retry() },
+            onSources = onSources,
+            onBack = onBack,
+            retryFocus = retryFocus,
+        )
+    }
+}
+
+/** Bouton « Passer… » en bas à droite, au-dessus de la barre quand les commandes sont affichées. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.SkipOffer(
+    offer: SkipSegment?,
+    visible: Boolean,
+    controlsShown: Boolean,
+    hPad: androidx.compose.ui.unit.Dp,
+    focus: FocusRequester,
+    onFocus: (Boolean) -> Unit,
+    onSkip: (SkipSegment) -> Unit,
+) {
+    if (offer == null || !visible) return
+    Box(
+        Modifier.align(Alignment.BottomEnd).padding(end = hPad, bottom = if (controlsShown) 120.dp else 48.dp).onFocusChanged { onFocus(it.hasFocus) },
+    ) { SkipButton(offer, { onSkip(offer) }, focus) }
 }
 
 /** « S1 · É2 · Titre de l'épisode » pour une série, null pour un film. */

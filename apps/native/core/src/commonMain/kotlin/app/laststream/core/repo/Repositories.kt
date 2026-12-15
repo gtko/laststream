@@ -65,6 +65,55 @@ interface LibraryRepository {
     suspend fun resumePosition(type: MediaType, id: String, season: Int? = null, episode: Int? = null): Double? = null
 }
 
+/**
+ * Marques « vu » et listes du profil actif : « À voir plus tard », « Ma liste », titres masqués. Identifiants TMDB en
+ * texte, comme `TitleSummary.id`. Routes : services/core/src/user/routes.ts (préfixe `/user`, profil `:id`).
+ */
+interface WatchedRepository {
+    /** Titres marqués vus, les plus récents d'abord. GET /profiles/:id/watched. */
+    suspend fun watched(): List<WatchedEntry>
+
+    /** Film vu, ou épisode vu si `episode` est donné. GET /profiles/:id/watched/:type/:tmdbId. */
+    suspend fun isWatched(type: MediaType, tmdbId: String, episode: EpisodeRef? = null): Boolean
+
+    /** Marque vu (ou non vu) un film, ou un épisode d'une série (`episode` obligatoire pour une série). PUT /profiles/:id/watched. */
+    suspend fun setWatched(type: MediaType, tmdbId: String, episode: EpisodeRef? = null, watched: Boolean)
+
+    /** Marque vus (ou non vus) des épisodes d'une série : un PUT par tranche de 2000 épisodes au plus. */
+    suspend fun setEpisodesWatched(type: MediaType, tmdbId: String, episodes: List<EpisodeRef>, watched: Boolean)
+
+    /** « À voir plus tard ». GET /profiles/:id/watchlater ; PUT ou DELETE /profiles/:id/watchlater/:type/:itemId. */
+    suspend fun watchLater(): List<TitleSummary>
+    suspend fun setWatchLater(title: TitleSummary, inList: Boolean)
+
+    /** « Ma liste » (bibliothèque du profil). GET /profiles/:id/library ; PUT ou DELETE /profiles/:id/library/:type/:itemId. */
+    suspend fun library(): List<TitleSummary>
+    suspend fun setInLibrary(title: TitleSummary, inList: Boolean)
+
+    /** Titres masqués. GET /profiles/:id/hidden ; PUT /profiles/:id/hidden (masquer) ; POST /profiles/:id/hidden/remove (réafficher). */
+    suspend fun hidden(): List<TitleSummary>
+    suspend fun setHidden(title: TitleSummary, hidden: Boolean)
+}
+
+/** Suivis du profil : films, séries et personnes. Routes : GET /profiles/:id/follows ; PUT ou DELETE /profiles/:id/follows/:type/:tmdbId. */
+interface FollowRepository {
+    suspend fun list(): List<FollowedItem>
+
+    /** Vrai si le profil suit ce film, cette série ou cette personne. */
+    suspend fun isFollowing(kind: FollowKind, tmdbId: String): Boolean
+
+    /** Suit (`following` vrai, `title` requis par le serveur) ou arrête de suivre. */
+    suspend fun setFollowing(kind: FollowKind, tmdbId: String, title: String, following: Boolean)
+}
+
+/**
+ * Segments à sauter d'un épisode. Route : GET /{config}/lt/skip/:type/:imdbId/:season/:episode (services/core/src/lt/routes.ts).
+ * Pour un film, le serveur attend saison 0 et épisode 0 ; `episode` est alors nul.
+ */
+interface SkipRepository {
+    suspend fun segments(type: MediaType, imdbId: String, episode: EpisodeRef? = null): List<SkipSegment>
+}
+
 interface SourceRepository {
     suspend fun streams(request: PlayRequest): List<StreamSource>
 }
@@ -80,6 +129,9 @@ interface AppGraph {
     val auth: AuthRepository
     val catalog: CatalogRepository
     val library: LibraryRepository
+    val watched: WatchedRepository
+    val follows: FollowRepository
+    val skips: SkipRepository
     val sources: SourceRepository
     val settings: Settings
 }
