@@ -1,5 +1,7 @@
 package app.laststream.player.mpv
 
+import app.laststream.player.LifecycleEvent
+import app.laststream.player.LifecycleTracker
 import app.laststream.player.LoadOptions
 import app.laststream.player.PlayerEngine
 import app.laststream.player.PlayerEvent
@@ -38,6 +40,8 @@ internal class MpvPlayerEngine(
     val renderer: SwVideoRenderer
     private val eventThread: Thread
     @Volatile private var released = false
+    // Phase du cycle de vie (table de transitions prouvée par services/core/spec/player-lifecycle) : suivi, sans effet sur les commandes.
+    private val lifecycle = LifecycleTracker()
 
     // Chargement en cours : préférences de pistes et sous-titres externes à ajouter une fois le fichier ouvert.
     private val loadLock = Any()
@@ -63,6 +67,7 @@ internal class MpvPlayerEngine(
 
     override fun load(url: String, options: LoadOptions) {
         if (released) return
+        lifecycle.fire(LifecycleEvent.Load)
         synchronized(loadLock) {
             currentOptions = options
             fileLoaded = false
@@ -92,6 +97,7 @@ internal class MpvPlayerEngine(
     }
 
     override fun stop() {
+        lifecycle.fire(LifecycleEvent.Stop)
         command(listOf("stop"))
         renderer.clear()
     }
@@ -100,6 +106,7 @@ internal class MpvPlayerEngine(
         synchronized(this) {
             if (released) return
             released = true
+            lifecycle.fire(LifecycleEvent.Release)
         }
         // Ordre imposé par mpv : contexte de rendu libéré avant le cœur ; le fil d'événements sorti de mpv_wait_event
         // avant mpv_terminate_destroy (les deux ne doivent pas se croiser).
@@ -154,6 +161,7 @@ internal class MpvPlayerEngine(
         val format = prop.getInt(Native.POINTER_SIZE.toLong())
         val value = prop.getPointer(Native.POINTER_SIZE * 2L)?.let { readValue(it, format) }
         val next = _state.updateAndGet { reducer.reduce(it, name, value) }
+        trackLifecycle(name, value, next)
         if (name == "dwidth" || name == "dheight") renderer.setVideoSize(next.videoWidth, next.videoHeight)
     }
 
@@ -165,7 +173,15 @@ internal class MpvPlayerEngine(
         else -> null
     }
 
+    private fun trackLifecycle(name: String, value: Any?, next: PlayerState) {
+        when (name) {
+            "pause" -> lifecycle.fire(if (value == true) LifecycleEvent.Pause else LifecycleEvent.Resume)
+            "paused-for-cache", "seeking" -> lifecycle.fire(if (next.buffering) LifecycleEvent.BufferStall else LifecycleEvent.BufferOk)
+        }
+    }
+
     private fun onFileLoaded() {
+        lifecycle.fire(LifecycleEvent.FileLoaded)
         val (options, subtitles) = synchronized(loadLock) {
             fileLoaded = true
             (currentOptions to pendingSubtitles.toList()).also { pendingSubtitles.clear() }
@@ -181,6 +197,8 @@ internal class MpvPlayerEngine(
     }
 
     private fun onEndFile(reason: Int, error: Int) {
+        if (reason == Mpv.END_FILE_EOF) lifecycle.fire(LifecycleEvent.Eof)
+        if (reason == Mpv.END_FILE_ERROR) lifecycle.fire(LifecycleEvent.Fail)
         when (reason) {
             Mpv.END_FILE_EOF -> _events.tryEmit(PlayerEvent.Ended)
             Mpv.END_FILE_ERROR -> _events.tryEmit(PlayerEvent.Error(lib.mpv_error_string(error) ?: "erreur de lecture ($error)"))
