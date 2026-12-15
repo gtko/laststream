@@ -18,6 +18,8 @@
     "check:arch": "node --test scripts/arch/*.test.mjs",
     "check:arch:shrink": "node scripts/arch/ratchet-shrink-only.mjs origin/main",
     "check:concepts": "node scripts/arch/concepts-report.mjs",
+    "check:arch:native": "cd apps/native && ./gradlew :arch:test",
+    "check:arch:native:shrink": "node scripts/arch/ratchet-shrink-only.mjs origin/main apps/native/config/baselines.json",
     "test": "bun run --filter '*' test",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
   },

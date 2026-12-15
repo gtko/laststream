@@ -78,7 +78,10 @@ internal object TrackPicker {
     /** Code de langue comparable : `fr`, `fre`, `fra`, `fr-FR`, `FR` → `fr` ; null si absent ou indéterminé. */
     fun normalize(code: String?): String? {
         val c = code?.trim()?.lowercase()?.substringBefore('-')?.substringBefore('_') ?: return null
-        if (c.isEmpty() || c == "und" || c == "mul" || c == "zxx" || c == "mis") return null
+        if (c.isEmpty() || c in UNDETERMINED) return null
         return ISO3[c] ?: c
     }
+
+    /** Codes ISO 639-2 sans langue précise : indéterminée, multiple, sans contenu linguistique, non codée. */
+    private val UNDETERMINED = setOf("und", "mul", "zxx", "mis")
 }

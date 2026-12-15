@@ -1,0 +1,80 @@
+# Concept 2 — SOLID (responsabilité unique) : detekt ne garde que les règles de taille et de complexité.
+# Les dépassements actuels sont gelés par fichier et par règle dans config/baselines.json (« detekt-ceilings »,
+# vérifié par arch/…/Concept2SolidTest) : un fichier ne peut pas en gagner un de plus, et un nouveau fichier part à zéro.
+# Les seuils sont ceux de scripts/arch/solid.oxlintrc.json côté TypeScript, adaptés à Kotlin/Compose.
+config:
+  validation: true
+  warningsAsErrors: false
+
+comments:
+  active: false
+coroutines:
+  active: false
+empty-blocks:
+  active: false
+exceptions:
+  active: false
+naming:
+  active: false
+performance:
+  active: false
+potential-bugs:
+  active: false
+standard-library:
+  active: false
+style:
+  active: false
+
+complexity:
+  active: true
+  # Fonction ≤ 60 lignes.
+  LongMethod:
+    active: true
+    allowedLines: 60
+  # Classe ≤ 600 lignes.
+  LargeClass:
+    active: true
+    allowedLines: 600
+  # ≤ 6 paramètres sans valeur par défaut (les paramètres Compose optionnels, Modifier compris, ne comptent pas).
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 6
+    allowedConstructorParameters: 7
+    ignoreDefaultParameters: true
+    ignoreDataClasses: true
+  # Complexité cyclomatique ≤ 15 et cognitive ≤ 15.
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 15
+    ignoreSimpleWhenEntries: true
+  CognitiveComplexMethod:
+    active: true
+    allowedComplexity: 15
+  NestedBlockDepth:
+    active: true
+    allowedDepth: 4
+  ComplexCondition:
+    active: true
+    allowedConditions: 4
+  TooManyFunctions:
+    active: true
+    allowedFunctionsPerFile: 20
+    allowedFunctionsPerClass: 20
+    allowedFunctionsPerInterface: 15
+    allowedFunctionsPerObject: 20
+    allowedFunctionsPerEnum: 11
+    ignorePrivate: true
+  ComplexInterface:
+    active: false
+  LabeledExpression:
+    active: false
+  MethodOverloading:
+    active: false
+  NamedArguments:
+    active: false
+  StringLiteralDuplication:
+    active: false
+
+# Rapport lu par :arch:test ; pas de liste dans la console du build.
+console-reports:
+  active: false

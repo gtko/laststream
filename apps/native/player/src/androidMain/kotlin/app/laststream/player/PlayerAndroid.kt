@@ -149,23 +149,32 @@ object PlayerAndroid {
             val files = dir.listFiles()?.filter { it.isFile }.orEmpty()
             if (files.isEmpty()) null else {
                 val f = File(context().cacheDir, "mpv-cacert.pem")
-                if (!f.exists() || f.length() == 0L || f.lastModified() < dir.lastModified()) {
-                    val sb = StringBuilder(files.size * 2048)
-                    for (c in files) {
-                        val text = c.readText()
-                        val start = text.indexOf("-----BEGIN CERTIFICATE-----")
-                        val end = text.indexOf("-----END CERTIFICATE-----")
-                        if (start >= 0 && end > start) sb.append(text, start, end + 25).append('\n')
-                    }
-                    val tmp = File(f.path + ".tmp")
-                    tmp.writeText(sb.toString())
-                    tmp.renameTo(f)
-                }
+                if (!f.exists() || f.length() == 0L || f.lastModified() < dir.lastModified()) writePemBundle(files, f)
                 f.absolutePath
             }
         } catch (t: Throwable) { Log.w(TAG, "certificats illisibles", t); null }
         caDone = true
         return caFile
+    }
+
+    /** Certificats PEM réunis dans [target] (écrit à côté puis renommé : jamais de fichier à moitié écrit). */
+    private fun writePemBundle(files: List<File>, target: File) {
+        val sb = StringBuilder(files.size * 2048)
+        for (c in files) {
+            val text = c.readText()
+            val start = text.indexOf("-----BEGIN CERTIFICATE-----")
+            val end = text.indexOf("-----END CERTIFICATE-----")
+            if (start >= 0 && end > start) sb.append(text, start, end + 25).append('\n')
+        }
+        val tmp = File(target.path + ".tmp")
+        tmp.writeText(sb.toString())
+        tmp.renameTo(target)
+    }
+
+    /** Lien symbolique vers une police du système : rien de copié, aucun stockage pris sur la box (copie à défaut). */
+    private fun linkFont(font: File, link: File) {
+        if (link.exists()) return
+        try { Os.symlink(font.absolutePath, link.absolutePath) } catch (t: Throwable) { font.copyTo(link, overwrite = true) }
     }
 
     /** Dossier `files/mpv-fonts` : liens vers quelques polices du système (voir [SubFonts]), sans fontconfig. */
@@ -181,14 +190,7 @@ object PlayerAndroid {
                 dir.mkdirs()
                 val wanted = sel.files.toSet()
                 dir.listFiles()?.forEach { if (it.name !in wanted) it.delete() }
-                for (name in sel.files) {
-                    val link = File(dir, name)
-                    if (!link.exists()) {
-                        // Lien symbolique : rien de copié, aucun stockage pris sur la box.
-                        try { Os.symlink(File(system, name).absolutePath, link.absolutePath) }
-                        catch (t: Throwable) { File(system, name).copyTo(link, overwrite = true) }
-                    }
-                }
+                for (name in sel.files) linkFont(File(system, name), File(dir, name))
             }
             sel
         } catch (t: Throwable) { Log.w(TAG, "polices des sous-titres indisponibles", t); null }

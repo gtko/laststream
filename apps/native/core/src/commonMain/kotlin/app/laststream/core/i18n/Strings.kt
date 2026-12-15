@@ -1,5 +1,8 @@
 package app.laststream.core.i18n
 
+/** Clé des paramètres de la langue d'interface choisie (`fr`, `en`), par profil (`laststream.uiLang.<id>`) ou pour l'appareil. */
+const val UI_LANG_SETTING = "laststream.uiLang"
+
 /**
  * Libellés d'interface en français et en anglais, repris tels quels des catalogues de l'app web (apps/web/src/i18n : clé
  * française, traduction de `locales/en.json`). Les écrans lisent `Strings.current` (ou un `UiStrings` passé en paramètre).
