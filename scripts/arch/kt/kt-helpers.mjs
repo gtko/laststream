@@ -426,21 +426,74 @@ export function assertKtRatchet({ file, key, actual }) {
 }
 
 /**
- * Cliquet ratchet-shrink-only des baselines Kotlin. `before` et `after` sont les contenus par nom de fichier.
- * Un tableau ne perd que des entrées, un compteur ne peut que baisser ; un fichier ou une clé supprimés sont refusés.
- * Un fichier absent de `before` n'est pas contrôlé (première introduction).
- * @param {Map<string, object>} before
- * @param {Map<string, object>} after
+ * Baselines Kotlin dont chaque clé de premier niveau est une entrée de dette (valeur : objet de métriques), et non une
+ * clé de mesure (tableau, compteurs, planchers). Écrites par update-baselines-2-3.mjs (solidDebt, contractDebt).
+ */
+export const KT_ENTRY_BASELINE_FILES = Object.freeze(['concept-2.json', 'concept-3.json']);
+
+/**
+ * Cliquet d'une baseline à entrées : une entrée ajoutée est refusée, une entrée retirée est acceptée ; une métrique
+ * qui monte, ou qui apparaît dans une entrée existante, est refusée ; une métrique qui baisse ou disparaît est acceptée.
+ * @param {Record<string, Record<string, number>>} prev
+ * @param {Record<string, Record<string, number>>} next
  * @returns {string[]}
  */
-export function findKtBaselinesLoosening(before, after) {
+function findEntryLoosening(prev, next) {
+  const out = [];
+  for (const [key, metrics] of Object.entries(next)) {
+    if (!Object.hasOwn(prev, key)) {
+      out.push(`${key}: entrée ajoutée`);
+      continue;
+    }
+    const was = prev[key];
+    for (const [metric, value] of Object.entries(metrics)) {
+      if (!Object.hasOwn(was, metric)) out.push(`${key}: + ${metric}`);
+      else if (value > was[metric]) out.push(`${key}: ${metric} ${was[metric]} -> ${value}`);
+    }
+  }
+  return out;
+}
+
+/**
+ * Clés « chemin » ou « chemin#fonction » d'une baseline à entrées, suivies d'un renommage git mv (ancien -> nouveau).
+ * @param {Record<string, unknown>} baseline
+ * @param {Map<string, string>} renames
+ * @returns {Record<string, unknown>}
+ */
+function renameEntryKeys(baseline, renames) {
+  const move = (key) => {
+    for (const [from, to] of renames) {
+      if (key === from) return to;
+      if (key.startsWith(`${from}#`)) return to + key.slice(from.length);
+    }
+    return key;
+  };
+  return Object.fromEntries(Object.entries(baseline).map(([key, metrics]) => [move(key), metrics]));
+}
+
+/**
+ * Cliquet ratchet-shrink-only des baselines Kotlin. `before` et `after` sont les contenus par nom de fichier.
+ * Format à clés (concepts 1, 4 à 9) : un tableau ne perd que des entrées, un compteur ne peut que baisser, un plancher ne
+ * peut que monter ; une clé de mesure supprimée est refusée. Format à entrées (KT_ENTRY_BASELINE_FILES) : voir findEntryLoosening.
+ * Un fichier supprimé est refusé ; un fichier absent de `before` n'est pas contrôlé (première introduction).
+ * `renames` (ancien chemin -> nouveau, git diff -M) suit les fichiers déplacés dans la base.
+ * @param {Map<string, object>} before
+ * @param {Map<string, object>} after
+ * @param {Map<string, string>} [renames]
+ * @returns {string[]}
+ */
+export function findKtBaselinesLoosening(before, after, renames = new Map()) {
   const out = [];
   for (const [file, prev] of before) {
     if (!after.has(file)) {
       out.push(`${file}: baseline supprimée`);
       continue;
     }
-    for (const v of findRatchetLoosening(prev, after.get(file))) out.push(`${file}: ${v}`);
+    const next = after.get(file);
+    const lines = KT_ENTRY_BASELINE_FILES.includes(file)
+      ? findEntryLoosening(renameEntryKeys(prev, renames), next)
+      : findRatchetLoosening(prev, next, renames);
+    for (const v of lines) out.push(`${file}: ${v}`);
   }
   return out.sort();
 }

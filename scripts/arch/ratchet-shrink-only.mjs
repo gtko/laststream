@@ -23,6 +23,15 @@ if (!baseRef) {
 const git = (...args) => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 const violations = [];
 
+// Fichiers déplacés (git mv) : exceptions, planchers et baselines Kotlin suivent le nouveau chemin.
+const renames = new Map(
+  execFileSync('git', ['diff', '-M', '--name-status', '--diff-filter=R', `${baseRef}...HEAD`], { cwd: REPO_ROOT, encoding: 'utf8' })
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => line.split('\t'))
+    .map(([, from, to]) => [from, to]),
+);
+
 let before;
 try {
   before = JSON.parse(git('show', `${baseRef}:${FILE}`));
@@ -31,14 +40,6 @@ try {
 }
 if (before !== undefined) {
   const after = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, FILE), 'utf8'));
-  // Fichiers déplacés (git mv) : leurs exceptions et planchers suivent le nouveau chemin.
-  const renames = new Map(
-    execFileSync('git', ['diff', '-M', '--name-status', '--diff-filter=R', `${baseRef}...HEAD`], { cwd: REPO_ROOT, encoding: 'utf8' })
-      .split('\n')
-      .filter(Boolean)
-      .map((line) => line.split('\t'))
-      .map(([, from, to]) => [from, to]),
-  );
   // Tests supprimés avec le code qu'ils testaient (pas de tests sur du code mort) : les planchers de tests baissent d'autant.
   const deleted = git('diff', '--name-only', '--diff-filter=D', `${baseRef}...HEAD`).split('\n').filter(Boolean);
   const allowance = deadCodeTestAllowance(deleted, (f) => git('show', `${baseRef}:${f}`), isTestSide);
@@ -54,7 +55,7 @@ for (const file of listKtBaselinesAt(baseRef)) {
   const current = path.join(REPO_ROOT, file);
   if (fs.existsSync(current)) ktAfter.set(file, JSON.parse(fs.readFileSync(current, 'utf8')));
 }
-violations.push(...findKtBaselinesLoosening(ktBefore, ktAfter));
+violations.push(...findKtBaselinesLoosening(ktBefore, ktAfter, renames));
 
 if (violations.length > 0) {
   console.error(`::error::${FILE} et ${KT_BASELINES_DIR} ne peuvent que rétrécir. Corriger le code au lieu d'ajouter une exception :`);

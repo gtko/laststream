@@ -293,3 +293,110 @@ test('concept 8 : planchers (floors) : ne peuvent que monter', () => {
     'concept-8.json: floors: e2e 1 -> 0',
   ]);
 });
+
+test('findKtBaselinesLoosening, format imbriqué (concept 2) : entrée ajoutée refusée, entrée retirée acceptée', () => {
+  const map = (o) => new Map(Object.entries(o));
+  const before = map({ 'concept-2.json': { 'a.kt#f': { parametres: 5, complexite: 20 }, 'b.kt': { lignes: 900 } } });
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-2.json': { 'a.kt#f': { parametres: 5, complexite: 20 } } })), []);
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-2.json': {} })), []);
+  assert.deepEqual(
+    findKtBaselinesLoosening(before, map({ 'concept-2.json': { 'a.kt#f': { parametres: 5, complexite: 20 }, 'b.kt': { lignes: 900 }, 'c.kt#g': { parametres: 6 } } })),
+    ['concept-2.json: c.kt#g: entrée ajoutée'],
+  );
+});
+
+test('findKtBaselinesLoosening, format imbriqué (concept 2) : métrique qui monte ou apparaît refusée, qui baisse ou disparaît acceptée', () => {
+  const map = (o) => new Map(Object.entries(o));
+  const before = map({ 'concept-2.json': { 'a.kt#f': { parametres: 5, complexite: 20 } } });
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-2.json': { 'a.kt#f': { parametres: 4, complexite: 19 } } })), []);
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-2.json': { 'a.kt#f': { parametres: 5 } } })), []);
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-2.json': { 'a.kt#f': { parametres: 6, complexite: 20 } } })), [
+    'concept-2.json: a.kt#f: parametres 5 -> 6',
+  ]);
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-2.json': { 'a.kt#f': { parametres: 5, complexite: 20, lignes: 90 } } })), [
+    'concept-2.json: a.kt#f: + lignes',
+  ]);
+});
+
+test('findKtBaselinesLoosening, format imbriqué (concept 3) : compteurs par fichier, entrée ajoutée refusée, compteur qui baisse accepté', () => {
+  const map = (o) => new Map(Object.entries(o));
+  const before = map({ 'concept-3.json': { 'x.kt': { any: 1, cast: 2 } } });
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-3.json': { 'x.kt': { any: 1, cast: 1 } } })), []);
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-3.json': {} })), []);
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-3.json': { 'x.kt': { any: 1, cast: 3 }, 'y.kt': { bang: 1 } } })), [
+    'concept-3.json: x.kt: cast 2 -> 3',
+    'concept-3.json: y.kt: entrée ajoutée',
+  ]);
+});
+
+test('findKtBaselinesLoosening, planchers de mutation (concept 9) : ne peuvent que monter ; tableau sans-propriétés ne perd que des entrées', () => {
+  const map = (o) => new Map(Object.entries(o));
+  const before = map({ 'concept-9.json': { 'mutation-floors': { 'a.kt': 13, 'b.kt': 20 }, 'without-properties': ['x'] } });
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-9.json': { 'mutation-floors': { 'a.kt': 14, 'b.kt': 20 }, 'without-properties': [] } })), []);
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-9.json': { 'mutation-floors': { 'a.kt': 12 }, 'without-properties': ['x', 'y'] } })), [
+    'concept-9.json: mutation-floors: - b.kt',
+    'concept-9.json: mutation-floors: a.kt 13 -> 12',
+    'concept-9.json: without-properties: + y',
+  ]);
+});
+
+test('findKtBaselinesLoosening, formats à clés (concept 4, 6, 7) : tableau qui perd OK, entrée ajoutée refusée, compteur qui monte refusé', () => {
+  const map = (o) => new Map(Object.entries(o));
+  const before = map({
+    'concept-4.json': { 'hexa-core-infra-outside-adapters': ['a.kt :: io.ktor'] },
+    'concept-6.json': { 'cqrs-queries-that-write': ['m.kt :: load'] },
+    'concept-7.json': { 'untested-files': ['u.kt'], 'ignored-tests': { 't.kt': 2 } },
+  });
+  assert.deepEqual(
+    findKtBaselinesLoosening(
+      before,
+      map({
+        'concept-4.json': { 'hexa-core-infra-outside-adapters': [] },
+        'concept-6.json': { 'cqrs-queries-that-write': [] },
+        'concept-7.json': { 'untested-files': [], 'ignored-tests': { 't.kt': 1 } },
+      }),
+    ),
+    [],
+  );
+  assert.deepEqual(
+    findKtBaselinesLoosening(
+      before,
+      map({
+        'concept-4.json': { 'hexa-core-infra-outside-adapters': ['a.kt :: io.ktor', 'b.kt :: java.io'] },
+        'concept-6.json': { 'cqrs-queries-that-write': ['m.kt :: load', 'n.kt :: get'] },
+        'concept-7.json': { 'untested-files': ['u.kt'], 'ignored-tests': { 't.kt': 3, 'v.kt': 1 } },
+      }),
+    ),
+    [
+      'concept-4.json: hexa-core-infra-outside-adapters: + b.kt :: java.io',
+      'concept-6.json: cqrs-queries-that-write: + n.kt :: get',
+      'concept-7.json: ignored-tests: + v.kt',
+      'concept-7.json: ignored-tests: t.kt 2 -> 3',
+    ],
+  );
+});
+
+test('findKtBaselinesLoosening, renommage (git mv) : clés et chemins de la base suivent le nouveau nom, format imbriqué et tableaux', () => {
+  const map = (o) => new Map(Object.entries(o));
+  const renames = new Map([['apps/native/old/A.kt', 'apps/native/new/A.kt']]);
+  const before = map({
+    'concept-2.json': { 'apps/native/old/A.kt#f': { parametres: 5 } },
+    'concept-5.json': { 'coeur-pur-violations': { 'apps/native/old/A.kt :: println': 2 } },
+    'concept-6.json': { 'cqrs-queries-that-write': ['apps/native/old/A.kt :: get'] },
+  });
+  const moved = map({
+    'concept-2.json': { 'apps/native/new/A.kt#f': { parametres: 5 } },
+    'concept-5.json': { 'coeur-pur-violations': { 'apps/native/new/A.kt :: println': 2 } },
+    'concept-6.json': { 'cqrs-queries-that-write': ['apps/native/new/A.kt :: get'] },
+  });
+  assert.deepEqual(findKtBaselinesLoosening(before, moved, renames), []);
+  // Sans renommage, le fichier déplacé compte comme dette ajoutée.
+  assert.deepEqual(findKtBaselinesLoosening(before, moved), [
+    'concept-2.json: apps/native/new/A.kt#f: entrée ajoutée',
+    'concept-5.json: coeur-pur-violations: + apps/native/new/A.kt :: println',
+    'concept-6.json: cqrs-queries-that-write: + apps/native/new/A.kt :: get',
+  ]);
+  // Une hausse après renommage reste refusée.
+  const hausse = map({ ...Object.fromEntries(moved), 'concept-2.json': { 'apps/native/new/A.kt#f': { parametres: 6 } } });
+  assert.deepEqual(findKtBaselinesLoosening(before, hausse, renames), ['concept-2.json: apps/native/new/A.kt#f: parametres 5 -> 6']);
+});
