@@ -49,6 +49,8 @@ jobs:
       run: ./gradlew --no-daemon :androidApp:assembleDebug
     - name: Bibliothèques natives de l'APK (libmpv + libc++)
       run: bash scripts/check-apk-natives.sh androidApp/build/outputs/apk/debug/androidApp-debug.apk
+    - name: Modules Java du paquet de bureau
+      run: bash scripts/check-runtime-modules.sh
     - name: App de bureau (Linux)
       run: ./gradlew --no-daemon :desktopApp:packageDeb
     - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

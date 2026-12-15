@@ -111,9 +111,28 @@ compose.desktop {
         mainClass = "app.laststream.desktop.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Dmg, TargetFormat.Deb)
-            packageName = "Laststream"
+            // Nom distinct de l'app Tauri : l'installation par utilisateur irait sinon dans le même dossier
+            // (%LOCALAPPDATA%\Laststream) et les raccourcis porteraient le même nom.
+            packageName = "Laststream Natif"
             packageVersion = "2.0.0"
             appResourcesRootDir.set(mpvResources)
+            vendor = "Laststream"
+            // Modules Java du runtime réduit embarqué (./gradlew :desktopApp:suggestRuntimeModules) : sans eux, l'app
+            // installée échoue là où la CI (JDK complet) passe.
+            modules("java.instrument", "java.management", "jdk.unsupported")
+            windows {
+                iconFile.set(project.file("icons/icon.ico"))
+                // Installation pour l'utilisateur courant : pas d'invite administrateur (UAC), comme l'app actuelle.
+                perUserInstall = true
+                // Raccourcis propres à l'app native, distincts de « Laststream » (app Tauri actuelle).
+                shortcut = true
+                menu = true
+                menuGroup = "Laststream"
+                // Identifiant fixe : une nouvelle version remplace la précédente au lieu de s'installer à côté.
+                upgradeUuid = "6f1d8f4e-3c1a-4a7b-9b0e-2d5c7a1e9f42"
+            }
+            macOS { iconFile.set(project.file("icons/icon.icns")) }
+            linux { iconFile.set(project.file("icons/icon.png")) }
         }
     }
 }
