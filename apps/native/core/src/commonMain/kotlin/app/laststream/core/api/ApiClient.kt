@@ -161,6 +161,12 @@ class ApiClient(
         return res.bodyAsText()
     }
 
+    /** GET public `{base}{path}` sans en-tête de compte (catalogue des avatars `/avatars/…`). */
+    suspend fun publicJson(path: String): JsonElement {
+        val res = send(base.trimEnd('/') + path, HttpMethod.Get, null, mapOf("accept" to "application/json"), USER_TIMEOUT_MS)
+        return parseOrThrow(res)
+    }
+
     suspend fun clearCache() = cache.clear()
 
     fun close() = http.close()

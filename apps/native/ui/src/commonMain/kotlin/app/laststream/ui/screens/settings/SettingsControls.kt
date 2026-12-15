@@ -97,6 +97,7 @@ internal fun SettingRow(label: String, description: String? = null, first: Boole
             val p = m.measure(inner)
             layout(if (c.hasBoundedWidth) c.maxWidth else p.width, p.height) { p.place(-extra / 2, 0) }
         } else Modifier)
+        .searchTarget(label)
         .drawBehind { if (!first && !tv) drawLine(line, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
         .then(if (tv) Modifier.clip(RoundedCornerShape(14.dp)).background(if (focused) colors.surface else Color.Transparent) else Modifier)
         .onFocusChanged { focused = it.hasFocus }

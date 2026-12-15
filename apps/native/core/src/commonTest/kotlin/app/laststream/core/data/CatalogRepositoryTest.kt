@@ -34,6 +34,19 @@ class CatalogRepositoryTest {
     }
 
     @Test
+    fun viderLeCacheRelanceLaRequete() = runTest {
+        val server = FakeServer().also(Fixtures::account)
+        server.json(HttpMethod.Get, "$cfg/tmdb/movie/603", Fixtures.MOVIE_DETAIL)
+        val graph = ready(server)
+        graph.catalog.detail(MediaType.Movie, "603")
+        graph.catalog.detail(MediaType.Movie, "603")
+        assertEquals(1, server.count(HttpMethod.Get, "$cfg/tmdb/movie/603")) // réponse mémorisée
+        graph.catalog.clearCache()
+        graph.catalog.detail(MediaType.Movie, "603")
+        assertEquals(2, server.count(HttpMethod.Get, "$cfg/tmdb/movie/603"))
+    }
+
+    @Test
     fun ficheFilm() = runTest {
         val server = FakeServer().also(Fixtures::account)
         server.json(HttpMethod.Get, "$cfg/tmdb/movie/603", Fixtures.MOVIE_DETAIL)

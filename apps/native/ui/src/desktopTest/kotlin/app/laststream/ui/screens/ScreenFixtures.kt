@@ -52,6 +52,8 @@ class ScreenGraph(private val art: File?) : AppGraph {
     private val continueList = MutableStateFlow(listOf(series.copy(progress = 0.35f, resumeSeason = 1, resumeEpisode = 3, resumePositionSec = 1010.0)))
 
     override val auth = demo.auth
+    override val accounts = demo.accounts
+    override val connections = demo.connections
     override val settings: Settings = InMemorySettings()
 
     override val catalog = object : CatalogRepository {

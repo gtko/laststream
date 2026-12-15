@@ -5,7 +5,9 @@ import app.laststream.core.api.SessionStore
 import app.laststream.core.api.defaultHttpEngine
 import app.laststream.core.api.systemNowMillis
 import app.laststream.core.data.ProfileState
+import app.laststream.core.data.RealAccountRepository
 import app.laststream.core.data.RealAuthRepository
+import app.laststream.core.data.RealConnectionsRepository
 import app.laststream.core.data.RealCatalogRepository
 import app.laststream.core.data.RealLibraryRepository
 import app.laststream.core.data.RealPlaybackRepository
@@ -45,6 +47,8 @@ class RealAppGraph(
         // Profil ouvert : sa bibliothèque et « Reprendre » sont relus (une panne réseau n'empêche pas d'entrer).
         runCatching { library.refresh() }.rethrowCancellation()
     }
+    override val accounts = RealAccountRepository(api, auth)
+    override val connections = RealConnectionsRepository(api, auth, clock)
 }
 
 /** Nom de l'appareil montré au téléphone qui valide la connexion par QR code. */

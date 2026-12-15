@@ -53,6 +53,8 @@ interface CatalogRepository {
     suspend fun trending(): List<TitleSummary>
     suspend fun detail(type: MediaType, id: String): TitleDetail
     suspend fun episodes(seriesId: String, season: Int): List<Episode>
+    /** Vide les réponses mémorisées du catalogue, rien d'autre (Réglages › Cet appareil, « Vider le cache »). */
+    suspend fun clearCache() {}
 }
 
 interface LibraryRepository {
@@ -87,4 +89,10 @@ interface AppGraph {
     val settings: Settings
     /** Repères de saut et sous-titres externes du lecteur (défaut : aucun). */
     val playback: PlaybackRepository get() = NO_PLAYBACK
+}
+
+    /** Inscription, profils, réglages synchronisés du profil, avatars (Réglages › Compte). */
+    val accounts: AccountRepository
+    /** Trakt / Simkl et invitations au foyer. */
+    val connections: ConnectionsRepository
 }

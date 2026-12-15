@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -60,6 +61,7 @@ import app.laststream.ui.design.LsText
 import app.laststream.ui.design.lsClickable
 import app.laststream.ui.design.rememberLsInteraction
 import app.laststream.ui.design.ring
+import app.laststream.ui.screens.settings.ProfileEditor
 import app.laststream.ui.shell.ShellText
 import app.laststream.ui.shell.tryFocus
 import kotlinx.coroutines.delay
@@ -83,6 +85,7 @@ fun ProfilePickerScreen(account: Account, auth: AuthRepository) {
     val colors = LocalLsColors.current
     val scope = rememberCoroutineScope()
     var pinFor by remember { mutableStateOf<Profile?>(null) }
+    var adding by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { repeat(10) { if (first.tryFocus()) return@LaunchedEffect; delay(32) } }
@@ -108,6 +111,7 @@ fun ProfilePickerScreen(account: Account, auth: AuthRepository) {
                 account.profiles.forEachIndexed { i, p ->
                     ProfileTile(p, if (i == 0) Modifier.focusRequester(first) else Modifier) { pick(p) }
                 }
+                if (canAddProfile(account)) AddProfileTile(if (account.profiles.isEmpty()) Modifier.focusRequester(first) else Modifier) { adding = true }
             }
             note?.let { LsText(it, style = LocalLsType.current.body15, color = colors.dangerText) }
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -116,6 +120,48 @@ fun ProfilePickerScreen(account: Account, auth: AuthRepository) {
         }
     }
     pinFor?.let { p -> PinPad(p, auth, onDone = { pinFor = null }) }
+    if (adding) {
+        Box(Modifier.fillMaxSize().background(colors.bg)) {
+            ProfileEditor(null, owner = true, main = account.profiles.firstOrNull { it.isMain }, onClose = { adding = false })
+        }
+    }
+}
+
+/**
+ * « Ajouter un profil » depuis « Qui regarde ? » (`.pf-add`) : compte sans profil (juste après l'inscription), ou
+ * profil principal sans code parental, dans la limite de 5 profils ; jamais pour une session verrouillée.
+ */
+internal fun canAddProfile(account: Account): Boolean {
+    if (account.locked || account.profiles.size >= 5) return false
+    val main = account.profiles.firstOrNull { it.isMain }
+    return account.profiles.isEmpty() || (main != null && !main.hasPin)
+}
+
+/** Tuile « + » (`.pf.pf-add`) : même gabarit qu'une tuile de profil, fond `--surface2`. */
+@Composable
+private fun AddProfileTile(modifier: Modifier, onClick: () -> Unit) {
+    val colors = LocalLsColors.current
+    val av: Dp = if (LocalLsMetrics.current.isMobile) 92.dp else 112.dp
+    val i = rememberLsInteraction()
+    val lit = i.state.active
+    val scale by animateFloatAsState(if (lit) 1.06f else 1f, label = "pfAddScale")
+    val border by animateColorAsState(if (lit) colors.text else Color.Transparent, label = "pfAddBorder")
+    val ring = animateFloatAsState(if (i.state.ringVisible) 1f else 0f, label = "pfAddRing")
+    val shape = RoundedCornerShape(av * 22f / 112f)
+    val label = ShellText.current.s.addProfile
+    Column(
+        modifier.width(av + 20.dp).lsClickable(i, onClick, label = label),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            Modifier.size(av).graphicsLayer { scaleX = scale; scaleY = scale }
+                .ring(LsRings.control(), av * 22f / 112f) { ring.value }
+                .clip(shape).background(colors.surface2).border(3.dp, border, shape),
+            contentAlignment = Alignment.Center,
+        ) { LsIcon(LsIcons.Plus, tint = colors.text, size = av * 0.4f) }
+        LsText(label, style = LocalLsType.current.pill.copy(fontSize = 16.sp), color = if (lit) colors.text else colors.muted, maxLines = 1)
+    }
 }
 
 /** Tuile d'un profil (`.pf`) : agrandie ×1,06 avec bord `--text` au focus ou au survol, anneau au clavier. */
