@@ -1,0 +1,6 @@
+{
+  "apkBytes": { "budget": 83886080, "tolerancePct": 10, "blocking": false },
+  "debBytes": { "budget": 83886080, "tolerancePct": 10, "blocking": false },
+  "exeBytes": { "budget": 83886080, "tolerancePct": 10, "blocking": false },
+  "smokeStartupMs": { "budget": 3000, "tolerancePct": 50, "blocking": false }
+}
