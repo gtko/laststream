@@ -66,6 +66,9 @@ import app.laststream.ui.screens.library.MyListScreen
 import app.laststream.ui.screens.player.PlayerScreen
 import app.laststream.ui.screens.search.SearchScreen
 import app.laststream.ui.screens.settings.SettingsScreen
+import app.laststream.ui.screens.sources.SourcesScreen
+import app.laststream.ui.screens.downloads.DownloadsScreen
+import app.laststream.core.i18n.SourcesText
 import kotlinx.coroutines.launch
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -80,6 +83,7 @@ private fun railEntries(t: ShellText): List<RailEntry> = listOf(
     RailEntry("series", t.s.series, LsIcons.Layers),
     RailEntry("films", t.s.movies, LsIcons.Film),
     RailEntry("library", t.s.myList, LsIcons.List),
+    RailEntry("downloads", SourcesText.current.downloads, LsIcons.Download),
 )
 
 /** Onglets du téléphone (home.ts `tabbar`) : Accueil, Rechercher, Bibliothèque ; le profil s'ajoute à droite. */
@@ -262,7 +266,7 @@ fun MainShell(
                 canSwitch = !account.locked && account.profiles.size > 1,
                 onDismiss = { menuOpen = false },
                 onSwitch = { menuOpen = false; scope.launch { runCatching { graph.auth.leaveProfile() } } },
-                onSettings = { menuOpen = false; nav.navigateTop(Route.Settings) },
+                onOpen = { r -> menuOpen = false; if (r.isTopLevel) nav.navigateTop(r) else nav.go(r) },
                 onSignOut = { menuOpen = false; scope.launch { runCatching { graph.auth.signOut() } } },
             )
         }
@@ -279,6 +283,8 @@ private fun Page(route: Route) {
         Route.Search -> SearchScreen()
         Route.MyList -> MyListScreen()
         Route.Settings -> SettingsScreen()
+        Route.Sources -> SourcesScreen()
+        Route.Downloads -> DownloadsScreen()
         is Route.Detail -> DetailScreen(route.type, route.id)
         is Route.Player -> PlayerScreen(route.request)
     }
@@ -292,14 +298,16 @@ private fun ProfileMenu(
     canSwitch: Boolean,
     onDismiss: () -> Unit,
     onSwitch: () -> Unit,
-    onSettings: () -> Unit,
+    onOpen: (Route) -> Unit,
     onSignOut: () -> Unit,
 ) {
     val t = ShellText.current
     LsDialog(visible, onDismiss, title = profile.name, maxWidth = 420.dp) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (canSwitch) LsButton(t.s.switchProfile, onSwitch, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Switch)
-            LsButton(t.s.settings, onSettings, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Gear)
+            LsButton(SourcesText.current.title, { onOpen(Route.Sources) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Layers)
+            LsButton(SourcesText.current.downloads, { onOpen(Route.Downloads) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Download)
+            LsButton(t.s.settings, { onOpen(Route.Settings) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Gear)
             LsButton(t.s.signOut, onSignOut, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Logout)
         }
     }

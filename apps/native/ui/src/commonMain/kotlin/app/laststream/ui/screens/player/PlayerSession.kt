@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.player
 
+import app.laststream.ui.screens.sources.playableSources
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,7 +68,7 @@ internal class PlayerSession(
             current = null
             failed.clear()
             val handoff = SourceHandoff.take(req)
-            val list = handoff?.first ?: runCatching { graph.sources.streams(req) }.getOrElse {
+            val list = handoff?.first ?: runCatching { playableSources(graph, req) }.getOrElse {
                 fail(Strings.current.serverUnreachable)
                 return@launch
             }

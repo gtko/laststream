@@ -231,6 +231,7 @@ private fun DetailContent(detail: TitleDetail) {
         if (prefs.playMode == AppPreferences.PlayMode.Choose) sourcesFor = req else nav.go(Route.Player(req))
     }
     val mainRequest = PlayRequest(t, target.season, target.episode, target.startSec)
+    val gate = app.laststream.ui.screens.sources.rememberPlayGate(t, detail.trailerYoutubeKey)
     val playFocus = remember { FocusRequester() }
     LaunchedEffect(detail.summary.id) {
         if (metrics.isTv) repeat(10) { if (runCatching { playFocus.requestFocus() }.isSuccess) return@LaunchedEffect; delay(32) }
@@ -265,8 +266,8 @@ private fun DetailContent(detail: TitleDetail) {
                         color = colors.soft, maxLines = 3,
                     )
                     FicheActions(
-                        label = DetailModel.playLabel(target, s),
-                        onPlay = { play(mainRequest) },
+                        label = gate.label(DetailModel.playLabel(target, s)),
+                        onPlay = { gate.run { play(mainRequest) } },
                         resumeFraction = resumeFraction(detail, resume, target),
                         resumeLeftMin = resumeLeft(detail, resume, movieResume)?.let { (it / 60).toInt().coerceAtLeast(1) },
                         trailerKey = detail.trailerYoutubeKey,
@@ -278,7 +279,7 @@ private fun DetailContent(detail: TitleDetail) {
                             }
                         },
                         onSources = { sourcesFor = mainRequest },
-                        playFocus = playFocus,
+                        playFocus = playFocus, downloadSlot = { app.laststream.ui.screens.downloads.DownloadButton(mainRequest) },
                     )
                 }
             }
@@ -426,7 +427,7 @@ private fun FicheActions(
     inList: Boolean,
     onToggleList: () -> Unit,
     onSources: () -> Unit,
-    playFocus: FocusRequester,
+    playFocus: FocusRequester, downloadSlot: @Composable () -> Unit = {},
 ) {
     val metrics = Ls.metrics
     val colors = Ls.colors
@@ -452,7 +453,7 @@ private fun FicheActions(
         // Sans bande-annonce connue, le bouton n'est pas affiché (pas de bouton mort).
         if (trailerKey != null) LsButton(s.trailer, trailer, m, kind = LsButtonKind.Ghost, icon = LsIcons.Play, size = LsButtonSize.Pill)
         LsRoundButton(if (inList) LsIcons.Check else LsIcons.Plus, onToggleList, if (inList) s.inMyList else s.addToMyList, size = 56.dp, selected = inList)
-        LsRoundButton(LsIcons.Dots, onSources, s.sources, size = 56.dp)
+        LsRoundButton(LsIcons.Dots, onSources, s.sources, size = 56.dp); downloadSlot()
     }
     if (mobile) {
         Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

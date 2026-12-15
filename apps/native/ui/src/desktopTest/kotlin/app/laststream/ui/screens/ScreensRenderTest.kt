@@ -30,6 +30,8 @@ import app.laststream.ui.screens.player.PlayerPanel
 import app.laststream.ui.screens.player.PlayerScreen
 import app.laststream.ui.screens.player.WindowControls
 import app.laststream.ui.screens.settings.SettingsScreen
+import app.laststream.ui.screens.sources.SourcesScreen
+import app.laststream.ui.screens.downloads.DownloadsScreen
 import app.laststream.ui.screens.settings.SettingsSection
 import java.io.File
 import javax.imageio.ImageIO
@@ -124,4 +126,12 @@ class ScreensRenderTest {
     @Test fun reglagesLanguesBureau() = render("reglages-langues", Dev.Desktop, withRail = true) { SettingsScreen(SettingsSection.Languages) }
     @Test fun reglagesApparenceBureau() = render("reglages-apparence", Dev.Desktop, withRail = true) { SettingsScreen(SettingsSection.Appearance) }
     @Test fun reglagesCompteMobile() = render("reglages-compte", Dev.Mobile) { SettingsScreen(SettingsSection.Account) }
+
+    // ---------- Sources et téléchargements ----------
+    @Test fun sourcesTv() = render("sources", Dev.Tv, withRail = true) { SourcesScreen() }
+    @Test fun sourcesBureau() = render("sources", Dev.Desktop, withRail = true) { SourcesScreen() }
+    @Test fun sourcesMobile() = render("sources", Dev.Mobile) { SourcesScreen() }
+    @Test fun telechargementsTv() = render("telechargements", Dev.Tv, withRail = true) { DownloadsScreen() }
+    @Test fun telechargementsBureau() = render("telechargements", Dev.Desktop, withRail = true) { DownloadsScreen() }
+    @Test fun telechargementsMobile() = render("telechargements", Dev.Mobile) { DownloadsScreen() }
 }

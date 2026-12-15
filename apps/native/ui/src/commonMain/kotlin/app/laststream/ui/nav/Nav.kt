@@ -15,6 +15,8 @@ sealed interface Route {
     data object Search : Route
     data object MyList : Route
     data object Settings : Route
+    data object Sources : Route
+    data object Downloads : Route
     data class Detail(val type: MediaType, val id: String) : Route
     data class Player(val request: PlayRequest) : Route
 }

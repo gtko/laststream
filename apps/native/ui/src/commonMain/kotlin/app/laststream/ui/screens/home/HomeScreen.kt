@@ -53,6 +53,7 @@ import app.laststream.ui.screens.browse.TitleRow
 import app.laststream.ui.screens.browse.cardKey
 import app.laststream.ui.screens.browse.formatScore
 import app.laststream.ui.screens.browse.riseIn
+import app.laststream.ui.screens.sources.withSourceRows
 import app.laststream.ui.shell.AppLifecycle
 import app.laststream.ui.shell.LocalCatalogCache
 import app.laststream.ui.shell.LocalPageInsets
@@ -112,7 +113,7 @@ fun HomeScreen() {
     }
     val continueItems by graph.library.continueWatching.collectAsState()
     val heroItems = rows?.firstOrNull { it.style == RowStyle.Hero }?.items.orEmpty()
-    val serverRows = rows?.filter { it.style != RowStyle.Hero && it.id != "continue" && it.items.isNotEmpty() }.orEmpty()
+    val serverRows = withSourceRows(rows?.filter { it.style != RowStyle.Hero && it.id != "continue" && it.items.isNotEmpty() }.orEmpty())
     val continueRow = remember(continueItems, t) { HomeRow("continue", t.s.continueWatching, continueItems, RowStyle.Continue) }
 
     val playFocus = memory.requester(HERO_KEY)
