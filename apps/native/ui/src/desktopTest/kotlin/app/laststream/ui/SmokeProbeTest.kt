@@ -1,8 +1,10 @@
 package app.laststream.ui
 
+import app.laststream.player.desktopLibmpvLoadError
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SmokeProbeTest {
@@ -31,5 +33,45 @@ class SmokeProbeTest {
     @Test
     fun playerClassesOkEstVraiQuandToutVaBien() {
         assertTrue(SmokeProbe.playerClassesOk(null, emptyList()))
+    }
+
+    @Test
+    fun playerClassErrorRendLaPremiereClasseQuiNeSeChargePasAvecSonErreur() {
+        val error = SmokeProbe.playerClassError(listOf("a.A", "b.B", "c.C")) { name ->
+            check(name == "a.A") { "manquante" }
+        }
+        assertEquals("b.B : java.lang.IllegalStateException: manquante", error)
+    }
+
+    @Test
+    fun playerClassErrorEstNullQuandToutesLesClassesSeChargent() {
+        assertNull(SmokeProbe.playerClassError(listOf("a.A", "b.B")) { })
+    }
+
+    @Test
+    fun playerClassErrorParDefautTrouveLesClassesDuLecteurDansLeClasspath() {
+        assertNull(SmokeProbe.playerClassError(), "les classes du lecteur se chargent dans le classpath de test")
+    }
+
+    @Test
+    fun libmpvErrorRendLaRaisonDeLEchecOuNull() {
+        assertEquals("libmpv absent", SmokeProbe.libmpvError { "libmpv absent" })
+        assertNull(SmokeProbe.libmpvError { null })
+    }
+
+    @Test
+    fun libmpvErrorParDefautSuitLeChargementReel() {
+        assertEquals(desktopLibmpvLoadError(), SmokeProbe.libmpvError())
+    }
+
+    @Test
+    fun missingRuntimeModulesRendTousLesModulesRequisSiLaCoucheEstVide() {
+        assertEquals(SmokeProbe.REQUIRED_MODULES, SmokeProbe.missingRuntimeModules { ModuleLayer.empty() })
+    }
+
+    @Test
+    fun missingRuntimeModulesParDefautInterrogeLaCoucheDeDemarrage() {
+        val expected = SmokeProbe.REQUIRED_MODULES.filterNot { ModuleLayer.boot().findModule(it).isPresent }
+        assertEquals(expected, SmokeProbe.missingRuntimeModules())
     }
 }

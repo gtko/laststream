@@ -174,10 +174,7 @@ internal class MpvPlayerEngine(
     }
 
     private fun trackLifecycle(name: String, value: Any?, next: PlayerState) {
-        when (name) {
-            "pause" -> lifecycle.fire(if (value == true) LifecycleEvent.Pause else LifecycleEvent.Resume)
-            "paused-for-cache", "seeking" -> lifecycle.fire(if (next.buffering) LifecycleEvent.BufferStall else LifecycleEvent.BufferOk)
-        }
+        MpvLifecycleEvents.eventFor(name, value as? Boolean, next.buffering)?.let { lifecycle.fire(it) }
     }
 
     private fun onFileLoaded() {
