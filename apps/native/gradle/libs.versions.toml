@@ -9,6 +9,9 @@ coil = "3.7.0"
 jna = "5.19.1"
 libmpvAndroid = "1.1.0"
 activityCompose = "1.13.0"
+kotest = "6.2.7"
+pitest = "1.31.0"
+pitestJunit5 = "1.2.3"
 
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -27,6 +30,9 @@ coil-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.re
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 libmpv-android = { module = "dev.jdtech.mpv:libmpv", version.ref = "libmpvAndroid" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+kotest-property = { module = "io.kotest:kotest-property", version.ref = "kotest" }
+pitest-command-line = { module = "org.pitest:pitest-command-line", version.ref = "pitest" }
+pitest-junit5-plugin = { module = "org.pitest:pitest-junit5-plugin", version.ref = "pitestJunit5" }
 
 [plugins]
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
