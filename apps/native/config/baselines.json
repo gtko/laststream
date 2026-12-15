@@ -134,5 +134,6 @@
   "native-hexa-domain-imports": [],
   "native-hexa-http-outside-adapters": [],
   "native-interfaces-without-contract": [],
-  "native-module-violations": []
+  "native-module-violations": [],
+  "native-pure-core-effects": []
 }
