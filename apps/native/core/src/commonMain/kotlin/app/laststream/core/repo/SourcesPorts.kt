@@ -1,5 +1,7 @@
 package app.laststream.core.repo
 
+import app.laststream.core.model.AddonRef
+import app.laststream.core.model.AddonTitle
 import app.laststream.core.model.DetectedBox
 import app.laststream.core.model.DownloadAction
 import app.laststream.core.model.DownloadItem
@@ -55,6 +57,10 @@ interface SourceListRepository {
     suspend fun homeRows(): List<HomeRow>
     /** Fichiers de la médiathèque pour ce titre, rangés selon la liste (devant ou derrière les extensions). */
     suspend fun ownedStreams(request: PlayRequest): List<StreamSource>
+    /** Fiche d'un titre d'extension sans TMDB (addonFiche.ts), lue depuis l'appareil ; null si l'extension ne la donne pas. */
+    suspend fun addonTitle(ref: AddonRef): AddonTitle?
+    /** Flux de l'extension pour une vidéo de ce titre, lus depuis l'appareil (jamais par un relais serveur). */
+    suspend fun addonStreams(ref: AddonRef, videoId: String): List<StreamSource>
 }
 
 /**

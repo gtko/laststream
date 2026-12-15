@@ -81,6 +81,14 @@ abstract class SourceListRepositoryContract {
     }
 
     @Test
+    fun ficheDExtensionInconnueAbsente() = runTest {
+        val repo = ready()
+        val ref = app.laststream.core.model.AddonRef("https://inconnue.test", "movie", "x")
+        assertNull(repo.addonTitle(ref))
+        assertTrue(runCatching { repo.addonStreams(ref, "x") }.getOrDefault(emptyList()).isEmpty())
+    }
+
+    @Test
     fun connexionSansIdentifiantRefusee() = runTest {
         val repo = ready()
         assertTrue(repo.connectServer(MediaServerKind.Jellyfin, "", "", "").isFailure)

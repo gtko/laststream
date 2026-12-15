@@ -1,8 +1,10 @@
 package app.laststream.core.data
 
 import app.laststream.core.api.ApiException
+import app.laststream.core.model.AddonRef
 import app.laststream.core.model.AddonSource
 import app.laststream.core.model.AddonStatus
+import app.laststream.core.model.AddonTitle
 import app.laststream.core.model.DetectedBox
 import app.laststream.core.model.EntryAction
 import app.laststream.core.model.HomeRow
@@ -76,21 +78,27 @@ class RealSourceListRepository(
 
     override suspend fun refresh() {
         publish()
-        val loaded = runCatching { account.load() }.onFailure { if (it is CancellationException) throw it }.getOrNull() ?: return
+        val loaded = quiet { account.load() } ?: return
         addons = loaded.map { SourceEntry.Addon(it, status = if (it.legacy) AddonStatus.Unknown else AddonStatus.Loading) }
         publish()
-        val withInfo = coroutineScope {
-            addons.orEmpty().map { a -> async { if (a.addon.legacy) a else reads.manifest(a.addon.url).let { (m, st, err) -> a.copy(manifest = m, status = st, error = err) } } }.awaitAll()
-        }
-        addons = withInfo.map { a -> if (a.addon.name.isBlank() && a.manifest != null) a.copy(addon = a.addon.copy(name = a.manifest.name)) else a }
+        addons = withManifests(addons.orEmpty())
         publish()
         rescanMissing()
     }
 
+    /** Manifests lus en parallèle (nom repris du manifest quand la config n'en donne pas). */
+    private suspend fun withManifests(list: List<SourceEntry.Addon>): List<SourceEntry.Addon> = coroutineScope {
+        list.map { a -> async { if (a.addon.legacy) a else reads.manifest(a.addon.url).let { (m, st, err) -> a.copy(manifest = m, status = st, error = err) } } }.awaitAll()
+    }.map { a -> if (a.addon.name.isBlank() && a.manifest != null) a.copy(addon = a.addon.copy(name = a.manifest.name)) else a }
+
     /** Serveurs jamais inventoriés (ajout interrompu) : inventaire en arrière-plan de la page. */
     private suspend fun rescanMissing() {
-        for (s in store.servers.filter { it.enabled && it.titles == null && it.kind != MediaServerKind.Debrid }) runCatching { scan(s) }.onFailure { if (it is CancellationException) throw it }
+        for (s in store.servers.filter { it.enabled && it.titles == null && it.kind != MediaServerKind.Debrid }) quiet { scan(s) }
     }
+
+    /** [block], ou null s'il échoue (l'annulation est toujours propagée). */
+    private suspend fun <T> quiet(block: suspend () -> T): T? =
+        runCatching { block() }.onFailure { if (it is CancellationException) throw it }.getOrNull()
 
     override suspend fun addAddon(url: String): Result<Unit> = runCatching {
         val manifest = AddonManifests.normalizeManifestUrl(url).ifEmpty { throw ApiException("invalid_url") }
@@ -177,20 +185,26 @@ class RealSourceListRepository(
     override suspend fun startPlexLogin(): Result<PlexPin> = runCatching { client.plexPin() }.onFailure { if (it is CancellationException) throw it }
 
     override suspend fun awaitPlexLogin(pin: PlexPin): Result<Boolean> = runCatching {
-        var token: String? = null
-        var waited = 0L
-        while (token == null && waited < PLEX_WAIT_MS) {
-            token = runCatching { client.plexToken(pin) }.getOrElse { if (it is ApiException && it.status == 404) return@runCatching false else throw it }
-            if (token == null) { pause(PLEX_POLL_MS); waited += PLEX_POLL_MS }
-        }
-        if (token == null) return@runCatching false
+        val token = pollPlexToken(pin) ?: return@runCatching false
         val servers = client.plexServers(token).sortedByDescending { it.owned }
         val (info, url) = servers.firstNotNullOfOrNull { s -> client.plexReachable(s)?.let { s to it } } ?: throw ApiException("plex_unreachable")
         val server = MediaServer(store.newId("ms-"), MediaServerKind.Plex, info.name, url, info.token, uris = info.uris, addedAt = clock())
         addServer(server)
-        runCatching { scan(server) }.onFailure { if (it is CancellationException) throw it }
+        quiet { scan(server) }
         true
     }.onFailure { if (it is CancellationException) throw it }
+
+    /** Jeton Plex une fois le code autorisé ; null si le code a expiré (404) ou si l'attente dépasse [PLEX_WAIT_MS]. */
+    private suspend fun pollPlexToken(pin: PlexPin): String? {
+        var waited = 0L
+        while (waited < PLEX_WAIT_MS) {
+            val token = try { client.plexToken(pin) } catch (e: ApiException) { if (e.status == 404) return null else throw e }
+            if (token != null) return token
+            pause(PLEX_POLL_MS)
+            waited += PLEX_POLL_MS
+        }
+        return null
+    }
 
     override suspend fun connectServer(kind: MediaServerKind, url: String, username: String, password: String): Result<Unit> = runCatching {
         val base = url.trim().let { if (Regex("^https?://", RegexOption.IGNORE_CASE).containsMatchIn(it)) it else "http://$it" }.trimEnd('/')
@@ -229,6 +243,13 @@ class RealSourceListRepository(
 
     override suspend fun ownedStreams(request: PlayRequest): List<StreamSource> =
         reads.ownedStreams(list.value.filterIsInstance<SourceEntry.Media>().map { it.server }, request)
+
+    override suspend fun addonTitle(ref: AddonRef): AddonTitle? = reads.addonTitle(ref)
+
+    override suspend fun addonStreams(ref: AddonRef, videoId: String): List<StreamSource> {
+        val addon = list.value.filterIsInstance<SourceEntry.Addon>().firstOrNull { AddonManifests.baseOf(it.addon.url) == ref.base }
+        return reads.addonStreams(ref, videoId, addon?.name.orEmpty())
+    }
 
     companion object {
         const val PLEX_POLL_MS = 2_000L

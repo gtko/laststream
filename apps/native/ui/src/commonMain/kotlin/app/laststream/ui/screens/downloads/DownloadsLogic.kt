@@ -33,6 +33,16 @@ object DownloadsLogic {
         DownloadState.Error -> DownloadButtonState.Failed
     }
 
+    /** Titre de la bannière : le titre, suivi de « · S1 É2 » pour un épisode. */
+    fun heroTitle(item: DownloadItem): String =
+        item.title.title + if (item.season != null && item.episode != null) " · S${item.season} É${item.episode}" else ""
+
+    /** Pastilles de la bannière : qualité, langue (majuscules), origine. */
+    fun chips(item: DownloadItem): List<String> = listOfNotNull(item.match.quality, item.match.language?.uppercase(), item.match.origin)
+
+    /** En pause ou en échec : le bouton propose de reprendre. */
+    fun isStopped(item: DownloadItem): Boolean = item.state == DownloadState.Paused || item.state == DownloadState.Error
+
     /** Avancement du cercle du bouton (0..1). */
     fun ringFraction(item: DownloadItem?): Float = item?.let { (DownloadFormat.percent(it) ?: 0) / 100f } ?: 0f
 }

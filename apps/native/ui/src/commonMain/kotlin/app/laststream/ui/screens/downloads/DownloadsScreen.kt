@@ -83,19 +83,25 @@ fun DownloadsScreen() {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(start = metrics.gutter, end = metrics.gutter, top = if (metrics.isMobile) 12.dp else 96.dp, bottom = 120.dp),
         ) {
-            Column(Modifier.widthIn(max = 1320.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-                DownloadsHeader()
-                val hero = DownloadsLogic.heroOf(items)
-                if (items.isEmpty()) EmptyDownloads()
-                if (hero != null) DownloadHero(hero, speed, actions)
-                val queue = Downloads.queue(items).filter { it.id != hero?.id }
-                if (queue.isNotEmpty()) DownloadSection(SourcesText.current.queue, queue, actions, queued = true)
-                val done = Downloads.finished(items)
-                if (done.isNotEmpty()) DownloadSection(SourcesText.current.history, done, actions, queued = false)
-                SpaceFooter(space)
-            }
+            DownloadsBody(items, space, speed, actions)
         }
         if (!metrics.isTv && !metrics.isMobile) LsRoundButton(LsIcons.Back, { nav.back() }, app.laststream.core.i18n.Strings.current.back, Modifier.padding(start = metrics.gutter, top = 22.dp))
+    }
+}
+
+/** En-tête, bannière du téléchargement en cours, file, terminés, espace. */
+@Composable
+private fun DownloadsBody(items: List<DownloadItem>, space: StorageSpace, speed: Long, actions: DownloadActions) {
+    Column(Modifier.widthIn(max = 1320.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+        DownloadsHeader()
+        val hero = DownloadsLogic.heroOf(items)
+        if (items.isEmpty()) EmptyDownloads()
+        if (hero != null) DownloadHero(hero, speed, actions)
+        val queue = Downloads.queue(items).filter { it.id != hero?.id }
+        if (queue.isNotEmpty()) DownloadSection(SourcesText.current.queue, queue, actions, queued = true)
+        val done = Downloads.finished(items)
+        if (done.isNotEmpty()) DownloadSection(SourcesText.current.history, done, actions, queued = false)
+        SpaceFooter(space)
     }
 }
 

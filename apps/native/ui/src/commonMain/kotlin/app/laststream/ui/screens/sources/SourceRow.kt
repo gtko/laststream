@@ -81,15 +81,12 @@ internal fun SourceRow(entry: SourceEntry, index: Int, grabbed: Boolean, dragOff
     val i = rememberLsInteraction()
     val shape = RoundedCornerShape(14.dp)
     val lifted = grabbed || dragOffset != 0f
+    val focused = tv && i.state.ringVisible
     Row(
         Modifier.fillMaxWidth()
-            .graphicsLayer {
-                translationY = dragOffset
-                alpha = if (entry.enabled || lifted) 1f else 0.6f
-                if (lifted) { scaleX = 1.01f; scaleY = 1.01f }
-            }
-            .ring(LsRings.card(), 14.dp) { if (tv && i.state.ringVisible && !grabbed) 1f else 0f }
-            .clip(shape).background(if (tv && i.state.ringVisible) colors.surface else colors.bg)
+            .lifted(dragOffset, lifted, entry.enabled)
+            .ring(LsRings.card(), 14.dp) { if (focused && !grabbed) 1f else 0f }
+            .clip(shape).background(if (focused) colors.surface else colors.bg)
             .border(if (lifted) 2.dp else 1.dp, if (lifted) colors.accent else colors.line2, shape)
             .then(if (tv) Modifier.tvRowKeys(grabbed, handlers).lsClickable(i, handlers.menu, label = entry.name) else Modifier)
             .defaultMinSize(minHeight = 64.dp)
@@ -102,11 +99,22 @@ internal fun SourceRow(entry: SourceEntry, index: Int, grabbed: Boolean, dragOff
         SourceLogo(entry)
         RowMeta(entry, Modifier.weight(1f))
         StatusDot(SourcesLogic.status(entry))
-        if (!tv) {
-            SettingSwitch(entry.enabled, entry.name) { handlers.toggle(it) }
-            MoreButton(handlers.menu)
-        }
+        if (!tv) RowControls(entry, handlers)
     }
+}
+
+/** Ligne glissée ou prise : suit le doigt, légèrement agrandie ; ligne désactivée estompée. */
+private fun Modifier.lifted(dragOffset: Float, lifted: Boolean, enabled: Boolean): Modifier = graphicsLayer {
+    translationY = dragOffset
+    alpha = if (enabled || lifted) 1f else 0.6f
+    if (lifted) { scaleX = 1.01f; scaleY = 1.01f }
+}
+
+/** Souris et tactile : interrupteur et « … ». */
+@Composable
+private fun RowControls(entry: SourceEntry, handlers: RowHandlers) {
+    SettingSwitch(entry.enabled, entry.name) { handlers.toggle(it) }
+    MoreButton(handlers.menu)
 }
 
 /** Touches de la télécommande : OK maintenu prend la ligne, ▲▼ la déplacent, OK ou Retour la posent. */

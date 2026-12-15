@@ -2,8 +2,10 @@ package app.laststream.core.demo
 
 import app.laststream.core.model.AddonCatalog
 import app.laststream.core.model.AddonManifest
+import app.laststream.core.model.AddonRef
 import app.laststream.core.model.AddonSource
 import app.laststream.core.model.AddonStatus
+import app.laststream.core.model.AddonTitle
 import app.laststream.core.model.BoxModel
 import app.laststream.core.model.DetectedBox
 import app.laststream.core.model.EntryAction
@@ -141,8 +143,12 @@ class DemoSourceList(private val titles: List<TitleSummary>) : SourceListReposit
     }
 
     override suspend fun homeRows(): List<HomeRow> = list.value.filterIsInstance<SourceEntry.Addon>().filter { it.enabled && it.onHome }.flatMap { a ->
-        a.manifest?.catalogs.orEmpty().map { c -> HomeRow("addon:${a.addon.key}:${c.type}:${c.id}", "${c.name} · ${a.name}", titles.filter { it.type == MediaType.Movie }) }
+        a.manifest?.catalogs.orEmpty().map { c -> HomeRow("addon:${a.addon.key}:${c.type}:${c.id}", "${c.name} · ${a.name}", titles.filter { it.type == MediaType.Movie } + DemoAddonFiche.card) }
     }
+
+    override suspend fun addonTitle(ref: AddonRef): AddonTitle? = DemoAddonFiche.title(ref)
+
+    override suspend fun addonStreams(ref: AddonRef, videoId: String): List<StreamSource> = DemoAddonFiche.streams(ref, videoId)
 
     override suspend fun ownedStreams(request: PlayRequest): List<StreamSource> {
         val t = request.title

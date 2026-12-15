@@ -99,9 +99,7 @@
   "native-core-without-property-tests": [
     "apps/native/core/src/commonMain/kotlin/app/laststream/core/data/ProfileMapper.kt",
     "apps/native/core/src/commonMain/kotlin/app/laststream/core/i18n/Strings.kt",
-    "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/ServerEpisodes.kt",
     "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/Titles.kt",
-    "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/TmdbMapper.kt",
     "apps/native/player/src/androidMain/kotlin/app/laststream/player/mpv/SubFonts.kt",
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/detail/EndTime.kt"
   ],

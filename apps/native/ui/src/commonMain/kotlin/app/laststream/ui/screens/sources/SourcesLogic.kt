@@ -1,7 +1,10 @@
 package app.laststream.ui.screens.sources
 
+import app.laststream.core.i18n.SourceCatalogText
 import app.laststream.core.i18n.SourcesText
 import app.laststream.core.model.AddonStatus
+import app.laststream.core.model.CatalogItem
+import app.laststream.core.model.CatalogState
 import app.laststream.core.model.MediaServerKind
 import app.laststream.core.model.SourceEntry
 
@@ -15,6 +18,17 @@ enum class RowAction { Toggle, Move, MoveUp, MoveDown, Configure, HomeCatalogs, 
 object SourcesLogic {
     /** OK maintenu au-delà de ce délai : la ligne est prise pour être déplacée (sinon : menu des actions). */
     const val HOLD_MS = 550L
+
+    /** Mention d'une tuile du catalogue « Que veux-tu ajouter ? » : « Bientôt », « Indisponible ici », rien si prête. */
+    fun tileBadge(state: CatalogState, t: SourcesText): String? = when (state) {
+        CatalogState.Ready -> null
+        CatalogState.Soon -> t.soon
+        CatalogState.Off -> t.unavailableHere
+    }
+
+    /** Texte d'une tuile : motif d'indisponibilité, sinon description. */
+    fun tileNote(item: CatalogItem, en: Boolean): String =
+        if (item.state == CatalogState.Off) SourceCatalogText.offNote(item.id, en) else SourceCatalogText.description(item.id, en)
 
     /** Sous-titre d'une ligne : « Extension Stremio · v1.2 · Films, Séries · description », ou l'adresse du serveur. */
     fun subtitle(e: SourceEntry, t: SourcesText): String = when (e) {

@@ -11,6 +11,7 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
+import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readAvailable
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
@@ -207,18 +208,22 @@ class ApiClient(
             }.execute { res ->
                 caller { onHead(res.status.value, res.headers["content-range"], res.headers["content-length"]?.toLongOrNull()) }
                 if (res.status.value !in 200..299) return@execute
-                val channel = res.bodyAsChannel()
-                val buf = ByteArray(DOWNLOAD_CHUNK)
-                while (true) {
-                    val n = channel.readAvailable(buf, 0, buf.size)
-                    if (n < 0) break
-                    if (n > 0) caller { onChunk(buf, n) }
-                }
+                pump(res.bodyAsChannel()) { b, n -> caller { onChunk(b, n) } }
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             throw callerError ?: (e as? ApiException) ?: ApiException(ApiException.NETWORK, cause = e)
+        }
+    }
+
+    /** Lit [channel] jusqu'au bout, morceau par morceau. */
+    private suspend fun pump(channel: ByteReadChannel, onChunk: suspend (ByteArray, Int) -> Unit) {
+        val buf = ByteArray(DOWNLOAD_CHUNK)
+        while (true) {
+            val n = channel.readAvailable(buf, 0, buf.size)
+            if (n < 0) break
+            if (n > 0) onChunk(buf, n)
         }
     }
 

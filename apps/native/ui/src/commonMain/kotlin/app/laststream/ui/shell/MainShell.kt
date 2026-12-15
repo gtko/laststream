@@ -67,6 +67,8 @@ import app.laststream.ui.screens.player.PlayerScreen
 import app.laststream.ui.screens.search.SearchScreen
 import app.laststream.ui.screens.settings.SettingsScreen
 import app.laststream.ui.screens.sources.SourcesScreen
+import app.laststream.ui.screens.sources.AddonFicheScreen
+import app.laststream.core.model.AddonRefs
 import app.laststream.ui.screens.downloads.DownloadsScreen
 import app.laststream.core.i18n.SourcesText
 import kotlinx.coroutines.launch
@@ -285,7 +287,8 @@ private fun Page(route: Route) {
         Route.Settings -> SettingsScreen()
         Route.Sources -> SourcesScreen()
         Route.Downloads -> DownloadsScreen()
-        is Route.Detail -> DetailScreen(route.type, route.id)
+        // Titre d'extension sans TMDB (carte d'une rangée d'addon) : fiche de l'extension (addonFiche.ts).
+        is Route.Detail -> AddonRefs.decode(route.id)?.let { AddonFicheScreen(it) } ?: DetailScreen(route.type, route.id)
         is Route.Player -> PlayerScreen(route.request)
     }
 }

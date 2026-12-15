@@ -2,6 +2,9 @@ package app.laststream.core.data
 
 import app.laststream.core.api.ApiClient
 import app.laststream.core.model.AddonManifest
+import app.laststream.core.model.AddonRef
+import app.laststream.core.model.AddonRefs
+import app.laststream.core.model.AddonTitle
 import app.laststream.core.model.AddonStatus
 import app.laststream.core.model.DetectedBox
 import app.laststream.core.model.HomeRow
@@ -11,12 +14,17 @@ import app.laststream.core.model.MediaType
 import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.SourceEntry
 import app.laststream.core.model.StreamSource
+import app.laststream.core.model.TitleSummary
+import app.laststream.core.sources.AddonFiches
 import app.laststream.core.sources.AddonManifests
+import app.laststream.core.sources.AddonMeta
 import app.laststream.core.sources.AddonMetas
+import app.laststream.core.sources.DeviceTarget
 import app.laststream.core.sources.JellyfinApi
 import app.laststream.core.sources.MediaFile
 import app.laststream.core.sources.MediaLibrary
 import app.laststream.core.sources.PlexApi
+import app.laststream.core.sources.StreamMapper
 import app.laststream.core.sources.TvBoxes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -36,6 +44,8 @@ class SourceListReads(
     private val resolveImdb: suspend (imdb: String, type: MediaType) -> String?,
 ) {
     private val resolved = mutableMapOf<String, String>()
+    /** Aperçus des titres d'extension sans TMDB vus dans les rangées (repris par la fiche si la route `meta` manque). */
+    private val previews = mutableMapOf<AddonRef, AddonTitle>()
 
     /** Manifest d'une extension, avec son état : `Ok`, `Warn` (sans ressource « stream ») ou `Error`. */
     suspend fun manifest(url: String): Triple<AddonManifest?, AddonStatus, String?> {
@@ -63,7 +73,26 @@ class SourceListReads(
             val imdb = m.imdb
             if (m.tmdb == null && imdb != null && imdb !in resolved) quiet { resolveImdb(imdb, m.type) }?.let { resolved[imdb] = it }
         }
-        return AddonMetas.row(base, name, cat, metas.mapNotNull { AddonMetas.toTitle(it, resolved) })
+        return AddonMetas.row(base, name, cat, metas.mapNotNull { AddonMetas.toTitle(it, resolved) ?: addonCard(base, cat.type, it) })
+    }
+
+    /** Carte d'un titre sans TMDB : elle ouvre la fiche d'extension (aperçu gardé pour la fiche). */
+    private fun addonCard(base: String, type: String, meta: AddonMeta): TitleSummary? {
+        val preview = AddonFiches.fromPreview(AddonRef(base, type, meta.id), meta)
+        return AddonRefs.card(preview)?.also { previews[preview.ref] = preview }
+    }
+
+    /** Fiche d'un titre d'extension : route `meta`, sinon l'aperçu de la rangée, sinon null. */
+    suspend fun addonTitle(ref: AddonRef): AddonTitle? {
+        val raw = quiet { api.thirdParty(AddonFiches.metaUrl(ref), timeoutMs = CATALOG_MS) as? JsonObject }
+        return AddonFiches.parse(raw, ref, previews[ref])
+    }
+
+    /** Flux de l'extension pour une vidéo de ce titre, lus depuis l'appareil (jamais par le serveur), meilleurs d'abord. */
+    suspend fun addonStreams(ref: AddonRef, videoId: String, addonName: String): List<StreamSource> {
+        val url = AddonFiches.streamUrl(ref, videoId)
+        val raw = api.thirdParty(url, timeoutMs = CATALOG_MS) as? JsonObject ?: return emptyList()
+        return StreamMapper.sort(StreamMapper.parseAddonStreams(raw, DeviceTarget(addonName, url)))
     }
 
     /** Fichiers de la médiathèque (serveurs activés, dans l'ordre de la liste) pour ce titre. */

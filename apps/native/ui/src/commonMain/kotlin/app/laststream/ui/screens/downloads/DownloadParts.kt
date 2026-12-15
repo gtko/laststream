@@ -53,26 +53,35 @@ internal fun DownloadHero(item: DownloadItem, speed: Long, actions: DownloadActi
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HeroText(item: DownloadItem) {
     val t = SourcesText.current
     val colors = Ls.colors
     val running = item.state == DownloadState.Running
     LsText(DownloadsLogic.stateLabel(item, t), style = Ls.type.eyebrow.copy(fontSize = if (running) 12.sp else 13.sp, letterSpacing = if (running) 0.08.em else 0.em), color = if (running) colors.accent else colors.muted, uppercase = running, maxLines = 1)
-    val ep = if (item.season != null && item.episode != null) " · S${item.season} É${item.episode}" else ""
-    LsText(item.title.title + ep, style = Ls.type.heroTitle.copy(fontSize = if (Ls.metrics.isMobile) 26.sp else 34.sp, fontWeight = FontWeight.Bold, lineHeight = 1.1.em), maxLines = 2)
-    val chips = listOfNotNull(item.match.quality, item.match.language?.uppercase(), item.match.origin)
-    if (chips.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        chips.forEachIndexed { i, c ->
-            val q = i == 0 && item.match.quality != null
-            LsText(
-                c, Modifier.clip(RoundedCornerShape(50)).background(if (q) colors.accent else colors.ink.copy(alpha = 0.1f)).padding(horizontal = 10.dp, vertical = 3.dp),
-                style = Ls.type.meta.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), color = if (q) colors.onAccent else colors.soft, maxLines = 1,
-            )
-        }
-    }
+    LsText(DownloadsLogic.heroTitle(item), style = Ls.type.heroTitle.copy(fontSize = if (Ls.metrics.isMobile) 26.sp else 34.sp, fontWeight = FontWeight.Bold, lineHeight = 1.1.em), maxLines = 2)
+    HeroChips(item)
     item.filename?.let { LsText(it, style = Ls.type.meta.copy(fontSize = 12.sp), color = colors.dim, maxLines = 1) }
+}
+
+/** Pastilles qualité (accentuée), langue, origine. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun HeroChips(item: DownloadItem) {
+    val chips = DownloadsLogic.chips(item)
+    if (chips.isEmpty()) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        chips.forEachIndexed { i, c -> HeroChip(c, accent = i == 0 && item.match.quality != null) }
+    }
+}
+
+@Composable
+private fun HeroChip(text: String, accent: Boolean) {
+    val colors = Ls.colors
+    LsText(
+        text, Modifier.clip(RoundedCornerShape(50)).background(if (accent) colors.accent else colors.ink.copy(alpha = 0.1f)).padding(horizontal = 10.dp, vertical = 3.dp),
+        style = Ls.type.meta.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), color = if (accent) colors.onAccent else colors.soft, maxLines = 1,
+    )
 }
 
 @Composable
@@ -173,10 +182,18 @@ private fun DownloadRow(item: DownloadItem, index: Int, count: Int, actions: Dow
 private fun QueueButtons(item: DownloadItem, index: Int, count: Int, actions: DownloadActions) {
     val t = SourcesText.current
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (index > 0) LsButton(t.first, { actions.apply(item.id, DownloadAction.Top) }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
-        if (index > 0) LsButton("▲", { actions.apply(item.id, DownloadAction.Move(-1)) }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small, contentDescription = t.earlier)
+        if (index > 0) {
+            LsButton(t.first, { actions.apply(item.id, DownloadAction.Top) }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
+            LsButton("▲", { actions.apply(item.id, DownloadAction.Move(-1)) }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small, contentDescription = t.earlier)
+        }
         if (index < count - 1) LsButton("▼", { actions.apply(item.id, DownloadAction.Move(1)) }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small, contentDescription = t.later)
-        val paused = item.state == DownloadState.Paused || item.state == DownloadState.Error
-        LsRoundButton(if (paused) LsIcons.Play else LsIcons.Pause, { actions.apply(item.id, if (paused) DownloadAction.Resume else DownloadAction.Pause) }, if (paused) t.resumeAction else t.pauseAction, size = 40.dp)
+        PauseResume(item, actions)
     }
+}
+
+@Composable
+private fun PauseResume(item: DownloadItem, actions: DownloadActions) {
+    val t = SourcesText.current
+    val paused = DownloadsLogic.isStopped(item)
+    LsRoundButton(if (paused) LsIcons.Play else LsIcons.Pause, { actions.apply(item.id, if (paused) DownloadAction.Resume else DownloadAction.Pause) }, if (paused) t.resumeAction else t.pauseAction, size = 40.dp)
 }

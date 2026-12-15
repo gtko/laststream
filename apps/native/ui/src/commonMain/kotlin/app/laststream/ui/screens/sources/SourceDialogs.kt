@@ -144,14 +144,19 @@ private fun CatalogTile(item: CatalogItem, onPick: () -> Unit) {
             .lsClickable(i, onPick, enabled = ready, label = SourceCatalogText.name(item.id, t.en))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LsText(SourceCatalogText.name(item.id, t.en), Modifier.weight(1f, fill = false), style = Ls.type.body15.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-            if (!ready) LsText(if (item.state == CatalogState.Soon) t.soon else t.unavailableHere, style = Ls.type.meta.copy(fontSize = 11.sp), color = colors.dim, maxLines = 1)
-        }
-        val note = if (item.state == CatalogState.Off) SourceCatalogText.offNote(item.id, t.en) else SourceCatalogText.description(item.id, t.en)
-        if (note.isNotBlank()) LsText(note, style = Ls.type.meta.copy(fontSize = 12.5.sp), color = colors.muted, maxLines = 3)
+    ) { CatalogTileText(item) }
+}
+
+@Composable
+private fun CatalogTileText(item: CatalogItem) {
+    val t = SourcesText.current
+    val colors = Ls.colors
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LsText(SourceCatalogText.name(item.id, t.en), Modifier.weight(1f, fill = false), style = Ls.type.body15.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+        SourcesLogic.tileBadge(item.state, t)?.let { LsText(it, style = Ls.type.meta.copy(fontSize = 11.sp), color = colors.dim, maxLines = 1) }
     }
+    val note = SourcesLogic.tileNote(item, t.en)
+    if (note.isNotBlank()) LsText(note, style = Ls.type.meta.copy(fontSize = 12.5.sp), color = colors.muted, maxLines = 3)
 }
 
 @Composable

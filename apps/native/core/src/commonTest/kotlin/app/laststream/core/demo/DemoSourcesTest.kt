@@ -28,6 +28,19 @@ class DemoSourcesTest {
     )
 
     @Test
+    fun ficheDExtensionDeDemo() = runTest {
+        val repo = DemoSourceList(titles)
+        val card = repo.homeRows().single().items.last()
+        val ref = app.laststream.core.model.AddonRefs.decode(card.id)!!
+        val fiche = repo.addonTitle(ref)!!
+        assertEquals(3, fiche.videos.size)
+        val first = app.laststream.core.model.AddonRefs.playTarget(fiche)!!
+        assertEquals(1, repo.addonStreams(ref, first.id).size)
+        assertTrue(repo.addonStreams(ref, "inconnu").isEmpty())
+        assertTrue(repo.addonStreams(ref.copy(id = "autre"), first.id).isEmpty())
+    }
+
+    @Test
     fun sourcesDeDemo() = runTest {
         val repo = DemoSourceList(titles)
         repo.refresh()
@@ -40,7 +53,7 @@ class DemoSourcesTest {
         repo.apply("a:https://addon.demo/manifest.json", EntryAction.HomeCatalogs(false))
         assertTrue(repo.homeRows().isEmpty())
         repo.apply("a:https://addon.demo/manifest.json", EntryAction.HomeCatalogs(true))
-        assertEquals(4, repo.homeRows().single().items.size)
+        assertEquals(5, repo.homeRows().single().items.size)
         repo.apply("m:demo-plex", EntryAction.Rename("Salon"))
         assertEquals("Salon", repo.entries.value.first().name)
         repo.apply("a:https://addon.demo/manifest.json", EntryAction.Rename("Libres"))

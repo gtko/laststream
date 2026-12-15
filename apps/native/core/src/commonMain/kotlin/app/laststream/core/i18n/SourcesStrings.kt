@@ -121,6 +121,24 @@ class SourcesText private constructor(val en: Boolean) {
         else -> t("Une erreur est survenue.", "Something went wrong.")
     }
 
+    // ---------- Fiche d'un titre d'extension (addonFiche.ts) ----------
+    val ficheLoading get() = t("Chargement de la fiche…", "Loading the title page…")
+    val ficheMissing get() = t("Cette fiche n’a pas pu être chargée.", "This title page could not be loaded.")
+    val backHome get() = t("Retour à l’accueil", "Back to home")
+    val playLabel get() = t("Lecture", "Play")
+    val addonLabel get() = t("Addon", "Add-on")
+    val noSynopsis get() = t("Pas de synopsis disponible.", "No synopsis available.")
+    val searchingSources get() = t("Recherche des sources…", "Looking for sources…")
+    val noAddonSource get() = t("Aucune source trouvée sur cet addon", "No source found on this add-on")
+    val episodes get() = t("Épisodes", "Episodes")
+    fun season(n: Int) = if (n == 0) t("Bonus", "Extras") else t("Saison $n", "Season $n")
+    fun episode(n: Int?, title: String) = when {
+        n == null -> title
+        title.isBlank() -> t("Épisode $n", "Episode $n")
+        else -> "$n. $title"
+    }
+    fun typeLabel(series: Boolean) = if (series) t("Série", "Series") else t("Film", "Movie")
+
     // ---------- Téléchargements ----------
     val downloads get() = t("Téléchargements", "Downloads")
     val download get() = t("Télécharger", "Download")

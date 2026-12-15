@@ -121,6 +121,29 @@ class SourceListRepositoryTest {
     }
 
     @Test
+    fun titreDExtensionSansTmdbOuvreSaFiche() = runTest {
+        val s = server()
+        s.json(HttpMethod.Get, "/catalog/movie/top.json", """{"metas":[{"id":"kitsu:9","type":"movie","name":"Akira","poster":"https://img/a.jpg","releaseInfo":"1988"}]}""")
+        val repo = ready(s).sourceList
+        repo.refresh()
+        repo.apply("a:${SourcesFixtures.ADDON}", EntryAction.HomeCatalogs(true))
+        val card = repo.homeRows().single().items.single()
+        val ref = assertNotNull(app.laststream.core.model.AddonRefs.decode(card.id))
+        assertEquals(app.laststream.core.model.AddonRef("https://addon.one", "movie", "kitsu:9"), ref)
+        // Sans route `meta` : l'aperçu de la rangée.
+        assertEquals("Akira", repo.addonTitle(ref)?.name)
+        s.json(HttpMethod.Get, "/meta/movie/kitsu%3A9.json", """{"meta":{"name":"Akira (1988)","genres":["SF"],"runtime":124}}""")
+        val fiche = assertNotNull(repo.addonTitle(ref))
+        assertEquals("Akira (1988)", fiche.name)
+        assertEquals("124 min", fiche.runtime)
+        assertEquals(1988, fiche.year)
+        s.json(HttpMethod.Get, "/stream/movie/kitsu%3A9.json", """{"streams":[{"name":"One","title":"Akira 1080p","url":"https://cdn.test/akira.mkv"},{"infoHash":"abc"}]}""")
+        val streams = repo.addonStreams(ref, "kitsu:9")
+        assertEquals(listOf("https://cdn.test/akira.mkv"), streams.map { it.url })
+        assertEquals("One", streams.single().origin)
+    }
+
+    @Test
     fun fichiersDeLaMediathequePourUnTitre() = runTest {
         val s = server()
         s.json(HttpMethod.Get, "/library/metadata/42", """{"MediaContainer":{"Metadata":[{"title":"Matrix","Media":[{"height":1080,"videoCodec":"hevc","Part":[{"key":"/library/parts/7/file.mkv","file":"/films/Matrix.mkv","size":123,"container":"mkv"}]}]}]}}""")
