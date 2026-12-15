@@ -17,6 +17,22 @@ sealed interface Route {
     data object Settings : Route
     data class Detail(val type: MediaType, val id: String) : Route
     data class Player(val request: PlayRequest) : Route
+
+    // Découverte (web : #/choisir, #/scenes, #/discover, #/collections, #/person, #/services, #/stats, #/retro, #/gout, #/calendar)
+    /** « Ce soir ? » : [view] vide (proposition et réglages), `swipe`, `ensemble` ou `duel`. */
+    data class Pick(val view: String = "") : Route
+    data class Scenes(val id: String? = null) : Route
+    data object Discover : Route
+    data class Collections(val category: String? = null) : Route
+    data class Folder(val id: String) : Route
+    data class Person(val id: String) : Route
+    data object Services : Route
+    data class Service(val slug: String) : Route
+    data object Stats : Route
+    /** Rétrospective de l'année [year] (0 : l'année proposée), ou récap du mois [month] (1..12). */
+    data class Retro(val year: Int = 0, val month: Int = 0) : Route
+    data object Taste : Route
+    data object Calendar : Route
 }
 
 interface Navigator {

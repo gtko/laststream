@@ -19,6 +19,10 @@ class DemoGraph : AppGraph {
         TitleSummary("demo-s1", MediaType.Series, "Spring Tales", 2019, overview = "Série de démonstration."),
     )
 
+    /** Horloge de la démo (remplaçable dans les tests). */
+    @OptIn(kotlin.time.ExperimentalTime::class)
+    var demoNow: () -> Long = { kotlin.time.Clock.System.now().toEpochMilliseconds() }
+
     private val state = MutableStateFlow<AuthState>(AuthState.SignedOut)
     private val list = MutableStateFlow(titles.take(2))
     private val resume = MutableStateFlow(titles.take(2).map { it.copy(progress = 0.4f, resumePositionSec = 240.0) })
@@ -83,6 +87,11 @@ class DemoGraph : AppGraph {
             StreamSource("demo", "Démo 1080p", "https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_1080p_h264.mov", "Films libres", "1080p"),
         )
     }
+
+    override val tonight = DemoTonight(titles)
+
+    /** Jour de la démo : celui de l'horloge (pages calendrier et frise de la semaine). */
+    override val discovery = DemoDiscovery(titles) { app.laststream.core.model.Civil.dateOf(demoNow()) }
 
     override val settings = object : Settings {
         override fun get(key: String) = store[key]

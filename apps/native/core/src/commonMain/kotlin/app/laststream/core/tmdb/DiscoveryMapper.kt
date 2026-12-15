@@ -1,0 +1,145 @@
+package app.laststream.core.tmdb
+
+import app.laststream.core.api.arr
+import app.laststream.core.api.int
+import app.laststream.core.api.long
+import app.laststream.core.api.num
+import app.laststream.core.api.obj
+import app.laststream.core.api.objects
+import app.laststream.core.api.str
+import app.laststream.core.model.CalEvent
+import app.laststream.core.model.CalKind
+import app.laststream.core.model.Calendar
+import app.laststream.core.model.MediaType
+import app.laststream.core.model.PersonPage
+import app.laststream.core.model.PersonRef
+import app.laststream.core.model.PersonRole
+import app.laststream.core.model.PickDetail
+import app.laststream.core.model.PickTitle
+import app.laststream.core.model.SceneDef
+import app.laststream.core.model.SceneFilm
+import app.laststream.core.model.TitleMeta
+import app.laststream.core.model.TitleSummary
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+
+/** Réponses TMDB → modèles des pages de découverte (« Ce soir ? », scènes, personnalité, statistiques, calendrier). Pur. */
+object DiscoveryMapper {
+
+    private fun genreIds(raw: JsonObject): List<Int> =
+        raw.arr("genre_ids").mapNotNull { (it as? JsonPrimitive)?.content?.toIntOrNull() }.ifEmpty { raw.objects("genres").mapNotNull { it.int("id") } }
+
+    /** Titre d'une pile « Ce soir ? » ; null sans affiche (un titre sans affiche ne se présente pas). */
+    fun pickTitle(raw: JsonObject, media: MediaType, ctx: LocaleContext): PickTitle? {
+        if (raw.str("poster_path").isNullOrEmpty()) return null
+        val t = TmdbMapper.summary(raw, ctx, media) ?: return null
+        return PickTitle(t, genreIds(raw))
+    }
+
+    /** Fiche réduite : durée (d'un épisode pour une série) et deux genres. */
+    fun pickDetail(raw: JsonObject, media: MediaType): PickDetail {
+        val minutes = if (media == MediaType.Series) raw.arr("episode_run_time").firstOrNull()?.let { (it as? JsonPrimitive)?.content?.toIntOrNull() } else raw.int("runtime")
+        return PickDetail(minutes ?: 0, raw.objects("genres").mapNotNull { it.str("name") }.take(2))
+    }
+
+    /** Film d'une scène : le premier résultat de la bonne année (±1 an), parmi `movie_results` ou `results`. */
+    fun sceneFilm(def: SceneDef, page: JsonObject, ctx: LocaleContext): SceneFilm? {
+        val hits = page.objects("movie_results").ifEmpty { page.objects("results") }.take(5)
+        val hit = hits.firstOrNull { h ->
+            val year = h.str("release_date")?.take(4)?.toIntOrNull()
+            year != null && kotlin.math.abs(year - def.year) <= 1
+        } ?: return null
+        return TmdbMapper.summary(hit, ctx, MediaType.Movie)?.let { SceneFilm(def, it) }
+    }
+
+    /** Réponse `/lt/quote` : moment de la réplique (s) si le serveur l'a trouvée dans le bon film. */
+    fun quoteMoment(raw: JsonObject?, tmdbId: String): Double? {
+        val at = raw?.num("at")?.takeIf { it.isFinite() } ?: return null
+        return if (raw.obj("item")?.long("id")?.toString() == tmdbId) at else null
+    }
+
+    /** Fiche « détail + crédits » → données de statistiques (dix premiers acteurs et le réalisateur ou créateur). */
+    fun meta(raw: JsonObject, type: MediaType, ctx: LocaleContext, untitled: String): TitleMeta {
+        val tv = type == MediaType.Series
+        val people = LinkedHashMap<String, PersonRef>()
+        fun add(p: JsonObject, role: PersonRole) {
+            val id = p.long("id")?.toString() ?: return
+            val name = p.str("name") ?: return
+            if (id !in people) people[id] = PersonRef(id, name, role)
+        }
+        if (tv) raw.objects("created_by").forEach { add(it, PersonRole.Creator) }
+        else raw.obj("credits")?.objects("crew").orEmpty().filter { it.str("job") == "Director" }.forEach { add(it, PersonRole.Director) }
+        raw.obj("credits")?.objects("cast").orEmpty().take(10).forEach { add(it, PersonRole.Cast) }
+        val date = raw.str("release_date") ?: raw.str("first_air_date") ?: ""
+        val epRuntime = raw.arr("episode_run_time").firstOrNull()?.let { (it as? JsonPrimitive)?.content?.toIntOrNull() } ?: 0
+        return TitleMeta(
+            key = (if (tv) "tv:" else "movie:") + (raw.long("id") ?: 0),
+            name = Titles.display(raw, ctx).ifEmpty { untitled },
+            year = date.take(4).toIntOrNull() ?: 0,
+            runtime = if (tv) 0 else raw.int("runtime") ?: 0,
+            episodeRuntime = if (tv) epRuntime else 0,
+            episodes = if (tv) raw.int("number_of_episodes") ?: 0 else 0,
+            genres = raw.objects("genres").mapNotNull { it.str("name") },
+            genreIds = genreIds(raw),
+            people = people.values.toList(),
+            posterUrl = TmdbImages.medium(raw.str("poster_path")),
+        )
+    }
+
+    /** Fiche personne avec `combined_credits` → page : repères et rangées (populaires, récents, mieux notés, réalisation). */
+    fun person(raw: JsonObject, ctx: LocaleContext, today: String): PersonPage {
+        val credits = raw.obj("combined_credits")
+        val cast = credits?.objects("cast").orEmpty()
+        val directed = credits?.objects("crew").orEmpty().filter { it.str("job") == "Director" }
+        val all = (cast + directed).filter { it.str("poster_path") != null && dateOf(it).let { d -> d.isNotEmpty() && d <= today } }
+        val unique = all.distinctBy { (it.str("media_type") ?: "") + it.long("id") }
+        fun list(src: List<JsonObject>) = src.mapNotNull { TmdbMapper.summary(it, ctx) }.distinctBy { it.type to it.id }.take(20)
+        val years = unique.mapNotNull { dateOf(it).take(4).toIntOrNull() }
+        val known = unique.filter { (it.int("vote_count") ?: 0) >= 50 }.sortedByDescending { it.num("popularity") ?: 0.0 }.take(10)
+        return PersonPage(
+            id = raw.long("id")?.toString() ?: "",
+            name = raw.str("name") ?: "",
+            photoUrl = TmdbImages.medium(raw.str("profile_path")),
+            biography = raw.str("biography")?.takeIf { it.isNotBlank() },
+            birthday = raw.str("birthday"), deathday = raw.str("deathday"), birthPlace = raw.str("place_of_birth"),
+            department = raw.str("known_for_department"), gender = raw.int("gender") ?: 0,
+            movies = unique.count { it.str("media_type") == "movie" }, series = unique.count { it.str("media_type") == "tv" },
+            firstYear = years.minOrNull(), lastYear = years.maxOrNull(),
+            averageRating = known.mapNotNull { it.num("vote_average") }.takeIf { it.isNotEmpty() }?.average(),
+            popular = list(unique.sortedByDescending { it.num("popularity") ?: 0.0 }),
+            recent = list(unique.sortedByDescending(::dateOf)),
+            best = list(unique.filter { (it.int("vote_count") ?: 0) >= 100 }.sortedByDescending { it.num("vote_average") ?: 0.0 }),
+            directed = list(directed.filter { it.str("poster_path") != null }.sortedByDescending(::dateOf)),
+        )
+    }
+
+    private fun dateOf(raw: JsonObject): String = (raw.str("release_date") ?: raw.str("first_air_date") ?: "").take(10)
+
+    /** Sorties des titres d'une personne suivie (crédits combinés) entre [from] et [to]. */
+    fun personEvents(raw: JsonObject, personName: String, from: String, to: String, ctx: LocaleContext): List<CalEvent> =
+        (raw.objects("cast") + raw.objects("crew")).filter { it.str("poster_path") != null && dateOf(it) in from..to }
+            .mapNotNull { c -> TmdbMapper.summary(c, ctx)?.let { CalEvent(dateOf(c), CalKind.Person, it, personName) } }
+            .distinctBy { it.title.type to it.title.id }
+
+    /** Épisodes d'une saison TMDB diffusés entre [from] et [to]. */
+    fun seasonEvents(season: JsonObject, show: TitleSummary, from: String, to: String): List<CalEvent> {
+        val n = season.int("season_number") ?: return emptyList()
+        return season.objects("episodes").mapNotNull { e ->
+            val date = e.str("air_date")?.take(10)?.takeIf { it in from..to } ?: return@mapNotNull null
+            val ep = e.int("episode_number") ?: return@mapNotNull null
+            CalEvent(date, CalKind.Episode, show, Calendar.episodeLabel(n, ep), season = n, episode = ep, episodeTitle = e.str("name"))
+        }
+    }
+
+    /** Sorties d'un film suivi dans la région (types TMDB), sinon sa date de sortie générale. */
+    fun movieEvents(raw: JsonObject, show: TitleSummary, region: String, from: String, to: String): List<CalEvent> {
+        val country = raw.obj("release_dates")?.objects("results").orEmpty().firstOrNull { it.str("iso_3166_1") == region }
+        val dates = country?.objects("release_dates").orEmpty().mapNotNull { r -> r.int("type")?.let { it to (r.str("release_date") ?: "") } }
+        return Calendar.movieReleases(dates, raw.str("release_date")).filter { it.first in from..to }
+            .map { (date, kind) -> CalEvent(date, CalKind.Movie, show, release = kind) }
+    }
+
+    /** Titre court d'un résultat, pour les rangées (null si ce n'est ni un film ni une série). */
+    fun summaries(page: JsonObject?, ctx: LocaleContext, media: MediaType? = null): List<TitleSummary> =
+        page?.objects("results").orEmpty().filter { it.str("poster_path") != null }.mapNotNull { TmdbMapper.summary(it, ctx, media) }.distinctBy { it.type to it.id }
+}
