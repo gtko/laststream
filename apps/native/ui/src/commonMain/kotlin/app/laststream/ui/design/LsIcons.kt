@@ -342,6 +342,22 @@ object LsIcons {
         }
     }
 
+    /** Œil du champ mot de passe (auth-ui.ts `EYE_SVG`). */
+    val Eye: ImageVector by lazy {
+        icon("eye", strokeWidth = 2f, cap = StrokeCap.Round, join = StrokeJoin.Round) {
+            p("M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z", fill = false, stroke = true)
+            p("M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z", fill = false, stroke = true)
+        }
+    }
+
+    /** Œil barré (auth-ui.ts `EYE_OFF_SVG`). */
+    val EyeOff: ImageVector by lazy {
+        icon("eyeOff", strokeWidth = 2f, cap = StrokeCap.Round, join = StrokeJoin.Round) {
+            p("M17.9 17.9A10.1 10.1 0 0 1 12 19C5.6 19 2 12 2 12a18 18 0 0 1 5.1-5.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22", fill = false, stroke = true)
+            p("M14.1 14.1a3 3 0 1 1-4.2-4.2", fill = false, stroke = true)
+        }
+    }
+
 }
 
 /** Constructeur des icônes : un ou plusieurs chemins SVG, tracés et/ou remplis. */

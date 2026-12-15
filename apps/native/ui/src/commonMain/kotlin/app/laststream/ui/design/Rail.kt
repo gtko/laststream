@@ -112,6 +112,10 @@ fun Rail(
     footer: List<RailEntry> = RailEntries.footer,
     profileSub: String = "Profil et compte",
     forceOpen: Boolean = false,
+    /** Retour dans le rail : par défaut il se referme et rend la main à la page ; la coque peut le remplacer (quitter l'app). */
+    onBack: (() -> Unit)? = null,
+    /** Posé sur l'entrée de la page courante : la coque y ramène le focus (Retour depuis la page). */
+    currentFocus: androidx.compose.ui.focus.FocusRequester? = null,
 ) {
     val metrics = LocalLsMetrics.current
     val colors = LocalLsColors.current
@@ -147,7 +151,7 @@ fun Rail(
                 .fillMaxHeight()
                 .hoverable(hoverSource)
                 .onFocusChanged { focusInside = it.hasFocus }
-                .onBackKey(enabled = focusInside) { focusManager.moveFocus(FocusDirection.Right) }
+                .onBackKey(enabled = focusInside) { if (onBack != null) onBack() else focusManager.moveFocus(FocusDirection.Right) }
                 .padding(horizontal = metrics.railPadding, vertical = 3 * vh),
             verticalArrangement = Arrangement.spacedBy(1 * vh),
         ) {
@@ -164,13 +168,13 @@ fun Rail(
             val gap = maxOf(6.dp, 0.6f * vh)
             // Liste qui défile si elle ne tient pas (TV en 540 px de haut), sans barre.
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(gap)) {
-                entries.forEach { e -> RailItem(e, e.id == current, labels, itemWidth) { onSelect(e.id) } }
+                entries.forEach { e -> RailItem(e, e.id == current, labels, itemWidth, if (e.id == current) currentFocus else null) { onSelect(e.id) } }
             }
             Column(
                 Modifier.drawBehind { drawRect(line, Offset.Zero, androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) }.padding(top = 1 * vh),
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
-                footer.forEach { e -> RailItem(e, e.id == current, labels, itemWidth) { onSelect(e.id) } }
+                footer.forEach { e -> RailItem(e, e.id == current, labels, itemWidth, if (e.id == current) currentFocus else null) { onSelect(e.id) } }
                 RailProfile(profileName, profileSub, profileColor, current == "profile", labels, itemWidth, minOf(60.dp, 7 * vh), onProfile)
             }
         }
@@ -201,7 +205,7 @@ private fun railItemColors(i: LsInteraction, current: Boolean, accent: Boolean):
 }
 
 @Composable
-private fun RailItem(e: RailEntry, current: Boolean, labels: Float, width: Dp, onClick: () -> Unit) {
+private fun RailItem(e: RailEntry, current: Boolean, labels: Float, width: Dp, focusRequester: androidx.compose.ui.focus.FocusRequester?, onClick: () -> Unit) {
     val metrics = LocalLsMetrics.current
     val colors = LocalLsColors.current
     val type = LocalLsType.current
@@ -214,7 +218,7 @@ private fun RailItem(e: RailEntry, current: Boolean, labels: Float, width: Dp, o
             .height(metrics.railItemHeight)
             .clip(RoundedCornerShape(14.dp))
             .background(bg)
-            .lsClickable(i, onClick, label = e.label),
+            .lsClickable(i, onClick, label = e.label, focusRequester = focusRequester),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {

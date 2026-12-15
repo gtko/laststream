@@ -49,5 +49,7 @@ compose.resources {
 // Les PNG de la galerie sont écrits à côté du module (lu par le test via cette propriété).
 tasks.withType<Test>().configureEach {
     systemProperty("gallery.out", layout.buildDirectory.dir("gallery").get().asFile.absolutePath)
+    // Captures des écrans de navigation (ScreenCaptureTest), à comparer à apps/web/tests/visual/.
+    systemProperty("screens.out", layout.buildDirectory.dir("screens").get().asFile.absolutePath)
     systemProperty("gallery.art", rootProject.file("../site/guides-capture/posters").absolutePath)
 }
