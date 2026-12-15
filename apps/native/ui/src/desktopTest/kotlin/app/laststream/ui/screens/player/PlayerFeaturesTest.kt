@@ -6,6 +6,7 @@ import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.SkipKind
 import app.laststream.core.model.StreamSource
 import app.laststream.core.repo.AppGraph
+import app.laststream.player.Tuning
 import app.laststream.player.LoadOptions
 import app.laststream.player.MediaChapter
 import app.laststream.player.PictureMode
@@ -31,11 +32,15 @@ internal class RecordingEngine(
     override val capabilities: PlayerCapabilities = PlayerCapabilities(nightAudio = true, pictureModes = setOf(PictureMode.Film), clips = true, subtitleSync = true),
 ) : PlayerEngine by fake {
     val calls = mutableListOf<String>()
-    override fun setSubtitleDelay(sec: Double) { calls += "delay=$sec" }
-    override fun setSubtitleSpeed(ratio: Double) { calls += "speed=${"%.3f".format(ratio)}" }
-    override fun setSubtitleVisible(visible: Boolean) { calls += "subs=$visible" }
-    override fun setNightAudio(enabled: Boolean) { calls += "night=$enabled" }
-    override fun setPicture(mode: PictureMode) { calls += "picture=$mode" }
+    override fun tune(tuning: Tuning) {
+        calls += when (tuning) {
+            is Tuning.SubtitleDelay -> "delay=${tuning.sec}"
+            is Tuning.SubtitleSpeed -> "speed=${"%.3f".format(tuning.ratio)}"
+            is Tuning.SubtitleVisible -> "subs=${tuning.visible}"
+            is Tuning.NightAudio -> "night=${tuning.enabled}"
+            is Tuning.Picture -> "picture=${tuning.mode}"
+        }
+    }
     override fun addExternalSubtitle(url: String, title: String?, language: String?) { calls += "sub-add=$url" }
     override fun selectTrack(kind: TrackKind, id: Int?) { calls += "select=$kind:$id"; fake.selectTrack(kind, id) }
     override suspend fun saveClip(fromSec: Double, toSec: Double, name: String): Result<String> = Result.success("/clips/$name-$fromSec-$toSec.mkv")

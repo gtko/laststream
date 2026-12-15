@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.SubtitleFile
 import app.laststream.core.repo.AppGraph
+import app.laststream.player.Tuning
 import app.laststream.player.PlayerEngine
 import app.laststream.player.Track
 import app.laststream.player.TrackKind
@@ -63,9 +64,9 @@ internal class SubtitleTools(
 
     private fun reapply() {
         engineFile?.let { engine.addExternalSubtitle(it.url, it.label, it.language) }
-        engine.setSubtitleDelay(offset)
-        engine.setSubtitleSpeed(rate)
-        engine.setSubtitleVisible(!karaoke)
+        engine.tune(Tuning.SubtitleDelay(offset))
+        engine.tune(Tuning.SubtitleSpeed(rate))
+        engine.tune(Tuning.SubtitleVisible(!karaoke))
     }
 
     private suspend fun loadText(file: SubtitleFile, asTranslation: Boolean) {
@@ -120,14 +121,14 @@ internal class SubtitleTools(
         pal = newPal
         main = main?.copy(offset = offset, rate = rate)
         translation = translation?.copy(offset = offset, rate = rate)
-        engine.setSubtitleDelay(offset)
-        engine.setSubtitleSpeed(rate)
+        engine.tune(Tuning.SubtitleDelay(offset))
+        engine.tune(Tuning.SubtitleSpeed(rate))
     }
 
     fun toggleKaraoke() {
         karaoke = !karaoke
         graph.settings.set(KARAOKE, if (karaoke) "1" else null)
-        engine.setSubtitleVisible(!karaoke)
+        engine.tune(Tuning.SubtitleVisible(!karaoke))
     }
 
     /** Le karaoké a besoin d'un sous-titre texte : sinon l'option reste désactivée. */

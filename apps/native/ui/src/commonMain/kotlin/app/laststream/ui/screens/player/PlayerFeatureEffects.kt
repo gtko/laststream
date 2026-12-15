@@ -35,14 +35,21 @@ internal fun PlayerFeatureEffects(session: PlayerSession, extras: PlayerExtras, 
         engine.state.collect { s ->
             subs.onTracks(s.tracks)
             extras.onMedia(s.durationSec, s.chapters, subs.main?.cues.orEmpty())
-            if (s.started && !s.paused && session.phase == PlayerPhase.Playing) {
-                extras.autoSkipAt(s.positionSec, extras.autoSkip, extras.autoSkip)?.let { seg ->
-                    extras.skip(seg)
-                    toast(SkipLogic.label(seg).removeSuffix(" ?"))
-                }
-            }
+            if (s.started && !s.paused && session.phase == PlayerPhase.Playing) autoSkip(extras, s.positionSec, toast)
         }
     }
+    StallEffect(session)
+}
+
+private fun autoSkip(extras: PlayerExtras, positionSec: Double, toast: (String) -> Unit) {
+    val seg = extras.autoSkipAt(positionSec, extras.autoSkip, extras.autoSkip) ?: return
+    extras.skip(seg)
+    toast(SkipLogic.label(seg).removeSuffix(" ?"))
+}
+
+@Composable
+private fun StallEffect(session: PlayerSession) {
+    val engine = session.engine
     // Blocage : chargement trop long ou mémoire tampon interminable → source suivante (s'il y en a une).
     LaunchedEffect(engine) {
         var since: Long? = null

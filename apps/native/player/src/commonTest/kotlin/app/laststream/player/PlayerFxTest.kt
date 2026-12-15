@@ -68,4 +68,18 @@ class PlayerFxTest {
             assertTrue(f.startsWith("laststream-") && f.endsWith("s.mkv") && f.all { it.isLetterOrDigit() || it in "-." }, f)
         }
     }
+
+    @Test
+    fun proprietesDesReglages() = runTest {
+        checkAll(PROPS, Arb.double(-1e4, 1e4)) { v ->
+            val all = listOf(Tuning.SubtitleDelay(v), Tuning.SubtitleSpeed(v), Tuning.SubtitleVisible(v > 0), Tuning.NightAudio(v > 0)) +
+                PictureMode.entries.map { Tuning.Picture(it) }
+            for (t in all) for (gpu in listOf(true, false)) {
+                val props = PlayerFx.properties(t, gpu)
+                assertTrue(props.isNotEmpty() && props.all { (k, _) -> k.isNotBlank() }, "$t")
+            }
+        }
+        assertEquals(listOf("vf" to ""), PlayerFx.properties(Tuning.Picture(PictureMode.Off), gpu = false))
+        assertEquals(listOf("sub-visibility" to "no"), PlayerFx.properties(Tuning.SubtitleVisible(false), gpu = true))
+    }
 }

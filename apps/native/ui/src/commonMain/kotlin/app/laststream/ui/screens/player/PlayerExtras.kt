@@ -11,6 +11,7 @@ import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.SkipKind
 import app.laststream.core.model.SkipSegment
 import app.laststream.core.repo.AppGraph
+import app.laststream.player.Tuning
 import app.laststream.player.MediaChapter
 import app.laststream.player.PictureMode
 import app.laststream.player.PlayerEngine
@@ -119,18 +120,18 @@ internal class PlayerExtras(
     fun toggleNight() {
         night = !night
         graph.settings.set(NIGHT, if (night) "1" else null)
-        engine.setNightAudio(night)
+        engine.tune(Tuning.NightAudio(night))
     }
 
     fun choosePicture(mode: PictureMode) {
         picture = mode
         graph.settings.set(PICTURE, mode.name.takeIf { mode != PictureMode.Off })
-        engine.setPicture(mode)
+        engine.tune(Tuning.Picture(mode))
     }
 
     private fun applyEffects() {
-        if (night) engine.setNightAudio(true)
-        if (picture != PictureMode.Off) engine.setPicture(picture)
+        if (night) engine.tune(Tuning.NightAudio(true))
+        if (picture != PictureMode.Off) engine.tune(Tuning.Picture(picture))
     }
 
     /** Repère posé à la main : gardé sur l'appareil (prioritaire) et envoyé à lastAddon. */

@@ -162,25 +162,27 @@ internal fun KaraokeOverlay(line: KaraokeLine?, modifier: Modifier = Modifier) {
             Modifier.clip(RoundedCornerShape(10.dp)).background(colors.shade.copy(alpha = 0.55f)).padding(horizontal = 18.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val text = buildAnnotatedString {
-                l.words.forEachIndexed { idx, w ->
-                    val color = when {
-                        idx < l.lit -> colors.accent
-                        idx == l.lit && l.partial > 0.3f -> colors.text
-                        else -> colors.text.copy(alpha = 0.55f)
-                    }
-                    withStyle(SpanStyle(color = color)) { append(w) }
-                    if (idx < l.words.lastIndex) append(' ')
-                }
-            }
             androidx.compose.foundation.text.BasicText(
-                text,
+                karaokeText(l, said = colors.accent, current = colors.text, later = colors.text.copy(alpha = 0.55f)),
                 style = Ls.type.heroTitle.copy(fontSize = if (Ls.metrics.isTv) 34.sp else 26.sp, letterSpacing = 0.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold),
             )
             if (l.translation != null) {
                 LsText(l.translation, Modifier.padding(top = 4.dp), style = Ls.type.body15.copy(fontSize = 17.sp, textAlign = TextAlign.Center), color = colors.soft, maxLines = 2)
             }
         }
+    }
+}
+
+/** Réplique karaoké colorée mot à mot : dits, en cours (à plus d'un tiers), à venir. */
+internal fun karaokeText(l: KaraokeLine, said: Color, current: Color, later: Color) = buildAnnotatedString {
+    l.words.forEachIndexed { idx, w ->
+        val color = when {
+            idx < l.lit -> said
+            idx == l.lit && l.partial > 0.3f -> current
+            else -> later
+        }
+        withStyle(SpanStyle(color = color)) { append(w) }
+        if (idx < l.words.lastIndex) append(' ')
     }
 }
 

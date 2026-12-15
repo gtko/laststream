@@ -50,12 +50,12 @@ abstract class PlayerEngineContract {
     @Test
     fun fonctionsDuLecteurCompletSansMediaSansErreur() = runTest {
         val e = engine()
-        e.setSubtitleDelay(1.5)
-        e.setSubtitleSpeed(25.0 / 23.976)
-        e.setSubtitleVisible(false)
-        e.setNightAudio(true)
-        e.setNightAudio(false)
-        for (mode in PictureMode.entries) e.setPicture(mode)
+        e.tune(Tuning.SubtitleDelay(1.5))
+        e.tune(Tuning.SubtitleSpeed(25.0 / 23.976))
+        e.tune(Tuning.SubtitleVisible(false))
+        e.tune(Tuning.NightAudio(true))
+        e.tune(Tuning.NightAudio(false))
+        for (mode in PictureMode.entries) e.tune(Tuning.Picture(mode))
         // Sans média, pas d'extrait : un échec propre, jamais une exception.
         assertTrue(e.saveClip(0.0, 15.0, "contrat").isFailure)
     }

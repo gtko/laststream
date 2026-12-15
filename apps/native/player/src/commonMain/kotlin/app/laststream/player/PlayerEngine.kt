@@ -63,13 +63,13 @@ data class PlayerCapabilities(
     val hardwareDecoders: Set<String> = emptySet(),
     /** [PlayerEngine.captureFrame] est pris en charge. */
     val frameCapture: Boolean = false,
-    /** Mode nuit audio ([PlayerEngine.setNightAudio]) : compression de la dynamique. */
+    /** Mode nuit audio ([Tuning.NightAudio]) : compression de la dynamique. */
     val nightAudio: Boolean = false,
-    /** Profils d'image proposés ([PlayerEngine.setPicture]) ; vide si aucun. */
+    /** Profils d'image proposés ([Tuning.Picture]) ; vide si aucun. */
     val pictureModes: Set<PictureMode> = emptySet(),
     /** Extrait vidéo ([PlayerEngine.saveClip]) tiré du tampon de lecture. */
     val clips: Boolean = false,
-    /** Décalage, vitesse et masquage des sous-titres du moteur ([PlayerEngine.setSubtitleDelay]…). */
+    /** Décalage, vitesse et masquage des sous-titres du moteur ([Tuning.SubtitleDelay]…). */
     val subtitleSync: Boolean = false,
 )
 
@@ -85,6 +85,24 @@ data class LoadOptions(
     /** Appareil modeste (TV < 3 Go) : réglages de rendu allégés. */
     val lowEnd: Boolean = false,
 )
+
+/** Réglages fins appliqués par [PlayerEngine.tune], une propriété du moteur à la fois. */
+sealed interface Tuning {
+    /** Décalage des sous-titres en secondes (positif : affichés plus tard). */
+    data class SubtitleDelay(val sec: Double) : Tuning
+
+    /** Rapport de vitesse des sous-titres (correction 25 ↔ 23,976 i/s), 1 par défaut. */
+    data class SubtitleSpeed(val ratio: Double) : Tuning
+
+    /** Affiche ou masque les sous-titres dessinés par le moteur (le mode karaoké les dessine lui-même). */
+    data class SubtitleVisible(val visible: Boolean) : Tuning
+
+    /** Mode nuit : compresse la dynamique (dialogues audibles, explosions moins fortes). */
+    data class NightAudio(val enabled: Boolean) : Tuning
+
+    /** Profil d'image (« image améliorée »). */
+    data class Picture(val mode: PictureMode) : Tuning
+}
 
 interface PlayerEngine {
     val state: StateFlow<PlayerState>
@@ -113,20 +131,8 @@ interface PlayerEngine {
 
     // ---------- Ajouts au contrat (lecteur complet), sans effet par défaut : voir [capabilities] ----------
 
-    /** Décalage des sous-titres en secondes (positif : affichés plus tard). */
-    fun setSubtitleDelay(sec: Double) {}
-
-    /** Rapport de vitesse des sous-titres (correction 25 ↔ 23,976 i/s), 1 par défaut. */
-    fun setSubtitleSpeed(ratio: Double) {}
-
-    /** Affiche ou masque les sous-titres dessinés par le moteur (le mode karaoké les dessine lui-même). */
-    fun setSubtitleVisible(visible: Boolean) {}
-
-    /** Mode nuit : compresse la dynamique (dialogues audibles, explosions moins fortes). */
-    fun setNightAudio(enabled: Boolean) {}
-
-    /** Profil d'image (« image améliorée »). */
-    fun setPicture(mode: PictureMode) {}
+    /** Réglage fin du rendu (sous-titres, mode nuit, image) : voir [Tuning] et [capabilities]. Défaut : sans effet. */
+    fun tune(tuning: Tuning) {}
 
     /**
      * Enregistre l'extrait [fromSec]..[toSec] tiré du tampon de lecture (sans réencodage) dans un fichier du dossier

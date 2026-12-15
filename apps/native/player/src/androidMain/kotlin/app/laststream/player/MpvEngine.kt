@@ -255,13 +255,8 @@ internal class MpvEngine : PlayerEngine {
         }
     }
 
-    override fun setSubtitleDelay(sec: Double) = post { it.setPropertyString("sub-delay", PlayerFx.subtitleDelay(sec)) }
-    override fun setSubtitleSpeed(ratio: Double) = post { it.setPropertyString("sub-speed", PlayerFx.subtitleSpeed(ratio)) }
-    override fun setSubtitleVisible(visible: Boolean) = post { it.setPropertyBoolean("sub-visibility", visible) }
-    override fun setNightAudio(enabled: Boolean) = post { it.setPropertyString("af", PlayerFx.audioFilter(enabled)) }
-
     /** Sortie GPU : propriétés de mpv (deband, couleurs), le décodage matériel direct est gardé (pas de filtre logiciel). */
-    override fun setPicture(mode: PictureMode) = post { m -> PlayerFx.gpuPictureProperties(mode).forEach { (k, v) -> m.setPropertyString(k, v) } }
+    override fun tune(tuning: Tuning) = post { m -> PlayerFx.properties(tuning, gpu = true).forEach { (k, v) -> m.setPropertyString(k, v) } }
 
     override suspend fun saveClip(fromSec: Double, toSec: Double, name: String): Result<String> = withContext(Dispatchers.IO) {
         runCatching {

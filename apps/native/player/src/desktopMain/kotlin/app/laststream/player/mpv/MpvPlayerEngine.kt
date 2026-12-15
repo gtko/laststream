@@ -8,6 +8,7 @@ import app.laststream.player.PlayerEvent
 import app.laststream.player.PlayerFx
 import app.laststream.player.PlayerState
 import app.laststream.player.TrackKind
+import app.laststream.player.Tuning
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import kotlinx.coroutines.Dispatchers
@@ -104,13 +105,8 @@ internal class MpvPlayerEngine(
         subtitleSync = true,
     )
 
-    override fun setSubtitleDelay(sec: Double) = setProperty("sub-delay", PlayerFx.subtitleDelay(sec))
-    override fun setSubtitleSpeed(ratio: Double) = setProperty("sub-speed", PlayerFx.subtitleSpeed(ratio))
-    override fun setSubtitleVisible(visible: Boolean) = setProperty("sub-visibility", if (visible) "yes" else "no")
-    override fun setNightAudio(enabled: Boolean) = setProperty("af", PlayerFx.audioFilter(enabled))
-
-    // Rendu logiciel : les shaders GLSL ne s'appliquent pas, le profil passe par des filtres vidéo de ffmpeg.
-    override fun setPicture(mode: PictureMode) = setProperty("vf", PlayerFx.softwarePictureFilter(mode))
+    // Rendu logiciel : le profil d'image passe par des filtres vidéo de ffmpeg (voir PlayerFx.properties).
+    override fun tune(tuning: Tuning) = PlayerFx.properties(tuning, gpu = false).forEach { (k, v) -> setProperty(k, v) }
 
     override suspend fun saveClip(fromSec: Double, toSec: Double, name: String): Result<String> = withContext(Dispatchers.IO) {
         runCatching {

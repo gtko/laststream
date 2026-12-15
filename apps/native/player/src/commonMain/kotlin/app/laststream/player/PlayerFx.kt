@@ -82,4 +82,16 @@ object PlayerFx {
         val a = kotlin.math.abs(ms)
         return sign + (a / 1000).toString() + "." + (a % 1000).toString().padStart(3, '0')
     }
+
+    /**
+     * Propriétés mpv d'un réglage [t]. [gpu] : sortie GPU (Android), le profil d'image passe par les propriétés de rendu ;
+     * sinon (rendu logiciel du bureau) par un filtre vidéo de ffmpeg, les shaders GLSL ne s'y appliquant pas.
+     */
+    fun properties(t: Tuning, gpu: Boolean): List<Pair<String, String>> = when (t) {
+        is Tuning.SubtitleDelay -> listOf("sub-delay" to subtitleDelay(t.sec))
+        is Tuning.SubtitleSpeed -> listOf("sub-speed" to subtitleSpeed(t.ratio))
+        is Tuning.SubtitleVisible -> listOf("sub-visibility" to if (t.visible) "yes" else "no")
+        is Tuning.NightAudio -> listOf("af" to audioFilter(t.enabled))
+        is Tuning.Picture -> if (gpu) gpuPictureProperties(t.mode) else listOf("vf" to softwarePictureFilter(t.mode))
+    }
 }

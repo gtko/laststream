@@ -90,26 +90,31 @@ internal fun SettingsPanel(ctx: PanelContext) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         SpeedPanel(ctx.state) { ctx.session.engine.setSpeed(it) }
         Column(Modifier.padding(horizontal = 26.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PanelHeading(p.autoSkip)
-            LsChip(if (ctx.extras.autoSkip) p.on else p.off, ctx.extras.autoSkip, { ctx.extras.toggleAutoSkip() })
-            if (caps.nightAudio) {
-                PanelHeading(p.nightMode)
-                LsChip(if (ctx.extras.night) p.on else p.off, ctx.extras.night, { ctx.extras.toggleNight() })
-            }
-            if (caps.pictureModes.isNotEmpty()) {
-                PanelHeading(p.picture)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    (listOf(PictureMode.Off) + caps.pictureModes.sortedBy { it.ordinal }).forEach { m ->
-                        LsChip(pictureLabel(m), ctx.extras.picture == m, { ctx.extras.choosePicture(m) })
-                    }
-                }
-            }
-            if (ctx.subs.karaokeAvailable) {
-                PanelHeading(p.karaoke)
-                LsChip(if (ctx.subs.karaoke) p.on else p.off, ctx.subs.karaoke, { ctx.subs.toggleKaraoke() })
-            }
+            ToggleSetting(p.autoSkip, ctx.extras.autoSkip) { ctx.extras.toggleAutoSkip() }
+            if (caps.nightAudio) ToggleSetting(p.nightMode, ctx.extras.night) { ctx.extras.toggleNight() }
+            if (caps.pictureModes.isNotEmpty()) PictureSetting(ctx)
+            if (ctx.subs.karaokeAvailable) ToggleSetting(p.karaoke, ctx.subs.karaoke) { ctx.subs.toggleKaraoke() }
         }
         ToolLinks(ctx)
+    }
+}
+
+/** Réglage oui / non : titre puis une pastille « Activé » / « Désactivé ». */
+@Composable
+private fun ToggleSetting(title: String, on: Boolean, onToggle: () -> Unit) {
+    val p = PlayerTexts.current
+    PanelHeading(title)
+    LsChip(if (on) p.on else p.off, on, onToggle)
+}
+
+/** Profils d'image proposés par le moteur, « Désactivé » en tête. */
+@Composable
+private fun PictureSetting(ctx: PanelContext) {
+    PanelHeading(PlayerTexts.current.picture)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        (listOf(PictureMode.Off) + ctx.extras.capabilities.pictureModes.sortedBy { it.ordinal }).forEach { m ->
+            LsChip(pictureLabel(m), ctx.extras.picture == m, { ctx.extras.choosePicture(m) })
+        }
     }
 }
 
