@@ -21,3 +21,7 @@ cd apps/native
 ```
 
 Pré-requis : JDK 21, Android SDK (platform 37.1) pointé par `ANDROID_HOME` ou `local.properties`.
+
+Paquets à livrer : `:androidApp:assembleRelease` (R8) et `:desktopApp:packageRelease<Deb|Exe|Msi|Dmg>` (démarrage
+accéléré par AppCDS, demande un écran : Xvfb sous Linux). Performances suivies en CI et commandes de mesure :
+[docs/performance.md](docs/performance.md).

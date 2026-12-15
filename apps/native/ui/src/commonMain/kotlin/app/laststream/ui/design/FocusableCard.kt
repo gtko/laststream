@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.zIndex
+import app.laststream.ui.perf.PerfZones
+import app.laststream.ui.perf.RecompositionProbe
 
 /** Ce que voit le contenu d'une [FocusableCard] : état actif et modificateur de la zone image (anneau + arrondi). */
 class CardScope internal constructor(
@@ -58,6 +60,7 @@ fun FocusableCard(
     contentDescription: String? = null,
     content: @Composable CardScope.() -> Unit,
 ) {
+    RecompositionProbe(PerfZones.CARD)
     val metrics = LocalLsMetrics.current
     val perf = LocalLsPerf.current
     val source = remember { MutableInteractionSource() }

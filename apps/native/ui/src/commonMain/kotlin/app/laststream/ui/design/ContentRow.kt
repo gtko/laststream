@@ -39,6 +39,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import app.laststream.ui.perf.PerfZones
+import app.laststream.ui.perf.RecompositionProbe
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -115,6 +117,7 @@ fun <T> ContentRow(
     titleTrailing: (@Composable () -> Unit)? = null,
     itemContent: @Composable (index: Int, item: T) -> Unit,
 ) {
+    RecompositionProbe(PerfZones.ROW)
     val metrics = LocalLsMetrics.current
     val perf = LocalLsPerf.current
     val input = LocalInputMode.current
@@ -170,6 +173,7 @@ fun <T> ContentRow(
                     horizontalArrangement = Arrangement.spacedBy(itemSpacing),
                 ) {
                     itemsIndexed(items, key = key?.let { k -> { _: Int, it: T -> k(it) } }) { index, item ->
+                        RecompositionProbe(PerfZones.ROW_ITEM)
                         val edge = when {
                             count == 1 -> RowEdge.Only
                             index == 0 -> RowEdge.First

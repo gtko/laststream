@@ -1,7 +1,10 @@
 package app.laststream.desktop
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPlacement
@@ -14,6 +17,7 @@ import androidx.compose.ui.window.rememberWindowState
 import app.laststream.core.Platform
 import app.laststream.core.createAppGraph
 import app.laststream.ui.App
+import app.laststream.ui.screens.settings.LocalRenderInfo
 import java.io.File
 
 /**
@@ -24,12 +28,17 @@ import java.io.File
 private val APP_VERSION = System.getProperty("jpackage.app-version") ?: "2.0.0-native"
 
 fun main() {
+    DesktopPerf.install()
     val demo = System.getProperty("laststream.demo")?.toBoolean() == true
-    val graph = createAppGraph(null)
+    // Mesures et entraînement AppCDS (DesktopPerf) : démo déjà connectée, ouverte sur l'accueil.
+    val graph = if (DesktopPerf.homeDemo) DesktopPerf.signedInDemo() else createAppGraph(null)
     val images = imageCacheDir()
     application {
         val state = rememberWindowState(width = 1440.dp, height = 900.dp)
         Window(onCloseRequest = ::exitApplication, title = "Laststream", state = state, icon = painterResource("laststream-icon.png")) {
+            var renderInfo by remember { mutableStateOf<String?>(null) }
+            FirstFrameMark(window) { renderInfo = it }
+            TrainingExit(::exitApplication)
             // Plein écran du lecteur (bouton et double-clic) : bascule la fenêtre entière.
             val controls = remember(state) {
                 object : WindowControls {
@@ -39,7 +48,11 @@ fun main() {
                     }
                 }
             }
-            CompositionLocalProvider(LocalWindowControls provides controls, LocalAppVersion provides APP_VERSION) {
+            CompositionLocalProvider(
+                LocalWindowControls provides controls,
+                LocalAppVersion provides APP_VERSION,
+                LocalRenderInfo provides renderInfo,
+            ) {
                 // Échap ne ferme pas la fenêtre (onExit null) : il revient en arrière, comme sur le web.
                 App(Platform.Desktop, graph, demo = demo, imageCacheDir = images)
             }

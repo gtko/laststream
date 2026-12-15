@@ -52,6 +52,9 @@ tasks.withType<Test>().configureEach {
     // Captures des écrans de navigation (ScreenCaptureTest), à comparer à apps/web/tests/visual/.
     systemProperty("screens.out", layout.buildDirectory.dir("screens").get().asFile.absolutePath)
     systemProperty("gallery.art", rootProject.file("../site/guides-capture/posters").absolutePath)
+    // Mesures de fluidité (perf/UiFluidityTest), lues par le job `perf` (docs/performance.md).
+    systemProperty("perf.out", layout.buildDirectory.dir("perf").get().asFile.absolutePath)
+    providers.gradleProperty("perf.trace").orNull?.let { systemProperty("perf.trace", it) }
 }
 
 // Chaque classe de test dans sa propre JVM : le chargeur d'images Coil est un singleton de processus, que la coque

@@ -9,6 +9,9 @@ coil = "3.7.0"
 jna = "5.19.1"
 libmpvAndroid = "1.1.0"
 activityCompose = "1.13.0"
+profileinstaller = "1.4.1"
+robolectric = "4.18.1"
+junit = "4.13.2"
 
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -27,6 +30,9 @@ coil-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.re
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 libmpv-android = { module = "dev.jdtech.mpv:libmpv", version.ref = "libmpvAndroid" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.settings
 
+import androidx.compose.runtime.compositionLocalOf
 import kotlinx.coroutines.delay
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.background
@@ -65,6 +66,12 @@ import kotlinx.coroutines.launch
 
 /** Version affichée dans « À propos » (fournie par l'app ; défaut : version de l'APK Android). */
 val LocalAppVersion = staticCompositionLocalOf { "2.0.0-native" }
+
+/**
+ * Moteur de rendu de l'interface affiché dans « À propos » (bureau : Direct3D, OpenGL, Metal ou logiciel), pour voir
+ * d'un coup d'œil un repli logiciel dû au pilote graphique (docs/performance.md) ; null : ligne masquée.
+ */
+val LocalRenderInfo = compositionLocalOf<String?> { null }
 
 /** Catégories des réglages (refonte V2 du web, version de base). */
 enum class SettingsSection { Playback, Languages, Appearance, Device, Account }
@@ -327,6 +334,11 @@ private fun DevicePage(prefs: AppPreferences) {
     SettingsCard(tx("À propos", "About")) {
         SettingRow(tx("Version", "Version"), first = true) {
             LsText(LocalAppVersion.current, style = Ls.type.body15.copy(fontWeight = FontWeight.SemiBold), color = Ls.colors.soft)
+        }
+        LocalRenderInfo.current?.let { render ->
+            SettingRow(tx("Rendu graphique", "Graphics rendering")) {
+                LsText(render, style = Ls.type.body15.copy(fontWeight = FontWeight.SemiBold), color = Ls.colors.soft)
+            }
         }
         SettingRow(tx("Appareil", "Device")) {
             LsText(

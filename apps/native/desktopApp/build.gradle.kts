@@ -1,3 +1,4 @@
+import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 import java.nio.file.Files
@@ -133,6 +134,16 @@ compose.desktop {
             }
             macOS { iconFile.set(project.file("icons/icon.icns")) }
             linux { iconFile.set(project.file("icons/icon.png")) }
+        }
+        // Paquets « release » (createReleaseDistributable, packageReleaseDeb/Exe/Msi/Dmg) : démarrage accéléré par une
+        // archive de classes partagée (AppCDS, docs/performance.md). Compose lance l'app une fois au build
+        // (-Dcompose.aot.training-run=true : DesktopPerf ouvre l'accueil de la démo puis quitte), enregistre les classes
+        // chargées dans app.jsa à côté des jar et ajoute -XX:SharedArchiveFile au lanceur ; le Java embarqué reçoit
+        // aussi l'archive CDS de base du JDK (absente sinon). ProGuard reste coupé : JNA, kotlinx-serialization et Compose
+        // demanderaient des règles sans gain mesurable au démarrage (les classes non chargées ne coûtent que du disque).
+        buildTypes.release {
+            proguard { isEnabled.set(false) }
+            aot { mode = AotMode.AppCdsPrebuild }
         }
     }
 }

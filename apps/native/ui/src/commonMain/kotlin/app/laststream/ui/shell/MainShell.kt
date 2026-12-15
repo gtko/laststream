@@ -28,6 +28,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
+import app.laststream.ui.perf.PerfZones
+import app.laststream.ui.perf.RecompositionProbe
 import kotlinx.coroutines.delay
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
@@ -110,6 +112,7 @@ fun MainShell(
     systemBack: @Composable (onBack: () -> Unit) -> Unit,
     initialRoute: Route = Route.Home,
 ) {
+    RecompositionProbe(PerfZones.SHELL)
     val t = ShellText.current
     val graph = LocalAppGraph.current
     val metrics = LocalLsMetrics.current
