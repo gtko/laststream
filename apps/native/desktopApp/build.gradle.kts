@@ -129,7 +129,9 @@ compose.desktop {
         mainClass = "app.laststream.desktop.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Dmg, TargetFormat.Deb)
-            packageName = "Laststream"
+            // Nom distinct de l'app Tauri : l'installation par utilisateur irait sinon dans le même dossier
+            // (%LOCALAPPDATA%\Laststream) et les raccourcis porteraient le même nom.
+            packageName = "Laststream Natif"
             // Numéro de build distinct à chaque paquet : sans lui, Windows refuse la mise à jour (MSI 1638, « une autre
             // version est déjà installée »). CI : numéro du run ; en local : -Plaststream.buildNumber=…, sinon 0.
             // Contrainte MSI : 3e nombre ≤ 65535.
@@ -139,18 +141,21 @@ compose.desktop {
             packageVersion = "2.0.$buildNumber"
             vendor = "Laststream"
             appResourcesRootDir.set(mpvResources)
+            // Runtime réduit embarqué : liste unique vérifiée par checkJlinkModules (jdeps).
             modules(*jlinkModules.toTypedArray())
             windows {
-                // Identifiant stable : une nouvelle version remplace l'ancienne au lieu de s'installer à côté.
-                upgradeUuid = "f591b9c9-b375-439f-be7b-21ffe878e84d"
-                iconFile.set(rootProject.file("../tauri/src-tauri/icons/icon.ico"))
+                iconFile.set(project.file("icons/icon.ico"))
+                // Installation pour l'utilisateur courant : pas d'invite administrateur (UAC), comme l'app actuelle.
+                perUserInstall = true
+                // Raccourcis propres à l'app native, distincts de « Laststream » (app Tauri actuelle).
                 shortcut = true
                 menu = true
                 menuGroup = "Laststream"
+                // Identifiant fixe : une nouvelle version remplace la précédente au lieu de s'installer à côté.
+                upgradeUuid = "6f1d8f4e-3c1a-4a7b-9b0e-2d5c7a1e9f42"
             }
-            linux {
-                iconFile.set(rootProject.file("../tauri/src-tauri/icons/icon.png"))
-            }
+            macOS { iconFile.set(project.file("icons/icon.icns")) }
+            linux { iconFile.set(project.file("icons/icon.png")) }
         }
     }
 }
