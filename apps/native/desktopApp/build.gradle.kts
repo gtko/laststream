@@ -130,9 +130,26 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Dmg, TargetFormat.Deb)
             packageName = "Laststream"
-            packageVersion = "2.0.0"
+            // Numéro de build distinct à chaque paquet : sans lui, Windows refuse la mise à jour (MSI 1638, « une autre
+            // version est déjà installée »). CI : numéro du run ; en local : -Plaststream.buildNumber=…, sinon 0.
+            // Contrainte MSI : 3e nombre ≤ 65535.
+            val buildNumber = (providers.gradleProperty("laststream.buildNumber").orNull
+                ?: System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInt().coerceIn(0, 65535)
+            packageVersion = "2.0.$buildNumber"
+            vendor = "Laststream"
             appResourcesRootDir.set(mpvResources)
             modules(*jlinkModules.toTypedArray())
+            windows {
+                // Identifiant stable : une nouvelle version remplace l'ancienne au lieu de s'installer à côté.
+                upgradeUuid = "f591b9c9-b375-439f-be7b-21ffe878e84d"
+                iconFile.set(rootProject.file("../tauri/src-tauri/icons/icon.ico"))
+                shortcut = true
+                menu = true
+                menuGroup = "Laststream"
+            }
+            linux {
+                iconFile.set(rootProject.file("../tauri/src-tauri/icons/icon.png"))
+            }
         }
     }
 }
