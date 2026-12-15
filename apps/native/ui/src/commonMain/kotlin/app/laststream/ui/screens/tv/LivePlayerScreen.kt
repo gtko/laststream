@@ -41,6 +41,7 @@ import app.laststream.core.model.EpgProgram
 import app.laststream.core.model.TvChannel
 import app.laststream.core.model.TvGuideRules
 import app.laststream.core.model.TvTime
+import app.laststream.player.PlayerEngine
 import app.laststream.player.PlayerEvent
 import app.laststream.player.VideoSurface
 import app.laststream.ui.design.LocalLsColors
@@ -93,20 +94,13 @@ fun LivePlayerScreen(start: TvChannel, list: List<TvChannel>) {
     val ch = session.channel
     val started by produceState(false, engine) { engine.state.collect { value = it.started } }
 
-    LaunchedEffect(session.token) {
-        val url = session.url ?: return@LaunchedEffect session.fail()
-        engine.load(url)
-        delay(STALL_MS)
-        if (!engine.state.value.started) session.fail()
-    }
-    LaunchedEffect(engine) { engine.events.collect { if (it is PlayerEvent.Error) session.fail() } }
+    LivePlayback(engine, session)
     LaunchedEffect(wake, session.index) {
         banner = true
         delay(BANNER_MS)
         banner = false
     }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    DisposableEffect(engine) { onDispose { engine.stop(); engine.release() } }
 
     fun onKey(k: LiveKey): Boolean {
         when (k) {
@@ -130,6 +124,22 @@ fun LivePlayerScreen(start: TvChannel, list: List<TvChannel>) {
             LiveBanner(ch, onBack = { nav.back() }, onPrev = { session.zap(-1) }, onNext = { session.zap(1) }, canZap = session.list.size > 1)
         }
     }
+}
+
+/**
+ * Lecture du flux courant : relancée à chaque changement de flux ([LiveSession.token]) ; flux suivant si le moteur
+ * signale une erreur ou n'a pas d'image après [STALL_MS] ; moteur libéré en quittant l'écran.
+ */
+@Composable
+private fun LivePlayback(engine: PlayerEngine, session: LiveSession) {
+    LaunchedEffect(session.token) {
+        val url = session.url ?: return@LaunchedEffect session.fail()
+        engine.load(url)
+        delay(STALL_MS)
+        if (!engine.state.value.started) session.fail()
+    }
+    LaunchedEffect(engine) { engine.events.collect { if (it is PlayerEvent.Error) session.fail() } }
+    DisposableEffect(engine) { onDispose { engine.stop(); engine.release() } }
 }
 
 /** Programme en cours d'une chaîne (relu chaque minute). */

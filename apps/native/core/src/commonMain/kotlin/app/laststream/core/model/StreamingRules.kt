@@ -39,7 +39,7 @@ object StreamingRules {
             if (c.p != StreamPlatform.YOUTUBE && c.p != StreamPlatform.TWITCH) continue
             val id = if (c.p == StreamPlatform.TWITCH) c.id.lowercase() else c.id
             if (!validChannel(c.p, id) || !seen.add(c.p + ":" + id)) continue
-            out += FollowedChannel(c.p, id, c.n.trim().ifEmpty { id }.take(NAME_MAX))
+            out += FollowedChannel(c.p, id, c.n.trim().take(NAME_MAX).trim().ifEmpty { id })
             if (out.size >= MAX_CHANNELS) break
         }
         return out

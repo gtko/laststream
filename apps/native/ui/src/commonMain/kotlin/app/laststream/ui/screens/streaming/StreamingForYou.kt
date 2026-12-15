@@ -127,20 +127,25 @@ internal fun PopularLives(state: StreamingState, followed: List<FollowedChannel>
 @Composable
 internal fun HitCard(hit: ChannelHit, following: Boolean, actions: StreamingActions) {
     val t = TvStrings.current
-    val colors = LocalLsColors.current
     val url = if (hit.platform == StreamPlatform.TWITCH) StreamingRules.twitchUrl(hit.id) else "https://www.youtube.com/channel/${hit.id}"
     Column(Modifier.width(200.dp), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        FocusableCard({ actions.openUrl(url) }, Modifier.width(200.dp), grow = 1.04f, contentDescription = hit.name) {
-            Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                ChannelAvatar(hit.name, hit.avatar, size = 84.dp, ring = if (hit.live) LiveRed else Color.Transparent)
-                LsText(hit.name, style = LocalLsType.current.body15, maxLines = 1, align = TextAlign.Center)
-                if (hit.meta.isNotBlank()) LsText(hit.meta, style = LocalLsType.current.cardMeta, color = colors.dim, maxLines = 2, align = TextAlign.Center)
-            }
-        }
+        HitFace(hit) { actions.openUrl(url) }
         LsButton(
             if (following) t.following else t.follow,
             { actions.follow(FollowedChannel(hit.platform, hit.id, hit.name)) },
             kind = if (following) LsButtonKind.Ghost else LsButtonKind.Primary, size = LsButtonSize.Small, enabled = !following,
         )
+    }
+}
+
+@Composable
+private fun HitFace(hit: ChannelHit, onOpen: () -> Unit) {
+    val colors = LocalLsColors.current
+    FocusableCard(onOpen, Modifier.width(200.dp), grow = 1.04f, contentDescription = hit.name) {
+        Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ChannelAvatar(hit.name, hit.avatar, size = 84.dp, ring = if (hit.live) LiveRed else Color.Transparent)
+            LsText(hit.name, style = LocalLsType.current.body15, maxLines = 1, align = TextAlign.Center)
+            if (hit.meta.isNotBlank()) LsText(hit.meta, style = LocalLsType.current.cardMeta, color = colors.dim, maxLines = 2, align = TextAlign.Center)
+        }
     }
 }

@@ -117,25 +117,34 @@ private fun GuideRow(ch: TvChannel, programs: List<EpgProgram>?, now: Long, onWa
     val metrics = LocalLsMetrics.current
     val type = LocalLsType.current
     val colors = LocalLsColors.current
-    val t = TvStrings.current
     val upcoming = programs.orEmpty().filter { it.stop > now }.take(8)
     Row(Modifier.fillMaxWidth().padding(start = metrics.gutter), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.width(if (metrics.isMobile) 110.dp else 200.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ChannelMark(ch, logoHeight = 24.dp)
             LsText(ch.name, style = type.cardMeta, color = colors.muted, maxLines = 1)
         }
-        LazyRow(contentPadding = PaddingValues(end = metrics.gutter, top = metrics.ringRoom, bottom = metrics.ringRoom), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (upcoming.isEmpty()) {
-                item(key = "none") { ProgramCell(if (programs == null) "…" else t.noSchedule, t.watchLive, null, 220.dp, onWatch) }
-            } else {
-                items(upcoming, key = { it.start }) { p ->
-                    val off = utcOffsetMinutes(p.start * 1000)
-                    val live = p.start <= now && now < p.stop
-                    ProgramCell(p.title, TvTime.hhmm(p.start, off) + " – " + TvTime.hhmm(p.stop, off), if (live) TvGuideRules.progress(p.start, p.stop, now) else null, programWidth(p, now), onWatch)
-                }
-            }
+        GuidePrograms(programs, upcoming, now, onWatch)
+    }
+}
+
+@Composable
+private fun GuidePrograms(programs: List<EpgProgram>?, upcoming: List<EpgProgram>, now: Long, onWatch: () -> Unit) {
+    val metrics = LocalLsMetrics.current
+    val t = TvStrings.current
+    LazyRow(contentPadding = PaddingValues(end = metrics.gutter, top = metrics.ringRoom, bottom = metrics.ringRoom), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (upcoming.isEmpty()) {
+            item(key = "none") { ProgramCell(if (programs == null) "…" else t.noSchedule, t.watchLive, null, 220.dp, onWatch) }
+        } else {
+            items(upcoming, key = { it.start }) { p -> GuideProgram(p, now, onWatch) }
         }
     }
+}
+
+@Composable
+private fun GuideProgram(p: EpgProgram, now: Long, onWatch: () -> Unit) {
+    val off = utcOffsetMinutes(p.start * 1000)
+    val live = p.start <= now && now < p.stop
+    ProgramCell(p.title, TvTime.hhmm(p.start, off) + " – " + TvTime.hhmm(p.stop, off), if (live) TvGuideRules.progress(p.start, p.stop, now) else null, programWidth(p, now), onWatch)
 }
 
 /** Case d'un programme (`.ec`) : titre, horaire, avancement si le programme passe. */

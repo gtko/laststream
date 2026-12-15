@@ -59,12 +59,9 @@ internal fun ProgramCard(
     modifier: Modifier = Modifier,
     width: Dp = Dp.Unspecified,
 ) {
-    val colors = LocalLsColors.current
-    val type = LocalLsType.current
     val t = TvStrings.current
     val metrics = LocalLsMetrics.current
     val live = p.start <= now && now < p.stop
-    val off = utcOffsetMinutes(now * 1000)
     val label = fill(t.liveOnName, "name" to ch.name, "title" to p.title)
     val sized = if (width == Dp.Unspecified) modifier.fillMaxWidth() else modifier.width(width)
     FocusableCard(onClick, sized, grow = metrics.landGrow, contentDescription = label) {
@@ -76,18 +73,26 @@ internal fun ProgramCard(
                     LsProgressBar(TvGuideRules.progress(p.start, p.stop, now), Modifier.align(Alignment.BottomStart).zIndex(5f))
                 }
             }
-            Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChannelMark(ch, Modifier.weight(1f, fill = false))
-                    LsText(
-                        TvTime.hhmm(p.start, off) + " – " + TvTime.hhmm(p.stop, off),
-                        style = type.tileName.copy(fontSize = 16.sp), color = if (live) colors.accent else colors.text, maxLines = 1,
-                    )
-                }
-                LsText(p.title, style = type.tileName.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold), maxLines = 2)
-                if (sub.isNotBlank()) LsText(sub, style = type.tileOverlay, color = colors.dim, maxLines = 1)
-            }
+            ProgramCaption(ch, p, sub, live, now)
         }
+    }
+}
+
+@Composable
+private fun ProgramCaption(ch: TvChannel, p: EpgProgram, sub: String, live: Boolean, now: Long) {
+    val colors = LocalLsColors.current
+    val type = LocalLsType.current
+    val off = utcOffsetMinutes(now * 1000)
+    Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChannelMark(ch, Modifier.weight(1f, fill = false))
+            LsText(
+                TvTime.hhmm(p.start, off) + " – " + TvTime.hhmm(p.stop, off),
+                style = type.tileName.copy(fontSize = 16.sp), color = if (live) colors.accent else colors.text, maxLines = 1,
+            )
+        }
+        LsText(p.title, style = type.tileName.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold), maxLines = 2)
+        if (sub.isNotBlank()) LsText(sub, style = type.tileOverlay, color = colors.dim, maxLines = 1)
     }
 }
 
