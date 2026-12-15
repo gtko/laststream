@@ -262,6 +262,8 @@ async function paintRows(my: number): Promise<void> {
     if (my !== token || !track) return;
     // eslint-disable-next-line laststream/no-html-sink -- textes TMDB et du catalogue échappés par esc (cardHTML)
     track.innerHTML = films.length ? films.map(cardHTML).join('') : '<p class="sc-empty">' + t('Aucune scène pour le moment.') + '</p>';
+    // Rien à enchaîner dans une rangée vide (ou faite seulement de révélations) : pas de bouton « Tout enchaîner ».
+    if (!films.some((f) => !f.def.spoiler || watched(f))) track.closest('.sc-row')?.querySelector('.sc-all')?.remove();
   }));
 }
 
