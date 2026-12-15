@@ -37,6 +37,8 @@ kotlin {
             implementation(compose.desktop.currentOs)
             @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
             implementation(compose.uiTest)
+            // Concept 9 : tests de propriétés (graine fixe : déterministes).
+            implementation(libs.kotest.property)
         }
     }
 }

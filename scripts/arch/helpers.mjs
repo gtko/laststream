@@ -972,3 +972,31 @@ export function parseKoverXml(xml) {
   }
   return out;
 }
+
+/**
+ * Score de mutation par fichier d'un rapport Pitest (mutations.xml), en pourcentage à une décimale, clé
+ * « paquet/Fichier.kt » (paquet de la classe mutée). Score = (tués + délais dépassés) / (tués + délais + survivants
+ * + non couverts) ; les mutants non viables ou en erreur ne comptent pas. Fichiers sans mutant valide ignorés.
+ * @param {string} xml
+ * @returns {Record<string, number>}
+ */
+export function pitestScores(xml) {
+  const counts = new Map();
+  for (const m of xml.matchAll(/<mutation\b[^>]*\bstatus='([A-Z_]+)'[^>]*>([\s\S]*?)<\/mutation>/g)) {
+    const source = /<sourceFile>([^<]+)<\/sourceFile>/.exec(m[2])?.[1];
+    const cls = /<mutatedClass>([^<]+)<\/mutatedClass>/.exec(m[2])?.[1];
+    if (!source || !cls) continue;
+    const key = `${cls.split('.').slice(0, -1).join('/')}/${source}`;
+    const c = counts.get(key) ?? { detected: 0, valid: 0 };
+    if (m[1] === 'KILLED' || m[1] === 'TIMED_OUT') {
+      c.detected++;
+      c.valid++;
+    } else if (m[1] === 'SURVIVED' || m[1] === 'NO_COVERAGE') c.valid++;
+    counts.set(key, c);
+  }
+  const out = {};
+  for (const [key, { detected, valid }] of [...counts].sort(([a], [b]) => a.localeCompare(b))) {
+    if (valid > 0) out[key] = Math.floor((detected / valid) * 1000) / 10;
+  }
+  return out;
+}

@@ -27,6 +27,7 @@ import {
   mutationScores,
   parseKoverXml,
   parseLcov,
+  pitestScores,
   resolveRelativeImport,
   stripJsComments,
 } from './helpers.mjs';
@@ -447,4 +448,17 @@ test('parseKoverXml: lignes couvertes par fichier Kotlin (paquet/Fichier.kt)', (
   assert.equal(r.get('app/x/A.kt').get(3), 4);
   assert.equal(r.get('app/x/A.kt').get(5), 0);
   assert.equal(r.get('app/x/A.kt').has(4), false);
+});
+
+test('pitestScores: tués et délais dépassés sur mutants valides, par fichier', () => {
+  const m = (status, cls, file) => `<mutation detected='x' status='${status}' numberOfTestsRun='1'><sourceFile>${file}</sourceFile><mutatedClass>${cls}</mutatedClass></mutation>`;
+  const xml = `<mutations>${[
+    m('KILLED', 'app.x.A', 'A.kt'),
+    m('TIMED_OUT', 'app.x.A$Inner', 'A.kt'),
+    m('SURVIVED', 'app.x.AKt', 'A.kt'),
+    m('NON_VIABLE', 'app.x.A', 'A.kt'),
+    m('NO_COVERAGE', 'app.y.B', 'B.kt'),
+    m('RUN_ERROR', 'app.z.C', 'C.kt'),
+  ].join('\n')}</mutations>`;
+  assert.deepEqual(pitestScores(xml), { 'app/x/A.kt': 66.6, 'app/y/B.kt': 0 });
 });

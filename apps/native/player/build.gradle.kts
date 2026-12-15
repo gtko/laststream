@@ -28,6 +28,8 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
+            // Concept 9 : tests de propriétés (graine fixe : déterministes).
+            implementation(libs.kotest.property)
         }
         androidMain.dependencies {
             implementation(libs.libmpv.android)

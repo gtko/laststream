@@ -76,11 +76,33 @@
   "floors": {
     "native-e2e-steps": 18,
     "native-integration-tests": 49,
-    "native-unit-tests": 156
+    "native-property-tests": 26,
+    "native-unit-tests": 182
+  },
+  "mutation-score-floors": {
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/api/JsonExt.kt": 87.7,
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/sources/StreamMapper.kt": 80.3,
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/HomeRows.kt": 74.2,
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/Images.kt": 100,
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/ServerEpisodes.kt": 75,
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/Titles.kt": 90.9,
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/TmdbMapper.kt": 71.6,
+    "apps/native/player/src/desktopMain/kotlin/app/laststream/player/mpv/MpvOptions.kt": 100,
+    "apps/native/player/src/desktopMain/kotlin/app/laststream/player/mpv/MpvState.kt": 93,
+    "apps/native/player/src/desktopMain/kotlin/app/laststream/player/mpv/TrackSelection.kt": 93.3
   },
   "native-assumed-tests": {
     "apps/native/player/src/desktopTest/kotlin/app/laststream/player/mpv/MpvSmokeTest.kt": 1
   },
+  "native-core-without-property-tests": [
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/data/ProfileMapper.kt",
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/i18n/Strings.kt",
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/ServerEpisodes.kt",
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/Titles.kt",
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/TmdbMapper.kt",
+    "apps/native/player/src/androidMain/kotlin/app/laststream/player/mpv/SubFonts.kt",
+    "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/detail/EndTime.kt"
+  ],
   "native-cqrs-port-violations": [],
   "native-cqrs-queries-that-write": [],
   "native-disabled-tests": [],
