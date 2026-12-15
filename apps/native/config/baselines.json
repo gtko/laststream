@@ -73,6 +73,11 @@
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/shell/MainShell.kt :: LongMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/shell/MobileChrome.kt :: CognitiveComplexMethod": 1
   },
+  "floors": {
+    "native-e2e-steps": 18,
+    "native-integration-tests": 49,
+    "native-unit-tests": 156
+  },
   "native-assumed-tests": {
     "apps/native/player/src/desktopTest/kotlin/app/laststream/player/mpv/MpvSmokeTest.kt": 1
   },
