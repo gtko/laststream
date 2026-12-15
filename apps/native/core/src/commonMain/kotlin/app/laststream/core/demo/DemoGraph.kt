@@ -21,6 +21,7 @@ class DemoGraph : AppGraph {
 
     private val state = MutableStateFlow<AuthState>(AuthState.SignedOut)
     private val list = MutableStateFlow(titles.take(2))
+    private val resume = MutableStateFlow(titles.take(2).map { it.copy(progress = 0.4f, resumePositionSec = 240.0) })
     private val store = mutableMapOf<String, String>()
 
     override val auth = object : AuthRepository {
@@ -35,12 +36,16 @@ class DemoGraph : AppGraph {
             this@DemoGraph.state.value = AuthState.SignedIn(account, account.profiles.first { it.id == profileId })
         }
         override suspend fun signOut() { this@DemoGraph.state.value = AuthState.SignedOut }
+        override suspend fun openProfile(profileId: String, pin: String?): Result<Unit> = runCatching { selectProfile(profileId) }
+        override suspend fun leaveProfile() {
+            this@DemoGraph.state.value = AuthState.SignedIn(account, null)
+        }
     }
 
     override val catalog = object : CatalogRepository {
         override suspend fun home() = listOf(
             HomeRow("hero", "À la une", titles.take(3), RowStyle.Hero),
-            HomeRow("continue", "Reprendre", titles.take(2).map { it.copy(progress = 0.4f) }, RowStyle.Continue),
+            HomeRow("continue", "Reprendre", resume.value, RowStyle.Continue),
             HomeRow("trending", "Tendances", titles),
             HomeRow("top10", "Top 10 en France", titles, RowStyle.Top10),
         )
@@ -60,7 +65,13 @@ class DemoGraph : AppGraph {
 
     override val library = object : LibraryRepository {
         override val myList: StateFlow<List<TitleSummary>> = list
+        override val continueWatching: StateFlow<List<TitleSummary>> = resume
         override suspend fun refresh() {}
+        override suspend fun removeFromContinue(title: TitleSummary) {
+            resume.value = resume.value.filter { it.id != title.id }
+        }
+        override suspend fun resumePosition(type: MediaType, id: String, season: Int?, episode: Int?): Double? =
+            resume.value.firstOrNull { it.id == id }?.resumePositionSec
         override suspend fun setInMyList(title: TitleSummary, inList: Boolean) {
             list.value = if (inList) (list.value + title).distinctBy { it.id } else list.value.filter { it.id != title.id }
         }

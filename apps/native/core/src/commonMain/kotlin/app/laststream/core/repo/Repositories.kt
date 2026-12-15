@@ -1,7 +1,12 @@
 package app.laststream.core.repo
 
 import app.laststream.core.model.*
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** Liste vide partagée (implémentation par défaut de `continueWatching`). */
+private val NO_TITLES: StateFlow<List<TitleSummary>> = MutableStateFlow(emptyList<TitleSummary>()).asStateFlow()
 
 // Interfaces consommées par :ui. Implémentation réelle (API services/core) : fil « données ».
 // Implémentation de démonstration : app.laststream.core.demo.DemoGraph (pour développer l'interface hors ligne).
@@ -19,8 +24,22 @@ interface AuthRepository {
     suspend fun startDeviceLogin(): Result<DeviceLogin>
     /** Attend la validation du QR depuis le téléphone ; renvoie true une fois connecté. */
     suspend fun awaitDeviceLogin(code: String): Result<Boolean>
+    /** Ouvre un profil sans PIN (ou déjà déverrouillé) ; sans effet si le profil exige un PIN : voir `openProfile`. */
     suspend fun selectProfile(profileId: String)
     suspend fun signOut()
+
+    /**
+     * Ouvre un profil, avec son code PIN s'il en a un. Échecs : `ApiException` de code `pin_required` (PIN manquant),
+     * `invalid_pin`, `rate_limited`, `network`…
+     */
+    suspend fun openProfile(profileId: String, pin: String? = null): Result<Unit> =
+        runCatching { selectProfile(profileId) }
+
+    /** Abandonne une connexion par QR code en cours (écran quitté). */
+    suspend fun cancelDeviceLogin(code: String) {}
+
+    /** Revient au choix du profil (« Qui regarde ? ») sans se déconnecter. */
+    suspend fun leaveProfile() {}
 }
 
 interface CatalogRepository {
@@ -35,9 +54,15 @@ interface CatalogRepository {
 
 interface LibraryRepository {
     val myList: StateFlow<List<TitleSummary>>
+    /** « Reprendre la lecture » du profil actif (synchronisé avec le compte, comme l'app web). */
+    val continueWatching: StateFlow<List<TitleSummary>> get() = NO_TITLES
     suspend fun refresh()
     suspend fun setInMyList(title: TitleSummary, inList: Boolean)
     suspend fun saveProgress(request: PlayRequest, positionSec: Double, durationSec: Double)
+    /** Retire un titre de « Reprendre » (la progression est gardée ; il revient à la prochaine lecture). */
+    suspend fun removeFromContinue(title: TitleSummary) {}
+    /** Position de reprise (s) d'un film ou d'un épisode, null si jamais commencé ou déjà fini. */
+    suspend fun resumePosition(type: MediaType, id: String, season: Int? = null, episode: Int? = null): Double? = null
 }
 
 interface SourceRepository {
