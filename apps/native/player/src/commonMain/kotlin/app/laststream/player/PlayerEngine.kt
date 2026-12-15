@@ -44,6 +44,22 @@ sealed interface PlayerEvent {
     data class Error(val message: String) : PlayerEvent
 }
 
+/**
+ * Ce que le lecteur sait faire sur cet appareil (ajout au contrat, valeurs par défaut prudentes).
+ * Sert au choix de la source avant `load` : une box de 2 Go ne doit pas recevoir de 4K.
+ */
+data class PlayerCapabilities(
+    /** Hauteur vidéo maximale conseillée (1080 sur un appareil de moins de 3 Go), 0 si aucun plafond connu. */
+    val maxVideoHeight: Int = 0,
+    /** Décodeurs vidéo matériels : "avc", "hevc", "vp9", "av1", "dolby-vision". Vide si inconnu. */
+    val hardwareDecoders: Set<String> = emptySet(),
+    /** [PlayerEngine.captureFrame] est pris en charge. */
+    val frameCapture: Boolean = false,
+)
+
+/** Image affichée (sans sous-titres), en JPEG. Ajout au contrat. */
+class VideoFrame(val width: Int, val height: Int, val jpeg: ByteArray)
+
 data class LoadOptions(
     val startSec: Double = 0.0,
     val headers: Map<String, String> = emptyMap(),
@@ -69,6 +85,15 @@ interface PlayerEngine {
     fun addExternalSubtitle(url: String, title: String? = null, language: String? = null)
     fun stop()
     fun release()
+
+    /** Capacités de l'appareil (ajout au contrat, défaut : inconnues). */
+    val capabilities: PlayerCapabilities get() = PlayerCapabilities()
+
+    /**
+     * Capture de l'image affichée, réduite à `maxWidth` pixels de large au plus (jamais agrandie) ; null si indisponible.
+     * Ajout au contrat, défaut : non prise en charge. Ne bloque pas l'appelant (travail hors du fil principal).
+     */
+    suspend fun captureFrame(maxWidth: Int = 1280): VideoFrame? = null
 }
 
 expect fun createPlayerEngine(): PlayerEngine

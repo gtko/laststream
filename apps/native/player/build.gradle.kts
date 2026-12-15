@@ -11,6 +11,8 @@ kotlin {
         namespace = "app.laststream.player"
         compileSdk { version = release(37) { minorApiLevel = 1 } }
         minSdk = 26
+        // Tests hôte (JVM, sans appareil) de la logique pure du lecteur Android : src/androidHostTest.
+        withHostTest { isReturnDefaultValues = true }
     }
     jvm("desktop")
 
@@ -26,6 +28,10 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.libmpv.android)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(kotlin("test"))
+            implementation(kotlin("test-junit"))
         }
         getByName("desktopMain").dependencies {
             implementation(libs.jna)
