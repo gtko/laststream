@@ -143,6 +143,10 @@ class CaptureGraph(private val art: File?, initial: Initial = Initial.Profile) :
         override suspend fun streams(request: PlayRequest) = emptyList<StreamSource>()
     }
 
+    private val discoveryDemo = app.laststream.core.demo.DemoGraph()
+    override val tonight = discoveryDemo.tonight
+    override val discovery = discoveryDemo.discovery
+
     private val store = HashMap<String, String>()
     override val settings = object : Settings {
         override fun get(key: String) = store[key]

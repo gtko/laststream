@@ -62,18 +62,13 @@ class ExploreText private constructor(val en: Boolean) {
     val yearsActive get() = t("années d’activité", "years active")
     val avgRating get() = t("note moyenne des plus connus", "average rating of the best known")
     val personFailed get() = t("Cette fiche personne n’a pas pu être chargée.", "This person page couldn’t be loaded.")
+    /** Métier d'une personnalité selon son département TMDB, accordé au genre ([gender] 1 : femme). */
     fun role(department: String?, gender: Int): String {
-        val f = gender == 1
-        return when (department) {
-            "Directing" -> if (f) t("Réalisatrice", "Director") else t("Réalisateur", "Director")
-            "Writing" -> if (f) t("Scénariste", "Writer") else t("Scénariste", "Writer")
-            "Production" -> if (f) t("Productrice", "Producer") else t("Producteur", "Producer")
-            "Sound" -> if (f) t("Compositrice", "Composer") else t("Compositeur", "Composer")
-            "Camera" -> if (f) t("Cheffe opératrice", "Cinematographer") else t("Chef opérateur", "Cinematographer")
-            "Editing" -> if (f) t("Monteuse", "Editor") else t("Monteur", "Editor")
-            else -> if (f) t("Actrice", "Actress") else t("Acteur", "Actor")
-        }
+        val r = ROLES[department] ?: ACTING
+        val i = if (gender == 1) 1 else 0
+        return if (en) r[2 + i] else r[i]
     }
+
     fun born(date: String, age: Int?, female: Boolean) = t("Né${if (female) "e" else ""} le $date", "Born $date") + (age?.let { t(" ($it ans)", " (age $it)") } ?: "")
     fun bornDied(birth: String, death: String, age: Int?) = t("Né le $birth · mort le $death", "Born $birth · died $death") + (age?.let { t(" ($it ans)", " (age $it)") } ?: "")
 
@@ -87,6 +82,16 @@ class ExploreText private constructor(val en: Boolean) {
     }
 
     companion object {
+        /** Masculin, féminin (français), puis anglais. */
+        private val ACTING = listOf("Acteur", "Actrice", "Actor", "Actress")
+        private val ROLES = mapOf(
+            "Directing" to listOf("Réalisateur", "Réalisatrice", "Director", "Director"),
+            "Writing" to listOf("Scénariste", "Scénariste", "Writer", "Writer"),
+            "Production" to listOf("Producteur", "Productrice", "Producer", "Producer"),
+            "Sound" to listOf("Compositeur", "Compositrice", "Composer", "Composer"),
+            "Camera" to listOf("Chef opérateur", "Cheffe opératrice", "Cinematographer", "Cinematographer"),
+            "Editing" to listOf("Monteur", "Monteuse", "Editor", "Editor"),
+        )
         val current: ExploreText get() = of(Strings.current)
         fun of(s: UiStrings): ExploreText = ExploreText(s.code == "en")
     }

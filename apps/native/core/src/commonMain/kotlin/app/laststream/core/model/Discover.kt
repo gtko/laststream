@@ -53,15 +53,7 @@ object Discover {
         val date = if (tv) "first_air_date" else "primary_release_date"
         put("vote_count.gte", if (tv) "50" else "100")
         q.genre?.let { put("with_genres", it.toString()) }
-        when {
-            q.decade == "before" -> put("$date.lte", "1969-12-31")
-            q.decade != null && Regex("""^\d{4}$""").matches(q.decade) -> {
-                put("$date.gte", "${q.decade}-01-01")
-                val end = "${q.decade.toInt() + 9}-12-31"
-                put("$date.lte", if (end < today.iso) end else today.iso)
-            }
-            else -> put("$date.lte", today.iso)
-        }
+        putAll(dateRange(q.decade, date, today))
         q.country?.let { put("with_origin_country", it) }
         q.minRating?.let { put("vote_average.gte", it.toString()) }
         q.providers?.let {
@@ -73,6 +65,16 @@ object Discover {
         if (q.sort == "rating") put("vote_count.gte", if (tv) "150" else "300")
         put("include_adult", "false")
         put("page", page.toString())
+    }
+
+    /** Bornes de dates d'une décennie (« 2010 », « before »), jamais au-delà d'aujourd'hui. */
+    fun dateRange(decade: String?, date: String, today: CivilDate): Map<String, String> = when {
+        decade == "before" -> mapOf("$date.lte" to "1969-12-31")
+        decade != null && Regex("""^\d{4}$""").matches(decade) -> {
+            val end = "${decade.toInt() + 9}-12-31"
+            mapOf("$date.gte" to "$decade-01-01", "$date.lte" to if (end < today.iso) end else today.iso)
+        }
+        else -> mapOf("$date.lte" to today.iso)
     }
 
     fun sortParam(sort: String, media: MediaType): String = when (sort) {

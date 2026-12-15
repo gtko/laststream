@@ -84,7 +84,7 @@ private fun StatsBody(s: StatsResult) {
             statTiles(s, text).forEach { (v, l) -> StatTile(v, l, Modifier.widthIn(min = 180.dp)) }
         }
         if (s.totals.estimatedMinutes > 0) LsText(text.estimated, style = LocalLsType.current.cardMeta, color = LocalLsColors.current.dim)
-        Section(text.rhythm) { VBars(s.months.map { text.monthShort(it.month - 1) to it.minutes }) }
+        Section(text.rhythm) { VBars(s.months.map { text.monthShort(it.month) to it.minutes }) }
         if (s.genres.isNotEmpty()) Section(text.favouriteGenres) { HBars(s.genres.take(6)) }
         if (s.decades.isNotEmpty()) Section(text.decades) { HBars(s.decades.map { "${it.first}" to it.second }) }
         Section(text.weekdays) { VBars(s.weekday.mapIndexed { i, v -> text.weekdaysShort[i] to v }, height = 100) }

@@ -105,7 +105,7 @@ class DemoDiscovery(private val titles: List<TitleSummary>, private val today: (
         val monday = Week.mondayOf(today)
         return titles.mapIndexed { i, t ->
             val lane = if (t.type == MediaType.Series) WeekLane.Series else if (i % 2 == 0) WeekLane.Cinema else WeekLane.Digital
-            WeekRelease(monday.plusDays(i % 7 * 1 + i / 7).iso, lane, t)
+            WeekRelease(monday.plusDays(i % 7).iso, lane, t)
         }
     }
 }

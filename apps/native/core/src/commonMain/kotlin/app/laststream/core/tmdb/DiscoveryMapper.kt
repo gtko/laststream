@@ -61,15 +61,6 @@ object DiscoveryMapper {
     /** Fiche « détail + crédits » → données de statistiques (dix premiers acteurs et le réalisateur ou créateur). */
     fun meta(raw: JsonObject, type: MediaType, ctx: LocaleContext, untitled: String): TitleMeta {
         val tv = type == MediaType.Series
-        val people = LinkedHashMap<String, PersonRef>()
-        fun add(p: JsonObject, role: PersonRole) {
-            val id = p.long("id")?.toString() ?: return
-            val name = p.str("name") ?: return
-            if (id !in people) people[id] = PersonRef(id, name, role)
-        }
-        if (tv) raw.objects("created_by").forEach { add(it, PersonRole.Creator) }
-        else raw.obj("credits")?.objects("crew").orEmpty().filter { it.str("job") == "Director" }.forEach { add(it, PersonRole.Director) }
-        raw.obj("credits")?.objects("cast").orEmpty().take(10).forEach { add(it, PersonRole.Cast) }
         val date = raw.str("release_date") ?: raw.str("first_air_date") ?: ""
         val epRuntime = raw.arr("episode_run_time").firstOrNull()?.let { (it as? JsonPrimitive)?.content?.toIntOrNull() } ?: 0
         return TitleMeta(
@@ -81,9 +72,23 @@ object DiscoveryMapper {
             episodes = if (tv) raw.int("number_of_episodes") ?: 0 else 0,
             genres = raw.objects("genres").mapNotNull { it.str("name") },
             genreIds = genreIds(raw),
-            people = people.values.toList(),
+            people = people(raw, tv),
             posterUrl = TmdbImages.medium(raw.str("poster_path")),
         )
+    }
+
+    /** Créateurs (série) ou réalisateur (film), puis les dix premiers acteurs, sans doublon. */
+    fun people(raw: JsonObject, tv: Boolean): List<PersonRef> {
+        val people = LinkedHashMap<String, PersonRef>()
+        fun add(p: JsonObject, role: PersonRole) {
+            val id = p.long("id")?.toString() ?: return
+            val name = p.str("name") ?: return
+            if (id !in people) people[id] = PersonRef(id, name, role)
+        }
+        if (tv) raw.objects("created_by").forEach { add(it, PersonRole.Creator) }
+        else raw.obj("credits")?.objects("crew").orEmpty().filter { it.str("job") == "Director" }.forEach { add(it, PersonRole.Director) }
+        raw.obj("credits")?.objects("cast").orEmpty().take(10).forEach { add(it, PersonRole.Cast) }
+        return people.values.toList()
     }
 
     /** Fiche personne avec `combined_credits` → page : repères et rangées (populaires, récents, mieux notés, réalisation). */

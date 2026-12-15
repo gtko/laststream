@@ -148,15 +148,19 @@ private class RetroAccumulator(val metas: Map<String, TitleMeta>, val offset: In
         dayparts[Stats.daypartOf(mod / 60)] += m
         val day = days.getOrPut(d.iso) { 0 to mutableSetOf() }
         days[d.iso] = (day.first + m) to day.second.apply { add(p.key) }
+        addTitle(p, meta, m, d.iso)
+        if (mod < 5 * 60 && (late == null || mod > late!!.first)) late = mod to p.key
+        if (meta != null) addMeta(meta, m)
+    }
+
+    private fun addTitle(p: YearPlay, meta: TitleMeta?, m: Int, day: String) {
         val t = titles[p.key] ?: RetroTitle(p.key, p.type, meta?.name, meta?.posterUrl, 0, 0)
         val counted = p.finished && (p.type == MediaType.Movie || p.season > 0)
         titles[p.key] = t.copy(minutes = t.minutes + m, count = if (!counted) t.count else if (p.type == MediaType.Movie) 1 else t.count + 1)
         if (p.type == MediaType.Series && p.finished && p.season > 0) {
             episodes++
-            binge.getOrPut(d.iso + "|" + p.key) { mutableSetOf() } += p.season to p.episode
+            binge.getOrPut(day + "|" + p.key) { mutableSetOf() } += p.season to p.episode
         }
-        if (mod < 5 * 60 && (late == null || mod > late!!.first)) late = mod to p.key
-        if (meta != null) addMeta(meta, m)
     }
 
     private fun addMeta(meta: TitleMeta, m: Int) {

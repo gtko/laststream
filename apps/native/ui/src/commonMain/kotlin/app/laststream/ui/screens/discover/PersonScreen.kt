@@ -94,7 +94,6 @@ private fun PersonHead(p: PersonPage) {
     val colors = LocalLsColors.current
     val type = LocalLsType.current
     val metrics = LocalLsMetrics.current
-    var expanded by remember(p.id) { mutableStateOf(false) }
     Row(Modifier.padding(horizontal = metrics.gutter), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
         LsImage(p.photoUrl, p.name, Modifier.width(if (metrics.isMobile) 120.dp else 220.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(14.dp)))
         Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -103,12 +102,16 @@ private fun PersonHead(p: PersonPage) {
             val life = listOfNotNull(lifeLine(p, localToday(), text, insights), p.birthPlace).joinToString(" · ")
             if (life.isNotEmpty()) LsText(life, style = type.meta, color = colors.soft)
             PersonFacts(p)
-            p.biography?.takeIf { it.isNotBlank() }?.let { bio ->
-                LsText(bio, style = type.body15, color = colors.muted, maxLines = if (expanded) Int.MAX_VALUE else 4)
-                if (!expanded && bio.length > 280) LsButton(text.readMore, { expanded = true }, kind = LsButtonKind.Ghost)
-            }
+            p.biography?.takeIf { it.isNotBlank() }?.let { Biography(p.id, it) }
         }
     }
+}
+
+@Composable
+private fun Biography(id: String, bio: String) {
+    var expanded by remember(id) { mutableStateOf(false) }
+    LsText(bio, style = LocalLsType.current.body15, color = LocalLsColors.current.muted, maxLines = if (expanded) Int.MAX_VALUE else 4)
+    if (!expanded && bio.length > 280) LsButton(ExploreText.current.readMore, { expanded = true }, kind = LsButtonKind.Ghost)
 }
 
 @Composable
