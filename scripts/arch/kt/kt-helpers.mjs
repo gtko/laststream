@@ -490,7 +490,7 @@ export function findKtBaselinesLoosening(before, after, renames = new Map()) {
       continue;
     }
     const next = after.get(file);
-    const lines = KT_ENTRY_BASELINE_FILES.includes(file)
+    const lines = KT_ENTRY_BASELINE_FILES.includes(path.posix.basename(file))
       ? findEntryLoosening(renameEntryKeys(prev, renames), next)
       : findRatchetLoosening(prev, next, renames);
     for (const v of lines) out.push(`${file}: ${v}`);

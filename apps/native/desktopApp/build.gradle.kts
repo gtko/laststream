@@ -134,7 +134,8 @@ compose.desktop {
             // version est déjà installée »). CI : numéro du run ; en local : -Plaststream.buildNumber=…, sinon 0.
             // Contrainte MSI : 3e nombre ≤ 65535.
             val buildNumber = (providers.gradleProperty("laststream.buildNumber").orNull
-                ?: System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInt().coerceIn(0, 65535)
+                ?: System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInt()
+            require(buildNumber in 0..65535) { "Numéro de build $buildNumber hors bornes MSI (0..65535) : passer à 2.1.x." }
             packageVersion = "2.0.$buildNumber"
             vendor = "Laststream"
             appResourcesRootDir.set(mpvResources)

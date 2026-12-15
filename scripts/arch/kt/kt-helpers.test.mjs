@@ -400,3 +400,16 @@ test('findKtBaselinesLoosening, renommage (git mv) : clés et chemins de la base
   const hausse = map({ ...Object.fromEntries(moved), 'concept-2.json': { 'apps/native/new/A.kt#f': { parametres: 6 } } });
   assert.deepEqual(findKtBaselinesLoosening(before, hausse, renames), ['concept-2.json: apps/native/new/A.kt#f: parametres 5 -> 6']);
 });
+
+test('findKtBaselinesLoosening, format imbriqué avec le chemin complet que rend listKtBaselinesAt', () => {
+  const file = 'scripts/arch/kt/baselines/concept-2.json';
+  const map = (o) => new Map([[file, o]]);
+  const before = map({ 'a.kt#f': { parametres: 5 }, 'b.kt#g': { complexite: 20 } });
+  // Retrait d'une entrée corrigée : accepté.
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'a.kt#f': { parametres: 5 } })), []);
+  // Ajout d'une entrée : refusé.
+  assert.deepEqual(
+    findKtBaselinesLoosening(before, map({ 'a.kt#f': { parametres: 5 }, 'b.kt#g': { complexite: 20 }, 'c.kt#h': { parametres: 9 } })),
+    [`${file}: c.kt#h: entrée ajoutée`],
+  );
+});
