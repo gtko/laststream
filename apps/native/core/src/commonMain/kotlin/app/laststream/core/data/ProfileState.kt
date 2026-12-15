@@ -1,6 +1,7 @@
 package app.laststream.core.data
 
 import app.laststream.core.i18n.Strings
+import app.laststream.core.i18n.UI_LANG_SETTING
 import app.laststream.core.i18n.UiStrings
 import app.laststream.core.model.Profile
 import app.laststream.core.repo.Settings
@@ -45,6 +46,6 @@ class ProfileState(private val settings: Settings) {
         const val VIDEO_LANG_KEY = "laststream.videolang"
         const val ORIGINAL_TITLES_KEY = "laststream.originalTitles"
         /** Langue d'interface choisie (`fr`, `en`), par profil (`laststream.uiLang.<id>`) ou pour l'appareil. */
-        const val UI_LANG_KEY = "laststream.uiLang"
+        const val UI_LANG_KEY = UI_LANG_SETTING
     }
 }

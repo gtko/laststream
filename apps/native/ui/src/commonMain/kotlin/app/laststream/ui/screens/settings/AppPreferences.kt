@@ -6,7 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import app.laststream.core.data.ProfileState
+import app.laststream.core.i18n.UI_LANG_SETTING
 import app.laststream.core.i18n.Strings
 import app.laststream.core.repo.Settings
 import app.laststream.ui.design.LsPalettes
@@ -91,8 +91,8 @@ class AppPreferences(private val settings: Settings) {
     enum class PlayMode { Start, Choose }
 
     companion object {
-        /** Même clé que `ProfileState` : la langue choisie est reprise à l'ouverture du profil. */
-        const val UI_LANG = ProfileState.UI_LANG_KEY
+        /** Même clé que `ProfileState` (core) : la langue choisie est reprise à l'ouverture du profil. */
+        const val UI_LANG = UI_LANG_SETTING
         const val PALETTE = "laststream.theme"
         const val ACCENT = "laststream.accent"
         const val TV_WIDTH = "laststream.tvWidth"
