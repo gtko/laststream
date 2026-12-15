@@ -69,6 +69,7 @@ internal fun EpisodesSection(
     target: PlayTarget,
     now: Long,
     onPlay: (Episode) -> Unit,
+    watch: EpisodeWatch,
 ) {
     val metrics = Ls.metrics
     val s = Strings.current
@@ -101,8 +102,9 @@ internal fun EpisodesSection(
             LsText(tx("Aucun épisode pour cette saison.", "No episodes for this season."), Modifier.padding(horizontal = metrics.gutter), style = Ls.type.body15, color = Ls.colors.dim)
         } else {
             val next = DetailModel.nextEpisode(episodes, target)
+            WatchBar(watch)
             ContentRow(episodes, key = { "${it.season}:${it.number}" }, itemSpacing = 20.dp, grow = 1.03f) { _, e ->
-                EpisodeCard(e, e.number == next, width, french) { onPlay(e) }
+                EpisodeCard(e.copy(watched = watch.isWatched(e)), e.number == next, width, french, { watch.onToggle(e) }) { onPlay(e) }
             }
         }
     }
@@ -110,10 +112,10 @@ internal fun EpisodesSection(
 
 /** Carte d'épisode (`.ep`) : image 16:9 (numéro si absente), barre de progression, pastille « vu », « À suivre ». */
 @Composable
-private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.unit.Dp, french: Boolean, onClick: () -> Unit) {
+private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.unit.Dp, french: Boolean, onToggleWatched: () -> Unit, onClick: () -> Unit) {
     val colors = Ls.colors
     val type = Ls.type
-    FocusableCard(onClick, Modifier.width(width), grow = 1.03f, contentDescription = e.title) {
+    FocusableCard(onClick, Modifier.width(width), grow = 1.03f, onLongClick = onToggleWatched, contentDescription = e.title) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(
                 Modifier.fillMaxWidth().aspectRatio(16f / 9f)
