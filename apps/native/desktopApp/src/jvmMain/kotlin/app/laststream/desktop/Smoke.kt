@@ -1,32 +1,29 @@
 package app.laststream.desktop
 
-import app.laststream.player.desktopLibmpvLoadError
+import app.laststream.ui.SmokeProbe
 import java.time.Instant
 
-/** Classes du lecteur bureau : leur chargement échoue si une dépendance manque au runtime (ex. module java.management). */
-private val PLAYER_CLASSES = listOf(
-    "app.laststream.player.mpv.MpvPlayerEngine",
-    "app.laststream.player.mpv.SwVideoRenderer",
-)
-
 /**
- * Mode `--smoke` : aucune fenêtre. Charge les classes du lecteur et libmpv par le chemin normal, puis imprime une seule
- * ligne JSON sur stdout. Code 0 si les classes du lecteur se chargent, 1 sinon (libmpv absente ne fait pas échouer).
+ * Mode `--smoke` : aucune fenêtre. Charge les classes du lecteur et libmpv par le chemin normal (sonde SmokeProbe de
+ * :ui), vérifie les modules JDK requis, puis imprime une seule ligne JSON sur stdout. Code 0 si le lecteur est
+ * utilisable (classes chargées et aucun module manquant), 1 sinon (libmpv absente ne fait pas échouer).
  * Le démarrage est mesuré depuis le démarrage du processus JVM, sans `java.lang.management` (absent de certains runtimes).
  */
 internal fun runSmoke(mainStartNanos: Long, mainStartWallMs: Long): Int {
-    val playerError = PLAYER_CLASSES.firstNotNullOfOrNull { name ->
-        runCatching { Class.forName(name) }.exceptionOrNull()?.let { "$name : $it" }
-    }
-    val libmpv = desktopLibmpvLoadError() ?: "ok"
+    val playerError = SmokeProbe.playerClassError()
+    val missing = SmokeProbe.missingRuntimeModules()
+    val playerOk = SmokeProbe.playerClassesOk(playerError, missing)
+    val libmpv = SmokeProbe.libmpvError() ?: "ok"
     val startupMs = startupMs(mainStartNanos, mainStartWallMs)
     val javaVersion = System.getProperty("java.version").orEmpty()
+    val missingJson = missing.joinToString(separator = ",", prefix = "[", postfix = "]") { "\"${jsonEscape(it)}\"" }
     println(
-        """{"startupMs":$startupMs,"playerClassesOk":${playerError == null},""" +
+        """{"startupMs":$startupMs,"playerClassesOk":$playerOk,"missingModules":$missingJson,""" +
             """"libmpv":"${jsonEscape(libmpv)}","javaVersion":"${jsonEscape(javaVersion)}"}""",
     )
     playerError?.let { System.err.println("Lecteur : classe non chargeable : $it") }
-    return if (playerError == null) 0 else 1
+    if (missing.isNotEmpty()) System.err.println("Runtime : modules absents : ${missing.joinToString()}")
+    return if (playerOk) 0 else 1
 }
 
 /** Démarrage du processus jusqu'à `main` (horloge murale, car c'est celle du processus) puis jusqu'à maintenant (monotone). */
