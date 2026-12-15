@@ -286,6 +286,9 @@ export function fitPreview(p: { media: Element; iframe: HTMLIFrameElement }) {
   // visibles, le débordement se coupe en haut.
   const center = media.classList.contains('hero-bg') && !media.closest('.is-cinema');
   s.top = (center ? (h0 - h) / 2 : h0 - h) + 'px';
+  // Placement complet en px : on annule le centrage CSS de repli (aperçu TV : top 42 % + translateY(-50 %)), sinon la
+  // vidéo remontait de moitié et laissait voir le fond en bas (« bande-annonce en deux morceaux »).
+  s.transform = 'none';
 }
 
 export function stopPreview() {
