@@ -1,0 +1,138 @@
+package app.laststream.player.mpv
+
+import app.laststream.player.LoadOptions
+import app.laststream.player.TrackKind
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class MpvOptionsTest {
+    @Test
+    fun optionsInitialesRendentParLibmpvAvecDecodageMaterielRecopie() {
+        val options = MpvOptions.initial().toMap()
+        assertEquals("libmpv", options["vo"])
+        assertEquals("auto-copy-safe", options["hwdec"])
+        assertEquals("no", options["config"])
+        assertEquals("yes", options["idle"])
+    }
+
+    @Test
+    fun optionsSupplementairesRemplacentLesValeursParDefaut() {
+        val options = MpvOptions.initial(mapOf("hwdec" to "no", "ao" to "null")).toMap()
+        assertEquals("no", options["hwdec"])
+        assertEquals("null", options["ao"])
+    }
+
+    @Test
+    fun chargementPoseLesOptionsPuisLanceLoadfileEnDernier() {
+        val steps = MpvOptions.loadSteps(
+            "https://exemple.fr/vidéo.mkv",
+            LoadOptions(startSec = 754.25, audioLanguages = listOf("fr", "en"), subtitleLanguages = listOf("fre")),
+        )
+        assertEquals(MpvStep.Command(listOf("loadfile", "https://exemple.fr/vidéo.mkv", "replace")), steps.last())
+        val sets = steps.filterIsInstance<MpvStep.Set>().associate { it.name to it.value }
+        assertEquals("754.250", sets["start"])
+        assertEquals("fr,fre,fra,en,eng", sets["alang"])
+        assertEquals("fr,fre,fra", sets["slang"])
+        assertEquals("no", sets["pause"])
+        assertEquals("bicubic", sets["sws-scaler"])
+    }
+
+    @Test
+    fun repriseAuDebutRemetStartANone() {
+        val sets = MpvOptions.loadSteps("u", LoadOptions()).filterIsInstance<MpvStep.Set>().associate { it.name to it.value }
+        assertEquals("none", sets["start"])
+        assertEquals("", sets["alang"])
+    }
+
+    @Test
+    fun appareilModesteChoisitUnScalerRapide() {
+        val sets = MpvOptions.loadSteps("u", LoadOptions(lowEnd = true)).filterIsInstance<MpvStep.Set>().associate { it.name to it.value }
+        assertEquals("fast-bilinear", sets["sws-scaler"])
+    }
+
+    @Test
+    fun enTetesHttpSeparesUserAgentEtReferer() {
+        val steps = MpvOptions.headerSteps(
+            linkedMapOf(
+                "User-Agent" to "Laststream/2.0",
+                "Referer" to "https://site.fr/",
+                "Cookie" to "a=1, b=2",
+                "X-Injecte\r\nHost" to "valeur\r\nEvil: 1",
+            ),
+        )
+        val sets = steps.filterIsInstance<MpvStep.Set>().associate { it.name to it.value }
+        assertEquals("Laststream/2.0", sets["user-agent"])
+        assertEquals("https://site.fr/", sets["referrer"])
+        val commands = steps.filterIsInstance<MpvStep.Command>().map { it.args }
+        assertEquals(listOf("change-list", "http-header-fields", "clr", ""), commands.first())
+        // Virgule gardée telle quelle (un en-tête par commande), retours à la ligne retirés (pas d'injection d'en-tête).
+        assertEquals(listOf("change-list", "http-header-fields", "append", "Cookie: a=1, b=2"), commands[1])
+        assertEquals(listOf("change-list", "http-header-fields", "append", "X-InjecteHost: valeurEvil: 1"), commands[2])
+        assertEquals(3, commands.size)
+    }
+
+    @Test
+    fun sansEnTetesUserAgentParDefautEtListeVidee() {
+        val steps = MpvOptions.headerSteps(emptyMap())
+        assertTrue(MpvStep.Set("user-agent", "Laststream") in steps)
+        assertTrue(MpvStep.Set("referrer", "") in steps)
+        assertEquals(1, steps.count { it is MpvStep.Command })
+    }
+
+    @Test
+    fun sousTitreExterne() {
+        assertEquals(listOf("sub-add", "https://s/fr.srt", "select", "Français", "fr"),
+            MpvOptions.externalSubtitleCommand("https://s/fr.srt", "Français", "fr", select = true))
+        assertEquals(listOf("sub-add", "https://s/x.srt", "auto", "", "en"),
+            MpvOptions.externalSubtitleCommand("https://s/x.srt", null, "en", select = false))
+        assertEquals(listOf("sub-add", "https://s/y.srt", "auto"),
+            MpvOptions.externalSubtitleCommand("https://s/y.srt", null, null, select = false))
+    }
+
+    @Test
+    fun proprieteDePiste() {
+        assertEquals(MpvStep.Set("aid", "2"), MpvOptions.trackProperty(TrackKind.Audio, 2))
+        assertEquals(MpvStep.Set("sid", "no"), MpvOptions.trackProperty(TrackKind.Subtitle, null))
+        assertEquals(MpvStep.Set("vid", "1"), MpvOptions.trackProperty(TrackKind.Video, 1))
+    }
+}
+
+class MpvLoaderTest {
+    @Test
+    fun nomsParSysteme() {
+        assertEquals(listOf("libmpv-2.dll", "mpv-2.dll"), MpvLoader.libraryNames(DesktopOs.Windows))
+        assertEquals("libmpv.2.dylib", MpvLoader.libraryNames(DesktopOs.MacOs).first())
+        assertEquals("libmpv.so.2", MpvLoader.libraryNames(DesktopOs.Linux).first())
+        assertEquals(DesktopOs.Windows, DesktopOs.current("Windows 11"))
+        assertEquals(DesktopOs.MacOs, DesktopOs.current("Mac OS X"))
+        assertEquals(DesktopOs.Linux, DesktopOs.current("Linux"))
+    }
+
+    @Test
+    fun dossiersDeLAppAvantLeSysteme() {
+        val props = mapOf(
+            "compose.application.resources.dir" to "/opt/laststream/lib/app/resources",
+            "jpackage.app-path" to "/opt/laststream/bin/Laststream",
+            "user.dir" to "/home/moi",
+        )
+        val dirs = MpvLoader.searchDirs(DesktopOs.MacOs, props::get).map { it.path }
+        assertEquals(
+            listOf(
+                "/opt/laststream/lib/app/resources", "/opt/laststream/bin", "/opt/laststream/bin/app", "/home/moi",
+                "/opt/homebrew/lib", "/usr/local/lib",
+            ),
+            dirs,
+        )
+        assertFalse("/opt/homebrew/lib" in MpvLoader.searchDirs(DesktopOs.Linux, props::get).map { it.path })
+    }
+
+    @Test
+    fun cheminsExistantsPuisNomsNus() {
+        val present = setOf(File("/app/res/libmpv-2.dll").absolutePath)
+        val candidates = MpvLoader.candidates(DesktopOs.Windows, listOf(File("/vide"), File("/app/res"))) { it.absolutePath in present }
+        assertEquals(listOf(File("/app/res/libmpv-2.dll").absolutePath, "libmpv-2.dll", "mpv-2.dll"), candidates)
+    }
+}

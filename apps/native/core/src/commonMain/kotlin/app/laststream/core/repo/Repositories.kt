@@ -1,0 +1,85 @@
+package app.laststream.core.repo
+
+import app.laststream.core.model.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** Liste vide partagée (implémentation par défaut de `continueWatching`). */
+private val NO_TITLES: StateFlow<List<TitleSummary>> = MutableStateFlow(emptyList<TitleSummary>()).asStateFlow()
+
+// Interfaces consommées par :ui. Implémentation réelle (API services/core) : fil « données ».
+// Implémentation de démonstration : app.laststream.core.demo.DemoGraph (pour développer l'interface hors ligne).
+
+sealed interface AuthState {
+    data object Unknown : AuthState
+    data object SignedOut : AuthState
+    data class SignedIn(val account: Account, val profile: Profile?) : AuthState
+}
+
+interface AuthRepository {
+    val state: StateFlow<AuthState>
+    suspend fun restore()
+    suspend fun signIn(email: String, password: String): Result<Unit>
+    suspend fun startDeviceLogin(): Result<DeviceLogin>
+    /** Attend la validation du QR depuis le téléphone ; renvoie true une fois connecté. */
+    suspend fun awaitDeviceLogin(code: String): Result<Boolean>
+    /** Ouvre un profil sans PIN (ou déjà déverrouillé) ; sans effet si le profil exige un PIN : voir `openProfile`. */
+    suspend fun selectProfile(profileId: String)
+    suspend fun signOut()
+
+    /**
+     * Ouvre un profil, avec son code PIN s'il en a un. Échecs : `ApiException` de code `pin_required` (PIN manquant),
+     * `invalid_pin`, `rate_limited`, `network`…
+     */
+    suspend fun openProfile(profileId: String, pin: String? = null): Result<Unit> =
+        runCatching { selectProfile(profileId) }
+
+    /** Abandonne une connexion par QR code en cours (écran quitté). */
+    suspend fun cancelDeviceLogin(code: String) {}
+
+    /** Revient au choix du profil (« Qui regarde ? ») sans se déconnecter. */
+    suspend fun leaveProfile() {}
+}
+
+interface CatalogRepository {
+    suspend fun home(): List<HomeRow>
+    suspend fun movies(): List<HomeRow>
+    suspend fun series(): List<HomeRow>
+    suspend fun search(query: String): List<TitleSummary>
+    suspend fun trending(): List<TitleSummary>
+    suspend fun detail(type: MediaType, id: String): TitleDetail
+    suspend fun episodes(seriesId: String, season: Int): List<Episode>
+}
+
+interface LibraryRepository {
+    val myList: StateFlow<List<TitleSummary>>
+    /** « Reprendre la lecture » du profil actif (synchronisé avec le compte, comme l'app web). */
+    val continueWatching: StateFlow<List<TitleSummary>> get() = NO_TITLES
+    suspend fun refresh()
+    suspend fun setInMyList(title: TitleSummary, inList: Boolean)
+    suspend fun saveProgress(request: PlayRequest, positionSec: Double, durationSec: Double)
+    /** Retire un titre de « Reprendre » (la progression est gardée ; il revient à la prochaine lecture). */
+    suspend fun removeFromContinue(title: TitleSummary) {}
+    /** Position de reprise (s) d'un film ou d'un épisode, null si jamais commencé ou déjà fini. */
+    suspend fun resumePosition(type: MediaType, id: String, season: Int? = null, episode: Int? = null): Double? = null
+}
+
+interface SourceRepository {
+    suspend fun streams(request: PlayRequest): List<StreamSource>
+}
+
+/** Paramètres locaux persistants (clé/valeur), implémentés par plateforme. */
+interface Settings {
+    fun get(key: String): String?
+    fun set(key: String, value: String?)
+}
+
+/** Point d'accès unique aux dépôts, injecté à la racine de l'interface. */
+interface AppGraph {
+    val auth: AuthRepository
+    val catalog: CatalogRepository
+    val library: LibraryRepository
+    val sources: SourceRepository
+    val settings: Settings
+}

@@ -1,0 +1,103 @@
+package app.laststream.player
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+
+// Contrat du lecteur, commun à Android (libmpv, fil « lecteur Android ») et au bureau (libmpv par JNA, fil « lecteur bureau »).
+// Les deux implémentations doivent respecter ce contrat ; on peut y AJOUTER des membres avec une implémentation par défaut.
+
+enum class TrackKind { Audio, Subtitle, Video }
+
+data class Track(
+    val id: Int,
+    val kind: TrackKind,
+    val title: String? = null,
+    val language: String? = null,
+    val codec: String? = null,
+    val default: Boolean = false,
+    val forced: Boolean = false,
+    val external: Boolean = false,
+    val selected: Boolean = false,
+)
+
+data class PlayerState(
+    val positionSec: Double = 0.0,
+    val durationSec: Double = 0.0,
+    val paused: Boolean = true,
+    val buffering: Boolean = false,
+    /** Mémoire tampon disponible devant la position, en secondes. */
+    val bufferedAheadSec: Double = 0.0,
+    val volume: Int = 100,
+    val muted: Boolean = false,
+    val speed: Double = 1.0,
+    val tracks: List<Track> = emptyList(),
+    /** Première image affichée. */
+    val started: Boolean = false,
+    val videoWidth: Int = 0,
+    val videoHeight: Int = 0,
+)
+
+sealed interface PlayerEvent {
+    data object Ended : PlayerEvent
+    data class Error(val message: String) : PlayerEvent
+}
+
+/**
+ * Ce que le lecteur sait faire sur cet appareil (ajout au contrat, valeurs par défaut prudentes).
+ * Sert au choix de la source avant `load` : une box de 2 Go ne doit pas recevoir de 4K.
+ */
+data class PlayerCapabilities(
+    /** Hauteur vidéo maximale conseillée (1080 sur un appareil de moins de 3 Go), 0 si aucun plafond connu. */
+    val maxVideoHeight: Int = 0,
+    /** Décodeurs vidéo matériels : "avc", "hevc", "vp9", "av1", "dolby-vision". Vide si inconnu. */
+    val hardwareDecoders: Set<String> = emptySet(),
+    /** [PlayerEngine.captureFrame] est pris en charge. */
+    val frameCapture: Boolean = false,
+)
+
+/** Image affichée (sans sous-titres), en JPEG. Ajout au contrat. */
+class VideoFrame(val width: Int, val height: Int, val jpeg: ByteArray)
+
+data class LoadOptions(
+    val startSec: Double = 0.0,
+    val headers: Map<String, String> = emptyMap(),
+    /** Langues préférées (ISO 639-1/2), dans l'ordre. */
+    val audioLanguages: List<String> = emptyList(),
+    val subtitleLanguages: List<String> = emptyList(),
+    /** Appareil modeste (TV < 3 Go) : réglages de rendu allégés. */
+    val lowEnd: Boolean = false,
+)
+
+interface PlayerEngine {
+    val state: StateFlow<PlayerState>
+    val events: SharedFlow<PlayerEvent>
+    fun load(url: String, options: LoadOptions = LoadOptions())
+    fun setPaused(paused: Boolean)
+    fun seek(sec: Double)
+    fun seekRelative(deltaSec: Double) = seek((state.value.positionSec + deltaSec).coerceAtLeast(0.0))
+    fun setVolume(volume: Int)
+    fun setMuted(muted: Boolean)
+    fun setSpeed(speed: Double)
+    /** id = null pour désactiver (sous-titres). */
+    fun selectTrack(kind: TrackKind, id: Int?)
+    fun addExternalSubtitle(url: String, title: String? = null, language: String? = null)
+    fun stop()
+    fun release()
+
+    /** Capacités de l'appareil (ajout au contrat, défaut : inconnues). */
+    val capabilities: PlayerCapabilities get() = PlayerCapabilities()
+
+    /**
+     * Capture de l'image affichée, réduite à `maxWidth` pixels de large au plus (jamais agrandie) ; null si indisponible.
+     * Ajout au contrat, défaut : non prise en charge. Ne bloque pas l'appelant (travail hors du fil principal).
+     */
+    suspend fun captureFrame(maxWidth: Int = 1280): VideoFrame? = null
+}
+
+expect fun createPlayerEngine(): PlayerEngine
+
+/** Surface où l'image vidéo est dessinée, sous les commandes Compose. */
+@Composable
+expect fun VideoSurface(engine: PlayerEngine, modifier: Modifier = Modifier)
