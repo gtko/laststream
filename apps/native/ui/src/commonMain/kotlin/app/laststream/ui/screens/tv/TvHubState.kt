@@ -9,8 +9,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import app.laststream.core.model.EpgProgram
 import app.laststream.core.model.TvChannel
+import app.laststream.core.model.TvFavorites
 import app.laststream.core.model.TvGuide
 import app.laststream.core.model.TvShow
+import app.laststream.core.repo.Settings
 import app.laststream.core.repo.TvRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -40,10 +42,15 @@ private inline fun <T> attempt(block: () -> T): T? = try {
 
 /**
  * Données de l'espace TV, partagées par ses onglets : guide des chaînes principales (accueil, soirée), émissions et
- * replay (rangées chargées après coup, comme `fillExtras` du web), catalogue complet et programmes du guide TV.
+ * replay (rangées chargées après coup, comme `fillExtras` du web), catalogue complet et programmes du guide TV, chaînes
+ * favorites (réglage local [favKey] du profil, comme `ls_tv_fav:{profil}` du web).
  */
 @Stable
-internal class TvHubState(private val repo: TvRepository) {
+internal class TvHubState(
+    private val repo: TvRepository,
+    private val settings: Settings? = null,
+    private val favKey: String = TvFavorites.storageKey(null),
+) {
     var guide by mutableStateOf<TvGuide?>(null); private set
     var failed by mutableStateOf(false); private set
     var shows by mutableStateOf<List<TvShow>?>(null); private set
@@ -51,6 +58,19 @@ internal class TvHubState(private val repo: TvRepository) {
     var catalog by mutableStateOf<List<TvChannel>?>(null); private set
     var catalogFailed by mutableStateOf(false); private set
     var programs by mutableStateOf<Map<String, List<EpgProgram>>>(emptyMap()); private set
+    var favorites by mutableStateOf(TvFavorites.decode(settings?.get(favKey))); private set
+    /** Filtre du guide TV (partagé : le lien « Gérer » des favoris ouvre le guide sur eux). */
+    var guideFilter by mutableStateOf("")
+
+    fun isFavorite(id: String): Boolean = favorites.any { it.id == id }
+
+    /** Ajoute ou retire une chaîne des favoris, gardés aussitôt sur l'appareil ; renvoie si elle est désormais favorite. */
+    fun toggleFavorite(channel: TvChannel): Boolean {
+        val (list, on) = TvFavorites.toggle(favorites, channel)
+        favorites = list
+        settings?.set(favKey, TvFavorites.encode(list))
+        return on
+    }
 
     /** Guide, puis émissions et replay. */
     suspend fun load() {

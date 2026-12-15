@@ -18,6 +18,7 @@ import app.laststream.core.demo.DemoGraph
 import app.laststream.core.i18n.Strings
 import app.laststream.core.i18n.TvStrings
 import app.laststream.core.model.TvChannel
+import app.laststream.core.model.TvFavorites
 import app.laststream.core.model.TvStream
 import app.laststream.player.PlayerEvent
 import app.laststream.ui.design.InputMode
@@ -108,6 +109,24 @@ class TvScreensTest {
     fun accueilTvSurTelephoneEtTele() {
         show(LsDevice.Phone, w = 390, h = 844, content = { TvScreen() }) { assertTrue(has(t.liveNow)) }
         show(LsDevice.Tv, w = 1280, h = 720, content = { TvScreen(initialTab = TvTab.Tonight.ordinal) }) { assertTrue(has(t.primeTime) || has(t.noEvening)) }
+    }
+
+    @Test
+    fun favorisDuGuideEtRangeeDAccueil() = show(h = 2400, content = { TvScreen() }) { env ->
+        assertFalse(has(t.yourFavorites))
+        tap(t.guide)
+        tap(t.favorites)
+        assertTrue(has(t.noFavorites), "message des favoris vides absent")
+        tap(t.allChannels)
+        onAllNodesWithContentDescription(fill(t.addFav, "name" to "Docs Démo"), useUnmergedTree = true).onFirst().performClick()
+        settle()
+        assertTrue(onAllNodesWithContentDescription(fill(t.removeFav, "name" to "Docs Démo"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(listOf(null, "p1").any { env.graph.settings.get(TvFavorites.storageKey(it)) != null }, "favoris non gardés")
+        tap(t.live)
+        assertTrue(has(t.yourFavorites), "rangée des favoris absente")
+        tap(t.manage)
+        assertTrue(onAllNodesWithContentDescription(fill(t.removeFav, "name" to "Docs Démo"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        assertFalse(onAllNodesWithContentDescription(fill(t.addFav, "name" to "Démo Un"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
     }
 
     private val a = TvChannel("a", "Alpha", num = 1, streams = listOf(TvStream("https://a/1.m3u8"), TvStream("https://a/2.m3u8")))

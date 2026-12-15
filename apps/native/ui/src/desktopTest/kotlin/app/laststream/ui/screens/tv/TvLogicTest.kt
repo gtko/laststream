@@ -74,10 +74,15 @@ class TvLogicTest {
     fun filtresDuGuide() {
         val list = listOf(ch("tf1", num = 1), ch("films", source = "pluto"), ch("nature", source = "samsung"), ch("x", source = ""))
         val filters = guideFilters(list)
-        assertEquals(listOf("", "#tnt", "pluto", "samsung"), filters)
+        assertEquals(listOf("", "#fav", "#tnt", "pluto", "samsung"), filters)
         assertEquals(list, applyGuideFilter(list, filters[0]))
         assertEquals(listOf("tf1"), applyGuideFilter(list, "#tnt").map { it.id })
         assertEquals(listOf("films"), applyGuideFilter(list, "pluto").map { it.id })
+        val gone = ch("gone", source = "pluto")
+        val favs = listOf(ch("nature", source = "samsung"), gone)
+        assertEquals(listOf("nature", "tf1", "films", "x"), applyGuideFilter(list, "", favs).map { it.id })
+        assertEquals(listOf("nature", "gone"), applyGuideFilter(list, FAV, favs).map { it.id })
+        assertEquals(list[2], applyGuideFilter(list, FAV, favs).first())
     }
 
     @Test

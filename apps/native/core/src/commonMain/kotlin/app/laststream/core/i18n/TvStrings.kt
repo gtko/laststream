@@ -31,6 +31,9 @@ data class TvTexts(
     val followedChannels: String, val channelsLead: String, val channelNotFound: String, val cannotUpdate: String,
     val seeNewVideos: String, val noResults: String, val agoMinutes: String, val agoHours: String, val agoDays: String,
     val agoWeeks: String, val justNow: String, val followTwitch: String, val followTwitchText: String, val findStreamer: String,
+    // Chaînes favorites (tv.ts `toggleFav`, tvHub.ts « Tes chaînes favorites »)
+    val favorites: String, val yourFavorites: String, val manage: String, val addFav: String, val removeFav: String,
+    val noFavorites: String,
 )
 
 object TvStrings {
@@ -80,6 +83,8 @@ object TvStrings {
         followTwitch = "Suis tes streamers préférés",
         followTwitchText = "Tu ne suis encore aucune chaîne Twitch. Choisis-en parmi celles en direct en ce moment, ou cherche un streamer par son nom.",
         findStreamer = "Chercher un streamer",
+        favorites = "Favoris", yourFavorites = "Tes chaînes favorites", manage = "Gérer", addFav = "Ajouter aux favoris : {name}",
+        removeFav = "Retirer des favoris : {name}", noFavorites = "Aucun favori pour le moment : clique sur l’étoile d’une chaîne.",
     )
 
     val en = TvTexts(
@@ -124,6 +129,8 @@ object TvStrings {
         agoDays = "{n} d ago", agoWeeks = "{n} wk ago", justNow = "just now", followTwitch = "Follow your favorite streamers",
         followTwitchText = "You don’t follow any Twitch channel yet. Pick one of those live right now, or search for a streamer by name.",
         findStreamer = "Find a streamer",
+        favorites = "Favorites", yourFavorites = "Your favorite channels", manage = "Manage", addFav = "Add to favorites: {name}",
+        removeFav = "Remove from favorites: {name}", noFavorites = "No favorites yet: click a channel’s star.",
     )
 
     /** Catalogue de la langue d'interface en vigueur. */

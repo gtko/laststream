@@ -20,10 +20,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.TvStrings
 import app.laststream.core.model.EpgProgram
 import app.laststream.core.model.TvChannel
+import app.laststream.core.model.TvFavorites
 import app.laststream.core.model.TvGuideRules
 import app.laststream.core.model.TvRank
 import app.laststream.core.model.TvTime
@@ -51,16 +48,26 @@ import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.screens.detail.utcOffsetMinutes
 import app.laststream.ui.shell.LocalPageInsets
 
-/** Filtres du guide : toutes les chaînes, la TNT numérotée, puis une pastille par source gratuite (Pluto TV, Samsung TV Plus…). */
+/** Filtres du guide : toutes les chaînes, les favoris, la TNT numérotée, puis une pastille par source gratuite (Pluto TV, Samsung TV Plus…). */
 internal fun guideFilters(channels: List<TvChannel>): List<String> =
-    listOf(ALL, TNT) + channels.filter { it.num == null }.map { it.source }.filter { it.isNotBlank() }.distinct()
+    listOf(ALL, FAV, TNT) + channels.filter { it.num == null }.map { it.source }.filter { it.isNotBlank() }.distinct()
 
-internal fun applyGuideFilter(channels: List<TvChannel>, filter: String): List<TvChannel> = when (filter) {
-    ALL -> channels
-    TNT -> channels.filter { it.num != null }
-    else -> channels.filter { it.source == filter && it.num == null }
+/**
+ * Chaînes d'un filtre, favoris en tête (tv.ts `playableChannels`). « Favoris » : la version du catalogue de chaque favori,
+ * sinon son instantané (chaîne hors du catalogue chargé), dans l'ordre d'ajout.
+ */
+internal fun applyGuideFilter(channels: List<TvChannel>, filter: String, favorites: List<TvChannel> = emptyList()): List<TvChannel> {
+    val list = when (filter) {
+        ALL -> channels
+        FAV -> channels.associateBy { it.id }.let { byId -> favorites.map { byId[it.id] ?: it } }
+        TNT -> channels.filter { it.num != null }
+        else -> channels.filter { it.source == filter && it.num == null }
+    }
+    return TvFavorites.favoritesFirst(list, favorites)
 }
 
+/** Filtre « Favoris » du guide (lien « Gérer » de la rangée des favoris). */
+internal const val FAV = "#fav"
 private const val ALL = ""
 private const val TNT = "#tnt"
 private const val PAGE = 20
@@ -81,10 +88,10 @@ internal fun TvGuideTab(hub: TvHubState, now: Long, top: Dp, header: @Composable
     val metrics = LocalLsMetrics.current
     val insets = LocalPageInsets.current
     val t = TvStrings.current
-    var filter by rememberSaveable { mutableStateOf(ALL) }
+    val filter = hub.guideFilter
     LaunchedEffect(hub) { hub.loadCatalog() }
     val catalog = hub.catalog
-    val shown = catalog?.let { applyGuideFilter(it, filter) }.orEmpty()
+    val shown = catalog?.let { applyGuideFilter(it, filter, hub.favorites) }.orEmpty()
     LazyColumn(
         Modifier.fillMaxSize(),
         state = rememberLazyListState(),
@@ -95,17 +102,19 @@ internal fun TvGuideTab(hub: TvHubState, now: Long, top: Dp, header: @Composable
         if (catalog != null) item(key = "filters") {
             LazyRow(contentPadding = PaddingValues(horizontal = metrics.gutter, vertical = metrics.ringRoom), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(guideFilters(catalog), key = { "f:$it" }) { f ->
-                    val label = when (f) { ALL -> t.allChannels; TNT -> t.freeChannels; else -> TvRank.sourceLabel(f) }
-                    LsChip(label, filter == f, { filter = f })
+                    val label = when (f) { ALL -> t.allChannels; FAV -> t.favorites; TNT -> t.freeChannels; else -> TvRank.sourceLabel(f) }
+                    LsChip(label, filter == f, { hub.guideFilter = f })
                 }
             }
         }
         when {
             hub.catalogFailed -> item(key = "error") { TvMessage(t.tvLoadFailed) }
             catalog == null -> item(key = "wait") { SkeletonRow() }
+            shown.isEmpty() && filter == FAV -> item(key = "nofav") { TvMessage(t.noFavorites) }
             else -> itemsIndexed(shown, key = { _, ch -> ch.id }) { i, ch ->
                 if (i % PAGE == 0) LaunchedEffect(filter, i) { hub.ensurePrograms(shown.drop(i).take(PAGE), now) }
-                GuideRow(ch, hub.programs[ch.epgId], now) { nav.watch(ch, shown) }
+                val fav = GuideFav(hub.isFavorite(ch.id)) { hub.toggleFavorite(ch) }
+                GuideRow(ch, hub.programs[ch.epgId], now, fav) { nav.watch(ch, shown) }
             }
         }
     }
@@ -113,12 +122,13 @@ internal fun TvGuideTab(hub: TvHubState, now: Long, top: Dp, header: @Composable
 
 /** Ligne du guide : la chaîne (numéro, logo, nom), puis ses programmes de la fenêtre. */
 @Composable
-private fun GuideRow(ch: TvChannel, programs: List<EpgProgram>?, now: Long, onWatch: () -> Unit) {
+private fun GuideRow(ch: TvChannel, programs: List<EpgProgram>?, now: Long, fav: GuideFav, onWatch: () -> Unit) {
     val metrics = LocalLsMetrics.current
     val type = LocalLsType.current
     val colors = LocalLsColors.current
     val upcoming = programs.orEmpty().filter { it.stop > now }.take(8)
     Row(Modifier.fillMaxWidth().padding(start = metrics.gutter), verticalAlignment = Alignment.CenterVertically) {
+        FavStar(ch.name, fav)
         Column(Modifier.width(if (metrics.isMobile) 110.dp else 200.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ChannelMark(ch, logoHeight = 24.dp)
             LsText(ch.name, style = type.cardMeta, color = colors.muted, maxLines = 1)

@@ -24,10 +24,12 @@ import androidx.compose.ui.unit.sp
 import app.laststream.core.i18n.TvStrings
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.TvChannel
+import app.laststream.core.model.TvFavorites
 import app.laststream.core.model.TvGuide
 import app.laststream.core.model.TvGuideRules
 import app.laststream.core.model.TvShow
 import app.laststream.core.model.TvShowMatch
+import app.laststream.core.repo.AuthState
 import app.laststream.ui.design.ContentRow
 import app.laststream.ui.design.LocalLsColors
 import app.laststream.ui.design.LocalLsMetrics
@@ -67,7 +69,8 @@ fun TvScreen(initialTab: Int = 0) {
     val metrics = LocalLsMetrics.current
     val insets = LocalPageInsets.current
     val t = TvStrings.current
-    val hub = remember(graph) { TvHubState(graph.tv) }
+    val profileId = (graph.auth.state.value as? AuthState.SignedIn)?.profile?.id
+    val hub = remember(graph, profileId) { TvHubState(graph.tv, graph.settings, TvFavorites.storageKey(profileId)) }
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     val now by rememberMinuteTick()
     LaunchedEffect(hub) { hub.load() }
@@ -80,13 +83,16 @@ fun TvScreen(initialTab: Int = 0) {
         TvTab.Guide -> TvGuideTab(hub, now, top, header)
         TvTab.Tonight -> TvTonightTab(hub, now, top, header)
         TvTab.Replay -> TvReplayTab(hub, top, header)
-        TvTab.Live -> TvLiveTab(hub, now, top, header, onGuide = { tab = TvTab.Guide.ordinal })
+        TvTab.Live -> TvLiveTab(hub, now, top, header) { favorites ->
+            if (favorites) hub.guideFilter = FAV
+            tab = TvTab.Guide.ordinal
+        }
     }
 }
 
 /** Accueil de l'espace TV (`#/tele`). */
 @Composable
-private fun TvLiveTab(hub: TvHubState, now: Long, top: androidx.compose.ui.unit.Dp, header: @Composable () -> Unit, onGuide: () -> Unit) {
+private fun TvLiveTab(hub: TvHubState, now: Long, top: androidx.compose.ui.unit.Dp, header: @Composable () -> Unit, onGuide: (favorites: Boolean) -> Unit) {
     val nav = LocalNavigator.current
     val insets = LocalPageInsets.current
     val memory = rememberFocusMemory()
@@ -108,12 +114,12 @@ private fun TvLiveTab(hub: TvHubState, now: Long, top: androidx.compose.ui.unit.
     }
 }
 
-private fun LazyListScope.liveSections(guide: TvGuide, hub: TvHubState, now: Long, nav: Navigator, heroFocus: FocusRequester, onGuide: () -> Unit) {
+private fun LazyListScope.liveSections(guide: TvGuide, hub: TvHubState, now: Long, nav: Navigator, heroFocus: FocusRequester, onGuide: (favorites: Boolean) -> Unit) {
     val items = TvGuideRules.nowOnChannels(guide, now).filter { it.channel.streams.isNotEmpty() }
     val hero = TvGuideRules.pickHero(items, now)
     val playable = guide.channels.filter { it.streams.isNotEmpty() }
     item(key = "hero") {
-        if (hero != null) TvHero(hero, now, { nav.watch(hero.channel, playable) }, onGuide, heroFocus)
+        if (hero != null) TvHero(hero, now, { nav.watch(hero.channel, playable) }, { onGuide(false) }, heroFocus)
         else TvHead(TvStrings.current.tv, TvStrings.current.noProgramNow)
     }
     if (playable.isNotEmpty()) item(key = "zap") { ZapSection(playable) { nav.watch(it, playable) } }
@@ -126,6 +132,7 @@ private fun LazyListScope.liveSections(guide: TvGuide, hub: TvHubState, now: Lon
             }
         }
     }
+    if (hub.favorites.isNotEmpty()) item(key = "favs") { FavoritesRow(hub, now, hub.shows.orEmpty(), nav) { onGuide(true) } }
     item(key = "tonight") { TonightRow(guide, hub.shows.orEmpty(), now, nav) }
     if (hub.replay.isNotEmpty()) item(key = "replay") { ReplayRow(hub.replay, nav) }
     hub.shows?.takeIf { it.isNotEmpty() }?.let { shows -> item(key = "shows") { ShowsRow(shows, nav) } }
