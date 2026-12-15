@@ -71,6 +71,16 @@ abstract class SocialRepositoryContract {
     }
 
     @Test
+    fun poserPuisEffacerLeStatutPersonnalise() = runTest {
+        val s = ready()
+        s.refresh()
+        assertTrue(s.setCustomStatus(CustomStatus("🍿", "Soirée SF")).isSuccess)
+        assertEquals("🍿", s.me.value?.custom?.emoji)
+        assertTrue(s.setCustomStatus(null).isSuccess)
+        assertEquals(null, s.me.value?.custom)
+    }
+
+    @Test
     fun lesLecturesRepondent() = runTest {
         val s = ready()
         s.refresh()

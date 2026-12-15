@@ -18,6 +18,8 @@ interface SocialRepository {
 
     suspend fun refresh()
     suspend fun setStatus(status: MyStatus): Result<Unit>
+    /** Pose le statut personnalisé (`PUT /profile`, champ `customStatus`), ou l'efface avec null. */
+    suspend fun setCustomStatus(status: CustomStatus?): Result<Unit>
     /** Demande d'ami à `Nom#TAG` (validé avant tout appel : `invalid_handle`). Rend true si c'est déjà un ami (demande croisée). */
     suspend fun addFriend(handle: String): Result<Boolean>
     suspend fun acceptRequest(pid: String): Result<Unit>

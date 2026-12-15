@@ -47,6 +47,7 @@ object SocialFixtures {
         s.on(HttpMethod.Delete, "/user/social/friends/.*") { Reply(204) }
         s.json(HttpMethod.Put, "/user/social/friends/f1/relation", FRIEND)
         s.json(HttpMethod.Put, "/user/social/status", """{"status":"dnd"}""")
+        s.json(HttpMethod.Put, "/user/social/profile", PROFILE.replace("\"f1\"", "\"p1\""))
         s.json(HttpMethod.Get, "/user/social/friends/f1/profile", PROFILE)
         s.json(HttpMethod.Get, "/user/social/profile", PROFILE.replace("\"f1\"", "\"p1\""))
         s.json(HttpMethod.Get, "/user/social/friends/f1/notes", NOTES)

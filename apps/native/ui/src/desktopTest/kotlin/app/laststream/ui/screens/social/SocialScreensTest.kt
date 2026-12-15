@@ -196,6 +196,21 @@ class SocialScreensTest {
     }
 
     @Test
+    fun statutPersonnalise() = scene(Dev.Desktop, content = { FriendsScreen() }) {
+        tap("Statut personnalisé…")
+        expect("Effacer automatiquement")
+        type("Soirée SF")
+        tap("🍿", exact = true, last = true)
+        tap("ce soir", exact = true)
+        tap("Enregistrer", exact = true)
+        expect("🍿 Soirée SF")
+        tap("Statut personnalisé…")
+        tap("Effacer le statut")
+        settle(400)
+        assertTrue(!has("🍿 Soirée SF"))
+    }
+
+    @Test
     fun ficheDUnAmi() = scene(Dev.Tv, content = { FriendProfileScreen("f1") }) {
         expect("Camille")
         expect("Message")

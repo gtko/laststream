@@ -56,7 +56,7 @@ fun SocialMeDto.toMe() = SocialMe(pid, handle.toHandle(), myStatusOf(status), av
 
 fun SocialProfileDto.toProfile() = SocialProfile(
     pid = pid, handle = handle.toHandle(), avatarColor = avatarColorOf(avatarColor), bio = bio,
-    statusEmoji = customStatus?.emoji, statusText = customStatus?.text, bannerUrl = TmdbImages.large(banner?.backdrop),
+    statusEmoji = customStatus?.emoji, statusText = customStatus?.text, statusExpiresAt = customStatus?.expiresAt, bannerUrl = TmdbImages.large(banner?.backdrop),
     favorites = favorites.map { mediaTitle(it.type, it.tmdbId, it.title, it.poster) }, hoursWatched = stats.hoursWatched?.toInt(),
     notes = stats.notes, friends = stats.friends, friendSince = friendSince, commonTitles = commonTitles, mutualFriends = mutualFriends,
 )
@@ -69,3 +69,5 @@ fun HomeWatchingItemDto.toWatch() = FriendWatch(
 )
 
 fun HistoryItemDto.toWatch(friend: Friend) = FriendWatch(friend, mediaTitle(type, tmdbId, title, poster), updatedAt, season, episode, pos, duration, watched)
+
+fun CustomStatus.toDto() = CustomStatusDto(emoji.ifEmpty { null }, text.ifEmpty { null }, expiresAt)

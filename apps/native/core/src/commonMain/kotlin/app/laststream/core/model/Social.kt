@@ -72,7 +72,11 @@ data class FriendsSnapshot(
 
 /** Profil social agissant (`GET /social/me`). */
 @Serializable
-data class SocialMe(val pid: String, val handle: Handle, val status: MyStatus, val avatarColor: String)
+data class SocialMe(val pid: String, val handle: Handle, val status: MyStatus, val avatarColor: String, val custom: CustomStatus? = null)
+
+/** Statut personnalisé (`customStatus`) : emoji, texte (60 caractères au plus), échéance d'effacement (ms) ou aucune. */
+@Serializable
+data class CustomStatus(val emoji: String = "", val text: String = "", val expiresAt: Long? = null)
 
 /** Profil social étendu (`SocialProfile`) : bannière, bio, favoris et chiffres. */
 @Serializable
@@ -83,6 +87,7 @@ data class SocialProfile(
     val bio: String? = null,
     val statusEmoji: String? = null,
     val statusText: String? = null,
+    val statusExpiresAt: Long? = null,
     val bannerUrl: String? = null,
     val favorites: List<TitleSummary> = emptyList(),
     val hoursWatched: Int? = null,

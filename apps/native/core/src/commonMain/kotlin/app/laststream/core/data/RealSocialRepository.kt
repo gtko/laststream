@@ -8,6 +8,8 @@ import io.ktor.http.HttpMethod
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 
 /**
  * API sociale de services/core (`/user/social/…`, clients socialV2Api.ts et socialV3Api.ts du web) au nom du profil actif :
@@ -36,6 +38,13 @@ class RealSocialRepository(private val http: SocialHttp) : SocialRepository {
         http.command("/status", HttpMethod.Put, http.encode(StatusWriteDto.serializer(), StatusWriteDto(status.wire()))).onSuccess {
             current.value = current.value?.copy(status = status)
         }
+
+    override suspend fun setCustomStatus(status: CustomStatus?): Result<Unit> {
+        val value = status?.let { http.encode(CustomStatusDto.serializer(), it.toDto()) } ?: JsonNull
+        return http.command("/profile", HttpMethod.Put, JsonObject(mapOf("customStatus" to value))).onSuccess {
+            current.value = current.value?.copy(custom = status)
+        }
+    }
 
     override suspend fun addFriend(handle: String): Result<Boolean> = runCatching {
         val h = validateHandle(handle) ?: throw ApiException("invalid_handle", 400)

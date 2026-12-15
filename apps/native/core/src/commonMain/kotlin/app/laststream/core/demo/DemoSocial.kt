@@ -50,6 +50,12 @@ class DemoSocialRepository(private val titles: List<TitleSummary>, private val c
         return Result.success(Unit)
     }
 
+    override suspend fun setCustomStatus(status: CustomStatus?): Result<Unit> {
+        refresh()
+        current.value = current.value?.copy(custom = status)
+        return Result.success(Unit)
+    }
+
     override suspend fun addFriend(handle: String): Result<Boolean> {
         val h = validateHandle(handle) ?: return Result.failure(IllegalArgumentException("invalid_handle"))
         val s = snapshot.value

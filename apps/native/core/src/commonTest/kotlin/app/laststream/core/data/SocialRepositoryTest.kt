@@ -47,6 +47,20 @@ class SocialRepositoryTest {
     }
 
     @Test
+    fun leStatutPersonnaliseEstPoseEtEfface() = runTest {
+        val g = graph()
+        g.social.refresh()
+        assertTrue(g.social.setCustomStatus(CustomStatus("🍿", "Soirée SF", 5)).isSuccess)
+        assertEquals("""{"customStatus":{"emoji":"🍿","text":"Soirée SF","expiresAt":5}}""", server.last(HttpMethod.Put, "/user/social/profile").body)
+        assertEquals("Soirée SF", g.social.me.value?.custom?.text)
+        assertTrue(g.social.setCustomStatus(CustomStatus("", "Seul", null)).isSuccess)
+        assertEquals("""{"customStatus":{"text":"Seul"}}""", server.last(HttpMethod.Put, "/user/social/profile").body)
+        assertTrue(g.social.setCustomStatus(null).isSuccess)
+        assertEquals("""{"customStatus":null}""", server.last(HttpMethod.Put, "/user/social/profile").body)
+        assertNull(g.social.me.value?.custom)
+    }
+
+    @Test
     fun sansProfilRienNeChargeEtLesLecturesEchouent() = runTest {
         val g = testGraph(server)
         g.social.refresh()

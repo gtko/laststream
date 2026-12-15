@@ -40,6 +40,8 @@ import app.laststream.core.model.Friend
 import app.laststream.core.model.FriendRequest
 import app.laststream.core.model.FriendsSnapshot
 import app.laststream.core.model.MyStatus
+import app.laststream.core.model.activeCustomStatus
+import app.laststream.core.model.customStatusLabel
 import app.laststream.core.model.RailGroup
 import app.laststream.core.model.railGroups
 import app.laststream.core.repo.SocialRepository
@@ -127,19 +129,24 @@ private fun MeCard(social: SocialRepository, memory: FocusMemory) {
     val type = LocalLsType.current
     val scope = rememberCoroutineScope()
     val me by social.me.collectAsState()
+    var editing by remember { mutableStateOf(false) }
     val mine = me ?: return
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         FriendAvatar(mine.handle.name, mine.avatarColor, 56.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LsText(s.myId, style = type.chip, color = colors.dim, uppercase = true)
             LsText(mine.handle.full, style = type.rowTitle)
+            val custom = customStatusLabel(activeCustomStatus(mine.custom, nowMs()))
+            if (custom.isNotEmpty()) LsText(custom, style = type.bodySmall, color = colors.soft, maxLines = 1)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 MyStatus.entries.forEach { st ->
                     LsChip(myStatusLabel(st, s), mine.status == st, { scope.launch { social.setStatus(st) } }, Modifier.focusKey(memory, "status:$st"))
                 }
+                LsChip(s.customStatusMenu, false, { editing = true }, Modifier.focusKey(memory, "status:custom"))
             }
         }
     }
+    StatusEditorDialog(editing, mine.custom, onDismiss = { editing = false })
 }
 
 /** Champ « Chercher ou ajouter Nom#TAG » et « Ajouter » ; message de réussite ou d'erreur dessous. */
