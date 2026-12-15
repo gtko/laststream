@@ -63,7 +63,7 @@ private fun ThumbButton(icon: androidx.compose.ui.graphics.vector.ImageVector, o
             .lsClickable(i, onClick, label = label),
         contentAlignment = Alignment.Center,
     ) {
-        LsIcon(icon, tint = if (on) colors.onAccent else colors.textHi, size = 18.dp)
+        LsIcon(icon, tint = if (on) colors.onAccent else colors.textHi, size = 18.dp, contentDescription = label)
     }
 }
 
