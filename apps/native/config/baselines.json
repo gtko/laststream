@@ -75,9 +75,11 @@
   },
   "floors": {
     "native-e2e-steps": 18,
+    "native-formal-invariants": 9,
+    "native-formal-models": 1,
     "native-integration-tests": 49,
     "native-property-tests": 26,
-    "native-unit-tests": 182
+    "native-unit-tests": 185
   },
   "mutation-score-floors": {
     "apps/native/core/src/commonMain/kotlin/app/laststream/core/api/JsonExt.kt": 87.7,

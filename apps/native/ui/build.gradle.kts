@@ -56,6 +56,9 @@ tasks.withType<Test>().configureEach {
     // Captures des écrans de navigation (ScreenCaptureTest), à comparer à apps/web/tests/visual/.
     systemProperty("screens.out", layout.buildDirectory.dir("screens").get().asFile.absolutePath)
     systemProperty("gallery.art", rootProject.file("../site/guides-capture/posters").absolutePath)
+    // Concept 10 : spécifications TLA+ relues par les tests de conformité (@spec).
+    systemProperty("laststream.spec.dir", rootProject.file("spec").absolutePath)
+    inputs.dir(rootProject.file("spec")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // Chaque classe de test dans sa propre JVM : le chargeur d'images Coil est un singleton de processus, que la coque
