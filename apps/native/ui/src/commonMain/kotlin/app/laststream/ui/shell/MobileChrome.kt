@@ -106,9 +106,9 @@ private fun ExploreMenu(current: Route, onDismiss: () -> Unit, onPick: (Route) -
         Column(
             Modifier.widthIn(min = 200.dp).clip(shape).background(colors.surface).border(1.dp, colors.line2, shape).padding(6.dp),
         ) {
-            listOf(Route.Home to t.s.home, Route.Movies to t.s.movies, Route.Series to t.s.series, Route.MyList to t.s.myList).forEach { (r, label) ->
+            listOf(Route.Home to t.s.home, Route.Movies to t.s.movies, Route.Series to t.s.series, Route.Library() to t.s.myList).forEach { (r, label) ->
                 val i = rememberLsInteraction()
-                val on = r == current
+                val on = r == current || (r is Route.Library && current is Route.Library)
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                         .background(if (i.state.hoverVisible || i.state.ringVisible) colors.surface2 else Color.Transparent)

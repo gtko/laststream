@@ -59,7 +59,6 @@
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/shell/MobileChrome.kt",
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/shell/ShellState.kt",
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/shell/ShellText.kt",
-    "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/shell/StackNavigator.kt",
     "apps/native/ui/src/desktopMain/kotlin/app/laststream/ui/screens/detail/LocalClock.desktop.kt"
   ]
 }

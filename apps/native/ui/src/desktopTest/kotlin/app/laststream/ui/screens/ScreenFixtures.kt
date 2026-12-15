@@ -1,6 +1,9 @@
 package app.laststream.ui.screens
 
+import app.laststream.core.demo.DemoFollowRepository
 import app.laststream.core.demo.DemoGraph
+import app.laststream.core.demo.DemoSkipRepository
+import app.laststream.core.demo.DemoWatchedRepository
 import app.laststream.core.model.*
 import app.laststream.core.repo.*
 import app.laststream.core.settings.InMemorySettings
@@ -95,6 +98,10 @@ class ScreenGraph(private val art: File?) : AppGraph {
         }
         override suspend fun resumePosition(type: MediaType, id: String, season: Int?, episode: Int?): Double? = null
     }
+
+    override val watched: WatchedRepository = DemoWatchedRepository()
+    override val follows: FollowRepository = DemoFollowRepository()
+    override val skips: SkipRepository = DemoSkipRepository()
 
     /** Progressions enregistrées (tests). */
     val saved = mutableListOf<Triple<PlayRequest, Double, Double>>()

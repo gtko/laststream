@@ -7,12 +7,18 @@ import app.laststream.core.api.systemNowMillis
 import app.laststream.core.data.ProfileState
 import app.laststream.core.data.RealAuthRepository
 import app.laststream.core.data.RealCatalogRepository
+import app.laststream.core.data.RealFollowRepository
 import app.laststream.core.data.RealLibraryRepository
+import app.laststream.core.data.RealSkipRepository
 import app.laststream.core.data.RealSourceRepository
+import app.laststream.core.data.RealWatchedRepository
 import app.laststream.core.data.TmdbClient
 import app.laststream.core.data.rethrowCancellation
 import app.laststream.core.repo.AppGraph
+import app.laststream.core.repo.FollowRepository
 import app.laststream.core.repo.Settings
+import app.laststream.core.repo.SkipRepository
+import app.laststream.core.repo.WatchedRepository
 import app.laststream.core.settings.createPlatformSettings
 import io.ktor.client.engine.HttpClientEngine
 
@@ -37,6 +43,10 @@ class RealAppGraph(
     private val tmdb = TmdbClient(api, profileState)
 
     override val library = RealLibraryRepository(api, profileState, tmdb)
+    // Stubs : listes vides et écritures sans effet, en attendant le branchement sur l'API (lot « données »).
+    override val watched: WatchedRepository = RealWatchedRepository()
+    override val follows: FollowRepository = RealFollowRepository()
+    override val skips: SkipRepository = RealSkipRepository()
     override val catalog = RealCatalogRepository(api, tmdb, profileState, library, clock)
     override val sources = RealSourceRepository(api, tmdb, catalog)
     override val auth = RealAuthRepository(api, session, profileState, deviceName, clock) {
