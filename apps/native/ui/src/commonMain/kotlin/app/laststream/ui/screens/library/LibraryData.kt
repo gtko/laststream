@@ -1,0 +1,52 @@
+package app.laststream.ui.screens.library
+
+import app.laststream.core.model.MediaType
+import app.laststream.core.model.TitleSummary
+import app.laststream.core.model.WatchedEntry
+import app.laststream.core.repo.CatalogRepository
+import app.laststream.core.repo.WatchedRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+
+/** Titres affichés pour un onglet ; `hasMore` : « Vus » a d'autres entrées au-delà de la limite demandée. */
+internal data class TabRows(val titles: List<TitleSummary>, val hasMore: Boolean = false)
+
+/** Taille d'une page « Vus » : un appel de fiche par entrée, donc plafonné ; on en charge davantage à la demande. */
+internal const val WATCHED_PAGE = 60
+
+private const val DETAIL_PARALLEL = 6
+
+/**
+ * Titres de l'onglet, dans l'ordre serveur. « Vus » ne connaît que type et identifiant TMDB : les [limit] premières entrées
+ * sont enrichies (titre, affiche) via la fiche du catalogue, avec un libellé lisible si la fiche est introuvable.
+ */
+internal suspend fun loadTab(repo: WatchedRepository, catalog: CatalogRepository, tab: LibraryTab, limit: Int): TabRows = when (tab) {
+    LibraryTab.WatchLater -> TabRows(repo.watchLater())
+    LibraryTab.Library -> TabRows(repo.library())
+    LibraryTab.Hidden -> TabRows(repo.hidden())
+    LibraryTab.Watched -> repo.watched().let { all -> TabRows(enrich(catalog, all.take(limit)), all.size > limit) }
+}
+
+private suspend fun enrich(catalog: CatalogRepository, entries: List<WatchedEntry>): List<TitleSummary> = coroutineScope {
+    val gate = Semaphore(DETAIL_PARALLEL)
+    entries.map { e -> async { gate.withPermit { summaryOf(catalog, e) } } }.awaitAll()
+}
+
+private suspend fun summaryOf(catalog: CatalogRepository, entry: WatchedEntry): TitleSummary {
+    val found = runCatching { catalog.detail(entry.type, entry.tmdbId).summary }.getOrNull()
+    if (found != null && found.title.isNotBlank()) return found
+    val kind = if (entry.type == MediaType.Series) tx("Série", "Series") else tx("Film", "Movie")
+    return TitleSummary(entry.tmdbId, entry.type, "$kind ${entry.tmdbId}")
+}
+
+internal suspend fun applyAction(repo: WatchedRepository, tab: LibraryTab, title: TitleSummary) {
+    when (tab) {
+        LibraryTab.WatchLater -> repo.setWatchLater(title, inList = false)
+        LibraryTab.Library -> repo.setInLibrary(title, inList = false)
+        LibraryTab.Hidden -> repo.setHidden(title, hidden = false)
+        LibraryTab.Watched -> Unit
+    }
+}
