@@ -136,7 +136,8 @@ class AccountRepositoryTest {
         assertEquals(listOf("jeux" to "Jeux vidéo"), c.families)
         assertEquals(listOf("amiibo-mario"), c.collections.map { it.id })
         assertTrue(c.collections[0].kid)
-        assertEquals(listOf("col:amiibo-mario:mario"), c.featured)
+        assertEquals(listOf("col:amiibo-mario:mario"), c.featured.map { it.value })
+        assertEquals("https://app.test/avatars/i/amiibo-mario/mario.webp", c.featured[0].imageUrl)
         assertEquals(listOf("Mario"), g.accounts.avatarsOf("amiibo-mario").map { it.name })
         assertTrue(g.accounts.avatarsOf("../x").isEmpty())
     }

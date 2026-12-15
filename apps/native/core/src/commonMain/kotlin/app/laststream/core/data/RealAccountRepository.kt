@@ -105,7 +105,7 @@ class RealAccountRepository(private val api: ApiClient, private val auth: RealAu
         return AvatarCatalog(
             families = o.objects("families").mapNotNull { f -> f.str("id")?.let { id -> f.str("label")?.let { id to it } } },
             collections = o.objects("collections").mapNotNull(::collectionOf),
-            featured = o.strings("featured").filter { COL.matches(it) },
+            featured = o.strings("featured").filter { COL.matches(it) }.map { AvatarChoice(it, it.substringAfterLast(':'), ProfileMapper.avatarUrl(it, api.base).orEmpty()) },
         )
     }
 

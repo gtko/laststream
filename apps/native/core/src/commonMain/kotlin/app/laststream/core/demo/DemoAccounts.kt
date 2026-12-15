@@ -75,7 +75,7 @@ class DemoAccountRepository(
             AvatarCollection("demon-slayer-kimetsu-no-yaiba", "Demon Slayer", "anime", kid = false, previews = listOf("tanjiro-kamado")),
             AvatarCollection("amiibo-mario", "Mario", "jeux", kid = true, previews = listOf("mario", "luigi")),
         ),
-        featured = listOf("col:amiibo-mario:mario", "col:amiibo-mario:luigi"),
+        featured = DEMO_CHARS.getValue("amiibo-mario").take(2).map { (id, name) -> AvatarChoice("col:amiibo-mario:$id", name, "$DEMO_BASE/avatars/i/amiibo-mario/$id.webp") },
     )
 
     override suspend fun avatarsOf(collectionId: String): List<AvatarChoice> = DEMO_CHARS[collectionId].orEmpty().map { (id, name) ->

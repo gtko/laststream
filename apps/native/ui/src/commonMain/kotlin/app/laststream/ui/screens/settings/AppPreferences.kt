@@ -8,7 +8,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import app.laststream.core.i18n.UI_LANG_SETTING
 import app.laststream.core.i18n.Strings
+import app.laststream.core.repo.AccountRepository
 import app.laststream.core.repo.Settings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import app.laststream.ui.design.LsPalettes
 import app.laststream.ui.design.LsTvWidth
 import app.laststream.ui.nav.LocalAppGraph
@@ -39,6 +44,14 @@ class AppPreferences(private val settings: Settings) {
     var playMode: PlayMode by mutableStateOf(PlayMode.Start); private set
     var autoNext: Boolean by mutableStateOf(true); private set
 
+    /** Réglages de la refonte complète (Lecture, Langues, Accueil, Famille, Cet appareil). */
+    val options = ProfileOptions(settings) { changed() }
+
+    private var quiet = false
+    private var account: AccountRepository? = null
+    private var scope: CoroutineScope? = null
+    private var pushJob: Job? = null
+
     init { load(null) }
 
     /** Recharge les réglages pour un profil (à l'ouverture du profil). */
@@ -49,17 +62,60 @@ class AppPreferences(private val settings: Settings) {
         accent = get(ACCENT, perProfile = true)?.toLongOrNull()
         tvWidth = settings.get(TV_WIDTH)?.toIntOrNull()?.takeIf { it in TV_WIDTHS } ?: LsTvWidth.DEFAULT
         audioLang = get(AUDIO, perProfile = true) ?: "fr"
-        audioLang2 = get(AUDIO2, perProfile = true) ?: ORIGINAL
+        audioLang2 = legacy(get(AUDIO2, perProfile = true)) ?: ORIGINAL
         subtitlesOn = get(SUBS_ON, perProfile = true) != "0"
-        subtitleLang = get(SUBS, perProfile = true) ?: SAME
-        playMode = if (settings.get(PLAY_MODE) == "choose") PlayMode.Choose else PlayMode.Start
+        subtitleLang = legacy(get(SUBS, perProfile = true)) ?: SAME
+        playMode = if (get(PLAY_MODE, perProfile = true) == "choose") PlayMode.Choose else PlayMode.Start
         autoNext = get(AUTO_NEXT, perProfile = true) != "0"
+        options.load(profileId)
+    }
+
+    /** Anciennes valeurs de l'app native (`original`, `same`) → codes du web (`vo`, `main`). */
+    private fun legacy(v: String?): String? = when (v) {
+        "original" -> ORIGINAL
+        "same" -> SAME
+        else -> v
+    }
+
+    /**
+     * Branche le compte : les réglages du profil qui changent y partent (regroupés après 800 ms, comme `pushPrefs` du web).
+     */
+    fun bind(account: AccountRepository, scope: CoroutineScope) {
+        this.account = account
+        this.scope = scope
+    }
+
+    /** Relit les réglages du profil enregistrés au compte et les applique (sans les renvoyer). */
+    suspend fun pull() {
+        val pid = profileId ?: return
+        val remote = account?.prefsOf(pid) ?: return
+        if (pid == profileId) PrefsMapping.apply(remote, this)
+    }
+
+    /** Applique des valeurs reçues sans les renvoyer au compte. */
+    internal fun silently(block: () -> Unit) {
+        quiet = true
+        try { block() } finally { quiet = false }
+    }
+
+    private fun changed() {
+        if (quiet) return
+        val pid = profileId ?: return
+        val a = account ?: return
+        pushJob?.cancel()
+        pushJob = scope?.launch {
+            delay(PUSH_DELAY_MS)
+            a.savePrefs(pid, PrefsMapping.snapshot(this@AppPreferences))
+        }
     }
 
     private fun key(base: String, perProfile: Boolean) = if (perProfile && profileId != null) "$base.$profileId" else base
     private fun get(base: String, perProfile: Boolean): String? =
         if (perProfile && profileId != null) settings.get("$base.$profileId") ?: settings.get(base) else settings.get(base)
-    private fun put(base: String, value: String?, perProfile: Boolean = true) = settings.set(key(base, perProfile), value)
+    private fun put(base: String, value: String?, perProfile: Boolean = true) {
+        settings.set(key(base, perProfile), value)
+        if (perProfile) changed()
+    }
 
     /** Langue de l'interface (`fr`, `en`, vide = automatique) : appliquée tout de suite à [Strings.current]. */
     fun updateUiLang(lang: String) {
@@ -75,13 +131,17 @@ class AppPreferences(private val settings: Settings) {
     fun updateAudioLang2(v: String) { audioLang2 = v; put(AUDIO2, v) }
     fun updateSubtitlesOn(v: Boolean) { subtitlesOn = v; put(SUBS_ON, if (v) "1" else "0") }
     fun updateSubtitleLang(v: String) { subtitleLang = v; put(SUBS, v) }
-    fun updatePlayMode(v: PlayMode) { playMode = v; settings.set(PLAY_MODE, if (v == PlayMode.Choose) "choose" else "start") }
+    fun updatePlayMode(v: PlayMode) { playMode = v; put(PLAY_MODE, if (v == PlayMode.Choose) "choose" else "start") }
     fun updateAutoNext(v: Boolean) { autoNext = v; put(AUTO_NEXT, if (v) "1" else "0") }
 
     /** Langues audio préférées pour `LoadOptions` (ISO 639-1), dans l'ordre. */
     fun audioLanguages(originalLang: String? = null): List<String> = buildList {
         add(audioLang)
-        val second = if (audioLang2 == ORIGINAL) originalLang else audioLang2
+        val second = when (audioLang2) {
+            ORIGINAL -> originalLang
+            NONE -> null
+            else -> audioLang2
+        }
         if (!second.isNullOrBlank() && second != audioLang) add(second)
     }
 
@@ -102,8 +162,11 @@ class AppPreferences(private val settings: Settings) {
         const val SUBS = "laststream.subLang"
         const val PLAY_MODE = "laststream.playMode"
         const val AUTO_NEXT = "laststream.autoNext"
-        const val ORIGINAL = "original"
-        const val SAME = "same"
+        /** Mêmes codes que le web (data/langPrefs.ts) : version originale, aucune, langue principale. */
+        const val ORIGINAL = "vo"
+        const val NONE = "none"
+        const val SAME = "main"
+        const val PUSH_DELAY_MS = 800L
         val TV_WIDTHS = setOf(LsTvWidth.SMALL, LsTvWidth.DEFAULT, LsTvWidth.LARGE)
 
         private var cached: Pair<Settings, AppPreferences>? = null

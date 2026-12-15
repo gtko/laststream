@@ -24,6 +24,7 @@ class ShellText private constructor(val s: UiStrings, private val en: Boolean) {
         "Pas encore de compte ? Les comptes se créent sur invitation : demande un lien à un ami déjà inscrit.",
         "No account yet? Accounts are created by invitation: ask a friend who already has one for a link.",
     )
+    val haveInvite get() = t("J’ai un lien d’invitation", "I have an invite link")
     val demoNote get() = t("Envie de voir d’abord ? Parcours l’app avec des films libres.", "Want a look first? Browse the app with free films.")
     val tryDemo get() = t("Essayer la démo", "Try the demo")
     val showPassword get() = t("Afficher le mot de passe", "Show password")

@@ -69,14 +69,25 @@ fun App(
     val profile = (state as? AuthState.SignedIn)?.profile
     // Réglages de l'appareil et du profil (thème, accent, taille TV, langue) : rechargés à l'ouverture du profil.
     val prefs = remember(active) { AppPreferences.of(active.settings) }
-    LaunchedEffect(prefs, profile?.id) { prefs.load(profile?.id) }
+    LaunchedEffect(prefs, profile?.id) {
+        prefs.load(profile?.id)
+        // Réglages du profil synchronisés avec le compte (comme le web) : relus à l'ouverture, renvoyés à chaque changement.
+        prefs.bind(active.accounts, scope)
+        runCatching { prefs.pull() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+    }
     val paletteId = prefs.paletteId.takeIf { prefs.profileId != null && it != LsPalettes.DEFAULT_ID } ?: profile?.themeId
     val palette = remember(paletteId) { LsPalettes.byId(paletteId) }
     // Taille de l'interface TV : réglage de l'appareil s'il existe, sinon celle passée par la plateforme.
     val width = if (active.settings.get(AppPreferences.TV_WIDTH) != null) prefs.tvWidth else tvWidth
     // La langue de l'interface n'est pas observable dans Strings : on recompose tout quand elle change.
     key(prefs.uiLang) {
-    LsTheme(device = device, palette = palette, accent = prefs.accent, tvWidth = width) {
+    // Mode économie (Réglages › Cet appareil) : automatique = selon l'appareil (TV), sinon le choix.
+    val lite = when (prefs.options.perfMode.value) {
+        "lite" -> true
+        "full" -> false
+        else -> device == LsDevice.Tv
+    }
+    LsTheme(device = device, palette = palette, accent = prefs.accent, lite = lite, tvWidth = width) {
         CompositionLocalProvider(LocalAppGraph provides active) {
             AuthGate(
                 active,

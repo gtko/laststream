@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.laststream.core.api.ApiException
 import app.laststream.core.model.DeviceLogin
+import app.laststream.core.repo.AccountRepository
 import app.laststream.core.repo.AuthRepository
 import app.laststream.ui.design.LocalInputMode
 import app.laststream.ui.design.LocalLsColors
@@ -84,17 +85,21 @@ internal fun errorText(e: Throwable?): String {
  * code s'affiche d'abord (taper un mot de passe à la télécommande est pénible), comme le web. [onDemo] : mode démo.
  */
 @Composable
-fun LoginScreen(auth: AuthRepository, onDemo: (() -> Unit)?) {
+fun LoginScreen(auth: AuthRepository, onDemo: (() -> Unit)?, accounts: AccountRepository? = null) {
     val tv = LocalLsMetrics.current.isTv
     var qr by rememberSaveable { mutableStateOf(tv) }
+    var signup by rememberSaveable { mutableStateOf(false) }
     AuthBackdrop {
-        if (qr) QrLoginPanel(auth, onBack = { qr = false })
-        else CredentialsPanel(auth, onQr = { qr = true }, onDemo = onDemo)
+        when {
+            signup && accounts != null -> SignupPanel(accounts, onBack = { signup = false })
+            qr -> QrLoginPanel(auth, onBack = { qr = false })
+            else -> CredentialsPanel(auth, onQr = { qr = true }, onDemo = onDemo, onSignup = accounts?.let { { signup = true } })
+        }
     }
 }
 
 @Composable
-private fun CredentialsPanel(auth: AuthRepository, onQr: () -> Unit, onDemo: (() -> Unit)?) {
+private fun CredentialsPanel(auth: AuthRepository, onQr: () -> Unit, onDemo: (() -> Unit)?, onSignup: (() -> Unit)? = null) {
     val t = ShellText.current
     val scope = rememberCoroutineScope()
     val user = rememberTextFieldState()
@@ -152,6 +157,7 @@ private fun CredentialsPanel(auth: AuthRepository, onQr: () -> Unit, onDemo: (()
             }
         }
         AuthNote(t.inviteNote)
+        if (onSignup != null) AuthLink(t.haveInvite, onSignup)
     }
 }
 
@@ -160,7 +166,7 @@ private fun CredentialsPanel(auth: AuthRepository, onQr: () -> Unit, onDemo: (()
  * `--danger` si fautif ; [secret] : mot de passe masqué avec l'œil pour l'afficher.
  */
 @Composable
-private fun AuthField(
+internal fun AuthField(
     label: String,
     state: TextFieldState,
     focus: FocusRequester,

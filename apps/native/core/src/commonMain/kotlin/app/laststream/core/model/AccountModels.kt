@@ -74,15 +74,15 @@ data class ProfilePrefs(
 /** Collection d'avatars (`/avatars/catalog.json`) : [kid] = proposée aux profils enfants, [previews] = personnages connus. */
 data class AvatarCollection(val id: String, val name: String, val family: String = "", val kid: Boolean = false, val previews: List<String> = emptyList())
 
-/** Catalogue des avatars : familles (identifiant → libellé), collections et « les plus choisis » (`col:…`). */
+/** Avatar proposé : valeur enregistrée sur le profil (`col:<collection>:<personnage>`), nom et vignette. */
+data class AvatarChoice(val value: String, val name: String, val imageUrl: String)
+
+/** Catalogue des avatars : familles (identifiant → libellé), collections et « les plus choisis ». */
 data class AvatarCatalog(
     val families: List<Pair<String, String>> = emptyList(),
     val collections: List<AvatarCollection> = emptyList(),
-    val featured: List<String> = emptyList(),
+    val featured: List<AvatarChoice> = emptyList(),
 )
-
-/** Avatar proposé : valeur enregistrée sur le profil (`col:<collection>:<personnage>`), nom et vignette. */
-data class AvatarChoice(val value: String, val name: String, val imageUrl: String)
 
 /** Services de suivi reliés par le serveur (OAuth « appareil » : le serveur garde les jetons). */
 enum class SyncService { Trakt, Simkl }
