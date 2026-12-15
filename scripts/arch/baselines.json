@@ -242,8 +242,8 @@
     "integration-test-files": 21,
     "e2e-steps": 10,
     "fast-check-properties": 37,
-    "formal-models": 1,
-    "formal-invariants": 5
+    "formal-models": 2,
+    "formal-invariants": 9
   },
   "function-complexity-ceilings": {
     "apps/site/src/worker.js": 1,

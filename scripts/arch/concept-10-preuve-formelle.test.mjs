@@ -6,9 +6,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
+import { walkFiles } from './helpers.mjs';
 import { REPO_ROOT, floorRatchet, readRepoFile, testFiles } from './repo.mjs';
 
 const SPEC_ROOT = 'services/core/spec';
+// Tests de conformité Kotlin (lecteur natif) : même convention « @spec <Nom> ».
+const KOTLIN_CONFORMANCE_ROOT = 'apps/native/player/src';
 
 function specs() {
   const root = path.join(REPO_ROOT, SPEC_ROOT);
@@ -25,7 +28,10 @@ function specs() {
 }
 
 test('concept 10 (preuve formelle): every TLA+ model has a TLC config and a code conformance test', () => {
-  const conformance = testFiles().map((f) => readRepoFile(f));
+  const conformance = [
+    ...testFiles(),
+    ...walkFiles(REPO_ROOT, KOTLIN_CONFORMANCE_ROOT, { extensions: ['.kt'] }).filter((f) => /\/(common|desktop|androidHost)Test\//.test(f)),
+  ].map((f) => readRepoFile(f));
   const problems = [];
   let invariants = 0;
   for (const { dir, name } of specs()) {
