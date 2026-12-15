@@ -59,6 +59,9 @@ tasks.withType<Test>().configureEach {
     // Concept 10 : spécifications TLA+ relues par les tests de conformité (@spec).
     systemProperty("laststream.spec.dir", rootProject.file("spec").absolutePath)
     inputs.dir(rootProject.file("spec")).withPathSensitivity(PathSensitivity.RELATIVE)
+    // Mesures de fluidité (perf/UiFluidityTest), lues par le job `perf` (docs/performance.md).
+    systemProperty("perf.out", layout.buildDirectory.dir("perf").get().asFile.absolutePath)
+    providers.gradleProperty("perf.trace").orNull?.let { systemProperty("perf.trace", it) }
 }
 
 // Chaque classe de test dans sa propre JVM : le chargeur d'images Coil est un singleton de processus, que la coque

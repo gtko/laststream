@@ -58,6 +58,7 @@ fun FocusableCard(
     contentDescription: String? = null,
     content: @Composable CardScope.() -> Unit,
 ) {
+    RecompositionProbe(PerfZones.CARD)
     val metrics = LocalLsMetrics.current
     val perf = LocalLsPerf.current
     val source = remember { MutableInteractionSource() }

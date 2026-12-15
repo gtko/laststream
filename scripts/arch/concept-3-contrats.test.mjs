@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import test from 'node:test';
 
-import { REPO_ROOT, ceilingRatchet, listRatchet, sourceFiles } from './repo.mjs';
+import { REPO_ROOT, ceilingRatchet, nodeBin, listRatchet, sourceFiles } from './repo.mjs';
 
 test('concept 3 (contrats): no new JavaScript source file in apps/web/src (write TypeScript)', () => {
   const jsFiles = sourceFiles().filter((f) => f.startsWith('apps/web/src/') && /\.[cm]?jsx?$/.test(f));
@@ -20,7 +20,7 @@ test('concept 3 (contrats): hardened TypeScript errors per file may only go down
   const lines = [];
   for (const project of STRICT_PROJECTS) {
     const cwd = path.join(REPO_ROOT, project);
-    const bin = path.join(cwd, 'node_modules', '.bin', process.platform === 'win32' ? 'tsc.cmd' : 'tsc');
+    const bin = nodeBin(cwd, 'tsc');
     const out = spawnSync(bin, ['-p', 'tsconfig.strict.json', '--pretty', 'false'], {
       cwd,
       encoding: 'utf8',

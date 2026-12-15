@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { mutationScores } from './helpers.mjs';
+import { nodeBin } from './repo.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CORE = 'services/core';
@@ -47,7 +48,7 @@ if (all) {
 }
 
 const cwd = path.join(REPO_ROOT, CORE);
-const bin = path.join(cwd, 'node_modules', '.bin', process.platform === 'win32' ? 'stryker.cmd' : 'stryker');
+const bin = nodeBin(cwd, 'stryker');
 const strykerArgs = ['run', ...(targets ? ['--mutate', targets.join(',')] : [])];
 console.log(`Stryker : ${targets ? targets.join(', ') : 'tout le cœur'}`);
 const run = spawnSync(bin, strykerArgs, { cwd, stdio: 'inherit', shell: process.platform === 'win32' });

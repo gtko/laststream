@@ -144,6 +144,16 @@ class MpvSmokeTest {
                 val line = "Sans rendu : CPU du processus %.0f %% d'un cœur".format(bare.processCpuPercentOfOneCore)
                 println(line)
                 File(out, "mesures-1080p.txt").appendText(line + "\n")
+                // Mesures suivies par le job `perf` (config/perf-budget.json, docs/performance.md).
+                File(out, "mesures-1080p.json").writeText(
+                    listOf(
+                        "player.fps1080p60" to measure.fps,
+                        "player.renderCpuMsPerFrame" to measure.renderCpuMsAvg,
+                        "player.copyMsPerFrame" to measure.copyMsAvg,
+                        "player.processCpuPercent1080p60" to measure.processCpuPercentOfOneCore,
+                        "player.processCpuPercentNoRender" to bare.processCpuPercentOfOneCore,
+                    ).joinToString(",\n", "{\n", "\n}\n") { (k, v) -> "  \"$k\": ${"%.3f".format(java.util.Locale.ROOT, v)}" },
+                )
 
                 withTimeout(60_000) { ended.await() }
                 println("Fin de lecture reçue")

@@ -118,7 +118,9 @@ class MpvLoaderTest {
             "jpackage.app-path" to "/opt/laststream/bin/Laststream",
             "user.dir" to "/home/moi",
         )
-        val dirs = MpvLoader.searchDirs(DesktopOs.MacOs, props::get).map { it.path }
+        // Chemins POSIX quelle que soit la machine : sous Windows, File rend "\opt\..." ou "C:\opt\...".
+        fun posix(f: java.io.File) = f.invariantSeparatorsPath.substringAfter(':')
+        val dirs = MpvLoader.searchDirs(DesktopOs.MacOs, props::get).map(::posix)
         assertEquals(
             listOf(
                 "/opt/laststream/lib/app/resources", "/opt/laststream/bin", "/opt/laststream/bin/app", "/home/moi",
@@ -126,7 +128,7 @@ class MpvLoaderTest {
             ),
             dirs,
         )
-        assertFalse("/opt/homebrew/lib" in MpvLoader.searchDirs(DesktopOs.Linux, props::get).map { it.path })
+        assertFalse("/opt/homebrew/lib" in MpvLoader.searchDirs(DesktopOs.Linux, props::get).map(::posix))
     }
 
     @Test

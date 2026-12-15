@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -43,6 +44,9 @@ import app.laststream.ui.design.rememberShimmer
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.nav.Route
+import app.laststream.ui.design.PerfProbe
+import app.laststream.ui.design.PerfZones
+import app.laststream.ui.design.RecompositionProbe
 import app.laststream.ui.screens.browse.RowsError
 import app.laststream.ui.screens.browse.SkeletonRows
 import app.laststream.ui.screens.browse.TitleRow
@@ -73,6 +77,7 @@ private const val HERO_KEY = "hero:play"
  */
 @Composable
 fun HomeScreen() {
+    RecompositionProbe(PerfZones.HOME)
     val graph = LocalAppGraph.current
     val nav = LocalNavigator.current
     val cache = LocalCatalogCache.current
@@ -95,6 +100,14 @@ fun HomeScreen() {
             throw e
         } catch (e: Throwable) {
             failed = e
+        }
+    }
+    // Repère de mesure du démarrage (docs/performance.md) : première image complète de l'accueil avec ses rangées.
+    LaunchedEffect(rows != null) {
+        if (rows != null && PerfProbe.onMark != null) {
+            withFrameNanos { }
+            withFrameNanos { }
+            PerfProbe.mark("home")
         }
     }
     val continueItems by graph.library.continueWatching.collectAsState()

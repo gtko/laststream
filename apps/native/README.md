@@ -36,3 +36,6 @@ node ../../scripts/arch/native-mutation-pr.mjs origin/main      # Pitest des fic
 node ../../scripts/arch/formal-check.mjs <tla2tools.jar> apps/native/spec
 node ../../scripts/arch/concepts-report.mjs --native             # tableau de bord
 ```
+Paquets à livrer : `:androidApp:assembleRelease` (R8) et `:desktopApp:packageRelease<Deb|Exe|Msi|Dmg>` (démarrage
+accéléré par AppCDS, demande un écran : Xvfb sous Linux). Performances suivies en CI et commandes de mesure :
+[docs/performance.md](docs/performance.md).

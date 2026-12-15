@@ -31,7 +31,19 @@ android {
     }
     buildTypes {
         getByName("debug") { if (lsKeystore != null) signingConfig = signingConfigs.getByName("publish") }
+        // APK publié : R8 (réduction, optimisation, renommage) et retrait des ressources inutilisées, règles dans
+        // proguard-rules.pro. Taille suivie par le job `perf` (config/perf-budget.json) ; démarrage vérifié par
+        // scripts/check-apk-r8.sh (classes appelées par le code natif ou par réflexion, profil de référence présent).
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Sans clé de publication (développement, CI de mesure) : clé de débogage, APK installable quand même.
+            signingConfig = signingConfigs.getByName(if (lsKeystore != null) "publish" else "debug")
+        }
     }
+    // Tests Robolectric (src/test) : l'activité démarre réellement, ressources Android comprises.
+    testOptions { unitTests.isIncludeAndroidResources = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -73,4 +85,8 @@ dependencies {
     implementation(project(":ui"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.kotlinx.coroutines.android)
+    // Installe le profil de référence (src/main/baseline-prof.txt + profils des bibliothèques Compose) hors Play Store.
+    implementation(libs.androidx.profileinstaller)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.junit)
 }

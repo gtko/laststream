@@ -115,6 +115,7 @@ fun <T> ContentRow(
     titleTrailing: (@Composable () -> Unit)? = null,
     itemContent: @Composable (index: Int, item: T) -> Unit,
 ) {
+    RecompositionProbe(PerfZones.ROW)
     val metrics = LocalLsMetrics.current
     val perf = LocalLsPerf.current
     val input = LocalInputMode.current
@@ -170,6 +171,7 @@ fun <T> ContentRow(
                     horizontalArrangement = Arrangement.spacedBy(itemSpacing),
                 ) {
                     itemsIndexed(items, key = key?.let { k -> { _: Int, it: T -> k(it) } }) { index, item ->
+                        RecompositionProbe(PerfZones.ROW_ITEM)
                         val edge = when {
                             count == 1 -> RowEdge.Only
                             index == 0 -> RowEdge.First
