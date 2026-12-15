@@ -152,4 +152,8 @@ abstract class AppGraphContract {
         assertSame(g.tonight, g.tonight)
         assertSame(g.discovery, g.discovery)
     }
+
+        assertSame(g.tv, g.tv)
+        assertSame(g.streaming, g.streaming)
+    }
 }

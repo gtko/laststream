@@ -95,6 +95,8 @@ class DemoGraph : AppGraph {
 
     /** Jour de la démo : celui de l'horloge (pages calendrier et frise de la semaine). */
     override val discovery = DemoDiscovery(titles) { app.laststream.core.model.Civil.dateOf(demoNow()) }
+    override val tv: TvRepository = DemoTvRepository()
+    override val streaming: StreamingRepository = DemoStreamingRepository()
 
     override val settings = object : Settings {
         override fun get(key: String) = store[key]

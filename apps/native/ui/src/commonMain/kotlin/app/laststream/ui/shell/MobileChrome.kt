@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -95,6 +96,17 @@ private fun ProfileSquare(name: String, color: Color, onClick: () -> Unit) {
     }
 }
 
+/** Pages du menu « Explorer » : catalogue, TV, Streaming (flag « youtube-twitch »), Ma liste. */
+@Composable
+private fun exploreEntries(t: ShellText): List<Pair<Route, String>> {
+    val streaming by app.laststream.ui.nav.LocalAppGraph.current.streaming.enabled.collectAsState()
+    val tv = app.laststream.core.i18n.TvStrings.current
+    return listOfNotNull(
+        Route.Home to t.s.home, Route.Movies to t.s.movies, Route.Series to t.s.series, Route.Tv to tv.tv,
+        if (streaming) Route.Streaming to tv.streaming else null, Route.MyList to t.s.myList,
+    )
+}
+
 /** Menu « Explorer » (`.nav-pop`) : pages du catalogue, la courante soulignée d'accent. */
 @Composable
 private fun ExploreMenu(current: Route, onDismiss: () -> Unit, onPick: (Route) -> Unit) {
@@ -111,6 +123,7 @@ private fun ExploreMenu(current: Route, onDismiss: () -> Unit, onPick: (Route) -
                 Route.Home to t.s.home, Route.Pick() to d.tonight, Route.Movies to t.s.movies, Route.Series to t.s.series, Route.Scenes() to d.scenes,
                 Route.MyList to t.s.myList, Route.Calendar to d.calendar,
             ).forEach { (r, label) ->
+            exploreEntries(t).forEach { (r, label) ->
                 val i = rememberLsInteraction()
                 val on = r == current
                 Row(

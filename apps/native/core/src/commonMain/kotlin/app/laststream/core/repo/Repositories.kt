@@ -150,3 +150,9 @@ interface DiscoveryRepository {
     /** « Sorties de la semaine » du lundi au dimanche de [today]. */
     suspend fun weekReleases(today: CivilDate): List<WeekRelease>
 }
+
+    /** Espace TV (chaînes gratuites, guide, émissions, replay). */
+    val tv: TvRepository
+    /** Espace Streaming (chaînes YouTube et Twitch suivies). */
+    val streaming: StreamingRepository
+}

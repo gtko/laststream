@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +37,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
+import app.laststream.core.i18n.TvStrings
 import app.laststream.core.model.Account
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.Profile
@@ -67,6 +69,9 @@ import app.laststream.ui.screens.player.PlayerScreen
 import app.laststream.ui.screens.search.SearchScreen
 import app.laststream.ui.screens.settings.SettingsScreen
 import app.laststream.core.i18n.DiscoveryText
+import app.laststream.ui.screens.streaming.StreamingScreen
+import app.laststream.ui.screens.tv.LivePlayerScreen
+import app.laststream.ui.screens.tv.TvScreen
 import kotlinx.coroutines.launch
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -75,13 +80,15 @@ import kotlin.time.TimeSource
 private const val EXIT_WINDOW_MS = 2500L
 
 /** Entrées du rail : celles du web qui ont une page dans l'app (tvRail.ts `railEntries`, même ordre). */
-private fun railEntries(t: ShellText): List<RailEntry> = listOf(
+private fun railEntries(t: ShellText, streaming: Boolean, tv: Boolean): List<RailEntry> = listOfNotNull(
     RailEntry("search", t.s.search, LsIcons.Search),
     RailEntry("home", t.s.home, LsIcons.Home),
     RailEntry("tonight", DiscoveryText.current.tonight, LsIcons.Dice, accent = true),
     RailEntry("series", t.s.series, LsIcons.Layers),
     RailEntry("films", t.s.movies, LsIcons.Film),
     RailEntry("scenes", DiscoveryText.current.scenes, LsIcons.Star),
+    if (tv) RailEntry("tv", TvStrings.current.tv, LsIcons.Tv) else null,
+    if (streaming) RailEntry("streaming", TvStrings.current.streaming, LsIcons.Party) else null,
     RailEntry("library", t.s.myList, LsIcons.List),
 )
 
@@ -134,6 +141,8 @@ fun MainShell(
     val railFocus = remember { FocusRequester() }
     var menuOpen by remember { mutableStateOf(false) }
     val color = profileColor(profile)
+    val streamingOn by graph.streaming.enabled.collectAsState()
+    LaunchedEffect(profile.id) { runCatching { graph.streaming.refresh() } }
 
     fun handleBack(): Boolean {
         if (menuOpen) {
@@ -223,12 +232,12 @@ fun MainShell(
                 true
             },
         ) {
-            if (metrics.hasRail && route !is Route.Player) {
+            if (metrics.hasRail && route !is Route.Player && route !is Route.LiveTv) {
                 RailScaffold(
                     rail = {
                         Box(Modifier.onFocusChanged { back.railHasFocus = it.hasFocus }) {
                             Rail(
-                                entries = railEntries(t),
+                                entries = railEntries(t, streamingOn && !profile.kid, tv = !profile.kid),
                                 current = nav.section.railId,
                                 onSelect = { id -> routeForRailId(id)?.let(navigateTop) },
                                 profileName = profile.name,
@@ -285,6 +294,11 @@ private fun Page(route: Route) {
         is Route.Detail -> DetailScreen(route.type, route.id)
         is Route.Player -> PlayerScreen(route.request)
         else -> DiscoveryPage(route)
+    }
+
+        Route.Tv -> TvScreen()
+        Route.Streaming -> StreamingScreen()
+        is Route.LiveTv -> LivePlayerScreen(route.channel, route.list)
     }
 }
 

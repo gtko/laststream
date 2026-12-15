@@ -14,6 +14,8 @@ import app.laststream.core.data.RealPlaybackRepository
 import app.laststream.core.data.RealSourceRepository
 import app.laststream.core.data.RealTonightRepository
 import app.laststream.core.data.RealDiscoveryRepository
+import app.laststream.core.data.RealStreamingRepository
+import app.laststream.core.data.RealTvRepository
 import app.laststream.core.data.TmdbClient
 import app.laststream.core.data.rethrowCancellation
 import app.laststream.core.repo.AppGraph
@@ -47,6 +49,8 @@ class RealAppGraph(
     override val playback = RealPlaybackRepository(api, tmdb)
     override val tonight = RealTonightRepository(api, tmdb, profileState, settings) { kotlin.random.Random.nextInt(it) }
     override val discovery = RealDiscoveryRepository(api, tmdb, profileState, clock)
+    override val tv = RealTvRepository(api, tmdb, profileState, clock)
+    override val streaming = RealStreamingRepository(api, profileState, settings)
     override val auth = RealAuthRepository(api, session, profileState, deviceName, clock) {
         // Profil ouvert : sa bibliothèque et « Reprendre » sont relus (une panne réseau n'empêche pas d'entrer).
         runCatching { library.refresh() }.rethrowCancellation()

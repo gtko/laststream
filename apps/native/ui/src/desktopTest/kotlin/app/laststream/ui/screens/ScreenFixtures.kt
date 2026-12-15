@@ -57,6 +57,8 @@ class ScreenGraph(private val art: File?) : AppGraph {
     override val tonight = demo.tonight
     override val discovery = demo.discovery
     override val settings: Settings = InMemorySettings()
+    override val tv = demo.tv
+    override val streaming = demo.streaming
 
     override val catalog = object : CatalogRepository {
         override suspend fun home() = emptyList<HomeRow>()

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.PlayRequest
+import app.laststream.core.model.TvChannel
 import app.laststream.core.repo.AppGraph
 
 // Contrat de navigation partagé par tous les écrans. La pile et l'hôte sont dans le package shell.
@@ -33,6 +34,14 @@ sealed interface Route {
     data class Retro(val year: Int = 0, val month: Int = 0) : Route
     data object Taste : Route
     data object Calendar : Route
+}
+
+    /** Espace TV : chaînes gratuites, guide, soirée, replay (`#/tele`). */
+    data object Tv : Route
+    /** Espace Streaming : chaînes YouTube et Twitch suivies (`#/streaming`, flag « youtube-twitch »). */
+    data object Streaming : Route
+    /** Direct plein écran d'une chaîne ; [list] : chaînes du zapping. */
+    data class LiveTv(val channel: TvChannel, val list: List<TvChannel> = listOf(channel)) : Route
 }
 
 interface Navigator {
