@@ -84,6 +84,8 @@ class DemoGraph : AppGraph {
         )
     }
 
+    override val playback: PlaybackRepository = DemoPlayback
+
     override val settings = object : Settings {
         override fun get(key: String) = store[key]
         override fun set(key: String, value: String?) { if (value == null) store.remove(key) else store[key] = value }

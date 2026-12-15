@@ -8,6 +8,7 @@ import app.laststream.core.data.ProfileState
 import app.laststream.core.data.RealAuthRepository
 import app.laststream.core.data.RealCatalogRepository
 import app.laststream.core.data.RealLibraryRepository
+import app.laststream.core.data.RealPlaybackRepository
 import app.laststream.core.data.RealSourceRepository
 import app.laststream.core.data.TmdbClient
 import app.laststream.core.data.rethrowCancellation
@@ -39,6 +40,7 @@ class RealAppGraph(
     override val library = RealLibraryRepository(api, profileState, tmdb)
     override val catalog = RealCatalogRepository(api, tmdb, profileState, library, clock)
     override val sources = RealSourceRepository(api, tmdb, catalog)
+    override val playback = RealPlaybackRepository(api, tmdb)
     override val auth = RealAuthRepository(api, session, profileState, deviceName, clock) {
         // Profil ouvert : sa bibliothèque et « Reprendre » sont relus (une panne réseau n'empêche pas d'entrer).
         runCatching { library.refresh() }.rethrowCancellation()
