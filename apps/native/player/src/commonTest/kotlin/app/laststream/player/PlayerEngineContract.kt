@@ -48,10 +48,24 @@ abstract class PlayerEngineContract {
     }
 
     @Test
+    fun fonctionsDuLecteurCompletSansMediaSansErreur() = runTest {
+        val e = engine()
+        e.tune(Tuning.SubtitleDelay(1.5))
+        e.tune(Tuning.SubtitleSpeed(25.0 / 23.976))
+        e.tune(Tuning.SubtitleVisible(false))
+        e.tune(Tuning.NightAudio(true))
+        e.tune(Tuning.NightAudio(false))
+        for (mode in PictureMode.entries) e.tune(Tuning.Picture(mode))
+        // Sans média, pas d'extrait : un échec propre, jamais une exception.
+        assertTrue(e.saveClip(0.0, 15.0, "contrat").isFailure)
+    }
+
+    @Test
     fun capacitesCoherentes() = runTest {
         val e = engine()
         val c = e.capabilities
         assertTrue(c.maxVideoHeight >= 0)
         if (!c.frameCapture) assertNull(e.captureFrame())
+        assertTrue(PictureMode.Off !in c.pictureModes, "« aucun profil » est toujours possible, il n'est pas annoncé")
     }
 }

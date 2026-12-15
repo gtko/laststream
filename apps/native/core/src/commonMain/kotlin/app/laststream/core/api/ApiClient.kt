@@ -144,6 +144,23 @@ class ApiClient(
         return parseOrThrow(res)
     }
 
+    /** POST `/{config}/lt/{path}` (jamais mis en cache) : envoi de repères de saut à lastAddon. */
+    suspend fun ltPost(path: String, body: JsonElement): JsonElement? {
+        val url = configUrl(listOf("lt") + path.split('/').filter { it.isNotEmpty() }, emptyMap())
+        val res = send(url, HttpMethod.Post, body, mapOf("accept" to "application/json"), LT_TIMEOUT_MS)
+        val text = res.bodyAsText()
+        val parsed = if (text.isBlank()) null else runCatching { json.parseToJsonElement(text) }.getOrNull()
+        if (res.status.value !in 200..299) throw errorOf(res, parsed)
+        return parsed
+    }
+
+    /** Texte brut d'une URL externe (fichier de sous-titres), téléchargé par l'appareil, sans en-tête de compte. */
+    suspend fun externalText(url: String, timeoutMs: Long = DEVICE_FETCH_TIMEOUT_MS): String {
+        val res = send(url, HttpMethod.Get, null, emptyMap(), timeoutMs)
+        if (res.status.value !in 200..299) throw ApiException("http_${res.status.value}", res.status.value)
+        return res.bodyAsText()
+    }
+
     suspend fun clearCache() = cache.clear()
 
     fun close() = http.close()

@@ -15,7 +15,6 @@ import app.laststream.player.mpv.MpvConfig
 import app.laststream.player.mpv.TrackPicker
 import dev.jdtech.mpv.MPVLib
 import dev.jdtech.mpv.MPVLib.MpvEvent
-import dev.jdtech.mpv.MPVLib.MpvFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -70,6 +69,7 @@ internal class MpvEngine : PlayerEngine {
     @Volatile private var muted = false
     @Volatile private var speed = 1.0
     @Volatile private var tracks: List<Track> = emptyList()
+    @Volatile private var chapters: List<MediaChapter> = emptyList()
     @Volatile private var started = false
     @Volatile private var videoW = 0
     @Volatile private var videoH = 0
@@ -112,6 +112,7 @@ internal class MpvEngine : PlayerEngine {
         videoW = 0
         videoH = 0
         tracks = emptyList()
+        chapters = emptyList()
         publishNow()
         try {
             val h = MpvConfig.headers(o.headers)
@@ -254,6 +255,20 @@ internal class MpvEngine : PlayerEngine {
         }
     }
 
+    /** Sortie GPU : propriétés de mpv (deband, couleurs), le décodage matériel direct est gardé (pas de filtre logiciel). */
+    override fun tune(tuning: Tuning) = post { m -> PlayerFx.properties(tuning, gpu = true).forEach { (k, v) -> m.setPropertyString(k, v) } }
+
+    override suspend fun saveClip(fromSec: Double, toSec: Double, name: String): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val m = checkNotNull(lib) { "lecteur indisponible" }
+            val dir = File(ctx.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES) ?: ctx.filesDir, "Laststream").apply { mkdirs() }
+            val f = File(dir, PlayerFx.clipFileName(name, toSec))
+            m.command(PlayerFx.clipCommand(fromSec, toSec, f.absolutePath).toTypedArray())
+            check(f.length() > 0) { "extrait impossible" }
+            f.absolutePath
+        }
+    }
+
     override suspend fun captureFrame(maxWidth: Int): VideoFrame? = withContext(Dispatchers.IO) {
         val m = lib ?: return@withContext null
         if (idle || !started) return@withContext null
@@ -352,7 +367,7 @@ internal class MpvEngine : PlayerEngine {
         /** Changement sans valeur : `track-list` (suivie sans format) ou propriété devenue indisponible (entre deux fichiers). */
         override fun eventProperty(property: String) {
             when (property) {
-                "track-list" -> scheduleTrackRead()
+                "track-list", "chapter-list" -> scheduleTrackRead()
                 "video-params/dw" -> { videoW = 0; publishNow() }
                 "video-params/dh" -> { videoH = 0; publishNow() }
                 "duration" -> { dur = 0.0; publishNow() }
@@ -418,7 +433,10 @@ internal class MpvEngine : PlayerEngine {
 
     // ---------- Pistes ----------
 
-    private val trackRead = Runnable { trackReadPending = false; lib?.let { tracks = readTracks(it); publishNow() } }
+    private val trackRead = Runnable {
+        trackReadPending = false
+        lib?.let { tracks = readTracks(it); chapters = runCatching { MpvReaders.chapters(it) }.getOrDefault(chapters); publishNow() }
+    }
     @Volatile private var trackReadPending = false
 
     private fun scheduleTrackRead() {
@@ -428,30 +446,7 @@ internal class MpvEngine : PlayerEngine {
     }
 
     /** Liste des pistes par les sous-propriétés de `track-list` (pas de JSON à analyser). */
-    private fun readTracks(m: MPVLib): List<Track> = try {
-        val n = m.getPropertyInt("track-list/count") ?: 0
-        (0 until n).mapNotNull { i ->
-            val p = "track-list/$i/"
-            val kind = when (m.getPropertyString(p + "type")) {
-                "audio" -> TrackKind.Audio
-                "sub" -> TrackKind.Subtitle
-                "video" -> TrackKind.Video
-                else -> null
-            } ?: return@mapNotNull null
-            val id = m.getPropertyInt(p + "id") ?: return@mapNotNull null
-            Track(
-                id = id,
-                kind = kind,
-                title = m.getPropertyString(p + "title"),
-                language = m.getPropertyString(p + "lang"),
-                codec = m.getPropertyString(p + "codec"),
-                default = m.getPropertyBoolean(p + "default") == true,
-                forced = m.getPropertyBoolean(p + "forced") == true,
-                external = m.getPropertyBoolean(p + "external") == true,
-                selected = m.getPropertyBoolean(p + "selected") == true,
-            )
-        }
-    } catch (t: Throwable) { Log.w(TAG, "pistes illisibles", t); emptyList() }
+    private fun readTracks(m: MPVLib): List<Track> = try { MpvReaders.tracks(m) } catch (t: Throwable) { Log.w(TAG, "pistes illisibles", t); emptyList() }
 
     /** Choix automatique (fil `mpv-cmd`) : audio au chargement, sous-titres aussi après chaque `sub-add`. */
     private fun autoSelect(m: MPVLib, audio: Boolean) {
@@ -506,6 +501,7 @@ internal class MpvEngine : PlayerEngine {
                 started = started,
                 videoWidth = videoW,
                 videoHeight = videoH,
+                chapters = chapters,
             )
         }
     }
@@ -582,23 +578,6 @@ internal class MpvEngine : PlayerEngine {
         private const val SURFACE_WAIT_MS = 500L
         private const val THROTTLE_MS = 250L
         private const val STATS_EVERY_MS = 10_000L
-
-        /** Propriétés suivies, une fois par instance mpv (l'instance est réutilisée d'un lecteur à l'autre). */
-        fun observeAll(m: MPVLib) {
-            m.observeProperty("time-pos", MpvFormat.MPV_FORMAT_DOUBLE)
-            m.observeProperty("duration", MpvFormat.MPV_FORMAT_DOUBLE)
-            m.observeProperty("demuxer-cache-duration", MpvFormat.MPV_FORMAT_DOUBLE)
-            m.observeProperty("speed", MpvFormat.MPV_FORMAT_DOUBLE)
-            m.observeProperty("volume", MpvFormat.MPV_FORMAT_DOUBLE)
-            m.observeProperty("pause", MpvFormat.MPV_FORMAT_FLAG)
-            m.observeProperty("paused-for-cache", MpvFormat.MPV_FORMAT_FLAG)
-            m.observeProperty("seeking", MpvFormat.MPV_FORMAT_FLAG)
-            m.observeProperty("mute", MpvFormat.MPV_FORMAT_FLAG)
-            m.observeProperty("idle-active", MpvFormat.MPV_FORMAT_FLAG)
-            m.observeProperty("track-list", MpvFormat.MPV_FORMAT_NONE)
-            m.observeProperty("video-params/dw", MpvFormat.MPV_FORMAT_INT64)
-            m.observeProperty("video-params/dh", MpvFormat.MPV_FORMAT_INT64)
-        }
     }
 }
 

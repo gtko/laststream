@@ -52,6 +52,9 @@ internal class PlayerSession(
     var episodes by mutableStateOf<List<Episode>>(emptyList()); private set
     var nextEpisode by mutableStateOf<Episode?>(null); private set
 
+    /** Appelé à chaque chargement d'une source (nouvelle lecture, repli, changement de source). */
+    var onLoaded: (PlayRequest, StreamSource) -> Unit = { _, _ -> }
+
     private val failed = mutableSetOf<String>()
     private var job: Job? = null
 
@@ -104,6 +107,7 @@ internal class PlayerSession(
                 lowEnd = lowEnd,
             ),
         )
+        onLoaded(request, src)
     }
 
     private suspend fun loadEpisodes(req: PlayRequest) {
@@ -157,6 +161,21 @@ internal class PlayerSession(
         if (pos <= 1) return
         val req = request
         ProgressScope.launch { runCatching { graph.library.saveProgress(req, pos, duration) } }
+    }
+
+    /** Une autre source reste à essayer (repli sur blocage). */
+    fun hasAlternative(): Boolean = SourceChoice.nextAfter(sources, failed + listOfNotNull(current?.id)) != null
+
+    /** Lance un épisode choisi dans la liste des épisodes. */
+    fun playEpisode(ep: Episode) {
+        saveProgress()
+        start(PlayRequest(request.title, ep.season, ep.number, 0.0))
+    }
+
+    /** Épisodes de la saison en cours et de la précédente (« Précédemment »). */
+    suspend fun recapEpisodes(req: PlayRequest): List<Episode> {
+        val s = req.season ?: return emptyList()
+        return (maxOf(1, s - 1)..s).flatMap { runCatching { graph.catalog.episodes(req.title.id, it) }.getOrDefault(emptyList()) }
     }
 
     /** Lance l'épisode suivant (fin de l'épisode ou bouton « Épisode suivant »). Faux s'il n'y en a pas. */

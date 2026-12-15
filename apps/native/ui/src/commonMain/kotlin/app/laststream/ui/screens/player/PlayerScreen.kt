@@ -53,6 +53,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -63,6 +64,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.laststream.core.api.systemNowMillis
+import app.laststream.core.i18n.PlayerTexts
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.PlayRequest
 import app.laststream.player.PlayerEngine
@@ -126,6 +128,12 @@ fun PlayerScreen(request: PlayRequest) {
         val lowEnd = metrics.isTv && engine.capabilities.maxVideoHeight in 1..1080
         PlayerSession(engine, graph, prefs, scope, request, lowEnd)
     }
+    val extras = remember { PlayerExtras(engine, graph, scope) }
+    val subs = remember { SubtitleTools(engine, graph, scope) { langPrefsOf(prefs, graph.settings.get(SubtitleTools.rememberKey(session.request.title.id))) } }
+    remember(session) {
+        session.onLoaded = { r, src -> extras.onLoad(r) { session.recapEpisodes(r) }; subs.onLoad(r, src.filename) }
+    }
+    var skipFocused by remember { mutableStateOf(false) }
     val ps = engine.state.collectAsState()
     val toast = rememberToastState()
     val tv = metrics.isTv
@@ -242,6 +250,7 @@ fun PlayerScreen(request: PlayRequest) {
             engine.release()
         }
     }
+    PlayerFeatureEffects(session, extras, subs) { toast.show(it) }
     // Masquage après inactivité (UI_IDLE_MS du web), sauf panneau ouvert ou préparation.
     LaunchedEffect(uiShown, wakeTick, panel, session.phase) {
         if (uiShown && panel == PlayerPanel.None && session.phase == PlayerPhase.Playing && preview == null) {
@@ -270,6 +279,11 @@ fun PlayerScreen(request: PlayRequest) {
         }
     }
 
+    val actions = PlayerActions(
+        togglePlay = ::togglePlay, seekBy = { seekBy(it, false) }, window = window, engine = engine, session = session,
+        extras = extras, openPanel = ::openPanel, clip = { clipNow(panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel) { toast.show(it) }) },
+    )
+
     fun handleKey(e: KeyEvent): Boolean {
         if (e.type == KeyEventType.KeyUp) {
             if (swallow == e.key) { swallow = null; return true }
@@ -286,20 +300,14 @@ fun PlayerScreen(request: PlayRequest) {
         }
         if (panel != PlayerPanel.None) { wake(); return false }
         if (desktop) {
-            when (e.key) {
-                Key.Spacebar, Key.K -> { togglePlay(); wake(); swallow = e.key; return true }
-                Key.DirectionLeft -> { seekBy(-PlayerRemote.STEP_SEC, false); wake(); return true }
-                Key.DirectionRight -> { seekBy(PlayerRemote.STEP_SEC, false); wake(); return true }
-                Key.DirectionUp -> { engine.setVolume((engine.state.value.volume + 5).coerceAtMost(100)); wake(); return true }
-                Key.DirectionDown -> { engine.setVolume((engine.state.value.volume - 5).coerceAtLeast(0)); wake(); return true }
-                Key.F -> { window?.toggleFullscreen(); return true }
-                Key.M -> { engine.setMuted(!engine.state.value.muted); wake(); return true }
-                Key.N -> { session.playNext(); return true }
-            }
+            val a = PlayerKeys.action(e.key, e.isShiftPressed)
+            if (a != null && actions.run(a)) { wake(); if (a == KeyAction.TogglePlay) swallow = e.key; return true }
             if (e.isConfirm() && focusKind == PlayerRemote.Focus.None) { togglePlay(); wake(); swallow = e.key; return true }
             wake()
             return false
         }
+        PlayerKeys.remoteAction(e.key)?.let { return actions.run(it) }
+        if (e.isConfirm() && skipFocused) return false
         val k = when {
             e.isConfirm() -> PlayerRemote.Key.Ok
             else -> when (e.dpad()) {
@@ -377,10 +385,17 @@ fun PlayerScreen(request: PlayRequest) {
                 },
             )
             if (session.phase == PlayerPhase.Playing) {
-                PauseLayer(ps, uiShown, title.logoUrl, title.title, episodeLine, session.currentEpisode?.overview ?: title.overview)
+                PauseLayer(ps, uiShown, title.logoUrl, title.title, episodeLine, session.currentEpisode?.overview ?: title.overview, extras.cast)
                 if (bufferingLong) SpinnerRing(54.dp, 4.dp, 900, Modifier.align(Alignment.Center))
             }
             if (rippleOn) SeekRipple(rippleFwd, ripple.asState())
+            if (session.phase == PlayerPhase.Playing && panel == PlayerPanel.None) {
+                SkipAndNextLayer(ps, session, extras, subs, prefs.autoNext, tv || input.isRemote) { f ->
+                    if (!f && skipFocused) runCatching { rootFocus.requestFocus() }
+                    skipFocused = f
+                    if (f) focusKind = PlayerRemote.Focus.Control
+                }
+            }
 
             // Voiles du haut et du bas (`.lp::before`, `.lp::after`).
             val veil by animateFloatAsState(if (uiShown) 1f else 0f, tween(300), label = "veil")
@@ -408,7 +423,7 @@ fun PlayerScreen(request: PlayRequest) {
                 exit = fadeOut(tween(300)) + slideOutVertically(tween(300)) { it / 20 },
             ) {
                 Column(Modifier.fillMaxWidth().padding(start = hPad, end = hPad, bottom = 20.dp)) {
-                    SeekBar(ps, { engine.seek(it); wake() }, focusRequester = seekFocus)
+                    SeekBar(ps, { engine.seek(it); wake() }, focusRequester = seekFocus, marks = extras::marks)
                     BottomRow(
                         ps, session, wide, desktop, input.isTouch && !wide, remaining, { remaining = !remaining },
                         playFocus, panel, ::openPanel, onToggle = { togglePlay(); wake() }, onSeek = { seekBy(it, false); wake() },
@@ -468,87 +483,23 @@ fun PlayerScreen(request: PlayRequest) {
                 Box(Modifier.focusRequester(panelFocus).onFocusChanged { if (it.hasFocus) focusKind = PlayerRemote.Focus.Control }) {
                     when (shownPanel) {
                         PlayerPanel.Tracks -> SidePanel(tx("Audio et sous-titres", "Audio and subtitles"), null, wide = wide, onClose = { closePanel() }) {
-                            TracksPanel(ps, { k, id -> engine.selectTrack(k, id) }, remember { FocusRequester() })
+                            TracksWithOnline(ps, { k, id -> subs.select(ps.value.tracks, k, id) }) { openPanel(PlayerPanel.Subtitles) }
                         }
                         PlayerPanel.Speed -> SidePanel(tx("Réglages", "Settings"), null, wide = false, onClose = { closePanel() }) {
-                            SpeedPanel(ps) { engine.setSpeed(it) }
+                            SettingsPanel(panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel) { toast.show(it) })
                         }
                         PlayerPanel.Sources -> SidePanel(Strings.current.sources, session.current?.label, wide = false, onClose = { closePanel() }) {
                             SourcesPanel(session.sources, session.current) { session.switchTo(it); closePanel() }
                         }
                         PlayerPanel.None -> {}
+                        else -> SidePanel(panelTitle(shownPanel), null, wide = false, onClose = { closePanel() }) {
+                            FeaturePanel(shownPanel, panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel) { toast.show(it) })
+                        }
                     }
                 }
             }
             LsToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = 110.dp))
         }
-    }
-}
-
-/** « S1 · É2 · Titre de l'épisode » pour une série, null pour un film. */
-private fun episodeLine(session: PlayerSession): String? {
-    val r = session.request
-    val s = r.season ?: return null
-    val e = r.episode ?: return null
-    val name = session.currentEpisode?.title?.takeIf { it.isNotBlank() }
-    return listOfNotNull("S$s", tx("É", "E") + e, name).joinToString(" · ")
-}
-
-/** Étape de préparation : 0 sources, 1 connexion, 2 mémoire tampon. */
-private fun loadingStep(phase: PlayerPhase, ps: State<PlayerState>): Int = when {
-    phase == PlayerPhase.Searching -> 0
-    ps.value.bufferedAheadSec > 0 || ps.value.durationSec > 0 -> 2
-    else -> 1
-}
-
-/** Écran de pause : vidéo en pause et commandes masquées (lit `paused` au plus près). */
-@Composable
-private fun PauseLayer(ps: State<PlayerState>, uiShown: Boolean, logo: String?, title: String, episodeLine: String?, synopsis: String?) {
-    val paused by remember { derivedStateOf { ps.value.paused } }
-    AnimatedVisibility(paused && !uiShown, enter = fadeIn(tween(400)), exit = fadeOut(tween(200))) {
-        PauseOverlay(logo, title, episodeLine, synopsis)
-    }
-}
-
-/** Barre du haut (`.lp-top`) : Retour, titre et épisode, réglages. */
-@Composable
-private fun TopBar(title: String, sub: String?, hPad: androidx.compose.ui.unit.Dp, showActions: Boolean, onBack: () -> Unit, onSettings: () -> Unit, settingsOpen: Boolean, transparentTitle: Boolean = false) {
-    val colors = Ls.colors
-    val metrics = Ls.metrics
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = hPad, vertical = 22.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        PlayerButton(LsPlayerIcons.Back, tx("Retour (Échap)", "Back (Esc)"), onBack, background = colors.surface.copy(alpha = 0.55f), bordered = true)
-        Column(Modifier.weight(1f)) {
-            if (!transparentTitle) {
-                val size = if (metrics.isMobile) 17f else 22f
-                LsText(title, style = Ls.type.heroTitle.copy(fontSize = size.sp, letterSpacing = 0.sp), color = colors.text, maxLines = 1)
-                if (sub != null) LsText(sub, Modifier.padding(top = 2.dp), style = Ls.type.body15.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), color = colors.muted, maxLines = 1)
-            }
-        }
-        if (showActions) PlayerButton(LsPlayerIcons.Gear, tx("Réglages (vitesse)", "Settings (speed)"), onSettings, active = settingsOpen)
-    }
-}
-
-/** Boutons centraux (`.lp-center`) : −10 s, lecture / pause, +10 s ; au doigt, ou à la souris quand la vidéo est en pause. */
-@Composable
-private fun androidx.compose.foundation.layout.BoxScope.CenterButtons(ps: State<PlayerState>, shown: Boolean, touch: Boolean, onToggle: () -> Unit, onSeek: (Double) -> Unit) {
-    val paused by remember { derivedStateOf { ps.value.paused } }
-    val visible = shown && (touch || paused)
-    val a by animateFloatAsState(if (visible) 1f else 0f, tween(300), label = "center")
-    if (a <= 0f) return
-    val colors = Ls.colors
-    val bg = colors.bg.copy(alpha = 0.55f)
-    Row(
-        Modifier.align(Alignment.Center).graphicsLayer { alpha = a },
-        horizontalArrangement = Arrangement.spacedBy(64.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PlayerButton(LsPlayerIcons.Back10, tx("Reculer de 10 s", "Back 10 s"), { onSeek(-PlayerRemote.STEP_SEC) }, size = 64.dp, iconSize = 30.dp, background = bg, bordered = true)
-        PlayerButton(if (paused) LsPlayerIcons.Play else LsPlayerIcons.Pause, tx("Lecture / pause (Espace)", "Play / pause (Space)"), onToggle, size = 92.dp, iconSize = 42.dp, background = bg, bordered = true)
-        PlayerButton(LsPlayerIcons.Fwd10, tx("Avancer de 10 s", "Forward 10 s"), { onSeek(PlayerRemote.STEP_SEC) }, size = 64.dp, iconSize = 30.dp, background = bg, bordered = true)
     }
 }
 
@@ -584,6 +535,7 @@ private fun BottomRow(
             EndsLabel(ps)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (session.episodes.isNotEmpty()) PlayerTextButton(LsPlayerIcons.List, PlayerTexts.current.episodes, { openPanel(PlayerPanel.Episodes) }, active = panel == PlayerPanel.Episodes, showLabel = wide)
             if (session.nextEpisode != null) PlayerTextButton(LsPlayerIcons.Next, Strings.current.nextEpisode, onNext, showLabel = wide)
             PlayerTextButton(LsPlayerIcons.Tracks, tx("Audio et sous-titres", "Audio and subtitles"), { openPanel(PlayerPanel.Tracks) }, active = panel == PlayerPanel.Tracks, showLabel = wide)
             PlayerTextButton(LsPlayerIcons.Source, Strings.current.sources, { openPanel(PlayerPanel.Sources) }, active = panel == PlayerPanel.Sources, showLabel = wide)

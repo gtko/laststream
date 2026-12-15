@@ -5,6 +5,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+/** Aucune donnée du lecteur complet (implémentation par défaut de `AppGraph.playback`). */
+private val NO_PLAYBACK: PlaybackRepository = object : PlaybackRepository {}
+
 /** Liste vide partagée (implémentation par défaut de `continueWatching`). */
 private val NO_TITLES: StateFlow<List<TitleSummary>> = MutableStateFlow(emptyList<TitleSummary>()).asStateFlow()
 
@@ -82,4 +85,6 @@ interface AppGraph {
     val library: LibraryRepository
     val sources: SourceRepository
     val settings: Settings
+    /** Repères de saut et sous-titres externes du lecteur (défaut : aucun). */
+    val playback: PlaybackRepository get() = NO_PLAYBACK
 }
