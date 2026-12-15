@@ -128,10 +128,10 @@ class UiFluidityTest {
         val card = focusedText()
         press(Key.Enter)
         frames(800)
-        waitText("Séries populaires", present = false)
+        waitText("Top 10 films", present = false)
         press(Key.Escape)
         frames(800)
-        waitText("Séries populaires")
+        waitText("Top 10 films")
         assertEquals(card, focusedText(), "focus rendu à la carte après Retour")
     }
 
