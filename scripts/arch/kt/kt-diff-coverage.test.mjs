@@ -1,12 +1,25 @@
 // Tests unitaires de la couverture des lignes modifiées Kotlin (kt-diff-coverage.mjs) : rapport Kover JaCoCo XML réduit
 // et diffs factices. Le seuil est de 90 % des lignes exécutables ajoutées ou modifiées.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import test from 'node:test';
 
-import { MIN_KT_DIFF_COVERAGE, addedKotlinLines, checkKtDiffCoverage, measureKtDiffCoverage, parseKoverXml } from './kt-diff-coverage.mjs';
+import {
+  COVERAGE_EXCLUSIONS_PATH,
+  MIN_KT_DIFF_COVERAGE,
+  addedKotlinLines,
+  checkKtDiffCoverage,
+  globToRegExp,
+  measureKtDiffCoverage,
+  parseCoverageExclusions,
+  parseKoverXml,
+} from './kt-diff-coverage.mjs';
+import { listKotlinFiles } from './kt-helpers.mjs';
 
 const FOO = 'apps/native/core/src/commonMain/kotlin/app/laststream/core/api/Foo.kt';
 const APP = 'apps/native/ui/src/commonMain/kotlin/app/laststream/ui/shell/App.kt';
+const PLAYER = 'apps/native/player/src/desktopMain/kotlin/app/laststream/player/mpv/MpvPlayerEngine.kt';
+const RAISON_NATIVE = 'couvert par le smoke du .deb installé (native-perf)';
 
 /** Rapport Kover réduit : un paquet, un fichier, lignes {nr: ci}. */
 function report(pkg, file, lines) {
@@ -73,4 +86,54 @@ test('checkKtDiffCoverage : 9 lignes couvertes sur 10 passent le seuil de 90 %, 
 test('checkKtDiffCoverage : aucune ligne exécutable ajoutée (ex. interfaces seules) : pas d’échec', () => {
   const result = checkKtDiffCoverage({ diff: diffAdded(APP, 1, 3), reportXml: report('app/laststream/core/api', 'Foo.kt', { 5: 1 }) });
   assert.deepEqual([result.total, result.exitCode], [0, 0]);
+});
+
+test('globToRegExp : * ne traverse pas un dossier, ** oui, le point et les autres caractères sont littéraux', () => {
+  const re = globToRegExp('apps/native/x/mpv/MpvLib*.kt');
+  assert.ok(re.test('apps/native/x/mpv/MpvLib.kt'));
+  assert.ok(re.test('apps/native/x/mpv/MpvLibExtra.kt'));
+  assert.ok(!re.test('apps/native/x/mpv/sub/MpvLib.kt'));
+  assert.ok(!re.test('apps/native/x/mpv/MpvLibXkt'));
+  assert.ok(globToRegExp('apps/**/MpvLoader.kt').test('apps/native/player/mpv/MpvLoader.kt'));
+  assert.ok(!globToRegExp('apps/native/a+b.kt').test('apps/native/aab.kt'));
+});
+
+test('parseCoverageExclusions : une exclusion sans raison non vide, sans motif ou hors .kt est refusée', () => {
+  assert.throws(() => parseCoverageExclusions({ exclusions: [{ pattern: PLAYER, reason: '   ' }] }), /raison vide/);
+  assert.throws(() => parseCoverageExclusions({ exclusions: [{ pattern: PLAYER }] }), /raison vide/);
+  assert.throws(() => parseCoverageExclusions({ exclusions: [{ reason: RAISON_NATIVE }] }), /« pattern » manquant/);
+  assert.throws(() => parseCoverageExclusions({ exclusions: [{ pattern: 'apps/native/build.gradle.kts', reason: RAISON_NATIVE }] }), /\.kt/);
+  assert.throws(() => parseCoverageExclusions({}), /tableau « exclusions »/);
+  assert.equal(parseCoverageExclusions({ exclusions: [{ pattern: PLAYER, reason: RAISON_NATIVE }] })[0].reason, RAISON_NATIVE);
+});
+
+test('coverage-exclusions.json commité : valide, chaque raison renvoie au smoke natif, chaque motif touche un source existant', () => {
+  const entries = parseCoverageExclusions(JSON.parse(fs.readFileSync(COVERAGE_EXCLUSIONS_PATH, 'utf8')));
+  assert.ok(entries.length > 0);
+  const sources = listKotlinFiles();
+  for (const entry of entries) {
+    assert.match(entry.reason, /couvert par le smoke du \.deb installé \(native-perf\)/, entry.pattern);
+    assert.ok(sources.some((f) => entry.regexp.test(f)), `aucun source ne correspond à ${entry.pattern} (exclusion périmée ?)`);
+  }
+});
+
+test('exclusions : les lignes d’un fichier exclu sortent du calcul et sont listées à part ; les autres lignes restent exigées', () => {
+  const diff = diffAdded(PLAYER, 5, 2) + diffAdded(FOO, 1, 10);
+  const nine = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i + 1, i === 0 ? 0 : 1]));
+  const reportXml = report('app/laststream/player/mpv', 'MpvPlayerEngine.kt', { 5: 0, 6: 0 }) + report('app/laststream/core/api', 'Foo.kt', nine);
+  const exclusions = parseCoverageExclusions({ exclusions: [{ pattern: PLAYER, reason: RAISON_NATIVE }] });
+
+  const sans = checkKtDiffCoverage({ diff, reportXml });
+  assert.deepEqual([sans.covered, sans.total, sans.exitCode], [9, 12, 1]);
+
+  const avec = checkKtDiffCoverage({ diff, reportXml, exclusions });
+  assert.deepEqual([avec.covered, avec.total, avec.exitCode], [9, 10, 0]);
+  assert.deepEqual(avec.missed, [`${FOO}:1`]);
+  assert.deepEqual(avec.excluded, [{ file: PLAYER, reason: RAISON_NATIVE, lines: [5, 6] }]);
+});
+
+test('exclusions : un fichier exclu qui n’est pas dans le rapport ne produit aucune ligne listée', () => {
+  const exclusions = parseCoverageExclusions({ exclusions: [{ pattern: PLAYER, reason: RAISON_NATIVE }] });
+  const result = measureKtDiffCoverage(addedKotlinLines(diffAdded(PLAYER, 1, 3)), parseKoverXml(''), exclusions);
+  assert.deepEqual([result.total, result.excluded], [0, []]);
 });

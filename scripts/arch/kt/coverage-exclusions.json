@@ -1,0 +1,17 @@
+{
+  "description": "Sources .kt exclues du calcul de couverture des lignes modifiées (kt-diff-coverage.mjs). Seuls les fichiers qui exigent libmpv natif y figurent. Chaque exclusion exige une raison non vide. Les lignes exclues ne comptent ni au numérateur ni au dénominateur ; le script les liste à part. Motif : chemin exact, ou joker (* = un segment, ** = plusieurs segments).",
+  "exclusions": [
+    {
+      "pattern": "apps/native/player/src/desktopMain/kotlin/app/laststream/player/mpv/MpvPlayerEngine.kt",
+      "reason": "exige libmpv natif (mpv_*, fil d'événements, rendu) : couvert par le smoke du .deb installé (native-perf)"
+    },
+    {
+      "pattern": "apps/native/player/src/desktopMain/kotlin/app/laststream/player/mpv/SwVideoRenderer.kt",
+      "reason": "rendu logiciel libmpv (mpv_render_context_*) : couvert par le smoke du .deb installé (native-perf)"
+    },
+    {
+      "pattern": "apps/native/player/src/desktopMain/kotlin/app/laststream/player/mpv/MpvLib*.kt",
+      "reason": "liaison JNA aux fonctions natives de libmpv : couvert par le smoke du .deb installé (native-perf)"
+    }
+  ]
+}

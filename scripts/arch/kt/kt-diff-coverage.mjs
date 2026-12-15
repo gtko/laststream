@@ -1,6 +1,8 @@
 // Concept 7 (Kotlin) — couverture des lignes modifiées : sur une PR, au moins 90 % des lignes exécutables ajoutées ou
 // modifiées dans les sources de production de apps/native doivent être exécutées par les tests (rapport Kover, JaCoCo XML).
 // Une ligne est exécutable si le rapport la mentionne ; elle est couverte si son attribut ci (instructions couvertes) > 0.
+// Les sources qui exigent libmpv natif sont exclues par motif, avec une raison, dans coverage-exclusions.json : leurs
+// lignes sortent du calcul et sont listées à part dans la sortie.
 // Usage : node scripts/arch/kt/kt-diff-coverage.mjs <ref-de-base> <rapport-kover.xml>
 //   ex. node scripts/arch/kt/kt-diff-coverage.mjs origin/main apps/native/build/reports/kover/report.xml
 // Rapport : cd apps/native ; ./gradlew.bat koverXmlReport. diff-coverage.mjs reste dédié au TypeScript (lcov, chemins TS).
@@ -13,6 +15,7 @@ import { parseAddedLines } from '../helpers.mjs';
 import { KT_APP_DIR, REPO_ROOT, parseKotlinPath } from './kt-helpers.mjs';
 
 export const MIN_KT_DIFF_COVERAGE = 0.9;
+export const COVERAGE_EXCLUSIONS_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'coverage-exclusions.json');
 
 /**
  * Rapport Kover (JaCoCo XML) : { « paquet/Fichier.kt » -> Map(ligne -> instructions couvertes) }.
@@ -64,36 +67,93 @@ export function addedKotlinLines(diff) {
 }
 
 /**
+ * Motif de chemin -> expression régulière ancrée. `*` : un segment (pas de `/`), `**` : plusieurs segments, `?` : un
+ * caractère sans `/` ; tout le reste est littéral.
+ * @param {string} glob
+ * @returns {RegExp}
+ */
+export function globToRegExp(glob) {
+  let re = '';
+  for (let i = 0; i < glob.length; i++) {
+    const c = glob[i];
+    if (c === '*' && glob[i + 1] === '*') {
+      re += '.*';
+      i++;
+    } else if (c === '*') {
+      re += '[^/]*';
+    } else if (c === '?') {
+      re += '[^/]';
+    } else {
+      re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+    }
+  }
+  return new RegExp(`^${re}$`);
+}
+
+/**
+ * Exclusions du calcul, lues depuis coverage-exclusions.json. Une exclusion sans motif, sans raison non vide ou qui ne
+ * vise pas un fichier .kt est refusée : on n'exclut rien sans le dire.
+ * @param {unknown} data contenu du fichier, JSON déjà lu
+ * @returns {{ pattern: string, reason: string, regexp: RegExp }[]}
+ */
+export function parseCoverageExclusions(data) {
+  const entries = data?.exclusions;
+  if (!Array.isArray(entries)) throw new Error('coverage-exclusions.json : tableau « exclusions » attendu');
+  return entries.map((entry, i) => {
+    const pattern = typeof entry?.pattern === 'string' ? entry.pattern.trim() : '';
+    const reason = typeof entry?.reason === 'string' ? entry.reason.trim() : '';
+    if (!pattern) throw new Error(`exclusion ${i} : « pattern » manquant`);
+    if (!pattern.endsWith('.kt')) throw new Error(`exclusion ${i} (${pattern}) : le motif doit viser un fichier .kt`);
+    if (!reason) throw new Error(`exclusion ${i} (${pattern}) : raison vide, une exclusion exige une raison`);
+    return { pattern, reason, regexp: globToRegExp(pattern) };
+  });
+}
+
+/**
  * Couverture des lignes ajoutées. Seules les lignes présentes dans le rapport sont exécutables ; un fichier absent du
- * rapport n'a aucune ligne exécutable (interfaces, commentaires…) et n'est pas compté.
+ * rapport n'a aucune ligne exécutable (interfaces, commentaires…) et n'est pas compté. Les lignes d'un fichier exclu
+ * ne comptent ni couvertes ni manquées : elles sont rendues à part dans `excluded`.
  * @param {ReturnType<typeof addedKotlinLines>} added
  * @param {ReturnType<typeof parseKoverXml>} report
- * @returns {{ covered: number, total: number, ratio: number, missed: string[] }}
+ * @param {ReturnType<typeof parseCoverageExclusions>} [exclusions]
+ * @returns {{ covered: number, total: number, ratio: number, missed: string[], excluded: { file: string, reason: string, lines: number[] }[] }}
  */
-export function measureKtDiffCoverage(added, report) {
+export function measureKtDiffCoverage(added, report, exclusions = []) {
   let total = 0;
   let covered = 0;
   const missed = [];
+  const excluded = new Map();
   for (const [key, { path: file, lines }] of added) {
     const hits = report.get(key);
     if (!hits) continue;
+    const exclusion = exclusions.find((x) => x.regexp.test(file));
     for (const ln of new Set(lines)) {
       if (!hits.has(ln)) continue;
+      if (exclusion) {
+        const entry = excluded.get(file) ?? { file, reason: exclusion.reason, lines: [] };
+        entry.lines.push(ln);
+        excluded.set(file, entry);
+        continue;
+      }
       total++;
       if (hits.get(ln) > 0) covered++;
       else missed.push(`${file}:${ln}`);
     }
   }
-  return { covered, total, ratio: total === 0 ? 1 : covered / total, missed: missed.sort() };
+  const excludedList = [...excluded.keys()].sort().map((file) => {
+    const entry = excluded.get(file);
+    return { ...entry, lines: entry.lines.sort((a, b) => a - b) };
+  });
+  return { covered, total, ratio: total === 0 ? 1 : covered / total, missed: missed.sort(), excluded: excludedList };
 }
 
 /**
  * Vérifie le seuil : exitCode 1 si la couverture des lignes ajoutées est inférieure à MIN_KT_DIFF_COVERAGE.
- * @param {{ diff: string, reportXml: string }} params
- * @returns {{ covered: number, total: number, ratio: number, missed: string[], exitCode: 0 | 1 }}
+ * @param {{ diff: string, reportXml: string, exclusions?: ReturnType<typeof parseCoverageExclusions> }} params
+ * @returns {{ covered: number, total: number, ratio: number, missed: string[], excluded: { file: string, reason: string, lines: number[] }[], exitCode: 0 | 1 }}
  */
-export function checkKtDiffCoverage({ diff, reportXml }) {
-  const result = measureKtDiffCoverage(addedKotlinLines(diff), parseKoverXml(reportXml));
+export function checkKtDiffCoverage({ diff, reportXml, exclusions = [] }) {
+  const result = measureKtDiffCoverage(addedKotlinLines(diff), parseKoverXml(reportXml), exclusions);
   return { ...result, exitCode: result.ratio < MIN_KT_DIFF_COVERAGE ? 1 : 0 };
 }
 
@@ -105,6 +165,7 @@ function runCli(argv) {
   }
   let diff;
   let reportXml;
+  let exclusions;
   try {
     diff = execFileSync('git', ['diff', '--unified=0', '--no-color', `${baseRef}...HEAD`, '--', KT_APP_DIR], {
       cwd: REPO_ROOT,
@@ -116,10 +177,20 @@ function runCli(argv) {
     console.error(`Lecture impossible (diff ${baseRef}...HEAD ou rapport ${reportArg}) : ${err.message}`);
     return 2;
   }
-  const r = checkKtDiffCoverage({ diff, reportXml });
+  try {
+    exclusions = parseCoverageExclusions(JSON.parse(fs.readFileSync(COVERAGE_EXCLUSIONS_PATH, 'utf8')));
+  } catch (err) {
+    console.error(`Exclusions illisibles (${COVERAGE_EXCLUSIONS_PATH}) : ${err.message}`);
+    return 2;
+  }
+  const r = checkKtDiffCoverage({ diff, reportXml, exclusions });
   const pct = (r.ratio * 100).toFixed(1);
   const minPct = Math.round(MIN_KT_DIFF_COVERAGE * 100);
   console.log(`Couverture des lignes Kotlin modifiées : ${r.covered}/${r.total} (${pct} %), minimum ${minPct} %.`);
+  if (r.excluded.length > 0) {
+    console.log('Lignes exclues du calcul (natif requis, voir coverage-exclusions.json) :');
+    for (const e of r.excluded) console.log(`  ${e.file} : lignes ${e.lines.join(', ')} (${e.reason})`);
+  }
   if (r.exitCode !== 0) {
     console.error(`::error::Couverture des lignes Kotlin modifiées ${pct} % < ${minPct} %. Lignes non testées :`);
     for (const m of r.missed) console.error(`  ${m}`);
