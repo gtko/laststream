@@ -4,28 +4,38 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  SMOKE_FILE,
   analyzeKotlinFile,
   corePackageOf,
   corePackageOfImport,
   findCoreForbiddenImports,
   findKotlinQueriesThatWrite,
   findKtBaselinesLoosening,
+  findKtCeilingProblems,
   findModuleCycles,
+  isDeclarativeOnly,
   listKotlinFiles,
   measureBaselines,
   measureCorePackageDependencies,
   measureCoeurPurDebt,
   measureHexagonalDebt,
+  measureIgnoredTests,
   measureModuleDependencies,
+  measurePyramid,
+  measureUntestedKotlinFiles,
   moduleOfQualifiedName,
   parseKotlinPath,
   serializeBaseline,
   stripKotlin,
+  topLevelDeclarations,
 } from './kt-helpers.mjs';
 
 const CORE_MAIN = 'apps/native/core/src/commonMain/kotlin/app/laststream/core';
 const CORE_TEST = 'apps/native/core/src/commonTest/kotlin/app/laststream/core';
 const UI_MAIN = 'apps/native/ui/src/commonMain/kotlin/app/laststream/ui';
+const UI_TEST = 'apps/native/ui/src/desktopTest/kotlin/app/laststream/ui';
+const PLAYER_TEST = 'apps/native/player/src/androidHostTest/kotlin/app/laststream/player';
+const APP_MAIN = 'apps/native/desktopApp/src/jvmMain/kotlin/app/laststream/desktop';
 
 test('parseKotlinPath : module, sourceSet, test et paquet déduits du chemin ; le reste renvoie null', () => {
   assert.deepEqual(parseKotlinPath(`${CORE_MAIN}/api/Foo.kt`), {
@@ -207,4 +217,79 @@ test('findKtBaselinesLoosening : tableau qui perd, compteur qui baisse OK ; ajou
 
 test('serializeBaseline : clés triées, deux espaces, fin de ligne', () => {
   assert.equal(serializeBaseline({ b: ['x'], a: [] }), '{\n  "a": [],\n  "b": [\n    "x"\n  ]\n}\n');
+});
+
+test('concept 7 : déclarations de premier niveau (annotation en tête de ligne retirée, indentation ignorée)', () => {
+  assert.deepEqual(topLevelDeclarations('@Composable fun Screen() {}\nprivate val x = 1\n  fun indented() {}\n'), [
+    { kind: 'fun', modifiers: [], name: 'Screen' },
+    { kind: 'val', modifiers: ['private'], name: 'x' },
+  ]);
+});
+
+test('concept 7 : fichier purement déclaratif = seulement data class, enum, interface ou typealias', () => {
+  assert.equal(isDeclarativeOnly('@Serializable\ndata class A(val x: Int)\nenum class E { X }\nsealed interface I\ntypealias T = Int\n'), true);
+  assert.equal(isDeclarativeOnly('@Composable fun Screen() {}\n'), false);
+  assert.equal(isDeclarativeOnly('fun f() = 1\n'), false);
+  assert.equal(isDeclarativeOnly('sealed class S\n'), false);
+  assert.equal(isDeclarativeOnly('object O\n'), false);
+  assert.equal(isDeclarativeOnly('const val K = 1\n'), false);
+});
+
+test('concept 7 : un test qui porte le nom du fichier, ou qui mentionne une de ses déclarations, le couvre (commentaires et chaînes exclus)', () => {
+  const sources = [
+    analyzeKotlinFile(`${CORE_MAIN}/api/Tested.kt`, 'package app.laststream.core.api\n\nfun tested() = 1\n'),
+    analyzeKotlinFile(`${CORE_TEST}/api/TestedTest.kt`, 'class TestedTest { @Test fun a() {} }\n'),
+    analyzeKotlinFile(`${CORE_MAIN}/api/Mentioned.kt`, 'class Mentioned\n'),
+    analyzeKotlinFile(`${CORE_TEST}/api/OtherTest.kt`, '@Test fun b() { Mentioned() }\n'),
+    analyzeKotlinFile(`${CORE_MAIN}/api/Lonely.kt`, 'class Lonely\n'),
+    analyzeKotlinFile(`${CORE_TEST}/api/NoiseTest.kt`, '// Lonely\n@Test fun c() { val s = "Lonely" }\n'),
+    analyzeKotlinFile(`${CORE_MAIN}/api/Model.kt`, 'data class Model(val x: Int)\n'),
+    analyzeKotlinFile(`${CORE_MAIN}/api/Consts.kt`, 'const val K = 1\n'),
+    analyzeKotlinFile(`${APP_MAIN}/Main.kt`, 'fun main() {}\n'),
+  ];
+  assert.deepEqual(measureUntestedKotlinFiles(sources), [`${CORE_MAIN}/api/Consts.kt`, `${CORE_MAIN}/api/Lonely.kt`]);
+});
+
+test('concept 7 : @Ignore compté par fichier de test (commentaires exclus, fichiers de production ignorés)', () => {
+  const sources = [
+    analyzeKotlinFile(`${CORE_TEST}/A.kt`, '// @Ignore\n@Ignore @Test fun a() {}\n@Ignore\n@Test fun b() {}\n'),
+    analyzeKotlinFile(`${CORE_TEST}/B.kt`, '@Test fun c() {}\n'),
+    analyzeKotlinFile(`${CORE_MAIN}/X.kt`, '@Ignore\nclass X\n'),
+  ];
+  assert.deepEqual(measureIgnoredTests(sources), { [`${CORE_TEST}/A.kt`]: 2 });
+  assert.deepEqual(measureBaselines([analyzeKotlinFile(`${CORE_MAIN}/L.kt`, 'class L\n')])['concept-7.json'], {
+    'untested-files': [`${CORE_MAIN}/L.kt`],
+    'ignored-tests': {},
+  });
+});
+
+test('concept 7 : compteurs gelés par fichier : plafond tenu, entrée nouvelle refusée (plafond 0), baisse à signaler', () => {
+  assert.deepEqual(findKtCeilingProblems({ 'a.kt': 2 }, { 'a.kt': 2 }), []);
+  assert.deepEqual(findKtCeilingProblems({ 'a.kt': 2 }, { 'a.kt': 3, 'b.kt': 1 }), ['+ a.kt : 3, plafond 2', '+ b.kt : 1, plafond 0']);
+  assert.deepEqual(findKtCeilingProblems({ 'a.kt': 2 }, { 'a.kt': 1 }), [
+    '- a.kt : mesuré 1, plafond 2 (baisser la baseline : node scripts/arch/kt/update-baselines.mjs)',
+  ]);
+  assert.deepEqual(findKtCeilingProblems({}, { toString: 1 }), ['+ toString : 1, plafond 0']);
+});
+
+test('concept 8 : pyramide Kotlin : core et tests de fonctions pures sont unitaires, Compose UI ou fenêtre sont d’intégration, smoke = e2e', () => {
+  const sources = [
+    analyzeKotlinFile(`${CORE_TEST}/ATest.kt`, '@Test fun a() {}\n'),
+    analyzeKotlinFile(`${CORE_TEST}/Helper.kt`, 'fun help() = 1\n'),
+    analyzeKotlinFile(`${PLAYER_TEST}/MpvTest.kt`, '@Test fun p() {}\n'),
+    analyzeKotlinFile(`${UI_TEST}/RenderTest.kt`, 'import androidx.compose.ui.test.runDesktopComposeUiTest\n@Test fun r() {}\n'),
+    analyzeKotlinFile(`${UI_TEST}/LogicTest.kt`, 'import androidx.compose.ui.unit.dp\n@Test fun l() {}\n'),
+    analyzeKotlinFile(SMOKE_FILE, 'fun smoke() {}\n'),
+  ];
+  assert.deepEqual(measurePyramid(sources), { unit: 3, integration: 1, e2e: 1 });
+  assert.deepEqual(measurePyramid(sources.filter((s) => s.path !== SMOKE_FILE)), { unit: 3, integration: 1, e2e: 0 });
+});
+
+test('concept 8 : planchers (floors) : ne peuvent que monter', () => {
+  const map = (o) => new Map(Object.entries(o));
+  const before = map({ 'concept-8.json': { floors: { unit: 21, integration: 6, e2e: 1 } } });
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-8.json': { floors: { unit: 22, integration: 6, e2e: 1 } } })), []);
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-8.json': { floors: { unit: 21, integration: 6, e2e: 0 } } })), [
+    'concept-8.json: floors: e2e 1 -> 0',
+  ]);
 });
