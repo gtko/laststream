@@ -82,4 +82,8 @@ interface AppGraph {
     val library: LibraryRepository
     val sources: SourceRepository
     val settings: Settings
+    /** Amis, présence, messages, soirées (SocialRepositories.kt). */
+    val social: SocialRepository
+    /** Watch parties : salons et séances temps réel. */
+    val party: PartyRepository
 }
