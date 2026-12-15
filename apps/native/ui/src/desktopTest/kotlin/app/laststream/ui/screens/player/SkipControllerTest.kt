@@ -98,4 +98,13 @@ class SkipControllerTest {
     fun sansDureeLaCibleEstLaFinDuSegment() {
         assertEquals(SkipStep.Seek(intro, 70.0), ctl(intro).activate(intro, 0.0, false))
     }
+
+    @Test
+    fun libellesDuBoutonSkipButton() {
+        app.laststream.core.i18n.Strings.current = app.laststream.core.i18n.Strings.forLanguage("fr")
+        assertEquals(
+            listOf("Passer l’intro", "Passer le récap", "Passer le générique", "Passer l’aperçu"),
+            listOf(SkipKind.Intro, SkipKind.Recap, SkipKind.Credits, SkipKind.Preview).map(::skipLabel),
+        )
+    }
 }

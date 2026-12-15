@@ -285,7 +285,6 @@ fun PlayerScreen(request: PlayRequest) {
         }
         if (e.type != KeyEventType.KeyDown) return false
         if (e.isBack()) { swallow = e.key; onBack(); return true }
-        if (skipFocused && e.isConfirm()) return false
         when (e.key) {
             Key.MediaPlayPause -> { togglePlay(); show(false); return true }
             Key.MediaPlay -> { if (ready()) engine.setPaused(false); return true }
@@ -350,7 +349,7 @@ fun PlayerScreen(request: PlayRequest) {
             Modifier
                 .fillMaxSize()
                 .background(colors.shade)
-                .onPreviewKeyEvent { handleKey(it) }
+                .onPreviewKeyEvent { !(skipFocused && it.isConfirm()) && handleKey(it) }
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
                         while (true) {
@@ -429,36 +428,8 @@ fun PlayerScreen(request: PlayRequest) {
             SkipOffer(skipOffer, panel == PlayerPanel.None, uiShown, hPad, skipFocus, { skipFocused = it }) { session.activateSkip(it) }
 
             // Préparation et erreur.
-            if (session.phase == PlayerPhase.Searching || session.phase == PlayerPhase.Loading) {
-                val step by remember { derivedStateOf { loadingStep(session.phase, ps) } }
-                Box(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) focusKind = PlayerRemote.Focus.Control }) {
-                    LoadingView(
-                        title.backdropUrl, title.logoUrl, title.title, episodeLine, step,
-                        when (step) {
-                            0 -> Strings.current.searchingSources
-                            1 -> tx("Connexion à la source…", "Connecting to the source…")
-                            else -> tx("Mise en mémoire tampon…", "Buffering…")
-                        },
-                        session.current?.let { SourceChoice.qualityTag(it) ?: it.origin },
-                        onCancel = { leave() }, cancelFocus = cancelFocus,
-                    )
-                }
-                Box(Modifier.fillMaxWidth()) {
-                    TopBar(title.title, null, hPad, showActions = false, onBack = { leave() }, onSettings = {}, settingsOpen = false, transparentTitle = true)
-                }
-            }
-            if (session.phase == PlayerPhase.Error) {
-                Box(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) focusKind = PlayerRemote.Focus.Control }) {
-                    ErrorView(
-                        session.errorMessage ?: Strings.current.somethingWentWrong,
-                        canChooseSource = session.sources.size > 1,
-                        onRetry = { session.retry() },
-                        onSources = { openPanel(PlayerPanel.Sources) },
-                        onBack = { leave() },
-                        retryFocus = errorFocus,
-                    )
-                }
-            }
+            PreparingLayer(session, ps, episodeLine, hPad, cancelFocus, { focusKind = PlayerRemote.Focus.Control }) { leave() }
+            ErrorLayer(session, errorFocus, { focusKind = PlayerRemote.Focus.Control }, { openPanel(PlayerPanel.Sources) }) { leave() }
 
             // Panneaux à droite, vidéo assombrie.
             val dim by animateFloatAsState(if (panel != PlayerPanel.None) 1f else 0f, tween(300), label = "dim")
@@ -493,6 +464,45 @@ fun PlayerScreen(request: PlayRequest) {
             }
             LsToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = 110.dp))
         }
+    }
+}
+
+/** Écran de préparation (recherche des sources, connexion, mémoire tampon) avec la barre du haut transparente. */
+@Composable
+private fun PreparingLayer(session: PlayerSession, ps: State<PlayerState>, episodeLine: String?, hPad: androidx.compose.ui.unit.Dp, cancelFocus: FocusRequester, onControlFocus: () -> Unit, onCancel: () -> Unit) {
+    if (session.phase != PlayerPhase.Searching && session.phase != PlayerPhase.Loading) return
+    val title = session.request.title
+    val step by remember { derivedStateOf { loadingStep(session.phase, ps) } }
+    Box(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onControlFocus() }) {
+        LoadingView(
+            title.backdropUrl, title.logoUrl, title.title, episodeLine, step,
+            when (step) {
+                0 -> Strings.current.searchingSources
+                1 -> tx("Connexion à la source…", "Connecting to the source…")
+                else -> tx("Mise en mémoire tampon…", "Buffering…")
+            },
+            session.current?.let { SourceChoice.qualityTag(it) ?: it.origin },
+            onCancel = onCancel, cancelFocus = cancelFocus,
+        )
+    }
+    Box(Modifier.fillMaxWidth()) {
+        TopBar(title.title, null, hPad, showActions = false, onBack = onCancel, onSettings = {}, settingsOpen = false, transparentTitle = true)
+    }
+}
+
+/** Écran d'erreur : « Réessayer », « Sources », « Retour ». */
+@Composable
+private fun ErrorLayer(session: PlayerSession, retryFocus: FocusRequester, onControlFocus: () -> Unit, onSources: () -> Unit, onBack: () -> Unit) {
+    if (session.phase != PlayerPhase.Error) return
+    Box(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onControlFocus() }) {
+        ErrorView(
+            session.errorMessage ?: Strings.current.somethingWentWrong,
+            canChooseSource = session.sources.size > 1,
+            onRetry = { session.retry() },
+            onSources = onSources,
+            onBack = onBack,
+            retryFocus = retryFocus,
+        )
     }
 }
 

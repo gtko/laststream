@@ -17,7 +17,6 @@
     "apps/native/core/src/commonMain/kotlin/app/laststream/core/data/RealLibraryRepository.kt",
     "apps/native/core/src/commonMain/kotlin/app/laststream/core/data/RealSourceRepository.kt",
     "apps/native/core/src/commonMain/kotlin/app/laststream/core/data/TmdbClient.kt",
-    "apps/native/core/src/commonMain/kotlin/app/laststream/core/demo/DemoGraph.kt",
     "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/ServerEpisodes.kt",
     "apps/native/core/src/desktopMain/kotlin/app/laststream/core/PlatformName.desktop.kt",
     "apps/native/core/src/desktopMain/kotlin/app/laststream/core/api/HttpEngine.desktop.kt",
