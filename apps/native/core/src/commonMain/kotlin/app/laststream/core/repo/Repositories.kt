@@ -82,4 +82,8 @@ interface AppGraph {
     val library: LibraryRepository
     val sources: SourceRepository
     val settings: Settings
+    /** Inscription, profils, réglages synchronisés du profil, avatars (Réglages › Compte). */
+    val accounts: AccountRepository
+    /** Trakt / Simkl et invitations au foyer. */
+    val connections: ConnectionsRepository
 }

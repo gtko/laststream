@@ -1,5 +1,7 @@
 package app.laststream.ui.shell
 
+import app.laststream.core.demo.DemoAccountRepository
+import app.laststream.core.demo.DemoConnectionsRepository
 import app.laststream.core.model.Account
 import app.laststream.core.model.DeviceLogin
 import app.laststream.core.model.Episode
@@ -12,10 +14,12 @@ import app.laststream.core.model.Season
 import app.laststream.core.model.StreamSource
 import app.laststream.core.model.TitleDetail
 import app.laststream.core.model.TitleSummary
+import app.laststream.core.repo.AccountRepository
 import app.laststream.core.repo.AppGraph
 import app.laststream.core.repo.AuthRepository
 import app.laststream.core.repo.AuthState
 import app.laststream.core.repo.CatalogRepository
+import app.laststream.core.repo.ConnectionsRepository
 import app.laststream.core.repo.LibraryRepository
 import app.laststream.core.repo.Settings
 import app.laststream.core.repo.SourceRepository
@@ -142,6 +146,10 @@ class CaptureGraph(private val art: File?, initial: Initial = Initial.Profile) :
     override val sources = object : SourceRepository {
         override suspend fun streams(request: PlayRequest) = emptyList<StreamSource>()
     }
+
+    private var accountNow = account
+    override val accounts: AccountRepository = DemoAccountRepository(authState, { accountNow }, { accountNow = it })
+    override val connections: ConnectionsRepository = DemoConnectionsRepository()
 
     private val store = HashMap<String, String>()
     override val settings = object : Settings {

@@ -129,3 +129,79 @@ data class PollDto(val poll: String)
 
 @Serializable
 data class ConfigWriteDto(val config: String?)
+
+// ---------- Compte, synchro, foyer (Réglages) ----------
+
+@Serializable
+data class SignupInfoDto(val serverEmpty: Boolean = false, val inviteOnly: Boolean = true, val maintenance: Boolean = false)
+
+@Serializable
+data class InviterDto(val name: String = "", val handle: String? = null, val avatar: String? = null)
+
+@Serializable
+data class InviteCheckDto(val valid: Boolean = false, val reason: String? = null, val inviter: InviterDto? = null)
+
+@Serializable
+data class RegisterDto(val username: String, val password: String, val invite: String? = null)
+
+@Serializable
+data class PasswordDto(val password: String)
+
+@Serializable
+data class SyncOptionsDto(val history: Boolean = true, val watchlist: Boolean = true, val scrobble: Boolean = true, val playback: Boolean = true)
+
+@Serializable
+data class SyncLinkDto(
+    val service: String = "",
+    val connected: Boolean = true,
+    val username: String? = null,
+    val options: SyncOptionsDto? = null,
+    val lastSyncAt: String? = null,
+    val lastError: String? = null,
+    val connectedAt: String? = null,
+)
+
+@Serializable
+data class SyncServiceStateDto(val available: Boolean = false, val configured: Boolean = false, val link: SyncLinkDto? = null)
+
+@Serializable
+data class SyncStatesDto(val services: Map<String, SyncServiceStateDto> = emptyMap())
+
+@Serializable
+data class SyncDeviceDto(
+    val userCode: String,
+    val verificationUrl: String,
+    val verificationUrlComplete: String? = null,
+    val expiresAt: String = "",
+    val interval: Int = 5,
+    val pending: String,
+)
+
+@Serializable
+data class SyncPendingDto(val pending: String)
+
+@Serializable
+data class SyncPollDto(val status: String, val link: SyncLinkDto? = null)
+
+@Serializable
+data class SyncRunDto(val force: Boolean = false)
+
+@Serializable
+data class HouseholdInviteDto(
+    val id: String,
+    val profileId: String,
+    val profileName: String = "",
+    val createdAt: String = "",
+    val expiresAt: String = "",
+    val state: String = "pending",
+    val usedAt: String? = null,
+)
+
+@Serializable
+data class HouseholdInvitesDto(val invites: List<HouseholdInviteDto> = emptyList(), val linkedProfileIds: List<String>? = null)
+
+@Serializable
+data class HouseholdCreateDto(val ttlHours: Int = 72)
+
+@Serializable
+data class HouseholdCreatedDto(val id: String, val token: String, val expiresAt: String = "")

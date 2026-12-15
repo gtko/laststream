@@ -164,6 +164,36 @@ class RealAuthRepository(
         mutableState.value = AuthState.SignedOut
     }
 
+    /** Compte connecté (profils, verrou), null hors session. */
+    internal val currentAccount: Account? get() = account
+
+    /**
+     * Relit les profils du compte après une création, une modification ou une suppression : le profil ouvert suit ses
+     * changements (nom, avatar…) ; supprimé, on revient au choix du profil.
+     */
+    internal suspend fun reloadProfiles() {
+        val acc = account ?: return
+        val profiles = api.user("/profiles", ProfilesDto.serializer()).profiles.map { ProfileMapper.toModel(it, api.base) }
+        val next = acc.copy(profiles = profiles)
+        account = next
+        val open = (mutableState.value as? AuthState.SignedIn)?.profile
+        val updated = open?.let { o -> profiles.firstOrNull { it.id == o.id }?.copy(themeId = o.themeId) }
+        if (open != null && updated == null) {
+            session.update { it.copy(profileId = null) }
+            profileState.activate(null, null)
+        }
+        mutableState.value = AuthState.SignedIn(next, updated)
+    }
+
+    /** Compte supprimé : la session est oubliée sans appel au serveur (elle n'existe plus). */
+    internal suspend fun forget() {
+        session.clear()
+        api.clearCache()
+        account = null
+        profileState.activate(null, null)
+        mutableState.value = AuthState.SignedOut
+    }
+
     // ---------- interne ----------
 
     /** Lit le compte (/me) et ses profils, puis ouvre le profil préféré s'il ne demande pas de PIN (ou s'il est déverrouillé). */
