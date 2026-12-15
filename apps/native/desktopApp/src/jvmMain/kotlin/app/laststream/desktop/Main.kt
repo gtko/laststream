@@ -14,6 +14,7 @@ import app.laststream.core.Platform
 import app.laststream.core.createAppGraph
 import app.laststream.ui.App
 import java.io.File
+import kotlin.system.exitProcess
 
 /**
  * Point d'entrée bureau (Windows, macOS, Linux). `-Dlaststream.demo=true` démarre en mode démo (films libres, sans
@@ -22,7 +23,11 @@ import java.io.File
 /** Version affichée dans Réglages › À propos (celle du paquet). */
 private val APP_VERSION = System.getProperty("jpackage.app-version") ?: "2.0.0-native"
 
-fun main() {
+fun main(args: Array<String>) {
+    val mainStartNanos = System.nanoTime()
+    val mainStartWallMs = System.currentTimeMillis()
+    // `--smoke` : contrôle sans fenêtre (classes du lecteur, libmpv), voir Smoke.kt. Sans l'argument, rien ne change.
+    if ("--smoke" in args) exitProcess(runSmoke(mainStartNanos, mainStartWallMs))
     val demo = System.getProperty("laststream.demo")?.toBoolean() == true
     val graph = createAppGraph(null)
     val images = imageCacheDir()

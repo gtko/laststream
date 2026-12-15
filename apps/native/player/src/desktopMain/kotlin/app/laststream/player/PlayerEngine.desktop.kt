@@ -34,6 +34,12 @@ internal fun createDesktopPlayerEngine(extraOptions: Map<String, String> = empty
         onFailure = { UnavailablePlayerEngine("Lecteur indisponible : ${it.message}") },
     )
 
+/**
+ * Diagnostic du mode `--smoke` du bureau : charge libmpv par le chemin normal ([MpvLoader]) sans créer de lecteur.
+ * Renvoie null si libmpv se charge, sinon la raison de l'échec.
+ */
+fun desktopLibmpvLoadError(): String? = MpvLoader.loaded.exceptionOrNull()?.let { it.message ?: it.toString() }
+
 /** Image affichée par une surface ; fermée sur le fil de l'interface quand une autre la remplace. */
 private class FrameHolder {
     var image: Image? = null
