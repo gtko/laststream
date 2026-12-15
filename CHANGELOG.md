@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.260 – 2026-12-15
+
+- Scènes cultes : enchaînement plein écran façon stories, 2 scènes préparées d'avance (#434) — @gtko
+- Salon d'attente : quitter, sources sans clignotement, QR d'invitation (#432) — @gtko
+- Avatars des amis dans « Avec qui ? » (#431) — @gtko
+- Accueil : retire « Pas d'idée pour ce soir ? », dédoublonne « Prochainement », remonte les services (#430) — @gtko
+
 ## v1.0.259 – 2026-12-14
 
 - Main au vert : anneau de la dernière carte TV + budget de démarrage (#428) — @gtko
