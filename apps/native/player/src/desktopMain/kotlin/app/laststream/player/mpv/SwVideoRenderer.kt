@@ -13,6 +13,7 @@ import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import org.jetbrains.skia.IRect
 import java.lang.management.ManagementFactory
+import java.lang.management.ThreadMXBean
 import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
@@ -74,7 +75,10 @@ internal class SwVideoRenderer(
     private val skip = Memory(4).apply { setInt(0, 1) }
 
     private var bitmap: Bitmap? = null
-    private val threads = ManagementFactory.getThreadMXBean()
+    // Absent si le paquet n'embarque pas java.management (runtime jlink) : le rendu continue, sans mesure CPU.
+    private val threads: ThreadMXBean? = runCatching {
+        ManagementFactory.getThreadMXBean().takeIf { it.isCurrentThreadCpuTimeSupported }
+    }.getOrNull()
     private var bitmapSize = Size(0, 0)
 
     // Référence forte : JNA ne garde pas le rappel, le ramasse-miettes le libérerait sous les pieds de mpv.
@@ -179,11 +183,11 @@ internal class SwVideoRenderer(
         setParam(params, 3, Mpv.RENDER_PARAM_SW_POINTER, Pointer(base + shiftBytes))
         setParam(params, 4, Mpv.RENDER_PARAM_INVALID, null)
 
-        val cpu0 = threads.currentThreadCpuTime
+        val cpu0 = threads?.currentThreadCpuTime ?: 0L
         val t0 = System.nanoTime()
         val err = lib.mpv_render_context_render(ctx, params)
         val t1 = System.nanoTime()
-        val cpu1 = threads.currentThreadCpuTime
+        val cpu1 = threads?.currentThreadCpuTime ?: 0L
         if (err < 0) return
         bmp.notifyPixelsChanged()
         // Bitmap modifiable : Skia recopie la zone utile dans une image immuable, que l'interface garde le temps qu'il faut.

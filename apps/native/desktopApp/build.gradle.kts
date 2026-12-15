@@ -1,3 +1,4 @@
+import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 import java.nio.file.Files
@@ -106,6 +107,23 @@ val stageLibmpv = tasks.register("stageLibmpv") {
     }
 }
 
+// ─── Runtime jlink du paquet ────────────────────────────────────────────────────────────────────────────────────────
+// Sans liste explicite, jpackage ne retient que les modules qu'il détecte : java.management manquait, donc
+// SwVideoRenderer (ManagementFactory) échouait dans l'app installée. Liste unique : `nativeDistributions` l'embarque,
+// `checkJlinkModules` vérifie qu'elle couvre ce que jdeps demande aux jars du runtime bureau.
+val jlinkModules = listOf(
+    "java.base",
+    "java.datatransfer",
+    "java.desktop",
+    "java.instrument",
+    "java.logging",
+    "java.management",
+    "java.prefs",
+    "java.xml",
+    "jdk.crypto.ec",
+    "jdk.unsupported",
+)
+
 compose.desktop {
     application {
         mainClass = "app.laststream.desktop.MainKt"
@@ -114,6 +132,7 @@ compose.desktop {
             packageName = "Laststream"
             packageVersion = "2.0.0"
             appResourcesRootDir.set(mpvResources)
+            modules(*jlinkModules.toTypedArray())
         }
     }
 }
@@ -148,3 +167,50 @@ fun addDebDependency(control: String, dep: String): String {
     else if (lines[index].split(':', ',').none { it.trim().substringBefore(' ') == dep }) lines[index] = lines[index] + ", $dep"
     return lines.joinToString("\n") + "\n"
 }
+
+// ─── Contrôle des modules du runtime ───────────────────────────────────────────────────────────────────────────────
+// jdeps (JDK 21 du toolchain) liste les modules que demandent les jars du runtime bureau et ceux de l'app. Un module
+// demandé qui n'est pas dans `jlinkModules` ferait échouer l'app installée à l'exécution : la tâche échoue avant.
+val checkJlinkModules = tasks.register("checkJlinkModules") {
+    group = "verification"
+    description = "Échoue si jdeps demande au runtime bureau un module absent de jlinkModules (nativeDistributions)."
+    val launcher = javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) }
+    // Bibliothèques modulaires que jdeps doit trouver sur le module-path (okhttp3 -> okio).
+    val jdepsModulePathPrefixes = listOf("okio-")
+    val runtimeJars = configurations.getByName("jvmRuntimeClasspath")
+    val appJar = tasks.named<Jar>("jvmJar")
+    inputs.files(runtimeJars, appJar)
+    doLast {
+        val jdepsName = if (hostOs.startsWith("windows")) "jdeps.exe" else "jdeps"
+        val jdeps = launcher.get().metadata.installationPath.asFile.resolve("bin/$jdepsName")
+        val jars = (runtimeJars.files + appJar.get().archiveFile.get().asFile).filter { it.exists() }.map { it.absolutePath }
+        val out = temporaryDir.resolve("jdeps-modules.txt")
+        val err = temporaryDir.resolve("jdeps-erreurs.txt")
+        // jdeps doit résoudre les `requires` des jars modulaires (okhttp3 exige okio) : ceux de `jdepsModulePathPrefixes`
+        // vont sur le module-path, le reste en class-path. Pas tous sur le module-path : les paquets partagés de Compose
+        // (ui.skiko.desktop, ui.text.desktop) y feraient échouer jdeps.
+        val (modulePath, classPath) = jars.partition { path -> jdepsModulePathPrefixes.any { File(path).name.startsWith(it) } }
+        val options = buildList {
+            addAll(listOf("--ignore-missing-deps", "--multi-release", "21"))
+            if (modulePath.isNotEmpty()) addAll(listOf("--module-path", modulePath.joinToString(File.pathSeparator)))
+            if (classPath.isNotEmpty()) addAll(listOf("--class-path", classPath.joinToString(File.pathSeparator)))
+            addAll(listOf("--print-module-deps"))
+        }
+        val exit = ProcessBuilder(listOf(jdeps.absolutePath) + options + jars).redirectOutput(out).redirectError(err).start().waitFor()
+        // jdeps écrit ses erreurs sur stdout : on remonte les deux flux.
+        if (exit != 0) throw GradleException("jdeps a échoué (code $exit) : ${out.readText().trim()} ${err.readText().trim()}")
+        // jdeps imprime ses avertissements (« Warning: split package ») sur la même sortie : la liste est sur la dernière ligne.
+        val moduleLine = out.readLines().lastOrNull { it.isNotBlank() }.orEmpty()
+        val required = moduleLine.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSortedSet()
+        val missing = required - jlinkModules.toSet()
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "Modules requis par le runtime bureau absents de jlinkModules (desktopApp/build.gradle.kts) : " +
+                    "${missing.joinToString(", ")}. Ajoute-les à la liste, sinon l'app installée échoue à l'exécution.",
+            )
+        }
+        logger.lifecycle("jlink : modules requis ${required.joinToString(", ")} ; tous présents dans jlinkModules.")
+    }
+}
+
+tasks.matching { it.name == "check" }.configureEach { dependsOn(checkJlinkModules) }
