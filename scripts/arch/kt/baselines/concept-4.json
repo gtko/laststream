@@ -1,0 +1,5 @@
+{
+  "hexa-core-infra-outside-adapters": [
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/AppGraphFactory.kt :: io.ktor"
+  ]
+}

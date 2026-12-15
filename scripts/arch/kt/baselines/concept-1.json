@@ -1,0 +1,32 @@
+{
+  "core-package-dependencies": [
+    "api -> repo",
+    "data -> api",
+    "data -> i18n",
+    "data -> model",
+    "data -> repo",
+    "data -> settings",
+    "data -> sources",
+    "data -> tmdb",
+    "demo -> model",
+    "demo -> repo",
+    "i18n -> api",
+    "i18n -> data",
+    "repo -> model",
+    "settings -> repo",
+    "sources -> api",
+    "sources -> model",
+    "tmdb -> api",
+    "tmdb -> i18n",
+    "tmdb -> model"
+  ],
+  "module-dependencies": [
+    "androidApp -> core",
+    "androidApp -> player",
+    "androidApp -> ui",
+    "desktopApp -> core",
+    "desktopApp -> ui",
+    "ui -> core",
+    "ui -> player"
+  ]
+}

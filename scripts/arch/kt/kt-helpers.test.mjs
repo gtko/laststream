@@ -1,0 +1,210 @@
+// Tests unitaires des outils des gardes Kotlin (scripts/arch/kt/kt-helpers.mjs) : chemins, lexique, imports,
+// règles des concepts sur des sources synthétiques, cliquet ratchet-shrink-only des baselines.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import {
+  analyzeKotlinFile,
+  corePackageOf,
+  corePackageOfImport,
+  findCoreForbiddenImports,
+  findKotlinQueriesThatWrite,
+  findKtBaselinesLoosening,
+  findModuleCycles,
+  listKotlinFiles,
+  measureBaselines,
+  measureCorePackageDependencies,
+  measureCoeurPurDebt,
+  measureHexagonalDebt,
+  measureModuleDependencies,
+  moduleOfQualifiedName,
+  parseKotlinPath,
+  serializeBaseline,
+  stripKotlin,
+} from './kt-helpers.mjs';
+
+const CORE_MAIN = 'apps/native/core/src/commonMain/kotlin/app/laststream/core';
+const CORE_TEST = 'apps/native/core/src/commonTest/kotlin/app/laststream/core';
+const UI_MAIN = 'apps/native/ui/src/commonMain/kotlin/app/laststream/ui';
+
+test('parseKotlinPath : module, sourceSet, test et paquet déduits du chemin ; le reste renvoie null', () => {
+  assert.deepEqual(parseKotlinPath(`${CORE_MAIN}/api/Foo.kt`), {
+    module: 'core',
+    sourceSet: 'commonMain',
+    isTest: false,
+    pathPackage: 'app.laststream.core.api',
+  });
+  assert.equal(parseKotlinPath(`${CORE_TEST}/A.kt`).isTest, true);
+  assert.equal(parseKotlinPath('apps/native/desktopApp/src/jvmMain/kotlin/app/laststream/desktop/M.kt').sourceSet, 'jvmMain');
+  assert.equal(parseKotlinPath('apps/native/androidApp/src/main/kotlin/app/laststream/android/A.kt').sourceSet, 'main');
+  assert.equal(parseKotlinPath('apps/native/core/build/generated/app/laststream/core/A.kt'), null);
+  assert.equal(parseKotlinPath('apps/native/build.gradle.kts'), null);
+});
+
+test('analyzeKotlinFile : refuse un chemin hors des sources Kotlin de l’app native', () => {
+  assert.throws(() => analyzeKotlinFile('scripts/arch/x.mjs', ''), /source Kotlin hors/);
+});
+
+test('listKotlinFiles : sources .kt de apps/native, hors build/, triées et stables', () => {
+  const files = listKotlinFiles();
+  assert.ok(files.length > 0, 'aucune source Kotlin trouvée');
+  assert.deepEqual(files, [...files].sort());
+  assert.ok(files.every((f) => f.endsWith('.kt') && !f.includes('/build/') && parseKotlinPath(f) !== null));
+  assert.deepEqual(listKotlinFiles(), files);
+});
+
+test('stripKotlin : commentaires imbriqués, chaînes (gabarits, raw, échappées) et littéraux de caractère', () => {
+  const code = stripKotlin(
+    [
+      'val a = 1 // println("x")',
+      '/* outer /* inner io.ktor.X */ still comment */ val b = 2',
+      'val s = "println(\\"io.ktor\\") ${f("System.getenv")} end"',
+      'val c = \'"\'; println(c)',
+      'val r = """ "java.io.File"',
+      'io.ktor.raw """; println(r)',
+    ].join('\n'),
+  );
+  assert.doesNotMatch(code, /io\.ktor|java\.io|System\.getenv|println\("x"\)/);
+  assert.equal(code.match(/println\(/g).length, 2);
+  assert.match(code, /val a = 1/);
+  assert.match(code, /val b = 2/);
+});
+
+test('analyzeKotlinFile : paquet déclaré, imports (joker, alias) lus hors commentaires et chaînes', () => {
+  const s = analyzeKotlinFile(
+    `${CORE_MAIN}/api/Foo.kt`,
+    ['package app.laststream.core.api', 'import io.ktor.client.HttpClient', 'import app.laststream.core.model.*', 'import java.io.File as F', '// import fake.Bad', 'val x = "import not.real"'].join('\n'),
+  );
+  assert.equal(s.packageName, 'app.laststream.core.api');
+  assert.deepEqual(s.imports, ['io.ktor.client.HttpClient', 'app.laststream.core.model.*', 'java.io.File']);
+  assert.equal(analyzeKotlinFile(`${CORE_MAIN}/api/Bar.kt`, 'class Bar').packageName, 'app.laststream.core.api');
+});
+
+test('corePackageOf et moduleOfQualifiedName : paquets de core et modules gradle, classes à la racine exclues', () => {
+  assert.equal(corePackageOf('app.laststream.core.api'), 'api');
+  assert.equal(corePackageOf('app.laststream.core'), null);
+  assert.equal(corePackageOf('app.laststream.ui.X'), null);
+  assert.equal(corePackageOfImport('app.laststream.core.api.X'), 'api');
+  assert.equal(corePackageOfImport('app.laststream.core.tmdb.*'), 'tmdb');
+  assert.equal(corePackageOfImport('app.laststream.core.Platform'), null);
+  assert.equal(corePackageOfImport('app.laststream.core.testGraph'), null, 'fonction de la racine, pas un sous-paquet');
+  assert.equal(moduleOfQualifiedName('app.laststream.android.MainActivity'), 'androidApp');
+  assert.equal(moduleOfQualifiedName('app.laststream.desktop.Main'), 'desktopApp');
+  assert.equal(moduleOfQualifiedName('app.laststream.ui'), 'ui');
+  assert.equal(moduleOfQualifiedName('androidx.compose.runtime.State'), null);
+  assert.equal(moduleOfQualifiedName('app.laststream.inconnu.X'), null);
+});
+
+test('concept 1 : cartes des dépendances et cycle entre modules sur des sources synthétiques', () => {
+  const core = analyzeKotlinFile(`${CORE_MAIN}/A.kt`, 'package app.laststream.core\nimport app.laststream.ui.B');
+  const ui = analyzeKotlinFile(`${UI_MAIN}/B.kt`, 'package app.laststream.ui\nimport app.laststream.core.A');
+  assert.deepEqual(measureModuleDependencies([core, ui]), ['core -> ui', 'ui -> core']);
+  assert.deepEqual(findModuleCycles([core, ui]), [['core', 'ui']]);
+  assert.deepEqual(findModuleCycles([core]), []);
+});
+
+test('concept 1 : arêtes entre paquets de core, racine exclue, intra-paquet ignoré', () => {
+  const sources = [
+    analyzeKotlinFile(
+      `${CORE_MAIN}/api/A.kt`,
+      'package app.laststream.core.api\nimport app.laststream.core.data.D\nimport app.laststream.core.api.Inner\nimport app.laststream.core.Platform\nimport app.laststream.core.testGraph',
+    ),
+    analyzeKotlinFile(`${CORE_MAIN}/Root.kt`, 'package app.laststream.core\nimport app.laststream.core.tmdb.T'),
+  ];
+  assert.deepEqual(measureCorePackageDependencies(sources), ['api -> data']);
+});
+
+test('concept 1 : core n’importe ni ui, ni player, ni androidx.compose', () => {
+  const sources = [
+    analyzeKotlinFile(
+      `${CORE_MAIN}/api/A.kt`,
+      'package app.laststream.core.api\nimport app.laststream.ui.Theme\nimport androidx.compose.runtime.State\nimport app.laststream.player.P\nimport app.laststream.core.data.D',
+    ),
+    analyzeKotlinFile(`${UI_MAIN}/B.kt`, 'package app.laststream.ui\nimport app.laststream.core.A'),
+  ];
+  assert.deepEqual(findCoreForbiddenImports(sources), [
+    `${CORE_MAIN}/api/A.kt :: androidx.compose.runtime.State`,
+    `${CORE_MAIN}/api/A.kt :: app.laststream.player.P`,
+    `${CORE_MAIN}/api/A.kt :: app.laststream.ui.Theme`,
+  ]);
+});
+
+test('concept 4 : infrastructure hors paquets adaptateurs, commonMain seulement', () => {
+  const sources = [
+    analyzeKotlinFile(`${CORE_MAIN}/api/A.kt`, 'package app.laststream.core.api\nimport io.ktor.client.HttpClient'),
+    analyzeKotlinFile(
+      `${CORE_MAIN}/repo/R.kt`,
+      'package app.laststream.core.repo\nimport io.ktor.client.HttpClient\nval e = System.getenv("X")\nimport java.nio.file.Path',
+    ),
+    analyzeKotlinFile('apps/native/core/src/androidMain/kotlin/app/laststream/core/repo/Android.kt', 'package app.laststream.core.repo\nimport java.io.File'),
+  ];
+  assert.deepEqual(measureHexagonalDebt(sources), [`${CORE_MAIN}/repo/R.kt :: System.getenv`, `${CORE_MAIN}/repo/R.kt :: io.ktor`, `${CORE_MAIN}/repo/R.kt :: java.nio`]);
+});
+
+test('concept 5 : règles du cœur pur (model, i18n), hors tests et chaînes', () => {
+  const sources = [
+    analyzeKotlinFile(`${CORE_MAIN}/model/A.kt`, 'package app.laststream.core.model\nval s = "println(1)"\nprintln(2)\nval k = Random(42).nextInt()'),
+    analyzeKotlinFile(
+      `${CORE_MAIN}/i18n/B.kt`,
+      'package app.laststream.core.i18n\nval r = Random.nextInt(3)\nval d = Dispatchers.IO\nimport kotlinx.coroutines.*\nsuspend fun w() = delay(5)\nval t = Clock.System.now()',
+    ),
+    analyzeKotlinFile(`${CORE_MAIN}/model/C.kt`, 'package app.laststream.core.model\nimport kotlinx.coroutines.*'),
+    analyzeKotlinFile(`${CORE_MAIN}/repo/D.kt`, 'package app.laststream.core.repo\nprintln(3)'),
+    analyzeKotlinFile(`${CORE_TEST}/model/E.kt`, 'package app.laststream.core.model\nprintln(4)'),
+  ];
+  assert.deepEqual(measureCoeurPurDebt(sources), [
+    `${CORE_MAIN}/i18n/B.kt :: Clock.System`,
+    `${CORE_MAIN}/i18n/B.kt :: Dispatchers`,
+    `${CORE_MAIN}/i18n/B.kt :: Random`,
+    `${CORE_MAIN}/i18n/B.kt :: kotlinx.coroutines.delay`,
+    `${CORE_MAIN}/model/A.kt :: println`,
+  ]);
+});
+
+test('concept 6 : une lecture qui écrit est listée ; lecture pure, chaîne ou déclaration sans corps ne le sont pas', () => {
+  const code = stripKotlin(`
+class Repo {
+  private val _state = MutableStateFlow(0)
+  fun getCount(): Int { _state.value = 1; return 0 }
+  fun getB() = _state.update { it + 1 }
+  fun isOn(): Boolean { this.on = true; return true }
+  fun hasItem(x: Int) = items.contains(x)
+  fun isReady(): Boolean { return this.ready == true }
+  fun findText(): String { val s = "store.update(x)"; return s }
+  fun getAbstract(): Int
+  fun setY() { this.y = 1 }
+  fun getBranch() { if (a) { b() } ; return c }
+  fun getSaved() { repo.saveState() }
+  fun listNames(): List<String> = names.map { it }
+  fun loadLater(): Unit { cache.put(k, v) }
+  fun getTail() { if (x) { } ; this.q = 2 }
+  fun <T> getGeneric(): T { _cache.value += 1; throw E() }
+}`);
+  assert.deepEqual(findKotlinQueriesThatWrite(code), ['getB', 'getCount', 'getGeneric', 'getSaved', 'getTail', 'isOn', 'loadLater']);
+});
+
+test('measureCqrsDebt ignore les tests (scénario via measureBaselines)', () => {
+  const testSrc = analyzeKotlinFile(`${CORE_TEST}/T.kt`, 'package app.laststream.core\nfun getX() { this.x = 1 }');
+  const mainSrc = analyzeKotlinFile(`${CORE_MAIN}/M.kt`, 'package app.laststream.core\nfun getX() { this.x = 1 }');
+  assert.deepEqual(measureBaselines([testSrc, mainSrc])['concept-6.json']['cqrs-queries-that-write'], [`${CORE_MAIN}/M.kt :: getX`]);
+});
+
+test('findKtBaselinesLoosening : tableau qui perd, compteur qui baisse OK ; ajout, hausse, suppression refusés', () => {
+  const map = (o) => new Map(Object.entries(o));
+  const before = map({ 'concept-1.json': { 'module-dependencies': ['a -> b', 'c -> d'] }, 'concept-5.json': { 'coeur-pur-violations': { 'x.kt :: println': 2 } } });
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-1.json': { 'module-dependencies': ['a -> b'] }, 'concept-5.json': { 'coeur-pur-violations': { 'x.kt :: println': 1 } } })), []);
+  assert.deepEqual(
+    findKtBaselinesLoosening(before, map({ 'concept-1.json': { 'module-dependencies': ['a -> b', 'e -> f'] }, 'concept-5.json': { 'coeur-pur-violations': { 'x.kt :: println': 3 } } })),
+    ['concept-1.json: module-dependencies: + e -> f', 'concept-5.json: coeur-pur-violations: x.kt :: println 2 -> 3'],
+  );
+  assert.deepEqual(findKtBaselinesLoosening(before, map({ 'concept-1.json': {} })), [
+    'concept-1.json: module-dependencies: ratchet supprimé',
+    'concept-5.json: baseline supprimée',
+  ]);
+  // Fichier absent à la base : première introduction, rien à comparer.
+  assert.deepEqual(findKtBaselinesLoosening(new Map(), before), []);
+});
+
+test('serializeBaseline : clés triées, deux espaces, fin de ligne', () => {
+  assert.equal(serializeBaseline({ b: ['x'], a: [] }), '{\n  "a": [],\n  "b": [\n    "x"\n  ]\n}\n');
+});

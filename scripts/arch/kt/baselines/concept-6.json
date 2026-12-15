@@ -1,0 +1,9 @@
+{
+  "cqrs-queries-that-write": [
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/api/ResponseCache.kt :: get",
+    "apps/native/core/src/commonMain/kotlin/app/laststream/core/data/RealAuthRepository.kt :: loadAccount",
+    "apps/native/player/src/androidMain/kotlin/app/laststream/player/MpvEngine.kt :: load",
+    "apps/native/player/src/desktopMain/kotlin/app/laststream/player/mpv/MpvPlayerEngine.kt :: load",
+    "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/settings/AppPreferences.kt :: load"
+  ]
+}
