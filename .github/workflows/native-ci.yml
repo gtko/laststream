@@ -97,7 +97,7 @@ jobs:
       with:
         node-version: 22
     - name: Tests du script de performance
-      run: node --test scripts/perf/
+      run: node --test scripts/perf/*.test.mjs
     - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
       with:
         name: native-apk
@@ -185,7 +185,7 @@ jobs:
         restore-keys: native-gradle-${{ runner.os }}-
     # Les gardes kt n'importent que node:* et des helpers locaux : pas de bun install.
     - name: Gardes d'architecture Kotlin (dette gelée)
-      run: node --test scripts/arch/kt/
+      run: node --test scripts/arch/kt/*.test.mjs
     - name: Ratchet des exceptions (en baisse seulement)
       if: github.event_name == 'pull_request'
       run: node scripts/arch/ratchet-shrink-only.mjs "origin/$BASE_REF"
@@ -214,7 +214,7 @@ jobs:
       run: ./gradlew --no-daemon :core:pitestDesktop -PpitestTargets="$TARGETS"
     - name: Planchers de mutation et propriétés (concept 9)
       if: github.event_name == 'pull_request' && steps.targets.outputs.targets != ''
-      run: node --test scripts/arch/kt/concept-9-proprietes-mutation.test.mjs
+      run: node --test scripts/arch/kt/*.test.mjsconcept-9-proprietes-mutation.test.mjs
     # Concept 10 : TLC sur services/core/spec. Déclenché par les chemins de ce workflow (apps/native/player/** inclus).
     - name: Télécharger et vérifier tla2tools.jar
       run: |
