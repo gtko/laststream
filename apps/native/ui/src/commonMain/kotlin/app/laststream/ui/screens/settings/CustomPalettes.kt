@@ -1,5 +1,10 @@
 package app.laststream.ui.screens.settings
 
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.laststream.core.repo.Settings
 import app.laststream.ui.design.LsPalette
 import app.laststream.ui.design.LsPalettes
 import app.laststream.ui.design.contrastRatio
@@ -107,4 +112,33 @@ internal object CustomPalettes {
     /** Ambiance par identifiant : intégrées, puis personnelles ; inconnue : Laststream. */
     fun find(id: String?, custom: List<LsPalette>): LsPalette =
         LsPalettes.all.firstOrNull { it.id == id } ?: custom.firstOrNull { it.id == id } ?: LsPalettes.byId(null)
+}
+
+/** Ambiances personnelles enregistrées sur l'appareil (même clé que le web), observables par Compose. */
+@Stable
+internal class CustomPaletteStore(private val settings: Settings) {
+    var list: List<LsPalette> by mutableStateOf(emptyList())
+        private set
+
+    init { reload() }
+
+    fun reload() { list = CustomPalettes.read(settings.get(CustomPalettes.STORAGE_KEY)) }
+
+    /** Remplace la liste (reçue du compte, ou après un ajout / un retrait). */
+    fun replace(items: List<LsPalette>) {
+        list = items.take(CustomPalettes.MAX)
+        settings.set(CustomPalettes.STORAGE_KEY, CustomPalettes.write(list))
+    }
+}
+
+/** Ajoute (ou remplace) une ambiance personnelle et la choisit ; le compte reçoit la liste avec l'ambiance. */
+internal fun AppPreferences.saveCustomPalette(p: LsPalette) {
+    themes.replace(CustomPalettes.upsert(themes.list, p))
+    updatePalette(p.id)
+}
+
+/** Retire une ambiance personnelle ; si elle était choisie, revient à Laststream. */
+internal fun AppPreferences.removeCustomPalette(id: String) {
+    themes.replace(themes.list.filter { it.id != id })
+    updatePalette(if (paletteId == id) LsPalettes.DEFAULT_ID else paletteId)
 }

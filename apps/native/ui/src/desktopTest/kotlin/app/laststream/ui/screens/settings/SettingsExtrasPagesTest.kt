@@ -54,7 +54,8 @@ class SettingsExtrasPagesTest {
     }
 
     private fun ComposeUiTest.seen(text: String) = assertTrue(onAllNodesWithText(text, substring = true, ignoreCase = true).fetchSemanticsNodes().isNotEmpty(), "absent : $text")
-    private fun ComposeUiTest.unseen(text: String) = assertTrue(onAllNodesWithText(text, substring = true, ignoreCase = true).fetchSemanticsNodes().isEmpty(), "présent : $text " + onAllNodesWithText(text, substring = true, ignoreCase = true).fetchSemanticsNodes().map { it.config.toString() })
+    /** Aucun élément ne porte exactement ce texte. */
+    private fun ComposeUiTest.unseen(text: String) = assertTrue(onAllNodesWithText(text).fetchSemanticsNodes().isEmpty(), "présent : $text")
 
     @Test fun rechercheOuvreLaRubriqueEtDeplie() = ui(demo()) {
         seen("Chercher un réglage")

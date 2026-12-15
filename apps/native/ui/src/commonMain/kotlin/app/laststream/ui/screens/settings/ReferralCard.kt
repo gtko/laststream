@@ -23,6 +23,7 @@ import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.screens.auth.errorText
 import app.laststream.ui.screens.detail.tx
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
@@ -42,13 +43,19 @@ internal fun ReferralCard() {
         tx("Invite tes proches avec un billet personnel. Chaque billet ne sert qu’une fois ; ton filleul pourra devenir ton ami en un clic.", "Invite people close to you with a personal ticket. Each ticket works once; your guest can become your friend in one click."),
     ) {
         tickets.forEachIndexed { i, t ->
-            val usable = t.state == "free" || t.state == "sent"
-            SettingRow(tx("Billet n° ${t.number}", "Ticket #${t.number}"), ticketLine(t), first = i == 0) {
-                if (usable) SettingAction(if (open == t.id) tx("Fermer", "Close") else tx("Ouvrir", "Open"), { open = if (open == t.id) null else t.id })
-            }
-            if (open == t.id && usable) TicketPanel(connections, t) { reload++ }
+            TicketRow(t, first = i == 0, opened = open == t.id, onToggle = { open = if (open == t.id) null else t.id }) { reload++ }
         }
     }
+}
+
+/** Ligne d'un billet ; un billet libre ou envoyé s'ouvre sur son lien et son mot. */
+@Composable
+private fun TicketRow(t: ReferralTicket, first: Boolean, opened: Boolean, onToggle: () -> Unit, onChange: () -> Unit) {
+    val usable = t.state == "free" || t.state == "sent"
+    SettingRow(tx("Billet n° ${t.number}", "Ticket #${t.number}"), ticketLine(t), first = first) {
+        if (usable) SettingAction(if (opened) tx("Fermer", "Close") else tx("Ouvrir", "Open"), onToggle)
+    }
+    if (opened && usable) TicketPanel(LocalAppGraph.current.connections, t, onChange)
 }
 
 /** État du billet en clair. */
@@ -71,20 +78,26 @@ private fun TicketPanel(connections: ConnectionsRepository, t: ReferralTicket, o
     Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingTextField(tx("Lien à envoyer", "Link to send"), link)
         SettingTextField(tx("Ton mot (280 caractères au plus)", "Your note (280 characters at most)"), message)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            SettingAction(tx("Enregistrer le mot", "Save the note"), {
-                scope.launch { report(connections.updateReferralMessage(t.id, message.text.toString()), tx("Mot enregistré.", "Note saved.")) }
-            })
-            if (t.state == "free") SettingAction(tx("Marquer comme envoyé", "Mark as sent"), {
-                scope.launch { report(connections.markReferralSent(t.id, true), tx("Billet envoyé : valable 14 jours.", "Ticket sent: valid for 14 days.")) }
-            }, kind = LsButtonKind.Primary)
-            else SettingAction(tx("Remettre disponible", "Make available again"), {
-                scope.launch { report(connections.markReferralSent(t.id, false), tx("Billet de nouveau disponible.", "Ticket available again.")) }
-            })
-            SettingAction(tx("Nouveau lien", "New link"), {
-                scope.launch { report(connections.regenerateReferral(t.id), tx("Nouveau lien : l’ancien ne marche plus.", "New link: the old one no longer works.")) }
-            })
-        }
+        TicketActions(t, connections, scope, report) { message.text.toString() }
         msg?.let { SettingMessage(it.first, it.second) }
+    }
+}
+
+/** Boutons d'un billet ouvert : enregistrer le mot, envoyé ou remis disponible, nouveau lien. */
+@Composable
+private fun TicketActions(t: ReferralTicket, connections: ConnectionsRepository, scope: CoroutineScope, report: (Result<*>, String) -> Unit, message: () -> String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        SettingAction(tx("Enregistrer le mot", "Save the note"), {
+            scope.launch { report(connections.updateReferralMessage(t.id, message()), tx("Mot enregistré.", "Note saved.")) }
+        })
+        if (t.state == "free") SettingAction(tx("Marquer comme envoyé", "Mark as sent"), {
+            scope.launch { report(connections.markReferralSent(t.id, true), tx("Billet envoyé : valable 14 jours.", "Ticket sent: valid for 14 days.")) }
+        }, kind = LsButtonKind.Primary)
+        else SettingAction(tx("Remettre disponible", "Make available again"), {
+            scope.launch { report(connections.markReferralSent(t.id, false), tx("Billet de nouveau disponible.", "Ticket available again.")) }
+        })
+        SettingAction(tx("Nouveau lien", "New link"), {
+            scope.launch { report(connections.regenerateReferral(t.id), tx("Nouveau lien : l’ancien ne marche plus.", "New link: the old one no longer works.")) }
+        })
     }
 }

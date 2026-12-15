@@ -114,7 +114,7 @@ class SettingsPagesTest {
         ui(g, test = {
             tap("Personnalisé")
             assertEquals(PrefsMapping.CUSTOM, prefs.options.themeId.value)
-            onAllNodes(hasSetTextAction())[0].performTextReplacement("#19C3A6")
+            onAllNodes(hasSetTextAction())[1].performTextReplacement("#19C3A6")
             settle(300)
             tap("Appliquer")
             assertEquals(0xFF19C3A6, prefs.accent)
@@ -128,7 +128,7 @@ class SettingsPagesTest {
             tap("Accueil")
             seen("Accueil")
             tap("Famille")
-            type(0, "1234")
+            type(1, "1234") // 0 : « Chercher un réglage »
             tap("Définir le code")
             assertTrue(g.profiles().first { it.isMain }.hasPin)
             tap("Cet appareil")

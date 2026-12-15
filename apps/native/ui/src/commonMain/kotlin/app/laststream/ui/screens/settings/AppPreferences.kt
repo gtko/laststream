@@ -33,8 +33,9 @@ class AppPreferences(private val settings: Settings) {
 
     var uiLang: String by mutableStateOf(""); private set
     var paletteId: String by mutableStateOf(LsPalettes.DEFAULT_ID); private set
-    /** Ambiances personnelles de l'appareil (« Mes ambiances »). */
-    var customPalettes: List<LsPalette> by mutableStateOf(emptyList()); private set
+    /** Ambiances personnelles (« Mes ambiances »), synchronisées avec le compte. */
+    internal val themes = CustomPaletteStore(settings)
+    val customPalettes: List<LsPalette> get() = themes.list
     /** Accent choisi (#AARRGGBB), null : celui de l'ambiance. */
     var accent: Long? by mutableStateOf(null); private set
     var tvWidth: Int by mutableStateOf(LsTvWidth.DEFAULT); private set
@@ -65,7 +66,7 @@ class AppPreferences(private val settings: Settings) {
         this.profileId = profileId
         uiLang = get(UI_LANG, perProfile = true) ?: ""
         paletteId = get(PALETTE, perProfile = true) ?: LsPalettes.DEFAULT_ID
-        customPalettes = CustomPalettes.read(settings.get(CustomPalettes.STORAGE_KEY))
+        themes.reload()
         accent = get(ACCENT, perProfile = true)?.toLongOrNull()
         tvWidth = settings.get(TV_WIDTH)?.toIntOrNull()?.takeIf { it in TV_WIDTHS } ?: LsTvWidth.DEFAULT
         tvUi = settings.get(TV_UI) == "1"
@@ -143,27 +144,6 @@ class AppPreferences(private val settings: Settings) {
     /** Ambiance affichée : intégrée ou personnelle. */
     val palette: LsPalette get() = CustomPalettes.find(paletteId, customPalettes)
 
-    /** Ajoute (ou remplace) une ambiance personnelle et la choisit. */
-    fun saveCustomPalette(p: LsPalette) {
-        customPalettes = CustomPalettes.upsert(customPalettes, p)
-        settings.set(CustomPalettes.STORAGE_KEY, CustomPalettes.write(customPalettes))
-        paletteId = p.id
-        put(PALETTE, p.id)
-    }
-
-    /** Ambiances reçues du compte (sans les renvoyer). */
-    internal fun receiveCustomPalettes(list: List<LsPalette>) {
-        customPalettes = list
-        settings.set(CustomPalettes.STORAGE_KEY, CustomPalettes.write(list))
-    }
-
-    /** Retire une ambiance personnelle ; si elle était choisie, revient à Laststream. */
-    fun removeCustomPalette(id: String) {
-        customPalettes = customPalettes.filter { it.id != id }
-        settings.set(CustomPalettes.STORAGE_KEY, CustomPalettes.write(customPalettes))
-        if (paletteId == id) paletteId = LsPalettes.DEFAULT_ID
-        put(PALETTE, paletteId)
-    }
     fun updateAccent(value: Long?) { accent = value; put(ACCENT, value?.toString()) }
     fun updateTvWidth(w: Int) { tvWidth = w; settings.set(TV_WIDTH, w.toString()) }
     fun updateTvUi(on: Boolean) { tvUi = on; settings.set(TV_UI, if (on) "1" else null) }
