@@ -1,0 +1,97 @@
+package app.laststream.ui.screens.player
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.laststream.core.api.systemNowMillis
+import app.laststream.core.i18n.PlayerTexts
+import app.laststream.player.PlayerState
+import kotlinx.coroutines.delay
+
+/**
+ * Effets du lecteur complet pendant la lecture : règles de langue dès que les pistes sont connues, repères et chapitres
+ * recalculés (durée, chapitres du fichier, répliques), saut automatique de l'intro, détection des blocages (source suivante).
+ */
+@Composable
+internal fun PlayerFeatureEffects(session: PlayerSession, extras: PlayerExtras, subs: SubtitleTools, toast: (String) -> Unit) {
+    val engine = session.engine
+    LaunchedEffect(engine) {
+        engine.state.collect { s ->
+            subs.onTracks(s.tracks)
+            extras.onMedia(s.durationSec, s.chapters, subs.main?.cues.orEmpty())
+            if (s.started && !s.paused && session.phase == PlayerPhase.Playing) {
+                extras.autoSkipAt(s.positionSec, extras.autoSkip, extras.autoSkip)?.let { seg ->
+                    extras.skip(seg)
+                    toast(SkipLogic.label(seg).removeSuffix(" ?"))
+                }
+            }
+        }
+    }
+    // Blocage : chargement trop long ou mémoire tampon interminable → source suivante (s'il y en a une).
+    LaunchedEffect(engine) {
+        var since: Long? = null
+        while (true) {
+            delay(1_000)
+            val s = engine.state.value
+            val waiting = session.phase == PlayerPhase.Loading || (session.phase == PlayerPhase.Playing && s.buffering && !s.paused)
+            since = if (waiting) since ?: systemNowMillis() else null
+            if (StallWatch.stalled(s.started, since, systemNowMillis()) && session.hasAlternative()) {
+                since = null
+                session.onError(PlayerTexts.current.sourceStalled)
+            }
+        }
+    }
+}
+
+/**
+ * Bouton « Passer l'intro » et carte « Épisode suivant » (en bas à droite, au-dessus des commandes), sous-titres karaoké.
+ * Lisent la position au plus près (états dérivés : recomposés seulement quand ce qui s'affiche change).
+ */
+@Composable
+internal fun BoxScope.SkipAndNextLayer(
+    ps: State<PlayerState>,
+    session: PlayerSession,
+    extras: PlayerExtras,
+    subs: SubtitleTools,
+    autoNext: Boolean,
+    remote: Boolean,
+    onSkipFocus: (Boolean) -> Unit,
+) {
+    val skip by remember { derivedStateOf { SkipLogic.active(extras.segments, ps.value.positionSec) } }
+    val card by remember(autoNext) {
+        derivedStateOf { SkipLogic.nextCard(extras.segments, ps.value.positionSec, ps.value.durationSec, session.nextEpisode != null, autoNext) }
+    }
+    var dismissed by remember(session.request) { mutableStateOf(false) }
+    val karaoke by remember {
+        derivedStateOf { subs.karaokeLine(ps.value.positionSec)?.let { it.copy(partial = if (it.partial > 0.3f) 1f else 0f) } }
+    }
+    val bottom = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 132.dp)
+    KaraokeOverlay(karaoke, Modifier.align(Alignment.BottomCenter).padding(bottom = 120.dp, start = 40.dp, end = 40.dp))
+    val s = skip
+    AnimatedVisibility(s != null && !(card.show && !dismissed), bottom, enter = fadeIn(tween(200)) + slideInHorizontally(tween(200)) { it / 4 }, exit = fadeOut(tween(150))) {
+        if (s != null) SkipButton(s, { extras.skip(s) }, onSkipFocus, grabFocus = remote)
+    }
+    val next = session.nextEpisode
+    AnimatedVisibility(card.show && !dismissed && next != null, bottom, enter = fadeIn(tween(260)) + slideInHorizontally(tween(260)) { it / 4 }, exit = fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { it / 4 }) {
+        if (next != null) NextEpisodeCard(next, card, { session.playNext() }, { dismissed = true })
+    }
+    LaunchedEffect(card.countdown, dismissed) {
+        if (card.countdown == 0 && !dismissed) session.playNext()
+    }
+}

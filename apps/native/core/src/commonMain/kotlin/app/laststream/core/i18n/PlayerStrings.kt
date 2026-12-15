@@ -51,6 +51,7 @@ data class PlayerStrings(
     val markInvalid: String,
     val sourceStalled: String,
     val settings: String,
+    val autoSkip: String,
     val off: String,
     val on: String,
 )
@@ -73,7 +74,7 @@ object PlayerTexts {
         clip = "Extrait de 15 s", clipSaved = "Extrait enregistré : {path}", clipFailed = "Extrait impossible",
         mark = "Marquer", markStart = "Début", markEnd = "Fin", markSend = "Envoyer", markSaved = "Repère enregistré",
         markInvalid = "Un repère dure 3 s au moins.", sourceStalled = "La source ne répond plus : source suivante…",
-        settings = "Réglages", off = "Désactivé", on = "Activé",
+        settings = "Réglages", autoSkip = "Passer l’intro automatiquement", off = "Désactivé", on = "Activé",
     )
 
     val en = PlayerStrings(
@@ -93,7 +94,7 @@ object PlayerTexts {
         clip = "15 s clip", clipSaved = "Clip saved: {path}", clipFailed = "Could not save the clip",
         mark = "Mark", markStart = "Start", markEnd = "End", markSend = "Send", markSaved = "Marker saved",
         markInvalid = "A marker lasts at least 3 s.", sourceStalled = "The source stopped responding: trying the next one…",
-        settings = "Settings", off = "Off", on = "On",
+        settings = "Settings", autoSkip = "Skip intros automatically", off = "Off", on = "On",
     )
 
     /** Libellés dans la langue de l'interface ([Strings.current]). */

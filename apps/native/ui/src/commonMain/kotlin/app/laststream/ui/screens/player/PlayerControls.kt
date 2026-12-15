@@ -158,7 +158,7 @@ internal fun PlayerTextButton(icon: ImageVector, label: String, onClick: () -> U
  * Clic ou glisser : saut. Les flèches (±10 s) sont gérées par l'écran.
  */
 @Composable
-internal fun SeekBar(state: State<PlayerState>, onSeek: (Double) -> Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null) {
+internal fun SeekBar(state: State<PlayerState>, onSeek: (Double) -> Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null, marks: () -> List<SeekMark> = { emptyList() }) {
     val colors = Ls.colors
     val metrics = Ls.metrics
     val input = Ls.input
@@ -178,6 +178,8 @@ internal fun SeekBar(state: State<PlayerState>, onSeek: (Double) -> Unit, modifi
     val rest = colors.onMedia.copy(alpha = 0.24f)
     val buf = colors.onMedia.copy(alpha = 0.34f)
     val thumbColor = colors.text
+    val markColor = colors.onMedia.copy(alpha = 0.22f)
+    val notchColor = colors.shade.copy(alpha = 0.85f)
     val tvFocus = metrics.isTv && focused && input.isRemote
     val keyRing = !metrics.isTv && focused && input.isRemote
     val ringStyle = LsRings.control()
@@ -233,6 +235,8 @@ internal fun SeekBar(state: State<PlayerState>, onSeek: (Double) -> Unit, modifi
                 drawRoundRect(rest, Offset(0f, top), Size(size.width, h), r)
                 if (buffered > 0f) drawRoundRect(buf, Offset(0f, top), Size(size.width * buffered, h), r)
                 if (played > 0f) drawRoundRect(accent, Offset(0f, top), Size(size.width * played, h), r)
+                // Chapitres et repères (intro, générique) : segments éclaircis, encoches aux débuts de scènes.
+                drawSeekMarks(marks(), top, h, markColor, notchColor)
                 if (thumb > 0f) drawCircle(thumbColor, radius = 7.5.dp.toPx() * thumb, center = Offset(size.width * played, size.height / 2f))
             },
     ) {
