@@ -33,7 +33,7 @@ object AddonManifests {
         val cut = rest.indexOfFirst { it == '?' || it == '#' }.let { if (it < 0) rest.length else it }
         var path = rest.substring(0, cut)
         val tail = rest.substring(cut)
-        if (!path.endsWith("manifest.json", ignoreCase = true)) path = path.trimEnd('/') + "/manifest.json"
+        if (!path.endsWith("/manifest.json", ignoreCase = true)) path = path.trimEnd('/') + "/manifest.json"
         return host + path + tail
     }
 
