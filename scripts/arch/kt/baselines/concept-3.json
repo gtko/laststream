@@ -1,0 +1,35 @@
+{
+  "apps/native/core/src/androidMain/kotlin/app/laststream/core/settings/PlatformSettings.android.kt": {
+    "any": 1
+  },
+  "apps/native/core/src/commonMain/kotlin/app/laststream/core/AppGraphFactory.kt": {
+    "any": 1
+  },
+  "apps/native/core/src/commonMain/kotlin/app/laststream/core/settings/PlatformSettings.kt": {
+    "any": 1
+  },
+  "apps/native/core/src/desktopMain/kotlin/app/laststream/core/settings/PlatformSettings.desktop.kt": {
+    "any": 1
+  },
+  "apps/native/player/src/androidMain/kotlin/app/laststream/player/PlayerAndroid.kt": {
+    "cast": 2
+  },
+  "apps/native/player/src/desktopMain/kotlin/app/laststream/player/mpv/MpvLib.kt": {
+    "suppress": 1
+  },
+  "apps/native/player/src/desktopMain/kotlin/app/laststream/player/mpv/MpvState.kt": {
+    "any": 1
+  },
+  "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/TitleLogo.kt": {
+    "cast": 1
+  },
+  "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/auth/LoginScreen.kt": {
+    "cast": 1
+  },
+  "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/detail/DetailModel.kt": {
+    "bang": 1
+  },
+  "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/settings/SettingsControls.kt": {
+    "bang": 1
+  }
+}
