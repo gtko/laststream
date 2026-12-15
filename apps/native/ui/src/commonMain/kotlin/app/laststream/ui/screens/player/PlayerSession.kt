@@ -6,8 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.Episode
+import app.laststream.core.model.EpisodeRef
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.PlayRequest
+import app.laststream.core.model.SkipKind
+import app.laststream.core.model.SkipSegment
 import app.laststream.core.model.StreamSource
 import app.laststream.core.repo.AppGraph
 import app.laststream.player.LoadOptions
@@ -51,6 +54,8 @@ internal class PlayerSession(
     /** Épisodes de la saison en cours (titre de l'épisode, suivant). */
     var episodes by mutableStateOf<List<Episode>>(emptyList()); private set
     var nextEpisode by mutableStateOf<Episode?>(null); private set
+    /** Segments à sauter (intro, récap, générique) de l'épisode en cours ; nul tant qu'ils ne sont pas chargés. */
+    var skip by mutableStateOf<SkipController?>(null); private set
 
     private val failed = mutableSetOf<String>()
     private var job: Job? = null
@@ -66,6 +71,7 @@ internal class PlayerSession(
             errorMessage = null
             current = null
             failed.clear()
+            skip = null
             val handoff = SourceHandoff.take(req)
             val list = handoff?.first ?: runCatching { graph.sources.streams(req) }.getOrElse {
                 fail(Strings.current.serverUnreachable)
@@ -83,6 +89,7 @@ internal class PlayerSession(
             val first = handoff?.second?.let { id -> sources.firstOrNull { it.id == id } } ?: sources.first()
             load(first, start)
             loadEpisodes(req)
+            loadSkips(req)
         }
     }
 
@@ -114,6 +121,43 @@ internal class PlayerSession(
         episodes = eps
         nextEpisode = eps.firstOrNull { it.number == e + 1 }
             ?: runCatching { graph.catalog.episodes(req.title.id, s + 1) }.getOrNull()?.firstOrNull { it.number == 1 }
+    }
+
+    /** Segments de saut du titre en cours ; une panne ou un titre sans identifiant IMDb donne aucun segment. */
+    private suspend fun loadSkips(req: PlayRequest) {
+        val t = req.title
+        val episode = if (t.type == MediaType.Series) EpisodeRef(req.season ?: return, req.episode ?: return) else null
+        val imdb = t.imdbId ?: runCatching { graph.catalog.detail(t.type, t.id).summary.imdbId }.getOrNull() ?: return
+        val segments = runCatching { graph.skips.segments(t.type, imdb, episode) }.getOrElse { emptyList() }
+        skip = SkipController(segments, ::autoSkip)
+    }
+
+    /** Saut automatique selon les réglages (« sauter l'intro / le récap ») ; absent ou inconnu : bouton seulement. */
+    private fun autoSkip(kind: SkipKind): Boolean = when (kind) {
+        SkipKind.Intro -> graph.settings.get(AUTO_SKIP_INTRO) == "1"
+        SkipKind.Recap -> graph.settings.get(AUTO_SKIP_RECAP) == "1"
+        else -> false
+    }
+
+    /** Étape de saut à la position courante (bouton à afficher, saut automatique, épisode suivant). */
+    fun skipStep(): SkipStep {
+        val st = engine.state.value
+        return skip?.step(st.positionSec, st.durationSec, nextEpisode != null) ?: SkipStep.Idle
+    }
+
+    /** Appuie sur le bouton « Passer… » d'un segment. */
+    fun activateSkip(segment: SkipSegment) {
+        val st = engine.state.value
+        skip?.activate(segment, st.durationSec, nextEpisode != null)?.let(::applySkip)
+    }
+
+    /** Exécute un saut ou le passage à l'épisode suivant ; les autres étapes ne font rien. */
+    fun applySkip(step: SkipStep) {
+        when (step) {
+            is SkipStep.Seek -> engine.seek(step.toSec)
+            is SkipStep.Next -> playNext()
+            else -> {}
+        }
     }
 
     /** Première image affichée : la lecture a commencé. */
@@ -168,3 +212,7 @@ internal class PlayerSession(
         return true
     }
 }
+
+/** Réglages (clés génériques de [app.laststream.core.repo.Settings]) du saut automatique ; défaut : bouton seulement. */
+internal const val AUTO_SKIP_INTRO = "laststream.skipIntro"
+internal const val AUTO_SKIP_RECAP = "laststream.skipRecap"

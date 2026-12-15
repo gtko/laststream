@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.sp
 import app.laststream.core.api.systemNowMillis
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.PlayRequest
+import app.laststream.core.model.SkipSegment
 import app.laststream.player.PlayerEngine
 import app.laststream.player.PlayerEvent
 import app.laststream.player.PlayerState
@@ -144,6 +145,9 @@ fun PlayerScreen(request: PlayRequest) {
     val errorFocus = remember { FocusRequester() }
     val cancelFocus = remember { FocusRequester() }
     val panelFocus = remember { FocusRequester() }
+    val skipFocus = remember { FocusRequester() }
+    var skipFocused by remember { mutableStateOf(false) }
+    val skipOffer by rememberSkipOffer(session, ps)
     var focusAsk by remember { mutableStateOf<Pair<Int, FocusRequester>?>(null) }
     val ripple = remember { Animatable(1f) }
     var rippleFwd by remember { mutableStateOf(true) }
@@ -257,6 +261,10 @@ fun PlayerScreen(request: PlayRequest) {
             if (runCatching { fr.requestFocus(); true }.getOrDefault(false)) return@LaunchedEffect
         }
     }
+    // Bouton « Passer… » : pris par la sélection quand il apparaît pendant que les commandes sont masquées.
+    LaunchedEffect(skipOffer, uiShown, panel) {
+        if (skipOffer != null && !uiShown && panel == PlayerPanel.None && (tv || input.isRemote)) focusLater(skipFocus)
+    }
     LaunchedEffect(session.notice) {
         session.notice?.let { toast.show(it); session.notice = null }
     }
@@ -277,6 +285,7 @@ fun PlayerScreen(request: PlayRequest) {
         }
         if (e.type != KeyEventType.KeyDown) return false
         if (e.isBack()) { swallow = e.key; onBack(); return true }
+        if (skipFocused && e.isConfirm()) return false
         when (e.key) {
             Key.MediaPlayPause -> { togglePlay(); show(false); return true }
             Key.MediaPlay -> { if (ready()) engine.setPaused(false); return true }
@@ -417,6 +426,8 @@ fun PlayerScreen(request: PlayRequest) {
                 }
             }
 
+            SkipOffer(skipOffer, panel == PlayerPanel.None, uiShown, hPad, skipFocus, { skipFocused = it }) { session.activateSkip(it) }
+
             // Préparation et erreur.
             if (session.phase == PlayerPhase.Searching || session.phase == PlayerPhase.Loading) {
                 val step by remember { derivedStateOf { loadingStep(session.phase, ps) } }
@@ -483,6 +494,23 @@ fun PlayerScreen(request: PlayRequest) {
             LsToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = 110.dp))
         }
     }
+}
+
+/** Bouton « Passer… » en bas à droite, au-dessus de la barre quand les commandes sont affichées. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.SkipOffer(
+    offer: SkipSegment?,
+    visible: Boolean,
+    controlsShown: Boolean,
+    hPad: androidx.compose.ui.unit.Dp,
+    focus: FocusRequester,
+    onFocus: (Boolean) -> Unit,
+    onSkip: (SkipSegment) -> Unit,
+) {
+    if (offer == null || !visible) return
+    Box(
+        Modifier.align(Alignment.BottomEnd).padding(end = hPad, bottom = if (controlsShown) 120.dp else 48.dp).onFocusChanged { onFocus(it.hasFocus) },
+    ) { SkipButton(offer, { onSkip(offer) }, focus) }
 }
 
 /** « S1 · É2 · Titre de l'épisode » pour une série, null pour un film. */
