@@ -95,7 +95,7 @@ html.sc-reel-open { overflow: hidden; }
   .sc-rl-hint { display: none; }
 }
 /* Télécommande : pas de souris, les côtés ne servent à rien (← → sur l'écran). */
-html[data-device="tv"] .sc-rl-side { display: none; }
+html[data-device="tv"] .sc-rl-side, html[data-device="tv"] .sc-rl-hint { display: none; }
 
 @keyframes sc-rl-in { from { opacity: 0; } }
 @keyframes sc-rl-spin { to { transform: rotate(360deg); } }
