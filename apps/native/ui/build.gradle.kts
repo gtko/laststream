@@ -30,5 +30,24 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+        // Tests bureau : rendu de la galerie du design system en PNG (build/gallery/).
+        getByName("desktopTest").dependencies {
+            implementation(compose.desktop.currentOs)
+            @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+            implementation(compose.uiTest)
+        }
     }
+}
+
+// Ressources Compose (polices Sora et Plus Jakarta Sans) : classe Res dans le package du design system.
+compose.resources {
+    publicResClass = false
+    packageOfResClass = "app.laststream.ui.resources"
+    generateResClass = always
+}
+
+// Les PNG de la galerie sont écrits à côté du module (lu par le test via cette propriété).
+tasks.withType<Test>().configureEach {
+    systemProperty("gallery.out", layout.buildDirectory.dir("gallery").get().asFile.absolutePath)
+    systemProperty("gallery.art", rootProject.file("../site/guides-capture/posters").absolutePath)
 }
