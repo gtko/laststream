@@ -37,7 +37,7 @@ class SourcesLogicTest {
     @Test
     fun sousTitresEtEtats() {
         assertEquals("Plex · nas.local:32400 · 12 titre(s)", SourcesLogic.subtitle(plex, fr))
-        assertEquals("Real-Debrid", SourcesLogic.subtitle(debrid, fr).ifEmpty { "Real-Debrid" })
+        assertEquals("Real-Debrid", SourcesLogic.subtitle(debrid, fr))
         assertEquals("Extension Stremio · v1.2 · Films, Séries, Animés, TV, Chaînes, autre · Desc", SourcesLogic.subtitle(addon, fr))
         assertEquals(fr.legacySource, SourcesLogic.subtitle(legacy, fr))
         assertEquals("", SourcesLogic.hostOf("pas une url"))
@@ -68,7 +68,8 @@ class SourcesLogicTest {
         assertEquals(1, SourcesLogic.dropIndex(0, 40f, h, 8))
         assertEquals(3, SourcesLogic.dropIndex(0, 500f, h, 8))
         assertEquals(0, SourcesLogic.dropIndex(3, -500f, h, 8))
-        assertEquals(2, SourcesLogic.dropIndex(3, -40f, h, 8))
+        assertEquals(3, SourcesLogic.dropIndex(3, -40f, h, 8), "moins de la moitié de la ligne de 100")
+        assertEquals(2, SourcesLogic.dropIndex(3, -60f, h, 8))
         assertEquals(7, SourcesLogic.dropIndex(7, 40f, h, 8))
     }
 

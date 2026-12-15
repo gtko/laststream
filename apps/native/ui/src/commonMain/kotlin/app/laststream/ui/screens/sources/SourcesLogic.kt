@@ -5,6 +5,7 @@ import app.laststream.core.i18n.SourcesText
 import app.laststream.core.model.AddonStatus
 import app.laststream.core.model.CatalogItem
 import app.laststream.core.model.CatalogState
+import app.laststream.core.model.MediaServer
 import app.laststream.core.model.MediaServerKind
 import app.laststream.core.model.SourceEntry
 
@@ -32,7 +33,7 @@ object SourcesLogic {
 
     /** Sous-titre d'une ligne : « Extension Stremio · v1.2 · Films, Séries · description », ou l'adresse du serveur. */
     fun subtitle(e: SourceEntry, t: SourcesText): String = when (e) {
-        is SourceEntry.Media -> listOf(e.server.kind.label, hostOf(e.server.url), t.titlesCount(e.server.titles).takeIf { e.server.kind != MediaServerKind.Debrid })
+        is SourceEntry.Media -> listOf(kindLabel(e.server, t.en), hostOf(e.server.url), t.titlesCount(e.server.titles).takeIf { e.server.kind != MediaServerKind.Debrid })
             .filter { !it.isNullOrBlank() }.joinToString(" · ")
         is SourceEntry.Addon -> if (e.addon.legacy) t.legacySource else {
             val m = e.manifest
@@ -40,6 +41,10 @@ object SourcesLogic {
                 .filterNotNull().joinToString(" · ").ifBlank { hostOf(e.addon.url) }
         }
     }
+
+    /** Genre du serveur ; pour un débrideur, le nom du service (« Real-Debrid »). */
+    private fun kindLabel(server: MediaServer, en: Boolean): String =
+        server.debrid?.takeIf { server.kind == MediaServerKind.Debrid }?.let { SourceCatalogText.name(it, en).ifBlank { null } } ?: server.kind.label
 
     private fun typeLabel(type: String, en: Boolean): String = when (type) {
         "movie" -> if (en) "Movies" else "Films"
