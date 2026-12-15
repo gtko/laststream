@@ -13,6 +13,24 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "2.0.0-native"
+        // Box et téléphones ARM seulement : pas de bibliothèques x86 (APK deux fois plus léger).
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+    }
+    // Clé de signature (-PlsKeystore=chemin) : même schéma que l'app actuelle (apps/tauri), pour que l'APK natif
+    // s'installe par-dessus. En CI : la clé de test fixe apps/tauri/ci/ci-test.keystore.
+    val lsKeystore = findProperty("lsKeystore") as String?
+    signingConfigs {
+        create("publish") {
+            if (lsKeystore != null) {
+                storeFile = file(lsKeystore)
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+    buildTypes {
+        getByName("debug") { if (lsKeystore != null) signingConfig = signingConfigs.getByName("publish") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

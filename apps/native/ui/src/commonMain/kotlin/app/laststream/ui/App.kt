@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -21,6 +22,7 @@ import app.laststream.ui.nav.Route
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.shell.AuthGate
 import app.laststream.ui.shell.ConfigureImageLoader
+import app.laststream.ui.screens.settings.AppPreferences
 import kotlinx.coroutines.launch
 
 /** Appareil du design system pour une plateforme. */
@@ -65,8 +67,16 @@ fun App(
         if (!demo && demoGraph != null && state == AuthState.SignedOut) demoGraph = null
     }
     val profile = (state as? AuthState.SignedIn)?.profile
-    val palette = remember(profile?.themeId) { LsPalettes.byId(profile?.themeId) }
-    LsTheme(device = device, palette = palette, tvWidth = tvWidth) {
+    // Réglages de l'appareil et du profil (thème, accent, taille TV, langue) : rechargés à l'ouverture du profil.
+    val prefs = remember(active) { AppPreferences.of(active.settings) }
+    LaunchedEffect(prefs, profile?.id) { prefs.load(profile?.id) }
+    val paletteId = prefs.paletteId.takeIf { prefs.profileId != null && it != LsPalettes.DEFAULT_ID } ?: profile?.themeId
+    val palette = remember(paletteId) { LsPalettes.byId(paletteId) }
+    // Taille de l'interface TV : réglage de l'appareil s'il existe, sinon celle passée par la plateforme.
+    val width = if (active.settings.get(AppPreferences.TV_WIDTH) != null) prefs.tvWidth else tvWidth
+    // La langue de l'interface n'est pas observable dans Strings : on recompose tout quand elle change.
+    key(prefs.uiLang) {
+    LsTheme(device = device, palette = palette, accent = prefs.accent, tvWidth = width) {
         CompositionLocalProvider(LocalAppGraph provides active) {
             AuthGate(
                 active,
@@ -83,5 +93,6 @@ fun App(
                 initialRoute = initialRoute,
             )
         }
+    }
     }
 }

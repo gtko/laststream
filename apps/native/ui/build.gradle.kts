@@ -53,3 +53,7 @@ tasks.withType<Test>().configureEach {
     systemProperty("screens.out", layout.buildDirectory.dir("screens").get().asFile.absolutePath)
     systemProperty("gallery.art", rootProject.file("../site/guides-capture/posters").absolutePath)
 }
+
+// Chaque classe de test dans sa propre JVM : le chargeur d'images Coil est un singleton de processus, que la coque
+// configure une seule fois au démarrage de l'app ; partagé entre classes de test, il serait déjà figé.
+tasks.withType<Test>().configureEach { forkEvery = 1 }

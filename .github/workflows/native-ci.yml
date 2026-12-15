@@ -1,0 +1,92 @@
+name: native-ci
+
+# App native Kotlin (apps/native) : tests, APK Android / Android TV, app de bureau.
+on:
+  pull_request:
+    paths: ['apps/native/**', '.github/workflows/native-ci.yml']
+  push:
+    branches: [main]
+    paths: ['apps/native/**', '.github/workflows/native-ci.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/native
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        fetch-depth: 1
+        persist-credentials: false
+    - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+      with:
+        distribution: temurin
+        java-version: '21'
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        packages: 'platform-tools platforms;android-37.1 build-tools;36.0.0'
+    - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper/dists
+        key: native-gradle-${{ runner.os }}-${{ hashFiles('apps/native/**/*.gradle.kts', 'apps/native/gradle/libs.versions.toml', 'apps/native/gradle/wrapper/gradle-wrapper.properties') }}
+        restore-keys: native-gradle-${{ runner.os }}-
+    - name: Tests (données, lecteur, interface et captures)
+      run: ./gradlew --no-daemon :core:desktopTest :player:desktopTest :player:testAndroidHostTest :ui:desktopTest
+    - name: APK Android / Android TV
+      env:
+        ORG_GRADLE_PROJECT_lsKeystore: ${{ github.workspace }}/apps/tauri/ci/ci-test.keystore
+      run: ./gradlew --no-daemon :androidApp:assembleDebug
+    - name: Bibliothèques natives de l'APK (libmpv + libc++)
+      run: bash scripts/check-apk-natives.sh androidApp/build/outputs/apk/debug/androidApp-debug.apk
+    - name: App de bureau (Linux)
+      run: ./gradlew --no-daemon :desktopApp:packageDeb
+    - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      if: always()
+      with:
+        name: native-captures
+        path: |
+          apps/native/ui/build/screens/
+          apps/native/ui/build/gallery/
+        if-no-files-found: ignore
+    - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      with:
+        name: native-apk
+        path: apps/native/androidApp/build/outputs/apk/debug/*.apk
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/native
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        fetch-depth: 1
+        persist-credentials: false
+        # libmpv-2.dll (apps/tauri/mpv) est stockée en LFS.
+        lfs: true
+    - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+      with:
+        distribution: temurin
+        java-version: '21'
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        packages: 'platforms;android-37.1'
+    - name: Installeur Windows (.exe) avec libmpv
+      run: ./gradlew --no-daemon :desktopApp:packageExe
+    - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      with:
+        name: native-windows
+        path: apps/native/desktopApp/build/compose/binaries/main/exe/*.exe

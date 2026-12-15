@@ -1,6 +1,12 @@
 package app.laststream.desktop
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.WindowPlacement
+import app.laststream.ui.screens.player.LocalWindowControls
+import app.laststream.ui.screens.player.WindowControls
+import app.laststream.ui.screens.settings.LocalAppVersion
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
@@ -13,14 +19,29 @@ import java.io.File
  * Point d'entrée bureau (Windows, macOS, Linux). `-Dlaststream.demo=true` démarre en mode démo (films libres, sans
  * compte) ; sinon le graphe réel de l'API de prod, et « Essayer la démo » reste proposé sur l'écran de connexion.
  */
+/** Version affichée dans Réglages › À propos (celle du paquet). */
+private val APP_VERSION = System.getProperty("jpackage.app-version") ?: "2.0.0-native"
+
 fun main() {
     val demo = System.getProperty("laststream.demo")?.toBoolean() == true
     val graph = createAppGraph(null)
     val images = imageCacheDir()
     application {
-        Window(onCloseRequest = ::exitApplication, title = "Laststream", state = rememberWindowState(width = 1440.dp, height = 900.dp)) {
-            // Échap ne ferme pas la fenêtre (onExit null) : il revient en arrière, comme sur le web.
-            App(Platform.Desktop, graph, demo = demo, imageCacheDir = images)
+        val state = rememberWindowState(width = 1440.dp, height = 900.dp)
+        Window(onCloseRequest = ::exitApplication, title = "Laststream", state = state) {
+            // Plein écran du lecteur (bouton et double-clic) : bascule la fenêtre entière.
+            val controls = remember(state) {
+                object : WindowControls {
+                    override val isFullscreen get() = state.placement == WindowPlacement.Fullscreen
+                    override fun toggleFullscreen() {
+                        state.placement = if (isFullscreen) WindowPlacement.Floating else WindowPlacement.Fullscreen
+                    }
+                }
+            }
+            CompositionLocalProvider(LocalWindowControls provides controls, LocalAppVersion provides APP_VERSION) {
+                // Échap ne ferme pas la fenêtre (onExit null) : il revient en arrière, comme sur le web.
+                App(Platform.Desktop, graph, demo = demo, imageCacheDir = images)
+            }
         }
     }
 }
