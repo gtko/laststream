@@ -35,3 +35,10 @@ kotlin {
         }
     }
 }
+
+// Concept 3 : le test de dérive des DTO relit les types TypeScript de l'app web (apps/web/src/data/userApi.ts).
+tasks.withType<Test>().configureEach {
+    val repoRoot = rootProject.file("../..")
+    systemProperty("laststream.repo.root", repoRoot.absolutePath)
+    inputs.file(File(repoRoot, "apps/web/src/data/userApi.ts")).withPathSensitivity(PathSensitivity.RELATIVE)
+}

@@ -125,10 +125,12 @@
     "ui.shell -> ui.nav",
     "ui.shell -> ui.screens"
   ],
+  "native-dtos-without-contract-test": [],
   "native-file-size-ceilings": {
     "apps/native/player/src/androidMain/kotlin/app/laststream/player/MpvEngine.kt": 609,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/detail/DetailScreen.kt": 487,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/player/PlayerScreen.kt": 596
   },
+  "native-interfaces-without-contract": [],
   "native-module-violations": []
 }
