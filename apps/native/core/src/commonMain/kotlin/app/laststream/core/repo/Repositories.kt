@@ -82,4 +82,8 @@ interface AppGraph {
     val library: LibraryRepository
     val sources: SourceRepository
     val settings: Settings
+    /** Espace TV (chaînes gratuites, guide, émissions, replay). */
+    val tv: TvRepository
+    /** Espace Streaming (chaînes YouTube et Twitch suivies). */
+    val streaming: StreamingRepository
 }

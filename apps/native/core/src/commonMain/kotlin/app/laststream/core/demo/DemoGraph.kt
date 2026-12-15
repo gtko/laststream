@@ -84,6 +84,9 @@ class DemoGraph : AppGraph {
         )
     }
 
+    override val tv: TvRepository = DemoTvRepository()
+    override val streaming: StreamingRepository = DemoStreamingRepository()
+
     override val settings = object : Settings {
         override fun get(key: String) = store[key]
         override fun set(key: String, value: String?) { if (value == null) store.remove(key) else store[key] = value }

@@ -132,6 +132,21 @@ class ApiClient(
         return value
     }
 
+    /** Adresse `/{config}/lt/{path}` (relais HLS signé des chaînes TV, lu directement par le lecteur). */
+    fun ltUrl(path: String, params: Map<String, String?> = emptyMap()): String =
+        configUrl(listOf("lt") + path.split('/').filter { it.isNotEmpty() }, params)
+
+    /** GET `/{config}/lt/{path}` sans cache (nouveautés des chaînes suivies : relues à chaque visite). */
+    suspend fun ltFresh(path: String, params: Map<String, String?> = emptyMap(), timeoutMs: Long = LT_TIMEOUT_MS): JsonElement =
+        ltSlots.withPermit { getWithRetry(ltUrl(path, params), timeoutMs) }
+
+    /** GET `{base}/{path}` hors configuration (`/flags`) ; null si le serveur ne connaît pas la route (404). */
+    suspend fun rootOrNull(path: String): JsonElement? {
+        val res = send(base.trimEnd('/') + "/" + path.trimStart('/'), HttpMethod.Get, null, mapOf("accept" to "application/json"), USER_TIMEOUT_MS)
+        if (res.status.value == 404) return null
+        return parseOrThrow(res)
+    }
+
     /** GET `/{config}/stream/{kind}/{id}.json` : sources d'un film (`movie`, `tt…`) ou d'un épisode (`series`, `tt…:s:e`). */
     suspend fun streams(kind: String, id: String): JsonObject {
         val url = configUrl(listOf("stream", kind, "$id.json"), emptyMap())

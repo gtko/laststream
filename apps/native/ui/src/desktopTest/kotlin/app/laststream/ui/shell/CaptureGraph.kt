@@ -12,6 +12,8 @@ import app.laststream.core.model.Season
 import app.laststream.core.model.StreamSource
 import app.laststream.core.model.TitleDetail
 import app.laststream.core.model.TitleSummary
+import app.laststream.core.demo.DemoStreamingRepository
+import app.laststream.core.demo.DemoTvRepository
 import app.laststream.core.repo.AppGraph
 import app.laststream.core.repo.AuthRepository
 import app.laststream.core.repo.AuthState
@@ -19,6 +21,8 @@ import app.laststream.core.repo.CatalogRepository
 import app.laststream.core.repo.LibraryRepository
 import app.laststream.core.repo.Settings
 import app.laststream.core.repo.SourceRepository
+import app.laststream.core.repo.StreamingRepository
+import app.laststream.core.repo.TvRepository
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -144,6 +148,9 @@ class CaptureGraph(private val art: File?, initial: Initial = Initial.Profile) :
     }
 
     private val store = HashMap<String, String>()
+    override val tv: TvRepository = DemoTvRepository()
+    override val streaming: StreamingRepository = DemoStreamingRepository()
+
     override val settings = object : Settings {
         override fun get(key: String) = store[key]
         override fun set(key: String, value: String?) {
