@@ -126,81 +126,94 @@ private fun sessionWidth(): androidx.compose.ui.unit.Dp {
 private data class SessionView(val image: String?, val badge: String, val title: String, val sub: String, val action: String?, val who: Pair<String, String>?)
 
 private fun viewOf(item: SessionItem, s: SocialStrings, now: Long): SessionView = when (item) {
-    is SessionItem.Room -> SessionView(
-        item.room.posterUrl,
-        if (item.public || item.room.visibility == PartyVisibility.Public) s.publicRoom else s.watchParty,
-        item.room.title,
-        listOf(fill(s.hostIs, "host" to item.room.host), fill(s.participantsN, "length" to item.room.participants, "max" to item.room.maxParticipants).substringAfter("· ")).joinToString(" · "),
-        if (item.room.hasRoom) s.joinRoomShort else s.roomFullTag,
-        item.host?.let { it.displayName to it.avatarColor },
+    is SessionItem.Room -> roomView(item, s)
+    is SessionItem.Watch -> watchView(item, s)
+    is SessionItem.Night -> nightView(item, s, now)
+}
+
+private fun roomView(item: SessionItem.Room, s: SocialStrings): SessionView {
+    val r = item.room
+    val badge = if (item.public || r.visibility == PartyVisibility.Public) s.publicRoom else s.watchParty
+    val count = "${r.participants} / ${r.maxParticipants}"
+    return SessionView(
+        r.posterUrl, badge, r.title, fill(s.hostIs, "host" to r.host) + " · " + count,
+        if (r.hasRoom) s.joinRoomShort else s.roomFullTag, item.host?.let { it.displayName to it.avatarColor },
     )
-    is SessionItem.Watch -> {
-        val w = item.friend.watching
-        SessionView(
-            w?.title?.backdropUrl ?: w?.title?.posterUrl,
-            s.watchingNow,
-            item.friend.displayName,
-            friendLine(item.friend, s),
-            null,
-            item.friend.displayName to item.friend.avatarColor,
-        )
-    }
-    is SessionItem.Night -> {
-        val e = item.evening
-        val off = offsetAt(e.startsAt)
-        SessionView(
-            null,
-            dayLabel(e.startsAt, now, off, s) + " · " + timeLabel(e.startsAt, off, s.isEnglish),
-            if (e.isHost) s.eveningLabel else fill(s.eveningOf, "host" to e.hostName),
-            listOf(e.title, if (e.going > 0) fill(if (e.going > 1) s.confirmedOther else s.confirmedOne, "n" to e.going) else "").filter { it.isNotEmpty() }.joinToString(" · "),
-            when {
-                e.partyId != null -> s.joinRoomShort
-                e.myResponse == EveningResponse.Yes || e.isHost -> s.youreGoing
-                else -> s.imComing
-            },
-            e.hostName to e.hostColor,
-        )
-    }
+}
+
+private fun watchView(item: SessionItem.Watch, s: SocialStrings): SessionView {
+    val f = item.friend
+    val t = f.watching?.title
+    return SessionView(t?.backdropUrl ?: t?.posterUrl, s.watchingNow, f.displayName, friendLine(f, s), null, f.displayName to f.avatarColor)
+}
+
+private fun nightAction(e: app.laststream.core.model.Evening, s: SocialStrings): String = when {
+    e.partyId != null -> s.joinRoomShort
+    e.myResponse == EveningResponse.Yes || e.isHost -> s.youreGoing
+    else -> s.imComing
+}
+
+private fun nightView(item: SessionItem.Night, s: SocialStrings, now: Long): SessionView {
+    val e = item.evening
+    val off = offsetAt(e.startsAt)
+    val going = if (e.going > 1) fill(s.confirmedOther, "n" to e.going) else if (e.going == 1) fill(s.confirmedOne, "n" to 1) else ""
+    val title = if (e.isHost) s.eveningLabel else fill(s.eveningOf, "host" to e.hostName)
+    return SessionView(
+        null, dayLabel(e.startsAt, now, off, s) + " · " + timeLabel(e.startsAt, off, s.isEnglish), title,
+        listOf(e.title, going).filter { it.isNotEmpty() }.joinToString(" · "), nightAction(e, s), e.hostName to e.hostColor,
+    )
 }
 
 /** Carte 16:9 d'un salon, d'un ami qui regarde ou d'une soirée (`.hsn-card`) : pastille, avatar, titre, action. */
 @Composable
 fun SessionCard(item: SessionItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val s = SocialStrings.current
-    val colors = LocalLsColors.current
     val metrics = LocalLsMetrics.current
-    val type = LocalLsType.current
     val v = viewOf(item, s, nowMs())
-    val w = sessionWidth()
-    FocusableCard(onClick, modifier.width(w), grow = metrics.landGrow, contentDescription = v.title) {
+    val live = item is SessionItem.Watch
+    val primary = v.action != s.youreGoing && v.action != s.roomFullTag
+    FocusableCard(onClick, modifier.width(sessionWidth()), grow = metrics.landGrow, contentDescription = v.title) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).cardMedia(metrics.cardRadius).background(colors.surface2)) {
-                LsImage(v.image, null, Modifier.matchParentSize(), fallback = { CardFallbackTitle(v.title) })
-                Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.35f to colors.bg.copy(alpha = 0f), 1f to colors.bg.copy(alpha = 0.92f))))
-                LsText(
-                    v.badge, Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 12.dp).clip(RoundedCornerShape(999.dp))
-                        .background(if (item is SessionItem.Watch) colors.textHi else colors.accent).padding(horizontal = 11.dp, vertical = 5.dp),
-                    style = type.chip.copy(fontSize = 12.sp), color = if (item is SessionItem.Watch) colors.bg else colors.onAccent, uppercase = true, maxLines = 1,
-                )
-                Row(Modifier.align(Alignment.BottomStart).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    v.who?.let { (name, color) -> FriendAvatar(name, color, 36.dp) }
-                    Column(Modifier.weight(1f)) {
-                        LsText(v.title, style = type.cardTitle.copy(fontSize = 16.sp), color = colors.onMedia, maxLines = 1)
-                        LsText(v.sub, style = type.cardMeta, color = colors.onMedia.copy(alpha = 0.8f), maxLines = 1)
-                    }
-                }
-            }
-            if (v.action != null) {
-                val primary = v.action != s.youreGoing && v.action != s.roomFullTag
-                LsText(
-                    v.action,
-                    Modifier.clip(RoundedCornerShape(999.dp)).background(if (primary) colors.accent else colors.ink.copy(alpha = 0.14f))
-                        .padding(horizontal = 18.dp, vertical = 10.dp),
-                    style = type.button.copy(fontSize = 14.sp), color = if (primary) colors.onAccent else colors.dim, maxLines = 1,
-                )
+            SessionArt(v, live, Modifier.fillMaxWidth().aspectRatio(16f / 9f).cardMedia(metrics.cardRadius))
+            v.action?.let { SessionAction(it, primary) }
+        }
+    }
+}
+
+/** Image, voile, pastille et ligne « qui » de la carte. */
+@Composable
+private fun SessionArt(v: SessionView, live: Boolean, modifier: Modifier) {
+    val colors = LocalLsColors.current
+    val type = LocalLsType.current
+    val badgeBg = if (live) colors.textHi else colors.accent
+    val badgeFg = if (live) colors.bg else colors.onAccent
+    Box(modifier.background(colors.surface2)) {
+        LsImage(v.image, null, Modifier.matchParentSize(), fallback = { CardFallbackTitle(v.title) })
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.35f to colors.bg.copy(alpha = 0f), 1f to colors.bg.copy(alpha = 0.92f))))
+        LsText(
+            v.badge, Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 12.dp).clip(RoundedCornerShape(999.dp)).background(badgeBg).padding(horizontal = 11.dp, vertical = 5.dp),
+            style = type.chip.copy(fontSize = 12.sp), color = badgeFg, uppercase = true, maxLines = 1,
+        )
+        Row(Modifier.align(Alignment.BottomStart).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            v.who?.let { (name, color) -> FriendAvatar(name, color, 36.dp) }
+            Column(Modifier.weight(1f)) {
+                LsText(v.title, style = type.cardTitle.copy(fontSize = 16.sp), color = colors.onMedia, maxLines = 1)
+                LsText(v.sub, style = type.cardMeta, color = colors.onMedia.copy(alpha = 0.8f), maxLines = 1)
             }
         }
     }
+}
+
+/** Action de la carte (`.hsn-btn`) : pleine si on peut agir, discrète sinon (« Tu y vas », « Complet »). */
+@Composable
+private fun SessionAction(text: String, primary: Boolean) {
+    val colors = LocalLsColors.current
+    val bg = if (primary) colors.accent else colors.ink.copy(alpha = 0.14f)
+    val fg = if (primary) colors.onAccent else colors.dim
+    LsText(
+        text, Modifier.clip(RoundedCornerShape(999.dp)).background(bg).padding(horizontal = 18.dp, vertical = 10.dp),
+        style = LocalLsType.current.button.copy(fontSize = 14.sp), color = fg, maxLines = 1,
+    )
 }
 
 /** Rangée « Activité de tes amis » : affiches, l'ami en pastille, ce qu'il a fait en badge. Vide : rien. */

@@ -108,22 +108,31 @@ fun FriendProfileScreen(pid: String) {
         contentPadding = PaddingValues(top = insets.top, bottom = insets.bottom + 96.dp),
         verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        if (p == null) {
-            item(key = "wait") {
-                SocialNote(if (page.failed) s.friendsUnavailable else s.loading, Modifier.padding(start = metrics.gutter, end = metrics.gutter, top = metrics.topbarHeight + 40.dp))
-            }
-            return@LazyColumn
-        }
-        item(key = "head") { ProfileHead(p, memory) }
-        if (p.favorites.isNotEmpty()) item(key = "fav") { TitlesRow(s.favorites, p.favorites.map { it to null }, memory, "fav") }
-        item(key = "recent") {
-            if (page.history.isEmpty()) SectionWithNote(s.recently, s.nothingRecent)
-            else TitlesRow(s.recently, page.history.map { it.title to historyLine(it, s) }, memory, "hist")
-        }
-        item(key = "notes-head") { SectionHead(s.hisNotes, Modifier.padding(horizontal = metrics.gutter)) }
-        if (page.notes.isEmpty()) item(key = "notes-empty") { SocialNote(fill(s.notesEmpty, "v" to p.handle.name), Modifier.padding(horizontal = metrics.gutter)) }
-        items(page.notes, key = { "note:" + it.id }) { NoteCard(it, Modifier.padding(horizontal = metrics.gutter)) }
+        if (p == null) item(key = "wait") { ProfileWaiting(page.failed) } else profileContent(p, page, memory)
     }
+}
+
+@Composable
+private fun ProfileWaiting(failed: Boolean) {
+    val s = SocialStrings.current
+    val metrics = LocalLsMetrics.current
+    SocialNote(if (failed) s.friendsUnavailable else s.loading, Modifier.padding(start = metrics.gutter, end = metrics.gutter, top = metrics.topbarHeight + 40.dp))
+}
+
+/** En-tête, rangées et notes de la fiche chargée. */
+private fun androidx.compose.foundation.lazy.LazyListScope.profileContent(p: SocialProfile, page: FriendPage, memory: FocusMemory) {
+    item(key = "head") { ProfileHead(p, memory) }
+    if (p.favorites.isNotEmpty()) item(key = "fav") { TitlesRow(SocialStrings.current.favorites, p.favorites.map { it to null }, memory, "fav") }
+    item(key = "recent") {
+        val s = SocialStrings.current
+        if (page.history.isEmpty()) SectionWithNote(s.recently, s.nothingRecent)
+        else TitlesRow(s.recently, page.history.map { it.title to historyLine(it, s) }, memory, "hist")
+    }
+    item(key = "notes-head") { SectionHead(SocialStrings.current.hisNotes, Modifier.padding(horizontal = LocalLsMetrics.current.gutter)) }
+    if (page.notes.isEmpty()) {
+        item(key = "notes-empty") { SocialNote(fill(SocialStrings.current.notesEmpty, "v" to p.handle.name), Modifier.padding(horizontal = LocalLsMetrics.current.gutter)) }
+    }
+    items(page.notes, key = { "note:" + it.id }) { NoteCard(it, Modifier.padding(horizontal = LocalLsMetrics.current.gutter)) }
 }
 
 /** « En cours · 34:12 » ou « Terminé ». */

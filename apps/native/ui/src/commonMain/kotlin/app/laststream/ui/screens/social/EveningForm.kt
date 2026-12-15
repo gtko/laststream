@@ -52,12 +52,42 @@ const val EVENING_TITLE_MAX = 80
 /** Invités au plus (`MAX_GUESTS`). */
 const val EVENING_MAX_GUESTS = 19
 
-/** Jour (0 = aujourd'hui), heure (minutes) et répétition (0 une fois, 1 chaque semaine, 2 toutes les 2 semaines). */
+/** Problème du formulaire : titre vide ou heure passée. */
+enum class EveningProblem { NoTitle, Past, Failed }
+
+/**
+ * Saisie de la feuille : jour (0 = aujourd'hui), heure (minutes), répétition (0 une fois, 1 chaque semaine, 2 toutes les
+ * 2 semaines), invités, envoi en cours et problème affiché.
+ */
 @androidx.compose.runtime.Stable
 class EveningWhen {
     var day by mutableIntStateOf(0)
     var minute by mutableIntStateOf(EVENING_DEFAULT_MIN)
     var repeat by mutableIntStateOf(0)
+    var picked by mutableStateOf(setOf<String>())
+    var busy by mutableStateOf(false)
+    var problem by mutableStateOf<EveningProblem?>(null)
+
+    /** Coche ou décoche un invité (19 au plus). */
+    fun toggle(pid: String) {
+        picked = when {
+            pid in picked -> picked - pid
+            picked.size < EVENING_MAX_GUESTS -> picked + pid
+            else -> picked
+        }
+    }
+
+    /** Soirée à créer à partir du titre saisi, ou null (et [problem] renseigné) si la saisie est refusée. */
+    fun draft(rawTitle: String, now: Long, offsetMin: Int, zone: String): NewEvening? {
+        val name = rawTitle.trim().take(EVENING_TITLE_MAX)
+        val at = eveningStart(now, offsetMin, day, minute)
+        problem = when {
+            name.isEmpty() -> EveningProblem.NoTitle
+            at <= now -> EveningProblem.Past
+            else -> null
+        }
+        return if (problem == null) NewEvening(name, at, zone, picked.toList(), repeat.takeIf { it > 0 }) else null
+    }
 }
 
 /** Instant (ms) du début : jour local [dayOffset] après celui de [now], à [minuteOfDay] minutes, pour un décalage donné. */
@@ -74,7 +104,6 @@ fun stepMinute(minuteOfDay: Int, delta: Int): Int = (minuteOfDay + delta).coerce
  * par pas de 15 min, répétition (Une fois, Chaque semaine, Toutes les 2 semaines), invités (amis et foyer, 19 au plus).
  * Un seul envoi à la fois ; l'heure passée est refusée.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EveningFormDialog(visible: Boolean, friends: List<Friend>, onDismiss: () -> Unit, onPlanned: () -> Unit) {
     val s = SocialStrings.current
@@ -83,46 +112,51 @@ fun EveningFormDialog(visible: Boolean, friends: List<Friend>, onDismiss: () -> 
     val type = LocalLsType.current
     val scope = rememberCoroutineScope()
     val title = rememberTextFieldState()
-    val w = remember { EveningWhen() }
-    var picked by remember { mutableStateOf(setOf<String>()) }
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    val w = remember(visible) { EveningWhen() }
     val now = nowMs()
     val off = offsetAt(now)
-    val submit = submit@{
-        val name = title.text.toString().trim().take(EVENING_TITLE_MAX)
-        val at = eveningStart(now, off, w.day, w.minute)
-        if (name.isEmpty() || at <= nowMs() || busy) {
-            error = if (name.isEmpty()) s.titleLabel else s.errGeneric
-            return@submit
-        }
-        busy = true
-        scope.launch {
-            val r = graph.social.evenings.createEvening(NewEvening(name, at, localZoneId(), picked.toList(), w.repeat.takeIf { it > 0 }))
-            busy = false
-            r.onSuccess { onPlanned() }.onFailure { error = s.errGeneric }
+    val submit = {
+        val draft = w.draft(title.text.toString(), nowMs(), off, localZoneId())
+        if (draft != null && !w.busy) {
+            w.busy = true
+            scope.launch {
+                graph.social.evenings.createEvening(draft).onSuccess { onPlanned() }.onFailure { w.problem = EveningProblem.Failed }
+                w.busy = false
+            }
         }
         Unit
     }
     LsDialog(visible, onDismiss, title = s.planEvening, maxWidth = 620.dp) {
         Column(Modifier.fillMaxWidth().heightIn(max = 620.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            FormField(s.titleLabel) { SocialField(title, s.titlePlaceholder, Modifier.fillMaxWidth(), invalid = error == s.titleLabel) }
+            FormField(s.titleLabel) { SocialField(title, s.titlePlaceholder, Modifier.fillMaxWidth(), invalid = w.problem == EveningProblem.NoTitle) }
             WhenFields(w, now, off)
-            FormField(s.guests + if (picked.isNotEmpty()) " · ${picked.size}" else "") {
-                if (friends.isEmpty()) LsText(s.noOneToInvite, style = type.bodySmall, color = colors.dim)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    friends.forEach { f ->
-                        val on = f.pid in picked
-                        LsChip(f.displayName, on, { picked = if (on) picked - f.pid else if (picked.size < EVENING_MAX_GUESTS) picked + f.pid else picked })
-                    }
-                }
-            }
+            GuestsField(friends, w)
             LsText(s.roomOpensWindow, style = type.bodySmall, color = colors.dim)
-            error?.let { LsText(if (it == s.titleLabel) s.titlePlaceholder else it, style = type.bodySmall, color = colors.dangerText) }
+            w.problem?.let { LsText(problemText(it, s), style = type.bodySmall, color = colors.dangerText) }
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
                 LsButton(s.cancel, onDismiss, kind = LsButtonKind.Ghost)
-                LsButton(s.plan, submit, enabled = !busy)
+                LsButton(s.plan, submit, enabled = !w.busy)
             }
+        }
+    }
+}
+
+/** Message d'un problème du formulaire. */
+fun problemText(p: EveningProblem, s: SocialStrings): String = when (p) {
+    EveningProblem.NoTitle -> s.titlePlaceholder
+    EveningProblem.Past, EveningProblem.Failed -> s.errGeneric
+}
+
+/** Invités : amis et foyer à cocher. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GuestsField(friends: List<Friend>, w: EveningWhen) {
+    val s = SocialStrings.current
+    val count = if (w.picked.isNotEmpty()) " · ${w.picked.size}" else ""
+    FormField(s.guests + count) {
+        if (friends.isEmpty()) LsText(s.noOneToInvite, style = LocalLsType.current.bodySmall, color = LocalLsColors.current.dim)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            friends.forEach { f -> LsChip(f.displayName, f.pid in w.picked, { w.toggle(f.pid) }) }
         }
     }
 }

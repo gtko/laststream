@@ -56,24 +56,32 @@ private fun endOf(reason: String?): PartyEnd = PartyEnd.entries.firstOrNull { it
  * Trame serveur → événement de domaine ; null pour une trame inconnue, incomplète ou sans effet sur l'état (`pong`, vote,
  * signalements…). Le `pong` est traité à part par la séance (horloge).
  */
-fun ServerFrameDto.toEvent(): PartyEvent? = when (t) {
+fun ServerFrameDto.toEvent(): PartyEvent? = playbackEvent() ?: peopleEvent()
+
+/** Trames de la séance : accueil, lecture, titre, réglages, compte à rebours, attente, erreurs, fin. */
+private fun ServerFrameDto.playbackEvent(): PartyEvent? = when (t) {
     "welcome" -> welcomeEvent()
     "state" -> state?.let { PartyEvent.State(it.toPlayback(), by.orEmpty()) }
     "media" -> media?.let { m -> state?.let { PartyEvent.Media(m.toMedia(), it.toPlayback()) } }
+    "settings" -> settings?.let { PartyEvent.Settings(it.toSettings()) }
+    "countdown" -> PartyEvent.Countdown(at)
+    "wait" -> PartyEvent.Wait(who.orEmpty())
+    "error" -> code?.let { PartyEvent.Error(it) }
+    "ended" -> PartyEvent.Ended(endOf(reason))
+    else -> null
+}
+
+/** Trames des participants : arrivées, départs, discussion, réactions, préparation, modération. */
+private fun ServerFrameDto.peopleEvent(): PartyEvent? = when (t) {
     "join" -> participant?.let { PartyEvent.Join(it.toParticipant()) }
     "leave" -> user?.let { PartyEvent.Leave(it) }
     "chat" -> line?.let { PartyEvent.Chat(it.toLine()) }
     "react" -> emoji?.let { PartyEvent.React(PartyReaction(by ?: user.orEmpty(), it, at ?: 0)) }
-    "settings" -> settings?.let { PartyEvent.Settings(it.toSettings()) }
     "prep" -> user?.let { PartyEvent.Prep(it, ready == true, quality, prepOf(status)) }
-    "countdown" -> PartyEvent.Countdown(at)
     "event" -> noticeKindOf(kind)?.let { PartyEvent.Notice(PartyNotice(it, by.orEmpty(), pos ?: 0.0, delta)) }
     "muted" -> user?.let { PartyEvent.Muted(it, muted == true) }
     "host" -> user?.let { PartyEvent.Host(it) }
     "removed" -> messageId?.let { PartyEvent.Removed(it) }
-    "wait" -> PartyEvent.Wait(who.orEmpty())
-    "error" -> code?.let { PartyEvent.Error(it) }
-    "ended" -> PartyEvent.Ended(endOf(reason))
     else -> null
 }
 

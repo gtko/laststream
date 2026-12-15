@@ -82,3 +82,10 @@ fun playRequestOf(room: PartyRoom, startSec: Double): PlayRequest? {
     val series = room.media.type == MediaType.Series
     return PlayRequest(title, if (series) room.media.season else null, if (series) room.media.episode else null, startSec)
 }
+
+/** Nom d'un participant avec « (Moi) », « · hôte », « · invité ». */
+fun participantLabel(p: PartyParticipant, me: Boolean, s: SocialStrings): String {
+    val name = if (me) "${p.name} (${s.me})" else p.name
+    val tags = listOfNotNull(if (p.host) s.hostTag else null, if (p.guest) s.guestTag else null)
+    return (listOf(name) + tags).joinToString(" ")
+}

@@ -186,13 +186,11 @@ private fun ParticipantRow(p: PartyParticipant, me: Boolean) {
     val s = SocialStrings.current
     val colors = LocalLsColors.current
     val type = LocalLsType.current
-    val ready = p.ready
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        FriendAvatar(p.name, p.avatarColor, 36.dp, live = ready)
+        FriendAvatar(p.name, p.avatarColor, 36.dp, live = p.ready)
         Column(Modifier.weight(1f)) {
-            val tags = listOfNotNull(if (p.host) s.hostTag else null, if (p.guest) s.guestTag else null).joinToString(" ")
-            LsText(listOf(if (me) "${p.name} (${s.me})" else p.name, tags).filter { it.isNotEmpty() }.joinToString(" "), style = type.cardTitle, maxLines = 1)
-            LsText(prepText(p, s), style = type.cardMeta, color = if (ready) colors.accent else colors.dim, maxLines = 1)
+            LsText(participantLabel(p, me, s), style = type.cardTitle, maxLines = 1)
+            LsText(prepText(p, s), style = type.cardMeta, color = if (p.ready) colors.accent else colors.dim, maxLines = 1)
         }
     }
 }

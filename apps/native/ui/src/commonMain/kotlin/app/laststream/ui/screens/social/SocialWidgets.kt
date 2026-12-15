@@ -150,25 +150,31 @@ fun Modifier.dashedBorder(color: Color, radius: Dp): Modifier = drawBehind {
 @Composable
 fun ActionTile(icon: ImageVector, title: String, hint: String, onClick: () -> Unit, modifier: Modifier = Modifier, accent: Boolean = true) {
     val metrics = LocalLsMetrics.current
+    val w = if (metrics.isTv) 240.dp else 220.dp
+    val minH = if (metrics.isTv) 260.dp else 220.dp
+    FocusableCard(onClick, modifier.width(w), contentDescription = title) {
+        ActionTileBody(icon, title, hint, accent, active, Modifier.width(w).heightIn(min = minH).cardMedia(16.dp))
+    }
+}
+
+@Composable
+private fun ActionTileBody(icon: ImageVector, title: String, hint: String, accent: Boolean, active: Boolean, modifier: Modifier) {
+    val metrics = LocalLsMetrics.current
     val colors = LocalLsColors.current
     val type = LocalLsType.current
-    val w = if (metrics.isTv) 240.dp else 220.dp
-    FocusableCard(onClick, modifier.width(w), contentDescription = title) {
-        Column(
-            Modifier.width(w).heightIn(min = if (metrics.isTv) 260.dp else 220.dp).cardMedia(16.dp)
-                .background(if (active) colors.surface2 else colors.surface)
-                .dashedBorder(if (active) colors.accent else colors.line2, 16.dp)
-                .padding(horizontal = 18.dp, vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
-        ) {
-            Box(
-                Modifier.size(64.dp).clip(CircleShape).background(if (accent) colors.accent else colors.surface2),
-                contentAlignment = Alignment.Center,
-            ) { LsIcon(icon, tint = if (accent) colors.onAccent else colors.textHi, size = 28.dp) }
-            LsText(title, style = type.cardTitle.copy(fontSize = if (metrics.isTv) 21.sp else 19.sp), color = colors.textHi, align = TextAlign.Center)
-            LsText(hint, style = type.cardMeta.copy(fontSize = 14.sp), color = colors.dim, align = TextAlign.Center)
-        }
+    val bg = if (active) colors.surface2 else colors.surface
+    val line = if (active) colors.accent else colors.line2
+    val dot = if (accent) colors.accent else colors.surface2
+    val ink = if (accent) colors.onAccent else colors.textHi
+    val titleSize = if (metrics.isTv) 21.sp else 19.sp
+    Column(
+        modifier.background(bg).dashedBorder(line, 16.dp).padding(horizontal = 18.dp, vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+    ) {
+        Box(Modifier.size(64.dp).clip(CircleShape).background(dot), contentAlignment = Alignment.Center) { LsIcon(icon, tint = ink, size = 28.dp) }
+        LsText(title, style = type.cardTitle.copy(fontSize = titleSize), color = colors.textHi, align = TextAlign.Center)
+        LsText(hint, style = type.cardMeta.copy(fontSize = 14.sp), color = colors.dim, align = TextAlign.Center)
     }
 }
 

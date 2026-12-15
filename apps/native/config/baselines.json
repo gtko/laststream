@@ -98,7 +98,6 @@
   },
   "native-core-without-property-tests": [
     "apps/native/core/src/commonMain/kotlin/app/laststream/core/data/ProfileMapper.kt",
-    "apps/native/core/src/commonMain/kotlin/app/laststream/core/i18n/Strings.kt",
     "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/ServerEpisodes.kt",
     "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/Titles.kt",
     "apps/native/core/src/commonMain/kotlin/app/laststream/core/tmdb/TmdbMapper.kt",

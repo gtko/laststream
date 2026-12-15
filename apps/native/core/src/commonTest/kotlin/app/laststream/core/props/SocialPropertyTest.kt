@@ -1,6 +1,7 @@
 package app.laststream.core.props
 
 import app.laststream.core.i18n.SocialStrings
+import app.laststream.core.i18n.Strings
 import app.laststream.core.i18n.fill
 import app.laststream.core.model.*
 import io.kotest.property.Arb
@@ -163,5 +164,14 @@ class SocialPropertyTest {
             assertEquals(if (en) "Together" else "Ensemble", SocialStrings.forCode(code).ensemble)
         }
         assertEquals("Ensemble", SocialStrings.forCode(null).ensemble)
+    }
+
+    @Test
+    fun lesDeuxCataloguesChoisissentLaMemeLangue() = runTest {
+        checkAll(PROPS, Arb.string(0..6), Arb.string(0..6)) { profile, system ->
+            val ui = Strings.resolve(profile, system)
+            assertEquals(ui.code == "en", SocialStrings.forCode(ui.code).isEnglish)
+            assertEquals(Strings.forLanguage(ui.code), ui)
+        }
     }
 }

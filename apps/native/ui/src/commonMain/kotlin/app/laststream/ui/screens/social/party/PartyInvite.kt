@@ -54,33 +54,48 @@ fun InviteDialog(visible: Boolean, roomId: String, onDismiss: () -> Unit) {
         link = graph.party.createInviteLink(roomId).map { guestLinkOf(base, roomId, it) }.getOrDefault(partyLinkOf(base, roomId))
     }
     LsDialog(visible, onDismiss, title = s.inviteFriends, maxWidth = 600.dp) {
-        Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(180.dp), contentAlignment = Alignment.Center) {
-                val l = link
-                if (l == null) LsText(s.preparingQr, style = type.bodySmall, color = colors.dim) else QrImage(l, s.qrLabel, Modifier.size(180.dp))
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LsText(s.scanToJoin, style = type.cardTitle)
-                LsText(s.roomLink, style = type.chip, color = colors.soft)
-                LsText(link ?: "…", style = type.bodySmall, color = colors.dim, maxLines = 3)
+        InviteQr(link)
+        InviteFriendsList(friendsOrder(snapshot), sent, note) { pid ->
+            scope.launch {
+                graph.party.inviteFriend(roomId, pid)
+                    .onSuccess { sent = sent + pid; note = s.inviteSent }
+                    .onFailure { note = s.inviteFailed }
             }
         }
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            LsText(s.friends, style = type.chip, color = colors.soft)
-            val friends = friendsOrder(snapshot)
-            if (friends.isEmpty()) LsText(s.noFriends, style = type.bodySmall, color = colors.dim)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                friends.forEach { f ->
-                    LsChip(f.displayName, f.pid in sent, {
-                        if (f.pid !in sent) scope.launch {
-                            graph.party.inviteFriend(roomId, f.pid)
-                                .onSuccess { sent = sent + f.pid; note = s.inviteSent }
-                                .onFailure { note = s.inviteFailed }
-                        }
-                    })
-                }
-            }
-            note?.let { LsText(it, style = type.bodySmall, color = colors.dim) }
+    }
+}
+
+/** QR code du lien d'invité et le lien en clair. */
+@Composable
+private fun InviteQr(link: String?) {
+    val s = SocialStrings.current
+    val colors = LocalLsColors.current
+    val type = LocalLsType.current
+    Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(180.dp), contentAlignment = Alignment.Center) {
+            if (link == null) LsText(s.preparingQr, style = type.bodySmall, color = colors.dim) else QrImage(link, s.qrLabel, Modifier.size(180.dp))
         }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LsText(s.scanToJoin, style = type.cardTitle)
+            LsText(s.roomLink, style = type.chip, color = colors.soft)
+            LsText(link ?: "…", style = type.bodySmall, color = colors.dim, maxLines = 3)
+        }
+    }
+}
+
+/** Amis à inviter d'un geste ; ceux déjà invités restent cochés. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun InviteFriendsList(friends: List<app.laststream.core.model.Friend>, sent: Set<String>, note: String?, onInvite: (String) -> Unit) {
+    val s = SocialStrings.current
+    val colors = LocalLsColors.current
+    val type = LocalLsType.current
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LsText(s.friends, style = type.chip, color = colors.soft)
+        if (friends.isEmpty()) LsText(s.noFriends, style = type.bodySmall, color = colors.dim)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            friends.forEach { f -> LsChip(f.displayName, f.pid in sent, { if (f.pid !in sent) onInvite(f.pid) }) }
+        }
+        note?.let { LsText(it, style = type.bodySmall, color = colors.dim) }
     }
 }

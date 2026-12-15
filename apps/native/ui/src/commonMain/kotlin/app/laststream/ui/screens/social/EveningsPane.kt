@@ -58,35 +58,56 @@ class EveningActions(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EveningCard(e: Evening, now: Long, actions: EveningActions, memory: FocusMemory, modifier: Modifier = Modifier) {
-    val s = SocialStrings.current
-    val colors = LocalLsColors.current
-    val type = LocalLsType.current
     val metrics = LocalLsMetrics.current
     val off = offsetAt(e.startsAt)
     val invite = !e.isHost && !e.cancelled && e.myResponse == EveningResponse.Pending && now < e.startsAt
-    val shape = RoundedCornerShape(16.dp)
-    val border = if (invite) colors.accent.copy(alpha = 0.6f) else colors.line
-    val box = Modifier.fillMaxWidth().clip(shape).background(if (invite) colors.accent.copy(alpha = 0.1f) else colors.surface)
-    val card = if (e.cancelled) box.dashedBorder(border, 16.dp) else box.border(1.dp, border, shape)
-    Column(modifier.then(card).padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    val align = if (metrics.isMobile) Alignment.Start else Alignment.End
+    Column(modifier.then(eveningBox(e.cancelled, invite)).padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.widthIn(min = 64.dp).alpha(if (e.cancelled) 0.65f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                LsText(dayLabel(e.startsAt, now, off, s), style = type.chip.copy(fontSize = 12.sp), color = colors.dim, uppercase = true, align = TextAlign.Center)
-                LsText(timeLabel(e.startsAt, off, s.isEnglish), style = type.rowTitle.copy(fontSize = 24.sp))
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                EveningChips(e, invite, off)
-                LsText(
-                    e.title, style = type.rowTitle.copy(fontSize = 18.sp, textDecoration = if (e.cancelled) TextDecoration.LineThrough else null),
-                    modifier = Modifier.alpha(if (e.cancelled) 0.65f else 1f),
-                )
-                LsText(eveningSummary(e, s), style = type.bodySmall, color = colors.dim)
-                if (e.guests.isNotEmpty()) GuestsLine(e.guests)
-            }
+            EveningWhenBlock(e, now, off)
+            EveningMain(e, invite, off, Modifier.weight(1f))
         }
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, if (metrics.isMobile) Alignment.Start else Alignment.End), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, align), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             EveningButtons(e, now, actions, memory)
         }
+    }
+}
+
+/** Fond et contour de la carte : invitation mise en avant, soirée annulée en pointillés. */
+@Composable
+private fun eveningBox(cancelled: Boolean, invite: Boolean): Modifier {
+    val colors = LocalLsColors.current
+    val shape = RoundedCornerShape(16.dp)
+    val border = if (invite) colors.accent.copy(alpha = 0.6f) else colors.line
+    val bg = if (invite) colors.accent.copy(alpha = 0.1f) else colors.surface
+    val box = Modifier.fillMaxWidth().clip(shape).background(bg)
+    return if (cancelled) box.dashedBorder(border, 16.dp) else box.border(1.dp, border, shape)
+}
+
+/** Jour et heure (`.ev-when`). */
+@Composable
+private fun EveningWhenBlock(e: Evening, now: Long, off: Int) {
+    val s = SocialStrings.current
+    val colors = LocalLsColors.current
+    val type = LocalLsType.current
+    Column(Modifier.widthIn(min = 64.dp).alpha(if (e.cancelled) 0.65f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
+        LsText(dayLabel(e.startsAt, now, off, s), style = type.chip.copy(fontSize = 12.sp), color = colors.dim, uppercase = true, align = TextAlign.Center)
+        LsText(timeLabel(e.startsAt, off, s.isEnglish), style = type.rowTitle.copy(fontSize = 24.sp))
+    }
+}
+
+/** Pastilles, titre, résumé et invités (`.ev-main`). */
+@Composable
+private fun EveningMain(e: Evening, invite: Boolean, off: Int, modifier: Modifier) {
+    val s = SocialStrings.current
+    val colors = LocalLsColors.current
+    val type = LocalLsType.current
+    val deco = if (e.cancelled) TextDecoration.LineThrough else null
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        EveningChips(e, invite, off)
+        LsText(e.title, Modifier.alpha(if (e.cancelled) 0.65f else 1f), style = type.rowTitle.copy(fontSize = 18.sp, textDecoration = deco))
+        LsText(eveningSummary(e, s), style = type.bodySmall, color = colors.dim)
+        if (e.guests.isNotEmpty()) GuestsLine(e.guests)
     }
 }
 

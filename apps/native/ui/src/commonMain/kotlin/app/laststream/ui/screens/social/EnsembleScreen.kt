@@ -151,6 +151,28 @@ private fun EnsembleHero(memory: FocusMemory, nav: Navigator, onCreate: () -> Un
     val type = LocalLsType.current
     val cache = LocalCatalogCache.current
     var codeOpen by rememberSaveable { mutableStateOf(false) }
+    val titleSize = if (metrics.isMobile) 34.sp else 52.sp
+    val subSize = if (metrics.isTv) 20.sp else 18.sp
+    val gap = if (metrics.isTv) 24.dp else 12.dp
+    Column(Modifier.padding(horizontal = metrics.gutter).riseIn("ens:hero", cache.appeared), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        LsText(s.ensemble, style = type.pageTitle.copy(fontSize = titleSize), maxLines = 1)
+        LsText(s.ensembleSub, Modifier.widthIn(max = 620.dp), style = type.body15.copy(fontSize = subSize), color = colors.soft)
+        FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LsButton(s.createRoom, onCreate, Modifier.focusKey(memory, "ens:create"), icon = LsIcons.Plus)
+            LsButton(s.planEvening, onPlan, Modifier.focusKey(memory, "ens:plan"), kind = LsButtonKind.Ghost, icon = LsIcons.Calendar)
+            LsButton(s.joinWithCode, { codeOpen = !codeOpen }, Modifier.focusKey(memory, "ens:code"), kind = LsButtonKind.Ghost, icon = LsIcons.Link)
+            LsButton(s.allFriends, { nav.go(Route.Friends) }, Modifier.focusKey(memory, "ens:friends"), kind = LsButtonKind.Ghost, icon = LsIcons.Forum)
+        }
+        if (codeOpen) CodeForm(nav)
+    }
+}
+
+/** « Rejoindre avec un code » : lien d'invitation, `#/party/<id>` ou identifiant du salon. */
+@Composable
+private fun CodeForm(nav: Navigator) {
+    val s = SocialStrings.current
+    val colors = LocalLsColors.current
+    val type = LocalLsType.current
     var codeError by remember { mutableStateOf(false) }
     val code = rememberTextFieldState()
     val join = {
@@ -158,23 +180,11 @@ private fun EnsembleHero(memory: FocusMemory, nav: Navigator, onCreate: () -> Un
         codeError = id == null
         if (id != null) nav.go(Route.Party(id))
     }
-    Column(Modifier.padding(horizontal = metrics.gutter).riseIn("ens:hero", cache.appeared), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        LsText(s.ensemble, style = type.pageTitle.copy(fontSize = if (metrics.isMobile) 34.sp else 52.sp), maxLines = 1)
-        LsText(s.ensembleSub, Modifier.widthIn(max = 620.dp), style = type.body15.copy(fontSize = if (metrics.isTv) 20.sp else 18.sp), color = colors.soft)
-        FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(if (metrics.isTv) 24.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LsButton(s.createRoom, onCreate, Modifier.focusKey(memory, "ens:create"), icon = LsIcons.Plus)
-            LsButton(s.planEvening, onPlan, Modifier.focusKey(memory, "ens:plan"), kind = LsButtonKind.Ghost, icon = LsIcons.Calendar)
-            LsButton(s.joinWithCode, { codeOpen = !codeOpen }, Modifier.focusKey(memory, "ens:code"), kind = LsButtonKind.Ghost, icon = LsIcons.Link)
-            LsButton(s.allFriends, { nav.go(Route.Friends) }, Modifier.focusKey(memory, "ens:friends"), kind = LsButtonKind.Ghost, icon = LsIcons.Forum)
-        }
-        if (codeOpen) {
-            Row(Modifier.widthIn(max = 620.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SocialField(code, s.codePlaceholder, Modifier.weight(1f), invalid = codeError, onSubmit = join)
-                LsButton(s.join, join)
-            }
-            if (codeError) LsText(s.codeNotRecognized, style = type.bodySmall, color = colors.dangerText)
-        }
+    Row(Modifier.widthIn(max = 620.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        SocialField(code, s.codePlaceholder, Modifier.weight(1f), invalid = codeError, onSubmit = join)
+        LsButton(s.join, join)
     }
+    if (codeError) LsText(s.codeNotRecognized, style = type.bodySmall, color = colors.dangerText)
 }
 
 /** Onglet « Maintenant » : les trois rangées. */
