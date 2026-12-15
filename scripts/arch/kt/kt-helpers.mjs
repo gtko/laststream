@@ -395,6 +395,10 @@ export function measureBaselines(sources) {
     'concept-4.json': { 'hexa-core-infra-outside-adapters': measureHexagonalDebt(sources) },
     'concept-5.json': { 'coeur-pur-violations': measureCoeurPurDebt(sources) },
     'concept-6.json': { 'cqrs-queries-that-write': measureCqrsDebt(sources) },
+    'concept-7.json': {
+      'untested-files': measureUntestedKotlinFiles(sources),
+      'ignored-tests': measureIgnoredTests(sources),
+    },
   };
 }
 
@@ -455,4 +459,156 @@ export function listKtBaselinesAt(baseRef) {
   } catch {
     return [];
   }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Concept 7 (TDD) et concept 8 (pyramide) : mesures sur les sources Kotlin.
+
+/** Sourcesets de code de production soumis au TDD (concept 7). */
+export const PRODUCTION_SOURCE_SETS = Object.freeze(['commonMain', 'desktopMain', 'androidMain', 'jvmMain']);
+/** Points d'entrée minces : hors TDD et hors pyramide. */
+export const ENTRY_POINT_MODULES = Object.freeze(['androidApp', 'desktopApp']);
+/** Smoke desktop (`--smoke`) : compte pour une étape e2e (concept 8). */
+export const SMOKE_FILE = `${KT_APP_DIR}/desktopApp/src/jvmMain/kotlin/app/laststream/desktop/Smoke.kt`;
+
+const LEADING_ANNOTATIONS_RE = /^(?:@[\w.]+(?:\([^)]*\))?[ \t]+)+/;
+const TOP_LEVEL_DECL_RE =
+  /^((?:(?:public|internal|private|protected|open|abstract|sealed|data|enum|annotation|value|inline|suspend|operator|infix|tailrec|external|expect|actual|const|lateinit|override|fun)[ \t]+)*)(class|object|interface|typealias|fun|val|var)\b[ \t]*(.*)$/;
+const DECL_NAME_RE = /^(?:<[^>]*>[ \t]*)?(?:[\w.<>?,* ]+\.)?(\w+)/;
+const UI_TEST_RUNTIME_RE = /^[ \t]*import[ \t]+androidx\.compose\.ui\.(?:test|awt)\b/m;
+
+/**
+ * Déclarations de premier niveau d'un fichier Kotlin (code sans commentaires ni chaînes) : genre, modificateurs, nom.
+ * Les annotations en tête de ligne (`@Composable fun X()`) sont retirées avant de lire le genre ; une ligne indentée
+ * n'est pas de premier niveau.
+ * @param {string} code
+ * @returns {{ kind: string, modifiers: string[], name: string | null }[]}
+ */
+export function topLevelDeclarations(code) {
+  const out = [];
+  for (const raw of code.split(/\r?\n/)) {
+    const m = TOP_LEVEL_DECL_RE.exec(raw.replace(LEADING_ANNOTATIONS_RE, ''));
+    if (!m) continue;
+    out.push({ kind: m[2], modifiers: m[1].split(/[ \t]+/).filter(Boolean), name: DECL_NAME_RE.exec(m[3])?.[1] ?? null });
+  }
+  return out;
+}
+
+/**
+ * Fichier purement déclaratif : toutes ses déclarations de premier niveau sont des data class, enum class, interface ou
+ * typealias. Sans aucune déclaration, il n'y a rien à tester.
+ * @param {string} code
+ * @returns {boolean}
+ */
+export function isDeclarativeOnly(code) {
+  return topLevelDeclarations(code).every(
+    ({ kind, modifiers }) =>
+      kind === 'interface' || kind === 'typealias' || (kind === 'class' && (modifiers.includes('data') || modifiers.includes('enum'))),
+  );
+}
+
+/** Source soumise au TDD : code de production hors points d'entrée, hors fichiers purement déclaratifs. */
+export function isTddProductionSource(s) {
+  return (
+    !s.isTest &&
+    PRODUCTION_SOURCE_SETS.includes(s.sourceSet) &&
+    !ENTRY_POINT_MODULES.includes(s.module) &&
+    !isDeclarativeOnly(s.code)
+  );
+}
+
+/** Le nom d'un test correspond à celui du fichier : FooTest pour Foo, et FooBarTest (préfixe Foo) aussi. */
+function testNameMatches(stem, testStem) {
+  return testStem === `${stem}Test` || new RegExp(`^${stem}[A-Z]\\w*Test$`).test(testStem);
+}
+
+/**
+ * Concept 7 : sources de production sans aucun test qui les référence. Un *Test.kt référence un fichier si son nom
+ * correspond (FooTest.kt pour Foo.kt) ou s'il mentionne une classe, un objet ou une fonction de premier niveau du fichier.
+ * @param {ReturnType<typeof analyzeKotlinFile>[]} sources
+ * @returns {string[]} chemins, triés
+ */
+export function measureUntestedKotlinFiles(sources) {
+  const tests = sources.filter((s) => s.isTest && s.path.endsWith('Test.kt'));
+  const out = [];
+  for (const s of sources.filter(isTddProductionSource)) {
+    const stem = path.posix.basename(s.path, '.kt');
+    const names = topLevelDeclarations(s.code)
+      .filter((d) => ['class', 'object', 'interface', 'fun'].includes(d.kind) && d.name)
+      .map((d) => d.name);
+    const referenced = tests.some(
+      (t) =>
+        testNameMatches(stem, path.posix.basename(t.path, '.kt')) || names.some((n) => new RegExp(`\\b${n}\\b`).test(t.code)),
+    );
+    if (!referenced) out.push(s.path);
+  }
+  return out.sort();
+}
+
+/**
+ * Concept 7 : nombre d'annotations @Ignore par fichier de test (fichiers qui en ont au moins une ; code sans commentaires).
+ * @param {ReturnType<typeof analyzeKotlinFile>[]} sources
+ * @returns {Record<string, number>} chemin -> nombre, clés triées
+ */
+export function measureIgnoredTests(sources) {
+  const counts = {};
+  for (const s of sources) {
+    if (!s.isTest) continue;
+    const n = s.code.match(/@Ignore\b/g)?.length ?? 0;
+    if (n > 0) counts[s.path] = n;
+  }
+  return Object.fromEntries(Object.keys(counts).sort().map((k) => [k, counts[k]]));
+}
+
+/**
+ * Concept 8 : fichiers de test par étage. Unitaires : tests de :core, et tests de :player et :ui qui n'exécutent ni Compose UI
+ * ni fenêtre (fonctions pures). Intégration : tests de :player et :ui qui les exécutent (androidx.compose.ui.test ou
+ * androidx.compose.ui.awt). E2e : 1 si le smoke desktop (Smoke.kt) existe. Un fichier de test est un .kt contenant @Test.
+ * @param {ReturnType<typeof analyzeKotlinFile>[]} sources
+ * @returns {{ unit: number, integration: number, e2e: number }}
+ */
+export function measurePyramid(sources) {
+  const counts = { unit: 0, integration: 0, e2e: 0 };
+  for (const s of sources) {
+    if (!s.isTest || !/@Test\b/.test(s.code)) continue;
+    if (s.module === 'core') counts.unit++;
+    else if (s.module === 'player' || s.module === 'ui') counts[UI_TEST_RUNTIME_RE.test(s.code) ? 'integration' : 'unit']++;
+  }
+  counts.e2e = sources.some((s) => s.path === SMOKE_FILE) ? 1 : 0;
+  return counts;
+}
+
+const countAt = (obj, key) => (Object.hasOwn(obj, key) ? obj[key] : 0);
+
+/**
+ * Compteurs gelés par fichier : une entrée absente de la baseline vaut 0 (aucune dette nouvelle) ; un compteur ne peut pas
+ * dépasser son plafond, et un plafond supérieur à la mesure doit être baissé.
+ * @param {Record<string, number>} baseline
+ * @param {Record<string, number>} actual
+ * @returns {string[]} problèmes, triés
+ */
+export function findKtCeilingProblems(baseline, actual) {
+  const out = [];
+  for (const [item, value] of Object.entries(actual)) {
+    const ceiling = countAt(baseline, item);
+    if (value > ceiling) out.push(`+ ${item} : ${value}, plafond ${ceiling}`);
+  }
+  for (const [item, ceiling] of Object.entries(baseline)) {
+    const value = countAt(actual, item);
+    if (value < ceiling) out.push(`- ${item} : mesuré ${value}, plafond ${ceiling} (baisser la baseline : node scripts/arch/kt/update-baselines.mjs)`);
+  }
+  return out.sort();
+}
+
+/**
+ * Compare des compteurs mesurés à une clé-objet de baseline (voir findKtCeilingProblems).
+ * @param {{ file: string, key: string, actual: Record<string, number> }} params
+ */
+export function assertKtCeilings({ file, key, actual }) {
+  const baseline = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, KT_BASELINES_DIR, file), 'utf8'))[key];
+  if (typeof baseline !== 'object' || baseline === null || Array.isArray(baseline)) {
+    assert.fail(`${KT_BASELINES_DIR}/${file} : clé « ${key} » absente ou pas un objet. Régénérer : node scripts/arch/kt/update-baselines.mjs`);
+  }
+  const problems = findKtCeilingProblems(baseline, actual);
+  assert.deepEqual(problems, [], `Compteurs « ${key} » (${KT_BASELINES_DIR}/${file}), zéro @Ignore : réparer le test au lieu de l'ignorer.\n${problems.join('\n')}`);
 }
