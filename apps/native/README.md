@@ -21,3 +21,8 @@ cd apps/native
 ```
 
 Pré-requis : JDK 21, Android SDK (platform 37.1) pointé par `ANDROID_HOME` ou `local.properties`.
+
+## Qualité et architecture
+
+Les 10 concepts (règles, commandes locales, dette gelée) et la procédure pour relever un budget de performance sont
+dans [docs/concepts.md](docs/concepts.md). Les budgets de performance sont dans [perf/README.md](perf/README.md).
