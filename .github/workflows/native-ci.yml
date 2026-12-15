@@ -113,6 +113,9 @@ jobs:
         sudo apt-get install -y -qq --no-install-recommends xvfb xauth
         deb=$(ls "$RUNNER_TEMP"/artifacts/deb/*.deb | head -1)
         # apt installe aussi libmpv2 (Depends du paquet, voir desktopApp/build.gradle.kts).
+        # Le postinst de jpackage enregistre l'entrée de menu avec xdg-desktop-menu, qui échoue (code 3) si les dossiers
+        # de menu système manquent, ce qui est le cas sur le runner minimal (un poste de bureau les a toujours).
+        sudo mkdir -p /usr/share/applications /usr/share/desktop-directories /etc/xdg/menus
         sudo apt-get install -y -qq --no-install-recommends "$deb"
         pkg=$(dpkg-deb -f "$deb" Package)
         bin=$(dpkg -L "$pkg" | grep -E '^/opt/[^/]+/bin/[^/]+$' | head -1)
