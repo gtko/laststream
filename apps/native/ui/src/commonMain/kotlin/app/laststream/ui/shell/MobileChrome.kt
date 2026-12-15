@@ -106,7 +106,11 @@ private fun ExploreMenu(current: Route, onDismiss: () -> Unit, onPick: (Route) -
         Column(
             Modifier.widthIn(min = 200.dp).clip(shape).background(colors.surface).border(1.dp, colors.line2, shape).padding(6.dp),
         ) {
-            listOf(Route.Home to t.s.home, Route.Movies to t.s.movies, Route.Series to t.s.series, Route.MyList to t.s.myList).forEach { (r, label) ->
+            val d = app.laststream.core.i18n.DiscoveryText.current
+            listOf(
+                Route.Home to t.s.home, Route.Pick() to d.tonight, Route.Movies to t.s.movies, Route.Series to t.s.series, Route.Scenes() to d.scenes,
+                Route.MyList to t.s.myList, Route.Calendar to d.calendar,
+            ).forEach { (r, label) ->
                 val i = rememberLsInteraction()
                 val on = r == current
                 Row(

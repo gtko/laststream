@@ -66,6 +66,7 @@ import app.laststream.ui.screens.library.MyListScreen
 import app.laststream.ui.screens.player.PlayerScreen
 import app.laststream.ui.screens.search.SearchScreen
 import app.laststream.ui.screens.settings.SettingsScreen
+import app.laststream.core.i18n.DiscoveryText
 import kotlinx.coroutines.launch
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -77,8 +78,10 @@ private const val EXIT_WINDOW_MS = 2500L
 private fun railEntries(t: ShellText): List<RailEntry> = listOf(
     RailEntry("search", t.s.search, LsIcons.Search),
     RailEntry("home", t.s.home, LsIcons.Home),
+    RailEntry("tonight", DiscoveryText.current.tonight, LsIcons.Dice, accent = true),
     RailEntry("series", t.s.series, LsIcons.Layers),
     RailEntry("films", t.s.movies, LsIcons.Film),
+    RailEntry("scenes", DiscoveryText.current.scenes, LsIcons.Star),
     RailEntry("library", t.s.myList, LsIcons.List),
 )
 
@@ -281,6 +284,7 @@ private fun Page(route: Route) {
         Route.Settings -> SettingsScreen()
         is Route.Detail -> DetailScreen(route.type, route.id)
         is Route.Player -> PlayerScreen(route.request)
+        else -> DiscoveryPage(route)
     }
 }
 
@@ -299,6 +303,7 @@ private fun ProfileMenu(
     LsDialog(visible, onDismiss, title = profile.name, maxWidth = 420.dp) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (canSwitch) LsButton(t.s.switchProfile, onSwitch, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Switch)
+            if (!profile.kid) ProfileMenuDiscovery(onDismiss)
             LsButton(t.s.settings, onSettings, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Gear)
             LsButton(t.s.signOut, onSignOut, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Logout)
         }

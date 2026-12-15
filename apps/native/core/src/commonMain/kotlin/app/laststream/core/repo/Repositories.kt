@@ -96,3 +96,57 @@ interface AppGraph {
     /** Trakt / Simkl et invitations au foyer. */
     val connections: ConnectionsRepository
 }
+
+    /** « Ce soir ? » et « Scènes cultes ». */
+    val tonight: TonightRepository
+    /** Découvrir, collections, personnalités, services, statistiques, calendrier, accueil éditorialisé. */
+    val discovery: DiscoveryRepository
+}
+
+/**
+ * « Ce soir ? » / « Choisir pour moi » (web : data/pick.ts, ui/pickTonight.ts) et « Scènes cultes » (data/scenes.ts) :
+ * piles de titres d'une humeur, séances partagées du foyer, résolution des scènes du jour.
+ */
+interface TonightRepository {
+    /** Pile d'une sélection (déjà effective : durée choisie ou déduite de l'heure), vus et titres sans affiche retirés. */
+    suspend fun deck(filters: PickFilters, today: CivilDate): List<PickTitle>
+    /** Durée et genres du titre proposé (vide si la fiche ne répond pas). */
+    suspend fun detail(title: TitleSummary): PickDetail
+    /** Séance « à plusieurs » en cours dans le foyer, null s'il n'y en a pas (ou en mode local). */
+    suspend fun session(): PickSession?
+    suspend fun startSession(filters: PickFilters, deck: List<PickTitle>): Result<PickSession>
+    suspend fun joinSession(id: String): Result<PickSession>
+    suspend fun voteSession(id: String, votes: Map<String, Int>): Result<PickSession>
+    suspend fun endSession(id: String): Result<Unit>
+    /** Titres de la pile d'une séance (cartes du serveur rendues en titres, images comprises). */
+    fun sessionTitles(session: PickSession): List<PickTitle>
+    /** Film TMDB d'une scène (identifiant IMDb, sinon titre original et année), null si introuvable. */
+    suspend fun sceneFilm(def: SceneDef): SceneFilm?
+    /** Moment de la réplique dans le film (secondes), retrouvé dans les sous-titres par le serveur, null sinon. */
+    suspend fun sceneMoment(film: SceneFilm): Double?
+    /** Scènes vues sur cet appareil (identifiant → instant). */
+    fun seenScenes(): Map<String, Long>
+    fun markSceneSeen(id: String, at: Long)
+}
+
+/** Pages de découverte (web : discover.ts, collections.ts, person.ts, services.ts, stats.ts, retro.ts, taste.ts, calendar.ts, homeEditorial.ts). */
+interface DiscoveryRepository {
+    suspend fun discover(query: DiscoverQuery, page: Int = 1): List<TitleSummary>
+    /** Titres d'un dossier de collection (sources alternées), page par page. */
+    suspend fun folderTitles(folder: CollectionFolder, page: Int = 1): List<TitleSummary>
+    suspend fun services(): List<StreamingService>
+    suspend fun serviceRows(slug: String, media: MediaType): List<HomeRow>
+    suspend fun person(id: String): PersonPage
+    /** Historique « vu » du profil (statistiques, carte du goût). */
+    suspend fun watchedTitles(): List<WatchedTitle>
+    suspend fun titleMeta(type: MediaType, id: String): TitleMeta?
+    /** Lectures de l'année (rétrospective). */
+    suspend fun yearPlays(year: Int): List<YearPlay>
+    suspend fun ratings(): List<TitleRating>
+    /** Sorties des titres et personnes suivis entre [from] et [to] inclus. */
+    suspend fun calendar(from: CivilDate, to: CivilDate): List<CalEvent>
+    /** « La sélection de la semaine » écrite par l'IA. */
+    suspend fun editorial(): List<EditorialRow>
+    /** « Sorties de la semaine » du lundi au dimanche de [today]. */
+    suspend fun weekReleases(today: CivilDate): List<WeekRelease>
+}

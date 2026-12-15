@@ -26,12 +26,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
+import app.laststream.core.i18n.InsightsText
 import app.laststream.core.model.HomeRow
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.RowStyle
 import app.laststream.core.model.TitleDetail
 import app.laststream.core.model.TitleSummary
+import app.laststream.core.repo.AuthState
 import app.laststream.ui.design.Hero
 import app.laststream.ui.design.HeroButtons
 import app.laststream.ui.design.HeroDots
@@ -114,6 +116,10 @@ fun HomeScreen() {
     val heroItems = rows?.firstOrNull { it.style == RowStyle.Hero }?.items.orEmpty()
     val serverRows = rows?.filter { it.style != RowStyle.Hero && it.id != "continue" && it.items.isNotEmpty() }.orEmpty()
     val continueRow = remember(continueItems, t) { HomeRow("continue", t.s.continueWatching, continueItems, RowStyle.Continue) }
+    val myList by graph.library.myList.collectAsState()
+    val later = remember(myList) { laterRow(myList, InsightsText.current.watchLater) }
+    val auth by graph.auth.state.collectAsState()
+    val discovery = rememberHomeDiscovery((auth as? AuthState.SignedIn)?.profile?.kid == true)
 
     val playFocus = memory.requester(HERO_KEY)
     val retry = remember { FocusRequester() }
@@ -160,9 +166,15 @@ fun HomeScreen() {
                         )
                     }
                 }
-                items(serverRows, key = { it.id }) { row ->
+                later?.let { r -> item(key = "later") { TitleRow(r, memory, onOpen = open, modifier = Modifier.riseIn("home:later", cache.appeared)) } }
+                items(serverRows.take(2), key = { it.id }) { row ->
                     TitleRow(row, memory, onOpen = open, modifier = Modifier.riseIn("home:${row.id}", cache.appeared))
                 }
+                editorialItems(discovery, memory, cache.appeared, open)
+                items(serverRows.drop(2), key = { it.id }) { row ->
+                    TitleRow(row, memory, onOpen = open, modifier = Modifier.riseIn("home:${row.id}", cache.appeared))
+                }
+                exploreItems(discovery, memory, cache.appeared)
             }
         }
     }

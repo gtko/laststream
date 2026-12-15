@@ -150,6 +150,9 @@ class CaptureGraph(private val art: File?, initial: Initial = Initial.Profile) :
     private var accountNow = account
     override val accounts: AccountRepository = DemoAccountRepository(authState, { accountNow }, { accountNow = it })
     override val connections: ConnectionsRepository = DemoConnectionsRepository()
+    private val discoveryDemo = app.laststream.core.demo.DemoGraph()
+    override val tonight = discoveryDemo.tonight
+    override val discovery = discoveryDemo.discovery
 
     private val store = HashMap<String, String>()
     override val settings = object : Settings {

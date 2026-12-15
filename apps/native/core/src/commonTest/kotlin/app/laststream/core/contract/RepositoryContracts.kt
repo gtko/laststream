@@ -149,5 +149,7 @@ abstract class AppGraphContract {
         assertSame(g.library, g.library)
         assertSame(g.sources, g.sources)
         assertSame(g.settings, g.settings)
+        assertSame(g.tonight, g.tonight)
+        assertSame(g.discovery, g.discovery)
     }
 }

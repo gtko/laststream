@@ -57,12 +57,17 @@ internal class PlayerSession(
 
     private val failed = mutableSetOf<String>()
     private var job: Job? = null
+    /** Fin de la scène culte encore à atteindre (`PlayRequest.pauseAtSec`) et suivi de la position qui la guette. */
+    private var pauseAt: Double? = null
+    private var sceneWatch: Job? = null
 
     /** Épisode en cours, s'il est connu. */
     val currentEpisode: Episode? get() = episodes.firstOrNull { it.season == request.season && it.number == request.episode }
 
     fun start(req: PlayRequest = request) {
         request = req
+        pauseAt = req.pauseAtSec
+        if (pauseAt != null && sceneWatch == null) sceneWatch = scope.launch { engine.state.collect { onPosition(it.positionSec) } }
         job?.cancel()
         job = scope.launch {
             phase = PlayerPhase.Searching
@@ -118,6 +123,14 @@ internal class PlayerSession(
         episodes = eps
         nextEpisode = eps.firstOrNull { it.number == e + 1 }
             ?: runCatching { graph.catalog.episodes(req.title.id, s + 1) }.getOrNull()?.firstOrNull { it.number == 1 }
+    }
+
+    /** Scène culte : arrivée à sa fin, la lecture se met en pause une seule fois (Lecture continue le film). */
+    fun onPosition(positionSec: Double) {
+        val end = pauseAt ?: return
+        if (positionSec < end) return
+        pauseAt = null
+        engine.setPaused(true)
     }
 
     /** Première image affichée : la lecture a commencé. */

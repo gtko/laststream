@@ -21,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -200,6 +201,22 @@ class ScreenLogicTest {
         assertTrue(engine.loads.single().second.lowEnd)
         s.onStarted()
         assertEquals(PlayerPhase.Playing, s.phase)
+    }
+
+    @Test fun sceneCulteSeMetEnPauseASaFinUneSeuleFois() {
+        val g = ScreenGraph(null)
+        val engine = FakePlayerEngine()
+        val s = session(g, engine, PlayRequest(g.movie, startSec = 100.0, pauseAtSec = 160.0))
+        s.start()
+        engine.seek(150.0)
+        assertFalse(engine.state.value.paused)
+        engine.seek(160.5)
+        assertTrue(engine.state.value.paused)
+        engine.setPaused(false)
+        engine.seek(170.0)
+        assertFalse(engine.state.value.paused, "Lecture continue le film après la scène")
+        s.onPosition(200.0)
+        assertFalse(engine.state.value.paused)
     }
 
     @Test fun erreurDeLectureBasculeSurLaSourceSuivante() {

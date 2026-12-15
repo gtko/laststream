@@ -132,6 +132,15 @@ class ApiClient(
         return value
     }
 
+    /**
+     * POST `/{config}/lt/{path}` (recherche d'une réplique dans les sous-titres : `/lt/quote`, mise en cache par le serveur),
+     * comme `postLt` du web. Pas de cache côté appareil.
+     */
+    suspend fun ltPost(path: String, body: JsonElement, timeoutMs: Long = LT_TIMEOUT_MS): JsonElement {
+        val url = configUrl(listOf("lt") + path.split('/').filter { it.isNotEmpty() }, emptyMap())
+        return parseOrThrow(ltSlots.withPermit { send(url, HttpMethod.Post, body, mapOf("accept" to "application/json"), timeoutMs) })
+    }
+
     /** GET `/{config}/stream/{kind}/{id}.json` : sources d'un film (`movie`, `tt…`) ou d'un épisode (`series`, `tt…:s:e`). */
     suspend fun streams(kind: String, id: String): JsonObject {
         val url = configUrl(listOf("stream", kind, "$id.json"), emptyMap())

@@ -54,6 +54,8 @@ class ScreenGraph(private val art: File?) : AppGraph {
     override val auth = demo.auth
     override val accounts = demo.accounts
     override val connections = demo.connections
+    override val tonight = demo.tonight
+    override val discovery = demo.discovery
     override val settings: Settings = InMemorySettings()
 
     override val catalog = object : CatalogRepository {
