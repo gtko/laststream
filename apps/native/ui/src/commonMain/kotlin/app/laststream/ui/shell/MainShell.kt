@@ -78,6 +78,11 @@ import app.laststream.ui.screens.social.EnsembleScreen
 import app.laststream.ui.screens.social.FriendProfileScreen
 import app.laststream.ui.screens.social.FriendsScreen
 import app.laststream.ui.screens.social.party.PartyScreen
+import app.laststream.ui.screens.sources.SourcesScreen
+import app.laststream.ui.screens.sources.AddonFicheScreen
+import app.laststream.core.model.AddonRefs
+import app.laststream.ui.screens.downloads.DownloadsScreen
+import app.laststream.core.i18n.SourcesText
 import kotlinx.coroutines.launch
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -98,6 +103,7 @@ private fun railEntries(t: ShellText, streaming: Boolean, tv: Boolean): List<Rai
     RailEntry("ensemble", SocialStrings.current.ensemble, LsIcons.Users),
     RailEntry("friends", SocialStrings.current.friends, LsIcons.Forum),
     RailEntry("library", t.s.myList, LsIcons.List),
+    RailEntry("downloads", SourcesText.current.downloads, LsIcons.Download),
 )
 
 /** Onglets du téléphone (home.ts `tabbar`) : Accueil, Rechercher, Bibliothèque ; le profil s'ajoute à droite. */
@@ -283,7 +289,7 @@ fun MainShell(
                 canSwitch = !account.locked && account.profiles.size > 1,
                 onDismiss = { menuOpen = false },
                 onSwitch = { menuOpen = false; scope.launch { runCatching { graph.auth.leaveProfile() } } },
-                onSettings = { menuOpen = false; nav.navigateTop(Route.Settings) },
+                onOpen = { r -> menuOpen = false; if (r.isTopLevel) nav.navigateTop(r) else nav.go(r) },
                 onSignOut = { menuOpen = false; scope.launch { runCatching { graph.auth.signOut() } } },
             )
         }
@@ -300,7 +306,10 @@ private fun Page(route: Route) {
         Route.Search -> SearchScreen()
         Route.MyList -> MyListScreen()
         Route.Settings -> SettingsScreen()
-        is Route.Detail -> DetailScreen(route.type, route.id)
+        Route.Sources -> SourcesScreen()
+        Route.Downloads -> DownloadsScreen()
+        // Titre d'extension sans TMDB (carte d'une rangée d'addon) : fiche de l'extension (addonFiche.ts).
+        is Route.Detail -> AddonRefs.decode(route.id)?.let { AddonFicheScreen(it) } ?: DetailScreen(route.type, route.id)
         is Route.Player -> PlayerScreen(route.request)
         else -> DiscoveryPage(route)
     }
@@ -326,7 +335,7 @@ private fun ProfileMenu(
     canSwitch: Boolean,
     onDismiss: () -> Unit,
     onSwitch: () -> Unit,
-    onSettings: () -> Unit,
+    onOpen: (Route) -> Unit,
     onSignOut: () -> Unit,
 ) {
     val t = ShellText.current
@@ -335,6 +344,9 @@ private fun ProfileMenu(
             if (canSwitch) LsButton(t.s.switchProfile, onSwitch, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Switch)
             if (!profile.kid) ProfileMenuDiscovery(onDismiss)
             LsButton(t.s.settings, onSettings, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Gear)
+            LsButton(SourcesText.current.title, { onOpen(Route.Sources) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Layers)
+            LsButton(SourcesText.current.downloads, { onOpen(Route.Downloads) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Download)
+            LsButton(t.s.settings, { onOpen(Route.Settings) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Gear)
             LsButton(t.s.signOut, onSignOut, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Logout)
         }
     }

@@ -5,10 +5,14 @@ import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.header
+import io.ktor.client.request.prepareGet
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
+import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.readAvailable
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.URLBuilder
@@ -143,6 +147,20 @@ class ApiClient(
         return (parsed as? JsonObject)?.str("config") ?: throw ApiException(ApiException.INVALID_RESPONSE)
     }
 
+    /** Configuration du compte décodée (secrets masqués `{set:true}`), null si le serveur ne la décode pas. */
+    suspend fun decodeConfig(config: String): JsonObject? {
+        val body = JsonObject(mapOf("config" to JsonPrimitive(config)))
+        val res = send(base.trimEnd('/') + "/config/decode", HttpMethod.Post, body, mapOf("accept" to "application/json"), STREAM_TIMEOUT_MS)
+        return parseOrThrow(res) as? JsonObject
+    }
+
+    /** Chiffre [config] ; avec [previous], le serveur garde les secrets laissés masqués (POST /config/encode). */
+    suspend fun encodeConfig(config: JsonObject, previous: String?): String {
+        val body = if (previous.isNullOrBlank()) config else JsonObject(mapOf("previous" to JsonPrimitive(previous), "config" to config))
+        val res = send(base.trimEnd('/') + "/config/encode", HttpMethod.Post, body, mapOf("accept" to "application/json"), LT_TIMEOUT_MS)
+        return (parseOrThrow(res) as? JsonObject)?.str("config") ?: throw ApiException(ApiException.INVALID_RESPONSE)
+    }
+
     // ---------- /{config}/lt ----------
 
     /** GET `/{config}/lt/{path}` (mis en cache). Les paramètres nuls sont omis. */
@@ -202,6 +220,25 @@ class ApiClient(
 
     /** Texte brut d'une URL externe (fichier de sous-titres), téléchargé par l'appareil, sans en-tête de compte. */
     suspend fun externalText(url: String, timeoutMs: Long = DEVICE_FETCH_TIMEOUT_MS): String {
+    /**
+     * Appel d'un service tiers depuis l'appareil (Plex, Jellyfin, Emby, débrideur), sans aucun en-tête de compte
+     * Laststream. Réponse JSON, null si vide ; erreur HTTP : `ApiException("http_<code>")`.
+     */
+    suspend fun thirdParty(
+        url: String,
+        method: HttpMethod = HttpMethod.Get,
+        headers: Map<String, String> = emptyMap(),
+        body: JsonElement? = null,
+        timeoutMs: Long = DEVICE_FETCH_TIMEOUT_MS,
+    ): JsonElement? {
+        val res = send(url, method, body, mapOf("accept" to "application/json") + headers, timeoutMs)
+        val text = res.bodyAsText()
+        if (res.status.value !in 200..299) throw ApiException("http_${res.status.value}", res.status.value)
+        return if (text.isBlank()) null else runCatching { json.parseToJsonElement(text) }.getOrElse { throw ApiException(ApiException.INVALID_RESPONSE, res.status.value) }
+    }
+
+    /** Corps texte d'une adresse du réseau local ou d'Internet (playlist M3U), lu depuis l'appareil. */
+    suspend fun thirdPartyText(url: String, timeoutMs: Long = DEVICE_FETCH_TIMEOUT_MS): String {
         val res = send(url, HttpMethod.Get, null, emptyMap(), timeoutMs)
         if (res.status.value !in 200..299) throw ApiException("http_${res.status.value}", res.status.value)
         return res.bodyAsText()
@@ -211,6 +248,45 @@ class ApiClient(
     suspend fun publicJson(path: String): JsonElement {
         val res = send(base.trimEnd('/') + path, HttpMethod.Get, null, mapOf("accept" to "application/json"), USER_TIMEOUT_MS)
         return parseOrThrow(res)
+    /**
+     * Téléchargement d'un flux depuis l'appareil (jamais par un relais serveur), à partir de l'octet [from] (`Range`).
+     * [onHead] reçoit le statut, `Content-Range` et `Content-Length` ; [onChunk] chaque morceau lu, dans l'ordre.
+     */
+    suspend fun download(
+        url: String,
+        headers: Map<String, String>,
+        from: Long,
+        onHead: suspend (status: Int, contentRange: String?, contentLength: Long?) -> Unit,
+        onChunk: suspend (ByteArray, Int) -> Unit,
+    ) {
+        // Une erreur levée par l'appelant (stockage plein, plage refusée) remonte telle quelle ; les autres sont réseau.
+        var callerError: Throwable? = null
+        suspend fun <T> caller(block: suspend () -> T): T = try { block() } catch (e: Throwable) { callerError = e; throw e }
+        try {
+            http.prepareGet(url) {
+                headers.forEach { (k, v) -> header(k, v) }
+                if (from > 0) header("Range", "bytes=$from-")
+                timeout { requestTimeoutMillis = Long.MAX_VALUE; socketTimeoutMillis = DOWNLOAD_IDLE_MS }
+            }.execute { res ->
+                caller { onHead(res.status.value, res.headers["content-range"], res.headers["content-length"]?.toLongOrNull()) }
+                if (res.status.value !in 200..299) return@execute
+                pump(res.bodyAsChannel()) { b, n -> caller { onChunk(b, n) } }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw callerError ?: (e as? ApiException) ?: ApiException(ApiException.NETWORK, cause = e)
+        }
+    }
+
+    /** Lit [channel] jusqu'au bout, morceau par morceau. */
+    private suspend fun pump(channel: ByteReadChannel, onChunk: suspend (ByteArray, Int) -> Unit) {
+        val buf = ByteArray(DOWNLOAD_CHUNK)
+        while (true) {
+            val n = channel.readAvailable(buf, 0, buf.size)
+            if (n < 0) break
+            if (n > 0) onChunk(buf, n)
+        }
     }
 
     suspend fun clearCache() = cache.clear()
@@ -278,5 +354,8 @@ class ApiClient(
         const val STREAM_TIMEOUT_MS = 30_000L
         /** Les extensions répondent souvent en 3 à 10 s (scraping). */
         const val DEVICE_FETCH_TIMEOUT_MS = 15_000L
+        /** Téléchargement : coupure si rien n'arrive pendant 30 s. */
+        const val DOWNLOAD_IDLE_MS = 30_000L
+        const val DOWNLOAD_CHUNK = 64 * 1024
     }
 }

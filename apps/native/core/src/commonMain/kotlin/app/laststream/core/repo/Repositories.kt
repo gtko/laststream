@@ -162,3 +162,9 @@ interface DiscoveryRepository {
     /** Watch parties : salons et séances temps réel. */
     val party: PartyRepository
 }
+
+    /** Page Sources unifiée : médiathèque de l'appareil et extensions du compte. */
+    val sourceList: SourceListRepository
+    /** Téléchargements hors ligne. */
+    val downloads: DownloadsRepository
+}
