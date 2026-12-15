@@ -76,18 +76,13 @@ internal class RowHandlers(
  */
 @Composable
 internal fun SourceRow(entry: SourceEntry, index: Int, grabbed: Boolean, dragOffset: Float, handlers: RowHandlers) {
-    val colors = Ls.colors
     val tv = Ls.metrics.isTv
     val i = rememberLsInteraction()
-    val shape = RoundedCornerShape(14.dp)
     val lifted = grabbed || dragOffset != 0f
-    val focused = tv && i.state.ringVisible
     Row(
         Modifier.fillMaxWidth()
             .lifted(dragOffset, lifted, entry.enabled)
-            .ring(LsRings.card(), 14.dp) { if (focused && !grabbed) 1f else 0f }
-            .clip(shape).background(if (focused) colors.surface else colors.bg)
-            .border(if (lifted) 2.dp else 1.dp, if (lifted) colors.accent else colors.line2, shape)
+            .rowFrame(focused = tv && i.state.ringVisible, grabbed = grabbed, lifted = lifted)
             .then(if (tv) Modifier.tvRowKeys(grabbed, handlers).lsClickable(i, handlers.menu, label = entry.name) else Modifier)
             .defaultMinSize(minHeight = 64.dp)
             .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
@@ -101,6 +96,16 @@ internal fun SourceRow(entry: SourceEntry, index: Int, grabbed: Boolean, dragOff
         StatusDot(SourcesLogic.status(entry))
         if (!tv) RowControls(entry, handlers)
     }
+}
+
+/** Cadre de la ligne : anneau de focus (TV), fond, bordure accentuée quand elle est prise. */
+@Composable
+private fun Modifier.rowFrame(focused: Boolean, grabbed: Boolean, lifted: Boolean): Modifier {
+    val colors = Ls.colors
+    val shape = RoundedCornerShape(14.dp)
+    return ring(LsRings.card(), 14.dp) { if (focused && !grabbed) 1f else 0f }
+        .clip(shape).background(if (focused) colors.surface else colors.bg)
+        .border(if (lifted) 2.dp else 1.dp, if (lifted) colors.accent else colors.line2, shape)
 }
 
 /** Ligne glissée ou prise : suit le doigt, légèrement agrandie ; ligne désactivée estompée. */
