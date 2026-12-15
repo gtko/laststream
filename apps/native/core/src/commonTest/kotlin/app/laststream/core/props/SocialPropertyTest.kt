@@ -1,5 +1,7 @@
 package app.laststream.core.props
 
+import app.laststream.core.i18n.SocialStrings
+import app.laststream.core.i18n.fill
 import app.laststream.core.model.*
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.arbitrary
@@ -144,5 +146,22 @@ class SocialPropertyTest {
             val room = PartyRoom("r", "T", "h", PartyMedia(MediaType.Movie), participants = n, maxParticipants = max)
             assertEquals(n < max, room.hasRoom)
         }
+    }
+
+    @Test
+    fun fillRemplaceChaqueCleEtLaisseLeReste() = runTest {
+        checkAll(PROPS, Arb.string(0..20), Arb.int(0..999)) { prefix, n ->
+            val clean = prefix.replace("{", "").replace("}", "")
+            assertEquals(clean + n + "{autre}", fill(clean + "{n}{autre}", "n" to n))
+        }
+    }
+
+    @Test
+    fun socialStringsSuitLaLangue() = runTest {
+        checkAll(PROPS, Arb.string(0..6)) { code ->
+            val en = code.lowercase().startsWith("en")
+            assertEquals(if (en) "Together" else "Ensemble", SocialStrings.forCode(code).ensemble)
+        }
+        assertEquals("Ensemble", SocialStrings.forCode(null).ensemble)
     }
 }

@@ -17,6 +17,12 @@ sealed interface Route {
     data object Settings : Route
     data class Detail(val type: MediaType, val id: String) : Route
     data class Player(val request: PlayRequest) : Route
+    /** Social (ensemble.ts, friendsPage.ts, socialProfile.ts, socialConvThread.ts, party/) : pages du lot social. */
+    data object Ensemble : Route
+    data object Friends : Route
+    data class FriendProfile(val pid: String) : Route
+    data class Conversation(val conv: String, val title: String) : Route
+    data class Party(val roomId: String) : Route
 }
 
 interface Navigator {

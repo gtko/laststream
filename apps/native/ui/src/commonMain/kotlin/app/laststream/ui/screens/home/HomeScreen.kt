@@ -53,6 +53,7 @@ import app.laststream.ui.screens.browse.TitleRow
 import app.laststream.ui.screens.browse.cardKey
 import app.laststream.ui.screens.browse.formatScore
 import app.laststream.ui.screens.browse.riseIn
+import app.laststream.ui.screens.social.HomeFriendsRow
 import app.laststream.ui.shell.AppLifecycle
 import app.laststream.ui.shell.LocalCatalogCache
 import app.laststream.ui.shell.LocalPageInsets
@@ -160,6 +161,7 @@ fun HomeScreen() {
                         )
                     }
                 }
+                item(key = "friends") { HomeFriendsRow(memory, Modifier.riseIn("home:friends", cache.appeared)) }
                 items(serverRows, key = { it.id }) { row ->
                     TitleRow(row, memory, onOpen = open, modifier = Modifier.riseIn("home:${row.id}", cache.appeared))
                 }

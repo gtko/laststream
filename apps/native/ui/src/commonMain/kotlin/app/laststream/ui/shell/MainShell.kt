@@ -36,6 +36,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
+import app.laststream.core.i18n.SocialStrings
 import app.laststream.core.model.Account
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.Profile
@@ -66,6 +67,11 @@ import app.laststream.ui.screens.library.MyListScreen
 import app.laststream.ui.screens.player.PlayerScreen
 import app.laststream.ui.screens.search.SearchScreen
 import app.laststream.ui.screens.settings.SettingsScreen
+import app.laststream.ui.screens.social.ConversationScreen
+import app.laststream.ui.screens.social.EnsembleScreen
+import app.laststream.ui.screens.social.FriendProfileScreen
+import app.laststream.ui.screens.social.FriendsScreen
+import app.laststream.ui.screens.social.party.PartyScreen
 import kotlinx.coroutines.launch
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -79,6 +85,8 @@ private fun railEntries(t: ShellText): List<RailEntry> = listOf(
     RailEntry("home", t.s.home, LsIcons.Home),
     RailEntry("series", t.s.series, LsIcons.Layers),
     RailEntry("films", t.s.movies, LsIcons.Film),
+    RailEntry("ensemble", SocialStrings.current.ensemble, LsIcons.Users),
+    RailEntry("friends", SocialStrings.current.friends, LsIcons.Forum),
     RailEntry("library", t.s.myList, LsIcons.List),
 )
 
@@ -86,6 +94,7 @@ private fun railEntries(t: ShellText): List<RailEntry> = listOf(
 private fun tabEntries(t: ShellText): List<RailEntry> = listOf(
     RailEntry("home", t.s.home, LsIcons.Home),
     RailEntry("search", t.s.search, LsIcons.Search),
+    RailEntry("ensemble", SocialStrings.current.ensemble, LsIcons.Users),
     RailEntry("library", t.library, LsIcons.List),
 )
 
@@ -281,6 +290,11 @@ private fun Page(route: Route) {
         Route.Settings -> SettingsScreen()
         is Route.Detail -> DetailScreen(route.type, route.id)
         is Route.Player -> PlayerScreen(route.request)
+        Route.Ensemble -> EnsembleScreen()
+        Route.Friends -> FriendsScreen()
+        is Route.FriendProfile -> FriendProfileScreen(route.pid)
+        is Route.Conversation -> ConversationScreen(route.conv, route.title)
+        is Route.Party -> PartyScreen(route.roomId)
     }
 }
 
