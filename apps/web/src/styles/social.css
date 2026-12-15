@@ -553,6 +553,9 @@ button.tab { background: none; border: 0; }
 /* ---------- Page Ensemble (#/ensemble) ---------- */
 .ens-root { min-height: 100vh; }
 .ens-page { max-width: 1280px; margin: 0 auto; padding: calc(var(--topbar-h, 76px) + 20px) var(--gutter) 110px; }
+/* Vue « Maintenant » en rangées : pleine largeur comme l'accueil, sinon sur grand écran les rangées s'arrêtaient net à
+ * 1280 px avec un vide à droite. */
+.ens-home .ens-page { max-width: none; }
 .ens-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 20px; margin-bottom: 24px; }
 .ens-head-t { min-width: 0; }
 .ens-title { margin: 0; font-family: var(--ff-title); font-size: clamp(28px, 3.4vw, 44px); font-weight: 800; letter-spacing: -0.02em; outline: none; }

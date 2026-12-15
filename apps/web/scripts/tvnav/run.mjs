@@ -149,12 +149,27 @@ function below(y) {
   return out;
 }
 
+/** Rangées entières (avec de quoi focaliser) posées entre deux éléments, en coordonnées de page : Bas les a sautées. */
+function rowsBetween([top, bottom]) {
+  const sel = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const out = [];
+  for (const sec of document.querySelectorAll('.row-section')) {
+    if (sec.closest('[hidden], [inert]')) continue;
+    const r = sec.getBoundingClientRect();
+    if (!r.height || r.top + scrollY < top - 4 || r.bottom + scrollY > bottom + 4) continue;
+    const f = Array.from(sec.querySelectorAll(sel)).find((el) => { const b = el.getBoundingClientRect(); return b.width && b.height; });
+    if (f) out.push((sec.querySelector('.row-title, h2, h3')?.textContent || sec.id || 'rangée').trim().replace(/\s+/g, ' ').slice(0, 40));
+  }
+  return out;
+}
+
 /** Même élément : même description et même place dans la page (deux interrupteurs sans texte se ressemblent). */
 const same = (a, b) => a.none === b.none && a.id === b.id && a.x === b.x && a.y === b.y;
 
 async function walk(page, key, rule, through = []) {
   const issues = [];
   const path = [];
+  const probes = [];
   const hit = new Set();
   const mark = async () => { for (const sel of through) if (await page.evaluate((q) => document.activeElement?.matches(q) ?? false, sel)) hit.add(sel); };
   await mark(); // point de départ compris
@@ -178,17 +193,24 @@ async function walk(page, key, rule, through = []) {
     // Anneau de l'élément choisi entier (jamais rogné par une rangée ou un panneau), une fois le glissement fini.
     for (const msg of await page.evaluate(focusRingIssues, { active: true })) if (msg.startsWith('anneau')) issues.push(`${key} n°${i + 1} : ${msg}`);
     path.push(cur.none ? '(rien)' : cur.id + ' @' + cur.y);
+    probes.push(cur);
     // Focus inchangé : plus rien à choisir dans ce sens, la page défile pour lire (le focus peut sortir de l'écran, voulu).
     const reading = !cur.none && same(cur, prev);
     if (!reading) for (const msg of rule(prev, cur)) issues.push(`${key} n°${i + 1} : ${msg}`);
     if (!reading && drift && !cur.none && cur.y !== prev.y) issues.push(`${key} n°${i + 1} : ${prev.id} → ${cur.id} : ${drift}`);
+    // Bas / Haut passe à la rangée voisine, jamais plusieurs d'un coup (un bloc d'accueil peut porter plusieurs rangées).
+    if (!reading && vertical && !cur.none && !prev.none && !cur.pinned && !prev.pinned) {
+      const span = key === 'ArrowDown' ? [prev.y + prev.h, cur.y] : [cur.y + cur.h, prev.y];
+      const skipped = span[1] > span[0] ? await page.evaluate(rowsBetween, span) : [];
+      if (skipped.length) issues.push(`${key} n°${i + 1} : ${prev.id} → ${cur.id} saute ${skipped.length} rangée(s) : ${skipped.join(' | ')}`);
+    }
     const moved = !same(cur, prev) || cur.scrollY !== prev.scrollY;
     still = moved ? 0 : still + 1;
     prev = cur;
     if (still >= 2) break;
   }
   for (const sel of through) if (!hit.has(sel)) issues.push(`${key} ne passe jamais par ${sel}`);
-  return { issues, path, last: prev };
+  return { issues, path, probes, last: prev };
 }
 
 const common = (cur) => {
@@ -257,11 +279,19 @@ try {
     const up = await walk(page, 'ArrowUp', upRule, s.through);
     issues.push(...up.issues);
     for (const r of s.rows ?? []) {
-      const ok = await page.evaluate((sel) => { const el = document.querySelector(sel); if (!(el instanceof HTMLElement)) return false; el.focus(); return true; }, r);
-      if (!ok) { issues.push(`rangée introuvable : ${r}`); continue; }
+      // Bloc d'accueil virtualisé (hors de la fenêtre ±3) : on le réhydrate, sinon le focus n'y entre pas.
+      const ok = await page.evaluate((sel) => { const el = document.querySelector(sel); if (!(el instanceof HTMLElement)) return false; el.closest('.hb')?.dispatchEvent(new CustomEvent('ls-hydrate-block', { bubbles: true })); el.focus(); return document.activeElement === el; }, r);
+      if (!ok) { issues.push(`rangée introuvable ou impossible à focaliser : ${r}`); continue; }
       await page.waitForTimeout(SETTLE_MS);
+      // Éléments de la rangée (frise de la semaine comprise : plusieurs affiches par jour) : Droite doit tous les visiter.
+      const start = await page.evaluate(probe);
+      // Sauf le guide TV : depuis la chaîne, Droite entre voulu dans l'émission en cours, pas dans les passées.
+      const total = r.includes('.epg-') ? 0 : await page.evaluate((sel) => Array.from(document.querySelectorAll(sel)).filter((el) => !el.closest('[hidden], [inert]') && el.getBoundingClientRect().width > 0).length, r);
       const side = await walk(page, 'ArrowRight', sideRule);
       issues.push(...side.issues);
+      // Éléments différents atteints (le libellé coupé à 40 signes ne suffit pas : place comprise), départ compris.
+      const seen = 1 + side.probes.filter((p, k) => !p.none && !same(p, k ? side.probes[k - 1] : start)).length;
+      if (total && side.path.length < MAX_STEPS && seen < total) issues.push(`Droite saute des éléments dans ${r} : ${seen} visité(s) sur ${total}`);
     }
     // `hops` : une touche depuis un élément doit mener à un autre (ex. gauche depuis la 1re affiche → clavier de la recherche).
     for (const h of s.hops ?? []) {

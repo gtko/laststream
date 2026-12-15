@@ -269,13 +269,36 @@ function indexInRow(cur: HTMLElement, row: HTMLElement): number {
   return i;
 }
 
+/** Colonne d'un jour de la frise « Sorties de la semaine » (plusieurs affiches par emplacement) : on avance
+ * d'abord d'élément en élément dans l'emplacement, sinon droite sautait d'une colonne à la suivante. */
+function stepInSlot(cur: HTMLElement, slot: HTMLElement, dir: 'left' | 'right'): HTMLElement | null {
+  if (slot === cur) return null;
+  const items = slotItems(slot);
+  const i = items.findIndex((el) => el === cur || el.contains(cur));
+  if (i < 0) return null;
+  return items[dir === 'right' ? i + 1 : i - 1] ?? null;
+}
+
+function slotItems(slot: HTMLElement): HTMLElement[] {
+  return Array.from(slot.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !el.matches(REMOTE_SKIP) && !el.closest(HIDDEN_ANCESTOR));
+}
+
+function lastInSlot(slot: HTMLElement): HTMLElement | null {
+  const items = slotItems(slot);
+  return items[items.length - 1] ?? null;
+}
+
 /** Gauche / droite O(1) dans une rangée connue : voisin DOM direct, zéro scan du document. */
 function fastRowStep(cur: HTMLElement, row: HTMLElement, dir: 'left' | 'right'): HTMLElement | null | undefined {
   const slot = slotOf(cur, row);
   if (!slot) return undefined;
+  const grouped = row.matches('.wk-track');
+  const inSlot = grouped ? stepInSlot(cur, slot, dir) : null;
+  if (inSlot) return inSlot;
   let next: Element | null = dir === 'right' ? slot.nextElementSibling : slot.previousElementSibling;
   while (next) {
-    const f = focusableInSlot(next);
+    // Jour précédent de la frise : on y entre par sa dernière affiche.
+    const f = grouped && dir === 'left' && next instanceof HTMLElement ? lastInSlot(next) ?? focusableInSlot(next) : focusableInSlot(next);
     if (f) return f;
     next = dir === 'right' ? next.nextElementSibling : next.previousElementSibling;
   }
@@ -300,20 +323,37 @@ export function nearestToColumn(items: readonly HTMLElement[], cx: number): HTML
   return best;
 }
 
-function firstFocusableInSection(sec: HTMLElement, cx: number): HTMLElement | null {
-  hydrateIfVirt(sec);
-  const row = sec.querySelector<HTMLElement>(FAST_ROW);
-  if (row && !row.closest(HIDDEN_ANCESTOR)) {
-    const items = rowSlots(row);
-    if (!items.length) return null;
-    const chosen = items.find((el) => el.matches(SELECTED));
-    if (chosen) return chosen;
-    // On entre par l'élément le plus proche de la colonne (règle tvnav : haut/bas ne dérive pas de côté). Un indice de
-    // colonne retenu par rangée dérivait dès que les tuiles n'ont pas la même largeur ou que la rangée a défilé.
-    return nearestToColumn(items, cx);
+/** Sans rangée de cartes (encart, état vide) : sur la ligne d'entrée (la plus haute en descendant, la plus basse en
+ * montant), l'élément le plus proche de la colonne. */
+function entryInBlock(sec: HTMLElement, cx: number, dir: 'up' | 'down'): HTMLElement | null {
+  const all = Array.from(sec.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((b) => !b.matches(REMOTE_SKIP) && !b.closest(HIDDEN_ANCESTOR));
+  if (all.length < 2) return all[0] ?? null;
+  const boxes = all.map((el) => ({ el, r: el.getBoundingClientRect() }));
+  const edge = dir === 'down' ? Math.min(...boxes.map((b) => b.r.top)) : Math.max(...boxes.map((b) => b.r.bottom));
+  const line = boxes.filter((b) => (dir === 'down' ? b.r.top - edge : edge - b.r.bottom) < 8).map((b) => b.el);
+  return nearestToColumn(line, cx);
+}
+
+/** Bloc à plusieurs rangées : on entre par sa première en descendant, par sa dernière en montant. */
+function entryInRows(rows: HTMLElement[], cx: number, dir: 'up' | 'down'): HTMLElement | null {
+  for (const r of dir === 'down' ? rows : rows.reverse()) {
+    const t = firstFocusableInSection(r, cx, dir);
+    if (t) return t;
   }
-  const btn = sec.querySelector<HTMLElement>(FOCUSABLE);
-  return btn && !btn.matches(REMOTE_SKIP) && !btn.closest(HIDDEN_ANCESTOR) ? btn : null;
+  return null;
+}
+
+function firstFocusableInSection(sec: HTMLElement, cx: number, dir: 'up' | 'down'): HTMLElement | null {
+  hydrateIfVirt(sec);
+  const inner = sec.matches('.row-section') ? [] : Array.from(sec.querySelectorAll<HTMLElement>('.row-section')).filter((r) => !r.closest(HIDDEN_ANCESTOR));
+  if (inner.length > 1) return entryInRows(inner, cx, dir);
+  const row = sec.querySelector<HTMLElement>(FAST_ROW);
+  const items = row && !row.closest(HIDDEN_ANCESTOR) ? rowSlots(row) : [];
+  // On entre par l'élément le plus proche de la colonne (règle tvnav : haut/bas ne dérive pas de côté). Un indice de
+  // colonne retenu par rangée dérivait dès que les tuiles n'ont pas la même largeur ou que la rangée a défilé.
+  if (items.length) return items.find((el) => el.matches(SELECTED)) ?? nearestToColumn(items, cx);
+  // Rangée sans carte focalisable : on s'arrête sur son bouton (« Tout voir », action) plutôt que de la sauter.
+  return entryInBlock(sec, cx, dir);
 }
 
 function adjacentSection(section: HTMLElement, dir: 'up' | 'down'): HTMLElement | null {
@@ -327,18 +367,30 @@ function adjacentSection(section: HTMLElement, dir: 'up' | 'down'): HTMLElement 
   return null;
 }
 
+/** Première section voisine (dans le sens) qui a de quoi prendre le focus. */
+function nextSectionTarget(from: HTMLElement, cx: number, dir: 'up' | 'down'): HTMLElement | null {
+  for (let s = adjacentSection(from, dir); s; s = adjacentSection(s, dir)) {
+    const target = firstFocusableInSection(s, cx, dir);
+    if (target) return target;
+  }
+  return null;
+}
+
 /** Haut / bas O(1) entre sections de rangées (.hb / .row-section) par indice de colonne. */
 function fastSectionStep(cur: HTMLElement, dir: 'up' | 'down'): HTMLElement | undefined {
   if (topLayer()) return undefined;
-  const sec = cur.closest<HTMLElement>('.hb') ?? cur.closest<HTMLElement>('.row-section');
+  const hb = cur.closest<HTMLElement>('.hb');
+  const rowSec = cur.closest<HTMLElement>('.row-section');
+  const sec = hb ?? rowSec;
   if (!sec || !sec.parentElement) return undefined;
   const r = cur.getBoundingClientRect();
   const cx = r.left + r.width / 2;
-  let nextSec = adjacentSection(sec, dir);
-  while (nextSec) {
-    const target = firstFocusableInSection(nextSec, cx);
+  // Un bloc d'accueil (.hb) peut porter plusieurs rangées (sélections éditoriales…) : on passe d'abord à la rangée
+  // voisine dans le même bloc, sinon bas sautait toutes les rangées du bloc d'un coup.
+  const levels = rowSec && hb && hb.contains(rowSec) && rowSec !== hb ? [rowSec, hb] : [sec];
+  for (const level of levels) {
+    const target = nextSectionTarget(level, cx, dir);
     if (target) return target;
-    nextSec = adjacentSection(nextSec, dir);
   }
   // Au-dessus de la première rangée d'accueil : bouton principal du bandeau (si visible).
   if (dir === 'up' && sec.parentElement.classList.contains('rows')) {
