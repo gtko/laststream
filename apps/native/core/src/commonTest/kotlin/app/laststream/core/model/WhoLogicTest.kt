@@ -162,11 +162,57 @@ class WhoLogicTest {
         assertNotNull(ans)
         assertTrue(ans.ok)
         assertEquals("Keanu Reeves", ans.actor?.name)
+        assertEquals("Acteur canadien", ans.actor?.note)
+        assertEquals("/k.jpg", ans.actor?.profilePath)
+        assertEquals("1964-09-02", ans.actor?.birthday)
+        assertNull(ans.actor?.deathday)
+        assertEquals(61, ans.actor?.age)
         assertEquals(6384, ans.actor?.id)
         assertEquals("Neo", ans.character?.name)
+        assertEquals("L'Élu", ans.character?.note)
+        assertEquals("C'est bien Keanu Reeves.", ans.intro)
+        assertEquals("google/gemini-4-hydrogen", ans.model)
+        assertEquals("John Wick", ans.otherRole?.title)
         assertEquals(2014, ans.otherRole?.year)
         assertEquals(1, ans.trivia.size)
         assertNull(WhoAiMapper.parseAnswer(JsonPrimitive("invalid")))
+        assertNull(WhoAiMapper.parseAnswer(Json.parseToJsonElement("""{"intro":"sans ok"}""")))
+
+        // Champs optionnels / vides et animated = true :
+        val animatedEnc = WhoAiMapper.encodeRequest(req.copy(face = null, animated = true))
+        assertNull(animatedEnc["face"])
+        assertEquals("true", animatedEnc["animated"]?.jsonPrimitive?.content)
+        assertNull(encoded["animated"])
+
+        val blankFields = WhoAiMapper.parseAnswer(
+            Json.parseToJsonElement(
+                """
+                {
+                  "ok": false,
+                  "actor": {"name": "Jean Gabin", "profilePath": "   ", "birthday": "", "deathday": "1976-11-15"},
+                  "character": {},
+                  "otherRole": {"title": "  "},
+                  "trivia": ["", "   ", "Tourné en 1960"]
+                }
+                """.trimIndent(),
+            ),
+        )
+        assertNotNull(blankFields)
+        assertEquals("", blankFields.intro)
+        assertEquals("", blankFields.model)
+        assertEquals("Jean Gabin", blankFields.actor?.name)
+        assertEquals("", blankFields.actor?.note)
+        assertNull(blankFields.actor?.profilePath)
+        assertNull(blankFields.actor?.birthday)
+        assertEquals("1976-11-15", blankFields.actor?.deathday)
+        assertNull(blankFields.actor?.age)
+        assertEquals("", blankFields.character?.name)
+        assertEquals("", blankFields.character?.note)
+        assertNull(blankFields.otherRole)
+        assertEquals(listOf("Tourné en 1960"), blankFields.trivia)
+
+        val emptyActor = WhoAiMapper.parseAnswer(Json.parseToJsonElement("""{"ok":true,"actor":{"name":"  "}}"""))
+        assertNull(emptyActor?.actor)
 
         checkAll(Arb.int(1, 999_999), Arb.string(1, 20)) { id, title ->
             val obj = WhoAiMapper.encodeRequest(req.copy(tmdbId = id.toString(), title = title, type = MediaType.Series, season = 1, episode = 2))
