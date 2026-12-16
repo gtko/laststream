@@ -62,11 +62,12 @@ class StackNavigator(private val onRemoved: (Int) -> Unit = {}) : Navigator {
 
 /** Pages du menu principal (rail, onglets, barre du haut du téléphone). */
 val Route.isTopLevel: Boolean
-    get() = this == Route.Home || this == Route.Movies || this == Route.Series || this == Route.Search || this == Route.MyList || this == Route.Settings ||
-        this == Route.Pick() || this == Route.Scenes()
-        this == Route.Tv || this == Route.Streaming
-        this == Route.Ensemble || this == Route.Friends
-    get() = this == Route.Home || this == Route.Movies || this == Route.Series || this == Route.Search || this == Route.MyList || this == Route.Settings || this == Route.Downloads
+    get() = this in topLevelRoutes
+
+private val topLevelRoutes: Set<Route> = setOf(
+    Route.Home, Route.Movies, Route.Series, Route.Search, Route.MyList, Route.Settings,
+    Route.Pick(), Route.Scenes(), Route.Tv, Route.Streaming, Route.Ensemble, Route.Friends, Route.Downloads,
+)
 
 /** Identifiant du rail (`RailEntries`) ou des onglets pour une page. */
 val Route.railId: String

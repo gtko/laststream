@@ -96,14 +96,16 @@ private fun ProfileSquare(name: String, color: Color, onClick: () -> Unit) {
     }
 }
 
-/** Pages du menu « Explorer » : catalogue, TV, Streaming (flag « youtube-twitch »), Ma liste. */
+/** Pages du menu « Explorer » : catalogue, Ce soir, Scènes, TV, Streaming (flag « youtube-twitch »), Ma liste, Calendrier. */
 @Composable
 private fun exploreEntries(t: ShellText): List<Pair<Route, String>> {
     val streaming by app.laststream.ui.nav.LocalAppGraph.current.streaming.enabled.collectAsState()
     val tv = app.laststream.core.i18n.TvStrings.current
+    val d = app.laststream.core.i18n.DiscoveryText.current
     return listOfNotNull(
-        Route.Home to t.s.home, Route.Movies to t.s.movies, Route.Series to t.s.series, Route.Tv to tv.tv,
-        if (streaming) Route.Streaming to tv.streaming else null, Route.MyList to t.s.myList,
+        Route.Home to t.s.home, Route.Pick() to d.tonight, Route.Movies to t.s.movies, Route.Series to t.s.series,
+        Route.Scenes() to d.scenes, Route.Tv to tv.tv, if (streaming) Route.Streaming to tv.streaming else null,
+        Route.MyList to t.s.myList, Route.Calendar to d.calendar,
     )
 }
 
@@ -118,11 +120,6 @@ private fun ExploreMenu(current: Route, onDismiss: () -> Unit, onPick: (Route) -
         Column(
             Modifier.widthIn(min = 200.dp).clip(shape).background(colors.surface).border(1.dp, colors.line2, shape).padding(6.dp),
         ) {
-            val d = app.laststream.core.i18n.DiscoveryText.current
-            listOf(
-                Route.Home to t.s.home, Route.Pick() to d.tonight, Route.Movies to t.s.movies, Route.Series to t.s.series, Route.Scenes() to d.scenes,
-                Route.MyList to t.s.myList, Route.Calendar to d.calendar,
-            ).forEach { (r, label) ->
             exploreEntries(t).forEach { (r, label) ->
                 val i = rememberLsInteraction()
                 val on = r == current

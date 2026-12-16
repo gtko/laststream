@@ -2,6 +2,7 @@ package app.laststream.core.data
 
 import app.laststream.core.api.ApiClient
 import app.laststream.core.api.ApiException
+import app.laststream.core.api.download
 import app.laststream.core.model.DownloadErrorCode
 import app.laststream.core.model.Downloads
 import app.laststream.core.model.StreamSource

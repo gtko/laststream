@@ -36,16 +36,12 @@ sealed interface Route {
     data class Retro(val year: Int = 0, val month: Int = 0) : Route
     data object Taste : Route
     data object Calendar : Route
-}
-
     /** Espace TV : chaînes gratuites, guide, soirée, replay (`#/tele`). */
     data object Tv : Route
     /** Espace Streaming : chaînes YouTube et Twitch suivies (`#/streaming`, flag « youtube-twitch »). */
     data object Streaming : Route
     /** Direct plein écran d'une chaîne ; [list] : chaînes du zapping. */
     data class LiveTv(val channel: TvChannel, val list: List<TvChannel> = listOf(channel)) : Route
-}
-
     /** Social (ensemble.ts, friendsPage.ts, socialProfile.ts, socialConvThread.ts, party/) : pages du lot social. */
     data object Ensemble : Route
     data object Friends : Route

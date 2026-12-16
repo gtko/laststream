@@ -169,9 +169,8 @@ fun HomeScreen() {
                     }
                 }
                 later?.let { r -> item(key = "later") { TitleRow(r, memory, onOpen = open, modifier = Modifier.riseIn("home:later", cache.appeared)) } }
-                items(serverRows.take(2), key = { it.id }) { row ->
                 item(key = "friends") { HomeFriendsRow(memory, Modifier.riseIn("home:friends", cache.appeared)) }
-                items(serverRows, key = { it.id }) { row ->
+                items(serverRows.take(2), key = { it.id }) { row ->
                     TitleRow(row, memory, onOpen = open, modifier = Modifier.riseIn("home:${row.id}", cache.appeared))
                 }
                 editorialItems(discovery, memory, cache.appeared, open)

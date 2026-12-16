@@ -96,6 +96,7 @@
   },
   "native-core-without-property-tests": [
     "apps/native/core/src/commonMain/kotlin/app/laststream/core/data/ProfileMapper.kt",
+    "apps/native/player/src/androidMain/kotlin/app/laststream/player/mpv/SubFonts.kt"
   ],
   "native-cqrs-port-violations": [],
   "native-cqrs-queries-that-write": [],

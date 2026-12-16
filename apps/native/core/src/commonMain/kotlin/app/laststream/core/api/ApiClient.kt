@@ -5,14 +5,10 @@ import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.header
-import io.ktor.client.request.prepareGet
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
-import io.ktor.utils.io.ByteReadChannel
-import io.ktor.utils.io.readAvailable
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.URLBuilder
@@ -45,7 +41,7 @@ class ApiClient(
 ) {
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
 
-    private val http = HttpClient(engine) {
+    internal val http = HttpClient(engine) {
         expectSuccess = false
         install(HttpTimeout) {
             requestTimeoutMillis = LT_TIMEOUT_MS
@@ -173,12 +169,17 @@ class ApiClient(
     }
 
     /**
-     * POST `/{config}/lt/{path}` (recherche d'une réplique dans les sous-titres : `/lt/quote`, mise en cache par le serveur),
-     * comme `postLt` du web. Pas de cache côté appareil.
+     * POST `/{config}/lt/{path}`, jamais mis en cache côté appareil, comme `postLt` du web : recherche d'une réplique dans
+     * les sous-titres (`/lt/quote`, mise en cache par le serveur), envoi de repères de saut à lastAddon (`/lt/skip/submit`).
+     * Réponse JSON, null si le corps est vide.
      */
-    suspend fun ltPost(path: String, body: JsonElement, timeoutMs: Long = LT_TIMEOUT_MS): JsonElement {
+    suspend fun ltPost(path: String, body: JsonElement, timeoutMs: Long = LT_TIMEOUT_MS): JsonElement? {
         val url = configUrl(listOf("lt") + path.split('/').filter { it.isNotEmpty() }, emptyMap())
-        return parseOrThrow(ltSlots.withPermit { send(url, HttpMethod.Post, body, mapOf("accept" to "application/json"), timeoutMs) })
+        val res = ltSlots.withPermit { send(url, HttpMethod.Post, body, mapOf("accept" to "application/json"), timeoutMs) }
+        val text = res.bodyAsText()
+        val parsed = if (text.isBlank()) null else runCatching { json.parseToJsonElement(text) }.getOrNull()
+        if (res.status.value !in 200..299) throw errorOf(res, parsed)
+        return parsed
     }
 
     /** Adresse `/{config}/lt/{path}` (relais HLS signé des chaînes TV, lu directement par le lecteur). */
@@ -208,18 +209,22 @@ class ApiClient(
         return parseOrThrow(res)
     }
 
-    /** POST `/{config}/lt/{path}` (jamais mis en cache) : envoi de repères de saut à lastAddon. */
-    suspend fun ltPost(path: String, body: JsonElement): JsonElement? {
-        val url = configUrl(listOf("lt") + path.split('/').filter { it.isNotEmpty() }, emptyMap())
-        val res = send(url, HttpMethod.Post, body, mapOf("accept" to "application/json"), LT_TIMEOUT_MS)
-        val text = res.bodyAsText()
-        val parsed = if (text.isBlank()) null else runCatching { json.parseToJsonElement(text) }.getOrNull()
-        if (res.status.value !in 200..299) throw errorOf(res, parsed)
-        return parsed
+    /**
+     * Texte brut d'une URL externe (fichier de sous-titres, playlist M3U du réseau local ou d'Internet), téléchargé par
+     * l'appareil, sans en-tête de compte.
+     */
+    suspend fun externalText(url: String, timeoutMs: Long = DEVICE_FETCH_TIMEOUT_MS): String {
+        val res = send(url, HttpMethod.Get, null, emptyMap(), timeoutMs)
+        if (res.status.value !in 200..299) throw ApiException("http_${res.status.value}", res.status.value)
+        return res.bodyAsText()
     }
 
-    /** Texte brut d'une URL externe (fichier de sous-titres), téléchargé par l'appareil, sans en-tête de compte. */
-    suspend fun externalText(url: String, timeoutMs: Long = DEVICE_FETCH_TIMEOUT_MS): String {
+    /** GET public `{base}{path}` sans en-tête de compte (catalogue des avatars `/avatars/…`). */
+    suspend fun publicJson(path: String): JsonElement {
+        val res = send(base.trimEnd('/') + path, HttpMethod.Get, null, mapOf("accept" to "application/json"), USER_TIMEOUT_MS)
+        return parseOrThrow(res)
+    }
+
     /**
      * Appel d'un service tiers depuis l'appareil (Plex, Jellyfin, Emby, débrideur), sans aucun en-tête de compte
      * Laststream. Réponse JSON, null si vide ; erreur HTTP : `ApiException("http_<code>")`.
@@ -235,58 +240,6 @@ class ApiClient(
         val text = res.bodyAsText()
         if (res.status.value !in 200..299) throw ApiException("http_${res.status.value}", res.status.value)
         return if (text.isBlank()) null else runCatching { json.parseToJsonElement(text) }.getOrElse { throw ApiException(ApiException.INVALID_RESPONSE, res.status.value) }
-    }
-
-    /** Corps texte d'une adresse du réseau local ou d'Internet (playlist M3U), lu depuis l'appareil. */
-    suspend fun thirdPartyText(url: String, timeoutMs: Long = DEVICE_FETCH_TIMEOUT_MS): String {
-        val res = send(url, HttpMethod.Get, null, emptyMap(), timeoutMs)
-        if (res.status.value !in 200..299) throw ApiException("http_${res.status.value}", res.status.value)
-        return res.bodyAsText()
-    }
-
-    /** GET public `{base}{path}` sans en-tête de compte (catalogue des avatars `/avatars/…`). */
-    suspend fun publicJson(path: String): JsonElement {
-        val res = send(base.trimEnd('/') + path, HttpMethod.Get, null, mapOf("accept" to "application/json"), USER_TIMEOUT_MS)
-        return parseOrThrow(res)
-    /**
-     * Téléchargement d'un flux depuis l'appareil (jamais par un relais serveur), à partir de l'octet [from] (`Range`).
-     * [onHead] reçoit le statut, `Content-Range` et `Content-Length` ; [onChunk] chaque morceau lu, dans l'ordre.
-     */
-    suspend fun download(
-        url: String,
-        headers: Map<String, String>,
-        from: Long,
-        onHead: suspend (status: Int, contentRange: String?, contentLength: Long?) -> Unit,
-        onChunk: suspend (ByteArray, Int) -> Unit,
-    ) {
-        // Une erreur levée par l'appelant (stockage plein, plage refusée) remonte telle quelle ; les autres sont réseau.
-        var callerError: Throwable? = null
-        suspend fun <T> caller(block: suspend () -> T): T = try { block() } catch (e: Throwable) { callerError = e; throw e }
-        try {
-            http.prepareGet(url) {
-                headers.forEach { (k, v) -> header(k, v) }
-                if (from > 0) header("Range", "bytes=$from-")
-                timeout { requestTimeoutMillis = Long.MAX_VALUE; socketTimeoutMillis = DOWNLOAD_IDLE_MS }
-            }.execute { res ->
-                caller { onHead(res.status.value, res.headers["content-range"], res.headers["content-length"]?.toLongOrNull()) }
-                if (res.status.value !in 200..299) return@execute
-                pump(res.bodyAsChannel()) { b, n -> caller { onChunk(b, n) } }
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            throw callerError ?: (e as? ApiException) ?: ApiException(ApiException.NETWORK, cause = e)
-        }
-    }
-
-    /** Lit [channel] jusqu'au bout, morceau par morceau. */
-    private suspend fun pump(channel: ByteReadChannel, onChunk: suspend (ByteArray, Int) -> Unit) {
-        val buf = ByteArray(DOWNLOAD_CHUNK)
-        while (true) {
-            val n = channel.readAvailable(buf, 0, buf.size)
-            if (n < 0) break
-            if (n > 0) onChunk(buf, n)
-        }
     }
 
     suspend fun clearCache() = cache.clear()

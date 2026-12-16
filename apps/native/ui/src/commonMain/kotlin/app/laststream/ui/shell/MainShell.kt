@@ -311,19 +311,15 @@ private fun Page(route: Route) {
         // Titre d'extension sans TMDB (carte d'une rangée d'addon) : fiche de l'extension (addonFiche.ts).
         is Route.Detail -> AddonRefs.decode(route.id)?.let { AddonFicheScreen(it) } ?: DetailScreen(route.type, route.id)
         is Route.Player -> PlayerScreen(route.request)
-        else -> DiscoveryPage(route)
-    }
-
         Route.Tv -> TvScreen()
         Route.Streaming -> StreamingScreen()
         is Route.LiveTv -> LivePlayerScreen(route.channel, route.list)
-    }
-
         Route.Ensemble -> EnsembleScreen()
         Route.Friends -> FriendsScreen()
         is Route.FriendProfile -> FriendProfileScreen(route.pid)
         is Route.Conversation -> ConversationScreen(route.conv, route.title)
         is Route.Party -> PartyScreen(route.roomId)
+        else -> DiscoveryPage(route)
     }
 }
 
@@ -343,7 +339,6 @@ private fun ProfileMenu(
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (canSwitch) LsButton(t.s.switchProfile, onSwitch, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Switch)
             if (!profile.kid) ProfileMenuDiscovery(onDismiss)
-            LsButton(t.s.settings, onSettings, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Gear)
             LsButton(SourcesText.current.title, { onOpen(Route.Sources) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Layers)
             LsButton(SourcesText.current.downloads, { onOpen(Route.Downloads) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Download)
             LsButton(t.s.settings, { onOpen(Route.Settings) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Gear)

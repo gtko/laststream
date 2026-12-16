@@ -118,11 +118,11 @@ class SourceListReads(
 
     /** Box connues interrogées en parallèle ; une box absente donne 0 chaîne. */
     suspend fun detectBoxes(): List<DetectedBox> = coroutineScope {
-        TvBoxes.CANDIDATES.map { c -> async { DetectedBox(c.model, c.url, quiet { TvBoxes.countChannels(api.thirdPartyText(c.url, BOX_MS)) } ?: 0) } }.awaitAll()
+        TvBoxes.CANDIDATES.map { c -> async { DetectedBox(c.model, c.url, quiet { TvBoxes.countChannels(api.externalText(c.url, BOX_MS)) } ?: 0) } }.awaitAll()
     }
 
     /** Chaînes d'une playlist, null si elle ne répond pas. */
-    suspend fun playlistChannels(url: String): Int? = quiet { TvBoxes.countChannels(api.thirdPartyText(url, PLAYLIST_MS)) }
+    suspend fun playlistChannels(url: String): Int? = quiet { TvBoxes.countChannels(api.externalText(url, PLAYLIST_MS)) }
 
     private suspend fun <T> quiet(block: suspend () -> T): T? =
         runCatching { block() }.onFailure { if (it is CancellationException) throw it }.getOrNull()

@@ -89,18 +89,26 @@ interface AppGraph {
     val settings: Settings
     /** Repères de saut et sous-titres externes du lecteur (défaut : aucun). */
     val playback: PlaybackRepository get() = NO_PLAYBACK
-}
-
     /** Inscription, profils, réglages synchronisés du profil, avatars (Réglages › Compte). */
     val accounts: AccountRepository
     /** Trakt / Simkl et invitations au foyer. */
     val connections: ConnectionsRepository
-}
-
     /** « Ce soir ? » et « Scènes cultes ». */
     val tonight: TonightRepository
     /** Découvrir, collections, personnalités, services, statistiques, calendrier, accueil éditorialisé. */
     val discovery: DiscoveryRepository
+    /** Espace TV (chaînes gratuites, guide, émissions, replay). */
+    val tv: TvRepository
+    /** Espace Streaming (chaînes YouTube et Twitch suivies). */
+    val streaming: StreamingRepository
+    /** Amis, présence, messages, soirées (SocialRepositories.kt). */
+    val social: SocialRepository
+    /** Watch parties : salons et séances temps réel. */
+    val party: PartyRepository
+    /** Page Sources unifiée : médiathèque de l'appareil et extensions du compte. */
+    val sourceList: SourceListRepository
+    /** Téléchargements hors ligne. */
+    val downloads: DownloadsRepository
 }
 
 /**
@@ -149,22 +157,4 @@ interface DiscoveryRepository {
     suspend fun editorial(): List<EditorialRow>
     /** « Sorties de la semaine » du lundi au dimanche de [today]. */
     suspend fun weekReleases(today: CivilDate): List<WeekRelease>
-}
-
-    /** Espace TV (chaînes gratuites, guide, émissions, replay). */
-    val tv: TvRepository
-    /** Espace Streaming (chaînes YouTube et Twitch suivies). */
-    val streaming: StreamingRepository
-}
-
-    /** Amis, présence, messages, soirées (SocialRepositories.kt). */
-    val social: SocialRepository
-    /** Watch parties : salons et séances temps réel. */
-    val party: PartyRepository
-}
-
-    /** Page Sources unifiée : médiathèque de l'appareil et extensions du compte. */
-    val sourceList: SourceListRepository
-    /** Téléchargements hors ligne. */
-    val downloads: DownloadsRepository
 }
