@@ -3,12 +3,13 @@ package app.laststream.ui.shell
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.geometry.Rect
 import app.laststream.ui.nav.Navigator
 import app.laststream.ui.nav.Route
 
-/** Une page de la pile : sa route et une clé unique (état sauvegardé de la page, voir `SaveableStateHolder`). */
+/** Une page de la pile : sa route, sa clé unique et, pour une fiche, le rectangle d'origine du zoom. */
 @Immutable
-data class StackEntry(val route: Route, val key: Int)
+data class StackEntry(val route: Route, val key: Int, val origin: Rect? = null)
 
 /**
  * Pile de pages de l'app. La première entrée est toujours l'accueil ; les pages du menu (rail, onglets) se posent juste
@@ -16,7 +17,10 @@ data class StackEntry(val route: Route, val key: Int)
  * pages retirées, pour oublier leur état sauvegardé.
  */
 @Stable
-class StackNavigator(private val onRemoved: (Int) -> Unit = {}) : Navigator {
+class StackNavigator(
+    private val onRemoved: (Int) -> Unit = {},
+    private val consumeOrigin: () -> Rect? = { null },
+) : Navigator {
     private var nextKey = 1
     val entries = mutableStateListOf(StackEntry(Route.Home, 0))
 
@@ -28,7 +32,8 @@ class StackNavigator(private val onRemoved: (Int) -> Unit = {}) : Navigator {
 
     override fun go(route: Route) {
         if (route == current) return
-        entries += StackEntry(route, nextKey++)
+        val origin = if (route is Route.Detail) consumeOrigin() else null
+        entries += StackEntry(route, nextKey++, origin)
     }
 
     override fun replace(route: Route) {

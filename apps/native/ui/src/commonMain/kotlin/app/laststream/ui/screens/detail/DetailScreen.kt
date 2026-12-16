@@ -38,11 +38,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -56,12 +54,12 @@ import app.laststream.core.model.MediaType
 import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.TitleDetail
 import app.laststream.core.model.TitleSummary
+import app.laststream.core.model.TrailerVideo
 import app.laststream.core.repo.TitleRatings
 import app.laststream.ui.design.LocalLsScreen
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsButton
 import app.laststream.ui.design.LsButtonKind
-import app.laststream.ui.design.LsButtonSize
 import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsImage
 import app.laststream.ui.design.LsLayout
@@ -92,17 +90,19 @@ private sealed interface DetailLoad {
  * similaires et infos. Même page sur téléphone, TV et bureau ; seules la place et l'interaction changent.
  */
 @Composable
-fun DetailScreen(type: MediaType, id: String) {
+fun DetailScreen(type: MediaType, id: String, origin: Rect? = null) {
     val graph = LocalAppGraph.current
     var attempt by remember(type, id) { mutableIntStateOf(0) }
     val load by produceState<DetailLoad>(DetailLoad.Loading, type, id, attempt) {
         value = DetailLoad.Loading
         value = runCatching { graph.catalog.detail(type, id) }.fold({ DetailLoad.Ready(it) }, { DetailLoad.Failed })
     }
-    when (val l = load) {
-        DetailLoad.Loading -> DetailFrame(null) { DetailSkeleton() }
-        DetailLoad.Failed -> DetailError(onRetry = { attempt++ })
-        is DetailLoad.Ready -> DetailContent(l.detail)
+    DetailZoomSurface(origin) {
+        when (val l = load) {
+            DetailLoad.Loading -> DetailFrame(null) { DetailSkeleton() }
+            DetailLoad.Failed -> DetailError(onRetry = { attempt++ })
+            is DetailLoad.Ready -> DetailContent(l.detail)
+        }
     }
 }
 
@@ -224,12 +224,14 @@ private fun DetailContent(detail: TitleDetail) {
         value = runCatching { graph.catalog.episodes(t.id, n) }.getOrElse { emptyList() }
     }
     var sourcesFor by remember { mutableStateOf<PlayRequest?>(null) }
+    val trailers = remember(detail, Strings.current.code) { TrailerSelector.candidates(detail, Strings.current.code) }
+    var activeTrailer by remember(detail.summary.id) { mutableStateOf<TrailerVideo?>(null) }
 
     fun play(req: PlayRequest) {
         if (prefs.playMode == AppPreferences.PlayMode.Choose) sourcesFor = req else nav.go(Route.Player(req))
     }
     val mainRequest = PlayRequest(t, target.season, target.episode, target.startSec)
-    val gate = app.laststream.ui.screens.sources.rememberPlayGate(t, detail.trailerYoutubeKey)
+    val gate = app.laststream.ui.screens.sources.rememberPlayGate(t, trailers.firstOrNull()?.key)
     val playFocus = remember { FocusRequester() }
     LaunchedEffect(detail.summary.id) {
         if (metrics.isTv) repeat(10) { if (runCatching { playFocus.requestFocus() }.isSuccess) return@LaunchedEffect; delay(32) }
@@ -241,7 +243,7 @@ private fun DetailContent(detail: TitleDetail) {
         resumeFraction = resumeFraction(detail, resume, target),
         resumeLeftMin = left?.let { (it / 60).toInt().coerceAtLeast(1) },
         resumeAt = target.startSec.takeIf { target.resume && it > 0 }?.let { DetailStrings.resumeAt(EndTime.clock(it)) },
-        trailerKey = detail.trailerYoutubeKey,
+        trailerKey = trailers.firstOrNull()?.key,
         inList = inList,
         watched = if (isSeries) null else user.watched.title,
         following = user.follow.following,
@@ -257,6 +259,7 @@ private fun DetailContent(detail: TitleDetail) {
         onSources = { sourcesFor = mainRequest },
         onToggleWatched = user::toggleTitleWatched,
         onToggleFollow = user::toggleFollow,
+        onTrailer = trailers.firstOrNull()?.let { first -> { activeTrailer = first } },
         downloadSlot = { app.laststream.ui.screens.downloads.DownloadButton(mainRequest) },
     )
 
@@ -278,6 +281,9 @@ private fun DetailContent(detail: TitleDetail) {
             app.laststream.ui.screens.player.SourceHandoff.put(req, list, chosen)
             nav.go(Route.Player(req))
         })
+        activeTrailer?.let { current ->
+            TrailerPlayerOverlay(t.title, trailers, current, onSelect = { activeTrailer = it }, onClose = { activeTrailer = null })
+        }
         LsToastHost(toast, Modifier.align(Alignment.BottomCenter))
     }
 }
@@ -412,35 +418,6 @@ private fun MetaLine(detail: TitleDetail, ends: String?) {
         }
         if (!ends.isNullOrBlank()) item { LsText(ends, style = style, color = colors.muted, maxLines = 1) }
     }
-}
-
-/** Note d'ensemble (`.score-sum`) : anneau coloré selon l'appréciation, score sur 10, appréciation, nombre de notes. */
-@Composable
-private fun ScoreBlock(score: Double, french: Boolean) {
-    val colors = Ls.colors
-    val type = Ls.type
-    val (label, tone) = DetailModel.scoreLabel(score, french)
-    val track = colors.ink.copy(alpha = 0.14f)
-    val inner = colors.bg.copy(alpha = 0.88f)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(
-            Modifier.size(56.dp).drawBehindRing(score.toFloat() / 10f, tone, track, inner),
-            contentAlignment = Alignment.Center,
-        ) {
-            LsText(DetailModel.scoreText(score, french), style = type.heroTitle.copy(fontSize = 19.sp, letterSpacing = (-0.02).em, lineHeight = 1.em), color = colors.text, maxLines = 1)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            LsText(label, style = type.rowTitle.copy(fontSize = 17.sp), color = colors.text, maxLines = 1)
-            LsText(tx("d’après 1 note", "from 1 rating"), style = type.cardMeta.copy(fontSize = 12.sp), color = colors.dim, maxLines = 1)
-        }
-    }
-}
-
-private fun Modifier.drawBehindRing(fraction: Float, tone: Color, track: Color, inner: Color): Modifier = drawBehind {
-    val r = size.minDimension / 2f
-    drawCircle(track, radius = r)
-    drawArc(tone, -90f, 360f * fraction.coerceIn(0f, 1f), useCenter = true)
-    drawCircle(inner, radius = r - 4.dp.toPx())
 }
 
 @Composable

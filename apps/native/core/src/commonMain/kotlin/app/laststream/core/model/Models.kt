@@ -66,6 +66,16 @@ data class Episode(
 data class Season(val number: Int, val name: String, val episodeCount: Int, val posterUrl: String? = null)
 
 @Serializable
+data class TrailerVideo(
+    val key: String,
+    val name: String = "",
+    val type: String = "Trailer",
+    val lang: String = "",
+    val official: Boolean = false,
+    val publishedAt: String = "",
+)
+
+@Serializable
 data class TitleDetail(
     val summary: TitleSummary,
     val genres: List<String> = emptyList(),
@@ -74,6 +84,7 @@ data class TitleDetail(
     val cast: List<CastMember> = emptyList(),
     val seasons: List<Season> = emptyList(),
     val trailerYoutubeKey: String? = null,
+    val trailers: List<TrailerVideo> = emptyList(),
     val certification: String? = null,
     val similar: List<TitleSummary> = emptyList(),
     val inMyList: Boolean = false,

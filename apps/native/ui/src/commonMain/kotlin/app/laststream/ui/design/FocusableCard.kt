@@ -8,17 +8,44 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.zIndex
+
+/**
+ * Origine visuelle (rectangle en coordonnées racine) de la dernière carte activée, utilisée par le zoom d'ouverture et
+ * de fermeture de fiche. État non observable : zéro recomposition supplémentaire lors de la navigation.
+ */
+@Stable
+class CardOriginTracker {
+    var lastActivatedBounds: Rect? = null
+        private set
+
+    fun record(bounds: Rect) {
+        if (!bounds.isEmpty) lastActivatedBounds = bounds
+    }
+
+    fun consume(): Rect? = lastActivatedBounds.also { lastActivatedBounds = null }
+}
+
+val LocalCardOriginTracker = staticCompositionLocalOf<CardOriginTracker?> { null }
+
+private class CardBounds {
+    var rect: Rect = Rect.Zero
+}
 
 /** Ce que voit le contenu d'une [FocusableCard] : état actif et modificateur de la zone image (anneau + arrondi). */
 class CardScope internal constructor(
@@ -80,6 +107,8 @@ fun FocusableCard(
         RowEdge.Last -> TransformOrigin(1f, 0.5f)
         else -> TransformOrigin.Center
     }
+    val originTracker = LocalCardOriginTracker.current
+    val bounds = remember { CardBounds() }
     val ringStyle = LsRings.card()
     val hoverStyle = LsRings.hover()
     val scope = remember(state, ring, hover, ringStyle, hoverStyle) {
@@ -88,6 +117,7 @@ fun FocusableCard(
     Box(
         modifier
             .zIndex(if (active) 3f else 0f)
+            .onGloballyPositioned { bounds.rect = it.boundsInRoot() }
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -104,7 +134,10 @@ fun FocusableCard(
                 indication = null,
                 onClickLabel = contentDescription,
                 onLongClick = onLongClick,
-                onClick = onClick,
+                onClick = {
+                    originTracker?.record(bounds.rect)
+                    onClick()
+                },
             ),
     ) { scope.content() }
 }

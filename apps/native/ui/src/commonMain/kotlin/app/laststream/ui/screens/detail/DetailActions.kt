@@ -50,6 +50,8 @@ internal class ActionsHandlers(
     val onSources: () -> Unit,
     val onToggleWatched: () -> Unit,
     val onToggleFollow: () -> Unit,
+    /** Ouverture du lecteur de bande-annonce intégré ; repli navigateur si null. */
+    val onTrailer: (() -> Unit)? = null,
     /** Bouton de téléchargement hors ligne, après Sources (vide si non pris en charge). */
     val downloadSlot: @Composable () -> Unit = {},
 )
@@ -94,7 +96,8 @@ private fun SecondaryActions(model: ActionsModel, handlers: ActionsHandlers, m: 
     val uri = LocalUriHandler.current
     // Sans bande-annonce connue, le bouton n'est pas affiché (pas de bouton mort).
     model.trailerKey?.let { key ->
-        LsButton(s.trailer, { runCatching { uri.openUri("https://www.youtube.com/watch?v=$key") } }, m, kind = LsButtonKind.Ghost, icon = LsIcons.Play, size = LsButtonSize.Pill)
+        val openTrailer: () -> Unit = handlers.onTrailer ?: { runCatching { uri.openUri(TrailerSelector.watchUrl(key)) } }
+        LsButton(s.trailer, openTrailer, m, kind = LsButtonKind.Ghost, icon = LsIcons.Play, size = LsButtonSize.Pill)
     }
     model.watched?.let { on ->
         val text = if (on) DetailStrings.watched else DetailStrings.markWatched
