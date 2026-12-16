@@ -75,6 +75,7 @@ import app.laststream.player.createPlayerEngine
 import app.laststream.ui.design.Dpad
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsDevice
+import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsPlayerIcons
 import app.laststream.ui.design.LsText
 import app.laststream.ui.design.LsToastHost
@@ -281,7 +282,7 @@ fun PlayerScreen(request: PlayRequest) {
 
     val actions = PlayerActions(
         togglePlay = ::togglePlay, seekBy = { seekBy(it, false) }, window = window, engine = engine, session = session,
-        extras = extras, openPanel = ::openPanel, clip = { clipNow(panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel) { toast.show(it) }) },
+        extras = extras, openPanel = ::openPanel, clip = { openPanel(PlayerPanel.Clip) },
     )
 
     fun handleKey(e: KeyEvent): Boolean {
@@ -414,7 +415,12 @@ fun PlayerScreen(request: PlayRequest) {
 
             val hPad = (maxWidth.value * 0.04f).coerceIn(20f, 64f).dp
             AnimatedVisibility(uiShown || session.phase != PlayerPhase.Playing, enter = fadeIn(tween(300)), exit = fadeOut(tween(300))) {
-                TopBar(title.title, episodeLine, hPad, showActions = session.phase == PlayerPhase.Playing, onBack = { leave() }, onSettings = { openPanel(PlayerPanel.Speed) }, settingsOpen = panel == PlayerPanel.Speed)
+                TopBar(
+                    title.title, episodeLine, hPad, showActions = session.phase == PlayerPhase.Playing,
+                    onBack = { leave() }, onSettings = { openPanel(PlayerPanel.Speed) }, settingsOpen = panel == PlayerPanel.Speed,
+                    onSocial = { openPanel(PlayerPanel.Social) }, socialOpen = panel == PlayerPanel.Social,
+                    onWho = { openPanel(PlayerPanel.Who) }, whoOpen = panel == PlayerPanel.Who,
+                )
             }
             AnimatedVisibility(
                 uiShown && session.phase == PlayerPhase.Playing,
@@ -428,6 +434,7 @@ fun PlayerScreen(request: PlayRequest) {
                         ps, session, wide, desktop, input.isTouch && !wide, remaining, { remaining = !remaining },
                         playFocus, panel, ::openPanel, onToggle = { togglePlay(); wake() }, onSeek = { seekBy(it, false); wake() },
                         window = if (desktop) window else null, onNext = { session.playNext() },
+                        hasChapters = extras.chapters.isNotEmpty(),
                     )
                 }
             }
@@ -489,7 +496,7 @@ fun PlayerScreen(request: PlayRequest) {
                             SettingsPanel(panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel) { toast.show(it) })
                         }
                         PlayerPanel.Sources -> SidePanel(Strings.current.sources, session.current?.label, wide = false, onClose = { closePanel() }) {
-                            SourcesPanel(session.sources, session.current) { session.switchTo(it); closePanel() }
+                            SourcesPanel(session.sources, session.current, onPick = { session.switchTo(it); closePanel() }, durationSec = ps.value.durationSec.takeIf { it > 0 })
                         }
                         PlayerPanel.None -> {}
                         else -> SidePanel(panelTitle(shownPanel), null, wide = false, onClose = { closePanel() }) {
@@ -503,7 +510,7 @@ fun PlayerScreen(request: PlayRequest) {
     }
 }
 
-/** Ligne du bas (`.lp-row`) : lecture, ±10 s, volume, temps, heure de fin ; épisode suivant, pistes, sources, plein écran. */
+/** Ligne du bas (`.lp-row`) : lecture, ±10 s, volume, temps, heure de fin ; épisodes, chapitres, extrait, social, pistes, sources, plein écran. */
 @Composable
 private fun BottomRow(
     ps: State<PlayerState>,
@@ -520,6 +527,7 @@ private fun BottomRow(
     onSeek: (Double) -> Unit,
     window: WindowControls?,
     onNext: () -> Unit,
+    hasChapters: Boolean = false,
 ) {
     val engine = session.engine
     val paused by remember { derivedStateOf { ps.value.paused } }
@@ -537,6 +545,9 @@ private fun BottomRow(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (session.episodes.isNotEmpty()) PlayerTextButton(LsPlayerIcons.List, PlayerTexts.current.episodes, { openPanel(PlayerPanel.Episodes) }, active = panel == PlayerPanel.Episodes, showLabel = wide)
             if (session.nextEpisode != null) PlayerTextButton(LsPlayerIcons.Next, Strings.current.nextEpisode, onNext, showLabel = wide)
+            if (hasChapters) PlayerButton(LsIcons.Layers, PlayerTexts.current.chapters, { openPanel(PlayerPanel.Chapters) }, active = panel == PlayerPanel.Chapters)
+            PlayerButton(LsIcons.Share, tx("Partager un extrait (X)", "Share a clip (X)"), { openPanel(PlayerPanel.Clip) }, active = panel == PlayerPanel.Clip)
+            PlayerButton(LsIcons.Users, tx("Social · Avec qui ?", "Social · Watching with"), { openPanel(PlayerPanel.Social) }, active = panel == PlayerPanel.Social)
             PlayerTextButton(LsPlayerIcons.Tracks, tx("Audio et sous-titres", "Audio and subtitles"), { openPanel(PlayerPanel.Tracks) }, active = panel == PlayerPanel.Tracks, showLabel = wide)
             PlayerTextButton(LsPlayerIcons.Source, Strings.current.sources, { openPanel(PlayerPanel.Sources) }, active = panel == PlayerPanel.Sources, showLabel = wide)
             if (window != null) {

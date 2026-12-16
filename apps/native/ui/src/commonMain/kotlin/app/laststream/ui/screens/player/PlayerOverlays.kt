@@ -237,7 +237,7 @@ internal fun BoxScope.SeekRipple(forward: Boolean, k: State<Float>) {
 }
 
 /** Panneaux du lecteur (`.lp-panel`) : glissent depuis la droite, verre sombre, la vidéo reste visible. */
-enum class PlayerPanel { None, Tracks, Speed, Sources, Episodes, Subtitles, Chapters, Dialog, Who, Recap, Mark }
+enum class PlayerPanel { None, Tracks, Speed, Sources, Episodes, Subtitles, Chapters, Dialog, Who, Recap, Mark, Social, Clip }
 
 @Composable
 internal fun SidePanel(title: String, subtitle: String?, wide: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
@@ -380,14 +380,5 @@ internal fun SpeedPanel(state: State<PlayerState>, onSpeed: (Double) -> Unit) {
                 LsChip(label, kotlin.math.abs(speed - v) < 0.01, { onSpeed(v) })
             }
         }
-    }
-}
-
-/** Sources (`.lp-opt`) : la source en cours cochée, la recommandée marquée. */
-@Composable
-internal fun SourcesPanel(sources: List<StreamSource>, current: StreamSource?, onPick: (StreamSource) -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (sources.isEmpty()) LsText(Strings.current.noSourceForTitle, Modifier.padding(14.dp), style = Ls.type.body15, color = Ls.colors.dim)
-        sources.forEachIndexed { i, s -> SourceRow(s, selected = s.id == current?.id, recommended = i == 0, onClick = { onPick(s) }) }
     }
 }

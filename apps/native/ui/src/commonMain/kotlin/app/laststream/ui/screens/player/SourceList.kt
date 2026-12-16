@@ -4,11 +4,15 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -18,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.laststream.core.i18n.Strings
 import app.laststream.core.model.StreamSource
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsDurations
@@ -37,7 +42,14 @@ import app.laststream.ui.screens.detail.tx
  * recommandée = pastille. Utilisée par la fiche (choix avant lecture) et par le lecteur (changer de source).
  */
 @Composable
-internal fun SourceRow(source: StreamSource, selected: Boolean, recommended: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SourceRow(
+    source: StreamSource,
+    selected: Boolean,
+    recommended: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    durationSec: Double? = null,
+) {
     val colors = Ls.colors
     val type = Ls.type
     val metrics = Ls.metrics
@@ -55,9 +67,11 @@ internal fun SourceRow(source: StreamSource, selected: Boolean, recommended: Boo
     val french = tx("fr", "en") == "fr"
     val detail = listOfNotNull(
         SourceChoice.sizeLabel(source.sizeBytes, french),
+        SourceChoice.bitrateLabel(source.sizeBytes, durationSec),
         source.origin.takeIf { it.isNotBlank() },
-        source.language?.uppercase(),
+        SourceChoice.audioLangs(source).takeIf { it.isNotEmpty() }?.joinToString(" · "),
     ).joinToString(" · ")
+    val tags = SourceChoice.tags(source, durationSec = null)
     Row(
         modifier
             .fillMaxWidth()
@@ -70,13 +84,20 @@ internal fun SourceRow(source: StreamSource, selected: Boolean, recommended: Boo
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             LsText(source.filename ?: source.label, style = type.body15.copy(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), color = if (selected) colors.text else colors.soft, maxLines = 2)
             if (detail.isNotEmpty()) LsText(detail, style = type.cardMeta.copy(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold), color = colors.dim, maxLines = 1)
+            if (recommended || tags.isNotEmpty()) SourceBadges(recommended, tags)
         }
-        if (recommended) Badge(tx("Recommandée", "Recommended"), accent = true)
-        SourceChoice.qualityTag(source)?.let { Badge(it) }
         if (selected) LsIcon(LsPlayerIcons.Check, tint = colors.accent, size = 20.dp)
+    }
+}
+
+@Composable
+private fun SourceBadges(recommended: Boolean, tags: List<String>) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (recommended) Badge(tx("Recommandée", "Recommended"), accent = true)
+        tags.forEach { Badge(it) }
     }
 }
 
@@ -90,4 +111,21 @@ private fun Badge(text: String, accent: Boolean = false) {
         color = if (accent) colors.accent else colors.muted,
         maxLines = 1,
     )
+}
+
+/** Sources (`.lp-opt`) : la source en cours cochée, la recommandée marquée avec ses pastilles techniques. */
+@Composable
+internal fun SourcesPanel(
+    sources: List<StreamSource>,
+    current: StreamSource?,
+    onPick: (StreamSource) -> Unit,
+    durationSec: Double? = null,
+) {
+    val recommendedId = SourceChoice.recommended(sources, durationSec = durationSec)?.id
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (sources.isEmpty()) LsText(Strings.current.noSourceForTitle, Modifier.padding(14.dp), style = Ls.type.body15, color = Ls.colors.dim)
+        sources.forEach { s ->
+            SourceRow(s, selected = s.id == current?.id, recommended = s.id == recommendedId, onClick = { onPick(s) }, durationSec = durationSec)
+        }
+    }
 }

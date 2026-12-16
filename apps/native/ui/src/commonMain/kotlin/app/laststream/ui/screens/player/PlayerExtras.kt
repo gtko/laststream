@@ -151,9 +151,15 @@ internal class PlayerExtras(
     fun clip(onDone: (Result<String>) -> Unit) {
         val st = engine.state.value
         val range = PlayerFx.clipRange(st.positionSec, st.durationSec)
+            ?: return onDone(Result.failure(IllegalStateException("clip")))
+        clipRange(range.first, range.second, onDone)
+    }
+
+    /** Extrait sur une plage choisie [fromSec]..[toSec], écrit par le moteur. */
+    fun clipRange(fromSec: Double, toSec: Double, onDone: (Result<String>) -> Unit) {
         val name = request?.title?.title ?: "laststream"
-        if (range == null || !engine.capabilities.clips) return onDone(Result.failure(IllegalStateException("clip")))
-        scope.launch { onDone(engine.saveClip(range.first, range.second, name)) }
+        if (!engine.capabilities.clips || toSec <= fromSec) return onDone(Result.failure(IllegalStateException("clip")))
+        scope.launch { onDone(engine.saveClip(fromSec, toSec, name)) }
     }
 
     companion object {

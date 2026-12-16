@@ -37,9 +37,9 @@ internal val ProgressScope = CoroutineScope(SupervisorJob() + Dispatchers.Defaul
 @Stable
 internal class PlayerSession(
     val engine: PlayerEngine,
-    private val graph: AppGraph,
+    internal val graph: AppGraph,
     private val prefs: AppPreferences,
-    private val scope: CoroutineScope,
+    internal val scope: CoroutineScope,
     initial: PlayRequest,
     private val lowEnd: Boolean,
     private val startupTimeoutMs: Long = SourceFailover.STARTUP_TIMEOUT_MS,

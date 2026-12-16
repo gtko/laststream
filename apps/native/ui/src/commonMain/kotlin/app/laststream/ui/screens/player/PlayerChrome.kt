@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import app.laststream.core.model.CastMember
 import app.laststream.player.PlayerState
 import app.laststream.ui.design.Ls
+import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsPlayerIcons
 import app.laststream.ui.design.LsText
 import app.laststream.ui.screens.detail.tx
@@ -61,15 +62,28 @@ internal fun PauseLayer(ps: State<PlayerState>, uiShown: Boolean, logo: String?,
     }
 }
 
-/** Barre du haut (`.lp-top`) : Retour, titre et épisode, réglages. */
+/** Barre du haut (`.lp-top`) : Retour, titre et épisode, social, casting, réglages. */
 @Composable
-internal fun TopBar(title: String, sub: String?, hPad: androidx.compose.ui.unit.Dp, showActions: Boolean, onBack: () -> Unit, onSettings: () -> Unit, settingsOpen: Boolean, transparentTitle: Boolean = false) {
+internal fun TopBar(
+    title: String,
+    sub: String?,
+    hPad: androidx.compose.ui.unit.Dp,
+    showActions: Boolean,
+    onBack: () -> Unit,
+    onSettings: () -> Unit,
+    settingsOpen: Boolean = false,
+    transparentTitle: Boolean = false,
+    onSocial: () -> Unit = {},
+    socialOpen: Boolean = false,
+    onWho: () -> Unit = {},
+    whoOpen: Boolean = false,
+) {
     val colors = Ls.colors
     val metrics = Ls.metrics
     Row(
         Modifier.fillMaxWidth().padding(horizontal = hPad, vertical = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         PlayerButton(LsPlayerIcons.Back, tx("Retour (Échap)", "Back (Esc)"), onBack, background = colors.surface.copy(alpha = 0.55f), bordered = true)
         Column(Modifier.weight(1f)) {
@@ -79,7 +93,13 @@ internal fun TopBar(title: String, sub: String?, hPad: androidx.compose.ui.unit.
                 if (sub != null) LsText(sub, Modifier.padding(top = 2.dp), style = Ls.type.body15.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), color = colors.muted, maxLines = 1)
             }
         }
-        if (showActions) PlayerButton(LsPlayerIcons.Gear, tx("Réglages (vitesse)", "Settings (speed)"), onSettings, active = settingsOpen)
+        if (showActions) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                PlayerButton(LsIcons.Users, tx("Social · Avec qui ?", "Social · Watching with"), onSocial, active = socialOpen)
+                PlayerButton(LsIcons.Info, tx("Qui est à l’écran ? (I)", "Who’s on screen? (I)"), onWho, active = whoOpen)
+                PlayerButton(LsPlayerIcons.Gear, tx("Réglages (vitesse, options)", "Settings (speed, options)"), onSettings, active = settingsOpen)
+            }
+        }
     }
 }
 
