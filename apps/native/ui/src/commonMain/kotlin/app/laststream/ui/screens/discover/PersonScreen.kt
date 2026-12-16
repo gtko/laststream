@@ -1,6 +1,8 @@
 package app.laststream.ui.screens.discover
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -13,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
@@ -28,6 +31,8 @@ import app.laststream.ui.design.LsButton
 import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.design.LsImage
 import app.laststream.ui.design.LsText
+import app.laststream.ui.design.LsToastHost
+import app.laststream.ui.design.rememberToastState
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.nav.Route
@@ -66,7 +71,7 @@ fun personRows(p: PersonPage, text: ExploreText): List<HomeRow> = listOf(
 
 /**
  * Fiche personnalité (web : person.ts, variante A) : portrait, métier, naissance, lieu, biographie (« Lire la suite »),
- * repères (titres, années d'activité, note moyenne), puis rangées de sa filmographie.
+ * repères (titres, années d'activité, note moyenne), bouton Suivre, puis rangées de sa filmographie.
  */
 @Composable
 fun PersonScreen(id: String) {
@@ -75,20 +80,24 @@ fun PersonScreen(id: String) {
     val text = ExploreText.current
     val memory = rememberFocusMemory()
     val load = rememberLoad(id) { graph.discovery.person(id) }
-    PageColumn {
-        item(key = "person") {
-            LoadGate(load, text.personFailed) { p -> PersonHead(p) }
-        }
-        load.value?.let { p ->
-            personRows(p, text).forEach { row ->
-                item(key = "row:${row.id}") { TitleRow(row, memory, { nav.go(Route.Detail(it.type, it.id)) }) }
+    val toast = rememberToastState()
+    Box(Modifier.fillMaxSize()) {
+        PageColumn {
+            item(key = "person") {
+                LoadGate(load, text.personFailed) { p -> PersonHead(p) { toast.show(it) } }
+            }
+            load.value?.let { p ->
+                personRows(p, text).forEach { row ->
+                    item(key = "row:${row.id}") { TitleRow(row, memory, { nav.go(Route.Detail(it.type, it.id)) }) }
+                }
             }
         }
+        LsToastHost(toast, Modifier.align(Alignment.BottomCenter))
     }
 }
 
 @Composable
-private fun PersonHead(p: PersonPage) {
+private fun PersonHead(p: PersonPage, onFailed: (String) -> Unit) {
     val text = ExploreText.current
     val insights = InsightsText.current
     val colors = LocalLsColors.current
@@ -102,6 +111,7 @@ private fun PersonHead(p: PersonPage) {
             val life = listOfNotNull(lifeLine(p, localToday(), text, insights), p.birthPlace).joinToString(" · ")
             if (life.isNotEmpty()) LsText(life, style = type.meta, color = colors.soft)
             PersonFacts(p)
+            PersonFollowButton(p.id, p.name, LocalAppGraph.current.follows, onFailed)
             p.biography?.takeIf { it.isNotBlank() }?.let { Biography(p.id, it) }
         }
     }

@@ -147,3 +147,19 @@ data class PlayRequest(
 /** Session de connexion par QR code (la TV affiche le QR, le téléphone valide). */
 @Serializable
 data class DeviceLogin(val code: String, val qrUrl: String, val expiresInSec: Int, val intervalSec: Int = 5)
+
+/** Titre marqué vu (film, ou série dont au moins un épisode est vu). `lastWatchedAt` : date ISO du serveur, null si inconnue. */
+@Serializable
+data class WatchedEntry(val type: MediaType, val tmdbId: String, val lastWatchedAt: String? = null)
+
+/** Type de suivi : un film, une série ou une personne (`movie`, `series`, `person` côté serveur). */
+@Serializable
+enum class FollowKind { Movie, Series, Person }
+
+/** Un suivi du profil ; `title` est le nom affiché (titre ou personne). */
+@Serializable
+data class FollowedItem(val kind: FollowKind, val tmdbId: String, val title: String, val posterUrl: String? = null)
+
+/** Épisode d'une série : saison et numéro. */
+@Serializable
+data class EpisodeRef(val season: Int, val episode: Int)

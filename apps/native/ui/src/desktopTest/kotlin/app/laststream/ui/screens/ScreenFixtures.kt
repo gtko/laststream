@@ -1,6 +1,8 @@
 package app.laststream.ui.screens
 
+import app.laststream.core.demo.DemoFollowRepository
 import app.laststream.core.demo.DemoGraph
+import app.laststream.core.demo.DemoWatchedRepository
 import app.laststream.core.model.*
 import app.laststream.core.repo.*
 import app.laststream.core.settings.InMemorySettings
@@ -114,6 +116,9 @@ class ScreenGraph(private val art: File?) : AppGraph {
         StreamSource("s2", "Gardiens.du.phare.2025.2160p.HDR", "https://example.invalid/b.mkv", "Real-Debrid", "2160p", 14_800_000_000, "fr", score = 0.95),
         StreamSource("s3", "Gardiens.du.phare.2025.720p", "https://example.invalid/c.mkv", "Serveur maison", "720p", 900_000_000, "en", score = 0.4),
     )
+
+    override val watched: WatchedRepository = DemoWatchedRepository()
+    override val follows: FollowRepository = DemoFollowRepository()
 
     override val sources = object : SourceRepository {
         override suspend fun streams(request: PlayRequest) = streams
