@@ -1,6 +1,6 @@
 package app.laststream.ui.design
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -9,9 +9,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -92,16 +94,9 @@ fun FocusableCard(
     val focus = remember { FocusFlag() }
     val state = rememberInteractionState(focus, source)
     val item = LocalRowItem.current
-    val active = state.active
-    LaunchedEffect(active, item) { item?.reportActive(active) }
-
-    val scale by animateFloatAsState(
-        if (active) grow else 1f,
-        LsMotion.cardZoom(metrics.isTv, perf.reducedMotion),
-        label = "cardZoom",
-    )
-    val ring = ringAlpha(state.ringVisible)
-    val hover = ringAlpha(state.hoverVisible && !state.ringVisible)
+    val scale = rememberCardScale(state, item, grow, metrics.isTv, perf.reducedMotion)
+    val ring = rememberCardAlpha(state, perf.reducedMotion) { it.ringVisible }
+    val hover = rememberCardAlpha(state, perf.reducedMotion) { it.hoverVisible && !it.ringVisible }
     val origin = when (item?.edge) {
         RowEdge.First, RowEdge.Only -> TransformOrigin(0f, 0.5f)
         RowEdge.Last -> TransformOrigin(1f, 0.5f)
@@ -116,11 +111,12 @@ fun FocusableCard(
     }
     Box(
         modifier
-            .zIndex(if (active) 3f else 0f)
+            .then(if (item == null) Modifier.zIndex(if (state.active) 3f else 0f) else Modifier)
             .onGloballyPositioned { bounds.rect = it.boundsInRoot() }
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                val s = scale.value
+                scaleX = s
+                scaleY = s
                 transformOrigin = origin
             }
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -140,4 +136,44 @@ fun FocusableCard(
                 },
             ),
     ) { scope.content() }
+}
+
+@Composable
+private fun rememberCardScale(
+    state: LsInteractionState,
+    item: RowItem?,
+    grow: Float,
+    isTv: Boolean,
+    reducedMotion: Boolean,
+): Animatable<Float, *> {
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(state, item, grow, isTv, reducedMotion) {
+        snapshotFlow { state.active }
+            .distinctUntilChanged()
+            .collectLatest { active ->
+                item?.reportActive(active)
+                scale.animateTo(if (active) grow else 1f, LsMotion.cardZoom(isTv, reducedMotion))
+            }
+    }
+    return scale
+}
+
+@Composable
+private fun rememberCardAlpha(
+    state: LsInteractionState,
+    reducedMotion: Boolean,
+    predicate: (LsInteractionState) -> Boolean,
+): Animatable<Float, *> {
+    val alpha = remember { Animatable(0f) }
+    LaunchedEffect(state, reducedMotion) {
+        snapshotFlow { predicate(state) }
+            .distinctUntilChanged()
+            .collectLatest { visible ->
+                alpha.animateTo(
+                    if (visible) 1f else 0f,
+                    LsMotion.tween(LsDurations.HOVER, LsEasing.Standard, reduced = reducedMotion),
+                )
+            }
+    }
+    return alpha
 }
