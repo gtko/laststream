@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.261 – 2026-12-16
+
+- App native : 10 concepts en CI, suivi des performances, mise à jour Windows (#438) — @gtko
+- App native bureau : lecteur réparé dans l'app installée, icône et raccourcis (#436) — @gtko
+- App native Kotlin commune Android, Android TV et bureau (Compose Multiplatform + mpv) (#435) — @gtko
+
 ## v1.0.260 – 2026-12-15
 
 - Scènes cultes : enchaînement plein écran façon stories, 2 scènes préparées d'avance (#434) — @gtko
