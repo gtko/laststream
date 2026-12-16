@@ -8,7 +8,6 @@
     "apps/native/player/src/desktopMain/kotlin/app/laststream/player/mpv/MpvLib.kt :: TooManyFunctions": 1,
     "apps/native/player/src/desktopMain/kotlin/app/laststream/player/mpv/MpvState.kt :: CyclomaticComplexMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/ContentRow.kt :: CognitiveComplexMethod": 2,
-    "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/ContentRow.kt :: CyclomaticComplexMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/ContentRow.kt :: LongMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/DesignGallery.kt :: CognitiveComplexMethod": 2,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/DesignGallery.kt :: CyclomaticComplexMethod": 1,

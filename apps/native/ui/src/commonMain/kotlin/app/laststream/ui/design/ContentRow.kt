@@ -31,6 +31,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -179,36 +182,15 @@ fun <T> ContentRow(
                             else -> RowEdge.Middle
                         }
                         val info = remember(index, edge, row) { RowItem(index, edge, row) }
-                        val push by remember(index, count, tv, grow) {
-                            derivedStateOf { if (input.isRemote) pushFor(index, row.focused, count, tv, grow) else 0f }
-                        }
-                        val pushAnim by animateFloatAsState(push, LsMotion.cardZoom(tv, perf.reducedMotion), label = "push")
-                        val shiftPx = with(androidx.compose.ui.platform.LocalDensity.current) { metrics.cardShift.toPx() }
-                        val enter = remember { if (entering && index < LsDurations.ROW_ITEMS_ANIMATED) Animatable(0f) else null }
-                        if (enter != null) {
-                            LaunchedEffect(enter) {
-                                delay((LsDurations.ROW_ITEM_FIRST_DELAY + LsDurations.ROW_ITEM_STEP * index).toLong())
-                                enter.animateTo(1f, LsMotion.tween(LsDurations.SLOW, LsEasing.Out))
-                            }
-                        }
-                        val slidePx = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.toPx() }
-                        val isTop by remember(index) { derivedStateOf { row.active == index || row.focused == index } }
-                        Box(
-                            Modifier
-                                .zIndex(if (isTop) 3f else 0f)
-                                .graphicsLayer {
-                                    val e = enter?.value ?: 1f
-                                    translationX = (if (tv) pushAnim * shiftPx else pushAnim * size.width) + (1f - e) * slidePx
-                                    alpha = e
-                                }
-                                .onFocusChanged { f ->
-                                    if (f.hasFocus) {
-                                        row.focused = index
-                                        if (input.isRemote) scope.launch { glideTo(state, index, tv, perf.reducedMotion) }
-                                    } else if (row.focused == index) {
-                                        row.focused = -1
-                                    }
-                                },
+                        RowSlot(
+                            row = row,
+                            index = index,
+                            count = count,
+                            grow = grow,
+                            entering = entering,
+                            onFocused = {
+                                if (input.isRemote) scope.launch { glideTo(state, index, tv, perf.reducedMotion) }
+                            },
                         ) {
                             CompositionLocalProvider(LocalRowItem provides info) { itemContent(index, item) }
                         }
@@ -260,4 +242,68 @@ private fun RowArrows(
                 modifier = Modifier.align(Alignment.CenterEnd).padding(end = 6.dp), focusable = false)
         }
     }
+}
+
+@Composable
+private fun rememberRowPushAnim(row: RowFocus, index: Int, count: Int, grow: Float): Animatable<Float, *> {
+    val metrics = LocalLsMetrics.current
+    val perf = LocalLsPerf.current
+    val input = LocalInputMode.current
+    val pushAnim = remember { Animatable(0f) }
+    LaunchedEffect(row, index, count, metrics.isTv, grow, perf.reducedMotion) {
+        snapshotFlow { if (input.isRemote) pushFor(index, row.focused, count, metrics.isTv, grow) else 0f }
+            .distinctUntilChanged()
+            .collectLatest { target -> pushAnim.animateTo(target, LsMotion.cardZoom(metrics.isTv, perf.reducedMotion)) }
+    }
+    return pushAnim
+}
+
+@Composable
+private fun rememberRowEnterAnim(entering: Boolean, index: Int): Animatable<Float, *>? {
+    val enter = remember { if (entering && index < LsDurations.ROW_ITEMS_ANIMATED) Animatable(0f) else null }
+    if (enter != null) {
+        LaunchedEffect(enter) {
+            delay((LsDurations.ROW_ITEM_FIRST_DELAY + LsDurations.ROW_ITEM_STEP * index).toLong())
+            enter.animateTo(1f, LsMotion.tween(LsDurations.SLOW, LsEasing.Out))
+        }
+    }
+    return enter
+}
+
+@Composable
+private fun RowSlot(
+    row: RowFocus,
+    index: Int,
+    count: Int,
+    grow: Float,
+    entering: Boolean,
+    onFocused: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val metrics = LocalLsMetrics.current
+    val tv = metrics.isTv
+    val pushAnim = rememberRowPushAnim(row, index, count, grow)
+    val enter = rememberRowEnterAnim(entering, index)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val shiftPx = with(density) { metrics.cardShift.toPx() }
+    val slidePx = with(density) { 24.dp.toPx() }
+    val isTop by remember(index) { derivedStateOf { row.active == index || row.focused == index } }
+    Box(
+        Modifier
+            .zIndex(if (isTop) 3f else 0f)
+            .graphicsLayer {
+                val e = enter?.value ?: 1f
+                val p = pushAnim.value
+                translationX = (if (tv) p * shiftPx else p * size.width) + (1f - e) * slidePx
+                alpha = e
+            }
+            .onFocusChanged { f ->
+                if (f.hasFocus) {
+                    row.focused = index
+                    onFocused()
+                } else if (row.focused == index) {
+                    row.focused = -1
+                }
+            },
+    ) { content() }
 }

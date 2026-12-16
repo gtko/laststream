@@ -35,7 +35,7 @@ internal class RecordingEngine(
     override fun tune(tuning: Tuning) {
         calls += when (tuning) {
             is Tuning.SubtitleDelay -> "delay=${tuning.sec}"
-            is Tuning.SubtitleSpeed -> "speed=${"%.3f".format(tuning.ratio)}"
+            is Tuning.SubtitleSpeed -> "speed=${"%.3f".format(java.util.Locale.US, tuning.ratio)}"
             is Tuning.SubtitleVisible -> "subs=${tuning.visible}"
             is Tuning.NightAudio -> "night=${tuning.enabled}"
             is Tuning.Picture -> "picture=${tuning.mode}"

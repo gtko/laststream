@@ -121,16 +121,17 @@ class CatalogRepositoryTest {
         assertEquals(60, d.runtimeMin)
     }
 
+    @OptIn(kotlin.concurrent.atomics.ExperimentalAtomicApi::class)
     @Test
     fun accueil() = runTest {
         val server = FakeServer().also(Fixtures::account)
         server.json(HttpMethod.Get, "/user/profiles/p1/continue", Fixtures.CONTINUE)
         server.json(HttpMethod.Get, "$cfg/tmdb/tv/1399", Fixtures.TV_1399)
-        var next = 1000
-        server.on(HttpMethod.Get, "$cfg/tmdb/discover/.*") { Reply(200, page(next).also { next += 100 }) }
-        server.on(HttpMethod.Get, "$cfg/tmdb/(trending/all/day|movie/now_playing|movie/upcoming)") { Reply(200, page(next, type = "movie").also { next += 100 }) }
+        val next = kotlin.concurrent.atomics.AtomicInt(1000)
+        server.on(HttpMethod.Get, "$cfg/tmdb/discover/.*") { Reply(200, page(next.fetchAndAdd(100))) }
+        server.on(HttpMethod.Get, "$cfg/tmdb/(trending/all/day|movie/now_playing|movie/upcoming)") { Reply(200, page(next.fetchAndAdd(100), type = "movie")) }
         server.json(HttpMethod.Get, "$cfg/top10/all", page(1, n = 8, type = "movie"))
-        server.on(HttpMethod.Get, "$cfg/top10/(movie|tv)") { Reply(200, page(next, n = 10).also { next += 100 }) }
+        server.on(HttpMethod.Get, "$cfg/top10/(movie|tv)") { Reply(200, page(next.fetchAndAdd(100), n = 10)) }
         server.json(HttpMethod.Get, "$cfg/libres", """{"results":[],"total":0}""")
         server.on(HttpMethod.Get, "$cfg/tmdb/movie/[0-9]+") { r ->
             val id = r.path.substringAfterLast('/')
