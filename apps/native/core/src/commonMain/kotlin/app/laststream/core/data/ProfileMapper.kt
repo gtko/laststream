@@ -19,9 +19,13 @@ object ProfileMapper {
 
     private val COL = Regex("^col:([a-z0-9][a-z0-9-]{0,47}):([a-z0-9][a-z0-9-]{0,47})$")
 
-    /** Seuls les avatars de collection ont une image sur le serveur ; DiceBear et Héros sont dessinés par l'app web. */
+    /** URL d'image d'un avatar (`https://…` directe ou `col:<collection>:<personnage>` servie par `/avatars/i/…`). */
     fun avatarUrl(avatar: String?, base: String): String? {
-        val m = avatar?.let { COL.find(it) } ?: return null
-        return base.trimEnd('/') + "/avatars/i/" + m.groupValues[1] + "/" + m.groupValues[2] + ".webp"
+        val raw = avatar?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        if (raw.startsWith("https://") || raw.startsWith("http://")) return raw
+        val m = COL.find(raw) ?: return null
+        val root = base.trimEnd('/')
+        if (root.isEmpty()) return null
+        return "$root/avatars/i/${m.groupValues[1]}/${m.groupValues[2]}.webp"
     }
 }

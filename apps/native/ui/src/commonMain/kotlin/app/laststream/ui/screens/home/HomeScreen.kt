@@ -121,7 +121,8 @@ fun HomeScreen() {
     val myList by graph.library.myList.collectAsState()
     val later = remember(myList) { laterRow(myList, InsightsText.current.watchLater) }
     val auth by graph.auth.state.collectAsState()
-    val discovery = rememberHomeDiscovery((auth as? AuthState.SignedIn)?.profile?.kid == true)
+    val kid = (auth as? AuthState.SignedIn)?.profile?.kid == true
+    val discovery = rememberHomeDiscovery(kid)
 
     val playFocus = memory.requester(HERO_KEY)
     val retry = remember { FocusRequester() }
@@ -170,6 +171,7 @@ fun HomeScreen() {
                 }
                 later?.let { r -> item(key = "later") { TitleRow(r, memory, onOpen = open, modifier = Modifier.riseIn("home:later", cache.appeared)) } }
                 item(key = "friends") { HomeFriendsRow(memory, Modifier.riseIn("home:friends", cache.appeared)) }
+                item(key = "channels") { HomeChannelsRow(kid, memory, Modifier.riseIn("home:channels", cache.appeared)) }
                 items(serverRows.take(2), key = { it.id }) { row ->
                     TitleRow(row, memory, onOpen = open, modifier = Modifier.riseIn("home:${row.id}", cache.appeared))
                 }

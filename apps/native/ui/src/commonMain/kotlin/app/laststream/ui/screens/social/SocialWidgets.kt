@@ -40,11 +40,15 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.laststream.core.i18n.Strings
 import app.laststream.core.model.Friend
 import app.laststream.core.model.PresenceStatus
 import app.laststream.ui.design.FocusableCard
@@ -53,8 +57,12 @@ import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsType
 import app.laststream.ui.design.LsAvatar
 import app.laststream.ui.design.LsIcon
+import app.laststream.ui.design.LsIcons
+import app.laststream.ui.design.LsImage
+import app.laststream.ui.design.LsRoundButton
 import app.laststream.ui.design.LsText
 import app.laststream.ui.design.RingStyle
+import app.laststream.ui.design.isBack
 import app.laststream.ui.design.ring
 
 /** Couleurs des pastilles de présence (social.css `.ss-pdot`). */
@@ -65,13 +73,61 @@ fun presenceColor(status: PresenceStatus): Color = when (status) {
     PresenceStatus.Offline -> Color(0xFF6F6A7D)
 }
 
-/** Avatar rond d'un ami (`.ss-av`) avec sa pastille de présence en bas à droite, anneau accent s'il regarde. */
+/** Visuel résolu d'un avatar d'ami : image distante, icône/emoji ou initiale de repli. */
+sealed interface AvatarVisual {
+    data class Image(val url: String) : AvatarVisual
+    data class Glyph(val text: String) : AvatarVisual
+    data class Initial(val letter: String) : AvatarVisual
+}
+
+/** Initiale propre de repli d'un nom (« ? » si vide). */
+fun avatarInitial(name: String): String = name.trim().take(1).uppercase().ifEmpty { "?" }
+
+/** Choisit le rendu d'un avatar : URL http(s), glyphe court (emoji/icône), sinon initiale sur couleur. */
+fun avatarVisual(name: String, avatar: String?): AvatarVisual {
+    val raw = avatar?.trim().orEmpty()
+    return when {
+        raw.startsWith("https://") || raw.startsWith("http://") -> AvatarVisual.Image(raw)
+        raw.isNotEmpty() && !raw.startsWith("col:") && !raw.contains("://") && raw.length <= 4 -> AvatarVisual.Glyph(raw)
+        else -> AvatarVisual.Initial(avatarInitial(name))
+    }
+}
+
+/** Bouton Retour des écrans sociaux. */
 @Composable
-fun FriendAvatar(name: String, color: String, size: Dp, modifier: Modifier = Modifier, status: PresenceStatus? = null, live: Boolean = false) {
+fun SocialBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
+    LsRoundButton(LsIcons.Back, onBack, Strings.current.back, modifier)
+}
+
+/** Intercepte Escape / Back avant un champ de saisie pour revenir proprement à l'écran précédent. */
+fun Modifier.onSocialBack(onBack: () -> Boolean): Modifier = onPreviewKeyEvent { e ->
+    if (e.type == KeyEventType.KeyDown && e.isBack()) onBack() else false
+}
+
+/** Avatar rond d'un ami (`.ss-av`) avec image/icône ou initiale de repli, pastille de présence et anneau accent. */
+@Composable
+fun FriendAvatar(
+    name: String,
+    color: String,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    status: PresenceStatus? = null,
+    live: Boolean = false,
+    avatar: String? = null,
+) {
     val colors = LocalLsColors.current
+    val bg = hexColor(color)
     Box(modifier.size(size)) {
         val ring = if (live) Modifier.border(3.dp, colors.accent, CircleShape) else Modifier
-        LsAvatar(name, hexColor(color), ring, size = size, round = true)
+        when (val visual = avatarVisual(name, avatar)) {
+            is AvatarVisual.Image -> Box(ring.size(size).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
+                LsImage(visual.url, null, Modifier.matchParentSize(), fallback = { LsAvatar(avatarInitial(name), bg, size = size, round = true) })
+            }
+            is AvatarVisual.Glyph -> Box(ring.size(size).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
+                LsText(visual.text, style = LocalLsType.current.button.copy(fontSize = (size.value * 0.46f).sp), color = colors.textHi, maxLines = 1)
+            }
+            is AvatarVisual.Initial -> LsAvatar(visual.letter, bg, ring, size = size, round = true)
+        }
         if (status != null) {
             val dot = (size * 0.25f).coerceIn(13.dp, 18.dp)
             Box(
@@ -124,7 +180,7 @@ fun FriendTile(friend: Friend, sub: String, onClick: () -> Unit, modifier: Modif
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FriendAvatar(friend.displayName, friend.avatarColor, if (metrics.isTv) 72.dp else 64.dp, status = friend.status, live = live)
+            FriendAvatar(friend.displayName, friend.avatarColor, if (metrics.isTv) 72.dp else 64.dp, status = friend.status, live = live, avatar = friend.avatar)
             LsText(friend.displayName, style = type.cardTitle.copy(fontSize = 16.sp), maxLines = 1, align = TextAlign.Center)
             LsText(sub, style = type.cardMeta, color = if (live) colors.accent else colors.dim, maxLines = 1, align = TextAlign.Center)
         }

@@ -45,7 +45,7 @@ fun ServicesScreen() {
         fullLine("head") { PageHead(DiscoveryText.current.services, lead = ExploreText.current.servicesLead) }
         if (load.error != null) fullLine("error") { LoadGate(load, ExploreText.current.folderEmpty) {} }
         items(list, key = { "svc:${it.slug}" }) { s ->
-            NamedTile(s.name, { nav.go(Route.Service(s.slug)) }, Modifier.fillMaxWidth().focusKey(memory, "svc:${s.slug}"), tint = hexColor(s.color))
+            ServiceCard(s, { nav.go(Route.Service(s.slug)) }, Modifier.fillMaxWidth().focusKey(memory, "svc:${s.slug}"))
         }
     }
 }

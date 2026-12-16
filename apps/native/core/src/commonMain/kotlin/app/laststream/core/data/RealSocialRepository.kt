@@ -30,8 +30,8 @@ class RealSocialRepository(private val http: SocialHttp) : SocialRepository {
         if (http.activePid == null) {
             snapshot.value = FriendsSnapshot(); current.value = null; return
         }
-        current.value = read("/me", SocialMeDto.serializer()).toMe()
-        snapshot.value = read("/friends", FriendsResponseDto.serializer()).toSnapshot()
+        current.value = read("/me", SocialMeDto.serializer()).toMe(http.api.base)
+        snapshot.value = read("/friends", FriendsResponseDto.serializer()).toSnapshot(http.api.base)
     }
 
     override suspend fun setStatus(status: MyStatus): Result<Unit> =
@@ -68,7 +68,7 @@ class RealSocialRepository(private val http: SocialHttp) : SocialRepository {
         }
 
     private suspend fun refreshFriends() {
-        snapshot.value = read("/friends", FriendsResponseDto.serializer()).toSnapshot()
+        snapshot.value = read("/friends", FriendsResponseDto.serializer()).toSnapshot(http.api.base)
     }
 
     private fun drop(pid: String) {
@@ -79,8 +79,8 @@ class RealSocialRepository(private val http: SocialHttp) : SocialRepository {
     }
 
     override suspend fun profileOf(pid: String): SocialProfile =
-        if (pid == current.value?.pid || pid == http.activePid) read("/profile", SocialProfileDto.serializer()).toProfile()
-        else read("/friends/${seg(pid)}/profile", SocialProfileDto.serializer()).toProfile()
+        if (pid == current.value?.pid || pid == http.activePid) read("/profile", SocialProfileDto.serializer()).toProfile(http.api.base)
+        else read("/friends/${seg(pid)}/profile", SocialProfileDto.serializer()).toProfile(http.api.base)
 
     override suspend fun friendNotes(pid: String): List<FriendNote> =
         read("/friends/${seg(pid)}/notes?limit=$NOTES_PAGE", FriendNotesDto.serializer()).notes.map { it.toNote() }
@@ -91,10 +91,10 @@ class RealSocialRepository(private val http: SocialHttp) : SocialRepository {
     }
 
     override suspend fun activity(): List<ActivityEntry> =
-        read("/activity?limit=$ACTIVITY_PAGE", ActivityDto.serializer()).items.mapNotNull { it.toActivity() }
+        read("/activity?limit=$ACTIVITY_PAGE", ActivityDto.serializer()).items.mapNotNull { it.toActivity(http.api.base) }
 
     override suspend fun homeWatching(): List<FriendWatch> =
-        read("/home/watching", HomeWatchingDto.serializer()).items.map { it.toWatch() }
+        read("/home/watching", HomeWatchingDto.serializer()).items.map { it.toWatch(http.api.base) }
 
     companion object {
         const val NOTES_PAGE = 30

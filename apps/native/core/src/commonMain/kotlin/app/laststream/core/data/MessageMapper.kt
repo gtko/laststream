@@ -19,12 +19,13 @@ fun MessageDto.toMessage(me: String?) = ChatMessage(
     partyId = party?.partyId, partyTitle = party?.title,
 )
 
-fun ConversationDto.toConversation(me: String?): Conversation {
+fun ConversationDto.toConversation(me: String?, base: String = ""): Conversation {
     val g = group
     return if (g != null) {
-        Conversation(conv, g.name, avatarColorOf(g.members.firstOrNull()?.avatarColor), unread, group = true, last = last?.toMessage(me))
+        val lead = g.members.firstOrNull()
+        Conversation(conv, g.name, avatarColorOf(lead?.avatarColor), unread, group = true, last = last?.toMessage(me), avatar = resolveAvatar(lead?.avatar, base))
     } else {
-        Conversation(conv, handle?.name ?: pid.orEmpty(), avatarColorOf(avatarColor), unread, peerPid = pid, last = last?.toMessage(me))
+        Conversation(conv, handle?.name ?: pid.orEmpty(), avatarColorOf(avatarColor), unread, peerPid = pid, last = last?.toMessage(me), avatar = resolveAvatar(avatar, base))
     }
 }
 
@@ -37,11 +38,11 @@ fun FriendNoteDto.toNote() = FriendNote(
 
 private fun activityKindOf(k: String): ActivityKind? = ActivityKind.entries.firstOrNull { it.name.lowercase() == k }
 
-fun ActivityItemDto.toActivity(): ActivityEntry? {
+fun ActivityItemDto.toActivity(base: String = ""): ActivityEntry? {
     val k = activityKindOf(kind) ?: return null
     return ActivityEntry(
         id, pid, handle.name, avatarColorOf(avatarColor), k, mediaTitle(media.type, media.tmdbId, media.title, media.poster), at,
-        media.season, media.episode, rating,
+        media.season, media.episode, rating, avatar = resolveAvatar(avatar, base),
     )
 }
 
@@ -52,11 +53,13 @@ fun responseOf(s: String?): EveningResponse = when (s) {
     else -> EveningResponse.Pending
 }
 
-fun EveningDto.toEvening() = Evening(
+fun EveningDto.toEvening(base: String = "") = Evening(
     id = id, title = title, startsAt = startsAt, tz = tz, hostPid = host.pid, hostName = host.nickname ?: host.handle.name,
     hostColor = avatarColorOf(host.avatarColor), isHost = isHost, myResponse = myResponse?.let(::responseOf),
-    guests = guests.map { EveningGuest(it.profile.pid, it.profile.nickname ?: it.profile.handle.name, avatarColorOf(it.profile.avatarColor), responseOf(it.response)) },
-    cancelled = status == "cancelled", weeklyInterval = recurrence?.interval, partyId = party?.partyId,
+    guests = guests.map {
+        EveningGuest(it.profile.pid, it.profile.nickname ?: it.profile.handle.name, avatarColorOf(it.profile.avatarColor), responseOf(it.response), avatar = resolveAvatar(it.profile.avatar, base))
+    },
+    cancelled = status == "cancelled", weeklyInterval = recurrence?.interval, partyId = party?.partyId, hostAvatar = resolveAvatar(host.avatar, base),
 )
 
 fun NewEvening.toDto() = CreateEveningDto(title, startsAt, tz, guests, weeklyInterval?.let { EveningRecurrenceDto("weekly", it) })

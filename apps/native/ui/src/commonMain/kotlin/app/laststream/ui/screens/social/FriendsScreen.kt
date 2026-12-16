@@ -82,6 +82,7 @@ fun matchFriends(friends: List<Friend>, query: String): List<Friend> {
 @Composable
 fun FriendsScreen() {
     val graph = LocalAppGraph.current
+    val nav = LocalNavigator.current
     val metrics = LocalLsMetrics.current
     val insets = LocalPageInsets.current
     val cache = LocalCatalogCache.current
@@ -99,12 +100,17 @@ fun FriendsScreen() {
     val s = SocialStrings.current
     val g = metrics.gutter
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxSize().onSocialBack { nav.back() },
         state = rememberLazyListState(),
         contentPadding = PaddingValues(start = g, end = g, top = insets.top + metrics.topbarHeight + 20.dp, bottom = insets.bottom + 96.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        item(key = "title") { PageTitle(s.friends, cache.appeared, gutter = false) }
+        item(key = "title") {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                SocialBackButton({ nav.back() }, Modifier.focusKey(memory, "friends:back"))
+                PageTitle(s.friends, cache.appeared, gutter = false)
+            }
+        }
         item(key = "me") { MeCard(graph.social, memory) }
         item(key = "add") { AddFriend(graph.social, query, memory) }
         item(key = "tabs") {
@@ -132,7 +138,7 @@ private fun MeCard(social: SocialRepository, memory: FocusMemory) {
     var editing by remember { mutableStateOf(false) }
     val mine = me ?: return
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        FriendAvatar(mine.handle.name, mine.avatarColor, 56.dp)
+        FriendAvatar(mine.handle.name, mine.avatarColor, 56.dp, avatar = mine.avatar)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LsText(s.myId, style = type.chip, color = colors.dim, uppercase = true)
             LsText(mine.handle.full, style = type.rowTitle)
@@ -224,7 +230,7 @@ fun FriendRow(f: Friend, memory: FocusMemory) {
             Modifier.fillMaxWidth().cardMedia(14.dp).background(if (active) colors.surface2 else colors.surface).padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            FriendAvatar(f.displayName, f.avatarColor, 44.dp, status = f.status, live = f.isWatching)
+            FriendAvatar(f.displayName, f.avatarColor, 44.dp, status = f.status, live = f.isWatching, avatar = f.avatar)
             Column(Modifier.weight(1f)) {
                 LsText(f.displayName + if (f.favorite) "  ★" else "", style = type.cardTitle.copy(fontSize = 16.sp), maxLines = 1)
                 LsText(friendLine(f, s), style = type.cardMeta, color = if (f.isWatching) colors.accent else colors.dim, maxLines = 1)
@@ -242,7 +248,7 @@ private fun RequestRow(r: FriendRequest, memory: FocusMemory) {
     val type = LocalLsType.current
     val scope = rememberCoroutineScope()
     Row(Modifier.widthIn(max = 720.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        FriendAvatar(r.handle.name, r.avatarColor, 44.dp)
+        FriendAvatar(r.handle.name, r.avatarColor, 44.dp, avatar = r.avatar)
         Column(Modifier.weight(1f)) {
             LsText(r.handle.full, style = type.cardTitle.copy(fontSize = 16.sp), maxLines = 1)
             LsText(if (r.incoming) s.wantsToBeFriend else s.requestSent, style = type.cardMeta, color = colors.dim, maxLines = 1)
@@ -278,7 +284,7 @@ private fun ConversationRow(c: Conversation, memory: FocusMemory) {
             Modifier.fillMaxWidth().cardMedia(14.dp).background(if (active) colors.surface2 else colors.surface).padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            FriendAvatar(c.title, c.avatarColor, 44.dp)
+            FriendAvatar(c.title, c.avatarColor, 44.dp, avatar = c.avatar)
             Column(Modifier.weight(1f)) {
                 LsText(c.title, style = type.cardTitle.copy(fontSize = 16.sp), maxLines = 1)
                 LsText(c.last?.let { messagePreview(it, s) } ?: "", style = type.cardMeta, color = colors.dim, maxLines = 1)
