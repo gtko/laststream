@@ -12,8 +12,14 @@ enum class SourceSort { Recommended, Quality, Size }
  * choisir une autre ; en cas d'erreur on passe à la suivante. Fonctions pures, testées.
  */
 object SourceChoice {
+    /** Débit plafond d'un flux 4K léger (20 Mb/s, comme `HEAVY_REMUX_KBPS` du web). */
+    const val LIGHTWEIGHT_4K_MAX_KBPS = 20_000.0
+    /** Taille plafond quand la durée est inconnue (20 Go). */
+    const val LIGHTWEIGHT_4K_MAX_BYTES = 20_000_000_000L
+
     private val HEIGHT = Regex("""(?i)\b(2160|1440|1080|720|576|480|360)p?\b""")
     private val UHD = Regex("""(?i)\b(4k|uhd)\b""")
+    private val REMUX = Regex("""(?i)\b(bd)?remux\b""")
 
     private val HDR10P = Regex("""(?i)hdr10\+|hdr10plus""")
     private val HDR = Regex("""(?i)\bhdr(10)?\b""")
@@ -61,12 +67,45 @@ object SourceChoice {
         return out.toList()
     }
 
+    /** Débit moyen en kb/s d'après la taille et la durée, null s'il manque l'une des deux. */
+    fun bitrateKbps(bytes: Long?, durationSec: Double?): Double? {
+        if (bytes == null || bytes <= 0 || durationSec == null || durationSec <= 0) return null
+        return bytes * 8.0 / durationSec / 1_000.0
+    }
+
     /** Débit moyen « 12 Mb/s » d'après la taille et la durée, null s'il manque l'une des deux. */
     fun bitrateLabel(bytes: Long?, durationSec: Double?): String? {
-        if (bytes == null || bytes <= 0 || durationSec == null || durationSec <= 0) return null
-        val mbps = bytes * 8 / durationSec / 1_000_000
+        val kbps = bitrateKbps(bytes, durationSec) ?: return null
+        val mbps = kbps / 1_000.0
         return (if (mbps < 10) ((mbps * 10).roundToInt() / 10.0).toString() else mbps.roundToInt().toString()) + " Mb/s"
     }
+
+    /** Copie intégrale Blu-ray (REMUX / BDREMUX) détectée dans le libellé ou le nom de fichier. */
+    fun isRemux(s: StreamSource): Boolean = REMUX.containsMatchIn(textOf(s))
+
+    /**
+     * Flux lourd : REMUX (sauf si un débit léger ≤ 20 Mb/s est connu) ou fichier surdimensionné (> 20 Mb/s, ou > 20 Go
+     * sans durée connue). Déclassé derrière les flux légers compatibles décodeur matériel.
+     */
+    fun isHeavy(s: StreamSource, durationSec: Double? = null): Boolean {
+        val kbps = bitrateKbps(s.sizeBytes, durationSec)
+        if (isRemux(s)) return kbps == null || kbps > LIGHTWEIGHT_4K_MAX_KBPS
+        if (kbps != null) return kbps > LIGHTWEIGHT_4K_MAX_KBPS
+        return (s.sizeBytes ?: 0L) > LIGHTWEIGHT_4K_MAX_BYTES
+    }
+
+    /** Flux 4K / 2160p léger : non REMUX et débit/taille raisonnable (≤ 20 Mb/s ou ≤ 20 Go). */
+    fun isLightweight4k(s: StreamSource, durationSec: Double? = null): Boolean =
+        heightOf(s) == 2160 && !isRemux(s) && !isHeavy(s, durationSec)
+
+    /** Pastilles techniques courtes : résolution, HDR, codec, REMUX, débit moyen. */
+    fun tags(s: StreamSource, durationSec: Double? = null): List<String> = listOfNotNull(
+        qualityTag(s),
+        hdrTag(s),
+        codecTag(s),
+        "REMUX".takeIf { isRemux(s) },
+        bitrateLabel(s.sizeBytes, durationSec),
+    )
 
     /** Hauteurs distinctes présentes dans [sources], de la plus haute à la plus basse (puces de qualité). */
     fun heights(sources: List<StreamSource>): List<Int> = sources.map(::heightOf).filter { it > 0 }.distinct().sortedDescending()
@@ -92,25 +131,32 @@ object SourceChoice {
 
     /**
      * Sources dans l'ordre d'essai : celles qui tiennent dans le plafond de l'appareil ([maxVideoHeight], 0 = aucun)
-     * d'abord. Ensuite on évite le décodage logiciel connu, puis on suit le score du serveur.
+     * d'abord. Ensuite on évite le décodage logiciel connu, puis on déclasse les REMUX / fichiers surdimensionnés au
+     * profit des flux 4K légers, enfin on suit le score du serveur.
      * Les métadonnées sont lues une seule fois par source, en dehors du comparateur. Tri stable.
      */
-    fun rank(sources: List<StreamSource>, maxVideoHeight: Int = 0, decoders: Set<String> = emptySet()): List<StreamSource> {
-        if (maxVideoHeight <= 0 && decoders.isEmpty()) return sources.sortedByDescending { it.score }
-        return sources.map { s ->
-            val fits = maxVideoHeight <= 0 || heightOf(s) <= maxVideoHeight
-            val software = decoders.isNotEmpty() && when (codecTag(s)) {
-                "AV1" -> "av1" !in decoders
-                "HEVC" -> "hevc" !in decoders
-                "H.264" -> "avc" !in decoders
-                else -> false
-            }
-            Ranked(s, fits, software)
-        }.sortedWith(compareByDescending<Ranked> { it.fits }.thenBy { it.software }.thenByDescending { it.source.score })
-            .map { it.source }
-    }
+    fun rank(
+        sources: List<StreamSource>,
+        maxVideoHeight: Int = 0,
+        decoders: Set<String> = emptySet(),
+        durationSec: Double? = null,
+    ): List<StreamSource> = sources.map { s ->
+        val fits = maxVideoHeight <= 0 || heightOf(s) <= maxVideoHeight
+        val software = decoders.isNotEmpty() && when (codecTag(s)) {
+            "AV1" -> "av1" !in decoders
+            "HEVC" -> "hevc" !in decoders
+            "H.264" -> "avc" !in decoders
+            else -> false
+        }
+        Ranked(s, fits, software, isHeavy(s, durationSec))
+    }.sortedWith(
+        compareByDescending<Ranked> { it.fits }
+            .thenBy { it.software }
+            .thenBy { it.heavy }
+            .thenByDescending { it.source.score },
+    ).map { it.source }
 
-    private data class Ranked(val source: StreamSource, val fits: Boolean, val software: Boolean)
+    private data class Ranked(val source: StreamSource, val fits: Boolean, val software: Boolean, val heavy: Boolean)
 
     /** Zéro indique une limite inconnue. La préférence ne peut pas relever la limite du décodeur matériel. */
     fun effectiveMaxHeight(preference: String, hardware: Int): Int {
@@ -119,8 +165,16 @@ object SourceChoice {
         return minOf(hardware, user ?: hardware)
     }
 
+    /** Source recommandée : meilleure source légère compatible matériel selon [rank], null s'il n'y en a aucune. */
+    fun recommended(
+        sources: List<StreamSource>,
+        maxVideoHeight: Int = 0,
+        decoders: Set<String> = emptySet(),
+        durationSec: Double? = null,
+    ): StreamSource? = rank(sources, maxVideoHeight, decoders, durationSec).firstOrNull()
+
     /** Meilleure source, null s'il n'y en a aucune. */
-    fun best(sources: List<StreamSource>, maxVideoHeight: Int = 0): StreamSource? = rank(sources, maxVideoHeight).firstOrNull()
+    fun best(sources: List<StreamSource>, maxVideoHeight: Int = 0): StreamSource? = recommended(sources, maxVideoHeight)
 
     /** Source à essayer après un échec de [failedIds] : la première du classement qui n'a pas encore échoué. */
     fun nextAfter(ranked: List<StreamSource>, failedIds: Set<String>): StreamSource? = ranked.firstOrNull { it.id !in failedIds }

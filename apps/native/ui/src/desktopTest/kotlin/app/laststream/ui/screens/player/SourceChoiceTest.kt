@@ -3,7 +3,9 @@ package app.laststream.ui.screens.player
 import app.laststream.core.model.StreamSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Caractéristiques, filtres et tri des sources (fonctions pures). */
 class SourceChoiceTest {
@@ -57,5 +59,35 @@ class SourceChoiceTest {
         assertEquals(listOf(b, a, c, d), SourceChoice.view(ranked, null, null, SourceSort.Quality))
         assertEquals(listOf(b, a, c, d), SourceChoice.view(ranked, null, null, SourceSort.Size))
         assertEquals(emptyList(), SourceChoice.view(ranked, 720, "FR", SourceSort.Recommended))
+    }
+
+    @Test fun source4kLegerePasseDevantRemuxEtSurdimensionnee() {
+        val remux = src("remux", "Film.2025.2160p.BluRay.REMUX.DV.HEVC", size = 62_000_000_000, score = 98.0)
+        val oversized = src("big", "Film.2025.2160p.WEB-DL.HEVC", size = 28_000_000_000, score = 95.0)
+        val light4k = src("light", "Film.2025.2160p.WEB-DL.HDR.HEVC", size = 12_000_000_000, score = 85.0)
+        val fhd = src("fhd", "Film.2025.1080p.WEB-DL.H264", size = 4_000_000_000, score = 70.0)
+
+        assertTrue(SourceChoice.isRemux(remux))
+        assertFalse(SourceChoice.isRemux(light4k))
+        assertTrue(SourceChoice.isHeavy(remux, durationSec = 7200.0))
+        assertTrue(SourceChoice.isHeavy(oversized, durationSec = 7200.0))
+        assertFalse(SourceChoice.isHeavy(light4k, durationSec = 7200.0))
+        assertTrue(SourceChoice.isLightweight4k(light4k, durationSec = 7200.0))
+        assertFalse(SourceChoice.isLightweight4k(remux, durationSec = 7200.0))
+        assertFalse(SourceChoice.isLightweight4k(fhd, durationSec = 7200.0))
+
+        val ranked = SourceChoice.rank(listOf(remux, oversized, fhd, light4k), durationSec = 7200.0)
+        assertEquals(listOf(light4k, fhd, remux, oversized), ranked)
+        assertEquals(light4k, SourceChoice.recommended(listOf(remux, oversized, fhd, light4k), durationSec = 7200.0))
+        assertEquals(listOf("4K", "HDR", "HEVC", "13 Mb/s"), SourceChoice.tags(light4k, durationSec = 7200.0))
+        assertEquals(listOf("4K", "DV", "HEVC", "REMUX"), SourceChoice.tags(remux))
+    }
+
+    @Test fun remuxSansDureeEstLourdMaisToujoursGardeEnRepli() {
+        val remux = src("r", "Film.2160p.BDREMUX.HEVC", size = null, score = 99.0)
+        assertTrue(SourceChoice.isRemux(remux))
+        assertTrue(SourceChoice.isHeavy(remux))
+        assertEquals(listOf(remux), SourceChoice.rank(listOf(remux)))
+        assertEquals(remux, SourceChoice.recommended(listOf(remux)))
     }
 }
