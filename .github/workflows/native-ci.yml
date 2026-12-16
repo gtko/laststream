@@ -1,12 +1,14 @@
 name: native-ci
 
 # App native Kotlin (apps/native) : tests, APK Android / Android TV, app de bureau.
+# Les 10 concepts de l'app native (job « concepts ») relisent aussi les scripts de scripts/arch et les types TypeScript de
+# l'API (apps/web/src/data/userApi.ts, test de dérive des DTO).
 on:
   pull_request:
-    paths: ['apps/native/**', '.github/workflows/native-ci.yml']
+    paths: ['apps/native/**', '.github/workflows/native-ci.yml', 'scripts/arch/**', 'apps/web/src/data/userApi.ts']
   push:
     branches: [main]
-    paths: ['apps/native/**', '.github/workflows/native-ci.yml']
+    paths: ['apps/native/**', '.github/workflows/native-ci.yml', 'scripts/arch/**', 'apps/web/src/data/userApi.ts']
 
 permissions:
   contents: read
@@ -41,8 +43,6 @@ jobs:
           ~/.gradle/wrapper/dists
         key: native-gradle-${{ runner.os }}-${{ hashFiles('apps/native/**/*.gradle.kts', 'apps/native/gradle/libs.versions.toml', 'apps/native/gradle/wrapper/gradle-wrapper.properties') }}
         restore-keys: native-gradle-${{ runner.os }}-
-    - name: Tests (données, lecteur, interface et captures)
-      run: ./gradlew --no-daemon :core:desktopTest :player:desktopTest :player:testAndroidHostTest :ui:desktopTest
     - name: APK Android / Android TV
       env:
         ORG_GRADLE_PROJECT_lsKeystore: ${{ github.workspace }}/apps/tauri/ci/ci-test.keystore
@@ -54,6 +54,80 @@ jobs:
     - name: App de bureau (Linux)
       run: ./gradlew --no-daemon :desktopApp:packageDeb
     - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      with:
+        name: native-apk
+        path: apps/native/androidApp/build/outputs/apk/debug/*.apk
+
+  # Les 10 concepts « code IA clean » de l'app native, vérifiés par du code (jamais par des règles écrites) :
+  # gardes Konsist + detekt (module :arch, concepts 1 à 10), tests avec couverture Kover (7), contrats et dérive des DTO (3),
+  # tests de propriétés (9), test de conformité @spec (10). Puis, sur PR : cliquets en baisse seulement, 90 % des lignes
+  # modifiées couvertes, mutation Pitest des fichiers du cœur modifiés ; et TLC explore la spec TLA+ de la télécommande.
+  concepts:
+    name: Les 10 concepts (app native)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      TLA_VERSION: v1.7.4
+      TLA_SHA256: 936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
+    defaults:
+      run:
+        working-directory: apps/native
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        # fetch-depth 0 : cliquets, couverture et mutation comparent la PR à la branche cible.
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+      with:
+        distribution: temurin
+        java-version: '21'
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        packages: 'platform-tools platforms;android-37.1 build-tools;36.0.0'
+    - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      with:
+        node-version: 22
+    - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper/dists
+        key: native-gradle-${{ runner.os }}-${{ hashFiles('apps/native/**/*.gradle.kts', 'apps/native/gradle/libs.versions.toml', 'apps/native/gradle/wrapper/gradle-wrapper.properties') }}
+        restore-keys: native-gradle-${{ runner.os }}-
+    - name: Gardes d'architecture et tests (données, lecteur, interface, captures) avec couverture
+      run: ./gradlew --no-daemon :arch:test :core:desktopTest :player:desktopTest :player:testAndroidHostTest :ui:desktopTest koverXmlReport
+    - name: Tableau de bord des 10 concepts
+      if: always()
+      working-directory: .
+      run: node scripts/arch/concepts-report.mjs --native
+    - name: Cliquets en baisse seulement
+      if: github.event_name == 'pull_request'
+      working-directory: .
+      env:
+        BASE_REF: ${{ github.base_ref }}
+      run: node scripts/arch/ratchet-shrink-only.mjs "origin/$BASE_REF" apps/native/config/baselines.json
+    - name: Couverture des lignes modifiées (90 %)
+      if: github.event_name == 'pull_request'
+      working-directory: .
+      env:
+        BASE_REF: ${{ github.base_ref }}
+      run: node scripts/arch/native-diff-coverage.mjs "origin/$BASE_REF"
+    - name: Mutation des fichiers du cœur modifiés (Pitest)
+      if: github.event_name == 'pull_request'
+      working-directory: .
+      env:
+        BASE_REF: ${{ github.base_ref }}
+      run: node scripts/arch/native-mutation-pr.mjs "origin/$BASE_REF"
+    - name: Télécharger et vérifier tla2tools.jar
+      working-directory: .
+      run: |
+        curl -fsSL -o "$RUNNER_TEMP/tla2tools.jar" "https://github.com/tlaplus/tlaplus/releases/download/$TLA_VERSION/tla2tools.jar"
+        echo "$TLA_SHA256  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c -
+    - name: Preuve formelle (TLC) de la télécommande du lecteur
+      working-directory: .
+      run: node scripts/arch/formal-check.mjs "$RUNNER_TEMP/tla2tools.jar" apps/native/spec
+    - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
       if: always()
       with:
         name: native-captures
@@ -62,9 +136,14 @@ jobs:
           apps/native/ui/build/gallery/
         if-no-files-found: ignore
     - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      if: always()
       with:
-        name: native-apk
-        path: apps/native/androidApp/build/outputs/apk/debug/*.apk
+        name: native-concepts-reports
+        path: |
+          apps/native/*/build/reports/detekt/
+          apps/native/*/build/reports/kover/
+          apps/native/*/build/reports/pitest/
+        if-no-files-found: ignore
 
   windows:
     runs-on: windows-2025
@@ -87,8 +166,106 @@ jobs:
       with:
         packages: 'platforms;android-37.1'
     - name: Installeur Windows (.exe) avec libmpv
-      run: ./gradlew --no-daemon :desktopApp:packageExe
+      # Release : démarrage accéléré par l'archive AppCDS (docs/performance.md). Version 2.0.<n° de run> : chaque
+      # installeur est plus récent que le précédent, Windows accepte la mise à jour (sinon erreur 1638).
+      env:
+        ORG_GRADLE_PROJECT_lsDesktopVersion: 2.0.${{ github.run_number }}
+      run: ./gradlew --no-daemon :desktopApp:packageReleaseExe
     - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
       with:
         name: native-windows
-        path: apps/native/desktopApp/build/compose/binaries/main/exe/*.exe
+        path: apps/native/desktopApp/build/compose/binaries/main-release/exe/*.exe
+
+  # Performances (apps/native/docs/performance.md) : tailles, démarrage du bureau, fluidité de l'interface, lecteur.
+  # Seuils en cliquet dans apps/native/config/perf-budget.json ; tableau valeur / seuil / écart à main dans le résumé.
+  perf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/native
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        # fetch-depth 0 : le cliquet lit config/perf-budget.json sur la branche cible.
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      with:
+        node-version: 22
+    - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+      with:
+        distribution: temurin
+        java-version: '21'
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        packages: 'platform-tools platforms;android-37.1 build-tools;36.0.0'
+    - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper/dists
+        key: native-gradle-${{ runner.os }}-${{ hashFiles('apps/native/**/*.gradle.kts', 'apps/native/gradle/libs.versions.toml', 'apps/native/gradle/wrapper/gradle-wrapper.properties') }}
+        restore-keys: native-gradle-${{ runner.os }}-
+    - name: Écran virtuel, libmpv et ffmpeg
+      run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends xvfb libmpv2 ffmpeg
+    - name: Scripts de mesure (tests)
+      run: node --test scripts/perf/budget.test.mjs
+    - name: Seuils en cliquet (ne peuvent que se resserrer)
+      if: github.event_name == 'pull_request'
+      env:
+        BASE_REF: ${{ github.base_ref }}
+        PERF_BUDGET_RELAX: ${{ contains(github.event.pull_request.labels.*.name, 'perf-budget-relax') }}
+      run: node scripts/perf/budget-ratchet.mjs "origin/$BASE_REF"
+    - name: APK Android publié (R8) et démarrage de l'activité (Robolectric)
+      env:
+        ORG_GRADLE_PROJECT_lsKeystore: ${{ github.workspace }}/apps/tauri/ci/ci-test.keystore
+      run: ./gradlew --no-daemon :androidApp:assembleRelease :androidApp:testDebugUnitTest
+    - name: APK publié intact après R8 (JNI libmpv, sérialiseurs, profil de référence, bibliothèques natives)
+      run: |
+        bash scripts/check-apk-r8.sh androidApp/build/outputs/apk/release/androidApp-release.apk
+        bash scripts/check-apk-natives.sh androidApp/build/outputs/apk/release/androidApp-release.apk
+    - name: Paquet de bureau release (archive AppCDS entraînée sous Xvfb) et .deb
+      run: xvfb-run -a -s "-screen 0 1920x1200x24" ./gradlew --no-daemon :desktopApp:packageReleaseDeb
+    - name: Fluidité de l'interface (navigation à la télécommande)
+      run: ./gradlew --no-daemon :ui:desktopTest --tests 'app.laststream.ui.design.UiFluidityTest'
+    - name: Lecteur bureau (libmpv, 1080p60, test de fumée obligatoire)
+      run: xvfb-run -a -s "-screen 0 1920x1200x24" ./gradlew --no-daemon :player:desktopTest --tests 'app.laststream.player.mpv.MpvSmokeTest' -Plaststream.mpv.smoke=required
+    - name: Démarrage et mémoire du bureau (vraie distribution, 7 lancements)
+      run: |
+        ./gradlew --stop || true
+        xvfb-run -a -s "-screen 0 1920x1200x24" node scripts/perf/desktop-startup.mjs --runs 7 \
+          --app "desktopApp/build/compose/binaries/main-release/app/Laststream Natif" --out build/perf/startup.json
+    - name: Tailles des livrables
+      run: |
+        node scripts/perf/sizes.mjs --apk androidApp/build/outputs/apk/release/androidApp-release.apk \
+          --app "desktopApp/build/compose/binaries/main-release/app/Laststream Natif" \
+          --deb "$(ls desktopApp/build/compose/binaries/main-release/deb/*.deb)" --out build/perf/sizes.json
+    - name: Dernières mesures de main
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: apps/native/build/perf-main
+        key: native-perf-main-${{ github.sha }}
+        restore-keys: native-perf-main-
+    - name: Budget de performance
+      run: |
+        node scripts/perf/perf-report.mjs --main build/perf-main/perf-results.json --out build/perf/perf-results.json \
+          --summary "$GITHUB_STEP_SUMMARY" \
+          build/perf/sizes.json build/perf/startup.json ui/build/perf/ui-fluidity.json player/build/mpv-smoke/mesures-1080p.json
+    - name: Mesures de référence pour les PR suivantes
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      run: mkdir -p build/perf-main && cp build/perf/perf-results.json build/perf-main/
+    - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: apps/native/build/perf-main
+        key: native-perf-main-${{ github.sha }}
+    - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      if: always()
+      with:
+        name: native-perf
+        path: |
+          apps/native/build/perf/
+          apps/native/ui/build/perf/
+          apps/native/player/build/mpv-smoke/
+        if-no-files-found: ignore

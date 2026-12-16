@@ -62,7 +62,12 @@ class StackNavigator(private val onRemoved: (Int) -> Unit = {}) : Navigator {
 
 /** Pages du menu principal (rail, onglets, barre du haut du téléphone). */
 val Route.isTopLevel: Boolean
-    get() = this == Route.Home || this == Route.Movies || this == Route.Series || this == Route.Search || this == Route.MyList || this == Route.Settings
+    get() = this in topLevelRoutes
+
+private val topLevelRoutes: Set<Route> = setOf(
+    Route.Home, Route.Movies, Route.Series, Route.Search, Route.MyList, Route.Settings,
+    Route.Pick(), Route.Scenes(), Route.Tv, Route.Streaming, Route.Ensemble, Route.Friends, Route.Downloads,
+)
 
 /** Identifiant du rail (`RailEntries`) ou des onglets pour une page. */
 val Route.railId: String
@@ -73,6 +78,13 @@ val Route.railId: String
         Route.Search -> "search"
         Route.MyList -> "library"
         Route.Settings -> "settings"
+        Route.Pick() -> "tonight"
+        Route.Scenes() -> "scenes"
+        Route.Tv -> "tv"
+        Route.Streaming -> "streaming"
+        Route.Ensemble -> "ensemble"
+        Route.Friends -> "friends"
+        Route.Downloads -> "downloads"
         else -> "home"
     }
 
@@ -84,5 +96,12 @@ fun routeForRailId(id: String): Route? = when (id) {
     "search" -> Route.Search
     "library" -> Route.MyList
     "settings" -> Route.Settings
+    "tonight" -> Route.Pick()
+    "scenes" -> Route.Scenes()
+    "tv" -> Route.Tv
+    "streaming" -> Route.Streaming
+    "ensemble" -> Route.Ensemble
+    "friends" -> Route.Friends
+    "downloads" -> Route.Downloads
     else -> null
 }

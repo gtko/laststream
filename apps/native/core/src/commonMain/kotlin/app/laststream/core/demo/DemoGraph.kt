@@ -2,13 +2,19 @@ package app.laststream.core.demo
 
 import app.laststream.core.model.*
 import app.laststream.core.repo.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-/** Données de démonstration (films libres Blender), pour développer et tester l'interface sans compte. */
-class DemoGraph : AppGraph {
-    private val profile = Profile("p1", "Démo", color = "#7C5CFF")
-    private val account = Account("demo", null, listOf(profile, Profile("p2", "Enfants", color = "#FFB020", kid = true)))
+/**
+ * Données de démonstration (films libres Blender), pour développer et tester l'interface sans compte. [simulate] : les
+ * téléchargements avancent tout seuls (désactivé dans les tests).
+ */
+class DemoGraph(simulate: Boolean = true) : AppGraph {
+    private val profile = Profile("p1", "Démo", color = "#7C5CFF", isMain = true)
+    private var account = Account("demo", null, listOf(profile, Profile("p2", "Enfants", color = "#FFB020", kid = true)))
 
     private val titles = listOf(
         TitleSummary("10378", MediaType.Movie, "Big Buck Bunny", 2008, overview = "Un lapin géant se venge de trois rongeurs."),
@@ -18,6 +24,10 @@ class DemoGraph : AppGraph {
         TitleSummary("361379", MediaType.Movie, "Cosmos Laundromat", 2015, overview = "Un mouton suicidaire rencontre un vendeur étrange."),
         TitleSummary("demo-s1", MediaType.Series, "Spring Tales", 2019, overview = "Série de démonstration."),
     )
+
+    /** Horloge de la démo (remplaçable dans les tests). */
+    @OptIn(kotlin.time.ExperimentalTime::class)
+    var demoNow: () -> Long = { kotlin.time.Clock.System.now().toEpochMilliseconds() }
 
     private val state = MutableStateFlow<AuthState>(AuthState.SignedOut)
     private val list = MutableStateFlow(titles.take(2))
@@ -84,8 +94,29 @@ class DemoGraph : AppGraph {
         )
     }
 
+    override val playback: PlaybackRepository = DemoPlayback
+
+    override val accounts: AccountRepository = DemoAccountRepository(state, { account }, { account = it })
+    override val connections: ConnectionsRepository = DemoConnectionsRepository()
+
+    override val tonight = DemoTonight(titles)
+
+    /** Jour de la démo : celui de l'horloge (pages calendrier et frise de la semaine). */
+    override val discovery = DemoDiscovery(titles) { app.laststream.core.model.Civil.dateOf(demoNow()) }
+
+    override val tv: TvRepository = DemoTvRepository()
+    override val streaming: StreamingRepository = DemoStreamingRepository()
+
+    override val sourceList: SourceListRepository = DemoSourceList(titles)
+
+    override val downloads: DownloadsRepository =
+        DemoDownloads(titles, if (simulate) CoroutineScope(SupervisorJob() + Dispatchers.Default) else null)
+
     override val settings = object : Settings {
         override fun get(key: String) = store[key]
         override fun set(key: String, value: String?) { if (value == null) store.remove(key) else store[key] = value }
     }
+
+    override val social = DemoSocialRepository(titles, ::demoNow)
+    override val party = DemoPartyRepository(titles, ::demoNow)
 }

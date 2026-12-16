@@ -1,5 +1,6 @@
-// Les listes d'exceptions de scripts/arch/baselines.json ne peuvent que rétrécir.
-// Usage : node scripts/arch/ratchet-shrink-only.mjs <ref-de-base>   (ex. origin/main)
+// Les listes d'exceptions de scripts/arch/baselines.json (ou d'un autre fichier de cliquets) ne peuvent que rétrécir.
+// Usage : node scripts/arch/ratchet-shrink-only.mjs <ref-de-base> [<fichier de cliquets>]   (ex. origin/main)
+//   ex. node scripts/arch/ratchet-shrink-only.mjs origin/main apps/native/config/baselines.json   (app native)
 // Échoue si une entrée est ajoutée, si un plafond de taille monte, ou si un ratchet est supprimé.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -10,10 +11,10 @@ import { deadCodeTestAllowance, findRatchetLoosening } from './helpers.mjs';
 import { isTestSide } from './repo.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const FILE = 'scripts/arch/baselines.json';
 const baseRef = process.argv[2];
+const FILE = process.argv[3] ?? 'scripts/arch/baselines.json';
 if (!baseRef) {
-  console.error('usage: node scripts/arch/ratchet-shrink-only.mjs <ref-de-base>');
+  console.error('usage: node scripts/arch/ratchet-shrink-only.mjs <ref-de-base> [<fichier de cliquets>]');
   process.exit(2);
 }
 

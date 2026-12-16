@@ -1,3 +1,4 @@
+import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 import java.nio.file.Files
@@ -114,7 +115,12 @@ compose.desktop {
             // Nom distinct de l'app Tauri : l'installation par utilisateur irait sinon dans le même dossier
             // (%LOCALAPPDATA%\Laststream) et les raccourcis porteraient le même nom.
             packageName = "Laststream Natif"
-            packageVersion = "2.0.0"
+            // -PlsDesktopVersion=2.0.<n> (CI) : chaque build doit être plus récent pour que Windows accepte la mise à jour
+            // (MSI : MAJEUR.MINEUR.BUILD, BUILD ≤ 65535).
+            packageVersion = ((findProperty("lsDesktopVersion") as String?) ?: "2.0.0").also { v ->
+                // MSI : chaque partie de la version doit rester sous 65536, sinon l'installeur est refusé
+                require(v.split('.').all { (it.toIntOrNull() ?: -1) in 0..65535 }) { "Version de bureau invalide pour MSI : $v" }
+            }
             appResourcesRootDir.set(mpvResources)
             vendor = "Laststream"
             // Modules Java du runtime réduit embarqué (./gradlew :desktopApp:suggestRuntimeModules) : sans eux, l'app
@@ -133,6 +139,16 @@ compose.desktop {
             }
             macOS { iconFile.set(project.file("icons/icon.icns")) }
             linux { iconFile.set(project.file("icons/icon.png")) }
+        }
+        // Paquets « release » (createReleaseDistributable, packageReleaseDeb/Exe/Msi/Dmg) : démarrage accéléré par une
+        // archive de classes partagée (AppCDS, docs/performance.md). Compose lance l'app une fois au build
+        // (-Dcompose.aot.training-run=true : DesktopPerf ouvre l'accueil de la démo puis quitte), enregistre les classes
+        // chargées dans app.jsa à côté des jar et ajoute -XX:SharedArchiveFile au lanceur ; le Java embarqué reçoit
+        // aussi l'archive CDS de base du JDK (absente sinon). ProGuard reste coupé : JNA, kotlinx-serialization et Compose
+        // demanderaient des règles sans gain mesurable au démarrage (les classes non chargées ne coûtent que du disque).
+        buildTypes.release {
+            proguard { isEnabled.set(false) }
+            aot { mode = AotMode.AppCdsPrebuild }
         }
     }
 }

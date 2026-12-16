@@ -1,0 +1,12 @@
+# Profil de référence (Baseline Profile) de l'app, écrit à la main faute d'appareil pour l'enregistrer (pas
+# d'émulateur en CI : apps/native/docs/performance.md). ART compile ces méthodes à l'installation au lieu de les
+# interpréter au premier lancement ; les bibliothèques Compose/AndroidX ajoutent leurs propres profils, fusionnés par
+# AGP. Vérifié par scripts/check-apk-r8.sh (assets/dexopt/baseline.prof présent dans l'APK publié).
+# Syntaxe : H(ot) S(tartup) P(ost-startup) L(classe) ; ** = tout.
+#
+# Tout le code de l'app (démarrage, accueil, navigation à la télécommande, lecteur) : il est petit devant Compose.
+HSPLapp/laststream/**;->**(**)**
+Lapp/laststream/**;
+# Pont JNI de libmpv (premier « Lecture »).
+HSPLdev/jdtech/mpv/MPVLib;->**(**)**
+Ldev/jdtech/mpv/MPVLib;

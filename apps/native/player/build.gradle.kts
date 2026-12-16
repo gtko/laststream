@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.androidKmpLibrary)
+    // Concept 7 : couverture (rapport XML lu par scripts/arch/native-diff-coverage.mjs).
+    alias(libs.plugins.kover)
 }
 
 kotlin {
@@ -25,6 +27,9 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+            // Concept 9 : tests de propriétés (graine fixe : déterministes).
+            implementation(libs.kotest.property)
         }
         androidMain.dependencies {
             implementation(libs.libmpv.android)

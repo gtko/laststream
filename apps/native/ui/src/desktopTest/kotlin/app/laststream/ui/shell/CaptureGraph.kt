@@ -1,5 +1,7 @@
 package app.laststream.ui.shell
 
+import app.laststream.core.demo.DemoAccountRepository
+import app.laststream.core.demo.DemoConnectionsRepository
 import app.laststream.core.model.Account
 import app.laststream.core.model.DeviceLogin
 import app.laststream.core.model.Episode
@@ -12,13 +14,19 @@ import app.laststream.core.model.Season
 import app.laststream.core.model.StreamSource
 import app.laststream.core.model.TitleDetail
 import app.laststream.core.model.TitleSummary
+import app.laststream.core.repo.AccountRepository
+import app.laststream.core.demo.DemoStreamingRepository
+import app.laststream.core.demo.DemoTvRepository
 import app.laststream.core.repo.AppGraph
 import app.laststream.core.repo.AuthRepository
 import app.laststream.core.repo.AuthState
 import app.laststream.core.repo.CatalogRepository
+import app.laststream.core.repo.ConnectionsRepository
 import app.laststream.core.repo.LibraryRepository
 import app.laststream.core.repo.Settings
 import app.laststream.core.repo.SourceRepository
+import app.laststream.core.repo.StreamingRepository
+import app.laststream.core.repo.TvRepository
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -65,6 +73,8 @@ class CaptureGraph(private val art: File?, initial: Initial = Initial.Profile) :
     )
 
     private val titles = mocks.map(::summary)
+    override val sourceList = app.laststream.core.demo.DemoSourceList(titles)
+    override val downloads = app.laststream.core.demo.DemoDownloads(titles)
     private val movies = titles.filter { it.type == MediaType.Movie }
     private val shows = titles.filter { it.type == MediaType.Series }
     private val heroes = titles.filter { it.backdropUrl != null }.take(8).ifEmpty { titles.take(8) }
@@ -86,6 +96,10 @@ class CaptureGraph(private val art: File?, initial: Initial = Initial.Profile) :
         ),
     )
     private val list = MutableStateFlow(listOf("1002", "2001", "1007", "2003", "1009", "1005").mapNotNull { id -> titles.firstOrNull { it.id == id } })
+
+    private val demoSocial = app.laststream.core.demo.DemoGraph()
+    override val social = demoSocial.social
+    override val party = demoSocial.party
 
     override val auth = object : AuthRepository {
         override val state: StateFlow<AuthState> = this@CaptureGraph.authState
@@ -143,7 +157,18 @@ class CaptureGraph(private val art: File?, initial: Initial = Initial.Profile) :
         override suspend fun streams(request: PlayRequest) = emptyList<StreamSource>()
     }
 
+    private var accountNow = account
+    override val accounts: AccountRepository = DemoAccountRepository(authState, { accountNow }, { accountNow = it })
+    override val connections: ConnectionsRepository = DemoConnectionsRepository()
+
+    private val discoveryDemo = app.laststream.core.demo.DemoGraph()
+    override val tonight = discoveryDemo.tonight
+    override val discovery = discoveryDemo.discovery
+
     private val store = HashMap<String, String>()
+    override val tv: TvRepository = DemoTvRepository()
+    override val streaming: StreamingRepository = DemoStreamingRepository()
+
     override val settings = object : Settings {
         override fun get(key: String) = store[key]
         override fun set(key: String, value: String?) {

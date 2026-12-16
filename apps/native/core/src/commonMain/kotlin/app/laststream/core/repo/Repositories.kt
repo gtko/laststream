@@ -5,6 +5,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+/** Aucune donnée du lecteur complet (implémentation par défaut de `AppGraph.playback`). */
+private val NO_PLAYBACK: PlaybackRepository = object : PlaybackRepository {}
+
 /** Liste vide partagée (implémentation par défaut de `continueWatching`). */
 private val NO_TITLES: StateFlow<List<TitleSummary>> = MutableStateFlow(emptyList<TitleSummary>()).asStateFlow()
 
@@ -50,6 +53,8 @@ interface CatalogRepository {
     suspend fun trending(): List<TitleSummary>
     suspend fun detail(type: MediaType, id: String): TitleDetail
     suspend fun episodes(seriesId: String, season: Int): List<Episode>
+    /** Vide les réponses mémorisées du catalogue, rien d'autre (Réglages › Cet appareil, « Vider le cache »). */
+    suspend fun clearCache() {}
 }
 
 interface LibraryRepository {
@@ -82,4 +87,74 @@ interface AppGraph {
     val library: LibraryRepository
     val sources: SourceRepository
     val settings: Settings
+    /** Repères de saut et sous-titres externes du lecteur (défaut : aucun). */
+    val playback: PlaybackRepository get() = NO_PLAYBACK
+    /** Inscription, profils, réglages synchronisés du profil, avatars (Réglages › Compte). */
+    val accounts: AccountRepository
+    /** Trakt / Simkl et invitations au foyer. */
+    val connections: ConnectionsRepository
+    /** « Ce soir ? » et « Scènes cultes ». */
+    val tonight: TonightRepository
+    /** Découvrir, collections, personnalités, services, statistiques, calendrier, accueil éditorialisé. */
+    val discovery: DiscoveryRepository
+    /** Espace TV (chaînes gratuites, guide, émissions, replay). */
+    val tv: TvRepository
+    /** Espace Streaming (chaînes YouTube et Twitch suivies). */
+    val streaming: StreamingRepository
+    /** Amis, présence, messages, soirées (SocialRepositories.kt). */
+    val social: SocialRepository
+    /** Watch parties : salons et séances temps réel. */
+    val party: PartyRepository
+    /** Page Sources unifiée : médiathèque de l'appareil et extensions du compte. */
+    val sourceList: SourceListRepository
+    /** Téléchargements hors ligne. */
+    val downloads: DownloadsRepository
+}
+
+/**
+ * « Ce soir ? » / « Choisir pour moi » (web : data/pick.ts, ui/pickTonight.ts) et « Scènes cultes » (data/scenes.ts) :
+ * piles de titres d'une humeur, séances partagées du foyer, résolution des scènes du jour.
+ */
+interface TonightRepository {
+    /** Pile d'une sélection (déjà effective : durée choisie ou déduite de l'heure), vus et titres sans affiche retirés. */
+    suspend fun deck(filters: PickFilters, today: CivilDate): List<PickTitle>
+    /** Durée et genres du titre proposé (vide si la fiche ne répond pas). */
+    suspend fun detail(title: TitleSummary): PickDetail
+    /** Séance « à plusieurs » en cours dans le foyer, null s'il n'y en a pas (ou en mode local). */
+    suspend fun session(): PickSession?
+    suspend fun startSession(filters: PickFilters, deck: List<PickTitle>): Result<PickSession>
+    suspend fun joinSession(id: String): Result<PickSession>
+    suspend fun voteSession(id: String, votes: Map<String, Int>): Result<PickSession>
+    suspend fun endSession(id: String): Result<Unit>
+    /** Titres de la pile d'une séance (cartes du serveur rendues en titres, images comprises). */
+    fun sessionTitles(session: PickSession): List<PickTitle>
+    /** Film TMDB d'une scène (identifiant IMDb, sinon titre original et année), null si introuvable. */
+    suspend fun sceneFilm(def: SceneDef): SceneFilm?
+    /** Moment de la réplique dans le film (secondes), retrouvé dans les sous-titres par le serveur, null sinon. */
+    suspend fun sceneMoment(film: SceneFilm): Double?
+    /** Scènes vues sur cet appareil (identifiant → instant). */
+    fun seenScenes(): Map<String, Long>
+    fun markSceneSeen(id: String, at: Long)
+}
+
+/** Pages de découverte (web : discover.ts, collections.ts, person.ts, services.ts, stats.ts, retro.ts, taste.ts, calendar.ts, homeEditorial.ts). */
+interface DiscoveryRepository {
+    suspend fun discover(query: DiscoverQuery, page: Int = 1): List<TitleSummary>
+    /** Titres d'un dossier de collection (sources alternées), page par page. */
+    suspend fun folderTitles(folder: CollectionFolder, page: Int = 1): List<TitleSummary>
+    suspend fun services(): List<StreamingService>
+    suspend fun serviceRows(slug: String, media: MediaType): List<HomeRow>
+    suspend fun person(id: String): PersonPage
+    /** Historique « vu » du profil (statistiques, carte du goût). */
+    suspend fun watchedTitles(): List<WatchedTitle>
+    suspend fun titleMeta(type: MediaType, id: String): TitleMeta?
+    /** Lectures de l'année (rétrospective). */
+    suspend fun yearPlays(year: Int): List<YearPlay>
+    suspend fun ratings(): List<TitleRating>
+    /** Sorties des titres et personnes suivis entre [from] et [to] inclus. */
+    suspend fun calendar(from: CivilDate, to: CivilDate): List<CalEvent>
+    /** « La sélection de la semaine » écrite par l'IA. */
+    suspend fun editorial(): List<EditorialRow>
+    /** « Sorties de la semaine » du lundi au dimanche de [today]. */
+    suspend fun weekReleases(today: CivilDate): List<WeekRelease>
 }

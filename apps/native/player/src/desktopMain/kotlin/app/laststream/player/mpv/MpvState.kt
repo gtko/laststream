@@ -31,6 +31,7 @@ internal class StateReducer {
         "dwidth" -> state.copy(videoWidth = (value as? Long)?.toInt() ?: 0)
         "dheight" -> state.copy(videoHeight = (value as? Long)?.toInt() ?: 0)
         "track-list" -> state.copy(tracks = TrackSelection.parseTrackList(value as? String))
+        "chapter-list" -> state.copy(chapters = MpvChapters.parse(value as? String))
         else -> state
     }
 
@@ -57,6 +58,7 @@ internal class StateReducer {
             Observed("dheight", Mpv.FORMAT_INT64),
             // Chaîne : mpv sérialise les propriétés de type nœud en JSON, lu par TrackSelection.parseTrackList.
             Observed("track-list", Mpv.FORMAT_STRING),
+            Observed("chapter-list", Mpv.FORMAT_STRING),
         )
     }
 }

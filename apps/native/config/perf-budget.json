@@ -1,0 +1,30 @@
+{
+  "$commentaire": "Budget de performance de l'app native, vérifié par le job `perf` de .github/workflows/native-ci.yml (scripts/perf/perf-report.mjs). Un seuil ne peut que se resserrer (scripts/perf/budget-ratchet.mjs) ; le relâcher demande l'étiquette `perf-budget-relax` sur la PR. `max` : plus petit = mieux ; `min` : plus grand = mieux ; `margin` : bruit attendu, sert à proposer un seuil resserré dans le résumé du job. Mesures et réglages : docs/performance.md.",
+  "metrics": {
+    "android.apk.releaseBytes": { "label": "APK Android publié (R8)", "unit": "octets", "max": 55557000, "margin": 0.02 },
+    "android.apk.dexBytes": { "label": "Code de l'APK après R8 (dex)", "unit": "octets", "max": 3656000, "margin": 0.03 },
+    "desktop.deb.bytes": { "label": "Paquet .deb (release, AppCDS)", "unit": "octets", "max": 82247000, "margin": 0.1 },
+    "desktop.dist.appBytes": { "label": "App de bureau installée", "unit": "octets", "max": 230668000, "margin": 0.1 },
+    "desktop.dist.runtimeBytes": { "label": "Java réduit embarqué", "unit": "octets", "max": 126824000, "margin": 0.1 },
+    "desktop.dist.jarsBytes": { "label": "Jar de l'app de bureau", "unit": "octets", "max": 36124000, "margin": 0.03 },
+    "desktop.dist.appCdsBytes": { "label": "Archive AppCDS (app.jsa)", "unit": "octets", "optional": true },
+    "desktop.startup.firstFrameMs": { "label": "Bureau : première image (médiane)", "unit": "ms", "max": 1250, "margin": 0.3 },
+    "desktop.startup.homeMs": { "label": "Bureau : accueil affiché (médiane)", "unit": "ms", "max": 1450, "margin": 0.3 },
+    "desktop.startup.homeCpuMs": { "label": "Bureau : CPU consommé jusqu'à l'accueil", "unit": "ms", "max": 2600, "margin": 0.25 },
+    "desktop.memory.rssMb10s": { "label": "Bureau : mémoire résidente à 10 s", "unit": "Mo", "max": 300, "margin": 0.15 },
+    "ui.frame.p50Ms": { "label": "Interface : durée d'image p50", "unit": "ms", "max": 15, "margin": 0.3 },
+    "ui.frame.p95Ms": { "label": "Interface : durée d'image p95", "unit": "ms", "max": 70, "margin": 0.3 },
+    "ui.frame.p99Ms": { "label": "Interface : durée d'image p99", "unit": "ms", "max": 120, "margin": 0.4 },
+    "ui.input.p50Ms": { "label": "Interface : traitement d'une touche p50", "unit": "ms", "max": 60, "margin": 0.3 },
+    "ui.recompose.cardsPerFocusStep": { "label": "Recompositions de cartes par pas de focus", "unit": "", "max": 4, "margin": 0 },
+    "ui.recompose.rowItemsPerFocusStep": { "label": "Recompositions d'éléments de rangée par pas", "unit": "", "max": 4, "margin": 0 },
+    "ui.recompose.rowsPerFocusStep": { "label": "Recompositions de rangées par pas", "unit": "", "max": 0, "margin": 0 },
+    "ui.recompose.homePerFocusStep": { "label": "Recompositions de l'accueil par pas", "unit": "", "max": 0, "margin": 0 },
+    "ui.recompose.shellPerFocusStep": { "label": "Recompositions de la coque par pas", "unit": "", "max": 0, "margin": 0 },
+    "player.fps1080p60": { "label": "Lecteur bureau : images/s en 1080p60", "unit": "i/s", "min": 55, "margin": 0.05 },
+    "player.renderCpuMsPerFrame": { "label": "Lecteur bureau : CPU de mpv_render par image", "unit": "ms", "max": 3.5, "margin": 0.3 },
+    "player.copyMsPerFrame": { "label": "Lecteur bureau : recopie vers Skia par image", "unit": "ms", "max": 2.5, "margin": 0.3 },
+    "player.processCpuPercent1080p60": { "label": "Lecteur bureau : CPU du processus en 1080p60", "unit": "%", "max": 200, "margin": 0.25 },
+    "player.processCpuPercentNoRender": { "label": "Lecteur bureau : CPU sans rendu (référence)", "unit": "%", "optional": true }
+  }
+}

@@ -131,9 +131,18 @@ data class StreamSource(
     val notWebReady: Boolean = false,
 )
 
-/** Ce qu'on demande à lire : un film, ou un épisode d'une série. */
+/**
+ * Ce qu'on demande à lire : un film, ou un épisode d'une série. `pauseAtSec` : fin d'une scène culte (scenes.ts), la
+ * lecture se met en pause une fois arrivée là et Lecture continue le film.
+ */
 @Serializable
-data class PlayRequest(val title: TitleSummary, val season: Int? = null, val episode: Int? = null, val startSec: Double = 0.0)
+data class PlayRequest(
+    val title: TitleSummary,
+    val season: Int? = null,
+    val episode: Int? = null,
+    val startSec: Double = 0.0,
+    val pauseAtSec: Double? = null,
+)
 
 /** Session de connexion par QR code (la TV affiche le QR, le téléphone valide). */
 @Serializable

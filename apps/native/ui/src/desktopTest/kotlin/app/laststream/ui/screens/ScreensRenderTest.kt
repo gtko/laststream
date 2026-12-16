@@ -30,6 +30,9 @@ import app.laststream.ui.screens.player.PlayerPanel
 import app.laststream.ui.screens.player.PlayerScreen
 import app.laststream.ui.screens.player.WindowControls
 import app.laststream.ui.screens.settings.SettingsScreen
+import app.laststream.ui.screens.sources.SourcesScreen
+import app.laststream.ui.screens.sources.AddonFicheScreen
+import app.laststream.ui.screens.downloads.DownloadsScreen
 import app.laststream.ui.screens.settings.SettingsSection
 import java.io.File
 import javax.imageio.ImageIO
@@ -92,6 +95,7 @@ class ScreensRenderTest {
         onLoad = { it.copy(started = true, paused = false, durationSec = 7080.0, bufferedAheadSec = 240.0) }
     }
 
+    private val addonRef = app.laststream.core.model.AddonRef("https://addon.demo", "series", "libres:courts")
     private fun movieRequest(g: ScreenGraph) = PlayRequest(g.movie, startSec = 1925.0)
     private fun episodeRequest(g: ScreenGraph) = PlayRequest(g.series, 1, 3, startSec = 1010.0)
 
@@ -124,4 +128,16 @@ class ScreensRenderTest {
     @Test fun reglagesLanguesBureau() = render("reglages-langues", Dev.Desktop, withRail = true) { SettingsScreen(SettingsSection.Languages) }
     @Test fun reglagesApparenceBureau() = render("reglages-apparence", Dev.Desktop, withRail = true) { SettingsScreen(SettingsSection.Appearance) }
     @Test fun reglagesCompteMobile() = render("reglages-compte", Dev.Mobile) { SettingsScreen(SettingsSection.Account) }
+
+    // ---------- Sources et téléchargements ----------
+    @Test fun sourcesTv() = render("sources", Dev.Tv, withRail = true) { SourcesScreen() }
+    @Test fun sourcesBureau() = render("sources", Dev.Desktop, withRail = true) { SourcesScreen() }
+    @Test fun sourcesMobile() = render("sources", Dev.Mobile) { SourcesScreen() }
+    @Test fun ficheAddonTv() = render("fiche-addon", Dev.Tv, withRail = true) { AddonFicheScreen(addonRef) }
+    @Test fun ficheAddonBureau() = render("fiche-addon", Dev.Desktop, withRail = true) { AddonFicheScreen(addonRef) }
+    @Test fun ficheAddonMobile() = render("fiche-addon", Dev.Mobile) { AddonFicheScreen(addonRef) }
+    @Test fun ficheAddonAbsenteBureau() = render("fiche-addon-absente", Dev.Desktop, withRail = true) { AddonFicheScreen(app.laststream.core.model.AddonRef("https://inconnue.test", "movie", "x")) }
+    @Test fun telechargementsTv() = render("telechargements", Dev.Tv, withRail = true) { DownloadsScreen() }
+    @Test fun telechargementsBureau() = render("telechargements", Dev.Desktop, withRail = true) { DownloadsScreen() }
+    @Test fun telechargementsMobile() = render("telechargements", Dev.Mobile) { DownloadsScreen() }
 }

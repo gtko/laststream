@@ -101,7 +101,7 @@ class NavigationTest {
 
         // 4. Rail : gauche, puis haut jusqu'à Rechercher, OK.
         press(Key.DirectionLeft)
-        moveUntil(Key.DirectionUp, "Rechercher", "rail")
+        moveUntil(Key.DirectionUp, "Rechercher", "rail", max = 16)
         press(Key.Enter)
         settle(800)
 

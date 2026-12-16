@@ -24,7 +24,7 @@ import java.io.File
  * (film) et « La Côte des Murmures » (série), images locales du site en `file://`. Auth, réglages : ceux de [DemoGraph].
  */
 class ScreenGraph(private val art: File?) : AppGraph {
-    private val demo = DemoGraph()
+    private val demo = DemoGraph(simulate = false)
     private fun img(path: String): String? = art?.resolve(path)?.takeIf { it.isFile }?.toURI()?.toString()
 
     private val similarIds = listOf(
@@ -52,7 +52,17 @@ class ScreenGraph(private val art: File?) : AppGraph {
     private val continueList = MutableStateFlow(listOf(series.copy(progress = 0.35f, resumeSeason = 1, resumeEpisode = 3, resumePositionSec = 1010.0)))
 
     override val auth = demo.auth
+    override val accounts = demo.accounts
+    override val connections = demo.connections
+    override val tonight = demo.tonight
+    override val discovery = demo.discovery
+    override val social = demo.social
+    override val party = demo.party
     override val settings: Settings = InMemorySettings()
+    override val tv = demo.tv
+    override val streaming = demo.streaming
+    override val sourceList = app.laststream.core.demo.DemoSourceList(listOf(movie, series))
+    override val downloads = app.laststream.core.demo.DemoDownloads(listOf(movie, series) + similar)
 
     override val catalog = object : CatalogRepository {
         override suspend fun home() = emptyList<HomeRow>()

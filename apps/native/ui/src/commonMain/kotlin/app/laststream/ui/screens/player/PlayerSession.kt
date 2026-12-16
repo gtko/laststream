@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.player
 
+import app.laststream.ui.screens.sources.playableSources
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,14 +53,22 @@ internal class PlayerSession(
     var episodes by mutableStateOf<List<Episode>>(emptyList()); private set
     var nextEpisode by mutableStateOf<Episode?>(null); private set
 
+    /** Appelé à chaque chargement d'une source (nouvelle lecture, repli, changement de source). */
+    var onLoaded: (PlayRequest, StreamSource) -> Unit = { _, _ -> }
+
     private val failed = mutableSetOf<String>()
     private var job: Job? = null
+    /** Fin de la scène culte encore à atteindre (`PlayRequest.pauseAtSec`) et suivi de la position qui la guette. */
+    private var pauseAt: Double? = null
+    private var sceneWatch: Job? = null
 
     /** Épisode en cours, s'il est connu. */
     val currentEpisode: Episode? get() = episodes.firstOrNull { it.season == request.season && it.number == request.episode }
 
     fun start(req: PlayRequest = request) {
         request = req
+        pauseAt = req.pauseAtSec
+        if (pauseAt != null && sceneWatch == null) sceneWatch = scope.launch { engine.state.collect { onPosition(it.positionSec) } }
         job?.cancel()
         job = scope.launch {
             phase = PlayerPhase.Searching
@@ -67,7 +76,7 @@ internal class PlayerSession(
             current = null
             failed.clear()
             val handoff = SourceHandoff.take(req)
-            val list = handoff?.first ?: runCatching { graph.sources.streams(req) }.getOrElse {
+            val list = handoff?.first ?: runCatching { playableSources(graph, req) }.getOrElse {
                 fail(Strings.current.serverUnreachable)
                 return@launch
             }
@@ -104,6 +113,7 @@ internal class PlayerSession(
                 lowEnd = lowEnd,
             ),
         )
+        onLoaded(request, src)
     }
 
     private suspend fun loadEpisodes(req: PlayRequest) {
@@ -114,6 +124,14 @@ internal class PlayerSession(
         episodes = eps
         nextEpisode = eps.firstOrNull { it.number == e + 1 }
             ?: runCatching { graph.catalog.episodes(req.title.id, s + 1) }.getOrNull()?.firstOrNull { it.number == 1 }
+    }
+
+    /** Scène culte : arrivée à sa fin, la lecture se met en pause une seule fois (Lecture continue le film). */
+    fun onPosition(positionSec: Double) {
+        val end = pauseAt ?: return
+        if (positionSec < end) return
+        pauseAt = null
+        engine.setPaused(true)
     }
 
     /** Première image affichée : la lecture a commencé. */
@@ -157,6 +175,21 @@ internal class PlayerSession(
         if (pos <= 1) return
         val req = request
         ProgressScope.launch { runCatching { graph.library.saveProgress(req, pos, duration) } }
+    }
+
+    /** Une autre source reste à essayer (repli sur blocage). */
+    fun hasAlternative(): Boolean = SourceChoice.nextAfter(sources, failed + listOfNotNull(current?.id)) != null
+
+    /** Lance un épisode choisi dans la liste des épisodes. */
+    fun playEpisode(ep: Episode) {
+        saveProgress()
+        start(PlayRequest(request.title, ep.season, ep.number, 0.0))
+    }
+
+    /** Épisodes de la saison en cours et de la précédente (« Précédemment »). */
+    suspend fun recapEpisodes(req: PlayRequest): List<Episode> {
+        val s = req.season ?: return emptyList()
+        return (maxOf(1, s - 1)..s).flatMap { runCatching { graph.catalog.episodes(req.title.id, it) }.getOrDefault(emptyList()) }
     }
 
     /** Lance l'épisode suivant (fin de l'épisode ou bouton « Épisode suivant »). Faux s'il n'y en a pas. */

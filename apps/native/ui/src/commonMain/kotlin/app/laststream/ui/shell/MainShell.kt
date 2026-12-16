@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
@@ -28,12 +29,16 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
+import app.laststream.ui.design.PerfZones
+import app.laststream.ui.design.RecompositionProbe
 import kotlinx.coroutines.delay
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
+import app.laststream.core.i18n.TvStrings
+import app.laststream.core.i18n.SocialStrings
 import app.laststream.core.model.Account
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.Profile
@@ -64,6 +69,20 @@ import app.laststream.ui.screens.library.MyListScreen
 import app.laststream.ui.screens.player.PlayerScreen
 import app.laststream.ui.screens.search.SearchScreen
 import app.laststream.ui.screens.settings.SettingsScreen
+import app.laststream.core.i18n.DiscoveryText
+import app.laststream.ui.screens.streaming.StreamingScreen
+import app.laststream.ui.screens.tv.LivePlayerScreen
+import app.laststream.ui.screens.tv.TvScreen
+import app.laststream.ui.screens.social.ConversationScreen
+import app.laststream.ui.screens.social.EnsembleScreen
+import app.laststream.ui.screens.social.FriendProfileScreen
+import app.laststream.ui.screens.social.FriendsScreen
+import app.laststream.ui.screens.social.party.PartyScreen
+import app.laststream.ui.screens.sources.SourcesScreen
+import app.laststream.ui.screens.sources.AddonFicheScreen
+import app.laststream.core.model.AddonRefs
+import app.laststream.ui.screens.downloads.DownloadsScreen
+import app.laststream.core.i18n.SourcesText
 import kotlinx.coroutines.launch
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -72,18 +91,26 @@ import kotlin.time.TimeSource
 private const val EXIT_WINDOW_MS = 2500L
 
 /** Entrées du rail : celles du web qui ont une page dans l'app (tvRail.ts `railEntries`, même ordre). */
-private fun railEntries(t: ShellText): List<RailEntry> = listOf(
+private fun railEntries(t: ShellText, streaming: Boolean, tv: Boolean): List<RailEntry> = listOfNotNull(
     RailEntry("search", t.s.search, LsIcons.Search),
     RailEntry("home", t.s.home, LsIcons.Home),
+    RailEntry("tonight", DiscoveryText.current.tonight, LsIcons.Dice, accent = true),
     RailEntry("series", t.s.series, LsIcons.Layers),
     RailEntry("films", t.s.movies, LsIcons.Film),
+    RailEntry("scenes", DiscoveryText.current.scenes, LsIcons.Star),
+    if (tv) RailEntry("tv", TvStrings.current.tv, LsIcons.Tv) else null,
+    if (streaming) RailEntry("streaming", TvStrings.current.streaming, LsIcons.Party) else null,
+    RailEntry("ensemble", SocialStrings.current.ensemble, LsIcons.Users),
+    RailEntry("friends", SocialStrings.current.friends, LsIcons.Forum),
     RailEntry("library", t.s.myList, LsIcons.List),
+    RailEntry("downloads", SourcesText.current.downloads, LsIcons.Download),
 )
 
 /** Onglets du téléphone (home.ts `tabbar`) : Accueil, Rechercher, Bibliothèque ; le profil s'ajoute à droite. */
 private fun tabEntries(t: ShellText): List<RailEntry> = listOf(
     RailEntry("home", t.s.home, LsIcons.Home),
     RailEntry("search", t.s.search, LsIcons.Search),
+    RailEntry("ensemble", SocialStrings.current.ensemble, LsIcons.Users),
     RailEntry("library", t.library, LsIcons.List),
 )
 
@@ -110,6 +137,7 @@ fun MainShell(
     systemBack: @Composable (onBack: () -> Unit) -> Unit,
     initialRoute: Route = Route.Home,
 ) {
+    RecompositionProbe(PerfZones.SHELL)
     val t = ShellText.current
     val graph = LocalAppGraph.current
     val metrics = LocalLsMetrics.current
@@ -128,6 +156,8 @@ fun MainShell(
     val railFocus = remember { FocusRequester() }
     var menuOpen by remember { mutableStateOf(false) }
     val color = profileColor(profile)
+    val streamingOn by graph.streaming.enabled.collectAsState()
+    LaunchedEffect(profile.id) { runCatching { graph.streaming.refresh() } }
 
     fun handleBack(): Boolean {
         if (menuOpen) {
@@ -217,12 +247,12 @@ fun MainShell(
                 true
             },
         ) {
-            if (metrics.hasRail && route !is Route.Player) {
+            if (metrics.hasRail && route !is Route.Player && route !is Route.LiveTv) {
                 RailScaffold(
                     rail = {
                         Box(Modifier.onFocusChanged { back.railHasFocus = it.hasFocus }) {
                             Rail(
-                                entries = railEntries(t),
+                                entries = railEntries(t, streamingOn && !profile.kid, tv = !profile.kid),
                                 current = nav.section.railId,
                                 onSelect = { id -> routeForRailId(id)?.let(navigateTop) },
                                 profileName = profile.name,
@@ -259,7 +289,7 @@ fun MainShell(
                 canSwitch = !account.locked && account.profiles.size > 1,
                 onDismiss = { menuOpen = false },
                 onSwitch = { menuOpen = false; scope.launch { runCatching { graph.auth.leaveProfile() } } },
-                onSettings = { menuOpen = false; nav.navigateTop(Route.Settings) },
+                onOpen = { r -> menuOpen = false; if (r.isTopLevel) nav.navigateTop(r) else nav.go(r) },
                 onSignOut = { menuOpen = false; scope.launch { runCatching { graph.auth.signOut() } } },
             )
         }
@@ -276,8 +306,20 @@ private fun Page(route: Route) {
         Route.Search -> SearchScreen()
         Route.MyList -> MyListScreen()
         Route.Settings -> SettingsScreen()
-        is Route.Detail -> DetailScreen(route.type, route.id)
+        Route.Sources -> SourcesScreen()
+        Route.Downloads -> DownloadsScreen()
+        // Titre d'extension sans TMDB (carte d'une rangée d'addon) : fiche de l'extension (addonFiche.ts).
+        is Route.Detail -> AddonRefs.decode(route.id)?.let { AddonFicheScreen(it) } ?: DetailScreen(route.type, route.id)
         is Route.Player -> PlayerScreen(route.request)
+        Route.Tv -> TvScreen()
+        Route.Streaming -> StreamingScreen()
+        is Route.LiveTv -> LivePlayerScreen(route.channel, route.list)
+        Route.Ensemble -> EnsembleScreen()
+        Route.Friends -> FriendsScreen()
+        is Route.FriendProfile -> FriendProfileScreen(route.pid)
+        is Route.Conversation -> ConversationScreen(route.conv, route.title)
+        is Route.Party -> PartyScreen(route.roomId)
+        else -> DiscoveryPage(route)
     }
 }
 
@@ -289,14 +331,17 @@ private fun ProfileMenu(
     canSwitch: Boolean,
     onDismiss: () -> Unit,
     onSwitch: () -> Unit,
-    onSettings: () -> Unit,
+    onOpen: (Route) -> Unit,
     onSignOut: () -> Unit,
 ) {
     val t = ShellText.current
     LsDialog(visible, onDismiss, title = profile.name, maxWidth = 420.dp) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (canSwitch) LsButton(t.s.switchProfile, onSwitch, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Switch)
-            LsButton(t.s.settings, onSettings, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Gear)
+            if (!profile.kid) ProfileMenuDiscovery(onDismiss)
+            LsButton(SourcesText.current.title, { onOpen(Route.Sources) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Layers)
+            LsButton(SourcesText.current.downloads, { onOpen(Route.Downloads) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Download)
+            LsButton(t.s.settings, { onOpen(Route.Settings) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Gear)
             LsButton(t.s.signOut, onSignOut, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Logout)
         }
     }

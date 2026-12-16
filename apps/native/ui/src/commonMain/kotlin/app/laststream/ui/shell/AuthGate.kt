@@ -82,7 +82,7 @@ fun AuthGate(
     ) { g ->
         when (g) {
             Gate.Splash -> SplashScreen(failed && s == AuthState.Unknown) { attempt++ }
-            Gate.Login -> LoginScreen(graph.auth, onDemo)
+            Gate.Login -> LoginScreen(graph.auth, onDemo, graph.accounts)
             Gate.Picker -> (s as? AuthState.SignedIn)?.let { ProfilePickerScreen(it.account, graph.auth) }
             is Gate.Content -> {
                 val signed = s as? AuthState.SignedIn

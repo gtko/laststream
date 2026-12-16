@@ -21,3 +21,21 @@ cd apps/native
 ```
 
 Pré-requis : JDK 21, Android SDK (platform 37.1) pointé par `ANDROID_HOME` ou `local.properties`.
+
+## Les 10 concepts « code IA clean »
+
+Vérifiés par du code, en CI (job `concepts` de `.github/workflows/native-ci.yml`) et par `./gradlew check` : gardes
+Konsist et detekt du module `arch` (un test par concept), contrats, propriétés, test de conformité de la spec TLA+.
+La dette existante est gelée dans `config/baselines.json`, qui ne peut que rétrécir.
+
+```sh
+./gradlew check                                    # tout, gardes d'architecture comprises
+ARCH_UPDATE_BASELINES=1 ./gradlew :arch:test       # après remboursement de dette : resserrer les cliquets
+./gradlew koverXmlReport && node ../../scripts/arch/native-diff-coverage.mjs origin/main
+node ../../scripts/arch/native-mutation-pr.mjs origin/main      # Pitest des fichiers du cœur modifiés (--all --update)
+node ../../scripts/arch/formal-check.mjs <tla2tools.jar> apps/native/spec
+node ../../scripts/arch/concepts-report.mjs --native             # tableau de bord
+```
+Paquets à livrer : `:androidApp:assembleRelease` (R8) et `:desktopApp:packageRelease<Deb|Exe|Msi|Dmg>` (démarrage
+accéléré par AppCDS, demande un écran : Xvfb sous Linux). Performances suivies en CI et commandes de mesure :
+[docs/performance.md](docs/performance.md).

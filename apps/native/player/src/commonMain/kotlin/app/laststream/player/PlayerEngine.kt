@@ -37,7 +37,15 @@ data class PlayerState(
     val started: Boolean = false,
     val videoWidth: Int = 0,
     val videoHeight: Int = 0,
+    /** Chapitres nommés du fichier (MKV, MP4), dans l'ordre (ajout au contrat). */
+    val chapters: List<MediaChapter> = emptyList(),
 )
+
+/** Chapitre du conteneur : titre (vide si le fichier n'en donne pas) et début en secondes. */
+data class MediaChapter(val title: String, val startSec: Double)
+
+/** Profil d'image (« image améliorée ») : aucun, film (débruitage, netteté, couleurs) ou animation (aplats, traits). */
+enum class PictureMode { Off, Film, Anime }
 
 sealed interface PlayerEvent {
     data object Ended : PlayerEvent
@@ -55,6 +63,14 @@ data class PlayerCapabilities(
     val hardwareDecoders: Set<String> = emptySet(),
     /** [PlayerEngine.captureFrame] est pris en charge. */
     val frameCapture: Boolean = false,
+    /** Mode nuit audio ([Tuning.NightAudio]) : compression de la dynamique. */
+    val nightAudio: Boolean = false,
+    /** Profils d'image proposés ([Tuning.Picture]) ; vide si aucun. */
+    val pictureModes: Set<PictureMode> = emptySet(),
+    /** Extrait vidéo ([PlayerEngine.saveClip]) tiré du tampon de lecture. */
+    val clips: Boolean = false,
+    /** Décalage, vitesse et masquage des sous-titres du moteur ([Tuning.SubtitleDelay]…). */
+    val subtitleSync: Boolean = false,
 )
 
 /** Image affichée (sans sous-titres), en JPEG. Ajout au contrat. */
@@ -69,6 +85,24 @@ data class LoadOptions(
     /** Appareil modeste (TV < 3 Go) : réglages de rendu allégés. */
     val lowEnd: Boolean = false,
 )
+
+/** Réglages fins appliqués par [PlayerEngine.tune], une propriété du moteur à la fois. */
+sealed interface Tuning {
+    /** Décalage des sous-titres en secondes (positif : affichés plus tard). */
+    data class SubtitleDelay(val sec: Double) : Tuning
+
+    /** Rapport de vitesse des sous-titres (correction 25 ↔ 23,976 i/s), 1 par défaut. */
+    data class SubtitleSpeed(val ratio: Double) : Tuning
+
+    /** Affiche ou masque les sous-titres dessinés par le moteur (le mode karaoké les dessine lui-même). */
+    data class SubtitleVisible(val visible: Boolean) : Tuning
+
+    /** Mode nuit : compresse la dynamique (dialogues audibles, explosions moins fortes). */
+    data class NightAudio(val enabled: Boolean) : Tuning
+
+    /** Profil d'image (« image améliorée »). */
+    data class Picture(val mode: PictureMode) : Tuning
+}
 
 interface PlayerEngine {
     val state: StateFlow<PlayerState>
@@ -94,6 +128,18 @@ interface PlayerEngine {
      * Ajout au contrat, défaut : non prise en charge. Ne bloque pas l'appelant (travail hors du fil principal).
      */
     suspend fun captureFrame(maxWidth: Int = 1280): VideoFrame? = null
+
+    // ---------- Ajouts au contrat (lecteur complet), sans effet par défaut : voir [capabilities] ----------
+
+    /** Réglage fin du rendu (sous-titres, mode nuit, image) : voir [Tuning] et [capabilities]. Défaut : sans effet. */
+    fun tune(tuning: Tuning) {}
+
+    /**
+     * Enregistre l'extrait [fromSec]..[toSec] tiré du tampon de lecture (sans réencodage) dans un fichier du dossier
+     * vidéo de l'appareil nommé d'après [name]. Renvoie le chemin du fichier écrit. Défaut : non pris en charge.
+     */
+    suspend fun saveClip(fromSec: Double, toSec: Double, name: String): Result<String> =
+        Result.failure(UnsupportedOperationException("clip"))
 }
 
 expect fun createPlayerEngine(): PlayerEngine

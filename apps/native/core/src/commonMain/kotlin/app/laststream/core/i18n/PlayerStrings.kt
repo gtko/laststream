@@ -1,0 +1,102 @@
+package app.laststream.core.i18n
+
+/**
+ * Libellés du lecteur complet (apps/web/src/player : clés françaises du web, traduction de `locales/en.json`), à part de
+ * [UiStrings] pour ne pas grossir le catalogue commun. Les modèles `{n}` / `{path}` sont remplis par l'interface.
+ */
+data class PlayerStrings(
+    val skipIntro: String,
+    val skipRecap: String,
+    val skipCredits: String,
+    val skipPostCredits: String,
+    val skipPreview: String,
+    val nextEpisodeIn: String,
+    val watchCredits: String,
+    val episodes: String,
+    val chapters: String,
+    val sceneN: String,
+    val intro: String,
+    val credits: String,
+    val dialogSearch: String,
+    val dialogHint: String,
+    val dialogNoSubs: String,
+    val dialogNoResult: String,
+    val onlineSubtitles: String,
+    val subtitleSync: String,
+    val syncHere: String,
+    val syncReset: String,
+    val palRate: String,
+    val karaoke: String,
+    val karaokeTranslation: String,
+    val nightMode: String,
+    val nightModeHint: String,
+    val picture: String,
+    val pictureOff: String,
+    val pictureFilm: String,
+    val pictureAnime: String,
+    val whoOnScreen: String,
+    val whoHint: String,
+    val faceRecognitionMissing: String,
+    val recap: String,
+    val recapLast: String,
+    val recapNothing: String,
+    val clip: String,
+    val clipSaved: String,
+    val clipFailed: String,
+    val mark: String,
+    val markStart: String,
+    val markEnd: String,
+    val markSend: String,
+    val markSaved: String,
+    val markInvalid: String,
+    val sourceStalled: String,
+    val settings: String,
+    val autoSkip: String,
+    val off: String,
+    val on: String,
+)
+
+object PlayerTexts {
+    val fr = PlayerStrings(
+        skipIntro = "Passer l’intro", skipRecap = "Passer le récap", skipCredits = "Passer le générique",
+        skipPostCredits = "Passer la scène post-générique", skipPreview = "Passer l’aperçu",
+        nextEpisodeIn = "Épisode suivant dans {n} s", watchCredits = "Regarder le générique", episodes = "Épisodes",
+        chapters = "Chapitres", sceneN = "Scène {n}", intro = "Intro", credits = "Générique",
+        dialogSearch = "Rechercher dans les dialogues", dialogHint = "Une réplique, quelques mots…",
+        dialogNoSubs = "Aucun sous-titre texte pour ce titre.", dialogNoResult = "Aucune réplique trouvée.",
+        onlineSubtitles = "Sous-titres en ligne", subtitleSync = "Synchro des sous-titres",
+        syncHere = "Caler sur cette réplique", syncReset = "Remettre à zéro", palRate = "Vitesse 25 ↔ 23,976 i/s",
+        karaoke = "Karaoké", karaokeTranslation = "Traduction dessous", nightMode = "Mode nuit",
+        nightModeHint = "Dialogues plus audibles, explosions moins fortes", picture = "Image améliorée",
+        pictureOff = "Désactivée", pictureFilm = "Film", pictureAnime = "Animation", whoOnScreen = "Qui est à l’écran ?",
+        whoHint = "Casting du titre", faceRecognitionMissing = "Reconnaissance des visages indisponible dans l’app native.",
+        recap = "Précédemment", recapLast = "Là où tu t’es arrêté", recapNothing = "Rien à rappeler avant cet épisode.",
+        clip = "Extrait de 15 s", clipSaved = "Extrait enregistré : {path}", clipFailed = "Extrait impossible",
+        mark = "Marquer", markStart = "Début", markEnd = "Fin", markSend = "Envoyer", markSaved = "Repère enregistré",
+        markInvalid = "Un repère dure 3 s au moins.", sourceStalled = "La source ne répond plus : source suivante…",
+        settings = "Réglages", autoSkip = "Passer l’intro automatiquement", off = "Désactivé", on = "Activé",
+    )
+
+    val en = PlayerStrings(
+        skipIntro = "Skip intro", skipRecap = "Skip recap", skipCredits = "Skip credits",
+        skipPostCredits = "Skip post-credits scene", skipPreview = "Skip preview",
+        nextEpisodeIn = "Next episode in {n} s", watchCredits = "Watch credits", episodes = "Episodes",
+        chapters = "Chapters", sceneN = "Scene {n}", intro = "Intro", credits = "Credits",
+        dialogSearch = "Search the dialogue", dialogHint = "A line, a few words…",
+        dialogNoSubs = "No text subtitles for this title.", dialogNoResult = "No line found.",
+        onlineSubtitles = "Online subtitles", subtitleSync = "Subtitle sync",
+        syncHere = "Sync to this line", syncReset = "Reset", palRate = "Rate 25 ↔ 23.976 fps",
+        karaoke = "Karaoke", karaokeTranslation = "Translation below", nightMode = "Night mode",
+        nightModeHint = "Clearer dialogue, softer explosions", picture = "Enhanced picture",
+        pictureOff = "Off", pictureFilm = "Film", pictureAnime = "Animation", whoOnScreen = "Who’s on screen?",
+        whoHint = "Cast of the title", faceRecognitionMissing = "Face recognition is not available in the native app.",
+        recap = "Previously", recapLast = "Where you left off", recapNothing = "Nothing to recap before this episode.",
+        clip = "15 s clip", clipSaved = "Clip saved: {path}", clipFailed = "Could not save the clip",
+        mark = "Mark", markStart = "Start", markEnd = "End", markSend = "Send", markSaved = "Marker saved",
+        markInvalid = "A marker lasts at least 3 s.", sourceStalled = "The source stopped responding: trying the next one…",
+        settings = "Settings", autoSkip = "Skip intros automatically", off = "Off", on = "On",
+    )
+
+    /** Libellés dans la langue de l'interface ([Strings.current]). */
+    val current: PlayerStrings get() = if (Strings.current.code == "en") en else fr
+}

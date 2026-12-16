@@ -41,7 +41,7 @@ class ApiClient(
 ) {
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
 
-    private val http = HttpClient(engine) {
+    internal val http = HttpClient(engine) {
         expectSuccess = false
         install(HttpTimeout) {
             requestTimeoutMillis = LT_TIMEOUT_MS
@@ -85,6 +85,27 @@ class ApiClient(
 
     fun <T> encode(ser: KSerializer<T>, value: T): JsonElement = json.encodeToJsonElement(ser, value)
 
+    // ---------- /party ----------
+
+    /** Appel `/party{path}` (salons de visionnage), mêmes en-têtes que `/user`, décodé avec `ser`. */
+    suspend fun <T> party(
+        path: String,
+        ser: KSerializer<T>,
+        method: HttpMethod = HttpMethod.Get,
+        body: JsonElement? = null,
+        profileId: String? = null,
+        headers: Map<String, String> = emptyMap(),
+    ): T {
+        val el = userRaw(path, method, body, profileId, false, headers, prefix = "/party")
+            ?: throw ApiException(ApiException.INVALID_RESPONSE)
+        return runCatching { json.decodeFromJsonElement(ser, el) }.getOrElse { throw ApiException(ApiException.INVALID_RESPONSE, cause = it) }
+    }
+
+    /** Appel `/party{path}` dont la réponse est ignorée. */
+    suspend fun partyUnit(path: String, method: HttpMethod, body: JsonElement? = null, profileId: String? = null, headers: Map<String, String> = emptyMap()) {
+        userRaw(path, method, body, profileId, false, headers, prefix = "/party")
+    }
+
     private suspend fun userRaw(
         path: String,
         method: HttpMethod,
@@ -92,6 +113,7 @@ class ApiClient(
         profileId: String?,
         anonymous: Boolean,
         extra: Map<String, String>,
+        prefix: String = "/user",
     ): JsonElement? {
         val all = buildMap {
             put("accept", "application/json")
@@ -100,7 +122,7 @@ class ApiClient(
             if (profileId != null) session.validProfileToken(profileId)?.let { put("x-profile-token", it) }
             putAll(extra)
         }
-        val res = send(base.trimEnd('/') + "/user" + path, method, body, all, USER_TIMEOUT_MS)
+        val res = send(base.trimEnd('/') + prefix + path, method, body, all, USER_TIMEOUT_MS)
         val text = res.bodyAsText()
         if (res.status.value == 204) return null
         val parsed = if (text.isBlank()) null else runCatching { json.parseToJsonElement(text) }.getOrNull()
@@ -121,6 +143,20 @@ class ApiClient(
         return (parsed as? JsonObject)?.str("config") ?: throw ApiException(ApiException.INVALID_RESPONSE)
     }
 
+    /** Configuration du compte décodée (secrets masqués `{set:true}`), null si le serveur ne la décode pas. */
+    suspend fun decodeConfig(config: String): JsonObject? {
+        val body = JsonObject(mapOf("config" to JsonPrimitive(config)))
+        val res = send(base.trimEnd('/') + "/config/decode", HttpMethod.Post, body, mapOf("accept" to "application/json"), STREAM_TIMEOUT_MS)
+        return parseOrThrow(res) as? JsonObject
+    }
+
+    /** Chiffre [config] ; avec [previous], le serveur garde les secrets laissés masqués (POST /config/encode). */
+    suspend fun encodeConfig(config: JsonObject, previous: String?): String {
+        val body = if (previous.isNullOrBlank()) config else JsonObject(mapOf("previous" to JsonPrimitive(previous), "config" to config))
+        val res = send(base.trimEnd('/') + "/config/encode", HttpMethod.Post, body, mapOf("accept" to "application/json"), LT_TIMEOUT_MS)
+        return (parseOrThrow(res) as? JsonObject)?.str("config") ?: throw ApiException(ApiException.INVALID_RESPONSE)
+    }
+
     // ---------- /{config}/lt ----------
 
     /** GET `/{config}/lt/{path}` (mis en cache). Les paramètres nuls sont omis. */
@@ -130,6 +166,35 @@ class ApiClient(
         val value = ltSlots.withPermit { getWithRetry(url, LT_TIMEOUT_MS) }
         cache.put(url, value)
         return value
+    }
+
+    /**
+     * POST `/{config}/lt/{path}`, jamais mis en cache côté appareil, comme `postLt` du web : recherche d'une réplique dans
+     * les sous-titres (`/lt/quote`, mise en cache par le serveur), envoi de repères de saut à lastAddon (`/lt/skip/submit`).
+     * Réponse JSON, null si le corps est vide.
+     */
+    suspend fun ltPost(path: String, body: JsonElement, timeoutMs: Long = LT_TIMEOUT_MS): JsonElement? {
+        val url = configUrl(listOf("lt") + path.split('/').filter { it.isNotEmpty() }, emptyMap())
+        val res = ltSlots.withPermit { send(url, HttpMethod.Post, body, mapOf("accept" to "application/json"), timeoutMs) }
+        val text = res.bodyAsText()
+        val parsed = if (text.isBlank()) null else runCatching { json.parseToJsonElement(text) }.getOrNull()
+        if (res.status.value !in 200..299) throw errorOf(res, parsed)
+        return parsed
+    }
+
+    /** Adresse `/{config}/lt/{path}` (relais HLS signé des chaînes TV, lu directement par le lecteur). */
+    fun ltUrl(path: String, params: Map<String, String?> = emptyMap()): String =
+        configUrl(listOf("lt") + path.split('/').filter { it.isNotEmpty() }, params)
+
+    /** GET `/{config}/lt/{path}` sans cache (nouveautés des chaînes suivies : relues à chaque visite). */
+    suspend fun ltFresh(path: String, params: Map<String, String?> = emptyMap(), timeoutMs: Long = LT_TIMEOUT_MS): JsonElement =
+        ltSlots.withPermit { getWithRetry(ltUrl(path, params), timeoutMs) }
+
+    /** GET `{base}/{path}` hors configuration (`/flags`) ; null si le serveur ne connaît pas la route (404). */
+    suspend fun rootOrNull(path: String): JsonElement? {
+        val res = send(base.trimEnd('/') + "/" + path.trimStart('/'), HttpMethod.Get, null, mapOf("accept" to "application/json"), USER_TIMEOUT_MS)
+        if (res.status.value == 404) return null
+        return parseOrThrow(res)
     }
 
     /** GET `/{config}/stream/{kind}/{id}.json` : sources d'un film (`movie`, `tt…`) ou d'un épisode (`series`, `tt…:s:e`). */
@@ -142,6 +207,39 @@ class ApiClient(
     suspend fun external(url: String, timeoutMs: Long = DEVICE_FETCH_TIMEOUT_MS): JsonElement {
         val res = send(url, HttpMethod.Get, null, mapOf("accept" to "application/json"), timeoutMs)
         return parseOrThrow(res)
+    }
+
+    /**
+     * Texte brut d'une URL externe (fichier de sous-titres, playlist M3U du réseau local ou d'Internet), téléchargé par
+     * l'appareil, sans en-tête de compte.
+     */
+    suspend fun externalText(url: String, timeoutMs: Long = DEVICE_FETCH_TIMEOUT_MS): String {
+        val res = send(url, HttpMethod.Get, null, emptyMap(), timeoutMs)
+        if (res.status.value !in 200..299) throw ApiException("http_${res.status.value}", res.status.value)
+        return res.bodyAsText()
+    }
+
+    /** GET public `{base}{path}` sans en-tête de compte (catalogue des avatars `/avatars/…`). */
+    suspend fun publicJson(path: String): JsonElement {
+        val res = send(base.trimEnd('/') + path, HttpMethod.Get, null, mapOf("accept" to "application/json"), USER_TIMEOUT_MS)
+        return parseOrThrow(res)
+    }
+
+    /**
+     * Appel d'un service tiers depuis l'appareil (Plex, Jellyfin, Emby, débrideur), sans aucun en-tête de compte
+     * Laststream. Réponse JSON, null si vide ; erreur HTTP : `ApiException("http_<code>")`.
+     */
+    suspend fun thirdParty(
+        url: String,
+        method: HttpMethod = HttpMethod.Get,
+        headers: Map<String, String> = emptyMap(),
+        body: JsonElement? = null,
+        timeoutMs: Long = DEVICE_FETCH_TIMEOUT_MS,
+    ): JsonElement? {
+        val res = send(url, method, body, mapOf("accept" to "application/json") + headers, timeoutMs)
+        val text = res.bodyAsText()
+        if (res.status.value !in 200..299) throw ApiException("http_${res.status.value}", res.status.value)
+        return if (text.isBlank()) null else runCatching { json.parseToJsonElement(text) }.getOrElse { throw ApiException(ApiException.INVALID_RESPONSE, res.status.value) }
     }
 
     suspend fun clearCache() = cache.clear()
@@ -209,5 +307,8 @@ class ApiClient(
         const val STREAM_TIMEOUT_MS = 30_000L
         /** Les extensions répondent souvent en 3 à 10 s (scraping). */
         const val DEVICE_FETCH_TIMEOUT_MS = 15_000L
+        /** Téléchargement : coupure si rien n'arrive pendant 30 s. */
+        const val DOWNLOAD_IDLE_MS = 30_000L
+        const val DOWNLOAD_CHUNK = 64 * 1024
     }
 }
