@@ -42,7 +42,7 @@ import app.laststream.ui.nav.Route
 import app.laststream.ui.screens.browse.TitleRow
 import app.laststream.ui.screens.browse.riseIn
 import app.laststream.ui.screens.discover.NamedTile
-import app.laststream.ui.screens.discover.hexColor
+import app.laststream.ui.screens.discover.ServiceCard
 import app.laststream.ui.screens.discover.localToday
 import app.laststream.ui.screens.scenes.SceneTile
 import app.laststream.ui.screens.scenes.dailyScenes
@@ -93,8 +93,9 @@ fun laterRow(list: List<TitleSummary>, title: String): HomeRow? =
 
 private const val LATER_MAX = 20
 
-/** Sélection de la semaine (titres de l'IA, sur-titre et phrase d'accroche), scènes du jour, frise de la semaine. */
+/** Services de streaming (PR #430), sélection de la semaine, scènes du jour, frise de la semaine. */
 fun LazyListScope.editorialItems(h: HomeDiscovery, memory: FocusMemory, appeared: MutableSet<String>, open: (TitleSummary) -> Unit) {
+    if (h.services.isNotEmpty()) item(key = "services") { ServicesRow(h.services, memory, appeared) }
     h.editorial.forEach { row ->
         item(key = "ed:${row.id}") { EditorialBlock(row, memory, appeared, open) }
     }
@@ -102,9 +103,8 @@ fun LazyListScope.editorialItems(h: HomeDiscovery, memory: FocusMemory, appeared
     if (h.week.isNotEmpty()) item(key = "week") { WeekStrip(Week.byDay(Week.mondayOf(h.today), h.week), h.today, appeared) }
 }
 
-/** Raccourcis de fin d'accueil : services de streaming et collections. */
+/** Raccourcis de fin d'accueil : collections. */
 fun LazyListScope.exploreItems(h: HomeDiscovery, memory: FocusMemory, appeared: MutableSet<String>) {
-    if (h.services.isNotEmpty()) item(key = "services") { ServicesRow(h.services, memory, appeared) }
     item(key = "collections") { CollectionsRow(memory, appeared) }
 }
 
@@ -156,7 +156,7 @@ private fun WeekStrip(days: List<Pair<CivilDate, List<WeekRelease>>>, today: Civ
 private fun ServicesRow(services: List<StreamingService>, memory: FocusMemory, appeared: MutableSet<String>) {
     val nav = LocalNavigator.current
     ContentRow(services, Modifier.riseIn("home:services", appeared), title = DiscoveryText.current.services, key = { it.slug }) { _, s ->
-        NamedTile(s.name, { nav.go(Route.Service(s.slug)) }, Modifier.focusKey(memory, "home:svc:${s.slug}"), tint = hexColor(s.color), width = 220.dp)
+        ServiceCard(s, { nav.go(Route.Service(s.slug)) }, Modifier.focusKey(memory, "home:svc:${s.slug}"), width = 220.dp)
     }
 }
 

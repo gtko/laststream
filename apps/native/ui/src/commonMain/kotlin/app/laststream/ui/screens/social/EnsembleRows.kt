@@ -122,8 +122,11 @@ private fun sessionWidth(): androidx.compose.ui.unit.Dp {
     return if (metrics.isTv) 400.dp else minOf(360.dp, vw * 0.78f)
 }
 
+/** Identité affichée dans le cartouche d'une carte de salon. */
+private data class SessionWho(val name: String, val color: String, val avatar: String? = null)
+
 /** Ce qu'affiche une carte de salon : image, pastille, titre et sous-titre, action. */
-private data class SessionView(val image: String?, val badge: String, val title: String, val sub: String, val action: String?, val who: Pair<String, String>?)
+private data class SessionView(val image: String?, val badge: String, val title: String, val sub: String, val action: String?, val who: SessionWho?)
 
 private fun viewOf(item: SessionItem, s: SocialStrings, now: Long): SessionView = when (item) {
     is SessionItem.Room -> roomView(item, s)
@@ -137,14 +140,14 @@ private fun roomView(item: SessionItem.Room, s: SocialStrings): SessionView {
     val count = "${r.participants} / ${r.maxParticipants}"
     return SessionView(
         r.posterUrl, badge, r.title, fill(s.hostIs, "host" to r.host) + " · " + count,
-        if (r.hasRoom) s.joinRoomShort else s.roomFullTag, item.host?.let { it.displayName to it.avatarColor },
+        if (r.hasRoom) s.joinRoomShort else s.roomFullTag, item.host?.let { SessionWho(it.displayName, it.avatarColor, it.avatar) },
     )
 }
 
 private fun watchView(item: SessionItem.Watch, s: SocialStrings): SessionView {
     val f = item.friend
     val t = f.watching?.title
-    return SessionView(t?.backdropUrl ?: t?.posterUrl, s.watchingNow, f.displayName, friendLine(f, s), null, f.displayName to f.avatarColor)
+    return SessionView(t?.backdropUrl ?: t?.posterUrl, s.watchingNow, f.displayName, friendLine(f, s), null, SessionWho(f.displayName, f.avatarColor, f.avatar))
 }
 
 private fun nightAction(e: app.laststream.core.model.Evening, s: SocialStrings): String = when {
@@ -160,7 +163,7 @@ private fun nightView(item: SessionItem.Night, s: SocialStrings, now: Long): Ses
     val title = if (e.isHost) s.eveningLabel else fill(s.eveningOf, "host" to e.hostName)
     return SessionView(
         null, dayLabel(e.startsAt, now, off, s) + " · " + timeLabel(e.startsAt, off, s.isEnglish), title,
-        listOf(e.title, going).filter { it.isNotEmpty() }.joinToString(" · "), nightAction(e, s), e.hostName to e.hostColor,
+        listOf(e.title, going).filter { it.isNotEmpty() }.joinToString(" · "), nightAction(e, s), SessionWho(e.hostName, e.hostColor, e.hostAvatar),
     )
 }
 
@@ -195,7 +198,7 @@ private fun SessionArt(v: SessionView, live: Boolean, modifier: Modifier) {
             style = type.chip.copy(fontSize = 12.sp), color = badgeFg, uppercase = true, maxLines = 1,
         )
         Row(Modifier.align(Alignment.BottomStart).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            v.who?.let { (name, color) -> FriendAvatar(name, color, 36.dp) }
+            v.who?.let { FriendAvatar(it.name, it.color, 36.dp, avatar = it.avatar) }
             Column(Modifier.weight(1f)) {
                 LsText(v.title, style = type.cardTitle.copy(fontSize = 16.sp), color = colors.onMedia, maxLines = 1)
                 LsText(v.sub, style = type.cardMeta, color = colors.onMedia.copy(alpha = 0.8f), maxLines = 1)
@@ -244,7 +247,7 @@ private fun ActivityCard(it: ActivityEntry, onClick: () -> Unit, modifier: Modif
                         .border(1.dp, colors.line, RoundedCornerShape(999.dp)).padding(start = 3.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    FriendAvatar(it.name, it.avatarColor, 24.dp)
+                    FriendAvatar(it.name, it.avatarColor, 24.dp, avatar = it.avatar)
                     LsText(it.name, style = type.tileOverlay, maxLines = 1)
                 }
                 LsText(

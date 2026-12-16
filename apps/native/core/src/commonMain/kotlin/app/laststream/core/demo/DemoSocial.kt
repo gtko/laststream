@@ -20,8 +20,8 @@ class DemoSocialRepository(private val titles: List<TitleSummary>, private val c
     private val start = clock()
 
     private val people = listOf(
-        Friend("f1", Handle("Camille", "7KQ2"), "#7C5CFF", PresenceStatus.Online, watching = FriendWatching(t(1), positionSec = 1260.0, durationSec = 888.0), favorite = true),
-        Friend("f2", Handle("Hugo", "M4XP"), "#19C3A6", PresenceStatus.Online, statusEmoji = "🍿", statusText = "Soirée film"),
+        Friend("f1", Handle("Camille", "7KQ2"), "#7C5CFF", PresenceStatus.Online, avatar = "🦊", watching = FriendWatching(t(1), positionSec = 1260.0, durationSec = 888.0), favorite = true),
+        Friend("f2", Handle("Hugo", "M4XP"), "#19C3A6", PresenceStatus.Online, avatar = "🎬", statusEmoji = "🍿", statusText = "Soirée film"),
         Friend("f3", Handle("Inès", "R9TB"), "#FFB020", PresenceStatus.Away),
         Friend("f4", Handle("Yann", "2HJD"), "#E5484D", PresenceStatus.Dnd),
         Friend("f5", Handle("Léa", "W8NC"), "#4ADE80", PresenceStatus.Offline, lastSeen = start - 3 * HOUR),
@@ -67,7 +67,7 @@ class DemoSocialRepository(private val titles: List<TitleSummary>, private val c
     override suspend fun acceptRequest(pid: String): Result<Unit> {
         val s = snapshot.value
         val r = s.incoming.firstOrNull { it.pid == pid } ?: return Result.failure(NoSuchElementException("request_not_found"))
-        snapshot.value = s.copy(incoming = s.incoming - r, friends = s.friends + Friend(r.pid, r.handle, r.avatarColor, PresenceStatus.Online))
+        snapshot.value = s.copy(incoming = s.incoming - r, friends = s.friends + Friend(r.pid, r.handle, r.avatarColor, PresenceStatus.Online, avatar = r.avatar))
         return Result.success(Unit)
     }
 
@@ -91,7 +91,7 @@ class DemoSocialRepository(private val titles: List<TitleSummary>, private val c
         val f = snapshot.value.circle.firstOrNull { it.pid == pid }
         val handle = f?.handle ?: current.value?.handle ?: Handle("Démo", "D3M0")
         return SocialProfile(
-            pid, handle, f?.avatarColor ?: "#7C5CFF", bio = "Fan de films d’animation et de science-fiction.",
+            pid, handle, f?.avatarColor ?: "#7C5CFF", avatar = f?.avatar, bio = "Fan de films d’animation et de science-fiction.",
             statusEmoji = f?.statusEmoji, statusText = f?.statusText, favorites = titles.take(4), hoursWatched = 128, notes = 14,
             friends = 23, friendSince = start - 90 * 24 * HOUR, commonTitles = 7, mutualFriends = 3,
         )
@@ -108,11 +108,11 @@ class DemoSocialRepository(private val titles: List<TitleSummary>, private val c
     }
 
     override suspend fun activity(): List<ActivityEntry> = listOf(
-        ActivityEntry("a1", "f1", "Camille", "#7C5CFF", ActivityKind.Started, t(1), start - 20 * MINUTE),
-        ActivityEntry("a2", "f2", "Hugo", "#19C3A6", ActivityKind.Rated, t(2), start - 3 * HOUR, rating = 4.5),
+        ActivityEntry("a1", "f1", "Camille", "#7C5CFF", ActivityKind.Started, t(1), start - 20 * MINUTE, avatar = people[0].avatar),
+        ActivityEntry("a2", "f2", "Hugo", "#19C3A6", ActivityKind.Rated, t(2), start - 3 * HOUR, rating = 4.5, avatar = people[1].avatar),
         ActivityEntry("a3", "f3", "Inès", "#FFB020", ActivityKind.Finished, t(3), start - 5 * HOUR),
         ActivityEntry("a4", "f4", "Yann", "#E5484D", ActivityKind.Favorited, t(4), start - 9 * HOUR),
-        ActivityEntry("a5", "f2", "Hugo", "#19C3A6", ActivityKind.Noted, t(0), start - 30 * HOUR),
+        ActivityEntry("a5", "f2", "Hugo", "#19C3A6", ActivityKind.Noted, t(0), start - 30 * HOUR, avatar = people[1].avatar),
     )
 
     override suspend fun homeWatching(): List<FriendWatch> = listOf(
@@ -135,13 +135,13 @@ class DemoMessagesRepository(people: List<Friend>, titles: List<TitleSummary>, p
             ChatMessage("m4", dmConv("f2"), "f2", false, MessageKind.Party, "", start - 3 * HOUR, partyId = "demoRoomPublic01xx", partyTitle = "Tears of Steel"),
         ),
     )
-    private val names = people.associate { it.pid to (it.displayName to it.avatarColor) }
+    private val names = people.associate { it.pid to Triple(it.displayName, it.avatarColor, it.avatar) }
     private val unread = mutableMapOf(dmConv("f1") to 1, dmConv("f2") to 1)
 
     override suspend fun conversations(): List<Conversation> = threads.map { (conv, list) ->
         val peer = peerOfConv(conv)
-        val (name, color) = names[peer] ?: ("?" to "#3b3750")
-        Conversation(conv, name, color, unread[conv] ?: 0, peerPid = peer, last = list.lastOrNull())
+        val (name, color, avatar) = names[peer] ?: Triple("?", "#3b3750", null)
+        Conversation(conv, name, color, unread[conv] ?: 0, peerPid = peer, last = list.lastOrNull(), avatar = avatar)
     }.sortedByDescending { it.last?.createdAt ?: 0 }
 
     override suspend fun messages(conv: String): List<ChatMessage> = threads[conv].orEmpty().toList()
@@ -163,11 +163,11 @@ class DemoMessagesRepository(people: List<Friend>, titles: List<TitleSummary>, p
 /** Soirées de démonstration : une ce soir, une la semaine prochaine, une passée. */
 class DemoEveningsRepository(people: List<Friend>, titles: List<TitleSummary>, private val clock: () -> Long) : EveningsRepository {
     private val start = clock()
-    private val guests = people.take(3).map { EveningGuest(it.pid, it.displayName, it.avatarColor, EveningResponse.Yes) }
+    private val guests = people.take(3).map { EveningGuest(it.pid, it.displayName, it.avatarColor, EveningResponse.Yes, avatar = it.avatar) }
     private val list = mutableListOf(
         Evening("e1", titles[1 % titles.size].title, start + 2 * HOUR, "Europe/Paris", "p1", "Démo", "#7C5CFF", isHost = true, guests = guests),
-        Evening("e2", "Soirée Blender", start + 6 * 24 * HOUR, "Europe/Paris", "f2", "Hugo", "#19C3A6", isHost = false, myResponse = EveningResponse.Pending, guests = guests, weeklyInterval = 1),
-        Evening("e3", titles[0].title, start - 3 * 24 * HOUR, "Europe/Paris", "f1", "Camille", "#7C5CFF", isHost = false, myResponse = EveningResponse.Yes, guests = guests),
+        Evening("e2", "Soirée Blender", start + 6 * 24 * HOUR, "Europe/Paris", "f2", "Hugo", "#19C3A6", isHost = false, myResponse = EveningResponse.Pending, guests = guests, weeklyInterval = 1, hostAvatar = people[1].avatar),
+        Evening("e3", titles[0].title, start - 3 * 24 * HOUR, "Europe/Paris", "f1", "Camille", "#7C5CFF", isHost = false, myResponse = EveningResponse.Yes, guests = guests, hostAvatar = people[0].avatar),
     )
 
     override suspend fun evenings(scope: EveningScope): List<Evening> = when (scope) {

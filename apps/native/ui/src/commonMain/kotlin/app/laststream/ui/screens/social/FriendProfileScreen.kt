@@ -93,22 +93,27 @@ fun profileStats(p: SocialProfile, s: SocialStrings, offsetMin: Int, now: Long):
  */
 @Composable
 fun FriendProfileScreen(pid: String) {
-    val s = SocialStrings.current
     val graph = LocalAppGraph.current
+    val nav = LocalNavigator.current
     val metrics = LocalLsMetrics.current
     val insets = LocalPageInsets.current
     val memory = rememberFocusMemory()
     val page = remember(pid) { FriendPage() }
     LaunchedEffect(pid) { page.load(graph, pid) }
-    RestoreFocus(memory, ready = page.profile != null || page.failed) { memory.requester("fp:message") }
+    RestoreFocus(memory, ready = page.profile != null || page.failed) {
+        if (page.profile != null) memory.requester("fp:message") else memory.requester("fp:back")
+    }
     val p = page.profile
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        state = rememberLazyListState(),
-        contentPadding = PaddingValues(top = insets.top, bottom = insets.bottom + 96.dp),
-        verticalArrangement = Arrangement.spacedBy(28.dp),
-    ) {
-        if (p == null) item(key = "wait") { ProfileWaiting(page.failed) } else profileContent(p, page, memory)
+    Box(Modifier.fillMaxSize().onSocialBack { nav.back() }) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = rememberLazyListState(),
+            contentPadding = PaddingValues(top = insets.top, bottom = insets.bottom + 96.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
+        ) {
+            if (p == null) item(key = "wait") { ProfileWaiting(page.failed) } else profileContent(p, page, memory)
+        }
+        SocialBackButton({ nav.back() }, Modifier.align(Alignment.TopStart).padding(start = metrics.gutter, top = insets.top + 16.dp).focusKey(memory, "fp:back"))
     }
 }
 
@@ -152,7 +157,7 @@ private fun ProfileHead(p: SocialProfile, memory: FocusMemory) {
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.4f to colors.bg.copy(alpha = 0f), 1f to colors.bg)))
         }
         Row(Modifier.padding(horizontal = metrics.gutter), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            FriendAvatar(p.handle.name, p.avatarColor, 96.dp)
+            FriendAvatar(p.handle.name, p.avatarColor, 96.dp, avatar = p.avatar)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LsText(p.handle.name, style = type.pageTitle, maxLines = 1)
                 LsText("#" + p.handle.tag, style = type.meta, color = colors.dim)

@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +33,7 @@ import app.laststream.core.i18n.fill
 import app.laststream.core.model.ChatMessage
 import app.laststream.core.model.MessageKind
 import app.laststream.core.model.cleanMessage
+import app.laststream.core.model.peerOfConv
 import app.laststream.ui.design.LocalLsColors
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsType
@@ -43,6 +45,7 @@ import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.nav.Route
 import app.laststream.ui.shell.LocalPageInsets
 import app.laststream.ui.shell.RestoreFocus
+import app.laststream.ui.shell.focusKey
 import app.laststream.ui.shell.rememberFocusMemory
 import kotlinx.coroutines.launch
 
@@ -62,11 +65,14 @@ fun messagePreview(m: ChatMessage, s: SocialStrings): String = when (m.kind) {
 fun ConversationScreen(conv: String, title: String) {
     val s = SocialStrings.current
     val graph = LocalAppGraph.current
+    val nav = LocalNavigator.current
     val metrics = LocalLsMetrics.current
     val insets = LocalPageInsets.current
     val type = LocalLsType.current
     val scope = rememberCoroutineScope()
     val memory = rememberFocusMemory()
+    val snapshot by graph.social.friends.collectAsState()
+    val peer = peerOfConv(conv)?.let { pid -> snapshot.circle.firstOrNull { it.pid == pid } }
     var messages by remember { mutableStateOf<List<ChatMessage>?>(null) }
     var failed by remember { mutableStateOf(false) }
     val draft = rememberTextFieldState()
@@ -86,8 +92,15 @@ fun ConversationScreen(conv: String, title: String) {
         }
         Unit
     }
-    Column(Modifier.fillMaxSize().padding(start = metrics.gutter, end = metrics.gutter, top = insets.top + metrics.topbarHeight + 20.dp, bottom = insets.bottom + 24.dp)) {
-        LsText(fill(s.discussionWith, "name" to title), style = type.pageTitle.copy(fontSize = type.sectionTitle.fontSize), maxLines = 1)
+    Column(
+        Modifier.fillMaxSize().onSocialBack { nav.back() }
+            .padding(start = metrics.gutter, end = metrics.gutter, top = insets.top + metrics.topbarHeight + 20.dp, bottom = insets.bottom + 24.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            SocialBackButton({ nav.back() }, Modifier.focusKey(memory, "conv:back"))
+            if (peer != null) FriendAvatar(peer.displayName, peer.avatarColor, 40.dp, status = peer.status, live = peer.isWatching, avatar = peer.avatar)
+            LsText(fill(s.discussionWith, "name" to title), style = type.pageTitle.copy(fontSize = type.sectionTitle.fontSize), maxLines = 1)
+        }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val all = messages
             when {
