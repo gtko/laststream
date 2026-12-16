@@ -115,9 +115,13 @@ class UiFluidityTest {
         // Accueil : focus sur « Lecture » de la une, puis Reprendre, puis Tendances.
         waitText("Plus d’infos")
         assertTrue(focusedText().contains("Lecture"), "focus initial sur Lecture : ${focusedText()}")
-        // Bas jusqu'à « Tendances aujourd'hui » (après les points de la une, « Reprendre », « À regarder plus tard » et
-        // « Amis ») : le focus y entre sous la colonne quittée, puis gauche jusqu'à la première carte.
-        moveUntil(Key.DirectionDown, "Le Dernier Cartographe", max = 8)
+        // Bas jusqu'à « Tendances aujourd'hui » (après la une, Reprendre, À regarder plus tard, Amis, Services, Mes chaînes) :
+        // selon la largeur des rangées au-dessus, le focus y entre sur l'une des premières affiches, puis gauche jusqu'à la première.
+        repeat(12) {
+            val f = focusedText()
+            if (f.contains("Les Gardiens du phare") || f.contains("Le Dernier Cartographe") || f.contains("Big Buck Bunny")) return@repeat
+            press(Key.DirectionDown)
+        }
         moveUntil(Key.DirectionLeft, "Les Gardiens du phare")
         repeat(6) { step(Key.DirectionRight) }
         repeat(2) { step(Key.DirectionLeft) }

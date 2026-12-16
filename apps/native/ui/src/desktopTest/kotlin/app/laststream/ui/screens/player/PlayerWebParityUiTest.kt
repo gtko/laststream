@@ -35,7 +35,7 @@ class PlayerWebParityUiTest {
         val remux = StreamSource("r", "Film.2160p.BluRay.REMUX.DV.HEVC", "https://x/r", "Addon", "2160p", 60_000_000_000, "fr", score = 99.0)
         val light = StreamSource("l", "Film.2160p.WEB-DL.HDR.HEVC", "https://x/l", "Addon", "2160p", 12_000_000_000, "fr", score = 88.0)
         val graph = PlayerGraph(ScreenGraph(null))
-        val req = PlayRequest(graph.movie)
+        val req = PlayRequest(graph.movie, startSec = 100.0)
         SourceHandoff.put(req, listOf(remux, light), null)
         val engine = playingEngine()
 
@@ -64,7 +64,7 @@ class PlayerWebParityUiTest {
     fun panneauSocialPermetDeLancerUneSoireeEtVoirLesAmis() {
         Strings.current = Strings.forLanguage("fr")
         val graph = PlayerGraph(ScreenGraph(null))
-        val req = PlayRequest(graph.movie)
+        val req = PlayRequest(graph.movie, startSec = 100.0)
         val engine = playingEngine()
 
         runDesktopComposeUiTest(1440, 900) {
@@ -93,7 +93,7 @@ class PlayerWebParityUiTest {
     fun panneauExtraitCreeLeClipEtAfficheLeRetourUtilisateur() {
         Strings.current = Strings.forLanguage("fr")
         val graph = PlayerGraph(ScreenGraph(null))
-        val req = PlayRequest(graph.movie)
+        val req = PlayRequest(graph.movie, startSec = 100.0)
         val engine = playingEngine()
 
         runDesktopComposeUiTest(1440, 900) {
@@ -113,7 +113,9 @@ class PlayerWebParityUiTest {
             onNodeWithText("Partager un extrait").assertIsDisplayed()
             onNodeWithText("10 s").assertIsDisplayed().performClick()
             onNodeWithText("Créer l’extrait").assertIsDisplayed().performClick()
-            waitForIdle()
+            waitUntil(timeoutMillis = 3_000) {
+                onAllNodes(androidx.compose.ui.test.hasText("Ton extrait est prêt")).fetchSemanticsNodes().isNotEmpty()
+            }
             onNodeWithText("Ton extrait est prêt").assertIsDisplayed()
             onNodeWithText("Copier le chemin").assertIsDisplayed()
             onNodeWithText("Refaire un extrait").assertIsDisplayed()
@@ -124,7 +126,7 @@ class PlayerWebParityUiTest {
     fun barreInferieureOuvreSocialEtExtrait() {
         Strings.current = Strings.forLanguage("fr")
         val graph = PlayerGraph(ScreenGraph(null))
-        val req = PlayRequest(graph.movie)
+        val req = PlayRequest(graph.movie, startSec = 100.0)
         val engine = playingEngine()
 
         runDesktopComposeUiTest(1440, 900) {
