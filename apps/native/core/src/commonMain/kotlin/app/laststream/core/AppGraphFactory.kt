@@ -21,7 +21,10 @@ import app.laststream.core.data.platformDownloadStore
 import app.laststream.core.data.RealAuthRepository
 import app.laststream.core.data.RealConnectionsRepository
 import app.laststream.core.data.RealCatalogRepository
+import app.laststream.core.data.RealFollowRepository
 import app.laststream.core.data.RealLibraryRepository
+import app.laststream.core.data.RealRatingsSource
+import app.laststream.core.data.RealWatchedRepository
 import app.laststream.core.data.RealPlaybackRepository
 import app.laststream.core.data.RealPartyRepository
 import app.laststream.core.data.RealSocialRepository
@@ -34,6 +37,9 @@ import app.laststream.core.data.SocialHttp
 import app.laststream.core.data.TmdbClient
 import app.laststream.core.data.rethrowCancellation
 import app.laststream.core.repo.AppGraph
+import app.laststream.core.repo.FollowRepository
+import app.laststream.core.repo.RatingsSource
+import app.laststream.core.repo.WatchedRepository
 import app.laststream.core.repo.Settings
 import app.laststream.core.settings.createPlatformSettings
 import io.ktor.client.engine.HttpClientEngine
@@ -66,6 +72,9 @@ class RealAppGraph(
     private val tmdb = TmdbClient(api, profileState)
 
     override val library = RealLibraryRepository(api, profileState, tmdb)
+    override val watched: WatchedRepository = RealWatchedRepository(api) { profileState.profile?.id }
+    override val follows: FollowRepository = RealFollowRepository(api, profileState)
+    override val ratings: RatingsSource = RealRatingsSource(api)
     override val catalog = RealCatalogRepository(api, tmdb, profileState, library, clock)
     override val sources = RealSourceRepository(api, tmdb, catalog)
     override val playback = RealPlaybackRepository(api, tmdb)

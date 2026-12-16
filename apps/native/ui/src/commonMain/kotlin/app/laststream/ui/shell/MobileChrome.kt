@@ -105,7 +105,7 @@ private fun exploreEntries(t: ShellText): List<Pair<Route, String>> {
     return listOfNotNull(
         Route.Home to t.s.home, Route.Pick() to d.tonight, Route.Movies to t.s.movies, Route.Series to t.s.series,
         Route.Scenes() to d.scenes, Route.Tv to tv.tv, if (streaming) Route.Streaming to tv.streaming else null,
-        Route.MyList to t.s.myList, Route.Calendar to d.calendar,
+        Route.Library() to t.s.myList, Route.Calendar to d.calendar,
     )
 }
 
@@ -122,7 +122,7 @@ private fun ExploreMenu(current: Route, onDismiss: () -> Unit, onPick: (Route) -
         ) {
             exploreEntries(t).forEach { (r, label) ->
                 val i = rememberLsInteraction()
-                val on = r == current
+                val on = r == current || (r is Route.Library && current is Route.Library)
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                         .background(if (i.state.hoverVisible || i.state.ringVisible) colors.surface2 else Color.Transparent)

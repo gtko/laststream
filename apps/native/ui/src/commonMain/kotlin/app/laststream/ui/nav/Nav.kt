@@ -14,7 +14,10 @@ sealed interface Route {
     data object Movies : Route
     data object Series : Route
     data object Search : Route
+    /** Ancienne « Ma liste » : ouvre l'onglet « Ma bibliothèque » de [Library], gardée pour compatibilité. */
     data object MyList : Route
+    /** Bibliothèque du profil (rail « library ») ; [tab] choisit l'onglet ouvert. */
+    data class Library(val tab: LibraryTab = LibraryTab.WatchLater) : Route
     data object Settings : Route
     data object Sources : Route
     data object Downloads : Route

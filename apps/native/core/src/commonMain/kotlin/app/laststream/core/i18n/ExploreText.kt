@@ -62,6 +62,9 @@ class ExploreText private constructor(val en: Boolean) {
     val yearsActive get() = t("années d’activité", "years active")
     val avgRating get() = t("note moyenne des plus connus", "average rating of the best known")
     val personFailed get() = t("Cette fiche personne n’a pas pu être chargée.", "This person page couldn’t be loaded.")
+    val follow get() = t("Suivre", "Follow")
+    val unfollow get() = t("Ne plus suivre", "Unfollow")
+    val followFailed get() = t("Action impossible, réessaie.", "Could not do that, try again.")
     /** Métier d'une personnalité selon son département TMDB, accordé au genre ([gender] 1 : femme). */
     fun role(department: String?, gender: Int): String {
         val r = ROLES[department] ?: ACTING

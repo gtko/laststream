@@ -56,6 +56,8 @@ import app.laststream.ui.design.LsText
 import app.laststream.ui.design.PosterCard
 import app.laststream.ui.design.rememberShimmer
 import app.laststream.ui.nav.LocalAppGraph
+import app.laststream.ui.nav.LocalNavigator
+import app.laststream.ui.nav.Route
 import app.laststream.ui.screens.player.SourceChoice
 import app.laststream.ui.screens.player.SourceRow
 
@@ -69,6 +71,7 @@ internal fun EpisodesSection(
     target: PlayTarget,
     now: Long,
     onPlay: (Episode) -> Unit,
+    watch: EpisodeWatch,
 ) {
     val metrics = Ls.metrics
     val s = Strings.current
@@ -101,8 +104,9 @@ internal fun EpisodesSection(
             LsText(tx("Aucun épisode pour cette saison.", "No episodes for this season."), Modifier.padding(horizontal = metrics.gutter), style = Ls.type.body15, color = Ls.colors.dim)
         } else {
             val next = DetailModel.nextEpisode(episodes, target)
+            WatchBar(watch)
             ContentRow(episodes, key = { "${it.season}:${it.number}" }, itemSpacing = 20.dp, grow = 1.03f) { _, e ->
-                EpisodeCard(e, e.number == next, width, french) { onPlay(e) }
+                EpisodeCard(e.copy(watched = watch.isWatched(e)), e.number == next, width, french, { watch.onToggle(e) }) { onPlay(e) }
             }
         }
     }
@@ -110,10 +114,10 @@ internal fun EpisodesSection(
 
 /** Carte d'épisode (`.ep`) : image 16:9 (numéro si absente), barre de progression, pastille « vu », « À suivre ». */
 @Composable
-private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.unit.Dp, french: Boolean, onClick: () -> Unit) {
+private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.unit.Dp, french: Boolean, onToggleWatched: () -> Unit, onClick: () -> Unit) {
     val colors = Ls.colors
     val type = Ls.type
-    FocusableCard(onClick, Modifier.width(width), grow = 1.03f, contentDescription = e.title) {
+    FocusableCard(onClick, Modifier.width(width), grow = 1.03f, onLongClick = onToggleWatched, contentDescription = e.title) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(
                 Modifier.fillMaxWidth().aspectRatio(16f / 9f)
@@ -168,10 +172,12 @@ internal fun CastSection(cast: List<CastMember>) {
     val colors = Ls.colors
     val type = Ls.type
     val photo = if (metrics.isMobile) 96.dp else 120.dp
+    val nav = LocalNavigator.current
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SectionTitle(Strings.current.cast)
         ContentRow(cast, key = { it.id }, itemSpacing = 22.dp, grow = 1.05f) { _, p ->
-            FocusableCard({}, Modifier.width(if (metrics.isMobile) 110.dp else 140.dp), grow = 1.05f, contentDescription = p.name) {
+            // Ouvre la page de la personne (id TMDB).
+            FocusableCard({ nav.go(Route.Person(p.id)) }, Modifier.width(if (metrics.isMobile) 110.dp else 140.dp), grow = 1.05f, contentDescription = p.name) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.size(photo).cardMedia(photo / 2)) {
                         LsImage(p.photoUrl, p.name, Modifier.matchParentSize(), fallback = {
