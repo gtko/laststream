@@ -6,11 +6,17 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -90,4 +96,56 @@ internal fun SettingChips(options: List<Pair<String, String>>, selected: (String
 @Composable
 internal fun SettingHint(text: String) {
     LsText(text, style = Ls.type.bodySmall.copy(fontSize = 14.sp, lineHeight = 21.sp), color = Ls.colors.dim)
+}
+
+/**
+ * Mise en page réactive d'une ligne de réglage : côte à côte tant que le libellé garde au moins [minBodyWidth], sinon
+ * empilée sur deux lignes pour éviter les colonnes de texte écrasées.
+ */
+@Composable
+internal fun SettingRowLayout(
+    modifier: Modifier,
+    stack: Boolean,
+    minBodyWidth: Dp,
+    gap: Dp,
+    stackGap: Dp,
+    body: @Composable () -> Unit,
+    control: @Composable () -> Unit,
+) {
+    Layout(
+        content = { Box { body() }; Box { control() } },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val maxW = constraints.maxWidth
+        val ctl = measurables[1].measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val hasCtl = ctl.width > 0 || ctl.height > 0
+        val remaining = if (hasCtl) maxW - ctl.width - gap.roundToPx() else maxW
+        val stacked = stack || !constraints.hasBoundedWidth || (hasCtl && remaining < minBodyWidth.roundToPx())
+        val bodyW = if (stacked) maxW else remaining
+        val txt = measurables[0].measure(constraints.copy(minWidth = bodyW, maxWidth = bodyW, minHeight = 0))
+        placeSettingRow(txt, ctl, hasCtl, stacked, maxW, constraints.minHeight, stackGap.roundToPx())
+    }
+}
+
+private fun MeasureScope.placeSettingRow(
+    txt: Placeable,
+    ctl: Placeable,
+    hasCtl: Boolean,
+    stacked: Boolean,
+    maxW: Int,
+    minH: Int,
+    stackGapPx: Int,
+): MeasureResult {
+    if (stacked) {
+        val h = (txt.height + if (hasCtl) stackGapPx + ctl.height else 0).coerceAtLeast(minH)
+        return layout(maxW, h) {
+            txt.placeRelative(0, 0)
+            if (hasCtl) ctl.placeRelative(0, txt.height + stackGapPx)
+        }
+    }
+    val h = maxOf(txt.height, ctl.height, minH)
+    return layout(maxW, h) {
+        txt.placeRelative(0, (h - txt.height) / 2)
+        if (hasCtl) ctl.placeRelative(maxW - ctl.width, (h - ctl.height) / 2)
+    }
 }

@@ -79,7 +79,7 @@ import app.laststream.ui.design.LsPlayerIcons
 import app.laststream.ui.design.LsText
 import app.laststream.ui.design.LsToastHost
 import app.laststream.ui.design.dpad
-import app.laststream.ui.design.isBack
+import app.laststream.ui.design.isBackOrBackspace
 import app.laststream.ui.design.isConfirm
 import app.laststream.ui.design.rememberToastState
 import app.laststream.ui.nav.LocalAppGraph
@@ -290,7 +290,7 @@ fun PlayerScreen(request: PlayRequest) {
             return false
         }
         if (e.type != KeyEventType.KeyDown) return false
-        if (e.isBack()) { swallow = e.key; onBack(); return true }
+        if (e.isBackOrBackspace()) { swallow = e.key; onBack(); return true }
         when (e.key) {
             Key.MediaPlayPause -> { togglePlay(); show(false); return true }
             Key.MediaPlay -> { if (ready()) engine.setPaused(false); return true }

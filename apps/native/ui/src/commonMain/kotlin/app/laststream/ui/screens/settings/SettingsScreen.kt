@@ -59,14 +59,18 @@ val LocalRenderInfo = compositionLocalOf<String?> { null }
 /** Catégories des Réglages (settings-ui.ts `CATEGORIES` du web, hors Sources : autre lot). */
 enum class SettingsSection { Playback, Languages, Appearance, Home, Family, Device, Account }
 
-/** Page posée par-dessus les Réglages (éditeur de profil, fenêtres de confirmation), au niveau de l'écran entier. */
+/** Page ou fenêtre posée par-dessus les Réglages (éditeur de profil, liste d'options, confirmations), au niveau de l'écran entier. */
 @Stable
-class SettingsOverlay {
+class SettingsOverlay(internal val attached: Boolean = false) {
     var content: (@Composable () -> Unit)? by mutableStateOf(null)
+        private set
+    var dialog: (@Composable () -> Unit)? by mutableStateOf(null)
         private set
 
     fun show(c: @Composable () -> Unit) { content = c }
     fun close() { content = null }
+    fun showDialog(c: @Composable () -> Unit) { dialog = c }
+    fun closeDialog() { dialog = null }
 }
 
 internal val LocalSettingsOverlay = compositionLocalOf { SettingsOverlay() }
@@ -99,7 +103,7 @@ internal fun SettingsScreen(initial: SettingsSection?) {
     LaunchedEffect(ctx.profile?.id) { if (prefs.profileId != ctx.profile?.id) prefs.load(ctx.profile?.id) }
     val sections = SettingsSection.entries.filter { it != SettingsSection.Home || !ctx.kid }
     var section by rememberSaveable { mutableStateOf(initial ?: SettingsSection.Playback) }
-    val overlay = remember { SettingsOverlay() }
+    val overlay = remember { SettingsOverlay(attached = true) }
     val highlight = remember { SettingsHighlight() }
     CompositionLocalProvider(LocalSettingsOverlay provides overlay, LocalSettingsHighlight provides highlight) {
         // Page posée : seule à l'écran (le focus de la télécommande ne passe pas derrière) ; la page des Réglages garde
@@ -112,6 +116,7 @@ internal fun SettingsScreen(initial: SettingsSection?) {
                 if (Ls.metrics.isMobile) MobileSettings(sections, initial, ctx, section) { section = it }
                 else WideSettings(sections, ctx, section) { section = it }
             }
+            overlay.dialog?.invoke()
         }
     }
 }
@@ -176,7 +181,7 @@ private fun WideSettings(sections: List<SettingsSection>, ctx: SettingsContext, 
                 }
             }
             Column(Modifier.weight(1f).fillMaxSize().verticalScroll(rememberScrollState()).padding(top = if (tv) 96.dp else 104.dp, bottom = 110.dp)) {
-                Box(Modifier.widthIn(max = if (tv) 820.dp else 680.dp)) { SectionPage(section, ctx) }
+                Box(Modifier.widthIn(max = if (tv) 820.dp else 680.dp).fillMaxWidth()) { SectionPage(section, ctx) }
                 Box(Modifier.height(28.dp))
                 SavedNote()
             }

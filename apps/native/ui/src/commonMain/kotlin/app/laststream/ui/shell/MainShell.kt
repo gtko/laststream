@@ -56,7 +56,8 @@ import app.laststream.ui.design.LsToastHost
 import app.laststream.ui.design.Rail
 import app.laststream.ui.design.RailEntry
 import app.laststream.ui.design.RailScaffold
-import app.laststream.ui.design.isBack
+import app.laststream.ui.design.dpad
+import app.laststream.ui.design.isBackOrBackspace
 import app.laststream.ui.design.rememberToastState
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
@@ -218,10 +219,19 @@ fun MainShell(
                             // carte disparue…), elle prend le focus elle-même pour que Retour et les flèches arrivent.
                             val pageFocus = remember { FocusRequester() }
                             var pageHasFocus by remember { mutableStateOf(false) }
+                            var pageDirectFocus by remember { mutableStateOf(false) }
                             Box(
                                 Modifier.fillMaxSize()
                                     .focusRequester(pageFocus)
-                                    .onFocusChanged { pageHasFocus = it.hasFocus }
+                                    .onFocusChanged {
+                                        pageHasFocus = it.hasFocus
+                                        pageDirectFocus = it.isFocused
+                                    }
+                                    .onKeyEvent { e ->
+                                        if (pageDirectFocus && e.type == KeyEventType.KeyDown && e.dpad() != null) {
+                                            focusManager.moveFocus(FocusDirection.Enter)
+                                        } else false
+                                    }
                                     .focusTarget(),
                             ) { Page(e.route) }
                             LaunchedEffect(Unit) {
@@ -236,7 +246,7 @@ fun MainShell(
         Box(
             Modifier.fillMaxSize().onKeyEvent { e ->
                 // Retour non consommé par la page (dialogue, rail, champ…) : à l'appui on note, au relâché on agit.
-                if (!e.isBack()) return@onKeyEvent false
+                if (!e.isBackOrBackspace()) return@onKeyEvent false
                 when (e.type) {
                     KeyEventType.KeyDown -> back.downSeen = true
                     KeyEventType.KeyUp -> if (back.downSeen) {
