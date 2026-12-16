@@ -288,7 +288,7 @@ internal class MpvEngine : PlayerEngine {
             val bmp = BitmapFactory.decodeFile(f.absolutePath, opts) ?: return@withContext null
             val (w, h) = MpvConfig.scaledSize(bmp.width, bmp.height, capW)
             val scaled = if (w == bmp.width) bmp else Bitmap.createScaledBitmap(bmp, w, h, true)
-            val bytes = ByteArrayOutputStream().also { scaled.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
+            val bytes = compressJpegWithinBudget(scaled, maxBytes = 42_000)
             if (scaled !== bmp) scaled.recycle()
             bmp.recycle()
             VideoFrame(w, h, bytes)
@@ -584,4 +584,14 @@ internal class MpvEngine : PlayerEngine {
 /** Appel dont l'échec est sans conséquence (réglage facultatif, nettoyage). */
 internal inline fun quietly(block: () -> Unit) {
     try { block() } catch (_: Throwable) {}
+}
+
+/** Compresse un bitmap en JPEG en abaissant la qualité si nécessaire pour rester sous [maxBytes] (limite `/lt/who-ai`). */
+private fun compressJpegWithinBudget(bmp: Bitmap, maxBytes: Int): ByteArray {
+    var out = ByteArray(0)
+    for (q in intArrayOf(75, 62, 48, 36)) {
+        out = ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.JPEG, q, it) }.toByteArray()
+        if (out.size <= maxBytes) break
+    }
+    return out
 }

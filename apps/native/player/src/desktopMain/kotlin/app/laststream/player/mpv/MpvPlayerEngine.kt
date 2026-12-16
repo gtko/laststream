@@ -9,6 +9,7 @@ import app.laststream.player.PlayerFx
 import app.laststream.player.PlayerState
 import app.laststream.player.TrackKind
 import app.laststream.player.Tuning
+import app.laststream.player.VideoFrame as CapturedVideoFrame
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import kotlinx.coroutines.Dispatchers
@@ -99,11 +100,18 @@ internal class MpvPlayerEngine(
     }
 
     override val capabilities = PlayerCapabilities(
+        frameCapture = true,
         nightAudio = true,
         pictureModes = setOf(PictureMode.Film, PictureMode.Anime),
         clips = true,
         subtitleSync = true,
     )
+
+    override suspend fun captureFrame(maxWidth: Int): CapturedVideoFrame? = withContext(Dispatchers.IO) {
+        if (released) return@withContext null
+        val raw = renderer.captureRawFrame() ?: return@withContext null
+        FrameEncoder.encodeRgbx(raw.rgbx, raw.width, raw.height, maxWidth.coerceAtMost(FrameEncoder.AI_MAX_WIDTH))
+    }
 
     // Rendu logiciel : le profil d'image passe par des filtres vidéo de ffmpeg (voir PlayerFx.properties).
     override fun tune(tuning: Tuning) = PlayerFx.properties(tuning, gpu = false).forEach { (k, v) -> setProperty(k, v) }

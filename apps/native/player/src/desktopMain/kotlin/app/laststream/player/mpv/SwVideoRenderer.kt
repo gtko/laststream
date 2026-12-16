@@ -13,12 +13,17 @@ import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import org.jetbrains.skia.IRect
 import java.lang.management.ManagementFactory
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 /** Image prête pour l'interface ; `image == null` efface la surface (nouveau fichier, arrêt). */
 internal class VideoFrame(val image: Image?)
+
+/** Pixels RGBX (4 octets/pixel) capturés à la demande depuis le tampon courant. */
+internal class RawFrame(val width: Int, val height: Int, val rgbx: ByteArray)
 
 /** Mesures du rendu, lues par le test de fumée et le journal de mise au point. */
 internal class RenderStats {
@@ -59,6 +64,8 @@ internal class SwVideoRenderer(
     @Volatile private var video = Size(0, 0)
 
     private val pending = AtomicReference<VideoFrame?>(null)
+    private val capturePending = AtomicReference<CompletableFuture<RawFrame?>?>(null)
+    private var lastShiftPx = 0
 
     /** Compteur d'images, lu par `VideoSurface` pendant le dessin : chaque image nouvelle invalide le seul dessin. */
     val frames = mutableLongStateOf(0L)
@@ -124,6 +131,15 @@ internal class SwVideoRenderer(
     /** Prend l'image en attente, s'il y en a une ; l'appelant en devient propriétaire (il la ferme). */
     fun takeFrame(): VideoFrame? = pending.getAndSet(null)
 
+    /** Capture les pixels RGBX de l'image courante sur le fil de rendu (sans bloquer l'interface). */
+    fun captureRawFrame(timeoutMs: Long = 500L): RawFrame? {
+        if (closed) return null
+        val future = CompletableFuture<RawFrame?>()
+        capturePending.getAndSet(future)?.complete(null)
+        signal(force = false)
+        return runCatching { future.get(timeoutMs, TimeUnit.MILLISECONDS) }.getOrNull()
+    }
+
     private fun publish(frame: VideoFrame) {
         // L'image remplacée n'a jamais été prise par l'interface : on peut la fermer ici sans risque.
         pending.getAndSet(frame)?.image?.close()
@@ -152,7 +168,17 @@ internal class SwVideoRenderer(
             val flags = lib.mpv_render_context_update(ctx)
             val newFrame = flags and Mpv.RENDER_UPDATE_FRAME != 0L
             if (newFrame || forced) render(newFrame)
+            capturePending.getAndSet(null)?.complete(snapshotBitmap())
         }
+    }
+
+    private fun snapshotBitmap(): RawFrame? {
+        val bmp = bitmap ?: return null
+        val size = bitmapSize
+        if (size.isEmpty) return null
+        val info = ImageInfo(size.width, size.height, ColorType.RGB_888X, ColorAlphaType.OPAQUE)
+        val bytes = bmp.readPixels(info, size.width * 4, lastShiftPx, 0) ?: return null
+        return RawFrame(size.width, size.height, bytes)
     }
 
     private fun render(newFrame: Boolean) {
@@ -171,6 +197,7 @@ internal class SwVideoRenderer(
         // marge par ligne : on décale le début de l'image jusqu'à l'adresse alignée, puis on n'en garde que la zone utile.
         val shiftBytes = ((64 - base % 64) % 64).toInt()
         val shiftPx = shiftBytes / 4
+        lastShiftPx = shiftPx
         stats.pointerAligned64 = (base + shiftBytes) % 64 == 0L
         swSize.setInt(0, target.width)
         swSize.setInt(4, target.height)
@@ -247,6 +274,7 @@ internal class SwVideoRenderer(
         lib.mpv_render_context_free(ctx)
         bitmap?.close()
         bitmap = null
+        capturePending.getAndSet(null)?.complete(null)
         pending.getAndSet(null)?.image?.close()
     }
 }

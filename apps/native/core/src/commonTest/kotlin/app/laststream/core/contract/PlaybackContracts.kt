@@ -9,6 +9,8 @@ import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.SkipKind
 import app.laststream.core.model.SkipSegment
 import app.laststream.core.model.TitleSummary
+import app.laststream.core.model.WhoAiRequest
+import app.laststream.core.model.WhoCastLine
 import app.laststream.core.repo.PlaybackRepository
 import app.laststream.core.testGraph
 import io.ktor.http.HttpMethod
@@ -49,6 +51,23 @@ abstract class PlaybackRepositoryContract {
         val ok = ready().submitSkip(request, SkipSegment(SkipKind.Intro, 10.0, 40.0), 1300.0)
         assertTrue(ok.isSuccess)
     }
+
+    @Test
+    fun questionWhoAi() = runTest {
+        val req = WhoAiRequest(
+            image = "data:image/jpeg;base64,/9j/4AAQ",
+            tmdbId = request.title.id,
+            type = request.title.type,
+            season = request.season,
+            episode = request.episode,
+            time = 42.0,
+            title = request.title.title,
+            cast = listOf(WhoCastLine(10, "Acteur Test", "Héros")),
+        )
+        val res = ready().askWhoAi(req)
+        assertTrue(res.isSuccess)
+        assertTrue(res.getOrThrow().ok)
+    }
 }
 
 private const val CFG = "/${Fixtures.CONFIG}"
@@ -65,6 +84,7 @@ class RealPlaybackContractTest : PlaybackRepositoryContract() {
             s.json(HttpMethod.Get, "$CFG/lt/tmdb/tv/1399/external_ids", """{"imdb_id":"tt0944947"}""")
             s.json(HttpMethod.Get, "$CFG/lt/skip/series/tt0944947/2/3", PlaybackFixtures.SKIP)
             s.on(HttpMethod.Post, "$CFG/lt/skip/submit") { Reply(200, """{"ok":true}""") }
+            s.on(HttpMethod.Post, "$CFG/lt/who-ai") { Reply(200, PlaybackFixtures.WHO_AI) }
             s.json(HttpMethod.Get, "/subtitles/series/tt0944947:2:3.json", PlaybackFixtures.SUBTITLES)
             s.on(HttpMethod.Get, "/sub/fr.srt") { Reply(200, PlaybackFixtures.SRT, mapOf("content-type" to "text/plain")) }
         },
@@ -89,4 +109,5 @@ object PlaybackFixtures {
       {"id":"13","url":"ftp://nope","lang":"fre"}
     ]}"""
     const val SRT = "1\n00:00:01,000 --> 00:00:03,000\nL'hiver vient.\n"
+    const val WHO_AI = """{"ok":true,"intro":"C'est bien Kit Harington.","actor":{"id":239019,"name":"Kit Harington","note":"Acteur britannique","profilePath":"/k.jpg","birthday":"1986-12-26","deathday":null,"age":39},"character":{"name":"Jon Snow","note":"Lord Commandant"},"otherRole":{"title":"Eternals","year":2021},"trivia":["Il a failli manquer le casting."],"model":"google/gemini-4-hydrogen"}"""
 }

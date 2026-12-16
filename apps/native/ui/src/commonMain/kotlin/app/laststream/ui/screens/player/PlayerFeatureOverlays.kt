@@ -186,22 +186,46 @@ internal fun karaokeText(l: KaraokeLine, said: Color, current: Color, later: Col
     }
 }
 
-/** « Qui est à l'écran » en pause : les premiers rôles du casting (photo ronde, nom, personnage). */
+/** « Qui est à l'écran » en pause : les premiers rôles du casting (photo ronde, nom, personnage), cliquables vers leur fiche. */
 @Composable
-internal fun PauseCast(cast: List<CastMember>, modifier: Modifier = Modifier) {
+internal fun PauseCast(
+    cast: List<CastMember>,
+    modifier: Modifier = Modifier,
+    facesCount: Int = 0,
+    onPerson: (String) -> Unit = {},
+    onOpenWho: (() -> Unit)? = null,
+) {
     val colors = Ls.colors
+    val p = PlayerTexts.current
     Column(modifier.padding(end = 48.dp, bottom = 140.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        LsText(PlayerTexts.current.whoOnScreen, style = Ls.type.eyebrow.copy(fontWeight = FontWeight.ExtraBold), color = colors.accent, uppercase = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            val head = if (facesCount > 0) "${p.whoOnScreen} · ${p.whoFacesFound.replace("{n}", facesCount.toString())}" else p.whoOnScreen
+            LsText(head, style = Ls.type.eyebrow.copy(fontWeight = FontWeight.ExtraBold), color = colors.accent, uppercase = true)
+            if (onOpenWho != null) LsButton(p.whoAskAi, onOpenWho, kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            cast.take(if (Ls.metrics.isMobile) 3 else 5).forEach { CastChip(it) }
+            cast.take(if (Ls.metrics.isMobile) 3 else 5).forEach { member ->
+                CastChip(member, onClick = { onPerson(member.id) })
+            }
         }
     }
 }
 
 @Composable
-internal fun CastChip(member: CastMember, modifier: Modifier = Modifier) {
+internal fun CastChip(member: CastMember, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val colors = Ls.colors
-    Column(modifier.width(92.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val interaction = rememberLsInteraction()
+    val ringStyle = LsRings.control()
+    val interactive = if (onClick != null) {
+        modifier
+            .ring(ringStyle, 14.dp) { if (interaction.state.ringVisible) 1f else 0f }
+            .clip(RoundedCornerShape(14.dp))
+            .lsClickable(interaction, onClick, label = member.name)
+            .padding(6.dp)
+    } else {
+        modifier
+    }
+    Column(interactive.width(92.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         LsImage(member.photoUrl, member.name, Modifier.size(72.dp).clip(CircleShape))
         LsText(member.name, style = Ls.type.cardTitle.copy(fontSize = 13.sp, textAlign = TextAlign.Center), color = colors.text, maxLines = 2)
         member.character?.let { LsText(it, style = Ls.type.cardMeta.copy(fontSize = 12.sp, textAlign = TextAlign.Center), color = colors.dim, maxLines = 1) }

@@ -36,7 +36,9 @@ internal class PlayerExtras(
     var segments by mutableStateOf<List<SkipSegment>>(emptyList()); private set
     var chapters by mutableStateOf<List<AutoChapter>>(emptyList()); private set
     var cast by mutableStateOf<List<CastMember>>(emptyList()); private set
+    var genres by mutableStateOf<List<String>>(emptyList()); private set
     var recap by mutableStateOf<Recap?>(null); private set
+    val who = WhoController(engine, graph, scope)
     var night by mutableStateOf(graph.settings.get(NIGHT) == "1"); private set
     var picture by mutableStateOf(PictureMode.entries.firstOrNull { it.name == graph.settings.get(PICTURE) } ?: PictureMode.Off); private set
     /** Saut automatique de l'intro et du récap (réglage de l'appareil). */
@@ -60,6 +62,7 @@ internal class PlayerExtras(
         applyEffects()
         if (sameTitle) return
         autoSkipped.clear()
+        who.reset()
         server = emptyList()
         own = OwnMarks.decode(graph.settings.get(OwnMarks.key(req.title.id, req.season, req.episode)))
         recompute()
@@ -67,7 +70,9 @@ internal class PlayerExtras(
         job = scope.launch {
             server = runCatching { graph.playback.skipInfo(req).segments }.getOrDefault(emptyList())
             recompute()
-            cast = runCatching { graph.catalog.detail(req.title.type, req.title.id).cast }.getOrDefault(emptyList())
+            val detail = runCatching { graph.catalog.detail(req.title.type, req.title.id) }.getOrNull()
+            cast = detail?.cast.orEmpty()
+            genres = detail?.genres.orEmpty()
             val season = req.season
             val episode = req.episode
             recap = if (req.title.type == MediaType.Series && season != null && episode != null) {

@@ -35,7 +35,12 @@ internal fun PlayerFeatureEffects(session: PlayerSession, extras: PlayerExtras, 
         engine.state.collect { s ->
             subs.onTracks(s.tracks)
             extras.onMedia(s.durationSec, s.chapters, subs.main?.cues.orEmpty())
-            if (s.started && !s.paused && session.phase == PlayerPhase.Playing) autoSkip(extras, s.positionSec, toast)
+            if (s.started && !s.paused && session.phase == PlayerPhase.Playing) {
+                if (extras.who.analyzedAt != null) extras.who.reset()
+                autoSkip(extras, s.positionSec, toast)
+            } else if (s.started && s.paused && session.phase == PlayerPhase.Playing) {
+                extras.who.analyze(session.request, extras.genres, extras.cast, s.positionSec)
+            }
         }
     }
     StallEffect(session)

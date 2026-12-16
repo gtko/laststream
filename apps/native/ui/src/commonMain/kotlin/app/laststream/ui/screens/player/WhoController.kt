@@ -1,0 +1,185 @@
+package app.laststream.ui.screens.player
+
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.laststream.core.api.ApiException
+import app.laststream.core.i18n.PlayerTexts
+import app.laststream.core.model.CastMember
+import app.laststream.core.model.DetectedFace
+import app.laststream.core.model.FaceBox
+import app.laststream.core.model.MediaType
+import app.laststream.core.model.PlayRequest
+import app.laststream.core.model.WhoAiAnswer
+import app.laststream.core.model.WhoAiRequest
+import app.laststream.core.model.WhoCastLine
+import app.laststream.core.model.WhoLocalFace
+import app.laststream.core.model.WhoLogic
+import app.laststream.core.repo.AppGraph
+import app.laststream.player.FaceDetector
+import app.laststream.player.PlayerEngine
+import app.laststream.player.VideoFrame
+import app.laststream.player.createFaceDetector
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+
+/**
+ * État et coordination de « Qui est à l'écran ? » : capture de l'image en pause, détection locale des visages
+ * (0° et 180°, sans blocage du fil UI), et appel à la demande de `POST /{config}/lt/who-ai`.
+ */
+@Stable
+internal class WhoController(
+    private val engine: PlayerEngine,
+    private val graph: AppGraph,
+    private val scope: CoroutineScope,
+    private val detector: FaceDetector = createFaceDetector(),
+) {
+    var scanning by mutableStateOf(false); private set
+    var frame by mutableStateOf<VideoFrame?>(null); private set
+    var faces by mutableStateOf<List<DetectedFace>>(emptyList()); private set
+    var selectedFace by mutableIntStateOf(0); private set
+    var animated by mutableStateOf(false); private set
+    var analyzedAt by mutableStateOf<Double?>(null); private set
+    var aiLoading by mutableStateOf(false); private set
+    var aiAnswer by mutableStateOf<WhoAiAnswer?>(null); private set
+    var aiError by mutableStateOf<String?>(null); private set
+
+    private var scanJob: Job? = null
+    private var aiJob: Job? = null
+
+    /** Capture la frame courante et lance la détection locale (0° et 180°). */
+    fun analyze(
+        request: PlayRequest,
+        genres: List<String>,
+        cast: List<CastMember>,
+        positionSec: Double,
+        force: Boolean = false,
+    ) {
+        if (!force && alreadyAnalyzed(positionSec)) return
+        val key = "${if (request.title.type == MediaType.Series) "tv" else "movie"}:${request.title.id}"
+        animated = WhoLogic.isAnimatedTitle(genres, cast, key)
+        analyzedAt = positionSec
+        aiAnswer = null
+        aiError = null
+        scanJob?.cancel()
+        if (!engine.capabilities.frameCapture) {
+            scanning = false
+            return
+        }
+        scanning = true
+        scanJob = scope.launch {
+            val captured = runCatching { engine.captureFrame(MAX_AI_WIDTH) }.getOrNull()
+            frame = captured
+            faces = if (captured != null && !animated) {
+                runCatching { detector.detect(captured) }.getOrDefault(emptyList())
+                    .map { DetectedFace(FaceBox(it.x, it.y, it.w, it.h), it.upsideDown, it.confidence) }
+            } else {
+                emptyList()
+            }
+            selectedFace = 0
+            scanning = false
+        }
+    }
+
+    private fun alreadyAnalyzed(positionSec: Double): Boolean {
+        val prev = analyzedAt ?: return false
+        val hasResult = frame != null || faces.isNotEmpty()
+        return hasResult && abs(prev - positionSec) < 0.5
+    }
+
+    fun selectFace(index: Int) {
+        if (faces.isEmpty()) return
+        selectedFace = index.coerceIn(0, faces.lastIndex)
+    }
+
+    fun stepFace(delta: Int) {
+        if (faces.isEmpty()) return
+        selectedFace = (selectedFace + delta + faces.size) % faces.size
+    }
+
+    /** Envoie l'image capturée, les visages détectés et le casting à `/lt/who-ai`. */
+    fun askAi(request: PlayRequest, positionSec: Double, language: String, cast: List<CastMember>) {
+        if (aiLoading) return
+        aiJob?.cancel()
+        aiLoading = true
+        aiError = null
+        aiAnswer = null
+        aiJob = scope.launch {
+            val current = frame ?: runCatching { engine.captureFrame(MAX_AI_WIDTH) }.getOrNull()?.also { frame = it }
+            if (current == null || current.jpeg.isEmpty()) {
+                aiLoading = false
+                aiError = PlayerTexts.current.whoAiError
+                return@launch
+            }
+            val req = buildRequest(request, current, positionSec, language, cast)
+            val result = graph.playback.askWhoAi(req)
+            aiLoading = false
+            result.fold(
+                onSuccess = { aiAnswer = it },
+                onFailure = { aiError = errorMessage(it) },
+            )
+        }
+    }
+
+    private fun buildRequest(
+        request: PlayRequest,
+        captured: VideoFrame,
+        positionSec: Double,
+        language: String,
+        cast: List<CastMember>,
+    ): WhoAiRequest {
+        val castLines = cast.mapNotNull { m ->
+            val id = m.id.toIntOrNull() ?: return@mapNotNull null
+            WhoCastLine(id = id, name = m.name, role = m.character.orEmpty())
+        }
+        val localFaces = faces.map { f ->
+            WhoLocalFace(f.box.x, f.box.y, f.box.w, f.box.h, name = "", pct = (f.confidence * 100f).toInt().coerceIn(0, 100))
+        }
+        val chosen = faces.getOrNull(selectedFace)?.box
+        return WhoAiRequest(
+            image = WhoLogic.toJpegDataUrl(captured.jpeg),
+            tmdbId = request.title.id,
+            type = request.title.type,
+            season = request.season,
+            episode = request.episode,
+            time = positionSec.coerceAtLeast(0.0),
+            language = if (language == "en") "en-US" else "fr-FR",
+            title = request.title.title,
+            cast = castLines,
+            local = localFaces,
+            face = chosen,
+            animated = animated,
+        )
+    }
+
+    private fun errorMessage(err: Throwable): String {
+        val p = PlayerTexts.current
+        val api = err as? ApiException ?: return p.whoAiError
+        return when {
+            api.status == 429 && api.code == "ai_quota_month" -> p.whoAiQuotaMonth
+            api.status == 429 -> p.whoAiQuotaDay
+            else -> p.whoAiError
+        }
+    }
+
+    fun reset() {
+        scanJob?.cancel()
+        aiJob?.cancel()
+        scanning = false
+        frame = null
+        faces = emptyList()
+        selectedFace = 0
+        analyzedAt = null
+        aiLoading = false
+        aiAnswer = null
+        aiError = null
+    }
+
+    companion object {
+        const val MAX_AI_WIDTH = 640
+    }
+}
