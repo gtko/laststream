@@ -151,6 +151,13 @@ class PlayerFeaturesTest {
         e.calls.clear()
         s.onLoad(PlayRequest(g.movie), "autre.mkv")
         assertTrue("sub-add=demo://sous-titres/en.srt" in e.calls)
+        // Fichier de sous-titres local importé : ajouté et conservé au changement de source.
+        e.calls.clear()
+        s.useLocal("/tmp/film.fr.srt")
+        assertTrue("sub-add=/tmp/film.fr.srt" in e.calls)
+        e.calls.clear()
+        s.onLoad(PlayRequest(g.movie), "autre2.mkv")
+        assertTrue("sub-add=/tmp/film.fr.srt" in e.calls)
     }
 
     @Test

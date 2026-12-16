@@ -19,6 +19,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 /** Étape de la lecture : recherche des sources, chargement de la source, lecture, erreur sans source de repli. */
@@ -40,6 +42,7 @@ internal class PlayerSession(
     private val scope: CoroutineScope,
     initial: PlayRequest,
     private val lowEnd: Boolean,
+    private val startupTimeoutMs: Long = SourceFailover.STARTUP_TIMEOUT_MS,
 ) {
     var request by mutableStateOf(initial); private set
     var phase by mutableStateOf(PlayerPhase.Searching); private set
@@ -57,7 +60,9 @@ internal class PlayerSession(
     var onLoaded: (PlayRequest, StreamSource) -> Unit = { _, _ -> }
 
     private val failed = mutableSetOf<String>()
+    private var switches = 0
     private var job: Job? = null
+    private var watchdog: Job? = null
     /** Fin de la scène culte encore à atteindre (`PlayRequest.pauseAtSec`) et suivi de la position qui la guette. */
     private var pauseAt: Double? = null
     private var sceneWatch: Job? = null
@@ -70,17 +75,25 @@ internal class PlayerSession(
         pauseAt = req.pauseAtSec
         if (pauseAt != null && sceneWatch == null) sceneWatch = scope.launch { engine.state.collect { onPosition(it.positionSec) } }
         job?.cancel()
+        watchdog?.cancel()
+        episodes = emptyList()
+        nextEpisode = null
         job = scope.launch {
             phase = PlayerPhase.Searching
             errorMessage = null
             current = null
             failed.clear()
+            switches = 0
             val handoff = SourceHandoff.take(req)
             val list = handoff?.first ?: runCatching { playableSources(graph, req) }.getOrElse {
+                ensureActive()
                 fail(Strings.current.serverUnreachable)
                 return@launch
             }
-            sources = SourceChoice.rank(list, engine.capabilities.maxVideoHeight)
+            ensureActive()
+            val caps = engine.capabilities
+            val height = SourceChoice.effectiveMaxHeight(prefs.options.maxResolution.value, caps.maxVideoHeight)
+            sources = SourceChoice.rank(list, height, caps.hardwareDecoders)
             if (sources.isEmpty()) {
                 fail(Strings.current.noSourceForTitle)
                 return@launch
@@ -89,6 +102,7 @@ internal class PlayerSession(
             val start = req.startSec.takeIf { it > 0 }
                 ?: runCatching { graph.library.resumePosition(t.type, t.id, req.season, req.episode) }.getOrNull()
                 ?: 0.0
+            ensureActive()
             val first = handoff?.second?.let { id -> sources.firstOrNull { it.id == id } } ?: sources.first()
             load(first, start)
             loadEpisodes(req)
@@ -96,6 +110,7 @@ internal class PlayerSession(
     }
 
     private fun fail(message: String) {
+        watchdog?.cancel()
         phase = PlayerPhase.Error
         errorMessage = message
     }
@@ -103,6 +118,7 @@ internal class PlayerSession(
     private fun load(src: StreamSource, at: Double) {
         current = src
         phase = PlayerPhase.Loading
+        armWatchdog(src)
         engine.load(
             src.url,
             LoadOptions(
@@ -114,6 +130,17 @@ internal class PlayerSession(
             ),
         )
         onLoaded(request, src)
+    }
+
+    private fun armWatchdog(src: StreamSource) {
+        watchdog?.cancel()
+        if (startupTimeoutMs <= 0) return
+        watchdog = scope.launch {
+            delay(startupTimeoutMs)
+            if (current?.id == src.id && phase == PlayerPhase.Loading && !engine.state.value.started) {
+                onError(tx("Délai de démarrage dépassé.", "Startup timed out."))
+            }
+        }
     }
 
     private suspend fun loadEpisodes(req: PlayRequest) {
@@ -136,18 +163,22 @@ internal class PlayerSession(
 
     /** Première image affichée : la lecture a commencé. */
     fun onStarted() {
+        watchdog?.cancel()
         if (phase == PlayerPhase.Loading) phase = PlayerPhase.Playing
     }
 
-    /** Erreur du moteur : on passe à la source suivante (en gardant la position), sinon on affiche l'erreur. */
+    /** Erreur du moteur : on passe à la source suivante (jusqu'à 3 essais en gardant la position), sinon erreur. */
     fun onError(message: String) {
         if (phase == PlayerPhase.Error || phase == PlayerPhase.Searching) return
-        current?.let { failed += it.id }
-        val next = SourceChoice.nextAfter(sources, failed)
+        watchdog?.cancel()
+        val failing = current
+        failing?.let { failed += it.id }
+        val next = SourceFailover.next(sources, failing, failed, switches)
         if (next == null) {
             fail(tx("Aucune source n’a pu être lue.", "No source could be played.") + if (message.isNotBlank()) " ($message)" else "")
             return
         }
+        switches++
         notice = tx("Source suivante…", "Trying the next source…")
         val st = engine.state.value
         load(next, if (st.started) st.positionSec else request.startSec)
@@ -158,6 +189,7 @@ internal class PlayerSession(
         if (src.id == current?.id) return
         val st = engine.state.value
         failed.remove(src.id)
+        switches = 0
         load(src, if (st.started) st.positionSec else request.startSec)
     }
 

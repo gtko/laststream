@@ -51,8 +51,8 @@ import kotlinx.coroutines.SupervisorJob
  * Graphe réel branché sur l'API de prod. `platformContext` : le `Context` Android, ou null sur bureau.
  * Au démarrage, appeler `auth.restore()` ; `DemoGraph` reste disponible pour le mode démo.
  */
-fun createAppGraph(platformContext: Any?): AppGraph =
-    RealAppGraph(defaultHttpEngine(), createPlatformSettings(platformContext), API_BASE, platformDeviceName(), downloadStore = platformDownloadStore(platformContext))
+fun createAppGraph(platformContext: Any?, platform: Platform = Platform.Desktop): AppGraph =
+    RealAppGraph(defaultHttpEngine(), createPlatformSettings(platformContext), API_BASE, platformDeviceName(), downloadStore = platformDownloadStore(platformContext), platform = platform)
 
 /** Assemblage des dépôts sur un moteur HTTP et des paramètres donnés (les tests passent un `MockEngine`). */
 class RealAppGraph(
@@ -65,9 +65,11 @@ class RealAppGraph(
     downloadStore: DownloadStore = MemoryDownloadStore(),
     /** Portée des transferts en arrière-plan (les tests passent la leur). */
     backgroundScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    platform: Platform = Platform.Desktop,
 ) : AppGraph {
     private val session = SessionStore(settings, clock)
-    val api = ApiClient(engine, base, session, clock)
+    private val budget = PlaybackBudget.forDevice(platform)
+    val api = ApiClient(engine, base, session, responses = budget.responses, requests = budget.requests, clock = clock)
     private val profileState = ProfileState(settings)
     private val tmdb = TmdbClient(api, profileState)
 

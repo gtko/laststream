@@ -21,11 +21,12 @@ class MainActivity : ComponentActivity() {
         val tv = ui?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
             packageManager.hasSystemFeature("android.software.leanback")
         // Graphe réel (API de prod), un par processus : il survit aux recréations de l'activité.
-        val graph = GraphStore.get(applicationContext)
+        val platform = if (tv) Platform.AndroidTv else Platform.AndroidPhone
+        val graph = GraphStore.get(applicationContext, platform)
         val images = cacheDir.resolve("images").absolutePath
         setContent {
             App(
-                platform = if (tv) Platform.AndroidTv else Platform.AndroidPhone,
+                platform = platform,
                 graph = graph,
                 onExit = { finish() },
                 // Retour reçu sans élément focalisé (toucher) : même logique que la touche Retour de la télécommande.
@@ -45,6 +46,6 @@ class MainActivity : ComponentActivity() {
 /** Graphe réel unique du processus. */
 private object GraphStore {
     private var graph: app.laststream.core.repo.AppGraph? = null
-    fun get(context: android.content.Context): app.laststream.core.repo.AppGraph =
-        graph ?: createAppGraph(context).also { graph = it }
+    fun get(context: android.content.Context, platform: Platform): app.laststream.core.repo.AppGraph =
+        graph ?: createAppGraph(context, platform).also { graph = it }
 }

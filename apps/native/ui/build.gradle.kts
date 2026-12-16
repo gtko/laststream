@@ -32,6 +32,9 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+        }
         // Tests bureau : rendu de la galerie du design system en PNG (build/gallery/).
         getByName("desktopTest").dependencies {
             implementation(compose.desktop.currentOs)
