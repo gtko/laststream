@@ -14,6 +14,7 @@ import app.laststream.core.model.MediaType
 import app.laststream.core.model.Season
 import app.laststream.core.model.TitleDetail
 import app.laststream.core.model.TitleSummary
+import app.laststream.core.model.TrailerVideo
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -76,10 +77,9 @@ object TmdbMapper {
     }
 
     /**
-     * Clé YouTube de la meilleure bande-annonce : Trailer avant Teaser, langue du profil d'abord, puis officielle et la plus
-     * récente.
+     * Bandes-annonces YouTube TMDB classées : langue du profil d'abord, Trailer avant Teaser, officielle et plus récente.
      */
-    fun pickTrailer(raw: JsonObject, lang: String): String? {
+    fun trailers(raw: JsonObject, lang: String): List<TrailerVideo> {
         val videos = raw.obj("videos")?.objects("results").orEmpty()
             .filter { it.str("site") == "YouTube" && it.str("key") != null && (it.str("type") == "Trailer" || it.str("type") == "Teaser") }
         return videos.sortedWith(
@@ -87,8 +87,24 @@ object TmdbMapper {
                 .thenBy { if (it.str("type") == "Trailer") 0 else 1 }
                 .thenBy { if ((it["official"] as? JsonPrimitive)?.content == "true") 0 else 1 }
                 .thenByDescending { it.str("published_at") ?: "" },
-        ).firstOrNull()?.str("key")
+        ).mapNotNull { v ->
+            val key = v.str("key") ?: return@mapNotNull null
+            TrailerVideo(
+                key = key,
+                name = v.str("name") ?: "",
+                type = v.str("type") ?: "Trailer",
+                lang = v.str("iso_639_1") ?: "",
+                official = (v["official"] as? JsonPrimitive)?.content == "true",
+                publishedAt = v.str("published_at") ?: "",
+            )
+        }
     }
+
+    /**
+     * Clé YouTube de la meilleure bande-annonce : Trailer avant Teaser, langue du profil d'abord, puis officielle et la plus
+     * récente.
+     */
+    fun pickTrailer(raw: JsonObject, lang: String): String? = trailers(raw, lang).firstOrNull()?.key
 
     /** Classification du pays (`release_dates` d'un film, `content_ratings` d'une série), vide si inconnue. */
     fun certification(raw: JsonObject, type: MediaType, region: String): String? =
@@ -132,6 +148,7 @@ object TmdbMapper {
             .mapNotNull { summary(it, ctx, type, strings.untitled) }
             .take(20)
         val seasons = if (isTv) seasonsOf(raw.objects("seasons"), strings) else emptyList()
+        val videoList = trailers(raw, ctx.lang)
         return TitleDetail(
             summary = summary,
             genres = raw.objects("genres").mapNotNull { it.str("name") },
@@ -139,7 +156,8 @@ object TmdbMapper {
             tagline = raw.str("tagline"),
             cast = cast,
             seasons = seasons,
-            trailerYoutubeKey = pickTrailer(raw, ctx.lang),
+            trailerYoutubeKey = videoList.firstOrNull()?.key,
+            trailers = videoList,
             certification = certLabel(certification(raw, type, ctx.region), strings),
             similar = similar,
             directors = directors.take(3),

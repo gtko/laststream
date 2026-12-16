@@ -1,9 +1,6 @@
 package app.laststream.ui.shell
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +32,7 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.TvStrings
@@ -42,15 +40,15 @@ import app.laststream.core.i18n.SocialStrings
 import app.laststream.core.model.Account
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.Profile
+import app.laststream.ui.design.CardOriginTracker
+import app.laststream.ui.design.LocalCardOriginTracker
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsPerf
 import app.laststream.ui.design.LsButton
 import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.design.LsDialog
 import app.laststream.ui.design.LsDurations
-import app.laststream.ui.design.LsEasing
 import app.laststream.ui.design.LsIcons
-import app.laststream.ui.design.LsMotion
 import app.laststream.ui.design.LsTabBar
 import app.laststream.ui.design.LsToastHost
 import app.laststream.ui.design.Rail
@@ -64,6 +62,7 @@ import app.laststream.ui.nav.Route
 import app.laststream.ui.screens.auth.profileColor
 import app.laststream.ui.screens.browse.BrowseScreen
 import app.laststream.ui.screens.detail.DetailScreen
+import app.laststream.ui.screens.detail.pageContentTransform
 import app.laststream.ui.screens.home.HomeScreen
 import app.laststream.ui.screens.library.LibraryScreen
 import app.laststream.ui.screens.player.PlayerScreen
@@ -119,6 +118,8 @@ private class BackState {
     var railHasFocus = false
     var downSeen = false
     var armed: TimeMark? = null
+    var rootW = 0f
+    var rootH = 0f
 }
 
 /**
@@ -145,8 +146,9 @@ fun MainShell(
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val holder = rememberSaveableStateHolder()
+    val originTracker = remember { CardOriginTracker() }
     val nav = remember {
-        StackNavigator(onRemoved = { holder.removeState(it) }).apply {
+        StackNavigator(onRemoved = { holder.removeState(it) }, consumeOrigin = { originTracker.consume() }).apply {
             if (initialRoute.isTopLevel) navigateTop(initialRoute) else go(initialRoute)
         }
     }
@@ -196,6 +198,7 @@ fun MainShell(
         LocalNavigator provides nav,
         LocalCatalogCache provides cache,
         LocalShellActions provides actions,
+        LocalCardOriginTracker provides originTracker,
     ) {
         val top = nav.top
         val route = top.route
@@ -207,8 +210,10 @@ fun MainShell(
                     targetState = entry,
                     contentKey = { it.key },
                     transitionSpec = {
-                        fadeIn(LsMotion.tween(LsDurations.MED, LsEasing.Standard, reduced = perf.reducedMotion)) togetherWith
-                            fadeOut(LsMotion.tween(LsDurations.MED, LsEasing.Standard, reduced = perf.reducedMotion))
+                        val enteringDetail = targetState.route is Route.Detail
+                        val exitingDetail = initialState.route is Route.Detail
+                        val origin = if (enteringDetail) targetState.origin else initialState.origin
+                        pageContentTransform(enteringDetail, exitingDetail, origin, back.rootW, back.rootH, perf.reducedMotion)
                     },
                     label = "page",
                 ) { e ->
@@ -234,7 +239,9 @@ fun MainShell(
             }
         }
         Box(
-            Modifier.fillMaxSize().onKeyEvent { e ->
+            Modifier.fillMaxSize()
+                .onGloballyPositioned { back.rootW = it.size.width.toFloat(); back.rootH = it.size.height.toFloat() }
+                .onKeyEvent { e ->
                 // Retour non consommé par la page (dialogue, rail, champ…) : à l'appui on note, au relâché on agit.
                 if (!e.isBack()) return@onKeyEvent false
                 when (e.type) {

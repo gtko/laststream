@@ -2,10 +2,13 @@ package app.laststream.ui.screens.detail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,8 +17,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.MediaType
@@ -75,4 +81,33 @@ internal fun RatingsRow(ratings: TitleRatings?) {
             }
         }
     }
+}
+
+/** Note d'ensemble (`.score-sum`) : anneau coloré selon l'appréciation, score sur 10, appréciation, nombre de notes. */
+@Composable
+internal fun ScoreBlock(score: Double, french: Boolean) {
+    val colors = Ls.colors
+    val type = Ls.type
+    val (label, tone) = DetailModel.scoreLabel(score, french)
+    val track = colors.ink.copy(alpha = 0.14f)
+    val inner = colors.bg.copy(alpha = 0.88f)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Box(
+            Modifier.size(56.dp).drawBehindRing(score.toFloat() / 10f, tone, track, inner),
+            contentAlignment = Alignment.Center,
+        ) {
+            LsText(DetailModel.scoreText(score, french), style = type.heroTitle.copy(fontSize = 19.sp, letterSpacing = (-0.02).em, lineHeight = 1.em), color = colors.text, maxLines = 1)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            LsText(label, style = type.rowTitle.copy(fontSize = 17.sp), color = colors.text, maxLines = 1)
+            LsText(tx("d’après 1 note", "from 1 rating"), style = type.cardMeta.copy(fontSize = 12.sp), color = colors.dim, maxLines = 1)
+        }
+    }
+}
+
+private fun Modifier.drawBehindRing(fraction: Float, tone: Color, track: Color, inner: Color): Modifier = drawBehind {
+    val r = size.minDimension / 2f
+    drawCircle(track, radius = r)
+    drawArc(tone, -90f, 360f * fraction.coerceIn(0f, 1f), useCenter = true)
+    drawCircle(inner, radius = r - 4.dp.toPx())
 }
