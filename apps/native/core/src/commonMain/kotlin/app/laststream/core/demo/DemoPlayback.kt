@@ -5,6 +5,11 @@ import app.laststream.core.model.SkipInfo
 import app.laststream.core.model.SkipKind
 import app.laststream.core.model.SkipSegment
 import app.laststream.core.model.SubtitleFile
+import app.laststream.core.model.WhoAiActor
+import app.laststream.core.model.WhoAiAnswer
+import app.laststream.core.model.WhoAiCharacter
+import app.laststream.core.model.WhoAiOtherRole
+import app.laststream.core.model.WhoAiRequest
 import app.laststream.core.repo.PlaybackRepository
 
 /**
@@ -35,6 +40,23 @@ object DemoPlayback : PlaybackRepository {
     ).sortedBy { if (it.language == language) 0 else 1 }
 
     override suspend fun subtitleText(file: SubtitleFile): String = if (file.language == "en") EN else FR
+
+    override suspend fun askWhoAi(request: WhoAiRequest): Result<WhoAiAnswer> {
+        val lead = request.cast.firstOrNull()
+        val name = lead?.name ?: "Acteur principal"
+        val role = lead?.role?.ifBlank { null } ?: "Personnage principal"
+        return Result.success(
+            WhoAiAnswer(
+                ok = true,
+                intro = "Sur cette image apparaît $name dans le rôle de $role.",
+                actor = WhoAiActor(id = lead?.id, name = name, note = "Membre principal du casting", age = 38, birthday = "1988-04-12"),
+                character = WhoAiCharacter(name = role, note = "Rôle clé de la scène"),
+                otherRole = WhoAiOtherRole(title = "Les Gardiens du phare", year = 2023),
+                trivia = listOf("Scène tournée en lumière naturelle en une seule prise."),
+                model = "google/gemini-4-hydrogen",
+            ),
+        )
+    }
 
     private val FR = """
         1

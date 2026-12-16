@@ -3,13 +3,18 @@ package app.laststream.core.data
 import app.laststream.core.FakeServer
 import app.laststream.core.Fixtures
 import app.laststream.core.Reply
+import app.laststream.core.api.ApiException
 import app.laststream.core.contract.PlaybackFixtures
+import app.laststream.core.model.FaceBox
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.SkipKind
 import app.laststream.core.model.SkipSegment
 import app.laststream.core.model.SubtitleFile
 import app.laststream.core.model.TitleSummary
+import app.laststream.core.model.WhoAiRequest
+import app.laststream.core.model.WhoCastLine
+import app.laststream.core.model.WhoLocalFace
 import app.laststream.core.testGraph
 import io.ktor.http.HttpMethod
 import kotlinx.coroutines.test.runTest
@@ -72,5 +77,34 @@ class PlaybackRepositoryTest {
         val subs = graph(s).playback.externalSubtitles(movie, "en", "Matrix.1999.mkv")
         assertEquals(listOf("en", "fr"), subs.map { it.language })
         assertTrue(subs[1].hashMatch)
+    }
+
+    @Test
+    fun whoAiPostEtGestionQuota() = runTest {
+        val s = FakeServer()
+        s.on(HttpMethod.Post, "$cfg/lt/who-ai") { Reply(200, PlaybackFixtures.WHO_AI) }
+        val repo = graph(s).playback
+        val req = WhoAiRequest(
+            image = "data:image/jpeg;base64,/9j/4AAQ",
+            tmdbId = "603",
+            type = MediaType.Movie,
+            time = 95.0,
+            language = "fr-FR",
+            title = "Matrix",
+            cast = listOf(WhoCastLine(6384, "Keanu Reeves", "Neo")),
+            local = listOf(WhoLocalFace(0.2f, 0.2f, 0.3f, 0.4f, "", 80)),
+            face = FaceBox(0.2f, 0.2f, 0.3f, 0.4f),
+        )
+        val ok = repo.askWhoAi(req)
+        assertTrue(ok.isSuccess)
+        assertEquals("Kit Harington", ok.getOrThrow().actor?.name)
+        val sent = s.last(HttpMethod.Post, "$cfg/lt/who-ai").body.orEmpty()
+        assertTrue("\"tmdbId\":\"603\"" in sent && "\"type\":\"movie\"" in sent && "\"image\":\"data:image/jpeg;base64," in sent, sent)
+
+        val quotaServer = FakeServer()
+        quotaServer.on(HttpMethod.Post, "$cfg/lt/who-ai") { Reply(429, """{"error":"ai_quota_month"}""") }
+        val err = graph(quotaServer).playback.askWhoAi(req).exceptionOrNull() as? ApiException
+        assertEquals(429, err?.status)
+        assertEquals("ai_quota_month", err?.code)
     }
 }

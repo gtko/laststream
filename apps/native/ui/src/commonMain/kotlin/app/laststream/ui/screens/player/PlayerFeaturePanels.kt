@@ -34,6 +34,7 @@ internal class PanelContext(
     val open: (PlayerPanel) -> Unit,
     val close: () -> Unit,
     val toast: (String) -> Unit,
+    val openPerson: (String) -> Unit = {},
 )
 
 /** Titre d'un panneau du lecteur complet. */
@@ -181,18 +182,6 @@ private fun ChaptersPanel(ctx: PanelContext) {
             }
             val detail = listOfNotNull(EndTime.clock(c.start), c.quote?.let { "« $it »" }).joinToString(" · ")
             PanelOption(name, detail, pos >= c.start && pos < c.end, { ctx.session.engine.seek(c.start); ctx.close() })
-        }
-    }
-}
-
-/** Casting du titre (« Qui est à l'écran ? ») ; la reconnaissance des visages du web n'est pas reprise. */
-@Composable
-private fun WhoPanel(ctx: PanelContext) {
-    val p = PlayerTexts.current
-    PanelColumn {
-        Note(p.whoHint + " · " + p.faceRecognitionMissing)
-        FlowRow(Modifier.padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            ctx.extras.cast.take(24).forEach { CastChip(it) }
         }
     }
 }

@@ -85,6 +85,7 @@ import app.laststream.ui.design.isConfirm
 import app.laststream.ui.design.rememberToastState
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
+import app.laststream.ui.nav.Route
 import app.laststream.ui.screens.detail.tx
 import app.laststream.ui.screens.settings.rememberAppPreferences
 import kotlinx.coroutines.delay
@@ -386,7 +387,13 @@ fun PlayerScreen(request: PlayRequest) {
                 },
             )
             if (session.phase == PlayerPhase.Playing) {
-                PauseLayer(ps, uiShown, title.logoUrl, title.title, episodeLine, session.currentEpisode?.overview ?: title.overview, extras.cast)
+                PauseLayer(
+                    ps, uiShown, title.logoUrl, title.title, episodeLine,
+                    session.currentEpisode?.overview ?: title.overview, extras.cast,
+                    facesCount = extras.who.faces.size,
+                    onPerson = { id -> nav.go(Route.Person(id)) },
+                    onOpenWho = { openPanel(PlayerPanel.Who) },
+                )
                 if (bufferingLong) SpinnerRing(54.dp, 4.dp, 900, Modifier.align(Alignment.Center))
             }
             if (rippleOn) SeekRipple(rippleFwd, ripple.asState())
@@ -493,14 +500,14 @@ fun PlayerScreen(request: PlayRequest) {
                             TracksWithOnline(ps, { k, id -> subs.select(ps.value.tracks, k, id) }) { openPanel(PlayerPanel.Subtitles) }
                         }
                         PlayerPanel.Speed -> SidePanel(tx("Réglages", "Settings"), null, wide = false, onClose = { closePanel() }) {
-                            SettingsPanel(panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel) { toast.show(it) })
+                            SettingsPanel(panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel, { toast.show(it) }) { id -> closePanel(); nav.go(Route.Person(id)) })
                         }
                         PlayerPanel.Sources -> SidePanel(Strings.current.sources, session.current?.label, wide = false, onClose = { closePanel() }) {
                             SourcesPanel(session.sources, session.current, onPick = { session.switchTo(it); closePanel() }, durationSec = ps.value.durationSec.takeIf { it > 0 })
                         }
                         PlayerPanel.None -> {}
                         else -> SidePanel(panelTitle(shownPanel), null, wide = false, onClose = { closePanel() }) {
-                            FeaturePanel(shownPanel, panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel) { toast.show(it) })
+                            FeaturePanel(shownPanel, panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel, { toast.show(it) }) { id -> closePanel(); nav.go(Route.Person(id)) })
                         }
                     }
                 }

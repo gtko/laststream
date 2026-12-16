@@ -4,6 +4,8 @@ import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.SkipInfo
 import app.laststream.core.model.SkipSegment
 import app.laststream.core.model.SubtitleFile
+import app.laststream.core.model.WhoAiAnswer
+import app.laststream.core.model.WhoAiRequest
 
 /**
  * Données du lecteur complet (apps/web/src/player) : repères de saut de lastAddon (`/lt/skip`), envoi des repères posés à
@@ -23,4 +25,8 @@ interface PlaybackRepository {
 
     /** Texte d'un sous-titre externe (SRT, WebVTT), téléchargé par l'appareil. */
     suspend fun subtitleText(file: SubtitleFile): String = ""
+
+    /** « Demander à l'IA » (`POST /{config}/lt/who-ai`) : identifie qui est à l'écran sur l'image en pause. */
+    suspend fun askWhoAi(request: WhoAiRequest): Result<WhoAiAnswer> =
+        Result.failure(UnsupportedOperationException("who-ai"))
 }

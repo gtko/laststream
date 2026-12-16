@@ -8,8 +8,11 @@ import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.SkipInfo
 import app.laststream.core.model.SkipSegment
 import app.laststream.core.model.SubtitleFile
+import app.laststream.core.model.WhoAiAnswer
+import app.laststream.core.model.WhoAiRequest
 import app.laststream.core.repo.PlaybackRepository
 import app.laststream.core.sources.PlaybackMapper
+import app.laststream.core.sources.WhoAiMapper
 import app.laststream.core.tmdb.TmdbMapper
 import kotlinx.coroutines.CancellationException
 
@@ -44,6 +47,11 @@ class RealPlaybackRepository(private val api: ApiClient, private val tmdb: TmdbC
     }
 
     override suspend fun subtitleText(file: SubtitleFile): String = quiet("") { api.externalText(file.url) }
+
+    override suspend fun askWhoAi(request: WhoAiRequest): Result<WhoAiAnswer> = runCatching {
+        val resp = api.ltPost("who-ai", WhoAiMapper.encodeRequest(request), timeoutMs = 30_000L)
+        WhoAiMapper.parseAnswer(resp) ?: throw ApiException(ApiException.INVALID_RESPONSE)
+    }.onFailure { if (it is CancellationException) throw it }
 
     /** Titre visé par lastAddon : type, IMDb, saison et épisode (0 / 0 pour un film). */
     private data class Target(val type: String, val imdb: String, val season: Int, val episode: Int)

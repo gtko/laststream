@@ -61,7 +61,8 @@ internal fun panelCtx(
     open: (PlayerPanel) -> Unit,
     close: () -> Unit,
     toast: (String) -> Unit,
-) = PanelContext(session, extras, subs, state, open, close, toast)
+    openPerson: (String) -> Unit = {},
+) = PanelContext(session, extras, subs, state, open, close, toast, openPerson)
 
 /** Audio et sous-titres du fichier, puis accès aux sous-titres en ligne et à la synchro. */
 @Composable

@@ -49,15 +49,25 @@ internal fun loadingStep(phase: PlayerPhase, ps: State<PlayerState>): Int = when
     else -> 1
 }
 
-/** Écran de pause : vidéo en pause et commandes masquées (lit `paused` au plus près). */
+/** Écran de pause : vidéo en pause et commandes masquées (lit `paused` au plus près). Aucun masque en pointillés sur les visages. */
 @Composable
-internal fun PauseLayer(ps: State<PlayerState>, uiShown: Boolean, logo: String?, title: String, episodeLine: String?, synopsis: String?, cast: List<CastMember> = emptyList()) {
+internal fun PauseLayer(
+    ps: State<PlayerState>,
+    uiShown: Boolean,
+    logo: String?,
+    title: String,
+    episodeLine: String?,
+    synopsis: String?,
+    cast: List<CastMember> = emptyList(),
+    facesCount: Int = 0,
+    onPerson: (String) -> Unit = {},
+    onOpenWho: (() -> Unit)? = null,
+) {
     val paused by remember { derivedStateOf { ps.value.paused } }
     AnimatedVisibility(paused && !uiShown, enter = fadeIn(tween(400)), exit = fadeOut(tween(200))) {
         Box(Modifier.fillMaxSize()) {
             PauseOverlay(logo, title, episodeLine, synopsis)
-            // « Qui est à l'écran » en pause : le casting du titre (sans reconnaissance des visages).
-            if (cast.isNotEmpty()) PauseCast(cast, Modifier.align(Alignment.BottomEnd))
+            if (cast.isNotEmpty()) PauseCast(cast, Modifier.align(Alignment.BottomEnd), facesCount, onPerson, onOpenWho)
         }
     }
 }
