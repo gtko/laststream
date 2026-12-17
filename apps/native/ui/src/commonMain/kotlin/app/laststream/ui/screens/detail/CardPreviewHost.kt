@@ -300,9 +300,12 @@ private fun BoxScope.CardPreviewPlacedSlot(
             .onGloballyPositioned { hostBounds.rect = it.boundsInRoot() },
     ) {
         val anchor = host.anchorBounds?.takeUnless { it.isEmpty }
+        val viewportH = with(density) { constraints.maxHeight.toDp().value }
         val stageHeight = with(density) {
             val anchorTop = anchor?.let { (it.top - hostBounds.rect.top).toDp().value }
-            CardPreviewLayout.stageHeight(anchorTop, defaultHeight = 360f).dp
+            val defaultHeight = (viewportH * 0.56f).coerceIn(320f, 640f)
+            val maxHeight = (viewportH * 0.78f).coerceAtLeast(360f)
+            CardPreviewLayout.stageHeight(anchorTop, defaultHeight = defaultHeight, maxHeight = maxHeight).dp
         }
         val previewModifier = previewPlacementModifier(metrics, anchor, hostBounds.rect, constraints.maxWidth, constraints.maxHeight)
         CardPreview(

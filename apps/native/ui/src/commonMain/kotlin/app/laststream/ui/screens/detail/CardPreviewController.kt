@@ -187,10 +187,19 @@ object CardPreviewLayout {
         anchorTop: Float?,
         defaultHeight: Float,
         minHeight: Float = 220f,
-        maxHeight: Float = 420f,
+        maxHeight: Float = 760f,
     ): Float {
-        if (anchorTop == null) return defaultHeight
+        val fallback = defaultHeight.coerceAtMost(maxHeight)
+        if (anchorTop == null) return fallback
         val available = anchorTop - 8f
-        return if (available >= minHeight) available.coerceAtMost(maxHeight) else defaultHeight
+        return if (available >= minHeight) available.coerceAtMost(maxHeight) else fallback
     }
+
+    /** Décalage de départ de l'extrait : [requestedStartSec] seulement si l'extrait dure plus de `requestedStartSec + 10 s`. */
+    fun clipStartFor(requestedStartSec: Double, durationSec: Double?): Double =
+        if (requestedStartSec > 0.0 && (durationSec == null || durationSec > requestedStartSec + 10.0)) {
+            requestedStartSec
+        } else {
+            0.0
+        }
 }

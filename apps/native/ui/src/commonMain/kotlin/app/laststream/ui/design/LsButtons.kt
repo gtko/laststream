@@ -31,10 +31,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 
 /** Source d'interactions + drapeau de focus + état visuel, pour les contrôles du design system. */
 class LsInteraction internal constructor(val source: MutableInteractionSource, val focus: FocusFlag, val state: LsInteractionState)
@@ -189,6 +198,52 @@ fun LsRoundButton(
         contentAlignment = Alignment.Center,
     ) {
         LsIcon(icon, tint = colors.text, size = 22.dp, contentDescription = contentDescription)
+        LsHoverTooltip(hover, contentDescription)
+    }
+}
+
+/** Place l'infobulle centrée au-dessus du bouton (ou dessous près du bord haut), sans recouvrir la cible. */
+internal class RoundButtonTooltipPositionProvider(private val gapPx: Int) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset {
+        val desiredX = anchorBounds.left + (anchorBounds.width - popupContentSize.width) / 2
+        val maxX = (windowSize.width - popupContentSize.width - gapPx).coerceAtLeast(0)
+        val x = desiredX.coerceIn(minOf(gapPx, maxX), maxX)
+        val aboveY = anchorBounds.top - popupContentSize.height - gapPx
+        val maxY = (windowSize.height - popupContentSize.height - gapPx).coerceAtLeast(0)
+        val y = if (aboveY >= gapPx) aboveY else (anchorBounds.bottom + gapPx).coerceAtMost(maxY)
+        return IntOffset(x, y)
+    }
+}
+
+/** Infobulle discrète au survol souris sur bureau uniquement (aucune allocation ni nœud hors survol). */
+@Composable
+internal fun LsHoverTooltip(hover: Boolean, text: String) {
+    if (!hover || text.isBlank()) return
+    val metrics = LocalLsMetrics.current
+    if (metrics.isTv || metrics.isMobile) return
+    val colors = LocalLsColors.current
+    val shape = RoundedCornerShape(8.dp)
+    val gapPx = with(LocalDensity.current) { 8.dp.roundToPx() }
+    val provider = remember(gapPx) { RoundButtonTooltipPositionProvider(gapPx) }
+    val textStyle = LocalLsTextStyle.current.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    Popup(
+        popupPositionProvider = provider,
+        properties = PopupProperties(focusable = false),
+    ) {
+        Box(
+            Modifier
+                .clip(shape)
+                .background(colors.surface.copy(alpha = 0.96f))
+                .border(1.dp, colors.line2, shape)
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+        ) {
+            LsText(text, style = textStyle, color = colors.text, maxLines = 1)
+        }
     }
 }
 

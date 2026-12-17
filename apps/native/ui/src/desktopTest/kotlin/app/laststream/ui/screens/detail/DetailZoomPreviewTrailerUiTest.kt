@@ -13,11 +13,14 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.unit.dp
 import app.laststream.core.demo.DemoGraph
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.MediaType
@@ -228,13 +231,39 @@ class DetailZoomPreviewTrailerUiTest {
         assertTrue(hasText("2025"))
         assertTrue(hasText("Un voyage en mer"))
         assertEquals("https://cdn.example/peek.mp4", engine.loads.first().first)
-        assertNull(engine.loads.first().second.audioUrl)
+        assertEquals("https://cdn.example/peek.m4a", engine.loads.first().second.audioUrl)
+        assertTrue(engine.state.value.muted)
         assertEquals(CardPreviewTimings.CLIP_START_SEC, engine.loads.first().second.startSec)
+
+        // Bascule Muet/Son inline sans recharger le flux.
+        onAllNodesWithContentDescription("Activer le son").onFirst().performClick()
+        until("preview trailer unmuted") { !engine.state.value.muted }
+        assertEquals(1, engine.loads.size)
+        onAllNodesWithContentDescription("Couper le son").onFirst().performClick()
+        until("preview trailer muted") { engine.state.value.muted }
+
+        // Bascule Ma liste (Bookmark).
+        onAllNodesWithContentDescription("Ajouter à ma liste").onFirst().performClick()
+        until("added to my list") {
+            graph.library.myList.value.any { it.id == "457" } &&
+                onAllNodesWithContentDescription("✓ Dans ma liste").fetchSemanticsNodes().isNotEmpty()
+        }
+        onAllNodesWithContentDescription("✓ Dans ma liste").onFirst().performClick()
+        until("removed from my list") {
+            graph.library.myList.value.none { it.id == "457" } &&
+                onAllNodesWithContentDescription("Ajouter à ma liste").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        onAllNodesWithContentDescription("Lire").onFirst().performMouseInput {
+            enter(center)
+            moveTo(center)
+        }
+        until("play tooltip shown") { onAllNodesWithText("Lire").fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithContentDescription("Lire").onFirst().performMouseInput { exit() }
 
         onAllNodesWithContentDescription("Plus d’infos").onFirst().performClick()
         assertEquals(summary, opened)
-        onAllNodesWithContentDescription("Bande-annonce").onFirst().performClick()
-        assertEquals("dQw4w9WgXcQ", trailerPlayed)
+        assertNull(trailerPlayed)
         onAllNodesWithContentDescription("Fermer").onFirst().performClick()
         assertTrue(dismissed)
     }
@@ -352,10 +381,118 @@ class DetailZoomPreviewTrailerUiTest {
 
         onAllNodesWithContentDescription("Plus d’infos").onFirst().performClick()
         assertEquals(summary, opened)
-        onAllNodesWithContentDescription("Bande-annonce").onFirst().performClick()
-        assertEquals("dQw4w9WgXcQ", trailerPlayed)
+        onAllNodesWithContentDescription("Activer le son").onFirst().performClick()
+        until("tv peek trailer unmuted") { !engine.state.value.muted }
+        assertNull(trailerPlayed)
         onAllNodesWithContentDescription("Fermer").onFirst().performClick()
         assertTrue(dismissed)
+    }
+
+    @Test
+    fun shortStageHidesOverviewAndSoundButtonOpensTrailerOverlayWhenInactive() = runDesktopComposeUiTest(1280, 720) {
+        Strings.current = Strings.forLanguage("fr")
+        mainClock.autoAdvance = false
+        var trailerPlayed: String? = null
+        val summary = TitleSummary(
+            id = "460",
+            type = MediaType.Movie,
+            title = "Court aperçu",
+            year = 2025,
+            rating = 8.0,
+            overview = "Ce résumé ne doit pas apparaître sous 380 dp.",
+        )
+        val previewState = CardPreviewState.Visible(
+            title = summary,
+            trailerKey = "dQw4w9WgXcQ",
+            trailerActive = false,
+        )
+        setContent {
+            LsTheme(LsDevice.Desktop) {
+                CompositionLocalProvider(LocalAppGraph provides DemoGraph()) {
+                    CardPreview(
+                        state = previewState,
+                        stageHeight = 300.dp,
+                        onOpen = {},
+                        onPlayTrailer = { trailerPlayed = it },
+                        onDismiss = {},
+                    )
+                }
+            }
+        }
+        mainClock.advanceTimeBy(400)
+        assertTrue(hasText("Court aperçu"))
+        assertFalse(hasText("Ce résumé ne doit pas apparaître"))
+        onNodeWithContentDescription("Bande-annonce").performClick()
+        assertEquals("dQw4w9WgXcQ", trailerPlayed)
+    }
+
+    @Test
+    fun trailerPreviewMountsBeforeFirstFrameUsesZeroStartOnShortTeaserAndRecoversOnError() = runDesktopComposeUiTest(1280, 720) {
+        Strings.current = Strings.forLanguage("fr")
+        mainClock.autoAdvance = false
+        var trailerOpened: String? = null
+        val summary = TitleSummary(id = "461", type = MediaType.Movie, title = "Teaser court", year = 2025)
+        val previewState = CardPreviewState.Visible(title = summary, trailerKey = "shortKey01", trailerActive = true)
+        val engine = FakePlayerEngine().apply {
+            onLoad = { it.copy(started = false, paused = false, durationSec = 20.0) }
+        }
+        val base = DemoGraph()
+        val graph = TrailerTestGraph(
+            base,
+            base.catalog,
+            FakeTrailerResolver(mapOf("shortKey01" to TrailerStream("https://cdn.example/short.mp4", durationSec = 20.0))),
+        )
+        setContent {
+            LsTheme(LsDevice.Desktop) {
+                CompositionLocalProvider(
+                    LocalAppGraph provides graph,
+                    LocalPlayerEngineFactory provides { engine },
+                ) {
+                    CardPreview(previewState, onOpen = {}, onPlayTrailer = { trailerOpened = it }, onDismiss = {})
+                }
+            }
+        }
+        until("short teaser loaded") { engine.loads.isNotEmpty() }
+        // Teaser de 20 s : commence à 0.0 (et pas 20.0), et la surface vidéo est déjà montée avant started = true.
+        assertEquals(0.0, engine.loads.first().second.startSec)
+        engine.mutableState.value = engine.mutableState.value.copy(started = true)
+        mainClock.advanceTimeBy(400)
+        // Erreur de lecture -> bascule le bouton vers l'ouverture plein écran avec repli YouTube.
+        engine.mutableEvents.tryEmit(PlayerEvent.Error("decode"))
+        until("fallback to trailer overlay button") {
+            onAllNodesWithContentDescription("Bande-annonce").fetchSemanticsNodes().isNotEmpty()
+        }
+        onNodeWithContentDescription("Bande-annonce").performClick()
+        assertEquals("shortKey01", trailerOpened)
+    }
+
+    @Test
+    fun trailerPreviewFallsBackCleanlyWhenStreamResolutionReturnsNull() = runDesktopComposeUiTest(1280, 720) {
+        Strings.current = Strings.forLanguage("en")
+        mainClock.autoAdvance = false
+        val summary = TitleSummary(
+            id = "462",
+            type = MediaType.Movie,
+            title = "No Stream",
+            year = 2025,
+            logoUrl = "https://cdn.example/logo.png",
+        )
+        val previewState = CardPreviewState.Visible(title = summary, trailerKey = "missingKey1", trailerActive = true)
+        val base = DemoGraph()
+        val graph = TrailerTestGraph(base, base.catalog, FakeTrailerResolver(emptyMap()))
+        setContent {
+            LsTheme(LsDevice.Desktop) {
+                CompositionLocalProvider(
+                    LocalAppGraph provides graph,
+                    LocalPlayerEngineFactory provides { FakePlayerEngine() },
+                ) {
+                    CardPreview(previewState, onOpen = {}, onPlayTrailer = {}, onDismiss = {})
+                }
+            }
+        }
+        until("unresolved stream falls back to trailer action") {
+            onAllNodesWithContentDescription("Trailer").fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     @Test

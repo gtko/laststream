@@ -178,6 +178,17 @@ class DetailCardPreviewControllerTest {
         assertEquals(360f, CardPreviewLayout.stageHeight(null, defaultHeight = 360f))
         assertEquals(360f, CardPreviewLayout.stageHeight(120f, defaultHeight = 360f))
         assertEquals(292f, CardPreviewLayout.stageHeight(300f, defaultHeight = 360f))
-        assertEquals(420f, CardPreviewLayout.stageHeight(600f, defaultHeight = 360f))
+        assertEquals(592f, CardPreviewLayout.stageHeight(600f, defaultHeight = 360f))
+        assertEquals(760f, CardPreviewLayout.stageHeight(900f, defaultHeight = 360f))
+        assertEquals(360f, CardPreviewLayout.stageHeight(null, defaultHeight = 500f, maxHeight = 360f))
+    }
+
+    @Test
+    fun clipStartForStartsAtZeroWhenTrailerIsTooShort() {
+        assertEquals(20.0, CardPreviewLayout.clipStartFor(20.0, null))
+        assertEquals(20.0, CardPreviewLayout.clipStartFor(20.0, 45.0))
+        assertEquals(0.0, CardPreviewLayout.clipStartFor(20.0, 30.0))
+        assertEquals(0.0, CardPreviewLayout.clipStartFor(20.0, 20.0))
+        assertEquals(0.0, CardPreviewLayout.clipStartFor(0.0, 60.0))
     }
 }
