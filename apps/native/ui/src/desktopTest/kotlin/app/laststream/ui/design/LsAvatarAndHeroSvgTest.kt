@@ -76,6 +76,32 @@ class LsAvatarAndHeroSvgTest {
         }
         assertEquals(4, svgs.toSet().size)
         assertNotEquals(HeroAvatarSvg.render("heros", "Nova"), HeroAvatarSvg.render("heros", "Blaze"))
+        assertEquals(
+            "https://api.dicebear.com/9.x/lorelei/png?seed=Nova&scale=70",
+            dicebearSvgToPng("https://api.dicebear.com/9.x/lorelei/svg?seed=Nova&scale=70"),
+        )
+        assertEquals("https://cdn.example/a.png", dicebearSvgToPng("https://cdn.example/a.png"))
+        assertEquals("https://cdn.example/a.svg", platformAvatarUrl("https://cdn.example/a.svg"))
+    }
+
+    @Test
+    fun heroCanvasCoversAllEmblemsAndMasks() {
+        runDesktopComposeUiTest(800, 200) {
+            setContent {
+                LsTheme(LsDevice.Desktop) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        for (seed in 1..12) {
+                            LsAvatar("H$seed", Color(0xFFFF5A36), avatarUrl = "hero:heros:S$seed", size = 32.dp)
+                            LsAvatar("S$seed", Color(0xFF0EA5E9), avatarUrl = "hero:scifi:S$seed", size = 32.dp)
+                        }
+                        LsAvatar("V", Color(0xFF7C3AED), avatarUrl = "hero:vilains:Apex", size = 32.dp)
+                        LsAvatar("F", Color(0xFFB45309), avatarUrl = "hero:fantasy:Rune", size = 32.dp)
+                    }
+                }
+            }
+            waitForIdle()
+            assertTrue(onRoot().captureToImage().width > 0)
+        }
     }
 
     @Test

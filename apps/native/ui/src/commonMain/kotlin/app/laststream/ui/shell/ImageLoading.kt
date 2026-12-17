@@ -1,6 +1,7 @@
 package app.laststream.ui.shell
 
 import androidx.compose.runtime.Composable
+import coil3.ComponentRegistry
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.compose.setSingletonImageLoaderFactory
@@ -8,9 +9,11 @@ import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
-import coil3.svg.SvgDecoder
 import kotlinx.coroutines.Dispatchers
 import okio.Path.Companion.toPath
+
+/** Décodeurs d'images propres à chaque plateforme (ex. SVG sur bureau, omis d'Android pour rester sous le budget DEX). */
+internal expect fun ComponentRegistry.Builder.addPlatformImageDecoders()
 
 /** Cache disque des images : 160 Mo, assez pour les affiches et fonds d'une semaine sans encombrer une box de 2 Go. */
 private const val DISK_CACHE_BYTES = 160L * 1024 * 1024
@@ -28,7 +31,7 @@ fun buildImageLoader(
     .decoderCoroutineContext(Dispatchers.Default.limitedParallelism(decodes.coerceAtLeast(1)))
     .components {
         add(KtorNetworkFetcherFactory())
-        add(SvgDecoder.Factory())
+        addPlatformImageDecoders()
     }
     .memoryCache { MemoryCache.Builder().maxSizeBytes(maxMemoryBytes).build() }
     .apply {

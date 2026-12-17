@@ -1,6 +1,5 @@
 package app.laststream.ui.design
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,8 +7,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,13 +15,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImagePainter
-import coil3.compose.rememberAsyncImagePainter
 
 /** Forme résolue d'un avatar pour le rendu UI (image distante/SVG, héros vectoriel local, glyphe ou initiale). */
 sealed interface LsAvatarSpec {
@@ -94,12 +88,12 @@ fun LsAvatar(
     ) {
         when (spec) {
             is LsAvatarSpec.Remote -> LsImage(
-                url = spec.url,
+                url = platformAvatarUrl(spec.url),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 fallback = { AvatarInitial(initial, size) },
             )
-            is LsAvatarSpec.Hero -> HeroSvgAvatar(spec.family, spec.seed, initial, size)
+            is LsAvatarSpec.Hero -> HeroAvatarCanvas(spec.family, spec.seed, Modifier.fillMaxSize())
             is LsAvatarSpec.Glyph -> AvatarGlyph(spec.text, size)
             is LsAvatarSpec.Initial -> AvatarInitial(spec.letter, size)
         }
@@ -136,58 +130,72 @@ private fun AvatarGlyph(glyph: String, size: Dp) {
     )
 }
 
-@Composable
-private fun HeroSvgAvatar(family: String, seed: String, initial: String, size: Dp) {
-    val bytes = remember(family, seed) { HeroAvatarSvg.render(family, seed).encodeToByteArray() }
-    val painter = rememberAsyncImagePainter(model = bytes)
-    val state by painter.state.collectAsState()
-    if (state !is AsyncImagePainter.State.Success) AvatarInitial(initial, size)
-    Image(painter, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-}
+/** Convertit une URL SVG DiceBear en variante PNG raster lorsque le décodeur SVG n'est pas embarqué. */
+internal fun dicebearSvgToPng(url: String): String =
+    if (url.startsWith("https://api.dicebear.com/")) url.replaceFirst("/svg?", "/png?") else url
+
+/** Paramètres graphiques déterministes d'un avatar héros partagés entre Canvas et SVG. */
+internal data class HeroAppearance(
+    val family: String,
+    val main: Long,
+    val dark: Long,
+    val acc: Long,
+    val skin: Long,
+    val hair: Long,
+    val mask: Int,
+    val emblem: Int,
+)
 
 /**
  * Générateur vectoriel déterministe local pour les avatars `hero:<famille>:<graine>` (inspiré de
- * `apps/web/src/data/heroes/render.ts`) : aucune requête réseau, rendu net à toute taille via Coil SVG.
+ * `apps/web/src/data/heroes/render.ts`) : rendu direct sur Canvas sans requête réseau ni parseur SVG.
  */
 object HeroAvatarSvg {
     private val FAMILIES = mapOf(
         "heros" to listOf(
-            Triple("#E63946", "#1D3557", "#FFD166"),
-            Triple("#2563EB", "#0F172A", "#38BDF8"),
-            Triple("#FF5A36", "#1E1B4B", "#FDE047"),
-            Triple("#10B981", "#064E3B", "#A7F3D0"),
+            Triple(0xFFE63946L, 0xFF1D3557L, 0xFFFFD166L),
+            Triple(0xFF2563EBL, 0xFF0F172AL, 0xFF38BDF8L),
+            Triple(0xFFFF5A36L, 0xFF1E1B4BL, 0xFFFDE047L),
+            Triple(0xFF10B981L, 0xFF064E3BL, 0xFFA7F3D0L),
         ),
         "vilains" to listOf(
-            Triple("#7C3AED", "#1E102E", "#F43F5E"),
-            Triple("#DC2626", "#180A0A", "#FB923C"),
-            Triple("#059669", "#071E17", "#A3E635"),
-            Triple("#4338CA", "#0E0B24", "#C084FC"),
+            Triple(0xFF7C3AEDL, 0xFF1E102EL, 0xFFF43F5EL),
+            Triple(0xFFDC2626L, 0xFF180A0AL, 0xFFFB923CL),
+            Triple(0xFF059669L, 0xFF071E17L, 0xFFA3E635L),
+            Triple(0xFF4338CAL, 0xFF0E0B24L, 0xFFC084FCL),
         ),
         "scifi" to listOf(
-            Triple("#0EA5E9", "#0B192C", "#22D3EE"),
-            Triple("#6366F1", "#11132A", "#F472B6"),
-            Triple("#14B8A6", "#0A2024", "#FACC15"),
-            Triple("#F97316", "#1F130B", "#38BDF8"),
+            Triple(0xFF0EA5E9L, 0xFF0B192CL, 0xFF22D3EEL),
+            Triple(0xFF6366F1L, 0xFF11132AL, 0xFFF472B6L),
+            Triple(0xFF14B8A6L, 0xFF0A2024L, 0xFFFACC15L),
+            Triple(0xFFF97316L, 0xFF1F130BL, 0xFF38BDF8L),
         ),
         "fantasy" to listOf(
-            Triple("#B45309", "#24160A", "#FCD34D"),
-            Triple("#6D28D9", "#1B1033", "#34D399"),
-            Triple("#0F766E", "#0B1F1E", "#FBBF24"),
-            Triple("#9F1239", "#260B14", "#FDA4AF"),
+            Triple(0xFFB45309L, 0xFF24160AL, 0xFFFCD34DL),
+            Triple(0xFF6D28D9L, 0xFF1B1033L, 0xFF34D399L),
+            Triple(0xFF0F766EL, 0xFF0B1F1EL, 0xFFFBBF24L),
+            Triple(0xFF9F1239L, 0xFF260B14L, 0xFFFDA4AFL),
         ),
     )
 
-    private val SKINS = listOf("#F5CBA7", "#E5B28A", "#C68642", "#8D5524", "#FDE2C8", "#A56B46")
-    private val HAIRS = listOf("#1B1D29", "#4A2C1D", "#D9A441", "#A83232", "#E2E8F0", "#3B82F6")
+    private val SKINS = listOf(0xFFF5CBA7L, 0xFFE5B28AL, 0xFFC68642L, 0xFF8D5524L, 0xFFFDE2C8L, 0xFFA56B46L)
+    private val HAIRS = listOf(0xFF1B1D29L, 0xFF4A2C1DL, 0xFFD9A441L, 0xFFA83232L, 0xFFE2E8F0L, 0xFF3B82F6L)
 
-    fun render(family: String, seed: String): String {
+    internal fun appearance(family: String, seed: String): HeroAppearance {
         val h = hash("$family:$seed")
         val palette = (FAMILIES[family] ?: FAMILIES.getValue("heros"))[pick(h, 0, 4)]
-        val skin = if (family == "scifi" && pick(h, 1, 5) == 0) "#93C5FD" else SKINS[pick(h, 2, SKINS.size)]
+        val skin = if (family == "scifi" && pick(h, 1, 5) == 0) 0xFF93C5FDL else SKINS[pick(h, 2, SKINS.size)]
         val hair = HAIRS[pick(h, 3, HAIRS.size)]
-        val mask = pick(h, 4, 3)
-        val emblem = pick(h, 5, 3)
-        val (main, dark, acc) = palette
+        return HeroAppearance(family, palette.first, palette.second, palette.third, skin, hair, pick(h, 4, 3), pick(h, 5, 3))
+    }
+
+    fun render(family: String, seed: String): String {
+        val a = appearance(family, seed)
+        val main = a.main.svgHex()
+        val dark = a.dark.svgHex()
+        val acc = a.acc.svgHex()
+        val skin = a.skin.svgHex()
+        val hair = a.hair.svgHex()
         return buildString {
             append("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">""")
             append("""<defs><radialGradient id="bg" cx="64" cy="54" r="90" gradientUnits="userSpaceOnUse">""")
@@ -197,16 +205,18 @@ object HeroAvatarSvg {
             // Cape / épaules / buste
             append("""<path d="M18 128 C20 96, 36 86, 64 86 C92 86, 108 96, 110 128 Z" fill="$dark"/>""")
             append("""<path d="M28 128 C30 98, 42 90, 64 90 C86 90, 98 98, 100 128 Z" fill="$main" stroke="#12141D" stroke-width="2.5"/>""")
-            append(emblemSvg(emblem, acc))
+            append(emblemSvg(a.emblem, acc))
             // Cou & tête
             append("""<rect x="55" y="76" width="18" height="18" rx="6" fill="$skin" stroke="#12141D" stroke-width="2"/>""")
             append("""<ellipse cx="64" cy="56" rx="23" ry="26" fill="$skin" stroke="#12141D" stroke-width="2.5"/>""")
-            append(headgearSvg(family, mask, main, acc, hair))
-            append(eyesSvg(family, mask, acc))
+            append(headgearSvg(a.family, a.mask, main, acc, hair))
+            append(eyesSvg(a.family, a.mask, acc))
             append("""<path d="M56 70 Q64 75 72 70" fill="none" stroke="#12141D" stroke-width="2.4" stroke-linecap="round"/>""")
             append("</svg>")
         }
     }
+
+    private fun Long.svgHex(): String = "#" + (this and 0xFFFFFFL).toString(16).uppercase().padStart(6, '0')
 
     private fun emblemSvg(kind: Int, acc: String): String = when (kind) {
         0 -> """<polygon points="64,96 71,109 64,122 57,109" fill="$acc"/>"""

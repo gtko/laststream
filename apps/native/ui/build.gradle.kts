@@ -28,13 +28,15 @@ kotlin {
             implementation(compose.components.resources)
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor)
-            implementation(libs.coil.svg)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
+        }
+        getByName("desktopMain").dependencies {
+            implementation(libs.coil.svg)
         }
         // Tests bureau : rendu de la galerie du design system en PNG (build/gallery/).
         getByName("desktopTest").dependencies {
