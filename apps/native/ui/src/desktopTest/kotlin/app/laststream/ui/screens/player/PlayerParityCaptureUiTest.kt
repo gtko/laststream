@@ -153,6 +153,7 @@ class PlayerParityCaptureUiTest {
             ),
         )
         runDesktopComposeUiTest(1440, 900) {
+            mainClock.autoAdvance = false
             setContent {
                 LsTheme(LsDevice.Desktop) {
                     CinemaLoadingView(
@@ -172,7 +173,8 @@ class PlayerParityCaptureUiTest {
                     )
                 }
             }
-            waitForIdle()
+            mainClock.advanceTimeBy(350)
+            mainClock.advanceTimeByFrame()
             onNodeWithText("Dune : Deuxième Partie").assertIsDisplayed()
             onNodeWithText("Connexion à la source…").assertIsDisplayed()
             onNodeWithText("Choisir moi-même").assertIsDisplayed()
