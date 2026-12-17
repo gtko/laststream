@@ -119,12 +119,22 @@ internal class MpvPlayerEngine(
     override suspend fun saveClip(fromSec: Double, toSec: Double, name: String): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             check(!released) { "lecteur libéré" }
-            val dir = ClipFolder.pick(System.getProperty("user.home") ?: ".").apply { mkdirs() }
-            val file = File(dir, PlayerFx.clipFileName(name, toSec))
-            // Commande synchrone (hors du fil de l'interface) : on sait quand le fichier est écrit.
-            val err = lib.mpv_command(handle, (PlayerFx.clipCommand(fromSec, toSec, file.absolutePath) + null).toTypedArray())
-            check(err >= 0 && file.length() > 0) { lib.mpv_error_string(err) ?: "extrait impossible" }
-            file.absolutePath
+            val home = System.getProperty("user.home") ?: "."
+            ClipSaver.save(
+                fromSec = fromSec,
+                toSec = toSec,
+                name = name,
+                home = home,
+                dumpCache = { s, e, file ->
+                    val err = lib.mpv_command(handle, (PlayerFx.clipCommand(s, e, file.absolutePath) + null).toTypedArray())
+                    err to if (err < 0) lib.mpv_error_string(err) else null
+                },
+                sourcePath = {
+                    lib.mpv_get_property_string(handle, "path")?.let { ptr ->
+                        try { ptr.getString(0, "UTF-8") } finally { lib.mpv_free(ptr) }
+                    }
+                },
+            )
         }
     }
 

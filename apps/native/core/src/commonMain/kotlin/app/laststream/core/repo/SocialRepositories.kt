@@ -39,6 +39,25 @@ interface SocialRepository {
     val messages: MessagesRepository
     /** Soirées planifiées. */
     val evenings: EveningsRepository
+    /** Notes et réactions horodatées sur la barre de lecture (`/user/social/notes`). */
+    val notes: NotesRepository get() = EmptyNotesRepository
+}
+
+/** Notes horodatées d'un film ou d'un épisode (`/user/social/notes`). */
+interface NotesRepository {
+    suspend fun mediaNotes(request: PlayRequest): List<FriendNote>
+    suspend fun postNote(request: PlayRequest, positionSec: Double, emoji: Boolean, body: String): Result<FriendNote>
+    suspend fun updateNote(id: String, emoji: Boolean, body: String): Result<FriendNote>
+    suspend fun deleteNote(id: String): Result<Unit>
+}
+
+private object EmptyNotesRepository : NotesRepository {
+    override suspend fun mediaNotes(request: PlayRequest): List<FriendNote> = emptyList()
+    override suspend fun postNote(request: PlayRequest, positionSec: Double, emoji: Boolean, body: String): Result<FriendNote> =
+        Result.failure(UnsupportedOperationException("notes"))
+    override suspend fun updateNote(id: String, emoji: Boolean, body: String): Result<FriendNote> =
+        Result.failure(UnsupportedOperationException("notes"))
+    override suspend fun deleteNote(id: String): Result<Unit> = Result.failure(UnsupportedOperationException("notes"))
 }
 
 /** Conversations directes (`dm:<pid>`) et de groupe (`g:<id>`) du profil actif (`/user/social/conv…`). */

@@ -232,11 +232,13 @@ internal fun CastChip(member: CastMember, modifier: Modifier = Modifier, onClick
     }
 }
 
-/** Repères sur la barre de lecture : segments (intro, générique) en clair, débuts de scènes en fines encoches. */
+/** Repères sur la barre de lecture : segments colorés par type (intro/récap doré, générique bleu), débuts de scènes en fines encoches. */
 internal fun DrawScope.drawSeekMarks(marks: List<SeekMark>, top: Float, h: Float, segment: Color, notch: Color) {
     for (m in marks) {
-        if (m.kind != null) {
-            drawRect(segment, Offset(size.width * m.from, top), Size(size.width * (m.to - m.from), h))
+        val kind = m.kind
+        if (kind != null) {
+            val w = (size.width * (m.to - m.from)).coerceAtLeast(3.dp.toPx())
+            drawRect(MarkbarLogic.colorFor(kind), Offset(size.width * m.from, top), Size(w, h))
         } else {
             val w = 2.dp.toPx()
             drawRect(notch, Offset(size.width * m.from - w / 2, top), Size(w, h))

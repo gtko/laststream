@@ -242,12 +242,14 @@ enum class PlayerPanel { None, Tracks, Speed, Sources, Episodes, Subtitles, Chap
 @Composable
 internal fun SidePanel(title: String, subtitle: String?, wide: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
     val colors = Ls.colors
+    val shape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp)
     Column(
         Modifier
             .fillMaxHeight()
             .width(if (wide) 780.dp else 460.dp)
-            .background(Color(0xF2110F18))
-            .drawBehind { drawLine(colors.onMedia.copy(alpha = 0.1f), Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) }
+            .clip(shape)
+            .background(Color(0xEE110F18))
+            .border(1.dp, colors.onMedia.copy(alpha = 0.12f), shape)
             .focusGroup(),
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 26.dp, end = 20.dp, top = 20.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {

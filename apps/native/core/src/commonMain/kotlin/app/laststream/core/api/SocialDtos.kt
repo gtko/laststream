@@ -173,6 +173,23 @@ data class FriendNoteDto(
 data class FriendNotesDto(val notes: List<FriendNoteDto> = emptyList())
 
 @Serializable
+data class NoteEnvelopeDto(val note: FriendNoteDto)
+
+@Serializable
+data class NewNoteDto(
+    val type: String,
+    val tmdbId: Long,
+    val season: Int? = null,
+    val episode: Int? = null,
+    val pos: Double,
+    val kind: String,
+    val body: String,
+)
+
+@Serializable
+data class UpdateNoteDto(val kind: String, val body: String)
+
+@Serializable
 data class HistoryItemDto(
     val type: String,
     val tmdbId: Long,

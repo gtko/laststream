@@ -33,7 +33,7 @@ fun FriendNoteDto.toNote() = FriendNote(
     id = id, authorName = author.handle.name, authorColor = avatarColorOf(author.avatarColor), positionSec = pos,
     emoji = kind == "emoji", body = body, createdAt = createdAt,
     title = media?.let { TitleSummary(it.tmdbId.toString(), mediaTypeOf(it.type), "") }, season = media?.season, episode = media?.episode,
-    hidden = hidden == true,
+    hidden = hidden == true, authorPid = author.pid,
 )
 
 private fun activityKindOf(k: String): ActivityKind? = ActivityKind.entries.firstOrNull { it.name.lowercase() == k }
