@@ -15,6 +15,7 @@ import app.laststream.core.model.SceneMood
 import app.laststream.core.model.WatchProvider
 import app.laststream.core.tmdb.DiscoveryMapper
 import app.laststream.core.tmdb.LocaleContext
+import app.laststream.core.tmdb.TmdbMapper
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.arbitrary
 import io.kotest.property.arbitrary.boolean
@@ -126,6 +127,39 @@ class ExplorePropertyTest {
             assertTrue(e.role(dep, gender).isNotEmpty() && i.monthShort(m).isNotEmpty() && i.weekday(d).isNotEmpty())
             assertTrue(Pick.MOODS.all { t.moodLabel(it.id).isNotEmpty() } && SceneMood.entries.all { t.sceneMood(it.id).isNotEmpty() })
             assertTrue(Discover.GENRES.all { e.genreLabel(it.key).isNotEmpty() } && i.persona("Loyal", "Drame").first.contains("Drame"))
+        }
+    }
+
+    @Test
+    fun filmographiePersonneSansDoublonNiBruit() = runTest {
+        val genreArb = Arb.element(listOf(18), listOf(16), listOf(10767), listOf(10763))
+        val charArb = Arb.element("Alice", "Bob", "Himself", "Archive footage", "Uncredited")
+        val itemArb = arbitrary {
+            val id = Arb.int(1..8).bind()
+            val mt = Arb.element("movie", "tv", "person").bind()
+            val genres = genreArb.bind()
+            val ch = charArb.bind()
+            Triple(id, mt, """{"id":$id,"media_type":"$mt","title":"T$id","name":"T$id","release_date":"2020-01-01","poster_path":"/p.jpg","backdrop_path":"/b.jpg","character":"$ch","job":"Director","genre_ids":$genres,"popularity":${Arb.int(1..100).bind()},"vote_count":200}""")
+        }
+        checkAll(PROPS, Arb.list(itemArb, 0..10), Arb.boolean()) { items, kid ->
+            val raw = Json.parseToJsonElement("""{"id":1,"name":"Test","combined_credits":{"cast":[${items.joinToString(",") { it.third }}],"crew":[${items.joinToString(",") { it.third }}]}}""").jsonObject
+            val p = DiscoveryMapper.person(raw, ctx, "2026-12-15", kidOnly = kid)
+            assertEquals(p.filmography.size, p.filmography.map { it.title.type to it.title.id }.toSet().size)
+            assertTrue(p.photos.size <= 20)
+            assertTrue(p.filmography.zipWithNext().all { (a, b) -> a.date >= b.date })
+        }
+    }
+
+    @Test
+    fun fournisseursEtCollectionRespectentLimitesEtTri() = runTest {
+        checkAll(PROPS, Arb.int(0..10), Arb.int(0..10)) { nFlat, nFree ->
+            val flats = (1..nFlat).joinToString(",") { """{"provider_name":"F$it","logo_path":"/f$it.jpg","display_priority":${100 - it}}""" }
+            val frees = (1..nFree).joinToString(",") { """{"provider_name":"G$it","logo_path":"/g$it.jpg","display_priority":$it}""" }
+            val raw = Json.parseToJsonElement("""{"watch/providers":{"results":{"FR":{"flatrate":[$flats],"free":[$frees],"ads":[$frees]}}}}""").jsonObject
+            val wp = TmdbMapper.watchProviders(raw, "FR")!!
+            assertTrue(wp.flatrate.size <= 6 && wp.free.size <= 4)
+            val allNames = (wp.flatrate + wp.free + wp.rent + wp.buy).map { it.name }
+            assertEquals(allNames.size, allNames.toSet().size)
         }
     }
 }

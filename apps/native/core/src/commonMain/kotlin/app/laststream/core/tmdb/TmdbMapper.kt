@@ -15,6 +15,8 @@ import app.laststream.core.model.Season
 import app.laststream.core.model.TitleDetail
 import app.laststream.core.model.TitleSummary
 import app.laststream.core.model.TrailerVideo
+import app.laststream.core.model.WatchProviderBadge
+import app.laststream.core.model.WatchProvidersGroup
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -149,6 +151,7 @@ object TmdbMapper {
             .take(20)
         val seasons = if (isTv) seasonsOf(raw.objects("seasons"), strings) else emptyList()
         val videoList = trailers(raw, ctx.lang)
+        val col = raw.obj("belongs_to_collection")
         return TitleDetail(
             summary = summary,
             genres = raw.objects("genres").mapNotNull { it.str("name") },
@@ -163,8 +166,51 @@ object TmdbMapper {
             directors = directors.take(3),
             status = strings.status(raw.str("status")),
             releaseDate = raw.str("release_date") ?: raw.str("first_air_date"),
+            originalTitle = raw.str("original_title") ?: raw.str("original_name"),
+            collectionId = col?.long("id")?.takeIf { it > 0 }?.toString(),
+            collectionName = col?.str("name"),
+            providers = watchProviders(raw, ctx.region),
         )
     }
+
+    /** Offres de lecture par mode d'accès pour [region] (`watch/providers`, limites 6/4/4/4 comme providers.ts). */
+    fun watchProviders(raw: JsonObject, region: String): WatchProvidersGroup? {
+        val reg = raw.obj("watch/providers")?.obj("results")?.obj(region) ?: return null
+        val seen = HashSet<String>()
+        fun group(items: List<JsonObject>, max: Int): List<WatchProviderBadge> = items
+            .sortedBy { it.int("display_priority") ?: 99 }
+            .mapNotNull { p ->
+                val name = p.str("provider_name") ?: return@mapNotNull null
+                val logo = TmdbImages.small(p.str("logo_path")) ?: return@mapNotNull null
+                WatchProviderBadge(name, logo)
+            }
+            .distinctBy { it.name }
+            .filter { it.name !in seen }
+            .take(max)
+            .also { picked -> picked.forEach { seen.add(it.name) } }
+        return WatchProvidersGroup(
+            link = reg.str("link") ?: "",
+            flatrate = group(reg.objects("flatrate"), 6),
+            free = group(reg.objects("free") + reg.objects("ads"), 4),
+            rent = group(reg.objects("rent"), 4),
+            buy = group(reg.objects("buy"), 4),
+        )
+    }
+
+    /** Films sortis d'une collection TMDB (avec affiche, date <= [today] ou [currentId]), triés par date croissante. */
+    fun collectionParts(
+        collection: JsonObject,
+        currentId: String,
+        ctx: LocaleContext,
+        today: String,
+        untitled: String = "Sans titre",
+    ): List<TitleSummary> = collection.objects("parts")
+        .filter { p ->
+            val date = p.str("release_date")?.take(10) ?: "9999"
+            p.str("poster_path") != null && (date <= today || p.long("id")?.toString() == currentId)
+        }
+        .sortedBy { it.str("release_date")?.take(10) ?: "9999" }
+        .mapNotNull { summary(it, ctx, MediaType.Movie, untitled) }
 
     /** Saisons TMDB, spéciaux (saison 0) en dernier. */
     fun seasonsOf(list: List<JsonObject>, strings: UiStrings): List<Season> {

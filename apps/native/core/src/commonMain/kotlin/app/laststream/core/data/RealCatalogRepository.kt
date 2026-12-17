@@ -4,7 +4,9 @@ import app.laststream.core.api.ApiClient
 import app.laststream.core.api.int
 import app.laststream.core.api.isoDay
 import app.laststream.core.api.long
+import app.laststream.core.api.obj
 import app.laststream.core.api.objects
+import app.laststream.core.api.str
 import app.laststream.core.model.Episode
 import app.laststream.core.model.HomeRow
 import app.laststream.core.model.MediaType
@@ -96,15 +98,32 @@ class RealCatalogRepository(
     override suspend fun detail(type: MediaType, id: String): TitleDetail = coroutineScope {
         val seg = TmdbMapper.typeSegment(type)
         val append = (if (type == MediaType.Series) "videos,images,credits,external_ids,content_ratings" else "videos,images,credits,external_ids,release_dates") +
-            ",recommendations,similar,translations"
+            ",recommendations,similar,translations,watch/providers"
         val canon = if (type == MediaType.Series) async { runCatching { seriesEpisodes(id) }.getOrNull() } else null
         val raw = tmdb.get(
             "$seg/$id",
             mapOf("append_to_response" to append, "include_image_language" to Titles.IMAGE_LANGS, "include_video_language" to "${ctx().lang},en,null"),
         )
+        val colDef = if (type == MediaType.Movie) {
+            raw.obj("belongs_to_collection")?.long("id")?.takeIf { it > 0 }?.let { colId -> async { loadCollection(colId, id) } }
+        } else null
         val detail = TmdbMapper.detail(raw, type, ctx(), strings(), today())
         val seasons = canon?.await()?.seasons?.takeIf { it.isNotEmpty() } ?: detail.seasons
-        detail.copy(seasons = seasons, inMyList = library.isInList(type, id))
+        val col = colDef?.await()
+        detail.copy(
+            seasons = seasons,
+            inMyList = library.isInList(type, id),
+            collectionId = col?.first ?: detail.collectionId,
+            collectionName = col?.second ?: detail.collectionName,
+            collection = col?.third ?: detail.collection,
+        )
+    }
+
+    private suspend fun loadCollection(colId: Long, currentId: String): Triple<String, String?, List<TitleSummary>>? {
+        val c = runCatching { tmdb.get("collection/$colId") }.rethrowCancellation().getOrNull() ?: return null
+        val parts = TmdbMapper.collectionParts(c, currentId, ctx(), today(), strings().untitled)
+        if (parts.size < 2) return null
+        return Triple(colId.toString(), c.str("name"), parts)
     }
 
     override suspend fun clearCache() = api.clearCache()

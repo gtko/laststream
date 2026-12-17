@@ -75,6 +75,20 @@ data class TrailerVideo(
     val publishedAt: String = "",
 )
 
+/** Fournisseur de streaming affiché sur une fiche (« Disponible sur », « Location »…). */
+@Serializable
+data class WatchProviderBadge(val name: String, val logoUrl: String)
+
+/** Offres de lecture par mode d'accès pour la région du profil (web : ui/providers.ts). */
+@Serializable
+data class WatchProvidersGroup(
+    val link: String = "",
+    val flatrate: List<WatchProviderBadge> = emptyList(),
+    val free: List<WatchProviderBadge> = emptyList(),
+    val rent: List<WatchProviderBadge> = emptyList(),
+    val buy: List<WatchProviderBadge> = emptyList(),
+)
+
 @Serializable
 data class TitleDetail(
     val summary: TitleSummary,
@@ -94,6 +108,16 @@ data class TitleDetail(
     val status: String? = null,
     /** Date de sortie (film) ou de première diffusion (série), AAAA-MM-JJ. */
     val releaseDate: String? = null,
+    /** Titre original du film ou de la série. */
+    val originalTitle: String? = null,
+    /** Identifiant TMDB de la saga/collection à laquelle appartient le film. */
+    val collectionId: String? = null,
+    /** Nom de la saga/collection. */
+    val collectionName: String? = null,
+    /** Films de la saga/collection triés par date de sortie croissante. */
+    val collection: List<TitleSummary> = emptyList(),
+    /** Disponibilités streaming / location / achat pour la région du profil. */
+    val providers: WatchProvidersGroup? = null,
 )
 
 @Serializable

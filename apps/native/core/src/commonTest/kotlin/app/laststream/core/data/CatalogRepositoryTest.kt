@@ -57,9 +57,11 @@ class CatalogRepositoryTest {
         assertEquals("BE", req.query["region"]) // région du profil
         assertEquals("fr-FR", req.query["language"])
         assertTrue(req.query["append_to_response"]!!.contains("release_dates"))
+        assertTrue(req.query["append_to_response"]!!.contains("watch/providers"))
         assertEquals("fr,en,null,es,it,de,pt,nl,sv,da,no,pl", req.query["include_image_language"])
 
         assertEquals("Matrix", d.summary.title) // traduction fr-FR, pas « La Matrice » (fr-CA)
+        assertEquals("The Matrix", d.originalTitle)
         assertEquals(1999, d.summary.year)
         assertEquals("https://image.tmdb.org/t/p/w500/p.jpg", d.summary.posterUrl)
         assertEquals("https://image.tmdb.org/t/p/w1280/b.jpg", d.summary.backdropUrl)
@@ -118,7 +120,77 @@ class CatalogRepositoryTest {
         assertEquals("-16", d.certification)
         assertEquals(listOf("David Benioff"), d.directors)
         assertEquals("Terminée", d.status)
+        assertEquals("Game of Thrones", d.originalTitle)
         assertEquals(60, d.runtimeMin)
+    }
+
+    @Test
+    fun ficheFilmAvecCollectionEtFournisseurs() = runTest {
+        val server = FakeServer().also(Fixtures::account)
+        server.json(
+            HttpMethod.Get,
+            "$cfg/tmdb/movie/438631",
+            """{
+              "id":438631,"title":"Dune","original_title":"Dune","original_language":"en","release_date":"2021-09-15",
+              "poster_path":"/d1.jpg","backdrop_path":"/db1.jpg",
+              "belongs_to_collection":{"id":726871,"name":"Dune (Saga)"},
+              "watch/providers":{"results":{"BE":{
+                "link":"https://www.themoviedb.org/movie/438631/watch?locale=BE",
+                "flatrate":[{"provider_name":"Prime Video","logo_path":"/pv.jpg","display_priority":2},{"provider_name":"Netflix","logo_path":"/nf.jpg","display_priority":1},{"provider_name":"SansLogo"}],
+                "free":[{"provider_name":"Arte","logo_path":"/arte.jpg","display_priority":3}],
+                "ads":[{"provider_name":"Arte","logo_path":"/arte.jpg","display_priority":1},{"provider_name":"Pluto","logo_path":"/pluto.jpg","display_priority":2}],
+                "rent":[{"provider_name":"Apple TV","logo_path":"/apple.jpg","display_priority":1},{"provider_name":"Netflix","logo_path":"/nf.jpg","display_priority":2}],
+                "buy":[{"provider_name":"Canal VOD","logo_path":"/canal.jpg","display_priority":1}]
+              }}}
+            }""",
+        )
+        server.json(
+            HttpMethod.Get,
+            "$cfg/tmdb/collection/726871",
+            """{
+              "id":726871,"name":"Dune - Saga",
+              "parts":[
+                {"id":693134,"title":"Dune : Deuxième partie","poster_path":"/d2.jpg","release_date":"2024-02-28"},
+                {"id":438631,"title":"Dune","poster_path":"/d1.jpg","release_date":"2021-09-15"},
+                {"id":999999,"title":"Dune : Messiah","poster_path":"/d3.jpg","release_date":"2099-12-01"},
+                {"id":888888,"title":"Sans affiche","poster_path":null,"release_date":"2020-01-01"}
+              ]
+            }""",
+        )
+        val d = ready(server).catalog.detail(MediaType.Movie, "438631")
+        assertEquals("726871", d.collectionId)
+        assertEquals("Dune - Saga", d.collectionName)
+        assertEquals(listOf("438631", "693134"), d.collection.map { it.id })
+        val pr = d.providers!!
+        assertEquals("https://www.themoviedb.org/movie/438631/watch?locale=BE", pr.link)
+        assertEquals(listOf("Netflix", "Prime Video"), pr.flatrate.map { it.name })
+        assertEquals("https://image.tmdb.org/t/p/w92/nf.jpg", pr.flatrate.first().logoUrl)
+        assertEquals(listOf("Arte", "Pluto"), pr.free.map { it.name })
+        assertEquals(listOf("Apple TV"), pr.rent.map { it.name }) // Netflix dédoublonné
+        assertEquals(listOf("Canal VOD"), pr.buy.map { it.name })
+    }
+
+    @Test
+    fun ficheFilmCollectionTropCourteOuEnPanne() = runTest {
+        val server = FakeServer().also(Fixtures::account)
+        server.json(
+            HttpMethod.Get,
+            "$cfg/tmdb/movie/10",
+            """{"id":10,"title":"Solo","poster_path":"/s.jpg","release_date":"2020-01-01","belongs_to_collection":{"id":100,"name":"Saga"}}""",
+        )
+        server.json(HttpMethod.Get, "$cfg/tmdb/collection/100", """{"id":100,"name":"Saga","parts":[{"id":10,"title":"Solo","poster_path":"/s.jpg","release_date":"2020-01-01"}]}""")
+        val single = ready(server).catalog.detail(MediaType.Movie, "10")
+        assertEquals(emptyList(), single.collection)
+
+        server.json(
+            HttpMethod.Get,
+            "$cfg/tmdb/movie/11",
+            """{"id":11,"title":"Err","poster_path":"/e.jpg","release_date":"2020-01-01","belongs_to_collection":{"id":101,"name":"Saga Err"}}""",
+        )
+        server.json(HttpMethod.Get, "$cfg/tmdb/collection/101", """{"error":"upstream"}""", 503)
+        val broken = ready(server).catalog.detail(MediaType.Movie, "11")
+        assertEquals(emptyList(), broken.collection)
+        assertEquals("101", broken.collectionId)
     }
 
     @OptIn(kotlin.concurrent.atomics.ExperimentalAtomicApi::class)
