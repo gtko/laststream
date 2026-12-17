@@ -36,7 +36,7 @@ internal fun LanguagesPage(ctx: SettingsContext) {
             SettingSelect(tx("Pays", "Country"), REGIONS.map { it to regionLabel(it) }, prefs.options.region.value) { prefs.options.region.set(it) }
         }
     }
-    MoreSettings { LanguagesMore(ctx) }
+    MoreSettings(count = 3) { LanguagesMore(ctx) }
 }
 
 @Composable

@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -118,6 +120,9 @@ fun Rail(
     onBack: (() -> Unit)? = null,
     /** Posé sur l'entrée de la page courante : la coque y ramène le focus (Retour depuis la page). */
     currentFocus: androidx.compose.ui.focus.FocusRequester? = null,
+    /** Entrées du sous-menu profil ouvert en place (`tvRailProfile.ts`). */
+    profileActions: List<RailEntry> = emptyList(),
+    profileBackLabel: String = "Retour au menu",
 ) {
     val metrics = LocalLsMetrics.current
     val colors = LocalLsColors.current
@@ -126,59 +131,163 @@ fun Rail(
     val input = LocalInputMode.current
     val focusManager = LocalFocusManager.current
     var focusInside by remember { mutableStateOf(false) }
+    var profileOpen by remember { mutableStateOf(false) }
     val hoverSource = remember { MutableInteractionSource() }
     val hovered by hoverSource.collectHovered()
     val open = forceOpen || (focusInside && input.isRemote) || (hovered && input.isPointer)
+    LaunchedEffect(open) { if (!open && profileOpen) profileOpen = false }
+    val showingProfile = profileOpen && profileActions.isNotEmpty()
+    val firstProfileFocus = remember { FocusRequester() }
     val k by animateFloatAsState(if (open) 1f else 0f, LsMotion.tween(LsDurations.RAIL, LsEasing.Out, reduced = perf.reducedMotion), label = "railOpen")
     val veil by animateFloatAsState(if (open) 1f else 0f, LsMotion.tween(LsDurations.RAIL, LsEasing.Ease, reduced = perf.reducedMotion), label = "railVeil")
     val labels by animateFloatAsState(if (open) 1f else 0f, LsMotion.tween(LsDurations.RAIL_LABEL, LsEasing.Ease, reduced = perf.reducedMotion), label = "railLabels")
     val vh = (screen?.height ?: 900.dp) / 100f
     val closedShift = metrics.railWidth - metrics.railOpenWidth
     val itemWidth = if (open) metrics.railOpenWidth - metrics.railPadding * 2 else 52.dp
+    val gap = maxOf(6.dp, 0.6f * vh)
+    val line = colors.line
 
     Box(modifier.fillMaxSize()) {
-        // Voile d'assombrissement de la page (opacité seule).
         if (veil > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = veil }.background(colors.shade.copy(alpha = 0.55f)))
-        // Panneau : glisse de sous la colonne d'icônes, les icônes ne bougent pas.
-        val line = colors.line
-        Box(
-            Modifier.width(metrics.railOpenWidth).fillMaxHeight()
-                .graphicsLayer { translationX = closedShift.toPx() * (1f - k) }
-                .background(colors.bg.copy(alpha = 0.94f))
-                .drawBehind { drawRect(line, Offset(size.width - 1.dp.toPx(), 0f), androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height)) },
-        )
+        RailDrawerBackdrop(closedShift, k, line)
         Column(
-            Modifier
-                .width(if (open) metrics.railOpenWidth else metrics.railWidth)
-                .fillMaxHeight()
-                .hoverable(hoverSource)
-                .onFocusChanged { focusInside = it.hasFocus }
-                .onBackKey(enabled = focusInside) { if (onBack != null) onBack() else focusManager.moveFocus(FocusDirection.Right) }
+            Modifier.width(if (open) metrics.railOpenWidth else metrics.railWidth).fillMaxHeight()
+                .hoverable(hoverSource).onFocusChanged { focusInside = it.hasFocus }
+                .onBackKey(enabled = focusInside) {
+                    if (showingProfile) profileOpen = false else onBack?.invoke() ?: focusManager.moveFocus(FocusDirection.Right)
+                }
                 .padding(horizontal = metrics.railPadding, vertical = 3 * vh),
             verticalArrangement = Arrangement.spacedBy(1 * vh),
         ) {
-            // Marque : logo, mot qui apparaît avec les libellés.
-            Row(
-                Modifier.height(6 * vh).padding(start = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                LogoMark(size = minOf(44.dp, 6 * vh))
-                Wordmark(Modifier.graphicsLayer { alpha = labels }, style = LocalLsType.current.wordmark.copy(fontSize = LocalLsType.current.rowTitle.fontSize * 1.1f, fontWeight = FontWeight.ExtraBold))
-            }
+            RailBrandHeader(labels, vh)
             Spacer(Modifier.height(1 * vh))
-            val gap = maxOf(6.dp, 0.6f * vh)
-            // Liste qui défile si elle ne tient pas (TV en 540 px de haut), sans barre.
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(gap)) {
-                entries.forEach { e -> RailItem(e, e.id == current, open, labels, itemWidth, if (e.id == current) currentFocus else null) { onSelect(e.id) } }
+            if (showingProfile) {
+                RailProfileSubmenu(
+                    name = profileName, backLabel = profileBackLabel, actions = profileActions,
+                    open = open, labels = labels, width = itemWidth, backHeight = minOf(60.dp, 7 * vh),
+                    gap = gap, line = line, firstFocus = firstProfileFocus,
+                    onBack = { profileOpen = false }, onPick = { id -> profileOpen = false; onSelect(id) },
+                )
+            } else {
+                RailDefaultMenu(
+                    entries = entries, footer = footer, current = current, open = open, labels = labels,
+                    width = itemWidth, currentFocus = currentFocus, profileName = profileName,
+                    profileSub = profileSub, profileColor = profileColor, profileAvatarUrl = profileAvatarUrl,
+                    vh = vh, gap = gap, line = line, onSelect = onSelect,
+                    onProfileClick = { if (profileActions.isNotEmpty()) profileOpen = true else onProfile() },
+                )
             }
-            Column(
-                Modifier.drawBehind { drawRect(line, Offset.Zero, androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) }.padding(top = 1 * vh),
-                verticalArrangement = Arrangement.spacedBy(gap),
-            ) {
-                footer.forEach { e -> RailItem(e, e.id == current, open, labels, itemWidth, if (e.id == current) currentFocus else null) { onSelect(e.id) } }
-                RailProfile(profileName, profileSub, profileColor, profileAvatarUrl, current == "profile", labels, itemWidth, minOf(60.dp, 7 * vh), onProfile)
+        }
+    }
+}
+
+@Composable
+private fun RailDrawerBackdrop(closedShift: Dp, k: Float, line: Color) {
+    val metrics = LocalLsMetrics.current
+    val colors = LocalLsColors.current
+    Box(
+        Modifier.width(metrics.railOpenWidth).fillMaxHeight()
+            .graphicsLayer { translationX = closedShift.toPx() * (1f - k) }
+            .background(colors.bg.copy(alpha = 0.94f))
+            .drawBehind { drawRect(line, Offset(size.width - 1.dp.toPx(), 0f), androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height)) },
+    )
+}
+
+@Composable
+private fun RailBrandHeader(labels: Float, vh: Dp) {
+    Row(
+        Modifier.height(6 * vh).padding(start = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        LogoMark(size = minOf(44.dp, 6 * vh))
+        Wordmark(Modifier.graphicsLayer { alpha = labels }, style = LocalLsType.current.wordmark.copy(fontSize = LocalLsType.current.rowTitle.fontSize * 1.1f, fontWeight = FontWeight.ExtraBold))
+    }
+}
+
+@Composable
+private fun RailDefaultMenu(
+    entries: List<RailEntry>,
+    footer: List<RailEntry>,
+    current: String?,
+    open: Boolean,
+    labels: Float,
+    width: Dp,
+    currentFocus: FocusRequester?,
+    profileName: String,
+    profileSub: String,
+    profileColor: Color,
+    profileAvatarUrl: String?,
+    vh: Dp,
+    gap: Dp,
+    line: Color,
+    onSelect: (String) -> Unit,
+    onProfileClick: () -> Unit,
+) {
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(gap)) {
+            entries.forEach { e -> RailItem(e, e.id == current, open, labels, width, if (e.id == current) currentFocus else null) { onSelect(e.id) } }
+        }
+        Column(
+            Modifier.drawBehind { drawRect(line, Offset.Zero, androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) }.padding(top = 1 * vh),
+            verticalArrangement = Arrangement.spacedBy(gap),
+        ) {
+            footer.forEach { e -> RailItem(e, e.id == current, open, labels, width, if (e.id == current) currentFocus else null) { onSelect(e.id) } }
+            RailProfile(profileName, profileSub, profileColor, profileAvatarUrl, current == "profile", labels, width, minOf(60.dp, 7 * vh), onProfileClick)
+        }
+    }
+}
+
+@Composable
+private fun RailProfileSubmenu(
+    name: String,
+    backLabel: String,
+    actions: List<RailEntry>,
+    open: Boolean,
+    labels: Float,
+    width: Dp,
+    backHeight: Dp,
+    gap: Dp,
+    line: Color,
+    firstFocus: FocusRequester,
+    onBack: () -> Unit,
+    onPick: (String) -> Unit,
+) {
+    val input = LocalInputMode.current
+    LaunchedEffect(Unit) { if (!input.isPointer) runCatching { firstFocus.requestFocus() } }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
+        RailProfileBack(name, backLabel, width, backHeight, labels, onBack)
+        Column(
+            Modifier.drawBehind { drawRect(line, Offset.Zero, androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) }
+                .padding(top = gap)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(gap),
+        ) {
+            actions.forEachIndexed { idx, e ->
+                RailItem(e, current = false, open = open, labels = labels, width = width, focusRequester = if (idx == 0) firstFocus else null) { onPick(e.id) }
             }
+        }
+    }
+}
+
+@Composable
+private fun RailProfileBack(name: String, backLabel: String, width: Dp, height: Dp, labels: Float, onBack: () -> Unit) {
+    val colors = LocalLsColors.current
+    val type = LocalLsType.current
+    val i = rememberLsInteraction()
+    val (bg, fg) = railItemColors(i, current = false, accent = false)
+    val focused = i.state.focused && !LocalInputMode.current.isPointer
+    Row(
+        Modifier.width(width).height(height).clip(RoundedCornerShape(14.dp)).background(bg).lsClickable(i, onBack, label = backLabel),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(Modifier.width(52.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+            LsIcon(LsIcons.Back, tint = fg, size = LocalLsMetrics.current.railIconSize, contentDescription = backLabel)
+        }
+        Column(Modifier.graphicsLayer { alpha = labels }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            LsText(name, style = type.railLabel, color = if (focused) colors.bg else colors.text, maxLines = 1)
+            LsText(backLabel, style = type.railLabel.copy(fontSize = type.railLabel.fontSize * (14f / 19f), fontWeight = FontWeight.Medium), color = if (focused) colors.bg else colors.dim, maxLines = 1)
         }
     }
 }

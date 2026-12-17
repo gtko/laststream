@@ -34,21 +34,18 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.TvStrings
+import app.laststream.ui.screens.detail.tx
 import app.laststream.core.i18n.SocialStrings
 import app.laststream.core.model.Account
 import app.laststream.core.model.MediaType
-import app.laststream.core.model.Profile
 import app.laststream.ui.design.CardOriginTracker
 import app.laststream.ui.design.LocalCardOriginTracker
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsPerf
-import app.laststream.ui.design.LsButton
-import app.laststream.ui.design.LsButtonKind
-import app.laststream.ui.design.LsDialog
 import app.laststream.ui.design.LsDurations
-import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsTabBar
 import app.laststream.ui.design.LsToastHost
 import app.laststream.ui.design.Rail
@@ -89,7 +86,6 @@ import app.laststream.ui.screens.sources.SourcesScreen
 import app.laststream.ui.screens.sources.AddonFicheScreen
 import app.laststream.core.model.AddonRefs
 import app.laststream.ui.screens.downloads.DownloadsScreen
-import app.laststream.core.i18n.SourcesText
 import kotlinx.coroutines.launch
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -275,20 +271,30 @@ fun MainShell(
             },
         ) {
             if (metrics.hasRail && route !is Route.Player && route !is Route.LiveTv) {
+                val uri = LocalUriHandler.current
+                val profileActions = remember(profile.id, account.locked, account.profiles.size, profile.kid, profile.isMain) {
+                    railProfileEntries(t.s.switchProfile, DiscoveryText.current.stats, t.s.signOut, !account.locked && account.profiles.size > 1, profile.kid, profile.isMain && !profile.kid && !account.locked)
+                }
                 RailScaffold(
                     rail = {
                         Box(Modifier.onFocusChanged { back.railHasFocus = it.hasFocus }) {
                             Rail(
                                 entries = railEntries(t, streamingOn && !profile.kid, tv = !profile.kid),
                                 current = nav.section.railId,
-                                onSelect = { id -> routeForRailId(id)?.let(navigateTop) },
-                                profileName = profile.name,
-                                profileColor = color,
-                                onProfile = { menuOpen = true },
-                                profileSub = t.profileAndAccount,
-                                profileAvatarUrl = profile.avatarUrl ?: profile.avatar,
-                                onBack = { handleBack() },
-                                currentFocus = railFocus,
+                                onSelect = { id ->
+                                    openRailProfileAction(
+                                        id = id,
+                                        onSwitch = { scope.launch { runCatching { graph.auth.leaveProfile() } } },
+                                        onGo = nav::go,
+                                        onAdmin = { runCatching { uri.openUri("https://app.laststream.app/#/admin") }.onFailure { navigateTop(Route.Settings) } },
+                                        onSignOut = { scope.launch { runCatching { graph.auth.signOut() } } },
+                                        onTopRoute = { routeForRailId(it)?.let(navigateTop) },
+                                    )
+                                },
+                                profileName = profile.name, profileColor = color, onProfile = { menuOpen = true },
+                                profileSub = t.profileAndAccount, profileAvatarUrl = profile.avatarUrl ?: profile.avatar,
+                                onBack = { handleBack() }, currentFocus = railFocus,
+                                profileActions = profileActions, profileBackLabel = tx("Retour au menu", "Return to menu"),
                             )
                         }
                     },
@@ -355,29 +361,5 @@ private fun Page(route: Route) {
         is Route.Conversation -> ConversationScreen(route.conv, route.title)
         is Route.Party -> PartyScreen(route.roomId)
         else -> DiscoveryPage(route)
-    }
-}
-
-/** Menu du profil (rail, onglet Profil, avatar de la barre du haut) : changer de profil, réglages, déconnexion. */
-@Composable
-private fun ProfileMenu(
-    visible: Boolean,
-    profile: Profile,
-    canSwitch: Boolean,
-    onDismiss: () -> Unit,
-    onSwitch: () -> Unit,
-    onOpen: (Route) -> Unit,
-    onSignOut: () -> Unit,
-) {
-    val t = ShellText.current
-    LsDialog(visible, onDismiss, title = profile.name, maxWidth = 420.dp) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (canSwitch) LsButton(t.s.switchProfile, onSwitch, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Switch)
-            if (!profile.kid) ProfileMenuDiscovery(onDismiss)
-            LsButton(SourcesText.current.title, { onOpen(Route.Sources) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Layers)
-            LsButton(SourcesText.current.downloads, { onOpen(Route.Downloads) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Download)
-            LsButton(t.s.settings, { onOpen(Route.Settings) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Gear)
-            LsButton(t.s.signOut, onSignOut, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Logout)
-        }
     }
 }

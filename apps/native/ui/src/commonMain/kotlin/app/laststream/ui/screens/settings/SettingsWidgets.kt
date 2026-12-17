@@ -5,13 +5,17 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
@@ -46,28 +50,49 @@ import app.laststream.ui.screens.detail.tx
 
 /** « Plus de réglages » (`.set-more` du web) : réglages fins repliés, dépliés en glissant (220 ms). */
 @Composable
-internal fun MoreSettings(content: @Composable () -> Unit) {
+internal fun MoreSettings(count: Int = 0, content: @Composable () -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     // Un résultat de la recherche replié ici déplie la section.
     val expand = LocalSettingsHighlight.current.expandMore
     LaunchedEffect(expand) { if (expand) open = true }
     val reduced = Ls.perf.reducedMotion
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        val i = rememberLsInteraction()
-        Row(
-            Modifier.lsClickable(i, { open = !open }, label = tx("Plus de réglages", "More settings")).padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            val lit = i.state.hoverVisible || i.state.ringVisible
-            LsText(if (open) tx("Moins de réglages", "Fewer settings") else tx("Plus de réglages", "More settings"), style = Ls.type.body15.copy(fontWeight = FontWeight.SemiBold), color = if (lit) Ls.colors.text else Ls.colors.soft)
-            LsIcon(LsPlayerIcons.ChevDown, Modifier.rotate(if (open) 180f else 0f), tint = Ls.colors.dim, size = 18.dp)
-        }
+        MoreSettingsToggle(open = open, count = count) { open = !open }
         AnimatedVisibility(
             open,
             enter = expandVertically(LsMotion.tween(LsDurations.MED, LsEasing.Standard, reduced = reduced)) + fadeIn(),
             exit = shrinkVertically(LsMotion.tween(LsDurations.MED, LsEasing.Standard, reduced = reduced)) + fadeOut(),
         ) { Column(verticalArrangement = Arrangement.spacedBy(36.dp)) { content() } }
+    }
+}
+
+@Composable
+private fun MoreSettingsToggle(open: Boolean, count: Int, onToggle: () -> Unit) {
+    val i = rememberLsInteraction()
+    Row(
+        Modifier.lsClickable(i, onToggle, label = tx("Plus de réglages", "More settings")).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val lit = i.state.hoverVisible || i.state.ringVisible
+        val fg = if (lit) Ls.colors.accentHover else Ls.colors.accent
+        val title = if (open) tx("Moins de réglages", "Fewer settings") else tx("Plus de réglages", "More settings")
+        LsText(title, style = Ls.type.body15.copy(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold), color = fg)
+        if (count > 0 && !open) MoreCountBadge(count)
+        LsIcon(LsPlayerIcons.ChevDown, Modifier.rotate(if (open) 180f else 0f), tint = fg, size = 18.dp)
+    }
+}
+
+@Composable
+private fun MoreCountBadge(count: Int) {
+    Box(
+        Modifier.defaultMinSize(minWidth = 22.dp, minHeight = 22.dp)
+            .clip(CircleShape)
+            .background(Ls.colors.accent.copy(alpha = 0.16f))
+            .padding(horizontal = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        LsText("$count", style = Ls.type.bodySmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = Ls.colors.accent)
     }
 }
 

@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,11 +12,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.laststream.core.repo.AuthState
 import androidx.compose.ui.unit.sp
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.Profile
@@ -124,5 +129,25 @@ internal fun OverlayPage(title: String, onClose: () -> Unit, content: @Composabl
         app.laststream.ui.design.LsRoundButton(LsIcons.Back, onClose, Strings.current.back)
         LsText(title, style = Ls.type.pageTitle.copy(fontSize = if (metrics.isMobile) 28.sp else 36.sp))
         Column(Modifier.widthIn(max = 640.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) { content() }
+    }
+}
+
+/** Route autonome « Fonctions et badges » (`#/fonctions`, ouverte depuis le menu du profil du rail). */
+@Composable
+internal fun FeaturesRouteScreen(onClose: () -> Unit) {
+    val auth by LocalAppGraph.current.auth.state.collectAsState()
+    val pid = (auth as? AuthState.SignedIn)?.profile?.id
+    val prefs = rememberAppPreferences()
+    LaunchedEffect(pid) { if (prefs.profileId != pid) prefs.load(pid) }
+    Box(Modifier.fillMaxSize().background(Ls.colors.bg)) {
+        FeaturesDiscoveryPage(prefs.options.discoveredFeatures, onClose = onClose)
+    }
+}
+
+/** Route autonome « Envoyer un feedback » (ouverte depuis le menu du profil du rail). */
+@Composable
+internal fun FeedbackRouteScreen(onClose: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Ls.colors.bg)) {
+        FeedbackPage(onClose = onClose)
     }
 }

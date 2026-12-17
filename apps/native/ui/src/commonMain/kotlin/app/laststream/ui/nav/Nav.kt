@@ -56,6 +56,10 @@ sealed interface Route {
     data class Party(val roomId: String) : Route
     /** Carnet « Mes mots » (karaoké & révisions espacées, `#/mots`). */
     data object Words : Route
+    /** Tableau des fonctionnalités et badges (`#/fonctions`). */
+    data object Features : Route
+    /** Envoi de feedback utilisateur (`tvRailProfile.ts`). */
+    data object Feedback : Route
 }
 
 interface Navigator {
