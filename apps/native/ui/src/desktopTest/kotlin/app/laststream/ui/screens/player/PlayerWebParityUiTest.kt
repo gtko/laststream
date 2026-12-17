@@ -3,6 +3,8 @@ package app.laststream.ui.screens.player
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -53,10 +55,48 @@ class PlayerWebParityUiTest {
                 }
             }
             waitForIdle()
-            onNodeWithText("Recommandée").assertIsDisplayed()
+            onNodeWithText("RECOMMANDÉ").assertIsDisplayed()
             onNodeWithText("REMUX").assertIsDisplayed()
-            onNodeWithText("HDR").assertIsDisplayed()
-            onNodeWithText("DV").assertIsDisplayed()
+            onNodeWithText("WEB-DL").assertIsDisplayed()
+            onAllNodesWithText("HDR").onFirst().assertIsDisplayed()
+            onNodeWithText("Dolby Vision").assertIsDisplayed()
+            onNodeWithText("TRIER PAR").assertIsDisplayed()
+            onNodeWithText("4K · 2160p").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun panneauSourcesFiltreParResolutionLangueEtReinitialise() {
+        Strings.current = Strings.forLanguage("fr")
+        val s4k = StreamSource("4k", "Film.2160p.WEB-DL.HDR.HEVC.VFF ⚡", "https://x/4k", "Torrentio", "2160p", 12_000_000_000, "fr", score = 95.0)
+        val s1080 = StreamSource("hd", "Film.1080p.BluRay.x264.VO", "https://x/hd", "MediaFusion", "1080p", 4_000_000_000, "en", score = 70.0)
+        val graph = PlayerGraph(ScreenGraph(null))
+        val req = PlayRequest(graph.movie, startSec = 100.0)
+        SourceHandoff.put(req, listOf(s4k, s1080), null)
+        val engine = playingEngine()
+
+        runDesktopComposeUiTest(1440, 900) {
+            setContent {
+                LsTheme(LsDevice.Desktop) {
+                    CompositionLocalProvider(
+                        LocalAppGraph provides graph,
+                        LocalNavigator provides FakeNavigator(),
+                        LocalPlayerEngineFactory provides { engine },
+                        LocalPlayerPreview provides PlayerPanel.Sources,
+                    ) {
+                        PlayerScreen(req)
+                    }
+                }
+            }
+            waitForIdle()
+            onNodeWithText("2 sources").assertIsDisplayed()
+            onNodeWithText("En cache ⚡").assertIsDisplayed()
+            onAllNodesWithText("VO").onFirst().assertIsDisplayed().performClick()
+            waitForIdle()
+            onNodeWithText("2 sources (1 affichées)").assertIsDisplayed()
+            onNodeWithText("Réinitialiser").assertIsDisplayed().performClick()
+            waitForIdle()
+            onNodeWithText("2 sources").assertIsDisplayed()
         }
     }
 

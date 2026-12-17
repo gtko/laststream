@@ -232,13 +232,20 @@ internal fun CastChip(member: CastMember, modifier: Modifier = Modifier, onClick
     }
 }
 
-/** Repères sur la barre de lecture : segments colorés par type (intro/récap doré, générique bleu), débuts de scènes en fines encoches. */
+/** Repères sur la barre de lecture (`.lp-marks` dans `player-ui.css`) : fins traits au-dessus de la piste, encoches de scènes. */
 internal fun DrawScope.drawSeekMarks(marks: List<SeekMark>, top: Float, h: Float, segment: Color, notch: Color) {
+    val barH = 3.dp.toPx()
+    val barTop = (top - 7.dp.toPx()).coerceAtLeast(0f)
+    val barRadius = androidx.compose.ui.geometry.CornerRadius(barH / 2f)
     for (m in marks) {
         val kind = m.kind
         if (kind != null) {
-            val w = (size.width * (m.to - m.from)).coerceAtLeast(3.dp.toPx())
-            drawRect(MarkbarLogic.colorFor(kind), Offset(size.width * m.from, top), Size(w, h))
+            val w = (size.width * (m.to - m.from)).coerceAtLeast(4.dp.toPx())
+            val color = when (kind) {
+                app.laststream.core.model.SkipKind.Credits, app.laststream.core.model.SkipKind.PostCredits -> segment.copy(alpha = 0.40f)
+                else -> segment.copy(alpha = 0.70f)
+            }
+            drawRoundRect(color, Offset(size.width * m.from, barTop), Size(w, barH), barRadius)
         } else {
             val w = 2.dp.toPx()
             drawRect(notch, Offset(size.width * m.from - w / 2, top), Size(w, h))

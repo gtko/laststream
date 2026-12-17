@@ -185,10 +185,11 @@ internal fun SeekBar(
     val trackH by animateDpAsState(if (lit) 8.dp else 5.dp, LsMotion.tween(120, LsEasing.Standard, reduced = reduced), label = "seekH")
     val thumb by animateFloatAsState(if (!lit) 0f else if (metrics.isTv && focused) 1.5f else 1f, LsMotion.tween(120, LsEasing.Standard, reduced = reduced), label = "seekThumb")
     val accent = colors.accent
-    val rest = colors.onMedia.copy(alpha = 0.24f)
-    val buf = colors.onMedia.copy(alpha = 0.34f)
+    val rest = colors.onMedia.copy(alpha = 0.15f)
+    val buf = colors.onMedia.copy(alpha = 0.30f)
     val thumbColor = colors.text
-    val markColor = colors.onMedia.copy(alpha = 0.22f)
+    val thumbShadow = colors.shade.copy(alpha = 0.45f)
+    val markColor = colors.onMedia.copy(alpha = 0.70f)
     val notchColor = colors.shade.copy(alpha = 0.85f)
     val chapHighlight = colors.onMedia.copy(alpha = 0.28f)
     val dotBorder = colors.bg.copy(alpha = 0.92f)
@@ -263,7 +264,13 @@ internal fun SeekBar(
                 drawHoveredChapter(hoverInfo?.hoveredChapter, d, top, h, chapHighlight)
                 drawSeekMarks(marks(), top, h, markColor, notchColor)
                 drawSeekNoteDots(noteClusters(), st.positionSec, antiSpoiler, dotBorder, accent)
-                if (thumb > 0f) drawCircle(thumbColor, radius = 7.5.dp.toPx() * thumb, center = Offset(size.width * played, size.height / 2f))
+                if (thumb > 0f) {
+                    val cx = size.width * played
+                    val cy = size.height / 2f
+                    val rThumb = 7.5.dp.toPx() * thumb
+                    drawCircle(thumbShadow, radius = rThumb + 2.dp.toPx(), center = Offset(cx, cy + 1.dp.toPx()))
+                    drawCircle(thumbColor, radius = rThumb, center = Offset(cx, cy))
+                }
             },
     ) {
         if (hoverInfo != null) {

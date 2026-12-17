@@ -76,8 +76,8 @@ internal fun BoxScope.PlayerBottomBarLayer(
     AnimatedVisibility(
         visible,
         Modifier.align(Alignment.BottomStart),
-        enter = fadeIn(tween(280)) + slideInVertically(tween(280)) { it / 6 },
-        exit = fadeOut(tween(220)) + slideOutVertically(tween(220)) { it / 6 },
+        enter = fadeIn(tween(300)) + slideInVertically(tween(300)) { 12 },
+        exit = fadeOut(tween(300)) + slideOutVertically(tween(300)) { 12 },
     ) {
         val clusters = remember(notes.notes, ps.value.durationSec) {
             NotesTimelineLogic.cluster(notes.notes, ps.value.durationSec)
@@ -143,11 +143,10 @@ private fun BottomRightControls(
         if (session.episodes.isNotEmpty()) PlayerTextButton(LsPlayerIcons.List, PlayerTexts.current.episodes, { a.openPanel(PlayerPanel.Episodes) }, active = s.panel == PlayerPanel.Episodes, showLabel = s.wide)
         if (session.nextEpisode != null) PlayerTextButton(LsPlayerIcons.Next, Strings.current.nextEpisode, a.onNext, showLabel = s.wide)
         if (s.hasChapters) PlayerButton(LsIcons.Layers, PlayerTexts.current.chapters, { a.openPanel(PlayerPanel.Chapters) }, active = s.panel == PlayerPanel.Chapters)
-        PlayerButton(LsIcons.Pencil, tx("Marquer un segment", "Mark segment"), a.onMarkBar, active = s.markBarOpen)
+        PlayerButton(MarkBracketsIcon, tx("Marquer un segment", "Mark segment"), a.onMarkBar, active = s.markBarOpen)
         ReactAccentButton(active = s.reactOpen, showLabel = s.wide, onClick = a.onReact)
-        PlayerButton(LsIcons.Film, tx("Mode cinéma", "Cinema mode"), a.onCinema, active = s.cinemaMode)
         PlayerButton(LsIcons.Share, tx("Partager un extrait (X)", "Share a clip (X)"), { a.openPanel(PlayerPanel.Clip) }, active = s.panel == PlayerPanel.Clip)
-        PlayerButton(LsIcons.Users, tx("Social · Avec qui ?", "Social · Watching with"), { a.openPanel(PlayerPanel.Social) }, active = s.panel == PlayerPanel.Social)
+        PlayerButton(LsIcons.Film, tx("Mode cinéma", "Cinema mode"), a.onCinema, active = s.cinemaMode)
         PlayerTextButton(LsPlayerIcons.Tracks, tx("Audio et sous-titres", "Audio and subtitles"), { a.openPanel(PlayerPanel.Tracks) }, active = s.panel == PlayerPanel.Tracks, showLabel = s.wide)
         PlayerTextButton(LsPlayerIcons.Source, Strings.current.sources, { a.openPanel(PlayerPanel.Sources) }, active = s.panel == PlayerPanel.Sources, showLabel = s.wide)
         window?.let { w ->
