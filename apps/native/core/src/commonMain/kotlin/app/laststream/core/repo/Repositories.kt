@@ -153,6 +153,8 @@ interface AppGraph {
     val social: SocialRepository
     /** Watch parties : salons et séances temps réel. */
     val party: PartyRepository
+    /** Forum communautaire (catégories, sujets, réponses, réactions). */
+    val forum: ForumRepository get() = EmptyForumRepository
     /** Page Sources unifiée : médiathèque de l'appareil et extensions du compte. */
     val sourceList: SourceListRepository
     /** Téléchargements hors ligne. */

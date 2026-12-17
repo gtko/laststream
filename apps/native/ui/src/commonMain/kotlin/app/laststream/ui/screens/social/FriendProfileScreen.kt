@@ -23,20 +23,24 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
+import app.laststream.core.i18n.ForumStrings
 import app.laststream.core.i18n.SocialStrings
 import app.laststream.core.i18n.fill
 import app.laststream.core.model.FriendNote
 import app.laststream.core.model.FriendWatch
 import app.laststream.core.model.SocialProfile
+import app.laststream.core.model.TitleSummary
 import app.laststream.core.model.dmConv
 import app.laststream.core.repo.AppGraph
 import app.laststream.ui.design.ContentRow
@@ -48,6 +52,7 @@ import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.design.LsDialog
 import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsImage
+import app.laststream.ui.design.LsTabs
 import app.laststream.ui.design.LsText
 import app.laststream.ui.design.PosterCard
 import app.laststream.ui.nav.LocalAppGraph
@@ -61,20 +66,22 @@ import app.laststream.ui.shell.focusKey
 import app.laststream.ui.shell.rememberFocusMemory
 import kotlinx.coroutines.launch
 
-/** Fiche d'un ami chargée : profil, notes partagées, lectures récentes. */
+/** Fiche d'un ami chargée : profil, notes partagées, lectures récentes et bibliothèque partagée. */
 @Stable
 class FriendPage {
     var profile by mutableStateOf<SocialProfile?>(null)
     var notes by mutableStateOf<List<FriendNote>>(emptyList())
     var history by mutableStateOf<List<FriendWatch>>(emptyList())
+    var library by mutableStateOf<List<TitleSummary>>(emptyList())
     var failed by mutableStateOf(false)
 
     suspend fun load(graph: AppGraph, pid: String) {
         val p = runCatching { graph.social.profileOf(pid) }
         failed = p.isFailure
         profile = p.getOrNull()
-        notes = runCatching { graph.social.friendNotes(pid) }.getOrDefault(emptyList()).filter { !it.hidden }
+        notes = runCatching { graph.social.friendNotes(pid) }.getOrDefault(emptyList())
         history = runCatching { graph.social.friendHistory(pid) }.getOrDefault(emptyList())
+        library = runCatching { graph.social.friendLibrary(pid) }.getOrDefault(emptyList())
     }
 }
 
@@ -99,11 +106,25 @@ fun FriendProfileScreen(pid: String) {
     val insets = LocalPageInsets.current
     val memory = rememberFocusMemory()
     val page = remember(pid) { FriendPage() }
-    LaunchedEffect(pid) { page.load(graph, pid) }
+    val scope = rememberCoroutineScope()
+    val myList by graph.library.myList.collectAsState()
+    var myWatchedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var tabIndex by rememberSaveable(pid) { mutableIntStateOf(0) }
+    LaunchedEffect(pid) {
+        page.load(graph, pid)
+        myWatchedIds = runCatching { graph.watched.watched().map { it.tmdbId }.toSet() }.getOrDefault(emptySet())
+    }
     RestoreFocus(memory, ready = page.profile != null || page.failed) {
         if (page.profile != null) memory.requester("fp:message") else memory.requester("fp:back")
     }
     val p = page.profile
+    val tabState = ProfileTabState(
+        tab = FriendProfileTab.entries[tabIndex.coerceIn(0, FriendProfileTab.entries.lastIndex)],
+        onTab = { tabIndex = it },
+        myList = myList,
+        myWatchedIds = myWatchedIds,
+        onAddToMyList = { t -> scope.launch { graph.library.setInMyList(t, true) } },
+    )
     Box(Modifier.fillMaxSize().onSocialBack { nav.back() }) {
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -111,7 +132,8 @@ fun FriendProfileScreen(pid: String) {
             contentPadding = PaddingValues(top = insets.top, bottom = insets.bottom + 96.dp),
             verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
-            if (p == null) item(key = "wait") { ProfileWaiting(page.failed) } else profileContent(p, page, memory)
+            if (p == null) item(key = "wait") { ProfileWaiting(page.failed) }
+            else profileContent(p, page, tabState, memory)
         }
         SocialBackButton({ nav.back() }, Modifier.align(Alignment.TopStart).padding(start = metrics.gutter, top = insets.top + 16.dp).focusKey(memory, "fp:back"))
     }
@@ -124,20 +146,64 @@ private fun ProfileWaiting(failed: Boolean) {
     SocialNote(if (failed) s.friendsUnavailable else s.loading, Modifier.padding(start = metrics.gutter, end = metrics.gutter, top = metrics.topbarHeight + 40.dp))
 }
 
-/** En-tête, rangées et notes de la fiche chargée. */
-private fun androidx.compose.foundation.lazy.LazyListScope.profileContent(p: SocialProfile, page: FriendPage, memory: FocusMemory) {
+private data class ProfileTabState(
+    val tab: FriendProfileTab,
+    val onTab: (Int) -> Unit,
+    val myList: List<TitleSummary>,
+    val myWatchedIds: Set<String>,
+    val onAddToMyList: (TitleSummary) -> Unit,
+)
+
+/** En-tête, onglets (Activité, Bibliothèque, Notes & avis, Compatibilité) et contenu de la fiche chargée. */
+private fun androidx.compose.foundation.lazy.LazyListScope.profileContent(
+    p: SocialProfile,
+    page: FriendPage,
+    state: ProfileTabState,
+    memory: FocusMemory,
+) {
     item(key = "head") { ProfileHead(p, memory) }
-    if (p.favorites.isNotEmpty()) item(key = "fav") { TitlesRow(SocialStrings.current.favorites, p.favorites.map { it to null }, memory, "fav") }
-    item(key = "recent") {
-        val s = SocialStrings.current
-        if (page.history.isEmpty()) SectionWithNote(s.recently, s.nothingRecent)
-        else TitlesRow(s.recently, page.history.map { it.title to historyLine(it, s) }, memory, "hist")
+    item(key = "tabs") {
+        val fs = ForumStrings.current
+        LsTabs(
+            FriendProfileTab.entries.map { friendProfileTabLabel(it, fs) },
+            state.tab.ordinal,
+            state.onTab,
+            Modifier.padding(horizontal = LocalLsMetrics.current.gutter),
+        )
     }
-    item(key = "notes-head") { SectionHead(SocialStrings.current.hisNotes, Modifier.padding(horizontal = LocalLsMetrics.current.gutter)) }
-    if (page.notes.isEmpty()) {
-        item(key = "notes-empty") { SocialNote(fill(SocialStrings.current.notesEmpty, "v" to p.handle.name), Modifier.padding(horizontal = LocalLsMetrics.current.gutter)) }
+    when (state.tab) {
+        FriendProfileTab.Activity -> {
+            if (p.favorites.isNotEmpty()) item(key = "fav") { TitlesRow(SocialStrings.current.favorites, p.favorites.map { it to null }, memory, "fav") }
+            item(key = "recent") {
+                val s = SocialStrings.current
+                if (page.history.isEmpty()) SectionWithNote(s.recently, s.nothingRecent)
+                else TitlesRow(s.recently, page.history.map { it.title to historyLine(it, s) }, memory, "hist")
+            }
+            val visibleNotes = page.notes.filter { !it.hidden }
+            if (visibleNotes.isNotEmpty()) {
+                item(key = "notes-head") { SectionHead(SocialStrings.current.hisNotes, Modifier.padding(horizontal = LocalLsMetrics.current.gutter)) }
+                items(visibleNotes, key = { "note:" + it.id }) { NoteCard(it, Modifier.padding(horizontal = LocalLsMetrics.current.gutter)) }
+            }
+        }
+        FriendProfileTab.Library -> item(key = "lib") {
+            val watched = page.history.map { it.title }.distinctBy { it.id }
+            FriendLibrarySection(
+                myListTitles = page.library,
+                watchedTitles = watched,
+                favoriteTitles = p.favorites,
+                myOwnListIds = state.myList.map { it.id }.toSet(),
+                myOwnWatchedIds = state.myWatchedIds,
+                onAddToMyList = state.onAddToMyList,
+            )
+        }
+        FriendProfileTab.Notes -> item(key = "all-notes") {
+            FriendNotesSection(p.handle.name, page.notes)
+        }
+        FriendProfileTab.Compatibility -> item(key = "compat") {
+            val friendAll = (page.library + p.favorites + page.history.map { it.title }).distinctBy { it.id }
+            FriendCompatibilitySection(p.handle.name, computeTasteCompatibility(friendAll, state.myList))
+        }
     }
-    items(page.notes, key = { "note:" + it.id }) { NoteCard(it, Modifier.padding(horizontal = LocalLsMetrics.current.gutter)) }
 }
 
 /** « En cours · 34:12 » ou « Terminé ». */

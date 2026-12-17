@@ -74,7 +74,7 @@ private fun PartyRoomView(session: PartySession) {
     when {
         end != null -> PartyEnded(end)
         watching && room != null && playback != null -> {
-            val request = remember(room.id) { playRequestOf(room, expectedPosition(playback, session.serverNow())) }
+            val request = remember(room.id, room.media, room.title) { playRequestOf(room, expectedPosition(playback, session.serverNow())) }
             if (request == null) PartyEnded(PartyEnd.Failed) else PartyPlayer(session, request)
         }
         else -> PartyLobby(session, state, onWatch = { watching = true })

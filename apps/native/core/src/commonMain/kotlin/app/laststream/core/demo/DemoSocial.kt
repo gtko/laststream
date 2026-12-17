@@ -100,9 +100,12 @@ class DemoSocialRepository(private val titles: List<TitleSummary>, private val c
     }
 
     override suspend fun friendNotes(pid: String): List<FriendNote> = listOf(
-        FriendNote("n1", "Camille", "#7C5CFF", 312.0, false, "La scène du papillon, culte.", start - 2 * HOUR, t(0)),
-        FriendNote("n2", "Camille", "#7C5CFF", 95.0, true, "😂", start - 26 * HOUR, t(1)),
+        FriendNote("n1", "Camille", "#7C5CFF", 312.0, false, "La scène du papillon, culte.", start - 2 * HOUR, t(0), authorPid = pid),
+        FriendNote("n2", "Camille", "#7C5CFF", 95.0, true, "😂", start - 26 * HOUR, t(1), authorPid = pid),
+        FriendNote("n3", "Camille", "#7C5CFF", 620.0, false, "Le retournement final est incroyable !", start - 48 * HOUR, t(2), hidden = true, authorPid = pid),
     )
+
+    override suspend fun friendLibrary(pid: String): List<TitleSummary> = titles.take(5)
 
     override suspend fun friendHistory(pid: String): List<FriendWatch> {
         val f = snapshot.value.circle.firstOrNull { it.pid == pid } ?: people.first()

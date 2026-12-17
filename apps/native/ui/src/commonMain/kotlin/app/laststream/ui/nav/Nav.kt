@@ -48,6 +48,8 @@ sealed interface Route {
     /** Social (ensemble.ts, friendsPage.ts, socialProfile.ts, socialConvThread.ts, party/) : pages du lot social. */
     data object Ensemble : Route
     data object Friends : Route
+    data object FriendsWall : Route
+    data class Forum(val topicId: String? = null) : Route
     data class FriendProfile(val pid: String) : Route
     data class Conversation(val conv: String, val title: String) : Route
     data class Party(val roomId: String) : Route
