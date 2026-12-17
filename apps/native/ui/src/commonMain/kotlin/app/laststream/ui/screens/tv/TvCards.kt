@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -145,11 +143,7 @@ internal fun ZapChip(ch: TvChannel, onClick: () -> Unit, modifier: Modifier = Mo
             .lsClickable(i, onClick, label = fill(TvStrings.current.watchName, "name" to ch.name)),
         contentAlignment = Alignment.Center,
     ) {
-        if (ch.logo != null) {
-            LsImage(ch.logo, ch.name, Modifier.widthIn(max = 58.dp).heightIn(max = 30.dp).clip(RoundedCornerShape(6.dp)).background(colors.textHi).padding(horizontal = 6.dp, vertical = 3.dp), contentScale = ContentScale.Fit)
-        } else {
-            LsText(ch.name, Modifier.padding(horizontal = 6.dp), style = type.tileOverlay.copy(fontWeight = FontWeight.Bold), maxLines = 1)
-        }
+        ChannelLogo(ch, width = 58.dp, height = 32.dp, radius = 6.dp)
         ch.num?.let { LsText(it.toString(), Modifier.align(Alignment.BottomEnd).padding(end = 7.dp, bottom = 4.dp), style = type.tileOverlay.copy(fontSize = 11.sp), color = colors.muted, maxLines = 1) }
     }
 }

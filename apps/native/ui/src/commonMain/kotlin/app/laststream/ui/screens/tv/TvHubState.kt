@@ -61,6 +61,18 @@ internal class TvHubState(
     var favorites by mutableStateOf(TvFavorites.decode(settings?.get(favKey))); private set
     /** Filtre du guide TV (partagé : le lien « Gérer » des favoris ouvre le guide sur eux). */
     var guideFilter by mutableStateOf("")
+    /** Dernière chaîne regardée pendant la session (bouton « Reprendre la dernière chaîne »). */
+    var lastChannel by mutableStateOf<TvChannel?>(null)
+    /** Émissions suivies (« Me prévenir » dans l'onglet Replay). */
+    var notifiedShows by mutableStateOf<Set<String>>(emptySet()); private set
+
+    fun toggleNotify(showId: String) {
+        notifiedShows = if (showId in notifiedShows) notifiedShows - showId else notifiedShows + showId
+    }
+
+    fun rememberWatched(channel: TvChannel) {
+        lastChannel = channel
+    }
 
     fun isFavorite(id: String): Boolean = favorites.any { it.id == id }
 
