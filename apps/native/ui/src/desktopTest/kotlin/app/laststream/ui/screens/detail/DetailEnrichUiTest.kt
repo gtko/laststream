@@ -141,24 +141,35 @@ class DetailEnrichUiTest {
         until("party route") { nav.current is Route.Party }
     }
 
+    private fun ComposeUiTest.openOverflowMenu() {
+        until("overflow btn") { hasDesc("Plus d’actions") }
+        onAllNodesWithContentDescription("Plus d’actions").onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        mainClock.advanceTimeBy(100)
+    }
+
     @Test
     fun pourquoiCeTitreEtMasquerReafficher() = runDesktopComposeUiTest(1280, 800) {
         val graph = DemoGraph()
         showDetail(graph = graph, type = MediaType.Movie, id = "457")
-        until("why btn") { hasDesc("Pourquoi ce titre ?") }
-        onAllNodesWithContentDescription("Pourquoi ce titre ?").onFirst().performClick()
-        until("why dialog") { hasText("Pourquoi ", substring = true) }
-        onAllNodesWithText("Fermer").onFirst().performClick()
+        openOverflowMenu()
+        until("why item") { hasText("Pourquoi ce titre ?") }
+        onAllNodesWithText("Pourquoi ce titre ?").onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        until("why dialog") { hasText("Fermer") }
+        onAllNodesWithText("Fermer").onFirst().performSemanticsAction(SemanticsActions.OnClick)
         mainClock.advanceTimeBy(350)
 
-        onAllNodesWithContentDescription("Masquer ce titre").onFirst().performClick()
-        until("hide dialog") { hasText("Masquer", substring = true) }
-        onAllNodesWithText("Masquer").onFirst().performClick()
+        openOverflowMenu()
+        until("hide item") { hasText("Masquer ce titre") }
+        onAllNodesWithText("Masquer ce titre").onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        until("hide dialog") { hasText("Masquer") }
+        onAllNodesWithText("Masquer").onFirst().performSemanticsAction(SemanticsActions.OnClick)
         until("hidden toast") { hasText("Titre masqué de l’accueil") }
 
-        onAllNodesWithContentDescription("Réafficher ce titre").onFirst().performClick()
+        openOverflowMenu()
+        until("unhide item") { hasText("Réafficher ce titre") }
+        onAllNodesWithText("Réafficher ce titre").onFirst().performSemanticsAction(SemanticsActions.OnClick)
         until("unhide dialog") { hasText("Réafficher") }
-        onAllNodesWithText("Réafficher").onFirst().performClick()
+        onAllNodesWithText("Réafficher").onFirst().performSemanticsAction(SemanticsActions.OnClick)
         until("unhidden toast") { hasText("Titre réaffiché") }
     }
 
@@ -166,22 +177,25 @@ class DetailEnrichUiTest {
     fun serieRappelVfEtEpisodesEnrichis() = runDesktopComposeUiTest(1280, 900) {
         val graph = DemoGraph()
         showDetail(graph = graph, type = MediaType.Series, id = "demo-s1")
-        until("vf btn") { hasDesc("Prévenir quand la VF sort") }
+        openOverflowMenu()
+        until("vf item") { hasText("Prévenir quand la VF sort") }
 
         // Activer puis désactiver le rappel VF
-        onAllNodesWithContentDescription("Prévenir quand la VF sort").onFirst().performClick()
+        onAllNodesWithText("Prévenir quand la VF sort").onFirst().performSemanticsAction(SemanticsActions.OnClick)
         until("vf dialog") { hasText("Activer l’alerte") }
-        onAllNodesWithText("version anglaise").onFirst().performClick()
+        onAllNodesWithText("version anglaise").onFirst().performSemanticsAction(SemanticsActions.OnClick)
         mainClock.advanceTimeBy(100)
-        onAllNodesWithText("Seulement S1 É1").onFirst().performClick()
+        onAllNodesWithText("Seulement S1 É1").onFirst().performSemanticsAction(SemanticsActions.OnClick)
         mainClock.advanceTimeBy(100)
-        onAllNodesWithText("Activer l’alerte").onFirst().performClick()
-        until("vf active") { hasDesc("Rappel VF actif") }
+        onAllNodesWithText("Activer l’alerte").onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        until("vf toast") { hasText("Rappel activé", substring = true) }
 
-        onAllNodesWithContentDescription("Rappel VF actif").onFirst().performClick()
+        openOverflowMenu()
+        until("vf active") { hasText("Rappel VF actif") }
+        onAllNodesWithText("Rappel VF actif").onFirst().performSemanticsAction(SemanticsActions.OnClick)
         until("vf turn off") { hasText("Désactiver") }
-        onAllNodesWithText("Désactiver").onFirst().performClick()
-        until("vf off") { hasDesc("Prévenir quand la VF sort") }
+        onAllNodesWithText("Désactiver").onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        until("vf off toast") { hasText("Rappel VF désactivé") }
 
         // Bouton cliquable vu/non vu directement sur la carte épisode + heure de fin
         until("ep toggle") { hasDesc("Marquer comme vu ·", substring = true) }

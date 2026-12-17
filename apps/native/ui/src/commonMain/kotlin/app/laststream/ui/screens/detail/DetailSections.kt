@@ -42,6 +42,7 @@ import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.StreamSource
 import app.laststream.core.model.TitleDetail
 import app.laststream.core.model.TitleSummary
+import app.laststream.core.repo.TitleRatings
 import app.laststream.ui.design.ContentRow
 import app.laststream.ui.design.FocusableCard
 import app.laststream.ui.design.Ls
@@ -220,9 +221,9 @@ internal fun SimilarSection(items: List<TitleSummary>, onOpen: (TitleSummary) ->
     }
 }
 
-/** Infos (`.f-infos-wrap`) : synopsis complet et générique à gauche, détails à droite (une colonne en dessous de 1024). */
+/** Infos (`.f-infos-wrap`) : synopsis complet et générique à gauche, détails et notes externes à droite. */
 @Composable
-internal fun InfosSection(detail: TitleDetail) {
+internal fun InfosSection(detail: TitleDetail, ratings: TitleRatings? = null) {
     val metrics = Ls.metrics
     val colors = Ls.colors
     val type = Ls.type
@@ -260,23 +261,26 @@ internal fun InfosSection(detail: TitleDetail) {
         }
     }
     val right = @Composable { m: Modifier ->
-        if (rows.isNotEmpty()) {
-            Column(m, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                LsText(tx("Détails", "Details"), style = sub)
-                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                    for (pair in rows.chunked(if (metrics.isMobile) 1 else 2)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(36.dp)) {
-                            for ((k, v) in pair) {
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    LsText(k, style = type.eyebrow.copy(fontSize = 12.sp), color = colors.dim, uppercase = true, maxLines = 1)
-                                    LsText(v, style = type.body15.copy(lineHeight = 1.45.em), color = colors.soft)
+        Column(m, verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            if (rows.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LsText(tx("Détails", "Details"), style = sub)
+                    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        for (pair in rows.chunked(if (metrics.isMobile) 1 else 2)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(36.dp)) {
+                                for ((k, v) in pair) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        LsText(k, style = type.eyebrow.copy(fontSize = 12.sp), color = colors.dim, uppercase = true, maxLines = 1)
+                                        LsText(v, style = type.body15.copy(lineHeight = 1.45.em), color = colors.soft)
+                                    }
                                 }
+                                if (pair.size == 1 && !metrics.isMobile) Spacer(Modifier.weight(1f))
                             }
-                            if (pair.size == 1 && !metrics.isMobile) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
             }
+            InfosNotesBlock(ratings, sub, french)
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -292,6 +296,15 @@ internal fun InfosSection(detail: TitleDetail) {
                 right(Modifier.fillMaxWidth())
             }
         }
+    }
+}
+
+@Composable
+private fun InfosNotesBlock(ratings: TitleRatings?, sub: androidx.compose.ui.text.TextStyle, french: Boolean) {
+    if (ratings == null || ratingChips(ratings, french).isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LsText(DetailStrings.ratings, style = sub)
+        RatingsRow(ratings)
     }
 }
 

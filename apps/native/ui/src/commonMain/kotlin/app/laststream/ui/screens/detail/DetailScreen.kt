@@ -2,14 +2,12 @@ package app.laststream.ui.screens.detail
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,13 +32,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -67,7 +62,6 @@ import app.laststream.ui.design.LsRoundButton
 import app.laststream.ui.design.LsSkeleton
 import app.laststream.ui.design.LsText
 import app.laststream.ui.design.LsToastHost
-import app.laststream.ui.design.TitleLogo
 import app.laststream.ui.design.rememberShimmer
 import app.laststream.ui.design.rememberToastState
 import app.laststream.ui.nav.LocalAppGraph
@@ -85,9 +79,9 @@ private sealed interface DetailLoad {
 }
 
 /**
- * Fiche d'un film ou d'une série (apps/web/src/ui/fiche.ts) : fond plein écran voilé, logo du titre, méta, note, synopsis,
- * boutons Lecture / Bande-annonce / Ma liste / Sources ; puis, sur un calque sombre, épisodes (série), casting, titres
- * similaires et infos. Même page sur téléphone, TV et bureau ; seules la place et l'interaction changent.
+ * Fiche d'un film ou d'une série (`apps/web/src/ui/fiche.ts`) : fond plein écran voilé avec bande-annonce
+ * d'ambiance, logo du titre, méta, score, plateformes, synopsis, rangée d'actions unique et « Ta note » ;
+ * puis, sur calque sombre, épisodes (série), casting, bandes-annonces, saga, similaires et infos.
  */
 @Composable
 fun DetailScreen(type: MediaType, id: String, origin: Rect? = null) {
@@ -108,11 +102,12 @@ fun DetailScreen(type: MediaType, id: String, origin: Rect? = null) {
 
 /** Fond de la fiche (`.f-bg` + `.f-scrim`), fixe en mise en page large, en haut de page sur téléphone. */
 @Composable
-private fun DetailBackdrop(url: String?, modifier: Modifier) {
+private fun DetailBackdrop(url: String?, modifier: Modifier, videoOverlay: (@Composable BoxScope.() -> Unit)? = null) {
     val bg = Ls.colors.bg
     val mobile = Ls.metrics.isMobile
     Box(modifier) {
         LsImage(url, null, Modifier.matchParentSize(), alignment = BiasAlignment(0f, -0.6f))
+        videoOverlay?.invoke(this)
         if (mobile) {
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to bg.copy(alpha = 0.55f), 0.22f to bg.copy(alpha = 0f), 0.25f to bg.copy(alpha = 0f), 0.62f to bg.copy(alpha = 0.55f), 1f to bg)))
         } else {
@@ -124,16 +119,21 @@ private fun DetailBackdrop(url: String?, modifier: Modifier) {
 
 /** Cadre commun : fond, page qui défile, bouton Retour (sauf en TV, où Retour est sur la télécommande). */
 @Composable
-private fun DetailFrame(backdrop: String?, scroll: ScrollState = rememberScrollState(), content: @Composable (Dp) -> Unit) {
+private fun DetailFrame(
+    backdrop: String?,
+    scroll: ScrollState = rememberScrollState(),
+    videoOverlay: (@Composable BoxScope.() -> Unit)? = null,
+    content: @Composable (Dp) -> Unit,
+) {
     val metrics = Ls.metrics
     val nav = LocalNavigator.current
     BoxWithConstraints(Modifier.fillMaxSize().background(Ls.colors.bg)) {
         val h = maxHeight
-        if (!metrics.isMobile) DetailBackdrop(backdrop, Modifier.fillMaxSize())
+        if (!metrics.isMobile) DetailBackdrop(backdrop, Modifier.fillMaxSize(), videoOverlay)
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             if (metrics.isMobile) {
                 Box(Modifier.fillMaxWidth()) {
-                    DetailBackdrop(backdrop, Modifier.fillMaxWidth().height(h * 0.58f))
+                    DetailBackdrop(backdrop, Modifier.fillMaxWidth().height(h * 0.58f), videoOverlay)
                     Column { content(h) }
                 }
             } else content(h)
@@ -210,7 +210,6 @@ private fun DetailContent(detail: TitleDetail) {
         if (!isSeries) value = runCatching { graph.library.resumePosition(t.type, t.id) }.getOrNull()
     }
     val target = remember(detail, resume, movieResume) { DetailModel.playTarget(detail, resume, movieResume) }
-    // Heure de fin recalculée toutes les 30 s tant que la fiche est affichée (ficheEnds.ts).
     val now by produceState(systemNowMillis()) {
         while (true) {
             delay(30_000)
@@ -271,11 +270,34 @@ private fun DetailContent(detail: TitleDetail) {
         onVfWatch = if (isSeries) ({ overlays.vfWatchOpen = true }) else null,
     )
 
+    val scroll = rememberScrollState()
+    var trailerMuted by remember(t.id) { mutableStateOf(true) }
+    var trailerActive by remember(t.id) { mutableStateOf(false) }
+    val autoplayOn = DetailTrailerPolicy.isAutoplayEnabled(prefs.options.trailerAutoplay.value, prefs.options.ambient.on)
+    val backdropVideoOn = DetailTrailerPolicy.shouldAutoplay(trailers, Ls.perf.lite, Ls.perf.reducedMotion, autoplayOn)
+    val trailerPaused = activeTrailer != null || sourcesFor != null || scroll.value > 320
+
     Box(Modifier.fillMaxSize()) {
-        DetailFrame(t.backdropUrl) { h ->
+        DetailFrame(
+            backdrop = t.backdropUrl,
+            scroll = scroll,
+            videoOverlay = if (backdropVideoOn) {
+                { DetailTrailerBackdrop(trailers, true, trailerPaused, trailerMuted, { trailerActive = it }, Modifier.matchParentSize()) }
+            } else {
+                null
+            },
+        ) { h ->
             FicheFirstScreen(
                 detail, h,
-                FicheInfo(if (isSeries) null else EndTime.movieEndsText(detail.runtimeMin, left, now, utcOffsetMinutes(now)), ratings, overlays.personalRating, { overlays.ratingOpen = true }),
+                FicheInfo(
+                    ends = if (isSeries) null else EndTime.movieEndsText(detail.runtimeMin, left, now, utcOffsetMinutes(now)),
+                    ratings = ratings,
+                    personal = overlays.personalRating,
+                    onRate = { overlays.ratingOpen = true },
+                    trailerActive = trailerActive,
+                    trailerMuted = trailerMuted,
+                    onToggleTrailerMute = { trailerMuted = !trailerMuted },
+                ),
                 actions, handlers, playFocus,
             )
             FichePanels(h) {
@@ -284,8 +306,10 @@ private fun DetailContent(detail: TitleDetail) {
                     EpisodesSection(detail, season, { season = it }, episodes, target, now, onPlay = { e -> play(PlayRequest(t, e.season, e.number, e.positionSec ?: 0.0)) }, watch)
                 }
                 if (detail.cast.isNotEmpty()) CastSection(detail.cast)
+                TrailersSection(trailers) { activeTrailer = it }
+                CollectionSection(detail.collectionName, detail.collection, t.id) { nav.go(Route.Detail(it.type, it.id)) }
                 if (detail.similar.isNotEmpty()) SimilarSection(detail.similar) { nav.go(Route.Detail(it.type, it.id)) }
-                InfosSection(detail)
+                InfosSection(detail, ratings)
             }
         }
         SourcesDialog(sourcesFor, onDismiss = { sourcesFor = null }, onPick = { req, list, chosen ->
@@ -301,16 +325,26 @@ private fun DetailContent(detail: TitleDetail) {
     }
 }
 
-/** Texte d'heure de fin, notes externes et note personnelle affichés sous le titre. */
-private class FicheInfo(val ends: String?, val ratings: TitleRatings?, val personal: DetailPersonalRating, val onRate: () -> Unit)
+/** Infos affichées dans le bandeau de fiche : heure de fin, notes, note perso et contrôle son de la bande-annonce. */
+private class FicheInfo(
+    val ends: String?,
+    val ratings: TitleRatings?,
+    val personal: DetailPersonalRating,
+    val onRate: () -> Unit,
+    val trailerActive: Boolean = false,
+    val trailerMuted: Boolean = true,
+    val onToggleTrailerMute: () -> Unit = {},
+)
 
-/** Premier écran (`.f-first`) : bloc d'infos en bas à gauche (titre, méta, notes, synopsis, boutons). */
+/** Premier écran (`.f-first`) : bloc d'infos en bas à gauche (titre, méta, score, plateformes, synopsis, actions, ta note). */
 @Composable
 private fun FicheFirstScreen(detail: TitleDetail, h: Dp, info: FicheInfo, actions: ActionsModel, handlers: ActionsHandlers, playFocus: FocusRequester) {
     val metrics = Ls.metrics
     val colors = Ls.colors
     val t = detail.summary
     val screenW = LocalLsScreen.current?.width ?: 1280.dp
+    val french = Strings.current.code != "en"
+    val ratingCount = info.ratings?.let { ratingChips(it, french).size }?.coerceAtLeast(1) ?: 1
     Box(
         Modifier.fillMaxWidth().then(
             if (metrics.isMobile) Modifier.padding(start = metrics.gutter, end = metrics.gutter, top = maxOf(h * 0.58f - 170.dp, 60.dp), bottom = 20.dp)
@@ -329,20 +363,23 @@ private fun FicheFirstScreen(detail: TitleDetail, h: Dp, info: FicheInfo, action
         ) {
             FicheTitle(t, screenW, compact = metrics.isMobile || h < 760.dp)
             MetaLine(detail, info.ends)
-            t.rating?.takeIf { it > 0 }?.let { ScoreBlock(it, Strings.current.code != "en") }
-            RatingsRow(info.ratings)
-            PersonalRatingStrip(info.personal, info.onRate)
+            t.rating?.takeIf { it > 0 }?.let { ScoreBlock(it, french, ratingCount) }
+            DetailProvidersRow(detail.providers)
             LsText(
                 t.overview?.takeIf { it.isNotBlank() } ?: tx("Pas de synopsis disponible.", "No synopsis available."),
                 style = Ls.type.body15.copy(fontSize = 16.sp, lineHeight = 1.55.em, shadow = if (Ls.perf.lite) null else Shadow(colors.shade.copy(alpha = 0.6f), Offset(0f, 1f), 12f)),
                 color = colors.soft, maxLines = 3,
             )
             FicheActions(actions, handlers, playFocus)
+            PersonalRatingStrip(info.personal, info.onRate)
+        }
+        if (info.trailerActive) {
+            DetailTrailerMuteButton(info.trailerMuted, info.onToggleTrailerMute, Modifier.align(Alignment.BottomEnd))
         }
     }
 }
 
-/** Panneaux (`.f-panels`) sur calque sombre : épisodes, casting, similaires, infos. */
+/** Panneaux (`.f-panels`) sur calque sombre : épisodes, casting, bandes-annonces, saga, similaires, infos. */
 @Composable
 private fun FichePanels(h: Dp, content: @Composable ColumnScope.() -> Unit) {
     val metrics = Ls.metrics
@@ -370,68 +407,6 @@ private fun resumeFraction(detail: TitleDetail, resume: TitleSummary?, target: P
     if (!target.resume) return null
     if (detail.summary.type == MediaType.Series && (resume?.resumeSeason != target.season || resume?.resumeEpisode != target.episode)) return null
     return resume?.progress?.coerceIn(0.01f, 0.99f)
-}
-
-/** Titre (`.f-title`) : logo du titre, sinon le nom en Sora 800. */
-@Composable
-private fun FicheTitle(t: TitleSummary, screenW: Dp, compact: Boolean) {
-    val metrics = Ls.metrics
-    if (t.logoUrl != null) {
-        TitleLogo(
-            t.logoUrl, t.title,
-            maxHeight = if (compact) 110.dp else 160.dp,
-            maxWidth = if (metrics.isMobile) screenW * 0.8f else 480.dp,
-        )
-    } else {
-        val size = if (metrics.isMobile) 40f else (screenW.value * 0.052f).coerceIn(40f, 76f)
-        LsText(
-            t.title,
-            style = Ls.type.heroTitle.copy(
-                fontSize = size.sp, lineHeight = 0.98.em,
-                shadow = if (Ls.perf.lite) null else Shadow(Ls.colors.shade.copy(alpha = 0.5f), Offset(0f, 4f), 30f),
-            ),
-            color = Ls.colors.text,
-        )
-    }
-}
-
-/** Ligne de méta (`.f-meta`) : éléments séparés par « · », classification encadrée, heure de fin en fin de ligne. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun MetaLine(detail: TitleDetail, ends: String?) {
-    val colors = Ls.colors
-    val type = Ls.type
-    val s = Strings.current
-    val parts = DetailModel.metaParts(detail, s)
-    val year = detail.summary.year?.toString()
-    val style = type.meta.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium)
-    FlowRow(verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-        var first = true
-        // Comme `li + li::before` : le « · » précède l'élément et passe à la ligne avec lui.
-        @Composable
-        fun item(content: @Composable () -> Unit) {
-            val lead = !first
-            first = false
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (lead) LsText("·", Modifier.padding(horizontal = 10.dp), style = style, color = colors.dim)
-                content()
-            }
-        }
-        // Année puis classification, comme le web.
-        if (year != null) item { LsText(year, style = style, color = colors.soft, maxLines = 1) }
-        detail.certification?.takeIf { it.isNotBlank() }?.let { cert ->
-            item {
-                Box(Modifier.border(1.5.dp, colors.ink.copy(alpha = 0.6f), RoundedCornerShape(5.dp)).padding(horizontal = 8.dp, vertical = 1.dp)) {
-                    LsText(cert, style = type.chip.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold), color = colors.text, maxLines = 1)
-                }
-            }
-        }
-        for (p in parts) {
-            if (p == year) continue
-            item { LsText(p, style = style, color = colors.soft, maxLines = 1) }
-        }
-        if (!ends.isNullOrBlank()) item { LsText(ends, style = style, color = colors.muted, maxLines = 1) }
-    }
 }
 
 @Composable

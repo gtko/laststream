@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -100,9 +102,9 @@ class DetailZoomPreviewTrailerUiTest {
                 }
             }
         }
-        until("detail loaded") { hasText("Marquer comme vu") }
+        until("detail loaded") { onAllNodesWithContentDescription("Plus d’actions").fetchSemanticsNodes().isNotEmpty() }
         mainClock.advanceTimeBy(600)
-        assertTrue(hasText("Marquer comme vu"))
+        assertTrue(onAllNodesWithContentDescription("Plus d’actions").fetchSemanticsNodes().isNotEmpty())
     }
 
     @Test
@@ -121,8 +123,8 @@ class DetailZoomPreviewTrailerUiTest {
                 }
             }
         }
-        until("detail loaded reduced motion") { hasText("Marquer comme vu") }
-        assertTrue(hasText("Marquer comme vu"))
+        until("detail loaded reduced motion") { onAllNodesWithContentDescription("Plus d’actions").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(onAllNodesWithContentDescription("Plus d’actions").fetchSemanticsNodes().isNotEmpty())
     }
 
     @Test
@@ -153,8 +155,10 @@ class DetailZoomPreviewTrailerUiTest {
                 }
             }
         }
-        until("trailer button visible") { hasText("Bande-annonce") }
-        onAllNodesWithText("Bande-annonce").onFirst().performClick()
+        until("overflow button visible") { onAllNodesWithContentDescription("Plus d’actions").fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithContentDescription("Plus d’actions").onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        until("trailer menu item visible") { onAllNodesWithText("Bande-annonce").fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText("Bande-annonce").onFirst().performSemanticsAction(SemanticsActions.OnClick)
         until("trailer overlay visible") { hasText("Bande-annonce VF") && engines.isNotEmpty() && engines.first().loads.isNotEmpty() }
         assertEquals(1, engines.size)
         assertEquals("https://cdn.example/trail1.mp4", engines.first().loads.first().first)
