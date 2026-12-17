@@ -24,6 +24,15 @@ class DetailCardPreviewControllerTest {
         assertFalse(CardPreviewPolicy.isAllowed(peekVideoOn = true, trailerAutoplay = "1", liteMode = true, reducedMotion = false))
         assertFalse(CardPreviewPolicy.isAllowed(peekVideoOn = true, trailerAutoplay = "1", liteMode = false, reducedMotion = true))
         assertFalse(CardPreviewPolicy.isAllowed(peekVideoOn = true, trailerAutoplay = "", liteMode = false, reducedMotion = false, kidProfile = true))
+
+        // Parité bureau / TV lite pour l'extrait vidéo dans l'aperçu :
+        assertTrue(CardPreviewPolicy.isTrailerAllowed(peekVideoOn = false, ambientOn = true, trailerAutoplay = "", liteMode = false, reducedMotion = false))
+        assertFalse(CardPreviewPolicy.isTrailerAllowed(peekVideoOn = false, ambientOn = false, trailerAutoplay = "", liteMode = false, reducedMotion = false))
+        assertFalse(CardPreviewPolicy.isTrailerAllowed(peekVideoOn = false, ambientOn = true, trailerAutoplay = "0", liteMode = false, reducedMotion = false))
+        assertFalse(CardPreviewPolicy.isTrailerAllowed(peekVideoOn = false, ambientOn = true, trailerAutoplay = "", liteMode = false, reducedMotion = false, kidProfile = true))
+        assertFalse(CardPreviewPolicy.isTrailerAllowed(peekVideoOn = false, ambientOn = true, trailerAutoplay = "", liteMode = true, reducedMotion = false))
+        assertTrue(CardPreviewPolicy.isTrailerAllowed(peekVideoOn = true, ambientOn = true, trailerAutoplay = "", liteMode = true, reducedMotion = false))
+        assertFalse(CardPreviewPolicy.isTrailerAllowed(peekVideoOn = true, ambientOn = true, trailerAutoplay = "1", liteMode = false, reducedMotion = true))
     }
 
     @Test

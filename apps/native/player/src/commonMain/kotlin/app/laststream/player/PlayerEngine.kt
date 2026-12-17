@@ -84,6 +84,8 @@ data class LoadOptions(
     val subtitleLanguages: List<String> = emptyList(),
     /** Appareil modeste (TV < 3 Go) : réglages de rendu allégés. */
     val lowEnd: Boolean = false,
+    /** Piste audio externe séparée (flux adaptatifs YouTube : vidéo MP4 + audio AAC/Opus). */
+    val audioUrl: String? = null,
 )
 
 /** Réglages fins appliqués par [PlayerEngine.tune], une propriété du moteur à la fois. */

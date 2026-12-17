@@ -3,6 +3,9 @@ package app.laststream.ui.screens.detail
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.HoverInteraction
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +21,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,6 +34,7 @@ import app.laststream.core.i18n.Strings
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.TitleSummary
 import app.laststream.player.LoadOptions
+import app.laststream.player.PlayerEvent
 import app.laststream.player.VideoSurface
 import app.laststream.ui.design.LocalLsPerf
 import app.laststream.ui.design.Ls
@@ -42,6 +48,7 @@ import app.laststream.ui.design.LsImage
 import app.laststream.ui.design.LsMotion
 import app.laststream.ui.design.LsRoundButton
 import app.laststream.ui.design.LsText
+import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.screens.player.LocalPlayerEngineFactory
 
 /**
@@ -55,10 +62,21 @@ fun CardPreview(
     onPlayTrailer: (String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    onHoverChange: ((Boolean) -> Unit)? = null,
 ) {
     val colors = Ls.colors
     val perf = LocalLsPerf.current
     val shape = RoundedCornerShape(18.dp)
+    val hoverSource = remember { MutableInteractionSource() }
+    LaunchedEffect(hoverSource, onHoverChange) {
+        if (onHoverChange == null) return@LaunchedEffect
+        hoverSource.interactions.collect { interaction ->
+            when (interaction) {
+                is HoverInteraction.Enter -> onHoverChange(true)
+                is HoverInteraction.Exit -> onHoverChange(false)
+            }
+        }
+    }
     val enterAlpha by animateFloatAsState(
         targetValue = 1f,
         animationSpec = LsMotion.tween(LsDurations.MED, LsEasing.Out, reduced = perf.reducedMotion),
@@ -69,6 +87,7 @@ fun CardPreview(
             .widthIn(max = 680.dp)
             .fillMaxWidth()
             .heightIn(min = 240.dp, max = 320.dp)
+            .hoverable(hoverSource)
             .graphicsLayer { alpha = enterAlpha }
             .clip(shape)
             .background(colors.surface)
@@ -152,8 +171,8 @@ private fun PreviewActions(
 }
 
 /**
- * Extrait vidéo de bande-annonce intégré (muet par défaut), arrêté et libéré immédiatement dès que le composant quitte
- * l'arbre (fermeture de l'aperçu ou changement de page).
+ * Extrait vidéo de bande-annonce intégré (muet par défaut), résolu via `AppGraph.trailers`, arrêté et libéré
+ * immédiatement dès que le composant quitte l'arbre (fermeture de l'aperçu ou changement de page).
  */
 @Composable
 fun TrailerPreview(
@@ -164,12 +183,32 @@ fun TrailerPreview(
 ) {
     if (!TrailerSelector.isValidYoutubeKey(youtubeKey)) return
     val factory = LocalPlayerEngineFactory.current
+    val graph = LocalAppGraph.current
     val perf = LocalLsPerf.current
     val engine = remember(youtubeKey) { factory() }
     val state by engine.state.collectAsState()
+    var failed by remember(youtubeKey) { mutableStateOf(false) }
     LaunchedEffect(engine, youtubeKey, muted, startSec) {
         engine.setMuted(muted)
-        engine.load(TrailerSelector.watchUrl(youtubeKey), LoadOptions(startSec = startSec, lowEnd = perf.lite))
+        val stream = graph.trailers.resolve(youtubeKey, lowEnd = perf.lite)
+        if (stream == null) {
+            failed = true
+        } else {
+            engine.load(
+                stream.videoUrl,
+                LoadOptions(
+                    startSec = startSec,
+                    headers = stream.headers,
+                    audioUrl = if (muted) null else stream.audioUrl,
+                    lowEnd = perf.lite,
+                ),
+            )
+        }
+    }
+    LaunchedEffect(engine) {
+        engine.events.collect { event ->
+            if (event is PlayerEvent.Error) failed = true
+        }
     }
     DisposableEffect(engine) {
         onDispose {
@@ -178,7 +217,7 @@ fun TrailerPreview(
         }
     }
     val alpha by animateFloatAsState(
-        targetValue = if (state.started) 1f else 0f,
+        targetValue = if (state.started && !failed) 1f else 0f,
         animationSpec = LsMotion.tween(LsDurations.MED, LsEasing.Standard, reduced = perf.reducedMotion),
         label = "trailerPreviewAlpha",
     )

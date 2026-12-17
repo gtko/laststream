@@ -157,6 +157,8 @@ interface AppGraph {
     val sourceList: SourceListRepository
     /** Téléchargements hors ligne. */
     val downloads: DownloadsRepository
+    /** Résolution des bandes-annonces YouTube en flux vidéo direct lisible par libmpv. */
+    val trailers: TrailerStreamResolver get() = NoTrailerStreamResolver
 }
 
 /**

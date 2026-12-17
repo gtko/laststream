@@ -35,10 +35,12 @@ import app.laststream.core.data.RealStreamingRepository
 import app.laststream.core.data.RealTvRepository
 import app.laststream.core.data.SocialHttp
 import app.laststream.core.data.TmdbClient
+import app.laststream.core.data.YouTubeTrailerResolver
 import app.laststream.core.data.rethrowCancellation
 import app.laststream.core.repo.AppGraph
 import app.laststream.core.repo.FollowRepository
 import app.laststream.core.repo.RatingsSource
+import app.laststream.core.repo.TrailerStreamResolver
 import app.laststream.core.repo.WatchedRepository
 import app.laststream.core.repo.Settings
 import app.laststream.core.settings.createPlatformSettings
@@ -80,6 +82,7 @@ class RealAppGraph(
     override val catalog = RealCatalogRepository(api, tmdb, profileState, library, clock)
     override val sources = RealSourceRepository(api, tmdb, catalog)
     override val playback = RealPlaybackRepository(api, tmdb)
+    override val trailers: TrailerStreamResolver = YouTubeTrailerResolver(engine, clock)
     override val tonight = RealTonightRepository(api, tmdb, profileState, settings) { kotlin.random.Random.nextInt(it) }
     override val discovery = RealDiscoveryRepository(api, tmdb, profileState, clock)
     override val tv = RealTvRepository(api, tmdb, profileState, clock)

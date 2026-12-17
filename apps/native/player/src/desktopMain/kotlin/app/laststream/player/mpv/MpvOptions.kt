@@ -58,6 +58,10 @@ internal object MpvOptions {
         add(MpvStep.Set("sid", "auto"))
         add(MpvStep.Set("aid", "auto"))
         addAll(headerSteps(options.headers))
+        add(MpvStep.Command(listOf("change-list", "audio-files", "clr", "")))
+        options.audioUrl?.takeIf { it.isNotBlank() }?.let {
+            add(MpvStep.Command(listOf("change-list", "audio-files", "append", it)))
+        }
         add(MpvStep.Set("sws-scaler", if (options.lowEnd) "fast-bilinear" else "bicubic"))
         add(MpvStep.Set("pause", "no"))
         add(MpvStep.Command(listOf("loadfile", url, "replace")))

@@ -32,6 +32,13 @@ object TrailerSelector {
     fun best(detail: TitleDetail, preferredLang: String = "fr"): TrailerVideo? =
         candidates(detail, preferredLang).firstOrNull()
 
+    /** Candidate suivante qui n'a pas encore échoué (repli automatique comme `trailerFallback.ts`). */
+    fun nextAvailable(
+        trailers: List<TrailerVideo>,
+        failedKeys: Set<String>,
+        currentKey: String,
+    ): TrailerVideo? = trailers.firstOrNull { it.key != currentKey && it.key !in failedKeys }
+
     fun watchUrl(key: String): String = "https://www.youtube.com/watch?v=$key"
 
     fun embedUrl(key: String, muted: Boolean = false, startSec: Int = 0): String {

@@ -54,6 +54,17 @@ class MpvOptionsTest {
     }
 
     @Test
+    fun pisteAudioExterneEstEffaceePuisAjouteeSiPresente() {
+        val withoutAudio = MpvOptions.loadSteps("https://v.mp4", LoadOptions()).filterIsInstance<MpvStep.Command>().map { it.args }
+        assertTrue(listOf("change-list", "audio-files", "clr", "") in withoutAudio)
+        assertFalse(withoutAudio.any { it.getOrNull(1) == "audio-files" && it.getOrNull(2) == "append" })
+
+        val withAudio = MpvOptions.loadSteps("https://v.mp4", LoadOptions(audioUrl = "https://a.m4a")).filterIsInstance<MpvStep.Command>().map { it.args }
+        assertTrue(listOf("change-list", "audio-files", "clr", "") in withAudio)
+        assertTrue(listOf("change-list", "audio-files", "append", "https://a.m4a") in withAudio)
+    }
+
+    @Test
     fun enTetesHttpSeparesUserAgentEtReferer() {
         val steps = MpvOptions.headerSteps(
             linkedMapOf(
