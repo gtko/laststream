@@ -5,7 +5,9 @@ import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -21,10 +23,16 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import app.laststream.core.api.systemNowMillis
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.TitleDetail
@@ -56,12 +64,15 @@ class CardPreviewHost(
 
     var cardAllowed: Boolean = true
     var trailerAllowed: Boolean = true
+    var anchorBounds: Rect? = null
+        private set
     private var hoveringPreview: Boolean = false
     private var engagedCardId: String? = null
 
-    fun onCardFocus(title: TitleSummary, focused: Boolean) {
+    fun onCardFocus(title: TitleSummary, focused: Boolean, bounds: Rect? = null) {
         if (focused) {
             engagedCardId = title.id
+            if (bounds != null && !bounds.isEmpty) anchorBounds = bounds
             _state.value = controller.onCardEngaged(title, clock(), cardAllowed)
         } else if (engagedCardId == title.id) {
             engagedCardId = null
@@ -69,9 +80,10 @@ class CardPreviewHost(
         }
     }
 
-    fun onCardHover(title: TitleSummary, hovered: Boolean) {
+    fun onCardHover(title: TitleSummary, hovered: Boolean, bounds: Rect? = null) {
         if (hovered) {
             engagedCardId = title.id
+            if (bounds != null && !bounds.isEmpty) anchorBounds = bounds
             _state.value = controller.onCardEngaged(title, clock(), cardAllowed)
         } else if (engagedCardId == title.id) {
             engagedCardId = null
@@ -103,8 +115,13 @@ class CardPreviewHost(
     fun dismiss() {
         engagedCardId = null
         hoveringPreview = false
+        anchorBounds = null
         _state.value = controller.onDismiss()
     }
+}
+
+private class CardPreviewBounds {
+    var rect: Rect = Rect.Zero
 }
 
 val LocalCardPreviewHost = staticCompositionLocalOf<CardPreviewHost?> { null }
@@ -117,16 +134,18 @@ val LocalCardPreviewHost = staticCompositionLocalOf<CardPreviewHost?> { null }
 fun Modifier.cardPreviewTarget(title: TitleSummary): Modifier {
     val host = LocalCardPreviewHost.current ?: return this
     val hoverSource = remember { MutableInteractionSource() }
+    val bounds = remember { CardPreviewBounds() }
     LaunchedEffect(hoverSource, title.id, title.type) {
         hoverSource.interactions.collect { interaction ->
             when (interaction) {
-                is HoverInteraction.Enter -> host.onCardHover(title, true)
+                is HoverInteraction.Enter -> host.onCardHover(title, true, bounds.rect)
                 is HoverInteraction.Exit -> host.onCardHover(title, false)
             }
         }
     }
     return this
-        .onFocusChanged { host.onCardFocus(title, it.hasFocus) }
+        .onGloballyPositioned { bounds.rect = it.boundsInRoot() }
+        .onFocusChanged { host.onCardFocus(title, it.hasFocus, bounds.rect) }
         .hoverable(hoverSource)
 }
 
@@ -227,44 +246,102 @@ private fun BoxScope.CardPreviewOverlayLayer(
     onOpen: (TitleSummary) -> Unit,
     onPlayTrailer: (CardPreviewState.Visible, String) -> Unit,
 ) {
-    val graph = LocalAppGraph.current
-    val metrics = LocalLsMetrics.current
     val state by host.state.collectAsState()
+    CardPreviewScheduler(host, state, clock)
+    CardPreviewDetailLoader(host, (state as? CardPreviewState.Visible)?.title)
+    val visible = state as? CardPreviewState.Visible ?: return
+    CardPreviewPlacedSlot(host, visible, onOpen, onPlayTrailer)
+}
 
+@Composable
+private fun CardPreviewScheduler(host: CardPreviewHost, state: CardPreviewState, clock: () -> Long) {
     LaunchedEffect(state) {
-        when (val s = state) {
+        when (state) {
             is CardPreviewState.Pending -> {
-                val wait = (s.openAtMs - clock()).coerceIn(0L, CardPreviewTimings.OPEN_DELAY_MS)
+                val wait = (state.openAtMs - clock()).coerceIn(0L, CardPreviewTimings.OPEN_DELAY_MS)
                 if (wait > 0L) delay(wait)
-                host.tick(maxOf(clock(), s.openAtMs))
+                host.tick(maxOf(clock(), state.openAtMs))
             }
             is CardPreviewState.Visible -> {
-                if (!s.trailerActive && s.trailerKey != null && host.trailerAllowed) {
-                    val wait = (s.trailerAtMs - clock()).coerceIn(0L, CardPreviewTimings.TRAILER_DELAY_MS)
+                if (!state.trailerActive && state.trailerKey != null && host.trailerAllowed) {
+                    val wait = (state.trailerAtMs - clock()).coerceIn(0L, CardPreviewTimings.TRAILER_DELAY_MS)
                     if (wait > 0L) delay(wait)
-                    host.tick(maxOf(clock(), s.trailerAtMs))
+                    host.tick(maxOf(clock(), state.trailerAtMs))
                 }
             }
             CardPreviewState.Hidden -> Unit
         }
     }
+}
 
-    val visibleTitle = (state as? CardPreviewState.Visible)?.title
+@Composable
+private fun CardPreviewDetailLoader(host: CardPreviewHost, visibleTitle: TitleSummary?) {
+    val graph = LocalAppGraph.current
     LaunchedEffect(visibleTitle?.id, visibleTitle?.type) {
         val title = visibleTitle ?: return@LaunchedEffect
         val detail = runCatching { graph.catalog.detail(title.type, title.id) }.getOrNull() ?: return@LaunchedEffect
         host.onDetailLoaded(detail, Strings.current.code)
     }
+}
 
-    val visible = state as? CardPreviewState.Visible ?: return
-    CardPreview(
-        state = visible,
-        onOpen = onOpen,
-        onPlayTrailer = { key -> onPlayTrailer(visible, key) },
-        onDismiss = host::dismiss,
-        onHoverChange = host::onPreviewHover,
-        modifier = Modifier
+@Composable
+private fun BoxScope.CardPreviewPlacedSlot(
+    host: CardPreviewHost,
+    visible: CardPreviewState.Visible,
+    onOpen: (TitleSummary) -> Unit,
+    onPlayTrailer: (CardPreviewState.Visible, String) -> Unit,
+) {
+    val metrics = LocalLsMetrics.current
+    val density = LocalDensity.current
+    val hostBounds = remember { CardPreviewBounds() }
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .onGloballyPositioned { hostBounds.rect = it.boundsInRoot() },
+    ) {
+        val anchor = host.anchorBounds?.takeUnless { it.isEmpty }
+        val stageHeight = with(density) {
+            val anchorTop = anchor?.let { (it.top - hostBounds.rect.top).toDp().value }
+            CardPreviewLayout.stageHeight(anchorTop, defaultHeight = 360f).dp
+        }
+        val previewModifier = previewPlacementModifier(metrics, anchor, hostBounds.rect, constraints.maxWidth, constraints.maxHeight)
+        CardPreview(
+            state = visible,
+            onOpen = onOpen,
+            onPlayTrailer = { key -> onPlayTrailer(visible, key) },
+            onDismiss = host::dismiss,
+            stageHeight = stageHeight,
+            onHoverChange = host::onPreviewHover,
+            modifier = previewModifier,
+        )
+    }
+}
+
+@Composable
+private fun BoxScope.previewPlacementModifier(
+    metrics: app.laststream.ui.design.LsMetrics,
+    anchor: Rect?,
+    hostRect: Rect,
+    maxWidthPx: Int,
+    maxHeightPx: Int,
+): Modifier {
+    if (metrics.hasRail) return Modifier.align(Alignment.TopStart)
+    if (anchor == null) {
+        return Modifier
             .align(Alignment.TopCenter)
-            .padding(top = metrics.topbarHeight + 16.dp, start = metrics.gutter, end = metrics.gutter),
+            .padding(top = metrics.topbarHeight + 16.dp, start = metrics.gutter, end = metrics.gutter)
+    }
+    val density = LocalDensity.current
+    val pos = CardPreviewLayout.placePopover(
+        anchorLeft = anchor.left - hostRect.left,
+        anchorTop = anchor.top - hostRect.top,
+        anchorWidth = anchor.width,
+        anchorHeight = anchor.height,
+        popoverWidth = with(density) { 420.dp.toPx() },
+        popoverHeight = with(density) { 400.dp.toPx() },
+        viewportWidth = maxWidthPx.toFloat(),
+        viewportHeight = maxHeightPx.toFloat(),
+        margin = with(density) { 16.dp.toPx() },
     )
+    return Modifier.offset { IntOffset(pos.x.roundToInt(), pos.y.roundToInt()) }
 }

@@ -95,9 +95,16 @@ fun Hero(
     val reduced = LocalLsPerf.current.reducedMotion
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val mobile = metrics.isMobile
-        // 56,25 vw : largeur de l'écran entier (rail compris), comme le web.
-        val vw = LocalLsScreen.current?.width ?: maxWidth
-        val height = if (mobile) null else maxOf(vw * 0.5625f, if (metrics.layout == LsLayout.Tablet) 520.dp else 600.dp)
+        // 56,25 vw : largeur de l'écran entier (rail compris), borné à 80 % de la hauteur pour laisser respirer la rangée dessous.
+        val screen = LocalLsScreen.current
+        val vw = screen?.width ?: maxWidth
+        val vh = screen?.height
+        val baseHeight = maxOf(vw * 0.5625f, if (metrics.layout == LsLayout.Tablet) 520.dp else 600.dp)
+        val height = when {
+            mobile -> null
+            !metrics.isTv && vh != null -> minOf(baseHeight, maxOf(vh * 0.80f, 520.dp))
+            else -> baseHeight
+        }
         Box(if (height != null) Modifier.fillMaxWidth().height(height) else Modifier.fillMaxWidth()) {
             Crossfade(slide, label = "heroSlide", animationSpec = LsMotion.tween<Float>(LsDurations.HERO_SLIDE, LsEasing.Ease, reduced = reduced)) { s ->
                 if (mobile) MobileSlide(s, quiet, backgroundOverlay, actions) else WideSlide(s, quiet, backgroundOverlay, actions)

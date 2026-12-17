@@ -224,15 +224,16 @@ class DetailZoomPreviewTrailerUiTest {
         }
         until("muted preview stream loaded") { engine.loads.isNotEmpty() }
         assertTrue(hasText("Le Dernier Cartographe"))
+        assertTrue(hasText("Excellent"))
         assertTrue(hasText("2025"))
         assertTrue(hasText("Un voyage en mer"))
         assertEquals("https://cdn.example/peek.mp4", engine.loads.first().first)
         assertNull(engine.loads.first().second.audioUrl)
         assertEquals(CardPreviewTimings.CLIP_START_SEC, engine.loads.first().second.startSec)
 
-        onAllNodesWithText("Plus d’infos").onFirst().performClick()
+        onAllNodesWithContentDescription("Plus d’infos").onFirst().performClick()
         assertEquals(summary, opened)
-        onAllNodesWithText("Bande-annonce").onFirst().performClick()
+        onAllNodesWithContentDescription("Bande-annonce").onFirst().performClick()
         assertEquals("dQw4w9WgXcQ", trailerPlayed)
         onAllNodesWithContentDescription("Fermer").onFirst().performClick()
         assertTrue(dismissed)
@@ -276,7 +277,7 @@ class DetailZoomPreviewTrailerUiTest {
         // Focus sur la première carte par Tab / flèche -> attente OPEN_DELAY_MS -> aperçu affiché + bande-annonce chargée.
         onRoot().performKeyInput { pressKey(Key.Tab) }
         mainClock.advanceTimeBy(CardPreviewTimings.OPEN_DELAY_MS + 100L)
-        until("preview card visible") { hasText("Plus d’infos") }
+        until("preview card visible") { onAllNodesWithContentDescription("Plus d’infos").fetchSemanticsNodes().isNotEmpty() }
         mainClock.advanceTimeBy(CardPreviewTimings.TRAILER_DELAY_MS + 200L)
         until("preview trailer loaded") { engines.isNotEmpty() && engines.first().loads.isNotEmpty() }
         assertEquals("https://cdn.example/row-peek.mp4", engines.first().loads.first().first)
@@ -288,8 +289,93 @@ class DetailZoomPreviewTrailerUiTest {
 
         // Échap coupe immédiatement l'aperçu et libère le moteur.
         onRoot().performKeyInput { pressKey(Key.Escape) }
-        until("preview dismissed") { !hasText("Plus d’infos") }
+        until("preview dismissed") { onAllNodesWithContentDescription("Plus d’infos").fetchSemanticsNodes().isEmpty() }
         assertTrue(engines.first().released)
         assertNull(opened)
+    }
+
+    @Test
+    fun tvPeekStageRendersCinemaStageAndSupportsActions() = runDesktopComposeUiTest(1280, 720) {
+        Strings.current = Strings.forLanguage("fr")
+        mainClock.autoAdvance = false
+        var opened: TitleSummary? = null
+        var trailerPlayed: String? = null
+        var dismissed = false
+        val summary = TitleSummary(
+            id = "458",
+            type = MediaType.Series,
+            title = "L'Archipel",
+            year = 2024,
+            rating = 7.9,
+            overview = "Une série mystérieuse sur un archipel oublié.",
+        )
+        val previewState = CardPreviewState.Visible(
+            title = summary,
+            detail = TitleDetail(summary = summary, genres = listOf("Thriller", "Mystère"), runtimeMin = 52),
+            trailerKey = "dQw4w9WgXcQ",
+            trailerActive = true,
+        )
+        val engine = FakePlayerEngine()
+        val base = DemoGraph()
+        val graph = TrailerTestGraph(
+            base,
+            base.catalog,
+            FakeTrailerResolver(mapOf("dQw4w9WgXcQ" to TrailerStream("https://cdn.example/tv-peek.mp4", null))),
+        )
+        setContent {
+            LsTheme(LsDevice.Tv) {
+                CompositionLocalProvider(
+                    LocalAppGraph provides graph,
+                    LocalPlayerEngineFactory provides { engine },
+                ) {
+                    CardPreview(
+                        state = previewState,
+                        onOpen = { opened = it },
+                        onPlayTrailer = { trailerPlayed = it },
+                        onDismiss = { dismissed = true },
+                    )
+                }
+            }
+        }
+        mainClock.advanceTimeBy(400)
+        until("tv peek stream loaded") { engine.loads.isNotEmpty() }
+        assertTrue(hasText("L'Archipel"))
+        assertTrue(hasText("7,9"))
+        assertTrue(hasText("Très bien"))
+        assertTrue(hasText("Série"))
+        assertTrue(hasText("Une série mystérieuse"))
+
+        System.getProperty("screens.out")?.let { dir ->
+            val file = File(dir, "tv-peek-1280x720.png").apply { parentFile?.mkdirs() }
+            ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", file)
+        }
+
+        onAllNodesWithContentDescription("Plus d’infos").onFirst().performClick()
+        assertEquals(summary, opened)
+        onAllNodesWithContentDescription("Bande-annonce").onFirst().performClick()
+        assertEquals("dQw4w9WgXcQ", trailerPlayed)
+        onAllNodesWithContentDescription("Fermer").onFirst().performClick()
+        assertTrue(dismissed)
+    }
+
+    @Test
+    fun tabletCompactHoverCardRendersAndSupportsActions() = runDesktopComposeUiTest(800, 900) {
+        Strings.current = Strings.forLanguage("fr")
+        mainClock.autoAdvance = false
+        var opened: TitleSummary? = null
+        val summary = TitleSummary(id = "459", type = MediaType.Movie, title = "Dune", year = 2021, rating = 8.1)
+        val previewState = CardPreviewState.Visible(title = summary)
+        setContent {
+            LsTheme(LsDevice.Desktop) {
+                CompositionLocalProvider(LocalAppGraph provides DemoGraph()) {
+                    CardPreview(previewState, onOpen = { opened = it }, onPlayTrailer = {}, onDismiss = {})
+                }
+            }
+        }
+        mainClock.advanceTimeBy(400)
+        assertTrue(hasText("Dune"))
+        assertTrue(hasText("8,1"))
+        onAllNodesWithContentDescription(Strings.current.play).onFirst().performClick()
+        assertEquals(summary, opened)
     }
 }

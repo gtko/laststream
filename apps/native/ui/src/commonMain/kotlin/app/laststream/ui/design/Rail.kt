@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
@@ -169,13 +170,13 @@ fun Rail(
             val gap = maxOf(6.dp, 0.6f * vh)
             // Liste qui défile si elle ne tient pas (TV en 540 px de haut), sans barre.
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(gap)) {
-                entries.forEach { e -> RailItem(e, e.id == current, labels, itemWidth, if (e.id == current) currentFocus else null) { onSelect(e.id) } }
+                entries.forEach { e -> RailItem(e, e.id == current, open, labels, itemWidth, if (e.id == current) currentFocus else null) { onSelect(e.id) } }
             }
             Column(
                 Modifier.drawBehind { drawRect(line, Offset.Zero, androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) }.padding(top = 1 * vh),
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
-                footer.forEach { e -> RailItem(e, e.id == current, labels, itemWidth, if (e.id == current) currentFocus else null) { onSelect(e.id) } }
+                footer.forEach { e -> RailItem(e, e.id == current, open, labels, itemWidth, if (e.id == current) currentFocus else null) { onSelect(e.id) } }
                 RailProfile(profileName, profileSub, profileColor, profileAvatarUrl, current == "profile", labels, itemWidth, minOf(60.dp, 7 * vh), onProfile)
             }
         }
@@ -206,18 +207,22 @@ private fun railItemColors(i: LsInteraction, current: Boolean, accent: Boolean):
 }
 
 @Composable
-private fun RailItem(e: RailEntry, current: Boolean, labels: Float, width: Dp, focusRequester: androidx.compose.ui.focus.FocusRequester?, onClick: () -> Unit) {
+private fun RailItem(e: RailEntry, current: Boolean, open: Boolean, labels: Float, width: Dp, focusRequester: androidx.compose.ui.focus.FocusRequester?, onClick: () -> Unit) {
     val metrics = LocalLsMetrics.current
     val colors = LocalLsColors.current
+    val perf = LocalLsPerf.current
     val type = LocalLsType.current
     val i = rememberLsInteraction()
     val (bg, fg) = railItemColors(i, current, e.accent)
     val focused = i.state.focused && !LocalInputMode.current.isPointer
+    val shape = RoundedCornerShape(14.dp)
+    val elevation = if (focused && open && !perf.lite) 12.dp else 0.dp
     Row(
         Modifier
             .width(width)
             .height(metrics.railItemHeight)
-            .clip(RoundedCornerShape(14.dp))
+            .shadow(elevation, shape, ambientColor = colors.shade, spotColor = colors.shade)
+            .clip(shape)
             .background(bg)
             .lsClickable(i, onClick, label = e.label, focusRequester = focusRequester),
         verticalAlignment = Alignment.CenterVertically,

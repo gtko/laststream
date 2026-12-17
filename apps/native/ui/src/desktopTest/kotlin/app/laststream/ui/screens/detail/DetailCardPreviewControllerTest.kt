@@ -95,4 +95,89 @@ class DetailCardPreviewControllerTest {
         controller.onCardEngaged(filmA, nowMs = 0L, allowed = true)
         assertEquals(CardPreviewState.Hidden, controller.onCardEngaged(filmA, nowMs = 100L, allowed = false))
     }
+
+    @Test
+    fun placePopoverCentersAndClampsWithinViewport() {
+        val centered = CardPreviewLayout.placePopover(
+            anchorLeft = 500f,
+            anchorTop = 300f,
+            anchorWidth = 200f,
+            anchorHeight = 300f,
+            popoverWidth = 420f,
+            popoverHeight = 400f,
+            viewportWidth = 1440f,
+            viewportHeight = 900f,
+            margin = 16f,
+        )
+        assertEquals(390f, centered.x)
+        assertEquals(250f, centered.y)
+
+        val clampedTopLeft = CardPreviewLayout.placePopover(
+            anchorLeft = 0f,
+            anchorTop = 0f,
+            anchorWidth = 100f,
+            anchorHeight = 100f,
+            popoverWidth = 420f,
+            popoverHeight = 400f,
+            viewportWidth = 1440f,
+            viewportHeight = 900f,
+            margin = 16f,
+        )
+        assertEquals(16f, clampedTopLeft.x)
+        assertEquals(16f, clampedTopLeft.y)
+
+        val clampedBottomRight = CardPreviewLayout.placePopover(
+            anchorLeft = 1300f,
+            anchorTop = 750f,
+            anchorWidth = 200f,
+            anchorHeight = 300f,
+            popoverWidth = 420f,
+            popoverHeight = 400f,
+            viewportWidth = 1440f,
+            viewportHeight = 900f,
+            margin = 16f,
+        )
+        assertEquals(1004f, clampedBottomRight.x)
+        assertEquals(484f, clampedBottomRight.y)
+    }
+
+    @Test
+    fun mediaSelectionPrefersDetailBackdropAndLogo() {
+        val base = TitleSummary(
+            id = "1",
+            type = MediaType.Movie,
+            title = "Test",
+            posterUrl = "https://img/poster.jpg",
+            backdropUrl = "https://img/backdrop-summary.jpg",
+            logoUrl = "https://img/logo-summary.png",
+        )
+        val withSummaryOnly = CardPreviewState.Visible(title = base)
+        assertEquals("https://img/backdrop-summary.jpg", CardPreviewLayout.backdropUrlFor(withSummaryOnly))
+        assertEquals("https://img/logo-summary.png", CardPreviewLayout.logoUrlFor(withSummaryOnly))
+
+        val enriched = withSummaryOnly.copy(
+            detail = TitleDetail(
+                summary = base.copy(
+                    backdropUrl = "https://img/backdrop-detail.jpg",
+                    logoUrl = "https://img/logo-detail.png",
+                ),
+            ),
+        )
+        assertEquals("https://img/backdrop-detail.jpg", CardPreviewLayout.backdropUrlFor(enriched))
+        assertEquals("https://img/logo-detail.png", CardPreviewLayout.logoUrlFor(enriched))
+
+        val posterFallback = CardPreviewState.Visible(
+            title = base.copy(backdropUrl = null, logoUrl = null),
+        )
+        assertEquals("https://img/poster.jpg", CardPreviewLayout.backdropUrlFor(posterFallback))
+        assertNull(CardPreviewLayout.logoUrlFor(posterFallback))
+    }
+
+    @Test
+    fun stageHeightAdaptsToAvailableSpaceAboveHoveredCard() {
+        assertEquals(360f, CardPreviewLayout.stageHeight(null, defaultHeight = 360f))
+        assertEquals(360f, CardPreviewLayout.stageHeight(120f, defaultHeight = 360f))
+        assertEquals(292f, CardPreviewLayout.stageHeight(300f, defaultHeight = 360f))
+        assertEquals(420f, CardPreviewLayout.stageHeight(600f, defaultHeight = 360f))
+    }
 }
