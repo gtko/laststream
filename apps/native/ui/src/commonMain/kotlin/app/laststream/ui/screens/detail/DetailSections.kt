@@ -2,6 +2,7 @@ package app.laststream.ui.screens.detail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -106,7 +107,8 @@ internal fun EpisodesSection(
             val next = DetailModel.nextEpisode(episodes, target)
             WatchBar(watch)
             ContentRow(episodes, key = { "${it.season}:${it.number}" }, itemSpacing = 20.dp, grow = 1.03f) { _, e ->
-                EpisodeCard(e.copy(watched = watch.isWatched(e)), e.number == next, width, french, { watch.onToggle(e) }) { onPlay(e) }
+                val epEnds = if (watch.isWatched(e)) "" else EndTime.episodeEndsText(e.runtimeMin ?: detail.runtimeMin, e.positionSec, now, utcOffsetMinutes(now), french)
+                EpisodeCard(e.copy(watched = watch.isWatched(e)), e.number == next, width, french, epEnds, { watch.onToggle(e) }) { onPlay(e) }
             }
         }
     }
@@ -114,7 +116,7 @@ internal fun EpisodesSection(
 
 /** Carte d'épisode (`.ep`) : image 16:9 (numéro si absente), barre de progression, pastille « vu », « À suivre ». */
 @Composable
-private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.unit.Dp, french: Boolean, onToggleWatched: () -> Unit, onClick: () -> Unit) {
+private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.unit.Dp, french: Boolean, endsText: String = "", onToggleWatched: () -> Unit, onClick: () -> Unit) {
     val colors = Ls.colors
     val type = Ls.type
     FocusableCard(onClick, Modifier.width(width), grow = 1.03f, onLongClick = onToggleWatched, contentDescription = e.title) {
@@ -134,12 +136,7 @@ private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.
                 if (!e.watched && p != null && p > 0f) {
                     LsProgressBar(p, Modifier.align(Alignment.BottomStart).zIndex(2f), track = colors.ink.copy(alpha = 0.22f))
                 }
-                if (e.watched) {
-                    Box(
-                        Modifier.align(Alignment.TopEnd).padding(10.dp).size(38.dp).clip(CircleShape).background(colors.accent),
-                        contentAlignment = Alignment.Center,
-                    ) { LsIcon(LsPlayerIcons.Check, tint = colors.onAccent, size = 18.dp, contentDescription = Strings.current.watched) }
-                }
+                EpisodeWatchedBadge(e, Modifier.align(Alignment.TopEnd).padding(10.dp), onToggleWatched)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LsText(
@@ -156,12 +153,28 @@ private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.
                     )
                 }
             }
-            val meta = DetailModel.episodeMeta(e, french)
+            val meta = listOf(DetailModel.episodeMeta(e, french), endsText).filter { it.isNotBlank() }.joinToString(" · ")
             if (meta.isNotEmpty()) LsText(meta, style = type.cardMeta, color = colors.dim, maxLines = 1)
             e.overview?.takeIf { it.isNotBlank() }?.let {
                 LsText(it, style = type.body15.copy(fontSize = 14.sp, lineHeight = 1.5.em), color = colors.muted, maxLines = 2)
             }
         }
+    }
+}
+
+@Composable
+private fun EpisodeWatchedBadge(e: Episode, modifier: Modifier, onToggle: () -> Unit) {
+    val colors = Ls.colors
+    val toggleDesc = if (e.watched) "${DetailStrings.markUnwatched} · ${e.title}" else "${DetailStrings.markWatched} · ${e.title}"
+    Box(
+        modifier
+            .size(34.dp)
+            .clip(CircleShape)
+            .background(if (e.watched) colors.accent else colors.bg.copy(alpha = 0.72f))
+            .clickable(onClick = onToggle),
+        contentAlignment = Alignment.Center,
+    ) {
+        LsIcon(LsPlayerIcons.Check, tint = if (e.watched) colors.onAccent else colors.text, size = 16.dp, contentDescription = toggleDesc)
     }
 }
 

@@ -102,6 +102,21 @@ object EndTime {
         return if (r != 0) "$h h ${r.toString().padStart(2, '0')}" else "$h h"
     }
 
+    /** Heure de fin courte d'un épisode (« Fini vers 21 h 15 » / « Ends around 9:15 PM »). Vide sans durée. */
+    fun episodeEndsText(
+        runtimeMin: Int?,
+        positionSec: Double?,
+        now: Long,
+        offsetMin: Int,
+        french: Boolean = Strings.current.code != "en",
+    ): String {
+        if (runtimeMin == null || runtimeMin <= 0) return ""
+        val watched = positionSec?.takeIf { it.isFinite() && it > 0.0 } ?: 0.0
+        val remaining = maxOf(60.0, runtimeMin * 60.0 - watched)
+        val at = clockAt(endsAt(now, remaining), offsetMin, french)
+        return if (french) "Fini vers $at" else "Ends around $at"
+    }
+
     /** Position de lecture « 1:02:03 » ou « 4:05 ». */
     fun clock(sec: Double): String {
         val s = if (sec.isFinite() && sec > 0) sec.toLong() else 0L
