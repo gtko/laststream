@@ -120,6 +120,13 @@ class RealStreamingRepository(
     override suspend fun searchChannels(query: String, platform: String): List<ChannelHit> =
         StreamingJson.hits(api.ltFresh("channels/search", mapOf("q" to query, "p" to platform), FEED_TIMEOUT_MS))
 
+    override suspend fun avatars(channels: List<FollowedChannel>): Map<String, String> {
+        val yt = channels.filter { it.p == StreamPlatform.YOUTUBE }.joinToString(",") { it.id }
+        val tw = channels.filter { it.p == StreamPlatform.TWITCH }.joinToString(",") { it.id }
+        if (yt.isEmpty() && tw.isEmpty()) return emptyMap()
+        return StreamingJson.avatars(api.ltFresh("channels/avatars", mapOf("yt" to yt, "tw" to tw), AVATARS_TIMEOUT_MS))
+    }
+
     override suspend fun follow(channel: FollowedChannel): Result<Boolean> = runCatching {
         ensureLocal()
         val next = StreamingRules.follow(mChannels.value, channel) ?: return@runCatching false
@@ -163,5 +170,6 @@ class RealStreamingRepository(
         const val FEED_TIMEOUT_MS = 15_000L
         const val VIDEOS_TIMEOUT_MS = 30_000L
         const val UPCOMING_TIMEOUT_MS = 20_000L
+        const val AVATARS_TIMEOUT_MS = 20_000L
     }
 }

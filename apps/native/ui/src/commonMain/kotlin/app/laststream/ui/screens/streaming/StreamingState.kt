@@ -9,6 +9,7 @@ import app.laststream.core.i18n.TvTexts
 import app.laststream.core.model.AgoUnit
 import app.laststream.core.model.ChannelHit
 import app.laststream.core.model.FeedVideo
+import app.laststream.core.model.FollowedChannel
 import app.laststream.core.model.StreamFeed
 import app.laststream.core.model.StreamPlatform
 import app.laststream.core.model.StreamingRules
@@ -37,13 +38,29 @@ internal class StreamingState(private val repo: StreamingRepository) {
     var popular by mutableStateOf<List<ChannelHit>?>(null); private set
     var videos by mutableStateOf<List<FeedVideo>>(emptyList()); private set
     var more by mutableStateOf(true); private set
+    var avatars by mutableStateOf<Map<String, String>>(emptyMap()); private set
     private var loadingMore = false
+    private val avatarTried = HashSet<String>()
 
     /** Relit les nouveautés (échec : flux vide marqué partiel, comme le web). */
     suspend fun load() {
         repo.refresh()
         feed = attempt { repo.feed() } ?: StreamFeed(partial = true)
         upcoming = attempt { repo.upcoming() }.orEmpty()
+    }
+
+    /** Charge les avatars manquants des chaînes suivies (une seule tentative par identifiant sur la session). */
+    suspend fun loadAvatars(channels: List<FollowedChannel>) {
+        val missing = channels.filter { it.id !in avatars && avatarTried.add(it.p + ":" + it.id) }
+        if (missing.isEmpty()) return
+        val fetched = attempt { repo.avatars(missing) }.orEmpty()
+        if (fetched.isNotEmpty()) avatars = avatars + fetched
+    }
+
+    /** Mémorise les avatars déjà connus dans des cartes de recherche / découverte. */
+    fun rememberAvatars(hits: List<ChannelHit>) {
+        val fresh = hits.mapNotNull { h -> h.avatar?.takeIf { h.id !in avatars }?.let { h.id to it } }.toMap()
+        if (fresh.isNotEmpty()) avatars = avatars + fresh
     }
 
     /** Lives Twitch populaires, une fois. */

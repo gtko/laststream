@@ -64,6 +64,7 @@ import app.laststream.ui.screens.auth.profileColor
 import app.laststream.ui.screens.browse.BrowseScreen
 import app.laststream.ui.screens.detail.DetailScreen
 import app.laststream.ui.screens.detail.pageContentTransform
+import app.laststream.ui.screens.discover.DocumentairesScreen
 import app.laststream.ui.screens.home.HomeScreen
 import app.laststream.ui.screens.library.LibraryScreen
 import app.laststream.ui.screens.player.LocalMiniPlayer
@@ -82,7 +83,6 @@ import app.laststream.ui.screens.social.ConversationScreen
 import app.laststream.ui.screens.social.EnsembleScreen
 import app.laststream.ui.screens.social.ForumScreen
 import app.laststream.ui.screens.social.FriendProfileScreen
-import app.laststream.ui.screens.social.FriendsScreen
 import app.laststream.ui.screens.social.FriendsWallScreen
 import app.laststream.ui.screens.social.party.PartyScreen
 import app.laststream.ui.screens.sources.SourcesScreen
@@ -107,6 +107,7 @@ private fun railEntries(t: ShellText, streaming: Boolean, tv: Boolean): List<Rai
     RailEntry("scenes", DiscoveryText.current.scenes, LsIcons.Star),
     if (tv) RailEntry("tv", TvStrings.current.tv, LsIcons.Tv) else null,
     if (streaming) RailEntry("streaming", TvStrings.current.streaming, LsIcons.Party) else null,
+    RailEntry("documentaires", t.s.documentaries, LsIcons.Compass),
     RailEntry("ensemble", SocialStrings.current.ensemble, LsIcons.Users),
     RailEntry("friends", SocialStrings.current.friends, LsIcons.Forum),
     RailEntry("library", t.s.myList, LsIcons.List),
@@ -333,6 +334,7 @@ private fun Page(route: Route) {
         Route.Home -> HomeScreen()
         Route.Movies -> BrowseScreen(MediaType.Movie)
         Route.Series -> BrowseScreen(MediaType.Series)
+        Route.Documentaires -> DocumentairesScreen()
         Route.Search -> SearchScreen()
         Route.MyList -> LibraryScreen(app.laststream.ui.nav.LibraryTab.Library)
         is Route.Library -> LibraryScreen(route.tab)
@@ -346,7 +348,7 @@ private fun Page(route: Route) {
         Route.Streaming -> StreamingScreen()
         is Route.LiveTv -> LivePlayerScreen(route.channel, route.list)
         Route.Ensemble -> EnsembleScreen()
-        Route.Friends -> FriendsScreen()
+        Route.Friends -> FriendsWallScreen()
         Route.FriendsWall -> FriendsWallScreen()
         is Route.Forum -> ForumScreen(route.topicId)
         is Route.FriendProfile -> FriendProfileScreen(route.pid)
