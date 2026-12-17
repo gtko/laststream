@@ -75,25 +75,27 @@ fun BrowseScreen(type: MediaType) {
     }
     val title = if (type == MediaType.Movie) t.s.movies else t.s.series
     val open: (app.laststream.core.model.TitleSummary) -> Unit = { nav.go(Route.Detail(it.type, it.id)) }
-    CardPreviewOverlayHost(onOpen = open) {
-        LazyColumn(
-            Modifier.fillMaxSize(),
-            state = rememberLazyListState(),
-            contentPadding = PaddingValues(top = insets.top + metrics.topbarHeight + 20.dp, bottom = insets.bottom + 96.dp),
-        ) {
-            // `.hub-title` puis raccourcis d'exploration, puis rangées espacées de `--rows-gap`.
-            item(key = "title") { PageTitle(title, cache.appeared, Modifier.padding(bottom = 12.dp)) }
-            item(key = "shortcuts") { BrowseShortcuts(nav::go) }
-            when {
-                rows == null && failed == null -> item(key = "sk") { SkeletonRows(3) }
-                rows == null -> item(key = "err") { RowsError(t.catalogDown, t.s.retry, retry) { attempt++ } }
-                rows.isEmpty() -> item(key = "empty") { RowMessage(t.nothingHere) }
-                else -> itemsIndexed(rows, key = { _, r -> r.id }) { i, row ->
-                    TitleRow(
-                        row, memory,
-                        onOpen = open,
-                        modifier = Modifier.padding(top = if (i == 0) 0.dp else metrics.rowsGap).riseIn("${type}:${row.id}", cache.appeared),
-                    )
+    CardContextOverlayHost {
+        CardPreviewOverlayHost(onOpen = open) {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                state = rememberLazyListState(),
+                contentPadding = PaddingValues(top = insets.top + metrics.topbarHeight + 20.dp, bottom = insets.bottom + 96.dp),
+            ) {
+                // `.hub-title` puis raccourcis d'exploration, puis rangées espacées de `--rows-gap`.
+                item(key = "title") { PageTitle(title, cache.appeared, Modifier.padding(bottom = 12.dp)) }
+                item(key = "shortcuts") { BrowseShortcuts(nav::go) }
+                when {
+                    rows == null && failed == null -> item(key = "sk") { SkeletonRows(3) }
+                    rows == null -> item(key = "err") { RowsError(t.catalogDown, t.s.retry, retry) { attempt++ } }
+                    rows.isEmpty() -> item(key = "empty") { RowMessage(t.nothingHere) }
+                    else -> itemsIndexed(rows, key = { _, r -> r.id }) { i, row ->
+                        TitleRow(
+                            row, memory,
+                            onOpen = open,
+                            modifier = Modifier.padding(top = if (i == 0) 0.dp else metrics.rowsGap).riseIn("${type}:${row.id}", cache.appeared),
+                        )
+                    }
                 }
             }
         }

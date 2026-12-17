@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -86,6 +87,8 @@ fun Hero(
     modifier: Modifier = Modifier,
     quiet: Boolean = false,
     dots: (@Composable () -> Unit)? = null,
+    backgroundOverlay: (@Composable BoxScope.() -> Unit)? = null,
+    soundControl: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit,
 ) {
     val metrics = LocalLsMetrics.current
@@ -97,7 +100,12 @@ fun Hero(
         val height = if (mobile) null else maxOf(vw * 0.5625f, if (metrics.layout == LsLayout.Tablet) 520.dp else 600.dp)
         Box(if (height != null) Modifier.fillMaxWidth().height(height) else Modifier.fillMaxWidth()) {
             Crossfade(slide, label = "heroSlide", animationSpec = LsMotion.tween<Float>(LsDurations.HERO_SLIDE, LsEasing.Ease, reduced = reduced)) { s ->
-                if (mobile) MobileSlide(s, quiet, actions) else WideSlide(s, quiet, actions)
+                if (mobile) MobileSlide(s, quiet, backgroundOverlay, actions) else WideSlide(s, quiet, backgroundOverlay, actions)
+            }
+            if (soundControl != null) {
+                val endPad = metrics.gutter
+                val bottomPad = if (mobile) 16.dp else if (dots != null) 76.dp else 28.dp
+                Box(Modifier.align(Alignment.BottomEnd).padding(end = endPad, bottom = bottomPad)) { soundControl() }
             }
             if (dots != null && !mobile) {
                 val a by animateFloatAsState(if (quiet) 0f else 1f, LsMotion.tween(LsDurations.HERO_QUIET, LsEasing.Ease, reduced = reduced), label = "dots")
@@ -108,10 +116,16 @@ fun Hero(
 }
 
 @Composable
-private fun WideSlide(s: HeroSlide, quiet: Boolean, actions: @Composable RowScope.() -> Unit) {
+private fun WideSlide(
+    s: HeroSlide,
+    quiet: Boolean,
+    backgroundOverlay: (@Composable BoxScope.() -> Unit)?,
+    actions: @Composable RowScope.() -> Unit,
+) {
     val metrics = LocalLsMetrics.current
     Box(Modifier.fillMaxSize().background(LocalLsColors.current.surface2)) {
         LsImage(s.backdropUrl, null, Modifier.fillMaxSize(), painter = s.backdropPainter, alignment = BiasAlignment(0f, -0.5f))
+        backgroundOverlay?.invoke(this)
         WideScrim(Modifier.matchParentSize())
         Column(
             Modifier.align(Alignment.BottomStart).padding(start = metrics.gutter, end = metrics.gutter, bottom = metrics.heroBottomPadding).widthIn(max = 600.dp),
@@ -121,13 +135,19 @@ private fun WideSlide(s: HeroSlide, quiet: Boolean, actions: @Composable RowScop
 }
 
 @Composable
-private fun MobileSlide(s: HeroSlide, quiet: Boolean, actions: @Composable RowScope.() -> Unit) {
+private fun MobileSlide(
+    s: HeroSlide,
+    quiet: Boolean,
+    backgroundOverlay: (@Composable BoxScope.() -> Unit)?,
+    actions: @Composable RowScope.() -> Unit,
+) {
     val metrics = LocalLsMetrics.current
     val bg = LocalLsColors.current.bg
     Column(Modifier.fillMaxWidth().background(bg)) {
         Spacer(Modifier.height(metrics.topbarHeight))
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
             LsImage(s.backdropUrl, null, Modifier.matchParentSize(), painter = s.backdropPainter, alignment = BiasAlignment(0f, -0.5f))
+            backgroundOverlay?.invoke(this)
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.58f to bg.copy(alpha = 0f), 0.74f to bg.copy(alpha = 0.4f), 0.88f to bg.copy(alpha = 0.8f), 1f to bg)))
         }
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
