@@ -56,13 +56,14 @@ import app.laststream.ui.design.LocalLsColors
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsType
 import app.laststream.ui.design.LsAvatar
+import app.laststream.ui.design.LsAvatarSpec
 import app.laststream.ui.design.LsIcon
 import app.laststream.ui.design.LsIcons
-import app.laststream.ui.design.LsImage
 import app.laststream.ui.design.LsRoundButton
 import app.laststream.ui.design.LsText
 import app.laststream.ui.design.RingStyle
 import app.laststream.ui.design.isBack
+import app.laststream.ui.design.resolveAvatarSpec
 import app.laststream.ui.design.ring
 
 /** Couleurs des pastilles de présence (social.css `.ss-pdot`). */
@@ -73,9 +74,10 @@ fun presenceColor(status: PresenceStatus): Color = when (status) {
     PresenceStatus.Offline -> Color(0xFF6F6A7D)
 }
 
-/** Visuel résolu d'un avatar d'ami : image distante, icône/emoji ou initiale de repli. */
+/** Visuel résolu d'un avatar d'ami : image distante/SVG (dont DiceBear), héros vectoriel, icône/emoji ou initiale. */
 sealed interface AvatarVisual {
     data class Image(val url: String) : AvatarVisual
+    data class Hero(val family: String, val seed: String) : AvatarVisual
     data class Glyph(val text: String) : AvatarVisual
     data class Initial(val letter: String) : AvatarVisual
 }
@@ -83,14 +85,12 @@ sealed interface AvatarVisual {
 /** Initiale propre de repli d'un nom (« ? » si vide). */
 fun avatarInitial(name: String): String = name.trim().take(1).uppercase().ifEmpty { "?" }
 
-/** Choisit le rendu d'un avatar : URL http(s), glyphe court (emoji/icône), sinon initiale sur couleur. */
-fun avatarVisual(name: String, avatar: String?): AvatarVisual {
-    val raw = avatar?.trim().orEmpty()
-    return when {
-        raw.startsWith("https://") || raw.startsWith("http://") -> AvatarVisual.Image(raw)
-        raw.isNotEmpty() && !raw.startsWith("col:") && !raw.contains("://") && raw.length <= 4 -> AvatarVisual.Glyph(raw)
-        else -> AvatarVisual.Initial(avatarInitial(name))
-    }
+/** Choisit le rendu d'un avatar : URL http(s)/DiceBear, héros `hero:`, glyphe court, sinon initiale sur couleur. */
+fun avatarVisual(name: String, avatar: String?): AvatarVisual = when (val spec = resolveAvatarSpec(name, avatar)) {
+    is LsAvatarSpec.Remote -> AvatarVisual.Image(spec.url)
+    is LsAvatarSpec.Hero -> AvatarVisual.Hero(spec.family, spec.seed)
+    is LsAvatarSpec.Glyph -> AvatarVisual.Glyph(spec.text)
+    is LsAvatarSpec.Initial -> AvatarVisual.Initial(spec.letter)
 }
 
 /** Bouton Retour des écrans sociaux. */
@@ -104,7 +104,7 @@ fun Modifier.onSocialBack(onBack: () -> Boolean): Modifier = onPreviewKeyEvent {
     if (e.type == KeyEventType.KeyDown && e.isBack()) onBack() else false
 }
 
-/** Avatar rond d'un ami (`.ss-av`) avec image/icône ou initiale de repli, pastille de présence et anneau accent. */
+/** Avatar rond d'un ami (`.ss-av`) avec image/SVG/héros/glyphe ou initiale de repli, pastille de présence et anneau accent. */
 @Composable
 fun FriendAvatar(
     name: String,
@@ -119,15 +119,7 @@ fun FriendAvatar(
     val bg = hexColor(color)
     Box(modifier.size(size)) {
         val ring = if (live) Modifier.border(3.dp, colors.accent, CircleShape) else Modifier
-        when (val visual = avatarVisual(name, avatar)) {
-            is AvatarVisual.Image -> Box(ring.size(size).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
-                LsImage(visual.url, null, Modifier.matchParentSize(), fallback = { LsAvatar(avatarInitial(name), bg, size = size, round = true) })
-            }
-            is AvatarVisual.Glyph -> Box(ring.size(size).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
-                LsText(visual.text, style = LocalLsType.current.button.copy(fontSize = (size.value * 0.46f).sp), color = colors.textHi, maxLines = 1)
-            }
-            is AvatarVisual.Initial -> LsAvatar(visual.letter, bg, ring, size = size, round = true)
-        }
+        LsAvatar(name, bg, ring, size = size, round = true, avatarUrl = avatar)
         if (status != null) {
             val dot = (size * 0.25f).coerceIn(13.dp, 18.dp)
             Box(

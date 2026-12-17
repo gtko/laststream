@@ -56,6 +56,7 @@ class CardScope internal constructor(
     private val hoverStyle: RingStyle,
     private val ringAlpha: () -> Float,
     private val hoverAlpha: () -> Float,
+    private val imageScale: () -> Float,
 ) {
     /** Carte active (focus télécommande/clavier ou survol souris) : textes révélés, ▶ central… */
     val active: Boolean get() = interaction.active
@@ -67,6 +68,13 @@ class CardScope internal constructor(
         .ring(ringStyle, radius, ringAlpha)
         .ring(hoverStyle, radius, hoverAlpha)
         .clip(RoundedCornerShape(radius))
+
+    /** Zoom discret de l'image dans son cadre au survol bureau (`.card:hover .card-media > img`, ×1,04 en 600 ms). */
+    fun Modifier.cardImageZoom(): Modifier = graphicsLayer {
+        val z = imageScale()
+        scaleX = z
+        scaleY = z
+    }
 }
 
 /**
@@ -97,6 +105,7 @@ fun FocusableCard(
     val scale = rememberCardScale(state, item, grow, metrics.isTv, perf.reducedMotion)
     val ring = rememberCardAlpha(state, perf.reducedMotion) { it.ringVisible }
     val hover = rememberCardAlpha(state, perf.reducedMotion) { it.hoverVisible && !it.ringVisible }
+    val imageZoom = rememberCardImageZoom(state, metrics.isTv, perf.reducedMotion)
     val origin = when (item?.edge) {
         RowEdge.First, RowEdge.Only -> TransformOrigin(0f, 0.5f)
         RowEdge.Last -> TransformOrigin(1f, 0.5f)
@@ -106,8 +115,8 @@ fun FocusableCard(
     val bounds = remember { CardBounds() }
     val ringStyle = LsRings.card()
     val hoverStyle = LsRings.hover()
-    val scope = remember(state, ring, hover, ringStyle, hoverStyle) {
-        CardScope(state, ringStyle, hoverStyle, { ring.value }, { hover.value })
+    val scope = remember(state, ring, hover, imageZoom, ringStyle, hoverStyle) {
+        CardScope(state, ringStyle, hoverStyle, { ring.value }, { hover.value }, { imageZoom.value })
     }
     Box(
         modifier
@@ -156,6 +165,30 @@ private fun rememberCardScale(
             }
     }
     return scale
+}
+
+@Composable
+private fun rememberCardImageZoom(
+    state: LsInteractionState,
+    isTv: Boolean,
+    reducedMotion: Boolean,
+): Animatable<Float, *> {
+    val zoom = remember { Animatable(1f) }
+    LaunchedEffect(state, isTv, reducedMotion) {
+        if (isTv) {
+            zoom.snapTo(1f)
+            return@LaunchedEffect
+        }
+        snapshotFlow { state.hoverVisible }
+            .distinctUntilChanged()
+            .collectLatest { hovered ->
+                zoom.animateTo(
+                    if (hovered) 1.04f else 1f,
+                    LsMotion.tween(LsDurations.IMG_ZOOM, LsEasing.Standard, reduced = reducedMotion),
+                )
+            }
+    }
+    return zoom
 }
 
 @Composable

@@ -91,10 +91,12 @@ fun LsTag(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null
     val colors = LocalLsColors.current
     val type = LocalLsType.current
     val mobile = LocalLsMetrics.current.isMobile
+    val shape = RoundedCornerShape(6.dp)
     Row(
         modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(shape)
             .background(colors.ink.copy(alpha = 0.14f))
+            .border(1.dp, colors.ink.copy(alpha = 0.12f), shape)
             .padding(horizontal = if (mobile) 7.dp else 9.dp, vertical = if (mobile) 2.dp else 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -110,10 +112,12 @@ fun LsTag(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null
 fun LsEyebrow(text: String, modifier: Modifier = Modifier) {
     val colors = LocalLsColors.current
     val mobile = LocalLsMetrics.current.isMobile
+    val shape = RoundedCornerShape(6.dp)
     Box(
         modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(shape)
             .background(colors.ink.copy(alpha = 0.12f))
+            .border(1.dp, colors.ink.copy(alpha = 0.14f), shape)
             .padding(horizontal = if (mobile) 9.dp else 12.dp, vertical = if (mobile) 4.dp else 6.dp),
     ) {
         LsText(text, style = LocalLsType.current.eyebrow, color = colors.text, maxLines = 1, uppercase = true)

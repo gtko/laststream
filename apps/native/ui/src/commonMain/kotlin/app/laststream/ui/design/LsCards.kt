@@ -91,7 +91,7 @@ fun PosterCard(
     FocusableCard(onClick, modifier.width(width), onLongClick = onLongClick, contentDescription = title) {
         Column {
             Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).cardMedia(radius)) {
-                LsImage(imageUrl, title, Modifier.matchParentSize(), painter = painter, fallback = { CardFallbackTitle(title) })
+                LsImage(imageUrl, title, Modifier.matchParentSize().cardImageZoom(), painter = painter, fallback = { CardFallbackTitle(title) })
                 if (overlay != null) TileMeta(overlay, active)
                 if (badge != null) LsBadge(badge, Modifier.align(Alignment.TopStart).padding(8.dp))
                 if (progress != null) LsProgressBar(progress, Modifier.align(Alignment.BottomStart).zIndex(5f))
@@ -128,7 +128,7 @@ fun LandscapeCard(
     val metrics = LocalLsMetrics.current
     FocusableCard(onClick, modifier.width(width), grow = metrics.landGrow, onLongClick = onLongClick, contentDescription = title) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).cardMedia(metrics.cardRadius)) {
-            LsImage(imageUrl, title, Modifier.matchParentSize(), painter = painter)
+            LsImage(imageUrl, title, Modifier.matchParentSize().cardImageZoom(), painter = painter)
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to colors.bg.copy(alpha = 0.1f), 1f to colors.bg.copy(alpha = 0.9f))))
             Box(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 56.dp, bottom = 34.dp)) {
                 if (logoUrl != null || logoPainter != null) {
@@ -169,7 +169,7 @@ fun ContinueCard(
     val input = LocalInputMode.current
     FocusableCard(onClick, modifier.width(width), grow = metrics.landGrow, onLongClick = onMore, contentDescription = title) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).cardMedia(metrics.cardRadius)) {
-            LsImage(imageUrl, title, Modifier.matchParentSize(), painter = painter)
+            LsImage(imageUrl, title, Modifier.matchParentSize().cardImageZoom(), painter = painter)
             Box(
                 Modifier.matchParentSize().background(
                     Brush.verticalGradient(0f to colors.bg.copy(alpha = 0f), 0.34f to colors.bg.copy(alpha = 0f), 0.62f to colors.bg.copy(alpha = 0.5f), 1f to colors.bg.copy(alpha = 0.92f)),
@@ -244,19 +244,5 @@ fun Top10Card(
             }
         }
         }
-    }
-}
-
-/** Avatar d'un profil (`.avatar`) : initiale sur la couleur du profil. */
-@Composable
-fun LsAvatar(name: String, color: Color, modifier: Modifier = Modifier, size: Dp = 44.dp, round: Boolean = false) {
-    val shape = if (round) CircleShape else androidx.compose.foundation.shape.RoundedCornerShape(size * 12f / 44f)
-    Box(modifier.size(size).clip(shape).background(color), contentAlignment = Alignment.Center) {
-        LsText(
-            name.take(1).uppercase(),
-            style = LocalLsType.current.button.copy(fontSize = androidx.compose.ui.unit.TextUnit(size.value * 16f / 44f, androidx.compose.ui.unit.TextUnitType.Sp)),
-            color = LocalLsColors.current.textHi,
-            maxLines = 1,
-        )
     }
 }
