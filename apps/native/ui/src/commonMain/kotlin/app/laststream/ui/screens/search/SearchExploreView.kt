@@ -19,26 +19,33 @@ import app.laststream.core.i18n.Strings
 import app.laststream.core.model.CollectionCategory
 import app.laststream.core.model.CollectionFolder
 import app.laststream.core.model.Collections
+import app.laststream.core.model.StreamingService
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsChip
 import app.laststream.ui.design.LsText
 
 /**
  * Vue d'exploration lorsque le champ de recherche est vide (ui/searchExplore.ts, searchStudio.ts) :
- * exploration par humeurs, par studios et par collections.
+ * humeurs, studios (cartes illustrées avec logos), services de streaming (logos + dégradés)
+ * et collections (onglets + tuiles avec couvertures).
  */
 @Composable
 internal fun SearchExploreView(
     onPickMood: (SearchMoodItem) -> Unit,
     onPickStudio: (SearchStudioItem) -> Unit,
     onOpenFolder: (CollectionFolder) -> Unit,
+    services: List<StreamingService> = emptyList(),
+    onPickService: (StreamingService) -> Unit = {},
     categories: List<CollectionCategory> = Collections.catalog,
     modifier: Modifier = Modifier,
 ) {
     val french = Strings.current.code != "en"
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(26.dp)) {
         MoodsExploreBlock(french = french, onPickMood = onPickMood)
         StudiosExploreBlock(french = french, onPickStudio = onPickStudio)
+        if (services.isNotEmpty()) {
+            ServicesExploreBlock(services = services, french = french, onPickService = onPickService)
+        }
         if (categories.isNotEmpty()) {
             CollectionsExploreBlock(categories = categories, french = french, onOpenFolder = onOpenFolder)
         }
@@ -62,18 +69,35 @@ private fun MoodsExploreBlock(french: Boolean, onPickMood: (SearchMoodItem) -> U
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StudiosExploreBlock(french: Boolean, onPickStudio: (SearchStudioItem) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         LsText(if (french) "Explorer par studio" else "Explore by studio", style = Ls.type.rowTitle, maxLines = 1)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             for (studio in SearchExploreModel.STUDIOS) {
-                LsChip(
-                    text = studio.name,
-                    selected = false,
-                    onClick = { onPickStudio(studio) },
-                )
+                StudioBrandCard(studio = studio, onClick = { onPickStudio(studio) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun ServicesExploreBlock(
+    services: List<StreamingService>,
+    french: Boolean,
+    onPickService: (StreamingService) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LsText(if (french) "Services de streaming" else "Streaming services", style = Ls.type.rowTitle, maxLines = 1)
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            for (svc in services) {
+                StreamingServiceCard(service = svc, onClick = { onPickService(svc) })
             }
         }
     }
@@ -92,7 +116,7 @@ private fun CollectionsExploreBlock(
     var selectedCat by remember(categories) { mutableStateOf(defaultId) }
     val active = categories.firstOrNull { it.id == selectedCat } ?: categories.first()
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         LsText(if (french) "Collections" else "Collections", style = Ls.type.rowTitle, maxLines = 1)
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -102,25 +126,9 @@ private fun CollectionsExploreBlock(
                 LsChip(text = c.title, selected = c.id == active.id, onClick = { selectedCat = c.id })
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             for (folder in active.folders.take(16)) {
-                LsChip(text = folder.title, selected = false, onClick = { onOpenFolder(folder) })
-            }
-        }
-    }
-}
-
-/** Rangée compacte de collections correspondant à une requête textuelle. */
-@Composable
-internal fun MatchingCollectionsStrip(
-    collections: List<CollectionFolder>,
-    onOpenFolder: (CollectionFolder) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LsText("Collections", style = Ls.type.rowTitle, maxLines = 1)
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (folder in collections) {
-                LsChip(folder.title, selected = false, onClick = { onOpenFolder(folder) })
+                CollectionCoverCard(folder = folder, onClick = { onOpenFolder(folder) })
             }
         }
     }
