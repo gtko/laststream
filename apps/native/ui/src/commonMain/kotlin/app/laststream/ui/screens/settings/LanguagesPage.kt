@@ -43,7 +43,7 @@ internal fun LanguagesPage(ctx: SettingsContext) {
 private fun LanguagesMore(ctx: SettingsContext) {
     val prefs = ctx.prefs
     val o = prefs.options
-    LangRulesCard(ctx)
+    LangRulesSection(ctx)
     SettingsCard(tx("Apprendre une langue", "Learn a language")) {
         SwitchRow(
             tx("Mode apprentissage", "Learning mode"),
@@ -64,46 +64,6 @@ private fun LanguagesMore(ctx: SettingsContext) {
             o.originalTitles,
         )
     }
-}
-
-/** Règles de langue (settings-langrules.ts) : « Toujours dans ma langue », puis un choix simple par genre. */
-@Composable
-private fun LangRulesCard(ctx: SettingsContext) {
-    val prefs = ctx.prefs
-    val o = prefs.options
-    val dub = o.dubOnly.value.ifEmpty { if (ctx.kid) "1" else "0" } == "1"
-    SettingsCard(tx("Règles de langue", "Language rules"), tx("Du plus fort au plus faible : la langue retenue pour une série, puis la règle de son genre, puis les réglages ci-dessus.", "Strongest first: the language kept for a show, then its genre’s rule, then the settings above.")) {
-        SettingRow(tx("Toujours dans ma langue", "Always in my language"), tx("Version doublée pour tous les titres, les règles ci-dessous sont ignorées. Activé d’office sur les profils enfants.", "Dubbed version for every title; the rules below are ignored. On by default for kids’ profiles."), first = true) {
-            SettingSwitch(dub, tx("Toujours dans ma langue", "Always in my language")) { o.dubOnly.setOn(it) }
-        }
-        for ((kind, pref) in o.rules) {
-            val base = PrefsMapping.decodeRule(pref.value)
-            val current = PrefsMapping.presetOf(base, prefs.audioLang)
-            val choices = PRESETS + if (current == "custom") listOf("custom" to tx("Personnalisé", "Custom")) else emptyList()
-            SettingRow(genreLabel(kind), genreHint(kind)) {
-                SettingSelect(genreLabel(kind), choices, current) { if (!dub) pref.set(PrefsMapping.encodeRule(PrefsMapping.ruleOf(it, base))) }
-            }
-        }
-    }
-}
-
-private val PRESETS: List<Pair<String, String>> get() = listOf(
-    "same" to tx("Comme les autres titres", "Like other titles"), "dub" to tx("Doublé dans ma langue (VF)", "Dubbed in my language"),
-    "vost" to tx("Version originale sous-titrée (VOSTFR)", "Original version with subtitles"), "vo" to tx("Version originale sans sous-titres", "Original version without subtitles"),
-)
-
-private fun genreLabel(kind: String) = when (kind) {
-    "anime" -> tx("Animés", "Anime")
-    "cartoon" -> tx("Dessins animés", "Cartoons")
-    "docs" -> tx("Documentaires", "Documentaries")
-    else -> tx("Séries", "Series")
-}
-
-private fun genreHint(kind: String): String? = when (kind) {
-    "anime" -> tx("Titres d’animation japonais.", "Japanese animation.")
-    "cartoon" -> tx("Animation et programmes jeunesse, hors animés.", "Animation and kids’ shows, except anime.")
-    "series" -> tx("Toutes les autres séries.", "All other series.")
-    else -> null
 }
 
 /** Langues proposées (data/langPrefs.ts `LANG_CHOICES`). */

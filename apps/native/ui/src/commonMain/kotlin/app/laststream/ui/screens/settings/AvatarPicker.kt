@@ -45,7 +45,12 @@ import kotlinx.coroutines.CancellationException
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AvatarPicker(kid: Boolean, current: String?, onPick: (AvatarChoice?) -> Unit) {
+internal fun AvatarPicker(
+    kid: Boolean,
+    current: String?,
+    onOpenStudio: (() -> Unit)? = null,
+    onPick: (AvatarChoice?) -> Unit,
+) {
     val accounts = LocalAppGraph.current.accounts
     var catalog by remember { mutableStateOf<AvatarCatalog?>(null) }
     var failed by remember { mutableStateOf(false) }
@@ -60,6 +65,9 @@ internal fun AvatarPicker(kid: Boolean, current: String?, onPick: (AvatarChoice?
         avatars = collection?.let { id -> runCatching { accounts.avatarsOf(id) }.getOrDefault(emptyList()) }.orEmpty()
     }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        onOpenStudio?.let { open ->
+            SettingAction(tx("Studio d’avatar (Héros & DiceBear)", "Avatar studio (Heroes & DiceBear)"), open)
+        }
         if (failed) SettingMessage(tx("Les avatars ne sont pas disponibles pour le moment.", "Avatars aren’t available right now."), error = true)
         val cat = catalog ?: return@Column
         val cols = avatarCollections(cat, kid)

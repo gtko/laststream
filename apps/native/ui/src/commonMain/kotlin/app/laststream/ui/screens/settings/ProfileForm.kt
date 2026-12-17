@@ -80,5 +80,5 @@ internal fun needsParentalPin(profile: Profile?, owner: Boolean, main: Profile?,
     canEditKid(profile, owner) && profile == null && kid && main?.hasPin != true
 
 /** Aperçu de l'avatar avec la saisie en cours. */
-internal fun previewOf(profile: Profile?, name: String, color: String, avatarUrl: String?): Profile =
-    (profile ?: Profile(id = "", name = "")).copy(name = name.ifBlank { "?" }, color = color, avatarUrl = avatarUrl)
+internal fun previewOf(profile: Profile?, name: String, color: String, avatarUrl: String?, avatar: String? = profile?.avatar): Profile =
+    (profile ?: Profile(id = "", name = "")).copy(name = name.ifBlank { "?" }, color = color, avatar = avatar, avatarUrl = avatarUrl)
