@@ -359,14 +359,14 @@ private fun LazyGridScope.doneItems(
     } else {
         emptyList()
     }
-    if (collections.isNotEmpty()) {
-        item(span = { GridItemSpan(maxLineSpan) }, key = "cols") {
-            MatchingCollectionsStrip(collections = collections, onOpenFolder = openFolder)
-        }
-    }
     val filtered = if (state.isDiscover) state.rawItems else SearchExploreModel.applyFilters(state.rawItems, state.query, cb.filters)
     val (visible, clientHasMore) = if (state.isDiscover) filtered to state.canLoadMore else SearchExploreModel.paginate(filtered, cb.visibleCount)
     if (visible.isEmpty()) {
+        if (collections.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "cols") {
+                MatchingCollectionsStrip(collections = collections, onOpenFolder = openFolder)
+            }
+        }
         item(span = { GridItemSpan(maxLineSpan) }, key = "none") {
             LsText(ShellText.current.s.noResults, style = LocalLsType.current.body15, color = LocalLsColors.current.dim)
         }
@@ -392,6 +392,11 @@ private fun LazyGridScope.doneItems(
             Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
                 LsButton(text = btnText, onClick = cb.onLoadMore, kind = LsButtonKind.Ghost, enabled = !cb.loadingMore)
             }
+        }
+    }
+    if (collections.isNotEmpty()) {
+        item(span = { GridItemSpan(maxLineSpan) }, key = "cols") {
+            MatchingCollectionsStrip(collections = collections, onOpenFolder = openFolder)
         }
     }
 }
