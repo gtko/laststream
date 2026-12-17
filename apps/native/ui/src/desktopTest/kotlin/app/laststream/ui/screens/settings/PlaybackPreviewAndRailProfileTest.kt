@@ -3,10 +3,12 @@ package app.laststream.ui.screens.settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -82,7 +84,10 @@ class PlaybackPreviewAndRailProfileTest {
         assertTrue(onAllNodesWithText("40 min", substring = true).fetchSemanticsNodes().isNotEmpty())
         assertTrue(onAllNodesWithText("générique de fin coupé", substring = true).fetchSemanticsNodes().isNotEmpty())
         assertTrue(onAllNodesWithText("6", substring = false).fetchSemanticsNodes().isNotEmpty())
-        onAllNodesWithText("Passer l’intro").onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        val introSwitch = SemanticsMatcher("switch intro") {
+            it.config.getOrElseNullable(SemanticsActions.OnClick) { null }?.label == "Passer l’intro"
+        }
+        onAllNodes(introSwitch).onFirst().performSemanticsAction(SemanticsActions.OnClick)
         repeat(6) { mainClock.advanceTimeBy(100) }
         assertTrue(onAllNodesWithText("38,5 min", substring = true).fetchSemanticsNodes().isNotEmpty())
     }
@@ -91,14 +96,14 @@ class PlaybackPreviewAndRailProfileTest {
         Strings.current = Strings.forLanguage("fr")
         val g = DemoGraph().also { runBlocking { it.auth.signIn("", ""); it.auth.openProfile("p1") } }
         val picked = mutableListOf<String>()
-        var showRoute = ""
+        val showRoute = mutableStateOf("")
         setContent {
             LsTheme(LsDevice.Desktop) {
                 CompositionLocalProvider(LocalAppGraph provides g, LocalNavigator provides FakeNavigator()) {
                     Box(Modifier.fillMaxSize()) {
-                        when (showRoute) {
-                            "features" -> FeaturesRouteScreen { showRoute = "" }
-                            "feedback" -> FeedbackRouteScreen { showRoute = "" }
+                        when (showRoute.value) {
+                            "features" -> FeaturesRouteScreen { showRoute.value = "" }
+                            "feedback" -> FeedbackRouteScreen { showRoute.value = "" }
                             else -> Rail(
                                 entries = RailEntries.main(),
                                 current = "home",
@@ -131,10 +136,10 @@ class PlaybackPreviewAndRailProfileTest {
         repeat(4) { mainClock.advanceTimeBy(100) }
         assertEquals(listOf("profile:features"), picked)
 
-        showRoute = "features"
+        showRoute.value = "features"
         repeat(4) { mainClock.advanceTimeBy(100) }
         assertTrue(onAllNodesWithText("Ce que Laststream sait faire").fetchSemanticsNodes().isNotEmpty())
-        showRoute = "feedback"
+        showRoute.value = "feedback"
         repeat(4) { mainClock.advanceTimeBy(100) }
         assertTrue(onAllNodesWithText("Envoyer un feedback").fetchSemanticsNodes().isNotEmpty())
     }

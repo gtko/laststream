@@ -19,7 +19,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,6 +33,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -175,6 +180,7 @@ fun LsRoundButton(
     val metrics = LocalLsMetrics.current
     val i = rememberLsInteraction()
     val hover = i.state.hoverVisible
+    var tooltipDismissed by remember { mutableStateOf(false) }
     val bgTarget = when {
         selected -> colors.accent.copy(alpha = 0.25f)
         hover -> colors.roundHover
@@ -194,11 +200,23 @@ fun LsRoundButton(
             .clip(CircleShape)
             .background(bg)
             .border(1.dp, if (selected) colors.accent else colors.ink.copy(alpha = 0.16f), CircleShape)
+            .dismissTooltipOnClick { tooltipDismissed = it }
             .lsClickable(i, onClick, label = contentDescription, focusRequester = focusRequester, focusable = focusable),
         contentAlignment = Alignment.Center,
     ) {
         LsIcon(icon, tint = colors.text, size = 22.dp, contentDescription = contentDescription)
-        LsHoverTooltip(hover, contentDescription)
+        LsHoverTooltip(hover && !tooltipDismissed, contentDescription)
+    }
+}
+
+private fun Modifier.dismissTooltipOnClick(onDismiss: (Boolean) -> Unit): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            when (awaitPointerEvent(PointerEventPass.Initial).type) {
+                PointerEventType.Press -> onDismiss(true)
+                PointerEventType.Exit -> onDismiss(false)
+            }
+        }
     }
 }
 

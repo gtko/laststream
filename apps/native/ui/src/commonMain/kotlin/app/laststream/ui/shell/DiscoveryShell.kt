@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.DiscoveryText
 import app.laststream.core.i18n.InsightsText
 import app.laststream.core.i18n.SourcesText
+import app.laststream.core.i18n.Strings
 import app.laststream.core.model.Profile
 import app.laststream.ui.design.LsButton
 import app.laststream.ui.design.LsButtonKind
@@ -39,13 +40,13 @@ import app.laststream.ui.screens.detail.tx
 /** Pages de découverte de la coque (« Ce soir ? », Scènes cultes, Découvrir, Collections, Statistiques, Calendrier…). */
 @Composable
 internal fun DiscoveryPage(route: Route) {
+    if (!DiscoveryBrowsePage(route)) DiscoveryInsightsPage(route)
+}
+
+@Composable
+private fun DiscoveryBrowsePage(route: Route): Boolean {
     when (route) {
-        is Route.Pick -> when (route.view) {
-            "swipe" -> SwipeScreen(group = false)
-            "ensemble" -> SwipeScreen(group = true)
-            "duel" -> DuelScreen()
-            else -> PickScreen()
-        }
+        is Route.Pick -> PickPage(route.view)
         is Route.Scenes -> ScenesScreen(route.id)
         Route.Discover -> DiscoverScreen()
         is Route.Collections -> CollectionsScreen(route.category)
@@ -53,13 +54,32 @@ internal fun DiscoveryPage(route: Route) {
         is Route.Person -> PersonScreen(route.id)
         Route.Services -> ServicesScreen()
         is Route.Service -> ServiceScreen(route.slug)
+        else -> return false
+    }
+    return true
+}
+
+@Composable
+private fun PickPage(view: String) {
+    when (view) {
+        "swipe" -> SwipeScreen(group = false)
+        "ensemble" -> SwipeScreen(group = true)
+        "duel" -> DuelScreen()
+        else -> PickScreen()
+    }
+}
+
+@Composable
+private fun DiscoveryInsightsPage(route: Route) {
+    val nav = LocalNavigator.current
+    when (route) {
         Route.Stats -> StatsScreen()
         is Route.Retro -> RetroScreen(route.year, route.month)
         Route.Taste -> TasteScreen()
         Route.Calendar -> CalendarScreen()
         Route.Words -> WordsScreen()
-        Route.Features -> FeaturesRouteScreen { LocalNavigator.current.back() }
-        Route.Feedback -> FeedbackRouteScreen { LocalNavigator.current.back() }
+        Route.Features -> FeaturesRouteScreen { nav.back() }
+        Route.Feedback -> FeedbackRouteScreen { nav.back() }
         else -> Unit
     }
 }
@@ -72,13 +92,18 @@ internal fun railProfileEntries(
     canSwitch: Boolean,
     isKid: Boolean,
     isOwner: Boolean,
-): List<RailEntry> = buildList {
-    if (canSwitch) add(RailEntry("profile:switch", switchLabel, LsIcons.Switch))
-    add(RailEntry("profile:stats", statsLabel, LsIcons.Stats))
-    if (!isKid) add(RailEntry("profile:features", tx("Fonctions et badges", "Features and badges"), LsIcons.Star))
-    if (isOwner) add(RailEntry("profile:admin", tx("Administration", "Administration"), LsIcons.Shield))
-    if (!isKid) add(RailEntry("profile:feedback", tx("Envoyer un feedback", "Send feedback"), LsIcons.Feedback))
-    add(RailEntry("profile:signout", signOutLabel, LsIcons.Logout))
+): List<RailEntry> {
+    val en = Strings.current.back == "Back"
+    val features = if (en) "Features and badges" else "Fonctions et badges"
+    val feedback = if (en) "Send feedback" else "Envoyer un feedback"
+    return listOfNotNull(
+        RailEntry("profile:switch", switchLabel, LsIcons.Switch).takeIf { canSwitch },
+        RailEntry("profile:stats", statsLabel, LsIcons.Stats),
+        RailEntry("profile:features", features, LsIcons.Star).takeIf { !isKid },
+        RailEntry("profile:admin", "Administration", LsIcons.Shield).takeIf { isOwner },
+        RailEntry("profile:feedback", feedback, LsIcons.Feedback).takeIf { !isKid },
+        RailEntry("profile:signout", signOutLabel, LsIcons.Logout),
+    )
 }
 
 internal fun openRailProfileAction(

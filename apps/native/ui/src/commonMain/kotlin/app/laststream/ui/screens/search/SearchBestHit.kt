@@ -143,12 +143,14 @@ private fun BestResultInfo(
             )
         }
         Box(Modifier.padding(top = 4.dp)) {
+            val btnLabel = if (french) "Plus d'infos" else "More info"
             LsButton(
-                text = if (french) "Plus d'infos" else "More info",
+                text = btnLabel,
                 onClick = onOpen,
                 kind = LsButtonKind.Primary,
                 size = LsButtonSize.Small,
                 icon = LsIcons.Info,
+                contentDescription = "${item.title} · $btnLabel",
             )
         }
     }

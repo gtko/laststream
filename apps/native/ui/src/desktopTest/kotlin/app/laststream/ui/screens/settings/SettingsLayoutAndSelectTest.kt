@@ -9,8 +9,10 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runDesktopComposeUiTest
@@ -77,6 +79,14 @@ class SettingsLayoutAndSelectTest {
     }
 
     private fun ComposeUiTest.assertLabelNotCrushed(text: String, minWidthPx: Float = 140f) {
+        mainClock.autoAdvance = true
+        try {
+            onAllNodesWithText(text, substring = true).onFirst().performScrollTo()
+            waitForIdle()
+        } finally {
+            mainClock.autoAdvance = false
+        }
+        settle(200)
         val nodes = onAllNodesWithText(text, substring = true).fetchSemanticsNodes()
         assertTrue(nodes.isNotEmpty(), "libellé introuvable : $text")
         val b = nodes.first().boundsInRoot

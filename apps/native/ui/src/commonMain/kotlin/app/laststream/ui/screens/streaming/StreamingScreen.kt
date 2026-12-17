@@ -104,18 +104,38 @@ fun StreamingScreen(initialTab: Int = 0) {
             launch { state.loadAvatars(channels) }
         }
     }
+    LaunchedEffect(state, current) {
+        if (current == StreamingTab.Videos && state.videos.isEmpty()) state.loadMore()
+    }
     val labels = visibleTabs.map { tabLabel(it, t) }
+    val listContent: LazyListScope.() -> Unit = remember(
+        labels,
+        visibleTabs,
+        selectedIndex,
+        current,
+        channels,
+        pick,
+        state.feed,
+        state.upcoming,
+        state.popular,
+        state.videos,
+        state.more,
+        state.avatars,
+    ) {
+        {
+            item(key = "tabs") {
+                LsTabs(labels, selectedIndex, { i -> selectedName = visibleTabs[i].name }, Modifier.padding(horizontal = metrics.gutter))
+            }
+            tabContent(current, state, channels, pick, { pick = if (pick == it) "" else it }, actions)
+        }
+    }
     LazyColumn(
         Modifier.fillMaxSize(),
         state = rememberLazyListState(),
         contentPadding = PaddingValues(top = insets.top + metrics.topbarHeight + 12.dp, bottom = insets.bottom + 96.dp),
         verticalArrangement = Arrangement.spacedBy(28.dp),
-    ) {
-        item(key = "tabs") {
-            LsTabs(labels, selectedIndex, { i -> selectedName = visibleTabs[i].name }, Modifier.padding(horizontal = metrics.gutter))
-        }
-        tabContent(current, state, channels, pick, { pick = if (pick == it) "" else it }, actions)
-    }
+        content = listContent,
+    )
 }
 
 private fun LazyListScope.tabContent(

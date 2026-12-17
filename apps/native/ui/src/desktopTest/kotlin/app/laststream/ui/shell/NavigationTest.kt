@@ -124,8 +124,15 @@ class NavigationTest {
         settle(800) // anti-rebond de 300 ms
         waitText("Résultats", "résultats")
 
-        // 6. Vers la droite jusqu'au résultat, OK : la fiche remplace la recherche.
-        moveUntil(Key.DirectionRight, "Sintel", "résultat", max = 40)
+        // 6. Vers la droite jusque dans la zone résultats (clavier → filtre/résultat), puis vers Sintel, OK.
+        repeat(10) {
+            val f = focusedText()
+            if (f.length > 2) return@repeat
+            press(Key.DirectionRight)
+        }
+        if (!focusedText().contains("Sintel", ignoreCase = true)) {
+            moveUntil(Key.DirectionDown, "Sintel", "résultat", max = 10)
+        }
         press(Key.Enter)
         settle(800)
         waitText("Résultats", "fiche", present = false)

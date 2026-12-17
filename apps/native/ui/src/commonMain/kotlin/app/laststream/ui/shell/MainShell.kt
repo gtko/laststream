@@ -39,13 +39,16 @@ import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.TvStrings
 import app.laststream.ui.screens.detail.tx
 import app.laststream.core.i18n.SocialStrings
+import app.laststream.core.i18n.SourcesText
 import app.laststream.core.model.Account
 import app.laststream.core.model.MediaType
+import app.laststream.core.model.Profile
 import app.laststream.ui.design.CardOriginTracker
 import app.laststream.ui.design.LocalCardOriginTracker
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsPerf
 import app.laststream.ui.design.LsDurations
+import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsTabBar
 import app.laststream.ui.design.LsToastHost
 import app.laststream.ui.design.Rail
