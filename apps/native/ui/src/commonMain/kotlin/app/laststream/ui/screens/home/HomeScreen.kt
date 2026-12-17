@@ -55,6 +55,9 @@ import app.laststream.ui.screens.browse.TitleRow
 import app.laststream.ui.screens.browse.cardKey
 import app.laststream.ui.screens.browse.formatScore
 import app.laststream.ui.screens.browse.riseIn
+import app.laststream.ui.screens.detail.CardPreviewOverlayHost
+import app.laststream.ui.screens.detail.TrailerPlayerOverlay
+import app.laststream.ui.screens.detail.TrailerSelector
 import app.laststream.ui.screens.social.HomeFriendsRow
 import app.laststream.ui.screens.sources.withSourceRows
 import app.laststream.ui.shell.AppLifecycle
@@ -139,48 +142,72 @@ fun HomeScreen() {
     val play: (TitleSummary) -> Unit = {
         nav.go(Route.Player(PlayRequest(it, it.resumeSeason, it.resumeEpisode, it.resumePositionSec ?: 0.0)))
     }
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        state = rememberLazyListState(),
-        contentPadding = PaddingValues(bottom = insets.bottom + 96.dp),
-        verticalArrangement = Arrangement.spacedBy(metrics.rowsGap),
-    ) {
-        when {
-            rows == null && failed == null -> {
-                item(key = "hero-sk") { HeroSkeleton() }
-                item(key = "rows-sk") { SkeletonRows(2) }
-            }
-            rows == null -> {
-                item(key = "hero-sk") { HeroSkeleton() }
-                item(key = "err") { RowsError(t.catalogDown, t.s.retry, retry) { attempt++ } }
-            }
-            else -> {
-                if (heroItems.isNotEmpty()) {
-                    item(key = "hero") {
-                        HomeHero(heroItems, playFocus, onFocus = { memory.note(HERO_KEY) }, onPlay = play, onInfo = open)
+    var heroTrailer by remember { mutableStateOf<Pair<String, List<app.laststream.core.model.TrailerVideo>>?>(null) }
+    var selectedHeroTrailer by remember { mutableStateOf<app.laststream.core.model.TrailerVideo?>(null) }
+    CardPreviewOverlayHost(onOpen = open) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = rememberLazyListState(),
+            contentPadding = PaddingValues(bottom = insets.bottom + 96.dp),
+            verticalArrangement = Arrangement.spacedBy(metrics.rowsGap),
+        ) {
+            when {
+                rows == null && failed == null -> {
+                    item(key = "hero-sk") { HeroSkeleton() }
+                    item(key = "rows-sk") { SkeletonRows(2) }
+                }
+                rows == null -> {
+                    item(key = "hero-sk") { HeroSkeleton() }
+                    item(key = "err") { RowsError(t.catalogDown, t.s.retry, retry) { attempt++ } }
+                }
+                else -> {
+                    if (heroItems.isNotEmpty()) {
+                        item(key = "hero") {
+                            HomeHero(
+                                heroItems, playFocus,
+                                onFocus = { memory.note(HERO_KEY) },
+                                onPlay = play,
+                                onInfo = open,
+                                onTrailer = { title, trailers ->
+                                    heroTrailer = title to trailers
+                                    selectedHeroTrailer = trailers.first()
+                                },
+                            )
+                        }
                     }
-                }
-                if (continueItems.isNotEmpty()) {
-                    item(key = "continue") {
-                        TitleRow(
-                            continueRow, memory, onOpen = open, onPlay = play,
-                            onRemove = { scope.launch { runCatching { graph.library.removeFromContinue(it) } } },
-                            modifier = Modifier.riseIn("home:continue", cache.appeared),
-                        )
+                    if (continueItems.isNotEmpty()) {
+                        item(key = "continue") {
+                            TitleRow(
+                                continueRow, memory, onOpen = open, onPlay = play,
+                                onRemove = { scope.launch { runCatching { graph.library.removeFromContinue(it) } } },
+                                modifier = Modifier.riseIn("home:continue", cache.appeared),
+                            )
+                        }
                     }
+                    later?.let { r -> item(key = "later") { TitleRow(r, memory, onOpen = open, modifier = Modifier.riseIn("home:later", cache.appeared)) } }
+                    item(key = "friends") { HomeFriendsRow(memory, Modifier.riseIn("home:friends", cache.appeared)) }
+                    item(key = "channels") { HomeChannelsRow(kid, memory, Modifier.riseIn("home:channels", cache.appeared)) }
+                    items(serverRows.take(2), key = { it.id }) { row ->
+                        TitleRow(row, memory, onOpen = open, modifier = Modifier.riseIn("home:${row.id}", cache.appeared))
+                    }
+                    editorialItems(discovery, memory, cache.appeared, open)
+                    items(serverRows.drop(2), key = { it.id }) { row ->
+                        TitleRow(row, memory, onOpen = open, modifier = Modifier.riseIn("home:${row.id}", cache.appeared))
+                    }
+                    exploreItems(discovery, memory, cache.appeared)
                 }
-                later?.let { r -> item(key = "later") { TitleRow(r, memory, onOpen = open, modifier = Modifier.riseIn("home:later", cache.appeared)) } }
-                item(key = "friends") { HomeFriendsRow(memory, Modifier.riseIn("home:friends", cache.appeared)) }
-                item(key = "channels") { HomeChannelsRow(kid, memory, Modifier.riseIn("home:channels", cache.appeared)) }
-                items(serverRows.take(2), key = { it.id }) { row ->
-                    TitleRow(row, memory, onOpen = open, modifier = Modifier.riseIn("home:${row.id}", cache.appeared))
-                }
-                editorialItems(discovery, memory, cache.appeared, open)
-                items(serverRows.drop(2), key = { it.id }) { row ->
-                    TitleRow(row, memory, onOpen = open, modifier = Modifier.riseIn("home:${row.id}", cache.appeared))
-                }
-                exploreItems(discovery, memory, cache.appeared)
             }
+        }
+        val activeHero = heroTrailer
+        val currentHero = selectedHeroTrailer
+        if (activeHero != null && currentHero != null) {
+            TrailerPlayerOverlay(
+                title = activeHero.first,
+                trailers = activeHero.second,
+                selected = currentHero,
+                onSelect = { selectedHeroTrailer = it },
+                onClose = { heroTrailer = null; selectedHeroTrailer = null },
+            )
         }
     }
 }
@@ -207,6 +234,7 @@ private fun HomeHero(
     onFocus: () -> Unit,
     onPlay: (TitleSummary) -> Unit,
     onInfo: (TitleSummary) -> Unit,
+    onTrailer: (String, List<app.laststream.core.model.TrailerVideo>) -> Unit = { _, _ -> },
 ) {
     val graph = LocalAppGraph.current
     val cache = LocalCatalogCache.current
@@ -230,7 +258,11 @@ private fun HomeHero(
         delay(HERO_MS)
         index = (index + 1) % items.size
     }
-    val slide = heroSlide(current, index, cache.heroDetails["${current.type}:${current.id}"], t)
+    val detail = cache.heroDetails["${current.type}:${current.id}"]
+    val heroTrailers = remember(detail, app.laststream.core.i18n.Strings.current.code) {
+        detail?.let { TrailerSelector.candidates(it, app.laststream.core.i18n.Strings.current.code) }.orEmpty()
+    }
+    val slide = heroSlide(current, index, detail, t)
     BoxWithConstraints(Modifier.fillMaxWidth().onFocusChanged { focused = it.hasFocus; if (it.hasFocus) onFocus() }) {
         Hero(
             slide,
@@ -239,8 +271,8 @@ private fun HomeHero(
             HeroButtons(
                 onPlay = { onPlay(current) },
                 onInfo = { onInfo(current) },
-                onTrailer = null,
-                trailerEnabled = false,
+                onTrailer = heroTrailers.takeIf { it.isNotEmpty() }?.let { list -> { onTrailer(current.title, list) } },
+                trailerEnabled = heroTrailers.isNotEmpty(),
                 playLabel = t.heroPlay,
                 trailerLabel = t.s.trailer,
                 infoLabel = t.s.moreInfo,

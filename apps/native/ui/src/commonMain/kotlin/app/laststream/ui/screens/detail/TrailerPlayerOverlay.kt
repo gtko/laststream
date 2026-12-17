@@ -40,12 +40,13 @@ import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsRoundButton
 import app.laststream.ui.design.LsText
 import app.laststream.ui.design.isBack
+import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.screens.player.LocalPlayerEngineFactory
 
 /**
- * Lecteur de bande-annonce intégré sur [DetailScreen] : lit la bande-annonce TMDB choisie dans [VideoSurface] avec
- * coupure et libération immédiates du moteur à la fermeture ou à la navigation, sélection entre plusieurs bandes-annonces
- * et repli propre vers l'ouverture externe si la source ne peut pas être lue.
+ * Lecteur de bande-annonce intégré sur [DetailScreen] : résout la clé YouTube en flux vidéo direct lisible par
+ * `libmpv`, enchaîne automatiquement sur la candidate suivante en cas d'échec, libère immédiatement le moteur à la
+ * fermeture et propose un repli externe si toutes les candidates échouent.
  */
 @Composable
 fun TrailerPlayerOverlay(
@@ -57,9 +58,16 @@ fun TrailerPlayerOverlay(
     modifier: Modifier = Modifier,
 ) {
     var muted by remember { mutableStateOf(false) }
+    var failedKeys by remember(trailers) { mutableStateOf(emptySet<String>()) }
     var failed by remember(selected.key) { mutableStateOf(false) }
     val closeFocus = remember { FocusRequester() }
-    val engine = rememberTrailerEngine(selected.key, muted, onError = { failed = true }, onEnded = onClose)
+    val handleFailure: () -> Unit = {
+        val updated = failedKeys + selected.key
+        failedKeys = updated
+        val next = TrailerSelector.nextAvailable(trailers, updated, selected.key)
+        if (next != null) onSelect(next) else failed = true
+    }
+    val engine = rememberTrailerEngine(selected.key, muted, onError = handleFailure, onEnded = onClose)
     LaunchedEffect(Unit) { runCatching { closeFocus.requestFocus() } }
 
     Box(
@@ -91,11 +99,24 @@ private fun rememberTrailerEngine(
     onEnded: () -> Unit,
 ): PlayerEngine {
     val factory = LocalPlayerEngineFactory.current
+    val graph = LocalAppGraph.current
     val perf = LocalLsPerf.current
     val engine = remember(youtubeKey) { factory() }
     LaunchedEffect(engine, youtubeKey) {
         engine.setMuted(muted)
-        engine.load(TrailerSelector.watchUrl(youtubeKey), LoadOptions(lowEnd = perf.lite))
+        val stream = graph.trailers.resolve(youtubeKey, lowEnd = perf.lite)
+        if (stream == null) {
+            onError()
+        } else {
+            engine.load(
+                stream.videoUrl,
+                LoadOptions(
+                    headers = stream.headers,
+                    audioUrl = stream.audioUrl,
+                    lowEnd = perf.lite,
+                ),
+            )
+        }
     }
     LaunchedEffect(engine, muted) { engine.setMuted(muted) }
     LaunchedEffect(engine) {

@@ -121,6 +121,10 @@ internal class MpvEngine : PlayerEngine {
             m.command(arrayOf("change-list", "http-header-fields", "clr", ""))
             // `append` : une valeur à la fois, les virgules d'un en-tête ne sont pas prises pour des séparateurs.
             for (f in h.fields) m.command(arrayOf("change-list", "http-header-fields", "append", f))
+            m.command(arrayOf("change-list", "audio-files", "clr", ""))
+            o.audioUrl?.takeIf { it.isNotBlank() && MpvConfig.isMediaUrl(it) }?.let {
+                m.command(arrayOf("change-list", "audio-files", "append", it))
+            }
             if (o.lowEnd && !lowEndApplied) {
                 for ((k, v) in MpvConfig.LOW_END_OPTIONS) quietly { m.setPropertyString(k, v) }
                 lowEndApplied = true

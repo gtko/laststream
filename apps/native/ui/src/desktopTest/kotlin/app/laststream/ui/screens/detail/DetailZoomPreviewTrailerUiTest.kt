@@ -1,22 +1,33 @@
 package app.laststream.ui.screens.detail
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import app.laststream.core.demo.DemoGraph
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.TitleDetail
 import app.laststream.core.model.TitleSummary
+import app.laststream.core.model.TrailerStream
 import app.laststream.core.model.TrailerVideo
 import app.laststream.core.repo.AppGraph
 import app.laststream.core.repo.CatalogRepository
+import app.laststream.core.repo.TrailerStreamResolver
 import app.laststream.player.PlayerEvent
 import app.laststream.ui.design.LocalLsPerf
 import app.laststream.ui.design.LsDevice
@@ -26,10 +37,15 @@ import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.screens.FakeNavigator
 import app.laststream.ui.screens.FakePlayerEngine
+import app.laststream.ui.screens.browse.TitleRow
 import app.laststream.ui.screens.player.LocalPlayerEngineFactory
+import app.laststream.ui.shell.rememberFocusMemory
+import java.io.File
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private class TrailerCatalog(private val inner: CatalogRepository, private val trailers: List<TrailerVideo>) : CatalogRepository by inner {
@@ -39,7 +55,17 @@ private class TrailerCatalog(private val inner: CatalogRepository, private val t
     }
 }
 
-private class TrailerTestGraph(base: DemoGraph, override val catalog: CatalogRepository) : AppGraph by base
+private class FakeTrailerResolver(
+    private val map: Map<String, TrailerStream?>,
+) : TrailerStreamResolver {
+    override suspend fun resolve(youtubeKey: String, lowEnd: Boolean): TrailerStream? = map[youtubeKey]
+}
+
+private class TrailerTestGraph(
+    base: DemoGraph,
+    override val catalog: CatalogRepository,
+    override val trailers: TrailerStreamResolver,
+) : AppGraph by base
 
 @OptIn(ExperimentalTestApi::class)
 class DetailZoomPreviewTrailerUiTest {
@@ -97,16 +123,22 @@ class DetailZoomPreviewTrailerUiTest {
     }
 
     @Test
-    fun detailOpensAndClosesIntegratedTrailerPlayerWithImmediateRelease() = runDesktopComposeUiTest(1280, 800) {
+    fun detailResolvesDirectStreamFailsOverAndReleasesImmediately() = runDesktopComposeUiTest(1440, 900) {
         Strings.current = Strings.forLanguage("fr")
         mainClock.autoAdvance = false
         val trailers = listOf(
             TrailerVideo(key = "trailKey001", name = "Bande-annonce VF", type = "Trailer", lang = "fr", official = true),
             TrailerVideo(key = "trailKey002", name = "Teaser VO", type = "Teaser", lang = "en", official = true),
         )
+        val resolver = FakeTrailerResolver(
+            mapOf(
+                "trailKey001" to TrailerStream("https://cdn.example/trail1.mp4", "https://cdn.example/trail1.m4a", mapOf("User-Agent" to "IosUA")),
+                "trailKey002" to TrailerStream("https://cdn.example/trail2.mp4", "https://cdn.example/trail2.m4a", mapOf("User-Agent" to "IosUA")),
+            ),
+        )
         val engines = mutableListOf<FakePlayerEngine>()
         val base = DemoGraph()
-        val graph = TrailerTestGraph(base, TrailerCatalog(base.catalog, trailers))
+        val graph = TrailerTestGraph(base, TrailerCatalog(base.catalog, trailers), resolver)
         setContent {
             LsTheme(LsDevice.Desktop) {
                 CompositionLocalProvider(
@@ -120,16 +152,25 @@ class DetailZoomPreviewTrailerUiTest {
         }
         until("trailer button visible") { hasText("Bande-annonce") }
         onAllNodesWithText("Bande-annonce").onFirst().performClick()
-        until("trailer overlay visible") { hasText("Bande-annonce VF") }
+        until("trailer overlay visible") { hasText("Bande-annonce VF") && engines.isNotEmpty() && engines.first().loads.isNotEmpty() }
         assertEquals(1, engines.size)
-        assertEquals("https://www.youtube.com/watch?v=trailKey001", engines.first().loads.first().first)
+        assertEquals("https://cdn.example/trail1.mp4", engines.first().loads.first().first)
+        assertEquals("https://cdn.example/trail1.m4a", engines.first().loads.first().second.audioUrl)
+        assertEquals("IosUA", engines.first().loads.first().second.headers["User-Agent"])
         assertFalse(engines.first().released)
 
-        onAllNodesWithText("Teaser VO").onFirst().performClick()
-        until("second trailer loaded") { engines.size == 2 }
-        assertTrue(engines[0].released)
-        assertEquals("https://www.youtube.com/watch?v=trailKey002", engines[1].loads.first().first)
+        System.getProperty("screens.out")?.let { dir ->
+            val file = File(dir, "trailer-overlay-1440x900.png").apply { parentFile?.mkdirs() }
+            ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", file)
+        }
 
+        // Échec sur candidate 1 -> bascule automatiquement sur candidate 2 et libère le moteur 1.
+        engines[0].mutableEvents.tryEmit(PlayerEvent.Error("codec"))
+        until("auto failover to second trailer") { engines.size == 2 && engines[1].loads.isNotEmpty() }
+        assertTrue(engines[0].released)
+        assertEquals("https://cdn.example/trail2.mp4", engines[1].loads.first().first)
+
+        // Toutes les candidates échouent -> repli propre « Ouvrir sur YouTube ».
         engines[1].mutableEvents.tryEmit(PlayerEvent.Error("codec"))
         until("fallback shown") { hasText("Ouvrir sur YouTube") }
 
@@ -139,7 +180,7 @@ class DetailZoomPreviewTrailerUiTest {
     }
 
     @Test
-    fun cardPreviewDisplaysMetadataSynopsisAndActions() = runDesktopComposeUiTest(1280, 800) {
+    fun cardPreviewResolvesMutedVideoStreamAndDisplaysMetadataActions() = runDesktopComposeUiTest(1280, 800) {
         Strings.current = Strings.forLanguage("fr")
         mainClock.autoAdvance = false
         var opened: TitleSummary? = null
@@ -160,9 +201,18 @@ class DetailZoomPreviewTrailerUiTest {
             trailerActive = true,
         )
         val engine = FakePlayerEngine()
+        val base = DemoGraph()
+        val graph = TrailerTestGraph(
+            base,
+            base.catalog,
+            FakeTrailerResolver(mapOf("dQw4w9WgXcQ" to TrailerStream("https://cdn.example/peek.mp4", "https://cdn.example/peek.m4a"))),
+        )
         setContent {
             LsTheme(LsDevice.Desktop) {
-                CompositionLocalProvider(LocalPlayerEngineFactory provides { engine }) {
+                CompositionLocalProvider(
+                    LocalAppGraph provides graph,
+                    LocalPlayerEngineFactory provides { engine },
+                ) {
                     CardPreview(
                         state = previewState,
                         onOpen = { opened = it },
@@ -172,11 +222,13 @@ class DetailZoomPreviewTrailerUiTest {
                 }
             }
         }
-        mainClock.advanceTimeBy(400)
+        until("muted preview stream loaded") { engine.loads.isNotEmpty() }
         assertTrue(hasText("Le Dernier Cartographe"))
         assertTrue(hasText("2025"))
         assertTrue(hasText("Un voyage en mer"))
-        assertTrue(engine.loads.any { it.first == "https://www.youtube.com/watch?v=dQw4w9WgXcQ" })
+        assertEquals("https://cdn.example/peek.mp4", engine.loads.first().first)
+        assertNull(engine.loads.first().second.audioUrl)
+        assertEquals(CardPreviewTimings.CLIP_START_SEC, engine.loads.first().second.startSec)
 
         onAllNodesWithText("Plus d’infos").onFirst().performClick()
         assertEquals(summary, opened)
@@ -184,5 +236,60 @@ class DetailZoomPreviewTrailerUiTest {
         assertEquals("dQw4w9WgXcQ", trailerPlayed)
         onAllNodesWithContentDescription("Fermer").onFirst().performClick()
         assertTrue(dismissed)
+    }
+
+    @Test
+    fun cardPreviewOverlayHostOpensOnFocusEnrichesPlaysAndDismissesOnBack() = runDesktopComposeUiTest(1440, 900) {
+        Strings.current = Strings.forLanguage("fr")
+        mainClock.autoAdvance = false
+        val trailers = listOf(TrailerVideo(key = "peekKey0001", name = "Bande-annonce VF", type = "Trailer", lang = "fr", official = true))
+        val resolver = FakeTrailerResolver(mapOf("peekKey0001" to TrailerStream("https://cdn.example/row-peek.mp4", "https://cdn.example/row-peek.m4a")))
+        val base = DemoGraph()
+        val graph = TrailerTestGraph(base, TrailerCatalog(base.catalog, trailers), resolver)
+        val engines = mutableListOf<FakePlayerEngine>()
+        var opened: TitleSummary? = null
+        val row = app.laststream.core.model.HomeRow(
+            id = "trending",
+            title = "Tendances",
+            items = listOf(
+                TitleSummary("457", MediaType.Movie, "Le Dernier Cartographe", year = 2025, rating = 8.4, overview = "Un voyage en mer vers une île disparue."),
+                TitleSummary("458", MediaType.Series, "L'Archipel", year = 2024, rating = 7.9, overview = "Une série mystérieuse."),
+            ),
+            style = app.laststream.core.model.RowStyle.Posters,
+        )
+        setContent {
+            LsTheme(LsDevice.Desktop) {
+                CompositionLocalProvider(
+                    LocalAppGraph provides graph,
+                    LocalNavigator provides FakeNavigator(),
+                    LocalPlayerEngineFactory provides { FakePlayerEngine().also { engines += it } },
+                ) {
+                    CardPreviewOverlayHost(onOpen = { opened = it }) {
+                        val memory = rememberFocusMemory()
+                        Box(Modifier.fillMaxSize()) {
+                            TitleRow(row, memory, onOpen = { opened = it })
+                        }
+                    }
+                }
+            }
+        }
+        // Focus sur la première carte par Tab / flèche -> attente OPEN_DELAY_MS -> aperçu affiché + bande-annonce chargée.
+        onRoot().performKeyInput { pressKey(Key.Tab) }
+        mainClock.advanceTimeBy(CardPreviewTimings.OPEN_DELAY_MS + 100L)
+        until("preview card visible") { hasText("Plus d’infos") }
+        mainClock.advanceTimeBy(CardPreviewTimings.TRAILER_DELAY_MS + 200L)
+        until("preview trailer loaded") { engines.isNotEmpty() && engines.first().loads.isNotEmpty() }
+        assertEquals("https://cdn.example/row-peek.mp4", engines.first().loads.first().first)
+
+        System.getProperty("screens.out")?.let { dir ->
+            val file = File(dir, "preview-overlay-1440x900.png").apply { parentFile?.mkdirs() }
+            ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", file)
+        }
+
+        // Échap coupe immédiatement l'aperçu et libère le moteur.
+        onRoot().performKeyInput { pressKey(Key.Escape) }
+        until("preview dismissed") { !hasText("Plus d’infos") }
+        assertTrue(engines.first().released)
+        assertNull(opened)
     }
 }

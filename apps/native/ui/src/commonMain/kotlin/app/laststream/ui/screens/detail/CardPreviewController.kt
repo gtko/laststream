@@ -25,6 +25,24 @@ object CardPreviewPolicy {
         if (trailerAutoplay.isEmpty() && kidProfile) return false
         return peekVideoOn || trailerAutoplay == "1"
     }
+
+    /**
+     * Autorisation de l'extrait vidéo dans l'aperçu (parité `device.ts` `peekVideoOn` + `trailerPlay.ts`) :
+     * actif par défaut sur bureau si `ambient` est activé (sauf profil enfant ou `trailerAutoplay=0`),
+     * désactivé par défaut en mode allégé (`liteMode`) sauf si `peekVideo` est activé.
+     */
+    fun isTrailerAllowed(
+        peekVideoOn: Boolean,
+        ambientOn: Boolean,
+        trailerAutoplay: String,
+        liteMode: Boolean,
+        reducedMotion: Boolean,
+        kidProfile: Boolean = false,
+    ): Boolean {
+        if (reducedMotion || !ambientOn || trailerAutoplay == "0") return false
+        if (trailerAutoplay.isEmpty() && kidProfile) return false
+        return if (liteMode) peekVideoOn else true
+    }
 }
 
 /** États de la machine d'aperçu de carte (focus prolongé TV ou survol prolongé Desktop). */

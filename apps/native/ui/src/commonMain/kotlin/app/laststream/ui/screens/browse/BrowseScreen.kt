@@ -27,6 +27,7 @@ import app.laststream.ui.design.LsText
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.nav.Route
+import app.laststream.ui.screens.detail.CardPreviewOverlayHost
 import app.laststream.ui.shell.LocalCatalogCache
 import app.laststream.ui.shell.LocalPageInsets
 import app.laststream.ui.shell.RestoreFocus
@@ -67,23 +68,26 @@ fun BrowseScreen(type: MediaType) {
         if (failed != null) retry else rows?.firstOrNull()?.items?.firstOrNull()?.let { memory.requester(cardKey(rows.first().id, it)) }
     }
     val title = if (type == MediaType.Movie) t.s.movies else t.s.series
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        state = rememberLazyListState(),
-        contentPadding = PaddingValues(top = insets.top + metrics.topbarHeight + 20.dp, bottom = insets.bottom + 96.dp),
-    ) {
-        // `.hub-title` puis `.hub-rows { margin-top: 24px }`, rangées espacées de `--rows-gap`.
-        item(key = "title") { PageTitle(title, cache.appeared, Modifier.padding(bottom = 24.dp)) }
-        when {
-            rows == null && failed == null -> item(key = "sk") { SkeletonRows(3) }
-            rows == null -> item(key = "err") { RowsError(t.catalogDown, t.s.retry, retry) { attempt++ } }
-            rows.isEmpty() -> item(key = "empty") { RowMessage(t.nothingHere) }
-            else -> itemsIndexed(rows, key = { _, r -> r.id }) { i, row ->
-                TitleRow(
-                    row, memory,
-                    onOpen = { nav.go(Route.Detail(it.type, it.id)) },
-                    modifier = Modifier.padding(top = if (i == 0) 0.dp else metrics.rowsGap).riseIn("${type}:${row.id}", cache.appeared),
-                )
+    val open: (app.laststream.core.model.TitleSummary) -> Unit = { nav.go(Route.Detail(it.type, it.id)) }
+    CardPreviewOverlayHost(onOpen = open) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = rememberLazyListState(),
+            contentPadding = PaddingValues(top = insets.top + metrics.topbarHeight + 20.dp, bottom = insets.bottom + 96.dp),
+        ) {
+            // `.hub-title` puis `.hub-rows { margin-top: 24px }`, rangées espacées de `--rows-gap`.
+            item(key = "title") { PageTitle(title, cache.appeared, Modifier.padding(bottom = 24.dp)) }
+            when {
+                rows == null && failed == null -> item(key = "sk") { SkeletonRows(3) }
+                rows == null -> item(key = "err") { RowsError(t.catalogDown, t.s.retry, retry) { attempt++ } }
+                rows.isEmpty() -> item(key = "empty") { RowMessage(t.nothingHere) }
+                else -> itemsIndexed(rows, key = { _, r -> r.id }) { i, row ->
+                    TitleRow(
+                        row, memory,
+                        onOpen = open,
+                        modifier = Modifier.padding(top = if (i == 0) 0.dp else metrics.rowsGap).riseIn("${type}:${row.id}", cache.appeared),
+                    )
+                }
             }
         }
     }

@@ -68,4 +68,16 @@ class DetailTrailerSelectorTest {
             TrailerSelector.embedUrl("dQw4w9WgXcQ", muted = false, startSec = -5),
         )
     }
+
+    @Test
+    fun nextAvailableSkipsCurrentAndFailedKeys() {
+        val list = listOf(
+            TrailerVideo(key = "key00001"),
+            TrailerVideo(key = "key00002"),
+            TrailerVideo(key = "key00003"),
+        )
+        assertEquals("key00002", TrailerSelector.nextAvailable(list, setOf("key00001"), "key00001")?.key)
+        assertEquals("key00003", TrailerSelector.nextAvailable(list, setOf("key00001", "key00002"), "key00002")?.key)
+        assertNull(TrailerSelector.nextAvailable(list, setOf("key00001", "key00002", "key00003"), "key00003"))
+    }
 }
