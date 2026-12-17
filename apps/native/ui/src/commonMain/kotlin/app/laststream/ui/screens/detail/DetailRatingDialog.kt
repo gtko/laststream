@@ -135,38 +135,54 @@ object DetailRatingStore {
     }
 }
 
-/** Bandeau compact affiché sur la fiche : note personnelle, réactions, aperçu d'avis et accès rapide au dialogue. */
+/** Bandeau « TA NOTE » sous les actions (parité Tauri `rate.ts`) : libellé, valeur, 5 étoiles et réactions. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PersonalRatingStrip(rating: DetailPersonalRating, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val french = Strings.current.code != "en"
     val colors = Ls.colors
+    val type = Ls.type
+    val valueText = rating.stars?.let { DetailRatingStore.formatStars(it, french) } ?: tx("Noter ce titre", "Rate this title")
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.ink.copy(alpha = 0.08f))
+                .border(1.dp, colors.ink.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button, onClick = onOpen)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            val label = rating.stars?.let {
-                "${DetailRatingStore.starsText(it)} ${DetailRatingStore.formatStars(it, french)}"
-            } ?: tx("Noter ce titre", "Rate this title")
-            LsChip(
-                text = label,
-                selected = rating.stars != null,
-                onClick = onOpen,
-                icon = if (rating.stars != null) LsIcons.StarOn else LsIcons.Star,
-            )
-            for (key in rating.reactions) {
-                LsTag(DetailRatingStore.reactionLabel(key, french))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                LsText(tx("Ta note", "Your rating"), style = type.eyebrow.copy(fontSize = 11.sp), color = colors.dim, uppercase = true, maxLines = 1)
+                LsText(valueText, style = type.body15.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), color = if (rating.stars != null) colors.text else colors.soft, maxLines = 1)
+            }
+            RatingStarsPreview(rating.stars ?: 0.0)
+        }
+        if (rating.reactions.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (key in rating.reactions) LsTag(DetailRatingStore.reactionLabel(key, french))
             }
         }
         if (rating.review.isNotBlank()) {
-            LsText(
-                "« ${rating.review} »",
-                style = Ls.type.cardMeta.copy(fontSize = 13.sp),
-                color = colors.soft,
-                maxLines = 2,
-            )
+            LsText("« ${rating.review} »", style = type.cardMeta.copy(fontSize = 13.sp), color = colors.soft, maxLines = 2)
+        }
+    }
+}
+
+@Composable
+private fun RatingStarsPreview(stars: Double) {
+    val colors = Ls.colors
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        for (i in 1..5) {
+            val lit = stars >= i - 0.5
+            val tint = when {
+                stars >= i -> colors.accent
+                lit -> colors.accent.copy(alpha = 0.55f)
+                else -> colors.dim
+            }
+            LsIcon(if (lit) LsIcons.StarOn else LsIcons.Star, tint = tint, size = 18.dp)
         }
     }
 }

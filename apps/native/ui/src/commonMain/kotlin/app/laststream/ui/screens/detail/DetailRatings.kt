@@ -85,12 +85,18 @@ internal fun RatingsRow(ratings: TitleRatings?) {
 
 /** Note d'ensemble (`.score-sum`) : anneau coloré selon l'appréciation, score sur 10, appréciation, nombre de notes. */
 @Composable
-internal fun ScoreBlock(score: Double, french: Boolean) {
+internal fun ScoreBlock(score: Double, french: Boolean, ratingCount: Int = 1) {
     val colors = Ls.colors
     val type = Ls.type
     val (label, tone) = DetailModel.scoreLabel(score, french)
     val track = colors.ink.copy(alpha = 0.14f)
     val inner = colors.bg.copy(alpha = 0.88f)
+    val count = ratingCount.coerceAtLeast(1)
+    val sub = if (french) {
+        if (count > 1) "d’après $count notes" else "d’après 1 note"
+    } else {
+        if (count > 1) "from $count ratings" else "from 1 rating"
+    }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(
             Modifier.size(56.dp).drawBehindRing(score.toFloat() / 10f, tone, track, inner),
@@ -100,7 +106,7 @@ internal fun ScoreBlock(score: Double, french: Boolean) {
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             LsText(label, style = type.rowTitle.copy(fontSize = 17.sp), color = colors.text, maxLines = 1)
-            LsText(tx("d’après 1 note", "from 1 rating"), style = type.cardMeta.copy(fontSize = 12.sp), color = colors.dim, maxLines = 1)
+            LsText(sub, style = type.cardMeta.copy(fontSize = 12.sp), color = colors.dim, maxLines = 1)
         }
     }
 }

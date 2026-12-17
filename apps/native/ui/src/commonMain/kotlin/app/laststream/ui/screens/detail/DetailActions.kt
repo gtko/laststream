@@ -13,11 +13,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.Episode
@@ -63,7 +66,10 @@ internal class ActionsHandlers(
     val onVfWatch: (() -> Unit)? = null,
 )
 
-/** Boutons de la fiche (`.f-actions`) : Lecture (pastille pleine), reprise, Bande-annonce, Vu, Ma liste, Suivre, Sources. */
+/**
+ * Rangée d'actions unique de la fiche (`.f-actions`, parité Tauri) :
+ * Lecture (pastille pleine), Télécharger, Ma liste, Regarder avec…, Partager et menu « ••• » (Plus d'actions).
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FicheActions(model: ActionsModel, handlers: ActionsHandlers, playFocus: FocusRequester) {
@@ -76,19 +82,19 @@ internal fun FicheActions(model: ActionsModel, handlers: ActionsHandlers, playFo
             playBtn(Modifier.fillMaxWidth())
             ResumeBar(model, Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                SecondaryActions(model, handlers, Modifier.weight(1f))
+                PrimaryRoundActions(model, handlers)
             }
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FlowRow(
                 Modifier.padding(top = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 playBtn(Modifier)
-                SecondaryActions(model, handlers, Modifier)
+                PrimaryRoundActions(model, handlers)
             }
             // Avancement de la reprise sous la rangée, pour garder les boutons sur une ligne.
             ResumeBar(model, Modifier.width(260.dp))
@@ -96,42 +102,34 @@ internal fun FicheActions(model: ActionsModel, handlers: ActionsHandlers, playFo
     }
 }
 
-/** Bande-annonce (si connue), Vu (film), Ma liste, Suivre, Sources. */
+/** Boutons ronds de la rangée unique avec infobulles explicites + menu « ••• » pour les actions secondaires. */
 @Composable
-private fun SecondaryActions(model: ActionsModel, handlers: ActionsHandlers, m: Modifier) {
+private fun PrimaryRoundActions(model: ActionsModel, handlers: ActionsHandlers) {
     val s = Strings.current
-    val uri = LocalUriHandler.current
-    // Sans bande-annonce connue, le bouton n'est pas affiché (pas de bouton mort).
-    model.trailerKey?.let { key ->
-        val openTrailer: () -> Unit = handlers.onTrailer ?: { runCatching { uri.openUri(TrailerSelector.watchUrl(key)) } }
-        LsButton(s.trailer, openTrailer, m, kind = LsButtonKind.Ghost, icon = LsIcons.Play, size = LsButtonSize.Pill)
-    }
-    model.watched?.let { on ->
-        val text = if (on) DetailStrings.watched else DetailStrings.markWatched
-        LsButton(text, handlers.onToggleWatched, m, kind = if (on) LsButtonKind.Primary else LsButtonKind.Ghost, icon = LsIcons.Check, size = LsButtonSize.Pill)
-    }
-    LsRoundButton(if (model.inList) LsIcons.Check else LsIcons.Plus, handlers.onToggleList, if (model.inList) s.inMyList else s.addToMyList, size = 56.dp, selected = model.inList)
-    LsRoundButton(
-        if (model.following) LsIcons.BellOn else LsIcons.Bell, handlers.onToggleFollow,
-        if (model.following) DetailStrings.unfollow else DetailStrings.follow, size = 56.dp, selected = model.following,
-    )
-    LsRoundButton(LsIcons.Dots, handlers.onSources, s.sources, size = 56.dp)
-    ExtraActions(model, handlers)
+    var menuOpen by remember { mutableStateOf(false) }
     handlers.downloadSlot()
-}
-
-@Composable
-private fun ExtraActions(model: ActionsModel, handlers: ActionsHandlers) {
-    handlers.onShare?.let { LsRoundButton(LsIcons.Share, it, tx("Partager", "Share"), size = 56.dp) }
-    handlers.onWatchWith?.let { LsRoundButton(LsIcons.Party, it, tx("Regarder avec…", "Watch with…"), size = 56.dp) }
-    handlers.onWhy?.let { LsRoundButton(LsIcons.Info, it, tx("Pourquoi ce titre ?", "Why this title?"), size = 56.dp) }
-    handlers.onVfWatch?.let {
-        val label = if (model.vfAlertActive) tx("Rappel VF actif", "Dub alert active") else tx("Prévenir quand la VF sort", "Notify when dub releases")
-        LsRoundButton(if (model.vfAlertActive) LsIcons.BellOn else LsIcons.Bell, it, label, size = 56.dp, selected = model.vfAlertActive)
+    LsRoundButton(
+        icon = if (model.inList) LsIcons.Check else LsIcons.List,
+        onClick = handlers.onToggleList,
+        contentDescription = if (model.inList) s.inMyList else s.addToMyList,
+        size = 56.dp,
+        selected = model.inList,
+    )
+    handlers.onWatchWith?.let {
+        LsRoundButton(LsIcons.Users, it, tx("Regarder avec…", "Watch with…"), size = 56.dp)
     }
-    handlers.onToggleHide?.let {
-        val label = if (model.hidden) tx("Réafficher ce titre", "Unhide title") else tx("Masquer ce titre", "Hide title")
-        LsRoundButton(if (model.hidden) LsIcons.Eye else LsIcons.EyeOff, it, label, size = 56.dp, selected = model.hidden)
+    handlers.onShare?.let {
+        LsRoundButton(LsIcons.Share, it, tx("Partager", "Share"), size = 56.dp)
+    }
+    Box {
+        LsRoundButton(
+            icon = LsIcons.Dots,
+            onClick = { menuOpen = !menuOpen },
+            contentDescription = tx("Plus d’actions", "More actions"),
+            size = 56.dp,
+            selected = menuOpen,
+        )
+        DetailActionsMenu(menuOpen, model, handlers, onDismiss = { menuOpen = false })
     }
 }
 

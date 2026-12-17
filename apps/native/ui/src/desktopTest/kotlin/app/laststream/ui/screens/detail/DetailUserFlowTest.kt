@@ -72,39 +72,53 @@ class DetailUserFlowTest {
     private fun graph(watched: WatchedRepository = DemoWatchedRepository(), follows: FollowRepository = DemoFollowRepository()) =
         TestGraph(DemoGraph(), watched, follows)
 
+    private fun ComposeUiTest.openOverflowMenu() {
+        until("overflow button") { hasDescription("Plus d’actions") }
+        onAllNodesWithContentDescription("Plus d’actions").onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        mainClock.advanceTimeBy(100)
+    }
+
     @Test
     fun filmMarqueVuPuisNonVu() = runDesktopComposeUiTest(1280, 800) {
         val watched = DemoWatchedRepository()
         show(graph(watched), MediaType.Movie, "457")
+        openOverflowMenu()
         until { hasText("Marquer comme vu") }
-        onAllNodesWithText("Marquer comme vu").onFirst().performClick()
+        onAllNodesWithText("Marquer comme vu").onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        until { runBlocking { watched.isWatched(MediaType.Movie, "457") } }
+        openOverflowMenu()
         until { hasText("Vu") }
-        assertTrue(runBlocking { watched.isWatched(MediaType.Movie, "457") })
-        onAllNodesWithText("Vu").onFirst().performClick()
+        onAllNodesWithText("Vu").onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        until { !runBlocking { watched.isWatched(MediaType.Movie, "457") } }
+        openOverflowMenu()
         until { hasText("Marquer comme vu") }
-        assertFalse(runBlocking { watched.isWatched(MediaType.Movie, "457") })
     }
 
     @Test
     fun echecDEcritureAnnuleLAffichageEtPrevient() = runDesktopComposeUiTest(1280, 800) {
         show(graph(FailingWatched()), MediaType.Movie, "457")
+        openOverflowMenu()
         until { hasText("Marquer comme vu") }
-        onAllNodesWithText("Marquer comme vu").onFirst().performClick()
+        onAllNodesWithText("Marquer comme vu").onFirst().performSemanticsAction(SemanticsActions.OnClick)
         until { hasText("Action impossible, réessaie.") }
-        assertTrue(hasText("Marquer comme vu"))
+        openOverflowMenu()
+        until { hasText("Marquer comme vu") }
     }
 
     @Test
     fun suivreEtNePlusSuivre() = runDesktopComposeUiTest(1280, 800) {
         val follows = DemoFollowRepository()
         show(graph(follows = follows), MediaType.Movie, "457")
-        until { hasDescription("Suivre") }
-        onAllNodesWithContentDescription("Suivre").onFirst().performClick()
-        until { hasDescription("Ne plus suivre") }
-        assertTrue(runBlocking { follows.isFollowing(FollowKind.Movie, "457") })
-        onAllNodesWithContentDescription("Ne plus suivre").onFirst().performClick()
-        until { hasDescription("Suivre") }
-        assertFalse(runBlocking { follows.isFollowing(FollowKind.Movie, "457") })
+        openOverflowMenu()
+        until { hasText("Suivre") }
+        onAllNodesWithText("Suivre").onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        until { runBlocking { follows.isFollowing(FollowKind.Movie, "457") } }
+        openOverflowMenu()
+        until { hasText("Ne plus suivre") }
+        onAllNodesWithText("Ne plus suivre").onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        until { !runBlocking { follows.isFollowing(FollowKind.Movie, "457") } }
+        openOverflowMenu()
+        until { hasText("Suivre") }
     }
 
     @Test
@@ -140,7 +154,7 @@ class DetailUserFlowTest {
         show(graph(), MediaType.Movie, "457", object : RatingsSource {
             override suspend fun ratings(type: MediaType, id: String) = null
         })
-        until { hasText("Marquer comme vu") }
+        until { hasDescription("Plus d’actions") }
         assertFalse(hasText("IMDb"))
     }
 
