@@ -10,7 +10,7 @@ import app.laststream.core.model.MediaServerKind
 import app.laststream.core.model.SourceEntry
 
 /** Action proposée sur une ligne (menu « … » à la souris, OK à la télécommande). */
-enum class RowAction { Toggle, Move, MoveUp, MoveDown, Configure, HomeCatalogs, Remove }
+enum class RowAction { Toggle, Rename, Move, MoveUp, MoveDown, Configure, HomeCatalogs, Remove }
 
 /**
  * Logique pure de la page Sources (settings-sources.ts, sourcesTv.ts) : sous-titre et état d'une ligne, actions du menu,
@@ -83,6 +83,7 @@ object SourcesLogic {
     fun actions(e: SourceEntry, index: Int, count: Int, tv: Boolean): List<RowAction> = buildList {
         add(RowAction.Toggle)
         if (configureUrl(e) != null) add(RowAction.Configure)
+        add(RowAction.Rename)
         if (tv && count > 1) add(RowAction.Move)
         if (!tv && index > 0) add(RowAction.MoveUp)
         if (!tv && index < count - 1) add(RowAction.MoveDown)
@@ -117,7 +118,12 @@ object SourcesLogic {
         MediaServerKind.Plex -> 0xFFE5A00D
         MediaServerKind.Jellyfin -> 0xFFAA5CC3
         MediaServerKind.Emby -> 0xFF52B54B
-        MediaServerKind.Debrid -> if (debrid == "alldebrid") 0xFFF2C94C else if (debrid == "torbox") 0xFF04BF8A else 0xFF7FB2FF
+        MediaServerKind.Debrid -> when (debrid) {
+            "alldebrid" -> 0xFFF2C94C
+            "torbox" -> 0xFF04BF8A
+            "premiumize" -> 0xFFF5A623
+            else -> 0xFF7FB2FF
+        }
         else -> 0xFF6B6678
     }
 }

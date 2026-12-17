@@ -106,6 +106,7 @@ class ProfileOptions(private val settings: Settings, private val onChange: () ->
     // Cet appareil
     val perfMode = device("laststream.perf", "auto")
     val peekVideo = device("laststream.peekVideo", "0")
+    val desktopEngine = device("laststream.desktopEngine", "auto")
 
     val rules: List<Pair<String, Pref>> get() = listOf("anime" to ruleAnime, "cartoon" to ruleCartoon, "docs" to ruleDocs, "series" to ruleSeries)
 

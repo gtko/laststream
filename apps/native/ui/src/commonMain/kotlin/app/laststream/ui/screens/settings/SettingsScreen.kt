@@ -33,9 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import app.laststream.core.i18n.SourcesText
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.Account
 import app.laststream.core.model.Profile
+import app.laststream.core.model.SourceEntry
 import app.laststream.core.repo.AuthState
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsIcons
@@ -45,6 +47,7 @@ import app.laststream.ui.design.onBackKey
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.screens.detail.tx
+import app.laststream.ui.screens.sources.SourcesPanel
 import kotlinx.coroutines.delay
 
 /** Version affichée dans « À propos » (fournie par l'app ; défaut : version de l'APK Android). */
@@ -56,8 +59,8 @@ val LocalAppVersion = staticCompositionLocalOf { "2.0.0-native" }
  */
 val LocalRenderInfo = compositionLocalOf<String?> { null }
 
-/** Catégories des Réglages (settings-ui.ts `CATEGORIES` du web, hors Sources : autre lot). */
-enum class SettingsSection { Playback, Languages, Appearance, Home, Family, Device, Account }
+/** Catégories des Réglages (settings-ui.ts `CATEGORIES` du web, dans le même ordre). */
+enum class SettingsSection { Playback, Languages, Appearance, Home, Family, Sources, Device, Account }
 
 /** Page ou fenêtre posée par-dessus les Réglages (éditeur de profil, liste d'options, confirmations), au niveau de l'écran entier. */
 @Stable
@@ -101,7 +104,8 @@ internal fun SettingsScreen(initial: SettingsSection?) {
     val signed = auth as? AuthState.SignedIn
     val ctx = SettingsContext(prefs, signed?.account, signed?.profile)
     LaunchedEffect(ctx.profile?.id) { if (prefs.profileId != ctx.profile?.id) prefs.load(ctx.profile?.id) }
-    val sections = SettingsSection.entries.filter { it != SettingsSection.Home || !ctx.kid }
+    val sections = visibleSections(ctx)
+    val sourceEntries by graph.sourceList.entries.collectAsState()
     var section by rememberSaveable { mutableStateOf(initial ?: SettingsSection.Playback) }
     val overlay = remember { SettingsOverlay(attached = true) }
     val highlight = remember { SettingsHighlight() }
@@ -113,7 +117,7 @@ internal fun SettingsScreen(initial: SettingsSection?) {
             val c = overlay.content
             if (c != null) c()
             else pages.SaveableStateProvider("settings") {
-                if (Ls.metrics.isMobile) MobileSettings(sections, initial, ctx, section) { section = it }
+                if (Ls.metrics.isMobile) MobileSettings(sections, initial, ctx, sourceEntries, section) { section = it }
                 else WideSettings(sections, ctx, section) { section = it }
             }
             overlay.dialog?.invoke()
@@ -121,8 +125,15 @@ internal fun SettingsScreen(initial: SettingsSection?) {
     }
 }
 
+private fun visibleSections(ctx: SettingsContext): List<SettingsSection> {
+    val canManageSources = (ctx.owner || ctx.account == null) && !ctx.kid
+    return SettingsSection.entries.filter {
+        (it != SettingsSection.Home || !ctx.kid) && (it != SettingsSection.Sources || canManageSources)
+    }
+}
+
 @Composable
-private fun MobileSettings(sections: List<SettingsSection>, initial: SettingsSection?, ctx: SettingsContext, section: SettingsSection, onSection: (SettingsSection) -> Unit) {
+private fun MobileSettings(sections: List<SettingsSection>, initial: SettingsSection?, ctx: SettingsContext, sourceEntries: List<SourceEntry>, section: SettingsSection, onSection: (SettingsSection) -> Unit) {
     val metrics = Ls.metrics
     val nav = LocalNavigator.current
     var open by rememberSaveable { mutableStateOf(initial != null) }
@@ -142,7 +153,7 @@ private fun MobileSettings(sections: List<SettingsSection>, initial: SettingsSec
             Column {
                 sections.forEachIndexed { i, sec ->
                     if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Ls.colors.line))
-                    SettingsNavItem(sectionTitle(sec), sectionSummary(sec, ctx), false, mobile = true, onClick = { onSection(sec); open = true })
+                    SettingsNavItem(sectionTitle(sec), sectionSummary(sec, ctx, sourceEntries), false, mobile = true, onClick = { onSection(sec); open = true })
                 }
             }
         }
@@ -181,7 +192,7 @@ private fun WideSettings(sections: List<SettingsSection>, ctx: SettingsContext, 
                 }
             }
             Column(Modifier.weight(1f).fillMaxSize().verticalScroll(rememberScrollState()).padding(top = if (tv) 96.dp else 104.dp, bottom = 110.dp)) {
-                Box(Modifier.widthIn(max = if (tv) 820.dp else 680.dp).fillMaxWidth()) { SectionPage(section, ctx) }
+                Box(Modifier.widthIn(max = if (tv) 820.dp else 720.dp).fillMaxWidth()) { SectionPage(section, ctx) }
                 Box(Modifier.height(28.dp))
                 SavedNote()
             }
@@ -202,12 +213,13 @@ internal fun sectionTitle(sec: SettingsSection): String = when (sec) {
     SettingsSection.Appearance -> tx("Apparence", "Appearance")
     SettingsSection.Home -> tx("Accueil", "Home")
     SettingsSection.Family -> tx("Famille", "Family")
+    SettingsSection.Sources -> SourcesText.current.title
     SettingsSection.Device -> tx("Cet appareil", "This device")
     SettingsSection.Account -> tx("Compte", "Account")
 }
 
 /** Résumé d'une catégorie sous son nom (téléphone) : valeurs du moment quand elles parlent (settingsPreview.ts `navSubs`). */
-private fun sectionSummary(sec: SettingsSection, ctx: SettingsContext): String {
+private fun sectionSummary(sec: SettingsSection, ctx: SettingsContext, sourceEntries: List<SourceEntry>): String {
     val prefs = ctx.prefs
     return when (sec) {
         SettingsSection.Playback -> if (prefs.autoNext) tx("Intro, épisode suivant, qualité", "Intro, next episode, quality") else tx("Un épisode à la fois", "One episode at a time")
@@ -215,6 +227,7 @@ private fun sectionSummary(sec: SettingsSection, ctx: SettingsContext): String {
         SettingsSection.Appearance -> tx("Ambiance et couleur", "Theme and colour")
         SettingsSection.Home -> tx("Ce qui est proposé ou non", "What is suggested or not")
         SettingsSection.Family -> tx("Code parental, scènes sensibles", "Parental code, sensitive scenes")
+        SettingsSection.Sources -> if (sourceEntries.isNotEmpty()) SourcesText.current.summary(sourceEntries.size, sourceEntries.count { it.enabled }) else tx("Médiathèque, extensions, TV", "Media library, add-ons, TV")
         SettingsSection.Device -> tx("Lecteur, affichage, version", "Player, display, version")
         SettingsSection.Account -> ctx.profile?.name?.let { tx("Profil « $it », foyer", "Profile “$it”, household") } ?: tx("Profil, foyer, données", "Profile, household, data")
     }
@@ -230,6 +243,7 @@ private fun SectionPage(section: SettingsSection, ctx: SettingsContext) {
             SettingsSection.Appearance -> AppearancePage(ctx.prefs)
             SettingsSection.Home -> HomePage(ctx.prefs.options)
             SettingsSection.Family -> FamilyPage(ctx)
+            SettingsSection.Sources -> SourcesPanel()
             SettingsSection.Device -> DevicePage(ctx.prefs, ctx.profile?.name)
             SettingsSection.Account -> AccountPage(ctx)
         }

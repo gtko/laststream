@@ -239,6 +239,11 @@ class RealSourceListRepository(
         tv.value = store.tvLists
     }.onFailure { if (it is CancellationException) throw it }
 
+    override suspend fun removeTvList(id: String): Result<Unit> = runCatching {
+        store.tvLists = store.tvLists.filter { it.id != id }
+        tv.value = store.tvLists
+    }.onFailure { if (it is CancellationException) throw it }
+
     override suspend fun homeRows(): List<HomeRow> = reads.homeRows(list.value.filterIsInstance<SourceEntry.Addon>())
 
     override suspend fun ownedStreams(request: PlayRequest): List<StreamSource> =
@@ -254,6 +259,6 @@ class RealSourceListRepository(
     companion object {
         const val PLEX_POLL_MS = 2_000L
         const val PLEX_WAIT_MS = 5 * 60_000L
-        val DEBRID_NAMES = mapOf("realdebrid" to "Real-Debrid", "alldebrid" to "AllDebrid", "torbox" to "TorBox")
+        val DEBRID_NAMES = mapOf("realdebrid" to "Real-Debrid", "alldebrid" to "AllDebrid", "torbox" to "TorBox", "premiumize" to "Premiumize")
     }
 }

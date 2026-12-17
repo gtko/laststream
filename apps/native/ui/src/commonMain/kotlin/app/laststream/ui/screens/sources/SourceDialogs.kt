@@ -57,7 +57,12 @@ internal fun SourcesDialogs(dialog: SourcesDialog?, entries: List<SourceEntry>, 
     val actions = dialog as? SourcesDialog.Actions
     val entry = actions?.let { a -> entries.firstOrNull { it.key == a.key } }
     LsDialog(entry != null, { set(null) }, title = entry?.name, maxWidth = 420.dp) {
-        if (entry != null) ActionsBody(entry, entries, reorder) { set(null) }
+        if (entry != null) ActionsBody(entry, entries, reorder, { set(SourcesDialog.Rename(entry.key)) }) { set(null) }
+    }
+    val rename = dialog as? SourcesDialog.Rename
+    val renameEntry = rename?.let { r -> entries.firstOrNull { it.key == r.key } }
+    LsDialog(renameEntry != null, { set(null) }, title = SourcesText.current.rename, maxWidth = 460.dp) {
+        if (renameEntry != null) RenameConnect(renameEntry, reorder) { set(null) }
     }
     LsDialog(dialog == SourcesDialog.Add, { set(null) }, title = SourcesText.current.whatToAdd, maxWidth = 720.dp) {
         AddCatalogBody { set(SourcesDialog.Connect(it)) }
@@ -68,9 +73,9 @@ internal fun SourcesDialogs(dialog: SourcesDialog?, entries: List<SourceEntry>, 
     }
 }
 
-/** Menu d'une ligne (`.ep-menu` du web, fenêtre en TV) : activer, configurer, déplacer, catalogues, retirer. */
+/** Menu d'une ligne (`.ep-menu` du web, fenêtre en TV) : activer, configurer, renommer, déplacer, catalogues, retirer. */
 @Composable
-private fun ActionsBody(entry: SourceEntry, entries: List<SourceEntry>, reorder: ReorderState, close: () -> Unit) {
+private fun ActionsBody(entry: SourceEntry, entries: List<SourceEntry>, reorder: ReorderState, onRename: () -> Unit, close: () -> Unit) {
     val t = SourcesText.current
     val repo = LocalAppGraph.current.sourceList
     val uri = LocalUriHandler.current
@@ -78,6 +83,7 @@ private fun ActionsBody(entry: SourceEntry, entries: List<SourceEntry>, reorder:
     LsText(SourcesLogic.statusLabel(SourcesLogic.status(entry), t), style = Ls.type.meta.copy(fontSize = 13.sp), color = Ls.colors.dim)
     for (action in SourcesLogic.actions(entry, index, entries.size, Ls.metrics.isTv)) {
         LsButton(actionLabel(action, entry, t), {
+            if (action == RowAction.Rename) { onRename(); return@LsButton }
             close()
             if (action == RowAction.Configure) SourcesLogic.configureUrl(entry)?.let { runCatching { uri.openUri(it) } }
             else perform(action, entry, entries, reorder, repo)
@@ -87,6 +93,7 @@ private fun ActionsBody(entry: SourceEntry, entries: List<SourceEntry>, reorder:
 
 private fun actionLabel(action: RowAction, entry: SourceEntry, t: SourcesText): String = when (action) {
     RowAction.Toggle -> if (entry.enabled) t.disable else t.enable
+    RowAction.Rename -> t.rename
     RowAction.Move -> t.move
     RowAction.MoveUp -> t.moveUp
     RowAction.MoveDown -> t.moveDown
@@ -105,7 +112,7 @@ private fun perform(action: RowAction, entry: SourceEntry, entries: List<SourceE
         RowAction.MoveDown -> reorder.move(entries, entry.key, index + 1)
         RowAction.HomeCatalogs -> reorder.run { repo.apply(entry.key, EntryAction.HomeCatalogs(!onHome)) }
         RowAction.Remove -> reorder.run { repo.apply(entry.key, EntryAction.Remove) }
-        RowAction.Configure -> Unit
+        RowAction.Configure, RowAction.Rename -> Unit
     }
 }
 
@@ -164,7 +171,7 @@ private fun ConnectBody(id: String, reorder: ReorderState, close: () -> Unit) {
     when (id) {
         "plex" -> PlexConnect(reorder, close)
         "jellyfin", "emby" -> ServerConnect(id, reorder, close)
-        "realdebrid", "alldebrid", "torbox" -> DebridConnect(id, reorder, close)
+        "realdebrid", "alldebrid", "torbox", "premiumize" -> DebridConnect(id, reorder, close)
         "m3u" -> IptvConnect(reorder, close)
         "link" -> LinkConnect(close)
         else -> AddonConnect(reorder, close)
