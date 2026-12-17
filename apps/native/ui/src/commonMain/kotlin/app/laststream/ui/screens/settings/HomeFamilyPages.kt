@@ -74,6 +74,7 @@ internal fun HomePage(o: ProfileOptions) {
             o.homeGenres.set(PrefsMapping.toggleGenres(o.homeGenres.value, ids, banned = ids.none { it in banned }))
         }
     }
+    HiddenTitlesHomeCard(o.hiddenTitles)
 }
 
 /** Réglages › Famille (settings.ts `familyPanel`) : code parental à définir, puis le floutage des scènes sensibles. */

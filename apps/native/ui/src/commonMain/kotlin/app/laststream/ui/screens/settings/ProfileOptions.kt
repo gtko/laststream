@@ -87,6 +87,8 @@ class ProfileOptions(private val settings: Settings, private val onChange: () ->
     val ruleCartoon = profile("laststream.rule.cartoon", PrefsMapping.encodeRule(PrefsMapping.DEFAULT_LANG.cartoon))
     val ruleDocs = profile("laststream.rule.docs", PrefsMapping.encodeRule(PrefsMapping.DEFAULT_LANG.docs))
     val ruleSeries = profile("laststream.rule.series", PrefsMapping.encodeRule(PrefsMapping.DEFAULT_LANG.series))
+    /** Règles conditionnelles avancées par type et origine (`LangRulesEngine.encode`). */
+    val customLangRules = profile("laststream.langRules.custom", "")
     /** « Toujours dans ma langue » : vide = défaut du profil (activé pour un enfant). */
     val dubOnly = profile("laststream.dubOnly", "")
     val region = profile("laststream.region", "FR")
@@ -100,6 +102,10 @@ class ProfileOptions(private val settings: Settings, private val onChange: () ->
     // Accueil et Famille (profil)
     /** Genres exclus de l'accueil, séparés par des virgules (identifiants TMDB, `anime`, `telenovela`). */
     val homeGenres = profile("laststream.homeGenres", "")
+    /** Titres masqués de l'accueil (`key|title|mediaType` séparés par `;`). */
+    val hiddenTitles = profile("laststream.hiddenTitles", "")
+    /** Fonctionnalités découvertes / badges (`id` séparés par `,`). */
+    val discoveredFeatures = profile("laststream.features.badges", "")
     /** Scènes sensibles : JSON du web (`{"categories":[…],"mode":"blur"}`), vide = rien n'est flouté. */
     val sensitive = profile("laststream.sensitive", "")
 
