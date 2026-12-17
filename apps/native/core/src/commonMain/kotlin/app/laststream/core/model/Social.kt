@@ -145,6 +145,7 @@ data class FriendNote(
     val season: Int? = null,
     val episode: Int? = null,
     val hidden: Boolean = false,
+    val authorPid: String = "",
 )
 
 /** Genre d'événement d'activité (`ActivityKind`). */

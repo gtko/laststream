@@ -158,16 +158,25 @@ internal fun PlayerTextButton(icon: ImageVector, label: String, onClick: () -> U
  * Clic ou glisser : saut. Les flèches (±10 s) sont gérées par l'écran.
  */
 @Composable
-internal fun SeekBar(state: State<PlayerState>, onSeek: (Double) -> Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null, marks: () -> List<SeekMark> = { emptyList() }) {
+internal fun SeekBar(
+    state: State<PlayerState>,
+    onSeek: (Double) -> Unit,
+    modifier: Modifier = Modifier,
+    focusRequester: FocusRequester? = null,
+    marks: () -> List<SeekMark> = { emptyList() },
+    chapters: () -> List<AutoChapter> = { emptyList() },
+    noteClusters: () -> List<NoteCluster> = { emptyList() },
+    antiSpoiler: Boolean = false,
+) {
     val colors = Ls.colors
     val metrics = Ls.metrics
     val input = Ls.input
     val reduced = Ls.perf.reducedMotion
+    val french = tx("fr", "en") == "fr"
     val report = LocalPlayerFocus.current
     val source = remember { MutableInteractionSource() }
     var focused by remember { mutableStateOf(false) }
     var hovered by remember { mutableStateOf(false) }
-    // Glisser en cours : fraction prévisualisée (-1 sinon) ; survol : fraction sous la souris (-1 sinon).
     var drag by remember { mutableFloatStateOf(-1f) }
     var hoverAt by remember { mutableFloatStateOf(-1f) }
     var widthPx by remember { mutableFloatStateOf(1f) }
@@ -180,9 +189,24 @@ internal fun SeekBar(state: State<PlayerState>, onSeek: (Double) -> Unit, modifi
     val thumbColor = colors.text
     val markColor = colors.onMedia.copy(alpha = 0.22f)
     val notchColor = colors.shade.copy(alpha = 0.85f)
+    val chapHighlight = colors.onMedia.copy(alpha = 0.28f)
+    val dotBorder = colors.bg.copy(alpha = 0.92f)
     val tvFocus = metrics.isTv && focused && input.isRemote
     val keyRing = !metrics.isTv && focused && input.isRemote
     val ringStyle = LsRings.control()
+    val activeFrac = if (drag >= 0f) drag else hoverAt
+    val hoverInfo = if (activeFrac >= 0f && metrics.device == LsDevice.Desktop) {
+        MarkbarLogic.hoverInfo(
+            fraction = activeFrac,
+            durationSec = state.value.durationSec,
+            marks = marks(),
+            chapters = chapters(),
+            noteClusters = noteClusters(),
+            currentPosSec = state.value.positionSec,
+            antiSpoiler = antiSpoiler,
+            french = french,
+        )
+    } else null
     Box(
         modifier
             .fillMaxWidth()
@@ -235,26 +259,14 @@ internal fun SeekBar(state: State<PlayerState>, onSeek: (Double) -> Unit, modifi
                 drawRoundRect(rest, Offset(0f, top), Size(size.width, h), r)
                 if (buffered > 0f) drawRoundRect(buf, Offset(0f, top), Size(size.width * buffered, h), r)
                 if (played > 0f) drawRoundRect(accent, Offset(0f, top), Size(size.width * played, h), r)
-                // Chapitres et repères (intro, générique) : segments éclaircis, encoches aux débuts de scènes.
+                drawHoveredChapter(hoverInfo?.hoveredChapter, d, top, h, chapHighlight)
                 drawSeekMarks(marks(), top, h, markColor, notchColor)
+                drawSeekNoteDots(noteClusters(), st.positionSec, antiSpoiler, dotBorder, accent)
                 if (thumb > 0f) drawCircle(thumbColor, radius = 7.5.dp.toPx() * thumb, center = Offset(size.width * played, size.height / 2f))
             },
     ) {
-        val at = if (drag >= 0f) drag else hoverAt
-        if (at >= 0f && metrics.device == LsDevice.Desktop) {
-            val density = LocalDensity.current
-            val x = with(density) { (widthPx * at).toDp() }
-            LsText(
-                EndTime.clock(at * state.value.durationSec),
-                Modifier
-                    .offset(x = x - 24.dp, y = (-30).dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(colors.bg.copy(alpha = 0.9f))
-                    .border(1.dp, colors.line2, RoundedCornerShape(6.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                style = Ls.type.contLeft.copy(fontWeight = FontWeight.Bold),
-                color = colors.text, maxLines = 1,
-            )
+        if (hoverInfo != null) {
+            SeekHoverTooltip(hoverInfo, widthPx * activeFrac, widthPx)
         }
     }
 }

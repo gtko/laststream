@@ -51,7 +51,7 @@
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/player/PlayerControls.kt :: CyclomaticComplexMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/player/PlayerControls.kt :: LongMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/player/PlayerOverlays.kt :: CognitiveComplexMethod": 3,
-    "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/player/PlayerScreen.kt :: CognitiveComplexMethod": 2,
+    "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/player/PlayerScreen.kt :: CognitiveComplexMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/player/PlayerScreen.kt :: CyclomaticComplexMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/player/PlayerScreen.kt :: LongMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/screens/player/SourceChoice.kt :: CognitiveComplexMethod": 1,

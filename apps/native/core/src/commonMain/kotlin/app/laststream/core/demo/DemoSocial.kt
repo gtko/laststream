@@ -3,6 +3,7 @@ package app.laststream.core.demo
 import app.laststream.core.model.*
 import app.laststream.core.repo.EveningsRepository
 import app.laststream.core.repo.MessagesRepository
+import app.laststream.core.repo.NotesRepository
 import app.laststream.core.repo.SocialRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +40,7 @@ class DemoSocialRepository(private val titles: List<TitleSummary>, private val c
     override val me: StateFlow<SocialMe?> = current
     override val messages = DemoMessagesRepository(people, titles, clock)
     override val evenings = DemoEveningsRepository(people, titles, clock)
+    override val notes = DemoNotesRepository(clock)
 
     override suspend fun refresh() {
         if (current.value == null) current.value = SocialMe("p1", Handle("Démo", "D3M0"), MyStatus.Online, "#7C5CFF")
@@ -196,5 +198,52 @@ class DemoEveningsRepository(people: List<Friend>, titles: List<TitleSummary>, p
         if (i < 0) return Result.failure(NoSuchElementException("evening_not_found"))
         list[i] = f(list[i])
         return Result.success(Unit)
+    }
+}
+
+/** Notes horodatées de démonstration (lecture, ajout, édition, suppression en mémoire). */
+class DemoNotesRepository(private val clock: () -> Long) : NotesRepository {
+    private val byKey = mutableMapOf<String, MutableList<FriendNote>>()
+    private var seq = 10
+
+    private fun key(req: PlayRequest): String = "${req.title.type.name}:${req.title.id}:${req.season ?: 0}:${req.episode ?: 0}"
+
+    private fun seed(req: PlayRequest): MutableList<FriendNote> = byKey.getOrPut(key(req)) {
+        val now = clock()
+        mutableListOf(
+            FriendNote("dn1", "Camille", "#7C5CFF", 95.0, true, "🔥", now - 2 * HOUR, req.title, req.season, req.episode, authorPid = "f1"),
+            FriendNote("dn2", "Hugo", "#19C3A6", 210.0, false, "Ce plan est incroyable !", now - HOUR, req.title, req.season, req.episode, authorPid = "f2"),
+            FriendNote("dn3", "Démo", "#FF5A36", 340.0, true, "😂", now - 20 * MINUTE, req.title, req.season, req.episode, authorPid = "p1"),
+        )
+    }
+
+    override suspend fun mediaNotes(request: PlayRequest): List<FriendNote> = seed(request).sortedBy { it.positionSec }
+
+    override suspend fun postNote(request: PlayRequest, positionSec: Double, emoji: Boolean, body: String): Result<FriendNote> {
+        val note = FriendNote(
+            id = "dn${++seq}", authorName = "Démo", authorColor = "#FF5A36", positionSec = positionSec.coerceAtLeast(0.0),
+            emoji = emoji, body = body, createdAt = clock(), title = request.title, season = request.season, episode = request.episode, authorPid = "p1",
+        )
+        seed(request).add(note)
+        return Result.success(note)
+    }
+
+    override suspend fun updateNote(id: String, emoji: Boolean, body: String): Result<FriendNote> {
+        for (list in byKey.values) {
+            val i = list.indexOfFirst { it.id == id }
+            if (i >= 0) {
+                val updated = list[i].copy(emoji = emoji, body = body)
+                list[i] = updated
+                return Result.success(updated)
+            }
+        }
+        return Result.failure(NoSuchElementException("note_not_found"))
+    }
+
+    override suspend fun deleteNote(id: String): Result<Unit> {
+        for (list in byKey.values) {
+            if (list.removeAll { it.id == id }) return Result.success(Unit)
+        }
+        return Result.failure(NoSuchElementException("note_not_found"))
     }
 }
