@@ -2,14 +2,13 @@ package app.laststream.ui.screens.player
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -237,8 +236,10 @@ fun PlayerScreen(request: PlayRequest) {
         }
     }
 
-    // Démarrage, fin, erreurs, début de lecture.
+    val instantEnter = Ls.perf.reducedMotion || preview != null
+    val enterAnim = remember { Animatable(if (instantEnter) 1f else 0f) }
     LaunchedEffect(session) {
+        launch { if (enterAnim.value < 1f) enterAnim.animateTo(1f, tween(250, easing = CubicBezierEasing(0.2f, 0.7f, 0.2f, 1f))) }
         session.start()
         runCatching { rootFocus.requestFocus() }
     }
@@ -375,6 +376,7 @@ fun PlayerScreen(request: PlayRequest) {
         BoxWithConstraints(
             Modifier
                 .fillMaxSize()
+                .graphicsLayer { val v = enterAnim.value; alpha = v; val s = 1.02f - 0.02f * v; scaleX = s; scaleY = s }
                 .background(colors.shade)
                 .onPreviewKeyEvent { handleKey(it) }
                 .pointerInput(Unit) {
@@ -463,8 +465,8 @@ fun PlayerScreen(request: PlayRequest) {
             val hPad = (maxWidth.value * 0.04f).coerceIn(20f, 64f).dp
             AnimatedVisibility(
                 uiShown || session.phase != PlayerPhase.Playing,
-                enter = fadeIn(tween(260)) + slideInVertically(tween(260)) { -it / 4 },
-                exit = fadeOut(tween(220)) + slideOutVertically(tween(220)) { -it / 4 },
+                enter = fadeIn(tween(300)),
+                exit = fadeOut(tween(300)),
             ) {
                 TopBar(
                     title.title, episodeLine, hPad, showActions = session.phase == PlayerPhase.Playing,
@@ -562,24 +564,25 @@ fun PlayerScreen(request: PlayRequest) {
             AnimatedVisibility(
                 panel != PlayerPanel.None,
                 Modifier.align(Alignment.CenterEnd),
-                enter = slideInHorizontally(tween(260)) { it } + fadeIn(tween(260)),
-                exit = slideOutHorizontally(tween(200)) { it } + fadeOut(tween(200)),
+                enter = slideInHorizontally(tween(260, easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f))) { it / 16 } + fadeIn(tween(260)),
+                exit = slideOutHorizontally(tween(200)) { it / 16 } + fadeOut(tween(200)),
             ) {
                 var shownPanel by remember { mutableStateOf(panel) }
                 if (panel != PlayerPanel.None) shownPanel = panel
+                val panelBottom = if (uiShown && session.phase == PlayerPhase.Playing) 96.dp else 0.dp
                 Box(Modifier.focusRequester(panelFocus).onFocusChanged { if (it.hasFocus) focusKind = PlayerRemote.Focus.Control }) {
                     when (shownPanel) {
-                        PlayerPanel.Tracks -> SidePanel(tx("Audio et sous-titres", "Audio and subtitles"), null, wide = wide, onClose = { closePanel() }) {
+                        PlayerPanel.Tracks -> SidePanel(tx("Audio et sous-titres", "Audio and subtitles"), null, wide = wide, onClose = { closePanel() }, bottomPadding = panelBottom) {
                             TracksWithOnline(ps, { k, id -> subs.select(ps.value.tracks, k, id) }) { openPanel(PlayerPanel.Subtitles) }
                         }
-                        PlayerPanel.Speed -> SidePanel(tx("Réglages", "Settings"), null, wide = false, onClose = { closePanel() }) {
+                        PlayerPanel.Speed -> SidePanel(tx("Réglages", "Settings"), null, wide = false, onClose = { closePanel() }, bottomPadding = panelBottom) {
                             SettingsPanel(panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel, { toast.show(it) }) { id -> closePanel(); nav.go(Route.Person(id)) })
                         }
-                        PlayerPanel.Sources -> SidePanel(Strings.current.sources, session.current?.label, wide = false, onClose = { closePanel() }) {
-                            SourcesPanel(session.sources, session.current, onPick = { session.switchTo(it); closePanel() }, durationSec = ps.value.durationSec.takeIf { it > 0 })
+                        PlayerPanel.Sources -> SidePanel(Strings.current.sources, null, wide = wide, onClose = { closePanel() }, bottomPadding = panelBottom) {
+                            SourcesPanel(session.sources, session.current, onPick = { session.switchTo(it); closePanel() }, durationSec = ps.value.durationSec.takeIf { it > 0 }, titleName = listOfNotNull(title.title, episodeLine).joinToString(" · "))
                         }
                         PlayerPanel.None -> {}
-                        else -> SidePanel(panelTitle(shownPanel), null, wide = false, onClose = { closePanel() }) {
+                        else -> SidePanel(panelTitle(shownPanel), null, wide = false, onClose = { closePanel() }, bottomPadding = panelBottom) {
                             FeaturePanel(shownPanel, panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel, { toast.show(it) }) { id -> closePanel(); nav.go(Route.Person(id)) })
                         }
                     }

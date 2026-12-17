@@ -4,8 +4,8 @@ import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.StreamSource
 import kotlin.math.roundToInt
 
-/** Ordre de la liste des sources : recommandé (classement du serveur), qualité, taille. */
-enum class SourceSort { Recommended, Quality, Size }
+/** Ordre de la liste des sources : recommandé (classement du serveur), qualité, taille, débit. */
+enum class SourceSort { Recommended, Quality, Size, Bitrate }
 
 /**
  * Choix de la source, comme le web : « Lecture » lance directement la meilleure source ; la liste des sources permet d'en
@@ -117,6 +117,7 @@ object SourceChoice {
             SourceSort.Recommended -> kept
             SourceSort.Quality -> kept.sortedByDescending(::heightOf)
             SourceSort.Size -> kept.sortedByDescending { it.sizeBytes ?: -1L }
+            SourceSort.Bitrate -> kept.sortedByDescending { it.sizeBytes ?: -1L }
         }
     }
 

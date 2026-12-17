@@ -31,8 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -116,7 +120,7 @@ internal fun TopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PlayerButton(LsPlayerIcons.Back, tx("Retour (Échap)", "Back (Esc)"), onBack, background = colors.surface.copy(alpha = 0.62f), bordered = true)
+        PlayerButton(LsPlayerIcons.Back, tx("Retour (Échap)", "Back (Esc)"), onBack)
         Column(Modifier.weight(1f)) {
             if (!transparentTitle) {
                 val size = if (metrics.isMobile) 17f else 22f
@@ -156,7 +160,7 @@ private fun TopBarActions(
         if (onMinimize != null) PlayerButton(LsPlayerIcons.FullExit, tx("Réduire en miniature", "Minimize to mini-player"), onMinimize)
         PlayerButton(LsIcons.Search, tx("Chercher une réplique (D)", "Search dialogue (D)"), onDialog, active = dialogOpen)
         PlayerButton(LsIcons.Users, tx("Social · Avec qui ?", "Social · Watching with"), onSocial, active = socialOpen)
-        PlayerButton(LsIcons.Info, tx("Qui est à l’écran ? (I)", "Who’s on screen? (I)"), onWho, active = whoOpen)
+        PlayerButton(WhoReticleIcon, tx("Qui est à l’écran ? (I)", "Who’s on screen? (I)"), onWho, active = whoOpen)
         PlayerButton(LsPlayerIcons.Gear, tx("Réglages (vitesse, options)", "Settings (speed, options)"), onSettings, active = settingsOpen)
     }
 }
@@ -244,9 +248,49 @@ internal fun ReactAccentButton(active: Boolean, showLabel: Boolean, onClick: () 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
-        LsIcon(LsIcons.Party, tint = Color.White, size = 18.dp, contentDescription = if (showLabel) null else label)
-        if (showLabel) LsText(label, style = Ls.type.body15.copy(fontSize = 13.5.sp, fontWeight = FontWeight.Bold), color = Color.White, maxLines = 1)
+        LsIcon(SmileyReactIcon, tint = colors.onAccent, size = 18.dp, contentDescription = if (showLabel) null else label)
+        if (showLabel) LsText(label, style = Ls.type.body15.copy(fontSize = 13.5.sp, fontWeight = FontWeight.Bold), color = colors.onAccent, maxLines = 1)
     }
+}
+
+/** Icône « Qui est à l'écran ? » (visage dans un cadre de visée, `WHO_ICON` dans `ui.ts`). */
+internal val WhoReticleIcon: ImageVector by lazy {
+    ImageVector.Builder("WhoReticle", 24.dp, 24.dp, 24f, 24f).apply {
+        val stroke = SolidColor(Color.White)
+        path(stroke = stroke, strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+            moveTo(3f, 8f); verticalLineTo(5f); curveTo(3f, 3.9f, 3.9f, 3f, 5f, 3f); horizontalLineTo(8f)
+            moveTo(16f, 3f); horizontalLineTo(19f); curveTo(20.1f, 3f, 21f, 3.9f, 21f, 5f); verticalLineTo(8f)
+            moveTo(21f, 16f); verticalLineTo(19f); curveTo(21f, 20.1f, 20.1f, 21f, 19f, 21f); horizontalLineTo(16f)
+            moveTo(8f, 21f); horizontalLineTo(5f); curveTo(3.9f, 21f, 3f, 20.1f, 3f, 19f); verticalLineTo(16f)
+            moveTo(15f, 10f); arcTo(3f, 3f, 0f, true, true, 9f, 10f); arcTo(3f, 3f, 0f, true, true, 15f, 10f)
+            moveTo(7f, 18f); curveTo(7.8f, 15.7f, 9.7f, 14.5f, 12f, 14.5f); curveTo(14.3f, 14.5f, 16.2f, 15.7f, 17f, 18f)
+        }
+    }.build()
+}
+
+/** Icône smiley « Réagir ici » (`REACT_ICON` dans `ui.ts`). */
+internal val SmileyReactIcon: ImageVector by lazy {
+    ImageVector.Builder("SmileyReact", 24.dp, 24.dp, 24f, 24f).apply {
+        val stroke = SolidColor(Color.White)
+        path(stroke = stroke, strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+            moveTo(21f, 12f); arcTo(9f, 9f, 0f, true, true, 3f, 12f); arcTo(9f, 9f, 0f, true, true, 21f, 12f)
+            moveTo(8.5f, 14.5f); curveTo(9.8f, 16.5f, 14.2f, 16.5f, 15.5f, 14.5f)
+            moveTo(9f, 9.5f); horizontalLineTo(9.1f)
+            moveTo(15f, 9.5f); horizontalLineTo(15.1f)
+        }
+    }.build()
+}
+
+/** Icône crochets `[-]` « Marquer un segment » (`MARK_ICON` dans `ui.ts`). */
+internal val MarkBracketsIcon: ImageVector by lazy {
+    ImageVector.Builder("MarkBrackets", 24.dp, 24.dp, 24f, 24f).apply {
+        val stroke = SolidColor(Color.White)
+        path(stroke = stroke, strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+            moveTo(8f, 4f); horizontalLineTo(5f); verticalLineTo(20f); horizontalLineTo(8f)
+            moveTo(16f, 4f); horizontalLineTo(19f); verticalLineTo(20f); horizontalLineTo(16f)
+            moveTo(9f, 12f); horizontalLineTo(15f)
+        }
+    }.build()
 }
 
 /** Boutons centraux (`.lp-center`) : −10 s, lecture / pause, +10 s ; au doigt, ou à la souris quand la vidéo est en pause. */
@@ -258,9 +302,10 @@ internal fun androidx.compose.foundation.layout.BoxScope.CenterButtons(ps: State
     if (a <= 0f) return
     val colors = Ls.colors
     val bg = colors.bg.copy(alpha = 0.55f)
+    val scale = 0.94f + 0.06f * a
     Row(
-        Modifier.align(Alignment.Center).graphicsLayer { alpha = a },
-        horizontalArrangement = Arrangement.spacedBy(64.dp),
+        Modifier.align(Alignment.Center).graphicsLayer { alpha = a; scaleX = scale; scaleY = scale },
+        horizontalArrangement = Arrangement.spacedBy(if (Ls.metrics.isMobile) 32.dp else 72.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PlayerButton(LsPlayerIcons.Back10, tx("Reculer de 10 s", "Back 10 s"), { onSeek(-PlayerRemote.STEP_SEC) }, size = 64.dp, iconSize = 30.dp, background = bg, bordered = true)
