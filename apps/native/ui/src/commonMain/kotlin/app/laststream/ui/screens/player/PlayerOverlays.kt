@@ -237,7 +237,7 @@ internal fun BoxScope.SeekRipple(forward: Boolean, k: State<Float>) {
 }
 
 /** Panneaux du lecteur (`.lp-panel`) : glissent depuis la droite, verre sombre, la vidéo reste visible. */
-enum class PlayerPanel { None, Tracks, Speed, Sources, Episodes, Subtitles, Chapters, Dialog, Who, Recap, Mark, Social, Clip }
+enum class PlayerPanel { None, Tracks, Speed, Sources, Episodes, Subtitles, Chapters, Dialog, Who, Recap, Mark, Social, Clip, Picture }
 
 @Composable
 internal fun SidePanel(title: String, subtitle: String?, wide: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {

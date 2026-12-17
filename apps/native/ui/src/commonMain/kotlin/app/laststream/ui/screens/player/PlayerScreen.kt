@@ -124,7 +124,8 @@ fun PlayerScreen(request: PlayRequest) {
     val window = LocalWindowControls.current
     val preview = LocalPlayerPreview.current
     val factory = LocalPlayerEngineFactory.current
-    val engine = remember { factory() }
+    val mini = LocalMiniPlayer.current
+    val engine = remember { mini?.takeEngine(request) ?: factory() }
     val scope = rememberCoroutineScope()
     val session = remember {
         val lowEnd = metrics.isTv && engine.capabilities.maxVideoHeight in 1..1080
@@ -272,8 +273,7 @@ fun PlayerScreen(request: PlayRequest) {
     DisposableEffect(engine) {
         onDispose {
             session.saveProgress()
-            engine.stop()
-            engine.release()
+            if (mini?.owns(engine) != true) { engine.stop(); engine.release() }
         }
     }
     PlayerFeatureEffects(session, extras, subs) { toast.show(it) }
@@ -472,6 +472,7 @@ fun PlayerScreen(request: PlayRequest) {
                     onSocial = { openPanel(PlayerPanel.Social) }, socialOpen = panel == PlayerPanel.Social,
                     onWho = { openPanel(PlayerPanel.Who) }, whoOpen = panel == PlayerPanel.Who,
                     onDialog = { openPanel(PlayerPanel.Dialog) }, dialogOpen = panel == PlayerPanel.Dialog,
+                    onMinimize = mini?.let { m -> { m.minimize(session.request, engine, episodeLine); leave() } },
                 )
             }
             PlayerBottomBarLayer(

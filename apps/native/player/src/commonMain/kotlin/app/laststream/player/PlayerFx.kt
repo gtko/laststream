@@ -83,6 +83,24 @@ object PlayerFx {
         return sign + (a / 1000).toString() + "." + (a % 1000).toString().padStart(3, '0')
     }
 
+    /** Valeurs colorimétriques d'un préréglage Image (Standard, Cinéma, Vif, Nuit). */
+    fun presetSettings(preset: PicturePreset): PictureSettings = when (preset) {
+        PicturePreset.Standard -> PictureSettings(preset = PicturePreset.Standard)
+        PicturePreset.Cinema -> PictureSettings(brightness = -4, contrast = 8, saturation = 6, gamma = -4, preset = PicturePreset.Cinema)
+        PicturePreset.Vivid -> PictureSettings(brightness = 4, contrast = 14, saturation = 22, gamma = 2, preset = PicturePreset.Vivid)
+        PicturePreset.Night -> PictureSettings(brightness = -12, contrast = -6, saturation = -10, gamma = -8, preset = PicturePreset.Night)
+    }
+
+    /** Propriétés mpv pour les réglages image manuels (`brightness`, `contrast`, `saturation`, `gamma`, `video-zoom`, `video-aspect-override`). */
+    fun pictureProperties(s: PictureSettings): List<Pair<String, String>> = listOf(
+        "brightness" to s.brightness.coerceIn(-100, 100).toString(),
+        "contrast" to s.contrast.coerceIn(-100, 100).toString(),
+        "saturation" to s.saturation.coerceIn(-100, 100).toString(),
+        "gamma" to s.gamma.coerceIn(-100, 100).toString(),
+        "video-zoom" to seconds(if (s.zoom.isFinite()) s.zoom.coerceIn(-0.5, 1.0) else 0.0),
+        "video-aspect-override" to s.aspectOverride.mpvValue,
+    )
+
     /**
      * Propriétés mpv d'un réglage [t]. [gpu] : sortie GPU (Android), le profil d'image passe par les propriétés de rendu ;
      * sinon (rendu logiciel du bureau) par un filtre vidéo de ffmpeg, les shaders GLSL ne s'y appliquant pas.
@@ -93,5 +111,6 @@ object PlayerFx {
         is Tuning.SubtitleVisible -> listOf("sub-visibility" to if (t.visible) "yes" else "no")
         is Tuning.NightAudio -> listOf("af" to audioFilter(t.enabled))
         is Tuning.Picture -> if (gpu) gpuPictureProperties(t.mode) else listOf("vf" to softwarePictureFilter(t.mode))
+        is Tuning.PictureAdjust -> pictureProperties(t.settings)
     }
 }

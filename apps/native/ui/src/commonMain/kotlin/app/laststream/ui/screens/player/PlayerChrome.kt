@@ -107,6 +107,7 @@ internal fun TopBar(
     whoOpen: Boolean = false,
     onDialog: () -> Unit = {},
     dialogOpen: Boolean = false,
+    onMinimize: (() -> Unit)? = null,
 ) {
     val colors = Ls.colors
     val metrics = Ls.metrics
@@ -124,13 +125,39 @@ internal fun TopBar(
             }
         }
         if (showActions) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                PlayerButton(LsIcons.Search, tx("Chercher une réplique (D)", "Search dialogue (D)"), onDialog, active = dialogOpen)
-                PlayerButton(LsIcons.Users, tx("Social · Avec qui ?", "Social · Watching with"), onSocial, active = socialOpen)
-                PlayerButton(LsIcons.Info, tx("Qui est à l’écran ? (I)", "Who’s on screen? (I)"), onWho, active = whoOpen)
-                PlayerButton(LsPlayerIcons.Gear, tx("Réglages (vitesse, options)", "Settings (speed, options)"), onSettings, active = settingsOpen)
-            }
+            TopBarActions(
+                onMinimize = onMinimize,
+                onDialog = onDialog,
+                dialogOpen = dialogOpen,
+                onSocial = onSocial,
+                socialOpen = socialOpen,
+                onWho = onWho,
+                whoOpen = whoOpen,
+                onSettings = onSettings,
+                settingsOpen = settingsOpen,
+            )
         }
+    }
+}
+
+@Composable
+private fun TopBarActions(
+    onMinimize: (() -> Unit)? = null,
+    onDialog: () -> Unit = {},
+    dialogOpen: Boolean = false,
+    onSocial: () -> Unit = {},
+    socialOpen: Boolean = false,
+    onWho: () -> Unit = {},
+    whoOpen: Boolean = false,
+    onSettings: () -> Unit = {},
+    settingsOpen: Boolean = false,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (onMinimize != null) PlayerButton(LsPlayerIcons.FullExit, tx("Réduire en miniature", "Minimize to mini-player"), onMinimize)
+        PlayerButton(LsIcons.Search, tx("Chercher une réplique (D)", "Search dialogue (D)"), onDialog, active = dialogOpen)
+        PlayerButton(LsIcons.Users, tx("Social · Avec qui ?", "Social · Watching with"), onSocial, active = socialOpen)
+        PlayerButton(LsIcons.Info, tx("Qui est à l’écran ? (I)", "Who’s on screen? (I)"), onWho, active = whoOpen)
+        PlayerButton(LsPlayerIcons.Gear, tx("Réglages (vitesse, options)", "Settings (speed, options)"), onSettings, active = settingsOpen)
     }
 }
 

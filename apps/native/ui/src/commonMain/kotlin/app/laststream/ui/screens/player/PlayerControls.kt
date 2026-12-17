@@ -167,6 +167,7 @@ internal fun SeekBar(
     chapters: () -> List<AutoChapter> = { emptyList() },
     noteClusters: () -> List<NoteCluster> = { emptyList() },
     antiSpoiler: Boolean = false,
+    thumbnailUrl: String? = null,
 ) {
     val colors = Ls.colors
     val metrics = Ls.metrics
@@ -195,7 +196,7 @@ internal fun SeekBar(
     val keyRing = !metrics.isTv && focused && input.isRemote
     val ringStyle = LsRings.control()
     val activeFrac = if (drag >= 0f) drag else hoverAt
-    val hoverInfo = if (activeFrac >= 0f && metrics.device == LsDevice.Desktop) {
+    val hoverInfo = if (activeFrac >= 0f && (drag >= 0f || metrics.device == LsDevice.Desktop)) {
         MarkbarLogic.hoverInfo(
             fraction = activeFrac,
             durationSec = state.value.durationSec,
@@ -266,7 +267,14 @@ internal fun SeekBar(
             },
     ) {
         if (hoverInfo != null) {
-            SeekHoverTooltip(hoverInfo, widthPx * activeFrac, widthPx)
+            ScrubThumbPreview(
+                info = hoverInfo,
+                cursorPx = widthPx * activeFrac,
+                barWidthPx = widthPx,
+                thumbnailUrl = thumbnailUrl,
+                videoWidth = state.value.videoWidth,
+                videoHeight = state.value.videoHeight,
+            )
         }
     }
 }

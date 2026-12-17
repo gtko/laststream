@@ -51,6 +51,8 @@ sealed interface Route {
     data class FriendProfile(val pid: String) : Route
     data class Conversation(val conv: String, val title: String) : Route
     data class Party(val roomId: String) : Route
+    /** Carnet « Mes mots » (karaoké & révisions espacées, `#/mots`). */
+    data object Words : Route
 }
 
 interface Navigator {

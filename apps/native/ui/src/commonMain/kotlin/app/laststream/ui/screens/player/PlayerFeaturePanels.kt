@@ -51,6 +51,7 @@ internal fun panelTitle(panel: PlayerPanel): String {
         PlayerPanel.Speed -> p.settings
         PlayerPanel.Social -> tx("Social · Avec qui ?", "Social · Watching with")
         PlayerPanel.Clip -> tx("Partager un extrait", "Share a clip")
+        PlayerPanel.Picture -> tx("Image et audio", "Picture & audio")
         else -> ""
     }
 }
@@ -68,6 +69,18 @@ internal fun FeaturePanel(panel: PlayerPanel, ctx: PanelContext) {
         PlayerPanel.Mark -> MarkPanel(ctx)
         PlayerPanel.Social -> SocialPanel(ctx)
         PlayerPanel.Clip -> ClipPanel(ctx)
+        PlayerPanel.Picture -> PlayerPicturePanel(
+            settings = ctx.extras.pictureSettings,
+            nightAudio = ctx.extras.night,
+            nightAudioSupported = ctx.extras.capabilities.nightAudio,
+            pictureMode = ctx.extras.picture,
+            pictureModes = ctx.extras.capabilities.pictureModes,
+            onPreset = ctx.extras::applyPicturePreset,
+            onSettings = ctx.extras::updatePictureSettings,
+            onReset = ctx.extras::resetPictureSettings,
+            onToggleNight = ctx.extras::toggleNight,
+            onPictureMode = ctx.extras::choosePicture,
+        )
         else -> {}
     }
 }
@@ -149,6 +162,7 @@ private fun ToolLinks(ctx: PanelContext) {
         PanelOption(p.whoOnScreen, tx("Touche I", "Key I"), false, { ctx.open(PlayerPanel.Who) })
         if (ctx.extras.recap != null) PanelOption(p.recap, null, false, { ctx.open(PlayerPanel.Recap) })
         PanelOption(p.mark, tx("Intro, récap ou générique", "Intro, recap or credits"), false, { ctx.open(PlayerPanel.Mark) })
+        PanelOption(tx("Image et audio", "Picture & audio"), tx("Préréglages, curseurs, mode nuit", "Presets, sliders, night mode"), false, { ctx.open(PlayerPanel.Picture) })
         PanelOption(tx("Social · Avec qui ?", "Social · Watching with"), tx("Soirée, amis sur ce titre", "Watch party, friends watching"), false, { ctx.open(PlayerPanel.Social) })
         PanelOption(tx("Partager un extrait", "Share a clip"), tx("Touche X · 5 à 15 s", "Key X · 5 to 15 s"), false, { ctx.open(PlayerPanel.Clip) })
     }

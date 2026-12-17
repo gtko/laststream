@@ -88,6 +88,7 @@ internal fun BoxScope.PlayerBottomBarLayer(
                 marks = extras::marks, chapters = { extras.chapters },
                 noteClusters = { if (notes.cinemaMode) emptyList() else clusters },
                 antiSpoiler = notes.antiSpoiler,
+                thumbnailUrl = session.currentEpisode?.stillUrl ?: session.request.title.backdropUrl,
             )
             PlayerBottomRow(ps, session, playFocus, barState, barActions, window)
         }

@@ -22,6 +22,9 @@ import androidx.compose.ui.unit.dp
 import app.laststream.core.api.systemNowMillis
 import app.laststream.core.i18n.PlayerTexts
 import app.laststream.player.PlayerState
+import app.laststream.ui.nav.LocalAppGraph
+import app.laststream.ui.nav.LocalNavigator
+import app.laststream.ui.nav.Route
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -114,8 +117,8 @@ internal fun BoxScope.SkipAndNextLayer(
     val karaoke by remember {
         derivedStateOf { subs.karaokeLine(ps.value.positionSec)?.let { it.copy(partial = if (it.partial > 0.3f) 1f else 0f) } }
     }
+    SensitiveAndKaraokeLayer(ps, session, extras, subs, karaoke)
     val bottom = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 132.dp)
-    KaraokeOverlay(karaoke, Modifier.align(Alignment.BottomCenter).padding(bottom = 120.dp, start = 40.dp, end = 40.dp))
     val s = skip
     AnimatedVisibility(s != null && !(card.show && !dismissed), bottom, enter = fadeIn(tween(200)) + slideInHorizontally(tween(200)) { it / 4 }, exit = fadeOut(tween(150))) {
         if (s != null) SkipButton(s, { extras.skip(s) }, onSkipFocus, grabFocus = remote)
@@ -127,4 +130,41 @@ internal fun BoxScope.SkipAndNextLayer(
     LaunchedEffect(card.countdown, dismissed) {
         if (card.countdown == 0 && !dismissed) session.playNext()
     }
+}
+
+@Composable
+private fun BoxScope.SensitiveAndKaraokeLayer(
+    ps: State<PlayerState>,
+    session: PlayerSession,
+    extras: PlayerExtras,
+    subs: SubtitleTools,
+    karaoke: KaraokeLine?,
+) {
+    val graph = LocalAppGraph.current
+    val nav = LocalNavigator.current
+    val notebook = remember(graph) { WordsNotebookRepository(graph.settings) }
+    var revealedUntil by remember(session.request) { mutableStateOf(0.0) }
+    val sensitive by remember {
+        derivedStateOf {
+            val pos = ps.value.positionSec
+            if (pos < revealedUntil) SensitiveDecision.Clear
+            else SensitiveSceneFilter.evaluate(pos, extras.sensitiveSegments, extras.sensitiveLevel)
+        }
+    }
+    SensitiveSceneBanner(
+        decision = sensitive,
+        onSkip = { sensitive.skipToSec?.let(session.engine::seek) },
+        onRevealOnce = { revealedUntil = sensitive.skipToSec ?: (ps.value.positionSec + 10.0) },
+    )
+    KaraokeSubtitleBar(
+        line = karaoke,
+        lang = subs.main?.lang.orEmpty().ifBlank { "en" },
+        title = session.request.title.title,
+        mediaKey = session.request.title.id,
+        timeSec = ps.value.positionSec,
+        notebook = notebook,
+        onWordClick = { if (!session.engine.state.value.paused) session.engine.setPaused(true) },
+        onOpenNotebook = { nav.go(Route.Words) },
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 120.dp, start = 40.dp, end = 40.dp),
+    )
 }

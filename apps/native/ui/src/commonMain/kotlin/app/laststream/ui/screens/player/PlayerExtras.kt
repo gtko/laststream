@@ -14,6 +14,8 @@ import app.laststream.core.repo.AppGraph
 import app.laststream.player.Tuning
 import app.laststream.player.MediaChapter
 import app.laststream.player.PictureMode
+import app.laststream.player.PicturePreset
+import app.laststream.player.PictureSettings
 import app.laststream.player.PlayerEngine
 import app.laststream.player.PlayerFx
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +43,9 @@ internal class PlayerExtras(
     val who = WhoController(engine, graph, scope)
     var night by mutableStateOf(graph.settings.get(NIGHT) == "1"); private set
     var picture by mutableStateOf(PictureMode.entries.firstOrNull { it.name == graph.settings.get(PICTURE) } ?: PictureMode.Off); private set
+    var pictureSettings by mutableStateOf(PictureSettings()); private set
+    var sensitiveLevel by mutableStateOf(SensitiveLevel.entries.firstOrNull { it.name == graph.settings.get(SENSITIVE_LEVEL) } ?: SensitiveLevel.Off); private set
+    var sensitiveSegments by mutableStateOf<List<SensitiveSegment>>(emptyList())
     /** Saut automatique de l'intro et du récap (réglage de l'appareil). */
     var autoSkip by mutableStateOf(graph.settings.get(AUTO_INTRO) == "1"); private set
     /** Segment déjà sauté automatiquement (une fois par segment et par lecture). */
@@ -134,9 +139,27 @@ internal class PlayerExtras(
         engine.tune(Tuning.Picture(mode))
     }
 
+    fun applyPicturePreset(preset: PicturePreset) {
+        val base = PlayerFx.presetSettings(preset)
+        updatePictureSettings(base.copy(zoom = pictureSettings.zoom, aspectOverride = pictureSettings.aspectOverride))
+    }
+
+    fun updatePictureSettings(settings: PictureSettings) {
+        pictureSettings = settings
+        engine.tune(Tuning.PictureAdjust(settings))
+    }
+
+    fun resetPictureSettings() = updatePictureSettings(PictureSettings())
+
+    fun chooseSensitiveLevel(level: SensitiveLevel) {
+        sensitiveLevel = level
+        graph.settings.set(SENSITIVE_LEVEL, level.name.takeIf { level != SensitiveLevel.Off })
+    }
+
     private fun applyEffects() {
         if (night) engine.tune(Tuning.NightAudio(true))
         if (picture != PictureMode.Off) engine.tune(Tuning.Picture(picture))
+        if (pictureSettings != PictureSettings()) engine.tune(Tuning.PictureAdjust(pictureSettings))
     }
 
     /** Repère posé à la main : gardé sur l'appareil (prioritaire) et envoyé à lastAddon. */
@@ -171,5 +194,6 @@ internal class PlayerExtras(
         const val NIGHT = "laststream.player.night"
         const val PICTURE = "laststream.player.picture"
         const val AUTO_INTRO = "laststream.player.autoSkipIntro"
+        const val SENSITIVE_LEVEL = "laststream.player.sensitiveLevel"
     }
 }

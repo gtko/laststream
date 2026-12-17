@@ -82,4 +82,39 @@ class PlayerFxTest {
         assertEquals(listOf("vf" to ""), PlayerFx.properties(Tuning.Picture(PictureMode.Off), gpu = false))
         assertEquals(listOf("sub-visibility" to "no"), PlayerFx.properties(Tuning.SubtitleVisible(false), gpu = true))
     }
+
+    @Test
+    fun reglagesImageManuelsEtPrereglages() {
+        val standard = PlayerFx.presetSettings(PicturePreset.Standard)
+        assertEquals(PictureSettings(), standard)
+        for (preset in PicturePreset.entries) {
+            val s = PlayerFx.presetSettings(preset)
+            assertEquals(preset, s.preset)
+            val props = PlayerFx.properties(Tuning.PictureAdjust(s), gpu = false).toMap()
+            assertEquals(
+                setOf("brightness", "contrast", "saturation", "gamma", "video-zoom", "video-aspect-override"),
+                props.keys,
+            )
+        }
+        val clamped = PlayerFx.pictureProperties(
+            PictureSettings(
+                brightness = 250,
+                contrast = -250,
+                saturation = 150,
+                gamma = -150,
+                zoom = 5.0,
+                aspectOverride = AspectOverride.Ratio21x9,
+            ),
+        ).toMap()
+        assertEquals("100", clamped["brightness"])
+        assertEquals("-100", clamped["contrast"])
+        assertEquals("100", clamped["saturation"])
+        assertEquals("-100", clamped["gamma"])
+        assertEquals("1.000", clamped["video-zoom"])
+        assertEquals("21:9", clamped["video-aspect-override"])
+
+        val nanZoom = PlayerFx.pictureProperties(PictureSettings(zoom = Double.NaN, aspectOverride = AspectOverride.Stretch)).toMap()
+        assertEquals("0.000", nanZoom["video-zoom"])
+        assertEquals("0", nanZoom["video-aspect-override"])
+    }
 }

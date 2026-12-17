@@ -24,6 +24,8 @@ import app.laststream.ui.screens.scenes.ScenesScreen
 import app.laststream.ui.screens.tonight.DuelScreen
 import app.laststream.ui.screens.tonight.PickScreen
 import app.laststream.ui.screens.tonight.SwipeScreen
+import app.laststream.ui.screens.words.WordsScreen
+import app.laststream.ui.screens.detail.tx
 
 /** Pages de découverte de la coque (« Ce soir ? », Scènes cultes, Découvrir, Collections, Statistiques, Calendrier…). */
 @Composable
@@ -46,6 +48,7 @@ internal fun DiscoveryPage(route: Route) {
         is Route.Retro -> RetroScreen(route.year, route.month)
         Route.Taste -> TasteScreen()
         Route.Calendar -> CalendarScreen()
+        Route.Words -> WordsScreen()
         else -> Unit
     }
 }
@@ -57,4 +60,5 @@ internal fun ProfileMenuDiscovery(onDismiss: () -> Unit) {
     val i = InsightsText.current
     LsButton(DiscoveryText.current.stats, { onDismiss(); nav.go(Route.Stats) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Stats)
     LsButton(i.calendarTitle, { onDismiss(); nav.go(Route.Calendar) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.Calendar)
+    LsButton(tx("Mes mots", "My words"), { onDismiss(); nav.go(Route.Words) }, Modifier.fillMaxWidth(), kind = LsButtonKind.Ghost, icon = LsIcons.List)
 }

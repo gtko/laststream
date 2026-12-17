@@ -39,6 +39,7 @@ internal class RecordingEngine(
             is Tuning.SubtitleVisible -> "subs=${tuning.visible}"
             is Tuning.NightAudio -> "night=${tuning.enabled}"
             is Tuning.Picture -> "picture=${tuning.mode}"
+            is Tuning.PictureAdjust -> "adjust=${tuning.settings.preset}"
         }
     }
     override fun addExternalSubtitle(url: String, title: String?, language: String?) { calls += "sub-add=$url" }

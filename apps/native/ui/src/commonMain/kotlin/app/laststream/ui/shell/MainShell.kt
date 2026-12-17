@@ -66,6 +66,11 @@ import app.laststream.ui.screens.detail.DetailScreen
 import app.laststream.ui.screens.detail.pageContentTransform
 import app.laststream.ui.screens.home.HomeScreen
 import app.laststream.ui.screens.library.LibraryScreen
+import app.laststream.ui.screens.player.LocalMiniPlayer
+import app.laststream.ui.screens.player.MiniCorner
+import app.laststream.ui.screens.player.MiniPlayerHost
+import app.laststream.ui.screens.player.MiniPlayerLogic
+import app.laststream.ui.screens.player.MiniPlayerState
 import app.laststream.ui.screens.player.PlayerScreen
 import app.laststream.ui.screens.search.SearchScreen
 import app.laststream.ui.screens.settings.SettingsScreen
@@ -195,11 +200,13 @@ fun MainShell(
     systemBack { handleBack() }
 
     val actions = remember { ShellActions(openProfileMenu = { menuOpen = true }) }
+    val miniPlayer = remember { MiniPlayerState(MiniCorner.fromCode(graph.settings.get(MiniPlayerLogic.CORNER_KEY))) { graph.settings.set(MiniPlayerLogic.CORNER_KEY, it.code) } }
     CompositionLocalProvider(
         LocalNavigator provides nav,
         LocalCatalogCache provides cache,
         LocalShellActions provides actions,
         LocalCardOriginTracker provides originTracker,
+        LocalMiniPlayer provides miniPlayer,
     ) {
         val top = nav.top
         val route = top.route
@@ -303,6 +310,7 @@ fun MainShell(
                 )
             }
             LsToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = insets.bottom))
+            if (route !is Route.Player) MiniPlayerHost(miniPlayer, onExpand = { nav.go(Route.Player(it)) })
             ProfileMenu(
                 visible = menuOpen,
                 profile = profile,
