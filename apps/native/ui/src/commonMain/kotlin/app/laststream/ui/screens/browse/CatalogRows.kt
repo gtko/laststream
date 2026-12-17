@@ -74,6 +74,7 @@ fun TitleRow(
 ) {
     val metrics = LocalLsMetrics.current
     val previewHost = LocalCardPreviewHost.current
+    val contextHost = LocalCardContextHost.current
     val openItem: (TitleSummary) -> Unit = {
         previewHost?.dismiss()
         onOpen(it)
@@ -82,8 +83,18 @@ fun TitleRow(
         previewHost?.dismiss()
         (onPlay ?: onOpen)(it)
     }
+    val inContinue = row.style == RowStyle.Continue
     ContentRow(row.items, modifier, title = row.title, key = { "${it.type}:${it.id}" }) { index, item ->
-        val m = Modifier.focusKey(memory, cardKey(row.id, item)).cardPreviewTarget(item)
+        val m = Modifier
+            .focusKey(memory, cardKey(row.id, item))
+            .cardPreviewTarget(item)
+            .cardContextTarget(item, inContinue = inContinue, rowTitle = row.title)
+        val openCtx: (() -> Unit)? = contextHost?.let { host ->
+            {
+                previewHost?.dismiss()
+                host.open(item, inContinue = inContinue, rowTitle = row.title)
+            }
+        }
         when (row.style) {
             RowStyle.Continue -> ContinueCard(
                 title = item.title,
@@ -95,15 +106,17 @@ fun TitleRow(
                 code = if (item.resumeSeason != null && item.resumeEpisode != null) "S${item.resumeSeason} · É${item.resumeEpisode}" else null,
                 left = item.progress?.let { p -> "${(p * 100).roundToInt()} %" },
                 onRemove = onRemove?.let { r -> { r(item) } },
+                onMore = openCtx,
             )
-            RowStyle.Top10 -> Top10Card(index + 1, item.title, item.posterUrl, { openItem(item) }, m)
-            RowStyle.Landscape, RowStyle.Hero -> LandscapeCard(item.title, item.backdropUrl, { openItem(item) }, m, logoUrl = item.logoUrl, overlay = overlayOf(item))
+            RowStyle.Top10 -> Top10Card(index + 1, item.title, item.posterUrl, { openItem(item) }, m, onLongClick = openCtx)
+            RowStyle.Landscape, RowStyle.Hero -> LandscapeCard(item.title, item.backdropUrl, { openItem(item) }, m, logoUrl = item.logoUrl, overlay = overlayOf(item), onLongClick = openCtx)
             RowStyle.Posters -> PosterCard(
                 item.title, item.posterUrl, { openItem(item) }, m,
                 subtitle = subtitleOf(item),
                 overlay = overlayOf(item),
                 progress = item.progress,
                 width = metrics.posterWidth,
+                onLongClick = openCtx,
             )
         }
     }

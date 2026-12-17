@@ -225,12 +225,13 @@ fun Top10Card(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     painter: Painter? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val colors = LocalLsColors.current
     val metrics = LocalLsMetrics.current
     val rankStyle = LocalLsType.current.rank
     val strokePx = with(androidx.compose.ui.platform.LocalDensity.current) { 6.dp.toPx() } * metrics.top10RankSize.value / 190f
-    FocusableCard(onClick, modifier.width(metrics.top10Width).height(metrics.top10Height), contentDescription = "$rank. $title") {
+    FocusableCard(onClick, modifier.width(metrics.top10Width).height(metrics.top10Height), onLongClick = onLongClick, contentDescription = "$rank. $title") {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
         Row(verticalAlignment = Alignment.Bottom) {
             Box(Modifier.zIndex(0f)) {
