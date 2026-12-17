@@ -17,22 +17,42 @@ internal object FrameEncoder {
     const val AI_MAX_BYTES = 42_000
     private val QUALITIES = floatArrayOf(0.75f, 0.62f, 0.48f, 0.35f)
 
-    /** Convertit un tampon RGBX (`ColorType.RGB_888X`, 4 octets/pixel) en [VideoFrame] JPEG réduit. */
+    /** Convertit un tampon RGBX (`ColorType.RGB_888X`, 4 octets/pixel : R, G, B, X) en [VideoFrame] JPEG réduit. */
     fun encodeRgbx(
         rgbx: ByteArray,
         width: Int,
         height: Int,
         maxWidth: Int = AI_MAX_WIDTH,
         maxBytes: Int = AI_MAX_BYTES,
+    ): VideoFrame? = encodePacked4(rgbx, width, height, bgrOrder = false, maxWidth = maxWidth, maxBytes = maxBytes)
+
+    /** Convertit un tampon BGRA (`ColorType.BGRA_8888`, 4 octets/pixel : B, G, R, A) en [VideoFrame] JPEG réduit. */
+    fun encodeBgra(
+        bgra: ByteArray,
+        width: Int,
+        height: Int,
+        maxWidth: Int = AI_MAX_WIDTH,
+        maxBytes: Int = AI_MAX_BYTES,
+    ): VideoFrame? = encodePacked4(bgra, width, height, bgrOrder = true, maxWidth = maxWidth, maxBytes = maxBytes)
+
+    private fun encodePacked4(
+        data: ByteArray,
+        width: Int,
+        height: Int,
+        bgrOrder: Boolean,
+        maxWidth: Int,
+        maxBytes: Int,
     ): VideoFrame? {
-        if (width <= 0 || height <= 0 || rgbx.size < width * height * 4) return null
+        if (width <= 0 || height <= 0 || data.size < width * height * 4) return null
         val img = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
         val pixels = IntArray(width * height)
         for (i in pixels.indices) {
             val o = i * 4
-            val r = rgbx[o].toInt() and 0xFF
-            val g = rgbx[o + 1].toInt() and 0xFF
-            val b = rgbx[o + 2].toInt() and 0xFF
+            val c0 = data[o].toInt() and 0xFF
+            val g = data[o + 1].toInt() and 0xFF
+            val c2 = data[o + 2].toInt() and 0xFF
+            val r = if (bgrOrder) c2 else c0
+            val b = if (bgrOrder) c0 else c2
             pixels[i] = (r shl 16) or (g shl 8) or b
         }
         img.setRGB(0, 0, width, height, pixels, 0, width)
@@ -45,13 +65,22 @@ internal object FrameEncoder {
         maxWidth: Int = AI_MAX_WIDTH,
         maxBytes: Int = AI_MAX_BYTES,
     ): VideoFrame {
-        val scaled = scaleDown(src, maxWidth.coerceAtLeast(1))
-        var bytes = ByteArray(0)
-        for (q in QUALITIES) {
-            bytes = compressJpeg(scaled, q)
-            if (bytes.size <= maxBytes) break
+        var scaled = scaleDown(src, maxWidth.coerceAtLeast(1))
+        var bytes = compressUnderBudget(scaled, maxBytes)
+        if (bytes.size > maxBytes && scaled.width > 320) {
+            scaled = scaleDown(scaled, (scaled.width * 3) / 4)
+            bytes = compressUnderBudget(scaled, maxBytes)
         }
         return VideoFrame(scaled.width, scaled.height, bytes)
+    }
+
+    private fun compressUnderBudget(img: BufferedImage, maxBytes: Int): ByteArray {
+        var bytes = ByteArray(0)
+        for (q in QUALITIES) {
+            bytes = compressJpeg(img, q)
+            if (bytes.size <= maxBytes) break
+        }
+        return bytes
     }
 
     internal fun scaleDown(src: BufferedImage, maxWidth: Int): BufferedImage {

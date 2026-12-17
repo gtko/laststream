@@ -132,7 +132,7 @@ internal class SwVideoRenderer(
     fun takeFrame(): VideoFrame? = pending.getAndSet(null)
 
     /** Capture les pixels RGBX de l'image courante sur le fil de rendu (sans bloquer l'interface). */
-    fun captureRawFrame(timeoutMs: Long = 500L): RawFrame? {
+    fun captureRawFrame(timeoutMs: Long = 1_200L): RawFrame? {
         if (closed) return null
         val future = CompletableFuture<RawFrame?>()
         capturePending.getAndSet(future)?.complete(null)
@@ -167,7 +167,8 @@ internal class SwVideoRenderer(
             // Obligatoire après chaque rappel ; indique si une nouvelle image est due.
             val flags = lib.mpv_render_context_update(ctx)
             val newFrame = flags and Mpv.RENDER_UPDATE_FRAME != 0L
-            if (newFrame || forced) render(newFrame)
+            val wantsCapture = capturePending.get() != null
+            if (newFrame || forced || (wantsCapture && bitmap == null)) render(newFrame)
             capturePending.getAndSet(null)?.complete(snapshotBitmap())
         }
     }
@@ -175,10 +176,7 @@ internal class SwVideoRenderer(
     private fun snapshotBitmap(): RawFrame? {
         val bmp = bitmap ?: return null
         val size = bitmapSize
-        if (size.isEmpty) return null
-        val info = ImageInfo(size.width, size.height, ColorType.RGB_888X, ColorAlphaType.OPAQUE)
-        val bytes = bmp.readPixels(info, size.width * 4, lastShiftPx, 0) ?: return null
-        return RawFrame(size.width, size.height, bytes)
+        return readRgbxFromBitmap(bmp, size.width, size.height, lastShiftPx)
     }
 
     private fun render(newFrame: Boolean) {
@@ -257,9 +255,17 @@ internal class SwVideoRenderer(
         array.setPointer(offset + ptrSize, data)
     }
 
-    private companion object {
+    internal companion object {
         /** Marge par ligne permettant d'aligner le début de l'image sur 64 octets (16 pixels de 4 octets). */
         const val ALIGN_PADDING_PX = 16
+
+        /** Lit la zone utile `[shiftPx .. shiftPx + width)` d'un [Bitmap] Skia au format `RGB_888X`. */
+        fun readRgbxFromBitmap(bmp: Bitmap, width: Int, height: Int, shiftPx: Int = 0): RawFrame? {
+            if (width <= 0 || height <= 0 || shiftPx < 0) return null
+            val info = ImageInfo(width, height, ColorType.RGB_888X, ColorAlphaType.OPAQUE)
+            val bytes = bmp.readPixels(info, width * 4, shiftPx, 0) ?: return null
+            return RawFrame(width, height, bytes)
+        }
     }
 
     /** À appeler avant `mpv_terminate_destroy` (sinon mpv attend indéfiniment la libération du contexte). */

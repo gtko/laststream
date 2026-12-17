@@ -44,8 +44,10 @@ internal class WhoController(
     var selectedFace by mutableIntStateOf(0); private set
     var animated by mutableStateOf(false); private set
     var analyzedAt by mutableStateOf<Double?>(null); private set
+    var captureFailed by mutableStateOf(false); private set
     var aiLoading by mutableStateOf(false); private set
     var aiAnswer by mutableStateOf<WhoAiAnswer?>(null); private set
+    var identifiedByFace by mutableStateOf<Map<Int, WhoAiAnswer>>(emptyMap()); private set
     var aiError by mutableStateOf<String?>(null); private set
 
     private var scanJob: Job? = null
@@ -63,7 +65,9 @@ internal class WhoController(
         val key = "${if (request.title.type == MediaType.Series) "tv" else "movie"}:${request.title.id}"
         animated = WhoLogic.isAnimatedTitle(genres, cast, key)
         analyzedAt = positionSec
+        captureFailed = false
         aiAnswer = null
+        identifiedByFace = emptyMap()
         aiError = null
         scanJob?.cancel()
         if (!engine.capabilities.frameCapture) {
@@ -74,7 +78,8 @@ internal class WhoController(
         scanJob = scope.launch {
             val captured = runCatching { engine.captureFrame(MAX_AI_WIDTH) }.getOrNull()
             frame = captured
-            faces = if (captured != null && !animated) {
+            captureFailed = captured == null || captured.jpeg.isEmpty()
+            faces = if (captured != null && captured.jpeg.isNotEmpty() && !animated) {
                 runCatching { detector.detect(captured) }.getOrDefault(emptyList())
                     .map { DetectedFace(FaceBox(it.x, it.y, it.w, it.h), it.upsideDown, it.confidence) }
             } else {
@@ -87,30 +92,36 @@ internal class WhoController(
 
     private fun alreadyAnalyzed(positionSec: Double): Boolean {
         val prev = analyzedAt ?: return false
-        val hasResult = frame != null || faces.isNotEmpty()
-        return hasResult && abs(prev - positionSec) < 0.5
+        val inFlightOrDone = scanning || frame != null || faces.isNotEmpty() || captureFailed
+        return inFlightOrDone && abs(prev - positionSec) < 0.5
     }
 
     fun selectFace(index: Int) {
         if (faces.isEmpty()) return
-        selectedFace = index.coerceIn(0, faces.lastIndex)
+        val next = index.coerceIn(0, faces.lastIndex)
+        if (next == selectedFace) return
+        selectedFace = next
+        aiAnswer = identifiedByFace[next]
+        aiError = null
     }
 
     fun stepFace(delta: Int) {
         if (faces.isEmpty()) return
-        selectedFace = (selectedFace + delta + faces.size) % faces.size
+        selectFace((selectedFace + delta + faces.size) % faces.size)
     }
 
     /** Envoie l'image capturée, les visages détectés et le casting à `/lt/who-ai`. */
     fun askAi(request: PlayRequest, positionSec: Double, language: String, cast: List<CastMember>) {
         if (aiLoading) return
         aiJob?.cancel()
+        val targetFace = selectedFace
         aiLoading = true
         aiError = null
         aiAnswer = null
         aiJob = scope.launch {
             val current = frame ?: runCatching { engine.captureFrame(MAX_AI_WIDTH) }.getOrNull()?.also { frame = it }
             if (current == null || current.jpeg.isEmpty()) {
+                captureFailed = true
                 aiLoading = false
                 aiError = PlayerTexts.current.whoAiError
                 return@launch
@@ -119,7 +130,10 @@ internal class WhoController(
             val result = graph.playback.askWhoAi(req)
             aiLoading = false
             result.fold(
-                onSuccess = { aiAnswer = it },
+                onSuccess = {
+                    aiAnswer = it
+                    if (it.ok) identifiedByFace = identifiedByFace + (targetFace to it)
+                },
                 onFailure = { aiError = errorMessage(it) },
             )
         }
@@ -174,12 +188,15 @@ internal class WhoController(
         faces = emptyList()
         selectedFace = 0
         analyzedAt = null
+        captureFailed = false
         aiLoading = false
         aiAnswer = null
+        identifiedByFace = emptyMap()
         aiError = null
     }
 
     companion object {
         const val MAX_AI_WIDTH = 640
+        const val AUTO_PAUSE_DELAY_MS = 300L
     }
 }
