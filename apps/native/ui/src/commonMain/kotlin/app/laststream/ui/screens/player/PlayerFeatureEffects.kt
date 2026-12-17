@@ -23,6 +23,9 @@ import app.laststream.core.api.systemNowMillis
 import app.laststream.core.i18n.PlayerTexts
 import app.laststream.player.PlayerState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /**
  * Effets du lecteur complet pendant la lecture : règles de langue dès que les pistes sont connues, repères et chapitres
@@ -38,12 +41,30 @@ internal fun PlayerFeatureEffects(session: PlayerSession, extras: PlayerExtras, 
             if (s.started && !s.paused && session.phase == PlayerPhase.Playing) {
                 if (extras.who.analyzedAt != null) extras.who.reset()
                 autoSkip(extras, s.positionSec, toast)
-            } else if (s.started && s.paused && session.phase == PlayerPhase.Playing) {
-                extras.who.analyze(session.request, extras.genres, extras.cast, s.positionSec)
             }
         }
     }
+    WhoPauseEffect(session, extras)
     StallEffect(session)
+}
+
+@Composable
+private fun WhoPauseEffect(session: PlayerSession, extras: PlayerExtras) {
+    val engine = session.engine
+    // Déclenchement automatique de « Qui est à l'écran ? » après 300 ms de pause tenue (parité sessionWho.ts AUTO_DELAY_MS).
+    LaunchedEffect(engine, session) {
+        engine.state
+            .map { s -> Pair(s.started && s.paused, (s.positionSec * 2.0).toLong()) }
+            .distinctUntilChanged()
+            .collectLatest { (pausedNow, _) ->
+                if (!pausedNow) return@collectLatest
+                delay(WhoController.AUTO_PAUSE_DELAY_MS)
+                val cur = engine.state.value
+                if (cur.started && cur.paused && session.phase == PlayerPhase.Playing) {
+                    extras.who.analyze(session.request, extras.genres, extras.cast, cur.positionSec)
+                }
+            }
+    }
 }
 
 private fun autoSkip(extras: PlayerExtras, positionSec: Double, toast: (String) -> Unit) {

@@ -194,7 +194,9 @@ fun PlayerScreen(request: PlayRequest) {
         }
     }
     fun openPanel(p: PlayerPanel) {
-        panel = if (panel == p) PlayerPanel.None else p
+        val next = if (panel == p) PlayerPanel.None else p
+        if (next == PlayerPanel.Who && ready() && !engine.state.value.paused) engine.setPaused(true)
+        panel = next
         wake()
         if (panel != PlayerPanel.None) focusLater(panelFocus)
     }
@@ -387,6 +389,16 @@ fun PlayerScreen(request: PlayRequest) {
                 },
             )
             if (session.phase == PlayerPhase.Playing) {
+                WhoVideoOverlay(
+                    ps = ps,
+                    who = extras.who,
+                    panelOpen = panel != PlayerPanel.None,
+                    whoPanelOpen = panel == PlayerPanel.Who,
+                    onSelectFace = { idx ->
+                        extras.who.selectFace(idx)
+                        if (panel != PlayerPanel.Who) openPanel(PlayerPanel.Who)
+                    },
+                )
                 PauseLayer(
                     ps, uiShown, title.logoUrl, title.title, episodeLine,
                     session.currentEpisode?.overview ?: title.overview, extras.cast,
