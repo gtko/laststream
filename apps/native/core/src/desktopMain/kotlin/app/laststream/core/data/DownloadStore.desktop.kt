@@ -1,12 +1,18 @@
 package app.laststream.core.data
 
+import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 
-/** Fichiers des téléchargements dans un dossier du système de fichiers (bureau, et Android via son dossier privé). */
-class FileDownloadStore(private val dir: File) : DownloadStore {
-    private fun file(name: String) = File(dir, name)
+/** Fichiers des téléchargements dans un dossier du système de fichiers (bureau). */
+class FileDownloadStore(private val dir: File) : StreamedDownloadStore {
+    private fun file(name: String) = File(dir, sanitizeDownloadName(name))
+
+    private fun storeError(e: IOException, needed: Int = 0): DownloadStoreException {
+        val free = existingAncestor(dir)?.usableSpace ?: 0L
+        return DownloadStoreException(if (needed > 0 && free < needed) "store_full" else "store_failed", e)
+    }
 
     override fun size(name: String): Long = file(name).takeIf { it.isFile }?.length() ?: 0L
 
@@ -15,12 +21,44 @@ class FileDownloadStore(private val dir: File) : DownloadStore {
         try {
             FileOutputStream(file(name), true).use { it.write(bytes, 0, len) }
         } catch (e: IOException) {
-            throw DownloadStoreException(if (dir.usableSpace < len) "store_full" else "store_failed", e)
+            throw storeError(e, len)
+        }
+    }
+
+    override fun open(name: String): DownloadSink {
+        dir.mkdirs()
+        val out = try {
+            BufferedOutputStream(FileOutputStream(file(name), true), WRITE_BUFFER_BYTES)
+        } catch (e: IOException) {
+            throw storeError(e)
+        }
+        return object : DownloadSink {
+            override fun append(bytes: ByteArray, len: Int) {
+                try {
+                    out.write(bytes, 0, len)
+                } catch (e: IOException) {
+                    throw storeError(e, len)
+                }
+            }
+
+            override fun close() {
+                try {
+                    out.close()
+                } catch (e: IOException) {
+                    throw storeError(e)
+                }
+            }
         }
     }
 
     override fun truncate(name: String) {
-        if (file(name).isFile) FileOutputStream(file(name), false).close()
+        val target = file(name)
+        if (!target.isFile) return
+        try {
+            FileOutputStream(target, false).close()
+        } catch (e: IOException) {
+            throw storeError(e)
+        }
     }
 
     override fun remove(name: String) {
@@ -31,10 +69,16 @@ class FileDownloadStore(private val dir: File) : DownloadStore {
 
     override fun usage(): Pair<Long, Long?> {
         val used = dir.listFiles()?.filter { it.isFile }?.sumOf { it.length() } ?: 0L
-        return used to (dir.takeIf { it.exists() } ?: dir.parentFile)?.usableSpace?.takeIf { it > 0 }
+        val free = existingAncestor(dir)?.usableSpace?.takeIf { it > 0 }
+        return used to free
     }
 
     companion object {
+        private const val WRITE_BUFFER_BYTES = 256 * 1024
+
+        private fun existingAncestor(start: File): File? =
+            generateSequence(start) { it.parentFile }.firstOrNull { it.exists() }
+
         /** `%LOCALAPPDATA%\Laststream\Downloads` sous Windows, `~/.laststream/downloads` ailleurs. */
         fun defaultDir(
             osName: String = System.getProperty("os.name").orEmpty(),
