@@ -1,7 +1,13 @@
 package app.laststream.ui.screens.discover
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,11 +25,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -33,25 +47,31 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.laststream.core.model.StreamingService
 import app.laststream.ui.design.FocusableCard
+import app.laststream.ui.design.LocalLsColors
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsPerf
 import app.laststream.ui.design.LocalLsType
 import app.laststream.ui.design.LsDurations
 import app.laststream.ui.design.LsEasing
+import app.laststream.ui.design.LsImage
 import app.laststream.ui.design.LsMotion
 import app.laststream.ui.design.LsText
 
-/** Famille visuelle d'un service de streaming pour son badge vectoriel/typographique. */
+/** Famille visuelle d'un service de streaming pour son badge vectoriel/typographique de repli. */
 enum class ServiceLogoKind {
     Netflix, PrimeVideo, DisneyPlus, AppleTvPlus, CanalPlus, Max, ParamountPlus,
     Crunchyroll, Arte, FranceTv, Ocs, Adn, Mubi, PlutoTv, Generic,
@@ -86,31 +106,35 @@ private val SERVICE_BRANDS: Map<String, ServiceBrand> = mapOf(
 
 /** Résout la marque d'un service à partir de son slug, avec repli propre sur sa couleur serveur. */
 fun serviceBrand(slug: String, fallbackColor: String, outline: Boolean = false): ServiceBrand {
-    SERVICE_BRANDS[slug.trim().lowercase()]?.let { return it }
+    SERVICE_BRANDS[slug.trim().lowercase()]?.let {
+        return if (outline && !it.outline) it.copy(outline = true) else it
+    }
     val c = hexColor(fallbackColor)
-    return ServiceBrand(
-        kind = ServiceLogoKind.Generic,
-        accent = c,
-        start = Color(0xFF15131E),
-        end = c.copy(alpha = 0.55f),
-        outline = outline,
-    )
+    return ServiceBrand(ServiceLogoKind.Generic, c, Color(0xFF15131E), c.copy(alpha = 0.55f), outline)
 }
 
 /** Facteur de zoom de la carte de service au survol ou au focus. */
 internal fun serviceCardGrow(isTv: Boolean): Float = if (isTv) 1.07f else 1.05f
 
+internal fun serviceLogoSizeDp(isMobile: Boolean): Dp = if (isMobile) 60.dp else 82.dp
+internal fun serviceLogoRadiusDp(isMobile: Boolean): Dp = if (isMobile) 14.dp else 18.dp
+
+/** Couleurs de fond de la carte : couleur de marque serveur si logo officiel présent, sinon dégradé sombre du repli. */
+internal fun serviceCardBackgroundColors(service: StreamingService, brand: ServiceBrand, showOfficialLogo: Boolean): Pair<Color, Color> {
+    if (!showOfficialLogo) return brand.start to brand.end
+    val hex = service.color.trim()
+    if (hex.equals("#17151f", ignoreCase = true) && brand.kind != ServiceLogoKind.Generic) return brand.start to brand.end
+    val base = hex.removePrefix("#").takeIf { it.length == 6 }?.toLongOrNull(16)?.let { Color(0xFF000000 or it) }
+        ?: return brand.start to brand.end
+    return base to base
+}
+
 /**
- * Carte 16:9 d'un service de streaming : dégradé de marque, logo vectoriel/typographique fidèle et animation de
- * survol/focus (halo coloré, léger soulèvement et zoom du logo, coupés si `reducedMotion` est actif).
+ * Carte 16:9 d'un service de streaming : logo officiel TMDB (`logoUrl`) en carré arrondi net sur fond de marque,
+ * repli vectoriel/typographique si absent ou en erreur, et animations au survol/focus (coupées si `reducedMotion`).
  */
 @Composable
-fun ServiceCard(
-    service: StreamingService,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    width: Dp = Dp.Unspecified,
-) {
+fun ServiceCard(service: StreamingService, onClick: () -> Unit, modifier: Modifier = Modifier, width: Dp = Dp.Unspecified) {
     val metrics = LocalLsMetrics.current
     val brand = serviceBrand(service.slug, service.color, service.outline)
     FocusableCard(
@@ -119,53 +143,133 @@ fun ServiceCard(
         grow = serviceCardGrow(metrics.isTv),
         contentDescription = service.name,
     ) {
-        ServiceCardSurface(brand, service.name, active, metrics.cardRadius, Modifier.cardMedia(metrics.cardRadius))
+        ServiceCardSurface(service, brand, active, metrics.cardRadius, Modifier.cardMedia(metrics.cardRadius))
     }
 }
 
 @Composable
-private fun ServiceCardSurface(
-    brand: ServiceBrand,
-    name: String,
-    active: Boolean,
-    radius: Dp,
-    mediaModifier: Modifier,
-) {
+private fun rememberServiceBorder(active: Boolean, outline: Boolean, accent: Color, reduced: Boolean): Pair<State<Color>, State<Dp>> {
+    val base = if (outline) Color.White.copy(alpha = 0.88f) else Color.White.copy(alpha = 0.16f)
+    val hover = if (outline) Color.White else lerp(accent, Color.White, 0.38f).copy(alpha = 0.92f)
+    val specColor = LsMotion.tween<Color>(LsDurations.HOVER, LsEasing.Standard, reduced = reduced)
+    val specDp = LsMotion.tween<Dp>(LsDurations.HOVER, LsEasing.Standard, reduced = reduced)
+    val color = animateColorAsState(if (active) hover else base, specColor, label = "svcBorder")
+    val width = animateDpAsState(if (active || outline) 2.dp else 1.dp, specDp, label = "svcBorderW")
+    return color to width
+}
+
+@Composable
+private fun rememberServiceLogoScale(active: Boolean, reduced: Boolean): State<Float> {
+    val spec: FiniteAnimationSpec<Float> = if (reduced) snap() else spring(dampingRatio = 0.72f, stiffness = 320f)
+    return animateFloatAsState(if (active && !reduced) 1.12f else 1f, spec, label = "svcLogo")
+}
+
+@Composable
+private fun ServiceCardSurface(service: StreamingService, brand: ServiceBrand, active: Boolean, radius: Dp, mediaModifier: Modifier) {
+    val colors = LocalLsColors.current
     val reduced = LocalLsPerf.current.reducedMotion
-    val glow by animateFloatAsState(if (active) 1f else 0f, LsMotion.tween(LsDurations.HOVER, LsEasing.Standard, reduced = reduced), label = "svcGlow")
-    val liftDp by animateFloatAsState(if (active) -3f else 0f, LsMotion.tween(LsDurations.HOVER, LsEasing.Out, reduced = reduced), label = "svcLift")
-    val logoScale by animateFloatAsState(if (active) 1.06f else 1f, LsMotion.tween(LsDurations.MED, LsEasing.Out, reduced = reduced), label = "svcLogo")
-    val baseBorder = if (brand.outline) Color.White.copy(alpha = 0.28f) else brand.accent.copy(alpha = 0.24f)
-    val borderColor by animateColorAsState(if (active) brand.accent.copy(alpha = 0.9f) else baseBorder, LsMotion.tween(LsDurations.HOVER, LsEasing.Standard, reduced = reduced), label = "svcBorder")
+    val logoUrl = service.logoUrl?.takeIf { it.isNotBlank() }
+    var logoFailed by remember(logoUrl) { mutableStateOf(false) }
+    val showOfficialLogo = logoUrl != null && !logoFailed
+    val glow = animateFloatAsState(if (active) 1f else 0f, LsMotion.tween(LsDurations.HOVER, LsEasing.Standard, reduced = reduced), label = "svcGlow")
+    val liftDp = animateFloatAsState(if (active && !reduced) -4f else 0f, LsMotion.tween(LsDurations.HOVER, LsEasing.Out, reduced = reduced), label = "svcLift")
+    val logoScale = rememberServiceLogoScale(active, reduced)
+    val (borderColor, borderWidth) = rememberServiceBorder(active, brand.outline, brand.accent, reduced)
+    val sweep = rememberSweepProgress(active, reduced)
+    val bgColors = serviceCardBackgroundColors(service, brand, showOfficialLogo)
+    val innerPad = if (showOfficialLogo) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
     Box(
         Modifier.fillMaxWidth().aspectRatio(16f / 9f)
-            .graphicsLayer { translationY = liftDp.dp.toPx() }
+            .graphicsLayer { translationY = liftDp.value.dp.toPx() }
             .then(mediaModifier)
-            .background(Brush.linearGradient(listOf(brand.start, brand.end)))
-            .serviceHalo(brand.accent, glow)
-            .border(if (active) 1.5.dp else 1.dp, borderColor, RoundedCornerShape(radius))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .serviceBackground(bgColors.first, bgColors.second, colors.ink, colors.shade)
+            .serviceHalo(brand.accent) { glow.value }
+            .serviceCardOverlay(radius, { sweep.value }, { borderColor.value }, { borderWidth.value })
+            .then(innerPad),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.graphicsLayer { scaleX = logoScale; scaleY = logoScale }, contentAlignment = Alignment.Center) {
-            ServiceBrandMark(brand, name)
+        if (showOfficialLogo) {
+            ServiceOfficialLogo(service, logoUrl, { logoScale.value }) { logoFailed = true }
+        } else {
+            Box(Modifier.graphicsLayer { val s = logoScale.value; scaleX = s; scaleY = s }, contentAlignment = Alignment.Center) {
+                ServiceBrandMark(brand, service.name)
+            }
         }
     }
 }
 
-private fun Modifier.serviceHalo(accent: Color, glow: Float): Modifier = drawBehind {
-    if (glow <= 0.01f) return@drawBehind
+@Composable
+private fun ServiceOfficialLogo(service: StreamingService, logoUrl: String, logoScale: () -> Float, onError: () -> Unit) {
+    val isMobile = LocalLsMetrics.current.isMobile
+    val lite = LocalLsPerf.current.lite
+    val shade = LocalLsColors.current.shade
+    val shape = RoundedCornerShape(serviceLogoRadiusDp(isMobile))
+    Box(
+        Modifier.testTag("service-logo-${service.slug}")
+            .graphicsLayer { val s = logoScale(); scaleX = s; scaleY = s }
+            .size(serviceLogoSizeDp(isMobile))
+            .shadow(if (lite) 0.dp else 8.dp, shape, ambientColor = shade, spotColor = shade)
+            .clip(shape)
+            .border(1.dp, Color.White.copy(alpha = 0.14f), shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        LsImage(service.logoUrl, service.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, fallback = { LaunchedEffect(logoUrl) { onError() } })
+    }
+}
+
+@Composable
+private fun rememberSweepProgress(active: Boolean, reduced: Boolean): Animatable<Float, *> {
+    val sweep = remember { Animatable(-0.6f) }
+    LaunchedEffect(active, reduced) {
+        if (active && !reduced) {
+            sweep.snapTo(-0.6f)
+            sweep.animateTo(1.6f, tween(durationMillis = 550, easing = LsEasing.Out))
+        } else {
+            sweep.snapTo(-0.6f)
+        }
+    }
+    return sweep
+}
+
+private fun Modifier.serviceBackground(start: Color, end: Color, ink: Color, shade: Color): Modifier = drawBehind {
+    if (start == end) drawRect(start) else drawRect(Brush.linearGradient(listOf(start, end)))
+    drawRect(Brush.linearGradient(listOf(ink.copy(alpha = 0.12f), shade.copy(alpha = 0.18f))))
+}
+
+private fun Modifier.serviceHalo(accent: Color, glow: () -> Float): Modifier = drawBehind {
+    val g = glow()
+    if (g <= 0.01f) return@drawBehind
+    val bright = lerp(accent, Color.White, 0.36f)
     drawRect(
         Brush.radialGradient(
-            colors = listOf(accent.copy(alpha = 0.34f * glow), Color.Transparent),
-            center = Offset(size.width * 0.5f, size.height * 0.5f),
-            radius = size.maxDimension * 0.72f,
+            0f to bright.copy(alpha = 0.45f * g), 0.55f to accent.copy(alpha = 0.24f * g), 1f to Color.Transparent,
+            center = Offset(size.width * 0.5f, size.height * 0.5f), radius = size.maxDimension * 0.78f,
         ),
     )
 }
 
+private fun Modifier.serviceCardOverlay(radius: Dp, sweep: () -> Float, borderColor: () -> Color, borderWidth: () -> Dp): Modifier = drawWithContent {
+    drawContent()
+    val p = sweep()
+    if (p > -0.55f && p < 1.55f) {
+        val (w, h) = size.width to size.height
+        val (cx, cy) = (p * (w + h * 0.5f) - h * 0.25f) to (h * 0.5f)
+        val (dx, dy) = (w * 0.22f) to (h * 0.22f)
+        drawRect(
+            Brush.linearGradient(
+                0f to Color.Transparent, 0.35f to Color.White.copy(alpha = 0.08f),
+                0.5f to Color.White.copy(alpha = 0.26f), 0.65f to Color.White.copy(alpha = 0.08f), 1f to Color.Transparent,
+                start = Offset(cx - dx, cy - dy), end = Offset(cx + dx, cy + dy),
+            ),
+        )
+    }
+    val bw = borderWidth().toPx()
+    val half = bw / 2f
+    drawRoundRect(borderColor(), Offset(half, half), Size(size.width - bw, size.height - bw), CornerRadius((radius.toPx() - half).coerceAtLeast(0f)), style = Stroke(bw))
+}
+
 private val SERVICE_MARKS: Map<ServiceLogoKind, @Composable (String) -> Unit> = mapOf(
-    ServiceLogoKind.Netflix to { WordMark("NETFLIX", Color(0xFFE50914), 24.sp, letterSpacing = 2.sp) },
+    ServiceLogoKind.Netflix to { MarkLabel("NETFLIX", 24.sp, Color(0xFFE50914), spacing = 2.sp, maxLines = 2, align = TextAlign.Center) },
     ServiceLogoKind.PrimeVideo to { PrimeVideoMark() },
     ServiceLogoKind.DisneyPlus to { DisneyPlusMark() },
     ServiceLogoKind.AppleTvPlus to { AppleTvMark() },
@@ -173,170 +277,118 @@ private val SERVICE_MARKS: Map<ServiceLogoKind, @Composable (String) -> Unit> = 
     ServiceLogoKind.Max to { MaxMark() },
     ServiceLogoKind.ParamountPlus to { ParamountMark() },
     ServiceLogoKind.Crunchyroll to { CrunchyrollMark() },
-    ServiceLogoKind.Arte to { WordMark("arte", Color(0xFFFA481C), 28.sp, letterSpacing = 1.sp) },
+    ServiceLogoKind.Arte to { MarkLabel("arte", 28.sp, Color(0xFFFA481C), spacing = 1.sp, maxLines = 2, align = TextAlign.Center) },
     ServiceLogoKind.FranceTv to { FranceTvMark() },
-    ServiceLogoKind.Ocs to { WordMark("OCS", Color(0xFFFF7A1A), 26.sp, letterSpacing = 3.sp) },
-    ServiceLogoKind.Adn to { WordMark("ADN", Color(0xFF3DA5FF), 26.sp, letterSpacing = 3.sp) },
+    ServiceLogoKind.Ocs to { MarkLabel("OCS", 26.sp, Color(0xFFFF7A1A), spacing = 3.sp, maxLines = 2, align = TextAlign.Center) },
+    ServiceLogoKind.Adn to { MarkLabel("ADN", 26.sp, Color(0xFF3DA5FF), spacing = 3.sp, maxLines = 2, align = TextAlign.Center) },
     ServiceLogoKind.Mubi to { MubiMark() },
     ServiceLogoKind.PlutoTv to { PlutoTvMark() },
 )
 
 @Composable
 private fun ServiceBrandMark(brand: ServiceBrand, name: String) {
-    val render = SERVICE_MARKS[brand.kind]
-    if (render != null) render(name) else WordMark(name, Color.White, 19.sp, letterSpacing = 0.5.sp)
+    SERVICE_MARKS[brand.kind]?.invoke(name) ?: MarkLabel(name, 19.sp, spacing = 0.5.sp, maxLines = 2, align = TextAlign.Center)
 }
 
 @Composable
-private fun WordMark(text: String, color: Color, size: androidx.compose.ui.unit.TextUnit, letterSpacing: androidx.compose.ui.unit.TextUnit) {
-    LsText(
-        text,
-        style = LocalLsType.current.tileName.copy(fontSize = size, fontWeight = FontWeight.Black, letterSpacing = letterSpacing),
-        color = color,
-        maxLines = 2,
-        align = TextAlign.Center,
-    )
-}
+private fun MarkLabel(
+    text: String,
+    size: TextUnit,
+    color: Color = Color.White,
+    weight: FontWeight = FontWeight.Black,
+    style: FontStyle = FontStyle.Normal,
+    spacing: TextUnit = TextUnit.Unspecified,
+    maxLines: Int = 1,
+    align: TextAlign = TextAlign.Start,
+) = LsText(text, style = LocalLsType.current.tileName.copy(fontSize = size, fontWeight = weight, fontStyle = style, letterSpacing = spacing), color = color, maxLines = maxLines, align = align)
 
 @Composable
-private fun PrimeVideoMark() {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        LsText(
-            "prime video",
-            style = LocalLsType.current.tileName.copy(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold),
-            color = Color.White,
-            maxLines = 1,
-        )
-        Canvas(Modifier.width(74.dp).height(12.dp)) {
-            val stroke = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round)
-            val arc = Path().apply {
-                moveTo(size.width * 0.08f, size.height * 0.25f)
-                quadraticTo(size.width * 0.5f, size.height * 1.15f, size.width * 0.88f, size.height * 0.35f)
-            }
-            drawPath(arc, Color(0xFF00A8E1), style = stroke)
-            val tip = Path().apply {
-                moveTo(size.width * 0.80f, size.height * 0.22f)
-                lineTo(size.width * 0.91f, size.height * 0.32f)
-                lineTo(size.width * 0.84f, size.height * 0.72f)
-            }
-            drawPath(tip, Color(0xFF00A8E1), style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-        }
+private fun PrimeVideoMark() = Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    MarkLabel("prime video", 20.sp, weight = FontWeight.ExtraBold)
+    Canvas(Modifier.width(74.dp).height(12.dp)) {
+        val arc = Path().apply { moveTo(size.width * 0.08f, size.height * 0.25f); quadraticTo(size.width * 0.5f, size.height * 1.15f, size.width * 0.88f, size.height * 0.35f) }
+        drawPath(arc, Color(0xFF00A8E1), style = Stroke(2.6.dp.toPx(), cap = StrokeCap.Round))
+        val tip = Path().apply { moveTo(size.width * 0.80f, size.height * 0.22f); lineTo(size.width * 0.91f, size.height * 0.32f); lineTo(size.width * 0.84f, size.height * 0.72f) }
+        drawPath(tip, Color(0xFF00A8E1), style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
 @Composable
-private fun DisneyPlusMark() {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.width(92.dp).height(16.dp)) {
-            val arc = Path().apply {
-                moveTo(size.width * 0.06f, size.height * 0.92f)
-                quadraticTo(size.width * 0.48f, -size.height * 0.35f, size.width * 0.92f, size.height * 0.78f)
-            }
-            drawPath(
-                arc,
-                Brush.horizontalGradient(listOf(Color(0xFF38BDF8), Color.White, Color(0xFF60A5FA))),
-                style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round),
-            )
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            LsText("Disney", style = LocalLsType.current.tileName.copy(fontSize = 23.sp, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic), color = Color.White, maxLines = 1)
-            LsText("+", style = LocalLsType.current.tileName.copy(fontSize = 24.sp, fontWeight = FontWeight.Black), color = Color(0xFF60A5FA), maxLines = 1)
-        }
+private fun DisneyPlusMark() = Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Canvas(Modifier.width(92.dp).height(16.dp)) {
+        val arc = Path().apply { moveTo(size.width * 0.06f, size.height * 0.92f); quadraticTo(size.width * 0.48f, -size.height * 0.35f, size.width * 0.92f, size.height * 0.78f) }
+        drawPath(arc, Brush.horizontalGradient(listOf(Color(0xFF38BDF8), Color.White, Color(0xFF60A5FA))), style = Stroke(2.4.dp.toPx(), cap = StrokeCap.Round))
     }
-}
-
-@Composable
-private fun AppleTvMark() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(
-            Modifier.clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 3.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            LsText("", style = LocalLsType.current.tileName.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold), color = Color.White, maxLines = 1)
-        }
-        LsText("tv+", style = LocalLsType.current.tileName.copy(fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp), color = Color.White, maxLines = 1)
-    }
-}
-
-@Composable
-private fun CanalPlusMark() {
-    Row(
-        Modifier.border(1.5.dp, Color.White, RoundedCornerShape(4.dp)).padding(horizontal = 10.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        LsText("CANAL", style = LocalLsType.current.tileName.copy(fontSize = 19.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp), color = Color.White, maxLines = 1)
-        LsText("+", style = LocalLsType.current.tileName.copy(fontSize = 21.sp, fontWeight = FontWeight.Black), color = Color.White, maxLines = 1)
-    }
-}
-
-@Composable
-private fun MaxMark() {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        LsText("m", style = LocalLsType.current.tileName.copy(fontSize = 29.sp, fontWeight = FontWeight.Black), color = Color.White, maxLines = 1)
-        LsText("a", style = LocalLsType.current.tileName.copy(fontSize = 29.sp, fontWeight = FontWeight.Black), color = Color(0xFF93C5FD), maxLines = 1)
-        LsText("x", style = LocalLsType.current.tileName.copy(fontSize = 29.sp, fontWeight = FontWeight.Black), color = Color.White, maxLines = 1)
-    }
-}
-
-@Composable
-private fun ParamountMark() {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Canvas(Modifier.width(56.dp).height(20.dp)) {
-            val peak = Path().apply {
-                moveTo(size.width * 0.14f, size.height)
-                lineTo(size.width * 0.5f, size.height * 0.25f)
-                lineTo(size.width * 0.86f, size.height)
-                close()
-            }
-            drawPath(peak, Color.White.copy(alpha = 0.9f))
-            val dots = listOf(0.18f to 0.55f, 0.34f to 0.22f, 0.5f to 0.1f, 0.66f to 0.22f, 0.82f to 0.55f)
-            dots.forEach { (fx, fy) -> drawCircle(Color.White, radius = 1.8.dp.toPx(), center = Offset(size.width * fx, size.height * fy)) }
-        }
-        LsText("Paramount+", style = LocalLsType.current.tileName.copy(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold), color = Color.White, maxLines = 1)
-    }
-}
-
-@Composable
-private fun CrunchyrollMark() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Canvas(Modifier.size(26.dp)) {
-            drawCircle(Color(0xFFF47521))
-            drawCircle(Color(0xFF2B1204), radius = size.minDimension * 0.31f, center = Offset(size.width * 0.58f, size.height * 0.5f))
-            drawCircle(Color(0xFFF47521), radius = size.minDimension * 0.13f, center = Offset(size.width * 0.64f, size.height * 0.48f))
-        }
-        LsText("Crunchyroll", style = LocalLsType.current.tileName.copy(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold), color = Color.White, maxLines = 1)
-    }
-}
-
-@Composable
-private fun FranceTvMark() {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        LsText("france", style = LocalLsType.current.tileName.copy(fontSize = 21.sp, fontWeight = FontWeight.Bold), color = Color.White, maxLines = 1)
-        LsText("·", style = LocalLsType.current.tileName.copy(fontSize = 26.sp, fontWeight = FontWeight.Black), color = Color(0xFF00D1FF), maxLines = 1)
-        LsText("tv", style = LocalLsType.current.tileName.copy(fontSize = 21.sp, fontWeight = FontWeight.Black), color = Color.White, maxLines = 1)
+        MarkLabel("Disney", 23.sp, style = FontStyle.Italic)
+        MarkLabel("+", 24.sp, Color(0xFF60A5FA))
     }
 }
 
 @Composable
-private fun MubiMark() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        LsText("MUBI", style = LocalLsType.current.tileName.copy(fontSize = 22.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp), color = Color.White, maxLines = 1)
-        Canvas(Modifier.size(20.dp)) {
-            val r = 2.4.dp.toPx()
-            val pts = listOf(0.2f to 0.25f, 0.55f to 0.25f, 0.2f to 0.55f, 0.55f to 0.55f, 0.88f to 0.55f, 0.2f to 0.85f, 0.55f to 0.85f)
-            pts.forEach { (x, y) -> drawCircle(Color.White, r, Offset(size.width * x, size.height * y)) }
+private fun AppleTvMark() = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Box(Modifier.clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 3.dp), contentAlignment = Alignment.Center) {
+        MarkLabel("", 20.sp, weight = FontWeight.Bold)
+    }
+    MarkLabel("tv+", 26.sp, weight = FontWeight.Bold, spacing = (-0.5).sp)
+}
+
+@Composable
+private fun CanalPlusMark() = Row(Modifier.border(1.5.dp, Color.White, RoundedCornerShape(4.dp)).padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    MarkLabel("CANAL", 19.sp, spacing = 1.5.sp)
+    MarkLabel("+", 21.sp)
+}
+
+@Composable
+private fun MaxMark() = Row(verticalAlignment = Alignment.CenterVertically) {
+    MarkLabel("m", 29.sp); MarkLabel("a", 29.sp, Color(0xFF93C5FD)); MarkLabel("x", 29.sp)
+}
+
+@Composable
+private fun ParamountMark() = Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Canvas(Modifier.width(56.dp).height(20.dp)) {
+        val peak = Path().apply { moveTo(size.width * 0.14f, size.height); lineTo(size.width * 0.5f, size.height * 0.25f); lineTo(size.width * 0.86f, size.height); close() }
+        drawPath(peak, Color.White.copy(alpha = 0.9f))
+        listOf(0.18f to 0.55f, 0.34f to 0.22f, 0.5f to 0.1f, 0.66f to 0.22f, 0.82f to 0.55f).forEach { (fx, fy) ->
+            drawCircle(Color.White, radius = 1.8.dp.toPx(), center = Offset(size.width * fx, size.height * fy))
+        }
+    }
+    MarkLabel("Paramount+", 16.sp, weight = FontWeight.ExtraBold)
+}
+
+@Composable
+private fun CrunchyrollMark() = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Canvas(Modifier.size(26.dp)) {
+        drawCircle(Color(0xFFF47521))
+        drawCircle(Color(0xFF2B1204), radius = size.minDimension * 0.31f, center = Offset(size.width * 0.58f, size.height * 0.5f))
+        drawCircle(Color(0xFFF47521), radius = size.minDimension * 0.13f, center = Offset(size.width * 0.64f, size.height * 0.48f))
+    }
+    MarkLabel("Crunchyroll", 18.sp, weight = FontWeight.ExtraBold)
+}
+
+@Composable
+private fun FranceTvMark() = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    MarkLabel("france", 21.sp, weight = FontWeight.Bold)
+    MarkLabel("·", 26.sp, Color(0xFF00D1FF))
+    MarkLabel("tv", 21.sp)
+}
+
+@Composable
+private fun MubiMark() = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    MarkLabel("MUBI", 22.sp, spacing = 1.5.sp)
+    Canvas(Modifier.size(20.dp)) {
+        val r = 2.4.dp.toPx()
+        listOf(0.2f to 0.25f, 0.55f to 0.25f, 0.2f to 0.55f, 0.55f to 0.55f, 0.88f to 0.55f, 0.2f to 0.85f, 0.55f to 0.85f).forEach { (x, y) ->
+            drawCircle(Color.White, r, Offset(size.width * x, size.height * y))
         }
     }
 }
 
 @Composable
-private fun PlutoTvMark() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Canvas(Modifier.size(22.dp)) {
-            drawOval(Color(0xFFFFF200), topLeft = Offset(0f, size.height * 0.2f), size = Size(size.width, size.height * 0.6f))
-            drawCircle(Color(0xFF17171D), radius = size.minDimension * 0.22f)
-        }
-        LsText("pluto tv", style = LocalLsType.current.tileName.copy(fontSize = 20.sp, fontWeight = FontWeight.Black), color = Color.White, maxLines = 1)
+private fun PlutoTvMark() = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Canvas(Modifier.size(22.dp)) {
+        drawOval(Color(0xFFFFF200), topLeft = Offset(0f, size.height * 0.2f), size = Size(size.width, size.height * 0.6f))
+        drawCircle(Color(0xFF17171D), radius = size.minDimension * 0.22f)
     }
+    MarkLabel("pluto tv", 20.sp)
 }
