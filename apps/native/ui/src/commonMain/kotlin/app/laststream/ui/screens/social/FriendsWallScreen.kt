@@ -4,12 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,11 +18,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -34,6 +38,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.laststream.core.api.ApiException
@@ -48,7 +57,6 @@ import app.laststream.core.model.PresenceStatus
 import app.laststream.core.model.activityItems
 import app.laststream.core.model.friendsOrder
 import app.laststream.core.repo.SocialRepository
-import app.laststream.ui.design.CardFallbackTitle
 import app.laststream.ui.design.FocusableCard
 import app.laststream.ui.design.LocalLsColors
 import app.laststream.ui.design.LocalLsMetrics
@@ -99,63 +107,104 @@ fun wallTileLine(friend: Friend, s: SocialStrings, fs: ForumStrings, now: Long):
     return if (seen.isNotEmpty()) "${s.statusOffline} · $seen" else s.statusOffline
 }
 
-/**
- * Mur d'amis en direct (réf. `apps/web/src/ui/friendsWall.ts`) : en-tête avec compteurs, ajout Nom#TAG, demandes,
- * grille de tuiles d'amis (en direct / en ligne / hors ligne) avec bouton « Rejoindre » ou « Voir la fiche », profils
- * du foyer (« Sur ce compte ») et fil d'activité en direct avec réactions rapides.
- */
+private data class WallUiData(
+    val snapshot: FriendsSnapshot,
+    val sections: WallSections,
+    val requests: List<FriendRequest>,
+    val feed: List<ActivityEntry>,
+    val reactions: Map<String, Set<String>>,
+    val inviteUrl: String?,
+    val meHandle: String?,
+    val failed: Boolean,
+)
+
+private fun activitySectionIndex(data: WallUiData): Int =
+    2 + (if (data.failed) 1 else 0) + (if (data.requests.isNotEmpty()) 1 + data.requests.size else 0) +
+        (if (data.sections.online.isNotEmpty()) 2 else 0) + (if (data.sections.offline.isNotEmpty()) 2 else 0)
+
+/** Page Amis en mur de tuiles (réf. `apps/web/src/ui/friendsWall.ts`) : 2 colonnes au bureau, grille 3 colonnes. */
 @Composable
 fun FriendsWallScreen() {
     val graph = LocalAppGraph.current
     val nav = LocalNavigator.current
-    val metrics = LocalLsMetrics.current
-    val insets = LocalPageInsets.current
     val memory = rememberFocusMemory()
+    val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
     val snapshot by graph.social.friends.collectAsState()
+    val me by graph.social.me.collectAsState()
     var activity by remember { mutableStateOf<List<ActivityEntry>>(emptyList()) }
+    var inviteUrl by remember { mutableStateOf<String?>(null) }
     var reactions by remember { mutableStateOf<Map<String, Set<String>>>(emptyMap()) }
     var failed by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         failed = runCatching { graph.social.refresh() }.isFailure
         activity = runCatching { graph.social.activity() }.getOrDefault(emptyList())
+        val tickets = runCatching { graph.connections.referrals() }.getOrDefault(emptyList())
+        inviteUrl = tickets.firstOrNull { (it.state == "free" || it.state == "sent") && it.url.isNotBlank() }?.url
     }
-    val g = metrics.gutter
-    val sections = splitWallFriends(snapshot)
-    val feed = activityItems(activity)
-    LazyColumn(
-        Modifier.fillMaxSize().onSocialBack { nav.back() },
-        state = rememberLazyListState(),
-        contentPadding = PaddingValues(start = g, end = g, top = insets.top + metrics.topbarHeight + 20.dp, bottom = insets.bottom + 96.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
-    ) {
-        item(key = "head") { WallHeader(snapshot, memory) }
-        item(key = "add") { WallAddForm(graph.social, memory) }
-        if (failed) item(key = "err") { SocialNote(SocialStrings.current.friendsUnavailable) }
-        wallRequests(snapshot.incoming + snapshot.outgoing, memory)
-        wallFriendsGrid(sections, memory)
-        if (snapshot.household.isNotEmpty()) item(key = "home") { HouseholdSection(snapshot.household, memory) }
-        wallLiveFeed(feed, reactions, onReact = { id, emoji -> reactions = toggleActivityReaction(reactions, id, emoji) })
+    val data = WallUiData(snapshot, splitWallFriends(snapshot), snapshot.incoming + snapshot.outgoing, activityItems(activity), reactions, inviteUrl, me?.handle?.full, failed)
+    val onActivity: () -> Unit = { scope.launch { listState.animateScrollToItem(activitySectionIndex(data)) } }
+    val onReact: (String, String) -> Unit = { id, e -> reactions = toggleActivityReaction(reactions, id, e) }
+    BoxWithConstraints(Modifier.fillMaxSize().onSocialBack { nav.back() }) {
+        val wide = maxWidth >= 900.dp && !LocalLsMetrics.current.isMobile
+        if (wide) FriendsWallWide(data, listState, memory, graph.social, onActivity, onReact)
+        else FriendsWallNarrow(data, listState, memory, graph.social, onActivity, onReact)
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WallHeader(snapshot: FriendsSnapshot, memory: FocusMemory) {
+private fun FriendsWallWide(data: WallUiData, listState: LazyListState, memory: FocusMemory, social: SocialRepository, onActivity: () -> Unit, onReact: (String, String) -> Unit) {
+    val metrics = LocalLsMetrics.current
+    val insets = LocalPageInsets.current
+    val topPad = insets.top + metrics.topbarHeight + 20.dp
+    val bottomPad = insets.bottom + 96.dp
+    Row(Modifier.fillMaxSize().padding(horizontal = metrics.gutter), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+        LazyColumn(Modifier.weight(1f).fillMaxHeight(), state = listState, contentPadding = PaddingValues(top = topPad, bottom = bottomPad), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+            wallMainItems(data, columns = 3, memory, social, onActivity, onReact)
+        }
+        Column(Modifier.width(310.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = topPad, bottom = bottomPad), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            InviteFriendCard(data.inviteUrl, data.meHandle)
+            if (data.snapshot.household.isNotEmpty()) HouseholdSidebarCard(data.snapshot.household, memory)
+        }
+    }
+}
+
+@Composable
+private fun FriendsWallNarrow(data: WallUiData, listState: LazyListState, memory: FocusMemory, social: SocialRepository, onActivity: () -> Unit, onReact: (String, String) -> Unit) {
+    val metrics = LocalLsMetrics.current
+    val insets = LocalPageInsets.current
+    val g = metrics.gutter
+    val columns = if (metrics.isMobile) 2 else 3
+    LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(start = g, end = g, top = insets.top + metrics.topbarHeight + 20.dp, bottom = insets.bottom + 96.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+        wallMainItems(data, columns, memory, social, onActivity, onReact)
+        item(key = "invite") { InviteFriendCard(data.inviteUrl, data.meHandle) }
+        if (data.snapshot.household.isNotEmpty()) item(key = "home") { HouseholdSidebarCard(data.snapshot.household, memory) }
+    }
+}
+
+private fun LazyListScope.wallMainItems(data: WallUiData, columns: Int, memory: FocusMemory, social: SocialRepository, onActivity: () -> Unit, onReact: (String, String) -> Unit) {
+    item(key = "head") { WallHeader(data.snapshot, memory, onActivity) }
+    item(key = "add") { WallAddForm(social, memory) }
+    if (data.failed) item(key = "err") { SocialNote(SocialStrings.current.friendsUnavailable) }
+    wallRequests(data.requests, memory)
+    wallFriendsGrid(data.sections, columns, memory)
+    wallLiveFeed(data.feed, data.reactions, onReact)
+}
+
+@Composable
+private fun WallHeader(snapshot: FriendsSnapshot, memory: FocusMemory, onActivity: () -> Unit) {
     val s = SocialStrings.current
     val fs = ForumStrings.current
     val nav = LocalNavigator.current
-    val cache = LocalCatalogCache.current
-    val colors = LocalLsColors.current
-    val type = LocalLsType.current
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            SocialBackButton({ nav.back() }, Modifier.focusKey(memory, "wall:back"))
-            PageTitle(fs.friendsWall, cache.appeared, gutter = false)
+    Row(Modifier.fillMaxWidth().semantics { text = AnnotatedString(fs.friendsWall) }, horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        SocialBackButton({ nav.back() }, Modifier.focusKey(memory, "wall:back"))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            PageTitle(s.friends, LocalCatalogCache.current.appeared, gutter = false)
+            LsText(wallSubtitle(snapshot, fs, s), style = LocalLsType.current.body15, color = LocalLsColors.current.soft, maxLines = 1)
         }
-        LsText(wallSubtitle(snapshot, fs, s), style = type.body15, color = colors.soft)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             LsButton(s.messages, { nav.go(Route.Friends) }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small, icon = LsIcons.Forum)
-            LsButton(fs.forum, { nav.go(Route.Forum()) }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small, icon = LsIcons.Users)
+            LsButton(fs.tabActivity, onActivity, kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
         }
     }
 }
@@ -164,7 +213,6 @@ private fun WallHeader(snapshot: FriendsSnapshot, memory: FocusMemory) {
 private fun WallAddForm(social: SocialRepository, memory: FocusMemory) {
     val s = SocialStrings.current
     val colors = LocalLsColors.current
-    val type = LocalLsType.current
     val scope = rememberCoroutineScope()
     val query = rememberTextFieldState()
     var feedback by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
@@ -181,18 +229,28 @@ private fun WallAddForm(social: SocialRepository, memory: FocusMemory) {
             }
         }
     }
-    Column(Modifier.widthIn(max = 680.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             SocialField(query, s.addPlaceholder, Modifier.weight(1f), focusRequester = memory.requester("wall:add"), invalid = feedback?.second == true, onSubmit = submit)
             LsButton(s.add, submit, icon = LsIcons.Plus)
         }
-        feedback?.let { (text, isErr) -> LsText(text, style = type.bodySmall, color = if (isErr) colors.dangerText else colors.accent) }
+        feedback?.let { (text, isErr) -> LsText(text, style = LocalLsType.current.bodySmall, color = if (isErr) colors.dangerText else colors.accent) }
+    }
+}
+
+@Composable
+private fun WallSectionTitle(title: String, count: Int) {
+    val colors = LocalLsColors.current
+    val type = LocalLsType.current
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        LsText(title, style = type.rowTitle.copy(fontSize = 20.sp), color = colors.textHi, maxLines = 1)
+        LsText(count.toString(), Modifier.clip(RoundedCornerShape(999.dp)).background(colors.surface).padding(horizontal = 9.dp, vertical = 2.dp), style = type.chip.copy(fontSize = 13.sp), color = colors.dim, maxLines = 1)
     }
 }
 
 private fun LazyListScope.wallRequests(requests: List<FriendRequest>, memory: FocusMemory) {
     if (requests.isEmpty()) return
-    item(key = "req-head") { SectionHead("${SocialStrings.current.requests} · ${requests.size}") }
+    item(key = "req-head") { WallSectionTitle(SocialStrings.current.requests, requests.size) }
     items(requests, key = { "wreq:${it.pid}" }) { req -> WallRequestRow(req, memory) }
 }
 
@@ -203,11 +261,12 @@ private fun WallRequestRow(r: FriendRequest, memory: FocusMemory) {
     val colors = LocalLsColors.current
     val type = LocalLsType.current
     val scope = rememberCoroutineScope()
-    Row(Modifier.widthIn(max = 720.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        FriendAvatar(r.handle.name, r.avatarColor, 42.dp, avatar = r.avatar)
+    val shape = RoundedCornerShape(14.dp)
+    Row(Modifier.fillMaxWidth().clip(shape).background(colors.surface).border(1.dp, colors.line, shape).padding(horizontal = 14.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        FriendAvatar(r.handle.name, r.avatarColor, 40.dp, avatar = r.avatar)
         Column(Modifier.weight(1f)) {
-            LsText(r.handle.full, style = type.cardTitle, maxLines = 1)
-            LsText(if (r.incoming) s.wantsToBeFriend else s.requestSent, style = type.cardMeta, color = colors.dim, maxLines = 1)
+            LsText(r.handle.full, style = type.cardTitle, color = colors.textHi, maxLines = 1)
+            LsText(if (r.incoming) s.wantsToBeFriend else s.requestSent, style = type.cardMeta, color = colors.muted, maxLines = 1)
         }
         if (r.incoming) {
             LsButton(s.accept, { scope.launch { graph.social.acceptRequest(r.pid) } }, Modifier.focusKey(memory, "wreq:${r.pid}:ok"), size = LsButtonSize.Small)
@@ -218,89 +277,76 @@ private fun WallRequestRow(r: FriendRequest, memory: FocusMemory) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-private fun LazyListScope.wallFriendsGrid(sections: WallSections, memory: FocusMemory) {
+private fun LazyListScope.wallFriendsGrid(sections: WallSections, columns: Int, memory: FocusMemory) {
     if (sections.online.isEmpty() && sections.offline.isEmpty()) {
         item(key = "wall-empty") { SocialNote(SocialStrings.current.noFriends) }
         return
     }
     if (sections.online.isNotEmpty()) {
-        item(key = "wall-on-h") { SectionHead("${SocialStrings.current.statusOnline} · ${sections.online.size}") }
-        item(key = "wall-on-g") { WallTileFlow(sections.online, memory) }
+        item(key = "wall-on-h") { WallSectionTitle(SocialStrings.current.statusOnline, sections.online.size) }
+        item(key = "wall-on-g") { WallTileGrid(sections.online, columns, memory) }
     }
     if (sections.offline.isNotEmpty()) {
-        item(key = "wall-off-h") { SectionHead("${SocialStrings.current.statusOffline} · ${sections.offline.size}") }
-        item(key = "wall-off-g") { WallTileFlow(sections.offline, memory) }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun WallTileFlow(friends: List<Friend>, memory: FocusMemory) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        friends.forEach { friend -> WallFriendTile(friend, memory) }
+        item(key = "wall-off-h") { WallSectionTitle(SocialStrings.current.statusOffline, sections.offline.size) }
+        item(key = "wall-off-g") { WallTileGrid(sections.offline, columns, memory) }
     }
 }
 
 @Composable
-private fun WallFriendTile(friend: Friend, memory: FocusMemory) {
-    val s = SocialStrings.current
+private fun WallTileGrid(friends: List<Friend>, columns: Int, memory: FocusMemory) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        friends.chunked(columns).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                row.forEach { friend -> WallFriendTile(friend, memory, Modifier.weight(1f)) }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WallFriendTile(friend: Friend, memory: FocusMemory, modifier: Modifier = Modifier) {
     val fs = ForumStrings.current
     val nav = LocalNavigator.current
+    val live = friend.isWatching
+    val line = wallTileLine(friend, SocialStrings.current, fs, nowMs())
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        FocusableCard({ nav.go(Route.FriendProfile(friend.pid)) }, Modifier.fillMaxWidth().focusKey(memory, "wtile:${friend.pid}"), contentDescription = "${friend.displayName} · $line") {
+            WallFriendCardMedia(friend, line, live, Modifier.fillMaxWidth().aspectRatio(16f / 10f).cardMedia(16.dp))
+        }
+        val w = friend.watching
+        if (live && w != null) {
+            LsButton(fill(fs.joinFriend, "name" to friend.displayName), { nav.go(Route.Detail(w.title.type, w.title.id)) }, kind = LsButtonKind.Primary, size = LsButtonSize.Small, icon = LsIcons.Play)
+        }
+    }
+}
+
+@Composable
+private fun WallFriendCardMedia(friend: Friend, line: String, live: Boolean, modifier: Modifier) {
     val colors = LocalLsColors.current
     val type = LocalLsType.current
-    val live = friend.isWatching
-    val line = wallTileLine(friend, s, fs, nowMs())
+    val offline = friend.status == PresenceStatus.Offline
     val art = friend.watching?.title?.backdropUrl ?: friend.watching?.title?.posterUrl
-    Column(Modifier.width(248.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FocusableCard({ nav.go(Route.FriendProfile(friend.pid)) }, Modifier.fillMaxWidth().focusKey(memory, "wtile:${friend.pid}"), contentDescription = "${friend.displayName} · $line") {
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 10f).cardMedia(14.dp).background(colors.surface2)) {
-                LsImage(art, null, Modifier.matchParentSize(), fallback = { CardFallbackTitle(friend.displayName) })
-                Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.25f to colors.bg.copy(alpha = 0.1f), 1f to colors.bg.copy(alpha = 0.92f))))
-                if (live) {
-                    LsText(
-                        fs.liveBadge, Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(999.dp)).background(colors.accent).padding(horizontal = 10.dp, vertical = 4.dp),
-                        style = type.chip.copy(fontSize = 11.sp), color = colors.onAccent, uppercase = true,
-                    )
-                }
-                Row(Modifier.align(Alignment.BottomStart).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FriendAvatar(friend.displayName, friend.avatarColor, 36.dp, status = friend.status, live = live, avatar = friend.avatar)
-                    Column(Modifier.weight(1f)) {
-                        LsText(friend.displayName, style = type.cardTitle, color = colors.onMedia, maxLines = 1)
-                        LsText(line, style = type.cardMeta, color = colors.onMedia.copy(alpha = 0.85f), maxLines = 1)
-                    }
-                }
-            }
+    val shape = RoundedCornerShape(16.dp)
+    val border = if (live) Modifier.border(2.dp, colors.accent, shape) else Modifier.border(1.dp, colors.line, shape)
+    Box(modifier.clip(shape).background(Brush.linearGradient(listOf(colors.surface2, colors.surface))).then(border).graphicsLayer { alpha = if (offline) 0.84f else 1f }) {
+        if (art != null) LsImage(art, null, Modifier.matchParentSize())
+        if (offline) Box(Modifier.matchParentSize().background(colors.bg.copy(alpha = 0.35f)))
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to colors.bg.copy(alpha = 0.1f), 0.55f to colors.bg.copy(alpha = 0.38f), 1f to colors.bg.copy(alpha = 0.96f))))
+        if (live) {
+            LsText(ForumStrings.current.liveBadge, Modifier.align(Alignment.TopStart).padding(12.dp).clip(RoundedCornerShape(999.dp)).background(colors.accent).padding(horizontal = 10.dp, vertical = 4.dp), style = type.chip.copy(fontSize = 11.sp), color = colors.onAccent, uppercase = true)
         }
-        val actionText = if (live) fill(fs.joinFriend, "name" to friend.displayName) else fs.viewDetail
-        val onAction = {
-            val w = friend.watching
-            if (live && w != null) nav.go(Route.Detail(w.title.type, w.title.id)) else nav.go(Route.FriendProfile(friend.pid))
-        }
-        LsButton(actionText, onAction, Modifier.fillMaxWidth(), kind = if (live) LsButtonKind.Primary else LsButtonKind.Ghost, size = LsButtonSize.Small)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun HouseholdSection(household: List<Friend>, memory: FocusMemory) {
-    val fs = ForumStrings.current
-    val nav = LocalNavigator.current
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionHead(fs.onThisAccount)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            household.forEach { p ->
-                LsButton(p.displayName, { nav.go(Route.FriendProfile(p.pid)) }, Modifier.focusKey(memory, "whome:${p.pid}"), kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
+        Row(Modifier.align(Alignment.BottomStart).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            FriendAvatar(friend.displayName, friend.avatarColor, 44.dp, status = if (live) null else friend.status, live = live, avatar = friend.avatar)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                LsText(friend.displayName, style = type.cardTitle.copy(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold), color = colors.textHi, maxLines = 1)
+                LsText(line, style = type.cardMeta.copy(fontSize = 13.sp), color = colors.soft, maxLines = 1)
             }
         }
     }
 }
 
-private fun LazyListScope.wallLiveFeed(
-    feed: List<ActivityEntry>,
-    reactions: Map<String, Set<String>>,
-    onReact: (String, String) -> Unit,
-) {
+private fun LazyListScope.wallLiveFeed(feed: List<ActivityEntry>, reactions: Map<String, Set<String>>, onReact: (String, String) -> Unit) {
     if (feed.isEmpty()) return
     item(key = "wfeed-h") { SectionHead(ForumStrings.current.liveFeed) }
     items(feed, key = { "wfeed:${it.id}" }) { entry ->

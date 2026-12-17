@@ -15,6 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.Strings
@@ -42,6 +45,9 @@ import kotlinx.coroutines.delay
 
 /** Durée d'une diapositive de la une (hero.ts `HERO_MS`). */
 private const val HERO_MS = 10_000L
+
+/** Délai d'inactivité du pointeur avant d'escamoter les textes pendant la bande-annonce (5 s). */
+private const val HERO_IDLE_QUIET_MS = 5_000L
 
 /** Hauteur de la une : 56,25 % de la largeur de l'écran, 600 dp au moins (520 sur tablette) ; bandeau sur téléphone. */
 @Composable
@@ -77,8 +83,10 @@ internal fun HomeHero(
     var focused by remember { mutableStateOf(false) }
     var muted by remember { mutableStateOf(true) }
     var videoPlaying by remember { mutableStateOf(false) }
+    var pointerTick by remember { mutableIntStateOf(0) }
     val heroInView by remember(isHeroInView) { derivedStateOf(isHeroInView) }
     val current = items[index]
+    val quiet = rememberHeroQuiet(videoPlaying, index, pointerTick)
 
     PrefetchHeroDetails(items, index)
     LaunchedEffect(index, focused, items.size, videoPlaying) {
@@ -95,38 +103,81 @@ internal fun HomeHero(
     val autoplayEnabled = rememberHeroAutoplayAllowed(autoplayKey, kid, heroInView, overlayOpen)
     val slide = heroSlide(current, index, detail, t)
     val dotsSlot: (@Composable () -> Unit)? = if (items.size > 1) ({ HeroDots(items.size, index, { index = it }) }) else null
-    val bgOverlay: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? =
-        if (autoplayEnabled && autoplayKey != null) {
-            {
-                HeroBackgroundVideo(
-                    trailerKey = autoplayKey,
-                    enabled = autoplayEnabled,
-                    heroInView = heroInView,
-                    overlayOpen = overlayOpen,
-                    muted = muted,
-                    onActiveChange = { videoPlaying = it },
-                )
-            }
-        } else {
-            null
-        }
+    val bgOverlay = heroBackgroundOverlay(autoplayEnabled, autoplayKey, heroInView, overlayOpen, muted) { videoPlaying = it }
     val soundSlot: (@Composable () -> Unit)? =
         if (videoPlaying) ({ HeroSoundButton(muted = muted, onToggle = { muted = !muted }) }) else null
     val trailerClick: (() -> Unit)? = heroTrailers.takeIf { it.isNotEmpty() }?.let { list -> { onTrailer(current.title, list) } }
-    BoxWithConstraints(Modifier.fillMaxWidth().onFocusChanged { focused = it.hasFocus; if (it.hasFocus) onFocus() }) {
-        Hero(slide, quiet = videoPlaying, dots = dotsSlot, backgroundOverlay = bgOverlay, soundControl = soundSlot) {
+    BoxWithConstraints(
+        Modifier.fillMaxWidth()
+            .onFocusChanged {
+                focused = it.hasFocus
+                if (it.hasFocus) {
+                    pointerTick++
+                    onFocus()
+                }
+            }
+            .onHeroPointerActivity { pointerTick++ },
+    ) {
+        Hero(slide, quiet = quiet, dots = dotsSlot, backgroundOverlay = bgOverlay, soundControl = soundSlot) {
             HeroButtons(
                 onPlay = { onPlay(current) },
                 onInfo = { onInfo(current) },
                 onTrailer = trailerClick,
                 trailerEnabled = heroTrailers.isNotEmpty(),
-                quiet = videoPlaying,
+                quiet = quiet,
                 playLabel = t.heroPlay,
                 trailerLabel = t.s.trailer,
                 infoLabel = t.s.moreInfo,
                 playFocus = playFocus,
             )
         }
+    }
+}
+
+@Composable
+private fun rememberHeroQuiet(videoPlaying: Boolean, index: Int, pointerTick: Int): Boolean {
+    var idleQuiet by remember { mutableStateOf(false) }
+    LaunchedEffect(videoPlaying, pointerTick, index) {
+        if (!videoPlaying) {
+            idleQuiet = false
+            return@LaunchedEffect
+        }
+        idleQuiet = false
+        delay(HERO_IDLE_QUIET_MS)
+        idleQuiet = true
+    }
+    return videoPlaying && idleQuiet
+}
+
+private fun Modifier.onHeroPointerActivity(onActivity: () -> Unit): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val type = awaitPointerEvent(PointerEventPass.Initial).type
+            if (type == PointerEventType.Move || type == PointerEventType.Enter || type == PointerEventType.Press) {
+                onActivity()
+            }
+        }
+    }
+}
+
+private fun heroBackgroundOverlay(
+    autoplayEnabled: Boolean,
+    autoplayKey: String?,
+    heroInView: Boolean,
+    overlayOpen: Boolean,
+    muted: Boolean,
+    onActiveChange: (Boolean) -> Unit,
+): (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? {
+    if (!autoplayEnabled || autoplayKey == null) return null
+    return {
+        HeroBackgroundVideo(
+            trailerKey = autoplayKey,
+            enabled = autoplayEnabled,
+            heroInView = heroInView,
+            overlayOpen = overlayOpen,
+            muted = muted,
+            onActiveChange = onActiveChange,
+        )
     }
 }
 
@@ -187,6 +238,7 @@ internal fun heroSlide(it: TitleSummary, index: Int, d: TitleDetail?, t: ShellTe
         score = score?.let(::formatScore),
         scoreValue = score,
         scoreLabel = score?.let(t::scoreLabel),
+        scoreSubLabel = score?.let { if (t.s.code == "en") "from 1 rating" else "d’après 1 note" },
         description = it.overview,
         backdropUrl = it.backdropUrl,
         logoUrl = it.logoUrl,

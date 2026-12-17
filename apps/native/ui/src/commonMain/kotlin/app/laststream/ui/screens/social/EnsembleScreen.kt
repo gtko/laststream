@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.laststream.core.i18n.ForumStrings
 import app.laststream.core.i18n.SocialStrings
 import app.laststream.core.model.ActivityEntry
 import app.laststream.core.model.Evening
@@ -160,15 +159,12 @@ private fun EnsembleHero(memory: FocusMemory, nav: Navigator, codeOpen: Boolean,
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             SocialBackButton({ nav.back() }, Modifier.focusKey(memory, "ens:back"))
             LsText(s.ensemble, Modifier.weight(1f), style = type.pageTitle.copy(fontSize = titleSize), maxLines = 1)
-            LsButton(ForumStrings.current.friendsWall, { nav.go(Route.FriendsWall) }, Modifier.focusKey(memory, "ens:wall"), kind = LsButtonKind.Ghost, size = app.laststream.ui.design.LsButtonSize.Small)
-            LsButton(ForumStrings.current.forum, { nav.go(Route.Forum()) }, Modifier.focusKey(memory, "ens:forum"), kind = LsButtonKind.Ghost, size = app.laststream.ui.design.LsButtonSize.Small)
         }
         LsText(s.ensembleSub, Modifier.widthIn(max = 620.dp), style = type.body15.copy(fontSize = subSize), color = colors.soft)
         FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             LsButton(s.createRoom, onCreate, Modifier.focusKey(memory, "ens:create"), icon = LsIcons.Plus)
             LsButton(s.planEvening, onPlan, Modifier.focusKey(memory, "ens:plan"), kind = LsButtonKind.Ghost, icon = LsIcons.Calendar)
             LsButton(s.joinWithCode, onToggleCode, Modifier.focusKey(memory, "ens:code"), kind = LsButtonKind.Ghost, icon = LsIcons.Link)
-            LsButton(s.allFriends, { nav.go(Route.Friends) }, Modifier.focusKey(memory, "ens:friends"), kind = LsButtonKind.Ghost, icon = LsIcons.Forum)
         }
         if (codeOpen) CodeForm(nav)
     }
