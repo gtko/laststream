@@ -53,6 +53,8 @@ interface SourceListRepository {
     suspend fun detectBoxes(): List<DetectedBox>
     /** Ajoute une playlist TV (lien M3U ou compte Xtream Codes). */
     suspend fun addTvList(name: String, url: String): Result<Unit>
+    /** Retire une playlist TV par son identifiant. */
+    suspend fun removeTvList(id: String): Result<Unit>
     /** Rangées d'accueil des catalogues d'extension dont l'accueil est activé. */
     suspend fun homeRows(): List<HomeRow>
     /** Fichiers de la médiathèque pour ce titre, rangés selon la liste (devant ou derrière les extensions). */

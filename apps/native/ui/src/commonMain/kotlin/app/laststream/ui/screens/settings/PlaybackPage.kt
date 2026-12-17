@@ -67,6 +67,7 @@ private fun PlaybackMore(ctx: SettingsContext) {
         SettingRow(tx("Résolution maximale", "Maximum resolution"), tx("La source choisie d’office ne dépasse pas ce plafond tant qu’une source plus légère existe (moins de données). Tu peux toujours choisir une autre source à la main.", "The source picked for you stays under this cap while a lighter one exists (less data). You can always pick another source yourself."), first = true) {
             SettingSelect(tx("Résolution maximale", "Maximum resolution"), CAPS, o.maxResolution.value) { o.maxResolution.set(it) }
         }
+        SettingHint(qualityLine(o.maxResolution.value))
     }
     SettingsCard(tx("Connexion", "Connection")) {
         SettingRow(tx("Débit de ma connexion", "My connection speed"), tx("Sert à choisir une source que ta connexion peut lire.", "Used to pick a source your connection can play."), first = true) {

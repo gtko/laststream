@@ -15,6 +15,8 @@ class SourcesText private constructor(val en: Boolean) {
         "Your media library (Plex, Jellyfin, Emby, debrid) and your Stremio add-ons, in a single list. For each title, we search in this order.",
     )
     val add get() = t("Ajouter une source", "Add a source")
+    val checkSources get() = t("Vérifier les sources", "Check sources")
+    val sourcesChecked get() = t("Sources vérifiées.", "Sources checked.")
     val whatToAdd get() = t("Que veux-tu ajouter ?", "What do you want to add?")
     val searchCatalog get() = t("Chercher une source", "Search for a source")
     val empty get() = t("Aucune source pour l’instant", "No sources yet")
@@ -77,6 +79,7 @@ class SourcesText private constructor(val en: Boolean) {
     val addonUrl get() = t("URL de l’addon", "Add-on URL")
     val addonUrlHint get() = t("https://addon.exemple/manifest.json ou stremio://…", "https://addon.example/manifest.json or stremio://…")
     val addonUrlLead get() = t("Le manifest est lu à l’ajout : nom, logo et état s’affichent.", "The manifest is read when added: name, logo and status appear.")
+    val recommendedAddons get() = t("Extensions populaires", "Popular add-ons")
     val serverUrl get() = t("Adresse du serveur", "Server address")
     val serverUrlHint get() = t("http://192.168.1.20:8096", "http://192.168.1.20:8096")
     val username get() = t("Nom d’utilisateur", "Username")
@@ -84,6 +87,7 @@ class SourcesText private constructor(val en: Boolean) {
     val linkOrigin get() = t("Lien direct", "Direct link")
     val apiKey get() = t("Clé d’API", "API key")
     val apiKeyLead get() = t("La clé reste sur cet appareil ; elle n’est jamais envoyée à Laststream.", "The key stays on this device; it is never sent to Laststream.")
+    fun findApiKey(name: String) = t("Trouver ma clé sur $name", "Find my key on $name")
     val passwordLead get() = t("Le mot de passe n’est envoyé qu’à ton serveur ; seul son jeton reste sur l’appareil.", "The password is only sent to your server; only its token stays on the device.")
     val plexLead get() = t("Connexion avec ton compte Plex, sans saisir ton mot de passe ici.", "Sign in with your Plex account, without typing your password here.")
     fun plexCode(code: String) = t("Sur plex.tv/link, saisis le code $code, ou ouvre la page Plex pour autoriser Laststream.", "At plex.tv/link, enter the code $code, or open the Plex page to authorise Laststream.")
@@ -105,6 +109,7 @@ class SourcesText private constructor(val en: Boolean) {
     val searching get() = t("Recherche…", "Searching…")
     fun channels(n: Int) = if (n == 0) t("Rien trouvé sur ce réseau", "Nothing found on this network") else t("$n chaînes", "$n channels")
     val addList get() = t("Ajouter", "Add")
+    val addIptv get() = t("Ajouter une playlist IPTV", "Add an IPTV playlist")
     val iptvUrl get() = t("Lien de la playlist (M3U ou Xtream)", "Playlist link (M3U or Xtream)")
     val myLists get() = t("Mes playlists", "My playlists")
 
@@ -215,7 +220,7 @@ object SourceCatalogText {
     )
     private val BRANDS = mapOf(
         "plex" to "Plex", "jellyfin" to "Jellyfin", "emby" to "Emby", "kodi" to "Kodi", "gdrive" to "Google Drive", "onedrive" to "OneDrive",
-        "dropbox" to "Dropbox", "pcloud" to "pCloud", "nextcloud" to "Nextcloud", "realdebrid" to "Real-Debrid", "alldebrid" to "AllDebrid", "torbox" to "TorBox",
+        "dropbox" to "Dropbox", "pcloud" to "pCloud", "nextcloud" to "Nextcloud", "realdebrid" to "Real-Debrid", "alldebrid" to "AllDebrid", "torbox" to "TorBox", "premiumize" to "Premiumize",
     )
     private val DESCS = mapOf(
         "folder" to ("Les vidéos de cet ordinateur, d’un disque externe ou d’un NAS." to "Videos on this computer, an external drive or a NAS."),
@@ -235,7 +240,7 @@ object SourceCatalogText {
     fun name(id: String, en: Boolean): String = BRANDS[id] ?: NAMES[id]?.let { if (en) it.second else it.first } ?: id
     fun description(id: String, en: Boolean): String {
         val key = when (id) {
-            "alldebrid", "torbox" -> "realdebrid"
+            "alldebrid", "torbox", "premiumize" -> "realdebrid"
             "gdrive", "onedrive", "dropbox", "pcloud", "nextcloud" -> "cloud"
             else -> id
         }

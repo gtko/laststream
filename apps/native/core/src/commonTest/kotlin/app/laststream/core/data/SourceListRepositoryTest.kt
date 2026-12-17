@@ -228,6 +228,11 @@ class SourceListRepositoryTest {
         assertEquals("Real-Debrid", repo.entries.value.single().name)
         s.on(HttpMethod.Get, "/rest/1.0/user") { Reply(401, "{}") }
         assertTrue(repo.addDebrid("realdebrid", "bad").isFailure)
+        s.json(HttpMethod.Get, "/api/account/info", """{"status":"success","customer_id":"1"}""")
+        assertTrue(repo.addDebrid("premiumize", "pmkey").isSuccess)
+        assertTrue(repo.entries.value.any { it.name == "Premiumize" })
+        s.json(HttpMethod.Get, "/api/account/info", """{"status":"error","message":"bad key"}""")
+        assertEquals("denied", repo.addDebrid("premiumize", "bad").exceptionOrNull()?.message)
         assertTrue(repo.addDebrid("inconnu", "k").isFailure)
     }
 
@@ -243,6 +248,8 @@ class SourceListRepositoryTest {
         assertTrue(repo.addTvList("", boxes.first().url).isSuccess)
         assertEquals("box", repo.tvLists.value.single().id)
         assertNotNull(repo.tvLists.value.single().box)
+        assertTrue(repo.removeTvList("box").isSuccess)
+        assertTrue(repo.tvLists.value.isEmpty())
         assertEquals("unreachable", repo.addTvList("x", "http://ailleurs/liste.m3u").exceptionOrNull()?.message)
     }
 }

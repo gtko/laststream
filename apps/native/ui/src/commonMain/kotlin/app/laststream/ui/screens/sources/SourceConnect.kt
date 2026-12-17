@@ -3,8 +3,11 @@ package app.laststream.ui.screens.sources
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,16 +20,20 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.laststream.core.i18n.SourceCatalogText
 import app.laststream.core.i18n.SourcesText
+import app.laststream.core.model.EntryAction
 import app.laststream.core.model.MediaServerKind
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.PlexPin
+import app.laststream.core.model.SourceEntry
 import app.laststream.core.model.StreamSource
 import app.laststream.core.model.TitleSummary
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsButton
 import app.laststream.ui.design.LsButtonKind
+import app.laststream.ui.design.LsButtonSize
 import app.laststream.ui.design.LsText
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
@@ -62,6 +69,7 @@ private class Submit(private val reorder: ReorderState, private val close: () ->
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AddonConnect(reorder: ReorderState, close: () -> Unit) {
     val t = SourcesText.current
@@ -71,6 +79,24 @@ internal fun AddonConnect(reorder: ReorderState, close: () -> Unit) {
     val go = { s.send(t.saved) { repo.addAddon(url.text.toString()) } }
     ConnectForm(t.addonUrlLead, t.addList, s.busy, s.error, go) {
         SourceField(t.addonUrl, url, placeholder = t.addonUrlHint, onDone = go)
+        LsText(t.recommendedAddons, style = Ls.type.meta.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), color = Ls.colors.dim)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for ((label, presetUrl) in RECOMMENDED_ADDONS) {
+                LsButton(label, { url.setTextAndPlaceCursorAtEnd(presetUrl) }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun RenameConnect(entry: SourceEntry, reorder: ReorderState, close: () -> Unit) {
+    val t = SourcesText.current
+    val repo = LocalAppGraph.current.sourceList
+    val name = rememberTextFieldState(entry.name)
+    val s = remember { Submit(reorder, close) }
+    val go = { s.send(t.saved) { repo.apply(entry.key, EntryAction.Rename(name.text.toString())) } }
+    ConnectForm(entry.name, t.save, s.busy, s.error, go) {
+        SourceField(t.name, name, onDone = go)
     }
 }
 
@@ -95,11 +121,17 @@ internal fun ServerConnect(id: String, reorder: ReorderState, close: () -> Unit)
 internal fun DebridConnect(id: String, reorder: ReorderState, close: () -> Unit) {
     val t = SourcesText.current
     val repo = LocalAppGraph.current.sourceList
+    val uri = LocalUriHandler.current
     val key = rememberTextFieldState()
     val s = remember { Submit(reorder, close) }
     val go = { s.send(t.connected) { repo.addDebrid(id, key.text.toString()) } }
+    val keyPage = DEBRID_KEY_PAGES[id]
+    val brand = SourceCatalogText.name(id, t.en)
     ConnectForm(t.apiKeyLead, t.connect, s.busy, s.error, go) {
         SourceField(t.apiKey, key, secret = true, onDone = go)
+        if (keyPage != null) {
+            LsButton(t.findApiKey(brand), { runCatching { uri.openUri(keyPage) } }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
+        }
     }
 }
 
@@ -175,3 +207,17 @@ internal fun PlexConnect(reorder: ReorderState, close: () -> Unit) {
         } else LsText(t.plexWaiting, style = Ls.type.meta.copy(fontSize = 13.sp), color = Ls.colors.dim)
     }
 }
+
+private val DEBRID_KEY_PAGES = mapOf(
+    "realdebrid" to "https://real-debrid.com/apitoken",
+    "alldebrid" to "https://alldebrid.com/apikeys/",
+    "torbox" to "https://torbox.app/settings",
+    "premiumize" to "https://www.premiumize.me/account",
+)
+
+private val RECOMMENDED_ADDONS = listOf(
+    "Torrentio" to "https://torrentio.strem.fun/manifest.json",
+    "Comet" to "https://comet.elfhosted.com/manifest.json",
+    "MediaFusion" to "https://mediafusion.elfhosted.com/manifest.json",
+    "OpenSubtitles v3" to "https://opensubtitles-v3.strem.io/manifest.json",
+)

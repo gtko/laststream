@@ -142,6 +142,11 @@ class DemoSourceList(private val titles: List<TitleSummary>) : SourceListReposit
         return Result.success(Unit)
     }
 
+    override suspend fun removeTvList(id: String): Result<Unit> {
+        tv.value = tv.value.filter { it.id != id }
+        return Result.success(Unit)
+    }
+
     override suspend fun homeRows(): List<HomeRow> = list.value.filterIsInstance<SourceEntry.Addon>().filter { it.enabled && it.onHome }.flatMap { a ->
         a.manifest?.catalogs.orEmpty().map { c -> HomeRow("addon:${a.addon.key}:${c.type}:${c.id}", "${c.name} · ${a.name}", titles.filter { it.type == MediaType.Movie } + DemoAddonFiche.card) }
     }
@@ -160,7 +165,7 @@ class DemoSourceList(private val titles: List<TitleSummary>) : SourceListReposit
     }
 
     private companion object {
-        val DEBRID_NAMES = mapOf("realdebrid" to "Real-Debrid", "alldebrid" to "AllDebrid", "torbox" to "TorBox")
+        val DEBRID_NAMES = mapOf("realdebrid" to "Real-Debrid", "alldebrid" to "AllDebrid", "torbox" to "TorBox", "premiumize" to "Premiumize")
         const val DEMO_FILE = "https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_1080p_h264.mov"
     }
 }
