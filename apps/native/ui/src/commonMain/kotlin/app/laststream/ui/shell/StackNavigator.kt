@@ -70,7 +70,7 @@ val Route.isTopLevel: Boolean
     get() = this in topLevelRoutes || this is Route.Library
 
 private val topLevelRoutes: Set<Route> = setOf(
-    Route.Home, Route.Movies, Route.Series, Route.Search, Route.MyList, Route.Settings,
+    Route.Home, Route.Movies, Route.Series, Route.Documentaires, Route.Search, Route.MyList, Route.Settings,
     Route.Pick(), Route.Scenes(), Route.Tv, Route.Streaming, Route.Ensemble, Route.Friends, Route.Downloads,
 )
 
@@ -80,6 +80,7 @@ val Route.railId: String
         Route.Home -> "home"
         Route.Movies -> "films"
         Route.Series -> "series"
+        Route.Documentaires -> "documentaires"
         Route.Search -> "search"
         Route.MyList, is Route.Library -> "library"
         Route.Settings -> "settings"
@@ -98,6 +99,7 @@ fun routeForRailId(id: String): Route? = when (id) {
     "home" -> Route.Home
     "films" -> Route.Movies
     "series" -> Route.Series
+    "documentaires" -> Route.Documentaires
     "search" -> Route.Search
     "library" -> Route.Library()
     "settings" -> Route.Settings

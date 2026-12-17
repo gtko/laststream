@@ -1,7 +1,6 @@
 package app.laststream.ui.screens.streaming
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -13,7 +12,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -23,9 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.TvStrings
+import app.laststream.core.i18n.TvTexts
 import app.laststream.core.model.FeedVideo
 import app.laststream.core.model.FollowedChannel
 import app.laststream.core.model.LaterVideo
+import app.laststream.core.model.StreamFeed
 import app.laststream.core.model.StreamingRules
 import app.laststream.core.repo.StreamingRepository
 import app.laststream.ui.design.LocalLsMetrics
@@ -33,10 +33,27 @@ import app.laststream.ui.design.LsTabs
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.shell.LocalPageInsets
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /** Onglets de l'espace Streaming (hubTabs.ts `streamingTabs`). */
 internal enum class StreamingTab { ForYou, Live, Videos, Channels, Later }
+
+/** Onglets affichés : « En direct » est masqué quand Twitch n'est pas actif et qu'aucun live n'est en cours. */
+internal fun visibleStreamingTabs(feed: StreamFeed?): List<StreamingTab> =
+    if (feed != null && !feed.twitch && feed.lives.isEmpty()) {
+        listOf(StreamingTab.ForYou, StreamingTab.Videos, StreamingTab.Channels, StreamingTab.Later)
+    } else {
+        StreamingTab.entries
+    }
+
+private fun tabLabel(tab: StreamingTab, t: TvTexts): String = when (tab) {
+    StreamingTab.ForYou -> t.forYou
+    StreamingTab.Live -> t.live
+    StreamingTab.Videos -> t.videos
+    StreamingTab.Channels -> t.myChannels
+    StreamingTab.Later -> t.watchLater
+}
 
 /**
  * Actions communes des onglets : ouvrir une vidéo ou un live dans le lecteur officiel (navigateur ou application YouTube /
@@ -61,7 +78,7 @@ internal class StreamingActions(
 
 /**
  * Espace « Streaming » (barre du haut / rail, flag « youtube-twitch ») : les chaînes YouTube et Twitch suivies, présentées
- * comme une télé. Onglets : Pour toi, En direct, Vidéos (défilement infini), Mes chaînes, À regarder plus tard.
+ * comme une télé. Onglets : Pour toi, En direct (si Twitch actif), Vidéos (défilement infini), Mes chaînes, À regarder plus tard.
  */
 @Composable
 fun StreamingScreen(initialTab: Int = 0) {
@@ -73,32 +90,50 @@ fun StreamingScreen(initialTab: Int = 0) {
     val uri = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     val state = remember(repo) { StreamingState(repo) }
-    var tab by rememberSaveable { mutableIntStateOf(initialTab) }
+    val initial = StreamingTab.entries[initialTab.coerceIn(0, StreamingTab.entries.lastIndex)]
+    var selectedName by rememberSaveable { mutableStateOf(initial.name) }
+    var pick by rememberPick()
     val channels by repo.channels.collectAsState()
-    val actions = remember(repo) { StreamingActions(repo, scope, { uri.openUri(it) }, { tab = it.ordinal }) }
-    LaunchedEffect(state, channels) { state.load() }
-    val current = StreamingTab.entries[tab]
-    val tabs = listOf(t.forYou, t.live, t.videos, t.myChannels, t.watchLater)
+    val visibleTabs = visibleStreamingTabs(state.feed)
+    val current = visibleTabs.firstOrNull { it.name == selectedName } ?: StreamingTab.ForYou
+    val selectedIndex = visibleTabs.indexOf(current).coerceAtLeast(0)
+    val actions = remember(repo) { StreamingActions(repo, scope, { uri.openUri(it) }, { selectedName = it.name }) }
+    LaunchedEffect(state, channels) {
+        coroutineScope {
+            launch { state.load() }
+            launch { state.loadAvatars(channels) }
+        }
+    }
+    val labels = visibleTabs.map { tabLabel(it, t) }
     LazyColumn(
         Modifier.fillMaxSize(),
         state = rememberLazyListState(),
         contentPadding = PaddingValues(top = insets.top + metrics.topbarHeight + 12.dp, bottom = insets.bottom + 96.dp),
-        verticalArrangement = Arrangement.spacedBy(32.dp),
+        verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        item(key = "tabs") { LsTabs(tabs, tab, { tab = it }, Modifier.padding(horizontal = metrics.gutter)) }
-        tabContent(current, state, channels, actions)
+        item(key = "tabs") {
+            LsTabs(labels, selectedIndex, { i -> selectedName = visibleTabs[i].name }, Modifier.padding(horizontal = metrics.gutter))
+        }
+        tabContent(current, state, channels, pick, { pick = if (pick == it) "" else it }, actions)
     }
 }
 
-private fun LazyListScope.tabContent(tab: StreamingTab, state: StreamingState, channels: List<FollowedChannel>, actions: StreamingActions) {
+private fun LazyListScope.tabContent(
+    tab: StreamingTab,
+    state: StreamingState,
+    channels: List<FollowedChannel>,
+    pick: String,
+    onPick: (String) -> Unit,
+    actions: StreamingActions,
+) {
     when {
         tab == StreamingTab.Later -> laterTab(actions)
-        tab == StreamingTab.Channels -> item(key = "channels") { MyChannels(channels, actions) }
+        tab == StreamingTab.Channels -> item(key = "channels") { MyChannels(channels, state, actions) }
         channels.isEmpty() -> noChannels(tab, state, actions)
         else -> when (tab) {
             StreamingTab.Live -> liveTab(state, channels, actions)
             StreamingTab.Videos -> videosTab(state, actions)
-            else -> forYouTab(state, channels, actions)
+            else -> forYouTab(state, channels, pick, onPick, actions)
         }
     }
 }

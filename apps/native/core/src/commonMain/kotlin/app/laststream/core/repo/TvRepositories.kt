@@ -66,6 +66,9 @@ interface StreamingRepository {
     /** Recherche d'une chaîne par son nom, son adresse ou son @pseudo. */
     suspend fun searchChannels(query: String, platform: String): List<ChannelHit>
 
+    /** Images des chaînes suivies (`lt/channels/avatars?yt=…&tw=…`, identifiant → adresse HTTPS). */
+    suspend fun avatars(channels: List<FollowedChannel>): Map<String, String> = emptyMap()
+
     /** Suit une chaîne (en tête) ; `false` si la liste est pleine. */
     suspend fun follow(channel: FollowedChannel): Result<Boolean>
 

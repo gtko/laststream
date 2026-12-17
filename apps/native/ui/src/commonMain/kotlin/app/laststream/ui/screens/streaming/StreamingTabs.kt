@@ -2,11 +2,15 @@ package app.laststream.ui.screens.streaming
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -96,9 +100,11 @@ internal fun UpcomingRow(list: List<UpcomingItem>, actions: StreamingActions, no
 
 /** Rangée des lives en cours. */
 @Composable
-internal fun LivesRow(lives: List<FeedLive>, actions: StreamingActions) {
+internal fun LivesRow(lives: List<FeedLive>, actions: StreamingActions, avatars: Map<String, String> = emptyMap()) {
     if (lives.isEmpty()) return
-    ContentRow(lives, title = TvStrings.current.live, key = { it.login }) { _, l -> LiveCard(l, { actions.openLive(l.login) }) }
+    ContentRow(lives, title = TvStrings.current.live, key = { it.login }) { _, l ->
+        LiveCard(l, { actions.openLive(l.login) }, avatarUrl = avatars[l.login])
+    }
 }
 
 /** Rangée « À regarder plus tard » de l'onglet Pour toi. */
@@ -141,7 +147,7 @@ internal fun LazyListScope.liveTab(state: StreamingState, channels: List<app.las
             when {
                 feed == null -> SkeletonRow()
                 !feed.twitch -> VoidPanel(t.livesSoon, t.livesSoonText, t.videos) { actions.goTab(StreamingTab.Videos) }
-                feed.lives.isNotEmpty() -> CardGrid(feed.lives, minWidth = 320.dp) { l -> LiveCard(l, { actions.openLive(l.login) }, width = Dp.Unspecified) }
+                feed.lives.isNotEmpty() -> CardGrid(feed.lives, minWidth = 320.dp) { l -> LiveCard(l, { actions.openLive(l.login) }, width = Dp.Unspecified, avatarUrl = state.avatars[l.login]) }
                 else -> {
                     VoidPanel(t.noneLive, t.noneLiveText, null, compact = true)
                     PopularLives(state, channels, actions)
@@ -152,26 +158,59 @@ internal fun LazyListScope.liveTab(state: StreamingState, channels: List<app.las
     }
 }
 
-/** Onglet « Vidéos » : grille avec défilement infini (moreVideos.ts). */
+/** Grille paresseuse 4 colonnes de vidéos (2 sur mobile) avec chargement infini en fin de liste. */
+internal fun LazyListScope.lazyVideoGrid(
+    prefix: String,
+    videos: List<FeedVideo>,
+    actions: StreamingActions,
+    more: Boolean,
+    onLoadMore: suspend () -> Unit,
+) {
+    val rows = videos.chunked(4)
+    itemsIndexed(rows, key = { i, r -> "$prefix-row-$i-${r.first().id}" }) { _, row ->
+        val now by rememberMinuteTick()
+        val nowMs = now * 1000
+        val metrics = LocalLsMetrics.current
+        val cols = if (metrics.isMobile) 2 else 4
+        if (cols == 4) {
+            VideoGridLine(row, 4, actions, nowMs)
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
+                row.chunked(2).forEach { sub -> VideoGridLine(sub, 2, actions, nowMs) }
+            }
+        }
+    }
+    if (more && videos.isNotEmpty()) {
+        item(key = "$prefix-more") {
+            LaunchedEffect(videos.size) { onLoadMore() }
+            TvMessage("…")
+        }
+    }
+}
+
+@Composable
+private fun VideoGridLine(items: List<FeedVideo>, cols: Int, actions: StreamingActions, nowMs: Long) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = LocalLsMetrics.current.gutter),
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        items.forEach { v -> Box(Modifier.weight(1f)) { MarkedVideoCard(v, actions, nowMs, Dp.Unspecified) } }
+        repeat((cols - items.size).coerceAtLeast(0)) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+/** Onglet « Vidéos » : grille 4 colonnes avec défilement infini (moreVideos.ts). */
 internal fun LazyListScope.videosTab(state: StreamingState, actions: StreamingActions) {
     item(key = "videos-head") {
         LaunchedEffect(state) { if (state.videos.isEmpty()) state.loadMore() }
         StreamingHead(TvStrings.current.videos, null)
     }
-    item(key = "videos") {
-        val t = TvStrings.current
-        val now by rememberMinuteTick()
-        when {
-            state.videos.isNotEmpty() -> CardGrid(state.videos) { v -> MarkedVideoCard(v, actions, now * 1000, Dp.Unspecified) }
-            state.more -> SkeletonRow()
-            else -> VoidPanel(t.noNewVideo, t.noNewVideoText, null)
-        }
-    }
-    item(key = "videos-more") {
-        if (state.more && state.videos.isNotEmpty()) {
-            // Dernier élément composé : la page suivante se charge quand la fin de la liste devient visible.
-            LaunchedEffect(state.videos.size) { state.loadMore() }
-            TvMessage("…")
+    when {
+        state.videos.isNotEmpty() -> lazyVideoGrid("videos", state.videos, actions, state.more) { state.loadMore() }
+        state.more -> item(key = "videos-sk") { SkeletonRow() }
+        else -> item(key = "videos-empty") {
+            val t = TvStrings.current
+            VoidPanel(t.noNewVideo, t.noNewVideoText, null)
         }
     }
 }

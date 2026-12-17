@@ -13,6 +13,7 @@ sealed interface Route {
     data object Home : Route
     data object Movies : Route
     data object Series : Route
+    data object Documentaires : Route
     data object Search : Route
     /** Ancienne « Ma liste » : ouvre l'onglet « Ma bibliothèque » de [Library], gardée pour compatibilité. */
     data object MyList : Route
