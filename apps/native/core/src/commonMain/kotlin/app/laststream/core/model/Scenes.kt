@@ -110,6 +110,15 @@ object Scenes {
     fun ofMood(scenes: List<SceneDef>, mood: SceneMood, seed: String): List<SceneDef> =
         seededShuffle(scenes.filter { mood in it.moods }, seed + ":" + mood.id)
 
+    /** Scènes du cinéma français (réplique originale en français, traduction anglaise présente). */
+    fun french(scenes: List<SceneDef>): List<SceneDef> = scenes.filter { it.en != null }
+
+    /** Scènes d'une rangée : identifiant d'humeur (`rire`, `frissons`, `epique`, `emotion`, `action`) ou `fr`. */
+    fun forRow(scenes: List<SceneDef>, rowId: String, seed: String): List<SceneDef> = when (rowId) {
+        FRENCH_ROW_ID -> french(scenes)
+        else -> ofMood(scenes, SceneMood.of(rowId), seed)
+    }
+
     /** Scènes vues encore valables (moins de 30 jours). */
     fun freshSeen(seen: Map<String, Long>, now: Long): Map<String, Long> = seen.filterValues { now - it < SEEN_TTL_MS }
 
@@ -127,4 +136,6 @@ object Scenes {
 
     /** Graine du tirage : jour local + profil. */
     fun seed(day: CivilDate, profileId: String?): String = day.iso + ":" + (profileId ?: "local")
+
+    const val FRENCH_ROW_ID = "fr"
 }
