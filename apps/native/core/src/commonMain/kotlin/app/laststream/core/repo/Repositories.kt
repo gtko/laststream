@@ -197,6 +197,8 @@ interface DiscoveryRepository {
     suspend fun services(): List<StreamingService>
     suspend fun serviceRows(slug: String, media: MediaType): List<HomeRow>
     suspend fun person(id: String): PersonPage
+    /** Résumé IA « En deux mots » d'une personnalité (`/lt/person-why`), null si indisponible. */
+    suspend fun personWhy(id: String, language: String): String? = null
     /** Historique « vu » du profil (statistiques, carte du goût). */
     suspend fun watchedTitles(): List<WatchedTitle>
     suspend fun titleMeta(type: MediaType, id: String): TitleMeta?
