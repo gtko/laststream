@@ -123,4 +123,5 @@ class DemoGraph(simulate: Boolean = true) : AppGraph {
 
     override val social = DemoSocialRepository(titles, ::demoNow)
     override val party = DemoPartyRepository(titles, ::demoNow)
+    override val forum: ForumRepository = DemoForum(::demoNow)
 }

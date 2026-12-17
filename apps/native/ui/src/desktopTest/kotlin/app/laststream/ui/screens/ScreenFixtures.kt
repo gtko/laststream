@@ -58,6 +58,7 @@ class ScreenGraph(private val art: File?) : AppGraph {
     override val connections = demo.connections
     override val tonight = demo.tonight
     override val discovery = demo.discovery
+    override val forum = demo.forum
     override val social = demo.social
     override val party = demo.party
     override val settings: Settings = InMemorySettings()

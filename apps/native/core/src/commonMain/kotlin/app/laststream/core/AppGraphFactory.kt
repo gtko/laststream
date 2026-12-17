@@ -22,6 +22,7 @@ import app.laststream.core.data.RealAuthRepository
 import app.laststream.core.data.RealConnectionsRepository
 import app.laststream.core.data.RealCatalogRepository
 import app.laststream.core.data.RealFollowRepository
+import app.laststream.core.data.RealForumRepository
 import app.laststream.core.data.RealLibraryRepository
 import app.laststream.core.data.RealRatingsSource
 import app.laststream.core.data.RealWatchedRepository
@@ -39,6 +40,7 @@ import app.laststream.core.data.YouTubeTrailerResolver
 import app.laststream.core.data.rethrowCancellation
 import app.laststream.core.repo.AppGraph
 import app.laststream.core.repo.FollowRepository
+import app.laststream.core.repo.ForumRepository
 import app.laststream.core.repo.RatingsSource
 import app.laststream.core.repo.TrailerStreamResolver
 import app.laststream.core.repo.WatchedRepository
@@ -90,6 +92,7 @@ class RealAppGraph(
     private val socialHttp = SocialHttp(api, profileState)
     override val social = RealSocialRepository(socialHttp)
     override val party = RealPartyRepository(socialHttp, sockets, clock)
+    override val forum: ForumRepository = RealForumRepository(api, profileState)
     private val mediaStore = MediaServerStore(settings)
     private val mediaClient = MediaServerClient(api) { mediaStore.deviceId() }
     override val sourceList = RealSourceListRepository(

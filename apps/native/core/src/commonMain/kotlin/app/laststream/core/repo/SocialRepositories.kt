@@ -31,6 +31,8 @@ interface SocialRepository {
     suspend fun profileOf(pid: String): SocialProfile
     suspend fun friendNotes(pid: String): List<FriendNote>
     suspend fun friendHistory(pid: String): List<FriendWatch>
+    /** Bibliothèque partagée d'un ami (`GET /friends/:pid/library`), vide par défaut. */
+    suspend fun friendLibrary(pid: String): List<TitleSummary> = emptyList()
     suspend fun activity(): List<ActivityEntry>
     /** Dernière progression de chaque ami (rangée de l'accueil). */
     suspend fun homeWatching(): List<FriendWatch>
@@ -113,6 +115,10 @@ interface PartySession {
     fun setReady(ready: Boolean, quality: String? = null)
     /** Départ (hôte) : la lecture reprend après [countdownSec] secondes. */
     fun start(countdownSec: Int)
+    /** Changement de titre en direct depuis le salon d'attente (hôte). */
+    fun changeTitle(title: TitleSummary, season: Int? = null, episode: Int? = null) {}
+    /** Mise à jour des réglages du salon (hôte). */
+    fun updateSettings(settings: PartySettings) {}
     /** Quitte le salon (fermeture normale, pas de reconnexion). */
     fun leave()
 }

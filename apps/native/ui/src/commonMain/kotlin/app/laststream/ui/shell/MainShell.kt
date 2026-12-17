@@ -75,8 +75,10 @@ import app.laststream.ui.screens.tv.LivePlayerScreen
 import app.laststream.ui.screens.tv.TvScreen
 import app.laststream.ui.screens.social.ConversationScreen
 import app.laststream.ui.screens.social.EnsembleScreen
+import app.laststream.ui.screens.social.ForumScreen
 import app.laststream.ui.screens.social.FriendProfileScreen
 import app.laststream.ui.screens.social.FriendsScreen
+import app.laststream.ui.screens.social.FriendsWallScreen
 import app.laststream.ui.screens.social.party.PartyScreen
 import app.laststream.ui.screens.sources.SourcesScreen
 import app.laststream.ui.screens.sources.AddonFicheScreen
@@ -337,6 +339,8 @@ private fun Page(route: Route) {
         is Route.LiveTv -> LivePlayerScreen(route.channel, route.list)
         Route.Ensemble -> EnsembleScreen()
         Route.Friends -> FriendsScreen()
+        Route.FriendsWall -> FriendsWallScreen()
+        is Route.Forum -> ForumScreen(route.topicId)
         is Route.FriendProfile -> FriendProfileScreen(route.pid)
         is Route.Conversation -> ConversationScreen(route.conv, route.title)
         is Route.Party -> PartyScreen(route.roomId)
