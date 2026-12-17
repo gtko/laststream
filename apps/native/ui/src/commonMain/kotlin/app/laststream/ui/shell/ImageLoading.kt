@@ -8,6 +8,7 @@ import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
+import coil3.svg.SvgDecoder
 import kotlinx.coroutines.Dispatchers
 import okio.Path.Companion.toPath
 
@@ -25,7 +26,10 @@ fun buildImageLoader(
     decodes: Int,
 ): ImageLoader = ImageLoader.Builder(context)
     .decoderCoroutineContext(Dispatchers.Default.limitedParallelism(decodes.coerceAtLeast(1)))
-    .components { add(KtorNetworkFetcherFactory()) }
+    .components {
+        add(KtorNetworkFetcherFactory())
+        add(SvgDecoder.Factory())
+    }
     .memoryCache { MemoryCache.Builder().maxSizeBytes(maxMemoryBytes).build() }
     .apply {
         if (cacheDir != null) {

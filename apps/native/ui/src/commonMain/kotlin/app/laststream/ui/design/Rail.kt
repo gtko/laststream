@@ -111,6 +111,7 @@ fun Rail(
     modifier: Modifier = Modifier,
     footer: List<RailEntry> = RailEntries.footer,
     profileSub: String = "Profil et compte",
+    profileAvatarUrl: String? = null,
     forceOpen: Boolean = false,
     /** Retour dans le rail : par défaut il se referme et rend la main à la page ; la coque peut le remplacer (quitter l'app). */
     onBack: (() -> Unit)? = null,
@@ -142,7 +143,7 @@ fun Rail(
         Box(
             Modifier.width(metrics.railOpenWidth).fillMaxHeight()
                 .graphicsLayer { translationX = closedShift.toPx() * (1f - k) }
-                .background(colors.bg)
+                .background(colors.bg.copy(alpha = 0.94f))
                 .drawBehind { drawRect(line, Offset(size.width - 1.dp.toPx(), 0f), androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height)) },
         )
         Column(
@@ -175,7 +176,7 @@ fun Rail(
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
                 footer.forEach { e -> RailItem(e, e.id == current, labels, itemWidth, if (e.id == current) currentFocus else null) { onSelect(e.id) } }
-                RailProfile(profileName, profileSub, profileColor, current == "profile", labels, itemWidth, minOf(60.dp, 7 * vh), onProfile)
+                RailProfile(profileName, profileSub, profileColor, profileAvatarUrl, current == "profile", labels, itemWidth, minOf(60.dp, 7 * vh), onProfile)
             }
         }
     }
@@ -252,7 +253,7 @@ private fun RailItem(e: RailEntry, current: Boolean, labels: Float, width: Dp, f
 }
 
 @Composable
-private fun RailProfile(name: String, sub: String, color: Color, current: Boolean, labels: Float, width: Dp, height: Dp, onClick: () -> Unit) {
+private fun RailProfile(name: String, sub: String, color: Color, avatarUrl: String?, current: Boolean, labels: Float, width: Dp, height: Dp, onClick: () -> Unit) {
     val colors = LocalLsColors.current
     val type = LocalLsType.current
     val i = rememberLsInteraction()
@@ -264,7 +265,7 @@ private fun RailProfile(name: String, sub: String, color: Color, current: Boolea
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(Modifier.width(52.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-            LsAvatar(name, color, size = minOf(42.dp, height * 0.8f), round = true)
+            LsAvatar(name, color, size = minOf(42.dp, height * 0.8f), round = true, avatarUrl = avatarUrl)
         }
         Column(Modifier.graphicsLayer { alpha = labels }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             LsText(name, style = type.railLabel, color = if (focused) colors.bg else colors.text, maxLines = 1)

@@ -48,6 +48,7 @@ fun LsTabBar(
     profileName: String? = null,
     profileColor: Color = Color(0xFF2F6F73),
     profileLabel: String = "Profil",
+    profileAvatarUrl: String? = null,
 ) {
     val colors = LocalLsColors.current
     val line = colors.line
@@ -62,7 +63,9 @@ fun LsTabBar(
     ) {
         entries.forEach { e -> Tab(e.label, e.id == current, { onSelect(e.id) }) { tint -> LsIcon(e.icon, tint = tint, size = 22.dp) } }
         if (profileName != null) {
-            Tab(profileLabel, current == "profile", { onSelect("profile") }) { LsAvatar(profileName, profileColor, size = 24.dp, round = true) }
+            Tab(profileLabel, current == "profile", { onSelect("profile") }) {
+                LsAvatar(profileName, profileColor, size = 24.dp, round = true, avatarUrl = profileAvatarUrl)
+            }
         }
     }
 }

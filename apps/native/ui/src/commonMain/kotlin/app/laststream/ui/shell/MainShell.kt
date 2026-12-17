@@ -276,6 +276,7 @@ fun MainShell(
                                 profileColor = color,
                                 onProfile = { menuOpen = true },
                                 profileSub = t.profileAndAccount,
+                                profileAvatarUrl = profile.avatarUrl ?: profile.avatar,
                                 onBack = { handleBack() },
                                 currentFocus = railFocus,
                             )
@@ -286,8 +287,9 @@ fun MainShell(
                 pages(top, insets)
             }
             if (phoneChrome) {
+                val avatarRef = profile.avatarUrl ?: profile.avatar
                 if (route != Route.Search) {
-                    MobileTopBar(nav.section, navigateTop, profile.name, color, { menuOpen = true }, Modifier.align(Alignment.TopCenter))
+                    MobileTopBar(nav.section, navigateTop, profile.name, color, { menuOpen = true }, Modifier.align(Alignment.TopCenter), profileAvatarUrl = avatarRef)
                 }
                 LsTabBar(
                     tabEntries(t),
@@ -297,6 +299,7 @@ fun MainShell(
                     profileName = profile.name,
                     profileColor = color,
                     profileLabel = t.s.profile,
+                    profileAvatarUrl = avatarRef,
                 )
             }
             LsToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = insets.bottom))

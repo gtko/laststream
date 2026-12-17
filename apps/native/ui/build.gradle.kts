@@ -28,6 +28,7 @@ kotlin {
             implementation(compose.components.resources)
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor)
+            implementation(libs.coil.svg)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

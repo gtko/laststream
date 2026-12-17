@@ -61,6 +61,7 @@ data class HeroSlide(
 private fun WideScrim(modifier: Modifier) {
     val bg = LocalLsColors.current.bg
     Box(modifier.background(Brush.horizontalGradient(0f to bg, 0.35f to bg.copy(alpha = 0.85f), 0.7f to bg.copy(alpha = 0f))))
+    Box(modifier.background(Brush.verticalGradient(0f to bg.copy(alpha = 0.38f), 0.18f to bg.copy(alpha = 0f))))
     Box(
         modifier.background(
             Brush.verticalGradient(
