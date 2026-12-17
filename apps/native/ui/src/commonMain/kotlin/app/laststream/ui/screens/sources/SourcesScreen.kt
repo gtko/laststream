@@ -55,9 +55,12 @@ import kotlinx.coroutines.launch
 /** Fenêtre ouverte sur la page Sources. */
 internal sealed interface SourcesDialog {
     data object Add : SourcesDialog
+    data object AddonCatalog : SourcesDialog
+    data object PhoneRemote : SourcesDialog
     data class Connect(val id: String) : SourcesDialog
     data class Actions(val key: String) : SourcesDialog
     data class Rename(val key: String) : SourcesDialog
+    data class ConfigureAddon(val key: String) : SourcesDialog
 }
 
 /**
@@ -182,8 +185,28 @@ private fun SourcesPanelContent(
         onAdd = { onDialog(SourcesDialog.Add) },
     )
     SourceListBody(entries, reorder, onAdd = { onDialog(SourcesDialog.Add) }) { onDialog(SourcesDialog.Actions(it)) }
+    SourcesQuickToolsCard(t.en, onAddonCatalog = { onDialog(SourcesDialog.AddonCatalog) }, onPhoneRemote = { onDialog(SourcesDialog.PhoneRemote) })
+    MediaServersSection(onChanged = { reorder.scope.launch { repo.refresh() } })
     OwnedOnlyCard(repo)
     SourcesTvSection(repo, toast, onAddIptv = { onDialog(SourcesDialog.Connect("m3u")) })
+}
+
+@Composable
+private fun SourcesQuickToolsCard(en: Boolean, onAddonCatalog: () -> Unit, onPhoneRemote: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        LsButton(
+            if (en) "Extension catalog" else "Catalogue d’extensions",
+            onAddonCatalog,
+            kind = LsButtonKind.Ghost,
+            size = LsButtonSize.Small,
+        )
+        LsButton(
+            if (en) "Phone remote" else "Télécommande téléphone",
+            onPhoneRemote,
+            kind = LsButtonKind.Ghost,
+            size = LsButtonSize.Small,
+        )
+    }
 }
 
 @Composable
