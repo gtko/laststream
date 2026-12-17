@@ -72,4 +72,7 @@ tasks.withType<Test>().configureEach {
 
 // Chaque classe de test dans sa propre JVM : le chargeur d'images Coil est un singleton de processus, que la coque
 // configure une seule fois au démarrage de l'app ; partagé entre classes de test, il serait déjà figé.
-tasks.withType<Test>().configureEach { forkEvery = 1 }
+tasks.withType<Test>().configureEach {
+    forkEvery = 1
+    maxHeapSize = "1024m"
+}

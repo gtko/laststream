@@ -1,5 +1,6 @@
 package app.laststream.ui.shell
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
@@ -10,6 +11,8 @@ import app.laststream.core.i18n.Strings
 import app.laststream.ui.App
 import app.laststream.ui.design.LsTvWidth
 import app.laststream.ui.nav.Route
+import app.laststream.ui.screens.FakePlayerEngine
+import app.laststream.ui.screens.player.LocalPlayerEngineFactory
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
@@ -37,7 +40,11 @@ class ScreenCaptureTest {
             // Références du web en français.
             Strings.current = Strings.fr
             val graph = CaptureGraph(art, initial)
-            setContent { App(device.platform, graph, tvWidth = LsTvWidth.SMALL, initialRoute = route) }
+            setContent {
+                CompositionLocalProvider(LocalPlayerEngineFactory provides { FakePlayerEngine() }) {
+                    App(device.platform, graph, tvWidth = LsTvWidth.SMALL, initialRoute = route)
+                }
+            }
             // Les images se décodent hors du fil de l'interface (Coil) : un peu de temps réel entre deux images.
             repeat((settleMs / 100).toInt()) {
                 mainClock.advanceTimeBy(100)
