@@ -146,3 +146,51 @@ class CardPreviewController {
 
     private fun sameTitle(a: TitleSummary, b: TitleSummary): Boolean = a.id == b.id && a.type == b.type
 }
+
+/** Position calculée du popover d'aperçu bureau dans son conteneur (parité `placeHover` de `hover.ts`). */
+data class CardPreviewOffset(val x: Float, val y: Float)
+
+/** Calculs purs de placement et de sélection de médias pour l'aperçu de carte. */
+object CardPreviewLayout {
+    fun placePopover(
+        anchorLeft: Float,
+        anchorTop: Float,
+        anchorWidth: Float,
+        anchorHeight: Float,
+        popoverWidth: Float,
+        popoverHeight: Float,
+        viewportWidth: Float,
+        viewportHeight: Float,
+        margin: Float,
+    ): CardPreviewOffset {
+        val maxX = (viewportWidth - popoverWidth - margin).coerceAtLeast(margin)
+        val maxY = (viewportHeight - popoverHeight - margin).coerceAtLeast(margin)
+        val desiredX = anchorLeft + (anchorWidth - popoverWidth) / 2f
+        val desiredY = anchorTop + (anchorHeight - popoverHeight) / 2f
+        return CardPreviewOffset(
+            x = desiredX.coerceIn(margin, maxX),
+            y = desiredY.coerceIn(margin, maxY),
+        )
+    }
+
+    fun backdropUrlFor(state: CardPreviewState.Visible): String? =
+        state.detail?.summary?.backdropUrl
+            ?: state.title.backdropUrl
+            ?: state.detail?.summary?.posterUrl
+            ?: state.title.posterUrl
+
+    fun logoUrlFor(state: CardPreviewState.Visible): String? =
+        state.detail?.summary?.logoUrl ?: state.title.logoUrl
+
+    /** Hauteur de scène du bandeau supérieur (`mouseStage` de `tvPeek.ts`) : au-dessus de la carte survolée. */
+    fun stageHeight(
+        anchorTop: Float?,
+        defaultHeight: Float,
+        minHeight: Float = 220f,
+        maxHeight: Float = 420f,
+    ): Float {
+        if (anchorTop == null) return defaultHeight
+        val available = anchorTop - 8f
+        return if (available >= minHeight) available.coerceAtMost(maxHeight) else defaultHeight
+    }
+}
