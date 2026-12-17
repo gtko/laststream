@@ -164,4 +164,46 @@ class SearchScreenUiTest {
         until("tv explore") { hasText("Explore by mood") }
         assertTrue(hasText("Explore by studio"))
     }
+
+    @Test
+    fun pariteTauriSidebarMeilleurResultatCompteursEtRecentes() = runDesktopComposeUiTest(1280, 800) {
+        val nav = FakeNavigator()
+        val hits = listOf(
+            TitleSummary(
+                id = "101",
+                type = MediaType.Movie,
+                title = "Disney Classics",
+                year = 2023,
+                rating = 8.4,
+                overview = "Une aventure magique des studios Disney.",
+            ),
+            TitleSummary("102", MediaType.Movie, "Disney Tales", year = 2022, rating = 7.9),
+            TitleSummary("103", MediaType.Series, "Disney Legends", year = 2021, rating = 7.6),
+        )
+        showSearch(graph = SearchTestGraph(searchResults = hits), nav = nav)
+
+        until("hint and services") {
+            hasText("Un titre, une personnalité, une réplique, ou le film décrit avec tes mots.") &&
+                hasText("Services de streaming")
+        }
+
+        // Cliquer le studio Disney lance la recherche : meilleur résultat, compteurs, studio header, suggestions & récentes
+        onAllNodesWithText("Disney").onFirst().performClick()
+        until("best result and studio") {
+            hasText("MEILLEUR RÉSULTAT") && hasText("Films Disney") && hasText("Recherches récentes")
+        }
+        assertTrue(hasText("Film · 2023 · ★ 8,4"))
+        assertTrue(hasText("Plus d'infos"))
+        assertTrue(hasText("Tout"))
+        assertTrue(hasText("Personnalités"))
+        assertTrue(hasText("Effacer"))
+
+        // Cliquer « Plus d'infos » ouvre la fiche du meilleur résultat
+        onAllNodesWithText("Plus d'infos").onFirst().performClick()
+        assertTrue(nav.current is Route.Detail)
+
+        // Cliquer « Effacer » vide les recherches récentes
+        onAllNodesWithText("Effacer").onFirst().performClick()
+        until("recent cleared") { !hasText("Recherches récentes") }
+    }
 }

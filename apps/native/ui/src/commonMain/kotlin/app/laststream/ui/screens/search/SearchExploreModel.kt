@@ -3,13 +3,12 @@ package app.laststream.ui.screens.search
 import app.laststream.core.model.CollectionCategory
 import app.laststream.core.model.CollectionFolder
 import app.laststream.core.model.Collections
-import app.laststream.core.model.Discover
 import app.laststream.core.model.DiscoverQuery
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.StreamingService
 import app.laststream.core.model.TitleSummary
 
-/** Filtre de type dans la recherche avancée (Tous / Films / Séries / Personnes). */
+/** Filtre de type dans la recherche avancée (Tout / Films / Séries / Personnalités). */
 enum class SearchMediaFilter { All, Movies, Series, People }
 
 /** Tri des résultats de recherche. */
@@ -42,7 +41,14 @@ data class SearchFilters(
 }
 
 /** Studio proposé en exploration rapide lorsque le champ de recherche est vide. */
-data class SearchStudioItem(val id: String, val name: String, val query: String)
+data class SearchStudioItem(
+    val id: String,
+    val name: String,
+    val query: String,
+    val logoUrl: String? = null,
+    val gradientStart: Long = 0xFF1A2238,
+    val gradientEnd: Long = 0xFF2B3A67,
+)
 
 /** Humeur proposée en exploration rapide (applique des filtres de découverte). */
 data class SearchMoodItem(
@@ -59,17 +65,73 @@ data class SearchMoodItem(
  * Références web : `searchRank.ts`, `searchStudio.ts`, `searchExplore.ts`.
  */
 object SearchExploreModel {
-    const val PAGE_SIZE = 18
+    const val PAGE_SIZE: Int = 18
 
     val STUDIOS: List<SearchStudioItem> = listOf(
-        SearchStudioItem("disney", "Disney", "Disney"),
-        SearchStudioItem("pixar", "Pixar", "Pixar"),
-        SearchStudioItem("ghibli", "Studio Ghibli", "Ghibli"),
-        SearchStudioItem("a24", "A24", "A24"),
-        SearchStudioItem("marvel", "Marvel", "Marvel"),
-        SearchStudioItem("warner", "Warner Bros.", "Warner"),
-        SearchStudioItem("dreamworks", "DreamWorks", "DreamWorks"),
-        SearchStudioItem("hbo", "HBO", "HBO"),
+        SearchStudioItem(
+            id = "disney",
+            name = "Disney",
+            query = "Disney",
+            logoUrl = "https://image.tmdb.org/t/p/w300/wdrCwmRnLFJhEoH8GSfymY85KHT.png",
+            gradientStart = 0xFF0A1B4D,
+            gradientEnd = 0xFF1C4ED8,
+        ),
+        SearchStudioItem(
+            id = "pixar",
+            name = "Pixar",
+            query = "Pixar",
+            logoUrl = "https://image.tmdb.org/t/p/w300/1TjvGVDMYsj6JBxOAkUHpPEwLf7.png",
+            gradientStart = 0xFF112036,
+            gradientEnd = 0xFF2A5885,
+        ),
+        SearchStudioItem(
+            id = "ghibli",
+            name = "Studio Ghibli",
+            query = "Ghibli",
+            logoUrl = "https://image.tmdb.org/t/p/w300/rfEkkVzmrMYqGezGmPoeZYVTBRe.png",
+            gradientStart = 0xFF0E3847,
+            gradientEnd = 0xFF1E7B8F,
+        ),
+        SearchStudioItem(
+            id = "a24",
+            name = "A24",
+            query = "A24",
+            logoUrl = "https://image.tmdb.org/t/p/w300/198GMFMxk2f32J6A78h31u2mS8k.png",
+            gradientStart = 0xFF141418,
+            gradientEnd = 0xFF34343D,
+        ),
+        SearchStudioItem(
+            id = "marvel",
+            name = "Marvel",
+            query = "Marvel",
+            logoUrl = "https://image.tmdb.org/t/p/w300/hUzeosd33nzE5MCNsZxCGEKTXaQ.png",
+            gradientStart = 0xFF5C0A10,
+            gradientEnd = 0xFFB91C1C,
+        ),
+        SearchStudioItem(
+            id = "warner",
+            name = "Warner Bros.",
+            query = "Warner",
+            logoUrl = "https://image.tmdb.org/t/p/w300/zhD3hhtKB5qyv7ZeL4uLpNxgMVU.png",
+            gradientStart = 0xFF0C1F42,
+            gradientEnd = 0xFF1E40AF,
+        ),
+        SearchStudioItem(
+            id = "dreamworks",
+            name = "DreamWorks",
+            query = "DreamWorks",
+            logoUrl = "https://image.tmdb.org/t/p/w300/kP7t6RwGz2AvvTkvnI1uteEwHet.png",
+            gradientStart = 0xFF10204A,
+            gradientEnd = 0xFF335599,
+        ),
+        SearchStudioItem(
+            id = "hbo",
+            name = "HBO",
+            query = "HBO",
+            logoUrl = "https://image.tmdb.org/t/p/w300/tuomPhY2UtuPTqqFnKMVHvSb724.png",
+            gradientStart = 0xFF1A0F33,
+            gradientEnd = 0xFF4C1D95,
+        ),
     )
 
     val MOODS: List<SearchMoodItem> = listOf(
@@ -216,10 +278,10 @@ object SearchExploreModel {
     }
 
     fun mediaLabel(media: SearchMediaFilter, french: Boolean): String = when (media) {
-        SearchMediaFilter.All -> if (french) "Tous" else "All"
+        SearchMediaFilter.All -> if (french) "Tout" else "All"
         SearchMediaFilter.Movies -> if (french) "Films" else "Movies"
         SearchMediaFilter.Series -> if (french) "Séries" else "Series"
-        SearchMediaFilter.People -> if (french) "Personnes" else "People"
+        SearchMediaFilter.People -> if (french) "Personnalités" else "People"
     }
 
     fun sortLabel(sort: SearchSort, french: Boolean): String = when (sort) {

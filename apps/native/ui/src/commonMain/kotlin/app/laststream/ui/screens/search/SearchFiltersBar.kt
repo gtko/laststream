@@ -27,8 +27,9 @@ import app.laststream.ui.design.LsChip
 import app.laststream.ui.design.LsText
 
 /**
- * Barre de filtres avancés pour la recherche : Type (Tous/Films/Séries/Personnes), Tri, puis panneau
- * dépliable pour Genre, Année/Décennie, Note min et Service/Plateforme.
+ * Barre de filtres avancés pour la recherche : onglets de catégorie avec compteurs
+ * (`Tout 39+`, `Films 5+`, `Séries 10+`, `Personnalités 24+`), bouton `Filtres`, puis panneau
+ * dépliable (Tri, Genre, Décennie, Note min, Service).
  */
 @Composable
 internal fun SearchFiltersBar(
@@ -36,6 +37,8 @@ internal fun SearchFiltersBar(
     services: List<StreamingService>,
     onChange: (SearchFilters) -> Unit,
     modifier: Modifier = Modifier,
+    counts: Map<SearchMediaFilter, Int>? = null,
+    hasMoreCounts: Boolean = false,
 ) {
     val french = Strings.current.code != "en"
     var expanded by remember { mutableStateOf(false) }
@@ -43,13 +46,14 @@ internal fun SearchFiltersBar(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         MediaAndToggleRow(
             filters = filters,
+            counts = counts,
+            hasMoreCounts = hasMoreCounts,
             expanded = expanded,
             french = french,
             onMedia = { onChange(filters.copy(media = it, genre = null)) },
             onToggleExpanded = { expanded = !expanded },
             onReset = { onChange(SearchFilters()) },
         )
-        SortRow(filters = filters, french = french, onSort = { onChange(filters.copy(sort = it)) })
         if (expanded) {
             AdvancedFiltersPanel(filters = filters, services = services, french = french, onChange = onChange)
         }
@@ -59,6 +63,8 @@ internal fun SearchFiltersBar(
 @Composable
 private fun MediaAndToggleRow(
     filters: SearchFilters,
+    counts: Map<SearchMediaFilter, Int>?,
+    hasMoreCounts: Boolean,
     expanded: Boolean,
     french: Boolean,
     onMedia: (SearchMediaFilter) -> Unit,
@@ -71,13 +77,21 @@ private fun MediaAndToggleRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         for (m in SearchMediaFilter.entries) {
+            val badge = counts?.get(m)?.let { SearchParityModel.formatCount(it, hasMoreCounts) }
             LsChip(
                 text = SearchExploreModel.mediaLabel(m, french),
                 selected = filters.media == m,
                 onClick = { onMedia(m) },
+                count = badge,
             )
         }
-        val extraCount = listOf(filters.genre != null, filters.decade != null, filters.minRating != null, filters.serviceSlug != null).count { it }
+        val extraCount = listOf(
+            filters.genre != null,
+            filters.decade != null,
+            filters.minRating != null,
+            filters.serviceSlug != null,
+            filters.sort != SearchSort.Relevance,
+        ).count { it }
         LsChip(
             text = if (french) "Filtres" else "Filters",
             selected = expanded || extraCount > 0,
@@ -97,17 +111,7 @@ private fun MediaAndToggleRow(
 
 @Composable
 private fun SortRow(filters: SearchFilters, french: Boolean, onSort: (SearchSort) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        LsText(
-            if (french) "Trier :" else "Sort:",
-            Modifier.padding(end = 2.dp),
-            style = Ls.type.cardMeta,
-            color = Ls.colors.dim,
-        )
+    FilterChipRow(label = if (french) "Trier :" else "Sort:") {
         for (s in SearchSort.entries) {
             LsChip(
                 text = SearchExploreModel.sortLabel(s, french),
@@ -131,11 +135,14 @@ private fun AdvancedFiltersPanel(
     val genres = remember(mediaType) { Discover.genresFor(mediaType) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SortRow(filters = filters, french = french, onSort = { onChange(filters.copy(sort = it)) })
         GenreFilterRow(genres, filters.genre, french) { onChange(filters.copy(genre = toggleValue(filters.genre, it))) }
         DecadeFilterRow(filters.decade, french) { onChange(filters.copy(decade = toggleValue(filters.decade, it))) }
         RatingFilterRow(filters.minRating, french) { onChange(filters.copy(minRating = toggleValue(filters.minRating, it))) }
         if (services.isNotEmpty()) {
-            ServiceFilterRow(services, filters.serviceSlug, french) { onChange(filters.copy(serviceSlug = toggleValue(filters.serviceSlug, it))) }
+            ServiceFilterRow(services, filters.serviceSlug, french) {
+                onChange(filters.copy(serviceSlug = toggleValue(filters.serviceSlug, it)))
+            }
         }
     }
 }

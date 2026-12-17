@@ -140,4 +140,39 @@ class SearchExploreModelTest {
         assertEquals("Frissons", SearchExploreModel.moodLabel(SearchExploreModel.MOODS.first(), true))
         assertEquals("Thrills", SearchExploreModel.moodLabel(SearchExploreModel.MOODS.first(), false))
     }
+
+    @Test
+    fun paritySuggestionsBestHitCountsRecentAndStudio() {
+        assertTrue(SearchParityModel.suggestionsFor("d", items).isEmpty())
+        val sugg = SearchParityModel.suggestionsFor("dun", items)
+        assertEquals(listOf("Dune", "Dune: Part Two", "Dune: Prophecy"), sugg)
+
+        val exactExcluded = SearchParityModel.suggestionsFor("Dune", items)
+        assertEquals(listOf("Dune: Part Two", "Dune: Prophecy"), exactExcluded)
+
+        val best = SearchParityModel.pickBest(items, "dune")
+        assertEquals("1", best?.id)
+        assertNull(SearchParityModel.pickBest(items, "nomatch"))
+        assertNull(SearchParityModel.pickBest(items, ""))
+
+        val counts = SearchParityModel.mediaCounts(items)
+        assertEquals(5, counts[SearchMediaFilter.All])
+        assertEquals(4, counts[SearchMediaFilter.Movies])
+        assertEquals(1, counts[SearchMediaFilter.Series])
+        assertEquals(0, counts[SearchMediaFilter.People])
+        assertEquals("5+", SearchParityModel.formatCount(5, hasMore = true))
+        assertEquals("5", SearchParityModel.formatCount(5, hasMore = false))
+        assertEquals("0", SearchParityModel.formatCount(0, hasMore = true))
+
+        assertEquals("Disney", SearchParityModel.studioHeader("tous les films de Disney", items))
+        assertNull(SearchParityModel.studioHeader("Disney", emptyList()))
+
+        val r1 = SearchParityModel.recordRecent(emptyList(), "Dune")
+        val r2 = SearchParityModel.recordRecent(r1, "Pixar")
+        val r3 = SearchParityModel.recordRecent(r2, "dune")
+        assertEquals(listOf("dune", "Pixar"), r3)
+        assertEquals(listOf("dune", "Pixar"), SearchParityModel.parseRecent(SearchParityModel.encodeRecent(r3)))
+        assertEquals(0xFFE50914L, SearchParityModel.parseHexColor("#E50914"))
+        assertEquals(0xFF1E2433L, SearchParityModel.parseHexColor("bad"))
+    }
 }
