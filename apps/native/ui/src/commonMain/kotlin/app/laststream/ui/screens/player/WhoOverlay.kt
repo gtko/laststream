@@ -1,12 +1,19 @@
 package app.laststream.ui.screens.player
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -26,6 +34,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -37,67 +54,31 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.laststream.core.i18n.PlayerTexts
 import app.laststream.core.model.DetectedFace
-import app.laststream.core.model.FaceBox
 import app.laststream.core.model.WhoAiAnswer
 import app.laststream.player.PlayerState
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsText
 import app.laststream.ui.screens.detail.tx
-import kotlin.math.min
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** Rectangle d'un visage projeté en pixels sur la surface d'affichage (`contain`), avec placement de son étiquette. */
-internal data class ScreenFaceRect(
-    val left: Float,
-    val top: Float,
-    val width: Float,
-    val height: Float,
-    val tagAbove: Boolean,
+private val TagBg = Color(0xFF0E0E12)
+private val PendingBg = Color(0xFF0C0C10)
+
+private class FaceLockMotion(
+    val boxScale: Animatable<Float, *>,
+    val boxAlpha: Animatable<Float, *>,
+    val ringScale: Animatable<Float, *>,
+    val ringAlpha: Animatable<Float, *>,
 )
 
-/** Projection géométrique `contain` des cadres normalisés [FaceBox] vers la surface de lecture (parité `match.ts:boxOnScreen`). */
-internal object WhoOverlayGeometry {
-    private const val ABOVE_THRESHOLD = 0.72f
-
-    fun mapFaceToScreen(
-        box: FaceBox,
-        videoWidth: Int,
-        videoHeight: Int,
-        containerWidth: Float,
-        containerHeight: Float,
-    ): ScreenFaceRect {
-        if (containerWidth <= 0f || containerHeight <= 0f) {
-            return ScreenFaceRect(0f, 0f, 0f, 0f, tagAbove = false)
-        }
-        val fitLeft: Float
-        val fitTop: Float
-        val fitW: Float
-        val fitH: Float
-        if (videoWidth > 0 && videoHeight > 0) {
-            val scale = min(containerWidth / videoWidth.toFloat(), containerHeight / videoHeight.toFloat())
-            fitW = videoWidth * scale
-            fitH = videoHeight * scale
-            fitLeft = (containerWidth - fitW) / 2f
-            fitTop = (containerHeight - fitH) / 2f
-        } else {
-            fitLeft = 0f
-            fitTop = 0f
-            fitW = containerWidth
-            fitH = containerHeight
-        }
-        val left = (fitLeft + box.x.coerceIn(0f, 1f) * fitW).coerceIn(0f, containerWidth)
-        val top = (fitTop + box.y.coerceIn(0f, 1f) * fitH).coerceIn(0f, containerHeight)
-        val width = (box.w.coerceIn(0f, 1f) * fitW).coerceAtMost(containerWidth - left).coerceAtLeast(0f)
-        val height = (box.h.coerceIn(0f, 1f) * fitH).coerceAtMost(containerHeight - top).coerceAtLeast(0f)
-        val tagAbove = (top + height) > containerHeight * ABOVE_THRESHOLD
-        return ScreenFaceRect(left = left, top = top, width = width, height = height, tagAbove = tagAbove)
-    }
-}
-
 /**
- * Calque interactif « Qui est à l'écran ? » posé sur l'image en pause (parité `whoView.ts`) :
- * - repères discrets cliquables sur chaque visage détecté (bordure continue douce, jamais de masque en pointillés) ;
- * - étiquette nom/personnage si identifié par l'IA, sinon repère `#n` cliquable qui sélectionne le visage et ouvre le panneau ;
+ * Calque interactif « Qui est à l'écran ? » posé sur l'image en pause (parité `whoView.ts` + `player-who.css`) :
+ * - cadres par visage (`2dp` blanc pour connu, `2dp` pointillé pour non identifié, `3dp` accent + halo pour sélectionné) ;
+ * - animation de verrouillage (`1.32 -> 0.97 -> 1.0`) + anneau accent qui s'éteint à l'identification ;
+ * - coins de visée + ligne de balayage pendant l'interrogation IA (`.lp-who-aim` / `.lp-who-aim-line`) ;
+ * - étiquette centrée au pixel près sous (ou au-dessus) du cadre ;
  * - pastille discrète en haut à gauche pendant l'analyse automatique (`.lp-who.is-pending`).
  */
 @Composable
@@ -120,28 +101,12 @@ internal fun WhoVideoOverlay(
         val videoW = who.frame?.width?.takeIf { it > 0 } ?: ps.value.videoWidth
         val videoH = who.frame?.height?.takeIf { it > 0 } ?: ps.value.videoHeight
 
-        AnimatedVisibility(showFaces, enter = fadeIn(tween(240)), exit = fadeOut(tween(160))) {
-            Box(Modifier.fillMaxSize()) {
-                who.faces.forEachIndexed { index, face ->
-                    val rect = WhoOverlayGeometry.mapFaceToScreen(face.box, videoW, videoH, containerW, containerH)
-                    if (rect.width >= 16f && rect.height >= 16f) {
-                        WhoFaceMarker(
-                            index = index,
-                            face = face,
-                            rect = rect,
-                            selected = index == who.selectedFace,
-                            identified = who.identifiedByFace[index],
-                            containerWidthPx = containerW,
-                            onClick = { onSelectFace(index) },
-                        )
-                    }
-                }
-            }
+        AnimatedVisibility(showFaces, enter = fadeIn(tween(200)), exit = fadeOut(tween(150))) {
+            WhoFacesLayer(who, videoW, videoH, containerW, containerH, whoPanelOpen, onSelectFace)
         }
-
         AnimatedVisibility(
             showPending,
-            modifier = Modifier.align(Alignment.TopStart).padding(start = 24.dp, top = 84.dp),
+            modifier = Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 76.dp),
             enter = fadeIn(tween(200)),
             exit = fadeOut(tween(150)),
         ) {
@@ -151,42 +116,155 @@ internal fun WhoVideoOverlay(
 }
 
 @Composable
+private fun WhoFacesLayer(
+    who: WhoController,
+    videoW: Int,
+    videoH: Int,
+    containerW: Float,
+    containerH: Float,
+    whoPanelOpen: Boolean,
+    onSelectFace: (Int) -> Unit,
+) {
+    Box(Modifier.fillMaxSize()) {
+        who.faces.forEachIndexed { index, face ->
+            val rect = WhoOverlayGeometry.mapFaceToScreen(face.box, videoW, videoH, containerW, containerH)
+            if (rect.width >= 16f && rect.height >= 16f) {
+                val identified = who.identifiedByFace[index]
+                val selected = index == who.selectedFace && (whoPanelOpen || identified != null)
+                WhoFaceMarker(
+                    index = index,
+                    face = face,
+                    rect = rect,
+                    selected = selected,
+                    scanning = selected && who.aiLoading,
+                    identified = identified,
+                    containerWidthPx = containerW,
+                    containerHeightPx = containerH,
+                    onHover = { if (whoPanelOpen && !selected) who.selectFace(index) },
+                    onClick = { onSelectFace(index) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun rememberFaceLockMotion(index: Int, isKnown: Boolean): FaceLockMotion {
+    val motion = remember(index) {
+        FaceLockMotion(Animatable(0.96f), Animatable(0f), Animatable(1f), Animatable(0f))
+    }
+    LaunchedEffect(index) {
+        delay(index * 110L)
+        launch { motion.boxAlpha.animateTo(1f, tween(320, easing = FastOutSlowInEasing)) }
+        motion.boxScale.animateTo(1f, tween(350, easing = FastOutSlowInEasing))
+    }
+    LaunchedEffect(isKnown) {
+        if (!isKnown) return@LaunchedEffect
+        motion.boxAlpha.snapTo(1f)
+        launch {
+            motion.boxScale.snapTo(1.32f)
+            motion.boxScale.animateTo(
+                1f,
+                keyframes {
+                    durationMillis = 580
+                    0.97f at 350 using FastOutSlowInEasing
+                    1f at 580
+                },
+            )
+        }
+        motion.ringScale.snapTo(1f)
+        motion.ringAlpha.snapTo(0.9f)
+        launch { motion.ringScale.animateTo(1.25f, tween(850, easing = FastOutSlowInEasing)) }
+        motion.ringAlpha.animateTo(0f, tween(850, easing = FastOutSlowInEasing))
+    }
+    return motion
+}
+
+@Composable
 private fun WhoFaceMarker(
     index: Int,
     face: DetectedFace,
     rect: ScreenFaceRect,
     selected: Boolean,
+    scanning: Boolean,
     identified: WhoAiAnswer?,
     containerWidthPx: Float,
+    containerHeightPx: Float,
+    onHover: () -> Unit,
     onClick: () -> Unit,
 ) {
-    val colors = Ls.colors
-    val density = LocalDensity.current
-    val shape = RoundedCornerShape(14.dp)
-    val borderColor = if (selected) colors.accent else colors.onMedia.copy(alpha = 0.65f)
-    val borderWidth = if (selected) 2.5.dp else 1.5.dp
     val actorName = identified?.actor?.name?.takeIf { it.isNotBlank() }
+    val isKnown = actorName != null
     val desc = actorName ?: tx("Visage ${index + 1}, voir le détail", "Face ${index + 1}, view details")
+    val motion = rememberFaceLockMotion(index, isKnown)
 
-    // Cadre discret cliquable autour du visage (bordure pleine, sans pointillés).
-    Box(
-        Modifier
-            .offset { IntOffset(rect.left.roundToInt(), rect.top.roundToInt()) }
-            .size(with(density) { rect.width.toDp() }, with(density) { rect.height.toDp() })
-            .clip(shape)
-            .border(borderWidth, borderColor, shape)
-            .semantics { contentDescription = desc }
-            .clickable(role = Role.Button, onClick = onClick),
-    )
-
+    WhoFaceFrameBox(rect, selected, isKnown, scanning, desc, motion, onHover, onClick)
     WhoFaceTag(
-        title = actorName ?: buildFaceTag(index, face.upsideDown),
+        title = actorName ?: buildFaceTag(index, face.upsideDown, selected),
         subtitle = faceTagSubtitle(identified, selected),
         accentSubtitle = selected && actorName == null,
         selected = selected,
         rect = rect,
         containerWidthPx = containerWidthPx,
+        containerHeightPx = containerHeightPx,
         onClick = onClick,
+    )
+}
+
+@Composable
+private fun WhoFaceFrameBox(
+    rect: ScreenFaceRect,
+    selected: Boolean,
+    isKnown: Boolean,
+    scanning: Boolean,
+    desc: String,
+    motion: FaceLockMotion,
+    onHover: () -> Unit,
+    onClick: () -> Unit,
+) {
+    val colors = Ls.colors
+    val density = LocalDensity.current
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    LaunchedEffect(hovered) { if (hovered) onHover() }
+
+    val targetBorder = when {
+        selected || hovered -> colors.accent
+        isKnown -> colors.onMedia
+        else -> colors.onMedia.copy(alpha = 0.72f)
+    }
+    val borderColor by animateColorAsState(targetBorder, tween(150), label = "faceBorder")
+    val radiusPx = with(density) { 14.dp.toPx() }
+    val strokePx = with(density) { (if (selected) 3.dp else 2.dp).toPx() }
+    val dashed = !isKnown && !selected && !hovered
+
+    Box(
+        Modifier
+            .offset { IntOffset(rect.left.roundToInt(), rect.top.roundToInt()) }
+            .size(with(density) { rect.width.toDp() }, with(density) { rect.height.toDp() })
+            .graphicsLayer { scaleX = motion.boxScale.value; scaleY = motion.boxScale.value; alpha = motion.boxAlpha.value }
+            .drawBehind {
+                drawFaceFrame(borderColor, colors.accent, colors.shade, radiusPx, strokePx, selected, isKnown, dashed)
+                drawLockPulseRing(colors.accent, radiusPx, motion.ringScale.value, motion.ringAlpha.value)
+            }
+            .hoverable(interaction)
+            .semantics { contentDescription = desc }
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
+    ) {
+        if (scanning) WhoFaceAimOverlay(accent = colors.accent)
+    }
+}
+
+private fun DrawScope.drawLockPulseRing(accent: Color, radiusPx: Float, scale: Float, alpha: Float) {
+    if (alpha <= 0.01f) return
+    val rw = size.width * scale
+    val rh = size.height * scale
+    drawRoundRect(
+        color = accent.copy(alpha = alpha),
+        topLeft = Offset((size.width - rw) / 2f, (size.height - rh) / 2f),
+        size = Size(rw, rh),
+        cornerRadius = CornerRadius(radiusPx + 2f, radiusPx + 2f),
+        style = Stroke(width = 2.dp.toPx()),
     )
 }
 
@@ -204,45 +282,56 @@ private fun WhoFaceTag(
     selected: Boolean,
     rect: ScreenFaceRect,
     containerWidthPx: Float,
+    containerHeightPx: Float,
     onClick: () -> Unit,
 ) {
     val colors = Ls.colors
     val density = LocalDensity.current
     val tagGapPx = with(density) { 8.dp.toPx() }
-    val estTagW = with(density) { 156.dp.toPx() }
-    val estTagH = with(density) { 46.dp.toPx() }
-    val tagLeft = (rect.left + rect.width / 2f - estTagW / 2f).coerceIn(8f, (containerWidthPx - estTagW - 8f).coerceAtLeast(8f))
-    val tagTop = if (rect.tagAbove) (rect.top - estTagH - tagGapPx).coerceAtLeast(8f) else rect.top + rect.height + tagGapPx
+    val shape = RoundedCornerShape(12.dp)
 
     Column(
         Modifier
-            .offset { IntOffset(tagLeft.roundToInt(), tagTop.roundToInt()) }
-            .widthIn(min = 120.dp, max = 210.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(colors.shade.copy(alpha = 0.92f))
-            .border(1.dp, if (selected) colors.accent else colors.onMedia.copy(alpha = 0.16f), RoundedCornerShape(12.dp))
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+                val (left, top) = WhoOverlayGeometry.placeTag(
+                    rect = rect,
+                    tagWidth = placeable.width.toFloat(),
+                    tagHeight = placeable.height.toFloat(),
+                    gapPx = tagGapPx,
+                    containerWidth = containerWidthPx,
+                    containerHeight = containerHeightPx,
+                )
+                layout(placeable.width, placeable.height) {
+                    placeable.placeRelative(left.roundToInt(), top.roundToInt())
+                }
+            }
+            .widthIn(min = 120.dp, max = 220.dp)
+            .clip(shape)
+            .background(TagBg.copy(alpha = if (selected) 0.97f else 0.94f))
+            .border(1.dp, if (selected) colors.accent else colors.onMedia.copy(alpha = 0.10f), shape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         LsText(
             text = title,
-            style = Ls.type.cardTitle.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+            style = Ls.type.cardTitle.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
             color = colors.onMedia,
             maxLines = 1,
         )
         LsText(
             text = subtitle,
-            style = Ls.type.cardMeta.copy(fontSize = 11.sp, textAlign = TextAlign.Center),
-            color = if (accentSubtitle) colors.accent else colors.onMedia.copy(alpha = 0.78f),
+            style = Ls.type.cardMeta.copy(fontSize = 12.sp, textAlign = TextAlign.Center),
+            color = if (accentSubtitle) colors.accent else colors.onMedia.copy(alpha = 0.82f),
             maxLines = 1,
         )
     }
 }
 
-private fun buildFaceTag(index: Int, upsideDown: Boolean): String {
-    val base = tx("Visage #${index + 1}", "Face #${index + 1}")
+private fun buildFaceTag(index: Int, upsideDown: Boolean, selected: Boolean): String {
+    val base = if (selected) tx("Visage #${index + 1}", "Face #${index + 1}") else tx("Non identifié", "Unidentified")
     return if (upsideDown) "$base · 180°" else base
 }
 
@@ -252,13 +341,17 @@ private fun WhoPendingBadge() {
     Row(
         Modifier
             .clip(RoundedCornerShape(999.dp))
-            .background(colors.shade.copy(alpha = 0.88f))
-            .border(1.dp, colors.onMedia.copy(alpha = 0.14f), RoundedCornerShape(999.dp))
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .background(PendingBg.copy(alpha = 0.90f))
+            .border(1.dp, colors.onMedia.copy(alpha = 0.12f), RoundedCornerShape(999.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        SpinnerRing(16.dp, 2.dp, 900)
-        LsText(PlayerTexts.current.whoScanning, style = Ls.type.cardMeta.copy(fontWeight = FontWeight.SemiBold), color = colors.onMedia)
+        SpinnerRing(16.dp, 2.dp, 800)
+        LsText(
+            PlayerTexts.current.whoScanning,
+            style = Ls.type.cardMeta.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+            color = colors.onMedia.copy(alpha = 0.85f),
+        )
     }
 }

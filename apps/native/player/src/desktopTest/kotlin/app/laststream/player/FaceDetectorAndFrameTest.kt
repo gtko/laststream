@@ -196,6 +196,25 @@ class FaceDetectorAndFrameTest {
         gw.dispose()
         val wallFaces = detector.detect(FrameEncoder.encodeImage(wall))
         assertTrue(wallFaces.isEmpty(), "un mur beige uniforme ne doit pas être pris pour un visage : $wallFaces")
+
+        // 5. Mur bois/beige texturé (forte variance mais aucune bande d'yeux : doit être rejeté !)
+        val textured = BufferedImage(320, 180, BufferedImage.TYPE_INT_RGB)
+        val rng = Random(7)
+        for (y in 0 until 180) {
+            for (x in 0 until 320) {
+                if (x in 110..200 && y in 30..150) {
+                    val jitter = rng.nextInt(-22, 23)
+                    val r = (210 + jitter).coerceIn(0, 255)
+                    val g = (165 + jitter).coerceIn(0, 255)
+                    val b = (132 + jitter).coerceIn(0, 255)
+                    textured.setRGB(x, y, Color(r, g, b).rgb)
+                } else {
+                    textured.setRGB(x, y, Color(16, 20, 28).rgb)
+                }
+            }
+        }
+        val texturedFaces = detector.detect(FrameEncoder.encodeImage(textured))
+        assertTrue(texturedFaces.isEmpty(), "un mur texturé sans yeux ne doit pas être pris pour un visage : $texturedFaces")
     }
 
     @Test

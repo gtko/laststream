@@ -16,11 +16,16 @@ internal object SkinFaceDetector {
     private const val GRID_MAX_W = 160
     private const val MAX_FACES = 8
     private const val MIN_AREA_RATIO = 0.004f
-    private const val MAX_AREA_RATIO = 0.65f
-    private const val MIN_FILL = 0.30f
+    private const val MAX_AREA_RATIO = 0.42f
+    private const val MIN_FILL = 0.32f
     private const val MIN_STD_DEV = 0.035f
+    private const val MIN_EYE_SCORE_UPRIGHT = 0.18f
+    private const val MIN_EYE_SCORE_FLIPPED = 0.38f
     private const val MIN_CONFIDENCE = 0.38f
     private const val OVERLAP_THRESHOLD = 0.5f
+    private const val PAD_X_FRAC = 0.08f
+    private const val PAD_TOP_FRAC = 0.08f
+    private const val PAD_BOTTOM_FRAC = 0.08f
 
     private class Grid(
         val w: Int,
@@ -77,12 +82,12 @@ internal object SkinFaceDetector {
         val sat = DoubleArray((h + 1) * stride)
         val satSq = DoubleArray((h + 1) * stride)
         for (gy in 0 until h) {
-            val sy = (gy * src.height) / h
+            val sy = ((gy * src.height + src.height / 2) / h).coerceIn(0, src.height - 1)
             val srcY = if (rotated180) src.height - 1 - sy else sy
             var rowSum = 0.0
             var rowSq = 0.0
             for (gx in 0 until w) {
-                val sx = (gx * src.width) / w
+                val sx = ((gx * src.width + src.width / 2) / w).coerceIn(0, src.width - 1)
                 val srcX = if (rotated180) src.width - 1 - sx else sx
                 val rgb = src.getRGB(srcX, srcY)
                 val r = (rgb shr 16) and 0xFF
@@ -130,13 +135,13 @@ internal object SkinFaceDetector {
      * tout en exigeant un minimum de chaleur rouge par rapport au bleu.
      */
     internal fun isSkinYCbCr(r: Int, g: Int, b: Int, y: Float): Boolean {
-        if (y < 22f) return false
+        if (y < 16f) return false
         val cb = 128f - 0.168736f * r - 0.331264f * g + 0.5f * b
         val cr = 128f + 0.5f * r - 0.418688f * g - 0.081312f * b
         return if (y >= 42f) {
-            cb in 72f..132f && cr in 131f..178f && r > b + 6
+            cb in 74f..129f && cr in 132f..176f && r > g && r > b + 10
         } else {
-            cb in 76f..132f && cr in 130f..172f && r > b + 4 && r >= g
+            cb in 76f..132f && cr in 130f..172f && r > b + 3 && r >= g
         }
     }
 
@@ -271,21 +276,38 @@ internal object SkinFaceDetector {
         val areaRatio = area / total
         val aspect = bh.toFloat() / bw.toFloat()
         val fill = b.pixels / area
-        if (areaRatio !in MIN_AREA_RATIO..MAX_AREA_RATIO || aspect !in 0.7f..2.1f || fill < MIN_FILL) return null
+        if (areaRatio !in MIN_AREA_RATIO..MAX_AREA_RATIO || aspect !in 0.75f..1.85f || fill < MIN_FILL) return null
         val padX = (bw / 8).coerceAtLeast(1)
         val padY = (bh / 8).coerceAtLeast(1)
         val stdDev = grid.rectStdDev(b.minX + padX, b.minY + padY, b.maxX + 1 - padX, b.maxY + 1 - padY)
         if (stdDev < MIN_STD_DEV) return null
         val sym = symmetryScore(grid, b, bw, bh)
         val eyeScore = facialStructureScore(grid, b, bw, bh)
-        if (upsideDown && eyeScore < 0.45f) return null
+        val minEye = if (upsideDown) MIN_EYE_SCORE_FLIPPED else MIN_EYE_SCORE_UPRIGHT
+        if (eyeScore < minEye) return null
         val textureScore = ((stdDev - MIN_STD_DEV) / 0.14f).coerceIn(0f, 1f)
         val conf = (0.25f * fill + 0.25f * sym + 0.35f * eyeScore + 0.15f * textureScore).coerceIn(0f, 1f)
         if (conf < MIN_CONFIDENCE) return null
-        val nx = b.minX.toFloat() / grid.w
-        val ny = b.minY.toFloat() / grid.h
-        val nw = bw.toFloat() / grid.w
-        val nh = bh.toFloat() / grid.h
+        return buildPaddedRegion(grid, b, bw, bh, upsideDown, conf)
+    }
+
+    private fun buildPaddedRegion(
+        grid: Grid,
+        b: Blob,
+        bw: Int,
+        bh: Int,
+        upsideDown: Boolean,
+        conf: Float,
+    ): DetectedRegion {
+        val rawX = b.minX.toFloat() / grid.w
+        val rawY = b.minY.toFloat() / grid.h
+        val rawW = bw.toFloat() / grid.w
+        val rawH = bh.toFloat() / grid.h
+        val padW = rawW * PAD_X_FRAC
+        val nx = (rawX - padW).coerceIn(0f, 1f)
+        val ny = (rawY - rawH * PAD_TOP_FRAC).coerceIn(0f, 1f)
+        val nw = (rawX + rawW + padW - nx).coerceIn(0f, 1f - nx)
+        val nh = (rawY + rawH * (1f + PAD_BOTTOM_FRAC) - ny).coerceIn(0f, 1f - ny)
         return if (upsideDown) {
             DetectedRegion((1f - nx - nw).coerceIn(0f, 1f), (1f - ny - nh).coerceIn(0f, 1f), nw, nh, true, conf)
         } else {
@@ -333,7 +355,7 @@ internal object SkinFaceDetector {
         val noseBridge = grid.rectMean(xMidL, yEye0, xMidR, yEye1)
         val noseDelta = (noseBridge - (leftEye + rightEye) * 0.5f).coerceAtLeast(0f)
 
-        return (0.25f + bandDelta * 3.5f + noseDelta * 2.5f).coerceIn(0f, 1f)
+        return (bandDelta * 4.2f + noseDelta * 3.0f).coerceIn(0f, 1f)
     }
 
     private fun nms(regions: List<DetectedRegion>): List<DetectedRegion> {

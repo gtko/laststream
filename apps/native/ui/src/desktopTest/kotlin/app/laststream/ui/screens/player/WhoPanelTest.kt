@@ -190,6 +190,21 @@ class WhoPanelTest {
         val low = WhoOverlayGeometry.mapFaceToScreen(FaceBox(0.3f, 0.6f, 0.2f, 0.3f), 1280, 720, 1280f, 720f)
         assertTrue(low.tagAbove)
 
+        // Placement centré au pixel près d'une étiquette de taille réelle (et clamp aux bords)
+        val (centeredLeft, belowTop) = WhoOverlayGeometry.placeTag(r169, 140f, 44f, 8f, 1280f, 720f)
+        assertEquals(320f + 128f - 70f, centeredLeft, 0.5f)
+        assertEquals(180f + 216f + 8f, belowTop, 0.5f)
+        val (clampedLeft, aboveTop) = WhoOverlayGeometry.placeTag(
+            ScreenFaceRect(4f, 520f, 60f, 120f, tagAbove = true),
+            180f,
+            48f,
+            8f,
+            1280f,
+            720f,
+        )
+        assertEquals(8f, clampedLeft, 0.5f)
+        assertEquals(520f - 48f - 8f, aboveTop, 0.5f)
+
         Strings.current = Strings.fr
         assertEquals("Né en 1964" to "61 ans", formatActorLife(WhoAiActor(name = "Keanu Reeves", birthday = "1964-09-02", age = 61)))
         assertEquals("1904 – 1976" to "Disparu à 72 ans", formatActorLife(WhoAiActor(name = "Jean Gabin", birthday = "1904-05-17", deathday = "1976-11-15", age = 72)))
