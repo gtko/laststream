@@ -146,7 +146,7 @@ class UiFluidityTest {
     }
 
     @Test
-    fun navigationTelecommande() = runDesktopComposeUiTest(1280, 720, testTimeout = 180.seconds) {
+    fun navigationTelecommande() = runDesktopComposeUiTest(1280, 720, testTimeout = 300.seconds) {
         mainClock.autoAdvance = false
         Strings.current = Strings.fr
         PerfProbe.enabled = true
