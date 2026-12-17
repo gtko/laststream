@@ -354,43 +354,34 @@ private fun LazyGridScope.doneItems(
     open: (TitleSummary) -> Unit,
     openFolder: (CollectionFolder) -> Unit,
 ) {
-    val collections = if (state.query.isNotBlank() && cb.filters.media == SearchMediaFilter.All) {
-        SearchExploreModel.matchingCollections(state.query)
-    } else {
-        emptyList()
-    }
+    val collections = if (state.query.isNotBlank() && cb.filters.media == SearchMediaFilter.All) SearchExploreModel.matchingCollections(state.query) else emptyList()
     val filtered = if (state.isDiscover) state.rawItems else SearchExploreModel.applyFilters(state.rawItems, state.query, cb.filters)
     val (visible, clientHasMore) = if (state.isDiscover) filtered to state.canLoadMore else SearchExploreModel.paginate(filtered, cb.visibleCount)
     if (visible.isEmpty()) {
-        if (collections.isNotEmpty()) {
-            item(span = { GridItemSpan(maxLineSpan) }, key = "cols") {
-                MatchingCollectionsStrip(collections = collections, onOpenFolder = openFolder)
-            }
-        }
         item(span = { GridItemSpan(maxLineSpan) }, key = "none") {
             LsText(ShellText.current.s.noResults, style = LocalLsType.current.body15, color = LocalLsColors.current.dim)
         }
-        return
-    }
-    val label = if (state.isDiscover) {
-        if (french) "Sélection filtrée (${filtered.size})" else "Filtered selection (${filtered.size})"
     } else {
-        "${ShellText.current.results} (${filtered.size})"
-    }
-    item(span = { GridItemSpan(maxLineSpan) }, key = "head") {
-        LsText(label, style = LocalLsType.current.rowTitle, maxLines = 1)
-    }
-    items(visible, key = { "${it.type}:${it.id}" }) {
-        PosterCard(
-            it.title, it.posterUrl, { open(it) }, Modifier.fillMaxWidth().focusKey(memory, "res:${it.type}:${it.id}"),
-            subtitle = subtitleOf(it), overlay = overlayOf(it), width = Dp.Unspecified,
-        )
-    }
-    if (clientHasMore) {
-        item(span = { GridItemSpan(maxLineSpan) }, key = "more") {
-            val btnText = if (cb.loadingMore) (if (french) "Chargement…" else "Loading…") else (if (french) "Charger plus" else "Load more")
-            Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                LsButton(text = btnText, onClick = cb.onLoadMore, kind = LsButtonKind.Ghost, enabled = !cb.loadingMore)
+        val label = if (state.isDiscover) {
+            if (french) "Sélection filtrée (${filtered.size})" else "Filtered selection (${filtered.size})"
+        } else {
+            "${ShellText.current.results} (${filtered.size})"
+        }
+        item(span = { GridItemSpan(maxLineSpan) }, key = "head") {
+            LsText(label, style = LocalLsType.current.rowTitle, maxLines = 1)
+        }
+        items(visible, key = { "${it.type}:${it.id}" }) {
+            PosterCard(
+                it.title, it.posterUrl, { open(it) }, Modifier.fillMaxWidth().focusKey(memory, "res:${it.type}:${it.id}"),
+                subtitle = subtitleOf(it), overlay = overlayOf(it), width = Dp.Unspecified,
+            )
+        }
+        if (clientHasMore) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "more") {
+                val btnText = if (cb.loadingMore) (if (french) "Chargement…" else "Loading…") else (if (french) "Charger plus" else "Load more")
+                Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                    LsButton(text = btnText, onClick = cb.onLoadMore, kind = LsButtonKind.Ghost, enabled = !cb.loadingMore)
+                }
             }
         }
     }
