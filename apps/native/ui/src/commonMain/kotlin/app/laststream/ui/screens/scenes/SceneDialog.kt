@@ -68,12 +68,13 @@ private fun SceneBody(s: SceneDef, onDismiss: () -> Unit) {
     val colors = LocalLsColors.current
     val type = LocalLsType.current
     val scope = rememberCoroutineScope()
-    val film = rememberLoad(s.id) { listOfNotNull(graph.tonight.sceneFilm(s)) }
+    val film = rememberLoad(s.id) { listOfNotNull(SceneMediaCache.resolve(graph, s)) }
     var locating by remember(s.id) { mutableStateOf(false) }
-    val f = film.value?.firstOrNull()
+    val resolved = film.value?.firstOrNull()
+    val f = resolved?.film
     val shape = RoundedCornerShape(12.dp)
     if (film.loading) LsSkeleton(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) else if (f != null) {
-        LsImage(f.title.backdropUrl ?: f.title.posterUrl, f.title.title, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape))
+        LsImage(resolved.backdropUrl ?: f.title.backdropUrl ?: f.title.posterUrl, f.title.title, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape))
     }
     LsText("« " + Scenes.line(s, Strings.current.code) + " »", style = type.body15.copy(fontSize = 20.sp, fontStyle = FontStyle.Italic))
     when {
