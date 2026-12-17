@@ -8,7 +8,9 @@ import app.laststream.core.i18n.Strings
 import app.laststream.core.i18n.TvStrings
 import app.laststream.core.model.EpgProgram
 import app.laststream.core.model.FeedVideo
+import app.laststream.core.model.TvAiring
 import app.laststream.core.model.TvChannel
+import app.laststream.core.model.TvShow
 import app.laststream.core.model.TvStream
 import app.laststream.ui.screens.streaming.agoLabel
 import app.laststream.ui.screens.streaming.countLabel
@@ -90,6 +92,39 @@ class TvLogicTest {
         assertEquals(140.dp, programWidth(EpgProgram("c", 0, 600, "court"), 0))
         assertEquals(240.dp, programWidth(EpgProgram("c", 0, 3600, "une heure"), 0))
         assertEquals(420.dp, programWidth(EpgProgram("c", 0, 4 * 3600, "long"), 0))
+    }
+
+    @Test
+    fun filtresCombinesEtGrilleEpgTemporelle() {
+        val list = listOf(
+            TvChannel("tf1", "TF1", num = 1, category = "Généraliste", source = "freetv", country = "FR", languages = listOf("fra")),
+            TvChannel("flaky", "Instable TV", category = "Généraliste", source = "iptvorg", unreliable = true, country = "FR", languages = listOf("fra")),
+            TvChannel("pluto", "Pluto Ciné", category = "Cinéma", source = "pluto", country = "US", languages = listOf("eng")),
+        )
+        val reliableOnly = filterGuideChannels(list, GuideFilterState(reliable = true))
+        assertEquals(listOf("tf1", "pluto"), reliableOnly.map { it.id })
+        val byQuery = filterGuideChannels(list, GuideFilterState(query = "cine", reliable = true))
+        assertEquals(listOf("pluto"), byQuery.map { it.id })
+        val sidebar = guideSidebarEntries(list, emptyList(), GuideFilterState(reliable = true), TvStrings.fr)
+        assertTrue(sidebar.any { it.id == ALL && it.count == 2 })
+        assertTrue(sidebar.any { it.id == "Cinéma" && it.count == 1 })
+        val w0 = epgWindowStart(3600L * 20 + 900L) // 20:15 -> 19:30
+        assertEquals(3600L * 19 + 1800L, w0)
+        assertEquals(SLOT_WIDTH_DP, epgOffsetDp(w0 + 1800L, w0))
+        assertTrue(epgCellWidthDp(w0, w0 + 3600L, w0, w0 + EPG_HOURS * 3600L) > SLOT_WIDTH_DP)
+    }
+
+    @Test
+    fun logiqueOngletReplay() {
+        val t = TvStrings.fr
+        val ch1 = ch("tf1", "https://a/1.m3u8", num = 1)
+        val now = 1_765_800_000L
+        val s1 = TvShow("1", "Koh-Lanta", popularity = 80.0, genreIds = listOf(10764), airings = listOf(TvAiring(ch1, EpgProgram("tf1", now + 600, now + 4200, "Koh-Lanta"))))
+        val s2 = TvShow("2", "Quotidien", popularity = 95.0, genreIds = listOf(10767))
+        assertEquals(7, replayGenreTabs(t).size)
+        assertEquals(listOf("1"), filterReplayShows(listOf(s1, s2), 10764).map { it.id })
+        assertEquals("2", pickReplayHero(listOf(s1, s2), now, 0)?.show?.id)
+        assertEquals(listOf("1"), pickWeekHighlights(listOf(s1, s2), now).map { it.id })
     }
 
     @Test

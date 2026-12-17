@@ -6,6 +6,7 @@ import app.laststream.core.api.objects
 import app.laststream.core.model.EpgProgram
 import app.laststream.core.model.TvChannel
 import app.laststream.core.model.TvGuide
+import app.laststream.core.model.TvLogos
 import app.laststream.core.model.TvRank
 import app.laststream.core.model.TvShow
 import app.laststream.core.model.TvShowMatch
@@ -37,7 +38,8 @@ class RealTvRepository(
             api.lt("tv/channels", q) // filtre de langue refusé : liste du pays
         }
         val hls = { url: String, sig: String -> api.ltUrl("tv/hls", mapOf("u" to url, "s" to sig)) }
-        return TvRank.rank(TvJson.channelList(raw).mapNotNull { TvJson.channel(it, hls) }, country)
+        val ranked = TvRank.rank(TvJson.channelList(raw).mapNotNull { TvJson.channel(it, hls) }, country)
+        return TvLogos.backfillLogos(ranked)
     }
 
     override suspend fun programs(epgIds: List<String>, fromSec: Long, toSec: Long): List<EpgProgram> = coroutineScope {
