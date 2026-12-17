@@ -198,6 +198,7 @@ private fun DetailContent(detail: TitleDetail) {
     val scope = rememberCoroutineScope()
     val toast = rememberToastState()
     val user = rememberDetailUser(detail, toast)
+    val overlays = rememberDetailOverlays(detail)
     val t = detail.summary
     val isSeries = t.type == MediaType.Series
 
@@ -247,6 +248,8 @@ private fun DetailContent(detail: TitleDetail) {
         inList = inList,
         watched = if (isSeries) null else user.watched.title,
         following = user.follow.following,
+        hidden = overlays.hidden,
+        vfAlertActive = overlays.vfWatch != null,
     )
     val handlers = ActionsHandlers(
         onPlay = { gate.run { play(mainRequest) } },
@@ -261,11 +264,20 @@ private fun DetailContent(detail: TitleDetail) {
         onToggleFollow = user::toggleFollow,
         onTrailer = trailers.firstOrNull()?.let { first -> { activeTrailer = first } },
         downloadSlot = { app.laststream.ui.screens.downloads.DownloadButton(mainRequest) },
+        onShare = { overlays.shareOpen = true },
+        onWatchWith = { overlays.watchWithOpen = true },
+        onWhy = { overlays.whyOpen = true },
+        onToggleHide = { overlays.hideOpen = true },
+        onVfWatch = if (isSeries) ({ overlays.vfWatchOpen = true }) else null,
     )
 
     Box(Modifier.fillMaxSize()) {
         DetailFrame(t.backdropUrl) { h ->
-            FicheFirstScreen(detail, h, FicheInfo(if (isSeries) null else EndTime.movieEndsText(detail.runtimeMin, left, now, utcOffsetMinutes(now)), ratings), actions, handlers, playFocus)
+            FicheFirstScreen(
+                detail, h,
+                FicheInfo(if (isSeries) null else EndTime.movieEndsText(detail.runtimeMin, left, now, utcOffsetMinutes(now)), ratings, overlays.personalRating, { overlays.ratingOpen = true }),
+                actions, handlers, playFocus,
+            )
             FichePanels(h) {
                 if (isSeries && detail.seasons.isNotEmpty()) {
                     val watch = user.episodeWatch(detail, episodes.orEmpty(), today(now))
@@ -284,12 +296,13 @@ private fun DetailContent(detail: TitleDetail) {
         activeTrailer?.let { current ->
             TrailerPlayerOverlay(t.title, trailers, current, onSelect = { activeTrailer = it }, onClose = { activeTrailer = null })
         }
+        DetailOverlaysHost(detail, overlays, inList, user.follow.following, target, toast)
         LsToastHost(toast, Modifier.align(Alignment.BottomCenter))
     }
 }
 
-/** Texte d'heure de fin et notes affichés sous le titre. */
-private class FicheInfo(val ends: String?, val ratings: TitleRatings?)
+/** Texte d'heure de fin, notes externes et note personnelle affichés sous le titre. */
+private class FicheInfo(val ends: String?, val ratings: TitleRatings?, val personal: DetailPersonalRating, val onRate: () -> Unit)
 
 /** Premier écran (`.f-first`) : bloc d'infos en bas à gauche (titre, méta, notes, synopsis, boutons). */
 @Composable
@@ -318,6 +331,7 @@ private fun FicheFirstScreen(detail: TitleDetail, h: Dp, info: FicheInfo, action
             MetaLine(detail, info.ends)
             t.rating?.takeIf { it > 0 }?.let { ScoreBlock(it, Strings.current.code != "en") }
             RatingsRow(info.ratings)
+            PersonalRatingStrip(info.personal, info.onRate)
             LsText(
                 t.overview?.takeIf { it.isNotBlank() } ?: tx("Pas de synopsis disponible.", "No synopsis available."),
                 style = Ls.type.body15.copy(fontSize = 16.sp, lineHeight = 1.55.em, shadow = if (Ls.perf.lite) null else Shadow(colors.shade.copy(alpha = 0.6f), Offset(0f, 1f), 12f)),

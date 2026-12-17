@@ -42,6 +42,8 @@ internal data class ActionsModel(
     val inList: Boolean,
     val watched: Boolean?,
     val following: Boolean,
+    val hidden: Boolean = false,
+    val vfAlertActive: Boolean = false,
 )
 
 internal class ActionsHandlers(
@@ -54,6 +56,11 @@ internal class ActionsHandlers(
     val onTrailer: (() -> Unit)? = null,
     /** Bouton de téléchargement hors ligne, après Sources (vide si non pris en charge). */
     val downloadSlot: @Composable () -> Unit = {},
+    val onShare: (() -> Unit)? = null,
+    val onWatchWith: (() -> Unit)? = null,
+    val onWhy: (() -> Unit)? = null,
+    val onToggleHide: (() -> Unit)? = null,
+    val onVfWatch: (() -> Unit)? = null,
 )
 
 /** Boutons de la fiche (`.f-actions`) : Lecture (pastille pleine), reprise, Bande-annonce, Vu, Ma liste, Suivre, Sources. */
@@ -109,7 +116,23 @@ private fun SecondaryActions(model: ActionsModel, handlers: ActionsHandlers, m: 
         if (model.following) DetailStrings.unfollow else DetailStrings.follow, size = 56.dp, selected = model.following,
     )
     LsRoundButton(LsIcons.Dots, handlers.onSources, s.sources, size = 56.dp)
+    ExtraActions(model, handlers)
     handlers.downloadSlot()
+}
+
+@Composable
+private fun ExtraActions(model: ActionsModel, handlers: ActionsHandlers) {
+    handlers.onShare?.let { LsRoundButton(LsIcons.Share, it, tx("Partager", "Share"), size = 56.dp) }
+    handlers.onWatchWith?.let { LsRoundButton(LsIcons.Party, it, tx("Regarder avec…", "Watch with…"), size = 56.dp) }
+    handlers.onWhy?.let { LsRoundButton(LsIcons.Info, it, tx("Pourquoi ce titre ?", "Why this title?"), size = 56.dp) }
+    handlers.onVfWatch?.let {
+        val label = if (model.vfAlertActive) tx("Rappel VF actif", "Dub alert active") else tx("Prévenir quand la VF sort", "Notify when dub releases")
+        LsRoundButton(if (model.vfAlertActive) LsIcons.BellOn else LsIcons.Bell, it, label, size = 56.dp, selected = model.vfAlertActive)
+    }
+    handlers.onToggleHide?.let {
+        val label = if (model.hidden) tx("Réafficher ce titre", "Unhide title") else tx("Masquer ce titre", "Hide title")
+        LsRoundButton(if (model.hidden) LsIcons.Eye else LsIcons.EyeOff, it, label, size = 56.dp, selected = model.hidden)
+    }
 }
 
 /** Barre de reprise : progression, « Reprendre à hh:mm » et temps restant. Rien sans progression. */
