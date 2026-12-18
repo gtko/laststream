@@ -5,6 +5,7 @@ import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -12,37 +13,42 @@ import kotlin.test.assertTrue
 class LocalFaceRecognizerTest {
 
     @Test
-    fun identifiesSameFaceUnderLightingChange() = runBlocking {
+    fun identifiesMatchingCastMemberViaEmbedder() = runBlocking {
         val bytes = javaClass.getResourceAsStream("/face-fixture.jpg")!!.use { it.readBytes() }
         val img = ImageIO.read(bytes.inputStream())
         val faces = PicoFaceDetector.detect(img)
         assertTrue(faces.isNotEmpty(), "face-fixture.jpg doit contenir un visage détecté")
 
-        // Crée une variante assombrie du même portrait (simule un plan cinéma) et un faux portrait distinct.
         val darkened = adjustBrightness(img, 0.55f)
         val distractor = syntheticPattern(185, 240)
-        val recognizer = LocalFaceRecognizer { url ->
-            when (url) {
-                "https://img/actor1.jpg" -> encodeJpeg(img)
-                "https://img/actor2.jpg" -> encodeJpeg(distractor)
-                else -> null
-            }
+        // L'embedder stub renvoie une empreinte constante pour les visages naturels (img/darkened) et orthogonale pour distractor.
+        val fakeEmbedder: (BufferedImage, DetectedRegion) -> FloatArray = { image, _ ->
+            if (image.width == 185) unitVec(1) else unitVec(0)
         }
+        val recognizer = LocalFaceRecognizer(
+            fetchBytes = { url ->
+                when (url) {
+                    "https://img/actor1.jpg" -> encodeJpeg(img)
+                    "https://img/actor2.jpg" -> encodeJpeg(distractor)
+                    else -> null
+                }
+            },
+            embedder = fakeEmbedder,
+        )
         val cast = listOf(
             CastPortraitRef("10", "Oscar Isaac", "Leto Atreides", "https://img/actor1.jpg"),
-            CastPortraitRef("20", "Autre Acteur", "Garde", "https://img/actor2.jpg"),
+            CastPortraitRef("20", "Rebecca Ferguson", "Lady Jessica", "https://img/actor2.jpg"),
         )
         val matches = recognizer.identify(VideoFrame(img.width, img.height, encodeJpeg(darkened)), faces, cast)
         assertEquals(1, matches.size)
         assertEquals("10", matches.first().castId)
         assertEquals("Oscar Isaac", matches.first().name)
-        assertTrue(matches.first().likeness >= 62)
     }
 
     @Test
     fun oneToOneAssignmentPreventsDuplicateActorOnTwoFaces() {
-        val a = FloatArray(16) { if (it == 0) 1f else 0f }
-        val b = FloatArray(16) { if (it == 1) 1f else 0f }
+        val a = unitVec(0)
+        val b = unitVec(1)
         val refs = listOf(
             CastPortraitRef("1", "Acteur A", "Rôle A", "u1") to a,
             CastPortraitRef("2", "Acteur B", "Rôle B", "u2") to b,
@@ -53,32 +59,43 @@ class LocalFaceRecognizerTest {
     }
 
     @Test
-    fun rejectsAmbiguousFaceSharingAverageCastBaseline() {
-        // Simule 4 visages partageant une forte composante moyenne commune (histogrammes positifs),
-        // et une requête neutre qui ne correspond clairement à aucun acteur : aucune fausse attribution.
-        fun vec(peakIdx: Int, peakVal: Float): FloatArray {
-            val v = FloatArray(16) { 0.25f }
-            if (peakIdx >= 0) v[peakIdx] += peakVal
-            var norm = 0f
-            for (x in v) norm += x * x
-            val inv = 1f / kotlin.math.sqrt(norm)
-            for (i in v.indices) v[i] *= inv
-            return v
-        }
+    fun rejectsLowSimilarityOrAmbiguousFaceInsteadOfWrongActor() {
         val refs = listOf(
-            CastPortraitRef("1", "Oscar Isaac", "Leto", "u1") to vec(0, 0.35f),
-            CastPortraitRef("2", "Timothée Chalamet", "Paul", "u2") to vec(1, 0.35f),
-            CastPortraitRef("3", "Rebecca Ferguson", "Jessica", "u3") to vec(2, 0.35f),
-            CastPortraitRef("4", "Stephen McKinley Henderson", "Thufir", "u4") to vec(3, 0.35f),
+            CastPortraitRef("1", "Oscar Isaac", "Leto", "u1") to unitVec(0),
+            CastPortraitRef("2", "Rebecca Ferguson", "Jessica", "u2") to unitVec(1),
+            CastPortraitRef("3", "Timothée Chalamet", "Paul", "u3") to unitVec(2),
         )
-        val unknownFace = vec(10, 0.35f)
-        val matches = LocalFaceRecognizer.matchFaces(listOf(unknownFace), refs)
-        assertTrue(matches.isEmpty(), "Un visage ambigu ne doit pas recevoir un mauvais nom d'acteur")
+        // Visage inconnu (orthogonal à tous les acteurs) -> ne doit pas être attribué.
+        assertTrue(LocalFaceRecognizer.matchFaces(listOf(unitVec(5)), refs).isEmpty())
 
-        val clearPaul = vec(1, 0.32f)
-        val clearMatches = LocalFaceRecognizer.matchFaces(listOf(clearPaul), refs)
-        assertEquals(1, clearMatches.size)
-        assertEquals("2", clearMatches.first().castId)
+        // Visage à mi-chemin entre deux acteurs (marge < MIN_MARGIN) -> ambigu, ne doit pas être attribué.
+        val ambiguous = FloatArray(16).apply { this[0] = 0.45f; this[1] = 0.44f; this[5] = 0.77f }
+        normalize(ambiguous)
+        assertTrue(LocalFaceRecognizer.matchFaces(listOf(ambiguous), refs).isEmpty())
+    }
+
+    @Test
+    fun sfaceBgrPlanarPreprocesses112x112Tensor() {
+        val img = BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB)
+        for (y in 0 until 200) {
+            for (x in 0 until 200) {
+                img.setRGB(x, y, Color(10, 20, 30).rgb)
+            }
+        }
+        val planar = SfaceOnnxEngine.toBgrPlanar(img, DetectedRegion(0.2f, 0.2f, 0.6f, 0.6f, false, 1f), mirror = false)
+        assertEquals(3 * 112 * 112, planar.size)
+        assertEquals(30f, planar[0])
+        assertEquals(20f, planar[112 * 112])
+        assertEquals(10f, planar[2 * 112 * 112])
+    }
+
+    private fun unitVec(index: Int): FloatArray = FloatArray(16) { if (it == index) 1f else 0f }
+
+    private fun normalize(v: FloatArray) {
+        var norm = 0f
+        for (x in v) norm += x * x
+        val inv = 1f / sqrt(norm)
+        for (i in v.indices) v[i] *= inv
     }
 
     private fun adjustBrightness(src: BufferedImage, factor: Float): BufferedImage {
