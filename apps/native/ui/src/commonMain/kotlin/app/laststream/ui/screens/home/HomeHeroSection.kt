@@ -104,7 +104,7 @@ internal fun HomeHero(
     val rankInKind = items.take(index + 1).count { it.type == current.type }
     val slide = heroSlide(current, (rankInKind - 1).coerceAtLeast(0), detail, t)
     val dotsSlot: (@Composable () -> Unit)? = if (items.size > 1) ({ HeroDots(items.size, index, { index = it }) }) else null
-    val bgOverlay = heroBackgroundOverlay(autoplayEnabled, autoplayKey, heroInView, overlayOpen, muted) { videoPlaying = it }
+    val bgOverlay = heroBackgroundOverlay(autoplayEnabled, autoplayKey, heroTrailers.drop(1).map { it.key }, heroInView, overlayOpen, muted) { videoPlaying = it }
     val soundSlot: (@Composable () -> Unit)? =
         if (videoPlaying) ({ HeroSoundButton(muted = muted, onToggle = { muted = !muted }) }) else null
     val trailerClick: (() -> Unit)? = heroTrailers.takeIf { it.isNotEmpty() }?.let { list -> { onTrailer(current.title, list) } }
@@ -164,6 +164,7 @@ private fun Modifier.onHeroPointerActivity(onActivity: () -> Unit): Modifier = p
 private fun heroBackgroundOverlay(
     autoplayEnabled: Boolean,
     autoplayKey: String?,
+    fallbackKeys: List<String>,
     heroInView: Boolean,
     overlayOpen: Boolean,
     muted: Boolean,
@@ -178,6 +179,7 @@ private fun heroBackgroundOverlay(
             overlayOpen = overlayOpen,
             muted = muted,
             onActiveChange = onActiveChange,
+            fallbackKeys = fallbackKeys,
         )
     }
 }
