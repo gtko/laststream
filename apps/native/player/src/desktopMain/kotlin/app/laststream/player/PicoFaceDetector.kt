@@ -1,6 +1,7 @@
 package app.laststream.player
 
 import java.awt.image.BufferedImage
+import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.max
@@ -15,7 +16,8 @@ import kotlin.math.min
  * aux décors beiges/désertiques et aux scènes sombres. Évalué à 0° et 180° (têtes à l'envers).
  */
 internal object PicoFaceDetector {
-    private const val RESOURCE_PATH = "/app/laststream/player/pico_facefinder_q8.bin"
+    private const val MODEL_FILE = "pico_facefinder_q8.bin"
+    private const val RESOURCE_PATH = "/pico_facefinder_q8.bin"
     private const val MAX_GRID_W = 480
     private const val MAX_FACES = 8
     private const val SCALE_FACTOR = 1.1f
@@ -202,9 +204,21 @@ internal object PicoFaceDetector {
         return if (iw <= 0f || ih <= 0f) 0f else ((iw * ih) / minArea).coerceIn(0f, 1f)
     }
 
+    private fun readModelBytes(): ByteArray {
+        val resDir = System.getProperty("compose.application.resources.dir")
+        if (!resDir.isNullOrBlank()) {
+            val f = File(resDir, MODEL_FILE)
+            if (f.isFile) return f.readBytes()
+        }
+        PicoFaceDetector::class.java.getResourceAsStream(RESOURCE_PATH)?.use { return it.readBytes() }
+        val dev = File("player/assets/$MODEL_FILE").takeIf { it.isFile }
+            ?: File("apps/native/player/assets/$MODEL_FILE").takeIf { it.isFile }
+        if (dev != null) return dev.readBytes()
+        error("Modèle PICO introuvable : $MODEL_FILE")
+    }
+
     private fun loadCascade(): Cascade {
-        val bytes = PicoFaceDetector::class.java.getResourceAsStream(RESOURCE_PATH)?.use { it.readBytes() }
-            ?: error("Ressource PICO introuvable : $RESOURCE_PATH")
+        val bytes = readModelBytes()
         val bb = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
         val tdepth = bb.int
         val ntrees = bb.int
