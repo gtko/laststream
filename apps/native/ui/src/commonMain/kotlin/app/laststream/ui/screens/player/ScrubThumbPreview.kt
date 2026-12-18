@@ -6,12 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,20 +21,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.laststream.core.model.FriendNote
 import app.laststream.ui.design.Ls
-import app.laststream.ui.design.LsIcon
-import app.laststream.ui.design.LsIcons
-import app.laststream.ui.design.LsImage
 import app.laststream.ui.design.LsText
 import kotlin.math.abs
 import kotlin.math.floor
@@ -140,9 +135,8 @@ object ScrubThumbLogic {
 }
 
 /**
- * Vignette de prévisualisation au survol ou au déplacement sur la barre de progression
- * (réf. `apps/web/src/player/thumbview.ts`) : miniature au ratio de la vidéo, horodatage superposé,
- * chapitre / segment et notes d'amis éventuelles.
+ * Bulle d'horodatage au survol ou au déplacement sur la barre de progression :
+ * affiche l'heure exacte (ainsi que le chapitre, la réplique ou les notes éventuelles) sans vignette d'aperçu.
  */
 @Composable
 internal fun ScrubThumbPreview(
@@ -156,74 +150,42 @@ internal fun ScrubThumbPreview(
 ) {
     val colors = Ls.colors
     val density = LocalDensity.current
-    val (rawW, rawH) = remember(videoWidth, videoHeight) { ScrubThumbLogic.thumbSize(videoWidth, videoHeight) }
-    val thumbW = (rawW * 0.85f).dp
-    val thumbH = (rawH * 0.85f).dp
-    var cardWidthPx by remember { mutableFloatStateOf(with(density) { thumbW.toPx() }) }
-    var cardHeightPx by remember { mutableFloatStateOf(with(density) { (thumbH + 34.dp).toPx() }) }
+    var cardWidthPx by remember { mutableFloatStateOf(with(density) { 64.dp.toPx() }) }
+    var cardHeightPx by remember { mutableFloatStateOf(with(density) { 28.dp.toPx() }) }
     val xPx = ScrubThumbLogic.clampPreviewX(cursorPx, barWidthPx, cardWidthPx).roundToInt()
-    val gapPx = with(density) { 12.dp.roundToPx() }
+    val gapPx = with(density) { 10.dp.roundToPx() }
     val yOffsetPx = -(cardHeightPx.roundToInt() + gapPx)
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(8.dp)
 
     Column(
         modifier
             .testTag("scrub-thumb-preview")
+            .layout { measurable, constraints ->
+                val p = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity))
+                layout(p.width, p.height) { p.place(0, 0) }
+            }
             .offset { IntOffset(xPx, yOffsetPx) }
             .onSizeChanged {
                 cardWidthPx = it.width.toFloat().coerceAtLeast(1f)
                 cardHeightPx = it.height.toFloat().coerceAtLeast(1f)
             }
-            .widthIn(min = thumbW, max = 260.dp)
-            .shadow(14.dp, shape)
+            .widthIn(min = 56.dp, max = 260.dp)
+            .shadow(10.dp, shape)
             .clip(shape)
-            .background(Color(0xF5110F18))
-            .border(1.dp, colors.line2, shape),
+            .background(Color(0xF0110F18))
+            .border(1.dp, colors.line2, shape)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        ScrubThumbFrame(thumbW, thumbH, thumbnailUrl, info.label ?: info.clock, info.clock)
+        LsText(
+            info.clock,
+            style = Ls.type.contLeft.copy(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold),
+            color = colors.text,
+            maxLines = 1,
+        )
         if (info.label != null || info.quote != null || info.hoveredNotes.isNotEmpty()) {
             ScrubPreviewCaption(info)
-        }
-    }
-}
-
-@Composable
-private fun ScrubThumbFrame(
-    thumbW: androidx.compose.ui.unit.Dp,
-    thumbH: androidx.compose.ui.unit.Dp,
-    thumbnailUrl: String?,
-    description: String,
-    clock: String,
-) {
-    val colors = Ls.colors
-    Box(Modifier.width(thumbW).height(thumbH).background(Color(0xFF0A0910))) {
-        if (!thumbnailUrl.isNullOrBlank()) {
-            LsImage(thumbnailUrl, description, Modifier.fillMaxSize())
-        } else {
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.linearGradient(listOf(Color(0xFF1D1829), Color(0xFF0D0B14))),
-                ),
-                contentAlignment = Alignment.Center,
-            ) {
-                LsIcon(LsIcons.Film, tint = colors.onMedia.copy(alpha = 0.25f), size = 28.dp)
-            }
-        }
-        Box(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 6.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(Color(0xD90A0910))
-                .padding(horizontal = 8.dp, vertical = 2.dp),
-        ) {
-            LsText(
-                clock,
-                style = Ls.type.contLeft.copy(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold),
-                color = colors.text,
-                maxLines = 1,
-            )
         }
     }
 }
@@ -232,7 +194,6 @@ private fun ScrubThumbFrame(
 private fun ScrubPreviewCaption(info: SeekHoverInfo) {
     val colors = Ls.colors
     Column(
-        Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {

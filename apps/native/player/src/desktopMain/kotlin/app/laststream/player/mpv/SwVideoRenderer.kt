@@ -1,6 +1,7 @@
 package app.laststream.player.mpv
 
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import com.sun.jna.CallbackThreadInitializer
 import com.sun.jna.Memory
 import com.sun.jna.Native
@@ -143,7 +144,8 @@ internal class SwVideoRenderer(
     private fun publish(frame: VideoFrame) {
         // L'image remplacée n'a jamais été prise par l'interface : on peut la fermer ici sans risque.
         pending.getAndSet(frame)?.image?.close()
-        frames.longValue = frames.longValue + 1
+        // Notifie immédiatement le snapshot Compose depuis le fil de rendu pour éviter les images sautées hors animation UI.
+        Snapshot.withMutableSnapshot { frames.longValue = frames.longValue + 1 }
     }
 
     private fun signal(force: Boolean) {
@@ -180,7 +182,9 @@ internal class SwVideoRenderer(
     }
 
     private fun render(newFrame: Boolean) {
-        val target = VideoGeometry.renderSize(video, view)
+        // Plafonne la surface logicielle à 1080p (Skia met à l'échelle sur GPU) : évite les recopies 4K de 33 Mo/image sur CPU.
+        val cappedView = Size(view.width.coerceAtMost(MAX_SW_WIDTH), view.height.coerceAtMost(MAX_SW_HEIGHT))
+        val target = VideoGeometry.renderSize(video, cappedView)
         if (target.isEmpty) {
             // Pas de surface ou taille inconnue : mpv avance quand même (sinon sa sortie vidéo attendrait), sans dessiner.
             setParam(params, 0, Mpv.RENDER_PARAM_SKIP_RENDERING, skip)
@@ -258,6 +262,9 @@ internal class SwVideoRenderer(
     internal companion object {
         /** Marge par ligne permettant d'aligner le début de l'image sur 64 octets (16 pixels de 4 octets). */
         const val ALIGN_PADDING_PX = 16
+        /** Plafond du rendu logiciel SW : au-delà (4K sur écran HiDPI), Skia agrandit sur le GPU sans saturer le CPU. */
+        const val MAX_SW_WIDTH = 1920
+        const val MAX_SW_HEIGHT = 1080
 
         /** Lit la zone utile `[shiftPx .. shiftPx + width)` d'un [Bitmap] Skia au format `RGB_888X`. */
         fun readRgbxFromBitmap(bmp: Bitmap, width: Int, height: Int, shiftPx: Int = 0): RawFrame? {

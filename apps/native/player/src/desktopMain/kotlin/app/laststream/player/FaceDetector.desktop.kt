@@ -11,6 +11,6 @@ private object DesktopFaceDetector : FaceDetector {
     override suspend fun detect(frame: VideoFrame): List<DetectedRegion> = withContext(Dispatchers.Default) {
         if (frame.jpeg.isEmpty()) return@withContext emptyList()
         val img = runCatching { ImageIO.read(ByteArrayInputStream(frame.jpeg)) }.getOrNull() ?: return@withContext emptyList()
-        SkinFaceDetector.detect(img)
+        PicoFaceDetector.detect(img)
     }
 }

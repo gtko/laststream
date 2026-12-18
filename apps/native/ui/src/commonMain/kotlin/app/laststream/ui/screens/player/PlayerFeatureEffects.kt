@@ -38,9 +38,22 @@ import kotlinx.coroutines.flow.map
 internal fun PlayerFeatureEffects(session: PlayerSession, extras: PlayerExtras, subs: SubtitleTools, toast: (String) -> Unit) {
     val engine = session.engine
     LaunchedEffect(engine) {
+        var lastTracks: List<*>? = null
+        var lastDuration = -1.0
+        var lastChapters: List<*>? = null
+        var lastCuesCount = -1
         engine.state.collect { s ->
-            subs.onTracks(s.tracks)
-            extras.onMedia(s.durationSec, s.chapters, subs.main?.cues.orEmpty())
+            if (s.tracks != lastTracks) {
+                lastTracks = s.tracks
+                subs.onTracks(s.tracks)
+            }
+            val cues = subs.main?.cues.orEmpty()
+            if (s.durationSec != lastDuration || s.chapters != lastChapters || cues.size != lastCuesCount) {
+                lastDuration = s.durationSec
+                lastChapters = s.chapters
+                lastCuesCount = cues.size
+                extras.onMedia(s.durationSec, s.chapters, cues)
+            }
             if (s.started && !s.paused && session.phase == PlayerPhase.Playing) {
                 if (extras.who.analyzedAt != null) extras.who.reset()
                 autoSkip(extras, s.positionSec, toast)

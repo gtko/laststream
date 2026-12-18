@@ -16,6 +16,8 @@ class MpvOptionsTest {
         assertEquals("auto-copy-safe", options["hwdec"])
         assertEquals("no", options["config"])
         assertEquals("yes", options["idle"])
+        assertEquals("yes", options["sws-fast"])
+        assertEquals("vo", options["framedrop"])
     }
 
     @Test

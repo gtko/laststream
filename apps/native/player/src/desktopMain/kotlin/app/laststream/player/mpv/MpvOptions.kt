@@ -43,6 +43,9 @@ internal object MpvOptions {
         // Sous-titres : taille relative à l'image, pas à la fenêtre (l'image est rendue à sa taille, puis mise à l'échelle).
         "sub-auto" to "no",
         "sub-ass-override" to "scale",
+        // Fluidité du rendu logiciel : chemins SIMD libswscale et abandon d'image en retard côté sortie vidéo.
+        "sws-fast" to "yes",
+        "framedrop" to "vo",
     ) + extra).toList()
 
     /**

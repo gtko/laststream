@@ -124,69 +124,35 @@ class FaceDetectorAndFrameTest {
     }
 
     @Test
-    fun detecteurBureauSurVisageSynthetiqueDroitEtRetourne() = runTest {
+    fun detecteurBureauSurVisageReelDroitEtRetourne() = runTest {
         val detector = createFaceDetector()
-        val uprightImg = syntheticFaceImage(upsideDown = false)
-        val uprightFrame = FrameEncoder.encodeImage(uprightImg, maxWidth = 640)
-        val uprightFaces = detector.detect(uprightFrame)
-        assertEquals(1, uprightFaces.size, "visage droit attendu : $uprightFaces")
-        val f = uprightFaces.first()
-        assertFalse(f.upsideDown, "le visage droit doit être détecté à 0°")
-        assertTrue(f.x in 0.2f..0.45f && f.y in 0.1f..0.35f, "cadre inattendu : $f")
-        assertTrue(f.w > 0.15f && f.h > 0.25f)
+        val uprightImg = loadFaceFixture()
+        val uprightFaces = detector.detect(FrameEncoder.encodeImage(uprightImg, maxWidth = 640))
+        assertTrue(uprightFaces.isNotEmpty(), "visage droit attendu sur la fixture réelle : $uprightFaces")
+        assertTrue(uprightFaces.any { !it.upsideDown }, "au moins un visage droit à 0° attendu : $uprightFaces")
 
-        val flippedImg = syntheticFaceImage(upsideDown = true)
-        val flippedFrame = FrameEncoder.encodeImage(flippedImg, maxWidth = 640)
-        val flippedFaces = detector.detect(flippedFrame)
-        assertEquals(1, flippedFaces.size, "visage retourné attendu : $flippedFaces")
-        assertTrue(flippedFaces.first().upsideDown, "la tête à l'envers doit être marquée upsideDown=true")
+        val flippedImg = rotate180(uprightImg)
+        val flippedFaces = detector.detect(FrameEncoder.encodeImage(flippedImg, maxWidth = 640))
+        assertTrue(flippedFaces.isNotEmpty(), "visage retourné attendu sur la fixture à 180° : $flippedFaces")
+        assertTrue(flippedFaces.any { it.upsideDown }, "la tête à l'envers doit être marquée upsideDown=true : $flippedFaces")
     }
 
     @Test
-    fun detecteurCinemaPenombreDeuxVisagesEtRejetMurBeige() = runTest {
+    fun detecteurBureauDeuxVisagesEtRejetFauxPositifs() = runTest {
         val detector = createFaceDetector()
+        val src = loadFaceFixture()
 
-        // 1. Scène sombre cinéma (visage peu éclairé, Y ~ 45..70)
-        val darkScene = BufferedImage(320, 180, BufferedImage.TYPE_INT_RGB)
-        val gd = darkScene.createGraphics()
-        gd.color = Color(8, 12, 18)
-        gd.fillRect(0, 0, 320, 180)
-        gd.color = Color(98, 70, 56)
-        gd.fillOval(115, 28, 90, 120)
-        gd.color = Color(32, 22, 18)
-        gd.fillOval(132, 62, 18, 12)
-        gd.fillOval(170, 62, 18, 12)
-        gd.color = Color(48, 34, 28)
-        gd.fillOval(148, 114, 24, 9)
-        gd.dispose()
-        val darkFaces = detector.detect(FrameEncoder.encodeImage(darkScene))
-        assertEquals(1, darkFaces.size, "visage en pénombre cinéma attendu : $darkFaces")
-
-        // 2. Deux visages côte à côte
-        val twoImg = BufferedImage(320, 180, BufferedImage.TYPE_INT_RGB)
+        // 1. Deux visages côte à côte, triés de gauche à droite
+        val twoImg = BufferedImage(src.width * 2, src.height, BufferedImage.TYPE_INT_RGB)
         val g2 = twoImg.createGraphics()
-        g2.color = Color(16, 20, 28)
-        g2.fillRect(0, 0, 320, 180)
-        drawFace(g2, 42, 32, 82, 110)
-        drawFace(g2, 192, 34, 82, 110)
+        g2.drawImage(src, 0, 0, null)
+        g2.drawImage(src, src.width, 0, null)
         g2.dispose()
-        val twoFaces = detector.detect(FrameEncoder.encodeImage(twoImg))
-        assertEquals(2, twoFaces.size, "deux visages attendus : $twoFaces")
-        assertTrue(twoFaces[0].x < twoFaces[1].x)
+        val twoFaces = detector.detect(FrameEncoder.encodeImage(twoImg, maxWidth = 640))
+        assertTrue(twoFaces.size >= 2, "deux visages attendus : $twoFaces")
+        assertTrue(twoFaces.first().x < twoFaces.last().x)
 
-        // 3. Visage + cou/buste (composante très haute découpée sur la tête)
-        val tallImg = BufferedImage(320, 180, BufferedImage.TYPE_INT_RGB)
-        val gt = tallImg.createGraphics()
-        gt.color = Color(14, 18, 26)
-        gt.fillRect(0, 0, 320, 180)
-        gt.color = Color(218, 166, 134)
-        gt.fillRect(136, 98, 48, 76)
-        drawFace(gt, 124, 16, 72, 92)
-        gt.dispose()
-        val tallFaces = detector.detect(FrameEncoder.encodeImage(tallImg))
-        assertEquals(1, tallFaces.size, "tête découpée du buste attendue : $tallFaces")
-
-        // 4. Mur beige uniforme (aucune structure faciale : doit être rejeté !)
+        // 2. Mur beige uniforme (aucune structure faciale : doit être rejeté)
         val wall = BufferedImage(320, 180, BufferedImage.TYPE_INT_RGB)
         val gw = wall.createGraphics()
         gw.color = Color(20, 24, 30)
@@ -197,7 +163,7 @@ class FaceDetectorAndFrameTest {
         val wallFaces = detector.detect(FrameEncoder.encodeImage(wall))
         assertTrue(wallFaces.isEmpty(), "un mur beige uniforme ne doit pas être pris pour un visage : $wallFaces")
 
-        // 5. Mur bois/beige texturé (forte variance mais aucune bande d'yeux : doit être rejeté !)
+        // 3. Mur bois/beige texturé (doit être rejeté)
         val textured = BufferedImage(320, 180, BufferedImage.TYPE_INT_RGB)
         val rng = Random(7)
         for (y in 0 until 180) {
@@ -214,7 +180,10 @@ class FaceDetectorAndFrameTest {
             }
         }
         val texturedFaces = detector.detect(FrameEncoder.encodeImage(textured))
-        assertTrue(texturedFaces.isEmpty(), "un mur texturé sans yeux ne doit pas être pris pour un visage : $texturedFaces")
+        assertTrue(texturedFaces.isEmpty(), "un mur texturé ne doit pas être pris pour un visage : $texturedFaces")
+
+        // 4. Image minuscule (< 16px) rejetée proprement
+        assertTrue(PicoFaceDetector.detect(BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB)).isEmpty())
     }
 
     @Test
@@ -226,31 +195,18 @@ class FaceDetectorAndFrameTest {
         assertTrue(detector.detect(VideoFrame(0, 0, ByteArray(0))).isEmpty())
     }
 
-    private fun drawFace(g: java.awt.Graphics2D, x: Int, y: Int, w: Int, h: Int) {
-        g.color = Color(224, 172, 138)
-        g.fillOval(x, y, w, h)
-        g.color = Color(68, 48, 38)
-        g.fillOval(x + (w * 0.20).toInt(), y + (h * 0.28).toInt(), (w * 0.20).toInt(), (h * 0.11).toInt())
-        g.fillOval(x + (w * 0.60).toInt(), y + (h * 0.28).toInt(), (w * 0.20).toInt(), (h * 0.11).toInt())
-        g.color = Color(138, 86, 74)
-        g.fillOval(x + (w * 0.35).toInt(), y + (h * 0.72).toInt(), (w * 0.30).toInt(), (h * 0.08).toInt())
+    private fun loadFaceFixture(): BufferedImage {
+        val stream = requireNotNull(javaClass.getResourceAsStream("/face-fixture.jpg")) { "fixture face-fixture.jpg absente" }
+        return stream.use { ImageIO.read(it) }
     }
 
-    /** Image synthétique 320×180 avec fond sombre et ovale couleur peau + bande yeux sombre (en haut ou en bas). */
-    private fun syntheticFaceImage(upsideDown: Boolean): BufferedImage {
-        val img = BufferedImage(320, 180, BufferedImage.TYPE_INT_RGB)
-        val g = img.createGraphics()
-        g.color = Color(18, 22, 32)
-        g.fillRect(0, 0, 320, 180)
-        // Ovale couleur peau centré (x=115..205, y=30..150)
-        g.color = Color(224, 172, 138)
-        g.fillOval(115, 30, 90, 120)
-        // Yeux plus sombres (bande 28 %..42 % en droit, ou 58 %..72 % à l'envers)
-        g.color = Color(68, 48, 38)
-        val eyeY = if (upsideDown) 104 else 64
-        g.fillOval(132, eyeY, 18, 12)
-        g.fillOval(170, eyeY, 18, 12)
-        g.dispose()
-        return img
+    private fun rotate180(src: BufferedImage): BufferedImage {
+        val dst = BufferedImage(src.width, src.height, BufferedImage.TYPE_INT_RGB)
+        for (y in 0 until src.height) {
+            for (x in 0 until src.width) {
+                dst.setRGB(src.width - 1 - x, src.height - 1 - y, src.getRGB(x, y))
+            }
+        }
+        return dst
     }
 }

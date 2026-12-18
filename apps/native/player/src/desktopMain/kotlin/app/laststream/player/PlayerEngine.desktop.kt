@@ -76,15 +76,13 @@ actual fun VideoSurface(engine: PlayerEngine, modifier: Modifier) {
                 holder.accept(renderer.takeFrame())
                 val image = holder.image ?: return@drawBehind
                 val rect = VideoGeometry.fit(Size(image.width, image.height), size.width, size.height)
-                // Image rendue à la taille de la vue : échantillonnage linéaire ; agrandie (vidéo plus petite que
-                // l'écran) : filtre cubique, net et sans crénelage, calculé par le GPU.
-                val sampling = if (rect.width > image.width * 1.05f) SamplingMode.MITCHELL else SamplingMode.LINEAR
+                // Échantillonnage bilinéaire matériel GPU : fluide en 60 i/s même en agrandissement vers un écran 4K.
                 drawIntoCanvas { canvas ->
                     canvas.nativeCanvas.drawImageRect(
                         image,
                         Rect.makeWH(image.width.toFloat(), image.height.toFloat()),
                         Rect.makeXYWH(rect.left, rect.top, rect.width, rect.height),
-                        sampling,
+                        SamplingMode.LINEAR,
                         null,
                         true,
                     )
