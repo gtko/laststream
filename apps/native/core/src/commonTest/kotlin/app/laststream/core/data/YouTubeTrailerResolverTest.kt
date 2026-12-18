@@ -90,38 +90,46 @@ class YouTubeTrailerResolverTest {
     }
 
     @Test
-    fun resolverCachesAndFallsBackToAndroidProfile() = runTest {
+    fun resolverCachesAndFallsBackWhenProfileUnplayableOrForbidden() = runTest {
         var now = 10_000L
-        var calls = 0
+        var playerCalls = 0
         val engine = MockEngine { request ->
-            calls++
-            val ua = request.headers[HttpHeaders.UserAgent].orEmpty()
-            if ("ios" in ua.lowercase()) {
-                respond("""{"playabilityStatus":{"status":"LOGIN_REQUIRED"}}""", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+            val url = request.url.toString()
+            if ("youtubei/v1/player" in url) {
+                playerCalls++
+                val ua = request.headers[HttpHeaders.UserAgent].orEmpty()
+                if ("android" in ua.lowercase()) {
+                    // Android renvoie une URL qui répondra 403 : le résolveur doit basculer sur iOS.
+                    respond(adaptiveJson.replace("https://cdn.example/", "https://forbidden.example/"), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                } else {
+                    respond(adaptiveJson, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                }
+            } else if ("forbidden.example" in url) {
+                respond("", HttpStatusCode.Forbidden)
             } else {
-                respond(adaptiveJson, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                respond("x", HttpStatusCode.PartialContent)
             }
         }
         val resolver = YouTubeTrailerResolver(engine, clock = { now })
 
         // Clé invalide : aucun appel réseau.
         assertNull(resolver.resolve("bad!"))
-        assertEquals(0, calls)
+        assertEquals(0, playerCalls)
 
-        // iOS échoue -> repli Android réussit (2 appels).
+        // Android 403 -> repli iOS 206 réussit (2 appels player).
         val first = assertNotNull(resolver.resolve("Way9Dexny3w"))
         assertEquals("https://cdn.example/1080-h264.mp4", first.videoUrl)
-        assertEquals(2, calls)
+        assertEquals(2, playerCalls)
 
         // Cache hit : aucun nouvel appel.
         val cached = assertNotNull(resolver.resolve("Way9Dexny3w"))
         assertEquals(first, cached)
-        assertEquals(2, calls)
+        assertEquals(2, playerCalls)
 
         // Expiration du cache (> 20 min) : nouvel appel.
         now += 21 * 60 * 1000L
         assertNotNull(resolver.resolve("Way9Dexny3w"))
-        assertEquals(4, calls)
+        assertEquals(4, playerCalls)
     }
 
     @Test

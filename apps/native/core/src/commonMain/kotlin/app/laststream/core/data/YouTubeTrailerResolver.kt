@@ -5,6 +5,7 @@ import app.laststream.core.model.TrailerStream
 import app.laststream.core.repo.TrailerStreamResolver
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -20,8 +21,8 @@ import kotlinx.serialization.json.putJsonObject
 
 /**
  * Résolveur de bandes-annonces YouTube via l'API InnerTube (`/youtubei/v1/player`) :
- * essaie d'abord le client iOS puis Android pour obtenir des flux MP4/AAC directs lisibles par `libmpv`
- * sans dépendre de `yt-dlp`. Les résultats valides sont mis en cache 20 minutes.
+ * essaie d'abord le client Android puis iOS, et vérifie qu'un premier octet (`Range: bytes=0-0`) répond bien
+ * (évite les URL 403 sans jeton PO) afin d'obtenir un flux MP4/AAC direct lisible par `libmpv` sans `yt-dlp`.
  */
 class YouTubeTrailerResolver(
     engine: HttpClientEngine,
@@ -52,12 +53,24 @@ class YouTubeTrailerResolver(
 
         for (profile in PROFILES) {
             val stream = fetchWithProfile(youtubeKey, profile, lowEnd)
-            if (stream != null) {
+            if (stream != null && probePlayable(stream)) {
                 putCache(cacheKey, stream, now + CACHE_TTL_MS)
                 return stream
             }
         }
         return null
+    }
+
+    private suspend fun probePlayable(stream: TrailerStream): Boolean = try {
+        val response = http.get(stream.videoUrl) {
+            header(HttpHeaders.Range, "bytes=0-0")
+            stream.headers.forEach { (k, v) -> header(k, v) }
+        }
+        response.status.isSuccess()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Throwable) {
+        false
     }
 
     private suspend fun fetchWithProfile(
@@ -113,6 +126,14 @@ class YouTubeTrailerResolver(
 
         private val PROFILES = listOf(
             ClientProfile(
+                name = "ANDROID",
+                version = "20.10.38",
+                userAgent = "com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip",
+                osName = "Android",
+                osVersion = "14",
+                androidSdkVersion = 34,
+            ),
+            ClientProfile(
                 name = "IOS",
                 version = "20.10.4",
                 userAgent = "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)",
@@ -120,14 +141,6 @@ class YouTubeTrailerResolver(
                 osVersion = "18.3.2.22D82",
                 deviceMake = "Apple",
                 deviceModel = "iPhone16,2",
-            ),
-            ClientProfile(
-                name = "ANDROID",
-                version = "20.10.38",
-                userAgent = "com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip",
-                osName = "Android",
-                osVersion = "14",
-                androidSdkVersion = 34,
             ),
         )
     }
