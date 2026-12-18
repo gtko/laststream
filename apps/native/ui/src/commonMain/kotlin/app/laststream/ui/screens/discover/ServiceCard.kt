@@ -59,7 +59,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.laststream.core.model.Collections
 import app.laststream.core.model.StreamingService
 import app.laststream.ui.design.FocusableCard
 import app.laststream.ui.design.LocalLsColors
@@ -169,19 +168,17 @@ private fun rememberServiceLogoScale(active: Boolean, reduced: Boolean): State<F
 private fun ServiceCardSurface(service: StreamingService, brand: ServiceBrand, active: Boolean, radius: Dp, mediaModifier: Modifier) {
     val colors = LocalLsColors.current
     val reduced = LocalLsPerf.current.reducedMotion
-    val coverUrl = remember(service.slug) { Collections.serviceCoverBySlug(service.slug) }
-    var coverFailed by remember(coverUrl) { mutableStateOf(false) }
-    val showCover = coverUrl != null && !coverFailed
     val logoUrl = service.logoUrl?.takeIf { it.isNotBlank() }
     var logoFailed by remember(logoUrl) { mutableStateOf(false) }
-    val showOfficialLogo = !showCover && logoUrl != null && !logoFailed
+    val showOfficialLogo = logoUrl != null && !logoFailed
+    val isFullBleed = showOfficialLogo && !logoUrl.contains("image.tmdb.org")
     val glow = animateFloatAsState(if (active) 1f else 0f, LsMotion.tween(LsDurations.HOVER, LsEasing.Standard, reduced = reduced), label = "svcGlow")
     val liftDp = animateFloatAsState(if (active && !reduced) -4f else 0f, LsMotion.tween(LsDurations.HOVER, LsEasing.Out, reduced = reduced), label = "svcLift")
     val logoScale = rememberServiceLogoScale(active, reduced)
     val (borderColor, borderWidth) = rememberServiceBorder(active, brand.outline, brand.accent, reduced)
     val sweep = rememberSweepProgress(active, reduced)
-    val bgColors = serviceCardBackgroundColors(service, brand, showOfficialLogo)
-    val innerPad = if (showCover || showOfficialLogo) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+    val bgColors = serviceCardBackgroundColors(service, brand, showOfficialLogo && !isFullBleed)
+    val innerPad = if (showOfficialLogo) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
     Box(
         Modifier.fillMaxWidth().aspectRatio(16f / 9f)
             .graphicsLayer { translationY = liftDp.value.dp.toPx() }
@@ -193,12 +190,12 @@ private fun ServiceCardSurface(service: StreamingService, brand: ServiceBrand, a
         contentAlignment = Alignment.Center,
     ) {
         when {
-            showCover -> LsImage(
-                coverUrl, service.name,
+            isFullBleed -> LsImage(
+                logoUrl, service.name,
                 Modifier.testTag("service-logo-${service.slug}").fillMaxSize()
                     .graphicsLayer { val s = logoScale.value; scaleX = s; scaleY = s },
                 contentScale = ContentScale.Crop,
-                fallback = { LaunchedEffect(coverUrl) { coverFailed = true } },
+                fallback = { LaunchedEffect(logoUrl) { logoFailed = true } },
             )
             showOfficialLogo -> ServiceOfficialLogo(service, logoUrl, { logoScale.value }) { logoFailed = true }
             else -> Box(Modifier.graphicsLayer { val s = logoScale.value; scaleX = s; scaleY = s }, contentAlignment = Alignment.Center) {
