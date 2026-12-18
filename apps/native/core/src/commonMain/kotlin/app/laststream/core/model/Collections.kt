@@ -144,4 +144,29 @@ object Collections {
         for (i in 0 until max) for (l in lists) l.getOrNull(i)?.let { out += it }
         return out
     }
+
+    private val SERVICE_SLUG_TO_TITLE: Map<String, String> = mapOf(
+        "netflix" to "netflix",
+        "prime-video" to "prime video",
+        "disney-plus" to "disney+",
+        "max" to "hbo max",
+        "apple-tv-plus" to "apple tv+",
+        "paramount-plus" to "paramount+",
+        "crunchyroll" to "crunchyroll",
+        "mubi" to "mubi",
+        "pluto-tv" to "pluto tv",
+    )
+
+    private val serviceCoversByTitle: Map<String, String> by lazy {
+        catalog.firstOrNull { it.id == SERVICES_CATEGORY }?.folders
+            .orEmpty()
+            .mapNotNull { f -> f.cover?.let { f.title.lowercase() to it } }
+            .toMap()
+    }
+
+    /** Visuel de marque 16:9 (nuvio-assets / nuvio-art) d'un service de streaming, s'il existe dans le catalogue. */
+    fun serviceCoverBySlug(slug: String): String? {
+        val title = SERVICE_SLUG_TO_TITLE[slug.trim().lowercase()] ?: return null
+        return serviceCoversByTitle[title]
+    }
 }

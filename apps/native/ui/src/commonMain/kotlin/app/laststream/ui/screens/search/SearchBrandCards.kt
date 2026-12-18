@@ -5,22 +5,17 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,6 +28,7 @@ import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsType
 import app.laststream.ui.design.LsImage
 import app.laststream.ui.design.LsText
+import app.laststream.ui.screens.discover.ServiceCard
 import kotlin.math.abs
 
 private val COLLECTION_PALETTES: List<Pair<Color, Color>> = listOf(
@@ -72,27 +68,20 @@ internal fun StudioBrandCard(
                 .border(1.dp, Color.White.copy(alpha = 0.14f), shape),
         ) {
             if (!studio.logoUrl.isNullOrBlank()) {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 28.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    LsImage(
-                        url = studio.logoUrl,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxWidth().height(40.dp),
-                        contentScale = ContentScale.Fit,
-                    )
-                }
+                LsImage(
+                    url = studio.logoUrl,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
             }
             Box(
                 Modifier
                     .matchParentSize()
                     .background(
                         Brush.verticalGradient(
-                            0.5f to Color.Transparent,
-                            1f to Color.Black.copy(alpha = 0.72f),
+                            0.55f to Color.Transparent,
+                            1f to Color.Black.copy(alpha = 0.68f),
                         ),
                     ),
             )
@@ -108,7 +97,7 @@ internal fun StudioBrandCard(
 }
 
 /**
- * Carte visuelle de service de streaming utilisant [StreamingService.logoUrl] et la couleur de marque.
+ * Carte visuelle de service de streaming : réutilise [ServiceCard] (visuels 16:9 nuvio-assets/nuvio-art et animations).
  */
 @Composable
 internal fun StreamingServiceCard(
@@ -116,45 +105,8 @@ internal fun StreamingServiceCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val metrics = LocalLsMetrics.current
-    val width = if (metrics.isMobile) 148.dp else 184.dp
-    val base = Color(SearchParityModel.parseHexColor(service.color))
-    val dark = lerp(base, Color(0xFF0A0D14), 0.55f)
-    val shape = RoundedCornerShape(12.dp)
-    val borderColor = if (service.outline) Color.White.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.14f)
-
-    FocusableCard(onClick, modifier.width(width), grow = metrics.landGrow, contentDescription = service.name) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .cardMedia(12.dp)
-                .background(Brush.linearGradient(listOf(dark, base)))
-                .border(1.dp, borderColor, shape)
-                .padding(12.dp),
-        ) {
-            Row(
-                Modifier.align(Alignment.CenterStart),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                if (!service.logoUrl.isNullOrBlank()) {
-                    LsImage(
-                        url = service.logoUrl,
-                        contentDescription = null,
-                        modifier = Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-                LsText(
-                    text = service.name,
-                    style = LocalLsType.current.tileName.copy(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold),
-                    color = Color.White,
-                    maxLines = 2,
-                )
-            }
-        }
-    }
+    val width = if (LocalLsMetrics.current.isMobile) 156.dp else 196.dp
+    ServiceCard(service = service, onClick = onClick, modifier = modifier, width = width)
 }
 
 /**
