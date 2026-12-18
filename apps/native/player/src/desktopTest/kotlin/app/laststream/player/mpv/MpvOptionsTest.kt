@@ -17,6 +17,10 @@ class MpvOptionsTest {
         assertEquals("no", options["config"])
         assertEquals("yes", options["idle"])
         assertEquals("yes", options["sws-fast"])
+        assertEquals("yes", options["sws-allow-zimg"])
+        assertEquals("yes", options["zimg-fast"])
+        assertEquals("auto", options["zimg-threads"])
+        assertEquals("all", options["hwdec-codecs"])
         assertEquals("vo", options["framedrop"])
     }
 

@@ -1,7 +1,6 @@
 package app.laststream.player.mpv
 
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.snapshots.Snapshot
 import com.sun.jna.CallbackThreadInitializer
 import com.sun.jna.Memory
 import com.sun.jna.Native
@@ -16,8 +15,10 @@ import org.jetbrains.skia.IRect
 import java.lang.management.ManagementFactory
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.locks.ReentrantLock
+import javax.swing.SwingUtilities
 import kotlin.concurrent.withLock
 
 /** Image prête pour l'interface ; `image == null` efface la surface (nouveau fichier, arrêt). */
@@ -66,6 +67,7 @@ internal class SwVideoRenderer(
 
     private val pending = AtomicReference<VideoFrame?>(null)
     private val capturePending = AtomicReference<CompletableFuture<RawFrame?>?>(null)
+    private val redrawPosted = AtomicBoolean(false)
     private var lastShiftPx = 0
 
     /** Compteur d'images, lu par `VideoSurface` pendant le dessin : chaque image nouvelle invalide le seul dessin. */
@@ -144,8 +146,13 @@ internal class SwVideoRenderer(
     private fun publish(frame: VideoFrame) {
         // L'image remplacée n'a jamais été prise par l'interface : on peut la fermer ici sans risque.
         pending.getAndSet(frame)?.image?.close()
-        // Notifie immédiatement le snapshot Compose depuis le fil de rendu pour éviter les images sautées hors animation UI.
-        Snapshot.withMutableSnapshot { frames.longValue = frames.longValue + 1 }
+        // Notifie Compose directement sur l'EDT Swing (coalescé) sans verrou Snapshot depuis le fil de rendu.
+        if (redrawPosted.compareAndSet(false, true)) {
+            SwingUtilities.invokeLater {
+                redrawPosted.set(false)
+                frames.longValue = frames.longValue + 1
+            }
+        }
     }
 
     private fun signal(force: Boolean) {
@@ -223,8 +230,8 @@ internal class SwVideoRenderer(
             Image.makeFromBitmap(view)
         }
         val t2 = System.nanoTime()
-        publish(VideoFrame(image))
         lib.mpv_render_context_report_swap(ctx)
+        publish(VideoFrame(image))
 
         stats.frames++
         stats.renderNanos += t1 - t0
