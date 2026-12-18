@@ -11,7 +11,7 @@ import io.ktor.http.HttpMethod
 class RealMessagesRepository(private val http: SocialHttp) : MessagesRepository {
     override suspend fun conversations(): List<Conversation> {
         val me = http.activePid
-        return http.read("/conversations", ConversationsDto.serializer()).conversations.map { it.toConversation(me) }
+        return http.read("/conversations", ConversationsDto.serializer()).conversations.map { it.toConversation(me, http.api.base) }
     }
 
     override suspend fun messages(conv: String): List<ChatMessage> {
@@ -31,10 +31,10 @@ class RealMessagesRepository(private val http: SocialHttp) : MessagesRepository 
 /** Soirées planifiées (`/user/social/evenings*`), comme la fin de socialV3Api.ts. */
 class RealEveningsRepository(private val http: SocialHttp) : EveningsRepository {
     override suspend fun evenings(scope: EveningScope): List<Evening> =
-        http.read("/evenings?scope=${scope.name.lowercase()}", EveningPageDto.serializer()).items.map { it.toEvening() }
+        http.read("/evenings?scope=${scope.name.lowercase()}", EveningPageDto.serializer()).items.map { it.toEvening(http.api.base) }
 
     override suspend fun createEvening(evening: NewEvening): Result<Evening> = runCatching {
-        http.write("/evenings", EveningDto.serializer(), HttpMethod.Post, http.encode(CreateEveningDto.serializer(), evening.toDto())).toEvening()
+        http.write("/evenings", EveningDto.serializer(), HttpMethod.Post, http.encode(CreateEveningDto.serializer(), evening.toDto())).toEvening(http.api.base)
     }.rethrowCancellation()
 
     override suspend fun respondEvening(id: String, response: EveningResponse): Result<Unit> =

@@ -118,9 +118,13 @@ class MediaServerClient(private val api: ApiClient, private val deviceId: () -> 
             "realdebrid" -> "https://api.real-debrid.com/rest/1.0/user" to mapOf("Authorization" to "Bearer $key")
             "alldebrid" -> "https://api.alldebrid.com/v4/user?agent=laststream" to mapOf("Authorization" to "Bearer $key")
             "torbox" -> "https://api.torbox.app/v1/api/user/me" to mapOf("Authorization" to "Bearer $key")
+            "premiumize" -> "https://www.premiumize.me/api/account/info?apikey=$key" to emptyMap()
             else -> throw ApiException("unsupported")
         }
-        api.thirdParty(url, headers = headers, timeoutMs = PROBE_MS)
+        val res = api.thirdParty(url, headers = headers, timeoutMs = PROBE_MS)
+        if (service == "premiumize" && (res as? JsonObject)?.get("status")?.toString()?.contains("error") == true) {
+            throw ApiException("denied", 401)
+        }
     }
 
     companion object {

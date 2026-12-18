@@ -34,6 +34,7 @@ internal class PanelContext(
     val open: (PlayerPanel) -> Unit,
     val close: () -> Unit,
     val toast: (String) -> Unit,
+    val openPerson: (String) -> Unit = {},
 )
 
 /** Titre d'un panneau du lecteur complet. */
@@ -48,6 +49,9 @@ internal fun panelTitle(panel: PlayerPanel): String {
         PlayerPanel.Recap -> p.recap
         PlayerPanel.Mark -> p.mark
         PlayerPanel.Speed -> p.settings
+        PlayerPanel.Social -> tx("Social · Avec qui ?", "Social · Watching with")
+        PlayerPanel.Clip -> tx("Partager un extrait", "Share a clip")
+        PlayerPanel.Picture -> tx("Image et audio", "Picture & audio")
         else -> ""
     }
 }
@@ -63,6 +67,20 @@ internal fun FeaturePanel(panel: PlayerPanel, ctx: PanelContext) {
         PlayerPanel.Who -> WhoPanel(ctx)
         PlayerPanel.Recap -> RecapPanel(ctx)
         PlayerPanel.Mark -> MarkPanel(ctx)
+        PlayerPanel.Social -> SocialPanel(ctx)
+        PlayerPanel.Clip -> ClipPanel(ctx)
+        PlayerPanel.Picture -> PlayerPicturePanel(
+            settings = ctx.extras.pictureSettings,
+            nightAudio = ctx.extras.night,
+            nightAudioSupported = ctx.extras.capabilities.nightAudio,
+            pictureMode = ctx.extras.picture,
+            pictureModes = ctx.extras.capabilities.pictureModes,
+            onPreset = ctx.extras::applyPicturePreset,
+            onSettings = ctx.extras::updatePictureSettings,
+            onReset = ctx.extras::resetPictureSettings,
+            onToggleNight = ctx.extras::toggleNight,
+            onPictureMode = ctx.extras::choosePicture,
+        )
         else -> {}
     }
 }
@@ -88,7 +106,10 @@ internal fun SettingsPanel(ctx: PanelContext) {
     val p = PlayerTexts.current
     val caps = ctx.extras.capabilities
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        SpeedPanel(ctx.state) { ctx.session.engine.setSpeed(it) }
+        SpeedPanel(ctx.state) { v ->
+            ctx.session.engine.setSpeed(v)
+            ctx.toast("${tx("Vitesse", "Speed")} · ${formatSpeedLabel(v)}")
+        }
         Column(Modifier.padding(horizontal = 26.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ToggleSetting(p.autoSkip, ctx.extras.autoSkip) { ctx.extras.toggleAutoSkip() }
             if (caps.nightAudio) ToggleSetting(p.nightMode, ctx.extras.night) { ctx.extras.toggleNight() }
@@ -97,6 +118,12 @@ internal fun SettingsPanel(ctx: PanelContext) {
         }
         ToolLinks(ctx)
     }
+}
+
+private fun formatSpeedLabel(v: Double): String {
+    val raw = if (v % 1.0 == 0.0) v.toInt().toString() else v.toString()
+    val sep = if (tx("fr", "en") == "fr") ',' else '.'
+    return raw.replace('.', sep) + "×"
 }
 
 /** Réglage oui / non : titre puis une pastille « Activé » / « Désactivé ». */
@@ -135,7 +162,9 @@ private fun ToolLinks(ctx: PanelContext) {
         PanelOption(p.whoOnScreen, tx("Touche I", "Key I"), false, { ctx.open(PlayerPanel.Who) })
         if (ctx.extras.recap != null) PanelOption(p.recap, null, false, { ctx.open(PlayerPanel.Recap) })
         PanelOption(p.mark, tx("Intro, récap ou générique", "Intro, recap or credits"), false, { ctx.open(PlayerPanel.Mark) })
-        if (ctx.extras.capabilities.clips) PanelOption(p.clip, tx("Touche X", "Key X"), false, { clipNow(ctx) })
+        PanelOption(tx("Image et audio", "Picture & audio"), tx("Préréglages, curseurs, mode nuit", "Presets, sliders, night mode"), false, { ctx.open(PlayerPanel.Picture) })
+        PanelOption(tx("Social · Avec qui ?", "Social · Watching with"), tx("Soirée, amis sur ce titre", "Watch party, friends watching"), false, { ctx.open(PlayerPanel.Social) })
+        PanelOption(tx("Partager un extrait", "Share a clip"), tx("Touche X · 5 à 15 s", "Key X · 5 to 15 s"), false, { ctx.open(PlayerPanel.Clip) })
     }
 }
 
@@ -176,18 +205,6 @@ private fun ChaptersPanel(ctx: PanelContext) {
             }
             val detail = listOfNotNull(EndTime.clock(c.start), c.quote?.let { "« $it »" }).joinToString(" · ")
             PanelOption(name, detail, pos >= c.start && pos < c.end, { ctx.session.engine.seek(c.start); ctx.close() })
-        }
-    }
-}
-
-/** Casting du titre (« Qui est à l'écran ? ») ; la reconnaissance des visages du web n'est pas reprise. */
-@Composable
-private fun WhoPanel(ctx: PanelContext) {
-    val p = PlayerTexts.current
-    PanelColumn {
-        Note(p.whoHint + " · " + p.faceRecognitionMissing)
-        FlowRow(Modifier.padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            ctx.extras.cast.take(24).forEach { CastChip(it) }
         }
     }
 }

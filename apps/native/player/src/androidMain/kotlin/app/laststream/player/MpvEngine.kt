@@ -121,6 +121,10 @@ internal class MpvEngine : PlayerEngine {
             m.command(arrayOf("change-list", "http-header-fields", "clr", ""))
             // `append` : une valeur à la fois, les virgules d'un en-tête ne sont pas prises pour des séparateurs.
             for (f in h.fields) m.command(arrayOf("change-list", "http-header-fields", "append", f))
+            m.command(arrayOf("change-list", "audio-files", "clr", ""))
+            o.audioUrl?.takeIf { it.isNotBlank() && MpvConfig.isMediaUrl(it) }?.let {
+                m.command(arrayOf("change-list", "audio-files", "append", it))
+            }
             if (o.lowEnd && !lowEndApplied) {
                 for ((k, v) in MpvConfig.LOW_END_OPTIONS) quietly { m.setPropertyString(k, v) }
                 lowEndApplied = true
@@ -288,7 +292,7 @@ internal class MpvEngine : PlayerEngine {
             val bmp = BitmapFactory.decodeFile(f.absolutePath, opts) ?: return@withContext null
             val (w, h) = MpvConfig.scaledSize(bmp.width, bmp.height, capW)
             val scaled = if (w == bmp.width) bmp else Bitmap.createScaledBitmap(bmp, w, h, true)
-            val bytes = ByteArrayOutputStream().also { scaled.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
+            val bytes = compressJpegWithinBudget(scaled, maxBytes = 42_000)
             if (scaled !== bmp) scaled.recycle()
             bmp.recycle()
             VideoFrame(w, h, bytes)
@@ -584,4 +588,14 @@ internal class MpvEngine : PlayerEngine {
 /** Appel dont l'échec est sans conséquence (réglage facultatif, nettoyage). */
 internal inline fun quietly(block: () -> Unit) {
     try { block() } catch (_: Throwable) {}
+}
+
+/** Compresse un bitmap en JPEG en abaissant la qualité si nécessaire pour rester sous [maxBytes] (limite `/lt/who-ai`). */
+private fun compressJpegWithinBudget(bmp: Bitmap, maxBytes: Int): ByteArray {
+    var out = ByteArray(0)
+    for (q in intArrayOf(75, 62, 48, 36)) {
+        out = ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.JPEG, q, it) }.toByteArray()
+        if (out.size <= maxBytes) break
+    }
+    return out
 }

@@ -64,7 +64,10 @@ fun discoveryServer(): FakeServer = FakeServer().also { s ->
     s.json(HttpMethod.Post, "$CFG/lt/quote", """{"at":321.5,"item":{"id":603,"type":"movie"}}""")
     s.json(HttpMethod.Get, "$TMDB/watch/providers/(movie|tv)", """{"results":[{"provider_id":8,"provider_name":"Netflix","logo_path":"/n.jpg","display_priority":1}]}""")
     s.json(HttpMethod.Get, "$TMDB/person/12345", """{"id":12345,"name":"Agnès Varda","gender":1,"known_for_department":"Directing","birthday":"1928-05-30",
-        "combined_credits":{"cast":[],"crew":[{"id":7,"media_type":"movie","title":"Cléo de 5 à 7","job":"Director","release_date":"1962-04-11","poster_path":"/c.jpg","vote_count":900,"popularity":20}]}}""")
+        "external_ids":{"imdb_id":"nm0889513"},
+        "images":{"profiles":[{"file_path":"/v1.jpg"}]},
+        "combined_credits":{"cast":[],"crew":[{"id":7,"media_type":"movie","title":"Cléo de 5 à 7","job":"Director","release_date":"1962-04-11","poster_path":"/c.jpg","backdrop_path":"/cb.jpg","vote_count":900,"popularity":20}]}}""")
+    s.json(HttpMethod.Post, "$CFG/lt/person-why", """{"text":"Cinéaste majeure de la Nouvelle Vague."}""")
     s.json(HttpMethod.Get, "/user/profiles/p1/watched", """{"items":[{"type":"movie","tmdbId":603,"watched":2,"lastWatchedAt":"2026-12-10T21:00:00.000Z"}]}""")
     s.json(HttpMethod.Get, "/user/profiles/p1/year/2026", """{"items":[{"type":"movie","tmdbId":603,"watchedSec":7800,"finished":true,"at":"2026-12-10T21:00:00.000Z"}]}""")
     s.json(HttpMethod.Get, "/user/profiles/p1/ratings", """{"items":[{"type":"movie","tmdbId":603,"rating":4.5}]}""")

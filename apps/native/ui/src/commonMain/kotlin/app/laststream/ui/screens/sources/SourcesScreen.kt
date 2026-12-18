@@ -35,6 +35,7 @@ import app.laststream.core.model.SourceEntry
 import app.laststream.core.repo.SourceListRepository
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsButton
+import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.design.LsButtonSize
 import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsRoundButton
@@ -44,6 +45,7 @@ import app.laststream.ui.design.LsToastState
 import app.laststream.ui.design.rememberToastState
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
+import app.laststream.ui.screens.settings.LocalSettingsOverlay
 import app.laststream.ui.screens.settings.SettingRow
 import app.laststream.ui.screens.settings.SettingSwitch
 import app.laststream.ui.screens.settings.SettingsCard
@@ -53,8 +55,12 @@ import kotlinx.coroutines.launch
 /** Fenêtre ouverte sur la page Sources. */
 internal sealed interface SourcesDialog {
     data object Add : SourcesDialog
+    data object AddonCatalog : SourcesDialog
+    data object PhoneRemote : SourcesDialog
     data class Connect(val id: String) : SourcesDialog
     data class Actions(val key: String) : SourcesDialog
+    data class Rename(val key: String) : SourcesDialog
+    data class ConfigureAddon(val key: String) : SourcesDialog
 }
 
 /**
@@ -106,14 +112,12 @@ internal class ReorderState(private val repo: SourceListRepository, val scope: C
  */
 @Composable
 fun SourcesScreen() {
+    val toast = rememberToastState()
+    var dialog by remember { mutableStateOf<SourcesDialog?>(null) }
     val repo = LocalAppGraph.current.sourceList
     val entries by repo.entries.collectAsState()
-    val toast = rememberToastState()
     val scope = rememberCoroutineScope()
     val reorder = remember(repo) { ReorderState(repo, scope, toast) }
-    var dialog by remember { mutableStateOf<SourcesDialog?>(null) }
-    LaunchedEffect(repo) { repo.refresh() }
-    OkHoldWatcher()
     val metrics = Ls.metrics
     Box(Modifier.fillMaxSize().background(Ls.colors.bg)) {
         Column(
@@ -122,15 +126,86 @@ fun SourcesScreen() {
         ) {
             Column(Modifier.widthIn(max = if (metrics.isTv) 900.dp else 760.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 SourcesHeader()
-                SourcesBar(entries) { dialog = SourcesDialog.Add }
-                SourceListBody(entries, reorder) { dialog = SourcesDialog.Actions(it) }
-                OwnedOnlyCard(repo)
-                SourcesTvSection(repo, toast)
+                SourcesPanelContent(repo, entries, reorder, toast) { dialog = it }
             }
         }
         if (!metrics.isTv && !metrics.isMobile) BackButton(Modifier.padding(start = metrics.gutter, top = 22.dp))
         SourcesDialogs(dialog, entries, reorder) { dialog = it }
         LsToastHost(toast, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/** Panneau Sources intégré dans Réglages › Sources (sans en-tête ni défilement propre ; les fenêtres passent par [LocalSettingsOverlay]). */
+@Composable
+internal fun SourcesPanel() {
+    val repo = LocalAppGraph.current.sourceList
+    val entries by repo.entries.collectAsState()
+    val overlay = LocalSettingsOverlay.current
+    val toast = rememberToastState()
+    val scope = rememberCoroutineScope()
+    val reorder = remember(repo) { ReorderState(repo, scope, toast) }
+    var dialog by remember { mutableStateOf<SourcesDialog?>(null) }
+    LaunchedEffect(dialog, entries) {
+        if (!overlay.attached) return@LaunchedEffect
+        val d = dialog
+        if (d == null) overlay.closeDialog()
+        else overlay.showDialog { SourcesDialogs(d, entries, reorder) { dialog = it } }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        LsText(SourcesText.current.lead, style = Ls.type.bodySmall.copy(fontSize = 14.5.sp, lineHeight = 1.45.em), color = Ls.colors.muted)
+        SourcesPanelContent(repo, entries, reorder, toast) { dialog = it }
+        LsToastHost(toast)
+    }
+    if (!overlay.attached) SourcesDialogs(dialog, entries, reorder) { dialog = it }
+}
+
+@Composable
+private fun SourcesPanelContent(
+    repo: SourceListRepository,
+    entries: List<SourceEntry>,
+    reorder: ReorderState,
+    toast: LsToastState,
+    onDialog: (SourcesDialog) -> Unit,
+) {
+    val t = SourcesText.current
+    var checking by remember { mutableStateOf(false) }
+    LaunchedEffect(repo) { repo.refresh() }
+    OkHoldWatcher()
+    SourcesBar(
+        entries = entries,
+        checking = checking,
+        onCheck = {
+            if (checking) return@SourcesBar
+            checking = true
+            reorder.scope.launch {
+                runCatching { repo.refresh() }.onSuccess { toast.show(t.sourcesChecked) }.onFailure { toast.show(t.error(it.message)) }
+                checking = false
+            }
+        },
+        onAdd = { onDialog(SourcesDialog.Add) },
+    )
+    SourceListBody(entries, reorder, onAdd = { onDialog(SourcesDialog.Add) }) { onDialog(SourcesDialog.Actions(it)) }
+    SourcesQuickToolsCard(t.en, onAddonCatalog = { onDialog(SourcesDialog.AddonCatalog) }, onPhoneRemote = { onDialog(SourcesDialog.PhoneRemote) })
+    MediaServersSection(onChanged = { reorder.scope.launch { repo.refresh() } })
+    OwnedOnlyCard(repo)
+    SourcesTvSection(repo, toast, onAddIptv = { onDialog(SourcesDialog.Connect("m3u")) })
+}
+
+@Composable
+private fun SourcesQuickToolsCard(en: Boolean, onAddonCatalog: () -> Unit, onPhoneRemote: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        LsButton(
+            if (en) "Extension catalog" else "Catalogue d’extensions",
+            onAddonCatalog,
+            kind = LsButtonKind.Ghost,
+            size = LsButtonSize.Small,
+        )
+        LsButton(
+            if (en) "Phone remote" else "Télécommande téléphone",
+            onPhoneRemote,
+            kind = LsButtonKind.Ghost,
+            size = LsButtonSize.Small,
+        )
     }
 }
 
@@ -151,22 +226,25 @@ private fun SourcesHeader() {
     }
 }
 
-/** Barre du haut (`.src-bar`) : résumé et bouton « Ajouter une source ». */
+/** Barre du haut (`.src-bar`) : résumé, vérification et bouton « Ajouter une source ». */
 @Composable
-private fun SourcesBar(entries: List<SourceEntry>, onAdd: () -> Unit) {
+private fun SourcesBar(entries: List<SourceEntry>, checking: Boolean, onCheck: () -> Unit, onAdd: () -> Unit) {
     val t = SourcesText.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         LsText(t.summary(entries.size, entries.count { it.enabled }), Modifier.weight(1f), style = Ls.type.bodySmall.copy(fontSize = 14.sp), color = Ls.colors.muted)
+        if (entries.isNotEmpty()) LsButton(if (checking) t.statusLoading else t.checkSources, onCheck, kind = LsButtonKind.Ghost, size = LsButtonSize.Small, enabled = !checking)
         LsButton(t.add, onAdd, icon = LsIcons.Plus, size = LsButtonSize.Small)
     }
 }
 
 @Composable
-private fun SourceListBody(entries: List<SourceEntry>, reorder: ReorderState, onMenu: (String) -> Unit) {
+private fun SourceListBody(entries: List<SourceEntry>, reorder: ReorderState, onAdd: () -> Unit, onMenu: (String) -> Unit) {
     val t = SourcesText.current
     val tv = Ls.metrics.isTv
     if (entries.isEmpty()) {
-        SettingsCard(t.empty, t.emptyHint) {}
+        SettingsCard(t.empty, t.emptyHint) {
+            LsButton(t.add, onAdd, icon = LsIcons.Plus, size = LsButtonSize.Small)
+        }
         return
     }
     val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }

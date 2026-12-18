@@ -57,9 +57,11 @@ class CatalogRepositoryTest {
         assertEquals("BE", req.query["region"]) // région du profil
         assertEquals("fr-FR", req.query["language"])
         assertTrue(req.query["append_to_response"]!!.contains("release_dates"))
+        assertTrue(req.query["append_to_response"]!!.contains("watch/providers"))
         assertEquals("fr,en,null,es,it,de,pt,nl,sv,da,no,pl", req.query["include_image_language"])
 
         assertEquals("Matrix", d.summary.title) // traduction fr-FR, pas « La Matrice » (fr-CA)
+        assertEquals("The Matrix", d.originalTitle)
         assertEquals(1999, d.summary.year)
         assertEquals("https://image.tmdb.org/t/p/w500/p.jpg", d.summary.posterUrl)
         assertEquals("https://image.tmdb.org/t/p/w1280/b.jpg", d.summary.backdropUrl)
@@ -118,23 +120,107 @@ class CatalogRepositoryTest {
         assertEquals("-16", d.certification)
         assertEquals(listOf("David Benioff"), d.directors)
         assertEquals("Terminée", d.status)
+        assertEquals("Game of Thrones", d.originalTitle)
         assertEquals(60, d.runtimeMin)
     }
 
+    @Test
+    fun ficheFilmAvecCollectionEtFournisseurs() = runTest {
+        val server = FakeServer().also(Fixtures::account)
+        server.json(
+            HttpMethod.Get,
+            "$cfg/tmdb/movie/438631",
+            """{
+              "id":438631,"title":"Dune","original_title":"Dune","original_language":"en","release_date":"2021-09-15",
+              "poster_path":"/d1.jpg","backdrop_path":"/db1.jpg",
+              "belongs_to_collection":{"id":726871,"name":"Dune (Saga)"},
+              "watch/providers":{"results":{"BE":{
+                "link":"https://www.themoviedb.org/movie/438631/watch?locale=BE",
+                "flatrate":[{"provider_name":"Prime Video","logo_path":"/pv.jpg","display_priority":2},{"provider_name":"Netflix","logo_path":"/nf.jpg","display_priority":1},{"provider_name":"SansLogo"}],
+                "free":[{"provider_name":"Arte","logo_path":"/arte.jpg","display_priority":3}],
+                "ads":[{"provider_name":"Arte","logo_path":"/arte.jpg","display_priority":1},{"provider_name":"Pluto","logo_path":"/pluto.jpg","display_priority":2}],
+                "rent":[{"provider_name":"Apple TV","logo_path":"/apple.jpg","display_priority":1},{"provider_name":"Netflix","logo_path":"/nf.jpg","display_priority":2}],
+                "buy":[{"provider_name":"Canal VOD","logo_path":"/canal.jpg","display_priority":1}]
+              }}}
+            }""",
+        )
+        server.json(
+            HttpMethod.Get,
+            "$cfg/tmdb/collection/726871",
+            """{
+              "id":726871,"name":"Dune - Saga",
+              "parts":[
+                {"id":693134,"title":"Dune : Deuxième partie","poster_path":"/d2.jpg","release_date":"2024-02-28"},
+                {"id":438631,"title":"Dune","poster_path":"/d1.jpg","release_date":"2021-09-15"},
+                {"id":999999,"title":"Dune : Messiah","poster_path":"/d3.jpg","release_date":"2099-12-01"},
+                {"id":888888,"title":"Sans affiche","poster_path":null,"release_date":"2020-01-01"}
+              ]
+            }""",
+        )
+        val d = ready(server).catalog.detail(MediaType.Movie, "438631")
+        assertEquals("726871", d.collectionId)
+        assertEquals("Dune - Saga", d.collectionName)
+        assertEquals(listOf("438631", "693134"), d.collection.map { it.id })
+        val pr = d.providers!!
+        assertEquals("https://www.themoviedb.org/movie/438631/watch?locale=BE", pr.link)
+        assertEquals(listOf("Netflix", "Prime Video"), pr.flatrate.map { it.name })
+        assertEquals("https://image.tmdb.org/t/p/w92/nf.jpg", pr.flatrate.first().logoUrl)
+        assertEquals(listOf("Arte", "Pluto"), pr.free.map { it.name })
+        assertEquals(listOf("Apple TV"), pr.rent.map { it.name }) // Netflix dédoublonné
+        assertEquals(listOf("Canal VOD"), pr.buy.map { it.name })
+    }
+
+    @Test
+    fun ficheFilmCollectionTropCourteOuEnPanne() = runTest {
+        val server = FakeServer().also(Fixtures::account)
+        server.json(
+            HttpMethod.Get,
+            "$cfg/tmdb/movie/10",
+            """{"id":10,"title":"Solo","poster_path":"/s.jpg","release_date":"2020-01-01","belongs_to_collection":{"id":100,"name":"Saga"}}""",
+        )
+        server.json(HttpMethod.Get, "$cfg/tmdb/collection/100", """{"id":100,"name":"Saga","parts":[{"id":10,"title":"Solo","poster_path":"/s.jpg","release_date":"2020-01-01"}]}""")
+        val single = ready(server).catalog.detail(MediaType.Movie, "10")
+        assertEquals(emptyList(), single.collection)
+
+        server.json(
+            HttpMethod.Get,
+            "$cfg/tmdb/movie/11",
+            """{"id":11,"title":"Err","poster_path":"/e.jpg","release_date":"2020-01-01","belongs_to_collection":{"id":101,"name":"Saga Err"}}""",
+        )
+        server.json(HttpMethod.Get, "$cfg/tmdb/collection/101", """{"error":"upstream"}""", 503)
+        val broken = ready(server).catalog.detail(MediaType.Movie, "11")
+        assertEquals(emptyList(), broken.collection)
+        assertEquals("101", broken.collectionId)
+    }
+
+    @OptIn(kotlin.concurrent.atomics.ExperimentalAtomicApi::class)
     @Test
     fun accueil() = runTest {
         val server = FakeServer().also(Fixtures::account)
         server.json(HttpMethod.Get, "/user/profiles/p1/continue", Fixtures.CONTINUE)
         server.json(HttpMethod.Get, "$cfg/tmdb/tv/1399", Fixtures.TV_1399)
-        var next = 1000
-        server.on(HttpMethod.Get, "$cfg/tmdb/discover/.*") { Reply(200, page(next).also { next += 100 }) }
-        server.on(HttpMethod.Get, "$cfg/tmdb/(trending/all/day|movie/now_playing|movie/upcoming)") { Reply(200, page(next, type = "movie").also { next += 100 }) }
-        server.json(HttpMethod.Get, "$cfg/top10/all", page(1, n = 8, type = "movie"))
-        server.on(HttpMethod.Get, "$cfg/top10/(movie|tv)") { Reply(200, page(next, n = 10).also { next += 100 }) }
+        val next = kotlin.concurrent.atomics.AtomicInt(1000)
+        server.on(HttpMethod.Get, "$cfg/tmdb/discover/.*") { Reply(200, page(next.fetchAndAdd(100))) }
+        server.on(HttpMethod.Get, "$cfg/tmdb/(trending/all/day|movie/upcoming)") { Reply(200, page(next.fetchAndAdd(100), type = "movie")) }
+        server.json(HttpMethod.Get, "$cfg/tmdb/movie/now_playing", page(9000, n = 12, type = "movie", date = "2026-12-01"))
+        server.json(HttpMethod.Get, "$cfg/tmdb/trending/movie/week", page(1, n = 6, type = "movie"))
+        server.json(HttpMethod.Get, "$cfg/tmdb/trending/tv/week", page(51, n = 6, type = "tv"))
+        server.on(HttpMethod.Get, "$cfg/top10/(movie|tv)") { Reply(200, page(next.fetchAndAdd(100), n = 10)) }
         server.json(HttpMethod.Get, "$cfg/libres", """{"results":[],"total":0}""")
         server.on(HttpMethod.Get, "$cfg/tmdb/movie/[0-9]+") { r ->
             val id = r.path.substringAfterLast('/')
-            Reply(200, """{"id":$id,"title":"Film $id","original_title":"Film $id","original_language":"fr","backdrop_path":"/b.jpg","images":{"logos":[{"file_path":"/l$id.png","iso_639_1":"fr"}]}}""")
+            val cinema = (id.toIntOrNull() ?: 0) >= 9000
+            val extra = if (cinema) {
+                ""","release_date":"2026-12-01","release_dates":{"results":[{"iso_3166_1":"BE","release_dates":[{"type":3,"release_date":"2026-12-01T00:00:00.000Z"}]}]}"""
+            } else {
+                ""","release_date":"2020-01-01""""
+            }
+            Reply(200, """{"id":$id,"title":"Film $id","original_title":"Film $id","original_language":"fr","backdrop_path":"/b.jpg","images":{"logos":[{"file_path":"/l$id.png","iso_639_1":"fr"}]}$extra}""")
+        }
+        server.on(HttpMethod.Get, "$cfg/tmdb/tv/[0-9]+") { r ->
+            val id = r.path.substringAfterLast('/')
+            if (id == "1399") Reply(200, Fixtures.TV_1399)
+            else Reply(200, """{"id":$id,"name":"Série $id","original_name":"Série $id","original_language":"fr","backdrop_path":"/b.jpg","images":{"logos":[{"file_path":"/l$id.png","iso_639_1":"fr"}]}}""")
         }
         val graph = ready(server)
         val rows = graph.catalog.home()
@@ -142,9 +228,11 @@ class CatalogRepositoryTest {
         val hero = rows.first()
         assertEquals(RowStyle.Hero, hero.style)
         assertEquals("À la une", hero.title)
-        assertEquals(6, hero.items.size)
+        assertEquals(8, hero.items.size)
+        assertEquals(MediaType.Movie, hero.items[0].type)
+        assertEquals(MediaType.Series, hero.items[1].type)
         assertEquals("https://image.tmdb.org/t/p/w500/l1.png", hero.items[0].logoUrl)
-        assertEquals("window=day", "window=" + server.last(HttpMethod.Get, "$cfg/top10/all").query["window"])
+        assertEquals("https://image.tmdb.org/t/p/w500/l51.png", hero.items[1].logoUrl)
 
         val cont = rows[1]
         assertEquals("continue", cont.id)
@@ -199,5 +287,27 @@ class CatalogRepositoryTest {
         val rows = ready(server).catalog.movies()
         assertEquals("films", rows.first().id)
         assertTrue(rows.none { it.id == "series" })
+    }
+
+    @Test
+    fun tendancesExclutNonSortisEtUniquementAuCinema() = runTest {
+        val server = FakeServer().also(Fixtures::account)
+        server.json(
+            HttpMethod.Get,
+            "$cfg/tmdb/trending/all/week",
+            """{"results":[
+                {"id":1,"media_type":"movie","title":"Film Dispo","release_date":"2020-05-01","vote_count":1500,"genre_ids":[18],"poster_path":"/p1.jpg"},
+                {"id":2,"media_type":"movie","title":"Film Futur","release_date":"2027-06-01","vote_count":1500,"genre_ids":[28],"poster_path":"/p2.jpg"},
+                {"id":3,"media_type":"movie","title":"Film En Salle","release_date":"2026-12-01","vote_count":1500,"genre_ids":[28],"poster_path":"/p3.jpg"},
+                {"id":4,"media_type":"tv","name":"Série Dispo","first_air_date":"2024-01-10","vote_count":500,"genre_ids":[18],"poster_path":"/p4.jpg"}
+            ]}""",
+        )
+        server.json(
+            HttpMethod.Get,
+            "$cfg/tmdb/movie/3",
+            """{"id":3,"title":"Film En Salle","release_date":"2026-12-01","release_dates":{"results":[{"iso_3166_1":"BE","release_dates":[{"type":3,"release_date":"2026-12-01T00:00:00.000Z"}]}]}}""",
+        )
+        val items = ready(server).catalog.trending()
+        assertEquals(listOf("1", "4"), items.map { it.id })
     }
 }

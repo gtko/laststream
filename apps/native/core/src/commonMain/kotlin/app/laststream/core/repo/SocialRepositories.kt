@@ -31,6 +31,8 @@ interface SocialRepository {
     suspend fun profileOf(pid: String): SocialProfile
     suspend fun friendNotes(pid: String): List<FriendNote>
     suspend fun friendHistory(pid: String): List<FriendWatch>
+    /** Bibliothèque partagée d'un ami (`GET /friends/:pid/library`), vide par défaut. */
+    suspend fun friendLibrary(pid: String): List<TitleSummary> = emptyList()
     suspend fun activity(): List<ActivityEntry>
     /** Dernière progression de chaque ami (rangée de l'accueil). */
     suspend fun homeWatching(): List<FriendWatch>
@@ -39,6 +41,25 @@ interface SocialRepository {
     val messages: MessagesRepository
     /** Soirées planifiées. */
     val evenings: EveningsRepository
+    /** Notes et réactions horodatées sur la barre de lecture (`/user/social/notes`). */
+    val notes: NotesRepository get() = EmptyNotesRepository
+}
+
+/** Notes horodatées d'un film ou d'un épisode (`/user/social/notes`). */
+interface NotesRepository {
+    suspend fun mediaNotes(request: PlayRequest): List<FriendNote>
+    suspend fun postNote(request: PlayRequest, positionSec: Double, emoji: Boolean, body: String): Result<FriendNote>
+    suspend fun updateNote(id: String, emoji: Boolean, body: String): Result<FriendNote>
+    suspend fun deleteNote(id: String): Result<Unit>
+}
+
+private object EmptyNotesRepository : NotesRepository {
+    override suspend fun mediaNotes(request: PlayRequest): List<FriendNote> = emptyList()
+    override suspend fun postNote(request: PlayRequest, positionSec: Double, emoji: Boolean, body: String): Result<FriendNote> =
+        Result.failure(UnsupportedOperationException("notes"))
+    override suspend fun updateNote(id: String, emoji: Boolean, body: String): Result<FriendNote> =
+        Result.failure(UnsupportedOperationException("notes"))
+    override suspend fun deleteNote(id: String): Result<Unit> = Result.failure(UnsupportedOperationException("notes"))
 }
 
 /** Conversations directes (`dm:<pid>`) et de groupe (`g:<id>`) du profil actif (`/user/social/conv…`). */
@@ -94,6 +115,10 @@ interface PartySession {
     fun setReady(ready: Boolean, quality: String? = null)
     /** Départ (hôte) : la lecture reprend après [countdownSec] secondes. */
     fun start(countdownSec: Int)
+    /** Changement de titre en direct depuis le salon d'attente (hôte). */
+    fun changeTitle(title: TitleSummary, season: Int? = null, episode: Int? = null) {}
+    /** Mise à jour des réglages du salon (hôte). */
+    fun updateSettings(settings: PartySettings) {}
     /** Quitte le salon (fermeture normale, pas de reconnexion). */
     fun leave()
 }

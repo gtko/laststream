@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import app.laststream.core.Platform
+import app.laststream.core.PlaybackBudget
 import app.laststream.core.demo.DemoGraph
 import app.laststream.core.repo.AppGraph
 import app.laststream.core.repo.AuthState
@@ -59,7 +60,8 @@ fun App(
 ) {
     val platformDevice = platform.lsDevice()
     val scope = rememberCoroutineScope()
-    ConfigureImageLoader(imageCacheDir, lowMemory = platformDevice == LsDevice.Tv)
+    val budget = PlaybackBudget.forDevice(platform)
+    ConfigureImageLoader(imageCacheDir, budget.imageBytes(Runtime.getRuntime().maxMemory()), budget.decodes)
     var demoGraph by remember { mutableStateOf<AppGraph?>(if (demo) DemoGraph() else null) }
     val active = demoGraph ?: graph
     val state by active.auth.state.collectAsState()

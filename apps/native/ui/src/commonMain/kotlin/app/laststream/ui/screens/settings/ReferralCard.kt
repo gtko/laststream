@@ -2,7 +2,8 @@ package app.laststream.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -84,9 +85,10 @@ private fun TicketPanel(connections: ConnectionsRepository, t: ReferralTicket, o
 }
 
 /** Boutons d'un billet ouvert : enregistrer le mot, envoyé ou remis disponible, nouveau lien. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TicketActions(t: ReferralTicket, connections: ConnectionsRepository, scope: CoroutineScope, report: (Result<*>, String) -> Unit, message: () -> String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SettingAction(tx("Enregistrer le mot", "Save the note"), {
             scope.launch { report(connections.updateReferralMessage(t.id, message()), tx("Mot enregistré.", "Note saved.")) }
         })

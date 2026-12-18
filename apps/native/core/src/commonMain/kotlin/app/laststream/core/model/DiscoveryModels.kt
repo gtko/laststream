@@ -5,6 +5,26 @@ import kotlinx.serialization.Serializable
 // Modèles des pages Découverte : personnalité, accueil éditorialisé (sélection IA, frise de la semaine), séances « à
 // plusieurs » de « Choisir pour moi », notes du profil.
 
+/** Liens externes d'une personnalité (IMDb, Instagram, X/Twitter). */
+@Serializable
+data class PersonExternalIds(
+    val imdbId: String? = null,
+    val instagramId: String? = null,
+    val twitterId: String? = null,
+)
+
+/** Crédit unique d'une personnalité sur un titre (cast et/ou crew fusionnés, triable et filtrable). */
+@Serializable
+data class PersonCredit(
+    val title: TitleSummary,
+    val year: Int? = null,
+    val date: String = "",
+    val roles: List<String> = emptyList(),
+    val character: String? = null,
+    val popularity: Double = 0.0,
+    val votes: Int = 0,
+)
+
 /** Fiche d'une personnalité (web : ui/person.ts) : en-tête, repères et rangées de sa filmographie. */
 @Serializable
 data class PersonPage(
@@ -28,6 +48,14 @@ data class PersonPage(
     val recent: List<TitleSummary> = emptyList(),
     val best: List<TitleSummary> = emptyList(),
     val directed: List<TitleSummary> = emptyList(),
+    /** Fond du crédit le plus populaire ayant une image de fond (`w1280`). */
+    val backdropUrl: String? = null,
+    /** Réseaux et fiche IMDb de la personnalité. */
+    val externalIds: PersonExternalIds = PersonExternalIds(),
+    /** Portraits additionnels (`images.profiles`, jusqu'à 20 URLs `w500`). */
+    val photos: List<String> = emptyList(),
+    /** Filmographie complète unique cast+crew (hors talk-shows, journaux, self/archives), triable sur l'UI. */
+    val filmography: List<PersonCredit> = emptyList(),
 )
 
 /** Collection de la semaine écrite par l'IA (lt/editorial), avec ses titres. */

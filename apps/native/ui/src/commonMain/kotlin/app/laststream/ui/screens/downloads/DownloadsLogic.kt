@@ -45,6 +45,12 @@ object DownloadsLogic {
 
     /** Avancement du cercle du bouton (0..1). */
     fun ringFraction(item: DownloadItem?): Float = item?.let { (DownloadFormat.percent(it) ?: 0) / 100f } ?: 0f
+
+    private val HLS_URL = Regex("\\.m3u8(?:[?#]|$)", RegexOption.IGNORE_CASE)
+
+    /** Vrai si [url] est un lien HTTP(S) téléchargeable directement (jamais une playlist HLS `.m3u8`). */
+    fun isDownloadableUrl(url: String): Boolean =
+        (url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)) && !HLS_URL.containsMatchIn(url)
 }
 
 /**

@@ -65,9 +65,21 @@ class DemoGraph(simulate: Boolean = true) : AppGraph {
         override suspend fun trending() = titles
         override suspend fun detail(type: MediaType, id: String): TitleDetail {
             val t = titles.first { it.id == id }
-            return TitleDetail(t, genres = listOf("Animation"), runtimeMin = 10,
+            val movies = titles.filter { it.type == MediaType.Movie }
+            val inSaga = t.type == MediaType.Movie
+            return TitleDetail(
+                t, genres = listOf("Animation"), runtimeMin = 10,
                 seasons = if (t.type == MediaType.Series) listOf(Season(1, "Saison 1", 3)) else emptyList(),
-                similar = titles.filter { it.id != id }, inMyList = list.value.any { it.id == id })
+                similar = titles.filter { it.id != id }, inMyList = list.value.any { it.id == id },
+                originalTitle = t.title,
+                collectionId = if (inSaga) "demo-blender" else null,
+                collectionName = if (inSaga) "Courts métrages Blender" else null,
+                collection = if (inSaga) movies else emptyList(),
+                providers = WatchProvidersGroup(
+                    link = "https://studio.blender.org/films/",
+                    free = listOf(WatchProviderBadge("Blender Studio", "https://studio.blender.org/favicon.ico")),
+                ),
+            )
         }
         override suspend fun episodes(seriesId: String, season: Int) =
             (1..3).map { Episode(season, it, "Épisode $it", runtimeMin = 10) }
@@ -87,6 +99,10 @@ class DemoGraph(simulate: Boolean = true) : AppGraph {
         }
         override suspend fun saveProgress(request: PlayRequest, positionSec: Double, durationSec: Double) {}
     }
+
+    override val watched: WatchedRepository = DemoWatchedRepository()
+    override val follows: FollowRepository = DemoFollowRepository()
+    override val ratings: RatingsSource = DemoRatingsSource()
 
     override val sources = object : SourceRepository {
         override suspend fun streams(request: PlayRequest) = listOf(
@@ -119,4 +135,5 @@ class DemoGraph(simulate: Boolean = true) : AppGraph {
 
     override val social = DemoSocialRepository(titles, ::demoNow)
     override val party = DemoPartyRepository(titles, ::demoNow)
+    override val forum: ForumRepository = DemoForum(::demoNow)
 }

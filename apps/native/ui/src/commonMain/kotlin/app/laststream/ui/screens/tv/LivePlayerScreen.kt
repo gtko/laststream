@@ -53,7 +53,7 @@ import app.laststream.ui.design.LsIconButton
 import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsProgressBar
 import app.laststream.ui.design.LsText
-import app.laststream.ui.design.isBack
+import app.laststream.ui.design.isBackOrBackspace
 import app.laststream.ui.design.isConfirm
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
@@ -70,11 +70,11 @@ private const val BANNER_MS = 4_000L
 internal enum class LiveKey { Back, Up, Down, Toggle, Pause }
 
 internal fun liveKeyOf(e: KeyEvent): LiveKey? = when {
-    e.isBack() -> LiveKey.Back
+    e.isBackOrBackspace() -> LiveKey.Back
     e.key == Key.DirectionUp || e.key == Key.ChannelUp || e.key == Key.PageUp -> LiveKey.Up
     e.key == Key.DirectionDown || e.key == Key.ChannelDown || e.key == Key.PageDown -> LiveKey.Down
-    e.isConfirm() -> LiveKey.Toggle
     e.key == Key.Spacebar || e.key == Key.MediaPlayPause -> LiveKey.Pause
+    e.isConfirm() -> LiveKey.Toggle
     else -> null
 }
 

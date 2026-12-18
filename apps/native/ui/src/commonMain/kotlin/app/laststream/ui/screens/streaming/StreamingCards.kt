@@ -143,7 +143,7 @@ internal fun VideoCard(
 
 /** Live Twitch (`.ch-card.is-live`, 360 dp) : EN DIRECT, spectateurs, Twitch, avatar, titre et jeu. */
 @Composable
-internal fun LiveCard(l: FeedLive, onOpen: () -> Unit, modifier: Modifier = Modifier, width: Dp = 360.dp) {
+internal fun LiveCard(l: FeedLive, onOpen: () -> Unit, modifier: Modifier = Modifier, width: Dp = 360.dp, avatarUrl: String? = null) {
     val t = TvStrings.current
     FocusableCard(onOpen, if (width == Dp.Unspecified) modifier.fillMaxWidth() else modifier.width(width), grow = 1.03f, contentDescription = t.isLive.replace("{name}", l.channel) + " · " + l.title) {
         Column {
@@ -152,7 +152,7 @@ internal fun LiveCard(l: FeedLive, onOpen: () -> Unit, modifier: Modifier = Modi
                 ThumbBadge(t.viewers.replace("{n}", countLabel(l.viewers)), Modifier.align(Alignment.BottomStart).padding(10.dp))
                 ThumbBadge("Twitch", Modifier.align(Alignment.BottomEnd).padding(10.dp))
             }
-            CardMeta(l.title.ifBlank { l.channel }, l.channel + if (l.game.isBlank()) "" else " · " + l.game) { ChannelAvatar(l.channel, null) }
+            CardMeta(l.title.ifBlank { l.channel }, l.channel + if (l.game.isBlank()) "" else " · " + l.game) { ChannelAvatar(l.channel, avatarUrl) }
         }
     }
 }

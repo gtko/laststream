@@ -32,6 +32,7 @@ import app.laststream.core.model.WatchedTitle
 import app.laststream.core.model.YearPlay
 import app.laststream.core.repo.DiscoveryRepository
 import app.laststream.core.tmdb.DiscoveryMapper
+import app.laststream.core.tmdb.MovieAvailabilityRules
 import app.laststream.core.tmdb.TmdbImages
 import app.laststream.core.tmdb.TmdbMapper
 import io.ktor.http.encodeURLPathPart
@@ -40,7 +41,9 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.put
 
 /**
  * Pages de découverte sur l'API : requêtes TMDB (`/lt/tmdb`), historique, lectures de l'année, notes et suivis du profil
@@ -67,11 +70,15 @@ class RealDiscoveryRepository(
     }
 
     override suspend fun folderTitles(folder: CollectionFolder, page: Int): List<TitleSummary> = coroutineScope {
+        val todayIso = today().iso
         val lists = folder.sources.mapNotNull { Collections.request(it, page, ctx.region, today())?.let { q -> it to q } }.map { (src, q) ->
             async {
                 val raw = runCatching { tmdb.get(q.path, q.params) }.getOrNull() ?: return@async emptyList()
                 val parts = if (q.path.startsWith("collection/")) raw.objects("parts").sortedBy { it.str("release_date") ?: "9999" } else raw.objects("results")
-                parts.filter { it.str("poster_path") != null }.mapNotNull { TmdbMapper.summary(it, ctx, src.media) }
+                parts.filter {
+                    it.str("poster_path") != null &&
+                        MovieAvailabilityRules.releasedByDate(it.str("release_date") ?: it.str("first_air_date"), todayIso)
+                }.mapNotNull { TmdbMapper.summary(it, ctx, src.media) }
             }
         }.awaitAll()
         Collections.interleave(lists).distinctBy { it.type to it.id }
@@ -103,8 +110,26 @@ class RealDiscoveryRepository(
         }.awaitAll().filterNotNull()
     }
 
-    override suspend fun person(id: String): PersonPage =
-        DiscoveryMapper.person(tmdb.get("person/$id", mapOf("append_to_response" to "combined_credits")), ctx, today().iso)
+    override suspend fun person(id: String): PersonPage {
+        val raw = tmdb.get("person/$id", mapOf("append_to_response" to "combined_credits,images,external_ids"))
+        val bioFallback = if (raw.str("biography") == null && ctx.tag != "en-US") {
+            runCatching { tmdb.get("person/$id", mapOf("language" to "en-US")).str("biography") }
+                .rethrowCancellation()
+                .getOrNull()
+        } else null
+        return DiscoveryMapper.person(raw, ctx, today().iso, profileState.kidMaxAge != null, bioFallback)
+    }
+
+    override suspend fun personWhy(id: String, language: String): String? {
+        val tmdbId = id.toLongOrNull()?.takeIf { it > 0 } ?: return null
+        val body = buildJsonObject {
+            put("tmdbId", tmdbId)
+            put("language", language.ifBlank { ctx.tag })
+        }
+        return runCatching { (api.ltPost("person-why", body) as? JsonObject)?.str("text") }
+            .rethrowCancellation()
+            .getOrNull()
+    }
 
     override suspend fun watchedTitles(): List<WatchedTitle> = userJson("/watched").objects("items").mapNotNull { o ->
         val id = o.long("tmdbId")?.toString() ?: return@mapNotNull null

@@ -91,8 +91,13 @@ abstract class DiscoveryRepositoryContract {
 
     @Test
     fun unePersonneANomEtFilmographie() = runTest {
-        val p = ready().person("12345")
+        val repo = ready()
+        val p = repo.person("12345")
         assertTrue(p.name.isNotEmpty())
+        assertTrue(p.filmography.isNotEmpty())
+        assertTrue(p.photos.isNotEmpty())
+        assertNotNull(p.externalIds.imdbId)
+        assertTrue(repo.personWhy("12345", "fr-FR")?.isNotBlank() == true)
     }
 
     @Test

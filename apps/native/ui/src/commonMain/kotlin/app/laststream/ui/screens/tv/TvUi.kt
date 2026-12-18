@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.tv
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -9,13 +10,18 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -28,6 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.laststream.core.model.TvChannel
+import app.laststream.core.model.TvLogos
 import app.laststream.ui.design.CardFallbackTitle
 import app.laststream.ui.design.LocalLsColors
 import app.laststream.ui.design.LocalLsMetrics
@@ -35,6 +42,8 @@ import app.laststream.ui.design.LocalLsPerf
 import app.laststream.ui.design.LocalLsType
 import app.laststream.ui.design.LsImage
 import app.laststream.ui.design.LsText
+import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
 
 /** Remplit un gabarit du web (`{name}`, `{n}`…) : `fill("Fin à {stop}", "stop" to "21:40")`. */
 internal fun fill(template: String, vararg values: Pair<String, Any>): String =
@@ -78,21 +87,75 @@ internal fun ChannelNumber(num: Int) {
     }
 }
 
-/** Chaîne (`.tn-chan`) : numéro, puis logo sur plaque claire (ou nom). */
+/** Pastille de repli d'une chaîne (`.chlogo.is-fb`) : initiales + numéro éventuel sur une teinte HSL stable. */
+@Composable
+internal fun ChannelBadge(ch: TvChannel, modifier: Modifier = Modifier, showNum: Boolean = false, radius: Dp = 6.dp) {
+    val badge = remember(ch.id, ch.name, ch.num) { TvLogos.badgeOf(ch) }
+    val bg = remember(badge.hue) { Color.hsl(badge.hue.toFloat(), 0.52f, 0.32f) }
+    val type = LocalLsType.current
+    Box(modifier.clip(RoundedCornerShape(radius)).background(bg), contentAlignment = Alignment.Center) {
+        LsText(
+            badge.text,
+            Modifier.padding(horizontal = 4.dp),
+            style = type.tileOverlay.copy(fontSize = 11.sp, fontWeight = FontWeight.ExtraBold),
+            color = Color.White,
+            maxLines = 1,
+        )
+        if (showNum && badge.num.isNotEmpty()) {
+            LsText(
+                badge.num,
+                Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 2.dp),
+                style = type.tileOverlay.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold),
+                color = Color.White.copy(alpha = 0.85f),
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/**
+ * Logo d'une chaîne (`.chlogo`) à taille déterministe (ne s'effondre jamais en tiret blanc 0 dp) : image sur plaque
+ * claire dès qu'elle est chargée, sinon pastille colorée déterministe [ChannelBadge].
+ */
+@Composable
+internal fun ChannelLogo(
+    ch: TvChannel,
+    width: Dp,
+    height: Dp,
+    modifier: Modifier = Modifier,
+    radius: Dp = 6.dp,
+    showBadgeNum: Boolean = false,
+) {
+    val colors = LocalLsColors.current
+    val shape = RoundedCornerShape(radius)
+    val logoUrl = ch.logo?.takeIf { TvLogos.isUrl(it) }
+    Box(modifier.size(width, height).clip(shape), contentAlignment = Alignment.Center) {
+        if (logoUrl == null) {
+            ChannelBadge(ch, Modifier.fillMaxSize(), showNum = showBadgeNum, radius = radius)
+        } else {
+            val painter = rememberAsyncImagePainter(logoUrl)
+            val state by painter.state.collectAsState()
+            val loaded = state is AsyncImagePainter.State.Success
+            if (!loaded) ChannelBadge(ch, Modifier.fillMaxSize(), showNum = showBadgeNum, radius = radius)
+            Box(
+                Modifier.fillMaxSize()
+                    .graphicsLayer { alpha = if (loaded) 1f else 0f }
+                    .background(colors.textHi)
+                    .padding(horizontal = 5.dp, vertical = 2.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(painter, ch.name, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            }
+        }
+    }
+}
+
+/** Chaîne (`.tn-chan`) : numéro, puis logo sur plaque claire (ou pastille de repli). */
 @Composable
 internal fun ChannelMark(ch: TvChannel, modifier: Modifier = Modifier, logoHeight: Dp = 20.dp) {
-    val colors = LocalLsColors.current
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         ch.num?.let { ChannelNumber(it) }
-        if (ch.logo != null) {
-            LsImage(
-                ch.logo, ch.name,
-                Modifier.height(logoHeight).widthIn(max = logoHeight * 3.2f).clip(RoundedCornerShape(5.dp)).background(colors.textHi).padding(horizontal = 5.dp, vertical = 2.dp),
-                contentScale = ContentScale.Fit,
-            )
-        } else {
-            LsText(ch.name, style = LocalLsType.current.tileOverlay.copy(fontWeight = FontWeight.ExtraBold), maxLines = 1)
-        }
+        ChannelLogo(ch, width = logoHeight * 2.2f, height = logoHeight, radius = 5.dp)
     }
 }
 
@@ -102,7 +165,6 @@ internal fun ChannelMark(ch: TvChannel, modifier: Modifier = Modifier, logoHeigh
  */
 @Composable
 internal fun BoxScope.ProgramMedia(icon: String?, ch: TvChannel, title: String) {
-    val colors = LocalLsColors.current
     val lite = LocalLsPerf.current.lite
     when {
         icon != null -> {
@@ -110,11 +172,7 @@ internal fun BoxScope.ProgramMedia(icon: String?, ch: TvChannel, title: String) 
             LsImage(icon, title, Modifier.matchParentSize(), contentScale = ContentScale.Fit, fallback = { CardFallbackTitle(title) })
         }
         ch.logo != null -> Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
-            LsImage(
-                ch.logo, ch.name,
-                Modifier.fillMaxWidth(0.56f).heightIn(max = 64.dp).clip(RoundedCornerShape(12.dp)).background(colors.textHi).padding(horizontal = 18.dp, vertical = 10.dp),
-                contentScale = ContentScale.Fit,
-            )
+            ChannelLogo(ch, width = 128.dp, height = 58.dp, radius = 12.dp)
         }
         else -> Box(Modifier.matchParentSize()) { CardFallbackTitle(title) }
     }

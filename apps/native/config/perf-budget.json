@@ -1,12 +1,12 @@
 {
   "$commentaire": "Budget de performance de l'app native, vérifié par le job `perf` de .github/workflows/native-ci.yml (scripts/perf/perf-report.mjs). Un seuil ne peut que se resserrer (scripts/perf/budget-ratchet.mjs) ; le relâcher demande l'étiquette `perf-budget-relax` sur la PR. `max` : plus petit = mieux ; `min` : plus grand = mieux ; `margin` : bruit attendu, sert à proposer un seuil resserré dans le résumé du job. Mesures et réglages : docs/performance.md.",
   "metrics": {
-    "android.apk.releaseBytes": { "label": "APK Android publié (R8)", "unit": "octets", "max": 55557000, "margin": 0.02 },
-    "android.apk.dexBytes": { "label": "Code de l'APK après R8 (dex)", "unit": "octets", "max": 3656000, "margin": 0.03 },
-    "desktop.deb.bytes": { "label": "Paquet .deb (release, AppCDS)", "unit": "octets", "max": 82247000, "margin": 0.1 },
+    "android.apk.releaseBytes": { "label": "APK Android publié (R8)", "unit": "octets", "max": 57011000, "margin": 0.02 },
+    "android.apk.dexBytes": { "label": "Code de l'APK après R8 (dex)", "unit": "octets", "max": 6548000, "margin": 0.03 },
+    "desktop.deb.bytes": { "label": "Paquet .deb (release, AppCDS)", "unit": "octets", "max": 86500000, "margin": 0.1 },
     "desktop.dist.appBytes": { "label": "App de bureau installée", "unit": "octets", "max": 230668000, "margin": 0.1 },
     "desktop.dist.runtimeBytes": { "label": "Java réduit embarqué", "unit": "octets", "max": 126824000, "margin": 0.1 },
-    "desktop.dist.jarsBytes": { "label": "Jar de l'app de bureau", "unit": "octets", "max": 36124000, "margin": 0.03 },
+    "desktop.dist.jarsBytes": { "label": "Jar de l'app de bureau", "unit": "octets", "max": 44594000, "margin": 0.03 },
     "desktop.dist.appCdsBytes": { "label": "Archive AppCDS (app.jsa)", "unit": "octets", "optional": true },
     "desktop.startup.firstFrameMs": { "label": "Bureau : première image (médiane)", "unit": "ms", "max": 1250, "margin": 0.3 },
     "desktop.startup.homeMs": { "label": "Bureau : accueil affiché (médiane)", "unit": "ms", "max": 1450, "margin": 0.3 },

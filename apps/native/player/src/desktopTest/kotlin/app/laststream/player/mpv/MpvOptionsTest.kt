@@ -16,6 +16,12 @@ class MpvOptionsTest {
         assertEquals("auto-copy-safe", options["hwdec"])
         assertEquals("no", options["config"])
         assertEquals("yes", options["idle"])
+        assertEquals("yes", options["sws-fast"])
+        assertEquals("yes", options["sws-allow-zimg"])
+        assertEquals("yes", options["zimg-fast"])
+        assertEquals("auto", options["zimg-threads"])
+        assertEquals("all", options["hwdec-codecs"])
+        assertEquals("vo", options["framedrop"])
     }
 
     @Test
@@ -23,6 +29,20 @@ class MpvOptionsTest {
         val options = MpvOptions.initial(mapOf("hwdec" to "no", "ao" to "null")).toMap()
         assertEquals("no", options["hwdec"])
         assertEquals("null", options["ao"])
+    }
+
+    @Test
+    fun scheduleRedrawCoalesceLesDemandesSurEdt() {
+        val posted = java.util.concurrent.atomic.AtomicBoolean(false)
+        val latch = java.util.concurrent.CountDownLatch(1)
+        val count = java.util.concurrent.atomic.AtomicInteger(0)
+        SwVideoRenderer.scheduleRedraw(posted) {
+            count.incrementAndGet()
+            latch.countDown()
+        }
+        SwVideoRenderer.scheduleRedraw(posted) { count.incrementAndGet() }
+        assertTrue(latch.await(2, java.util.concurrent.TimeUnit.SECONDS))
+        assertTrue(count.get() in 1..2)
     }
 
     @Test
@@ -37,7 +57,7 @@ class MpvOptionsTest {
         assertEquals("fr,fre,fra,en,eng", sets["alang"])
         assertEquals("fr,fre,fra", sets["slang"])
         assertEquals("no", sets["pause"])
-        assertEquals("bicubic", sets["sws-scaler"])
+        assertEquals("bilinear", sets["sws-scaler"])
     }
 
     @Test
@@ -51,6 +71,17 @@ class MpvOptionsTest {
     fun appareilModesteChoisitUnScalerRapide() {
         val sets = MpvOptions.loadSteps("u", LoadOptions(lowEnd = true)).filterIsInstance<MpvStep.Set>().associate { it.name to it.value }
         assertEquals("fast-bilinear", sets["sws-scaler"])
+    }
+
+    @Test
+    fun pisteAudioExterneEstEffaceePuisAjouteeSiPresente() {
+        val withoutAudio = MpvOptions.loadSteps("https://v.mp4", LoadOptions()).filterIsInstance<MpvStep.Command>().map { it.args }
+        assertTrue(listOf("change-list", "audio-files", "clr", "") in withoutAudio)
+        assertFalse(withoutAudio.any { it.getOrNull(1) == "audio-files" && it.getOrNull(2) == "append" })
+
+        val withAudio = MpvOptions.loadSteps("https://v.mp4", LoadOptions(audioUrl = "https://a.m4a")).filterIsInstance<MpvStep.Command>().map { it.args }
+        assertTrue(listOf("change-list", "audio-files", "clr", "") in withAudio)
+        assertTrue(listOf("change-list", "audio-files", "append", "https://a.m4a") in withAudio)
     }
 
     @Test
@@ -97,6 +128,42 @@ class MpvOptionsTest {
         assertEquals(MpvStep.Set("aid", "2"), MpvOptions.trackProperty(TrackKind.Audio, 2))
         assertEquals(MpvStep.Set("sid", "no"), MpvOptions.trackProperty(TrackKind.Subtitle, null))
         assertEquals(MpvStep.Set("vid", "1"), MpvOptions.trackProperty(TrackKind.Video, 1))
+    }
+
+    @Test
+    fun stateReducerFiltreLesMicroVariationsDePositionEtCache() {
+        val reducer = StateReducer()
+        val s0 = reducer.reduce(app.laststream.player.PlayerState(), "time-pos", 10.0)
+        assertEquals(10.0, s0.positionSec)
+        // Micro-variation (< 0.25) ignorée hors recherche
+        val s1 = reducer.reduce(s0, "time-pos", 10.24)
+        assertEquals(10.0, s1.positionSec)
+        // Borne exacte (== 0.25) émise
+        val s2 = reducer.reduce(s1, "time-pos", 10.25)
+        assertEquals(10.25, s2.positionSec)
+        // Retour à 0.0 toujours émis
+        val sZero = reducer.reduce(s2, "time-pos", 0.0)
+        assertEquals(0.0, sZero.positionSec)
+        // Pendant une recherche (seeking = true), même une micro-variation est émise
+        val seeking = reducer.reduce(s2, "seeking", true)
+        val sSeek = reducer.reduce(seeking, "time-pos", 10.30)
+        assertEquals(10.30, sSeek.positionSec)
+
+        val c0 = reducer.reduce(s2, "demuxer-cache-duration", 5.0)
+        assertEquals(5.0, c0.bufferedAheadSec)
+        val c1 = reducer.reduce(c0, "demuxer-cache-duration", 5.49)
+        assertEquals(5.0, c1.bufferedAheadSec)
+        val c2 = reducer.reduce(c1, "demuxer-cache-duration", 5.50)
+        assertEquals(5.50, c2.bufferedAheadSec)
+        val cZero = reducer.reduce(c2, "demuxer-cache-duration", 0.0)
+        assertEquals(0.0, cZero.bufferedAheadSec)
+
+        assertTrue(StateReducer.observed.any { it.name == "time-pos" && it.format == Mpv.FORMAT_DOUBLE })
+        assertTrue(Size(0, 1).isEmpty)
+        assertTrue(Size(1, 0).isEmpty)
+        assertFalse(Size(1, 1).isEmpty)
+        assertEquals(FitRect(0f, 0f, 0f, 0f), VideoGeometry.fit(Size(16, 9), 0f, 100f))
+        assertEquals(FitRect(0f, 0f, 0f, 0f), VideoGeometry.fit(Size(16, 9), 100f, 0f))
     }
 }
 

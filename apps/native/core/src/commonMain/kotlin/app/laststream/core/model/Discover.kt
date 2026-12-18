@@ -107,7 +107,8 @@ object Discover {
         val found = providers.distinctBy { it.id }.filter { def.re.containsMatchIn(it.name.lowercase()) }.sortedBy { it.priority }
         if (found.isEmpty()) return@mapNotNull null
         val logoPv = found.filter { it.logoPath != null }.minByOrNull { it.name.length }
-        StreamingService(def.slug, def.label, def.color, def.outline, found.map { it.id }, logoPv?.logoPath?.let(logo))
+        val cover = Collections.serviceCoverBySlug(def.slug) ?: logoPv?.logoPath?.let(logo)
+        StreamingService(def.slug, def.label, def.color, def.outline, found.map { it.id }, cover)
     }
 
     private val SERVICE_GENRES = listOf(

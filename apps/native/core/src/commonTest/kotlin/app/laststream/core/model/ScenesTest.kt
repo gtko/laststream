@@ -54,4 +54,15 @@ class ScenesTest {
         assertEquals(SceneWindow(90, 120), Scenes.window(def, 100.0))
         assertEquals(SceneMood.Epique, SceneMood.of("inconnue"))
     }
+
+    @Test
+    fun cinemaFrancaisEtRangeesParId() {
+        val fr = Scenes.french(SceneCatalog.ALL)
+        assertTrue(fr.isNotEmpty())
+        assertTrue(fr.all { it.en != null })
+        assertEquals(fr, Scenes.forRow(SceneCatalog.ALL, Scenes.FRENCH_ROW_ID, "2026-12-15:local"))
+        val rire = Scenes.forRow(SceneCatalog.ALL, SceneMood.Rire.id, "2026-12-15:local")
+        assertTrue(rire.isNotEmpty())
+        assertTrue(rire.all { SceneMood.Rire in it.moods })
+    }
 }

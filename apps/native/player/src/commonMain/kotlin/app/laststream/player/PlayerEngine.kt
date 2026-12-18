@@ -47,6 +47,32 @@ data class MediaChapter(val title: String, val startSec: Double)
 /** Profil d'image (« image améliorée ») : aucun, film (débruitage, netteté, couleurs) ou animation (aplats, traits). */
 enum class PictureMode { Off, Film, Anime }
 
+/** Préréglage colorimétrique du panneau Image & Audio. */
+enum class PicturePreset { Standard, Cinema, Vivid, Night }
+
+/** Rapport d'aspect forcé (`video-aspect-override` de mpv). */
+enum class AspectOverride(val mpvValue: String) {
+    Auto("-1"),
+    Ratio16x9("16:9"),
+    Ratio4x3("4:3"),
+    Ratio21x9("21:9"),
+    Stretch("0"),
+}
+
+/**
+ * Réglages d'image mpv : luminosité, contraste, saturation, gamma (`-100..100`), zoom (`-0.5..1.0`),
+ * et rapport d'aspect forcé.
+ */
+data class PictureSettings(
+    val brightness: Int = 0,
+    val contrast: Int = 0,
+    val saturation: Int = 0,
+    val gamma: Int = 0,
+    val zoom: Double = 0.0,
+    val aspectOverride: AspectOverride = AspectOverride.Auto,
+    val preset: PicturePreset = PicturePreset.Standard,
+)
+
 sealed interface PlayerEvent {
     data object Ended : PlayerEvent
     data class Error(val message: String) : PlayerEvent
@@ -84,6 +110,8 @@ data class LoadOptions(
     val subtitleLanguages: List<String> = emptyList(),
     /** Appareil modeste (TV < 3 Go) : réglages de rendu allégés. */
     val lowEnd: Boolean = false,
+    /** Piste audio externe séparée (flux adaptatifs YouTube : vidéo MP4 + audio AAC/Opus). */
+    val audioUrl: String? = null,
 )
 
 /** Réglages fins appliqués par [PlayerEngine.tune], une propriété du moteur à la fois. */
@@ -102,6 +130,9 @@ sealed interface Tuning {
 
     /** Profil d'image (« image améliorée »). */
     data class Picture(val mode: PictureMode) : Tuning
+
+    /** Réglages colorimétriques, zoom et ratio d'aspect mpv. */
+    data class PictureAdjust(val settings: PictureSettings) : Tuning
 }
 
 interface PlayerEngine {

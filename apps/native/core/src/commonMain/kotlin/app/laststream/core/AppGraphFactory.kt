@@ -21,7 +21,11 @@ import app.laststream.core.data.platformDownloadStore
 import app.laststream.core.data.RealAuthRepository
 import app.laststream.core.data.RealConnectionsRepository
 import app.laststream.core.data.RealCatalogRepository
+import app.laststream.core.data.RealFollowRepository
+import app.laststream.core.data.RealForumRepository
 import app.laststream.core.data.RealLibraryRepository
+import app.laststream.core.data.RealRatingsSource
+import app.laststream.core.data.RealWatchedRepository
 import app.laststream.core.data.RealPlaybackRepository
 import app.laststream.core.data.RealPartyRepository
 import app.laststream.core.data.RealSocialRepository
@@ -32,8 +36,14 @@ import app.laststream.core.data.RealStreamingRepository
 import app.laststream.core.data.RealTvRepository
 import app.laststream.core.data.SocialHttp
 import app.laststream.core.data.TmdbClient
+import app.laststream.core.data.YouTubeTrailerResolver
 import app.laststream.core.data.rethrowCancellation
 import app.laststream.core.repo.AppGraph
+import app.laststream.core.repo.FollowRepository
+import app.laststream.core.repo.ForumRepository
+import app.laststream.core.repo.RatingsSource
+import app.laststream.core.repo.TrailerStreamResolver
+import app.laststream.core.repo.WatchedRepository
 import app.laststream.core.repo.Settings
 import app.laststream.core.settings.createPlatformSettings
 import io.ktor.client.engine.HttpClientEngine
@@ -45,8 +55,8 @@ import kotlinx.coroutines.SupervisorJob
  * Graphe réel branché sur l'API de prod. `platformContext` : le `Context` Android, ou null sur bureau.
  * Au démarrage, appeler `auth.restore()` ; `DemoGraph` reste disponible pour le mode démo.
  */
-fun createAppGraph(platformContext: Any?): AppGraph =
-    RealAppGraph(defaultHttpEngine(), createPlatformSettings(platformContext), API_BASE, platformDeviceName(), downloadStore = platformDownloadStore(platformContext))
+fun createAppGraph(platformContext: Any?, platform: Platform = Platform.Desktop): AppGraph =
+    RealAppGraph(defaultHttpEngine(), createPlatformSettings(platformContext), API_BASE, platformDeviceName(), downloadStore = platformDownloadStore(platformContext), platform = platform)
 
 /** Assemblage des dépôts sur un moteur HTTP et des paramètres donnés (les tests passent un `MockEngine`). */
 class RealAppGraph(
@@ -59,16 +69,22 @@ class RealAppGraph(
     downloadStore: DownloadStore = MemoryDownloadStore(),
     /** Portée des transferts en arrière-plan (les tests passent la leur). */
     backgroundScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    platform: Platform = Platform.Desktop,
 ) : AppGraph {
     private val session = SessionStore(settings, clock)
-    val api = ApiClient(engine, base, session, clock)
+    private val budget = PlaybackBudget.forDevice(platform)
+    val api = ApiClient(engine, base, session, responses = budget.responses, requests = budget.requests, clock = clock)
     private val profileState = ProfileState(settings)
     private val tmdb = TmdbClient(api, profileState)
 
     override val library = RealLibraryRepository(api, profileState, tmdb)
+    override val watched: WatchedRepository = RealWatchedRepository(api) { profileState.profile?.id }
+    override val follows: FollowRepository = RealFollowRepository(api, profileState)
+    override val ratings: RatingsSource = RealRatingsSource(api)
     override val catalog = RealCatalogRepository(api, tmdb, profileState, library, clock)
     override val sources = RealSourceRepository(api, tmdb, catalog)
     override val playback = RealPlaybackRepository(api, tmdb)
+    override val trailers: TrailerStreamResolver = YouTubeTrailerResolver(engine, clock)
     override val tonight = RealTonightRepository(api, tmdb, profileState, settings) { kotlin.random.Random.nextInt(it) }
     override val discovery = RealDiscoveryRepository(api, tmdb, profileState, clock)
     override val tv = RealTvRepository(api, tmdb, profileState, clock)
@@ -76,6 +92,7 @@ class RealAppGraph(
     private val socialHttp = SocialHttp(api, profileState)
     override val social = RealSocialRepository(socialHttp)
     override val party = RealPartyRepository(socialHttp, sockets, clock)
+    override val forum: ForumRepository = RealForumRepository(api, profileState)
     private val mediaStore = MediaServerStore(settings)
     private val mediaClient = MediaServerClient(api) { mediaStore.deviceId() }
     override val sourceList = RealSourceListRepository(

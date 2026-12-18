@@ -82,7 +82,7 @@ fun TvScreen(initialTab: Int = 0) {
     when (TvTab.entries[tab]) {
         TvTab.Guide -> TvGuideTab(hub, now, top, header)
         TvTab.Tonight -> TvTonightTab(hub, now, top, header)
-        TvTab.Replay -> TvReplayTab(hub, top, header)
+        TvTab.Replay -> TvReplayTab(hub, now, top, header)
         TvTab.Live -> TvLiveTab(hub, now, top, header) { favorites ->
             if (favorites) hub.guideFilter = FAV
             tab = TvTab.Guide.ordinal
@@ -118,17 +118,21 @@ private fun LazyListScope.liveSections(guide: TvGuide, hub: TvHubState, now: Lon
     val items = TvGuideRules.nowOnChannels(guide, now).filter { it.channel.streams.isNotEmpty() }
     val hero = TvGuideRules.pickHero(items, now)
     val playable = guide.channels.filter { it.streams.isNotEmpty() }
+    val watch: (TvChannel) -> Unit = { ch ->
+        hub.rememberWatched(ch)
+        nav.watch(ch, playable)
+    }
     item(key = "hero") {
-        if (hero != null) TvHero(hero, now, { nav.watch(hero.channel, playable) }, { onGuide(false) }, heroFocus)
+        if (hero != null) TvHero(hero, now, { watch(hero.channel) }, { onGuide(false) }, heroFocus)
         else TvHead(TvStrings.current.tv, TvStrings.current.noProgramNow)
     }
-    if (playable.isNotEmpty()) item(key = "zap") { ZapSection(playable) { nav.watch(it, playable) } }
+    if (playable.isNotEmpty()) item(key = "zap") { ZapSection(playable, watch) }
     if (items.isNotEmpty()) item(key = "now") {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             SectionHeader(TvStrings.current.liveNow)
             CardGrid(items) { x ->
                 val sub = x.next?.let { fill(TvStrings.current.next, "title" to it.title) } ?: x.current.category
-                ProgramCard(x.channel, x.current, sub, now, { nav.watch(x.channel, playable) })
+                ProgramCard(x.channel, x.current, sub, now, { watch(x.channel) })
             }
         }
     }

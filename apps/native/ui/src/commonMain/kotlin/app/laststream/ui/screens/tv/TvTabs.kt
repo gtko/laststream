@@ -4,13 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -25,14 +20,11 @@ import app.laststream.core.model.TvAiring
 import app.laststream.core.model.TvGuideRules
 import app.laststream.core.model.TvShowMatch
 import app.laststream.core.model.TvTime
-import app.laststream.ui.design.ContentRow
 import app.laststream.ui.design.LocalLsColors
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsType
 import app.laststream.ui.design.LsText
-import app.laststream.ui.design.PosterCard
 import app.laststream.ui.design.SkeletonRow
-import app.laststream.ui.design.bleed
 import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.screens.detail.utcOffsetMinutes
 import app.laststream.ui.shell.LocalPageInsets
@@ -100,39 +92,5 @@ private fun EveningGrid(title: String, list: List<TvAiring>, now: Long, onOpen: 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         LsText(title, Modifier.padding(horizontal = LocalLsMetrics.current.gutter), style = LocalLsType.current.rowTitle, maxLines = 1)
         CardGrid(list) { a -> ProgramCard(a.channel, a.program, a.program.category, now, { onOpen(a) }) }
-    }
-}
-
-/** Replay et émissions du moment (`#/emissions`) : replay gratuit en rangée, puis toutes les émissions en grille. */
-@Composable
-internal fun TvReplayTab(hub: TvHubState, top: Dp, header: @Composable () -> Unit) {
-    val nav = LocalNavigator.current
-    val metrics = LocalLsMetrics.current
-    val insets = LocalPageInsets.current
-    val t = TvStrings.current
-    val shows = hub.shows
-    val g = metrics.gutter
-    LazyVerticalGrid(
-        GridCells.Adaptive(if (metrics.isMobile) 104.dp else 150.dp),
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = g, end = g, top = top, bottom = insets.bottom + 96.dp),
-        horizontalArrangement = Arrangement.spacedBy(if (metrics.isMobile) 10.dp else 18.dp),
-        verticalArrangement = Arrangement.spacedBy(if (metrics.isMobile) 18.dp else 26.dp),
-    ) {
-        item(span = { GridItemSpan(maxLineSpan) }, key = "tabs") { Column(Modifier.bleed(g)) { header() } }
-        if (hub.replay.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }, key = "replay") {
-            Column(Modifier.fillMaxWidth().bleed(g), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SectionHeader(t.catchUp, hint = t.replayHint)
-                ContentRow(hub.replay, key = { it.id }) { _, s -> ReplayCard(s, { nav.openShow(s) }) }
-            }
-        }
-        item(span = { GridItemSpan(maxLineSpan) }, key = "title") { LsText(t.currentShows, style = LocalLsType.current.rowTitle, maxLines = 1) }
-        when {
-            hub.failed && shows == null -> item(span = { GridItemSpan(maxLineSpan) }, key = "error") { LsText(t.tvLoadFailed, style = LocalLsType.current.body15, color = LocalLsColors.current.muted) }
-            shows == null -> item(span = { GridItemSpan(maxLineSpan) }, key = "wait") { SkeletonRow(startPadding = 0.dp) }
-            else -> items(shows, key = { it.id }) { s ->
-                PosterCard(s.name, s.posterUrl, { nav.openShow(s) }, Modifier.fillMaxWidth(), subtitle = showSubtitle(s), width = Dp.Unspecified)
-            }
-        }
     }
 }

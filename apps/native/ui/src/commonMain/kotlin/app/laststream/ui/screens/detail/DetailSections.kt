@@ -2,6 +2,7 @@ package app.laststream.ui.screens.detail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,7 @@ import app.laststream.core.model.PlayRequest
 import app.laststream.core.model.StreamSource
 import app.laststream.core.model.TitleDetail
 import app.laststream.core.model.TitleSummary
+import app.laststream.core.repo.TitleRatings
 import app.laststream.ui.design.ContentRow
 import app.laststream.ui.design.FocusableCard
 import app.laststream.ui.design.Ls
@@ -56,6 +58,8 @@ import app.laststream.ui.design.LsText
 import app.laststream.ui.design.PosterCard
 import app.laststream.ui.design.rememberShimmer
 import app.laststream.ui.nav.LocalAppGraph
+import app.laststream.ui.nav.LocalNavigator
+import app.laststream.ui.nav.Route
 import app.laststream.ui.screens.player.SourceChoice
 import app.laststream.ui.screens.player.SourceRow
 
@@ -69,6 +73,7 @@ internal fun EpisodesSection(
     target: PlayTarget,
     now: Long,
     onPlay: (Episode) -> Unit,
+    watch: EpisodeWatch,
 ) {
     val metrics = Ls.metrics
     val s = Strings.current
@@ -101,8 +106,10 @@ internal fun EpisodesSection(
             LsText(tx("Aucun épisode pour cette saison.", "No episodes for this season."), Modifier.padding(horizontal = metrics.gutter), style = Ls.type.body15, color = Ls.colors.dim)
         } else {
             val next = DetailModel.nextEpisode(episodes, target)
+            WatchBar(watch)
             ContentRow(episodes, key = { "${it.season}:${it.number}" }, itemSpacing = 20.dp, grow = 1.03f) { _, e ->
-                EpisodeCard(e, e.number == next, width, french) { onPlay(e) }
+                val epEnds = if (watch.isWatched(e)) "" else EndTime.episodeEndsText(e.runtimeMin ?: detail.runtimeMin, e.positionSec, now, utcOffsetMinutes(now), french)
+                EpisodeCard(e.copy(watched = watch.isWatched(e)), e.number == next, width, french, epEnds, { watch.onToggle(e) }) { onPlay(e) }
             }
         }
     }
@@ -110,10 +117,10 @@ internal fun EpisodesSection(
 
 /** Carte d'épisode (`.ep`) : image 16:9 (numéro si absente), barre de progression, pastille « vu », « À suivre ». */
 @Composable
-private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.unit.Dp, french: Boolean, onClick: () -> Unit) {
+private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.unit.Dp, french: Boolean, endsText: String = "", onToggleWatched: () -> Unit, onClick: () -> Unit) {
     val colors = Ls.colors
     val type = Ls.type
-    FocusableCard(onClick, Modifier.width(width), grow = 1.03f, contentDescription = e.title) {
+    FocusableCard(onClick, Modifier.width(width), grow = 1.03f, onLongClick = onToggleWatched, contentDescription = e.title) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(
                 Modifier.fillMaxWidth().aspectRatio(16f / 9f)
@@ -130,12 +137,7 @@ private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.
                 if (!e.watched && p != null && p > 0f) {
                     LsProgressBar(p, Modifier.align(Alignment.BottomStart).zIndex(2f), track = colors.ink.copy(alpha = 0.22f))
                 }
-                if (e.watched) {
-                    Box(
-                        Modifier.align(Alignment.TopEnd).padding(10.dp).size(38.dp).clip(CircleShape).background(colors.accent),
-                        contentAlignment = Alignment.Center,
-                    ) { LsIcon(LsPlayerIcons.Check, tint = colors.onAccent, size = 18.dp, contentDescription = Strings.current.watched) }
-                }
+                EpisodeWatchedBadge(e, Modifier.align(Alignment.TopEnd).padding(10.dp), onToggleWatched)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LsText(
@@ -152,12 +154,28 @@ private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.
                     )
                 }
             }
-            val meta = DetailModel.episodeMeta(e, french)
+            val meta = listOf(DetailModel.episodeMeta(e, french), endsText).filter { it.isNotBlank() }.joinToString(" · ")
             if (meta.isNotEmpty()) LsText(meta, style = type.cardMeta, color = colors.dim, maxLines = 1)
             e.overview?.takeIf { it.isNotBlank() }?.let {
                 LsText(it, style = type.body15.copy(fontSize = 14.sp, lineHeight = 1.5.em), color = colors.muted, maxLines = 2)
             }
         }
+    }
+}
+
+@Composable
+private fun EpisodeWatchedBadge(e: Episode, modifier: Modifier, onToggle: () -> Unit) {
+    val colors = Ls.colors
+    val toggleDesc = if (e.watched) "${DetailStrings.markUnwatched} · ${e.title}" else "${DetailStrings.markWatched} · ${e.title}"
+    Box(
+        modifier
+            .size(34.dp)
+            .clip(CircleShape)
+            .background(if (e.watched) colors.accent else colors.bg.copy(alpha = 0.72f))
+            .clickable(onClick = onToggle),
+        contentAlignment = Alignment.Center,
+    ) {
+        LsIcon(LsPlayerIcons.Check, tint = if (e.watched) colors.onAccent else colors.text, size = 16.dp, contentDescription = toggleDesc)
     }
 }
 
@@ -168,10 +186,12 @@ internal fun CastSection(cast: List<CastMember>) {
     val colors = Ls.colors
     val type = Ls.type
     val photo = if (metrics.isMobile) 96.dp else 120.dp
+    val nav = LocalNavigator.current
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SectionTitle(Strings.current.cast)
         ContentRow(cast, key = { it.id }, itemSpacing = 22.dp, grow = 1.05f) { _, p ->
-            FocusableCard({}, Modifier.width(if (metrics.isMobile) 110.dp else 140.dp), grow = 1.05f, contentDescription = p.name) {
+            // Ouvre la page de la personne (id TMDB).
+            FocusableCard({ nav.go(Route.Person(p.id)) }, Modifier.width(if (metrics.isMobile) 110.dp else 140.dp), grow = 1.05f, contentDescription = p.name) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.size(photo).cardMedia(photo / 2)) {
                         LsImage(p.photoUrl, p.name, Modifier.matchParentSize(), fallback = {
@@ -201,9 +221,9 @@ internal fun SimilarSection(items: List<TitleSummary>, onOpen: (TitleSummary) ->
     }
 }
 
-/** Infos (`.f-infos-wrap`) : synopsis complet et générique à gauche, détails à droite (une colonne en dessous de 1024). */
+/** Infos (`.f-infos-wrap`) : synopsis complet et générique à gauche, détails et notes externes à droite. */
 @Composable
-internal fun InfosSection(detail: TitleDetail) {
+internal fun InfosSection(detail: TitleDetail, ratings: TitleRatings? = null) {
     val metrics = Ls.metrics
     val colors = Ls.colors
     val type = Ls.type
@@ -241,23 +261,26 @@ internal fun InfosSection(detail: TitleDetail) {
         }
     }
     val right = @Composable { m: Modifier ->
-        if (rows.isNotEmpty()) {
-            Column(m, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                LsText(tx("Détails", "Details"), style = sub)
-                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                    for (pair in rows.chunked(if (metrics.isMobile) 1 else 2)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(36.dp)) {
-                            for ((k, v) in pair) {
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    LsText(k, style = type.eyebrow.copy(fontSize = 12.sp), color = colors.dim, uppercase = true, maxLines = 1)
-                                    LsText(v, style = type.body15.copy(lineHeight = 1.45.em), color = colors.soft)
+        Column(m, verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            if (rows.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LsText(tx("Détails", "Details"), style = sub)
+                    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        for (pair in rows.chunked(if (metrics.isMobile) 1 else 2)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(36.dp)) {
+                                for ((k, v) in pair) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        LsText(k, style = type.eyebrow.copy(fontSize = 12.sp), color = colors.dim, uppercase = true, maxLines = 1)
+                                        LsText(v, style = type.body15.copy(lineHeight = 1.45.em), color = colors.soft)
+                                    }
                                 }
+                                if (pair.size == 1 && !metrics.isMobile) Spacer(Modifier.weight(1f))
                             }
-                            if (pair.size == 1 && !metrics.isMobile) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
             }
+            InfosNotesBlock(ratings, sub, french)
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -273,6 +296,15 @@ internal fun InfosSection(detail: TitleDetail) {
                 right(Modifier.fillMaxWidth())
             }
         }
+    }
+}
+
+@Composable
+private fun InfosNotesBlock(ratings: TitleRatings?, sub: androidx.compose.ui.text.TextStyle, french: Boolean) {
+    if (ratings == null || ratingChips(ratings, french).isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LsText(DetailStrings.ratings, style = sub)
+        RatingsRow(ratings)
     }
 }
 

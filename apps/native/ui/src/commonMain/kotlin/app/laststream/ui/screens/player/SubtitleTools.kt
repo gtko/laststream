@@ -104,6 +104,15 @@ internal class SubtitleTools(
         scope.launch { loadText(file, asTranslation = false) }
     }
 
+    /** Fichier de sous-titres local (Desktop, Android, TV) : ajouté au moteur et réappliqué si la source change. */
+    fun useLocal(path: String) {
+        val label = path.substringAfterLast('/').substringAfterLast('\\').ifBlank { path }
+        val file = SubtitleFile(id = "local:$path", url = path, language = "", label = label, release = "", hashMatch = false)
+        policyApplied = true
+        engineFile = file
+        engine.addExternalSubtitle(path, label, null)
+    }
+
     fun nudge(steps: Int) = setSync(SubSync.nudge(offset, steps), pal)
 
     /** Cale la réplique [hit] (trouvée par la recherche) sur l'instant [now] de la vidéo. */

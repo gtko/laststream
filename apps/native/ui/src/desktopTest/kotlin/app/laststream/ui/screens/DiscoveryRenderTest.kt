@@ -140,7 +140,7 @@ class DiscoveryRenderTest {
     @Test fun collectionsBureau() = render("collections", Dev.Desktop, { tap("Sagas") }, page(Route.Collections()))
     @Test fun collectionsTv() = render("collections", Dev.Tv, content = page(Route.Collections(Collections.SAGAS_CATEGORY)))
     @Test fun dossierBureau() = render("dossier", Dev.Desktop, content = page(Route.Folder(Collections.catalog.first().folders.first().id)))
-    @Test fun personneBureau() = render("personne", Dev.Desktop, { tap("Lire la suite") }, page(Route.Person("p-levy")))
+    @Test fun personneBureau() = render("personne", Dev.Desktop, { tap("Lire la suite"); tap("Suivre") }, page(Route.Person("p-levy")))
     @Test fun personneMobile() = render("personne", Dev.Mobile, content = page(Route.Person("p-levy")))
     @Test fun servicesBureau() = render("services", Dev.Desktop, content = page(Route.Services))
     @Test fun serviceBureau() = render("service", Dev.Desktop, { tap("Séries") }, page(Route.Service("netflix")))

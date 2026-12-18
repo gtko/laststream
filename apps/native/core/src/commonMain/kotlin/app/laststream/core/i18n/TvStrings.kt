@@ -34,6 +34,19 @@ data class TvTexts(
     // Chaînes favorites (tv.ts `toggleFav`, tvHub.ts « Tes chaînes favorites »)
     val favorites: String, val yourFavorites: String, val manage: String, val addFav: String, val removeFav: String,
     val noFavorites: String,
+    // Guide TV complet (tv.ts)
+    val guideEyebrow: String, val tvLiveTitle: String, val resumeLastChannel: String, val myPlaylist: String,
+    val filterCountry: String, val filterLanguage: String, val filterCategory: String, val filterSource: String,
+    val filterSearch: String, val filterSearchPlaceholder: String, val filterReliable: String,
+    val allCountries: String, val allLanguages: String, val allCategories: String, val allSources: String,
+    val channelCol: String, val guideHint: String, val watchAction: String, val onAirNow: String,
+    val noChannelsForFilters: String, val playlistNote: String,
+    // Replay / Émissions (shows.ts)
+    val showOfEvening: String, val featuredShow: String, val seeDetails: String, val notifyMe: String, val notified: String,
+    val tabAll: String, val tabReality: String, val tabTalk: String, val tabComedy: String,
+    val tabNewsMag: String, val tabDocs: String, val tabFamily: String,
+    val weekPicks: String, val top10Shows: String, val onTvSection: String, val noShowsOnTv: String,
+    val showKind: String,
 )
 
 object TvStrings {
@@ -85,6 +98,22 @@ object TvStrings {
         findStreamer = "Chercher un streamer",
         favorites = "Favoris", yourFavorites = "Tes chaînes favorites", manage = "Gérer", addFav = "Ajouter aux favoris : {name}",
         removeFav = "Retirer des favoris : {name}", noFavorites = "Aucun favori pour le moment : clique sur l’étoile d’une chaîne.",
+        guideEyebrow = "Chaînes gratuites, FAST et ta playlist", tvLiveTitle = "TV en direct",
+        resumeLastChannel = "Reprendre la dernière chaîne", myPlaylist = "Ma playlist",
+        filterCountry = "Pays", filterLanguage = "Langue", filterCategory = "Catégorie", filterSource = "Source",
+        filterSearch = "Recherche", filterSearchPlaceholder = "Nom de la chaîne", filterReliable = "Fiable",
+        allCountries = "Tous les pays", allLanguages = "Toutes les langues", allCategories = "Toutes les catégories", allSources = "Toutes les sources",
+        channelCol = "Chaîne", guideHint = "Sélectionne un programme pour voir son résumé, ou clique sur une chaîne pour lancer le direct.",
+        watchAction = "Regarder", onAirNow = "En cours",
+        noChannelsForFilters = "Aucune chaîne pour ces filtres : élargis le pays, la langue ou la recherche.",
+        playlistNote = "Ajoute ou gère tes playlists M3U / box TV depuis Réglages → Sources.",
+        showOfEvening = "L’émission de la soirée", featuredShow = "À la une", seeDetails = "Voir la fiche",
+        notifyMe = "Me prévenir", notified = "Alerte activée",
+        tabAll = "Tout", tabReality = "Téléréalité", tabTalk = "Talk-shows", tabComedy = "Divertissement",
+        tabNewsMag = "Magazines et actu", tabDocs = "Documentaires", tabFamily = "Famille",
+        weekPicks = "Les incontournables de la semaine", top10Shows = "Top 10 des émissions",
+        onTvSection = "À la télé", noShowsOnTv = "Aucune de ces émissions n’est annoncée au guide TV pour le moment.",
+        showKind = "Émission",
     )
 
     val en = TvTexts(
@@ -131,6 +160,22 @@ object TvStrings {
         findStreamer = "Find a streamer",
         favorites = "Favorites", yourFavorites = "Your favorite channels", manage = "Manage", addFav = "Add to favorites: {name}",
         removeFav = "Remove from favorites: {name}", noFavorites = "No favorites yet: click a channel’s star.",
+        guideEyebrow = "Free channels, FAST and your playlist", tvLiveTitle = "Live TV",
+        resumeLastChannel = "Resume last channel", myPlaylist = "My playlist",
+        filterCountry = "Country", filterLanguage = "Language", filterCategory = "Category", filterSource = "Source",
+        filterSearch = "Search", filterSearchPlaceholder = "Channel name", filterReliable = "Reliable",
+        allCountries = "All countries", allLanguages = "All languages", allCategories = "All categories", allSources = "All sources",
+        channelCol = "Channel", guideHint = "Select a programme to see its details, or click a channel to watch live.",
+        watchAction = "Watch", onAirNow = "On air",
+        noChannelsForFilters = "No channels match these filters: broaden the country, language or search.",
+        playlistNote = "Add or manage your M3U / TV box playlists from Settings → Sources.",
+        showOfEvening = "Tonight’s featured show", featuredShow = "Featured", seeDetails = "See details",
+        notifyMe = "Notify me", notified = "Reminder set",
+        tabAll = "All", tabReality = "Reality", tabTalk = "Talk shows", tabComedy = "Entertainment",
+        tabNewsMag = "News & magazines", tabDocs = "Documentaries", tabFamily = "Family",
+        weekPicks = "This week’s highlights", top10Shows = "Top 10 shows",
+        onTvSection = "On TV", noShowsOnTv = "None of these shows is listed in the TV guide right now.",
+        showKind = "Show",
     )
 
     /** Catalogue de la langue d'interface en vigueur. */

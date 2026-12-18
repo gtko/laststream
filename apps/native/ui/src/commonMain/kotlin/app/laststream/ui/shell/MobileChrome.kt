@@ -36,6 +36,7 @@ import app.laststream.ui.design.LocalLsColors
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsType
 import app.laststream.ui.design.LogoMark
+import app.laststream.ui.design.LsAvatar
 import app.laststream.ui.design.LsIcon
 import app.laststream.ui.design.LsIconButton
 import app.laststream.ui.design.LsIcons
@@ -51,7 +52,15 @@ import app.laststream.ui.nav.Route
  * recherche et profil à droite. Posée par-dessus la page, sur le fond de l'app.
  */
 @Composable
-fun MobileTopBar(current: Route, onNavigate: (Route) -> Unit, profileName: String, profileColor: Color, onProfile: () -> Unit, modifier: Modifier = Modifier) {
+fun MobileTopBar(
+    current: Route,
+    onNavigate: (Route) -> Unit,
+    profileName: String,
+    profileColor: Color,
+    onProfile: () -> Unit,
+    modifier: Modifier = Modifier,
+    profileAvatarUrl: String? = null,
+) {
     val t = ShellText.current
     val colors = LocalLsColors.current
     val metrics = LocalLsMetrics.current
@@ -78,21 +87,21 @@ fun MobileTopBar(current: Route, onNavigate: (Route) -> Unit, profileName: Strin
         }
         Spacer(Modifier.weight(1f))
         LsIconButton(LsIcons.Search, { onNavigate(Route.Search) }, t.s.search)
-        ProfileSquare(profileName, profileColor, onProfile)
+        ProfileSquare(profileName, profileColor, profileAvatarUrl, onProfile)
     }
 }
 
 /** Avatar carré de la barre du haut (`.avatar`, 44 dp, arrondi 12). */
 @Composable
-private fun ProfileSquare(name: String, color: Color, onClick: () -> Unit) {
+private fun ProfileSquare(name: String, color: Color, avatarUrl: String?, onClick: () -> Unit) {
     val i = rememberLsInteraction()
     val ring = animateFloatAsState(if (i.state.ringVisible) 1f else 0f, label = "avatarRing")
     Box(
-        Modifier.size(44.dp).ring(LsRings.control(), 12.dp) { ring.value }.clip(RoundedCornerShape(12.dp)).background(color)
+        Modifier.size(44.dp).ring(LsRings.control(), 12.dp) { ring.value }
             .lsClickable(i, onClick, label = ShellText.current.s.profile),
         contentAlignment = Alignment.Center,
     ) {
-        LsText(name.trim().take(1).uppercase(), style = LocalLsType.current.button.copy(fontSize = 18.sp), color = LocalLsColors.current.textHi, maxLines = 1)
+        LsAvatar(name, color, size = 44.dp, cornerRadius = 12.dp, avatarUrl = avatarUrl)
     }
 }
 
@@ -105,7 +114,7 @@ private fun exploreEntries(t: ShellText): List<Pair<Route, String>> {
     return listOfNotNull(
         Route.Home to t.s.home, Route.Pick() to d.tonight, Route.Movies to t.s.movies, Route.Series to t.s.series,
         Route.Scenes() to d.scenes, Route.Tv to tv.tv, if (streaming) Route.Streaming to tv.streaming else null,
-        Route.MyList to t.s.myList, Route.Calendar to d.calendar,
+        Route.Library() to t.s.myList, Route.Calendar to d.calendar,
     )
 }
 
@@ -122,7 +131,7 @@ private fun ExploreMenu(current: Route, onDismiss: () -> Unit, onPick: (Route) -
         ) {
             exploreEntries(t).forEach { (r, label) ->
                 val i = rememberLsInteraction()
-                val on = r == current
+                val on = r == current || (r is Route.Library && current is Route.Library)
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                         .background(if (i.state.hoverVisible || i.state.ringVisible) colors.surface2 else Color.Transparent)

@@ -17,7 +17,7 @@ data class CatalogCategory(val id: String, val items: List<CatalogItem>)
  */
 object SourceCatalog {
     /** Sources ajoutables par l'app native (les autres sont annoncées « bientôt » ou indisponibles). */
-    val READY = setOf("plex", "jellyfin", "emby", "stremio", "realdebrid", "alldebrid", "torbox", "m3u", "link")
+    val READY = setOf("plex", "jellyfin", "emby", "stremio", "realdebrid", "alldebrid", "torbox", "premiumize", "m3u", "link")
 
     private fun state(id: String, platform: AppPlatform): CatalogState = when {
         id in READY -> CatalogState.Ready
@@ -29,7 +29,7 @@ object SourceCatalog {
         "files" to listOf("folder" to "nas disque usb synology qnap", "share" to "nas samba smb webdav ftp freebox box", "link" to "url http"),
         "servers" to listOf("plex" to "", "jellyfin" to "", "emby" to "", "kodi" to "xbmc"),
         "cloud" to listOf("gdrive" to "cloud google drive", "onedrive" to "cloud microsoft", "dropbox" to "cloud", "pcloud" to "cloud", "nextcloud" to "cloud webdav owncloud"),
-        "addons" to listOf("stremio" to "addon extension torrentio", "realdebrid" to "debrid débrideur rd", "alldebrid" to "debrid débrideur ad", "torbox" to "debrid débrideur"),
+        "addons" to listOf("stremio" to "addon extension torrentio", "realdebrid" to "debrid débrideur rd", "alldebrid" to "debrid débrideur ad", "torbox" to "debrid débrideur", "premiumize" to "debrid débrideur pm"),
         "tv" to listOf("m3u" to "iptv m3u8 xtream tv chaînes box freebox"),
     )
 

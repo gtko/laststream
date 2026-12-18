@@ -1,5 +1,7 @@
 package app.laststream.ui.screens.social
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -22,6 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.laststream.core.i18n.SocialStrings
@@ -34,6 +38,8 @@ import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.design.LsChip
 import app.laststream.ui.design.LsDialog
 import app.laststream.ui.design.LsText
+import app.laststream.ui.design.lsClickable
+import app.laststream.ui.design.rememberLsInteraction
 import app.laststream.ui.nav.LocalAppGraph
 import kotlinx.coroutines.launch
 
@@ -147,7 +153,7 @@ fun problemText(p: EveningProblem, s: SocialStrings): String = when (p) {
     EveningProblem.Past, EveningProblem.Failed -> s.errGeneric
 }
 
-/** Invités : amis et foyer à cocher. */
+/** Invités : amis et foyer à cocher avec leur avatar (comme « Avec qui ? » du web). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GuestsField(friends: List<Friend>, w: EveningWhen) {
@@ -156,8 +162,28 @@ private fun GuestsField(friends: List<Friend>, w: EveningWhen) {
     FormField(s.guests + count) {
         if (friends.isEmpty()) LsText(s.noOneToInvite, style = LocalLsType.current.bodySmall, color = LocalLsColors.current.dim)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            friends.forEach { f -> LsChip(f.displayName, f.pid in w.picked, { w.toggle(f.pid) }) }
+            friends.forEach { f -> GuestPickChip(f, f.pid in w.picked) { w.toggle(f.pid) } }
         }
+    }
+}
+
+@Composable
+private fun GuestPickChip(f: Friend, selected: Boolean, onClick: () -> Unit) {
+    val colors = LocalLsColors.current
+    val interaction = rememberLsInteraction()
+    val shape = RoundedCornerShape(999.dp)
+    val bg = if (selected) colors.accent else colors.surface2
+    val fg = if (selected) colors.onAccent else colors.text
+    val border = if (selected) colors.accent else colors.line
+    Row(
+        Modifier.clip(shape).background(bg).border(1.dp, border, shape)
+            .lsClickable(interaction, onClick, label = f.displayName)
+            .padding(start = 6.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FriendAvatar(f.displayName, f.avatarColor, 24.dp, avatar = f.avatar)
+        LsText(f.displayName, style = LocalLsType.current.chip, color = fg, maxLines = 1)
     }
 }
 

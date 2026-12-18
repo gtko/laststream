@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -109,6 +110,7 @@ fun EnsembleScreen() {
     val data = remember { EnsembleData() }
     val snapshot by graph.social.friends.collectAsState()
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var codeOpen by rememberSaveable { mutableStateOf(false) }
     var createOpen by remember { mutableStateOf(false) }
     var planOpen by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { data.load(graph) }
@@ -117,13 +119,13 @@ fun EnsembleScreen() {
         scope.launch { graph.social.evenings.respondEvening(e.id, r); data.loadEvenings(graph) }
     }
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxSize().onSocialBack { if (codeOpen) { codeOpen = false; true } else nav.back() },
         state = rememberLazyListState(),
         contentPadding = PaddingValues(top = insets.top + metrics.topbarHeight + 20.dp, bottom = insets.bottom + 96.dp),
         verticalArrangement = Arrangement.spacedBy(32.dp),
     ) {
         item(key = "hero") {
-            EnsembleHero(memory, nav, onCreate = { createOpen = true }, onPlan = { planOpen = true })
+            EnsembleHero(memory, nav, codeOpen, { codeOpen = !codeOpen }, onCreate = { createOpen = true }, onPlan = { planOpen = true })
         }
         item(key = "tabs") {
             val s = SocialStrings.current
@@ -144,24 +146,25 @@ fun EnsembleScreen() {
 /** En-tête : titre, sous-titre, actions et formulaire « Rejoindre avec un code » (ensemble.ts `heroHTML`). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EnsembleHero(memory: FocusMemory, nav: Navigator, onCreate: () -> Unit, onPlan: () -> Unit) {
+private fun EnsembleHero(memory: FocusMemory, nav: Navigator, codeOpen: Boolean, onToggleCode: () -> Unit, onCreate: () -> Unit, onPlan: () -> Unit) {
     val s = SocialStrings.current
     val metrics = LocalLsMetrics.current
     val colors = LocalLsColors.current
     val type = LocalLsType.current
     val cache = LocalCatalogCache.current
-    var codeOpen by rememberSaveable { mutableStateOf(false) }
     val titleSize = if (metrics.isMobile) 34.sp else 52.sp
     val subSize = if (metrics.isTv) 20.sp else 18.sp
     val gap = if (metrics.isTv) 24.dp else 12.dp
     Column(Modifier.padding(horizontal = metrics.gutter).riseIn("ens:hero", cache.appeared), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        LsText(s.ensemble, style = type.pageTitle.copy(fontSize = titleSize), maxLines = 1)
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            SocialBackButton({ nav.back() }, Modifier.focusKey(memory, "ens:back"))
+            LsText(s.ensemble, Modifier.weight(1f), style = type.pageTitle.copy(fontSize = titleSize), maxLines = 1)
+        }
         LsText(s.ensembleSub, Modifier.widthIn(max = 620.dp), style = type.body15.copy(fontSize = subSize), color = colors.soft)
         FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             LsButton(s.createRoom, onCreate, Modifier.focusKey(memory, "ens:create"), icon = LsIcons.Plus)
             LsButton(s.planEvening, onPlan, Modifier.focusKey(memory, "ens:plan"), kind = LsButtonKind.Ghost, icon = LsIcons.Calendar)
-            LsButton(s.joinWithCode, { codeOpen = !codeOpen }, Modifier.focusKey(memory, "ens:code"), kind = LsButtonKind.Ghost, icon = LsIcons.Link)
-            LsButton(s.allFriends, { nav.go(Route.Friends) }, Modifier.focusKey(memory, "ens:friends"), kind = LsButtonKind.Ghost, icon = LsIcons.Forum)
+            LsButton(s.joinWithCode, onToggleCode, Modifier.focusKey(memory, "ens:code"), kind = LsButtonKind.Ghost, icon = LsIcons.Link)
         }
         if (codeOpen) CodeForm(nav)
     }
@@ -209,6 +212,14 @@ private fun LazyListScope.nowTab(
     }
     item(key = "activity") {
         ActivityRow(activityItems(data.activity), memory, onOpen = { nav.go(Route.Detail(it.title.type, it.title.id)) })
+    }
+    item(key = "live-strip") {
+        SocialLiveStrip(
+            snapshot = snapshot,
+            onFriend = { nav.go(Route.FriendProfile(it.pid)) },
+            onAddFriend = { nav.go(Route.Friends) },
+            onOpenWall = { nav.go(Route.FriendsWall) },
+        )
     }
 }
 

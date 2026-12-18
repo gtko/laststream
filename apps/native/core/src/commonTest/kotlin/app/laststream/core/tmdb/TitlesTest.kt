@@ -64,4 +64,34 @@ class TitlesTest {
         assertEquals("/a.jpg", TmdbImages.pathOf("https://image.tmdb.org/t/p/w342/a.jpg"))
         assertNull(TmdbImages.pathOf("https://autre.example/t/p/w342/a.jpg"))
     }
+
+    @Test
+    fun bandesAnnoncesEtCertificationFilm() {
+        val raw = obj(
+            """{
+              "videos":{"results":[
+                {"site":"Vimeo","key":"v1","type":"Trailer","iso_639_1":"fr","official":true},
+                {"site":"YouTube","key":"clip1","type":"Clip","iso_639_1":"fr","official":true},
+                {"site":"YouTube","key":"enTeaser","type":"Teaser","iso_639_1":"en","official":false,"published_at":"2023-01-01"},
+                {"site":"YouTube","key":"frTrailer","type":"Trailer","iso_639_1":"fr","official":true,"name":"Bande-annonce VF","published_at":"2024-05-01"}
+              ]},
+              "release_dates":{"results":[
+                {"iso_3166_1":"US","release_dates":[{"certification":"PG-13"}]},
+                {"iso_3166_1":"FR","release_dates":[{"certification":""},{"certification":"12"}]}
+              ]}
+            }""",
+        )
+        val list = TmdbMapper.trailers(raw, "fr")
+        assertEquals(listOf("frTrailer", "enTeaser"), list.map { it.key })
+        assertEquals("Bande-annonce VF", list[0].name)
+        assertEquals("Trailer", list[0].type)
+        assertEquals("fr", list[0].lang)
+        assertEquals(true, list[0].official)
+        assertEquals("2024-05-01", list[0].publishedAt)
+        assertEquals(false, list[1].official)
+        assertEquals("frTrailer", TmdbMapper.pickTrailer(raw, "fr"))
+        assertNull(TmdbMapper.pickTrailer(obj("{}"), "fr"))
+        assertEquals("12", TmdbMapper.certification(raw, app.laststream.core.model.MediaType.Movie, "FR"))
+        assertNull(TmdbMapper.certification(raw, app.laststream.core.model.MediaType.Movie, "DE"))
+    }
 }

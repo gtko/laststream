@@ -66,6 +66,30 @@ data class Episode(
 data class Season(val number: Int, val name: String, val episodeCount: Int, val posterUrl: String? = null)
 
 @Serializable
+data class TrailerVideo(
+    val key: String,
+    val name: String = "",
+    val type: String = "Trailer",
+    val lang: String = "",
+    val official: Boolean = false,
+    val publishedAt: String = "",
+)
+
+/** Fournisseur de streaming affiché sur une fiche (« Disponible sur », « Location »…). */
+@Serializable
+data class WatchProviderBadge(val name: String, val logoUrl: String)
+
+/** Offres de lecture par mode d'accès pour la région du profil (web : ui/providers.ts). */
+@Serializable
+data class WatchProvidersGroup(
+    val link: String = "",
+    val flatrate: List<WatchProviderBadge> = emptyList(),
+    val free: List<WatchProviderBadge> = emptyList(),
+    val rent: List<WatchProviderBadge> = emptyList(),
+    val buy: List<WatchProviderBadge> = emptyList(),
+)
+
+@Serializable
 data class TitleDetail(
     val summary: TitleSummary,
     val genres: List<String> = emptyList(),
@@ -74,6 +98,7 @@ data class TitleDetail(
     val cast: List<CastMember> = emptyList(),
     val seasons: List<Season> = emptyList(),
     val trailerYoutubeKey: String? = null,
+    val trailers: List<TrailerVideo> = emptyList(),
     val certification: String? = null,
     val similar: List<TitleSummary> = emptyList(),
     val inMyList: Boolean = false,
@@ -83,6 +108,16 @@ data class TitleDetail(
     val status: String? = null,
     /** Date de sortie (film) ou de première diffusion (série), AAAA-MM-JJ. */
     val releaseDate: String? = null,
+    /** Titre original du film ou de la série. */
+    val originalTitle: String? = null,
+    /** Identifiant TMDB de la saga/collection à laquelle appartient le film. */
+    val collectionId: String? = null,
+    /** Nom de la saga/collection. */
+    val collectionName: String? = null,
+    /** Films de la saga/collection triés par date de sortie croissante. */
+    val collection: List<TitleSummary> = emptyList(),
+    /** Disponibilités streaming / location / achat pour la région du profil. */
+    val providers: WatchProvidersGroup? = null,
 )
 
 @Serializable
@@ -147,3 +182,19 @@ data class PlayRequest(
 /** Session de connexion par QR code (la TV affiche le QR, le téléphone valide). */
 @Serializable
 data class DeviceLogin(val code: String, val qrUrl: String, val expiresInSec: Int, val intervalSec: Int = 5)
+
+/** Titre marqué vu (film, ou série dont au moins un épisode est vu). `lastWatchedAt` : date ISO du serveur, null si inconnue. */
+@Serializable
+data class WatchedEntry(val type: MediaType, val tmdbId: String, val lastWatchedAt: String? = null)
+
+/** Type de suivi : un film, une série ou une personne (`movie`, `series`, `person` côté serveur). */
+@Serializable
+enum class FollowKind { Movie, Series, Person }
+
+/** Un suivi du profil ; `title` est le nom affiché (titre ou personne). */
+@Serializable
+data class FollowedItem(val kind: FollowKind, val tmdbId: String, val title: String, val posterUrl: String? = null)
+
+/** Épisode d'une série : saison et numéro. */
+@Serializable
+data class EpisodeRef(val season: Int, val episode: Int)

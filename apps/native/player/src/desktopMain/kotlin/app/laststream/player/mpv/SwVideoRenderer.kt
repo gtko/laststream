@@ -13,12 +13,19 @@ import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import org.jetbrains.skia.IRect
 import java.lang.management.ManagementFactory
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.locks.ReentrantLock
+import javax.swing.SwingUtilities
 import kotlin.concurrent.withLock
 
 /** Image prête pour l'interface ; `image == null` efface la surface (nouveau fichier, arrêt). */
 internal class VideoFrame(val image: Image?)
+
+/** Pixels RGBX (4 octets/pixel) capturés à la demande depuis le tampon courant. */
+internal class RawFrame(val width: Int, val height: Int, val rgbx: ByteArray)
 
 /** Mesures du rendu, lues par le test de fumée et le journal de mise au point. */
 internal class RenderStats {
@@ -59,6 +66,9 @@ internal class SwVideoRenderer(
     @Volatile private var video = Size(0, 0)
 
     private val pending = AtomicReference<VideoFrame?>(null)
+    private val capturePending = AtomicReference<CompletableFuture<RawFrame?>?>(null)
+    private val redrawPosted = AtomicBoolean(false)
+    private var lastShiftPx = 0
 
     /** Compteur d'images, lu par `VideoSurface` pendant le dessin : chaque image nouvelle invalide le seul dessin. */
     val frames = mutableLongStateOf(0L)
@@ -69,7 +79,7 @@ internal class SwVideoRenderer(
     private val paramSize = ptrSize * 2 // struct mpv_render_param { int type; void *data; } (alignée sur un pointeur)
     private val params = Memory(paramSize * 6)
     private val swSize = Memory(8)
-    private val swFormat = Memory(8).apply { setString(0, "rgb0", "US-ASCII") }
+    private val swFormat = Memory(8).apply { setString(0, "bgr0", "US-ASCII") }
     private val swStride = Memory(Native.SIZE_T_SIZE.toLong())
     private val skip = Memory(4).apply { setInt(0, 1) }
 
@@ -124,10 +134,20 @@ internal class SwVideoRenderer(
     /** Prend l'image en attente, s'il y en a une ; l'appelant en devient propriétaire (il la ferme). */
     fun takeFrame(): VideoFrame? = pending.getAndSet(null)
 
+    /** Capture les pixels RGBX de l'image courante sur le fil de rendu (sans bloquer l'interface). */
+    fun captureRawFrame(timeoutMs: Long = 1_200L): RawFrame? {
+        if (closed) return null
+        val future = CompletableFuture<RawFrame?>()
+        capturePending.getAndSet(future)?.complete(null)
+        signal(force = false)
+        return runCatching { future.get(timeoutMs, TimeUnit.MILLISECONDS) }.getOrNull()
+    }
+
     private fun publish(frame: VideoFrame) {
         // L'image remplacée n'a jamais été prise par l'interface : on peut la fermer ici sans risque.
         pending.getAndSet(frame)?.image?.close()
-        frames.longValue = frames.longValue + 1
+        // Notifie Compose directement sur l'EDT Swing (coalescé) sans verrou Snapshot depuis le fil de rendu.
+        scheduleRedraw(redrawPosted) { frames.longValue = frames.longValue + 1 }
     }
 
     private fun signal(force: Boolean) {
@@ -151,12 +171,22 @@ internal class SwVideoRenderer(
             // Obligatoire après chaque rappel ; indique si une nouvelle image est due.
             val flags = lib.mpv_render_context_update(ctx)
             val newFrame = flags and Mpv.RENDER_UPDATE_FRAME != 0L
-            if (newFrame || forced) render(newFrame)
+            val wantsCapture = capturePending.get() != null
+            if (newFrame || forced || (wantsCapture && bitmap == null)) render(newFrame)
+            capturePending.getAndSet(null)?.complete(snapshotBitmap())
         }
     }
 
+    private fun snapshotBitmap(): RawFrame? {
+        val bmp = bitmap ?: return null
+        val size = bitmapSize
+        return readRgbxFromBitmap(bmp, size.width, size.height, lastShiftPx)
+    }
+
     private fun render(newFrame: Boolean) {
-        val target = VideoGeometry.renderSize(video, view)
+        // Plafonne la surface logicielle à 1080p (Skia met à l'échelle sur GPU) : évite les recopies 4K de 33 Mo/image sur CPU.
+        val cappedView = Size(view.width.coerceAtMost(MAX_SW_WIDTH), view.height.coerceAtMost(MAX_SW_HEIGHT))
+        val target = VideoGeometry.renderSize(video, cappedView)
         if (target.isEmpty) {
             // Pas de surface ou taille inconnue : mpv avance quand même (sinon sa sortie vidéo attendrait), sans dessiner.
             setParam(params, 0, Mpv.RENDER_PARAM_SKIP_RENDERING, skip)
@@ -171,6 +201,7 @@ internal class SwVideoRenderer(
         // marge par ligne : on décale le début de l'image jusqu'à l'adresse alignée, puis on n'en garde que la zone utile.
         val shiftBytes = ((64 - base % 64) % 64).toInt()
         val shiftPx = shiftBytes / 4
+        lastShiftPx = shiftPx
         stats.pointerAligned64 = (base + shiftBytes) % 64 == 0L
         swSize.setInt(0, target.width)
         swSize.setInt(4, target.height)
@@ -194,8 +225,8 @@ internal class SwVideoRenderer(
             Image.makeFromBitmap(view)
         }
         val t2 = System.nanoTime()
-        publish(VideoFrame(image))
         lib.mpv_render_context_report_swap(ctx)
+        publish(VideoFrame(image))
 
         stats.frames++
         stats.renderNanos += t1 - t0
@@ -216,7 +247,7 @@ internal class SwVideoRenderer(
         bitmap?.let { if (bitmapSize == size) return it }
         bitmap?.close()
         val width = size.width + ALIGN_PADDING_PX
-        val info = ImageInfo(width, size.height, ColorType.RGB_888X, ColorAlphaType.OPAQUE)
+        val info = ImageInfo(width, size.height, ColorType.BGRA_8888, ColorAlphaType.OPAQUE)
         return Bitmap().also {
             check(it.allocPixels(info, VideoGeometry.stride(width))) { "Allocation du tampon vidéo ${size.width}×${size.height}" }
             bitmap = it
@@ -230,9 +261,30 @@ internal class SwVideoRenderer(
         array.setPointer(offset + ptrSize, data)
     }
 
-    private companion object {
+    internal companion object {
         /** Marge par ligne permettant d'aligner le début de l'image sur 64 octets (16 pixels de 4 octets). */
         const val ALIGN_PADDING_PX = 16
+        /** Plafond du rendu logiciel SW : au-delà (4K sur écran HiDPI), Skia agrandit sur le GPU sans saturer le CPU. */
+        const val MAX_SW_WIDTH = 1920
+        const val MAX_SW_HEIGHT = 1080
+
+        /** Coalesce les demandes de redessin vers l'EDT Swing sans bloquer le fil de rendu vidéo. */
+        internal fun scheduleRedraw(posted: AtomicBoolean, onDraw: () -> Unit) {
+            if (posted.compareAndSet(false, true)) {
+                SwingUtilities.invokeLater {
+                    posted.set(false)
+                    onDraw()
+                }
+            }
+        }
+
+        /** Lit la zone utile `[shiftPx .. shiftPx + width)` d'un [Bitmap] Skia au format `RGB_888X`. */
+        fun readRgbxFromBitmap(bmp: Bitmap, width: Int, height: Int, shiftPx: Int = 0): RawFrame? {
+            if (width <= 0 || height <= 0 || shiftPx < 0) return null
+            val info = ImageInfo(width, height, ColorType.RGB_888X, ColorAlphaType.OPAQUE)
+            val bytes = bmp.readPixels(info, width * 4, shiftPx, 0) ?: return null
+            return RawFrame(width, height, bytes)
+        }
     }
 
     /** À appeler avant `mpv_terminate_destroy` (sinon mpv attend indéfiniment la libération du contexte). */
@@ -247,6 +299,7 @@ internal class SwVideoRenderer(
         lib.mpv_render_context_free(ctx)
         bitmap?.close()
         bitmap = null
+        capturePending.getAndSet(null)?.complete(null)
         pending.getAndSet(null)?.image?.close()
     }
 }

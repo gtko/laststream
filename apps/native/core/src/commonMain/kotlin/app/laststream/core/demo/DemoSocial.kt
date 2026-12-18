@@ -3,6 +3,7 @@ package app.laststream.core.demo
 import app.laststream.core.model.*
 import app.laststream.core.repo.EveningsRepository
 import app.laststream.core.repo.MessagesRepository
+import app.laststream.core.repo.NotesRepository
 import app.laststream.core.repo.SocialRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,8 +21,8 @@ class DemoSocialRepository(private val titles: List<TitleSummary>, private val c
     private val start = clock()
 
     private val people = listOf(
-        Friend("f1", Handle("Camille", "7KQ2"), "#7C5CFF", PresenceStatus.Online, watching = FriendWatching(t(1), positionSec = 1260.0, durationSec = 888.0), favorite = true),
-        Friend("f2", Handle("Hugo", "M4XP"), "#19C3A6", PresenceStatus.Online, statusEmoji = "🍿", statusText = "Soirée film"),
+        Friend("f1", Handle("Camille", "7KQ2"), "#7C5CFF", PresenceStatus.Online, avatar = "🦊", watching = FriendWatching(t(1), positionSec = 1260.0, durationSec = 888.0), favorite = true),
+        Friend("f2", Handle("Hugo", "M4XP"), "#19C3A6", PresenceStatus.Online, avatar = "🎬", statusEmoji = "🍿", statusText = "Soirée film"),
         Friend("f3", Handle("Inès", "R9TB"), "#FFB020", PresenceStatus.Away),
         Friend("f4", Handle("Yann", "2HJD"), "#E5484D", PresenceStatus.Dnd),
         Friend("f5", Handle("Léa", "W8NC"), "#4ADE80", PresenceStatus.Offline, lastSeen = start - 3 * HOUR),
@@ -39,6 +40,7 @@ class DemoSocialRepository(private val titles: List<TitleSummary>, private val c
     override val me: StateFlow<SocialMe?> = current
     override val messages = DemoMessagesRepository(people, titles, clock)
     override val evenings = DemoEveningsRepository(people, titles, clock)
+    override val notes = DemoNotesRepository(clock)
 
     override suspend fun refresh() {
         if (current.value == null) current.value = SocialMe("p1", Handle("Démo", "D3M0"), MyStatus.Online, "#7C5CFF")
@@ -67,7 +69,7 @@ class DemoSocialRepository(private val titles: List<TitleSummary>, private val c
     override suspend fun acceptRequest(pid: String): Result<Unit> {
         val s = snapshot.value
         val r = s.incoming.firstOrNull { it.pid == pid } ?: return Result.failure(NoSuchElementException("request_not_found"))
-        snapshot.value = s.copy(incoming = s.incoming - r, friends = s.friends + Friend(r.pid, r.handle, r.avatarColor, PresenceStatus.Online))
+        snapshot.value = s.copy(incoming = s.incoming - r, friends = s.friends + Friend(r.pid, r.handle, r.avatarColor, PresenceStatus.Online, avatar = r.avatar))
         return Result.success(Unit)
     }
 
@@ -91,16 +93,19 @@ class DemoSocialRepository(private val titles: List<TitleSummary>, private val c
         val f = snapshot.value.circle.firstOrNull { it.pid == pid }
         val handle = f?.handle ?: current.value?.handle ?: Handle("Démo", "D3M0")
         return SocialProfile(
-            pid, handle, f?.avatarColor ?: "#7C5CFF", bio = "Fan de films d’animation et de science-fiction.",
+            pid, handle, f?.avatarColor ?: "#7C5CFF", avatar = f?.avatar, bio = "Fan de films d’animation et de science-fiction.",
             statusEmoji = f?.statusEmoji, statusText = f?.statusText, favorites = titles.take(4), hoursWatched = 128, notes = 14,
             friends = 23, friendSince = start - 90 * 24 * HOUR, commonTitles = 7, mutualFriends = 3,
         )
     }
 
     override suspend fun friendNotes(pid: String): List<FriendNote> = listOf(
-        FriendNote("n1", "Camille", "#7C5CFF", 312.0, false, "La scène du papillon, culte.", start - 2 * HOUR, t(0)),
-        FriendNote("n2", "Camille", "#7C5CFF", 95.0, true, "😂", start - 26 * HOUR, t(1)),
+        FriendNote("n1", "Camille", "#7C5CFF", 312.0, false, "La scène du papillon, culte.", start - 2 * HOUR, t(0), authorPid = pid),
+        FriendNote("n2", "Camille", "#7C5CFF", 95.0, true, "😂", start - 26 * HOUR, t(1), authorPid = pid),
+        FriendNote("n3", "Camille", "#7C5CFF", 620.0, false, "Le retournement final est incroyable !", start - 48 * HOUR, t(2), hidden = true, authorPid = pid),
     )
+
+    override suspend fun friendLibrary(pid: String): List<TitleSummary> = titles.take(5)
 
     override suspend fun friendHistory(pid: String): List<FriendWatch> {
         val f = snapshot.value.circle.firstOrNull { it.pid == pid } ?: people.first()
@@ -108,11 +113,11 @@ class DemoSocialRepository(private val titles: List<TitleSummary>, private val c
     }
 
     override suspend fun activity(): List<ActivityEntry> = listOf(
-        ActivityEntry("a1", "f1", "Camille", "#7C5CFF", ActivityKind.Started, t(1), start - 20 * MINUTE),
-        ActivityEntry("a2", "f2", "Hugo", "#19C3A6", ActivityKind.Rated, t(2), start - 3 * HOUR, rating = 4.5),
+        ActivityEntry("a1", "f1", "Camille", "#7C5CFF", ActivityKind.Started, t(1), start - 20 * MINUTE, avatar = people[0].avatar),
+        ActivityEntry("a2", "f2", "Hugo", "#19C3A6", ActivityKind.Rated, t(2), start - 3 * HOUR, rating = 4.5, avatar = people[1].avatar),
         ActivityEntry("a3", "f3", "Inès", "#FFB020", ActivityKind.Finished, t(3), start - 5 * HOUR),
         ActivityEntry("a4", "f4", "Yann", "#E5484D", ActivityKind.Favorited, t(4), start - 9 * HOUR),
-        ActivityEntry("a5", "f2", "Hugo", "#19C3A6", ActivityKind.Noted, t(0), start - 30 * HOUR),
+        ActivityEntry("a5", "f2", "Hugo", "#19C3A6", ActivityKind.Noted, t(0), start - 30 * HOUR, avatar = people[1].avatar),
     )
 
     override suspend fun homeWatching(): List<FriendWatch> = listOf(
@@ -135,13 +140,13 @@ class DemoMessagesRepository(people: List<Friend>, titles: List<TitleSummary>, p
             ChatMessage("m4", dmConv("f2"), "f2", false, MessageKind.Party, "", start - 3 * HOUR, partyId = "demoRoomPublic01xx", partyTitle = "Tears of Steel"),
         ),
     )
-    private val names = people.associate { it.pid to (it.displayName to it.avatarColor) }
+    private val names = people.associate { it.pid to Triple(it.displayName, it.avatarColor, it.avatar) }
     private val unread = mutableMapOf(dmConv("f1") to 1, dmConv("f2") to 1)
 
     override suspend fun conversations(): List<Conversation> = threads.map { (conv, list) ->
         val peer = peerOfConv(conv)
-        val (name, color) = names[peer] ?: ("?" to "#3b3750")
-        Conversation(conv, name, color, unread[conv] ?: 0, peerPid = peer, last = list.lastOrNull())
+        val (name, color, avatar) = names[peer] ?: Triple("?", "#3b3750", null)
+        Conversation(conv, name, color, unread[conv] ?: 0, peerPid = peer, last = list.lastOrNull(), avatar = avatar)
     }.sortedByDescending { it.last?.createdAt ?: 0 }
 
     override suspend fun messages(conv: String): List<ChatMessage> = threads[conv].orEmpty().toList()
@@ -163,11 +168,11 @@ class DemoMessagesRepository(people: List<Friend>, titles: List<TitleSummary>, p
 /** Soirées de démonstration : une ce soir, une la semaine prochaine, une passée. */
 class DemoEveningsRepository(people: List<Friend>, titles: List<TitleSummary>, private val clock: () -> Long) : EveningsRepository {
     private val start = clock()
-    private val guests = people.take(3).map { EveningGuest(it.pid, it.displayName, it.avatarColor, EveningResponse.Yes) }
+    private val guests = people.take(3).map { EveningGuest(it.pid, it.displayName, it.avatarColor, EveningResponse.Yes, avatar = it.avatar) }
     private val list = mutableListOf(
         Evening("e1", titles[1 % titles.size].title, start + 2 * HOUR, "Europe/Paris", "p1", "Démo", "#7C5CFF", isHost = true, guests = guests),
-        Evening("e2", "Soirée Blender", start + 6 * 24 * HOUR, "Europe/Paris", "f2", "Hugo", "#19C3A6", isHost = false, myResponse = EveningResponse.Pending, guests = guests, weeklyInterval = 1),
-        Evening("e3", titles[0].title, start - 3 * 24 * HOUR, "Europe/Paris", "f1", "Camille", "#7C5CFF", isHost = false, myResponse = EveningResponse.Yes, guests = guests),
+        Evening("e2", "Soirée Blender", start + 6 * 24 * HOUR, "Europe/Paris", "f2", "Hugo", "#19C3A6", isHost = false, myResponse = EveningResponse.Pending, guests = guests, weeklyInterval = 1, hostAvatar = people[1].avatar),
+        Evening("e3", titles[0].title, start - 3 * 24 * HOUR, "Europe/Paris", "f1", "Camille", "#7C5CFF", isHost = false, myResponse = EveningResponse.Yes, guests = guests, hostAvatar = people[0].avatar),
     )
 
     override suspend fun evenings(scope: EveningScope): List<Evening> = when (scope) {
@@ -196,5 +201,52 @@ class DemoEveningsRepository(people: List<Friend>, titles: List<TitleSummary>, p
         if (i < 0) return Result.failure(NoSuchElementException("evening_not_found"))
         list[i] = f(list[i])
         return Result.success(Unit)
+    }
+}
+
+/** Notes horodatées de démonstration (lecture, ajout, édition, suppression en mémoire). */
+class DemoNotesRepository(private val clock: () -> Long) : NotesRepository {
+    private val byKey = mutableMapOf<String, MutableList<FriendNote>>()
+    private var seq = 10
+
+    private fun key(req: PlayRequest): String = "${req.title.type.name}:${req.title.id}:${req.season ?: 0}:${req.episode ?: 0}"
+
+    private fun seed(req: PlayRequest): MutableList<FriendNote> = byKey.getOrPut(key(req)) {
+        val now = clock()
+        mutableListOf(
+            FriendNote("dn1", "Camille", "#7C5CFF", 95.0, true, "🔥", now - 2 * HOUR, req.title, req.season, req.episode, authorPid = "f1"),
+            FriendNote("dn2", "Hugo", "#19C3A6", 210.0, false, "Ce plan est incroyable !", now - HOUR, req.title, req.season, req.episode, authorPid = "f2"),
+            FriendNote("dn3", "Démo", "#FF5A36", 340.0, true, "😂", now - 20 * MINUTE, req.title, req.season, req.episode, authorPid = "p1"),
+        )
+    }
+
+    override suspend fun mediaNotes(request: PlayRequest): List<FriendNote> = seed(request).sortedBy { it.positionSec }
+
+    override suspend fun postNote(request: PlayRequest, positionSec: Double, emoji: Boolean, body: String): Result<FriendNote> {
+        val note = FriendNote(
+            id = "dn${++seq}", authorName = "Démo", authorColor = "#FF5A36", positionSec = positionSec.coerceAtLeast(0.0),
+            emoji = emoji, body = body, createdAt = clock(), title = request.title, season = request.season, episode = request.episode, authorPid = "p1",
+        )
+        seed(request).add(note)
+        return Result.success(note)
+    }
+
+    override suspend fun updateNote(id: String, emoji: Boolean, body: String): Result<FriendNote> {
+        for (list in byKey.values) {
+            val i = list.indexOfFirst { it.id == id }
+            if (i >= 0) {
+                val updated = list[i].copy(emoji = emoji, body = body)
+                list[i] = updated
+                return Result.success(updated)
+            }
+        }
+        return Result.failure(NoSuchElementException("note_not_found"))
+    }
+
+    override suspend fun deleteNote(id: String): Result<Unit> {
+        for (list in byKey.values) {
+            if (list.removeAll { it.id == id }) return Result.success(Unit)
+        }
+        return Result.failure(NoSuchElementException("note_not_found"))
     }
 }

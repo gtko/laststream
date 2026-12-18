@@ -22,7 +22,13 @@ import androidx.compose.ui.unit.dp
 import app.laststream.core.api.systemNowMillis
 import app.laststream.core.i18n.PlayerTexts
 import app.laststream.player.PlayerState
+import app.laststream.ui.nav.LocalAppGraph
+import app.laststream.ui.nav.LocalNavigator
+import app.laststream.ui.nav.Route
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /**
  * Effets du lecteur complet pendant la lecture : règles de langue dès que les pistes sont connues, repères et chapitres
@@ -32,13 +38,49 @@ import kotlinx.coroutines.delay
 internal fun PlayerFeatureEffects(session: PlayerSession, extras: PlayerExtras, subs: SubtitleTools, toast: (String) -> Unit) {
     val engine = session.engine
     LaunchedEffect(engine) {
+        var lastTracks: List<*>? = null
+        var lastDuration = -1.0
+        var lastChapters: List<*>? = null
+        var lastCuesCount = -1
         engine.state.collect { s ->
-            subs.onTracks(s.tracks)
-            extras.onMedia(s.durationSec, s.chapters, subs.main?.cues.orEmpty())
-            if (s.started && !s.paused && session.phase == PlayerPhase.Playing) autoSkip(extras, s.positionSec, toast)
+            if (s.tracks != lastTracks) {
+                lastTracks = s.tracks
+                subs.onTracks(s.tracks)
+            }
+            val cues = subs.main?.cues.orEmpty()
+            if (s.durationSec != lastDuration || s.chapters != lastChapters || cues.size != lastCuesCount) {
+                lastDuration = s.durationSec
+                lastChapters = s.chapters
+                lastCuesCount = cues.size
+                extras.onMedia(s.durationSec, s.chapters, cues)
+            }
+            if (s.started && !s.paused && session.phase == PlayerPhase.Playing) {
+                if (extras.who.analyzedAt != null) extras.who.reset()
+                autoSkip(extras, s.positionSec, toast)
+            }
         }
     }
+    WhoPauseEffect(session, extras)
     StallEffect(session)
+}
+
+@Composable
+private fun WhoPauseEffect(session: PlayerSession, extras: PlayerExtras) {
+    val engine = session.engine
+    // Déclenchement automatique de « Qui est à l'écran ? » après 300 ms de pause tenue (parité sessionWho.ts AUTO_DELAY_MS).
+    LaunchedEffect(engine, session) {
+        engine.state
+            .map { s -> Pair(s.started && s.paused, (s.positionSec * 2.0).toLong()) }
+            .distinctUntilChanged()
+            .collectLatest { (pausedNow, _) ->
+                if (!pausedNow) return@collectLatest
+                delay(WhoController.AUTO_PAUSE_DELAY_MS)
+                val cur = engine.state.value
+                if (cur.started && cur.paused && session.phase == PlayerPhase.Playing) {
+                    extras.who.analyze(session.request, extras.genres, extras.cast, cur.positionSec)
+                }
+            }
+    }
 }
 
 private fun autoSkip(extras: PlayerExtras, positionSec: Double, toast: (String) -> Unit) {
@@ -88,8 +130,8 @@ internal fun BoxScope.SkipAndNextLayer(
     val karaoke by remember {
         derivedStateOf { subs.karaokeLine(ps.value.positionSec)?.let { it.copy(partial = if (it.partial > 0.3f) 1f else 0f) } }
     }
+    SensitiveAndKaraokeLayer(ps, session, extras, subs, karaoke)
     val bottom = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 132.dp)
-    KaraokeOverlay(karaoke, Modifier.align(Alignment.BottomCenter).padding(bottom = 120.dp, start = 40.dp, end = 40.dp))
     val s = skip
     AnimatedVisibility(s != null && !(card.show && !dismissed), bottom, enter = fadeIn(tween(200)) + slideInHorizontally(tween(200)) { it / 4 }, exit = fadeOut(tween(150))) {
         if (s != null) SkipButton(s, { extras.skip(s) }, onSkipFocus, grabFocus = remote)
@@ -101,4 +143,41 @@ internal fun BoxScope.SkipAndNextLayer(
     LaunchedEffect(card.countdown, dismissed) {
         if (card.countdown == 0 && !dismissed) session.playNext()
     }
+}
+
+@Composable
+private fun BoxScope.SensitiveAndKaraokeLayer(
+    ps: State<PlayerState>,
+    session: PlayerSession,
+    extras: PlayerExtras,
+    subs: SubtitleTools,
+    karaoke: KaraokeLine?,
+) {
+    val graph = LocalAppGraph.current
+    val nav = LocalNavigator.current
+    val notebook = remember(graph) { WordsNotebookRepository(graph.settings) }
+    var revealedUntil by remember(session.request) { mutableStateOf(0.0) }
+    val sensitive by remember {
+        derivedStateOf {
+            val pos = ps.value.positionSec
+            if (pos < revealedUntil) SensitiveDecision.Clear
+            else SensitiveSceneFilter.evaluate(pos, extras.sensitiveSegments, extras.sensitiveLevel)
+        }
+    }
+    SensitiveSceneBanner(
+        decision = sensitive,
+        onSkip = { sensitive.skipToSec?.let(session.engine::seek) },
+        onRevealOnce = { revealedUntil = sensitive.skipToSec ?: (ps.value.positionSec + 10.0) },
+    )
+    KaraokeSubtitleBar(
+        line = karaoke,
+        lang = subs.main?.lang.orEmpty().ifBlank { "en" },
+        title = session.request.title.title,
+        mediaKey = session.request.title.id,
+        timeSec = ps.value.positionSec,
+        notebook = notebook,
+        onWordClick = { if (!session.engine.state.value.paused) session.engine.setPaused(true) },
+        onOpenNotebook = { nav.go(Route.Words) },
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 120.dp, start = 40.dp, end = 40.dp),
+    )
 }

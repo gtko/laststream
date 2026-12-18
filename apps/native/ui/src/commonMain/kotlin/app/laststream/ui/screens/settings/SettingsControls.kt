@@ -55,6 +55,7 @@ import app.laststream.ui.design.lsClickable
 import app.laststream.ui.design.onRemoteKeys
 import app.laststream.ui.design.rememberLsInteraction
 import app.laststream.ui.design.ring
+import app.laststream.ui.shell.tryFocus
 
 /** Carte de réglages (`.set-card`) : intitulé en petites capitales, description, lignes. */
 @Composable
@@ -83,7 +84,7 @@ internal fun SettingRow(label: String, description: String? = null, first: Boole
     val line = colors.line
     val showDesc = description != null && (!tv || focused)
     val body = @Composable {
-        Column(if (stack) Modifier.fillMaxWidth() else Modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             LsText(label, style = Ls.type.body15.copy(fontSize = if (tv) 20.sp else 16.sp, fontWeight = FontWeight.Medium, lineHeight = 1.3.em), color = colors.text)
             if (showDesc) LsText(description!!, style = Ls.type.bodySmall.copy(fontSize = if (tv) 16.sp else 13.5.sp, fontWeight = FontWeight.Normal, lineHeight = 1.45.em), color = colors.dim)
         }
@@ -103,14 +104,9 @@ internal fun SettingRow(label: String, description: String? = null, first: Boole
         .onFocusChanged { focused = it.hasFocus }
         .defaultMinSize(minHeight = if (tv) 64.dp else 60.dp)
         .padding(horizontal = if (tv) 18.dp else 0.dp, vertical = if (tv) 8.dp else 10.dp)
-    if (stack) {
-        Column(m, verticalArrangement = Arrangement.spacedBy(10.dp)) { body(); control() }
-    } else {
-        Row(m, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            Box(Modifier.weight(1f)) { body() }
-            control()
-        }
-    }
+    val minBodyWidth = if (metrics.isMobile) 160.dp else 220.dp
+    val gap = if (metrics.isMobile) 16.dp else 24.dp
+    SettingRowLayout(m, stack, minBodyWidth, gap, 10.dp, body, control)
 }
 
 /** Interrupteur (`.set-switch`) : 48×28, pastille blanche, accent quand actif. */
@@ -176,14 +172,30 @@ internal fun <T> SettingSegmented(options: List<Pair<T, String>>, selected: T, o
 internal fun <T> SettingSelect(title: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
     val colors = Ls.colors
     val tv = Ls.metrics.isTv
-    var open by remember { mutableStateOf(false) }
+    val overlay = LocalSettingsOverlay.current
+    var inlineOpen by remember { mutableStateOf(false) }
+    val triggerFocus = remember { FocusRequester() }
     val i = rememberLsInteraction()
     val label = options.firstOrNull { it.first == selected }?.second ?: options.firstOrNull()?.second.orEmpty()
     val idx = options.indexOfFirst { it.first == selected }
     val focusLit = tv && i.state.ringVisible
+    val dismiss = {
+        if (overlay.attached) overlay.closeDialog() else inlineOpen = false
+        triggerFocus.tryFocus()
+        Unit
+    }
+    val openMenu = {
+        if (overlay.attached) {
+            overlay.showDialog {
+                SelectOptionsDialog(title, options, selected, onPick = { onSelect(it); dismiss() }, onDismiss = dismiss)
+            }
+        } else {
+            inlineOpen = true
+        }
+    }
     Row(
         Modifier
-            .widthIn(min = 220.dp)
+            .widthIn(min = 200.dp, max = if (tv) 320.dp else 280.dp)
             .ring(LsRings.control(), 10.dp) { if (i.state.ringVisible && !tv) 1f else 0f }
             .clip(RoundedCornerShape(10.dp))
             .background(if (focusLit) colors.text else if (tv) colors.surface else colors.bg)
@@ -197,20 +209,28 @@ internal fun <T> SettingSelect(title: String, options: List<Pair<T, String>>, se
                     }
                 }) else Modifier,
             )
-            .lsClickable(i, { open = true }, label = title)
+            .lsClickable(i, openMenu, label = title, focusRequester = triggerFocus)
             .height(44.dp)
             .padding(start = 14.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (tv) LsText("◀", style = Ls.type.cardMeta, color = if (focusLit) colors.accent else colors.dim)
-        LsText(label, Modifier.weight(1f, fill = false), style = Ls.type.body15.copy(fontSize = if (tv) 18.sp else 15.sp), color = if (focusLit) colors.bg else colors.text, maxLines = 1)
+        LsText(label, Modifier.weight(1f), style = Ls.type.body15.copy(fontSize = if (tv) 18.sp else 15.sp), color = if (focusLit) colors.bg else colors.text, maxLines = 1)
         if (tv) LsText("▶", style = Ls.type.cardMeta, color = if (focusLit) colors.accent else colors.dim)
         else LsIcon(LsPlayerIcons.ChevDown, tint = colors.dim, size = 18.dp)
     }
-    LsDialog(visible = open, onDismiss = { open = false }, title = title, maxWidth = 480.dp) {
-        Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            for ((v, l) in options) OptionLine(l, v == selected) { onSelect(v); open = false }
+    if (!overlay.attached && inlineOpen) {
+        SelectOptionsDialog(title, options, selected, onPick = { onSelect(it); dismiss() }, onDismiss = dismiss)
+    }
+}
+
+/** Fenêtre modale des options d'un [SettingSelect], affichée à la racine des Réglages (jamais dans la ligne). */
+@Composable
+private fun <T> SelectOptionsDialog(title: String, options: List<Pair<T, String>>, selected: T, onPick: (T) -> Unit, onDismiss: () -> Unit) {
+    LsDialog(visible = true, onDismiss = onDismiss, title = title, maxWidth = 480.dp) {
+        Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            for ((v, l) in options) OptionLine(l, v == selected) { onPick(v) }
         }
     }
 }
@@ -227,11 +247,12 @@ private fun OptionLine(label: String, selected: Boolean, onClick: () -> Unit) {
             .clip(RoundedCornerShape(12.dp))
             .background(if (lit) colors.surface2 else Color.Transparent)
             .lsClickable(i, onClick, role = Role.RadioButton, label = label)
-            .height(48.dp)
-            .padding(horizontal = 14.dp),
+            .defaultMinSize(minHeight = 48.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        LsText(label, Modifier.weight(1f), style = Ls.type.body15.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium), color = if (selected) colors.text else colors.soft, maxLines = 1)
+        LsText(label, Modifier.weight(1f), style = Ls.type.body15.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium), color = if (selected) colors.text else colors.soft, maxLines = 2)
         if (selected) LsIcon(LsPlayerIcons.Check, tint = colors.accent, size = 20.dp)
     }
 }

@@ -35,10 +35,11 @@ internal class RecordingEngine(
     override fun tune(tuning: Tuning) {
         calls += when (tuning) {
             is Tuning.SubtitleDelay -> "delay=${tuning.sec}"
-            is Tuning.SubtitleSpeed -> "speed=${"%.3f".format(tuning.ratio)}"
+            is Tuning.SubtitleSpeed -> "speed=${"%.3f".format(java.util.Locale.US, tuning.ratio)}"
             is Tuning.SubtitleVisible -> "subs=${tuning.visible}"
             is Tuning.NightAudio -> "night=${tuning.enabled}"
             is Tuning.Picture -> "picture=${tuning.mode}"
+            is Tuning.PictureAdjust -> "adjust=${tuning.settings.preset}"
         }
     }
     override fun addExternalSubtitle(url: String, title: String?, language: String?) { calls += "sub-add=$url" }
@@ -151,6 +152,13 @@ class PlayerFeaturesTest {
         e.calls.clear()
         s.onLoad(PlayRequest(g.movie), "autre.mkv")
         assertTrue("sub-add=demo://sous-titres/en.srt" in e.calls)
+        // Fichier de sous-titres local importé : ajouté et conservé au changement de source.
+        e.calls.clear()
+        s.useLocal("/tmp/film.fr.srt")
+        assertTrue("sub-add=/tmp/film.fr.srt" in e.calls)
+        e.calls.clear()
+        s.onLoad(PlayRequest(g.movie), "autre2.mkv")
+        assertTrue("sub-add=/tmp/film.fr.srt" in e.calls)
     }
 
     @Test

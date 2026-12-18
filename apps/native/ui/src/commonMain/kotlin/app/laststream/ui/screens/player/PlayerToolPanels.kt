@@ -75,8 +75,10 @@ private fun DialogRow(h: DialogHit, ctx: PanelContext) {
 internal fun OnlineSubtitlesPanel(ctx: PanelContext) {
     val p = PlayerTexts.current
     val subs = ctx.subs
+    val pickFile = rememberSubtitlePicker { subs.useLocal(it) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (ctx.extras.capabilities.subtitleSync) SyncControls(ctx)
+        PanelOption(tx("Importer un fichier…", "Import a file…"), ".srt · .ass · .vtt · .sub", false, pickFile)
         PanelHeading(p.onlineSubtitles)
         if (subs.online.isEmpty()) LsText(p.dialogNoSubs, Modifier.padding(14.dp), style = Ls.type.body15, color = Ls.colors.dim)
         subs.online.forEach { f ->

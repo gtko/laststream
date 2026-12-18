@@ -29,3 +29,20 @@ fun HomeFriendsRow(memory: FocusMemory, modifier: Modifier = Modifier) {
         onFriend = { nav.go(Route.FriendProfile(it.pid)) }, onAdd = { nav.go(Route.Friends) }, onAll = { nav.go(Route.Ensemble) },
     )
 }
+
+/** Bandeau compact de présence sociale en direct pour l'accueil (réutilise [SocialLiveStrip]). */
+@Composable
+fun HomeSocialLiveStrip(modifier: Modifier = Modifier) {
+    val graph = LocalAppGraph.current
+    val nav = LocalNavigator.current
+    val snapshot by graph.social.friends.collectAsState()
+    LaunchedEffect(Unit) { runCatching { graph.social.refresh() } }
+    if (snapshot.circle.isEmpty()) return
+    SocialLiveStrip(
+        snapshot = snapshot,
+        onFriend = { nav.go(Route.FriendProfile(it.pid)) },
+        onAddFriend = { nav.go(Route.Friends) },
+        onOpenWall = { nav.go(Route.FriendsWall) },
+        modifier = modifier,
+    )
+}

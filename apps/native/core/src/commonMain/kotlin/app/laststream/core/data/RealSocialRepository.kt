@@ -3,6 +3,7 @@ package app.laststream.core.data
 import app.laststream.core.api.*
 import app.laststream.core.model.*
 import app.laststream.core.data.SocialHttp.Companion.seg
+import app.laststream.core.repo.NotesRepository
 import app.laststream.core.repo.SocialRepository
 import io.ktor.http.HttpMethod
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,7 @@ class RealSocialRepository(private val http: SocialHttp) : SocialRepository {
 
     override val messages = RealMessagesRepository(http)
     override val evenings = RealEveningsRepository(http)
+    override val notes = RealNotesRepository(http)
 
     private suspend fun <T> read(path: String, ser: KSerializer<T>): T = http.read(path, ser)
 
@@ -30,8 +32,8 @@ class RealSocialRepository(private val http: SocialHttp) : SocialRepository {
         if (http.activePid == null) {
             snapshot.value = FriendsSnapshot(); current.value = null; return
         }
-        current.value = read("/me", SocialMeDto.serializer()).toMe()
-        snapshot.value = read("/friends", FriendsResponseDto.serializer()).toSnapshot()
+        current.value = read("/me", SocialMeDto.serializer()).toMe(http.api.base)
+        snapshot.value = read("/friends", FriendsResponseDto.serializer()).toSnapshot(http.api.base)
     }
 
     override suspend fun setStatus(status: MyStatus): Result<Unit> =
@@ -68,7 +70,7 @@ class RealSocialRepository(private val http: SocialHttp) : SocialRepository {
         }
 
     private suspend fun refreshFriends() {
-        snapshot.value = read("/friends", FriendsResponseDto.serializer()).toSnapshot()
+        snapshot.value = read("/friends", FriendsResponseDto.serializer()).toSnapshot(http.api.base)
     }
 
     private fun drop(pid: String) {
@@ -79,8 +81,8 @@ class RealSocialRepository(private val http: SocialHttp) : SocialRepository {
     }
 
     override suspend fun profileOf(pid: String): SocialProfile =
-        if (pid == current.value?.pid || pid == http.activePid) read("/profile", SocialProfileDto.serializer()).toProfile()
-        else read("/friends/${seg(pid)}/profile", SocialProfileDto.serializer()).toProfile()
+        if (pid == current.value?.pid || pid == http.activePid) read("/profile", SocialProfileDto.serializer()).toProfile(http.api.base)
+        else read("/friends/${seg(pid)}/profile", SocialProfileDto.serializer()).toProfile(http.api.base)
 
     override suspend fun friendNotes(pid: String): List<FriendNote> =
         read("/friends/${seg(pid)}/notes?limit=$NOTES_PAGE", FriendNotesDto.serializer()).notes.map { it.toNote() }
@@ -91,14 +93,46 @@ class RealSocialRepository(private val http: SocialHttp) : SocialRepository {
     }
 
     override suspend fun activity(): List<ActivityEntry> =
-        read("/activity?limit=$ACTIVITY_PAGE", ActivityDto.serializer()).items.mapNotNull { it.toActivity() }
+        read("/activity?limit=$ACTIVITY_PAGE", ActivityDto.serializer()).items.mapNotNull { it.toActivity(http.api.base) }
 
     override suspend fun homeWatching(): List<FriendWatch> =
-        read("/home/watching", HomeWatchingDto.serializer()).items.map { it.toWatch() }
+        read("/home/watching", HomeWatchingDto.serializer()).items.map { it.toWatch(http.api.base) }
 
     companion object {
         const val NOTES_PAGE = 30
         const val HISTORY_PAGE = 20
         const val ACTIVITY_PAGE = 24
     }
+}
+
+/** Notes et réactions horodatées sur la barre de lecture (`/user/social/notes`). */
+class RealNotesRepository(private val http: SocialHttp) : NotesRepository {
+    override suspend fun mediaNotes(request: PlayRequest): List<FriendNote> {
+        val tmdbId = request.title.id.toLongOrNull() ?: return emptyList()
+        val query = buildList {
+            add("type=${mediaKindOf(request.title.type)}")
+            add("tmdbId=$tmdbId")
+            request.season?.let { add("season=$it") }
+            request.episode?.let { add("episode=$it") }
+        }.joinToString("&")
+        return http.read("/notes?$query", FriendNotesDto.serializer()).notes.map { it.toNote() }
+    }
+
+    override suspend fun postNote(request: PlayRequest, positionSec: Double, emoji: Boolean, body: String): Result<FriendNote> = runCatching {
+        val tmdbId = request.title.id.toLongOrNull() ?: throw ApiException("invalid_media", 400)
+        val dto = NewNoteDto(
+            type = mediaKindOf(request.title.type), tmdbId = tmdbId,
+            season = request.season, episode = request.episode,
+            pos = positionSec.coerceAtLeast(0.0), kind = if (emoji) "emoji" else "text", body = body,
+        )
+        http.write("/notes", NoteEnvelopeDto.serializer(), HttpMethod.Post, http.encode(NewNoteDto.serializer(), dto)).note.toNote()
+    }.rethrowCancellation()
+
+    override suspend fun updateNote(id: String, emoji: Boolean, body: String): Result<FriendNote> = runCatching {
+        val dto = UpdateNoteDto(kind = if (emoji) "emoji" else "text", body = body)
+        http.write("/notes/${seg(id)}", NoteEnvelopeDto.serializer(), HttpMethod.Patch, http.encode(UpdateNoteDto.serializer(), dto)).note.toNote()
+    }.rethrowCancellation()
+
+    override suspend fun deleteNote(id: String): Result<Unit> =
+        http.command("/notes/${seg(id)}", HttpMethod.Delete)
 }
