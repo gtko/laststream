@@ -101,7 +101,8 @@ internal fun HomeHero(
     }
     val autoplayKey = heroTrailers.firstOrNull()?.key
     val autoplayEnabled = rememberHeroAutoplayAllowed(autoplayKey, kid, heroInView, overlayOpen)
-    val slide = heroSlide(current, index, detail, t)
+    val rankInKind = items.take(index + 1).count { it.type == current.type }
+    val slide = heroSlide(current, (rankInKind - 1).coerceAtLeast(0), detail, t)
     val dotsSlot: (@Composable () -> Unit)? = if (items.size > 1) ({ HeroDots(items.size, index, { index = it }) }) else null
     val bgOverlay = heroBackgroundOverlay(autoplayEnabled, autoplayKey, heroInView, overlayOpen, muted) { videoPlaying = it }
     val soundSlot: (@Composable () -> Unit)? =
@@ -238,7 +239,7 @@ internal fun heroSlide(it: TitleSummary, index: Int, d: TitleDetail?, t: ShellTe
         score = score?.let(::formatScore),
         scoreValue = score,
         scoreLabel = score?.let(t::scoreLabel),
-        scoreSubLabel = score?.let { if (t.s.code == "en") "from 1 rating" else "d’après 1 note" },
+        scoreSubLabel = null,
         description = it.overview,
         backdropUrl = it.backdropUrl,
         logoUrl = it.logoUrl,

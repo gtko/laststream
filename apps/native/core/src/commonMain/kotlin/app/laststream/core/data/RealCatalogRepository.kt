@@ -156,11 +156,17 @@ class RealCatalogRepository(
 
     // ---------- Rangées ----------
 
-    /** « À la une » : top 10 du jour (films et séries), avec le logo dans la langue du profil. */
+    /** « À la une » : tendances de la semaine films et séries alternées (parité apps/web/src/ui/home.ts), avec logo localisé. */
     private suspend fun heroItems(): List<TitleSummary> = coroutineScope {
-        val page = api.lt("top10/all", mapOf("page" to "1", "region" to ctx().region, "language" to ctx().tag, "window" to "day")) as? JsonObject
-        val items = TmdbMapper.results(page, ctx()).filter { it.backdropUrl != null }.take(HERO_SIZE)
-        items.map { t ->
+        val today = today()
+        val filmsJob = async { attempt { trendingReleased("trending/movie/week", MediaType.Movie, today) } }
+        val seriesJob = async { attempt { trendingReleased("trending/tv/week", MediaType.Series, today) } }
+        val films = filmsJob.await().getOrNull().orEmpty()
+        val series = seriesJob.await().getOrNull().orEmpty()
+        val picked = interleaveHero(films, series, HERO_SIZE).ifEmpty {
+            attempt { trendingReleased("trending/all/week", null, today) }.getOrNull().orEmpty().take(HERO_SIZE)
+        }
+        picked.map { t ->
             async {
                 val raw = runCatching {
                     tmdb.get("${TmdbMapper.typeSegment(t.type)}/${t.id}", mapOf("append_to_response" to "images,translations", "include_image_language" to Titles.IMAGE_LANGS))
@@ -168,6 +174,27 @@ class RealCatalogRepository(
                 TmdbMapper.summary(raw, ctx(), t.type, strings().untitled) ?: t
             }
         }.awaitAll()
+    }
+
+    private suspend fun trendingReleased(path: String, forced: MediaType?, today: String): List<TitleSummary> {
+        val page = tmdb.get(path)
+        return page.objects("results").mapNotNull { raw ->
+            val date = raw.str("release_date") ?: raw.str("first_air_date")
+            if (date.isNullOrBlank() || date.take(10) > today) return@mapNotNull null
+            TmdbMapper.summary(raw, ctx(), forced, strings().untitled)?.takeIf { it.backdropUrl != null }
+        }
+    }
+
+    private fun interleaveHero(films: List<TitleSummary>, series: List<TitleSummary>, max: Int): List<TitleSummary> {
+        val out = mutableListOf<TitleSummary>()
+        val seen = HashSet<Pair<MediaType, String>>()
+        val limit = maxOf(films.size, series.size)
+        for (i in 0 until limit) {
+            if (out.size >= max) break
+            films.getOrNull(i)?.let { if (out.size < max && seen.add(it.type to it.id)) out += it }
+            series.getOrNull(i)?.let { if (out.size < max && seen.add(it.type to it.id)) out += it }
+        }
+        return out
     }
 
     private suspend fun loadRow(def: RowDef): HomeRow? {
@@ -233,7 +260,7 @@ class RealCatalogRepository(
     }
 
     companion object {
-        const val HERO_SIZE = 6
+        const val HERO_SIZE = 8
         const val LIBRES_MAX = 12
     }
 }

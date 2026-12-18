@@ -202,12 +202,18 @@ class CatalogRepositoryTest {
         val next = kotlin.concurrent.atomics.AtomicInt(1000)
         server.on(HttpMethod.Get, "$cfg/tmdb/discover/.*") { Reply(200, page(next.fetchAndAdd(100))) }
         server.on(HttpMethod.Get, "$cfg/tmdb/(trending/all/day|movie/now_playing|movie/upcoming)") { Reply(200, page(next.fetchAndAdd(100), type = "movie")) }
-        server.json(HttpMethod.Get, "$cfg/top10/all", page(1, n = 8, type = "movie"))
+        server.json(HttpMethod.Get, "$cfg/tmdb/trending/movie/week", page(1, n = 6, type = "movie"))
+        server.json(HttpMethod.Get, "$cfg/tmdb/trending/tv/week", page(51, n = 6, type = "tv"))
         server.on(HttpMethod.Get, "$cfg/top10/(movie|tv)") { Reply(200, page(next.fetchAndAdd(100), n = 10)) }
         server.json(HttpMethod.Get, "$cfg/libres", """{"results":[],"total":0}""")
         server.on(HttpMethod.Get, "$cfg/tmdb/movie/[0-9]+") { r ->
             val id = r.path.substringAfterLast('/')
             Reply(200, """{"id":$id,"title":"Film $id","original_title":"Film $id","original_language":"fr","backdrop_path":"/b.jpg","images":{"logos":[{"file_path":"/l$id.png","iso_639_1":"fr"}]}}""")
+        }
+        server.on(HttpMethod.Get, "$cfg/tmdb/tv/[0-9]+") { r ->
+            val id = r.path.substringAfterLast('/')
+            if (id == "1399") Reply(200, Fixtures.TV_1399)
+            else Reply(200, """{"id":$id,"name":"Série $id","original_name":"Série $id","original_language":"fr","backdrop_path":"/b.jpg","images":{"logos":[{"file_path":"/l$id.png","iso_639_1":"fr"}]}}""")
         }
         val graph = ready(server)
         val rows = graph.catalog.home()
@@ -215,9 +221,11 @@ class CatalogRepositoryTest {
         val hero = rows.first()
         assertEquals(RowStyle.Hero, hero.style)
         assertEquals("À la une", hero.title)
-        assertEquals(6, hero.items.size)
+        assertEquals(8, hero.items.size)
+        assertEquals(MediaType.Movie, hero.items[0].type)
+        assertEquals(MediaType.Series, hero.items[1].type)
         assertEquals("https://image.tmdb.org/t/p/w500/l1.png", hero.items[0].logoUrl)
-        assertEquals("window=day", "window=" + server.last(HttpMethod.Get, "$cfg/top10/all").query["window"])
+        assertEquals("https://image.tmdb.org/t/p/w500/l51.png", hero.items[1].logoUrl)
 
         val cont = rows[1]
         assertEquals("continue", cont.id)
