@@ -56,7 +56,7 @@ private val AiTileWideBg = Color(0xFF1C4F27)
 private val AiTileBg = Color(0xFF1F5A2C)
 private val ReelFade = Color(0xD90C0C10)
 
-/** Bobine de portraits du casting pendant le scan (parité `.lp-who-scan`, `.lp-who-reel`, `.lp-who-reel-lens`). */
+/** Bobine de portraits du casting en défilement continu façon roulette (parité `.lp-who-reel` / `.lp-who-reel-strip`). */
 @Composable
 internal fun WhoScanReel(cast: List<CastMember>) {
     val pics = remember(cast) { cast.filter { !it.photoUrl.isNullOrBlank() }.take(12) }
@@ -66,7 +66,7 @@ internal fun WhoScanReel(cast: List<CastMember>) {
     val reelPos by inf.animateFloat(
         initialValue = 0f,
         targetValue = pics.size.toFloat(),
-        animationSpec = infiniteRepeatable(tween(pics.size * 220, easing = LinearEasing), RepeatMode.Restart),
+        animationSpec = infiniteRepeatable(tween(pics.size * 150, easing = LinearEasing), RepeatMode.Restart),
         label = "reelPos",
     )
     val lensY by inf.animateFloat(
@@ -75,7 +75,10 @@ internal fun WhoScanReel(cast: List<CastMember>) {
         animationSpec = infiniteRepeatable(tween(1100, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "lensY",
     )
-    val active = pics[reelPos.toInt() % pics.size]
+    val idx = reelPos.toInt() % pics.size
+    val nextIdx = (idx + 1) % pics.size
+    val frac = reelPos - reelPos.toInt()
+    val active = pics[if (frac < 0.5f) idx else nextIdx]
     val progress = (reelPos / pics.size.coerceAtLeast(1)).coerceIn(0f, 1f)
 
     Column(
@@ -83,30 +86,39 @@ internal fun WhoScanReel(cast: List<CastMember>) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(
-            Modifier
-                .size(112.dp, 140.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(colors.onMedia.copy(alpha = 0.06f))
-                .border(1.dp, colors.onMedia.copy(alpha = 0.12f), RoundedCornerShape(16.dp)),
-        ) {
-            LsImage(active.photoUrl, active.name, Modifier.fillMaxSize())
-            Box(Modifier.fillMaxWidth().height(34.dp).align(Alignment.TopCenter).background(Brush.verticalGradient(listOf(ReelFade, Color.Transparent))))
-            Box(Modifier.fillMaxWidth().height(34.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, ReelFade))))
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 6.dp)
-                    .offset { IntOffset(0, lensY.dp.roundToPx()) }
-                    .height(2.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(colors.accent),
-            )
-        }
+        WhoScanReelWindow(pics[idx], if (pics.size > 1) pics[nextIdx] else null, frac, lensY)
         LsText(active.name, style = Ls.type.cardMeta.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), color = colors.onMedia.copy(alpha = 0.72f), maxLines = 1)
         Box(Modifier.width(140.dp).height(3.dp).clip(RoundedCornerShape(3.dp)).background(colors.onMedia.copy(alpha = 0.12f))) {
             Box(Modifier.fillMaxWidth(progress.coerceAtLeast(0.08f)).height(3.dp).background(colors.accent))
         }
+    }
+}
+
+@Composable
+private fun WhoScanReelWindow(current: CastMember, next: CastMember?, frac: Float, lensY: Float) {
+    val colors = Ls.colors
+    Box(
+        Modifier
+            .size(112.dp, 140.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.onMedia.copy(alpha = 0.06f))
+            .border(1.dp, colors.onMedia.copy(alpha = 0.12f), RoundedCornerShape(16.dp)),
+    ) {
+        LsImage(current.photoUrl, current.name, Modifier.fillMaxSize().graphicsLayer { translationY = -frac * size.height })
+        if (next != null) {
+            LsImage(next.photoUrl, next.name, Modifier.fillMaxSize().graphicsLayer { translationY = (1f - frac) * size.height })
+        }
+        Box(Modifier.fillMaxWidth().height(34.dp).align(Alignment.TopCenter).background(Brush.verticalGradient(listOf(ReelFade, Color.Transparent))))
+        Box(Modifier.fillMaxWidth().height(34.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, ReelFade))))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp)
+                .offset { IntOffset(0, lensY.dp.roundToPx()) }
+                .height(2.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(colors.accent),
+        )
     }
 }
 

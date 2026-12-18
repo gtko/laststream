@@ -78,9 +78,11 @@ internal class LocalFaceRecognizer(
         private const val MAX_CACHE = 240
         private const val CONNECT_TIMEOUT_MS = 2_500
         private const val READ_TIMEOUT_MS = 3_000
-        internal const val MIN_SIMILARITY = 0.62f
-        internal const val HIGH_SIMILARITY = 0.74f
-        internal const val MIN_MARGIN = 0.025f
+        internal const val MIN_SIMILARITY = 0.78f
+        internal const val HIGH_SIMILARITY = 0.88f
+        internal const val MIN_MARGIN = 0.06f
+        internal const val MIN_CENTERED_SIM = 0.38f
+        internal const val MIN_CENTERED_MARGIN = 0.12f
 
         /** Extrait l'empreinte L2-normalisée d'un visage (moyenne avec son reflet horizontal). */
         internal fun extractEmbedding(img: BufferedImage, region: DetectedRegion): FloatArray {
@@ -98,7 +100,10 @@ internal class LocalFaceRecognizer(
             queries: List<FloatArray>,
             refs: List<Pair<CastPortraitRef, FloatArray>>,
         ): List<FaceRecognitionMatch> {
-            val proposals = queries.indices.mapNotNull { fi -> bestMatchFor(fi, queries[fi], refs) }
+            if (queries.isEmpty() || refs.isEmpty()) return emptyList()
+            val mean = if (refs.size >= 3) meanVector(refs.map { it.second }) else null
+            val centeredRefs = mean?.let { m -> refs.map { (_, v) -> centerVector(v, m) } }
+            val proposals = queries.indices.mapNotNull { fi -> bestMatchFor(fi, queries[fi], refs, mean, centeredRefs) }
                 .sortedByDescending { it.third }
             val usedFaces = HashSet<Int>()
             val usedCast = HashSet<Int>()
@@ -116,23 +121,58 @@ internal class LocalFaceRecognizer(
             faceIndex: Int,
             query: FloatArray,
             refs: List<Pair<CastPortraitRef, FloatArray>>,
+            mean: FloatArray?,
+            centeredRefs: List<FloatArray>?,
         ): Triple<Int, Int, Float>? {
+            val qCentered = mean?.let { centerVector(query, it) }
             var bestIdx = -1
-            var bestSim = -1f
-            var secondSim = -1f
+            var bestScore = -2f
+            var secondScore = -2f
+            var bestRaw = -1f
             for (ri in refs.indices) {
-                val sim = dot(query, refs[ri].second)
-                if (sim > bestSim) {
-                    secondSim = bestSim
-                    bestSim = sim
+                val raw = dot(query, refs[ri].second)
+                val score = if (qCentered != null && centeredRefs != null) dot(qCentered, centeredRefs[ri]) else raw
+                if (score > bestScore) {
+                    secondScore = bestScore
+                    bestScore = score
                     bestIdx = ri
-                } else if (sim > secondSim) {
-                    secondSim = sim
+                    bestRaw = raw
+                } else if (score > secondScore) {
+                    secondScore = score
                 }
             }
-            val margin = if (secondSim > -1f) bestSim - secondSim else 1f
-            val accepted = bestIdx >= 0 && bestSim >= MIN_SIMILARITY && (margin >= MIN_MARGIN || bestSim >= HIGH_SIMILARITY)
-            return if (accepted) Triple(faceIndex, bestIdx, bestSim) else null
+            val margin = if (secondScore > -2f) bestScore - secondScore else 1f
+            val accepted = isAccepted(bestIdx, bestRaw, bestScore, margin, centered = mean != null)
+            return if (accepted) Triple(faceIndex, bestIdx, bestRaw) else null
+        }
+
+        private fun isAccepted(
+            bestIdx: Int,
+            bestRaw: Float,
+            bestScore: Float,
+            margin: Float,
+            centered: Boolean,
+        ): Boolean {
+            if (bestIdx < 0 || bestRaw < MIN_SIMILARITY) return false
+            if (!centered) return margin >= MIN_MARGIN || bestRaw >= HIGH_SIMILARITY
+            return bestScore >= MIN_CENTERED_SIM && (margin >= MIN_CENTERED_MARGIN || bestRaw >= HIGH_SIMILARITY)
+        }
+
+        private fun meanVector(vectors: List<FloatArray>): FloatArray {
+            val dim = vectors.first().size
+            val mean = FloatArray(dim)
+            for (v in vectors) {
+                for (i in 0 until dim) mean[i] += v[i]
+            }
+            val inv = 1f / vectors.size
+            for (i in 0 until dim) mean[i] *= inv
+            return mean
+        }
+
+        private fun centerVector(v: FloatArray, mean: FloatArray): FloatArray {
+            val out = FloatArray(v.size) { i -> v[i] - mean[i] }
+            l2Normalize(out)
+            return out
         }
 
         internal fun dot(a: FloatArray, b: FloatArray): Float {

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -53,6 +54,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.laststream.core.i18n.PlayerTexts
+import app.laststream.core.model.CastMember
 import app.laststream.core.model.DetectedFace
 import app.laststream.core.model.WhoAiAnswer
 import app.laststream.player.PlayerState
@@ -89,10 +91,12 @@ internal fun WhoVideoOverlay(
     whoPanelOpen: Boolean,
     onSelectFace: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    cast: List<CastMember> = emptyList(),
 ) {
     val paused by remember { derivedStateOf { ps.value.paused } }
     val showFaces = paused && !who.animated && who.faces.isNotEmpty() && (!panelOpen || whoPanelOpen)
     val showPending = paused && who.scanning && !whoPanelOpen && !panelOpen
+    val hasCastPhotos = remember(cast) { cast.any { !it.photoUrl.isNullOrBlank() } }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val density = LocalDensity.current
@@ -106,11 +110,15 @@ internal fun WhoVideoOverlay(
         }
         AnimatedVisibility(
             showPending,
-            modifier = Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 76.dp),
+            modifier = if (hasCastPhotos) {
+                Modifier.align(Alignment.CenterStart).padding(start = 16.dp)
+            } else {
+                Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 76.dp)
+            },
             enter = fadeIn(tween(200)),
             exit = fadeOut(tween(150)),
         ) {
-            WhoPendingBadge()
+            if (hasCastPhotos) WhoSideScanCard(cast) else WhoPendingBadge()
         }
     }
 }
@@ -333,6 +341,29 @@ private fun WhoFaceTag(
 private fun buildFaceTag(index: Int, upsideDown: Boolean, selected: Boolean): String {
     val base = if (selected) tx("Visage #${index + 1}", "Face #${index + 1}") else tx("Non identifié", "Unidentified")
     return if (upsideDown) "$base · 180°" else base
+}
+
+@Composable
+private fun WhoSideScanCard(cast: List<CastMember>) {
+    val colors = Ls.colors
+    Column(
+        Modifier
+            .width(184.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(PendingBg.copy(alpha = 0.92f))
+            .border(1.dp, colors.onMedia.copy(alpha = 0.12f), RoundedCornerShape(18.dp))
+            .padding(horizontal = 12.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        WhoScanReel(cast)
+        LsText(
+            PlayerTexts.current.whoScanning,
+            style = Ls.type.cardMeta.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center),
+            color = colors.onMedia.copy(alpha = 0.78f),
+            maxLines = 2,
+        )
+    }
 }
 
 @Composable

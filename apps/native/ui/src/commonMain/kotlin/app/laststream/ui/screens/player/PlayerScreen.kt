@@ -423,6 +423,7 @@ fun PlayerScreen(request: PlayRequest) {
                         extras.who.selectFace(idx)
                         if (panel != PlayerPanel.Who) openPanel(PlayerPanel.Who)
                     },
+                    cast = extras.cast,
                 )
                 PauseLayer(
                     ps, uiShown, title.logoUrl, title.title, episodeLine,

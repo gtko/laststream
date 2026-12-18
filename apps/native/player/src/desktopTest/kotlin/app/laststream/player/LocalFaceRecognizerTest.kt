@@ -52,6 +52,35 @@ class LocalFaceRecognizerTest {
         assertEquals("1", matches.first().castId)
     }
 
+    @Test
+    fun rejectsAmbiguousFaceSharingAverageCastBaseline() {
+        // Simule 4 visages partageant une forte composante moyenne commune (histogrammes positifs),
+        // et une requête neutre qui ne correspond clairement à aucun acteur : aucune fausse attribution.
+        fun vec(peakIdx: Int, peakVal: Float): FloatArray {
+            val v = FloatArray(16) { 0.25f }
+            if (peakIdx >= 0) v[peakIdx] += peakVal
+            var norm = 0f
+            for (x in v) norm += x * x
+            val inv = 1f / kotlin.math.sqrt(norm)
+            for (i in v.indices) v[i] *= inv
+            return v
+        }
+        val refs = listOf(
+            CastPortraitRef("1", "Oscar Isaac", "Leto", "u1") to vec(0, 0.35f),
+            CastPortraitRef("2", "Timothée Chalamet", "Paul", "u2") to vec(1, 0.35f),
+            CastPortraitRef("3", "Rebecca Ferguson", "Jessica", "u3") to vec(2, 0.35f),
+            CastPortraitRef("4", "Stephen McKinley Henderson", "Thufir", "u4") to vec(3, 0.35f),
+        )
+        val unknownFace = vec(10, 0.35f)
+        val matches = LocalFaceRecognizer.matchFaces(listOf(unknownFace), refs)
+        assertTrue(matches.isEmpty(), "Un visage ambigu ne doit pas recevoir un mauvais nom d'acteur")
+
+        val clearPaul = vec(1, 0.32f)
+        val clearMatches = LocalFaceRecognizer.matchFaces(listOf(clearPaul), refs)
+        assertEquals(1, clearMatches.size)
+        assertEquals("2", clearMatches.first().castId)
+    }
+
     private fun adjustBrightness(src: BufferedImage, factor: Float): BufferedImage {
         val out = BufferedImage(src.width, src.height, BufferedImage.TYPE_INT_RGB)
         for (y in 0 until src.height) {
