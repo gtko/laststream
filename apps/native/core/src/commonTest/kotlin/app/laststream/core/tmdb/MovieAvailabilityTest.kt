@@ -93,6 +93,50 @@ class MovieAvailabilityTest {
     fun needsCheckMatches150DayWindow() {
         assertTrue(MovieAvailabilityRules.needsCheck("2026-11-01", "2026-12-18"))
         assertTrue(MovieAvailabilityRules.needsCheck(null, "2026-12-18"))
+        assertTrue(MovieAvailabilityRules.needsCheck("bad-date", "2026-12-18"))
+        assertTrue(MovieAvailabilityRules.needsCheck("2026-07-21", "2026-12-18")) // exactement 150 jours
+        assertFalse(MovieAvailabilityRules.needsCheck("2026-07-20", "2026-12-18")) // 151 jours
         assertFalse(MovieAvailabilityRules.needsCheck("2025-01-01", "2026-12-18"))
+    }
+
+    @Test
+    fun daysBetweenAndBoundariesKillMutants() {
+        assertEquals(1L, MovieAvailabilityRules.daysBetween("2026-01-01", "2026-01-02"))
+        assertEquals(2L, MovieAvailabilityRules.daysBetween("2024-02-28", "2024-03-01")) // année bissextile
+        assertEquals(365L, MovieAvailabilityRules.daysBetween("2025-01-01", "2026-01-01"))
+        assertNull(MovieAvailabilityRules.daysBetween("short", "2026-01-01"))
+        assertNull(MovieAvailabilityRules.daysBetween("2026/01/01", "2026-01-01"))
+        assertNull(MovieAvailabilityRules.daysBetween("2026-13-01", "2026-01-01"))
+        assertNull(MovieAvailabilityRules.daysBetween("2026-01-32", "2026-01-01"))
+        assertNull(MovieAvailabilityRules.daysBetween("2026-01-01", "invalid"))
+
+        assertFalse(MovieAvailabilityRules.releasedByDate(null, "2026-12-18"))
+        assertFalse(MovieAvailabilityRules.releasedByDate("", "2026-12-18"))
+        assertTrue(MovieAvailabilityRules.releasedByDate("2026-12-18", "2026-12-18"))
+        assertFalse(MovieAvailabilityRules.releasedByDate("2026-12-19", "2026-12-18"))
+
+        // Borne exacte de 730 jours (2 ans) : 730 reste au cinéma, 731 passe disponible.
+        val at730 = listOf(ReleaseRegion("FR", listOf(ReleaseDateEntry(type = 3, releaseDate = "2024-12-18"))))
+        assertFalse(MovieAvailabilityRules.evaluate(at730, "FR", "2024-12-18", "2026-12-18", providers = false).available)
+        val at731 = listOf(ReleaseRegion("FR", listOf(ReleaseDateEntry(type = 3, releaseDate = "2024-12-17"))))
+        assertTrue(MovieAvailabilityRules.evaluate(at731, "FR", "2024-12-17", "2026-12-18", providers = false).available)
+
+        // Repli sur n'importe quelle région + sortie numérique future ignorée + providers vides.
+        val deOnly = listOf(
+            ReleaseRegion(
+                "DE",
+                listOf(
+                    ReleaseDateEntry(type = 4, releaseDate = "2027-01-01"),
+                    ReleaseDateEntry(type = 1, releaseDate = "2026-11-01"),
+                ),
+            ),
+        )
+        val avDe = MovieAvailabilityRules.evaluate(deOnly, "FR", "2026-11-01", "2026-12-18", providers = false)
+        assertFalse(avDe.available)
+        assertEquals("2026-11-01", avDe.cinemaSince)
+
+        val emptyProv = Json.parseToJsonElement("""{"results":{"FR":{"flatrate":[],"rent":[]}}}""").jsonObject
+        assertFalse(MovieAvailabilityRules.hasProviders(emptyProv, "FR"))
+        assertFalse(MovieAvailabilityRules.hasProviders(null, "FR"))
     }
 }

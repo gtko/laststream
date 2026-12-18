@@ -22,7 +22,7 @@ internal class StateReducer {
     fun reduce(state: PlayerState, name: String, value: Any?): PlayerState = when (name) {
         "time-pos" -> {
             val pos = (value as? Double)?.coerceAtLeast(0.0) ?: 0.0
-            if (!seeking && pos > 0.0 && state.positionSec > 0.0 && abs(pos - state.positionSec) < TIME_POS_STEP_SEC) state
+            if (!seeking && pos != 0.0 && state.positionSec != 0.0 && abs(pos - state.positionSec) < TIME_POS_STEP_SEC) state
             else state.copy(positionSec = pos)
         }
         "duration" -> state.copy(durationSec = (value as? Double)?.takeIf { it.isFinite() && it > 0 } ?: 0.0)
@@ -32,7 +32,7 @@ internal class StateReducer {
         "demuxer-cache-duration" -> {
             val next = (value as? Double)?.coerceAtLeast(0.0) ?: 0.0
             cacheAhead = next
-            if (next > 0.0 && state.bufferedAheadSec > 0.0 && abs(next - state.bufferedAheadSec) < CACHE_STEP_SEC) state
+            if (next != 0.0 && state.bufferedAheadSec != 0.0 && abs(next - state.bufferedAheadSec) < CACHE_STEP_SEC) state
             else state.copy(bufferedAheadSec = next)
         }
         "volume" -> state.copy(volume = (value as? Double)?.roundToInt() ?: state.volume)

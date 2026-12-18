@@ -117,17 +117,35 @@ class MpvOptionsTest {
         val reducer = StateReducer()
         val s0 = reducer.reduce(app.laststream.player.PlayerState(), "time-pos", 10.0)
         assertEquals(10.0, s0.positionSec)
-        val s1 = reducer.reduce(s0, "time-pos", 10.1)
+        // Micro-variation (< 0.25) ignorée hors recherche
+        val s1 = reducer.reduce(s0, "time-pos", 10.24)
         assertEquals(10.0, s1.positionSec)
-        val s2 = reducer.reduce(s1, "time-pos", 10.3)
-        assertEquals(10.3, s2.positionSec)
+        // Borne exacte (== 0.25) émise
+        val s2 = reducer.reduce(s1, "time-pos", 10.25)
+        assertEquals(10.25, s2.positionSec)
+        // Retour à 0.0 toujours émis
+        val sZero = reducer.reduce(s2, "time-pos", 0.0)
+        assertEquals(0.0, sZero.positionSec)
+        // Pendant une recherche (seeking = true), même une micro-variation est émise
+        val seeking = reducer.reduce(s2, "seeking", true)
+        val sSeek = reducer.reduce(seeking, "time-pos", 10.30)
+        assertEquals(10.30, sSeek.positionSec)
 
         val c0 = reducer.reduce(s2, "demuxer-cache-duration", 5.0)
         assertEquals(5.0, c0.bufferedAheadSec)
-        val c1 = reducer.reduce(c0, "demuxer-cache-duration", 5.2)
+        val c1 = reducer.reduce(c0, "demuxer-cache-duration", 5.49)
         assertEquals(5.0, c1.bufferedAheadSec)
-        val c2 = reducer.reduce(c1, "demuxer-cache-duration", 5.6)
-        assertEquals(5.6, c2.bufferedAheadSec)
+        val c2 = reducer.reduce(c1, "demuxer-cache-duration", 5.50)
+        assertEquals(5.50, c2.bufferedAheadSec)
+        val cZero = reducer.reduce(c2, "demuxer-cache-duration", 0.0)
+        assertEquals(0.0, cZero.bufferedAheadSec)
+
+        assertTrue(StateReducer.observed.any { it.name == "time-pos" && it.format == Mpv.FORMAT_DOUBLE })
+        assertTrue(Size(0, 1).isEmpty)
+        assertTrue(Size(1, 0).isEmpty)
+        assertFalse(Size(1, 1).isEmpty)
+        assertEquals(FitRect(0f, 0f, 0f, 0f), VideoGeometry.fit(Size(16, 9), 0f, 100f))
+        assertEquals(FitRect(0f, 0f, 0f, 0f), VideoGeometry.fit(Size(16, 9), 100f, 0f))
     }
 }
 
