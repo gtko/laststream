@@ -87,6 +87,60 @@ class LocalFaceRecognizerTest {
         assertEquals(30f, planar[0])
         assertEquals(20f, planar[112 * 112])
         assertEquals(10f, planar[2 * 112 * 112])
+
+        val flipped = SfaceOnnxEngine.toBgrPlanar(img, DetectedRegion(0.2f, 0.2f, 0.6f, 0.6f, upsideDown = true, 1f), mirror = true)
+        assertEquals(3 * 112 * 112, flipped.size)
+
+        val v = floatArrayOf(3f, 4f)
+        SfaceOnnxEngine.l2Normalize(v)
+        assertEquals(0.6f, v[0], 0.001f)
+        assertEquals(0.8f, v[1], 0.001f)
+        val zero = floatArrayOf(0f, 0f)
+        SfaceOnnxEngine.l2Normalize(zero)
+        assertEquals(0f, zero[0])
+        SfaceOnnxEngine.closeQuietly(null)
+        SfaceOnnxEngine.closeQuietly(AutoCloseable { error("close-fail") })
+        assertTrue(SfaceOnnxEngine.cacheDirectory().exists())
+    }
+
+    @Test
+    fun sfaceEnsureFileFollowsRedirectsCachesAndCleansErrors() {
+        val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
+        val payload = ByteArray(2048) { (it % 251).toByte() }
+        server.createContext("/redirect") { ex ->
+            ex.responseHeaders.add("Location", "/file")
+            ex.sendResponseHeaders(302, -1)
+            ex.close()
+        }
+        server.createContext("/file") { ex ->
+            ex.sendResponseHeaders(200, payload.size.toLong())
+            ex.responseBody.use { it.write(payload) }
+        }
+        server.createContext("/missing") { ex ->
+            ex.sendResponseHeaders(404, -1)
+            ex.close()
+        }
+        server.start()
+        val tmpDir = java.nio.file.Files.createTempDirectory("sface-test").toFile()
+        try {
+            val port = server.address.port
+            val target = java.io.File(tmpDir, "model.bin")
+            val downloaded = SfaceOnnxEngine.ensureFile(target, "http://127.0.0.1:$port/redirect")
+            assertEquals(target, downloaded)
+            assertEquals(payload.size.toLong(), target.length())
+
+            // Déjà en cache : renvoie le fichier sans retélécharger.
+            val cached = SfaceOnnxEngine.ensureFile(target, "http://127.0.0.1:$port/missing")
+            assertEquals(target, cached)
+
+            // Échec HTTP : renvoie null et nettoie le fichier .part.
+            val bad = java.io.File(tmpDir, "bad.bin")
+            assertEquals(null, SfaceOnnxEngine.ensureFile(bad, "http://127.0.0.1:$port/missing"))
+            assertTrue(!java.io.File(tmpDir, "bad.bin.part").exists())
+        } finally {
+            server.stop(0)
+            tmpDir.deleteRecursively()
+        }
     }
 
     private fun unitVec(index: Int): FloatArray = FloatArray(16) { if (it == index) 1f else 0f }

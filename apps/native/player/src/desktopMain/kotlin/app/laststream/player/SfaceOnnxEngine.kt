@@ -104,7 +104,7 @@ internal object SfaceOnnxEngine {
         }
     }
 
-    private fun closeQuietly(resource: AutoCloseable?) {
+    internal fun closeQuietly(resource: AutoCloseable?) {
         try {
             resource?.close()
         } catch (_: Throwable) {
@@ -152,7 +152,7 @@ internal object SfaceOnnxEngine {
         return out
     }
 
-    private fun l2Normalize(v: FloatArray) {
+    internal fun l2Normalize(v: FloatArray) {
         var norm = 0f
         for (x in v) norm += x * x
         if (norm <= 1e-12f) return
@@ -160,7 +160,7 @@ internal object SfaceOnnxEngine {
         for (i in v.indices) v[i] *= inv
     }
 
-    private fun cacheDirectory(): File {
+    internal fun cacheDirectory(): File {
         val localApp = System.getenv("LOCALAPPDATA")?.takeIf { it.isNotBlank() }
         val base = if (localApp != null) {
             File(localApp, "Laststream Natif/models")
@@ -171,7 +171,7 @@ internal object SfaceOnnxEngine {
         return base
     }
 
-    private fun ensureFile(target: File, url: String): File? {
+    internal fun ensureFile(target: File, url: String): File? {
         if (target.isFile && target.length() > 1024L) return target
         val tmp = File(target.parentFile, "${target.name}.part")
         return runCatching {
