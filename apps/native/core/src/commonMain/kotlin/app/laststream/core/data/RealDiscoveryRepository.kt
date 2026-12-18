@@ -32,6 +32,7 @@ import app.laststream.core.model.WatchedTitle
 import app.laststream.core.model.YearPlay
 import app.laststream.core.repo.DiscoveryRepository
 import app.laststream.core.tmdb.DiscoveryMapper
+import app.laststream.core.tmdb.MovieAvailabilityRules
 import app.laststream.core.tmdb.TmdbImages
 import app.laststream.core.tmdb.TmdbMapper
 import io.ktor.http.encodeURLPathPart
@@ -69,11 +70,15 @@ class RealDiscoveryRepository(
     }
 
     override suspend fun folderTitles(folder: CollectionFolder, page: Int): List<TitleSummary> = coroutineScope {
+        val todayIso = today().iso
         val lists = folder.sources.mapNotNull { Collections.request(it, page, ctx.region, today())?.let { q -> it to q } }.map { (src, q) ->
             async {
                 val raw = runCatching { tmdb.get(q.path, q.params) }.getOrNull() ?: return@async emptyList()
                 val parts = if (q.path.startsWith("collection/")) raw.objects("parts").sortedBy { it.str("release_date") ?: "9999" } else raw.objects("results")
-                parts.filter { it.str("poster_path") != null }.mapNotNull { TmdbMapper.summary(it, ctx, src.media) }
+                parts.filter {
+                    it.str("poster_path") != null &&
+                        MovieAvailabilityRules.releasedByDate(it.str("release_date") ?: it.str("first_air_date"), todayIso)
+                }.mapNotNull { TmdbMapper.summary(it, ctx, src.media) }
             }
         }.awaitAll()
         Collections.interleave(lists).distinctBy { it.type to it.id }

@@ -96,8 +96,14 @@ class RealCatalogRepository(
             .distinctBy { it.type to it.id }
     }
 
-    override suspend fun trending(): List<TitleSummary> =
-        TmdbMapper.results(tmdb.get("trending/all/week"), ctx())
+    override suspend fun trending(): List<TitleSummary> {
+        val today = today()
+        return filterAvailable(
+            trendingReleased("trending/all/week", null, today, requireBackdrop = false),
+            today,
+            cinema = false,
+        )
+    }
 
     override suspend fun detail(type: MediaType, id: String): TitleDetail = coroutineScope {
         val seg = TmdbMapper.typeSegment(type)
@@ -181,14 +187,20 @@ class RealCatalogRepository(
         }.awaitAll()
     }
 
-    private suspend fun trendingReleased(path: String, forced: MediaType?, today: String): List<Pair<TitleSummary, String?>> {
+    private suspend fun trendingReleased(
+        path: String,
+        forced: MediaType?,
+        today: String,
+        requireBackdrop: Boolean = true,
+    ): List<Pair<TitleSummary, String?>> {
         val page = tmdb.get(path)
         return page.objects("results").mapNotNull { raw ->
             val type = TmdbMapper.typeOf(raw, forced) ?: return@mapNotNull null
             val date = raw.str("release_date") ?: raw.str("first_air_date")
-            if (date.isNullOrBlank() || date.take(10) > today) return@mapNotNull null
+            if (!MovieAvailabilityRules.releasedByDate(date, today)) return@mapNotNull null
             if (!HomeRows.passesQuality(raw, type)) return@mapNotNull null
-            val summary = TmdbMapper.summary(raw, ctx(), forced, strings().untitled)?.takeIf { it.backdropUrl != null } ?: return@mapNotNull null
+            val summary = TmdbMapper.summary(raw, ctx(), forced, strings().untitled)
+                ?.takeIf { !requireBackdrop || it.backdropUrl != null } ?: return@mapNotNull null
             summary to date
         }
     }

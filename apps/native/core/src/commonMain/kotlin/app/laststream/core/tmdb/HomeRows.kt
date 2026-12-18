@@ -174,7 +174,7 @@ object HomeRows {
      */
     fun keep(raw: JsonObject, type: MediaType, row: RowDef, today: String, generic: Boolean): Boolean {
         val date = raw.str("release_date") ?: raw.str("first_air_date")
-        if (!row.upcoming && date != null && date.take(10) > today) return false
+        if (!row.upcoming && !MovieAvailabilityRules.releasedByDate(date, today)) return false
         if (!generic) return true
         return passesQuality(raw, type)
     }

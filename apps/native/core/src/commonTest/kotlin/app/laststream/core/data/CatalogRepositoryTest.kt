@@ -288,4 +288,26 @@ class CatalogRepositoryTest {
         assertEquals("films", rows.first().id)
         assertTrue(rows.none { it.id == "series" })
     }
+
+    @Test
+    fun tendancesExclutNonSortisEtUniquementAuCinema() = runTest {
+        val server = FakeServer().also(Fixtures::account)
+        server.json(
+            HttpMethod.Get,
+            "$cfg/tmdb/trending/all/week",
+            """{"results":[
+                {"id":1,"media_type":"movie","title":"Film Dispo","release_date":"2020-05-01","vote_count":1500,"genre_ids":[18],"poster_path":"/p1.jpg"},
+                {"id":2,"media_type":"movie","title":"Film Futur","release_date":"2027-06-01","vote_count":1500,"genre_ids":[28],"poster_path":"/p2.jpg"},
+                {"id":3,"media_type":"movie","title":"Film En Salle","release_date":"2026-12-01","vote_count":1500,"genre_ids":[28],"poster_path":"/p3.jpg"},
+                {"id":4,"media_type":"tv","name":"Série Dispo","first_air_date":"2024-01-10","vote_count":500,"genre_ids":[18],"poster_path":"/p4.jpg"}
+            ]}""",
+        )
+        server.json(
+            HttpMethod.Get,
+            "$cfg/tmdb/movie/3",
+            """{"id":3,"title":"Film En Salle","release_date":"2026-12-01","release_dates":{"results":[{"iso_3166_1":"BE","release_dates":[{"type":3,"release_date":"2026-12-01T00:00:00.000Z"}]}]}}""",
+        )
+        val items = ready(server).catalog.trending()
+        assertEquals(listOf("1", "4"), items.map { it.id })
+    }
 }
