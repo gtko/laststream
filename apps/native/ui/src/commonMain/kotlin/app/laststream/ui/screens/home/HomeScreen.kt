@@ -119,7 +119,10 @@ fun HomeScreen() {
     val offlineKeys = remember(downloads) { OfflineHomeLogic.offlineTitleKeys(downloads) }
     val continueItems by graph.library.continueWatching.collectAsState()
     val myList by graph.library.myList.collectAsState()
-    val heroItems = rows?.firstOrNull { it.style == RowStyle.Hero }?.items.orEmpty()
+    val rawHeroItems = rows?.firstOrNull { it.style == RowStyle.Hero }?.items.orEmpty()
+    val heroItems = remember(rawHeroItems, hiddenKeys) {
+        rawHeroItems.filterNot { HomeLayoutEngine.titleKey(it) in hiddenKeys }
+    }
     val rawServerRows = withSourceRows(rows?.filter { it.style != RowStyle.Hero && it.id != "continue" && it.items.isNotEmpty() }.orEmpty())
     val filter = layoutConfig.quickFilter
     val continueRow = remember(continueItems, filter, hiddenKeys, offlineKeys, t) {

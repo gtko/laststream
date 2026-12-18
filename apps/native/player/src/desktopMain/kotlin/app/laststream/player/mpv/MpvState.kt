@@ -1,6 +1,7 @@
 package app.laststream.player.mpv
 
 import app.laststream.player.PlayerState
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -19,12 +20,21 @@ internal class StateReducer {
     private var cacheAhead = 0.0
 
     fun reduce(state: PlayerState, name: String, value: Any?): PlayerState = when (name) {
-        "time-pos" -> state.copy(positionSec = (value as? Double)?.coerceAtLeast(0.0) ?: 0.0)
+        "time-pos" -> {
+            val pos = (value as? Double)?.coerceAtLeast(0.0) ?: 0.0
+            if (!seeking && pos > 0.0 && state.positionSec > 0.0 && abs(pos - state.positionSec) < TIME_POS_STEP_SEC) state
+            else state.copy(positionSec = pos)
+        }
         "duration" -> state.copy(durationSec = (value as? Double)?.takeIf { it.isFinite() && it > 0 } ?: 0.0)
         "pause" -> state.copy(paused = value as? Boolean ?: state.paused)
         "paused-for-cache" -> { pausedForCache = value as? Boolean ?: false; state.copy(buffering = pausedForCache || seeking) }
         "seeking" -> { seeking = value as? Boolean ?: false; state.copy(buffering = pausedForCache || seeking) }
-        "demuxer-cache-duration" -> { cacheAhead = (value as? Double)?.coerceAtLeast(0.0) ?: 0.0; state.copy(bufferedAheadSec = cacheAhead) }
+        "demuxer-cache-duration" -> {
+            val next = (value as? Double)?.coerceAtLeast(0.0) ?: 0.0
+            cacheAhead = next
+            if (next > 0.0 && state.bufferedAheadSec > 0.0 && abs(next - state.bufferedAheadSec) < CACHE_STEP_SEC) state
+            else state.copy(bufferedAheadSec = next)
+        }
         "volume" -> state.copy(volume = (value as? Double)?.roundToInt() ?: state.volume)
         "mute" -> state.copy(muted = value as? Boolean ?: state.muted)
         "speed" -> state.copy(speed = value as? Double ?: state.speed)
@@ -44,6 +54,11 @@ internal class StateReducer {
     }
 
     companion object {
+        /** Pas minimal d'émission de `time-pos` hors recherche : évite 60 recompositions Compose/s pendant la lecture. */
+        const val TIME_POS_STEP_SEC = 0.25
+        /** Pas minimal d'émission de `demuxer-cache-duration`. */
+        const val CACHE_STEP_SEC = 0.5
+
         val observed = listOf(
             Observed("time-pos", Mpv.FORMAT_DOUBLE),
             Observed("duration", Mpv.FORMAT_DOUBLE),

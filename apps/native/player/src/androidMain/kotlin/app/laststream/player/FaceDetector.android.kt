@@ -10,6 +10,16 @@ import kotlinx.coroutines.withContext
 
 actual fun createFaceDetector(): FaceDetector = AndroidFaceDetector
 
+actual fun createFaceRecognizer(): FaceRecognizer = NoopFaceRecognizer
+
+private object NoopFaceRecognizer : FaceRecognizer {
+    override suspend fun identify(
+        frame: VideoFrame,
+        faces: List<DetectedRegion>,
+        cast: List<CastPortraitRef>,
+    ): List<FaceRecognitionMatch> = emptyList()
+}
+
 /**
  * Détecteur natif Android (`android.media.FaceDetector`, intégré au SDK, 0 octet ajouté) :
  * détecte à 0° et à 180° (têtes à l'envers, parité PR #424) hors du fil principal.

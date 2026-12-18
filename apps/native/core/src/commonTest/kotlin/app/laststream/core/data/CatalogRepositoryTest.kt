@@ -201,14 +201,21 @@ class CatalogRepositoryTest {
         server.json(HttpMethod.Get, "$cfg/tmdb/tv/1399", Fixtures.TV_1399)
         val next = kotlin.concurrent.atomics.AtomicInt(1000)
         server.on(HttpMethod.Get, "$cfg/tmdb/discover/.*") { Reply(200, page(next.fetchAndAdd(100))) }
-        server.on(HttpMethod.Get, "$cfg/tmdb/(trending/all/day|movie/now_playing|movie/upcoming)") { Reply(200, page(next.fetchAndAdd(100), type = "movie")) }
+        server.on(HttpMethod.Get, "$cfg/tmdb/(trending/all/day|movie/upcoming)") { Reply(200, page(next.fetchAndAdd(100), type = "movie")) }
+        server.json(HttpMethod.Get, "$cfg/tmdb/movie/now_playing", page(9000, n = 12, type = "movie", date = "2026-12-01"))
         server.json(HttpMethod.Get, "$cfg/tmdb/trending/movie/week", page(1, n = 6, type = "movie"))
         server.json(HttpMethod.Get, "$cfg/tmdb/trending/tv/week", page(51, n = 6, type = "tv"))
         server.on(HttpMethod.Get, "$cfg/top10/(movie|tv)") { Reply(200, page(next.fetchAndAdd(100), n = 10)) }
         server.json(HttpMethod.Get, "$cfg/libres", """{"results":[],"total":0}""")
         server.on(HttpMethod.Get, "$cfg/tmdb/movie/[0-9]+") { r ->
             val id = r.path.substringAfterLast('/')
-            Reply(200, """{"id":$id,"title":"Film $id","original_title":"Film $id","original_language":"fr","backdrop_path":"/b.jpg","images":{"logos":[{"file_path":"/l$id.png","iso_639_1":"fr"}]}}""")
+            val cinema = (id.toIntOrNull() ?: 0) >= 9000
+            val extra = if (cinema) {
+                ""","release_date":"2026-12-01","release_dates":{"results":[{"iso_3166_1":"BE","release_dates":[{"type":3,"release_date":"2026-12-01T00:00:00.000Z"}]}]}"""
+            } else {
+                ""","release_date":"2020-01-01""""
+            }
+            Reply(200, """{"id":$id,"title":"Film $id","original_title":"Film $id","original_language":"fr","backdrop_path":"/b.jpg","images":{"logos":[{"file_path":"/l$id.png","iso_639_1":"fr"}]}$extra}""")
         }
         server.on(HttpMethod.Get, "$cfg/tmdb/tv/[0-9]+") { r ->
             val id = r.path.substringAfterLast('/')

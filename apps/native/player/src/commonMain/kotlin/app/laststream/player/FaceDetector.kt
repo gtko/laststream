@@ -16,3 +16,32 @@ interface FaceDetector {
 }
 
 expect fun createFaceDetector(): FaceDetector
+
+/** Portrait TMDB d'un membre du casting utilisé pour la reconnaissance locale. */
+data class CastPortraitRef(
+    val id: String,
+    val name: String,
+    val role: String,
+    val photoUrl: String,
+)
+
+/** Correspondance locale d'un visage détecté avec un acteur du casting. */
+data class FaceRecognitionMatch(
+    val faceIndex: Int,
+    val castId: String,
+    val name: String,
+    val role: String,
+    val photoUrl: String,
+    val likeness: Int,
+)
+
+/** Reconnaissance faciale locale sur l'appareil contre les portraits TMDB du casting. */
+interface FaceRecognizer {
+    suspend fun identify(
+        frame: VideoFrame,
+        faces: List<DetectedRegion>,
+        cast: List<CastPortraitRef>,
+    ): List<FaceRecognitionMatch>
+}
+
+expect fun createFaceRecognizer(): FaceRecognizer

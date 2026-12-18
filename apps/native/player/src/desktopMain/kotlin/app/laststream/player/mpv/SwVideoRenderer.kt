@@ -77,7 +77,7 @@ internal class SwVideoRenderer(
     private val paramSize = ptrSize * 2 // struct mpv_render_param { int type; void *data; } (alignée sur un pointeur)
     private val params = Memory(paramSize * 6)
     private val swSize = Memory(8)
-    private val swFormat = Memory(8).apply { setString(0, "rgb0", "US-ASCII") }
+    private val swFormat = Memory(8).apply { setString(0, "bgr0", "US-ASCII") }
     private val swStride = Memory(Native.SIZE_T_SIZE.toLong())
     private val skip = Memory(4).apply { setInt(0, 1) }
 
@@ -245,7 +245,7 @@ internal class SwVideoRenderer(
         bitmap?.let { if (bitmapSize == size) return it }
         bitmap?.close()
         val width = size.width + ALIGN_PADDING_PX
-        val info = ImageInfo(width, size.height, ColorType.RGB_888X, ColorAlphaType.OPAQUE)
+        val info = ImageInfo(width, size.height, ColorType.BGRA_8888, ColorAlphaType.OPAQUE)
         return Bitmap().also {
             check(it.allocPixels(info, VideoGeometry.stride(width))) { "Allocation du tampon vidéo ${size.width}×${size.height}" }
             bitmap = it

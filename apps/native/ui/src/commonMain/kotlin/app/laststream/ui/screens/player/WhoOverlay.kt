@@ -98,8 +98,8 @@ internal fun WhoVideoOverlay(
         val density = LocalDensity.current
         val containerW = with(density) { maxWidth.toPx() }
         val containerH = with(density) { maxHeight.toPx() }
-        val videoW = who.frame?.width?.takeIf { it > 0 } ?: ps.value.videoWidth
-        val videoH = who.frame?.height?.takeIf { it > 0 } ?: ps.value.videoHeight
+        val videoW by remember { derivedStateOf { who.frame?.width?.takeIf { it > 0 } ?: ps.value.videoWidth } }
+        val videoH by remember { derivedStateOf { who.frame?.height?.takeIf { it > 0 } ?: ps.value.videoHeight } }
 
         AnimatedVisibility(showFaces, enter = fadeIn(tween(200)), exit = fadeOut(tween(150))) {
             WhoFacesLayer(who, videoW, videoH, containerW, containerH, whoPanelOpen, onSelectFace)

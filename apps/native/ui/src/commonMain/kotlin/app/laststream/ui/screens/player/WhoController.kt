@@ -12,16 +12,22 @@ import app.laststream.core.model.DetectedFace
 import app.laststream.core.model.FaceBox
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.PlayRequest
+import app.laststream.core.model.WhoAiActor
 import app.laststream.core.model.WhoAiAnswer
+import app.laststream.core.model.WhoAiCharacter
 import app.laststream.core.model.WhoAiRequest
 import app.laststream.core.model.WhoCastLine
 import app.laststream.core.model.WhoLocalFace
 import app.laststream.core.model.WhoLogic
 import app.laststream.core.repo.AppGraph
+import app.laststream.player.CastPortraitRef
+import app.laststream.player.DetectedRegion
 import app.laststream.player.FaceDetector
+import app.laststream.player.FaceRecognizer
 import app.laststream.player.PlayerEngine
 import app.laststream.player.VideoFrame
 import app.laststream.player.createFaceDetector
+import app.laststream.player.createFaceRecognizer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -37,6 +43,7 @@ internal class WhoController(
     private val graph: AppGraph,
     private val scope: CoroutineScope,
     private val detector: FaceDetector = createFaceDetector(),
+    private val recognizer: FaceRecognizer = createFaceRecognizer(),
 ) {
     var scanning by mutableStateOf(false); private set
     var frame by mutableStateOf<VideoFrame?>(null); private set
@@ -79,13 +86,20 @@ internal class WhoController(
             val captured = runCatching { engine.captureFrame(MAX_AI_WIDTH) }.getOrNull()
             frame = captured
             captureFailed = captured == null || captured.jpeg.isEmpty()
-            faces = if (captured != null && captured.jpeg.isNotEmpty() && !animated) {
+            val detected = if (captured != null && captured.jpeg.isNotEmpty() && !animated) {
                 runCatching { detector.detect(captured) }.getOrDefault(emptyList())
-                    .map { DetectedFace(FaceBox(it.x, it.y, it.w, it.h), it.upsideDown, it.confidence) }
             } else {
                 emptyList()
             }
+            faces = detected.map { DetectedFace(FaceBox(it.x, it.y, it.w, it.h), it.upsideDown, it.confidence) }
             selectedFace = 0
+            if (captured != null && detected.isNotEmpty() && cast.isNotEmpty()) {
+                val matched = identifyLocally(captured, detected, cast)
+                if (matched.isNotEmpty()) {
+                    identifiedByFace = matched
+                    aiAnswer = matched[0]
+                }
+            }
             scanning = false
         }
     }
@@ -150,8 +164,12 @@ internal class WhoController(
             val id = m.id.toIntOrNull() ?: return@mapNotNull null
             WhoCastLine(id = id, name = m.name, role = m.character.orEmpty())
         }
-        val localFaces = faces.map { f ->
-            WhoLocalFace(f.box.x, f.box.y, f.box.w, f.box.h, name = "", pct = (f.confidence * 100f).toInt().coerceIn(0, 100))
+        val localFaces = faces.mapIndexed { idx, f ->
+            val known = identifiedByFace[idx]
+            val name = known?.actor?.name.orEmpty()
+            val pct = known?.actor?.note?.filter { it.isDigit() }?.toIntOrNull()
+                ?: (f.confidence * 100f).toInt().coerceIn(0, 100)
+            WhoLocalFace(f.box.x, f.box.y, f.box.w, f.box.h, name = name, pct = pct)
         }
         val chosen = faces.getOrNull(selectedFace)?.box
         return WhoAiRequest(
@@ -168,6 +186,34 @@ internal class WhoController(
             face = chosen,
             animated = animated,
         )
+    }
+
+    private suspend fun identifyLocally(
+        captured: VideoFrame,
+        detected: List<DetectedRegion>,
+        cast: List<CastMember>,
+    ): Map<Int, WhoAiAnswer> {
+        val refs = cast.mapNotNull { m ->
+            val url = m.photoUrl?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            CastPortraitRef(m.id, m.name, m.character.orEmpty(), url)
+        }
+        if (refs.isEmpty()) return emptyMap()
+        val matches = runCatching { recognizer.identify(captured, detected, refs) }.getOrDefault(emptyList())
+        return matches.associate { m ->
+            val role = m.role.takeIf { it.isNotBlank() }
+            val intro = buildString {
+                append(m.name)
+                if (role != null) append(" ($role)")
+                append(" · ${m.likeness} %")
+            }
+            m.faceIndex to WhoAiAnswer(
+                ok = true,
+                intro = intro,
+                actor = WhoAiActor(id = m.castId.toIntOrNull(), name = m.name, note = "${m.likeness} %", profilePath = m.photoUrl),
+                character = role?.let { WhoAiCharacter(it) },
+                model = "local",
+            )
+        }
     }
 
     private fun errorMessage(err: Throwable): String {

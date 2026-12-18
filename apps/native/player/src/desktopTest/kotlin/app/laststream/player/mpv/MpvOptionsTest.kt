@@ -39,7 +39,7 @@ class MpvOptionsTest {
         assertEquals("fr,fre,fra,en,eng", sets["alang"])
         assertEquals("fr,fre,fra", sets["slang"])
         assertEquals("no", sets["pause"])
-        assertEquals("bicubic", sets["sws-scaler"])
+        assertEquals("bilinear", sets["sws-scaler"])
     }
 
     @Test
@@ -110,6 +110,24 @@ class MpvOptionsTest {
         assertEquals(MpvStep.Set("aid", "2"), MpvOptions.trackProperty(TrackKind.Audio, 2))
         assertEquals(MpvStep.Set("sid", "no"), MpvOptions.trackProperty(TrackKind.Subtitle, null))
         assertEquals(MpvStep.Set("vid", "1"), MpvOptions.trackProperty(TrackKind.Video, 1))
+    }
+
+    @Test
+    fun stateReducerFiltreLesMicroVariationsDePositionEtCache() {
+        val reducer = StateReducer()
+        val s0 = reducer.reduce(app.laststream.player.PlayerState(), "time-pos", 10.0)
+        assertEquals(10.0, s0.positionSec)
+        val s1 = reducer.reduce(s0, "time-pos", 10.1)
+        assertEquals(10.0, s1.positionSec)
+        val s2 = reducer.reduce(s1, "time-pos", 10.3)
+        assertEquals(10.3, s2.positionSec)
+
+        val c0 = reducer.reduce(s2, "demuxer-cache-duration", 5.0)
+        assertEquals(5.0, c0.bufferedAheadSec)
+        val c1 = reducer.reduce(c0, "demuxer-cache-duration", 5.2)
+        assertEquals(5.0, c1.bufferedAheadSec)
+        val c2 = reducer.reduce(c1, "demuxer-cache-duration", 5.6)
+        assertEquals(5.6, c2.bufferedAheadSec)
     }
 }
 

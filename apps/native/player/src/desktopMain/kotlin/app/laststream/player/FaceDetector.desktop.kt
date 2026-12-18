@@ -7,6 +7,8 @@ import javax.imageio.ImageIO
 
 actual fun createFaceDetector(): FaceDetector = DesktopFaceDetector
 
+actual fun createFaceRecognizer(): FaceRecognizer = LocalFaceRecognizer()
+
 private object DesktopFaceDetector : FaceDetector {
     override suspend fun detect(frame: VideoFrame): List<DetectedRegion> = withContext(Dispatchers.Default) {
         if (frame.jpeg.isEmpty()) return@withContext emptyList()

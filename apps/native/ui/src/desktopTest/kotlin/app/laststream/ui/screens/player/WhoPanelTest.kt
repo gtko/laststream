@@ -35,8 +35,11 @@ import app.laststream.core.model.WhoAiOtherRole
 import app.laststream.core.model.WhoAiRequest
 import app.laststream.core.repo.AppGraph
 import app.laststream.core.repo.PlaybackRepository
+import app.laststream.player.CastPortraitRef
 import app.laststream.player.DetectedRegion
 import app.laststream.player.FaceDetector
+import app.laststream.player.FaceRecognitionMatch
+import app.laststream.player.FaceRecognizer
 import app.laststream.player.PlayerCapabilities
 import app.laststream.player.PlayerEngine
 import app.laststream.player.PlayerState
@@ -84,6 +87,14 @@ class WhoPanelTest {
         override suspend fun detect(frame: VideoFrame): List<DetectedRegion> = result
     }
 
+    private class StubRecognizer(private val result: List<FaceRecognitionMatch> = emptyList()) : FaceRecognizer {
+        override suspend fun identify(
+            frame: VideoFrame,
+            faces: List<DetectedRegion>,
+            cast: List<CastPortraitRef>,
+        ): List<FaceRecognitionMatch> = result
+    }
+
     @Test
     fun controleurCaptureDetecteEtDemandeAlIa() {
         Strings.current = Strings.forLanguage("fr")
@@ -95,7 +106,7 @@ class WhoPanelTest {
                 DetectedRegion(0.6f, 0.2f, 0.2f, 0.3f, upsideDown = true, confidence = 0.78f),
             ),
         )
-        val ctrl = WhoController(engine, g, scope, detector)
+        val ctrl = WhoController(engine, g, scope, detector, StubRecognizer())
         val req = PlayRequest(g.movie)
         val cast = listOf(CastMember("101", "Camille Laurent", "Claire", "https://img/1.jpg"))
 
@@ -125,6 +136,27 @@ class WhoPanelTest {
         assertTrue(ctrl.faces.isEmpty())
         assertTrue(ctrl.identifiedByFace.isEmpty())
         assertNull(ctrl.aiAnswer)
+    }
+
+    @Test
+    fun reconnaissanceLocaleIdentifieAutomatiquementSansIa() {
+        Strings.current = Strings.forLanguage("fr")
+        val g = PlayerGraph()
+        val engine = CapturingEngine(VideoFrame(640, 360, dummyJpeg))
+        val detector = StubDetector(listOf(DetectedRegion(0.2f, 0.1f, 0.25f, 0.35f, confidence = 0.9f)))
+        val recognizer = StubRecognizer(
+            listOf(FaceRecognitionMatch(0, "101", "Camille Laurent", "Claire", "https://img/1.jpg", 86)),
+        )
+        val ctrl = WhoController(engine, g, scope, detector, recognizer)
+        val req = PlayRequest(g.movie)
+        val cast = listOf(CastMember("101", "Camille Laurent", "Claire", "https://img/1.jpg"))
+
+        ctrl.analyze(req, listOf("Drame"), cast, 10.0)
+        assertFalse(ctrl.scanning)
+        assertEquals("Camille Laurent", ctrl.aiAnswer?.actor?.name)
+        assertEquals("Claire", ctrl.aiAnswer?.character?.name)
+        assertEquals("local", ctrl.aiAnswer?.model)
+        assertEquals("Camille Laurent", ctrl.identifiedByFace[0]?.actor?.name)
     }
 
     @Test
