@@ -147,12 +147,7 @@ internal class SwVideoRenderer(
         // L'image remplacée n'a jamais été prise par l'interface : on peut la fermer ici sans risque.
         pending.getAndSet(frame)?.image?.close()
         // Notifie Compose directement sur l'EDT Swing (coalescé) sans verrou Snapshot depuis le fil de rendu.
-        if (redrawPosted.compareAndSet(false, true)) {
-            SwingUtilities.invokeLater {
-                redrawPosted.set(false)
-                frames.longValue = frames.longValue + 1
-            }
-        }
+        scheduleRedraw(redrawPosted) { frames.longValue = frames.longValue + 1 }
     }
 
     private fun signal(force: Boolean) {
@@ -272,6 +267,16 @@ internal class SwVideoRenderer(
         /** Plafond du rendu logiciel SW : au-delà (4K sur écran HiDPI), Skia agrandit sur le GPU sans saturer le CPU. */
         const val MAX_SW_WIDTH = 1920
         const val MAX_SW_HEIGHT = 1080
+
+        /** Coalesce les demandes de redessin vers l'EDT Swing sans bloquer le fil de rendu vidéo. */
+        internal fun scheduleRedraw(posted: AtomicBoolean, onDraw: () -> Unit) {
+            if (posted.compareAndSet(false, true)) {
+                SwingUtilities.invokeLater {
+                    posted.set(false)
+                    onDraw()
+                }
+            }
+        }
 
         /** Lit la zone utile `[shiftPx .. shiftPx + width)` d'un [Bitmap] Skia au format `RGB_888X`. */
         fun readRgbxFromBitmap(bmp: Bitmap, width: Int, height: Int, shiftPx: Int = 0): RawFrame? {

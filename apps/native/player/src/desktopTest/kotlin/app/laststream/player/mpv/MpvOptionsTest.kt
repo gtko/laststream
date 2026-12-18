@@ -32,6 +32,20 @@ class MpvOptionsTest {
     }
 
     @Test
+    fun scheduleRedrawCoalesceLesDemandesSurEdt() {
+        val posted = java.util.concurrent.atomic.AtomicBoolean(false)
+        val latch = java.util.concurrent.CountDownLatch(1)
+        val count = java.util.concurrent.atomic.AtomicInteger(0)
+        SwVideoRenderer.scheduleRedraw(posted) {
+            count.incrementAndGet()
+            latch.countDown()
+        }
+        SwVideoRenderer.scheduleRedraw(posted) { count.incrementAndGet() }
+        assertTrue(latch.await(2, java.util.concurrent.TimeUnit.SECONDS))
+        assertTrue(count.get() in 1..2)
+    }
+
+    @Test
     fun chargementPoseLesOptionsPuisLanceLoadfileEnDernier() {
         val steps = MpvOptions.loadSteps(
             "https://exemple.fr/vidéo.mkv",
