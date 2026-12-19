@@ -16,6 +16,8 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import app.laststream.core.Platform
 import app.laststream.core.createAppGraph
+import app.laststream.player.LocalSkiaDirectContextProvider
+import app.laststream.player.findSkiaDirectContext
 import app.laststream.ui.App
 import app.laststream.ui.screens.settings.LocalRenderInfo
 import java.io.File
@@ -28,6 +30,12 @@ import java.io.File
 private val APP_VERSION = System.getProperty("jpackage.app-version") ?: "2.0.0-native"
 
 fun main() {
+    // Active OpenGL sur Windows (si non forcé autrement) pour le rendu vidéo GPU zéro copie de libmpv.
+    if (System.getProperty("skiko.renderApi") == null &&
+        System.getProperty("os.name", "").lowercase().startsWith("windows")
+    ) {
+        System.setProperty("skiko.renderApi", "OPENGL")
+    }
     DesktopPerf.install()
     val demo = System.getProperty("laststream.demo")?.toBoolean() == true
     // Mesures et entraînement AppCDS (DesktopPerf) : démo déjà connectée, ouverte sur l'accueil.
@@ -52,6 +60,7 @@ fun main() {
                 LocalWindowControls provides controls,
                 LocalAppVersion provides APP_VERSION,
                 LocalRenderInfo provides renderInfo,
+                LocalSkiaDirectContextProvider provides { findSkiaDirectContext(window) },
             ) {
                 // Échap ne ferme pas la fenêtre (onExit null) : il revient en arrière, comme sur le web.
                 App(Platform.Desktop, graph, demo = demo, imageCacheDir = images)

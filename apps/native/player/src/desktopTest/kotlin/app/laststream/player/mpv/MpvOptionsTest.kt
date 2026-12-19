@@ -46,6 +46,31 @@ class MpvOptionsTest {
     }
 
     @Test
+    fun glInteropValidePointeursEtDetecteProprieteOpenGl() {
+        assertFalse(GlInterop.isValidProcPtr(null))
+        assertFalse(GlInterop.isValidProcPtr(com.sun.jna.Pointer(0L)))
+        assertFalse(GlInterop.isValidProcPtr(com.sun.jna.Pointer(1L)))
+        assertFalse(GlInterop.isValidProcPtr(com.sun.jna.Pointer(2L)))
+        assertFalse(GlInterop.isValidProcPtr(com.sun.jna.Pointer(3L)))
+        assertFalse(GlInterop.isValidProcPtr(com.sun.jna.Pointer(-1L)))
+        assertTrue(GlInterop.isValidProcPtr(com.sun.jna.Pointer(0x123456L)))
+        assertEquals(null, GlInterop.createFbo(0, 100))
+        assertEquals(null, GlInterop.createFbo(100, 0))
+        assertEquals(null, GlInterop.findDirectContext(null))
+        assertEquals(null, GlInterop.findDirectContext("plain-string"))
+        assertFalse(GlInterop.hasCurrentContext())
+        val prev = System.getProperty("skiko.renderApi")
+        try {
+            System.setProperty("skiko.renderApi", "OPENGL")
+            assertTrue(MpvPlayerEngine.shouldUseOpenGl())
+            System.setProperty("skiko.renderApi", "SOFTWARE")
+            assertFalse(MpvPlayerEngine.shouldUseOpenGl())
+        } finally {
+            if (prev == null) System.clearProperty("skiko.renderApi") else System.setProperty("skiko.renderApi", prev)
+        }
+    }
+
+    @Test
     fun chargementPoseLesOptionsPuisLanceLoadfileEnDernier() {
         val steps = MpvOptions.loadSteps(
             "https://exemple.fr/vidéo.mkv",
