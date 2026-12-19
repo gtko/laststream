@@ -192,7 +192,7 @@ fun LsSearchField(
                 lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = textStyle,
                 cursorBrush = SolidColor(colors.accent),
-                modifier = Modifier.fillMaxWidth().focusProperties { canFocus = !readOnly }.onFocusChanged { focused = it.isFocused },
+                modifier = Modifier.fillMaxWidth().focusProperties { canFocus = !readOnly }.onFocusChanged { focused = it.isFocused }.editsText(),
             )
         }
     }

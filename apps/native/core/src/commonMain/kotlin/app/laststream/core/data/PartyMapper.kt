@@ -27,7 +27,7 @@ fun prepOf(s: String?): PrepStatus = when (s) {
 }
 
 fun ParticipantDto.toParticipant() = PartyParticipant(
-    username, avatarColorOf(avatarColor), host, muted, guest == true, ready, quality, prepOf(status), joinedAt,
+    username, avatarColorOf(avatarColor), host, muted, guest == true, ready, quality, prepOf(status), joinedAt, avatar,
 )
 
 fun ChatLineDto.toLine() = PartyChatLine(id, from, text, at, pos)

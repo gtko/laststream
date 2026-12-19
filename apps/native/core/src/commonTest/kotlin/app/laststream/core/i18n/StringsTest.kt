@@ -32,6 +32,6 @@ class StringsTest {
         val dto = ProfileDto("p", "P", avatar = "col:disney-1:stitch")
         assertEquals("https://a.b/avatars/i/disney-1/stitch.webp", ProfileMapper.toModel(dto, "https://a.b/").avatarUrl)
         assertNull(ProfileMapper.avatarUrl("col:../x:y", "https://a.b"))
-        assertNull(ProfileMapper.avatarUrl("dicebear:bottts:x", "https://a.b"))
+        assertEquals("https://api.dicebear.com/9.x/bottts/png?seed=x&backgroundColor=ff5a36,7b5bf5,19c3a6,f5b700,3b82f6,ec4899,22c55e,94a3b8&scale=70&size=256", ProfileMapper.avatarUrl("dicebear:bottts:x", "https://a.b"))
     }
 }

@@ -34,6 +34,8 @@ data class TvTexts(
     // Chaînes favorites (tv.ts `toggleFav`, tvHub.ts « Tes chaînes favorites »)
     val favorites: String, val yourFavorites: String, val manage: String, val addFav: String, val removeFav: String,
     val noFavorites: String,
+    // Accueil (ui/channels/homeRows.ts)
+    val homeChannels: String, val homeChannelsText: String,
 )
 
 object TvStrings {
@@ -85,6 +87,8 @@ object TvStrings {
         findStreamer = "Chercher un streamer",
         favorites = "Favoris", yourFavorites = "Tes chaînes favorites", manage = "Gérer", addFav = "Ajouter aux favoris : {name}",
         removeFav = "Retirer des favoris : {name}", noFavorites = "Aucun favori pour le moment : clique sur l’étoile d’une chaîne.",
+        homeChannels = "Tes chaînes YouTube et Twitch",
+        homeChannelsText = "Suis tes chaînes préférées : leurs nouvelles vidéos et leurs lives arrivent ici, lus dans les lecteurs officiels.",
     )
 
     val en = TvTexts(
@@ -131,6 +135,8 @@ object TvStrings {
         findStreamer = "Find a streamer",
         favorites = "Favorites", yourFavorites = "Your favorite channels", manage = "Manage", addFav = "Add to favorites: {name}",
         removeFav = "Remove from favorites: {name}", noFavorites = "No favorites yet: click a channel’s star.",
+        homeChannels = "Your YouTube and Twitch channels",
+        homeChannelsText = "Follow your favorite channels: their new videos and lives show up here, played in the official players.",
     )
 
     /** Catalogue de la langue d'interface en vigueur. */

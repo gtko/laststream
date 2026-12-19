@@ -46,8 +46,8 @@ class PlayerLogicPropertyTest {
             val fits = ranked.map { max <= 0 || SourceChoice.heightOf(it) <= max }
             // Celles qui tiennent dans le plafond d'abord, puis par score décroissant dans chaque groupe.
             assertEquals(fits.sortedDescending(), fits)
-            ranked.zipWithNext().filter { (a, b) -> (max <= 0 || SourceChoice.heightOf(a) <= max) == (max <= 0 || SourceChoice.heightOf(b) <= max) }
-                .forEach { (a, b) -> assertTrue(a.score >= b.score) }
+            val tier = { s: StreamSource -> (max <= 0 || SourceChoice.heightOf(s) <= max) to SourceBalance.isBalanced(s, SourceBalance.MOVIE_MINUTES, SourceBalance.DEFAULT_MAX_KBPS) }
+            ranked.zipWithNext().filter { (a, b) -> tier(a) == tier(b) }.forEach { (a, b) -> assertTrue(a.score >= b.score) }
             assertEquals(ranked.firstOrNull(), SourceChoice.best(list, max))
         }
     }

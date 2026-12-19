@@ -6,6 +6,21 @@ plugins {
     alias(libs.plugins.kover)
 }
 
+// ONNX Runtime pour le bureau : le jar officiel moins `ai/onnxruntime/native/**` (voir desktopMain plus bas).
+val ortFull: Configuration by configurations.creating {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+dependencies { ortFull(libs.onnxruntime) }
+val ortClassesJar = tasks.register<Jar>("ortClassesJar") {
+    archiveFileName.set("onnxruntime-classes-${libs.versions.onnxruntime.get()}.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("ort"))
+    from({ zipTree(ortFull.singleFile) }) {
+        exclude("ai/onnxruntime/native/**")
+        exclude("META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA")
+    }
+}
+
 kotlin {
     jvmToolchain(21)
     android {
@@ -33,9 +48,19 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
+            // Classes Java d'ONNX Runtime et petite bibliothèque JNI ; libonnxruntime.so est retirée de l'APK
+            // (androidApp/build.gradle.kts) et téléchargée au premier usage (data/FaceRuntime.android.kt).
+            implementation(libs.onnxruntime.android)
         }
         getByName("desktopMain").dependencies {
             implementation(libs.ktor.client.okhttp)
+            // Classes Java d'ONNX Runtime sans ses bibliothèques natives (55 Mo pour toutes les plateformes) : celle de la
+            // machine est téléchargée au premier usage (data/FaceRuntime.desktop.kt).
+            implementation(files(ortClassesJar))
+        }
+        getByName("desktopTest").dependencies {
+            // Jar complet (bibliothèques natives comprises) : le test d'intégration de la reconnaissance n'a rien à télécharger.
+            implementation(libs.onnxruntime)
         }
     }
 }

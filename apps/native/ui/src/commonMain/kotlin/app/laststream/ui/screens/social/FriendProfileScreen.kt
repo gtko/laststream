@@ -48,6 +48,7 @@ import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.design.LsDialog
 import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsImage
+import app.laststream.ui.design.LsRoundButton
 import app.laststream.ui.design.LsText
 import app.laststream.ui.design.PosterCard
 import app.laststream.ui.nav.LocalAppGraph
@@ -102,13 +103,24 @@ fun FriendProfileScreen(pid: String) {
     LaunchedEffect(pid) { page.load(graph, pid) }
     RestoreFocus(memory, ready = page.profile != null || page.failed) { memory.requester("fp:message") }
     val p = page.profile
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        state = rememberLazyListState(),
-        contentPadding = PaddingValues(top = insets.top, bottom = insets.bottom + 96.dp),
-        verticalArrangement = Arrangement.spacedBy(28.dp),
-    ) {
-        if (p == null) item(key = "wait") { ProfileWaiting(page.failed) } else profileContent(p, page, memory)
+    val nav = LocalNavigator.current
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = rememberLazyListState(),
+            contentPadding = PaddingValues(top = insets.top, bottom = insets.bottom + 96.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
+        ) {
+            if (p == null) item(key = "wait") { ProfileWaiting(page.failed) } else profileContent(p, page, memory)
+        }
+        // Retour comme sur la fiche d'un titre : flèche en haut à gauche (souris, tactile) ; Retour / Échap / télécommande
+        // passent par le shell.
+        if (!metrics.isTv) {
+            LsRoundButton(
+                LsIcons.Back, { nav.back() }, app.laststream.core.i18n.Strings.current.back,
+                Modifier.padding(start = metrics.gutter, top = insets.top + if (metrics.isMobile) 12.dp else 22.dp).focusKey(memory, "fp:back"),
+            )
+        }
     }
 }
 
@@ -152,7 +164,7 @@ private fun ProfileHead(p: SocialProfile, memory: FocusMemory) {
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.4f to colors.bg.copy(alpha = 0f), 1f to colors.bg)))
         }
         Row(Modifier.padding(horizontal = metrics.gutter), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            FriendAvatar(p.handle.name, p.avatarColor, 96.dp)
+            FriendAvatar(p.handle.name, p.avatarColor, 96.dp, avatar = p.avatar)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LsText(p.handle.name, style = type.pageTitle, maxLines = 1)
                 LsText("#" + p.handle.tag, style = type.meta, color = colors.dim)

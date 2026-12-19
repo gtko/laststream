@@ -82,6 +82,13 @@ abstract class DiscoveryRepositoryContract {
     }
 
     @Test
+    fun lAnimationDUneTuileNeLevePasDErreur() = runTest {
+        val bytes = ready().artBytes("https://img.test/art.gif")
+        assertTrue(bytes == null || bytes.isNotEmpty())
+        assertNull(ready().artBytes("https://img.test/absent.gif"))
+    }
+
+    @Test
     fun lesServicesOntChacunLeurPage() = runTest {
         val repo = ready()
         val services = repo.services()

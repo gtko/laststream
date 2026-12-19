@@ -187,7 +187,7 @@ private fun ParticipantRow(p: PartyParticipant, me: Boolean) {
     val colors = LocalLsColors.current
     val type = LocalLsType.current
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        FriendAvatar(p.name, p.avatarColor, 36.dp, live = p.ready)
+        FriendAvatar(p.name, p.avatarColor, 36.dp, live = p.ready, avatar = p.avatar)
         Column(Modifier.weight(1f)) {
             LsText(participantLabel(p, me, s), style = type.cardTitle, maxLines = 1)
             LsText(prepText(p, s), style = type.cardMeta, color = if (p.ready) colors.accent else colors.dim, maxLines = 1)

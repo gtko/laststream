@@ -62,6 +62,9 @@ class ExploreText private constructor(val en: Boolean) {
     val yearsActive get() = t("années d’activité", "years active")
     val avgRating get() = t("note moyenne des plus connus", "average rating of the best known")
     val personFailed get() = t("Cette fiche personne n’a pas pu être chargée.", "This person page couldn’t be loaded.")
+    val follow get() = t("Suivre", "Follow")
+    val unfollow get() = t("Ne plus suivre", "Unfollow")
+    val followFailed get() = t("Action impossible, réessaie.", "Could not do that, try again.")
     /** Métier d'une personnalité selon son département TMDB, accordé au genre ([gender] 1 : femme). */
     fun role(department: String?, gender: Int): String {
         val r = ROLES[department] ?: ACTING
@@ -74,6 +77,16 @@ class ExploreText private constructor(val en: Boolean) {
 
     // Services
     val servicesLead get() = t("Nouveautés par service", "New on each service")
+    /** « Disponibles en France » (`getRegion().where` du web). */
+    fun availableIn(region: String) = when (region) {
+        "CH" -> t("Disponibles en Suisse", "Available in Switzerland")
+        "BE" -> t("Disponibles en Belgique", "Available in Belgium")
+        "CA" -> t("Disponibles au Canada", "Available in Canada")
+        "LU" -> t("Disponibles au Luxembourg", "Available in Luxembourg")
+        else -> t("Disponibles en France", "Available in France")
+    }
+    fun availableOn(name: String) = t("Disponible sur $name", "Available on $name")
+    val servicesDown get() = t("Les services de streaming n’ont pas pu être chargés.", "Streaming services could not be loaded.")
     fun serviceRow(key: String) = when (key) {
         "top" -> t("Top du moment", "Top right now")
         "new" -> t("Nouveautés", "New releases")

@@ -53,6 +53,8 @@ class SocialScreensTest {
         Tv(1280, 720, LsDevice.Tv, "tv-1280x720"),
         Desktop(1440, 900, LsDevice.Desktop, "bureau-1440x900"),
         Mobile(390, 844, LsDevice.Phone, "mobile-390x844"),
+        /** Bureau très haut : toutes les rangées sont composées, jusqu'au bas de la page. */
+        Tall(1440, 5200, LsDevice.Desktop, "bureau-1440x5200"),
     }
 
     private fun scene(
@@ -164,6 +166,21 @@ class SocialScreensTest {
             tap("Ouvrir le salon d’attente")
             expect("Choisis d’abord")
         }
+    }
+
+    @Test
+    fun ensembleComplet() = scene(Dev.Tall, content = { EnsembleScreen() }) {
+        // Activité des amis (affiche, ami, badge), tuiles « Créer un salon » et « Proposer une soirée ».
+        expect("Camille")
+        settle(600)
+        shot("ensemble-complet", Dev.Tall)
+    }
+
+    @Test
+    fun ficheDUnAmiComplete() = scene(Dev.Tall, content = { FriendProfileScreen("f1") }) {
+        expect("Camille")
+        settle(600)
+        shot("ami-complet", Dev.Tall)
     }
 
     @Test

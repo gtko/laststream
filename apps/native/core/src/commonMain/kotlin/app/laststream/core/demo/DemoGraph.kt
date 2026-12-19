@@ -67,7 +67,8 @@ class DemoGraph(simulate: Boolean = true) : AppGraph {
             val t = titles.first { it.id == id }
             return TitleDetail(t, genres = listOf("Animation"), runtimeMin = 10,
                 seasons = if (t.type == MediaType.Series) listOf(Season(1, "Saison 1", 3)) else emptyList(),
-                similar = titles.filter { it.id != id }, inMyList = list.value.any { it.id == id })
+                similar = titles.filter { it.id != id }, inMyList = list.value.any { it.id == id },
+                trailers = DemoTrailers.of(id), trailerYoutubeKey = DemoTrailers.of(id).firstOrNull()?.key)
         }
         override suspend fun episodes(seriesId: String, season: Int) =
             (1..3).map { Episode(season, it, "Épisode $it", runtimeMin = 10) }
@@ -88,6 +89,10 @@ class DemoGraph(simulate: Boolean = true) : AppGraph {
         override suspend fun saveProgress(request: PlayRequest, positionSec: Double, durationSec: Double) {}
     }
 
+    override val watched: WatchedRepository = DemoWatchedRepository()
+    override val follows: FollowRepository = DemoFollowRepository()
+    override val ratings: RatingsSource = DemoRatingsSource()
+
     override val sources = object : SourceRepository {
         override suspend fun streams(request: PlayRequest) = listOf(
             StreamSource("demo", "Démo 1080p", "https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_1080p_h264.mov", "Films libres", "1080p"),
@@ -95,6 +100,7 @@ class DemoGraph(simulate: Boolean = true) : AppGraph {
     }
 
     override val playback: PlaybackRepository = DemoPlayback
+    override val faces: FaceRepository = DemoFaceRepository()
 
     override val accounts: AccountRepository = DemoAccountRepository(state, { account }, { account = it })
     override val connections: ConnectionsRepository = DemoConnectionsRepository()

@@ -39,13 +39,16 @@ internal class PlayerSession(
     private val prefs: AppPreferences,
     private val scope: CoroutineScope,
     initial: PlayRequest,
-    private val lowEnd: Boolean,
+    /** TV modeste (≤ 1080p) : lecture allégée, « Qui est à l'écran ? » coupé. */
+    val lowEnd: Boolean,
 ) {
     var request by mutableStateOf(initial); private set
     var phase by mutableStateOf(PlayerPhase.Searching); private set
     /** Sources classées dans l'ordre d'essai. */
     var sources by mutableStateOf<List<StreamSource>>(emptyList()); private set
     var current by mutableStateOf<StreamSource?>(null); private set
+    /** Contraintes du choix automatique (plafonds de résolution et de débit, durée) de la dernière recherche. */
+    var budget by mutableStateOf(SourceBudget()); private set
     var errorMessage by mutableStateOf<String?>(null); private set
     /** Message bref (« Source suivante… »), effacé par l'écran. */
     var notice by mutableStateOf<String?>(null)
@@ -80,7 +83,8 @@ internal class PlayerSession(
                 fail(Strings.current.serverUnreachable)
                 return@launch
             }
-            sources = SourceChoice.rank(list, engine.capabilities.maxVideoHeight)
+            budget = sourceBudget(prefs, engine.capabilities.maxVideoHeight, req.episode != null)
+            sources = SourceChoice.rank(list, budget)
             if (sources.isEmpty()) {
                 fail(Strings.current.noSourceForTitle)
                 return@launch
@@ -201,3 +205,10 @@ internal class PlayerSession(
         return true
     }
 }
+
+/** Contraintes du choix automatique d'après les réglages « Résolution maximale » et « Débit de ma connexion ». */
+internal fun sourceBudget(prefs: AppPreferences, deviceMax: Int, episode: Boolean): SourceBudget = SourceBudget(
+    maxHeight = SourceBalance.capHeight(prefs.options.maxResolution.value, deviceMax),
+    maxKbps = SourceBalance.maxKbps(SourceBalance.bandwidthMbps(prefs.options.bandwidth.value)),
+    minutes = if (episode) SourceBalance.EPISODE_MINUTES else SourceBalance.MOVIE_MINUTES,
+)

@@ -31,7 +31,7 @@ suspend fun playableSources(graph: AppGraph, request: PlayRequest): List<StreamS
  * Bouton « Lecture » selon les sources (presence.ts) : lecture, bande-annonce à la place quand rien ne peut lire le titre,
  * ou indisponible.
  */
-class PlayGate(private val action: PlayAction, private val trailerKey: String?, private val uri: UriHandler) {
+class PlayGate(private val action: PlayAction, private val trailerKey: String?, private val uri: UriHandler, private val onTrailer: (() -> Unit)? = null) {
     fun label(default: String): String = when (action) {
         PlayAction.Play -> default
         PlayAction.Trailer -> Strings.current.trailer
@@ -41,18 +41,18 @@ class PlayGate(private val action: PlayAction, private val trailerKey: String?, 
     fun run(play: () -> Unit) {
         when (action) {
             PlayAction.Play -> play()
-            PlayAction.Trailer -> trailerKey?.let { runCatching { uri.openUri("https://www.youtube.com/watch?v=$it") } }
+            PlayAction.Trailer -> onTrailer?.invoke() ?: trailerKey?.let { runCatching { uri.openUri("https://www.youtube.com/watch?v=$it") } }
             PlayAction.Unavailable -> Unit
         }
     }
 }
 
 @Composable
-fun rememberPlayGate(title: TitleSummary, trailerKey: String?): PlayGate {
+fun rememberPlayGate(title: TitleSummary, trailerKey: String?, onTrailer: (() -> Unit)? = null): PlayGate {
     val repo = LocalAppGraph.current.sourceList
     val mode by repo.mode.collectAsState()
     val owned by repo.owned.collectAsState()
     val offline = LocalAppGraph.current.downloads.offlineSource(PlayRequest(title)) != null
     val action = if (offline) PlayAction.Play else PlaybackPolicy.playAction(mode, PlaybackPolicy.owns(owned, title), trailerKey != null)
-    return PlayGate(action, trailerKey, LocalUriHandler.current)
+    return PlayGate(action, trailerKey, LocalUriHandler.current, onTrailer)
 }

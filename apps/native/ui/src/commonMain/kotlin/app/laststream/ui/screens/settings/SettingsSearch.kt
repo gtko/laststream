@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.settings
 
+import app.laststream.ui.design.editsText
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -155,7 +156,7 @@ private fun FindField(state: androidx.compose.foundation.text.input.TextFieldSta
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (state.text.isEmpty()) LsText(tx("Chercher un réglage", "Search settings"), style = style, color = colors.dim, maxLines = 1)
             BasicTextField(
-                state, Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+                state, Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.editsText(),
                 textStyle = style, cursorBrush = SolidColor(colors.accent), lineLimits = TextFieldLineLimits.SingleLine,
             )
         }

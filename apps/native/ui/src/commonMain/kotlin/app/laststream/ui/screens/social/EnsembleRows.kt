@@ -123,7 +123,7 @@ private fun sessionWidth(): androidx.compose.ui.unit.Dp {
 }
 
 /** Ce qu'affiche une carte de salon : image, pastille, titre et sous-titre, action. */
-private data class SessionView(val image: String?, val badge: String, val title: String, val sub: String, val action: String?, val who: Pair<String, String>?)
+private data class SessionView(val image: String?, val badge: String, val title: String, val sub: String, val action: String?, val who: Pair<String, String>?, val whoAvatar: String? = null)
 
 private fun viewOf(item: SessionItem, s: SocialStrings, now: Long): SessionView = when (item) {
     is SessionItem.Room -> roomView(item, s)
@@ -144,7 +144,7 @@ private fun roomView(item: SessionItem.Room, s: SocialStrings): SessionView {
 private fun watchView(item: SessionItem.Watch, s: SocialStrings): SessionView {
     val f = item.friend
     val t = f.watching?.title
-    return SessionView(t?.backdropUrl ?: t?.posterUrl, s.watchingNow, f.displayName, friendLine(f, s), null, f.displayName to f.avatarColor)
+    return SessionView(t?.backdropUrl ?: t?.posterUrl, s.watchingNow, f.displayName, friendLine(f, s), null, f.displayName to f.avatarColor, f.avatar)
 }
 
 private fun nightAction(e: app.laststream.core.model.Evening, s: SocialStrings): String = when {
@@ -195,7 +195,7 @@ private fun SessionArt(v: SessionView, live: Boolean, modifier: Modifier) {
             style = type.chip.copy(fontSize = 12.sp), color = badgeFg, uppercase = true, maxLines = 1,
         )
         Row(Modifier.align(Alignment.BottomStart).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            v.who?.let { (name, color) -> FriendAvatar(name, color, 36.dp) }
+            v.who?.let { (name, color) -> FriendAvatar(name, color, 36.dp, avatar = v.whoAvatar) }
             Column(Modifier.weight(1f)) {
                 LsText(v.title, style = type.cardTitle.copy(fontSize = 16.sp), color = colors.onMedia, maxLines = 1)
                 LsText(v.sub, style = type.cardMeta, color = colors.onMedia.copy(alpha = 0.8f), maxLines = 1)
@@ -244,7 +244,7 @@ private fun ActivityCard(it: ActivityEntry, onClick: () -> Unit, modifier: Modif
                         .border(1.dp, colors.line, RoundedCornerShape(999.dp)).padding(start = 3.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    FriendAvatar(it.name, it.avatarColor, 24.dp)
+                    FriendAvatar(it.name, it.avatarColor, 24.dp, avatar = it.avatar)
                     LsText(it.name, style = type.tileOverlay, maxLines = 1)
                 }
                 LsText(

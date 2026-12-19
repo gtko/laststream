@@ -1,5 +1,6 @@
 package app.laststream.core.data
 
+import app.laststream.core.api.externalText
 import app.laststream.core.api.ApiClient
 import app.laststream.core.model.AddonManifest
 import app.laststream.core.model.AddonRef

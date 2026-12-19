@@ -1,6 +1,8 @@
 package app.laststream.ui.screens
 
+import app.laststream.core.demo.DemoFollowRepository
 import app.laststream.core.demo.DemoGraph
+import app.laststream.core.demo.DemoWatchedRepository
 import app.laststream.core.model.*
 import app.laststream.core.repo.*
 import app.laststream.core.settings.InMemorySettings
@@ -59,6 +61,8 @@ class ScreenGraph(private val art: File?) : AppGraph {
     override val social = demo.social
     override val party = demo.party
     override val settings: Settings = InMemorySettings()
+    /** « Qui est à l'écran ? » : sans reconnaissance par défaut (casting seul), la démo pour les tests de la couche. */
+    override var faces: app.laststream.core.repo.FaceRepository = app.laststream.core.repo.NoFaceRepository
     override val tv = demo.tv
     override val streaming = demo.streaming
     override val sourceList = app.laststream.core.demo.DemoSourceList(listOf(movie, series))
@@ -115,6 +119,9 @@ class ScreenGraph(private val art: File?) : AppGraph {
         StreamSource("s3", "Gardiens.du.phare.2025.720p", "https://example.invalid/c.mkv", "Serveur maison", "720p", 900_000_000, "en", score = 0.4),
     )
 
+    override val watched: WatchedRepository = DemoWatchedRepository()
+    override val follows: FollowRepository = DemoFollowRepository()
+
     override val sources = object : SourceRepository {
         override suspend fun streams(request: PlayRequest) = streams
     }
@@ -138,6 +145,10 @@ class FakePlayerEngine(initial: PlayerState = PlayerState(), override val capabi
     /** État appliqué au chargement (par défaut : lecture commencée). */
     var onLoad: (PlayerState) -> PlayerState = { it.copy(started = true, paused = false, durationSec = 7080.0, positionSec = it.positionSec) }
     var released = false
+    /** Image rendue par [captureFrame] (« Qui est à l'écran ? »). */
+    var frame: app.laststream.player.VideoFrame? = null
+
+    override suspend fun captureFrame(maxWidth: Int): app.laststream.player.VideoFrame? = frame
 
     override fun load(url: String, options: LoadOptions) {
         loads += url to options

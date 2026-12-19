@@ -61,6 +61,7 @@ data class PartyParticipant(
     val quality: String? = null,
     val status: PrepStatus = PrepStatus.Searching,
     val joinedAt: Long = 0,
+    val avatar: String? = null,
 )
 
 /** Ligne de chat (`ChatLine`) ; [pos] : position du film à l'envoi, si connue. */

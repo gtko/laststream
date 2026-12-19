@@ -49,6 +49,11 @@ node scripts/perf/sizes.mjs --apk androidApp/build/outputs/apk/release/androidAp
   ffmpeg) font l'essentiel de l'APK ; le dex suit le code Kotlin et ses dépendances.
 - `desktop.deb.bytes`, `desktop.dist.appBytes` (app installée), `desktop.dist.runtimeBytes` (Java réduit par jlink),
   `desktop.dist.jarsBytes` ; `desktop.dist.appCdsBytes` (archive AppCDS) est informatif.
+- Seuils relevés une fois (décembre 2026, étiquette `perf-budget-relax`) après le portage de dizaines de fonctions du web :
+  dex 3,66 → 5,41 Mo (mesuré 5,25 Mo + 3 %), jars de bureau 36,1 → 38,3 Mo (40,2 Mo mesurés, ramenés à ~37,2 Mo en
+  retirant du paquet de bureau des dépendances jamais appelées : schéma OpenAPI de Ktor avec kaml et snakeyaml, Material 2
+  et son ripple tirés par `compose.desktop`, soit ~3 Mo ; seuil = ~37,2 Mo + 3 %). Le dex grossit avec le code porté
+  (le catalogue des collections, `CollectionsData.kt`, y pèse ~130 Ko de chaînes).
 
 ### APK publié : R8 et démarrage
 
@@ -124,8 +129,10 @@ xvfb-run -a -s "-screen 0 1920x1200x24" ./gradlew :player:desktopTest --tests 'a
 Mire H.264 1080p60 lue dans une vraie fenêtre Compose 1920×1080 (voir `player/DESKTOP.md`) : `player.fps1080p60`,
 `player.renderCpuMsPerFrame` (CPU de `mpv_render_context_render` : conversion RGB + sous-titres), `player.copyMsPerFrame`
 (recopie vers l'image Skia), `player.processCpuPercent1080p60` (processus entier, % d'un cœur ; sous Xvfb la composition
-Skia est logicielle, c'est donc un majorant). En CI le test de fumée est **obligatoire** (libmpv2 et ffmpeg installés par
-apt).
+Skia est logicielle, c'est donc un majorant). Débit, CPU de rendu et recopie sont les **médianes de 5 fenêtres d'une
+seconde** : une seconde perturbée par un voisin du runner partagé ne fait plus basculer la mesure (moyenne sur 5 s
+auparavant : 2,7 à 3,9 ms selon les exécutions pour le même code). En CI le test de fumée est **obligatoire** (libmpv2 et
+ffmpeg installés par apt).
 
 ## Réglages du bureau retenus (mesurés)
 

@@ -171,6 +171,18 @@ data class FriendNoteDto(
 @Serializable
 data class FriendNotesDto(val notes: List<FriendNoteDto> = emptyList())
 
+/** Corps de `POST /user/social/notes`. */
+@Serializable
+data class NoteWriteDto(val type: String, val tmdbId: Long, val season: Int? = null, val episode: Int? = null, val pos: Double, val kind: String, val body: String)
+
+/** Réponse `{ buckets }` de `GET /user/social/notes/heatmap`. */
+@Serializable
+data class NoteHeatmapDto(val buckets: List<Int> = emptyList())
+
+/** Réponse `{ note }` de `POST /user/social/notes`. */
+@Serializable
+data class NoteReplyDto(val note: FriendNoteDto)
+
 @Serializable
 data class HistoryItemDto(
     val type: String,
@@ -223,6 +235,14 @@ data class HomeWatchingItemDto(
     val live: Boolean = false,
     val updatedAt: Long = 0,
 )
+
+/** Coup de cœur d'un ami (`HomeRecommendation`) : un mot de 1 à 140 caractères sur un titre. */
+@Serializable
+data class HomeRecommendationDto(val friend: HomeFriendDto, val media: HomeMediaDto, val word: String = "", val createdAt: Long = 0)
+
+/** `GET /home/recommendations` (`HomeRecommendationsResponse`) : [next] est le `before` de la page suivante. */
+@Serializable
+data class HomeRecommendationsDto(val items: List<HomeRecommendationDto> = emptyList(), val next: Long? = null)
 
 @Serializable
 data class HomeWatchingDto(val items: List<HomeWatchingItemDto> = emptyList())

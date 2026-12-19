@@ -1,5 +1,10 @@
 package app.laststream.ui.design
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -30,6 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusDirection
@@ -89,7 +96,8 @@ fun RailScaffold(rail: @Composable () -> Unit, modifier: Modifier = Modifier, co
     Box(modifier.fillMaxSize()) {
         if (metrics.hasRail) {
             Box(Modifier.fillMaxSize().padding(start = metrics.railWidth)) { content() }
-            rail()
+            // Les entrées du rail ne sont pas « l'élément quitté » de la page ([PageFocus]).
+            CompositionLocalProvider(LocalInRail provides true) { rail() }
         } else content()
     }
 }
@@ -116,6 +124,8 @@ fun Rail(
     onBack: (() -> Unit)? = null,
     /** Posé sur l'entrée de la page courante : la coque y ramène le focus (Retour depuis la page). */
     currentFocus: androidx.compose.ui.focus.FocusRequester? = null,
+    /** Avatar illustré du profil (collection ou DiceBear), sinon l'initiale. */
+    profileImage: String? = null,
 ) {
     val metrics = LocalLsMetrics.current
     val colors = LocalLsColors.current
@@ -151,7 +161,8 @@ fun Rail(
                 .fillMaxHeight()
                 .hoverable(hoverSource)
                 .onFocusChanged { focusInside = it.hasFocus }
-                .onBackKey(enabled = focusInside) { if (onBack != null) onBack() else focusManager.moveFocus(FocusDirection.Right) }
+                .railEnter(currentFocus)
+                .railLeaveKeys(focusInside, onBack, focusManager)
                 .padding(horizontal = metrics.railPadding, vertical = 3 * vh),
             verticalArrangement = Arrangement.spacedBy(1 * vh),
         ) {
@@ -175,7 +186,7 @@ fun Rail(
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
                 footer.forEach { e -> RailItem(e, e.id == current, labels, itemWidth, if (e.id == current) currentFocus else null) { onSelect(e.id) } }
-                RailProfile(profileName, profileSub, profileColor, current == "profile", labels, itemWidth, minOf(60.dp, 7 * vh), onProfile)
+                RailProfile(profileName, profileSub, profileColor, current == "profile", labels, itemWidth, minOf(60.dp, 7 * vh), onProfile, profileImage)
             }
         }
     }
@@ -252,7 +263,7 @@ private fun RailItem(e: RailEntry, current: Boolean, labels: Float, width: Dp, f
 }
 
 @Composable
-private fun RailProfile(name: String, sub: String, color: Color, current: Boolean, labels: Float, width: Dp, height: Dp, onClick: () -> Unit) {
+private fun RailProfile(name: String, sub: String, color: Color, current: Boolean, labels: Float, width: Dp, height: Dp, onClick: () -> Unit, image: String? = null) {
     val colors = LocalLsColors.current
     val type = LocalLsType.current
     val i = rememberLsInteraction()
@@ -264,7 +275,7 @@ private fun RailProfile(name: String, sub: String, color: Color, current: Boolea
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(Modifier.width(52.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-            LsAvatar(name, color, size = minOf(42.dp, height * 0.8f), round = true)
+            LsAvatar(name, color, size = minOf(42.dp, height * 0.8f), round = true, imageUrl = image)
         }
         Column(Modifier.graphicsLayer { alpha = labels }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             LsText(name, style = type.railLabel, color = if (focused) colors.bg else colors.text, maxLines = 1)
@@ -272,3 +283,27 @@ private fun RailProfile(name: String, sub: String, color: Color, current: Boolea
         }
     }
 }
+
+/** Demande le focus sans lever d'erreur si l'entrée n'est pas encore posée. */
+private fun androidx.compose.ui.focus.FocusRequester.tryRequest() {
+    runCatching { requestFocus() }
+}
+
+
+/**
+ * Sortie du rail (`leaveRail` de tvRail.ts) : → ou Retour rendent le focus à l'élément quitté dans la page
+ * ([PageFocus]), sinon au plus proche à droite. Retour peut être repris par la coque ([onBack]).
+ */
+private fun Modifier.railLeaveKeys(inside: Boolean, onBack: (() -> Unit)?, focusManager: androidx.compose.ui.focus.FocusManager): Modifier = this
+    .onPreviewKeyEvent { e -> inside && e.type == KeyEventType.KeyDown && e.dpad() == Dpad.Right && PageFocus.restore() }
+    .onBackKey(enabled = inside) { if (onBack != null) onBack() else leaveRail(focusManager) }
+
+/** Rend la main à la page : l'élément quitté, sinon le plus proche à droite. */
+fun leaveRail(focusManager: androidx.compose.ui.focus.FocusManager) {
+    if (!PageFocus.restore()) focusManager.moveFocus(FocusDirection.Right)
+}
+
+/** ← depuis la page : le rail s'ouvre sur la page courante (`openTvRail` du web), pas sur l'entrée la plus proche. */
+private fun Modifier.railEnter(currentFocus: androidx.compose.ui.focus.FocusRequester?): Modifier = this
+    .focusProperties { onEnter = { if (requestedFocusDirection == FocusDirection.Left) currentFocus?.tryRequest() } }
+    .focusGroup()

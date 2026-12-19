@@ -1,6 +1,10 @@
 package app.laststream.ui.shell
 
+import app.laststream.ui.design.enterOnArrow
+import app.laststream.ui.design.leaveRail
+
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -24,7 +28,6 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
@@ -42,6 +45,8 @@ import app.laststream.core.i18n.SocialStrings
 import app.laststream.core.model.Account
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.Profile
+import app.laststream.ui.design.ArtMorphScopes
+import app.laststream.ui.design.LocalArtMorph
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsPerf
 import app.laststream.ui.design.LsButton
@@ -65,7 +70,7 @@ import app.laststream.ui.screens.auth.profileColor
 import app.laststream.ui.screens.browse.BrowseScreen
 import app.laststream.ui.screens.detail.DetailScreen
 import app.laststream.ui.screens.home.HomeScreen
-import app.laststream.ui.screens.library.MyListScreen
+import app.laststream.ui.screens.library.LibraryScreen
 import app.laststream.ui.screens.player.PlayerScreen
 import app.laststream.ui.screens.search.SearchScreen
 import app.laststream.ui.screens.settings.SettingsScreen
@@ -186,7 +191,7 @@ fun MainShell(
         val before = nav.top
         nav.navigateTop(route)
         // Même page : elle ne se recompose pas, on rend la main à son contenu (le rail se referme).
-        if (nav.top == before && back.railHasFocus) focusManager.moveFocus(FocusDirection.Right)
+        if (nav.top == before && back.railHasFocus) leaveRail(focusManager)
     }
 
     systemBack { handleBack() }
@@ -203,30 +208,36 @@ fun MainShell(
         val insets = PageInsets(bottom = if (phoneChrome) metrics.tabBarHeight else 0.dp)
         val pages = remember(holder) {
             movableContentOf { entry: StackEntry, pageInsets: PageInsets ->
-                AnimatedContent(
-                    targetState = entry,
-                    contentKey = { it.key },
-                    transitionSpec = {
-                        fadeIn(LsMotion.tween(LsDurations.MED, LsEasing.Standard, reduced = perf.reducedMotion)) togetherWith
-                            fadeOut(LsMotion.tween(LsDurations.MED, LsEasing.Standard, reduced = perf.reducedMotion))
-                    },
-                    label = "page",
-                ) { e ->
-                    holder.SaveableStateProvider(e.key) {
-                        CompositionLocalProvider(LocalPageInsets provides pageInsets) {
-                            // Filet : si la page n'a rien pris au bout de l'animation (fiche sans élément focalisable,
-                            // carte disparue…), elle prend le focus elle-même pour que Retour et les flèches arrivent.
-                            val pageFocus = remember { FocusRequester() }
-                            var pageHasFocus by remember { mutableStateOf(false) }
-                            Box(
-                                Modifier.fillMaxSize()
-                                    .focusRequester(pageFocus)
-                                    .onFocusChanged { pageHasFocus = it.hasFocus }
-                                    .focusTarget(),
-                            ) { Page(e.route) }
-                            LaunchedEffect(Unit) {
-                                delay(LsDurations.MED + 400L)
-                                if (!pageHasFocus && !back.railHasFocus && !menuOpen) runCatching { pageFocus.requestFocus() }
+                // Transition partagée affiche → fiche (ui.design/ArtMorph.kt) : les pages partagent une mise en page.
+                SharedTransitionLayout {
+                    AnimatedContent(
+                        targetState = entry,
+                        contentKey = { it.key },
+                        transitionSpec = {
+                            fadeIn(LsMotion.tween(LsDurations.MED, LsEasing.Standard, reduced = perf.reducedMotion)) togetherWith
+                                fadeOut(LsMotion.tween(LsDurations.MED, LsEasing.Standard, reduced = perf.reducedMotion))
+                        },
+                        label = "page",
+                    ) { e ->
+                        holder.SaveableStateProvider(e.key) {
+                            val visibility = this@AnimatedContent
+                            val morph = remember(visibility, perf.reducedMotion) { ArtMorphScopes(this@SharedTransitionLayout, visibility, enabled = !perf.reducedMotion) }
+                            CompositionLocalProvider(LocalPageInsets provides pageInsets, LocalArtMorph provides morph) {
+                                // Filet : si la page n'a rien pris au bout de l'animation (fiche sans élément focalisable,
+                                // carte disparue…), elle prend le focus elle-même pour que Retour et les flèches arrivent.
+                                val pageFocus = remember { FocusRequester() }
+                                var pageHasFocus by remember { mutableStateOf(false) }
+                                Box(
+                                    Modifier.fillMaxSize()
+                                        .focusRequester(pageFocus)
+                                        .onFocusChanged { pageHasFocus = it.hasFocus }
+                                        .enterOnArrow()
+                                        .focusTarget(),
+                                ) { Page(e.route) }
+                                LaunchedEffect(Unit) {
+                                    delay(LsDurations.MED + 400L)
+                                    if (!pageHasFocus && !back.railHasFocus && !menuOpen) runCatching { pageFocus.requestFocus() }
+                                }
                             }
                         }
                     }
@@ -304,7 +315,8 @@ private fun Page(route: Route) {
         Route.Movies -> BrowseScreen(MediaType.Movie)
         Route.Series -> BrowseScreen(MediaType.Series)
         Route.Search -> SearchScreen()
-        Route.MyList -> MyListScreen()
+        Route.MyList -> LibraryScreen(app.laststream.ui.nav.LibraryTab.Library)
+        is Route.Library -> LibraryScreen(route.tab)
         Route.Settings -> SettingsScreen()
         Route.Sources -> SourcesScreen()
         Route.Downloads -> DownloadsScreen()

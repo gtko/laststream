@@ -55,6 +55,7 @@ import app.laststream.ui.design.LsButtonSize
 import app.laststream.ui.design.LsChip
 import app.laststream.ui.design.LsTabs
 import app.laststream.ui.design.LsText
+import app.laststream.core.repo.AuthState
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.nav.Route
@@ -130,9 +131,12 @@ private fun MeCard(social: SocialRepository, memory: FocusMemory) {
     val scope = rememberCoroutineScope()
     val me by social.me.collectAsState()
     var editing by remember { mutableStateOf(false) }
+    val auth by LocalAppGraph.current.auth.state.collectAsState()
     val mine = me ?: return
+    // Mon avatar : celui du serveur, sinon celui du profil de l'appareil (`withLocalAvatar` du web).
+    val myAvatar = mine.avatar ?: (auth as? AuthState.SignedIn)?.profile?.avatar
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        FriendAvatar(mine.handle.name, mine.avatarColor, 56.dp)
+        FriendAvatar(mine.handle.name, mine.avatarColor, 56.dp, avatar = myAvatar)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LsText(s.myId, style = type.chip, color = colors.dim, uppercase = true)
             LsText(mine.handle.full, style = type.rowTitle)
@@ -224,7 +228,7 @@ fun FriendRow(f: Friend, memory: FocusMemory) {
             Modifier.fillMaxWidth().cardMedia(14.dp).background(if (active) colors.surface2 else colors.surface).padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            FriendAvatar(f.displayName, f.avatarColor, 44.dp, status = f.status, live = f.isWatching)
+            FriendAvatar(f.displayName, f.avatarColor, 44.dp, status = f.status, live = f.isWatching, avatar = f.avatar)
             Column(Modifier.weight(1f)) {
                 LsText(f.displayName + if (f.favorite) "  ★" else "", style = type.cardTitle.copy(fontSize = 16.sp), maxLines = 1)
                 LsText(friendLine(f, s), style = type.cardMeta, color = if (f.isWatching) colors.accent else colors.dim, maxLines = 1)
@@ -242,7 +246,7 @@ private fun RequestRow(r: FriendRequest, memory: FocusMemory) {
     val type = LocalLsType.current
     val scope = rememberCoroutineScope()
     Row(Modifier.widthIn(max = 720.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        FriendAvatar(r.handle.name, r.avatarColor, 44.dp)
+        FriendAvatar(r.handle.name, r.avatarColor, 44.dp, avatar = r.avatar)
         Column(Modifier.weight(1f)) {
             LsText(r.handle.full, style = type.cardTitle.copy(fontSize = 16.sp), maxLines = 1)
             LsText(if (r.incoming) s.wantsToBeFriend else s.requestSent, style = type.cardMeta, color = colors.dim, maxLines = 1)
@@ -273,12 +277,15 @@ private fun ConversationRow(c: Conversation, memory: FocusMemory) {
     val colors = LocalLsColors.current
     val type = LocalLsType.current
     val s = SocialStrings.current
+    val circle by LocalAppGraph.current.social.friends.collectAsState()
+    // Le serveur ne donne que la couleur : l'avatar vient de l'ami (`personOf` du web).
+    val peerAvatar = c.peerPid?.let { pid -> circle.circle.firstOrNull { it.pid == pid }?.avatar }
     FocusableCard({ nav.go(Route.Conversation(c.id, c.title)) }, Modifier.fillMaxWidth().widthIn(max = 720.dp).focusKey(memory, "conv:${c.id}"), grow = 1.02f, contentDescription = c.title) {
         Row(
             Modifier.fillMaxWidth().cardMedia(14.dp).background(if (active) colors.surface2 else colors.surface).padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            FriendAvatar(c.title, c.avatarColor, 44.dp)
+            FriendAvatar(c.title, c.avatarColor, 44.dp, avatar = peerAvatar)
             Column(Modifier.weight(1f)) {
                 LsText(c.title, style = type.cardTitle.copy(fontSize = 16.sp), maxLines = 1)
                 LsText(c.last?.let { messagePreview(it, s) } ?: "", style = type.cardMeta, color = colors.dim, maxLines = 1)

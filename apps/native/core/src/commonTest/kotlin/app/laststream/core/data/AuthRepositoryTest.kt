@@ -41,7 +41,7 @@ class AuthRepositoryTest {
         val p2 = s1.account.profiles[1]
         assertTrue(p2.kid && p2.hasPin)
         assertEquals(10, p2.kidMaxAge)
-        assertNull(p2.avatarUrl)
+        assertTrue(p2.avatarUrl!!.startsWith("https://api.dicebear.com/9.x/bottts/png?seed=leo"))
         assertEquals("Bearer tok-1", server.last(HttpMethod.Get, "/user/me").headers["authorization"])
 
         graph.auth.selectProfile("p1")

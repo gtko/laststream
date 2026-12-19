@@ -27,6 +27,8 @@ interface SocialRepository {
     suspend fun declineRequest(pid: String): Result<Unit>
     suspend fun removeFriend(pid: String): Result<Unit>
     suspend fun setFavorite(pid: String, favorite: Boolean): Result<Unit>
+    /** Demande à un ami qui regarde seul de l'accueillir dans une watch party (refusée si son `watchWith` vaut `never`). */
+    suspend fun requestJoin(pid: String): Result<Unit>
 
     suspend fun profileOf(pid: String): SocialProfile
     suspend fun friendNotes(pid: String): List<FriendNote>
@@ -34,11 +36,30 @@ interface SocialRepository {
     suspend fun activity(): List<ActivityEntry>
     /** Dernière progression de chaque ami (rangée de l'accueil). */
     suspend fun homeWatching(): List<FriendWatch>
+    /** Coups de cœur récents des amis (rangée « Coups de cœur de tes amis » de l'accueil). */
+    suspend fun homeRecommendations(): List<FriendReco>
 
     /** Conversations et messages. */
     val messages: MessagesRepository
     /** Soirées planifiées. */
     val evenings: EveningsRepository
+    /** Réactions et notes horodatées du lecteur. */
+    val notes: TimelineNotesRepository
+}
+
+/**
+ * Réactions et notes horodatées posées pendant la lecture (`/user/social/notes`, sessionSocial.ts du web) : visibles des
+ * amis et du foyer à la même position du titre. Texte de 1 à 140 caractères, ou un emoji.
+ */
+interface TimelineNotesRepository {
+    /** Notes visibles du titre, triées par position. */
+    suspend fun notes(target: NoteTarget): List<FriendNote>
+    /** Pose une note à [positionSec] ; un corps vide ou trop long est refusé (`invalid_body`). */
+    suspend fun post(target: NoteTarget, positionSec: Double, emoji: Boolean, body: String): Result<FriendNote>
+    /** Supprime une de ses notes. */
+    suspend fun delete(id: String): Result<Unit>
+    /** Carte de chaleur des notes du titre (`/user/social/notes/heatmap`) : un compte par tranche, [buckets] tranches. */
+    suspend fun heatmap(target: NoteTarget, buckets: Int = HeatRules.BUCKETS): List<Int>
 }
 
 /** Conversations directes (`dm:<pid>`) et de groupe (`g:<id>`) du profil actif (`/user/social/conv…`). */

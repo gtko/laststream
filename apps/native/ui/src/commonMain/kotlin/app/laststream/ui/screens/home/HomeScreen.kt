@@ -1,10 +1,18 @@
 package app.laststream.ui.screens.home
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import app.laststream.ui.design.Ls
+import app.laststream.ui.design.isBack
+import app.laststream.ui.screens.settings.rememberAppPreferences
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -55,7 +63,11 @@ import app.laststream.ui.screens.browse.TitleRow
 import app.laststream.ui.screens.browse.cardKey
 import app.laststream.ui.screens.browse.formatScore
 import app.laststream.ui.screens.browse.riseIn
-import app.laststream.ui.screens.social.HomeFriendsRow
+import app.laststream.ui.screens.social.FriendRail
+import app.laststream.ui.screens.social.HomeSocialNow
+import app.laststream.ui.screens.social.HomeSocialRows
+import app.laststream.ui.screens.streaming.HomeChannelRows
+import app.laststream.ui.screens.streaming.rememberHomeChannelFeed
 import app.laststream.ui.screens.sources.withSourceRows
 import app.laststream.ui.shell.AppLifecycle
 import app.laststream.ui.shell.LocalCatalogCache
@@ -122,6 +134,7 @@ fun HomeScreen() {
     val later = remember(myList) { laterRow(myList, InsightsText.current.watchLater) }
     val auth by graph.auth.state.collectAsState()
     val discovery = rememberHomeDiscovery((auth as? AuthState.SignedIn)?.profile?.kid == true)
+    val channelFeed = rememberHomeChannelFeed()
 
     val playFocus = memory.requester(HERO_KEY)
     val retry = remember { FocusRequester() }
@@ -138,6 +151,14 @@ fun HomeScreen() {
     val play: (TitleSummary) -> Unit = {
         nav.go(Route.Player(PlayRequest(it, it.resumeSeason, it.resumeEpisode, it.resumePositionSec ?: 0.0)))
     }
+    // Rail d'amis permanent à droite (bureau et tablette, jamais sur TV ni pour un profil enfant) : friendRail.ts.
+    val rail = !metrics.isMobile && !metrics.isTv && !discovery.kid
+    androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+    // Mode TV : aperçu façon Netflix au-dessus de la rangée quand le focus s'arrête sur une vignette (TvPeek.kt).
+    val peek = remember(metrics.isTv) { if (metrics.isTv) TvPeekState() else null }
+    val prefs = rememberAppPreferences()
+    Box(Modifier.weight(1f).fillMaxHeight().onPreviewKeyEvent { e -> peek?.shown != null && e.isBack() && true.also { if (e.type == KeyEventType.KeyUp) peek.close() } }) {
+    CompositionLocalProvider(LocalTvPeek provides peek) {
     LazyColumn(
         Modifier.fillMaxSize(),
         state = rememberLazyListState(),
@@ -159,6 +180,8 @@ fun HomeScreen() {
                         HomeHero(heroItems, playFocus, onFocus = { memory.note(HERO_KEY) }, onPlay = play, onInfo = open)
                     }
                 }
+                // Téléphone : rangée d'avatars des amis (friend-strip du web), sous la une plutôt qu'au-dessus.
+                if (metrics.isMobile && !discovery.kid) item(key = "friend-strip") { FriendRail(horizontal = true) }
                 if (continueItems.isNotEmpty()) {
                     item(key = "continue") {
                         TitleRow(
@@ -168,19 +191,41 @@ fun HomeScreen() {
                         )
                     }
                 }
+                // « Avec tes amis, maintenant » suit « Reprendre » (homeSocialNowSlotHTML) : seule vue des amis en TV.
+                if (!discovery.kid) item(key = "social-now") { HomeSocialNow(memory, Modifier.riseIn("home:social-now", cache.appeared)) }
+                // Ordre des blocs du web (homeBlocks.ts) : cont, scenes, later, chan, social, top, svc, ed, wk, (autres rangées), col.
+                scenesItems(discovery, memory, cache.appeared)
                 later?.let { r -> item(key = "later") { TitleRow(r, memory, onOpen = open, modifier = Modifier.riseIn("home:later", cache.appeared)) } }
-                item(key = "friends") { HomeFriendsRow(memory, Modifier.riseIn("home:friends", cache.appeared)) }
-                items(serverRows.take(2), key = { it.id }) { row ->
+                item(key = "channels") { HomeChannelRows(discovery.kid, Modifier.riseIn("home:chan", cache.appeared), channelFeed) }
+                if (!discovery.kid) item(key = "social") { HomeSocialRows(memory, Modifier.riseIn("home:social", cache.appeared)) }
+                val (head, tail) = splitAfterTop(serverRows)
+                items(head, key = { it.id }) { row ->
                     TitleRow(row, memory, onOpen = open, modifier = Modifier.riseIn("home:${row.id}", cache.appeared))
                 }
+                servicesItems(discovery, memory, cache.appeared)
                 editorialItems(discovery, memory, cache.appeared, open)
-                items(serverRows.drop(2), key = { it.id }) { row ->
+                items(tail, key = { it.id }) { row ->
                     TitleRow(row, memory, onOpen = open, modifier = Modifier.riseIn("home:${row.id}", cache.appeared))
                 }
-                exploreItems(discovery, memory, cache.appeared)
+                collectionItems(discovery, memory, cache.appeared)
             }
         }
     }
+    }
+    if (peek != null) TvPeekStage(peek, TvPeekRules.videoOn(prefs.options.peekVideo.on, prefs.options.ambient.on, Ls.perf.reducedMotion))
+    }
+    if (rail) FriendRail()
+    }
+}
+
+/**
+ * Coupe les rangées du serveur juste après le premier Top 10 (bloc « top » du web, suivi des services) ; sans Top 10, après
+ * les deux premières rangées.
+ */
+internal fun splitAfterTop(rows: List<HomeRow>): Pair<List<HomeRow>, List<HomeRow>> {
+    val top = rows.indexOfFirst { it.style == RowStyle.Top10 }
+    val cut = if (top >= 0) top + 1 else minOf(2, rows.size)
+    return rows.take(cut) to rows.drop(cut)
 }
 
 /** Hauteur de la une : 56,25 % de la largeur de l'écran, 600 dp au moins (520 sur tablette) ; bandeau sur téléphone. */

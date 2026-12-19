@@ -1,6 +1,7 @@
 package app.laststream.core.demo
 
 import app.laststream.core.model.Account
+import app.laststream.core.model.AvatarArt
 import app.laststream.core.model.AvatarCatalog
 import app.laststream.core.model.AvatarChoice
 import app.laststream.core.model.AvatarCollection
@@ -79,6 +80,8 @@ class DemoAccountRepository(
         featured = DEMO_CHARS.getValue("amiibo-mario").take(2).map { (id, name) -> AvatarChoice("col:amiibo-mario:$id", name, "$DEMO_BASE/avatars/i/amiibo-mario/$id.webp") },
     )
 
+    override fun avatarImage(value: String?): String? = AvatarArt.imageUrl(value, DEMO_BASE)
+
     override suspend fun avatarsOf(collectionId: String): List<AvatarChoice> = DEMO_CHARS[collectionId].orEmpty().map { (id, name) ->
         AvatarChoice("col:$collectionId:$id", name, "$DEMO_BASE/avatars/i/$collectionId/$id.webp")
     }
@@ -90,7 +93,7 @@ class DemoAccountRepository(
             name = d.name?.trim()?.ifEmpty { null } ?: p.name,
             color = d.color ?: p.color,
             avatar = avatar,
-            avatarUrl = avatar?.split(':')?.takeIf { it.size == 3 && it[0] == "col" }?.let { "$DEMO_BASE/avatars/i/${it[1]}/${it[2]}.webp" },
+            avatarUrl = AvatarArt.imageUrl(avatar, DEMO_BASE),
             kid = kid,
             kidMaxAge = if (kid) d.kidMaxAge ?: p.kidMaxAge ?: 12 else null,
             hasPin = if (d.clearPin) false else d.pin != null || p.hasPin,

@@ -1,5 +1,7 @@
 package app.laststream.ui.screens.player
 
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.draw.shadow
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -47,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.laststream.core.i18n.Strings
-import app.laststream.core.model.StreamSource
 import app.laststream.player.PlayerState
 import app.laststream.player.Track
 import app.laststream.player.TrackKind
@@ -56,10 +57,8 @@ import app.laststream.ui.design.LsButton
 import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.design.LsChip
 import app.laststream.ui.design.LsIcon
-import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsImage
 import app.laststream.ui.design.LsPlayerIcons
-import app.laststream.ui.design.LsRoundButton
 import app.laststream.ui.design.LsText
 import app.laststream.ui.design.TitleLogo
 import app.laststream.ui.design.lsClickable
@@ -237,25 +236,31 @@ internal fun BoxScope.SeekRipple(forward: Boolean, k: State<Float>) {
 }
 
 /** Panneaux du lecteur (`.lp-panel`) : glissent depuis la droite, verre sombre, la vidéo reste visible. */
-enum class PlayerPanel { None, Tracks, Speed, Sources, Episodes, Subtitles, Chapters, Dialog, Who, Recap, Mark }
+enum class PlayerPanel { None, Tracks, Speed, Sources, Episodes, Subtitles, Chapters, Dialog, Who, Recap, Mark, Info, React, Share, Cinema }
 
+/**
+ * Panneau latéral (`.lp-panel`) : 400 dp (780 pour Audio et sous-titres), verre sombre rgba(17,15,24,0.96), bord gauche
+ * `--line-2`, ombre portée ; en-tête (`.lp-panel-head`) titre 20 sp et bouton Fermer rond de 40 dp.
+ */
 @Composable
 internal fun SidePanel(title: String, subtitle: String?, wide: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
     val colors = Ls.colors
+    val narrow = Ls.metrics.isMobile
     Column(
         Modifier
             .fillMaxHeight()
-            .width(if (wide) 780.dp else 460.dp)
-            .background(Color(0xF2110F18))
-            .drawBehind { drawLine(colors.onMedia.copy(alpha = 0.1f), Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) }
+            .width(if (wide) 780.dp else if (narrow) 360.dp else 400.dp)
+            .shadow(30.dp, RectangleShape, clip = false, ambientColor = colors.shade, spotColor = colors.shade)
+            .background(Color(0xF5110F18))
+            .drawBehind { drawLine(colors.line2, Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) }
             .focusGroup(),
     ) {
-        Row(Modifier.fillMaxWidth().padding(start = 26.dp, end = 20.dp, top = 20.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 18.dp, top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                LsText(title, style = Ls.type.rowTitle.copy(fontSize = 22.sp), color = colors.text, maxLines = 1)
+                LsText(title, style = Ls.type.rowTitle.copy(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold), color = colors.text, maxLines = 1)
                 if (subtitle != null) LsText(subtitle, style = Ls.type.cardMeta.copy(fontWeight = FontWeight.SemiBold), color = colors.dim, maxLines = 1)
             }
-            LsRoundButton(LsIcons.Close, onClose, Strings.current.close, size = 44.dp)
+            PlayerButton(LsPlayerIcons.Close, tx("Fermer le panneau", "Close panel"), onClose, size = 40.dp)
         }
         content()
     }
@@ -383,11 +388,3 @@ internal fun SpeedPanel(state: State<PlayerState>, onSpeed: (Double) -> Unit) {
     }
 }
 
-/** Sources (`.lp-opt`) : la source en cours cochée, la recommandée marquée. */
-@Composable
-internal fun SourcesPanel(sources: List<StreamSource>, current: StreamSource?, onPick: (StreamSource) -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (sources.isEmpty()) LsText(Strings.current.noSourceForTitle, Modifier.padding(14.dp), style = Ls.type.body15, color = Ls.colors.dim)
-        sources.forEachIndexed { i, s -> SourceRow(s, selected = s.id == current?.id, recommended = i == 0, onClick = { onPick(s) }) }
-    }
-}

@@ -154,7 +154,9 @@ export function webRank(v: SourceView): number {
  */
 export function recommend(views: readonly SourceView[], bwKbps: number | null, preferred: Lang = 'fr', opts: RecommendOptions = {}): Recommendation | null {
   const maxHeight = opts.maxHeight ?? null;
-  const playable = views.filter((v) => v.playable);
+  // Choix équilibré (retour du 16/12) : un REMUX / une image disque ou une source au-delà de 25 Mb/s n'est recommandé
+  // qu'à défaut de toute source plus légère (dans la langue préférée) ; le choix manuel reste libre.
+  const playable = balancedPool(views.filter((v) => v.playable), (v) => !!v.info && matchesLanguage(v.info, preferred, opts.alsoAccept));
   if (maxHeight === null) return recommendPool(playable, bwKbps, preferred, opts);
   // Plafond de résolution. Dans la langue préférée d'abord : si seule une source au-dessus du plafond la parle, le plafond cède
   // (mieux vaut une VF un peu plus lourde qu'une VO) plutôt que d'annoncer à tort « pas de VF ».
@@ -168,6 +170,30 @@ export function recommend(views: readonly SourceView[], bwKbps: number | null, p
   // `atCap` : la source atteint le plafond lui-même (aucune source à venir ne peut mieux faire), jamais selon les sources déjà reçues.
   const atCap = GROUP_HEIGHT[rec.view.group] >= maxHeight;
   return { ...rec, ...(atCap ? { atCap } : {}), ...(capped.hidden === 0 ? {} : { reason: t('{reason} · plafond {label}', { reason: rec.reason, label }) }) };
+}
+
+/** Plafond de débit du choix automatique (kb/s) : 25 Mb/s, ~22 Go pour un film de 2 h ; un REMUX 4K dépasse 50 Mb/s. */
+export const BALANCED_MAX_KBPS = 25_000;
+const DISC_RE = /\bremux\b|\biso\b|\.iso$|\bbdmv\b|\bbd ?(25|50|66|100)\b|complete[ ._-]?(uhd[ ._-]?)?blu-?ray|\bm2ts\b/i;
+
+/** REMUX ou image disque (ISO, BDMV, BD50, COMPLETE BLURAY) : très lourd, jamais choisi d'office. */
+export function isDiscView(v: Pick<SourceView, 'sourceType' | 'filename' | 'info'>): boolean {
+  return DISC_RE.test(v.sourceType) || DISC_RE.test(v.filename) || DISC_RE.test(v.info?.source ?? '') || DISC_RE.test(v.info?.filename ?? '');
+}
+
+/** Source équilibrée : ni REMUX ni image disque, débit estimé sous le plafond (débit inconnu : acceptée). */
+export function isBalancedView(v: Pick<SourceView, 'sourceType' | 'filename' | 'info' | 'bitrateKbps'>, maxKbps: number = BALANCED_MAX_KBPS): boolean {
+  return !isDiscView(v) && (v.bitrateKbps === null || v.bitrateKbps <= maxKbps);
+}
+
+/**
+ * Sources candidates au choix automatique : les équilibrées seulement, s'il y en a. La langue passe avant : si aucune source
+ * équilibrée ne parle la langue préférée alors qu'une lourde la parle, toutes restent candidates.
+ */
+export function balancedPool<T extends SourceView>(views: readonly T[], langOk: (v: T) => boolean): T[] {
+  const light = views.filter((v) => isBalancedView(v));
+  if (!light.length || (!light.some(langOk) && views.some(langOk))) return [...views];
+  return light;
 }
 
 /** Mention de la façon dont le navigateur lira la source (lecture directe, son décodé par l’app, conversion…). */

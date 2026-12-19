@@ -1,7 +1,6 @@
 package app.laststream.ui.screens.player
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,9 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,7 +44,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,7 +51,6 @@ import androidx.compose.ui.unit.sp
 import app.laststream.core.api.systemNowMillis
 import app.laststream.player.PlayerState
 import app.laststream.ui.design.Ls
-import app.laststream.ui.design.LsDevice
 import app.laststream.ui.design.LsDurations
 import app.laststream.ui.design.LsEasing
 import app.laststream.ui.design.LsIcon
@@ -149,113 +144,6 @@ internal fun PlayerTextButton(icon: ImageVector, label: String, onClick: () -> U
     ) {
         LsIcon(icon, tint = fg, size = 24.dp, contentDescription = if (showLabel) null else label)
         if (showLabel) LsText(label, style = Ls.type.body15.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold), color = fg, maxLines = 1)
-    }
-}
-
-/**
- * Barre de position (`.lp-seek`) : lu = accent, tampon = clair 34 %, reste = clair 24 %. La position est lue au dessin
- * seulement (aucune recomposition par tic). Survol ou focus : piste de 8 dp et pastille ; TV : contour accent.
- * Clic ou glisser : saut. Les flèches (±10 s) sont gérées par l'écran.
- */
-@Composable
-internal fun SeekBar(state: State<PlayerState>, onSeek: (Double) -> Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null, marks: () -> List<SeekMark> = { emptyList() }) {
-    val colors = Ls.colors
-    val metrics = Ls.metrics
-    val input = Ls.input
-    val reduced = Ls.perf.reducedMotion
-    val report = LocalPlayerFocus.current
-    val source = remember { MutableInteractionSource() }
-    var focused by remember { mutableStateOf(false) }
-    var hovered by remember { mutableStateOf(false) }
-    // Glisser en cours : fraction prévisualisée (-1 sinon) ; survol : fraction sous la souris (-1 sinon).
-    var drag by remember { mutableFloatStateOf(-1f) }
-    var hoverAt by remember { mutableFloatStateOf(-1f) }
-    var widthPx by remember { mutableFloatStateOf(1f) }
-    val lit = hovered || (focused && input.isRemote) || drag >= 0f
-    val trackH by animateDpAsState(if (lit) 8.dp else 5.dp, LsMotion.tween(120, LsEasing.Standard, reduced = reduced), label = "seekH")
-    val thumb by animateFloatAsState(if (!lit) 0f else if (metrics.isTv && focused) 1.5f else 1f, LsMotion.tween(120, LsEasing.Standard, reduced = reduced), label = "seekThumb")
-    val accent = colors.accent
-    val rest = colors.onMedia.copy(alpha = 0.24f)
-    val buf = colors.onMedia.copy(alpha = 0.34f)
-    val thumbColor = colors.text
-    val markColor = colors.onMedia.copy(alpha = 0.22f)
-    val notchColor = colors.shade.copy(alpha = 0.85f)
-    val tvFocus = metrics.isTv && focused && input.isRemote
-    val keyRing = !metrics.isTv && focused && input.isRemote
-    val ringStyle = LsRings.control()
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(28.dp)
-            .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
-            .ring(ringStyle, 6.dp) { if (keyRing) 1f else 0f }
-            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-            .onFocusChanged {
-                focused = it.isFocused
-                if (it.isFocused) report(PlayerRemote.Focus.Seek)
-            }
-            .focusable(interactionSource = source)
-            .hoverable(source)
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val e = awaitPointerEvent()
-                        when (e.type) {
-                            PointerEventType.Enter, PointerEventType.Move -> {
-                                hovered = true
-                                hoverAt = (e.changes.first().position.x / widthPx).coerceIn(0f, 1f)
-                            }
-                            PointerEventType.Exit -> { hovered = false; hoverAt = -1f }
-                        }
-                    }
-                }
-            }
-            .pointerInput(Unit) {
-                detectTapGestures { o -> onSeek((o.x / widthPx).coerceIn(0f, 1f) * state.value.durationSec) }
-            }
-            .pointerInput(Unit) {
-                detectHorizontalDragGestures(
-                    onDragStart = { o -> drag = (o.x / widthPx).coerceIn(0f, 1f) },
-                    onDragEnd = { onSeek(drag * state.value.durationSec); drag = -1f },
-                    onDragCancel = { drag = -1f },
-                ) { change, _ -> drag = (change.position.x / widthPx).coerceIn(0f, 1f) }
-            }
-            .drawBehind {
-                val st = state.value
-                val d = st.durationSec
-                val h = trackH.toPx()
-                val top = (size.height - h) / 2f
-                val r = CornerRadius(h / 2f)
-                val played = if (drag >= 0f) drag else if (d > 0) (st.positionSec / d).toFloat().coerceIn(0f, 1f) else 0f
-                val buffered = if (d > 0) ((st.positionSec + st.bufferedAheadSec) / d).toFloat().coerceIn(0f, 1f) else 0f
-                if (tvFocus) {
-                    val o = 3.dp.toPx()
-                    drawRoundRect(accent, Offset(-o, top - o), Size(size.width + 2 * o, h + 2 * o), CornerRadius(h / 2f + o))
-                }
-                drawRoundRect(rest, Offset(0f, top), Size(size.width, h), r)
-                if (buffered > 0f) drawRoundRect(buf, Offset(0f, top), Size(size.width * buffered, h), r)
-                if (played > 0f) drawRoundRect(accent, Offset(0f, top), Size(size.width * played, h), r)
-                // Chapitres et repères (intro, générique) : segments éclaircis, encoches aux débuts de scènes.
-                drawSeekMarks(marks(), top, h, markColor, notchColor)
-                if (thumb > 0f) drawCircle(thumbColor, radius = 7.5.dp.toPx() * thumb, center = Offset(size.width * played, size.height / 2f))
-            },
-    ) {
-        val at = if (drag >= 0f) drag else hoverAt
-        if (at >= 0f && metrics.device == LsDevice.Desktop) {
-            val density = LocalDensity.current
-            val x = with(density) { (widthPx * at).toDp() }
-            LsText(
-                EndTime.clock(at * state.value.durationSec),
-                Modifier
-                    .offset(x = x - 24.dp, y = (-30).dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(colors.bg.copy(alpha = 0.9f))
-                    .border(1.dp, colors.line2, RoundedCornerShape(6.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                style = Ls.type.contLeft.copy(fontWeight = FontWeight.Bold),
-                color = colors.text, maxLines = 1,
-            )
-        }
     }
 }
 

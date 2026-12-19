@@ -33,4 +33,19 @@ object LsPlayerIcons {
     val Next: ImageVector by lazy { line("lp.next", "M5 5l9 7-9 7zM18 5v14") }
     val ChevDown: ImageVector by lazy { line("lp.chevDown", "M6 9l6 6 6-6") }
     val Check: ImageVector by lazy { line("lp.check", "M5 12.5l4.5 4.5L19 7.5") }
+    // Barre haute et barre basse du lecteur web (ui.ts : WHO_ICON, MARK_ICON, SHARE_ICON, REACT_ICON ; icons.ts : info, dialog…).
+    val Info: ImageVector by lazy { line("lp.info", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0z", "M12 11v5M12 8h.01") }
+    val Dialog: ImageVector by lazy { line("lp.dialog", "M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 19.5l1.2-4.4A7.5 7.5 0 1 1 20 11.5z", "M8.5 10h7M8.5 13.5h4.5") }
+    val Who: ImageVector by lazy {
+        line("lp.who", "M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3", "M9 10a3 3 0 1 0 6 0a3 3 0 1 0-6 0z", "M7 18c.8-2.3 2.7-3.5 5-3.5s4.2 1.2 5 3.5")
+    }
+    val Mark: ImageVector by lazy { line("lp.mark", "M8 4H5v16h3M16 4h3v16h-3M9 12h6") }
+    val Share: ImageVector by lazy { line("lp.share", "M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14") }
+    val React: ImageVector by lazy { line("lp.react", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0z", "M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01") }
+    val People: ImageVector by lazy {
+        line("lp.people", "M5.8 8a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0z", "M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5", "M14.5 9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0z", "M16.5 14.2c2.6.1 4.1 1.6 4.5 4.3")
+    }
+    /** Clap de cinéma (`CINEMA_ICON` de ui.ts) : mode cinéma. */
+    val Cinema: ImageVector by lazy { line("lp.cinema", "M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z", "m6.2 5.3 3.1 3.9M12.4 3.4l3.1 4M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z") }
+    val Close: ImageVector by lazy { line("lp.close", "M6 6l12 12M18 6L6 18") }
 }

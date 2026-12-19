@@ -21,6 +21,21 @@ kotlin {
     }
 }
 
+// Schéma OpenAPI de Ktor (inférence de schémas pour les serveurs) et son analyseur YAML (kaml, snakeyaml) : tirés par
+// ktor-serialization-kotlinx mais jamais référencés par le client (aucune classe du paquet ne les appelle) ; ~1,2 Mo de
+// jars en moins dans le paquet de bureau (desktop.dist.jarsBytes). Sur Android, R8 les retire déjà.
+configurations.matching { it.name.endsWith("RuntimeClasspath") }.configureEach {
+    exclude(group = "io.ktor", module = "ktor-openapi-schema")
+    exclude(group = "io.ktor", module = "ktor-openapi-schema-jvm")
+    // Material 2 et son ripple : tirés par compose.desktop (DesktopMaterialTheme, déprécié) mais jamais utilisés,
+    // l'app n'a que son propre design system ; ~1,6 Mo de jars en moins.
+    for (g in listOf("org.jetbrains.compose.material", "androidx.compose.material")) {
+        for (m in listOf("material", "material-desktop", "material-ripple", "material-ripple-desktop")) {
+            exclude(group = g, module = m)
+        }
+    }
+}
+
 // ─── libmpv à côté de l'app (voir apps/native/player/DESKTOP.md) ───────────────────────────────────────────────────────
 // Ressources du paquet Compose Desktop : <racine>/<os>-<arch>/ est copié dans le paquet de cette plateforme et exposé à
 // l'exécution par la propriété `compose.application.resources.dir`, où MpvLoader cherche libmpv en premier.
@@ -125,7 +140,7 @@ compose.desktop {
             vendor = "Laststream"
             // Modules Java du runtime réduit embarqué (./gradlew :desktopApp:suggestRuntimeModules) : sans eux, l'app
             // installée échoue là où la CI (JDK complet) passe.
-            modules("java.instrument", "java.management", "jdk.unsupported")
+            modules("java.instrument", "java.management", "java.net.http", "jdk.unsupported")
             windows {
                 iconFile.set(project.file("icons/icon.ico"))
                 // Installation pour l'utilisateur courant : pas d'invite administrateur (UAC), comme l'app actuelle.

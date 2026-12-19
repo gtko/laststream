@@ -8,6 +8,11 @@ import kotlinx.coroutines.flow.asStateFlow
 /** Aucune donnée du lecteur complet (implémentation par défaut de `AppGraph.playback`). */
 private val NO_PLAYBACK: PlaybackRepository = object : PlaybackRepository {}
 
+/** Aucune note (implémentation par défaut de `AppGraph.ratings`). */
+private val NO_RATINGS: RatingsSource = object : RatingsSource {
+    override suspend fun ratings(type: MediaType, id: String): TitleRatings? = null
+}
+
 /** Liste vide partagée (implémentation par défaut de `continueWatching`). */
 private val NO_TITLES: StateFlow<List<TitleSummary>> = MutableStateFlow(emptyList<TitleSummary>()).asStateFlow()
 
@@ -70,6 +75,43 @@ interface LibraryRepository {
     suspend fun resumePosition(type: MediaType, id: String, season: Int? = null, episode: Int? = null): Double? = null
 }
 
+/**
+ * Marques « vu », « À voir plus tard » et titres masqués du profil actif (« Ma liste » : [LibraryRepository]). Identifiants
+ * TMDB en texte, comme `TitleSummary.id`. Routes : services/core/src/user/routes.ts (préfixe `/user`, profil `:id`).
+ */
+interface WatchedRepository {
+    /** Titres marqués vus, les plus récents d'abord. GET /profiles/:id/watched. */
+    suspend fun watched(): List<WatchedEntry>
+
+    /** Film vu, ou épisode vu si `episode` est donné. GET /profiles/:id/watched/:type/:tmdbId. */
+    suspend fun isWatched(type: MediaType, tmdbId: String, episode: EpisodeRef? = null): Boolean
+
+    /** Marque vu (ou non vu) un film, ou un épisode d'une série (`episode` obligatoire pour une série). PUT /profiles/:id/watched. */
+    suspend fun setWatched(type: MediaType, tmdbId: String, episode: EpisodeRef? = null, watched: Boolean)
+
+    /** Marque vus (ou non vus) des épisodes d'une série : un PUT par tranche de 2000 épisodes au plus. */
+    suspend fun setEpisodesWatched(type: MediaType, tmdbId: String, episodes: List<EpisodeRef>, watched: Boolean)
+
+    /** « À voir plus tard ». GET /profiles/:id/watchlater ; PUT ou DELETE /profiles/:id/watchlater/:type/:itemId. */
+    suspend fun watchLater(): List<TitleSummary>
+    suspend fun setWatchLater(title: TitleSummary, inList: Boolean)
+
+    /** Titres masqués. GET /profiles/:id/hidden ; PUT /profiles/:id/hidden (masquer) ; POST /profiles/:id/hidden/remove (réafficher). */
+    suspend fun hidden(): List<TitleSummary>
+    suspend fun setHidden(title: TitleSummary, hidden: Boolean)
+}
+
+/** Suivis du profil : films, séries et personnes. Routes : GET /profiles/:id/follows ; PUT ou DELETE /profiles/:id/follows/:type/:tmdbId. */
+interface FollowRepository {
+    suspend fun list(): List<FollowedItem>
+
+    /** Vrai si le profil suit ce film, cette série ou cette personne. */
+    suspend fun isFollowing(kind: FollowKind, tmdbId: String): Boolean
+
+    /** Suit (`following` vrai, `title` requis par le serveur) ou arrête de suivre. */
+    suspend fun setFollowing(kind: FollowKind, tmdbId: String, title: String, following: Boolean)
+}
+
 interface SourceRepository {
     suspend fun streams(request: PlayRequest): List<StreamSource>
 }
@@ -85,6 +127,12 @@ interface AppGraph {
     val auth: AuthRepository
     val catalog: CatalogRepository
     val library: LibraryRepository
+    /** Marques « vu », « À voir plus tard », titres masqués (bibliothèque, fiche). */
+    val watched: WatchedRepository
+    /** Suivis de films, séries et personnes (fiche, page personne). */
+    val follows: FollowRepository
+    /** Notes MDBList de la fiche (défaut : aucune). */
+    val ratings: RatingsSource get() = NO_RATINGS
     val sources: SourceRepository
     val settings: Settings
     /** Repères de saut et sous-titres externes du lecteur (défaut : aucun). */
@@ -109,6 +157,8 @@ interface AppGraph {
     val sourceList: SourceListRepository
     /** Téléchargements hors ligne. */
     val downloads: DownloadsRepository
+    /** « Qui est à l'écran ? » : reconnaissance des visages sur l'appareil (défaut : aucune, casting seul). */
+    val faces: FaceRepository get() = NoFaceRepository
 }
 
 /**
@@ -143,6 +193,8 @@ interface DiscoveryRepository {
     /** Titres d'un dossier de collection (sources alternées), page par page. */
     suspend fun folderTitles(folder: CollectionFolder, page: Int = 1): List<TitleSummary>
     suspend fun services(): List<StreamingService>
+    /** Octets de l'animation d'une tuile (GIF de collection joué au survol), null si indisponible (démo : aucune). */
+    suspend fun artBytes(url: String): ByteArray? = null
     suspend fun serviceRows(slug: String, media: MediaType): List<HomeRow>
     suspend fun person(id: String): PersonPage
     /** Historique « vu » du profil (statistiques, carte du goût). */

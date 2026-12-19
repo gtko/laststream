@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.laststream.core.model.CastMember
@@ -61,26 +62,38 @@ internal fun PauseLayer(ps: State<PlayerState>, uiShown: Boolean, logo: String?,
     }
 }
 
-/** Barre du haut (`.lp-top`) : Retour, titre et épisode, réglages. */
+/**
+ * Barre du haut (`.lp-top`) : Retour (`.lp-close`, transparent), titre et épisode (`.lp-heading`), puis les icônes de
+ * droite (`.lp-top-r`, écart de 4) fournies par [actions].
+ */
 @Composable
-internal fun TopBar(title: String, sub: String?, hPad: androidx.compose.ui.unit.Dp, showActions: Boolean, onBack: () -> Unit, onSettings: () -> Unit, settingsOpen: Boolean, transparentTitle: Boolean = false) {
-    val colors = Ls.colors
-    val metrics = Ls.metrics
+internal fun TopBar(title: String, sub: String?, hPad: androidx.compose.ui.unit.Dp, onBack: () -> Unit, transparentTitle: Boolean = false, actions: @Composable () -> Unit = {}) {
+    val d = TopDims.of(Ls.metrics.isMobile)
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = hPad, vertical = 22.dp),
+        Modifier.fillMaxWidth().padding(horizontal = hPad, vertical = d.vPad),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(d.gap),
     ) {
-        PlayerButton(LsPlayerIcons.Back, tx("Retour (Échap)", "Back (Esc)"), onBack, background = colors.surface.copy(alpha = 0.55f), bordered = true)
-        Column(Modifier.weight(1f)) {
-            if (!transparentTitle) {
-                val size = if (metrics.isMobile) 17f else 22f
-                LsText(title, style = Ls.type.heroTitle.copy(fontSize = size.sp, letterSpacing = 0.sp), color = colors.text, maxLines = 1)
-                if (sub != null) LsText(sub, Modifier.padding(top = 2.dp), style = Ls.type.body15.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), color = colors.muted, maxLines = 1)
-            }
-        }
-        if (showActions) PlayerButton(LsPlayerIcons.Gear, tx("Réglages (vitesse)", "Settings (speed)"), onSettings, active = settingsOpen)
+        PlayerButton(LsPlayerIcons.Back, tx("Retour (Échap)", "Back (Esc)"), onBack, size = d.back)
+        Column(Modifier.weight(1f)) { if (!transparentTitle) Heading(title, sub, d) }
+        Row(horizontalArrangement = Arrangement.spacedBy(d.actionsGap), verticalAlignment = Alignment.CenterVertically) { actions() }
     }
+}
+
+/** Mesures de la barre du haut : téléphone (player-ui.css @media max-width 720px) ou grand écran. */
+internal class TopDims(val vPad: Dp, val gap: Dp, val back: Dp, val actionsGap: Dp, val title: Float, val sub: Float) {
+    companion object {
+        private val MOBILE = TopDims(8.dp, 2.dp, 40.dp, 0.dp, 17f, 13f)
+        private val LARGE = TopDims(22.dp, 16.dp, 48.dp, 4.dp, 22f, 15f)
+        fun of(mobile: Boolean): TopDims = if (mobile) MOBILE else LARGE
+    }
+}
+
+@Composable
+private fun Heading(title: String, sub: String?, d: TopDims) {
+    val colors = Ls.colors
+    LsText(title, style = Ls.type.heroTitle.copy(fontSize = d.title.sp, letterSpacing = 0.sp, fontWeight = FontWeight.ExtraBold), color = colors.text, maxLines = 1)
+    if (sub != null) LsText(sub, Modifier.padding(top = 2.dp), style = Ls.type.body15.copy(fontSize = d.sub.sp, fontWeight = FontWeight.SemiBold), color = colors.soft, maxLines = 1)
 }
 
 /** Boutons centraux (`.lp-center`) : −10 s, lecture / pause, +10 s ; au doigt, ou à la souris quand la vidéo est en pause. */

@@ -27,6 +27,7 @@ class CardScope internal constructor(
     private val hoverStyle: RingStyle,
     private val ringAlpha: () -> Float,
     private val hoverAlpha: () -> Float,
+    private val art: CardArt = CardArt(0L),
 ) {
     /** Carte active (focus télécommande/clavier ou survol souris) : textes révélés, ▶ central… */
     val active: Boolean get() = interaction.active
@@ -38,6 +39,25 @@ class CardScope internal constructor(
         .ring(ringStyle, radius, ringAlpha)
         .ring(hoverStyle, radius, hoverAlpha)
         .clip(RoundedCornerShape(radius))
+
+    /**
+     * Image de la vignette (`.card-media > img`) : elle grandit jusqu'au fond de la fiche que la carte ouvre (voir
+     * ArtMorph.kt) ; [image] devient le fond provisoire de la fiche pendant son chargement.
+     */
+    @Composable
+    fun Modifier.cardArt(image: String?, radius: Dp = LocalLsMetrics.current.cardRadius): Modifier {
+        art.image = image
+        return artMorphSource(art.id, radius)
+    }
+}
+
+/** Identifiant partagé de l'image d'une carte et image affichée, lus au clic pour armer la transition. */
+internal class CardArt(val id: Long) {
+    var image: String? = null
+
+    fun arm() {
+        if (id != 0L) ArtMorph.arm(id, image)
+    }
 }
 
 /**
@@ -82,8 +102,10 @@ fun FocusableCard(
     }
     val ringStyle = LsRings.card()
     val hoverStyle = LsRings.hover()
-    val scope = remember(state, ring, hover, ringStyle, hoverStyle) {
-        CardScope(state, ringStyle, hoverStyle, { ring.value }, { hover.value })
+    val artId = rememberArtId()
+    val art = remember(artId) { CardArt(artId) }
+    val scope = remember(state, ring, hover, ringStyle, hoverStyle, art) {
+        CardScope(state, ringStyle, hoverStyle, { ring.value }, { hover.value }, art)
     }
     Box(
         modifier
@@ -98,13 +120,17 @@ fun FocusableCard(
                 focus.value = it.isFocused
                 if (it.isFocused) onFocused?.invoke()
             }
+            .rememberFocus()
             .hoverable(source)
             .combinedClickable(
                 interactionSource = source,
                 indication = null,
                 onClickLabel = contentDescription,
                 onLongClick = onLongClick,
-                onClick = onClick,
+                onClick = {
+                    art.arm()
+                    onClick()
+                },
             ),
     ) { scope.content() }
 }

@@ -195,30 +195,35 @@ class MpvSmokeTest {
         val maxFrameMs: Double, val processCpuPercentOfOneCore: Double, val cores: Int, val pointerAligned64: Boolean,
         val topJvmThreads: String,
     ) {
-        override fun toString() = "Mesure 1080p sur ${seconds}s : $frames images (%.1f i/s), mpv_render %.2f ms/image (dont CPU %.2f ms, le reste est l'attente de l'heure d'affichage), recopie Skia %.2f ms/image, pire image %.1f ms, CPU du processus %.0f %% d'un cœur (%d cœurs), tampon aligné 64 : $pointerAligned64 ; fils JVM les plus coûteux : "
+        override fun toString() = "Mesure 1080p sur ${seconds}s : $frames images (médiane %.1f i/s), mpv_render %.2f ms/image (dont CPU médian %.2f ms, le reste est l'attente de l'heure d'affichage), recopie Skia %.2f ms/image, pire image %.1f ms, CPU du processus %.0f %% d'un cœur (%d cœurs), tampon aligné 64 : $pointerAligned64 ; fils JVM les plus coûteux : "
             .format(fps, renderMsAvg, renderCpuMsAvg, copyMsAvg, maxFrameMs, processCpuPercentOfOneCore, cores) + topJvmThreads
     }
 
+    /**
+     * Mesure sur [seconds] fenêtres d'une seconde. Débit, CPU de rendu et recopie par image sont les MÉDIANES des
+     * fenêtres : une seconde perturbée par un voisin du runner partagé (pic d'ordonnancement, cache froid) ne fait pas
+     * basculer la mesure, alors qu'une moyenne sur toute la durée la tire vers le haut. Le reste couvre toute la durée.
+     */
     private fun measure(engine: MpvPlayerEngine, seconds: Int): Measure {
         val stats = engine.renderer.stats
         val os = ManagementFactory.getOperatingSystemMXBean() as com.sun.management.OperatingSystemMXBean
-        val f0 = stats.frames; val r0 = stats.renderNanos; val c0 = stats.copyNanos; val rc0 = stats.renderCpuNanos
         stats.maxFrameNanos = 0
         val threads = ManagementFactory.getThreadMXBean()
         fun threadCpu() = threads.allThreadIds.associateWith { threads.getThreadCpuTime(it) }
         val before = threadCpu()
+        val f0 = stats.frames; val r0 = stats.renderNanos
         val cpu0 = os.processCpuTime; val t0 = System.nanoTime()
-        Thread.sleep(seconds * 1000L)
+        val windows = (1..seconds).map { measureWindow(stats) }
         val after = threadCpu()
         val frames = stats.frames - f0
         val wall = System.nanoTime() - t0
         return Measure(
             seconds = seconds,
             frames = frames,
-            fps = frames * 1e9 / wall,
+            fps = median(windows.map { it.fps }),
             renderMsAvg = (stats.renderNanos - r0) / 1e6 / frames.coerceAtLeast(1),
-            renderCpuMsAvg = (stats.renderCpuNanos - rc0) / 1e6 / frames.coerceAtLeast(1),
-            copyMsAvg = (stats.copyNanos - c0) / 1e6 / frames.coerceAtLeast(1),
+            renderCpuMsAvg = median(windows.map { it.renderCpuMs }),
+            copyMsAvg = median(windows.map { it.copyMs }),
             maxFrameMs = stats.maxFrameNanos / 1e6,
             processCpuPercentOfOneCore = (os.processCpuTime - cpu0) * 100.0 / wall,
             cores = Runtime.getRuntime().availableProcessors(),
@@ -231,4 +236,20 @@ class MpvSmokeTest {
             }.sortedByDescending { it.second }.take(4).joinToString { (n, p) -> "%s %.0f %%".format(n, p) },
         )
     }
+
+    private data class Window(val fps: Double, val renderCpuMs: Double, val copyMs: Double)
+
+    /** Une seconde de lecture : images/s, CPU de mpv_render et recopie Skia par image. */
+    private fun measureWindow(stats: RenderStats): Window {
+        val f0 = stats.frames; val c0 = stats.copyNanos; val rc0 = stats.renderCpuNanos; val t0 = System.nanoTime()
+        Thread.sleep(1_000)
+        val frames = (stats.frames - f0).coerceAtLeast(1)
+        return Window(
+            fps = (stats.frames - f0) * 1e9 / (System.nanoTime() - t0),
+            renderCpuMs = (stats.renderCpuNanos - rc0) / 1e6 / frames,
+            copyMs = (stats.copyNanos - c0) / 1e6 / frames,
+        )
+    }
+
+    private fun median(values: List<Double>): Double = values.sorted().let { it[it.size / 2] }
 }

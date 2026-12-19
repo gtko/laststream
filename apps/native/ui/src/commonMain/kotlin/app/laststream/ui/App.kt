@@ -10,7 +10,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import app.laststream.core.Platform
+import app.laststream.ui.design.isTvToggle
 import app.laststream.core.demo.DemoGraph
 import app.laststream.core.repo.AppGraph
 import app.laststream.core.repo.AuthState
@@ -83,6 +88,7 @@ fun App(
     val width = if (active.settings.get(AppPreferences.TV_WIDTH) != null) prefs.tvWidth else tvWidth
     // La langue de l'interface n'est pas observable dans Strings : on recompose tout quand elle change.
     key(prefs.uiLang) {
+    TvToggleKey(platformDevice, prefs) {
     // Mode économie (Réglages › Cet appareil) : automatique = selon l'appareil (TV), sinon le choix.
     LsTheme(device = device, palette = palette, accent = prefs.accent, lite = prefs.lite(device == LsDevice.Tv), tvWidth = width) {
         CompositionLocalProvider(LocalAppGraph provides active) {
@@ -103,4 +109,19 @@ fun App(
         }
     }
     }
+    }
+}
+
+/** Ctrl+Alt+T sur un ordinateur : bascule l'interface TV (device.ts du web), d'où que soit le focus. */
+@Composable
+private fun TvToggleKey(platform: LsDevice, prefs: AppPreferences, content: @Composable () -> Unit) {
+    val handler = Modifier.onPreviewKeyEvent { e -> toggleTvUi(platform, prefs, e) }
+    Box(if (platform == LsDevice.Desktop) handler else Modifier) { content() }
+}
+
+/** Applique Ctrl+Alt+T : vrai si la touche a basculé l'interface TV (ordinateur seulement). */
+internal fun toggleTvUi(platform: LsDevice, prefs: AppPreferences, e: KeyEvent): Boolean {
+    if (platform != LsDevice.Desktop || !e.isTvToggle()) return false
+    prefs.updateTvUi(!prefs.tvUi)
+    return true
 }

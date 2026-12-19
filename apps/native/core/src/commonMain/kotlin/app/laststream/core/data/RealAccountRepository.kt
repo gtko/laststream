@@ -109,6 +109,8 @@ class RealAccountRepository(private val api: ApiClient, private val auth: RealAu
         )
     }
 
+    override fun avatarImage(value: String?): String? = ProfileMapper.avatarUrl(value, api.base)
+
     override suspend fun avatarsOf(collectionId: String): List<AvatarChoice> {
         if (!ID.matches(collectionId)) return emptyList()
         val o = api.publicJson("/avatars/c/$collectionId.json") as? JsonObject ?: return emptyList()

@@ -86,6 +86,8 @@ class SocialRepositoryTest {
         val w = graph().social.homeWatching().single()
         assertTrue(w.live)
         assertEquals(MediaType.Series, w.title.type)
+        val r = graph().social.homeRecommendations().single()
+        assertEquals("Culte" to "Inception", r.word to r.title.title)
         val p = graph().social.profileOf("f1")
         assertEquals(12, p.hoursWatched)
         assertEquals("https://image.tmdb.org/t/p/w1280/b.jpg", p.bannerUrl)

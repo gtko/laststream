@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.settings
 
+import app.laststream.ui.design.editsText
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,7 +61,7 @@ internal fun SettingTextField(label: String?, state: TextFieldState, modifier: M
             contentAlignment = Alignment.CenterStart,
         ) {
             if (placeholder != null && state.text.isEmpty()) LsText(placeholder, style = style, color = colors.dim, maxLines = 1)
-            FieldInput(state, kind, style, Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused })
+            FieldInput(state, kind, style, Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.editsText())
         }
     }
 }

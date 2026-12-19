@@ -16,12 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.PlayerTexts
 import app.laststream.core.i18n.Strings
+import app.laststream.core.i18n.WhoStrings
 import app.laststream.core.model.SkipKind
 import app.laststream.player.PictureMode
 import app.laststream.player.PlayerState
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsChip
 import app.laststream.ui.design.LsText
+import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.screens.detail.EndTime
 import app.laststream.ui.screens.detail.tx
 
@@ -48,6 +50,10 @@ internal fun panelTitle(panel: PlayerPanel): String {
         PlayerPanel.Recap -> p.recap
         PlayerPanel.Mark -> p.mark
         PlayerPanel.Speed -> p.settings
+        PlayerPanel.Info -> tx("Infos", "Info")
+        PlayerPanel.Share -> tx("Partager", "Share")
+        PlayerPanel.React -> tx("Réagir ici", "React here")
+        PlayerPanel.Cinema -> tx("Mode cinéma", "Cinema mode")
         else -> ""
     }
 }
@@ -180,12 +186,19 @@ private fun ChaptersPanel(ctx: PanelContext) {
     }
 }
 
-/** Casting du titre (« Qui est à l'écran ? ») ; la reconnaissance des visages du web n'est pas reprise. */
+/** Casting du titre (« Qui est à l'écran ? » sans reconnaissance, ou « Voir tout le casting » depuis l'analyse). */
 @Composable
 private fun WhoPanel(ctx: PanelContext) {
     val p = PlayerTexts.current
+    val faces = LocalAppGraph.current.faces.supported && ctx.extras.capabilities.frameCapture
     PanelColumn {
-        Note(p.whoHint + " · " + p.faceRecognitionMissing)
+        Note(
+            when {
+                !faces -> p.whoHint + " · " + p.faceRecognitionMissing
+                ctx.session.lowEnd -> p.whoHint + " · " + WhoStrings.current.lowEndOff
+                else -> p.whoHint
+            },
+        )
         FlowRow(Modifier.padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ctx.extras.cast.take(24).forEach { CastChip(it) }
         }

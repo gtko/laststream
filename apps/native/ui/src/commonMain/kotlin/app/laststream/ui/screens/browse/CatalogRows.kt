@@ -15,6 +15,7 @@ import app.laststream.core.model.HomeRow
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.RowStyle
 import app.laststream.core.model.TitleSummary
+import app.laststream.ui.screens.home.tvPeekSource
 import app.laststream.ui.design.ContentRow
 import app.laststream.ui.design.ContinueCard
 import app.laststream.ui.design.LandscapeCard
@@ -72,7 +73,7 @@ fun TitleRow(
 ) {
     val metrics = LocalLsMetrics.current
     ContentRow(row.items, modifier, title = row.title, key = { "${it.type}:${it.id}" }) { index, item ->
-        val m = Modifier.focusKey(memory, cardKey(row.id, item))
+        val m = Modifier.focusKey(memory, cardKey(row.id, item)).let { if (row.style == RowStyle.Continue) it else it.tvPeekSource(item) }
         when (row.style) {
             RowStyle.Continue -> ContinueCard(
                 title = item.title,

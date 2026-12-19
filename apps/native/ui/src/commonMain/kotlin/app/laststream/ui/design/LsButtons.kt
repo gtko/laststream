@@ -60,6 +60,7 @@ fun Modifier.lsClickable(
     .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
     .focusProperties { canFocus = focusable }
     .onFocusChanged { interaction.focus.value = it.isFocused }
+    .rememberFocus()
     .hoverable(interaction.source, enabled)
     .clickable(interaction.source, indication = null, enabled = enabled, onClickLabel = label, role = role, onClick = onClick)
 

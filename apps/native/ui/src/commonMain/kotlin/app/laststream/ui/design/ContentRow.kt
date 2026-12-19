@@ -1,6 +1,7 @@
 package app.laststream.ui.design
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.BringIntoViewSpec
@@ -24,13 +25,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -38,8 +40,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /** Position d'une carte dans sa rangée : le zoom part du bord intérieur pour la première et la dernière. */
@@ -113,6 +115,7 @@ fun <T> ContentRow(
     grow: Float = LocalLsMetrics.current.cardGrow,
     appear: Boolean = true,
     titleTrailing: (@Composable () -> Unit)? = null,
+    titleLeading: (@Composable () -> Unit)? = null,
     itemContent: @Composable (index: Int, item: T) -> Unit,
 ) {
     RecompositionProbe(PerfZones.ROW)
@@ -145,6 +148,7 @@ fun <T> ContentRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                titleLeading?.invoke()
                 LsText(title, style = type.rowTitle, maxLines = 1)
                 titleTrailing?.invoke()
             }
@@ -179,10 +183,7 @@ fun <T> ContentRow(
                             else -> RowEdge.Middle
                         }
                         val info = remember(index, edge, row) { RowItem(index, edge, row) }
-                        val push by remember(index, count, tv, grow) {
-                            derivedStateOf { if (input.isRemote) pushFor(index, row.focused, count, tv, grow) else 0f }
-                        }
-                        val pushAnim by animateFloatAsState(push, LsMotion.cardZoom(tv, perf.reducedMotion), label = "push")
+                        val pushAnim = rememberPush(row, index, count, grow)
                         val shiftPx = with(androidx.compose.ui.platform.LocalDensity.current) { metrics.cardShift.toPx() }
                         val enter = remember { if (entering && index < LsDurations.ROW_ITEMS_ANIMATED) Animatable(0f) else null }
                         if (enter != null) {
@@ -192,13 +193,13 @@ fun <T> ContentRow(
                             }
                         }
                         val slidePx = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.toPx() }
-                        val isTop by remember(index) { derivedStateOf { row.active == index || row.focused == index } }
                         Box(
                             Modifier
-                                .zIndex(if (isTop) 3f else 0f)
+                                .liftWhen { row.active == index || row.focused == index }
                                 .graphicsLayer {
                                     val e = enter?.value ?: 1f
-                                    translationX = (if (tv) pushAnim * shiftPx else pushAnim * size.width) + (1f - e) * slidePx
+                                    val push = pushAnim.value
+                                    translationX = (if (tv) push * shiftPx else push * size.width) + (1f - e) * slidePx
                                     alpha = e
                                 }
                                 .onFocusChanged { f ->
@@ -221,6 +222,34 @@ fun <T> ContentRow(
         }
     }
 }
+
+/**
+ * Décalage animé d'une carte de rangée ([pushFor]) : la cible est suivie hors composition (snapshotFlow), si bien qu'un
+ * pas de focus ne recompose pas les voisines poussées ; seule la couche graphique relit la valeur animée.
+ */
+@Composable
+private fun rememberPush(row: RowFocus, index: Int, count: Int, grow: Float): Animatable<Float, AnimationVector1D> {
+    val input = LocalInputMode.current
+    val tv = LocalLsMetrics.current.isTv
+    val reduced = LocalLsPerf.current.reducedMotion
+    val target = { if (input.isRemote) pushFor(index, row.focused, count, tv, grow) else 0f }
+    val anim = remember { Animatable(Snapshot.withoutReadObservation(target)) }
+    LaunchedEffect(index, count, tv, grow, reduced) {
+        snapshotFlow(target).collectLatest { anim.animateTo(it, LsMotion.cardZoom(tv, reduced)) }
+    }
+    return anim
+}
+
+/**
+ * Passe la carte au-dessus de ses voisines quand [lifted] est vrai (équivalent de `Modifier.zIndex`), lu au placement :
+ * changer de carte choisie replace les cartes sans les recomposer.
+ */
+internal fun Modifier.liftWhen(lifted: () -> Boolean): Modifier = layout { measurable, constraints ->
+    val p = measurable.measure(constraints)
+    layout(p.width, p.height) { p.place(0, 0, zIndex = if (lifted()) LIFTED_Z else 0f) }
+}
+
+private const val LIFTED_Z = 3f
 
 /** Ancre la carte [index] au début de la rangée (sur la marge de page), borné à la fin du contenu. */
 internal suspend fun glideTo(state: LazyListState, index: Int, tv: Boolean, reduced: Boolean) {

@@ -32,7 +32,7 @@ fun FriendNoteDto.toNote() = FriendNote(
     id = id, authorName = author.handle.name, authorColor = avatarColorOf(author.avatarColor), positionSec = pos,
     emoji = kind == "emoji", body = body, createdAt = createdAt,
     title = media?.let { TitleSummary(it.tmdbId.toString(), mediaTypeOf(it.type), "") }, season = media?.season, episode = media?.episode,
-    hidden = hidden == true,
+    hidden = hidden == true, authorPid = author.pid,
 )
 
 private fun activityKindOf(k: String): ActivityKind? = ActivityKind.entries.firstOrNull { it.name.lowercase() == k }
@@ -41,7 +41,7 @@ fun ActivityItemDto.toActivity(): ActivityEntry? {
     val k = activityKindOf(kind) ?: return null
     return ActivityEntry(
         id, pid, handle.name, avatarColorOf(avatarColor), k, mediaTitle(media.type, media.tmdbId, media.title, media.poster), at,
-        media.season, media.episode, rating,
+        media.season, media.episode, rating, avatar,
     )
 }
 
@@ -55,7 +55,7 @@ fun responseOf(s: String?): EveningResponse = when (s) {
 fun EveningDto.toEvening() = Evening(
     id = id, title = title, startsAt = startsAt, tz = tz, hostPid = host.pid, hostName = host.nickname ?: host.handle.name,
     hostColor = avatarColorOf(host.avatarColor), isHost = isHost, myResponse = myResponse?.let(::responseOf),
-    guests = guests.map { EveningGuest(it.profile.pid, it.profile.nickname ?: it.profile.handle.name, avatarColorOf(it.profile.avatarColor), responseOf(it.response)) },
+    guests = guests.map { EveningGuest(it.profile.pid, it.profile.nickname ?: it.profile.handle.name, avatarColorOf(it.profile.avatarColor), responseOf(it.response), it.profile.avatar) },
     cancelled = status == "cancelled", weeklyInterval = recurrence?.interval, partyId = party?.partyId,
 )
 

@@ -55,6 +55,8 @@ tasks.named<Test>("desktopTest") {
     // Xvfb n'a pas de GPU : Skiko y retombe de toute façon sur le rendu logiciel. Le demander d'emblée évite qu'il essaie
     // GLX sur l'écran d'AWT, ce qui pouvait bloquer la sortie de la JVM de test (fini de libGLX contre le verrou X d'AWT).
     systemProperty("skiko.renderApi", "SOFTWARE")
+    // Pas de téléchargement de yt-dlp pendant les tests (YtDlpProvision).
+    systemProperty("laststream.ytdlp.provision", "off")
     systemProperty("laststream.test.out", layout.buildDirectory.dir("mpv-smoke").get().asFile.absolutePath)
     testLogging {
         events("passed", "skipped", "failed")

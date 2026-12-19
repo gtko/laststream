@@ -60,6 +60,11 @@ tasks.withType<Test>().configureEach {
     systemProperty("gallery.art", rootProject.file("../site/guides-capture/posters").absolutePath)
     // Concept 10 : spécifications TLA+ relues par les tests de conformité (@spec).
     systemProperty("laststream.spec.dir", rootProject.file("spec").absolutePath)
+    // Pas de téléchargement de yt-dlp pendant les tests (player YtDlpProvision).
+    systemProperty("laststream.ytdlp.provision", "off")
+    // Tests de parcours dans la vraie coque (ArtMorphTransitionTest…) : rendu logiciel de grandes fenêtres, plus d'une
+    // minute sur une machine chargée ; runTest des tests Compose garde sinon son délai par défaut d'une minute.
+    systemProperty("kotlinx.coroutines.test.default_timeout", "3m")
     inputs.dir(rootProject.file("spec")).withPathSensitivity(PathSensitivity.RELATIVE)
     // Mesures de fluidité (perf/UiFluidityTest), lues par le job `perf` (docs/performance.md).
     systemProperty("perf.out", layout.buildDirectory.dir("perf").get().asFile.absolutePath)

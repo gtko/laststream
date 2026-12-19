@@ -23,6 +23,7 @@ class RealSocialRepository(private val http: SocialHttp) : SocialRepository {
 
     override val messages = RealMessagesRepository(http)
     override val evenings = RealEveningsRepository(http)
+    override val notes = RealNotesRepository(http)
 
     private suspend fun <T> read(path: String, ser: KSerializer<T>): T = http.read(path, ser)
 
@@ -62,6 +63,9 @@ class RealSocialRepository(private val http: SocialHttp) : SocialRepository {
     override suspend fun removeFriend(pid: String): Result<Unit> =
         http.command("/friends/${seg(pid)}", HttpMethod.Delete).onSuccess { drop(pid) }
 
+    override suspend fun requestJoin(pid: String): Result<Unit> =
+        http.command("/friends/${seg(pid)}/join-request", HttpMethod.Post)
+
     override suspend fun setFavorite(pid: String, favorite: Boolean): Result<Unit> =
         http.command("/friends/${seg(pid)}/relation", HttpMethod.Put, http.encode(RelationWriteDto.serializer(), RelationWriteDto(favorite))).onSuccess {
             snapshot.value = snapshot.value.copy(friends = snapshot.value.friends.map { if (it.pid == pid) it.copy(favorite = favorite) else it })
@@ -96,9 +100,13 @@ class RealSocialRepository(private val http: SocialHttp) : SocialRepository {
     override suspend fun homeWatching(): List<FriendWatch> =
         read("/home/watching", HomeWatchingDto.serializer()).items.map { it.toWatch() }
 
+    override suspend fun homeRecommendations(): List<FriendReco> =
+        read("/home/recommendations?limit=$RECO_PAGE", HomeRecommendationsDto.serializer()).items.mapNotNull { it.toReco() }
+
     companion object {
         const val NOTES_PAGE = 30
         const val HISTORY_PAGE = 20
         const val ACTIVITY_PAGE = 24
+        const val RECO_PAGE = 12
     }
 }
