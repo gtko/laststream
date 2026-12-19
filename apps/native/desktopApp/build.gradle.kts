@@ -140,7 +140,7 @@ compose.desktop {
             vendor = "Laststream"
             // Modules Java du runtime réduit embarqué (./gradlew :desktopApp:suggestRuntimeModules) : sans eux, l'app
             // installée échoue là où la CI (JDK complet) passe.
-            modules("java.instrument", "java.management", "jdk.unsupported")
+            modules("java.instrument", "java.management", "java.net.http", "jdk.unsupported")
             windows {
                 iconFile.set(project.file("icons/icon.ico"))
                 // Installation pour l'utilisateur courant : pas d'invite administrateur (UAC), comme l'app actuelle.
