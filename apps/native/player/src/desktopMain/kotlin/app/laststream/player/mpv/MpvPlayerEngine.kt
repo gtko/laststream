@@ -107,7 +107,18 @@ internal class MpvPlayerEngine(
         _state.update { reducer.reset(it) }
         glRenderer?.clear()
         swRenderer?.clear()
-        if (!defer) MpvOptions.loadSteps(url, options).forEach(::send)
+        if (!defer) {
+            MpvOptions.loadSteps(url, options).forEach(::send)
+        } else {
+            // Garde-fou : si aucune surface OpenGL n'attache son contexte sous 700 ms, bascule en rendu logiciel.
+            Thread({
+                runCatching { Thread.sleep(GL_ATTACH_TIMEOUT_MS) }
+                if (!released && glRenderer?.isContextReady == false && swRenderer == null) {
+                    val hasPending = synchronized(loadLock) { pendingLoad != null }
+                    if (hasPending) fallbackToSw()
+                }
+            }, "mpv-gl-fallback").apply { isDaemon = true; start() }
+        }
     }
 
     override fun setPaused(paused: Boolean) = setProperty("pause", if (paused) "yes" else "no")
@@ -243,6 +254,8 @@ internal class MpvPlayerEngine(
     }
 
     internal companion object {
+        private const val GL_ATTACH_TIMEOUT_MS = 700L
+
         fun shouldUseOpenGl(): Boolean =
             System.getProperty("skiko.renderApi").equals("OPENGL", ignoreCase = true)
     }

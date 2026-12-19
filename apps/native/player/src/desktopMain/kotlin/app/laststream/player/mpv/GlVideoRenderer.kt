@@ -32,6 +32,8 @@ internal class GlVideoRenderer(
     private val mpv: Pointer,
     private val onFirstFrame: () -> Unit,
     private val onContextReady: () -> Unit = {},
+    private val glOps: GlOps = GlInterop,
+    private val adoptImage: (DirectContext?, GlFbo) -> Pair<BackendTexture?, Image?> = ::adoptGlTexture,
 ) : AutoCloseable {
     val frames = mutableLongStateOf(0L)
 
@@ -49,13 +51,14 @@ internal class GlVideoRenderer(
     @Volatile private var closed = false
     @Volatile private var closing = false
     @Volatile private var glFailed = false
+    private var missingContextFrames = 0
     private var firstFrameSent = false
     private var ctx: Pointer? = null
     private var fbo: GlFbo? = null
     private var backendTexture: BackendTexture? = null
     private var skiaImage: Image? = null
 
-    private val getProcAddress = MpvGetProcAddressCallback { _, name -> GlInterop.getProcAddress(name) }
+    private val getProcAddress = MpvGetProcAddressCallback { _, name -> glOps.getProcAddress(name) }
     private val updateCallback = MpvUpdateCallback {
         if (!closed) SwVideoRenderer.scheduleRedraw(redrawPosted) { frames.longValue = frames.longValue + 1 }
     }
@@ -83,16 +86,31 @@ internal class GlVideoRenderer(
 
     /** Dessine la trame vidéo courante sur le [Canvas] Skia OpenGL sans aucune recopie CPU. */
     fun draw(canvas: Canvas, viewWidth: Float, viewHeight: Float, directContext: DirectContext? = null): Boolean {
+        val gr = directContext?.takeIf { !it.isClosed } ?: canvas.recordingContext
+        return drawInternal(canvas, viewWidth, viewHeight, gr, hasDirectContext = gr != null)
+    }
+
+    internal fun drawInternal(
+        canvas: Canvas?,
+        viewWidth: Float,
+        viewHeight: Float,
+        gr: DirectContext?,
+        hasDirectContext: Boolean,
+    ): Boolean {
         if (closing) {
             releaseOnGlThread()
             return false
         }
         if (closed || glFailed) return false
-        val gr = directContext ?: canvas.recordingContext
-        if (gr == null) {
-            SwVideoRenderer.scheduleRedraw(redrawPosted) { frames.longValue = frames.longValue + 1 }
+        if (!hasDirectContext) {
+            if (++missingContextFrames >= MAX_WAIT_CONTEXT_FRAMES) {
+                glFailed = true
+            } else {
+                SwVideoRenderer.scheduleRedraw(redrawPosted) { frames.longValue = frames.longValue + 1 }
+            }
             return false
         }
+        missingContextFrames = 0
         val renderCtx = ensureContext() ?: return false
         val w = viewWidth.roundToInt().coerceAtLeast(2)
         val h = viewHeight.roundToInt().coerceAtLeast(2)
@@ -104,12 +122,12 @@ internal class GlVideoRenderer(
             renderIntoFbo(gr, renderCtx, targetFbo, newFrame)
         }
         capturePending.getAndSet(null)?.let { future ->
-            val rgbx = GlInterop.readFboRgbx(targetFbo)
-            gr.resetGLAll()
+            val rgbx = glOps.readFboRgbx(targetFbo)
+            gr?.resetGLAll()
             future.complete(rgbx?.let { RawFrame(targetFbo.width, targetFbo.height, it) })
         }
         val image = skiaImage ?: return true
-        canvas.drawImageRect(
+        canvas?.drawImageRect(
             image,
             Rect.makeWH(image.width.toFloat(), image.height.toFloat()),
             Rect.makeXYWH(0f, 0f, viewWidth, viewHeight),
@@ -122,7 +140,7 @@ internal class GlVideoRenderer(
 
     private fun ensureContext(): Pointer? {
         ctx?.let { return it }
-        if (!GlInterop.hasCurrentContext()) {
+        if (!glOps.hasCurrentContext()) {
             glFailed = true
             return null
         }
@@ -150,38 +168,24 @@ internal class GlVideoRenderer(
         return created
     }
 
-    private fun ensureFbo(gr: DirectContext, width: Int, height: Int): GlFbo? {
+    private fun ensureFbo(gr: DirectContext?, width: Int, height: Int): GlFbo? {
         val current = fbo
-        if (current != null && current.width == width && current.height == height && skiaImage != null) {
+        if (current != null && current.width == width && current.height == height) {
             return current
         }
         releaseFbo()
-        gr.flush()
-        val created = GlInterop.createFbo(width, height) ?: return null
-        val bt = BackendTexture.makeGL(
-            width = width,
-            height = height,
-            isMipmapped = false,
-            textureId = created.texId,
-            textureTarget = GlInterop.GL_TEXTURE_2D,
-            textureFormat = GlInterop.GL_RGBA8,
-        )
-        val img = Image.adoptTextureFrom(
-            context = gr,
-            backendTexture = bt,
-            origin = SurfaceOrigin.TOP_LEFT,
-            colorType = ColorType.RGBA_8888,
-            alphaType = ColorAlphaType.OPAQUE,
-        )
-        gr.resetGLAll()
+        gr?.flush()
+        val created = glOps.createFbo(width, height) ?: return null
+        val (bt, img) = adoptImage(gr, created)
+        gr?.resetGLAll()
         fbo = created
         backendTexture = bt
         skiaImage = img
         return created
     }
 
-    private fun renderIntoFbo(gr: DirectContext, renderCtx: Pointer, target: GlFbo, newFrame: Boolean) {
-        gr.flush()
+    private fun renderIntoFbo(gr: DirectContext?, renderCtx: Pointer, target: GlFbo, newFrame: Boolean) {
+        gr?.flush()
         fboStruct.setInt(0, target.fboId)
         fboStruct.setInt(4, target.width)
         fboStruct.setInt(8, target.height)
@@ -192,7 +196,7 @@ internal class GlVideoRenderer(
         setParam(renderParams, 3, Mpv.RENDER_PARAM_INVALID, null)
         val err = lib.mpv_render_context_render(renderCtx, renderParams)
         lib.mpv_render_context_report_swap(renderCtx)
-        gr.resetGLAll()
+        gr?.resetGLAll()
         if (err >= 0 && newFrame && !firstFrameSent) {
             firstFrameSent = true
             onFirstFrame()
@@ -204,7 +208,7 @@ internal class GlVideoRenderer(
         skiaImage = null
         backendTexture?.close()
         backendTexture = null
-        fbo?.let { GlInterop.deleteFbo(it) }
+        fbo?.let { glOps.deleteFbo(it) }
         fbo = null
     }
 
@@ -241,7 +245,7 @@ internal class GlVideoRenderer(
             closeLatch.countDown()
             return true
         }
-        if (GlInterop.hasCurrentContext()) {
+        if (glOps.hasCurrentContext()) {
             releaseOnGlThread()
             return true
         }
@@ -249,5 +253,29 @@ internal class GlVideoRenderer(
         val done = closeLatch.await(350L, TimeUnit.MILLISECONDS)
         closed = true
         return done
+    }
+
+    internal companion object {
+        const val MAX_WAIT_CONTEXT_FRAMES = 12
+
+        fun adoptGlTexture(gr: DirectContext?, created: GlFbo): Pair<BackendTexture?, Image?> {
+            gr ?: return null to null
+            val bt = BackendTexture.makeGL(
+                width = created.width,
+                height = created.height,
+                isMipmapped = false,
+                textureId = created.texId,
+                textureTarget = GlInterop.GL_TEXTURE_2D,
+                textureFormat = GlInterop.GL_RGBA8,
+            )
+            val img = Image.adoptTextureFrom(
+                context = gr,
+                backendTexture = bt,
+                origin = SurfaceOrigin.TOP_LEFT,
+                colorType = ColorType.RGBA_8888,
+                alphaType = ColorAlphaType.OPAQUE,
+            )
+            return bt to img
+        }
     }
 }

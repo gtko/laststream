@@ -90,7 +90,7 @@ private fun GlVideoSurface(gl: GlVideoRenderer, modifier: Modifier, onFallback: 
             .drawBehind {
                 // Lecture de l'état : chaque nouvelle trame GPU invalide ce seul dessin.
                 gl.frames.longValue
-                val gr = cachedContext[0] ?: contextProvider()?.also { cachedContext[0] = it }
+                val gr = cachedContext[0]?.takeIf { !it.isClosed } ?: contextProvider()?.also { cachedContext[0] = it }
                 var drawn = false
                 drawIntoCanvas { canvas ->
                     drawn = gl.draw(canvas.nativeCanvas, size.width, size.height, gr)

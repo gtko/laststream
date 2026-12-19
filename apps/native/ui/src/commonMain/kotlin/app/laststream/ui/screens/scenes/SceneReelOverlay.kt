@@ -317,5 +317,5 @@ private fun ReelClipPlayer(
             engine.release()
         }
     }
-    if (state.started) VideoSurface(engine, Modifier.fillMaxSize())
+    VideoSurface(engine, Modifier.fillMaxSize().graphicsLayer { alpha = if (state.started) 1f else 0f })
 }
