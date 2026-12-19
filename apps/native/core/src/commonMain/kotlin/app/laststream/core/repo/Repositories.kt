@@ -157,6 +157,8 @@ interface AppGraph {
     val sourceList: SourceListRepository
     /** Téléchargements hors ligne. */
     val downloads: DownloadsRepository
+    /** « Qui est à l'écran ? » : reconnaissance des visages sur l'appareil (défaut : aucune, casting seul). */
+    val faces: FaceRepository get() = NoFaceRepository
 }
 
 /**
@@ -191,6 +193,8 @@ interface DiscoveryRepository {
     /** Titres d'un dossier de collection (sources alternées), page par page. */
     suspend fun folderTitles(folder: CollectionFolder, page: Int = 1): List<TitleSummary>
     suspend fun services(): List<StreamingService>
+    /** Octets de l'animation d'une tuile (GIF de collection joué au survol), null si indisponible (démo : aucune). */
+    suspend fun artBytes(url: String): ByteArray? = null
     suspend fun serviceRows(slug: String, media: MediaType): List<HomeRow>
     suspend fun person(id: String): PersonPage
     /** Historique « vu » du profil (statistiques, carte du goût). */

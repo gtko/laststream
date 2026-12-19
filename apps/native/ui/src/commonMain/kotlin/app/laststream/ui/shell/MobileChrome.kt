@@ -35,6 +35,7 @@ import androidx.compose.ui.window.PopupProperties
 import app.laststream.ui.design.LocalLsColors
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsType
+import app.laststream.ui.design.LsAvatar
 import app.laststream.ui.design.LogoMark
 import app.laststream.ui.design.LsIcon
 import app.laststream.ui.design.LsIconButton
@@ -51,7 +52,7 @@ import app.laststream.ui.nav.Route
  * recherche et profil à droite. Posée par-dessus la page, sur le fond de l'app.
  */
 @Composable
-fun MobileTopBar(current: Route, onNavigate: (Route) -> Unit, profileName: String, profileColor: Color, onProfile: () -> Unit, modifier: Modifier = Modifier) {
+fun MobileTopBar(current: Route, onNavigate: (Route) -> Unit, profileName: String, profileColor: Color, onProfile: () -> Unit, modifier: Modifier = Modifier, profileImage: String? = null) {
     val t = ShellText.current
     val colors = LocalLsColors.current
     val metrics = LocalLsMetrics.current
@@ -78,13 +79,13 @@ fun MobileTopBar(current: Route, onNavigate: (Route) -> Unit, profileName: Strin
         }
         Spacer(Modifier.weight(1f))
         LsIconButton(LsIcons.Search, { onNavigate(Route.Search) }, t.s.search)
-        ProfileSquare(profileName, profileColor, onProfile)
+        ProfileSquare(profileName, profileColor, onProfile, profileImage)
     }
 }
 
 /** Avatar carré de la barre du haut (`.avatar`, 44 dp, arrondi 12). */
 @Composable
-private fun ProfileSquare(name: String, color: Color, onClick: () -> Unit) {
+private fun ProfileSquare(name: String, color: Color, onClick: () -> Unit, image: String? = null) {
     val i = rememberLsInteraction()
     val ring = animateFloatAsState(if (i.state.ringVisible) 1f else 0f, label = "avatarRing")
     Box(
@@ -92,7 +93,7 @@ private fun ProfileSquare(name: String, color: Color, onClick: () -> Unit) {
             .lsClickable(i, onClick, label = ShellText.current.s.profile),
         contentAlignment = Alignment.Center,
     ) {
-        LsText(name.trim().take(1).uppercase(), style = LocalLsType.current.button.copy(fontSize = 18.sp), color = LocalLsColors.current.textHi, maxLines = 1)
+        LsAvatar(name, color, size = 44.dp, imageUrl = image)
     }
 }
 

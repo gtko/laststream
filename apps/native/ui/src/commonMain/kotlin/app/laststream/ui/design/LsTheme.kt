@@ -13,6 +13,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.TextStyle
 
 /**
@@ -82,7 +91,39 @@ fun LsTheme(
             LocalLsTextStyle provides textStyle,
         ) {
             val focusManager = LocalFocusManager.current
-            Box(Modifier.fillMaxSize().background(colors.bg).trackInputMode(input).dpadFocusNavigation(focusManager)) { content() }
+            val recovery = remember { FocusRecovery() }
+            Box(
+                Modifier.fillMaxSize().background(colors.bg).trackInputMode(input).dpadFocusNavigation(focusManager) { recovery.self }
+                    .focusRecovery(recovery),
+            ) { content() }
+            RecoverFocus(recovery)
         }
+    }
+}
+
+/**
+ * Filet du focus perdu (`keepFocus` de tvNav.ts) : quand plus rien n'a le focus (élément retiré, clic dans le vide,
+ * champ fermé), la racine le reprend, pour que flèches, OK et Retour arrivent toujours. La flèche suivante entre alors
+ * dans la page (premier élément dans cette direction), comme `focusFirstOnScreen` du web.
+ */
+internal class FocusRecovery {
+    val requester = FocusRequester()
+    var lost by mutableStateOf(false)
+
+    /** La racine elle-même a le focus (rien d'autre) : la prochaine flèche entre dans la page. */
+    var self = false
+}
+
+private fun Modifier.focusRecovery(r: FocusRecovery): Modifier =
+    focusRequester(r.requester).onFocusChanged { r.lost = !it.hasFocus; r.self = it.isFocused }.focusTarget()
+
+/** Rend le focus à la racine une image après sa perte, si personne ne l'a repris entre-temps. */
+@Composable
+private fun RecoverFocus(r: FocusRecovery) {
+    val lost = r.lost
+    LaunchedEffect(lost) {
+        if (!lost) return@LaunchedEffect
+        withFrameNanos { }
+        if (r.lost) runCatching { r.requester.requestFocus() }
     }
 }

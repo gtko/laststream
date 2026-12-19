@@ -40,4 +40,23 @@ class StreamMapperTest {
         assertEquals(listOf("https://a/3", "https://a/2", "https://a/1"), StreamMapper.sort(list).map { it.url })
         assertEquals("2160p", list[2].quality)
     }
+
+    @Test
+    fun detailsLaststreamLus() {
+        val res = StreamMapper.parseResponse(obj("""{"streams":[{"name":"L","title":"Film","url":"https://a/1","laststream":{
+            "resolution":"2160p","source":"BluRay REMUX","codec":"HEVC","hdr":["DV","HDR10"],"audio":["TrueHD","Atmos"],
+            "cached":true,"estBitrateKbps":78000,"releaseGroup":"FGT","score":9}}]}"""))
+        val s = res.sources.single()
+        assertEquals("BluRay REMUX", s.sourceType)
+        assertEquals("HEVC", s.codec)
+        assertEquals(listOf("DV", "HDR10"), s.hdr)
+        assertEquals(listOf("TrueHD", "Atmos"), s.audio)
+        assertEquals(true, s.cached)
+        assertEquals(78000L, s.bitrateKbps)
+        assertEquals("FGT", s.releaseGroup)
+        val bare = StreamMapper.parseResponse(obj("""{"streams":[{"name":"L","title":"Film 1080p","url":"https://a/2","laststream":{"source":"unknown","codec":""}}]}""")).sources.single()
+        assertEquals(null, bare.sourceType)
+        assertEquals(null, bare.codec)
+        assertEquals(null, bare.bitrateKbps)
+    }
 }

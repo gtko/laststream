@@ -83,7 +83,16 @@ data class TitleDetail(
     val status: String? = null,
     /** Date de sortie (film) ou de première diffusion (série), AAAA-MM-JJ. */
     val releaseDate: String? = null,
+    /** Bandes-annonces candidates, la meilleure d'abord (data/trailers.ts `pickTrailers`) ; repli sur la suivante. */
+    val trailers: List<Trailer> = emptyList(),
 )
+
+/**
+ * Bande-annonce : vidéo YouTube [key] (TMDB), [vo] en version originale, et [directUrl] quand un fichier vidéo direct
+ * existe (lu par le lecteur de l'app, sans passer par YouTube).
+ */
+@Serializable
+data class Trailer(val key: String, val vo: Boolean = false, val name: String? = null, val directUrl: String? = null)
 
 @Serializable
 data class Profile(
@@ -129,6 +138,15 @@ data class StreamSource(
     val score: Double = 0.0,
     /** Le navigateur ne le lirait pas (HEVC, DTS…) : sans effet pour mpv, gardé pour information. */
     val notWebReady: Boolean = false,
+    /** Détails lastAddon (`laststream`) : type de source (REMUX, WEB-DL…), codec, HDR, pistes audio, langues, en cache. */
+    val sourceType: String? = null,
+    val codec: String? = null,
+    val hdr: List<String> = emptyList(),
+    val audio: List<String> = emptyList(),
+    val cached: Boolean? = null,
+    /** Débit estimé (kb/s) annoncé par le serveur, null si inconnu. */
+    val bitrateKbps: Long? = null,
+    val releaseGroup: String? = null,
 )
 
 /**

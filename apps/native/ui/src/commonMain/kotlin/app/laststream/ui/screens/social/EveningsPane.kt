@@ -141,7 +141,7 @@ private fun GuestsLine(guests: List<EveningGuest>) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         guests.take(GUESTS_SHOWN).forEach { g ->
             Box(Modifier.size(32.dp)) {
-                FriendAvatar(g.name, g.avatarColor, 32.dp)
+                FriendAvatar(g.name, g.avatarColor, 32.dp, avatar = g.avatar)
                 val (glyph, bg) = when (g.response) {
                     EveningResponse.Yes -> "✓" to colors.accent
                     EveningResponse.Maybe -> "?" to colors.surface2

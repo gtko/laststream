@@ -49,6 +49,8 @@ class DiscoveryRenderTest {
         Tv(1280, 720, LsDevice.Tv, "tv-1280x720"),
         Desktop(1440, 900, LsDevice.Desktop, "bureau-1440x900"),
         Mobile(390, 844, LsDevice.Phone, "mobile-390x844"),
+        /** Bureau très haut : tout l'accueil est composé, jusqu'aux raccourcis de fin. */
+        Tall(1440, 7000, LsDevice.Desktop, "bureau-1440x7000"),
     }
 
     private val nav = FakeNavigator()
@@ -87,6 +89,11 @@ class DiscoveryRenderTest {
         }
     }
 
+    /** Textes et descriptions affichés (message d'échec). */
+    private fun ComposeUiTest.shown(): List<String> = onAllNodes(SemanticsMatcher("tout") { true }).fetchSemanticsNodes().flatMap { n ->
+        n.config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty() + n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+    }
+
     private fun page(route: Route): @Composable () -> Unit = { DiscoveryPage(route) }
 
     // ---------- Ce soir ? ----------
@@ -114,10 +121,27 @@ class DiscoveryRenderTest {
         tap("Terminer la séance")
     }, page(Route.Pick("ensemble")))
 
-    @Test fun duelBureau() = render("duel", Dev.Desktop, {
-        repeat(6) { tapOn(demoCard) }
+    /** Carte d'un titre quelconque de la démo (la pile du duel dépend des choix laissés par les autres tests). */
+    private val allDemoTitles by lazy { runBlocking { DemoGraph().catalog.trending() }.map { it.title }.toSet() + demoTitles }
+    private val anyDemoTitle = SemanticsMatcher("titre de démo") { n ->
+        n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it in allDemoTitles } == true ||
+            n.config.getOrNull(SemanticsProperties.Text)?.any { it.text in allDemoTitles } == true
+    }
+
+    @Test fun duelBureau() = duelFromCleanDeck()
+
+    private fun duelFromCleanDeck() {
+        PickSelection.filters = PickFilters()
+        PickSelection.kept = emptyList()
+        render("duel", Dev.Desktop, {
+        // Jusqu'au bout du duel (une manche par paire), puis le choix final et « Rejouer ».
+        repeat(16) { if (onAllNodes(hasText("Rejouer", ignoreCase = true)).fetchSemanticsNodes().isEmpty()) tapOn(anyDemoTitle) }
+        assertTrue(onAllNodes(hasText("Rejouer", ignoreCase = true)).fetchSemanticsNodes().isNotEmpty(), "fin du duel atteinte : ${shown()}")
+        tap("Lire maintenant")
+        tap("Ouvrir la fiche")
         tap("Rejouer")
-    }, page(Route.Pick("duel")))
+        }, page(Route.Pick("duel")))
+    }
 
     // ---------- Scènes cultes ----------
     @Test fun scenesTv() = render("scenes", Dev.Tv, content = page(Route.Scenes()))
@@ -161,6 +185,18 @@ class DiscoveryRenderTest {
 
     // ---------- Accueil éditorialisé et menu du profil ----------
     @Test fun accueilBureau() = render("accueil-editorial", Dev.Desktop, content = { HomeScreen() })
+
+    @Test fun accueilComplet() = render("accueil-complet", Dev.Tall, {
+        // Sélection de la semaine, scènes du jour, frise des sorties, services, collections : tout est composé.
+        val before = nav.history.size
+        val coll = Collections.catalog.first().title
+        // Le titre de la première collection (« Services de streaming ») est aussi celui de la rangée des services :
+        // on vise la tuile cliquable, la dernière occurrence.
+        val tiles = onAllNodes(androidx.compose.ui.test.hasClickAction() and (androidx.compose.ui.test.hasContentDescription(coll) or hasText(coll)))
+        tiles[tiles.fetchSemanticsNodes().lastIndex].performClick()
+        settle(600)
+        assertTrue(nav.history.size > before, "raccourcis de fin d'accueil cliquables : ${nav.history} ; ${shown().takeLast(60)}")
+    }, { HomeScreen() })
 
     @Test fun menuDuProfil() = render("menu-profil", Dev.Desktop, { tap("Statistiques"); tap("Calendrier") }) {
         androidx.compose.foundation.layout.Column { ProfileMenuDiscovery {} }

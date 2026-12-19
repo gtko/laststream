@@ -17,7 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.Episode
@@ -50,6 +50,8 @@ internal class ActionsHandlers(
     val onSources: () -> Unit,
     val onToggleWatched: () -> Unit,
     val onToggleFollow: () -> Unit,
+    /** Bande-annonce (lecteur de l'app ou app YouTube, screens/trailer). */
+    val onTrailer: () -> Unit = {},
     /** Bouton de téléchargement hors ligne, après Sources (vide si non pris en charge). */
     val downloadSlot: @Composable () -> Unit = {},
 )
@@ -89,23 +91,26 @@ internal fun FicheActions(model: ActionsModel, handlers: ActionsHandlers, playFo
 
 /** Bande-annonce (si connue), Vu (film), Ma liste, Suivre, Sources. */
 @Composable
-private fun SecondaryActions(model: ActionsModel, handlers: ActionsHandlers, m: Modifier) {
+private fun SecondaryActions(model: ActionsModel, handlers: ActionsHandlers, base: Modifier) {
     val s = Strings.current
-    val uri = LocalUriHandler.current
+    // Bande-annonce en grand : les boutons secondaires s'estompent (`#detail.is-quiet .f-actions > :not(.btn-primary)`).
+    val quiet = LocalFicheQuiet.current
+    val fade = Modifier.graphicsLayer { alpha = 1f - quiet.value }
+    val m = base.then(fade)
     // Sans bande-annonce connue, le bouton n'est pas affiché (pas de bouton mort).
-    model.trailerKey?.let { key ->
-        LsButton(s.trailer, { runCatching { uri.openUri("https://www.youtube.com/watch?v=$key") } }, m, kind = LsButtonKind.Ghost, icon = LsIcons.Play, size = LsButtonSize.Pill)
+    if (model.trailerKey != null) {
+        LsButton(s.trailer, handlers.onTrailer, m, kind = LsButtonKind.Ghost, icon = LsIcons.Play, size = LsButtonSize.Pill)
     }
     model.watched?.let { on ->
         val text = if (on) DetailStrings.watched else DetailStrings.markWatched
         LsButton(text, handlers.onToggleWatched, m, kind = if (on) LsButtonKind.Primary else LsButtonKind.Ghost, icon = LsIcons.Check, size = LsButtonSize.Pill)
     }
-    LsRoundButton(if (model.inList) LsIcons.Check else LsIcons.Plus, handlers.onToggleList, if (model.inList) s.inMyList else s.addToMyList, size = 56.dp, selected = model.inList)
+    LsRoundButton(if (model.inList) LsIcons.Check else LsIcons.Plus, handlers.onToggleList, if (model.inList) s.inMyList else s.addToMyList, fade, size = 56.dp, selected = model.inList)
     LsRoundButton(
         if (model.following) LsIcons.BellOn else LsIcons.Bell, handlers.onToggleFollow,
-        if (model.following) DetailStrings.unfollow else DetailStrings.follow, size = 56.dp, selected = model.following,
+        if (model.following) DetailStrings.unfollow else DetailStrings.follow, fade, size = 56.dp, selected = model.following,
     )
-    LsRoundButton(LsIcons.Dots, handlers.onSources, s.sources, size = 56.dp)
+    LsRoundButton(LsIcons.Dots, handlers.onSources, s.sources, fade, size = 56.dp)
     handlers.downloadSlot()
 }
 

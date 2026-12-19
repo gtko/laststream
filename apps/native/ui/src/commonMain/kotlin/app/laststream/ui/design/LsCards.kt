@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,7 +92,7 @@ fun PosterCard(
     FocusableCard(onClick, modifier.width(width), onLongClick = onLongClick, contentDescription = title) {
         Column {
             Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).cardMedia(radius)) {
-                LsImage(imageUrl, title, Modifier.matchParentSize(), painter = painter, fallback = { CardFallbackTitle(title) })
+                LsImage(imageUrl, title, Modifier.matchParentSize().cardArt(imageUrl, radius), painter = painter, fallback = { CardFallbackTitle(title) })
                 if (overlay != null) TileMeta(overlay, active)
                 if (badge != null) LsBadge(badge, Modifier.align(Alignment.TopStart).padding(8.dp))
                 if (progress != null) LsProgressBar(progress, Modifier.align(Alignment.BottomStart).zIndex(5f))
@@ -128,7 +129,7 @@ fun LandscapeCard(
     val metrics = LocalLsMetrics.current
     FocusableCard(onClick, modifier.width(width), grow = metrics.landGrow, onLongClick = onLongClick, contentDescription = title) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).cardMedia(metrics.cardRadius)) {
-            LsImage(imageUrl, title, Modifier.matchParentSize(), painter = painter)
+            LsImage(imageUrl, title, Modifier.matchParentSize().cardArt(imageUrl), painter = painter)
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to colors.bg.copy(alpha = 0.1f), 1f to colors.bg.copy(alpha = 0.9f))))
             Box(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 56.dp, bottom = 34.dp)) {
                 if (logoUrl != null || logoPainter != null) {
@@ -240,23 +241,34 @@ fun Top10Card(
             Box(
                 Modifier.offset(x = (-22).dp).zIndex(1f).width(metrics.top10MediaWidth).height(metrics.top10MediaHeight).cardMedia(8.dp),
             ) {
-                LsImage(imageUrl, title, Modifier.matchParentSize(), painter = painter, fallback = { CardFallbackTitle(title) })
+                LsImage(imageUrl, title, Modifier.matchParentSize().cardArt(imageUrl, 8.dp), painter = painter, fallback = { CardFallbackTitle(title) })
             }
         }
         }
     }
 }
 
-/** Avatar d'un profil (`.avatar`) : initiale sur la couleur du profil. */
+/**
+ * Avatar d'un profil (`.avatar`, `.ss-av`) : initiale sur la couleur du profil ; [imageUrl] (collection ou DiceBear,
+ * avatar-art.ts) se pose par-dessus dès qu'elle est chargée et masque l'initiale (`[data-art] .ss-ini`), l'initiale reste
+ * en cas d'échec.
+ */
 @Composable
-fun LsAvatar(name: String, color: Color, modifier: Modifier = Modifier, size: Dp = 44.dp, round: Boolean = false) {
+fun LsAvatar(name: String, color: Color, modifier: Modifier = Modifier, size: Dp = 44.dp, round: Boolean = false, imageUrl: String? = null) {
     val shape = if (round) CircleShape else androidx.compose.foundation.shape.RoundedCornerShape(size * 12f / 44f)
     Box(modifier.size(size).clip(shape).background(color), contentAlignment = Alignment.Center) {
-        LsText(
-            name.take(1).uppercase(),
-            style = LocalLsType.current.button.copy(fontSize = androidx.compose.ui.unit.TextUnit(size.value * 16f / 44f, androidx.compose.ui.unit.TextUnitType.Sp)),
-            color = LocalLsColors.current.textHi,
-            maxLines = 1,
-        )
+        val painter = imageUrl?.let { coil3.compose.rememberAsyncImagePainter(it) }
+        val loaded = painter != null && painter.state.collectAsState().value is coil3.compose.AsyncImagePainter.State.Success
+        if (!loaded) {
+            LsText(
+                name.trim().take(1).uppercase().ifEmpty { "?" },
+                style = LocalLsType.current.button.copy(fontSize = androidx.compose.ui.unit.TextUnit(size.value * 16f / 44f, androidx.compose.ui.unit.TextUnitType.Sp)),
+                color = LocalLsColors.current.textHi,
+                maxLines = 1,
+            )
+        }
+        if (painter != null) {
+            androidx.compose.foundation.Image(painter, null, Modifier.matchParentSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        }
     }
 }

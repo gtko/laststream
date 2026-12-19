@@ -210,13 +210,13 @@ class ApiClient(
     }
 
     /**
-     * Texte brut d'une URL externe (fichier de sous-titres, playlist M3U du réseau local ou d'Internet), téléchargé par
-     * l'appareil, sans en-tête de compte.
+     * Corps d'une URL externe téléchargé par l'appareil, sans en-tête de compte, lu par [read] (texte, octets : voir
+     * ExternalFetch.kt) ; une réponse hors 2xx lève une [ApiException].
      */
-    suspend fun externalText(url: String, timeoutMs: Long = DEVICE_FETCH_TIMEOUT_MS): String {
-        val res = send(url, HttpMethod.Get, null, emptyMap(), timeoutMs)
+    suspend fun <T> externalBody(url: String, timeoutMs: Long, accept: String?, read: suspend (HttpResponse) -> T): T {
+        val res = send(url, HttpMethod.Get, null, accept?.let { mapOf("accept" to it) }.orEmpty(), timeoutMs)
         if (res.status.value !in 200..299) throw ApiException("http_${res.status.value}", res.status.value)
-        return res.bodyAsText()
+        return read(res)
     }
 
     /** GET public `{base}{path}` sans en-tête de compte (catalogue des avatars `/avatars/…`). */

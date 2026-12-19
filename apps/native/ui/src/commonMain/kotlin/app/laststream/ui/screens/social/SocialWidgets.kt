@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.social
 
+import app.laststream.ui.design.editsText
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import app.laststream.core.model.Friend
 import app.laststream.core.model.PresenceStatus
 import app.laststream.ui.design.FocusableCard
+import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.design.LocalLsColors
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsType
@@ -67,16 +69,27 @@ fun presenceColor(status: PresenceStatus): Color = when (status) {
 
 /** Avatar rond d'un ami (`.ss-av`) avec sa pastille de présence en bas à droite, anneau accent s'il regarde. */
 @Composable
-fun FriendAvatar(name: String, color: String, size: Dp, modifier: Modifier = Modifier, status: PresenceStatus? = null, live: Boolean = false) {
+fun FriendAvatar(
+    name: String,
+    color: String,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    status: PresenceStatus? = null,
+    live: Boolean = false,
+    avatar: String? = null,
+    watchDot: Boolean = false,
+) {
     val colors = LocalLsColors.current
+    val accounts = LocalAppGraph.current.accounts
+    val image = remember(avatar, accounts) { accounts.avatarImage(avatar) }
     Box(modifier.size(size)) {
         val ring = if (live) Modifier.border(3.dp, colors.accent, CircleShape) else Modifier
-        LsAvatar(name, hexColor(color), ring, size = size, round = true)
+        LsAvatar(name, hexColor(color), ring, size = size, round = true, imageUrl = image)
         if (status != null) {
             val dot = (size * 0.25f).coerceIn(13.dp, 18.dp)
             Box(
                 Modifier.align(Alignment.BottomEnd).offset(3.dp, 3.dp).size(dot).clip(CircleShape)
-                    .background(colors.surface).padding(3.dp).clip(CircleShape).background(presenceColor(status)),
+                    .background(colors.surface).padding(3.dp).clip(CircleShape).background(if (watchDot) colors.accent else presenceColor(status)),
             )
         }
     }
@@ -124,7 +137,7 @@ fun FriendTile(friend: Friend, sub: String, onClick: () -> Unit, modifier: Modif
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FriendAvatar(friend.displayName, friend.avatarColor, if (metrics.isTv) 72.dp else 64.dp, status = friend.status, live = live)
+            FriendAvatar(friend.displayName, friend.avatarColor, if (metrics.isTv) 72.dp else 64.dp, status = friend.status, live = live, avatar = friend.avatar)
             LsText(friend.displayName, style = type.cardTitle.copy(fontSize = 16.sp), maxLines = 1, align = TextAlign.Center)
             LsText(sub, style = type.cardMeta, color = if (live) colors.accent else colors.dim, maxLines = 1, align = TextAlign.Center)
         }
@@ -206,7 +219,7 @@ fun SocialField(
         if (state.text.isEmpty()) LsText(placeholder, style = textStyle, color = colors.dim.copy(alpha = 0.8f), maxLines = 1)
         BasicTextField(
             state = state,
-            modifier = Modifier.fillMaxWidth().let { m -> focusRequester?.let { m.focusRequester(it) } ?: m }.onFocusChanged { focused = it.isFocused },
+            modifier = Modifier.fillMaxWidth().let { m -> focusRequester?.let { m.focusRequester(it) } ?: m }.onFocusChanged { focused = it.isFocused }.editsText(),
             textStyle = textStyle,
             cursorBrush = SolidColor(colors.accent),
             lineLimits = TextFieldLineLimits.SingleLine,

@@ -1,16 +1,24 @@
 package app.laststream.ui.design
 
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -83,8 +91,39 @@ fun Modifier.trackInputMode(state: InputModeState): Modifier = this
 /** Touche OK de la télécommande, Entrée du clavier. */
 fun KeyEvent.isConfirm(): Boolean = key == Key.DirectionCenter || key == Key.Enter || key == Key.NumPadEnter || key == Key.ButtonA
 
-/** Retour : touche Retour d'Android TV, Échap au bureau, bouton B de manette. */
-fun KeyEvent.isBack(): Boolean = key == Key.Back || key == Key.Escape || key == Key.ButtonB
+/**
+ * Retour : touche Retour d'Android TV, Échap ou Retour arrière au bureau, bouton B de manette (BACK_KEYS du web,
+ * tvPlayerRemote.ts). Retour arrière reste au texte quand un champ de saisie a le focus ([TextEditing]).
+ */
+fun KeyEvent.isBack(): Boolean =
+    key == Key.Back || key == Key.Escape || key == Key.ButtonB || (key == Key.Backspace && !TextEditing.active)
+
+/** Ctrl+Alt+T : bascule l'interface TV sur un ordinateur (device.ts `onToggleKey` du web). */
+fun KeyEvent.isTvToggle(): Boolean =
+    type == KeyEventType.KeyDown && key == Key.T && isCtrlPressed && isAltPressed && !isMetaPressed && !isShiftPressed
+
+/**
+ * Champs de saisie qui ont le focus : tant qu'il y en a un, Retour arrière efface du texte au lieu de revenir en
+ * arrière (le web ignore Backspace dans `input, textarea`). Posé sur chaque champ par [editsText].
+ */
+object TextEditing {
+    private val focused = mutableSetOf<Any>()
+
+    /** Un champ de saisie a le focus. */
+    val active: Boolean get() = focused.isNotEmpty()
+
+    /** Note le focus d'un champ ([owner] : clé propre au champ). */
+    fun update(owner: Any, hasFocus: Boolean) {
+        if (hasFocus) focused.add(owner) else focused.remove(owner)
+    }
+}
+
+/** Marque un champ de saisie : Retour arrière y efface du texte (voir [TextEditing]). */
+fun Modifier.editsText(): Modifier = composed {
+    val owner = remember { Any() }
+    DisposableEffect(owner) { onDispose { TextEditing.update(owner, false) } }
+    onFocusChanged { TextEditing.update(owner, it.isFocused) }
+}
 
 /** Touche « Menu » (OK maintenu du web, menu contextuel) : touche Menu de la télécommande, touche contextuelle du clavier. */
 fun KeyEvent.isMenu(): Boolean = key == Key.Menu
@@ -131,9 +170,10 @@ fun Modifier.onBackKey(enabled: Boolean = true, onBack: () -> Unit): Modifier =
 /**
  * Navigation spatiale aux flèches (remote/spatial.ts du web) : sur Android TV le D-pad déplace déjà le focus, mais pas
  * les flèches du clavier au bureau. Posé à la racine par [LsTheme] : seulement si personne n'a consommé la touche
- * (un champ de texte garde ses flèches).
+ * (un champ de texte garde ses flèches). Racine seule focalisée ([rootFocused], focus perdu) : la flèche entre dans la
+ * page, sur son premier élément (`focusFirstOnScreen` du web).
  */
-fun Modifier.dpadFocusNavigation(focusManager: FocusManager): Modifier = onKeyEvent { e ->
+fun Modifier.dpadFocusNavigation(focusManager: FocusManager, rootFocused: () -> Boolean = { false }): Modifier = onKeyEvent { e ->
     if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
     val dir = when (e.dpad()) {
         Dpad.Left -> FocusDirection.Left
@@ -142,5 +182,5 @@ fun Modifier.dpadFocusNavigation(focusManager: FocusManager): Modifier = onKeyEv
         Dpad.Down -> FocusDirection.Down
         null -> return@onKeyEvent false
     }
-    focusManager.moveFocus(dir)
+    if (rootFocused()) focusManager.moveFocus(FocusDirection.Enter) || focusManager.moveFocus(dir) else focusManager.moveFocus(dir)
 }

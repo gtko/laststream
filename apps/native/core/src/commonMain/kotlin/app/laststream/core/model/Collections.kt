@@ -20,7 +20,16 @@ data class CollectionSource(
     val filters: Map<String, String> = emptyMap(),
 )
 
-data class CollectionFolder(val id: String, val title: String, val cover: String?, val sources: List<CollectionSource>, val categoryId: String = "")
+/** Dossier : couverture (logo déjà incrusté pour les services), [gif] joué au survol / focus, [logo] seul sans couverture. */
+data class CollectionFolder(
+    val id: String,
+    val title: String,
+    val cover: String?,
+    val sources: List<CollectionSource>,
+    val categoryId: String = "",
+    val gif: String? = null,
+    val logo: String? = null,
+)
 data class CollectionCategory(val id: String, val title: String, val folders: List<CollectionFolder>)
 
 /** Requête TMDB : chemin relatif (`discover/movie`, `collection/10`) et paramètres. */
@@ -33,6 +42,41 @@ object Collections {
 
     /** Catalogue embarqué (lu une fois). */
     val catalog: List<CollectionCategory> by lazy { parse(CollectionsData.chunks.joinToString("")) }
+
+    /** Dossiers des services de streaming (`serviceFolders` du web), tuiles de l'accueil. */
+    fun serviceFolders(categories: List<CollectionCategory>): List<CollectionFolder> =
+        categories.firstOrNull { it.id == SERVICES_CATEGORY }?.folders.orEmpty()
+
+    /**
+     * Rangées de collections du jour de l'accueil (`rotatingRows` du web) : [rows] catégories (hors services, au moins 4
+     * dossiers), [perRow] dossiers chacune, tirées par un mélange mulberry32 sur le jour (aaaammjj) : même choix toute la
+     * journée.
+     */
+    fun rotatingRows(categories: List<CollectionCategory>, today: CivilDate, rows: Int = 3, perRow: Int = 12): List<CollectionCategory> {
+        val seed = today.year * 10000 + today.month * 100 + today.day
+        val pool = categories.filter { it.id != SERVICES_CATEGORY && it.folders.size >= 4 }
+        return dayShuffle(pool, seed).take(rows).mapIndexed { i, c -> c.copy(folders = dayShuffle(c.folders, seed + i + 1).take(perRow)) }
+    }
+
+    /** Mélange déterministe du web (`seededShuffle` de catalog.ts : mulberry32 sur une graine entière). */
+    fun <T> dayShuffle(items: List<T>, seed: Int): List<T> {
+        var a = seed
+        fun rnd(): Double {
+            a += 0x6d2b79f5
+            var x = a
+            x = (x xor (x ushr 15)) * (x or 1)
+            x = x xor (x + (x xor (x ushr 7)) * (x or 61))
+            return (x xor (x ushr 14)).toUInt().toDouble() / 4294967296.0
+        }
+        val out = items.toMutableList()
+        for (i in out.size - 1 downTo 1) {
+            val j = (rnd() * (i + 1)).toInt()
+            val tmp = out[i]
+            out[i] = out[j]
+            out[j] = tmp
+        }
+        return out
+    }
 
     fun folder(id: String): CollectionFolder? = catalog.firstNotNullOfOrNull { c -> c.folders.firstOrNull { it.id == id } }
 
@@ -50,7 +94,8 @@ object Collections {
         val id = f.s("id") ?: return null
         val sources = (f["s"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>().mapNotNull(::sourceOf)
         if (sources.isEmpty()) return null
-        return CollectionFolder(id, f.s("t") ?: id, f.s("c")?.takeIf { it.startsWith("https://") }, sources, category)
+        fun url(k: String) = f.s(k)?.takeIf { it.startsWith("https://") }
+        return CollectionFolder(id, f.s("t") ?: id, url("c"), sources, category, url("g"), url("l"))
     }
 
     private fun sourceOf(s: JsonObject): CollectionSource? {

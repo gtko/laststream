@@ -9,6 +9,9 @@ import app.laststream.core.api.systemNowMillis
 import app.laststream.core.data.AccountAddons
 import app.laststream.core.data.DownloadStore
 import app.laststream.core.data.DownloadTransfer
+import app.laststream.core.data.FaceRuntime
+import app.laststream.core.data.RealFaceRepository
+import app.laststream.core.data.platformFaceRuntime
 import app.laststream.core.data.MediaServerClient
 import app.laststream.core.data.MediaServerStore
 import app.laststream.core.data.MemoryDownloadStore
@@ -37,6 +40,8 @@ import app.laststream.core.data.SocialHttp
 import app.laststream.core.data.TmdbClient
 import app.laststream.core.data.rethrowCancellation
 import app.laststream.core.repo.AppGraph
+import app.laststream.core.repo.FaceRepository
+import app.laststream.core.repo.NoFaceRepository
 import app.laststream.core.repo.FollowRepository
 import app.laststream.core.repo.RatingsSource
 import app.laststream.core.repo.WatchedRepository
@@ -52,7 +57,10 @@ import kotlinx.coroutines.SupervisorJob
  * Au démarrage, appeler `auth.restore()` ; `DemoGraph` reste disponible pour le mode démo.
  */
 fun createAppGraph(platformContext: Any?): AppGraph =
-    RealAppGraph(defaultHttpEngine(), createPlatformSettings(platformContext), API_BASE, platformDeviceName(), downloadStore = platformDownloadStore(platformContext))
+    RealAppGraph(
+        defaultHttpEngine(), createPlatformSettings(platformContext), API_BASE, platformDeviceName(),
+        downloadStore = platformDownloadStore(platformContext), faceRuntime = platformFaceRuntime(platformContext),
+    )
 
 /** Assemblage des dépôts sur un moteur HTTP et des paramètres donnés (les tests passent un `MockEngine`). */
 class RealAppGraph(
@@ -65,6 +73,8 @@ class RealAppGraph(
     downloadStore: DownloadStore = MemoryDownloadStore(),
     /** Portée des transferts en arrière-plan (les tests passent la leur). */
     backgroundScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    /** Moteur de « Qui est à l'écran ? » (null : pas de reconnaissance, casting seul). */
+    faceRuntime: FaceRuntime? = null,
 ) : AppGraph {
     private val session = SessionStore(settings, clock)
     val api = ApiClient(engine, base, session, clock)
@@ -104,6 +114,14 @@ class RealAppGraph(
         // Profil ouvert : sa bibliothèque et « Reprendre » sont relus (une panne réseau n'empêche pas d'entrer).
         runCatching { library.refresh() }.rethrowCancellation()
     }
+    override val faces: FaceRepository = faceRuntime?.let { rt ->
+        RealFaceRepository(
+            api, rt, { path -> runCatching { tmdb.get(path) }.rethrowCancellation().getOrNull() },
+            settings = settings,
+            tmdbEn = { path -> runCatching { tmdb.get(path, mapOf("language" to "en-US")) }.rethrowCancellation().getOrNull() },
+            now = clock,
+        )
+    } ?: NoFaceRepository
     override val accounts = RealAccountRepository(api, auth)
     override val connections = RealConnectionsRepository(api, auth, clock)
 }

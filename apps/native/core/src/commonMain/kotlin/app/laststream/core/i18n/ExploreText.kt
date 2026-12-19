@@ -77,6 +77,16 @@ class ExploreText private constructor(val en: Boolean) {
 
     // Services
     val servicesLead get() = t("Nouveautés par service", "New on each service")
+    /** « Disponibles en France » (`getRegion().where` du web). */
+    fun availableIn(region: String) = when (region) {
+        "CH" -> t("Disponibles en Suisse", "Available in Switzerland")
+        "BE" -> t("Disponibles en Belgique", "Available in Belgium")
+        "CA" -> t("Disponibles au Canada", "Available in Canada")
+        "LU" -> t("Disponibles au Luxembourg", "Available in Luxembourg")
+        else -> t("Disponibles en France", "Available in France")
+    }
+    fun availableOn(name: String) = t("Disponible sur $name", "Available on $name")
+    val servicesDown get() = t("Les services de streaming n’ont pas pu être chargés.", "Streaming services could not be loaded.")
     fun serviceRow(key: String) = when (key) {
         "top" -> t("Top du moment", "Top right now")
         "new" -> t("Nouveautés", "New releases")

@@ -27,6 +27,7 @@ object SocialFixtures {
     const val HISTORY = """{"items":[{"type":"movie","tmdbId":603,"title":"Matrix","pos":10,"duration":20,"watched":true,"updatedAt":3}]}"""
     const val ACTIVITY = """{"items":[{"id":"a1","pid":"f1","handle":$H,"avatarColor":"#7C5CFF","kind":"rated","media":{"type":"movie","tmdbId":603,"title":"Matrix"},"rating":4.5,"at":9},
         {"id":"a2","pid":"f1","handle":$H,"avatarColor":"#7C5CFF","kind":"inconnu","media":{"type":"movie","tmdbId":1,"title":"X"},"at":8}]}"""
+    const val HOME_RECOS = """{"items":[{"friend":{"pid":"f1","handle":$H,"avatarColor":"#7C5CFF"},"media":{"type":"movie","tmdbId":27205,"title":"Inception"},"word":"Culte","createdAt":3},{"friend":{"pid":"f1","handle":$H},"media":{"type":"movie","tmdbId":1},"word":"  ","createdAt":2}],"next":2}"""
     const val HOME_WATCHING = """{"items":[{"friend":{"pid":"f1","handle":$H,"avatarColor":"#7C5CFF"},"media":{"type":"series","tmdbId":1399,"title":"GoT","season":1,"episode":2},"pos":10,"duration":20,"finished":false,"live":true,"updatedAt":1}]}"""
     val EVENING = """{"id":"e1","title":"Ciné","startsAt":${Fixtures.NOW + 3_600_000},"tz":"Europe/Paris","host":{"pid":"p1","handle":{"name":"Alice","tag":"AB2C","full":"Alice#AB2C"},"avatarColor":"#7C5CFF"},
         "isHost":true,"guests":[{"profile":{"pid":"f1","handle":$H,"avatarColor":"#7C5CFF"},"response":"yes"}],"status":"scheduled","overridden":false}"""
@@ -46,14 +47,22 @@ object SocialFixtures {
         s.on(HttpMethod.Delete, "/user/social/requests/.*") { Reply(204) }
         s.on(HttpMethod.Delete, "/user/social/friends/.*") { Reply(204) }
         s.json(HttpMethod.Put, "/user/social/friends/f1/relation", FRIEND)
+        s.on(HttpMethod.Post, "/user/social/friends/f1/join-request") { Reply(204) }
         s.json(HttpMethod.Put, "/user/social/status", """{"status":"dnd"}""")
         s.json(HttpMethod.Put, "/user/social/profile", PROFILE.replace("\"f1\"", "\"p1\""))
         s.json(HttpMethod.Get, "/user/social/friends/f1/profile", PROFILE)
         s.json(HttpMethod.Get, "/user/social/profile", PROFILE.replace("\"f1\"", "\"p1\""))
         s.json(HttpMethod.Get, "/user/social/friends/f1/notes", NOTES)
+        s.json(HttpMethod.Get, "/user/social/notes", NOTES)
+        s.json(HttpMethod.Get, "/user/social/notes/heatmap", """{"buckets":[0,2,0,0,1,0,0,0,0,3]}""")
+        s.on(HttpMethod.Post, "/user/social/notes") { Reply(201, """{"note":{"id":"n9","author":{"pid":"p1","handle":$H,"avatarColor":"#FF6B5B"},"pos":30,"kind":"emoji","body":"🔥","createdAt":2}}""") }
+        // La dernière route déclarée prime (FakeServer.on).
+        s.on(HttpMethod.Delete, "/user/social/notes/.*") { Reply(404, """{"error":"note_not_found"}""") }
+        s.on(HttpMethod.Delete, "/user/social/notes/n9") { Reply(204) }
         s.json(HttpMethod.Get, "/user/social/friends/f1/history", HISTORY)
         s.json(HttpMethod.Get, "/user/social/activity", ACTIVITY)
         s.json(HttpMethod.Get, "/user/social/home/watching", HOME_WATCHING)
+        s.json(HttpMethod.Get, "/user/social/home/recommendations", HOME_RECOS)
         s.json(HttpMethod.Get, "/user/social/conversations", CONVERSATIONS)
         s.json(HttpMethod.Get, "/user/social/conv/dm:f1/messages", """{"messages":[$MESSAGE]}""")
         s.on(HttpMethod.Post, "/user/social/conv/dm:f1/messages") { Reply(201, """{"message":${MESSAGE.replace("\"from\":\"f1\"", "\"from\":\"p1\"").replace("Salut", "Coucou")}}""") }

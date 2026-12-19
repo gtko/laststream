@@ -21,9 +21,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -33,16 +34,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -51,6 +52,9 @@ import androidx.compose.ui.unit.sp
 import app.laststream.core.api.isoDay
 import app.laststream.core.api.systemNowMillis
 import app.laststream.core.i18n.Strings
+import app.laststream.core.i18n.TrailerText
+import app.laststream.ui.screens.trailer.TrailerPlayer
+import app.laststream.ui.screens.trailer.rememberTrailerPlayback
 import app.laststream.core.model.Episode
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.PlayRequest
@@ -60,17 +64,12 @@ import app.laststream.core.repo.TitleRatings
 import app.laststream.ui.design.LocalLsScreen
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsButton
-import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.design.LsButtonSize
-import app.laststream.ui.design.LsIcons
-import app.laststream.ui.design.LsImage
+import app.laststream.ui.design.MorphLayer
 import app.laststream.ui.design.LsLayout
-import app.laststream.ui.design.LsRoundButton
-import app.laststream.ui.design.LsSkeleton
 import app.laststream.ui.design.LsText
 import app.laststream.ui.design.LsToastHost
 import app.laststream.ui.design.TitleLogo
-import app.laststream.ui.design.rememberShimmer
 import app.laststream.ui.design.rememberToastState
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
@@ -99,98 +98,30 @@ fun DetailScreen(type: MediaType, id: String) {
         value = DetailLoad.Loading
         value = runCatching { graph.catalog.detail(type, id) }.fold({ DetailLoad.Ready(it) }, { DetailLoad.Failed })
     }
-    when (val l = load) {
-        DetailLoad.Loading -> DetailFrame(null) { DetailSkeleton() }
-        DetailLoad.Failed -> DetailError(onRetry = { attempt++ })
-        is DetailLoad.Ready -> DetailContent(l.detail)
-    }
-}
-
-/** Fond de la fiche (`.f-bg` + `.f-scrim`), fixe en mise en page large, en haut de page sur téléphone. */
-@Composable
-private fun DetailBackdrop(url: String?, modifier: Modifier) {
-    val bg = Ls.colors.bg
-    val mobile = Ls.metrics.isMobile
-    Box(modifier) {
-        LsImage(url, null, Modifier.matchParentSize(), alignment = BiasAlignment(0f, -0.6f))
-        if (mobile) {
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to bg.copy(alpha = 0.55f), 0.22f to bg.copy(alpha = 0f), 0.25f to bg.copy(alpha = 0f), 0.62f to bg.copy(alpha = 0.55f), 1f to bg)))
-        } else {
-            Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to bg, 0.28f to bg.copy(alpha = 0.78f), 0.62f to bg.copy(alpha = 0f))))
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.48f to bg.copy(alpha = 0f), 0.72f to bg.copy(alpha = 0.35f), 1f to bg.copy(alpha = 0.92f))))
-        }
-    }
-}
-
-/** Cadre commun : fond, page qui défile, bouton Retour (sauf en TV, où Retour est sur la télécommande). */
-@Composable
-private fun DetailFrame(backdrop: String?, scroll: ScrollState = rememberScrollState(), content: @Composable (Dp) -> Unit) {
-    val metrics = Ls.metrics
-    val nav = LocalNavigator.current
-    BoxWithConstraints(Modifier.fillMaxSize().background(Ls.colors.bg)) {
+    val scroll = rememberScrollState()
+    val detail = (load as? DetailLoad.Ready)?.detail
+    val media = rememberFicheMedia(detail)
+    BoxWithConstraints(Modifier.fillMaxSize().background(Ls.colors.bg).ficheActivity(media)) {
         val h = maxHeight
-        if (!metrics.isMobile) DetailBackdrop(backdrop, Modifier.fillMaxSize())
-        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-            if (metrics.isMobile) {
-                Box(Modifier.fillMaxWidth()) {
-                    DetailBackdrop(backdrop, Modifier.fillMaxWidth().height(h * 0.58f))
-                    Column { content(h) }
+        val morph = rememberFicheMorph(scroll, with(LocalDensity.current) { h.toPx() })
+        val inView = FicheVideoRules.inView(scroll.value, with(LocalDensity.current) { h.toPx() })
+        CompositionLocalProvider(LocalFicheMorph provides morph, LocalFicheMedia provides media, LocalFicheQuiet provides rememberFicheQuiet(media.video)) {
+            if (load != DetailLoad.Failed) {
+                FicheBg(detail?.summary?.backdropUrl, morph, scroll, h) {
+                    media.video?.let { FicheVideoLayer(it, playing = inView && !media.trailerOpen) { media.handoff() } }
                 }
-            } else content(h)
-        }
-        if (!metrics.isTv) {
-            LsRoundButton(
-                LsIcons.Back, { nav.back() }, Strings.current.back,
-                Modifier.padding(start = metrics.gutter, top = if (metrics.isMobile) 12.dp else 22.dp),
-            )
-        }
-    }
-}
-
-/** Squelette pendant le chargement (`ficheSkeleton`). */
-@Composable
-private fun DetailSkeleton() {
-    val metrics = Ls.metrics
-    val shimmer = rememberShimmer()
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val maxWidth = this.maxWidth
-        Column(
-            Modifier.fillMaxWidth().heightIn(min = 520.dp).padding(start = metrics.gutter, end = metrics.gutter, top = 160.dp, bottom = 60.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            LsSkeleton(Modifier.width(minOf(420.dp, maxWidth - metrics.gutter * 2)).height(72.dp), shimmer = shimmer)
-            LsSkeleton(Modifier.width(260.dp).height(18.dp), radius = 6.dp, shimmer = shimmer)
-            LsSkeleton(Modifier.width(180.dp).height(18.dp), radius = 6.dp, shimmer = shimmer)
-            LsSkeleton(Modifier.width(minOf(560.dp, maxWidth - metrics.gutter * 2)).height(16.dp), radius = 6.dp, shimmer = shimmer)
-            LsSkeleton(Modifier.width(minOf(480.dp, maxWidth - metrics.gutter * 2)).height(16.dp), radius = 6.dp, shimmer = shimmer)
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                LsSkeleton(Modifier.width(180.dp).height(56.dp), radius = 28.dp, shimmer = shimmer)
-                LsSkeleton(Modifier.size(56.dp), radius = 28.dp, shimmer = shimmer)
-                LsSkeleton(Modifier.size(56.dp), radius = 28.dp, shimmer = shimmer)
+            }
+            when (val l = load) {
+                DetailLoad.Loading -> DetailFrame(scroll) { DetailSkeleton() }
+                DetailLoad.Failed -> DetailError(onRetry = { attempt++ })
+                is DetailLoad.Ready -> DetailContent(l.detail, scroll)
             }
         }
     }
 }
 
 @Composable
-private fun DetailError(onRetry: () -> Unit) {
-    val nav = LocalNavigator.current
-    val s = Strings.current
-    Box(Modifier.fillMaxSize().background(Ls.colors.bg), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            LsText(tx("Cette fiche n’a pas pu être chargée.", "This title page could not be loaded."), style = Ls.type.meta, color = Ls.colors.muted)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                val focus = remember { FocusRequester() }
-                LsButton(s.retry, onRetry, focusRequester = focus)
-                LsButton(s.back, { nav.back() }, kind = LsButtonKind.Ghost)
-                LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DetailContent(detail: TitleDetail) {
+private fun DetailContent(detail: TitleDetail, scroll: ScrollState) {
     val graph = LocalAppGraph.current
     val nav = LocalNavigator.current
     val prefs = rememberAppPreferences()
@@ -229,16 +160,22 @@ private fun DetailContent(detail: TitleDetail) {
         if (prefs.playMode == AppPreferences.PlayMode.Choose) sourcesFor = req else nav.go(Route.Player(req))
     }
     val mainRequest = PlayRequest(t, target.season, target.episode, target.startSec)
-    val gate = app.laststream.ui.screens.sources.rememberPlayGate(t, detail.trailerYoutubeKey)
+    val trailer = rememberTrailerPlayback(detail.trailers, detail.trailerYoutubeKey) { toast.show(TrailerText.current.unavailable) }
+    val gate = app.laststream.ui.screens.sources.rememberPlayGate(t, detail.trailerYoutubeKey, onTrailer = trailer::play)
+    val media = LocalFicheMedia.current
+    SideEffect {
+        media.handoff = { gate.run { play(mainRequest) } }
+        media.trailerOpen = trailer.playing != null
+    }
     val playFocus = remember { FocusRequester() }
     LaunchedEffect(detail.summary.id) {
         if (metrics.isTv) repeat(10) { if (runCatching { playFocus.requestFocus() }.isSuccess) return@LaunchedEffect; delay(32) }
     }
     val ratings = rememberRatings(t.type, t.id, t.imdbId, LocalRatingsSource.current ?: graph.ratings)
-    val left = resumeLeft(detail, resume, movieResume)
+    val left = DetailModel.resumeLeft(detail, resume, movieResume)
     val actions = ActionsModel(
         label = gate.label(DetailModel.playLabel(target, Strings.current)),
-        resumeFraction = resumeFraction(detail, resume, target),
+        resumeFraction = DetailModel.resumeFraction(detail, resume, target),
         resumeLeftMin = left?.let { (it / 60).toInt().coerceAtLeast(1) },
         resumeAt = target.startSec.takeIf { target.resume && it > 0 }?.let { DetailStrings.resumeAt(EndTime.clock(it)) },
         trailerKey = detail.trailerYoutubeKey,
@@ -255,13 +192,14 @@ private fun DetailContent(detail: TitleDetail) {
             }
         },
         onSources = { sourcesFor = mainRequest },
+        onTrailer = trailer::play,
         onToggleWatched = user::toggleTitleWatched,
         onToggleFollow = user::toggleFollow,
         downloadSlot = { app.laststream.ui.screens.downloads.DownloadButton(mainRequest) },
     )
 
     Box(Modifier.fillMaxSize()) {
-        DetailFrame(t.backdropUrl) { h ->
+        DetailFrame(scroll) { h ->
             FicheFirstScreen(detail, h, FicheInfo(if (isSeries) null else EndTime.movieEndsText(detail.runtimeMin, left, now, utcOffsetMinutes(now)), ratings), actions, handlers, playFocus)
             FichePanels(h) {
                 if (isSeries && detail.seasons.isNotEmpty()) {
@@ -279,6 +217,7 @@ private fun DetailContent(detail: TitleDetail) {
             nav.go(Route.Player(req))
         })
         LsToastHost(toast, Modifier.align(Alignment.BottomCenter))
+        TrailerPlayer(trailer, t.title)
     }
 }
 
@@ -289,37 +228,51 @@ private class FicheInfo(val ends: String?, val ratings: TitleRatings?)
 @Composable
 private fun FicheFirstScreen(detail: TitleDetail, h: Dp, info: FicheInfo, actions: ActionsModel, handlers: ActionsHandlers, playFocus: FocusRequester) {
     val metrics = Ls.metrics
-    val colors = Ls.colors
-    val t = detail.summary
     val screenW = LocalLsScreen.current?.width ?: 1280.dp
-    Box(
-        Modifier.fillMaxWidth().then(
-            if (metrics.isMobile) Modifier.padding(start = metrics.gutter, end = metrics.gutter, top = maxOf(h * 0.58f - 170.dp, 60.dp), bottom = 20.dp)
-            else Modifier.height(maxOf(h * 0.91f, 520.dp)).padding(start = metrics.gutter, end = metrics.gutter, bottom = h * 0.08f),
-        ),
-        contentAlignment = Alignment.BottomStart,
-    ) {
-        val infoWidth = when (metrics.layout) {
-            LsLayout.Mobile -> screenW
-            LsLayout.Tablet -> screenW * 0.7f
-            LsLayout.Wide -> minOf(screenW * 0.44f, 640.dp)
-        }
+    Box(Modifier.fillMaxWidth().then(firstScreenFrame(metrics.isMobile, metrics.gutter, h)), contentAlignment = Alignment.BottomStart) {
+        val compact = metrics.isMobile || h < 760.dp
         Column(
-            Modifier.widthIn(max = infoWidth),
-            verticalArrangement = Arrangement.spacedBy(if (metrics.isMobile || h < 760.dp) 10.dp else 14.dp),
+            with(LocalFicheMorph.current) { Modifier.layer(MorphLayer.Info) }.widthIn(max = infoWidth(metrics.layout, screenW)),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp),
         ) {
-            FicheTitle(t, screenW, compact = metrics.isMobile || h < 760.dp)
-            MetaLine(detail, info.ends)
-            t.rating?.takeIf { it > 0 }?.let { ScoreBlock(it, Strings.current.code != "en") }
-            RatingsRow(info.ratings)
-            LsText(
-                t.overview?.takeIf { it.isNotBlank() } ?: tx("Pas de synopsis disponible.", "No synopsis available."),
-                style = Ls.type.body15.copy(fontSize = 16.sp, lineHeight = 1.55.em, shadow = if (Ls.perf.lite) null else Shadow(colors.shade.copy(alpha = 0.6f), Offset(0f, 1f), 12f)),
-                color = colors.soft, maxLines = 3,
-            )
+            // Bande-annonce en grand (`is-quiet`) : le titre se réduit à 60 %, méta, notes et synopsis s'estompent.
+            val quiet = LocalFicheQuiet.current
+            Box(Modifier.graphicsLayer { val k = 1f - 0.4f * quiet.value; scaleX = k; scaleY = k; transformOrigin = TransformOrigin(0f, 1f) }) {
+                FicheTitle(detail.summary, screenW, compact = compact)
+            }
+            Column(Modifier.graphicsLayer { alpha = 1f - quiet.value }, verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp)) {
+                FicheInfoLines(detail, info)
+            }
             FicheActions(actions, handlers, playFocus)
         }
     }
+}
+
+/** Cadre du premier écran : sous le fond sur téléphone, 91 % de l'écran ailleurs. */
+private fun firstScreenFrame(mobile: Boolean, gutter: Dp, h: Dp): Modifier =
+    if (mobile) Modifier.padding(start = gutter, end = gutter, top = maxOf(h * 0.58f - 170.dp, 60.dp), bottom = 20.dp)
+    else Modifier.height(maxOf(h * 0.91f, 520.dp)).padding(start = gutter, end = gutter, bottom = h * 0.08f)
+
+/** Largeur du bloc d'infos (`.f-info`). */
+private fun infoWidth(layout: LsLayout, screenW: Dp): Dp = when (layout) {
+    LsLayout.Mobile -> screenW
+    LsLayout.Tablet -> screenW * 0.7f
+    LsLayout.Wide -> minOf(screenW * 0.44f, 640.dp)
+}
+
+/** Méta, notes et synopsis (s'estompent pendant la bande-annonce). */
+@Composable
+private fun FicheInfoLines(detail: TitleDetail, info: FicheInfo) {
+    val colors = Ls.colors
+    val t = detail.summary
+    MetaLine(detail, info.ends)
+    t.rating?.takeIf { it > 0 }?.let { ScoreBlock(it, Strings.current.code != "en") }
+    RatingsRow(info.ratings)
+    LsText(
+        t.overview?.takeIf { it.isNotBlank() } ?: tx("Pas de synopsis disponible.", "No synopsis available."),
+        style = Ls.type.body15.copy(fontSize = 16.sp, lineHeight = 1.55.em, shadow = if (Ls.perf.lite) null else Shadow(colors.shade.copy(alpha = 0.6f), Offset(0f, 1f), 12f)),
+        color = colors.soft, maxLines = 3,
+    )
 }
 
 /** Panneaux (`.f-panels`) sur calque sombre : épisodes, casting, similaires, infos. */
@@ -334,22 +287,6 @@ private fun FichePanels(h: Dp, content: @Composable ColumnScope.() -> Unit) {
         verticalArrangement = Arrangement.spacedBy(if (metrics.isMobile) 40.dp else 52.dp),
         content = content,
     )
-}
-
-/** Secondes restantes d'un film entamé, null sinon. */
-private fun resumeLeft(detail: TitleDetail, resume: TitleSummary?, movieResume: Double?): Double? {
-    if (detail.summary.type != MediaType.Movie) return null
-    val pos = movieResume ?: resume?.resumePositionSec ?: return null
-    if (pos <= 0) return null
-    val p = resume?.progress
-    val duration = if (p != null && p > 0.01f) pos / p else (detail.runtimeMin ?: return null) * 60.0
-    return (duration - pos).takeIf { it > 0 }
-}
-
-private fun resumeFraction(detail: TitleDetail, resume: TitleSummary?, target: PlayTarget): Float? {
-    if (!target.resume) return null
-    if (detail.summary.type == MediaType.Series && (resume?.resumeSeason != target.season || resume?.resumeEpisode != target.episode)) return null
-    return resume?.progress?.coerceIn(0.01f, 0.99f)
 }
 
 /** Titre (`.f-title`) : logo du titre, sinon le nom en Sora 800. */

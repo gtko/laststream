@@ -9,6 +9,7 @@ import app.laststream.player.PlayerFx
 import app.laststream.player.PlayerState
 import app.laststream.player.TrackKind
 import app.laststream.player.Tuning
+import app.laststream.player.VideoFrame as PlayerFrame
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import kotlinx.coroutines.Dispatchers
@@ -103,7 +104,28 @@ internal class MpvPlayerEngine(
         pictureModes = setOf(PictureMode.Film, PictureMode.Anime),
         clips = true,
         subtitleSync = true,
+        frameCapture = true,
     )
+
+    /**
+     * Image affichée sans sous-titres (« Qui est à l'écran ? ») : capture de mpv (`screenshot-to-file … video`, commande
+     * synchrone hors du fil de l'interface) relue par Skia, réduite à [maxWidth] de large, en JPEG.
+     */
+    override suspend fun captureFrame(maxWidth: Int): PlayerFrame? = withContext(Dispatchers.IO) {
+        if (released || !_state.value.started) return@withContext null
+        val file = File.createTempFile("laststream-frame", ".jpg")
+        try {
+            file.delete()
+            val err = lib.mpv_command(handle, arrayOf("screenshot-to-file", file.absolutePath, "video", null))
+            if (err < 0 || !file.isFile) return@withContext null
+            FrameJpeg.scaled(file.readBytes(), maxWidth)
+        } catch (e: Exception) {
+            System.err.println("mpv : capture impossible (${e.message})")
+            null
+        } finally {
+            file.delete()
+        }
+    }
 
     // Rendu logiciel : le profil d'image passe par des filtres vidéo de ffmpeg (voir PlayerFx.properties).
     override fun tune(tuning: Tuning) = PlayerFx.properties(tuning, gpu = false).forEach { (k, v) -> setProperty(k, v) }

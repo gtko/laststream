@@ -70,6 +70,7 @@ fun discoveryServer(): FakeServer = FakeServer().also { s ->
     s.json(HttpMethod.Get, "/user/profiles/p1/ratings", """{"items":[{"type":"movie","tmdbId":603,"rating":4.5}]}""")
     s.json(HttpMethod.Get, "/user/profiles/p1/follows", """{"items":[{"type":"movie","tmdbId":603}]}""")
     s.json(HttpMethod.Get, "$CFG/lt/editorial", """{"collections":[{"id":"ed1","title":"Pépites","type":"movie","pitch":"Des films à part.","params":{"with_genres":"16"}}]}""")
+    s.json(HttpMethod.Get, "/art.gif", "GIF89a-animation")
     PickServer().install(s)
 }
 

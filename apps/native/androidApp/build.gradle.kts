@@ -55,6 +55,9 @@ android {
     packaging {
         jniLibs.useLegacyPackaging = false
         jniLibs.pickFirsts += "**/libc++_shared.so"
+        // ONNX Runtime (« Qui est à l'écran ? ») : libonnxruntime.so (26 à 36 Mo par ABI) n'est pas dans l'APK, elle est
+        // téléchargée au premier usage (core/data/FaceRuntime.android.kt). Seule sa bibliothèque JNI (0,1 Mo) reste.
+        jniLibs.excludes += "**/libonnxruntime.so"
     }
 }
 

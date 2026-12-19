@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.sources
 
+import app.laststream.ui.design.editsText
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -58,7 +59,7 @@ internal fun SourceField(
     val halo by animateFloatAsState(if (focused) 1f else 0f, label = "srcFieldHalo")
     val shape = RoundedCornerShape(12.dp)
     val textStyle = Ls.type.body15.copy(fontSize = 16.sp, color = colors.text)
-    val m = Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { focused = it.isFocused }
+    val m = Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { focused = it.isFocused }.editsText()
     val options = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else KeyboardType.Uri, imeAction = ImeAction.Done, autoCorrectEnabled = false)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
         LsText(label, style = Ls.type.chip.copy(fontSize = 13.sp), color = colors.soft)

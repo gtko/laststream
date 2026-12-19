@@ -14,6 +14,23 @@ data class PlayTarget(val season: Int?, val episode: Int?, val resume: Boolean, 
 
 /** Logique de la fiche (ui/fiche.ts du web), sans Compose : testée. */
 object DetailModel {
+    /** Secondes restantes d'un film entamé, null sinon. */
+    fun resumeLeft(detail: TitleDetail, resume: TitleSummary?, movieResume: Double?): Double? {
+        if (detail.summary.type != MediaType.Movie) return null
+        val pos = movieResume ?: resume?.resumePositionSec ?: return null
+        if (pos <= 0) return null
+        val p = resume?.progress
+        val duration = if (p != null && p > 0.01f) pos / p else (detail.runtimeMin ?: return null) * 60.0
+        return (duration - pos).takeIf { it > 0 }
+    }
+
+    /** Part vue de l'élément que reprend le bouton principal (barre de reprise), null sinon. */
+    fun resumeFraction(detail: TitleDetail, resume: TitleSummary?, target: PlayTarget): Float? {
+        if (!target.resume) return null
+        if (detail.summary.type == MediaType.Series && (resume?.resumeSeason != target.season || resume?.resumeEpisode != target.episode)) return null
+        return resume?.progress?.coerceIn(0.01f, 0.99f)
+    }
+
     /** Saisons à proposer (la saison 0 « Bonus » en dernier, comme TMDB la range en premier). */
     fun orderedSeasons(seasons: List<Season>): List<Season> = seasons.filter { it.number > 0 } + seasons.filter { it.number <= 0 }
 

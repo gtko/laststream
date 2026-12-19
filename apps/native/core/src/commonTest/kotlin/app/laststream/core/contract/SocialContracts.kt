@@ -6,6 +6,7 @@ import app.laststream.core.repo.MessagesRepository
 import app.laststream.core.repo.PartyRepository
 import app.laststream.core.repo.PartySession
 import app.laststream.core.repo.SocialRepository
+import app.laststream.core.repo.TimelineNotesRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -88,7 +89,9 @@ abstract class SocialRepositoryContract {
         s.friendHistory(friendPid)
         assertTrue(s.activity().isNotEmpty())
         assertTrue(s.homeWatching().isNotEmpty())
+        assertTrue(s.homeRecommendations().all { it.word.isNotBlank() })
         assertTrue(s.setFavorite(friendPid, true).isSuccess)
+        assertTrue(s.requestJoin(friendPid).isSuccess)
     }
 }
 
@@ -119,6 +122,43 @@ abstract class MessagesRepositoryContract {
         val r = ready()
         assertTrue(r.messages(conv).isNotEmpty())
         assertTrue(r.markRead(conv).isSuccess)
+    }
+}
+
+abstract class TimelineNotesRepositoryContract {
+    /** Dépôt d'un profil ouvert. */
+    abstract suspend fun ready(): TimelineNotesRepository
+    private val target = NoteTarget(MediaType.Movie, "603")
+
+    @Test
+    fun lesNotesDuTitreSontTrieesParPosition() = runTest {
+        val notes = ready().notes(target)
+        assertTrue(notes.isNotEmpty())
+        assertEquals(notes.sortedBy { it.positionSec }, notes)
+    }
+
+    @Test
+    fun poserUneReactionPuisLaSupprimer() = runTest {
+        val r = ready()
+        val n = r.post(target, 30.0, true, " 🔥 ").getOrThrow()
+        assertTrue(n.emoji)
+        assertEquals("🔥", n.body)
+        assertTrue(r.delete(n.id).isSuccess)
+    }
+
+    @Test
+    fun carteDeChaleurDuTitre() = runTest {
+        val b = ready().heatmap(target, 10)
+        assertEquals(10, b.size)
+        assertTrue(b.sum() > 0 && b.all { it >= 0 })
+    }
+
+    @Test
+    fun corpsVideOuTropLongRefuse() = runTest {
+        val r = ready()
+        assertTrue(r.post(target, 1.0, false, "   ").isFailure)
+        assertTrue(r.post(target, 1.0, false, "x".repeat(141)).isFailure)
+        assertTrue(r.delete("inconnue").isFailure)
     }
 }
 

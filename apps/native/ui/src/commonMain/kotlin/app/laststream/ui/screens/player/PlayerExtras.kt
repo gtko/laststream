@@ -36,6 +36,8 @@ internal class PlayerExtras(
     var segments by mutableStateOf<List<SkipSegment>>(emptyList()); private set
     var chapters by mutableStateOf<List<AutoChapter>>(emptyList()); private set
     var cast by mutableStateOf<List<CastMember>>(emptyList()); private set
+    /** Genres du titre (« Animation » : pas de reconnaissance des visages dessinés). */
+    var genres by mutableStateOf<List<String>>(emptyList()); private set
     var recap by mutableStateOf<Recap?>(null); private set
     var night by mutableStateOf(graph.settings.get(NIGHT) == "1"); private set
     var picture by mutableStateOf(PictureMode.entries.firstOrNull { it.name == graph.settings.get(PICTURE) } ?: PictureMode.Off); private set
@@ -67,7 +69,9 @@ internal class PlayerExtras(
         job = scope.launch {
             server = runCatching { graph.playback.skipInfo(req).segments }.getOrDefault(emptyList())
             recompute()
-            cast = runCatching { graph.catalog.detail(req.title.type, req.title.id).cast }.getOrDefault(emptyList())
+            val detail = runCatching { graph.catalog.detail(req.title.type, req.title.id) }.getOrNull()
+            cast = detail?.cast.orEmpty()
+            genres = detail?.genres.orEmpty()
             val season = req.season
             val episode = req.episode
             recap = if (req.title.type == MediaType.Series && season != null && episode != null) {
@@ -92,6 +96,9 @@ internal class PlayerExtras(
 
     /** Repères de la barre : intro, générique… et débuts de scènes. */
     fun marks(): List<SeekMark> = SkipLogic.marks(segments, duration) + AutoChapters.marks(chapters, duration)
+
+    /** Cadre d'aperçu de la barre à la fraction [f] : chapitre ou segment. */
+    fun labelAt(f: Float): SeekLabel = SeekHover.labelAt(f, duration, chapters, segments)
 
     /** Segment à sauter automatiquement à [t] (réglages : intro et récap), une seule fois ; null sinon. */
     fun autoSkipAt(t: Double, intro: Boolean, recap: Boolean): SkipSegment? {

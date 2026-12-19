@@ -22,13 +22,23 @@ object SourceChoice {
     }
 
     /**
-     * Sources dans l'ordre d'essai : celles qui tiennent dans le plafond de l'appareil ([maxVideoHeight], 0 = aucun)
-     * d'abord, puis par score du serveur décroissant ; à égalité, l'ordre du serveur est gardé.
+     * Sources dans l'ordre d'essai : celles qui tiennent dans le plafond de résolution ([maxVideoHeight], 0 = aucun)
+     * d'abord ; parmi elles, les sources équilibrées ([SourceBalance] : ni REMUX ni ISO, débit sous le plafond) avant les
+     * lourdes ; puis par score du serveur décroissant ; à égalité, l'ordre du serveur est gardé.
      */
-    fun rank(sources: List<StreamSource>, maxVideoHeight: Int = 0): List<StreamSource> {
-        val fits = { s: StreamSource -> maxVideoHeight <= 0 || heightOf(s) <= maxVideoHeight }
+    fun rank(sources: List<StreamSource>, maxVideoHeight: Int = 0): List<StreamSource> = rank(sources, SourceBudget(maxHeight = maxVideoHeight))
+
+    /** Classement avec toutes les contraintes du choix automatique ([SourceBudget]). */
+    fun rank(sources: List<StreamSource>, budget: SourceBudget): List<StreamSource> {
+        val fits = { s: StreamSource -> budget.maxHeight <= 0 || heightOf(s) <= budget.maxHeight }
+        val light = { s: StreamSource -> SourceBalance.isBalanced(s, budget.minutes, budget.maxKbps) }
         return sources.withIndex()
-            .sortedWith(compareByDescending<IndexedValue<StreamSource>> { fits(it.value) }.thenByDescending { it.value.score }.thenBy { it.index })
+            .sortedWith(
+                compareByDescending<IndexedValue<StreamSource>> { fits(it.value) }
+                    .thenByDescending { light(it.value) }
+                    .thenByDescending { it.value.score }
+                    .thenBy { it.index },
+            )
             .map { it.value }
     }
 

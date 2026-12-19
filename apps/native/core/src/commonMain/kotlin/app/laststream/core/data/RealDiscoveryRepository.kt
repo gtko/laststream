@@ -1,5 +1,6 @@
 package app.laststream.core.data
 
+import app.laststream.core.api.externalBytes
 import app.laststream.core.api.ApiClient
 import app.laststream.core.api.ApiException
 import app.laststream.core.api.bool
@@ -90,6 +91,8 @@ class RealDiscoveryRepository(
         if (providers.isEmpty()) throw ApiException(ApiException.INVALID_RESPONSE)
         return Discover.services(providers) { TmdbImages.medium(it) }.also { servicesMemo = it }
     }
+
+    override suspend fun artBytes(url: String): ByteArray? = runCatching { api.externalBytes(url, ART_MAX_BYTES) }.rethrowCancellation().getOrNull()
 
     override suspend fun serviceRows(slug: String, media: MediaType): List<HomeRow> = coroutineScope {
         val svc = services().firstOrNull { it.slug == slug } ?: return@coroutineScope emptyList()
@@ -187,6 +190,8 @@ class RealDiscoveryRepository(
     private fun typeOf(kind: String?): MediaType = if (kind == "series" || kind == "tv") MediaType.Series else MediaType.Movie
 
     companion object {
+        /** Un GIF de service pèse jusqu’à 6 Mo ; au-delà de 12 Mo, la tuile reste fixe. */
+        private const val ART_MAX_BYTES = 12 * 1024 * 1024
         private const val EDITO_MIN = 8
         private const val EDITO_MAX = 20
         private const val EDITO_COLLECTIONS = 6

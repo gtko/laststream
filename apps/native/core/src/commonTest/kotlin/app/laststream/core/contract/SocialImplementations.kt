@@ -55,6 +55,14 @@ class RealMessagesContractTest : MessagesRepositoryContract() {
     override val conv = "dm:f1"
 }
 
+class DemoTimelineNotesContractTest : TimelineNotesRepositoryContract() {
+    override suspend fun ready() = demoGraph().social.notes
+}
+
+class RealTimelineNotesContractTest : TimelineNotesRepositoryContract() {
+    override suspend fun ready() = realSocialGraph().social.notes
+}
+
 class DemoEveningsContractTest : EveningsRepositoryContract() {
     override suspend fun ready() = demoGraph().social.evenings
     override val eveningId = "e1"

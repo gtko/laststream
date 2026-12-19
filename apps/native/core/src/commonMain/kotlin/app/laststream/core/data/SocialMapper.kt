@@ -45,20 +45,20 @@ fun FriendViewDto.toFriend() = Friend(
     household = household, favorite = favorite, nickname = nickname, muted = muted,
 )
 
-fun FriendRequestDto.toRequest(incoming: Boolean) = FriendRequest(pid, handle.toHandle(), avatarColorOf(avatarColor), createdAt, incoming)
+fun FriendRequestDto.toRequest(incoming: Boolean) = FriendRequest(pid, handle.toHandle(), avatarColorOf(avatarColor), createdAt, incoming, avatar)
 
 fun FriendsResponseDto.toSnapshot() = FriendsSnapshot(
     friends.map { it.toFriend() }, household.map { it.toFriend().copy(household = true) },
     incoming.map { it.toRequest(true) }, outgoing.map { it.toRequest(false) },
 )
 
-fun SocialMeDto.toMe() = SocialMe(pid, handle.toHandle(), myStatusOf(status), avatarColorOf(avatarColor))
+fun SocialMeDto.toMe() = SocialMe(pid, handle.toHandle(), myStatusOf(status), avatarColorOf(avatarColor), avatar = avatar)
 
 fun SocialProfileDto.toProfile() = SocialProfile(
     pid = pid, handle = handle.toHandle(), avatarColor = avatarColorOf(avatarColor), bio = bio,
     statusEmoji = customStatus?.emoji, statusText = customStatus?.text, statusExpiresAt = customStatus?.expiresAt, bannerUrl = TmdbImages.large(banner?.backdrop),
     favorites = favorites.map { mediaTitle(it.type, it.tmdbId, it.title, it.poster) }, hoursWatched = stats.hoursWatched?.toInt(),
-    notes = stats.notes, friends = stats.friends, friendSince = friendSince, commonTitles = commonTitles, mutualFriends = mutualFriends,
+    notes = stats.notes, friends = stats.friends, friendSince = friendSince, commonTitles = commonTitles, mutualFriends = mutualFriends, avatar = avatar,
 )
 
 fun HomeFriendDto.toFriend() = Friend(pid, handle.toHandle(), avatarColorOf(avatarColor), avatar = avatar, nickname = nickname)
@@ -67,6 +67,11 @@ fun HomeWatchingItemDto.toWatch() = FriendWatch(
     friend.toFriend(), mediaTitle(media.type, media.tmdbId, media.title, media.poster), updatedAt, media.season, media.episode,
     pos, duration, finished, live,
 )
+
+/** Coup de cœur ; null sans mot (la carte du web n'est pas écrite). */
+fun HomeRecommendationDto.toReco(): FriendReco? = word.trim().takeIf { it.isNotEmpty() }?.let {
+    FriendReco(friend.toFriend(), mediaTitle(media.type, media.tmdbId, media.title, media.poster), it, createdAt)
+}
 
 fun HistoryItemDto.toWatch(friend: Friend) = FriendWatch(friend, mediaTitle(type, tmdbId, title, poster), updatedAt, season, episode, pos, duration, watched)
 

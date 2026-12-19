@@ -291,6 +291,7 @@ private sealed interface SourcesLoad {
 @Composable
 internal fun SourcesDialog(request: PlayRequest?, onDismiss: () -> Unit, onPick: (PlayRequest, List<StreamSource>, String) -> Unit) {
     val graph = LocalAppGraph.current
+    val prefs = app.laststream.ui.screens.settings.rememberAppPreferences()
     var shown by remember { mutableStateOf<PlayRequest?>(null) }
     if (request != null) shown = request
     val req = shown
@@ -307,7 +308,7 @@ internal fun SourcesDialog(request: PlayRequest?, onDismiss: () -> Unit, onPick:
                 if (l.list.isEmpty()) {
                     LsText(s.noSourceForTitle, style = Ls.type.body15, color = Ls.colors.muted)
                 } else {
-                    val ranked = remember(l.list) { SourceChoice.rank(l.list) }
+                    val ranked = remember(l.list) { SourceChoice.rank(l.list, app.laststream.ui.screens.player.sourceBudget(prefs, 0, req?.episode != null)) }
                     Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         ranked.forEachIndexed { i, src ->
                             SourceRow(src, selected = false, recommended = i == 0, onClick = { req?.let { onPick(it, ranked, src.id) } })

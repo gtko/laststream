@@ -42,7 +42,7 @@ class DemoDiscovery(private val titles: List<TitleSummary>, private val today: (
         if (page > 1) emptyList() else titles.drop(folder.title.length % 3) + titles.take(folder.title.length % 3)
 
     override suspend fun services(): List<StreamingService> = listOf(
-        StreamingService("netflix", "Netflix", "#E50914", false, listOf(8)),
+        StreamingService("netflix", "Netflix", "#E50914", false, listOf(8), "https://image.tmdb.org/t/p/w154/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg"),
         StreamingService("canal-plus", "Canal+", "#000000", true, listOf(381)),
     )
 

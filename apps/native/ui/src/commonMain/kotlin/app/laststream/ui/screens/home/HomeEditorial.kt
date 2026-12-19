@@ -16,11 +16,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.laststream.core.i18n.DiscoveryText
 import app.laststream.core.i18n.ExploreText
 import app.laststream.core.i18n.InsightsText
+import app.laststream.core.i18n.Strings
 import app.laststream.core.model.CivilDate
+import app.laststream.core.model.CollectionCategory
+import app.laststream.core.model.CollectionFolder
 import app.laststream.core.model.Collections
 import app.laststream.core.model.EditorialRow
 import app.laststream.core.model.HomeRow
@@ -34,15 +40,21 @@ import app.laststream.ui.design.ContentRow
 import app.laststream.ui.design.LocalLsColors
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsType
+import app.laststream.ui.design.LsRings
 import app.laststream.ui.design.LsText
+import app.laststream.ui.design.lsClickable
+import app.laststream.ui.design.rememberLsInteraction
+import app.laststream.ui.design.ring
 import app.laststream.ui.design.PosterCard
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.nav.Route
 import app.laststream.ui.screens.browse.TitleRow
 import app.laststream.ui.screens.browse.riseIn
-import app.laststream.ui.screens.discover.NamedTile
-import app.laststream.ui.screens.discover.hexColor
+import app.laststream.ui.screens.discover.AllCollectionsTile
+import app.laststream.ui.screens.discover.CollectionTile
+import app.laststream.ui.screens.discover.ServiceTile
+import app.laststream.ui.screens.discover.collectionTileWidth
 import app.laststream.ui.screens.discover.localToday
 import app.laststream.ui.screens.scenes.SceneTile
 import app.laststream.ui.screens.scenes.dailyScenes
@@ -93,19 +105,39 @@ fun laterRow(list: List<TitleSummary>, title: String): HomeRow? =
 
 private const val LATER_MAX = 20
 
-/** Sélection de la semaine (titres de l'IA, sur-titre et phrase d'accroche), scènes du jour, frise de la semaine. */
+/** Scènes du jour (bloc « scenes » du web, juste après « Reprendre la lecture »). */
+fun LazyListScope.scenesItems(h: HomeDiscovery, memory: FocusMemory, appeared: MutableSet<String>) {
+    if (h.scenes.isNotEmpty()) item(key = "scenes-today") { ScenesTodayRow(h.scenes, memory, appeared) }
+}
+
+/** Sélection de la semaine (titres de l'IA, sur-titre et phrase d'accroche) puis frise de la semaine (blocs « ed » et « wk »). */
 fun LazyListScope.editorialItems(h: HomeDiscovery, memory: FocusMemory, appeared: MutableSet<String>, open: (TitleSummary) -> Unit) {
     h.editorial.forEach { row ->
         item(key = "ed:${row.id}") { EditorialBlock(row, memory, appeared, open) }
     }
-    if (h.scenes.isNotEmpty()) item(key = "scenes-today") { ScenesTodayRow(h.scenes, memory, appeared) }
     if (h.week.isNotEmpty()) item(key = "week") { WeekStrip(Week.byDay(Week.mondayOf(h.today), h.week), h.today, appeared) }
 }
 
-/** Raccourcis de fin d'accueil : services de streaming et collections. */
-fun LazyListScope.exploreItems(h: HomeDiscovery, memory: FocusMemory, appeared: MutableSet<String>) {
-    if (h.services.isNotEmpty()) item(key = "services") { ServicesRow(h.services, memory, appeared) }
-    item(key = "collections") { CollectionsRow(memory, appeared) }
+/**
+ * Bloc « svc » (renderHomeCollections de collections.ts) : « Services de streaming » (tuiles du catalogue, GIF au survol,
+ * « Toutes les collections » au bout, liens « Tout voir » et « Nouveautés par service »). Profil enfant : l'ancienne
+ * rangée des services TMDB (renderServices).
+ */
+fun LazyListScope.servicesItems(h: HomeDiscovery, memory: FocusMemory, appeared: MutableSet<String>) {
+    if (h.kid) {
+        if (h.services.isNotEmpty()) item(key = "services") { ServicesRow(h.services, memory, appeared) }
+        return
+    }
+    val svcs = Collections.serviceFolders(Collections.catalog)
+    if (svcs.isNotEmpty()) item(key = "services") { ServiceFoldersRow(svcs, memory, appeared) }
+}
+
+/** Bloc « col » : trois rangées de collections du jour (aucune pour un profil enfant). */
+fun LazyListScope.collectionItems(h: HomeDiscovery, memory: FocusMemory, appeared: MutableSet<String>) {
+    if (h.kid) return
+    Collections.rotatingRows(Collections.catalog, h.today).forEach { c ->
+        item(key = "col:${c.id}") { CollectionRow(c, memory, appeared) }
+    }
 }
 
 @Composable
@@ -155,16 +187,52 @@ private fun WeekStrip(days: List<Pair<CivilDate, List<WeekRelease>>>, today: Civ
 @Composable
 private fun ServicesRow(services: List<StreamingService>, memory: FocusMemory, appeared: MutableSet<String>) {
     val nav = LocalNavigator.current
-    ContentRow(services, Modifier.riseIn("home:services", appeared), title = DiscoveryText.current.services, key = { it.slug }) { _, s ->
-        NamedTile(s.name, { nav.go(Route.Service(s.slug)) }, Modifier.focusKey(memory, "home:svc:${s.slug}"), tint = hexColor(s.color), width = 220.dp)
+    ContentRow(services, Modifier.riseIn("home:services", appeared), title = DiscoveryText.current.services, key = { it.slug }, grow = 1.05f) { _, s ->
+        ServiceTile(s, { nav.go(Route.Service(s.slug)) }, Modifier.focusKey(memory, "home:svc:${s.slug}"))
+    }
+}
+
+/** Lien de rangée (`.row-link`) : 13 sp gras, accent, souligné au survol, focalisable. */
+@Composable
+internal fun RowLink(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val i = rememberLsInteraction()
+    val type = LocalLsType.current
+    val colors = LocalLsColors.current
+    val on = i.state.active
+    LsText(
+        label,
+        modifier.ring(LsRings.control(), 6.dp) { if (i.state.ringVisible) 1f else 0f }.lsClickable(i, onClick, label = label).padding(horizontal = 4.dp, vertical = 6.dp),
+        style = type.bodySmall.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold, textDecoration = if (on) TextDecoration.Underline else null),
+        color = colors.accent, maxLines = 1,
+    )
+}
+
+@Composable
+private fun ServiceFoldersRow(folders: List<CollectionFolder>, memory: FocusMemory, appeared: MutableSet<String>) {
+    val nav = LocalNavigator.current
+    val text = ExploreText.current
+    val w = collectionTileWidth()
+    val entries: List<CollectionFolder?> = folders + null
+    ContentRow(
+        entries, Modifier.riseIn("home:services", appeared), title = DiscoveryText.current.services, key = { it?.id ?: "all" }, grow = 1.04f,
+        titleTrailing = {
+            RowLink(Strings.current.seeAll, { nav.go(Route.Collections(Collections.SERVICES_CATEGORY)) })
+            RowLink(text.servicesLead, { nav.go(Route.Services) })
+        },
+    ) { _, f ->
+        if (f == null) AllCollectionsTile(text.allCollections, { nav.go(Route.Collections()) }, Modifier.width(w).focusKey(memory, "home:svc:all"))
+        else CollectionTile(f, { nav.go(Route.Folder(f.id)) }, Modifier.width(w).focusKey(memory, "home:svc:${f.id}"), brand = true)
     }
 }
 
 @Composable
-private fun CollectionsRow(memory: FocusMemory, appeared: MutableSet<String>) {
+private fun CollectionRow(c: CollectionCategory, memory: FocusMemory, appeared: MutableSet<String>) {
     val nav = LocalNavigator.current
-    val cats = Collections.catalog
-    ContentRow(cats, Modifier.riseIn("home:collections", appeared), title = ExploreText.current.allCollections, key = { it.id }) { _, c ->
-        NamedTile(c.title, { nav.go(Route.Collections(c.id)) }, Modifier.focusKey(memory, "home:coll:${c.id}"), imageUrl = c.folders.firstNotNullOfOrNull { it.cover }, width = 260.dp)
+    val w = collectionTileWidth()
+    ContentRow(
+        c.folders, Modifier.riseIn("home:col:${c.id}", appeared), title = c.title, key = { it.id }, grow = 1.04f,
+        titleTrailing = { RowLink(Strings.current.seeAll, { nav.go(Route.Collections(c.id)) }) },
+    ) { _, f ->
+        CollectionTile(f, { nav.go(Route.Folder(f.id)) }, Modifier.width(w).focusKey(memory, "home:col:${f.id}"))
     }
 }

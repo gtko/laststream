@@ -61,6 +61,8 @@ fun Modifier.mediaPlaceholder(): Modifier {
  * Sans image ou en erreur : dégradé de fond et [fallback] (titre en Sora, `.card-fallback`).
  *
  * @param painter image déjà chargée (galerie, ressources) : remplace [url].
+ * @param background dégradé de fond sous l'image ; faux quand une autre image est dessous (fond de la fiche posé sur
+ *   l'affiche de la vignette d'origine pendant son chargement).
  */
 @Composable
 fun LsImage(
@@ -71,30 +73,41 @@ fun LsImage(
     contentScale: ContentScale = ContentScale.Crop,
     alignment: Alignment = Alignment.Center,
     fallback: (@Composable BoxScope.() -> Unit)? = null,
+    background: Boolean = true,
 ) {
-    val perf = LocalLsPerf.current
-    Box(modifier.mediaPlaceholder()) {
+    Box(if (background) modifier.mediaPlaceholder() else modifier) {
         when {
             painter != null -> Image(painter, contentDescription, Modifier.matchParentSize(), alignment, contentScale)
-            url != null -> {
-                val low = TmdbImages.placeholderFor(url)
-                val main = rememberAsyncImagePainter(url)
-                val state by main.state.collectAsState()
-                val loaded = state is AsyncImagePainter.State.Success
-                val alpha by animateFloatAsState(
-                    if (loaded) 1f else 0f,
-                    LsMotion.tween(LsDurations.IMG_FADE, LsEasing.Standard, reduced = perf.reducedMotion), label = "imgFade",
-                )
-                // La miniature reste dessous tant que la grande n'est pas entièrement posée, puis sort de la composition.
-                if (low != null && alpha < 1f) {
-                    Image(rememberAsyncImagePainter(low), null, Modifier.matchParentSize(), alignment, contentScale)
-                }
-                Image(main, contentDescription, Modifier.matchParentSize().graphicsLayer { this.alpha = alpha }, alignment, contentScale)
-                if (state is AsyncImagePainter.State.Error && fallback != null) fallback()
-            }
+            url != null -> RemoteImage(url, contentDescription, contentScale, alignment, fallback)
             fallback != null -> fallback()
         }
     }
+}
+
+/** Image distante : miniature floue dessous, puis la bonne taille en fondu ; [fallback] en cas d'erreur. */
+@Composable
+private fun BoxScope.RemoteImage(
+    url: String,
+    contentDescription: String?,
+    contentScale: ContentScale,
+    alignment: Alignment,
+    fallback: (@Composable BoxScope.() -> Unit)?,
+) {
+    val perf = LocalLsPerf.current
+    val low = TmdbImages.placeholderFor(url)
+    val main = rememberAsyncImagePainter(url)
+    val state by main.state.collectAsState()
+    val loaded = state is AsyncImagePainter.State.Success
+    val alpha by animateFloatAsState(
+        if (loaded) 1f else 0f,
+        LsMotion.tween(LsDurations.IMG_FADE, LsEasing.Standard, reduced = perf.reducedMotion), label = "imgFade",
+    )
+    // La miniature reste dessous tant que la grande n'est pas entièrement posée, puis sort de la composition.
+    if (low != null && alpha < 1f) {
+        Image(rememberAsyncImagePainter(low), null, Modifier.matchParentSize(), alignment, contentScale)
+    }
+    Image(main, contentDescription, Modifier.matchParentSize().graphicsLayer { this.alpha = alpha }, alignment, contentScale)
+    if (state is AsyncImagePainter.State.Error && fallback != null) fallback()
 }
 
 /** Repli d'affiche sans image : titre en bas à gauche (`.card-fallback`). */

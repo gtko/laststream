@@ -1,7 +1,12 @@
 package app.laststream.ui.screens.settings
 
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -106,10 +111,50 @@ internal fun SettingRow(label: String, description: String? = null, first: Boole
     if (stack) {
         Column(m, verticalArrangement = Arrangement.spacedBy(10.dp)) { body(); control() }
     } else {
-        Row(m, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            Box(Modifier.weight(1f)) { body() }
-            control()
+        Layout({ Box { body() }; Box { control() } }, m) { (text, ctl), c -> placeRow(text, ctl, c) }
+    }
+}
+
+/** Écart entre le texte et le contrôle (`.set-row { gap: 24px }`), et entre le libellé et le contrôle passé dessous. */
+private val RowGap = 24.dp
+private val StackGap = 10.dp
+
+/** Largeur gardée au texte à côté du contrôle : en dessous, le contrôle passe sous le libellé (web : `max-width: 760px`). */
+internal val SettingTextMin = 180.dp
+
+/**
+ * Le contrôle tient-il à droite du texte ? Il faut sa largeur minimale plus l'écart, et [SettingTextMin] pour le texte.
+ * Pur, testé.
+ */
+internal fun settingRowInline(width: Int, controlMin: Int, gap: Int, textMin: Int): Boolean = width - gap - controlMin >= textMin
+
+/**
+ * Mise en page de `.set-row` : le texte prend la place restante (`flex: 1 1 auto; min-width: 0`), le contrôle sa
+ * largeur intrinsèque bornée (`flex: none`), centrés en hauteur ; trop étroit, le contrôle passe sous le libellé.
+ */
+private fun MeasureScope.placeRow(text: Measurable, ctl: Measurable, c: Constraints): MeasureResult {
+    val bounded = c.hasBoundedWidth
+    val w = if (bounded) c.maxWidth else Constraints.Infinity
+    val gap = RowGap.roundToPx()
+    val textMin = SettingTextMin.roundToPx()
+    val ctlMin = runCatching { ctl.minIntrinsicWidth(Constraints.Infinity) }.getOrDefault(0)
+    if (!bounded || settingRowInline(w, ctlMin, gap, textMin)) {
+        val cp = ctl.measure(Constraints(maxWidth = if (bounded) (w - gap - textMin).coerceAtLeast(0) else w))
+        val tp = text.measure(Constraints(maxWidth = if (bounded) (w - gap - cp.width).coerceAtLeast(0) else w))
+        val h = maxOf(tp.height, cp.height).coerceAtLeast(c.minHeight)
+        val width = if (bounded) w else tp.width + gap + cp.width
+        return layout(width, h) {
+            tp.place(0, (h - tp.height) / 2)
+            cp.place(width - cp.width, (h - cp.height) / 2)
         }
+    }
+    val tp = text.measure(Constraints(maxWidth = w))
+    val cp = ctl.measure(Constraints(maxWidth = w))
+    val sg = StackGap.roundToPx()
+    val h = (tp.height + sg + cp.height).coerceAtLeast(c.minHeight)
+    return layout(w, h) {
+        tp.place(0, 0)
+        cp.place(0, tp.height + sg)
     }
 }
 
@@ -165,74 +210,6 @@ internal fun <T> SettingSegmented(options: List<Pair<T, String>>, selected: T, o
                 LsText(label, style = Ls.type.body15.copy(fontSize = if (tv) 17.sp else 13.5.sp, fontWeight = FontWeight.SemiBold), color = fg, maxLines = 1)
             }
         }
-    }
-}
-
-/**
- * Liste déroulante (`select.set-input`) : la valeur et un chevron ; le choix s'ouvre dans une fenêtre. Télécommande :
- * gauche / droite passent à la valeur voisine sans ouvrir (`.set-step` du web).
- */
-@Composable
-internal fun <T> SettingSelect(title: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
-    val colors = Ls.colors
-    val tv = Ls.metrics.isTv
-    var open by remember { mutableStateOf(false) }
-    val i = rememberLsInteraction()
-    val label = options.firstOrNull { it.first == selected }?.second ?: options.firstOrNull()?.second.orEmpty()
-    val idx = options.indexOfFirst { it.first == selected }
-    val focusLit = tv && i.state.ringVisible
-    Row(
-        Modifier
-            .widthIn(min = 220.dp)
-            .ring(LsRings.control(), 10.dp) { if (i.state.ringVisible && !tv) 1f else 0f }
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (focusLit) colors.text else if (tv) colors.surface else colors.bg)
-            .then(if (tv) Modifier else Modifier.border(1.dp, if (i.state.hoverVisible) colors.line3 else colors.line2, RoundedCornerShape(10.dp)))
-            .then(
-                if (tv) Modifier.onRemoteKeys(onDpad = { d: Dpad ->
-                    when (d) {
-                        Dpad.Left -> { if (idx > 0) onSelect(options[idx - 1].first); true }
-                        Dpad.Right -> { if (idx in 0 until options.size - 1) onSelect(options[idx + 1].first); true }
-                        else -> false
-                    }
-                }) else Modifier,
-            )
-            .lsClickable(i, { open = true }, label = title)
-            .height(44.dp)
-            .padding(start = 14.dp, end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        if (tv) LsText("◀", style = Ls.type.cardMeta, color = if (focusLit) colors.accent else colors.dim)
-        LsText(label, Modifier.weight(1f, fill = false), style = Ls.type.body15.copy(fontSize = if (tv) 18.sp else 15.sp), color = if (focusLit) colors.bg else colors.text, maxLines = 1)
-        if (tv) LsText("▶", style = Ls.type.cardMeta, color = if (focusLit) colors.accent else colors.dim)
-        else LsIcon(LsPlayerIcons.ChevDown, tint = colors.dim, size = 18.dp)
-    }
-    LsDialog(visible = open, onDismiss = { open = false }, title = title, maxWidth = 480.dp) {
-        Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            for ((v, l) in options) OptionLine(l, v == selected) { onSelect(v); open = false }
-        }
-    }
-}
-
-@Composable
-private fun OptionLine(label: String, selected: Boolean, onClick: () -> Unit) {
-    val colors = Ls.colors
-    val i = rememberLsInteraction()
-    val lit = i.state.hoverVisible || i.state.ringVisible
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .ring(LsRings.control().copy(offset = (-2).dp), 12.dp) { if (i.state.ringVisible) 1f else 0f }
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (lit) colors.surface2 else Color.Transparent)
-            .lsClickable(i, onClick, role = Role.RadioButton, label = label)
-            .height(48.dp)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        LsText(label, Modifier.weight(1f), style = Ls.type.body15.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium), color = if (selected) colors.text else colors.soft, maxLines = 1)
-        if (selected) LsIcon(LsPlayerIcons.Check, tint = colors.accent, size = 20.dp)
     }
 }
 

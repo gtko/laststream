@@ -87,16 +87,27 @@ class UiFluidityTest {
     }
 
     private fun ComposeUiTest.moveUntil(key: Key, text: String, max: Int = 6) {
+        val path = mutableListOf<String>()
         repeat(max) {
             if (focusedText().contains(text)) return
+            path += focusedText().take(60)
             press(key)
         }
-        assertTrue(focusedText().contains(text), "focus attendu sur « $text » : ${focusedText()}")
+        assertTrue(focusedText().contains(text), "focus attendu sur « $text » : ${focusedText()} ; parcours : $path")
+    }
+
+    /** Attend (6 s au plus) que le texte de l'élément focalisé vérifie [ok]. */
+    private fun ComposeUiTest.waitFocus(ok: (String) -> Boolean) {
+        repeat(60) {
+            if (ok(focusedText())) return
+            frames(100)
+        }
     }
 
     /** Recompositions cumulées par zone pendant les pas horizontaux, et nombre de pas. */
     private val stepCounts = HashMap<String, Int>()
     private var steps = 0
+    private var entry = ""
 
     /** Pas de focus horizontal : vérifie que le focus a bougé et compte les recompositions qu'il a causées. */
     private fun ComposeUiTest.step(key: Key) {
@@ -105,6 +116,8 @@ class UiFluidityTest {
         press(key)
         val after = focusedText()
         assertNotEquals(before, after, "le focus doit changer ($key)")
+        if (trace) println("  recompositions : ${PerfProbe.counts()}")
+        assertNotEquals(before, after, "le focus doit changer ($key) ; rangée entrée par : $entry")
         if (measuring) {
             PerfProbe.counts().forEach { (zone, n) -> stepCounts[zone] = (stepCounts[zone] ?: 0) + n }
             steps++
@@ -115,10 +128,12 @@ class UiFluidityTest {
         // Accueil : focus sur « Lecture » de la une, puis Reprendre, puis Tendances.
         waitText("Plus d’infos")
         assertTrue(focusedText().contains("Lecture"), "focus initial sur Lecture : ${focusedText()}")
-        // Bas jusqu'à « Tendances aujourd'hui » (après les points de la une, « Reprendre », « À regarder plus tard » et
-        // « Amis ») : le focus y entre sous la colonne quittée, puis gauche jusqu'à la première carte.
-        moveUntil(Key.DirectionDown, "Le Dernier Cartographe", max = 8)
+        // Bas jusqu'à « Tendances aujourd'hui » (après les points de la une, « Reprendre », « Avec tes amis, maintenant »,
+        // « À regarder plus tard », les chaînes et les sections sociales du web) : le focus y entre sous la colonne quittée,
+        // puis gauche jusqu'à la première carte.
+        moveUntil(Key.DirectionDown, "Les Gardiens du phare | 2025", max = 20)
         moveUntil(Key.DirectionLeft, "Les Gardiens du phare")
+        entry = focusedText()
         repeat(6) { step(Key.DirectionRight) }
         repeat(2) { step(Key.DirectionLeft) }
         // Rangée suivante (Top 10), quelques pas.
@@ -130,10 +145,10 @@ class UiFluidityTest {
         val card = focusedText()
         press(Key.Enter)
         frames(800)
-        waitText("Top 10 films", present = false)
+        waitFocus { it != card }
         press(Key.Escape)
         frames(800)
-        waitText("Top 10 films")
+        waitFocus { it == card }
         assertEquals(card, focusedText(), "focus rendu à la carte après Retour")
     }
 

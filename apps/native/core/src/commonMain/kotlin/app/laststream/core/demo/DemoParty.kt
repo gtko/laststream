@@ -58,8 +58,8 @@ class DemoPartySession(room: PartyRoom, private val clock: () -> Long) : PartySe
                 me = "Démo", room = room, playback = PartyPlayback(false, 0.0, clock(), 1),
                 participants = listOf(
                     PartyParticipant("Démo", "#7C5CFF", host = true),
-                    PartyParticipant("Camille", "#7C5CFF", ready = true, status = PrepStatus.Ready),
-                    PartyParticipant("Hugo", "#19C3A6"),
+                    PartyParticipant("Camille", "#7C5CFF", ready = true, status = PrepStatus.Ready, avatar = "col:amiibo-mario:mario"),
+                    PartyParticipant("Hugo", "#19C3A6", avatar = "dicebear:lorelei:Luna"),
                 ),
                 chat = listOf(PartyChatLine("c0", "Camille", "Je suis prête 🍿", clock())),
             ),

@@ -87,6 +87,13 @@ object StreamMapper {
             filename = filename,
             score = score,
             notWebReady = hints.bool("notWebReady") == true,
+            sourceType = info?.str("source")?.takeIf { it.isNotBlank() && it != "unknown" },
+            codec = info?.str("codec")?.takeIf { it.isNotBlank() && it != "unknown" },
+            hdr = info?.strings("hdr").orEmpty(),
+            audio = info?.strings("audio").orEmpty(),
+            cached = info?.bool("cached"),
+            bitrateKbps = info?.long("estBitrateKbps"),
+            releaseGroup = info?.str("releaseGroup"),
         )
     }
 

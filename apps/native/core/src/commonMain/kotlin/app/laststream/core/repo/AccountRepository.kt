@@ -1,5 +1,6 @@
 package app.laststream.core.repo
 
+import app.laststream.core.model.AvatarArt
 import app.laststream.core.model.AvatarCatalog
 import app.laststream.core.model.AvatarChoice
 import app.laststream.core.model.HouseholdInvite
@@ -35,6 +36,8 @@ interface AccountRepository {
     suspend fun savePrefs(profileId: String, prefs: ProfilePrefs): Result<Unit>
     suspend fun avatarCatalog(): AvatarCatalog
     suspend fun avatarsOf(collectionId: String): List<AvatarChoice>
+    /** Image de l'avatar enregistré [value] (`col:…`, `dicebear:…`) d'un profil ou d'un ami, null pour l'initiale. */
+    fun avatarImage(value: String?): String? = AvatarArt.imageUrl(value, null)
 }
 
 /**

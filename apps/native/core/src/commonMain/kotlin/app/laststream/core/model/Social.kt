@@ -56,7 +56,7 @@ data class Friend(
 
 /** Demande d'ami reçue ([incoming]) ou envoyée. */
 @Serializable
-data class FriendRequest(val pid: String, val handle: Handle, val avatarColor: String, val createdAt: Long, val incoming: Boolean)
+data class FriendRequest(val pid: String, val handle: Handle, val avatarColor: String, val createdAt: Long, val incoming: Boolean, val avatar: String? = null)
 
 /** Amis, foyer et demandes (`GET /social/friends`). */
 @Serializable
@@ -72,7 +72,7 @@ data class FriendsSnapshot(
 
 /** Profil social agissant (`GET /social/me`). */
 @Serializable
-data class SocialMe(val pid: String, val handle: Handle, val status: MyStatus, val avatarColor: String, val custom: CustomStatus? = null)
+data class SocialMe(val pid: String, val handle: Handle, val status: MyStatus, val avatarColor: String, val custom: CustomStatus? = null, val avatar: String? = null)
 
 /** Statut personnalisé (`customStatus`) : emoji, texte (60 caractères au plus), échéance d'effacement (ms) ou aucune. */
 @Serializable
@@ -96,6 +96,8 @@ data class SocialProfile(
     val friendSince: Long? = null,
     val commonTitles: Int? = null,
     val mutualFriends: Int? = null,
+    /** Avatar illustré (`col:…`, `dicebear:…`), null pour l'initiale. */
+    val avatar: String? = null,
 )
 
 /** Genre d'un message (`MessageKind`). */
@@ -143,7 +145,13 @@ data class FriendNote(
     val season: Int? = null,
     val episode: Int? = null,
     val hidden: Boolean = false,
+    /** Profil auteur (pid social) : la note est à soi quand c'est le profil actif. */
+    val authorPid: String? = null,
 )
+
+/** Titre visé par les notes horodatées du lecteur (`MediaRef` : film, ou épisode d'une série). */
+@Serializable
+data class NoteTarget(val type: MediaType, val tmdbId: String, val season: Int? = null, val episode: Int? = null)
 
 /** Genre d'événement d'activité (`ActivityKind`). */
 @Serializable
@@ -162,6 +170,7 @@ data class ActivityEntry(
     val season: Int? = null,
     val episode: Int? = null,
     val rating: Double? = null,
+    val avatar: String? = null,
 )
 
 /** Réponse à une soirée (`EveningResponse`). */
@@ -173,7 +182,7 @@ enum class EveningResponse { Pending, Yes, Maybe, No }
 enum class EveningScope { Upcoming, Past, Invites }
 
 @Serializable
-data class EveningGuest(val pid: String, val name: String, val avatarColor: String, val response: EveningResponse)
+data class EveningGuest(val pid: String, val name: String, val avatarColor: String, val response: EveningResponse, val avatar: String? = null)
 
 /** Soirée planifiée (`Evening`). [weeklyInterval] : 1 chaque semaine, 2 une semaine sur deux, null sans récurrence. */
 @Serializable
@@ -199,6 +208,10 @@ data class Evening(
 /** Corps de création d'une soirée (`CreateEveningBody`). */
 @Serializable
 data class NewEvening(val title: String, val startsAt: Long, val tz: String, val guests: List<String>, val weeklyInterval: Int? = null)
+
+/** Coup de cœur d'un ami sur un titre (`/home/recommendations`) : [word] est son mot, entre guillemets sous l'affiche. */
+@Serializable
+data class FriendReco(val friend: Friend, val title: TitleSummary, val word: String, val createdAt: Long)
 
 /** Progression récente d'un ami sur un titre (`/home/watching`) : rangée « Tes amis regardent » de l'accueil. */
 @Serializable

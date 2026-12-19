@@ -42,6 +42,13 @@ class AccountRepositoryTest {
     }
 
     @Test
+    fun lesAvatarsSontServisParLeServeurDuCompte() = runTest {
+        val g = testGraph(FakeServer().also { AccountFake(it) })
+        assertEquals("https://app.test/avatars/i/pixar/woody.webp", g.accounts.avatarImage("col:pixar:woody"))
+        assertTrue(g.accounts.avatarImage("dicebear:lorelei:Luna")!!.startsWith("https://api.dicebear.com/9.x/lorelei/png"))
+    }
+
+    @Test
     fun inscriptionRefuseeRemonteLeCode() = runTest {
         val server = FakeServer().also { AccountFake(it) }
         server.json(HttpMethod.Post, "/user/register", """{"error":"username_taken"}""", 409)

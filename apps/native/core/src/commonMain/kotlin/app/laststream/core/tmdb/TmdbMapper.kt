@@ -140,6 +140,7 @@ object TmdbMapper {
             cast = cast,
             seasons = seasons,
             trailerYoutubeKey = pickTrailer(raw, ctx.lang),
+            trailers = TrailerPick.candidates(raw, ctx.lang),
             certification = certLabel(certification(raw, type, ctx.region), strings),
             similar = similar,
             directors = directors.take(3),

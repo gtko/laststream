@@ -69,6 +69,9 @@ class FeatureCatalogsTest {
     fun explorerEnDeuxLangues() = check("ExploreText", ExploreText.of(Strings.fr), ExploreText.of(Strings.en))
 
     @Test
+    fun visagesEnDeuxLangues() = check("WhoStrings", WhoStrings.forCode("fr"), WhoStrings.forCode("en"))
+
+    @Test
     fun branchesDesGabarits() {
         val ids = listOf("Night", "Marathon", "Series", "Cinephile", "Nostalgic", "Explorer", "Weekend", "Loyal", "Autre")
         for (lang in listOf(Strings.fr, Strings.en)) {
