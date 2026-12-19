@@ -49,6 +49,9 @@ import kotlin.test.fail
 class PlayerPanelsRenderTest {
     private val scope = CoroutineScope(Dispatchers.Unconfined)
 
+    /** Graphe de la dernière scène, fourni à la composition comme dans PlayerScreen (le panneau casting lit les visages). */
+    private var graph: app.laststream.core.repo.AppGraph = PlayerGraph()
+
     private class Scene(val ctx: PanelContext, val engine: RecordingEngine, val opened: MutableList<PlayerPanel>, val toasts: MutableList<String>) {
         var closed = 0
     }
@@ -57,6 +60,7 @@ class PlayerPanelsRenderTest {
     private fun scene(series: Boolean = true): Scene {
         Strings.current = Strings.forLanguage("fr")
         val g = PlayerGraph()
+        graph = g
         val e = RecordingEngine()
         val req = if (series) PlayRequest(g.series, 1, 3) else PlayRequest(g.movie)
         val session = PlayerSession(e, g, AppPreferences(g.settings), scope, req, lowEnd = false)
@@ -100,7 +104,11 @@ class PlayerPanelsRenderTest {
     private fun render(device: LsDevice = LsDevice.Desktop, steps: ComposeUiTest.() -> Unit, content: @androidx.compose.runtime.Composable () -> Unit) =
         runDesktopComposeUiTest(1280, 900) {
             mainClock.autoAdvance = false
-            setContent { LsTheme(device, tvWidth = LsTvWidth.SMALL) { Box(Modifier.size(560.dp, 880.dp)) { content() } } }
+            setContent {
+                androidx.compose.runtime.CompositionLocalProvider(app.laststream.ui.nav.LocalAppGraph provides graph) {
+                    LsTheme(device, tvWidth = LsTvWidth.SMALL) { Box(Modifier.size(560.dp, 880.dp)) { content() } }
+                }
+            }
             settle(600)
             steps()
         }

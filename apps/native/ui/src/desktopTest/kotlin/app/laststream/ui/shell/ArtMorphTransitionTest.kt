@@ -5,7 +5,9 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -107,7 +109,7 @@ class ArtMorphTransitionTest {
 
     /** Carte de la rangée « Tendances aujourd'hui » (la plus basse des cartes qui portent ce titre). */
     private fun ComposeUiTest.trendingCard(title: String) =
-        onAllNodes(hasText(title)).fetchSemanticsNodes().maxBy { it.boundsInRoot.top }.id
+        onAllNodes(hasText(title)).fetchSemanticsNodes().filter { it.boundsInRoot.bottom < 1380f }.maxBy { it.boundsInRoot.top }.id
 
     private fun ComposeUiTest.focusedTexts(): String {
         fun collect(n: SemanticsNode): List<String> =
@@ -119,6 +121,17 @@ class ArtMorphTransitionTest {
     @Test
     fun sourisBureau() = run(
         Platform.Desktop, 1440, 1500, "bureau",
+        prepare = {
+            // « Tendances » vient après Reprendre, les amis, les scènes, les chaînes et les rangées sociales
+            // (ordre homeBlocks.ts) : on fait défiler l'accueil jusqu'à elle, comme à la molette.
+            repeat(40) {
+                val cards = onAllNodes(hasText("Nuit polaire") and hasClickAction()).fetchSemanticsNodes()
+                if (cards.any { it.boundsInRoot.top > 120f && it.boundsInRoot.bottom < 1380f }) return@repeat
+                onRoot().performMouseInput { moveTo(center); scroll(2f) }
+                settle(300)
+            }
+            settle(600)
+        },
         open = {
             val id = trendingCard("Nuit polaire")
             onAllNodes(hasText("Nuit polaire")).fetchSemanticsNodes().indexOfFirst { it.id == id }

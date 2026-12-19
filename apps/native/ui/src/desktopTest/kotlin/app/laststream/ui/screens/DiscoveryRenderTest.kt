@@ -189,10 +189,15 @@ class DiscoveryRenderTest {
     @Test fun accueilComplet() = render("accueil-complet", Dev.Tall, {
         // Sélection de la semaine, scènes du jour, frise des sorties, services, collections : tout est composé.
         val before = nav.history.size
-        val coll = Collections.catalog.first().title
-        // Le titre de la première collection (« Services de streaming ») est aussi celui de la rangée des services :
-        // on vise la tuile cliquable, la dernière occurrence.
-        val tiles = onAllNodes(androidx.compose.ui.test.hasClickAction() and (androidx.compose.ui.test.hasContentDescription(coll) or hasText(coll)))
+        // Rangées de collections du jour en fin d'accueil (rotatingRows du web, hors services, qui ont leur propre rangée
+        // plus haut) : on vise la dernière tuile de dossier cliquable.
+        val folders = Collections.catalog.filter { it.id != Collections.SERVICES_CATEGORY }.flatMap { c -> c.folders.map { it.title } }.toSet()
+        val folderTile = SemanticsMatcher("tuile de collection") { n ->
+            (n.config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty() + n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty())
+                .any { it in folders }
+        }
+        val tiles = onAllNodes(androidx.compose.ui.test.hasClickAction() and folderTile)
+        assertTrue(tiles.fetchSemanticsNodes().isNotEmpty(), "tuiles de collections absentes : ${shown().takeLast(60)}")
         tiles[tiles.fetchSemanticsNodes().lastIndex].performClick()
         settle(600)
         assertTrue(nav.history.size > before, "raccourcis de fin d'accueil cliquables : ${nav.history} ; ${shown().takeLast(60)}")

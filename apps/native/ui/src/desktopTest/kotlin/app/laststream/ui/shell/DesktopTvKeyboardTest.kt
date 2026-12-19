@@ -35,6 +35,9 @@ import kotlin.time.Duration.Companion.minutes
 /** L'app entière, sur une machine chargée (tests en parallèle) : plus que la minute par défaut. */
 private val SLOW = 4.minutes
 
+/** Vignette d'affiche (type et année), pas un bouton ni une carte « Reprendre » qui lance la lecture. */
+private val POSTER = Regex("(Film|Série) · \\d{4}")
+
 @OptIn(ExperimentalTestApi::class)
 class DesktopTvKeyboardTest {
     private var focusManager: FocusManager? = null
@@ -96,12 +99,8 @@ class DesktopTvKeyboardTest {
     fun flechesEntreeEchapEtRetourArriereCommeLaTelecommande() = runDesktopComposeUiTest(1440, 900, testTimeout = SLOW) {
         start()
         assertTrue(focusedText().contains("Lecture"), "focus de départ sur « Lecture » du hero : ${focusedText()}")
-        // Rangées : ↓ entre dans les rangées, → avance d'une carte.
-        press(Key.DirectionDown, 2)
-        val card = focusedText()
-        assertNotEquals("", card)
-        press(Key.DirectionRight)
-        assertNotEquals(card, focusedText(), "→ passe à la carte suivante")
+        // Rangées : ↓ entre dans les rangées (Reprendre, amis, scènes… puis les affiches), → avance d'une carte.
+        val card = firstPosterWithNeighbour()
         press(Key.DirectionLeft)
         assertEquals(card, focusedText(), "← revient à la carte")
         // Rail : ← jusqu'au rail, ↑ le parcourt, → rend la main à la page.
@@ -127,6 +126,36 @@ class DesktopTvKeyboardTest {
         press(Key.Backspace)
         settle(1500)
         assertEquals(card, focusedText(), "Retour arrière revient aussi à la carte")
+        // Bout de rangée : → n'en sort pas (ni vers les points du bandeau, ni ailleurs), comme remote/spatial.ts.
+        var last = ""
+        repeat(30) {
+            if (last == focusedText()) return@repeat
+            last = focusedText()
+            press(Key.DirectionRight)
+        }
+        assertTrue(POSTER.containsMatchIn(focusedText()), "→ au bout de la rangée reste sur la dernière affiche : ${focusedText()} ${focusDebug()}")
+        press(Key.DirectionRight)
+        assertEquals(last, focusedText(), "→ au bout de la rangée ne bouge plus")
+    }
+
+    /**
+     * Descend aux flèches jusqu'à une affiche (« Film · 2024 ») qui a une voisine à droite (→ y mène, sur une autre
+     * affiche) ; renvoie le texte de la première, le focus restant sur la voisine.
+     */
+    private fun ComposeUiTest.firstPosterWithNeighbour(): String {
+        repeat(12) {
+            press(Key.DirectionDown)
+            val here = focusedText()
+            if (POSTER.containsMatchIn(here)) {
+                press(Key.DirectionRight)
+                val next = focusedText()
+                if (next != here) {
+                    assertTrue(POSTER.containsMatchIn(next), "→ passe à la carte suivante de la rangée : $next")
+                    return here
+                }
+            }
+        }
+        fail("aucune affiche avec voisine atteinte au ↓ : ${focusedText()}")
     }
 
     @Test

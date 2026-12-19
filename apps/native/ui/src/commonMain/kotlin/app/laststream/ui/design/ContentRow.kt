@@ -35,6 +35,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
@@ -84,6 +87,14 @@ internal fun pushFor(index: Int, focused: Int, count: Int, tv: Boolean, grow: Fl
         else -> if (last) -g else if (first) 0f else -g / 2f
     }
 }
+
+/**
+ * Bout de rangée (`fastRowStep` de remote/spatial.ts) : → sur la dernière carte ne sort pas de la rangée (rien à côté),
+ * au lieu de sauter vers ce qui se trouve plus haut ou plus bas à droite (points du bandeau, rail d'amis). ← reste libre :
+ * il mène au rail de navigation.
+ */
+private fun Modifier.stopsAtRowEnd(): Modifier =
+    focusProperties { onExit = { if (requestedFocusDirection == FocusDirection.Right) cancelFocusChange() } }.focusGroup()
 
 /** Pas de défilement automatique « au plus court » dans la rangée : c'est elle qui ancre la carte choisie à gauche. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -170,7 +181,7 @@ fun <T> ContentRow(
             CompositionLocalProvider(LocalBringIntoViewSpec provides NoAutoScroll) {
                 LazyRow(
                     state = state,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().stopsAtRowEnd(),
                     contentPadding = PaddingValues(start = startPadding, end = metrics.gutter, top = padTop, bottom = padBottom),
                     horizontalArrangement = Arrangement.spacedBy(itemSpacing),
                 ) {
