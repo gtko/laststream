@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.player
 
+import app.laststream.ui.nav.Route
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -341,7 +342,7 @@ class WhoPanelTest {
         val who = WhoController(engine, g, scope, detector)
         who.analyze(PlayRequest(base.movie), listOf("Sci-Fi"), extras.cast, 42.0, force = true)
         val subs = SubtitleTools(engine, g, scope) { LangPrefs(listOf("fr"), null) }
-        val openedPersons = mutableListOf<String>()
+        val nav = FakeNavigator()
         val ps = mutableStateOf(engine.state.value)
 
         setContent {
@@ -375,7 +376,7 @@ class WhoPanelTest {
                                     open = {},
                                     close = {},
                                     toast = {},
-                                    openPerson = { openedPersons += it },
+                                    nav = nav,
                                 ),
                                 who = who,
                             )
@@ -428,7 +429,7 @@ class WhoPanelTest {
         val extras = PlayerExtras(engine, g, scope)
         extras.onLoad(PlayRequest(base.movie)) { emptyList() }
         val subs = SubtitleTools(engine, g, scope) { LangPrefs(listOf("fr"), null) }
-        val openedPersons = mutableListOf<String>()
+        val nav = FakeNavigator()
 
         setContent {
             LsTheme(LsDevice.Desktop) {
@@ -442,7 +443,7 @@ class WhoPanelTest {
                             open = {},
                             close = {},
                             toast = {},
-                            openPerson = { openedPersons += it },
+                            nav = nav,
                         ),
                     )
                 }
@@ -458,10 +459,10 @@ class WhoPanelTest {
         onNodeWithText("John Wick (2014)").assertIsDisplayed()
         onNodeWithText("Né en 1964").assertIsDisplayed()
         onNodeWithText(PlayerTexts.fr.whoActorPage).assertIsDisplayed().performClick()
-        assertEquals(listOf("6384"), openedPersons)
+        assertEquals(listOf<Route>(Route.Person("6384")), nav.history)
 
         // Clic direct sur un acteur du casting ouvre aussi sa fiche PersonScreen
         onNodeWithText(firstActor.name).performClick()
-        assertEquals(listOf("6384", firstActor.id), openedPersons)
+        assertEquals(listOf<Route>(Route.Person("6384"), Route.Person(firstActor.id)), nav.history)
     }
 }

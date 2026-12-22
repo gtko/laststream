@@ -123,7 +123,8 @@ class UiFluidityTest {
         // selon la largeur des rangées au-dessus, le focus y entre sur l'une des premières affiches, puis gauche jusqu'à la première.
         repeat(12) {
             val f = focusedText()
-            if (f.contains("Les Gardiens du phare") || f.contains("Le Dernier Cartographe") || f.contains("Big Buck Bunny")) return@repeat
+            // « Reprendre » montre aussi ces titres, avec leur avancement (35 %).
+            if ('%' !in f && (f.contains("Les Gardiens du phare") || f.contains("Le Dernier Cartographe") || f.contains("Big Buck Bunny"))) return@repeat
             press(Key.DirectionDown)
         }
         moveUntil(Key.DirectionLeft, "Les Gardiens du phare")

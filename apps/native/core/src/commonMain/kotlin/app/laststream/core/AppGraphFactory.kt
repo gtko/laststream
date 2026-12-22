@@ -1,5 +1,6 @@
 package app.laststream.core
 
+import app.laststream.core.api.API_BASE
 import app.laststream.core.api.ApiClient
 import app.laststream.core.api.ApiException
 import app.laststream.core.api.str
@@ -7,6 +8,7 @@ import app.laststream.core.api.KtorSocketConnector
 import app.laststream.core.api.SocketConnector
 import app.laststream.core.api.SessionStore
 import app.laststream.core.api.defaultHttpEngine
+import app.laststream.core.api.remotePair
 import app.laststream.core.api.systemNowMillis
 import app.laststream.core.data.AccountAddons
 import app.laststream.core.data.DownloadStore
@@ -47,8 +49,8 @@ import app.laststream.core.data.RealTvRepository
 import app.laststream.core.data.SocialHttp
 import app.laststream.core.data.TmdbClient
 import app.laststream.core.data.YouTubeTrailerResolver
+import app.laststream.core.data.homeFilter
 import app.laststream.core.data.rethrowCancellation
-import app.laststream.core.model.PlaybackPolicy
 import app.laststream.core.repo.AppGraph
 import app.laststream.core.repo.FaceRepository
 import app.laststream.core.repo.FollowRepository
@@ -100,7 +102,7 @@ class RealAppGraph(
     override val follows: FollowRepository = RealFollowRepository(api, profileState)
     override val ratings: RatingsSource = RealRatingsSource(api)
     override val catalog = RealCatalogRepository(api, tmdb, profileState, library, clock) {
-        HomeVisibility(settings, watched, { profileState.profile?.id }) { PlaybackPolicy.homeFilter(sourceList.mode.value, sourceList.ownedOnly.value, sourceList.owned.value) }.current()
+        HomeVisibility(settings, watched, { profileState.profile?.id }) { sourceList.homeFilter() }.current()
     }
     override val sources = RealSourceRepository(api, tmdb, catalog)
     override val playback = RealPlaybackRepository(api, tmdb)

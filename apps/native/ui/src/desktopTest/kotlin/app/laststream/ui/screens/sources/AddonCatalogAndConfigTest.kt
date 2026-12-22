@@ -15,7 +15,9 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import app.laststream.core.demo.DemoGraph
 import app.laststream.core.i18n.Strings
+import app.laststream.core.model.AddonProbe
 import app.laststream.core.model.AddonSource
+import app.laststream.core.model.AddonStatus
 import app.laststream.core.model.SourceEntry
 import app.laststream.ui.design.LsDevice
 import app.laststream.ui.design.LsTheme
@@ -73,17 +75,6 @@ class AddonCatalogAndConfigTest {
         assertEquals("", AddonConfigLogic.hostOf("invalid"))
         assertEquals("timeout", AddonConfigLogic.sanitizeError("timeout https://secret.example/key123/manifest.json"))
 
-        assertEquals(
-            "https://torrentio.strem.fun/apiKey=abc|lang=fr/manifest.json",
-            AddonConfigLogic.resolveManifestUrl("https://torrentio.strem.fun/manifest.json", "", mapOf("apiKey" to "abc", "lang" to "fr")),
-        )
-        assertEquals(
-            "https://custom.addon/manifest.json",
-            AddonConfigLogic.resolveManifestUrl("https://base/manifest.json", "stremio://custom.addon/manifest.json", emptyMap()),
-        )
-        assertEquals("https://torrentio.strem.fun/manifest.json", AddonConfigLogic.resolveManifestUrl("https://torrentio.strem.fun/manifest.json", "", emptyMap()))
-        assertEquals("", AddonConfigLogic.resolveManifestUrl("bad", "also-bad", emptyMap()))
-
         assertEquals("Non testée", AddonConfigLogic.healthLabel(AddonHealthResult()))
         assertEquals("Not tested", AddonConfigLogic.healthLabel(AddonHealthResult(), en = true))
         assertEquals("Test en cours…", AddonConfigLogic.healthLabel(AddonHealthResult(AddonHealthState.Checking)))
@@ -93,9 +84,9 @@ class AddonCatalogAndConfigTest {
         assertEquals("Inaccessible · boom", AddonConfigLogic.healthLabel(AddonHealthResult(AddonHealthState.Error, message = "boom https://secret/x")))
         assertEquals("Unreachable", AddonConfigLogic.healthLabel(AddonHealthResult(AddonHealthState.Error), en = true))
 
-        assertEquals(AddonHealthState.Ok, AddonConfigLogic.defaultHealthCheck("https://x.test/manifest.json").state)
-        assertEquals(AddonHealthState.Error, AddonConfigLogic.defaultHealthCheck("bad").state)
-        assertEquals(2, AddonConfigLogic.defaultFields(en = true).size)
+        assertEquals(AddonHealthResult(AddonHealthState.Ok, 12), AddonConfigLogic.healthOf(AddonProbe(AddonStatus.Ok, latencyMs = 12)))
+        assertEquals(AddonHealthState.Warn, AddonConfigLogic.healthOf(AddonProbe(AddonStatus.Warn)).state)
+        assertEquals(AddonHealthState.Error, AddonConfigLogic.healthOf(AddonProbe(AddonStatus.Error)).state)
     }
 
     @Test
@@ -174,7 +165,7 @@ class AddonCatalogAndConfigTest {
             tap("J’ai compris, continuer")
             seen("Hôte : torrentio.strem.fun")
             tap("Tester la santé")
-            seen("Opérationnelle · 42 ms")
+            seen("Opérationnelle · 0 ms")
             tap("Utiliser ce lien")
             assertTrue(g.sourceList.entries.value.any { it.name.contains("torrentio", ignoreCase = true) })
 
@@ -197,6 +188,7 @@ class AddonCatalogAndConfigTest {
                         manifestUrl = "https://addon.test/manifest.json",
                         configureUrl = "https://addon.test/configure",
                         onApply = { Result.failure(IllegalStateException("fail https://secret.token/x")) },
+                        onHealthCheck = { AddonHealthResult(AddonHealthState.Error) },
                         onDismiss = { dismissed = true },
                     )
                 }
@@ -206,6 +198,12 @@ class AddonCatalogAndConfigTest {
             val fields = onAllNodes(hasSetTextAction()).fetchSemanticsNodes()
             onAllNodes(hasSetTextAction())[fields.lastIndex].performTextReplacement("not-a-valid-url")
             settle()
+            tap("Utiliser ce lien")
+            seen("Le lien doit finir par /manifest.json.")
+            onAllNodes(hasSetTextAction())[fields.lastIndex].performTextReplacement("https://addon.test/autre/manifest.json")
+            settle()
+            tap("Tester la santé")
+            seen("Inaccessible")
             tap("Utiliser ce lien")
             seen("fail")
             assertFalse(dismissed)

@@ -179,15 +179,10 @@ class SettingsSourcesUiTest {
             assertFalse(g.sourceList.ownedOnly.value)
         }
 
-        // Cet appareil : Stockage + Moteur de lecture
-        val prefs = AppPreferences.of(g.settings)
+        // Cet appareil : Stockage
         ui(g, initial = SettingsSection.Device) {
             seen("Stockage")
-            seen("Moteur de lecture")
             maybeSaveScreenshot("settings-device.png")
-            tap("Moteur de lecture")
-            tap("VLC intégré")
-            assertEquals("libvlc", prefs.options.desktopEngine.value)
         }
 
         // Captures optionnelles Lecture et Apparence

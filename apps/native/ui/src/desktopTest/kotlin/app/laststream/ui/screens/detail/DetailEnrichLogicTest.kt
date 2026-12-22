@@ -72,8 +72,8 @@ class DetailEnrichLogicTest {
 
     @Test
     fun shareModelUrlMessageAndFriendsFilter() {
-        assertEquals("https://ls.app/#/detail/movie/42", DetailShareModel.shareUrl("https://ls.app/", MediaType.Movie, "42"))
-        assertEquals("https://laststream.app/#/detail/series/99", DetailShareModel.shareUrl("", MediaType.Series, "99"))
+        assertEquals("https://ls.app/#/movie/42", DetailShareModel.shareUrl("https://ls.app/", MediaType.Movie, "42"))
+        assertEquals("https://app.laststream.app/#/tv/99", DetailShareModel.shareUrl("", MediaType.Series, "99"))
 
         val msgFr = DetailShareModel.shareMessage(sampleMovie, "https://ls.app/#/detail/movie/42", "À voir !", french = true)
         assertTrue(msgFr.contains("À voir !") && msgFr.contains("Film") && msgFr.contains("2021"))

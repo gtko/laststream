@@ -74,8 +74,8 @@ class CardContextMenuTest {
     fun cardContextLogicBuildsExpectedActionsForMovieSeriesAndKid() {
         assertEquals("movie:550", CardContextLogic.titleKey(sampleMovie))
         assertEquals("tv:1399", CardContextLogic.titleKey(sampleSeries))
-        assertEquals("https://laststream.app/#/movie/550", CardContextLogic.shareUrl(sampleMovie))
-        assertEquals("https://laststream.app/#/tv/1399", CardContextLogic.shareUrl(sampleSeries))
+        assertEquals("https://app.laststream.app/#/movie/550", CardContextLogic.shareUrl(sampleMovie))
+        assertEquals("https://app.laststream.app/#/tv/1399", CardContextLogic.shareUrl(sampleSeries))
         assertFalse(CardContextLogic.hasResume(CardContextTarget(sampleMovie)))
         assertTrue(CardContextLogic.hasResume(CardContextTarget(sampleSeries)))
 

@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.detail
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
@@ -328,7 +329,7 @@ class DetailZoomPreviewTrailerUiTest {
     }
 
     @Test
-    fun tvPeekStageRendersCinemaStageAndSupportsActions() = runDesktopComposeUiTest(1280, 720) {
+    fun tvPeekStageRendersCinemaStageWithoutButtons() = runDesktopComposeUiTest(1280, 720) {
         Strings.current = Strings.forLanguage("fr")
         mainClock.autoAdvance = false
         var opened: TitleSummary? = null
@@ -383,13 +384,12 @@ class DetailZoomPreviewTrailerUiTest {
             ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", file)
         }
 
-        onAllNodesWithContentDescription("Plus d’infos").onFirst().performClick()
-        assertEquals(summary, opened)
-        onAllNodesWithContentDescription("Activer le son").onFirst().performClick()
-        until("tv peek trailer unmuted") { !engine.state.value.muted }
+        // Télécommande : aucun bouton dans l'aperçu (OK sur la carte ouvre la fiche), l'extrait reste muet.
+        listOf("Plus d’infos", "Activer le son", "Fermer", "Lecture").forEach { onAllNodesWithContentDescription(it).assertCountEquals(0) }
+        assertTrue(engine.state.value.muted)
+        assertNull(opened)
         assertNull(trailerPlayed)
-        onAllNodesWithContentDescription("Fermer").onFirst().performClick()
-        assertTrue(dismissed)
+        assertFalse(dismissed)
     }
 
     @Test

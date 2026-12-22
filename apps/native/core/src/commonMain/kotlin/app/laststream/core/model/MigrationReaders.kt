@@ -1,14 +1,5 @@
 package app.laststream.core.model
 
-import app.laststream.core.api.arr
-import app.laststream.core.api.bool
-import app.laststream.core.api.int
-import app.laststream.core.api.long
-import app.laststream.core.api.num
-import app.laststream.core.api.obj
-import app.laststream.core.api.objects
-import app.laststream.core.api.str
-import app.laststream.core.api.strings
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -68,23 +59,23 @@ internal object StremioReader {
     private fun entriesOf(raw: JsonObject): List<MigrationEntry> {
         val id = raw.str("_id").orEmpty()
         val type = MigrationReaders.typeOf(raw.str("type"))
-        val ref = MigrationRef.ofMediaId(id)
         val removed = raw.bool("removed") == true
-        val base = MigrationEntry(raw.str("name") ?: id, ref, type ?: MediaType.Movie, MigrationCategory.Library)
-        if (type == null || !ref.known) {
-            val why = if (type == null) MigrationProblem.UnsupportedType else MigrationProblem.NoIdentifier
-            return if (removed) emptyList() else listOf(base.copy(skip = why))
-        }
+        val base = MigrationEntry(raw.str("name") ?: id, MigrationRef.ofMediaId(id), type ?: MediaType.Movie, MigrationCategory.Library)
+        val problem = if (type == null) MigrationProblem.UnsupportedType else MigrationProblem.NoIdentifier.takeUnless { base.ref.known }
+        if (problem != null) return listOf(base.copy(skip = problem)).filterNot { removed }
         val state = StremioState(raw.obj("state") ?: JsonObject(emptyMap()))
-        return buildList {
-            if (!removed && raw.bool("temp") != true) {
-                add(base)
-                if (!state.started) add(base.copy(category = MigrationCategory.Watchlist))
-            }
-            if (type == MediaType.Movie && state.seen) add(base.copy(category = MigrationCategory.Watched))
-            if (type == MediaType.Series && state.bitfield != null) add(base.copy(category = MigrationCategory.Watched, stremioWatched = state.bitfield))
-            progress(base, state)?.let(::add)
-        }
+        val kept = !removed && raw.bool("temp") != true
+        return listOfNotNull(
+            base.takeIf { kept },
+            base.copy(category = MigrationCategory.Watchlist).takeIf { kept && !state.started },
+            watched(base, state),
+            progress(base, state),
+        )
+    }
+
+    private fun watched(base: MigrationEntry, state: StremioState): MigrationEntry? {
+        val seen = if (base.type == MediaType.Movie) state.seen else state.bitfield != null
+        return base.copy(category = MigrationCategory.Watched, stremioWatched = state.bitfield.takeIf { base.type == MediaType.Series }).takeIf { seen }
     }
 
     private fun progress(base: MigrationEntry, state: StremioState): MigrationEntry? {
@@ -141,51 +132,91 @@ internal object SimklReader {
 
     fun csv(text: String): List<MigrationEntry> {
         val rows = csvRows(text)
-        val head = rows.firstOrNull()?.map { it.trim().lowercase() } ?: return emptyList()
-        fun column(vararg names: String) = head.indexOfFirst { h -> names.any { h == it } }
-        fun idColumn(name: String) = head.indexOfFirst { name in it }
-        val title = column("title", "name", "titre")
-        val type = column("type", "kind", "media type")
-        val status = column("status", "list", "watchlist", "statut")
-        val ids = listOf(idColumn("tmdb"), idColumn("imdb"), idColumn("tvdb"))
-        if (title < 0 || ids.all { it < 0 }) return emptyList()
-        val episode = column("season") to column("episode")
-        return rows.drop(1).groupBy { r -> listOf(r.getOrNull(title)) + ids.map(r::getOrNull) }.flatMap { (_, group) ->
+        val columns = Columns(rows.firstOrNull()?.map { it.trim().lowercase() } ?: return emptyList())
+        if (!columns.usable) return emptyList()
+        return rows.drop(1).groupBy(columns::keyOf).values.flatMap { group ->
             val r = group.first()
-            val ref = MigrationRef(r.getOrNull(ids[0])?.trim()?.toLongOrNull(), MigrationRef.imdbOf(r.getOrNull(ids[1])), r.getOrNull(ids[2])?.trim()?.toLongOrNull())
-            val kind = MigrationReaders.typeOf(r.getOrNull(type)?.replace("tv", "show", ignoreCase = true)) ?: MediaType.Movie
-            val episodes = group.mapNotNull { g ->
-                val season = g.getOrNull(episode.first)?.trim()?.toIntOrNull()?.takeIf { it > 0 }
-                val number = g.getOrNull(episode.second)?.trim()?.toIntOrNull()?.takeIf { it > 0 }
-                if (season != null && number != null) EpisodeRef(season, number) else null
-            }
-            entries(r.getOrNull(title).orEmpty().trim(), ref, kind, r.getOrNull(status).orEmpty(), episodes)
+            val kind = MigrationReaders.typeOf(columns.type(r).replace("tv", "show", ignoreCase = true)) ?: MediaType.Movie
+            entries(columns.title(r).trim(), columns.ref(r), kind, columns.status(r), group.mapNotNull(columns::episode))
         }
+    }
+
+    /** Colonnes utiles d'un export CSV, retrouvées par leur en-tête. */
+    private class Columns(private val head: List<String>) {
+        private val title = named("title", "name", "titre")
+        private val type = named("type", "kind", "media type")
+        private val status = named("status", "list", "watchlist", "statut")
+        private val season = named("season")
+        private val episode = named("episode")
+        private val ids = listOf("tmdb", "imdb", "tvdb").map { id -> head.indexOfFirst { id in it } }
+        val usable = title >= 0 && ids.any { it >= 0 }
+
+        private fun named(vararg names: String) = head.indexOfFirst { it in names }
+
+        /** Un même titre occupe une ligne par épisode. */
+        fun keyOf(row: List<String>): List<String?> = listOf(row.getOrNull(title)) + ids.map(row::getOrNull)
+        fun title(row: List<String>) = row.getOrNull(title).orEmpty()
+        fun type(row: List<String>) = row.getOrNull(type).orEmpty()
+        fun status(row: List<String>) = row.getOrNull(status).orEmpty()
+        fun ref(row: List<String>) = MigrationRef(
+            row.getOrNull(ids[0])?.trim()?.toLongOrNull(), MigrationRef.imdbOf(row.getOrNull(ids[1])), row.getOrNull(ids[2])?.trim()?.toLongOrNull(),
+        )
+        fun episode(row: List<String>): EpisodeRef? {
+            val s = positive(row, season) ?: return null
+            return positive(row, episode)?.let { EpisodeRef(s, it) }
+        }
+        private fun positive(row: List<String>, column: Int) = row.getOrNull(column)?.trim()?.toIntOrNull()?.takeIf { it > 0 }
     }
 
     /** Découpe un CSV (guillemets doublés, virgule ou point-virgule). */
     internal fun csvRows(text: String): List<List<String>> {
         val first = text.lineSequence().first()
         val sep = if (first.count { it == ';' } > first.count { it == ',' }) ';' else ','
-        val rows = mutableListOf<List<String>>()
-        var row = mutableListOf<String>()
-        val cell = StringBuilder()
-        var quoted = false
-        fun endCell() { row += cell.toString(); cell.clear() }
-        fun endRow() { endCell(); if (row.any(String::isNotBlank)) rows += row; row = mutableListOf() }
-        for (c in text.replace("\"\"", ESCAPED_QUOTE)) when {
-            c == '"' -> quoted = !quoted
-            c == ESCAPED_QUOTE[0] -> if (quoted) cell.append('"')
-            quoted -> cell.append(c)
-            c == sep -> endCell()
-            c == '\n' -> endRow()
-            c != '\r' -> cell.append(c)
-        }
-        endRow()
-        return rows
+        return CsvSplitter(sep).split(text)
     }
 
-    private const val ESCAPED_QUOTE = "\u0000"
+    private class CsvSplitter(private val separator: Char) {
+        private val rows = mutableListOf<List<String>>()
+        private var row = mutableListOf<String>()
+        private val cell = StringBuilder()
+        private var quoted = false
+        /** Un guillemet juste après celui qui fermait la cellule : il était doublé, donc du texte. */
+        private var justClosed = false
+
+        fun split(text: String): List<List<String>> {
+            text.forEach(::take)
+            endRow()
+            return rows
+        }
+
+        private fun take(c: Char) {
+            if (c == '"') return quote()
+            justClosed = false
+            when {
+                quoted -> cell.append(c)
+                c == separator -> endCell()
+                c == '\n' -> endRow()
+                c != '\r' -> cell.append(c)
+            }
+        }
+
+        private fun quote() {
+            if (justClosed) cell.append('"')
+            quoted = !quoted
+            justClosed = !quoted
+        }
+
+        private fun endCell() {
+            row += cell.toString()
+            cell.clear()
+        }
+
+        private fun endRow() {
+            endCell()
+            if (row.any(String::isNotBlank)) rows += row
+            row = mutableListOf()
+        }
+    }
 }
 
 /** Sauvegarde Nuvio : bibliothèque, vus et progression, à n'importe quel niveau du fichier. */

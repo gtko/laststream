@@ -154,7 +154,12 @@ internal class TvWalker(private val ui: ComposeUiTest, private val screen: Strin
                 break
             }
             if (next.box.left >= lineEnd) {
-                val back = press(Key.DirectionLeft)
+                // La colonne voisine rend son dernier élément, parfois au milieu d'une ligne : Gauche en ramène, cran par cran.
+                var back = press(Key.DirectionLeft)
+                for (i in 0 until MAX_STEPS) {
+                    if (back.lost || back.box.left < lineEnd) break
+                    back = press(Key.DirectionLeft)
+                }
                 if (back.label != cur.label) problem("retour dans la colonne ailleurs : $cur → $back")
                 break
             }

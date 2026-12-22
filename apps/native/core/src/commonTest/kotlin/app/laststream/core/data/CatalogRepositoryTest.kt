@@ -98,6 +98,14 @@ class CatalogRepositoryTest {
     }
 
     @Test
+    fun episodesHorsHistoireDUnAnime() = runTest {
+        val server = FakeServer().also(Fixtures::account)
+        server.json(HttpMethod.Get, "$cfg/series/1399/episodes", Fixtures.EPISODES_1399)
+        server.json(HttpMethod.Get, "$cfg/series/1399/fillers", """{"fillers":[{"season":1,"episode":2,"kind":"filler"},{"season":1,"episode":1,"kind":"autre"},{"episode":1,"kind":"recap"}]}""")
+        assertEquals(listOf(null, "filler"), ready(server).catalog.episodes("1399", 1).map { it.filler })
+    }
+
+    @Test
     fun episodesReplisTmdb() = runTest {
         val server = FakeServer().also(Fixtures::account)
         server.json(HttpMethod.Get, "$cfg/series/42/episodes", """{"error":"upstream_unavailable"}""", 503)

@@ -69,6 +69,20 @@ class RealDiscoveryRepositoryTest {
     }
 
     @Test
+    fun noteEnvoyeeRetireeEtRefusee() = runTest {
+        val server = FakeServer().also(Fixtures::account)
+        server.on(HttpMethod.Put, "/user/profiles/p1/ratings/series/1399") { Reply(204) }
+        server.on(HttpMethod.Delete, "/user/profiles/p1/ratings/series/1399") { Reply(204) }
+        val repo = ready(server).discovery
+        val got = TitleSummary("1399", MediaType.Series, "Le Trône de fer")
+        assertTrue(repo.setRating(got, 4.5).isSuccess)
+        assertEquals("""{"rating":4.5,"title":"Le Trône de fer"}""", server.last(HttpMethod.Put, "/user/profiles/p1/ratings/series/1399").body)
+        assertTrue(repo.setRating(got, null).isSuccess)
+        assertEquals(1, server.count(HttpMethod.Delete, "/user/profiles/p1/ratings/series/1399"))
+        assertTrue(repo.setRating(TitleSummary("603", MediaType.Movie, ""), 3.0).isFailure)
+    }
+
+    @Test
     fun personSansRepliQuandBioPresenteEtFiltreEnfant() = runTest {
         val server = FakeServer().also(Fixtures::account)
         server.json(HttpMethod.Post, "/user/profiles/p2/unlock", """{"token":"pin-tok","expiresAt":"2026-12-15T12:00:00.000Z"}""")
@@ -133,6 +147,7 @@ class RealDiscoveryRepositoryTest {
             override suspend fun titleMeta(type: MediaType, id: String): TitleMeta? = null
             override suspend fun yearPlays(year: Int) = emptyList<YearPlay>()
             override suspend fun ratings() = emptyList<TitleRating>()
+            override suspend fun setRating(title: TitleSummary, stars: Double?) = Result.success(Unit)
             override suspend fun calendar(from: app.laststream.core.model.CivilDate, to: CivilDate) = emptyList<app.laststream.core.model.CalEvent>()
             override suspend fun editorial() = emptyList<EditorialRow>()
             override suspend fun weekReleases(today: CivilDate) = emptyList<WeekRelease>()

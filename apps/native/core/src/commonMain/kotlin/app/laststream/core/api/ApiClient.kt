@@ -89,7 +89,7 @@ class ApiClient(
 
     // ---------- /party ----------
 
-    /** Appel `/party{path}` (salons de visionnage), mêmes en-têtes que `/user`, décodé avec `ser`. */
+    /** Appel `/party{path}` (salons de visionnage) ou d'une autre route [prefix], mêmes en-têtes que `/user`, décodé avec `ser`. */
     suspend fun <T> party(
         path: String,
         ser: KSerializer<T>,
@@ -97,8 +97,9 @@ class ApiClient(
         body: JsonElement? = null,
         profileId: String? = null,
         headers: Map<String, String> = emptyMap(),
+        prefix: String = "/party",
     ): T {
-        val el = userRaw(path, method, body, profileId, false, headers, prefix = "/party")
+        val el = userRaw(path, method, body, profileId, false, headers, prefix = prefix)
             ?: throw ApiException(ApiException.INVALID_RESPONSE)
         return runCatching { json.decodeFromJsonElement(ser, el) }.getOrElse { throw ApiException(ApiException.INVALID_RESPONSE, cause = it) }
     }
@@ -107,11 +108,6 @@ class ApiClient(
     suspend fun partyUnit(path: String, method: HttpMethod, body: JsonElement? = null, profileId: String? = null, headers: Map<String, String> = emptyMap()) {
         userRaw(path, method, body, profileId, false, headers, prefix = "/party")
     }
-
-    /** POST `/remote/pair` : ouvre un appairage de télécommande pour cet écran, avec le compte connecté. */
-    suspend fun remotePair(): JsonObject =
-        userRaw("/pair", HttpMethod.Post, null, null, false, emptyMap(), prefix = "/remote") as? JsonObject
-            ?: throw ApiException(ApiException.INVALID_RESPONSE)
 
     private suspend fun userRaw(
         path: String,

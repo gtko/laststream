@@ -40,22 +40,9 @@ import kotlinx.coroutines.flow.map
 internal fun PlayerFeatureEffects(session: PlayerSession, extras: PlayerExtras, subs: SubtitleTools, toast: (String) -> Unit) {
     val engine = session.engine
     LaunchedEffect(engine) {
-        var lastTracks: List<*>? = null
-        var lastDuration = -1.0
-        var lastChapters: List<*>? = null
-        var lastCuesCount = -1
+        val changes = MediaChanges(extras, subs)
         engine.state.collect { s ->
-            if (s.tracks != lastTracks) {
-                lastTracks = s.tracks
-                subs.onTracks(s.tracks)
-            }
-            val cues = subs.main?.cues.orEmpty()
-            if (s.durationSec != lastDuration || s.chapters != lastChapters || cues.size != lastCuesCount) {
-                lastDuration = s.durationSec
-                lastChapters = s.chapters
-                lastCuesCount = cues.size
-                extras.onMedia(s.durationSec, s.chapters, cues)
-            }
+            changes.apply(s)
             if (s.started && !s.paused && session.phase == PlayerPhase.Playing) {
                 if (extras.who.analyzedAt != null) extras.who.reset()
                 autoSkip(extras, s.positionSec, toast)
@@ -65,6 +52,24 @@ internal fun PlayerFeatureEffects(session: PlayerSession, extras: PlayerExtras, 
     WhoPauseEffect(session, extras)
     WhoWarmEffect(session, extras)
     StallEffect(session)
+}
+
+/** L'état arrive à chaque image : pistes, repères et chapitres ne sont recalculés que lorsqu'ils changent. */
+private class MediaChanges(private val extras: PlayerExtras, private val subs: SubtitleTools) {
+    private var tracks: List<*>? = null
+    private var media: Triple<Double, List<*>, Int>? = null
+
+    fun apply(s: PlayerState) {
+        if (s.tracks != tracks) {
+            tracks = s.tracks
+            subs.onTracks(s.tracks)
+        }
+        val cues = subs.main?.cues.orEmpty()
+        val now = Triple(s.durationSec, s.chapters, cues.size)
+        if (now == media) return
+        media = now
+        extras.onMedia(s.durationSec, s.chapters, cues)
+    }
 }
 
 @Composable
@@ -136,28 +141,34 @@ internal fun BoxScope.SkipAndNextLayer(
     onSkipFocus: (Boolean) -> Unit,
 ) {
     val skip by remember { derivedStateOf { SkipLogic.active(extras.segments, ps.value.positionSec) } }
-    val credits by remember { derivedStateOf { SkipLogic.nextCard(extras.segments, ps.value.positionSec, ps.value.durationSec, session.nextEpisode != null, false).show } }
-    // Demandé une fois à l'arrivée du générique : la carte ne change pas de question pendant qu'elle s'affiche.
-    val late = remember(credits, session.nextEpisode) { if (autoNext && credits) wallClockMs().let { session.lateReminder(it, localOffset(it)) } else null }
-    val card by remember(autoNext, late) {
-        derivedStateOf { SkipLogic.nextCard(extras.segments, ps.value.positionSec, ps.value.durationSec, session.nextEpisode != null, autoNext && late == null) }
-    }
+    val late = rememberLateReminder(ps, session, extras, autoNext)
+    val card by remember(autoNext, late) { derivedStateOf { nextCard(ps.value, session, extras, autoNext && late == null) } }
     var dismissed by remember(session.request) { mutableStateOf(false) }
-    val karaoke by remember {
-        derivedStateOf { subs.karaokeLine(ps.value.positionSec)?.let { it.copy(partial = if (it.partial > 0.3f) 1f else 0f) } }
-    }
-    SensitiveAndKaraokeLayer(ps, session, extras, subs, karaoke)
+    SensitiveAndKaraokeLayer(ps, session, extras, subs)
     val bottom = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 132.dp)
     val s = skip
-    AnimatedVisibility(s != null && !(card.show && !dismissed), bottom, enter = fadeIn(tween(200)) + slideInHorizontally(tween(200)) { it / 4 }, exit = fadeOut(tween(150))) {
+    val cardShown = card.show && !dismissed
+    AnimatedVisibility(s != null && !cardShown, bottom, enter = fadeIn(tween(200)) + slideInHorizontally(tween(200)) { it / 4 }, exit = fadeOut(tween(150))) {
         if (s != null) SkipButton(s, { extras.skip(s) }, onSkipFocus, grabFocus = remote)
     }
     val next = session.nextEpisode
-    AnimatedVisibility(card.show && !dismissed && next != null, bottom, enter = fadeIn(tween(260)) + slideInHorizontally(tween(260)) { it / 4 }, exit = fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { it / 4 }) {
+    AnimatedVisibility(cardShown && next != null, bottom, enter = fadeIn(tween(260)) + slideInHorizontally(tween(260)) { it / 4 }, exit = fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { it / 4 }) {
         if (next != null) NextEpisodeCard(next, card, late, { session.playNext() }, { dismissed = true })
     }
     LaunchedEffect(card.countdown, dismissed) {
         if (card.countdown == 0 && !dismissed) session.playNext()
+    }
+}
+
+private fun nextCard(s: PlayerState, session: PlayerSession, extras: PlayerExtras, auto: Boolean) =
+    SkipLogic.nextCard(extras.segments, s.positionSec, s.durationSec, session.nextEpisode != null, auto)
+
+/** Rappel « il est tard », demandé une fois à l'arrivée du générique : la carte ne change pas de question pendant qu'elle s'affiche. */
+@Composable
+private fun rememberLateReminder(ps: State<PlayerState>, session: PlayerSession, extras: PlayerExtras, autoNext: Boolean): LateReminder? {
+    val credits by remember { derivedStateOf { nextCard(ps.value, session, extras, false).show } }
+    return remember(credits, session.nextEpisode) {
+        if (autoNext && credits) wallClockMs().let { session.lateReminder(it, localOffset(it)) } else null
     }
 }
 
@@ -167,11 +178,13 @@ private fun BoxScope.SensitiveAndKaraokeLayer(
     session: PlayerSession,
     extras: PlayerExtras,
     subs: SubtitleTools,
-    karaoke: KaraokeLine?,
 ) {
     val graph = LocalAppGraph.current
     val nav = LocalNavigator.current
     val notebook = remember(graph) { WordsNotebookRepository(graph.settings) }
+    val karaoke by remember {
+        derivedStateOf { subs.karaokeLine(ps.value.positionSec)?.let { it.copy(partial = if (it.partial > 0.3f) 1f else 0f) } }
+    }
     var revealedUntil by remember(session.request) { mutableStateOf(0.0) }
     val sensitive by remember {
         derivedStateOf {

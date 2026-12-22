@@ -1,5 +1,8 @@
 package app.laststream.ui.screens.settings
 
+import app.laststream.core.model.TitleSummary
+import app.laststream.core.model.MediaType
+import app.laststream.core.model.FeedbackKind
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
@@ -181,29 +184,33 @@ class SettingsParityUiTest {
             tap("Démarrer l’import")
             seen("Sources prises en charge")
             tap("Choisir", 0)
-            seen("Source : Stremio")
-            tap("Charger un exemple")
-            tap("Analyser")
+            seen("ne les reçoit pas et ne les garde pas")
+            onAllNodes(hasSetTextAction())[0].performTextInput("moi@exemple.fr")
+            onAllNodes(hasSetTextAction())[1].performTextInput("secret")
+            settle(200)
+            tap("Lire ma bibliothèque")
             seen("Aperçu · Stremio")
-            tap("Importer (3)")
-            seen("Rapport d’import · Stremio")
+            seen("1 élément(s) ne peuvent pas être repris")
+            tap("Ma liste (2)")
+            tap("Importer (2)")
+            seen("Bilan de l’import · Stremio")
+            seen("Chaîne : ni un film ni une série")
+            assertTrue(runBlocking { g.watched.isWatched(MediaType.Movie, "133701") })
             tap("Nouvel import")
             seen("Sources prises en charge")
             tap("Choisir", 2)
             tap("Analyser")
+            seen("Rien à lire")
             seen("Aucun élément importable")
         }) { SettingsScreen(SettingsSection.Account) }
     }
 
     @Test fun accountExtrasLogicAndUiFlows() {
         Strings.current = Strings.forLanguage("fr")
-        val items = listOf(HiddenTitleItem("movie:1", "Inception", "movie"), HiddenTitleItem("tv:2", "Dark", "tv"))
-        val encoded = AccountExtrasLogic.encodeHidden(items)
-        assertEquals(items, AccountExtrasLogic.decodeHidden(encoded))
-        assertTrue(AccountExtrasLogic.decodeHidden("").isEmpty())
-        assertEquals(1, AccountExtrasLogic.filterHidden(items, HiddenFilter.Movie, "").size)
-        assertEquals(1, AccountExtrasLogic.filterHidden(items, HiddenFilter.Tv, "dar").size)
-        assertEquals(1, AccountExtrasLogic.unhide(items, "movie:1").size)
+        val items = listOf(TitleSummary("1", MediaType.Movie, "Inception"), TitleSummary("2", MediaType.Series, "Élite"))
+        assertEquals(items, filterHidden(items, null, ""))
+        assertEquals(listOf("1"), filterHidden(items, MediaType.Movie, "").map { it.id })
+        assertEquals(listOf("2"), filterHidden(items, MediaType.Series, "elit").map { it.id })
 
         val badges = AccountExtrasLogic.toggleBadge(emptySet(), "lang-rules")
         assertEquals(badges, AccountExtrasLogic.decodeBadges(AccountExtrasLogic.encodeBadges(badges)))
@@ -211,17 +218,16 @@ class SettingsParityUiTest {
         assertEquals(1, AccountExtrasLogic.filterFeatures(badges, FeatureDiscoveryFilter.Done).size)
         assertEquals(AccountExtrasLogic.FEATURES.size - 1, AccountExtrasLogic.filterFeatures(badges, FeatureDiscoveryFilter.Todo).size)
 
-        assertNotNull(AccountExtrasLogic.validateFeedback(FeedbackKind.Bug, "", ""))
-        assertNotNull(AccountExtrasLogic.validateFeedback(FeedbackKind.Idea, "", ""))
-        assertNull(AccountExtrasLogic.validateFeedback(FeedbackKind.Other, "Super app", ""))
+        assertNotNull(feedbackMissing(FeedbackKind.Bug, "", ""))
+        assertNotNull(feedbackMissing(FeedbackKind.Idea, "", ""))
+        assertNull(feedbackMissing(FeedbackKind.Idea, "Super app", ""))
 
         assertNotNull(AccountExtrasLogic.validateDeleteConfirmation("", "", false))
         assertNotNull(AccountExtrasLogic.validateDeleteConfirmation("pass", "nope", true))
         assertNull(AccountExtrasLogic.validateDeleteConfirmation("pass", "SUPPRIMER", true))
 
         val g = demo()
-        val prefs = AppPreferences.of(g.settings)
-        prefs.options.hiddenTitles.set(encoded)
+        runBlocking { items.forEach { g.watched.setHidden(it, hidden = true) } }
         ui(g, test = {
             tap("Gérer")
             seen("Inception")
@@ -234,6 +240,7 @@ class SettingsParityUiTest {
             seen("Inception")
             tap("Tout réafficher")
             seen("Aucun titre masqué")
+            assertTrue(runBlocking { g.watched.hidden() }.isEmpty())
         }) { SettingsScreen(SettingsSection.Home) }
 
         ui(g, test = {

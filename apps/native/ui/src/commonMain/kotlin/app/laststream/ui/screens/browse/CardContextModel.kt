@@ -2,7 +2,7 @@ package app.laststream.ui.screens.browse
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
-import app.laststream.core.API_BASE
+import app.laststream.core.api.API_BASE
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.TitleSummary

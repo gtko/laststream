@@ -1,8 +1,8 @@
 package app.laststream.core.contract
 
-import kotlin.test.assertNotNull
-import app.laststream.core.model.AddonStatus
 import app.laststream.core.model.AddonProbe
+import app.laststream.core.model.AddonStatus
+import kotlin.test.assertNotNull
 import app.laststream.core.model.DownloadAction
 import app.laststream.core.model.DownloadState
 import app.laststream.core.model.EntryAction
@@ -12,6 +12,7 @@ import app.laststream.core.model.SourceEntry
 import app.laststream.core.model.StreamSource
 import app.laststream.core.model.Downloads
 import app.laststream.core.repo.DownloadsRepository
+import app.laststream.core.repo.AddonReader
 import app.laststream.core.repo.SourceListRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.runTest
@@ -25,7 +26,27 @@ import kotlin.test.assertTrue
 // Concept 3 — Contrats de la page Sources et des téléchargements (core.repo), exécutés sur la démo et sur l'implémentation
 // réelle (faux serveur) : voir SourcesImplementations.kt.
 
-abstract class SourceListRepositoryContract {
+/** Contrat de [AddonReader] : une extension inconnue ou injoignable donne une absence, jamais une exception. */
+abstract class AddonReaderContract {
+    abstract suspend fun reader(): AddonReader
+
+    @Test
+    fun ficheDExtensionInconnueAbsente() = runTest {
+        val repo = reader()
+        val ref = app.laststream.core.model.AddonRef("https://inconnue.test", "movie", "x")
+        assertNull(repo.addonTitle(ref))
+        assertTrue(runCatching { repo.addonStreams(ref, "x") }.getOrDefault(emptyList()).isEmpty())
+    }
+
+    @Test
+    fun essaiDUneAdresseInvalideSansReponse() = runTest {
+        assertEquals(AddonProbe(AddonStatus.Error), reader().probeAddon("pas une adresse"))
+    }
+}
+
+abstract class SourceListRepositoryContract : AddonReaderContract() {
+    override suspend fun reader(): AddonReader = ready()
+
     /** Dépôt rafraîchi qui a au moins deux lignes, et auquel [addonUrl] peut être ajoutée. */
     abstract suspend fun ready(): SourceListRepository
     abstract val addonUrl: String
@@ -90,14 +111,6 @@ abstract class SourceListRepositoryContract {
         assertFalse(repo.ownedOnly.value)
         repo.setOwnedOnly(true)
         assertTrue(repo.ownedOnly.value)
-    }
-
-    @Test
-    fun ficheDExtensionInconnueAbsente() = runTest {
-        val repo = ready()
-        val ref = app.laststream.core.model.AddonRef("https://inconnue.test", "movie", "x")
-        assertNull(repo.addonTitle(ref))
-        assertTrue(runCatching { repo.addonStreams(ref, "x") }.getOrDefault(emptyList()).isEmpty())
     }
 
     @Test

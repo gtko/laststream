@@ -1,13 +1,19 @@
 package app.laststream.core.data
 
 import app.laststream.core.model.MediaType
+import app.laststream.core.model.PlaybackPolicy
 import app.laststream.core.model.TitleFacts
 import app.laststream.core.model.TitleSummary
 import app.laststream.core.repo.Settings
+import app.laststream.core.repo.SourceListRepository
 import app.laststream.core.repo.WatchedRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+
+/** Titres gardés par « Seulement ce que je possède » ; null quand l'option ne s'applique pas. */
+internal fun SourceListRepository.homeFilter(): ((TitleSummary) -> Boolean)? =
+    PlaybackPolicy.homeFilter(mode.value, ownedOnly.value, owned.value)
 
 /**
  * Ce que l'accueil propose à ce profil (`keepVisible` de data/homeFilters.ts) : sans les titres masqués, les films déjà

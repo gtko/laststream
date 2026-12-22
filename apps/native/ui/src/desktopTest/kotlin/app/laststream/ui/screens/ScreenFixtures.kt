@@ -27,6 +27,7 @@ import java.io.File
  */
 class ScreenGraph(private val art: File?) : AppGraph {
     private val demo = DemoGraph(simulate = false)
+    override val migration = demo.migration
     private fun img(path: String): String? = art?.resolve(path)?.takeIf { it.isFile }?.toURI()?.toString()
 
     private val similarIds = listOf(

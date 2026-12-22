@@ -156,12 +156,11 @@ class RealDiscoveryRepository(
 
     override suspend fun setRating(title: TitleSummary, stars: Double?): Result<Unit> = runCatching {
         val pid = profileState.profile?.id ?: error("no_profile")
-        val path = "/profiles/${pid.encodeURLPathPart()}/ratings/${TmdbMapper.typeSegment(title.type)}/${title.id.encodeURLPathPart()}"
+        val path = "/profiles/${pid.encodeURLPathPart()}/ratings/${RealLibraryRepository.kind(title.type)}/${title.id.encodeURLPathPart()}"
         val body = stars?.let {
             buildJsonObject {
                 put("rating", it)
-                put("title", title.title)
-                title.year?.let { y -> put("year", y.toString()) }
+                if (title.title.isNotBlank()) put("title", title.title.trim().take(MAX_TITLE))
             }
         }
         api.userUnit(path, if (body == null) HttpMethod.Delete else HttpMethod.Put, body, profileId = pid)
@@ -226,6 +225,7 @@ class RealDiscoveryRepository(
     private fun typeOf(kind: String?): MediaType = if (kind == "series" || kind == "tv") MediaType.Series else MediaType.Movie
 
     companion object {
+        const val MAX_TITLE = 200
         private const val EDITO_MIN = 8
         private const val EDITO_MAX = 20
         private const val EDITO_COLLECTIONS = 6

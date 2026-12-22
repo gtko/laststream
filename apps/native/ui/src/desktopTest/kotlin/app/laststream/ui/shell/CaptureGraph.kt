@@ -77,6 +77,7 @@ class CaptureGraph(private val art: File?, initial: Initial = Initial.Profile) :
     )
 
     private val titles = mocks.map(::summary)
+    override val migration = app.laststream.core.demo.DemoGraph(simulate = false).migration
     override val sourceList = app.laststream.core.demo.DemoSourceList(titles)
     override val downloads = app.laststream.core.demo.DemoDownloads(titles)
     private val movies = titles.filter { it.type == MediaType.Movie }

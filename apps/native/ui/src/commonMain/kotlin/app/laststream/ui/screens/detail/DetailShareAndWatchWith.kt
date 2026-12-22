@@ -29,7 +29,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.laststream.core.API_BASE
+import app.laststream.core.api.API_BASE
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.Friend
 import app.laststream.core.model.MediaType

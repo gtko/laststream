@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class LangRulesAndMigrationTest {
+class LangRulesTest {
     @Test fun langRulesCrudAndReorder() {
         val defaults = LangRulesEngine.defaultRules()
         assertEquals(3, defaults.size)
@@ -67,52 +67,5 @@ class LangRulesAndMigrationTest {
         assertEquals(rules, LangRulesEngine.decode(encoded))
         assertTrue(LangRulesEngine.decode("").isEmpty())
         assertTrue(LangRulesEngine.decode("bad|row;r1|BadTarget|Any|Dub|1;r2|Anime|BadOrigin|Dub|1;r3|Anime|Any|BadAction|1;|Anime|Any|Dub|1").isEmpty())
-    }
-
-    @Test fun migrationSamplePayloadsAndImportReport() {
-        for (src in MigrationSource.entries) {
-            val bundle = MigrationLogic.parse(src, MigrationLogic.samplePayload(src))
-            assertTrue(bundle.entries.isNotEmpty(), "empty sample for $src")
-            val counts = MigrationLogic.categoryCounts(bundle)
-            assertTrue(counts.values.sum() > 0)
-            val usable = MigrationLogic.filterUsable(bundle, MigrationCategory.entries.toSet())
-            assertEquals(counts.values.sum(), usable.size)
-            val report = MigrationLogic.runImport(bundle, MigrationCategory.entries.toSet())
-            assertEquals(usable.size, report.imported)
-            assertEquals(0, report.failed)
-        }
-    }
-
-    @Test fun migrationEdgeCasesAndErrors() {
-        assertTrue(MigrationLogic.parse(MigrationSource.Stremio, "   ").notes.isNotEmpty())
-        assertTrue(MigrationLogic.parse(MigrationSource.Stremio, "{bad").notes.isNotEmpty())
-        assertTrue(MigrationLogic.parse(MigrationSource.Stremio, """{"other":1}""").notes.isNotEmpty())
-
-        val stremioObj = MigrationLogic.parse(
-            MigrationSource.Stremio,
-            """{"items":[{"_id":"tt1","name":"Keep","type":"movie"},{"_id":"tt2","name":"Gone","removed":true},{"_id":"","name":"NoId"},{"_id":"tt3","name":""}]}""",
-        )
-        val report = MigrationLogic.runImport(stremioObj, setOf(MigrationCategory.Library), existingIds = setOf("tt1"))
-        assertEquals(0, report.imported)
-        assertEquals(3, report.skipped)
-        assertEquals(1, report.failed)
-        assertEquals(4, report.skippedDetails.size)
-
-        val plexMeta = MigrationLogic.parse(MigrationSource.Plex, """{"Metadata":[{"guid":"g1","title":"Film","viewCount":0},{"guid":"g2","title":""}]}""")
-        assertEquals(2, plexMeta.entries.size)
-        assertEquals(MigrationCategory.Library, plexMeta.entries[0].category)
-        assertTrue(plexMeta.entries[1].skipReason != null)
-        assertTrue(MigrationLogic.parse(MigrationSource.Plex, """{"bad":1}""").notes.isNotEmpty())
-        assertTrue(MigrationLogic.parse(MigrationSource.Plex, "only-one-line").notes.isNotEmpty())
-
-        val simklJson = MigrationLogic.parse(
-            MigrationSource.Simkl,
-            """{"movies":[{"title":"A","imdb":"tt1","status":"favorite"}],"shows":[{"show":{"title":"B"},"id":"2","status":"hold"}],"anime":[{"title":"","id":"3","status":"unknown"}]}""",
-        )
-        assertEquals(3, simklJson.entries.size)
-        assertEquals(MigrationCategory.Favorites, simklJson.entries[0].category)
-        assertEquals(MigrationCategory.Progress, simklJson.entries[1].category)
-        assertTrue(MigrationLogic.parse(MigrationSource.Simkl, "{invalid").notes.isNotEmpty())
-        assertTrue(MigrationLogic.parse(MigrationSource.Nuvio, "[]").notes.isNotEmpty())
     }
 }
