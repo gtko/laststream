@@ -22,6 +22,7 @@ import app.laststream.core.repo.AppGraph
 import app.laststream.core.repo.SocialRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.runBlocking
 import app.laststream.ui.design.LsDevice
 import app.laststream.ui.design.LsTheme
 import app.laststream.ui.nav.LocalAppGraph
@@ -71,6 +72,9 @@ class DetailEnrichUiTest {
     @Test
     fun notationAvisEtReactionsSurLaFiche() = runDesktopComposeUiTest(1280, 800) {
         val graph = DemoGraph()
+        // Le compte de démonstration a déjà noté ce titre : la fiche doit partir sans note.
+        val title = TitleSummary("457", MediaType.Movie, "Elephants Dream")
+        runBlocking { graph.discovery.setRating(title, null) }
         showDetail(graph = graph, type = MediaType.Movie, id = "457")
         until("strip") { hasText("Noter ce titre") }
         onAllNodesWithText("Noter ce titre").onFirst().performClick()
@@ -95,6 +99,7 @@ class DetailEnrichUiTest {
         val stored = DetailRatingStore.load(graph.settings, MediaType.Movie, "457")
         assertEquals(3.5, stored.stars)
         assertTrue("gripping" in stored.reactions)
+        until("compte") { runBlocking { graph.discovery.ratings() }.firstOrNull { it.id == title.id }?.rating == 3.5 }
     }
 
     @Test

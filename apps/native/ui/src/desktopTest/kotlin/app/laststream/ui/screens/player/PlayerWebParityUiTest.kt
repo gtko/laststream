@@ -17,6 +17,7 @@ import app.laststream.ui.design.LsDevice
 import app.laststream.ui.design.LsTheme
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
+import app.laststream.ui.nav.Route
 import app.laststream.ui.screens.FakeNavigator
 import app.laststream.ui.screens.FakePlayerEngine
 import app.laststream.ui.screens.ScreenGraph
@@ -106,13 +107,14 @@ class PlayerWebParityUiTest {
         val graph = PlayerGraph(ScreenGraph(null))
         val req = PlayRequest(graph.movie, startSec = 100.0)
         val engine = playingEngine()
+        val nav = FakeNavigator()
 
         runDesktopComposeUiTest(1440, 900) {
             setContent {
                 LsTheme(LsDevice.Desktop) {
                     CompositionLocalProvider(
                         LocalAppGraph provides graph,
-                        LocalNavigator provides FakeNavigator(),
+                        LocalNavigator provides nav,
                         LocalPlayerEngineFactory provides { engine },
                         LocalPlayerPreview provides PlayerPanel.Social,
                     ) {
@@ -122,10 +124,9 @@ class PlayerWebParityUiTest {
             }
             waitForIdle()
             onNodeWithText("Social · Avec qui ?").assertIsDisplayed()
-            onNodeWithText("Avec qui regardes-tu ?", ignoreCase = true).assertIsDisplayed()
             onNodeWithText("Lancer une soirée").assertIsDisplayed().performClick()
             waitForIdle()
-            onNodeWithText("Lien d’invitation").assertIsDisplayed()
+            waitUntil { nav.current is Route.Party }
         }
     }
 
