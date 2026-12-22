@@ -77,7 +77,7 @@ internal fun HomePage(o: ProfileOptions) {
     HiddenTitlesHomeCard()
 }
 
-/** Réglages › Famille (settings.ts `familyPanel`) : code parental à définir, puis le floutage des scènes sensibles. */
+/** Réglages › Famille (settings.ts `familyPanel`) : code parental à définir, puis les scènes sensibles à masquer. */
 @Composable
 internal fun FamilyPage(ctx: SettingsContext) {
     val profiles = ctx.account?.profiles.orEmpty()
@@ -126,7 +126,10 @@ private fun SensitiveCard(o: ProfileOptions) {
     val (cats, mode) = PrefsMapping.sensitiveOf(o.sensitive.value)
     SettingsCard(
         tx("Scènes sensibles", "Sensitive scenes"),
-        tx("Pendant la lecture, l’image est analysée sur ton appareil et floutée dès qu’une scène choisie apparaît. Rien n’est envoyé.", "During playback, the picture is analysed on your device and blurred as soon as a chosen scene appears. Nothing is sent."),
+        tx(
+            "Pas encore actif dans cette application : aucune scène n’y est masquée. Tes choix sont gardés pour la version web de Laststream, qui les applique.",
+            "Not active in this app yet: no scene is hidden here. Your choices are kept for the web version of Laststream, which applies them.",
+        ),
     ) {
         PrefsMapping.SENSITIVE_CATEGORIES.forEachIndexed { i, c ->
             val (label, desc) = sensitiveLabel(c)
