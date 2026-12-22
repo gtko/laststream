@@ -69,6 +69,9 @@ tasks.withType<Test>().configureEach {
     inputs.dir(rootProject.file("spec")).withPathSensitivity(PathSensitivity.RELATIVE)
     // Mesures de fluidité (perf/UiFluidityTest), lues par le job `perf` (docs/performance.md).
     systemProperty("perf.out", layout.buildDirectory.dir("perf").get().asFile.absolutePath)
+    // Durée laissée à chaque test : le parcours de fluidité prend près d'une minute sur une machine lente, et le délai par
+    // défaut de kotlinx-coroutines-test (1 min) l'emporte sur le `testTimeout` demandé par le test.
+    systemProperty("kotlinx.coroutines.test.default_timeout", "300s")
     providers.gradleProperty("perf.trace").orNull?.let { systemProperty("perf.trace", it) }
 }
 
