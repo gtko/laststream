@@ -61,6 +61,7 @@ internal fun PlayerFeatureEffects(session: PlayerSession, extras: PlayerExtras, 
         }
     }
     WhoPauseEffect(session, extras)
+    WhoWarmEffect(session, extras)
     StallEffect(session)
 }
 
@@ -80,6 +81,16 @@ private fun WhoPauseEffect(session: PlayerSession, extras: PlayerExtras) {
                     extras.who.analyze(session.request, extras.genres, extras.cast, cur.positionSec)
                 }
             }
+    }
+}
+
+/** Portraits du casting préparés pendant la lecture, sauf sur un appareil modeste (le processeur reste au lecteur). */
+@Composable
+private fun WhoWarmEffect(session: PlayerSession, extras: PlayerExtras) {
+    LaunchedEffect(session, extras.cast) {
+        if (session.lowEnd || extras.cast.isEmpty()) return@LaunchedEffect
+        delay(WhoController.WARM_AFTER_MS)
+        extras.who.warm(session.request, extras.genres, extras.cast)
     }
 }
 

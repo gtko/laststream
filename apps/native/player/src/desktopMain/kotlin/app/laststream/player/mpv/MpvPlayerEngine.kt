@@ -152,7 +152,7 @@ internal class MpvPlayerEngine(
         val raw = glRenderer?.takeIf { it.isAvailable }?.captureRawFrame()
             ?: swRenderer?.captureRawFrame()
             ?: return@withContext null
-        FrameEncoder.encodeRgbx(raw.rgbx, raw.width, raw.height, maxWidth.coerceAtMost(FrameEncoder.AI_MAX_WIDTH))
+        FrameEncoder.encodeRgbx(raw.rgbx, raw.width, raw.height, maxWidth, CapturedVideoFrame.maxBytes(maxWidth))
     }
 
     override fun tune(tuning: Tuning) =

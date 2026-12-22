@@ -33,10 +33,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.laststream.core.i18n.PlayerTexts
+import app.laststream.core.i18n.WhoStrings
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.CastMember
 import app.laststream.core.model.DetectedFace
 import app.laststream.core.model.WhoLogic
+import app.laststream.core.model.faces.CastFace
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsChip
 import app.laststream.ui.design.LsImage
@@ -74,6 +76,7 @@ internal fun WhoPanel(ctx: PanelContext, who: WhoController = ctx.extras.who) {
         if (who.faces.size > 1) {
             WhoFaceNavigator(who.faces, who.selectedFace, onStep = who::stepFace, onSelect = who::selectFace)
         }
+        WhoAlternatives(who.alternatives, onChoose = who::choose)
         WhoAiSection(
             who = who,
             canCapture = ctx.session.engine.capabilities.frameCapture,
@@ -93,9 +96,9 @@ private fun WhoStatusSection(who: WhoController) {
     when {
         who.scanning -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SpinnerRing(16.dp, 2.dp, 800)
-            LsText(p.whoScanning, style = Ls.type.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = colors.onMedia.copy(alpha = 0.85f))
+            LsText(who.status ?: p.whoScanning, style = Ls.type.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = colors.onMedia.copy(alpha = 0.85f))
         }
-        who.animated -> LsText(p.whoAnimated, style = Ls.type.bodySmall, color = colors.soft)
+        who.animated && who.faces.isEmpty() -> LsText(p.whoAnimated, style = Ls.type.bodySmall, color = colors.soft)
         who.faces.isNotEmpty() -> {
             val upside = who.faces.any { it.upsideDown }
             val label = p.whoFacesFound.replace("{n}", who.faces.size.toString()) +
@@ -103,6 +106,18 @@ private fun WhoStatusSection(who: WhoController) {
             LsText(label, style = Ls.type.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
         }
         who.frame != null -> LsText(p.whoNoFace, style = Ls.type.bodySmall, color = colors.dim)
+    }
+}
+
+/** « Ce n'est pas la bonne personne ? » : acteurs les plus ressemblants quand le nom n'est pas sûr. */
+@Composable
+private fun WhoAlternatives(people: List<CastFace>, onChoose: (CastFace) -> Unit) {
+    if (people.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LsText(WhoStrings.current.notThisOne, style = Ls.type.cardMeta.copy(fontWeight = FontWeight.SemiBold), color = Ls.colors.soft)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            people.forEach { person -> LsChip(person.name, false, { onChoose(person) }) }
+        }
     }
 }
 

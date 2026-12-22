@@ -13,8 +13,8 @@ import javax.imageio.ImageWriteParam
  * avec `javax.imageio.ImageIO` du JDK standard (0 octet de dépendance supplémentaire).
  */
 internal object FrameEncoder {
-    const val AI_MAX_WIDTH = 640
-    const val AI_MAX_BYTES = 42_000
+    const val AI_MAX_WIDTH = VideoFrame.AI_MAX_WIDTH
+    const val AI_MAX_BYTES = VideoFrame.AI_MAX_BYTES
     private val QUALITIES = floatArrayOf(0.75f, 0.62f, 0.48f, 0.35f)
 
     /** Convertit un tampon RGBX (`ColorType.RGB_888X`, 4 octets/pixel : R, G, B, X) en [VideoFrame] JPEG réduit. */

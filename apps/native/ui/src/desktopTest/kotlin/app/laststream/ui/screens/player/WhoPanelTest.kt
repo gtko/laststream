@@ -33,13 +33,16 @@ import app.laststream.core.model.WhoAiAnswer
 import app.laststream.core.model.WhoAiCharacter
 import app.laststream.core.model.WhoAiOtherRole
 import app.laststream.core.model.WhoAiRequest
+import app.laststream.core.model.faces.Candidate
+import app.laststream.core.model.faces.CastFace
+import app.laststream.core.model.faces.FaceAnalysis
+import app.laststream.core.model.faces.FaceDetection
+import app.laststream.core.model.faces.FaceEvent
+import app.laststream.core.model.faces.FaceMatch
+import app.laststream.core.model.faces.FaceTitle
 import app.laststream.core.repo.AppGraph
+import app.laststream.core.repo.FaceRepository
 import app.laststream.core.repo.PlaybackRepository
-import app.laststream.player.CastPortraitRef
-import app.laststream.player.DetectedRegion
-import app.laststream.player.FaceDetector
-import app.laststream.player.FaceRecognitionMatch
-import app.laststream.player.FaceRecognizer
 import app.laststream.player.PlayerCapabilities
 import app.laststream.player.PlayerEngine
 import app.laststream.player.PlayerState
@@ -64,6 +67,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import app.laststream.core.model.faces.FaceBox as PixelBox
 
 @OptIn(ExperimentalTestApi::class)
 class WhoPanelTest {
@@ -83,30 +87,40 @@ class WhoPanelTest {
         }
     }
 
-    private class StubDetector(private val result: List<DetectedRegion>) : FaceDetector {
-        override suspend fun detect(frame: VideoFrame): List<DetectedRegion> = result
+    /** Reconnaissance factice : cadres en pixels d'une image 640 × 360. */
+    private class StubFaces(private val result: List<FaceMatch> = emptyList(), private val fails: Boolean = false) : FaceRepository {
+        val learned = mutableListOf<String>()
+        var warmed = 0
+        var forgotten = 0
+        override val supported = true
+        override val downloadBytes = 23_000_000L
+        override suspend fun installed() = true
+        override suspend fun identify(jpeg: ByteArray, title: FaceTitle, onEvent: (FaceEvent) -> Unit): FaceAnalysis {
+            onEvent(FaceEvent.Download(0, 0))
+            onEvent(FaceEvent.Spotted(result.map { FaceDetection(it.box, 0.9f, emptyList()) }, 640, 360))
+            if (fails) error("moteur")
+            return FaceAnalysis(640, 360, result.size, result, characters = title.animated)
+        }
+        override suspend fun warm(title: FaceTitle) { warmed++ }
+        override fun learn(personId: String, prints: List<FloatArray>) { learned += personId }
+        override fun forget() { forgotten++ }
     }
 
-    private class StubRecognizer(private val result: List<FaceRecognitionMatch> = emptyList()) : FaceRecognizer {
-        override suspend fun identify(
-            frame: VideoFrame,
-            faces: List<DetectedRegion>,
-            cast: List<CastPortraitRef>,
-        ): List<FaceRecognitionMatch> = result
-    }
+    private val camille = CastFace("101", "Camille Laurent", "Claire", "https://img/1.jpg")
+    private val hugo = CastFace("102", "Hugo Martin", "Paul", "https://img/2.jpg")
+
+    private fun face(x: Float, y: Float, w: Float, h: Float, person: CastFace? = null, likely: Boolean = false, others: List<CastFace> = emptyList()) = FaceMatch(
+        PixelBox(x * 640, y * 360, w * 640, h * 360), person, likely, 0.4f,
+        (listOfNotNull(person) + others).map { Candidate(it, 0.4f, 72) },
+    )
 
     @Test
     fun controleurCaptureDetecteEtDemandeAlIa() {
         Strings.current = Strings.forLanguage("fr")
         val g = PlayerGraph()
         val engine = CapturingEngine(VideoFrame(640, 360, dummyJpeg))
-        val detector = StubDetector(
-            listOf(
-                DetectedRegion(0.2f, 0.1f, 0.25f, 0.35f, upsideDown = false, confidence = 0.85f),
-                DetectedRegion(0.6f, 0.2f, 0.2f, 0.3f, upsideDown = true, confidence = 0.78f),
-            ),
-        )
-        val ctrl = WhoController(engine, g, scope, detector, StubRecognizer())
+        val detector = StubFaces(listOf(face(0.2f, 0.1f, 0.25f, 0.35f), face(0.6f, 0.2f, 0.2f, 0.3f)))
+        val ctrl = WhoController(engine, g, scope, detector)
         val req = PlayRequest(g.movie)
         val cast = listOf(CastMember("101", "Camille Laurent", "Claire", "https://img/1.jpg"))
 
@@ -114,7 +128,7 @@ class WhoPanelTest {
         assertFalse(ctrl.scanning)
         assertNotNull(ctrl.frame)
         assertEquals(2, ctrl.faces.size)
-        assertTrue(ctrl.faces[1].upsideDown)
+        assertEquals(0.6f, ctrl.faces[1].box.x, 0.001f)
         ctrl.stepFace(1)
         assertEquals(1, ctrl.selectedFace)
         ctrl.selectFace(0)
@@ -143,11 +157,8 @@ class WhoPanelTest {
         Strings.current = Strings.forLanguage("fr")
         val g = PlayerGraph()
         val engine = CapturingEngine(VideoFrame(640, 360, dummyJpeg))
-        val detector = StubDetector(listOf(DetectedRegion(0.2f, 0.1f, 0.25f, 0.35f, confidence = 0.9f)))
-        val recognizer = StubRecognizer(
-            listOf(FaceRecognitionMatch(0, "101", "Camille Laurent", "Claire", "https://img/1.jpg", 86)),
-        )
-        val ctrl = WhoController(engine, g, scope, detector, recognizer)
+        val detector = StubFaces(listOf(face(0.2f, 0.1f, 0.25f, 0.35f, camille)))
+        val ctrl = WhoController(engine, g, scope, detector)
         val req = PlayRequest(g.movie)
         val cast = listOf(CastMember("101", "Camille Laurent", "Claire", "https://img/1.jpg"))
 
@@ -160,12 +171,69 @@ class WhoPanelTest {
     }
 
     @Test
+    fun nomProbableCorrigeALaMainEtMemoireOubliee() {
+        Strings.current = Strings.forLanguage("fr")
+        val g = PlayerGraph()
+        val faces = StubFaces(listOf(face(0.1f, 0.1f, 0.2f, 0.3f), face(0.5f, 0.1f, 0.2f, 0.3f, camille, likely = true, others = listOf(hugo))))
+        val ctrl = WhoController(CapturingEngine(), g, scope, faces)
+        val req = PlayRequest(g.movie)
+        val cast = listOf(CastMember("101", "Camille Laurent", "Claire", "https://img/1.jpg"))
+        ctrl.analyze(req, listOf("Drame"), cast, 10.0)
+        // Le premier visage nommé est choisi d'emblée, avec son score puisque le nom est seulement probable.
+        assertEquals(1, ctrl.selectedFace)
+        assertEquals("Ressemblance 72 %", ctrl.aiAnswer?.actor?.note)
+        assertEquals(listOf(hugo), ctrl.alternatives)
+        ctrl.choose(hugo)
+        assertEquals("Hugo Martin", ctrl.identifiedByFace[1]?.actor?.name)
+        assertEquals(listOf("102"), faces.learned)
+        assertTrue(ctrl.alternatives.isEmpty())
+
+        ctrl.warm(req, listOf("Drame"), cast)
+        assertEquals(1, faces.warmed)
+        ctrl.dispose()
+        assertEquals(1, faces.forgotten)
+        assertTrue(ctrl.faces.isEmpty())
+    }
+
+    @Test
+    fun dessinAnimeNeMontreQueLesPersonnagesReconnusEtUnePanneResteMuette() {
+        Strings.current = Strings.forLanguage("fr")
+        val g = PlayerGraph()
+        val req = PlayRequest(g.movie)
+        val cast = listOf(CastMember("101", "Camille Laurent", "Claire", "https://img/1.jpg"))
+        val hero = CastFace("101", "Claire", "Voix : Camille Laurent", charKey = "101:Claire")
+        val ctrl = WhoController(CapturingEngine(), g, scope, StubFaces(listOf(face(0.1f, 0.1f, 0.2f, 0.3f), face(0.5f, 0.1f, 0.2f, 0.3f, hero))))
+        ctrl.analyze(req, listOf("Animation"), cast, 10.0)
+        assertTrue(ctrl.animated)
+        assertEquals(1, ctrl.faces.size)
+        assertEquals("Claire", ctrl.aiAnswer?.actor?.name)
+
+        val broken = WhoController(CapturingEngine(), g, scope, StubFaces(listOf(face(0.1f, 0.1f, 0.2f, 0.3f)), fails = true))
+        broken.analyze(req, listOf("Drame"), cast, 10.0)
+        assertFalse(broken.scanning)
+        assertNull(broken.status)
+        assertTrue(broken.faces.isEmpty())
+    }
+
+    @Test
+    fun etapesDeLanalyse() {
+        Strings.current = Strings.forLanguage("fr")
+        assertTrue("23 Mo" in WhoMapping.status(FaceEvent.Download(0, 0), 23_000_000))
+        assertTrue("50 %" in WhoMapping.status(FaceEvent.Download(5, 10), 0))
+        assertTrue("3 sur 12" in WhoMapping.status(FaceEvent.Comparing(3, 12, null), 0))
+        assertTrue("2 sur 8" in WhoMapping.status(FaceEvent.PreparingCharacters(2, 8), 0))
+        assertEquals(3, listOf(FaceEvent.Refining, FaceEvent.Characters, FaceEvent.Spotted(emptyList(), 1, 1)).map { WhoMapping.status(it, 0) }.distinct().size)
+        assertNull(WhoMapping.answer(face(0f, 0f, 0.1f, 0.1f)))
+        assertEquals(FaceBox(0f, 0f, 0f, 0f), WhoMapping.normalized(PixelBox(1f, 1f, 1f, 1f), 0, 0))
+    }
+
+    @Test
     fun controleurNAnnulePasUnScanEnCoursEtRetenteSurForce() {
         Strings.current = Strings.forLanguage("fr")
         val g = PlayerGraph()
         val gate = CompletableDeferred<Unit>()
         val engine = CapturingEngine(VideoFrame(640, 360, dummyJpeg), gate)
-        val ctrl = WhoController(engine, g, scope, StubDetector(emptyList()))
+        val ctrl = WhoController(engine, g, scope, StubFaces())
         val req = PlayRequest(g.movie)
 
         ctrl.analyze(req, emptyList(), emptyList(), 42.0)
@@ -178,7 +246,7 @@ class WhoPanelTest {
 
         // Échec de capture : bloqué en auto à la même position, mais retenté sur force=true
         val nullEngine = CapturingEngine(frame = null)
-        val ctrl2 = WhoController(nullEngine, g, scope, StubDetector(emptyList()))
+        val ctrl2 = WhoController(nullEngine, g, scope, StubFaces())
         ctrl2.analyze(req, emptyList(), emptyList(), 15.0)
         assertTrue(ctrl2.captureFailed)
         ctrl2.analyze(req, emptyList(), emptyList(), 15.1)
@@ -196,7 +264,7 @@ class WhoPanelTest {
         }
         val base = ScreenGraph(null)
         val g = object : AppGraph by base { override val playback = failingPlayback }
-        val ctrl = WhoController(CapturingEngine(VideoFrame(640, 360, dummyJpeg)), g, scope, StubDetector(emptyList()))
+        val ctrl = WhoController(CapturingEngine(VideoFrame(640, 360, dummyJpeg)), g, scope, StubFaces())
         val req = PlayRequest(base.movie)
         ctrl.analyze(req, emptyList(), emptyList(), 10.0)
         ctrl.askAi(req, 10.0, "fr", emptyList())
@@ -269,12 +337,7 @@ class WhoPanelTest {
         val session = PlayerSession(engine, g, AppPreferences(g.settings), scope, PlayRequest(base.movie), lowEnd = false)
         val extras = PlayerExtras(engine, g, scope)
         extras.onLoad(PlayRequest(base.movie)) { emptyList() }
-        val detector = StubDetector(
-            listOf(
-                DetectedRegion(0.16f, 0.18f, 0.16f, 0.34f, upsideDown = false, confidence = 0.88f),
-                DetectedRegion(0.45f, 0.22f, 0.15f, 0.32f, upsideDown = true, confidence = 0.79f),
-            ),
-        )
+        val detector = StubFaces(listOf(face(0.16f, 0.18f, 0.16f, 0.34f), face(0.45f, 0.22f, 0.15f, 0.32f)))
         val who = WhoController(engine, g, scope, detector)
         who.analyze(PlayRequest(base.movie), listOf("Sci-Fi"), extras.cast, 42.0, force = true)
         val subs = SubtitleTools(engine, g, scope) { LangPrefs(listOf("fr"), null) }

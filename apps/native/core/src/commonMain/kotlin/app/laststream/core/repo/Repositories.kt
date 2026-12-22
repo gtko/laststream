@@ -161,6 +161,8 @@ interface AppGraph {
     val downloads: DownloadsRepository
     /** Résolution des bandes-annonces YouTube en flux vidéo direct lisible par libmpv. */
     val trailers: TrailerStreamResolver get() = NoTrailerStreamResolver
+    /** « Qui est à l'écran ? » : reconnaissance des visages sur l'appareil (défaut : aucune, casting seul). */
+    val faces: FaceRepository get() = NoFaceRepository
 }
 
 /**

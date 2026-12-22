@@ -94,7 +94,7 @@ internal fun WhoVideoOverlay(
     cast: List<CastMember> = emptyList(),
 ) {
     val paused by remember { derivedStateOf { ps.value.paused } }
-    val showFaces = paused && !who.animated && who.faces.isNotEmpty() && (!panelOpen || whoPanelOpen)
+    val showFaces = paused && who.faces.isNotEmpty() && (!panelOpen || whoPanelOpen)
     val showPending = paused && who.scanning && !whoPanelOpen && !panelOpen
     val hasCastPhotos = remember(cast) { cast.any { !it.photoUrl.isNullOrBlank() } }
 
@@ -118,7 +118,8 @@ internal fun WhoVideoOverlay(
             enter = fadeIn(tween(200)),
             exit = fadeOut(tween(150)),
         ) {
-            if (hasCastPhotos) WhoSideScanCard(cast) else WhoPendingBadge()
+            val label = who.status ?: PlayerTexts.current.whoScanning
+            if (hasCastPhotos) WhoSideScanCard(cast, label) else WhoPendingBadge(label)
         }
     }
 }
@@ -344,7 +345,7 @@ private fun buildFaceTag(index: Int, upsideDown: Boolean, selected: Boolean): St
 }
 
 @Composable
-private fun WhoSideScanCard(cast: List<CastMember>) {
+private fun WhoSideScanCard(cast: List<CastMember>, label: String) {
     val colors = Ls.colors
     Column(
         Modifier
@@ -358,16 +359,16 @@ private fun WhoSideScanCard(cast: List<CastMember>) {
     ) {
         WhoScanReel(cast)
         LsText(
-            PlayerTexts.current.whoScanning,
+            label,
             style = Ls.type.cardMeta.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center),
             color = colors.onMedia.copy(alpha = 0.78f),
-            maxLines = 2,
+            maxLines = 4,
         )
     }
 }
 
 @Composable
-private fun WhoPendingBadge() {
+private fun WhoPendingBadge(label: String) {
     val colors = Ls.colors
     Row(
         Modifier
@@ -380,7 +381,7 @@ private fun WhoPendingBadge() {
     ) {
         SpinnerRing(16.dp, 2.dp, 800)
         LsText(
-            PlayerTexts.current.whoScanning,
+            label,
             style = Ls.type.cardMeta.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
             color = colors.onMedia.copy(alpha = 0.85f),
         )

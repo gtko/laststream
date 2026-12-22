@@ -274,6 +274,7 @@ fun PlayerScreen(request: PlayRequest) {
     DisposableEffect(engine) {
         onDispose {
             session.saveProgress()
+            extras.who.dispose()
             if (mini?.owns(engine) != true) { engine.stop(); engine.release() }
         }
     }

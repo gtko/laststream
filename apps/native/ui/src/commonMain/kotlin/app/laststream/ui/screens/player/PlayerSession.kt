@@ -41,7 +41,7 @@ internal class PlayerSession(
     private val prefs: AppPreferences,
     internal val scope: CoroutineScope,
     initial: PlayRequest,
-    private val lowEnd: Boolean,
+    val lowEnd: Boolean,
     private val startupTimeoutMs: Long = SourceFailover.STARTUP_TIMEOUT_MS,
 ) {
     var request by mutableStateOf(initial); private set

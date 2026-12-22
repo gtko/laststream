@@ -39,7 +39,6 @@ val windowsZip = providers.gradleProperty("laststream.mpv.windowsZip").map { fil
     .orElse(provider { repoRoot.resolve("apps/tauri/mpv/libmpv-2_x64.zip") })
 val windowsArm64Dll = providers.gradleProperty("laststream.mpv.windowsArm64Dll").map { file(it) }
     .orElse(provider { repoRoot.resolve("apps/tauri/mpv/arm64/libmpv-2.dll") })
-val picoModel = rootDir.resolve("player/assets/pico_facefinder_q8.bin")
 
 /** Fichier Git LFS non récupéré : un petit texte « version https://git-lfs… » au lieu du binaire. */
 fun isLfsPointer(file: File) = file.isFile && file.length() < 1024 && file.readText().startsWith("version https://git-lfs")
@@ -50,7 +49,6 @@ val stageLibmpv = tasks.register("stageLibmpv") {
     val outDir = mpvResources
     val zip = windowsZip
     val arm64 = windowsArm64Dll
-    val pico = picoModel
     // Obligatoire quand on construit un paquet sous Windows ; ailleurs (CI Linux, `run` en développement) un pointeur LFS
     // est toléré : l'app démarre, le lecteur signale « libmpv introuvable ».
     val packaging = gradle.startParameter.taskNames.any { it.contains("package", ignoreCase = true) || it.contains("Distributable") }
@@ -60,13 +58,11 @@ val stageLibmpv = tasks.register("stageLibmpv") {
     val arch = hostArch
     inputs.file(zip).optional()
     inputs.file(arm64).optional()
-    inputs.file(pico)
     outputs.dir(outDir)
     doLast {
         val root = outDir.get().asFile
         root.deleteRecursively()
-        val common = root.resolve("common").apply { mkdirs() }
-        if (pico.isFile) pico.copyTo(common.resolve("pico_facefinder_q8.bin"), overwrite = true)
+        root.resolve("common").mkdirs()
 
         fun missing(what: String, file: File) {
             val message = "libmpv Windows absente ($what : ${file.path}) ; lancer " +

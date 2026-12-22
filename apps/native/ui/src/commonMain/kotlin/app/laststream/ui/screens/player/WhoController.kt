@@ -19,31 +19,34 @@ import app.laststream.core.model.WhoAiRequest
 import app.laststream.core.model.WhoCastLine
 import app.laststream.core.model.WhoLocalFace
 import app.laststream.core.model.WhoLogic
+import app.laststream.core.model.faces.CastFace
+import app.laststream.core.model.faces.FaceAnalysis
+import app.laststream.core.model.faces.FaceEvent
+import app.laststream.core.model.faces.FaceTitle
 import app.laststream.core.repo.AppGraph
-import app.laststream.player.CastPortraitRef
-import app.laststream.player.DetectedRegion
-import app.laststream.player.FaceDetector
-import app.laststream.player.FaceRecognizer
+import app.laststream.core.repo.FaceRepository
 import app.laststream.player.PlayerEngine
 import app.laststream.player.VideoFrame
-import app.laststream.player.createFaceDetector
-import app.laststream.player.createFaceRecognizer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 import kotlin.math.abs
 
 /**
- * État et coordination de « Qui est à l'écran ? » : capture de l'image en pause, détection locale des visages
- * (0° et 180°, sans blocage du fil UI), et appel à la demande de `POST /{config}/lt/who-ai`.
+ * État et coordination de « Qui est à l'écran ? » : capture de l'image en pause, reconnaissance sur l'appareil
+ * ([FaceRepository] : visages comparés au casting, personnages des dessins animés), et appel à la demande de
+ * `POST /{config}/lt/who-ai`. Les empreintes sont oubliées à la fermeture du lecteur ([dispose]).
  */
 @Stable
 internal class WhoController(
     private val engine: PlayerEngine,
     private val graph: AppGraph,
     private val scope: CoroutineScope,
-    private val detector: FaceDetector = createFaceDetector(),
-    private val recognizer: FaceRecognizer = createFaceRecognizer(),
+    private val recognition: FaceRepository = graph.faces,
 ) {
     var scanning by mutableStateOf(false); private set
     var frame by mutableStateOf<VideoFrame?>(null); private set
@@ -51,13 +54,17 @@ internal class WhoController(
     var selectedFace by mutableIntStateOf(0); private set
     var animated by mutableStateOf(false); private set
     var analyzedAt by mutableStateOf<Double?>(null); private set
+    /** Étape en cours (téléchargement des modèles, comparaison au casting…), null hors analyse. */
+    var status by mutableStateOf<String?>(null); private set
     var captureFailed by mutableStateOf(false); private set
     var aiLoading by mutableStateOf(false); private set
     var aiAnswer by mutableStateOf<WhoAiAnswer?>(null); private set
     var identifiedByFace by mutableStateOf<Map<Int, WhoAiAnswer>>(emptyMap()); private set
     var aiError by mutableStateOf<String?>(null); private set
 
+    private var analysis by mutableStateOf<FaceAnalysis?>(null)
     private var scanJob: Job? = null
+    private var warmJob: Job? = null
     private var aiJob: Job? = null
 
     /** Capture la frame courante et lance la détection locale (0° et 180°). */
@@ -82,25 +89,89 @@ internal class WhoController(
             return
         }
         scanning = true
+        status = null
+        faces = emptyList()
+        selectedFace = 0
+        analysis = null
         scanJob = scope.launch {
-            val captured = runCatching { engine.captureFrame(MAX_AI_WIDTH) }.getOrNull()
+            val captured = runCatching { engine.captureFrame(ANALYSIS_WIDTH) }.getOrNull()
+            currentCoroutineContext().ensureActive()
             frame = captured
             captureFailed = captured == null || captured.jpeg.isEmpty()
-            val detected = if (captured != null && captured.jpeg.isNotEmpty() && !animated) {
-                runCatching { detector.detect(captured) }.getOrDefault(emptyList())
-            } else {
-                emptyList()
+            if (captured != null && captured.jpeg.isNotEmpty() && recognition.supported) {
+                val found = recognize(captured, WhoMapping.title(request, cast, animated))
+                currentCoroutineContext().ensureActive()
+                show(found)
             }
-            faces = detected.map { DetectedFace(FaceBox(it.x, it.y, it.w, it.h), it.upsideDown, it.confidence) }
-            selectedFace = 0
-            if (captured != null && detected.isNotEmpty() && cast.isNotEmpty()) {
-                val matched = identifyLocally(captured, detected, cast)
-                if (matched.isNotEmpty()) {
-                    identifiedByFace = matched
-                    aiAnswer = matched[0]
+            status = null
+            scanning = false
+        }
+    }
+
+    /** Analyse sur l'appareil, abandonnée après [TIMEOUT_MS] ; null si le moteur est indisponible ou trop lent. */
+    private suspend fun recognize(captured: VideoFrame, title: FaceTitle): FaceAnalysis? {
+        val me = currentCoroutineContext()[Job]
+        return try {
+            withTimeout(TIMEOUT_MS) {
+                recognition.identify(captured.jpeg, title) { event -> if (me?.isActive != false) onEvent(event) }
+            }
+        } catch (_: TimeoutCancellationException) {
+            null
+        } catch (_: Exception) {
+            // Lecture reprise pendant l'analyse : l'annulation continue ; sinon, moteur indisponible.
+            currentCoroutineContext().ensureActive()
+            null
+        }
+    }
+
+    private fun onEvent(event: FaceEvent) {
+        if (event is FaceEvent.Spotted) {
+            faces = event.faces.map { DetectedFace(WhoMapping.normalized(it.box, event.width, event.height), confidence = it.score) }
+        }
+        status = WhoMapping.status(event, recognition.downloadBytes)
+    }
+
+    private fun show(found: FaceAnalysis?) {
+        // Dessin animé : les têtes sans personnage reconnu ne sont pas montrées.
+        val matches = found?.matches.orEmpty().filter { !animated || it.person != null }
+        analysis = found?.copy(matches = matches)
+        faces = matches.map { DetectedFace(WhoMapping.normalized(it.box, found?.width ?: 0, found?.height ?: 0), confidence = it.likeness / 100f) }
+        identifiedByFace = matches.mapIndexedNotNull { i, m -> WhoMapping.answer(m)?.let { i to it } }.toMap()
+        selectedFace = matches.indexOfFirst { it.person != null }.coerceAtLeast(0)
+        aiAnswer = identifiedByFace[selectedFace]
+    }
+
+    /** Autres acteurs ressemblant au visage choisi, tant que son nom n'est pas sûr. */
+    val alternatives: List<CastFace>
+        get() {
+            val m = analysis?.matches?.getOrNull(selectedFace) ?: return emptyList()
+            if (m.person != null && !m.likely) return emptyList()
+            return m.candidates.map { it.person }.filter { it.id != m.person?.id }
+        }
+
+    /** « Ce n'est pas la bonne personne ? » : l'acteur choisi nomme le visage et sert aux pauses suivantes. */
+    fun choose(person: CastFace) {
+        val a = analysis ?: return
+        val m = a.matches.getOrNull(selectedFace) ?: return
+        recognition.learn(person.charKey ?: person.id, m.prints)
+        val named = m.copy(person = person, likely = false)
+        analysis = a.copy(matches = a.matches.mapIndexed { i, old -> if (i == selectedFace) named else old })
+        val answer = WhoMapping.answer(named) ?: return
+        identifiedByFace = identifiedByFace + (selectedFace to answer)
+        aiAnswer = answer
+    }
+
+    /** Pendant la lecture : portraits du casting préparés d'avance, si les modèles sont déjà là. */
+    fun warm(request: PlayRequest, genres: List<String>, cast: List<CastMember>) {
+        if (!recognition.supported || !engine.capabilities.frameCapture || cast.isEmpty() || warmJob?.isActive == true) return
+        val key = "${if (request.title.type == MediaType.Series) "tv" else "movie"}:${request.title.id}"
+        warmJob = scope.launch {
+            runCatching {
+                if (recognition.installed()) {
+                    recognition.warm(WhoMapping.title(request, cast, WhoLogic.isAnimatedTitle(genres, cast, key)))
                 }
             }
-            scanning = false
+            currentCoroutineContext().ensureActive()
         }
     }
 
@@ -133,7 +204,8 @@ internal class WhoController(
         aiError = null
         aiAnswer = null
         aiJob = scope.launch {
-            val current = frame ?: runCatching { engine.captureFrame(MAX_AI_WIDTH) }.getOrNull()?.also { frame = it }
+            // Image réduite pour l'envoi : celle de l'analyse locale est plus grande et ne quitte jamais l'appareil.
+            val current = runCatching { engine.captureFrame(VideoFrame.AI_MAX_WIDTH) }.getOrNull()
             if (current == null || current.jpeg.isEmpty()) {
                 captureFailed = true
                 aiLoading = false
@@ -188,34 +260,6 @@ internal class WhoController(
         )
     }
 
-    private suspend fun identifyLocally(
-        captured: VideoFrame,
-        detected: List<DetectedRegion>,
-        cast: List<CastMember>,
-    ): Map<Int, WhoAiAnswer> {
-        val refs = cast.mapNotNull { m ->
-            val url = m.photoUrl?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            CastPortraitRef(m.id, m.name, m.character.orEmpty(), url)
-        }
-        if (refs.isEmpty()) return emptyMap()
-        val matches = runCatching { recognizer.identify(captured, detected, refs) }.getOrDefault(emptyList())
-        return matches.associate { m ->
-            val role = m.role.takeIf { it.isNotBlank() }
-            val intro = buildString {
-                append(m.name)
-                if (role != null) append(" ($role)")
-                append(" · ${m.likeness} %")
-            }
-            m.faceIndex to WhoAiAnswer(
-                ok = true,
-                intro = intro,
-                actor = WhoAiActor(id = m.castId.toIntOrNull(), name = m.name, note = "${m.likeness} %", profilePath = m.photoUrl),
-                character = role?.let { WhoAiCharacter(it) },
-                model = "local",
-            )
-        }
-    }
-
     private fun errorMessage(err: Throwable): String {
         val p = PlayerTexts.current
         val api = err as? ApiException ?: return p.whoAiError
@@ -230,6 +274,8 @@ internal class WhoController(
         scanJob?.cancel()
         aiJob?.cancel()
         scanning = false
+        status = null
+        analysis = null
         frame = null
         faces = emptyList()
         selectedFace = 0
@@ -241,8 +287,20 @@ internal class WhoController(
         aiError = null
     }
 
+    /** Fermeture du lecteur : analyse arrêtée, empreintes oubliées. */
+    fun dispose() {
+        reset()
+        warmJob?.cancel()
+        recognition.forget()
+    }
+
     companion object {
-        const val MAX_AI_WIDTH = 640
+        /** Image analysée sur l'appareil : assez grande pour les visages du second plan. */
+        const val ANALYSIS_WIDTH = 1280
+        const val TIMEOUT_MS = 45_000L
+
+        /** Portraits préparés d'avance après ce temps de lecture. */
+        const val WARM_AFTER_MS = 8_000L
         const val AUTO_PAUSE_DELAY_MS = 300L
     }
 }

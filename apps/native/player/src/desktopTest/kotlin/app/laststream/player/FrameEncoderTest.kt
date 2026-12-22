@@ -2,7 +2,6 @@ package app.laststream.player
 
 import app.laststream.player.mpv.FrameEncoder
 import app.laststream.player.mpv.SwVideoRenderer
-import kotlinx.coroutines.test.runTest
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
@@ -19,7 +18,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class FaceDetectorAndFrameTest {
+class FrameEncoderTest {
     @Test
     fun encodageJpegRedimensionneEtRespecteLeBudget() {
         val big = BufferedImage(1280, 720, BufferedImage.TYPE_INT_RGB)
@@ -124,89 +123,9 @@ class FaceDetectorAndFrameTest {
     }
 
     @Test
-    fun detecteurBureauSurVisageReelDroitEtRetourne() = runTest {
-        val detector = createFaceDetector()
-        val uprightImg = loadFaceFixture()
-        val uprightFaces = detector.detect(FrameEncoder.encodeImage(uprightImg, maxWidth = 640))
-        assertTrue(uprightFaces.isNotEmpty(), "visage droit attendu sur la fixture réelle : $uprightFaces")
-        assertTrue(uprightFaces.any { !it.upsideDown }, "au moins un visage droit à 0° attendu : $uprightFaces")
-
-        val flippedImg = rotate180(uprightImg)
-        val flippedFaces = detector.detect(FrameEncoder.encodeImage(flippedImg, maxWidth = 640))
-        assertTrue(flippedFaces.isNotEmpty(), "visage retourné attendu sur la fixture à 180° : $flippedFaces")
-        assertTrue(flippedFaces.any { it.upsideDown }, "la tête à l'envers doit être marquée upsideDown=true : $flippedFaces")
-    }
-
-    @Test
-    fun detecteurBureauDeuxVisagesEtRejetFauxPositifs() = runTest {
-        val detector = createFaceDetector()
-        val src = loadFaceFixture()
-
-        // 1. Deux visages côte à côte, triés de gauche à droite
-        val twoImg = BufferedImage(src.width * 2, src.height, BufferedImage.TYPE_INT_RGB)
-        val g2 = twoImg.createGraphics()
-        g2.drawImage(src, 0, 0, null)
-        g2.drawImage(src, src.width, 0, null)
-        g2.dispose()
-        val twoFaces = detector.detect(FrameEncoder.encodeImage(twoImg, maxWidth = 640))
-        assertTrue(twoFaces.size >= 2, "deux visages attendus : $twoFaces")
-        assertTrue(twoFaces.first().x < twoFaces.last().x)
-
-        // 2. Mur beige uniforme (aucune structure faciale : doit être rejeté)
-        val wall = BufferedImage(320, 180, BufferedImage.TYPE_INT_RGB)
-        val gw = wall.createGraphics()
-        gw.color = Color(20, 24, 30)
-        gw.fillRect(0, 0, 320, 180)
-        gw.color = Color(214, 174, 142)
-        gw.fillRect(90, 20, 110, 140)
-        gw.dispose()
-        val wallFaces = detector.detect(FrameEncoder.encodeImage(wall))
-        assertTrue(wallFaces.isEmpty(), "un mur beige uniforme ne doit pas être pris pour un visage : $wallFaces")
-
-        // 3. Mur bois/beige texturé (doit être rejeté)
-        val textured = BufferedImage(320, 180, BufferedImage.TYPE_INT_RGB)
-        val rng = Random(7)
-        for (y in 0 until 180) {
-            for (x in 0 until 320) {
-                if (x in 110..200 && y in 30..150) {
-                    val jitter = rng.nextInt(-22, 23)
-                    val r = (210 + jitter).coerceIn(0, 255)
-                    val g = (165 + jitter).coerceIn(0, 255)
-                    val b = (132 + jitter).coerceIn(0, 255)
-                    textured.setRGB(x, y, Color(r, g, b).rgb)
-                } else {
-                    textured.setRGB(x, y, Color(16, 20, 28).rgb)
-                }
-            }
-        }
-        val texturedFaces = detector.detect(FrameEncoder.encodeImage(textured))
-        assertTrue(texturedFaces.isEmpty(), "un mur texturé ne doit pas être pris pour un visage : $texturedFaces")
-
-        // 4. Image minuscule (< 16px) rejetée proprement
-        assertTrue(PicoFaceDetector.detect(BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB)).isEmpty())
-    }
-
-    @Test
-    fun detecteurBureauSansVisageEtTamponVide() = runTest {
-        val detector = createFaceDetector()
-        val dark = BufferedImage(320, 180, BufferedImage.TYPE_INT_RGB)
-        val darkFrame = FrameEncoder.encodeImage(dark)
-        assertTrue(detector.detect(darkFrame).isEmpty())
-        assertTrue(detector.detect(VideoFrame(0, 0, ByteArray(0))).isEmpty())
-    }
-
-    private fun loadFaceFixture(): BufferedImage {
-        val stream = requireNotNull(javaClass.getResourceAsStream("/face-fixture.jpg")) { "fixture face-fixture.jpg absente" }
-        return stream.use { ImageIO.read(it) }
-    }
-
-    private fun rotate180(src: BufferedImage): BufferedImage {
-        val dst = BufferedImage(src.width, src.height, BufferedImage.TYPE_INT_RGB)
-        for (y in 0 until src.height) {
-            for (x in 0 until src.width) {
-                dst.setRGB(src.width - 1 - x, src.height - 1 - y, src.getRGB(x, y))
-            }
-        }
-        return dst
+    fun poidsDuneCapture() {
+        // Envoi à l'IA : 60 000 caractères en base64 au plus ; analyse sur l'appareil : image nette.
+        assertEquals(VideoFrame.AI_MAX_BYTES, VideoFrame.maxBytes(VideoFrame.AI_MAX_WIDTH))
+        assertEquals(VideoFrame.LOCAL_MAX_BYTES, VideoFrame.maxBytes(1280))
     }
 }

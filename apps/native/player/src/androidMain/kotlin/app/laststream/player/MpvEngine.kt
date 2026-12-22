@@ -292,7 +292,7 @@ internal class MpvEngine : PlayerEngine {
             val bmp = BitmapFactory.decodeFile(f.absolutePath, opts) ?: return@withContext null
             val (w, h) = MpvConfig.scaledSize(bmp.width, bmp.height, capW)
             val scaled = if (w == bmp.width) bmp else Bitmap.createScaledBitmap(bmp, w, h, true)
-            val bytes = compressJpegWithinBudget(scaled, maxBytes = 42_000)
+            val bytes = compressJpegWithinBudget(scaled, maxBytes = VideoFrame.maxBytes(maxWidth))
             if (scaled !== bmp) scaled.recycle()
             bmp.recycle()
             VideoFrame(w, h, bytes)

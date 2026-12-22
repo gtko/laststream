@@ -100,7 +100,19 @@ data class PlayerCapabilities(
 )
 
 /** Image affichée (sans sous-titres), en JPEG. Ajout au contrat. */
-class VideoFrame(val width: Int, val height: Int, val jpeg: ByteArray)
+class VideoFrame(val width: Int, val height: Int, val jpeg: ByteArray) {
+    companion object {
+        /** Largeur envoyée à l'IA (`/lt/who-ai`) : son image tient sous [AI_MAX_BYTES] (60 000 caractères en base64). */
+        const val AI_MAX_WIDTH = 640
+        const val AI_MAX_BYTES = 42_000
+
+        /** Image analysée sur l'appareil (visages) : jamais envoyée, donc nette. */
+        const val LOCAL_MAX_BYTES = 900_000
+
+        /** Poids maximal du JPEG d'une capture demandée à [maxWidth] pixels. */
+        fun maxBytes(maxWidth: Int): Int = if (maxWidth <= AI_MAX_WIDTH) AI_MAX_BYTES else LOCAL_MAX_BYTES
+    }
+}
 
 data class LoadOptions(
     val startSec: Double = 0.0,

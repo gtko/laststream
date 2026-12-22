@@ -128,6 +128,8 @@ class DemoGraph(simulate: Boolean = true) : AppGraph {
     override val downloads: DownloadsRepository =
         DemoDownloads(titles, if (simulate) CoroutineScope(SupervisorJob() + Dispatchers.Default) else null)
 
+    override val faces: FaceRepository = DemoFaceRepository()
+
     override val settings = object : Settings {
         override fun get(key: String) = store[key]
         override fun set(key: String, value: String?) { if (value == null) store.remove(key) else store[key] = value }

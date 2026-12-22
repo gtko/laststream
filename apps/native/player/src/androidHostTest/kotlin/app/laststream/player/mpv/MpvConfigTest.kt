@@ -133,7 +133,7 @@ class MpvConfigTest {
     }
 
     @Test fun frameCaptureSizes() {
-        assertEquals(640, MpvConfig.frameMaxWidth(1920, box2g))
+        assertEquals(1280, MpvConfig.frameMaxWidth(1920, box2g))
         assertEquals(1280, MpvConfig.frameMaxWidth(1280, phone6g))
         assertEquals(64, MpvConfig.frameMaxWidth(1, phone6g))
         assertEquals(1920, MpvConfig.frameMaxWidth(99999, phone6g))
