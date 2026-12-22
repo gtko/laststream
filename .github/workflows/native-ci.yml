@@ -5,6 +5,8 @@ name: native-ci
 # l'API (apps/web/src/data/userApi.ts, test de dérive des DTO).
 on:
   pull_request:
+    # « labeled » : poser perf-budget-relax relance le contrôle, qui lit les étiquettes dans l'événement reçu.
+    types: [opened, synchronize, reopened, labeled]
     paths: ['apps/native/**', '.github/workflows/native-ci.yml', 'scripts/arch/**', 'apps/web/src/data/userApi.ts']
   push:
     branches: [main]
