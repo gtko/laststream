@@ -112,6 +112,8 @@ private fun PreviewActions(
     val scope = rememberCoroutineScope()
     val myList by graph.library.myList.collectAsState()
     val inList = myList.any { it.id == state.title.id && it.type == state.title.type }
+    // Télécommande : OK sur la carte ouvre la fiche, où sont tous ces boutons.
+    if (LocalLsMetrics.current.isTv) return
     Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         PreviewPlayButton(s.play) { callbacks.onOpen(state.title) }
         LsRoundButton(

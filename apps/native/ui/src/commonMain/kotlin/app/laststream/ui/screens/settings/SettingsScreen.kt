@@ -39,6 +39,8 @@ import app.laststream.core.model.Account
 import app.laststream.core.model.Profile
 import app.laststream.core.model.SourceEntry
 import app.laststream.core.repo.AuthState
+import app.laststream.ui.design.NavColumn
+import app.laststream.ui.design.rememberNavColumns
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsRoundButton
@@ -166,6 +168,8 @@ private fun WideSettings(sections: List<SettingsSection>, ctx: SettingsContext, 
     val metrics = Ls.metrics
     val tv = metrics.isTv
     val nav = LocalNavigator.current
+    // Changer de rubrique : la page de droite repart du haut.
+    val columns = rememberNavColumns("rubriques", section)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxSize().padding(start = metrics.gutter, end = metrics.gutter),
@@ -178,21 +182,23 @@ private fun WideSettings(sections: List<SettingsSection>, ctx: SettingsContext, 
                 if (tv) LaunchedEffect(Unit) {
                     repeat(10) { if (runCatching { navFocus.requestFocus() }.isSuccess) return@LaunchedEffect; delay(32) }
                 }
-                val highlight = LocalSettingsHighlight.current
-                SettingsFinder(settingsIndex(sections), mobile = false, onPick = { onSection(it.section); highlight.show(it) }) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        for (sec in sections) {
-                            SettingsNavItem(
-                                sectionTitle(sec), null, sec == section, mobile = false,
-                                onClick = { onSection(sec) }, onFocus = { onSection(sec) },
-                                focusRequester = if (sec == section) navFocus else null,
-                            )
+                NavColumn(columns, 0) {
+                    val highlight = LocalSettingsHighlight.current
+                    SettingsFinder(settingsIndex(sections), mobile = false, onPick = { onSection(it.section); highlight.show(it) }) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            for (sec in sections) {
+                                SettingsNavItem(
+                                    sectionTitle(sec), null, sec == section, mobile = false,
+                                    onClick = { onSection(sec) }, onFocus = { onSection(sec) },
+                                    focusRequester = if (sec == section) navFocus else null,
+                                )
+                            }
                         }
                     }
                 }
             }
             Column(Modifier.weight(1f).fillMaxSize().verticalScroll(rememberScrollState()).padding(top = if (tv) 96.dp else 104.dp, bottom = 110.dp)) {
-                Box(Modifier.widthIn(max = if (tv) 820.dp else 720.dp).fillMaxWidth()) { SectionPage(section, ctx) }
+                Box(Modifier.widthIn(max = if (tv) 820.dp else 720.dp).fillMaxWidth()) { NavColumn(columns, 1) { SectionPage(section, ctx) } }
                 Box(Modifier.height(28.dp))
                 SavedNote()
             }

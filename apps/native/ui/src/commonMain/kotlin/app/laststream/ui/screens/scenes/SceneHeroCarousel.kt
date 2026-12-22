@@ -285,7 +285,7 @@ private fun HeroBottomStrip(
                 HeroThumbChip(scene, i + 1, i == currentIndex, if (i == currentIndex) progress else 0f) { onSelect(i) }
             }
         }
-        HeroAdvanceControls(currentIndex, daily.size, paused, onPrev, onNext, onTogglePause)
+        if (!LocalLsMetrics.current.isTv) HeroAdvanceControls(currentIndex, daily.size, paused, onPrev, onNext, onTogglePause)
     }
 }
 

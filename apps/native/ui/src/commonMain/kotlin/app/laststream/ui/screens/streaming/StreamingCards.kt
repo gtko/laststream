@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import app.laststream.core.i18n.TvStrings
 import app.laststream.core.model.FeedLive
 import app.laststream.core.model.FeedVideo
+import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.CardFallbackTitle
 import app.laststream.ui.design.FocusableCard
 import app.laststream.ui.design.LocalLsColors
@@ -121,12 +122,15 @@ internal fun VideoCard(
 ) {
     val t = TvStrings.current
     val colors = LocalLsColors.current
+    // Télécommande : OK maintenu garde la vidéo pour plus tard (les petits boutons sont pour la souris et le doigt).
+    val tv = LocalLsMetrics.current.isTv
     Box(if (width == Dp.Unspecified) modifier.fillMaxWidth() else modifier.width(width)) {
-        FocusableCard(onOpen, Modifier.fillMaxWidth(), grow = 1.03f, contentDescription = v.title + " · " + v.channel) {
+        FocusableCard(onOpen, Modifier.fillMaxWidth(), grow = 1.03f, onLongClick = if (tv) onLater else null, contentDescription = v.title + " · " + v.channel) {
             Column {
                 Thumb(v.thumb, v.title, marks.seen) {
                     when {
                         marks.seen -> ThumbBadge("✓ " + t.seenBadge, Modifier.align(Alignment.TopStart).padding(10.dp))
+                        tv && marks.later -> ThumbBadge(t.watchLater, Modifier.align(Alignment.TopStart).padding(10.dp))
                         marks.fresh -> ThumbBadge(t.newBadge, Modifier.align(Alignment.TopStart).padding(10.dp), bg = colors.accent, fg = colors.onAccent)
                     }
                     ThumbBadge("YouTube", Modifier.align(Alignment.BottomEnd).padding(10.dp))
@@ -135,6 +139,7 @@ internal fun VideoCard(
             }
         }
         Row(Modifier.align(Alignment.TopEnd).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (tv) return@Row
             ThumbButton(LsIcons.Check, marks.seen, if (marks.seen) t.markUnseen else t.markSeen, onSeen)
             ThumbButton(LsIcons.Clock, marks.later, if (marks.later) t.removeLater else t.watchLater, onLater)
         }

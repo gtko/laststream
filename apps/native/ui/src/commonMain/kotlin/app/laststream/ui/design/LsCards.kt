@@ -1,5 +1,6 @@
 package app.laststream.ui.design
 
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -209,8 +210,8 @@ fun ContinueCard(
             }
             LsProgressBar(progress, Modifier.align(Alignment.BottomStart).zIndex(5f))
             val iconsAlpha = revealAlpha(active || input.isTouch, LsDurations.META)
-            if (onRemove != null) TileIconButton(LsIcons.Close, "Retirer", onRemove, Modifier.align(Alignment.TopStart), iconsAlpha, 14.dp)
-            if (onMore != null) TileIconButton(LsIcons.Dots, "Plus d'actions", onMore, Modifier.align(Alignment.TopEnd), iconsAlpha, 18.dp, pill = true)
+            if (onRemove != null && !metrics.isTv) TileIconButton(LsIcons.Close, "Retirer", onRemove, Modifier.align(Alignment.TopStart), iconsAlpha, 14.dp)
+            if (onMore != null && !metrics.isTv) TileIconButton(LsIcons.Dots, "Plus d'actions", onMore, Modifier.align(Alignment.TopEnd), iconsAlpha, 18.dp, pill = true)
             if (isNew != null) LsBadge(isNew, Modifier.align(Alignment.TopStart).padding(start = if (onRemove != null) 44.dp else 10.dp, top = 10.dp))
         }
     }
@@ -221,7 +222,7 @@ fun ContinueCard(
 private fun TileIconButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier, alpha: Float, iconSize: Dp, pill: Boolean = false) {
     val colors = LocalLsColors.current
     Box(
-        modifier.size(44.dp).graphicsLayer { this.alpha = alpha }.navLeaf().clickable(onClickLabel = label, onClick = onClick),
+        modifier.size(44.dp).graphicsLayer { this.alpha = alpha }.focusProperties { canFocus = false }.clickable(onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         val shape = if (pill) androidx.compose.foundation.shape.RoundedCornerShape(50) else CircleShape

@@ -1,5 +1,6 @@
 package app.laststream.ui.tvnav
 
+import androidx.compose.ui.input.key.Key
 import app.laststream.core.model.MediaType
 import app.laststream.ui.nav.LibraryTab
 import app.laststream.ui.nav.Route
@@ -18,7 +19,8 @@ class TvNavMainTest {
 class TvNavDetailTest {
     @Test fun ficheFilm() = tvWalk("fiche-film", Route.Detail(MediaType.Movie, "1003"))
     @Test fun ficheSerie() = tvWalk("fiche-serie", Route.Detail(MediaType.Series, "2001"))
-    @Test fun recherche() = tvWalk("recherche", Route.Search)
+    @Test fun clavierRecherche() = tvWalk("recherche-clavier", Route.Search, columnRight = 500f)
+    @Test fun resultatsRecherche() = tvWalk("recherche-resultats", Route.Search, left = 500f) { press(Key.DirectionRight, 6) }
 }
 
 class TvNavLibraryTest {
@@ -55,6 +57,20 @@ class TvNavExtrasTest {
     @Test fun mots() = tvWalk("mots", Route.Words)
 }
 
+/** Réglages : le menu des rubriques, puis chaque page à droite. */
 class TvNavSettingsTest {
-    @Test fun reglages() = tvWalk("reglages", Route.Settings)
+    @Test fun menu() = tvWalk("reglages-menu", Route.Settings, columnRight = 420f)
+    @Test fun lecture() = page("Lecture", 0)
+    @Test fun langues() = page("Langues", 1)
+    @Test fun apparence() = page("Apparence", 2)
+    @Test fun accueil() = page("Accueil", 3)
+    @Test fun famille() = page("Famille", 4)
+    @Test fun sources() = page("Sources", 5)
+    @Test fun appareil() = page("Cet appareil", 6)
+    @Test fun compte() = page("Compte", 7)
+
+    private fun page(name: String, downs: Int) = tvWalk("reglages-$name", Route.Settings, left = 430f) {
+        press(Key.DirectionDown, downs)
+        press(Key.DirectionRight)
+    }
 }

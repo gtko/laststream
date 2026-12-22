@@ -73,7 +73,7 @@ private fun FieldInput(state: TextFieldState, kind: FieldKind, style: TextStyle,
     val keyboard = KeyboardOptions(keyboardType = keyboardOf(kind), autoCorrectEnabled = false)
     val cursor = SolidColor(Ls.colors.accent)
     if (kind == FieldKind.Password || kind == FieldKind.Pin) {
-        BasicSecureTextField(state = state, modifier = m, inputTransformation = limit, textStyle = style, cursorBrush = cursor, keyboardOptions = keyboard)
+        BasicSecureTextField(state = state, modifier = Modifier.navLeaf().then(m), inputTransformation = limit, textStyle = style, cursorBrush = cursor, keyboardOptions = keyboard)
     } else {
         BasicTextField(state = state, modifier = Modifier.navLeaf().then(m), inputTransformation = limit, textStyle = style, cursorBrush = cursor, lineLimits = TextFieldLineLimits.SingleLine, keyboardOptions = keyboard)
     }

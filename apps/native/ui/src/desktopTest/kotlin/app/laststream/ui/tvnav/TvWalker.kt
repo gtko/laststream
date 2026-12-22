@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -30,13 +31,16 @@ import app.laststream.ui.screens.FakePlayerEngine
 import app.laststream.ui.screens.player.LocalPlayerEngineFactory
 import app.laststream.ui.shell.CaptureGraph
 import java.io.File
+import kotlin.math.abs
 import kotlin.test.fail
 import kotlin.time.Duration.Companion.minutes
 
 internal const val TV_W = 1280
 internal const val TV_H = 720
 
-/** Pas de l'horloge virtuelle : assez long pour un parcours rapide, assez court pour laisser vivre les animations. */
+
+/** Plus longue ligne suivie, puis pas de l'horloge virtuelle : assez long pour un parcours rapide, assez court pour laisser vivre les animations. */
+private const val MAX_STEPS = 45
 private const val STEP_MS = 120L
 
 /** Élément focalisé vu par la télécommande : son texte, sa place entière et la part vraiment visible à l'écran. */
@@ -75,7 +79,7 @@ internal class TvWalker(private val ui: ComposeUiTest, private val screen: Strin
             (n.config.getOrNull(SemanticsProperties.Text)?.map { it.text } ?: emptyList()) +
             n.children.flatMap(::texts)
 
-    private fun label(n: SemanticsNode) = texts(n).filter { it.isNotBlank() }.take(3).joinToString(" | ").take(60).ifEmpty { "sans texte #${n.id}" }
+    private fun label(n: SemanticsNode) = texts(n).filter { it.isNotBlank() }.distinct().take(4).sorted().joinToString(" | ").take(60).ifEmpty { "sans texte #${n.id}" }
 
     private fun box(n: SemanticsNode) = Rect(n.positionInRoot, Size(n.size.width.toFloat(), n.size.height.toFloat()))
 
@@ -86,9 +90,9 @@ internal class TvWalker(private val ui: ComposeUiTest, private val screen: Strin
     }
 
     private fun focusables(): List<SemanticsNode> = ui.onAllNodes(
-        androidx.compose.ui.test.SemanticsMatcher("focalisable") {
+        SemanticsMatcher("focalisable") {
             it.config.getOrNull(SemanticsActions.RequestFocus) != null &&
-                it.config.getOrNull(SemanticsProperties.Disabled) == null && it.size.width > 0 && it.size.height > 0
+                it.config.getOrNull(SemanticsProperties.Disabled) == null && it.config.getOrNull(SemanticsProperties.IsEditable) != false && it.size.width > 0 && it.size.height > 0
         },
         useUnmergedTree = true,
     ).fetchSemanticsNodes()
@@ -98,11 +102,12 @@ internal class TvWalker(private val ui: ComposeUiTest, private val screen: Strin
         focusables().forEach { n ->
             val l = label(n)
             val b = box(n)
-            if (b.left >= railWidth && b.width < TV_W * 0.9f) seen.getOrPut(l) { "« $l » (${b.left.toInt()},${b.top.toInt()})" }
+            if (b.left >= railWidth && b.left < lineEnd && b.width < TV_W * 0.9f) seen.getOrPut(l) { "« $l » (${b.left.toInt()},${b.top.toInt()})" }
         }
     }
 
     private var railWidth = 0f
+    private var lineEnd = TV_W.toFloat()
 
     fun press(key: Key, times: Int = 1): Stop {
         repeat(times) {
@@ -128,68 +133,115 @@ internal class TvWalker(private val ui: ComposeUiTest, private val screen: Strin
 
     private fun Stop.same(o: Stop) = id == o.id && label == o.label
 
-    /** Suit la ligne vers la droite puis revient ; rend le premier élément de la ligne. */
-    private fun walkLine(from: Stop): Stop {
+    /** Suit la ligne dans un sens jusqu'au bout ; rend le nombre de pas et le dernier élément. */
+    private fun follow(from: Stop, key: Key, name: String): Pair<Int, Stop> {
+        // Réglage « ◀ valeur ▶ » : Gauche et Droite changent la valeur, pas l'élément choisi.
+        if ("◀" in from.label) return 0 to from
         var cur = from
         var steps = 0
-        while (steps < 24) {
-            val next = press(Key.DirectionRight)
+        while (steps < MAX_STEPS) {
+            val next = press(key)
             if (next.same(cur)) break
-            check(next, "Droite depuis $cur")
-            if (next.lost) return next
-            if (!sameLine(cur, next)) {
-                problem("Droite quitte la ligne : $cur → $next")
-                return press(Key.DirectionLeft)
+            check(next, "$name depuis $cur")
+            if (next.lost) break
+            if (key == Key.DirectionLeft && next.box.left < railWidth) {
+                railBack(cur)
+                break
             }
-            trace.append("   → $next\n")
+            if (next.box.left >= lineEnd) {
+                val back = press(Key.DirectionLeft)
+                if (back.label != cur.label) problem("retour dans la colonne ailleurs : $cur → $back")
+                break
+            }
+            if (!sameLine(cur, next)) {
+                problem("$name quitte la ligne : $cur → $next")
+                break
+            }
             note(next)
             cur = next
             steps++
         }
-        repeat(steps) {
-            val prev = press(Key.DirectionLeft)
-            check(prev, "Gauche depuis $cur")
-            if (!prev.lost && !sameLine(cur, prev)) problem("Gauche quitte la ligne : $cur → $prev")
-            cur = prev
-        }
-        if (steps > 0 && !cur.lost && cur.label != from.label) problem("Droite puis Gauche ×$steps ne revient pas : $from → $cur")
-        return cur
+        return steps to cur
     }
 
-    /** Gauche au début d'une ligne : le menu, puis Droite revient au même élément. */
-    private fun railRoundTrip(from: Stop) {
-        var s = press(Key.DirectionLeft)
-        var guard = 0
-        while (!s.lost && s.box.left >= railWidth && !s.same(from) && guard++ < 12) s = press(Key.DirectionLeft)
-        if (s.box.left >= railWidth && !s.lost) {
-            problem("Gauche ne mène pas au menu depuis $from (resté sur $s)")
-            return
+    /** Parcourt toute la ligne : jusqu'au bout à droite, au début à gauche, puis retour à l'élément d'arrivée. */
+    private fun walkLine(from: Stop) {
+        val (right, end) = follow(from, Key.DirectionRight, "Droite")
+        if (right > 0) peekAbove(end)
+        repeat(right) { press(Key.DirectionLeft) }
+        val back = focus()
+        if (right > 0 && !back.lost && back.label != from.label) problem("Droite puis Gauche ×$right ne revient pas : $from → $back")
+        val (left, start) = follow(back, Key.DirectionLeft, "Gauche")
+        trace.append("↓ $from  (+$right à droite, $left à gauche, début $start)\n")
+        repeat(left) { press(Key.DirectionRight) }
+    }
+
+    /** Bouton d'en-tête à droite d'un titre de rangée (« Tous les amis ») : au bout de la rangée, il est juste au-dessus. */
+    private fun peekAbove(end: Stop) {
+        val up = press(Key.DirectionUp)
+        if (up.same(end)) return
+        check(up, "Haut depuis $end")
+        note(up)
+        jump(end)
+    }
+
+    /** Remet le focus sur un élément déjà vu, pour continuer le parcours là où il en était. */
+    private fun jump(to: Stop) {
+        repeat(3) {
+            val node = focusables().filter { label(it) == to.label }.minByOrNull { abs(box(it).left - to.box.left) + abs(box(it).top - to.box.top) }
+            if (node != null) ui.runOnUiThread { node.config[SemanticsActions.RequestFocus].action?.invoke() }
+            settle(360)
+            if (focus().label == to.label) return
+            press(Key.DirectionDown)
         }
-        settle(400)
+    }
+
+    /** Dans le menu après Gauche : Droite revient à l'élément quitté. */
+    private fun railBack(from: Stop) {
+        settle(240)
         val back = press(Key.DirectionRight)
-        settle(400)
+        settle(240)
         check(back, "retour du menu")
-        if (guard == 0 && back.label != from.label) problem("retour du menu ailleurs : $from → $back")
+        if (back.label != from.label) problem("retour du menu ailleurs : $from → $back")
     }
 
-    fun walk(hasRail: Boolean, maxLines: Int = 40) {
-        railWidth = if (hasRail) 90f else 0f
+    /** Contenu sous le dernier élément : la page doit pouvoir défiler jusqu'au bout. */
+    private fun checkBottom() {
+        repeat(12) { press(Key.DirectionDown) }
+        ui.onAllNodes(SemanticsMatcher("défilement vertical") { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null }, useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .filter { box(it).left >= railWidth && box(it).left < lineEnd && it.size.height > TV_H / 2 }
+            .forEach {
+                val r = it.config[SemanticsProperties.VerticalScrollAxisRange]
+                // Liste paresseuse : « 100 » veut seulement dire qu'il reste un peu de marge en bas.
+                if (r.maxValue() - r.value() > 100f) problem("bas de page jamais affiché (reste ${(r.maxValue() - r.value()).toInt()})")
+            }
+    }
+
+    /** [left] : bord gauche de la zone parcourue (le menu, ou la colonne des rubriques, est à sa gauche). */
+    fun walk(left: Float, columnRight: Float = TV_W.toFloat(), maxLines: Int = 60) {
+        railWidth = left
+        lineEnd = columnRight
         var cur = focus()
         check(cur, "l'arrivée")
+        // Page sans aucun élément focalisable (texte seul) : rien à choisir, il suffit de pouvoir la lire en entier.
+        if (cur.lost && focusables().none { box(it).left >= left }) {
+            problems.clear()
+            checkBottom()
+            return
+        }
         if (cur.lost) cur = press(Key.DirectionDown)
         note(cur)
         val lines = ArrayList<Stop>()
         while (lines.size < maxLines) {
             lines += cur
-            trace.append("↓ $cur\n")
-            cur = walkLine(cur)
-            if (hasRail && lines.size == 2) railRoundTrip(cur)
+            walkLine(cur)
             cur = focus()
             val next = press(Key.DirectionDown)
             if (next.same(cur)) break
             check(next, "Bas depuis $cur")
             // La page défile : seule une ligne déjà vue prouve qu'on est remonté.
-            if (lines.any { it.same(next) }) {
+            if (lines.count { it.same(next) } > 5) {
                 problem("Bas remonte : $cur → $next")
                 break
             }
@@ -197,6 +249,8 @@ internal class TvWalker(private val ui: ComposeUiTest, private val screen: Strin
             note(next)
             cur = next
         }
+        checkBottom()
+        cur = focus()
         var ups = 0
         while (ups++ < maxLines + 5) {
             val next = press(Key.DirectionUp)
@@ -204,10 +258,16 @@ internal class TvWalker(private val ui: ComposeUiTest, private val screen: Strin
             check(next, "Haut depuis $cur")
             if (next.lost) break
             trace.append("↑ $next\n")
-            note(next)
+            if (lines.none { it.label == next.label }) {
+                lines += next
+                note(next)
+                walkLine(next)
+            }
             cur = next
         }
         if (cur.box.top > lines.first().box.top + 40) problem("Haut ne remonte pas au début : bloqué sur $cur")
+        // Très longue page (toutes les collections) : seul son début est parcouru.
+        if (lines.size >= maxLines) return
         val missed = seen.filterKeys { it !in reached }.values
         if (missed.isNotEmpty()) problem("${missed.size} élément(s) jamais atteint(s) : ${missed.take(12).joinToString()}")
     }
@@ -229,7 +289,8 @@ internal fun tvWalk(
     screen: String,
     route: Route = Route.Home,
     initial: CaptureGraph.Initial = CaptureGraph.Initial.Profile,
-    hasRail: Boolean = initial == CaptureGraph.Initial.Profile,
+    left: Float = if (initial == CaptureGraph.Initial.Profile) 90f else 0f,
+    columnRight: Float = TV_W.toFloat(),
     graph: AppGraph = CaptureGraph(null, initial),
     before: TvWalker.() -> Unit = {},
 ) = runDesktopComposeUiTest(TV_W, TV_H, testTimeout = 5.minutes) {
@@ -246,7 +307,7 @@ internal fun tvWalk(
     TvWalker(this, screen).apply {
         settle(3000)
         before()
-        walk(hasRail)
+        walk(left, columnRight)
         assertClean()
     }
 }

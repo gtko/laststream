@@ -26,6 +26,8 @@ import app.laststream.core.model.StreamingService
 import app.laststream.core.model.TitleSummary
 import app.laststream.core.repo.AppGraph
 import app.laststream.ui.design.LocalLsMetrics
+import app.laststream.ui.design.NavColumn
+import app.laststream.ui.design.rememberNavColumns
 import app.laststream.ui.design.LocalLsScreen
 import app.laststream.ui.design.LsSearchField
 import app.laststream.ui.nav.LocalAppGraph
@@ -249,15 +251,16 @@ private fun SideLayout(
     val gap = (vw * 2.5f).coerceIn(24.dp, 40.dp)
     val top = if (tv) (vh * 5f).coerceIn(28.dp, 56.dp) else metrics.topbarHeight + 20.dp
 
+    val columns = rememberNavColumns("saisie", "résultats")
     Row(Modifier.fillMaxSize().padding(start = (vw * 2.5f).coerceIn(20.dp, 40.dp))) {
         val sideMod = Modifier.width(colW).padding(top = top, bottom = 32.dp)
-        if (tv) {
-            TvSearchSidebar(query, entry, sidebar.suggestions, sidebar.onPickSuggestion, sideMod)
-        } else {
-            DesktopSearchSidebar(query, entry, sidebar, sideMod)
+        NavColumn(columns, 0) {
+            if (tv) TvSearchSidebar(query, entry, sidebar.suggestions, sidebar.onPickSuggestion, sideMod)
+            else DesktopSearchSidebar(query, entry, sidebar, sideMod)
         }
         Box(Modifier.width(gap))
-        SearchResultsGrid(state, memory, cb, Modifier.weight(1f), top = top, start = 0.dp)
+        val results = Modifier.weight(1f)
+        NavColumn(columns, 1) { SearchResultsGrid(state, memory, cb, results, top = top, start = 0.dp) }
     }
 }
 

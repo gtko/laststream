@@ -166,7 +166,8 @@ private fun CinemaPeekBanner(
         PreviewBackdrop(state, Modifier.matchParentSize().graphicsLayer { scaleX = settle; scaleY = settle })
         PreviewTrailerLayer(state, playback.muted, callbacks.onTrailerFailed, Modifier.matchParentSize())
         CinemaPeekShade(Modifier.matchParentSize())
-        LsRoundButton(
+        // Télécommande : quitter la carte suffit à fermer l'aperçu.
+        if (!metrics.isTv) LsRoundButton(
             icon = LsIcons.Close,
             onClick = callbacks.onDismiss,
             contentDescription = Strings.current.close,

@@ -346,7 +346,8 @@ private fun HeroDot(index: Int, current: Boolean, onClick: () -> Unit) {
             .clip(shape)
             .background(bg)
             .border(1.dp, if (current) colors.accent else colors.ink.copy(alpha = 0.18f), shape)
-            .lsClickable(i, onClick, label = "Diapositive ${index + 1}")
+            // Télécommande : Gauche et Droite passent d'un bouton à l'autre, la une défile seule.
+            .then(if (LocalLsMetrics.current.isTv) Modifier else Modifier.lsClickable(i, onClick, label = "Diapositive ${index + 1}"))
             .height(34.dp)
             .widthIn(min = 34.dp)
             .padding(horizontal = 8.dp),

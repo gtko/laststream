@@ -168,13 +168,15 @@ private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.
 private fun EpisodeWatchedBadge(e: Episode, modifier: Modifier, onToggle: () -> Unit) {
     val colors = Ls.colors
     val toggleDesc = if (e.watched) "${DetailStrings.markUnwatched} · ${e.title}" else "${DetailStrings.markWatched} · ${e.title}"
+    val tv = Ls.metrics.isTv
+    // Télécommande : OK maintenu sur la carte coche l'épisode ; la pastille ne montre que ceux déjà vus.
+    if (tv && !e.watched) return
     Box(
         modifier
             .size(34.dp)
             .clip(CircleShape)
             .background(if (e.watched) colors.accent else colors.bg.copy(alpha = 0.72f))
-            .navLeaf()
-            .clickable(onClick = onToggle),
+            .then(if (tv) Modifier else Modifier.navLeaf().clickable(onClick = onToggle)),
         contentAlignment = Alignment.Center,
     ) {
         LsIcon(LsPlayerIcons.Check, tint = if (e.watched) colors.onAccent else colors.text, size = 16.dp, contentDescription = toggleDesc)

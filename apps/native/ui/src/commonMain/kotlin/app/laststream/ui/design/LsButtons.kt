@@ -71,7 +71,7 @@ fun Modifier.lsClickable(
     focusRequester: FocusRequester? = null,
     focusable: Boolean = true,
 ): Modifier = this
-    .navLeaf()
+    .navLeaf(enabled && focusable)
     .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
     .focusProperties { canFocus = focusable }
     .onFocusChanged { interaction.focus.value = it.isFocused }
