@@ -90,4 +90,21 @@ class SourceChoiceTest {
         assertEquals(listOf(remux), SourceChoice.rank(listOf(remux)))
         assertEquals(remux, SourceChoice.recommended(listOf(remux)))
     }
+
+    @Test fun laLangueEtLeDebitDuProfilPassentAvantLeScore() {
+        val vo = src("vo", "Film.1080p.VO", size = 2_000_000_000, score = 0.9)
+        val vf = src("vf", "Film.1080p.VFF", size = 2_000_000_000, score = 0.5)
+        val unknown = src("x", "Film.1080p", size = 2_000_000_000, score = 0.7)
+        val all = listOf(vo, unknown, vf)
+        assertEquals(listOf(vo, unknown, vf), SourceChoice.rank(all))
+        assertEquals(listOf(vf, unknown, vo), SourceChoice.rank(all, wish = SourceWish(language = "fr")))
+        val big = src("big", "Film.1080p.VFF", size = 9_000_000_000, score = 1.0)
+        val slow = SourceWish(maxKbps = SourceChoice.usableKbps("10"), assumedDurationSec = 5_400.0)
+        assertEquals(vf, SourceChoice.rank(listOf(big, vf), wish = slow).first())
+        assertEquals(8_000.0, SourceChoice.usableKbps("10"))
+        assertNull(SourceChoice.usableKbps("auto"))
+        assertEquals(720, SourceChoice.effectiveMaxHeight("720p", 1080))
+        assertEquals(1080, SourceChoice.effectiveMaxHeight("auto", 1080))
+        assertEquals(720, SourceChoice.effectiveMaxHeight("720p", 0))
+    }
 }
