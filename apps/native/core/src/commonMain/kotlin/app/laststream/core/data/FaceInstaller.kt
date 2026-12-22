@@ -38,8 +38,8 @@ class FaceInstaller(
         var done = 0L
         val step = { n: Long -> done += n; progress(done, total) }
         for (m in models) {
-            if (!ok(m.name, m.bytes, m.sha256)) fetchFile(m)
-            step(m.bytes)
+            if (!ok(m.name, m.bytes, m.sha256)) if (m.gzipped > 0) fetchGzip(m) else fetchFile(m)
+            step(m.download)
         }
         if (archive != null) {
             val missing = archive.entries.filter { !ok(it.name, it.bytes, it.sha256) }
@@ -58,6 +58,25 @@ class FaceInstaller(
                 check(status == 200 || status == 206) { "model_http_$status" }
                 if (status == 200 && from > 0) store.truncate(part)
             }) { b, n -> store.append(part, b, n) }
+        }
+        finish(part, f.name, f.bytes, f.sha256)
+    }
+
+    /** Fichier servi compressé, écrit décompressé au fil de l'eau (une coupure repart du début). */
+    private suspend fun fetchGzip(f: FaceFile) {
+        val part = f.name + PART
+        val store = runtime.files
+        store.remove(part)
+        val inflate = runtime.inflater()
+        var header = GZIP_HEADER
+        try {
+            api.download(f.url, emptyMap(), 0, onHead = { check(it.status == 200) { "model_http_${it.status}" } }) { b, n ->
+                val skip = minOf(header, n)
+                header -= skip
+                if (n > skip) inflate.push(b.copyOfRange(skip, n), n - skip) { o, m -> store.append(part, o, m) }
+            }
+        } finally {
+            inflate.end()
         }
         finish(part, f.name, f.bytes, f.sha256)
     }
@@ -116,6 +135,8 @@ class FaceInstaller(
 
     private companion object {
         const val PART = ".part"
+        /** En-tête gzip sans champ facultatif (nos fichiers sont compressés sans nom). */
+        const val GZIP_HEADER = 10
     }
 }
 

@@ -303,6 +303,11 @@ internal class MpvEngine : PlayerEngine {
         }
     }
 
+    /** Surface à l'écran, relue par [sampleFrame] (posée par VideoSurface). */
+    @Volatile var sampler: SurfaceSampler? = null
+
+    override suspend fun sampleFrame(size: Int): IntArray? = state.value.let { sampler?.sample(size, it.videoWidth, it.videoHeight) }
+
     // ---------- Pression mémoire ----------
 
     fun trimBuffer(forward: Long, back: Long) = post {

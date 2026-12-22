@@ -164,55 +164,6 @@ class PlayerAdvancedLogicTest {
         assertNull(cache.nearest(1))
     }
 
-    // ---------- Sensitive Scene Filter ----------
-
-    @Test
-    fun sensitiveSceneFilterAndGate() {
-        assertEquals(SensitiveLevel.Strict, SensitiveLevel.defaultForProfile(isKid = true))
-        assertEquals(SensitiveLevel.Off, SensitiveLevel.defaultForProfile(isKid = false))
-
-        val segments = listOf(
-            SensitiveSegment(10.0, 20.0, SensitiveCategory.Violence, severity = 2),
-            SensitiveSegment(15.0, 25.0, SensitiveCategory.Gore, severity = 3),
-        )
-        assertFalse(SensitiveSceneFilter.evaluate(12.0, segments, SensitiveLevel.Off).hidden)
-        assertFalse(SensitiveSceneFilter.evaluate(12.0, segments, SensitiveLevel.Mild).hidden)
-
-        val mod = SensitiveSceneFilter.evaluate(16.0, segments, SensitiveLevel.Moderate, preferSkip = true)
-        assertTrue(mod.hidden)
-        assertEquals(SensitiveAction.Skip, mod.action)
-        assertEquals(listOf(SensitiveCategory.Violence, SensitiveCategory.Gore), mod.reasons)
-        assertEquals(25.0, mod.skipToSec)
-
-        val blurOnlyViolence = SensitiveSceneFilter.evaluate(
-            16.0,
-            segments,
-            SensitiveLevel.Strict,
-            enabledCategories = setOf(SensitiveCategory.Violence),
-            preferSkip = false,
-        )
-        assertEquals(SensitiveAction.Blur, blurOnlyViolence.action)
-        assertEquals(listOf(SensitiveCategory.Violence), blurOnlyViolence.reasons)
-
-        val gate = SceneGate(holdMs = 2000L)
-        val d1 = gate.push(listOf(SensitiveCategory.Nudity), 1000L)
-        assertTrue(d1.hidden)
-        assertEquals(listOf(SensitiveCategory.Nudity), d1.reasons)
-        val d2 = gate.push(listOf(SensitiveCategory.Violence), 2500L)
-        assertTrue(d2.hidden)
-        assertEquals(listOf(SensitiveCategory.Nudity, SensitiveCategory.Violence), d2.reasons)
-        assertTrue(gate.state(4499L).hidden)
-        assertFalse(gate.state(4500L).hidden)
-        gate.push(listOf(SensitiveCategory.Drugs), 5000L)
-        gate.reset()
-        assertFalse(gate.state(5100L).hidden)
-
-        SensitiveCategory.entries.forEach { cat ->
-            assertTrue(SensitiveSceneFilter.categoryLabel(cat, french = true).isNotBlank())
-            assertTrue(SensitiveSceneFilter.categoryLabel(cat, french = false).isNotBlank())
-        }
-    }
-
     // ---------- Words SRS & Repository ----------
 
     @Test

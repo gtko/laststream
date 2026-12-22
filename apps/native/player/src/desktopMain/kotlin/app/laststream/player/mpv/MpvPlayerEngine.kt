@@ -5,6 +5,7 @@ import app.laststream.player.PictureMode
 import app.laststream.player.PlayerCapabilities
 import app.laststream.player.PlayerEngine
 import app.laststream.player.PlayerEvent
+import app.laststream.player.FrameSampling
 import app.laststream.player.PlayerFx
 import app.laststream.player.PlayerState
 import app.laststream.player.TrackKind
@@ -149,10 +150,14 @@ internal class MpvPlayerEngine(
 
     override suspend fun captureFrame(maxWidth: Int): CapturedVideoFrame? = withContext(Dispatchers.IO) {
         if (released) return@withContext null
-        val raw = glRenderer?.takeIf { it.isAvailable }?.captureRawFrame()
-            ?: swRenderer?.captureRawFrame()
-            ?: return@withContext null
+        val raw = rawFrame() ?: return@withContext null
         FrameEncoder.encodeRgbx(raw.rgbx, raw.width, raw.height, maxWidth, CapturedVideoFrame.maxBytes(maxWidth))
+    }
+
+    private fun rawFrame() = glRenderer?.takeIf { it.isAvailable }?.captureRawFrame() ?: swRenderer?.captureRawFrame()
+
+    override suspend fun sampleFrame(size: Int): IntArray? = withContext(Dispatchers.IO) {
+        if (released) null else rawFrame()?.let { FrameSampling.fromRgbx(it.rgbx, it.width, it.height, size) }
     }
 
     override fun tune(tuning: Tuning) =

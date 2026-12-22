@@ -75,6 +75,11 @@ class AndroidFaceRuntime(private val dir: File, override val archive: NativeArch
         return OrtCharNets(dino, heads)
     }
 
+    override fun openImage(path: String): ImageNet {
+        loadNative(File(dir, "libonnxruntime.so"))
+        return OrtImageNet(path)
+    }
+
     private companion object {
         @Volatile var loaded = false
 

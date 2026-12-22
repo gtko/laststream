@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,10 +21,12 @@ import androidx.compose.ui.unit.dp
 import app.laststream.core.model.ProfileDraft
 import app.laststream.core.model.SourceMode
 import app.laststream.core.repo.AccountRepository
+import app.laststream.core.repo.SensitiveScenes
 import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.screens.auth.errorText
 import app.laststream.ui.screens.detail.tx
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** Genres proposés à l'exclusion (data/homeFilters.ts `GENRE_OPTIONS`) : libellé et identifiants TMDB (film, série). */
@@ -123,14 +126,17 @@ internal suspend fun saveParentalPin(accounts: AccountRepository, mainId: String
 /** Scènes sensibles (settingsPanels.ts `sensitiveCard`) : une catégorie à la fois, propre au profil ; flouter ou cacher. */
 @Composable
 private fun SensitiveCard(o: ProfileOptions) {
+    val scenes = LocalAppGraph.current.sensitive
     val (cats, mode) = PrefsMapping.sensitiveOf(o.sensitive.value)
-    SettingsCard(
-        tx("Scènes sensibles", "Sensitive scenes"),
-        tx(
-            "Pas encore actif dans cette application : aucune scène n’y est masquée. Tes choix sont gardés pour la version web de Laststream, qui les applique.",
-            "Not active in this app yet: no scene is hidden here. Your choices are kept for the web version of Laststream, which applies them.",
-        ),
-    ) {
+    var status by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    // Modèle téléchargé dès le premier choix, pour que la prochaine lecture soit protégée sans attendre.
+    LaunchedEffect(cats.isNotEmpty()) {
+        if (cats.isEmpty() || !scenes.supported) { status = null; return@LaunchedEffect }
+        runCatching { scenes.prepare { done, total -> if (total > 0) status = tx("Préparation de l’analyse : ${done * 100 / total} %", "Preparing the analysis: ${done * 100 / total}%") to false } }
+            .onSuccess { scenes.close(); status = tx("Prêt : les scènes choisies seront masquées pendant la lecture.", "Ready: the chosen scenes will be hidden during playback.") to false }
+            .onFailure { if (it !is CancellationException) status = tx("L’analyse n’a pas pu être préparée. Vérifie la connexion ; un nouvel essai aura lieu à la prochaine lecture.", "The analysis could not be prepared. Check the connection; it will be tried again at the next playback.") to true }
+    }
+    SettingsCard(tx("Scènes sensibles", "Sensitive scenes"), sensitiveHint(scenes)) {
         PrefsMapping.SENSITIVE_CATEGORIES.forEachIndexed { i, c ->
             val (label, desc) = sensitiveLabel(c)
             SettingRow(label, desc, first = i == 0) {
@@ -140,7 +146,21 @@ private fun SensitiveCard(o: ProfileOptions) {
         SettingRow(tx("Masquage", "Masking"), tx("Flouter garde les couleurs et les formes ; cacher remplace l’image par du noir.", "Blur keeps colours and shapes; hide replaces the picture with black.")) {
             SettingSelect(tx("Masquage", "Masking"), listOf("blur" to tx("Flouter", "Blur"), "hide" to tx("Cacher", "Hide")), mode) { o.sensitive.set(PrefsMapping.sensitiveJson(cats, it)) }
         }
+        status?.let { SettingMessage(it.first, it.second) }
     }
+}
+
+private fun sensitiveHint(scenes: SensitiveScenes): String = if (scenes.supported) {
+    val mb = scenes.downloadBytes / 1_000_000
+    tx(
+        "Pendant la lecture, l’image est analysée sur cet appareil et masquée quand une scène choisie apparaît. Rien n’est envoyé. Le premier choix télécharge environ $mb Mo. Aucune analyse n’est parfaite : une scène peut lui échapper.",
+        "During playback, the picture is analysed on this device and hidden when a chosen scene appears. Nothing is sent. The first choice downloads about $mb MB. No analysis is perfect: a scene can slip through.",
+    )
+} else {
+    tx(
+        "Cet appareil ne peut pas analyser l’image : aucune scène n’y sera masquée. Tes choix sont gardés pour tes autres appareils.",
+        "This device cannot analyse the picture: no scene will be hidden here. Your choices are kept for your other devices.",
+    )
 }
 
 private fun sensitiveLabel(c: String): Pair<String, String> = when (c) {

@@ -48,6 +48,11 @@ class DesktopFaceRuntime(private val dir: File, override val archive: NativeArch
         return OrtCharNets(dino, heads)
     }
 
+    override fun openImage(path: String): ImageNet {
+        if (archive != null) System.setProperty(NATIVE_PATH, dir.absolutePath)
+        return OrtImageNet(path)
+    }
+
     companion object {
         private const val NATIVE_PATH = "onnxruntime.native.path"
 

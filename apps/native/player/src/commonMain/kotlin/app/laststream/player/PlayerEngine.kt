@@ -188,6 +188,12 @@ interface PlayerEngine {
      */
     suspend fun captureFrame(maxWidth: Int = 1280): VideoFrame? = null
 
+    /**
+     * Image affichée réduite à un carré de [size] pixels ARVB, pour l'analyse sur l'appareil plusieurs fois par seconde
+     * (scènes sensibles) ; null si aucune image n'est lisible pour l'instant. Défaut : non prise en charge.
+     */
+    suspend fun sampleFrame(size: Int): IntArray? = null
+
     // ---------- Ajouts au contrat (lecteur complet), sans effet par défaut : voir [capabilities] ----------
 
     /** Réglage fin du rendu (sous-titres, mode nuit, image) : voir [Tuning] et [capabilities]. Défaut : sans effet. */

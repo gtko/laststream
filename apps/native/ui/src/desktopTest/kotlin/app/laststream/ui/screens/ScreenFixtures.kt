@@ -161,6 +161,10 @@ class FakePlayerEngine(initial: PlayerState = PlayerState(), override val capabi
     override fun addExternalSubtitle(url: String, title: String?, language: String?) {}
     override fun stop() {}
     override fun release() { released = true }
+    /** Image relue par l'analyse des scènes sensibles (null : illisible) et nombre de lectures. */
+    var sample: IntArray? = null
+    var samples = 0
+    override suspend fun sampleFrame(size: Int): IntArray? { samples++; return sample }
 
     companion object {
         val TRACKS = listOf(

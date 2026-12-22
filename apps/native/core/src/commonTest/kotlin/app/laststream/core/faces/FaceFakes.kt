@@ -5,6 +5,7 @@ import app.laststream.core.data.DownloadStore
 import app.laststream.core.data.FaceFile
 import app.laststream.core.data.FaceNets
 import app.laststream.core.data.FaceRuntime
+import app.laststream.core.data.ImageNet
 import app.laststream.core.data.Inflate
 import app.laststream.core.data.NativeArchive
 import app.laststream.core.model.faces.FaceGeometry
@@ -168,6 +169,17 @@ class FakeFiles : DownloadStore {
 /** Empreinte des tests (pas un vrai SHA-256) : taille et somme des octets. */
 fun fakeSha(bytes: ByteArray): String = "len${bytes.size}-sum${bytes.fold(0L) { a, b -> a * 31 + b }}"
 
+/** Faux encodeur d'image : la moyenne de chaque plan de couleur. */
+class FakeImageNet : ImageNet {
+    var closed = false
+    override fun embed(input: FloatArray): FloatArray {
+        check(!closed) { "closed" }
+        val n = input.size / 3
+        return FloatArray(3) { c -> (c * n until (c + 1) * n).sumOf { input[it].toDouble() }.toFloat() / n }
+    }
+    override fun close() { closed = true }
+}
+
 /** Faux moteur de la plateforme. */
 class FakeRuntime(override val archive: NativeArchive? = null, val failOpen: Boolean = false) : FaceRuntime {
     override val files = FakeFiles()
@@ -179,6 +191,11 @@ class FakeRuntime(override val archive: NativeArchive? = null, val failOpen: Boo
         check(!failOpen) { "no_runtime" }
         charsOpened++
         return charNets
+    }
+    val images = mutableListOf<FakeImageNet>()
+    override fun openImage(path: String): ImageNet {
+        check(!failOpen) { "no_runtime" }
+        return FakeImageNet().also { images += it }
     }
     override fun sha256(name: String) = files.files[name]?.let(::fakeSha)
     override fun rename(from: String, to: String): Boolean {

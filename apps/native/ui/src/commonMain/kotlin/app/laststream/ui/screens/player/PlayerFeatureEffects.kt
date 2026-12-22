@@ -52,6 +52,7 @@ internal fun PlayerFeatureEffects(session: PlayerSession, extras: PlayerExtras, 
     WhoPauseEffect(session, extras)
     WhoWarmEffect(session, extras)
     StallEffect(session)
+    SensitiveEffect(extras.sensitive, toast)
 }
 
 /** L'état arrive à chaque image : pistes, repères et chapitres ne sont recalculés que lorsqu'ils changent. */
@@ -144,7 +145,8 @@ internal fun BoxScope.SkipAndNextLayer(
     val late = rememberLateReminder(ps, session, extras, autoNext)
     val card by remember(autoNext, late) { derivedStateOf { nextCard(ps.value, session, extras, autoNext && late == null) } }
     var dismissed by remember(session.request) { mutableStateOf(false) }
-    SensitiveAndKaraokeLayer(ps, session, extras, subs)
+    SensitiveTag(extras.sensitive, Modifier.align(Alignment.TopCenter).padding(top = 76.dp, start = 20.dp, end = 20.dp), remote, onSkipFocus)
+    KaraokeLayer(ps, session, subs)
     val bottom = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 132.dp)
     val s = skip
     val cardShown = card.show && !dismissed
@@ -173,10 +175,9 @@ private fun rememberLateReminder(ps: State<PlayerState>, session: PlayerSession,
 }
 
 @Composable
-private fun BoxScope.SensitiveAndKaraokeLayer(
+private fun BoxScope.KaraokeLayer(
     ps: State<PlayerState>,
     session: PlayerSession,
-    extras: PlayerExtras,
     subs: SubtitleTools,
 ) {
     val graph = LocalAppGraph.current
@@ -185,19 +186,6 @@ private fun BoxScope.SensitiveAndKaraokeLayer(
     val karaoke by remember {
         derivedStateOf { subs.karaokeLine(ps.value.positionSec)?.let { it.copy(partial = if (it.partial > 0.3f) 1f else 0f) } }
     }
-    var revealedUntil by remember(session.request) { mutableStateOf(0.0) }
-    val sensitive by remember {
-        derivedStateOf {
-            val pos = ps.value.positionSec
-            if (pos < revealedUntil) SensitiveDecision.Clear
-            else SensitiveSceneFilter.evaluate(pos, extras.sensitiveSegments, extras.sensitiveLevel)
-        }
-    }
-    SensitiveSceneBanner(
-        decision = sensitive,
-        onSkip = { sensitive.skipToSec?.let(session.engine::seek) },
-        onRevealOnce = { revealedUntil = sensitive.skipToSec ?: (ps.value.positionSec + 10.0) },
-    )
     KaraokeSubtitleBar(
         line = karaoke,
         lang = subs.main?.lang.orEmpty().ifBlank { "en" },

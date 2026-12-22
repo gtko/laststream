@@ -5,7 +5,16 @@ package app.laststream.core.data
  * paquet de bureau) : chaque fichier a une adresse figée (révision Hugging Face, version Maven), sa taille et son empreinte
  * SHA-256, vérifiées avant usage.
  */
-data class FaceFile(val name: String, val url: String, val bytes: Long, val sha256: String)
+data class FaceFile(
+    val name: String,
+    val url: String,
+    val bytes: Long,
+    val sha256: String,
+    /** Octets à télécharger quand le fichier est servi compressé (gzip) ; 0 : servi tel quel. */
+    val gzipped: Long = 0,
+) {
+    val download: Long get() = if (gzipped > 0) gzipped else bytes
+}
 
 /**
  * Fichier natif d'ONNX Runtime à extraire de l'archive officielle (Maven Central) : [entry] dans l'archive, [name] sur
@@ -64,6 +73,18 @@ object FaceModels {
 
     /** Modèles des personnages (environ 35 Mo), téléchargés seulement au premier personnage cherché. */
     val CHAR_MODELS = listOf(CHAR_EMBEDDER, CHAR_HEADS)
+
+    /**
+     * TinyCLIP-ViT-40M-32 (Microsoft, licence MIT), encodeur d'image int8 : scènes sensibles. Même fichier que le web
+     * (apps/web/src/sensitive/model.ts), pris à sa source, la release `models-sensitive-v1` du dépôt.
+     */
+    val SENSITIVE = FaceFile(
+        "tinyclip40-vision-int8.onnx",
+        "https://github.com/gtko/laststream/releases/download/models-sensitive-v1/tinyclip40-vision-int8.onnx.gz",
+        45_060_695L,
+        "dc2fdac7dc812af86cdb70be880c92223f6647189ad9bf2cbe73390e17ccb0cf",
+        gzipped = 30_914_851L,
+    )
 
     private const val MAVEN = "https://repo1.maven.org/maven2/com/microsoft/onnxruntime"
 
@@ -137,5 +158,5 @@ object FaceModels {
     }
 
     /** Octets à télécharger au premier usage : modèles et fichiers natifs compressés. */
-    fun downloadBytes(archive: NativeArchive?, models: List<FaceFile> = MODELS): Long = models.sumOf { it.bytes } + (archive?.entries?.sumOf { it.packed } ?: 0L)
+    fun downloadBytes(archive: NativeArchive?, models: List<FaceFile> = MODELS): Long = models.sumOf { it.download } + (archive?.entries?.sumOf { it.packed } ?: 0L)
 }

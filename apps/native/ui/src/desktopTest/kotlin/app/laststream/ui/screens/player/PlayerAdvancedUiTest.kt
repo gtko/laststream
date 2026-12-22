@@ -49,7 +49,7 @@ private class TestMemorySettings : Settings {
     }
 }
 
-/** Tests Compose UI desktop pour les 4 lots avancés du lecteur (PiP, Image/Audio, ScrubThumb, Sensible/Karaoké/Mes mots). */
+/** Tests Compose UI desktop pour les 4 lots avancés du lecteur (PiP, Image/Audio, ScrubThumb, Karaoké/Mes mots). */
 @OptIn(ExperimentalTestApi::class)
 class PlayerAdvancedUiTest {
     private fun sampleRequest() = PlayRequest(
@@ -148,7 +148,7 @@ class PlayerAdvancedUiTest {
     }
 
     @Test
-    fun scrubThumbPreviewEtSensitiveBanner() {
+    fun scrubThumbPreviewAffichee() {
         Strings.current = Strings.forLanguage("fr")
         val info = SeekHoverInfo(
             clock = "14:20",
@@ -156,9 +156,6 @@ class PlayerAdvancedUiTest {
             quote = "« On y va ! »",
             hoveredNotes = listOf(FriendNote("n1", "Alex", "#FF6B6B", 860.0, emoji = true, body = "🔥", createdAt = 1000L)),
         )
-        var skipped = false
-        var revealed = false
-
         runDesktopComposeUiTest(900, 500) {
             setContent {
                 LsTheme(LsDevice.Desktop) {
@@ -170,16 +167,6 @@ class PlayerAdvancedUiTest {
                             thumbnailUrl = null,
                             modifier = Modifier.align(Alignment.BottomStart),
                         )
-                        SensitiveSceneBanner(
-                            decision = SensitiveDecision(
-                                hidden = true,
-                                action = SensitiveAction.Blur,
-                                reasons = listOf(SensitiveCategory.Violence),
-                                skipToSec = 240.0,
-                            ),
-                            onSkip = { skipped = true },
-                            onRevealOnce = { revealed = true },
-                        )
                     }
                 }
             }
@@ -187,10 +174,6 @@ class PlayerAdvancedUiTest {
             onNodeWithTag("scrub-thumb-preview").assertIsDisplayed()
             onNodeWithText("14:20").assertIsDisplayed()
             onNodeWithText("Scène 4").assertIsDisplayed()
-            onNodeWithTag("sensitive-scene-overlay").assertIsDisplayed()
-            onNodeWithText("Passer").performClick()
-            onNodeWithText("Afficher").performClick()
-            assertTrue(skipped && revealed)
         }
     }
 

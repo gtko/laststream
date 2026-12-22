@@ -44,8 +44,8 @@ internal class PlayerExtras(
     var night by mutableStateOf(graph.settings.get(NIGHT) == "1"); private set
     var picture by mutableStateOf(PictureMode.entries.firstOrNull { it.name == graph.settings.get(PICTURE) } ?: PictureMode.Off); private set
     var pictureSettings by mutableStateOf(PictureSettings()); private set
-    var sensitiveLevel by mutableStateOf(SensitiveLevel.entries.firstOrNull { it.name == graph.settings.get(SENSITIVE_LEVEL) } ?: SensitiveLevel.Off); private set
-    var sensitiveSegments by mutableStateOf<List<SensitiveSegment>>(emptyList())
+    /** Scènes sensibles choisies par le profil, analysées et masquées pendant la lecture. */
+    val sensitive = SensitiveWatch(engine, graph.sensitive)
     /** Saut automatique de l'intro et du récap (réglage de l'appareil). */
     var autoSkip by mutableStateOf(graph.settings.get(AUTO_INTRO) == "1"); private set
     /** Segment déjà sauté automatiquement (une fois par segment et par lecture). */
@@ -151,11 +151,6 @@ internal class PlayerExtras(
 
     fun resetPictureSettings() = updatePictureSettings(PictureSettings())
 
-    fun chooseSensitiveLevel(level: SensitiveLevel) {
-        sensitiveLevel = level
-        graph.settings.set(SENSITIVE_LEVEL, level.name.takeIf { level != SensitiveLevel.Off })
-    }
-
     private fun applyEffects() {
         if (night) engine.tune(Tuning.NightAudio(true))
         if (picture != PictureMode.Off) engine.tune(Tuning.Picture(picture))
@@ -194,6 +189,5 @@ internal class PlayerExtras(
         const val NIGHT = "laststream.player.night"
         const val PICTURE = "laststream.player.picture"
         const val AUTO_INTRO = "laststream.player.autoSkipIntro"
-        const val SENSITIVE_LEVEL = "laststream.player.sensitiveLevel"
     }
 }

@@ -163,6 +163,8 @@ interface AppGraph {
     val trailers: TrailerStreamResolver get() = NoTrailerStreamResolver
     /** « Qui est à l'écran ? » : reconnaissance des visages sur l'appareil (défaut : aucune, casting seul). */
     val faces: FaceRepository get() = NoFaceRepository
+    /** Masquage des scènes sensibles, analysées sur l'appareil (défaut : aucun). */
+    val sensitive: SensitiveScenes get() = NoSensitiveScenes
     /** Import depuis Stremio, Simkl ou Nuvio (réglages › compte). */
     val migration: MigrationRepository
     /** Télécommande par téléphone (défaut : indisponible). */

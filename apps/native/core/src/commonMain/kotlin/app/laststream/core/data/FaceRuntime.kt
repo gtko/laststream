@@ -31,6 +31,13 @@ interface CharNets {
     fun close()
 }
 
+/** Encodeur d'image (scènes sensibles) : [1, 3, 224, 224] normalisé vers une empreinte. Un seul appel à la fois. */
+interface ImageNet {
+    fun embed(input: FloatArray): FloatArray
+
+    fun close()
+}
+
 /** Décompression d'un flux « deflate » brut (fichier d'une archive zip), morceau par morceau. */
 interface Inflate {
     /** Donne [len] octets compressés ; [out] reçoit les octets décompressés disponibles. */
@@ -67,6 +74,9 @@ interface FaceRuntime {
 
     /** Charge ONNX Runtime et les deux réseaux des personnages ; lève une exception si impossible. */
     fun openChars(dino: String, heads: String): CharNets = throw UnsupportedOperationException("chars")
+
+    /** Charge ONNX Runtime et l'encodeur d'image [path] ; lève une exception si impossible. */
+    fun openImage(path: String): ImageNet = throw UnsupportedOperationException("image")
 }
 
 /** Moteur de reconnaissance de la plateforme (`Context` Android, null sur bureau) ; null si l'appareil n'en a pas. */

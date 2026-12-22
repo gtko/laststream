@@ -403,6 +403,7 @@ fun PlayerScreen(request: PlayRequest) {
         ) {
             val wide = maxWidth >= 900.dp
             VideoSurface(engine, Modifier.fillMaxSize())
+            SensitiveMask(extras.sensitive)
             // Toucher et clic sur l'image (sous les commandes).
             Box(
                 Modifier.fillMaxSize().pointerInput(Unit) {

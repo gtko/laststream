@@ -60,6 +60,7 @@ import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.screens.detail.utcOffsetMinutes
 import app.laststream.ui.screens.player.LocalPlayerEngineFactory
+import app.laststream.ui.screens.player.SensitiveGuard
 import kotlinx.coroutines.delay
 
 /** Délai sans première image avant de passer au flux suivant (player.ts : 20 s). */
@@ -121,6 +122,7 @@ fun LivePlayerScreen(start: TvChannel, list: List<TvChannel>) {
             .focusRequester(focus).focusable(),
     ) {
         VideoSurface(engine, Modifier.fillMaxSize())
+        SensitiveGuard(engine)
         if (session.failed) LiveError(ch, { session.retry() }, { nav.back() })
         AnimatedVisibility(banner || !started, enter = fadeIn(), exit = fadeOut()) {
             LiveBanner(ch, onBack = { nav.back() }, onPrev = { session.zap(-1) }, onNext = { session.zap(1) }, canZap = session.list.size > 1)

@@ -34,6 +34,7 @@ import app.laststream.core.data.RealAuthRepository
 import app.laststream.core.data.RealConnectionsRepository
 import app.laststream.core.data.RealCatalogRepository
 import app.laststream.core.data.RealFaceRepository
+import app.laststream.core.data.RealSensitiveScenes
 import app.laststream.core.data.RealFollowRepository
 import app.laststream.core.data.RealForumRepository
 import app.laststream.core.data.RealLibraryRepository
@@ -59,6 +60,8 @@ import app.laststream.core.repo.NoAppUpdates
 import app.laststream.core.repo.FaceRepository
 import app.laststream.core.repo.FollowRepository
 import app.laststream.core.repo.NoFaceRepository
+import app.laststream.core.repo.NoSensitiveScenes
+import app.laststream.core.repo.SensitiveScenes
 import app.laststream.core.repo.ForumRepository
 import app.laststream.core.repo.MigrationRepository
 import app.laststream.core.repo.PhoneRemote
@@ -148,6 +151,7 @@ class RealAppGraph(
             now = clock,
         )
     } ?: NoFaceRepository
+    override val sensitive: SensitiveScenes = faceRuntime?.let { RealSensitiveScenes(api, it) } ?: NoSensitiveScenes
     override val accounts = RealAccountRepository(api, auth)
     override val updates: AppUpdates = updateHost?.let { RealAppUpdates(api, it) } ?: NoAppUpdates
     override val connections = RealConnectionsRepository(api, auth, clock)
