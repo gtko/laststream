@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.TvStrings
 import app.laststream.ui.screens.detail.VfWatchHost
 import app.laststream.ui.screens.detail.tx
+import app.laststream.ui.screens.settings.AppUpdateHost
 import app.laststream.core.i18n.SocialStrings
 import app.laststream.core.i18n.SourcesText
 import app.laststream.core.model.Account
@@ -209,6 +210,7 @@ fun MainShell(
     val remoteTargets = remember { RemoteTargets() }
     PhoneRemoteHost(nav, remoteTargets, toast)
     VfWatchHost(nav, toast)
+    AppUpdateHost(toast)
     CompositionLocalProvider(
         LocalNavigator provides nav,
         LocalRemoteTargets provides remoteTargets,

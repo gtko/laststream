@@ -167,6 +167,8 @@ interface AppGraph {
     val migration: MigrationRepository
     /** Télécommande par téléphone (défaut : indisponible). */
     val phoneRemote: PhoneRemote get() = NoPhoneRemote
+    /** Mise à jour intégrée (défaut : aucune, magasin ou démo). */
+    val updates: AppUpdates get() = NoAppUpdates
 }
 
 /**

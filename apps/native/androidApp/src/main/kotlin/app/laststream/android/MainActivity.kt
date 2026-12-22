@@ -11,6 +11,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -19,6 +20,7 @@ import app.laststream.core.createAppGraph
 import app.laststream.core.model.PhoneKey
 import app.laststream.player.PlayerAndroid
 import app.laststream.ui.App
+import app.laststream.ui.screens.settings.LocalAppVersion
 import app.laststream.ui.shell.AppLifecycle
 import app.laststream.ui.shell.KeyPresser
 
@@ -35,9 +37,10 @@ class MainActivity : ComponentActivity() {
         // Graphe réel (API de prod), un par processus : il survit aux recréations de l'activité.
         val platform = if (tv) Platform.AndroidTv else Platform.AndroidPhone
         val graph = GraphStore.get(applicationContext, platform)
+        val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         val images = cacheDir.resolve("images").absolutePath
         setContent {
-            App(
+            CompositionLocalProvider(LocalAppVersion provides version) { App(
                 platform = platform,
                 graph = graph,
                 onExit = { finish() },
@@ -46,7 +49,7 @@ class MainActivity : ComponentActivity() {
                 imageCacheDir = images,
                 keyPresser = KeyPresser(::pressKey),
                 onFullscreen = { on -> if (!tv) phoneFullscreen(on) },
-            )
+            ) }
         }
     }
 
@@ -83,5 +86,5 @@ class MainActivity : ComponentActivity() {
 private object GraphStore {
     private var graph: app.laststream.core.repo.AppGraph? = null
     fun get(context: android.content.Context, platform: Platform): app.laststream.core.repo.AppGraph =
-        graph ?: createAppGraph(context, platform).also { graph = it }
+        graph ?: createAppGraph(context, platform, AndroidUpdateHost(context)).also { graph = it }
 }

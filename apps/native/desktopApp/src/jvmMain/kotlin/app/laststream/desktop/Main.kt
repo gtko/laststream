@@ -39,7 +39,7 @@ fun main() {
     DesktopPerf.install()
     val demo = System.getProperty("laststream.demo")?.toBoolean() == true
     // Mesures et entraînement AppCDS (DesktopPerf) : démo déjà connectée, ouverte sur l'accueil.
-    val graph = if (DesktopPerf.homeDemo) DesktopPerf.signedInDemo() else createAppGraph(null)
+    val graph = if (DesktopPerf.homeDemo) DesktopPerf.signedInDemo() else createAppGraph(null, updateHost = WindowsUpdateHost.ofInstalledApp())
     val images = imageCacheDir()
     application {
         val state = rememberWindowState(width = 1440.dp, height = 900.dp)

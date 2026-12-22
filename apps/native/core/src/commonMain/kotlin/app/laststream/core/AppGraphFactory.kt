@@ -23,6 +23,8 @@ import app.laststream.core.data.ProfileState
 import app.laststream.core.data.RealPhoneRemote
 import app.laststream.core.data.ScreenPair
 import app.laststream.core.data.RealAccountRepository
+import app.laststream.core.data.RealAppUpdates
+import app.laststream.core.data.UpdateHost
 import app.laststream.core.data.RealDownloadsRepository
 import app.laststream.core.data.RealSourceListRepository
 import app.laststream.core.data.SourceListReads
@@ -52,6 +54,8 @@ import app.laststream.core.data.YouTubeTrailerResolver
 import app.laststream.core.data.homeFilter
 import app.laststream.core.data.rethrowCancellation
 import app.laststream.core.repo.AppGraph
+import app.laststream.core.repo.AppUpdates
+import app.laststream.core.repo.NoAppUpdates
 import app.laststream.core.repo.FaceRepository
 import app.laststream.core.repo.FollowRepository
 import app.laststream.core.repo.NoFaceRepository
@@ -72,8 +76,8 @@ import kotlinx.coroutines.SupervisorJob
  * Graphe réel branché sur l'API de prod. `platformContext` : le `Context` Android, ou null sur bureau.
  * Au démarrage, appeler `auth.restore()` ; `DemoGraph` reste disponible pour le mode démo.
  */
-fun createAppGraph(platformContext: Any?, platform: Platform = Platform.Desktop): AppGraph =
-    RealAppGraph(defaultHttpEngine(), createPlatformSettings(platformContext), API_BASE, platformDeviceName(), downloadStore = platformDownloadStore(platformContext), platform = platform, faceRuntime = platformFaceRuntime(platformContext))
+fun createAppGraph(platformContext: Any?, platform: Platform = Platform.Desktop, updateHost: UpdateHost? = null): AppGraph =
+    RealAppGraph(defaultHttpEngine(), createPlatformSettings(platformContext), API_BASE, platformDeviceName(), downloadStore = platformDownloadStore(platformContext), platform = platform, faceRuntime = platformFaceRuntime(platformContext), updateHost = updateHost)
 
 /** Assemblage des dépôts sur un moteur HTTP et des paramètres donnés (les tests passent un `MockEngine`). */
 class RealAppGraph(
@@ -89,6 +93,8 @@ class RealAppGraph(
     platform: Platform = Platform.Desktop,
     /** Moteur de « Qui est à l'écran ? » (null : pas de reconnaissance, casting seul). */
     faceRuntime: FaceRuntime? = null,
+    /** Installeur de la plateforme (null : pas de mise à jour intégrée). */
+    updateHost: UpdateHost? = null,
 ) : AppGraph {
     private val session = SessionStore(settings, clock)
     private val budget = PlaybackBudget.forDevice(platform)
@@ -143,6 +149,7 @@ class RealAppGraph(
         )
     } ?: NoFaceRepository
     override val accounts = RealAccountRepository(api, auth)
+    override val updates: AppUpdates = updateHost?.let { RealAppUpdates(api, it) } ?: NoAppUpdates
     override val connections = RealConnectionsRepository(api, auth, clock)
     private val remoteScope = CoroutineScope(backgroundScope.coroutineContext + Dispatchers.Default.limitedParallelism(1))
     override val phoneRemote: PhoneRemote = RealPhoneRemote(base, settings, sockets, remoteScope, clock, PhoneBrowse(catalog)) {
