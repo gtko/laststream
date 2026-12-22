@@ -89,6 +89,7 @@ internal fun SourcesDialogs(dialog: SourcesDialog?, entries: List<SourceEntry>, 
         manifestUrl = configTarget?.addon?.url.orEmpty(),
         configureUrl = configTarget?.let(SourcesLogic::configureUrl),
         onApply = { link -> repo.addAddon(link) },
+        onHealthCheck = { AddonConfigLogic.healthOf(repo.probeAddon(it)) },
         onDismiss = { set(null) },
     )
     val connect = dialog as? SourcesDialog.Connect

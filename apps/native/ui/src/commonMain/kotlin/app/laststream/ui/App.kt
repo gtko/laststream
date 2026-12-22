@@ -23,6 +23,10 @@ import app.laststream.ui.nav.Route
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.shell.AuthGate
 import app.laststream.ui.shell.ConfigureImageLoader
+import app.laststream.ui.shell.KeyPresser
+import app.laststream.ui.shell.LocalKeyPresser
+import app.laststream.ui.shell.SystemBars
+import app.laststream.ui.shell.SystemBarsPadding
 import app.laststream.ui.screens.settings.AppPreferences
 import app.laststream.ui.screens.settings.CustomPalettes
 import kotlinx.coroutines.launch
@@ -46,6 +50,8 @@ fun Platform.lsDevice(): LsDevice = when (this) {
  * @param imageCacheDir dossier du cache disque des images (null : cache mémoire seul).
  * @param tvWidth largeur logique de l'interface TV (réglage « Taille de l'interface » du web).
  * @param initialRoute page ouverte à l'arrivée dans l'app (lien profond, tests) ; l'accueil reste sous elle.
+ * @param onFullscreen une lecture commence (vrai) ou finit : l'activité Android cache les barres du téléphone.
+ * @param keyPresser frappe les touches demandées par un téléphone qui sert de télécommande.
  */
 @Composable
 fun App(
@@ -57,6 +63,8 @@ fun App(
     imageCacheDir: String? = null,
     tvWidth: Int = LsTvWidth.DEFAULT,
     initialRoute: Route = Route.Home,
+    onFullscreen: (Boolean) -> Unit = {},
+    keyPresser: KeyPresser? = null,
 ) {
     val platformDevice = platform.lsDevice()
     val scope = rememberCoroutineScope()
@@ -87,21 +95,23 @@ fun App(
     key(prefs.uiLang) {
     // Mode économie (Réglages › Cet appareil) : automatique = selon l'appareil (TV), sinon le choix.
     LsTheme(device = device, palette = palette, accent = prefs.accent, lite = prefs.lite(device == LsDevice.Tv), tvWidth = width) {
-        CompositionLocalProvider(LocalAppGraph provides active) {
-            AuthGate(
-                active,
-                onDemo = if (demoGraph == null) ({
-                    // Graphe de démonstration connecté d'office (sans réseau) : on arrive sur « Qui regarde ? ».
-                    scope.launch {
-                        val g = DemoGraph()
-                        g.auth.signIn("", "")
-                        demoGraph = g
-                    }
-                }) else null,
-                onExit = onExit,
-                systemBack = systemBack,
-                initialRoute = initialRoute,
-            )
+        CompositionLocalProvider(LocalAppGraph provides active, LocalKeyPresser provides keyPresser) {
+            SystemBarsPadding(remember(onFullscreen) { SystemBars(onFullscreen) }) {
+                AuthGate(
+                    active,
+                    onDemo = if (demoGraph == null) ({
+                        // Graphe de démonstration connecté d'office (sans réseau) : on arrive sur « Qui regarde ? ».
+                        scope.launch {
+                            val g = DemoGraph()
+                            g.auth.signIn("", "")
+                            demoGraph = g
+                        }
+                    }) else null,
+                    onExit = onExit,
+                    systemBack = systemBack,
+                    initialRoute = initialRoute,
+                )
+            }
         }
     }
     }

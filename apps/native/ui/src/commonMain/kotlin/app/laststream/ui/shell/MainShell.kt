@@ -37,6 +37,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.TvStrings
+import app.laststream.ui.screens.detail.VfWatchHost
 import app.laststream.ui.screens.detail.tx
 import app.laststream.core.i18n.SocialStrings
 import app.laststream.core.i18n.SourcesText
@@ -205,8 +206,12 @@ fun MainShell(
 
     val actions = remember { ShellActions(openProfileMenu = { menuOpen = true }) }
     val miniPlayer = remember { MiniPlayerState(MiniCorner.fromCode(graph.settings.get(MiniPlayerLogic.CORNER_KEY))) { graph.settings.set(MiniPlayerLogic.CORNER_KEY, it.code) } }
+    val remoteTargets = remember { RemoteTargets() }
+    PhoneRemoteHost(nav, remoteTargets, toast)
+    VfWatchHost(nav, toast)
     CompositionLocalProvider(
         LocalNavigator provides nav,
+        LocalRemoteTargets provides remoteTargets,
         LocalCatalogCache provides cache,
         LocalShellActions provides actions,
         LocalCardOriginTracker provides originTracker,
@@ -216,6 +221,7 @@ fun MainShell(
         val route = top.route
         val phoneChrome = !metrics.hasRail && route.isTopLevel && route != Route.Settings
         val insets = PageInsets(bottom = if (phoneChrome) metrics.tabBarHeight else 0.dp)
+        FullscreenFor(route)
         val zone = zones.getOrPut(top.key) { NavZone("page") }
         val hasRail = metrics.hasRail && route !is Route.Player && route !is Route.LiveTv
         SideEffect {

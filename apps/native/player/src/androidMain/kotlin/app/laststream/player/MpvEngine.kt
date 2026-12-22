@@ -132,11 +132,10 @@ internal class MpvEngine : PlayerEngine {
             // Pistes choisies par TrackPicker au chargement ; l'audio de mpv sert d'ici là.
             m.setPropertyString("aid", "auto")
             m.setPropertyString("sid", "no")
+            m.setPropertyString("secondary-sid", "no")
             m.setPropertyBoolean("pause", false)
             // Tampon par défaut (plafonné selon la mémoire) : une réduction pour pression mémoire ne dure qu'un fichier.
-            val (fwd, back) = MpvConfig.bufferBytes(PlayerAndroid.device.totalMemBytes)
-            m.setPropertyString("demuxer-max-bytes", fwd)
-            m.setPropertyString("demuxer-max-back-bytes", back)
+            MpvConfig.bufferOptions(o.buffer, PlayerAndroid.device.totalMemBytes).forEach { (k, v) -> m.setPropertyString(k, v) }
         } catch (t: Throwable) { Log.w(TAG, "réglages du chargement", t) }
         pauseProp = false
         requestAudioFocus()

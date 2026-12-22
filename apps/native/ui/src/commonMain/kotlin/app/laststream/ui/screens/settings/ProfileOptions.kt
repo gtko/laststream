@@ -102,8 +102,6 @@ class ProfileOptions(private val settings: Settings, private val onChange: () ->
     // Accueil et Famille (profil)
     /** Genres exclus de l'accueil, séparés par des virgules (identifiants TMDB, `anime`, `telenovela`). */
     val homeGenres = profile("laststream.homeGenres", "")
-    /** Titres masqués de l'accueil (`key|title|mediaType` séparés par `;`). */
-    val hiddenTitles = profile("laststream.hiddenTitles", "")
     /** Fonctionnalités découvertes / badges (`id` séparés par `,`). */
     val discoveredFeatures = profile("laststream.features.badges", "")
     /** Scènes sensibles : JSON du web (`{"categories":[…],"mode":"blur"}`), vide = rien n'est flouté. */
@@ -112,7 +110,6 @@ class ProfileOptions(private val settings: Settings, private val onChange: () ->
     // Cet appareil
     val perfMode = device("laststream.perf", "auto")
     val peekVideo = device("laststream.peekVideo", "0")
-    val desktopEngine = device("laststream.desktopEngine", "auto")
 
     val rules: List<Pair<String, Pref>> get() = listOf("anime" to ruleAnime, "cartoon" to ruleCartoon, "docs" to ruleDocs, "series" to ruleSeries)
 

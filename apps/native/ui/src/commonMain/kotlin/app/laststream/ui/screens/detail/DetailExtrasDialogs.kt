@@ -23,7 +23,6 @@ import app.laststream.core.i18n.Strings
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.TitleDetail
 import app.laststream.core.model.TitleSummary
-import app.laststream.core.repo.Settings
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsButton
 import app.laststream.ui.design.LsButtonKind
@@ -110,68 +109,6 @@ object DetailWhyModel {
             if (french) "Ta note" else "Your rating",
             if (french) "Tu l’as noté $formatted." else "You rated it $formatted.",
         )
-    }
-}
-
-/** Alerte « Prévenir quand la VF sort » (ui/vfWatch.ts). */
-data class VfWatchEntry(
-    val id: String,
-    val title: String,
-    val season: Int,
-    val episode: Int,
-    val lang: String = "fr",
-    val wholeSeries: Boolean = true,
-)
-
-/** Persistance locale et libellés des rappels VF / doublage. */
-object VfWatchStore {
-    val DUB_LANGS: List<String> = listOf("fr", "en", "es", "de", "it")
-
-    private fun key(id: String): String = "detail.vfwatch.$id"
-
-    private val DUB_LABELS: Map<String, Pair<String, String>> = mapOf(
-        "fr" to ("VF" to "French dub (VF)"),
-        "en" to ("version anglaise" to "English dub"),
-        "es" to ("version espagnole" to "Spanish dub"),
-        "de" to ("version allemande" to "German dub"),
-        "it" to ("version italienne" to "Italian dub"),
-    )
-
-    fun dubName(lang: String, french: Boolean): String {
-        val pair = DUB_LABELS[lang] ?: DUB_LABELS.getValue("fr")
-        return if (french) pair.first else pair.second
-    }
-
-    fun summaryLabel(entry: VfWatchEntry, french: Boolean): String {
-        val ep = "S${entry.season} " + (if (french) "É" else "E") + entry.episode
-        val scope = if (entry.wholeSeries) {
-            if (french) " et suivants" else " & next"
-        } else {
-            ""
-        }
-        return "${dubName(entry.lang, french)} · $ep$scope"
-    }
-
-    fun load(settings: Settings, id: String): VfWatchEntry? {
-        val raw = settings.get(key(id))?.takeIf { it.isNotBlank() } ?: return null
-        val parts = raw.split('|')
-        if (parts.size < 5) return null
-        val season = parts[0].toIntOrNull() ?: return null
-        val episode = parts[1].toIntOrNull() ?: return null
-        val lang = parts[2].takeIf { it in DUB_LANGS } ?: "fr"
-        val whole = parts[3] == "1"
-        val title = parts.drop(4).joinToString("|")
-        return VfWatchEntry(id, title, season, episode, lang, whole)
-    }
-
-    fun save(settings: Settings, entry: VfWatchEntry) {
-        val lang = if (entry.lang in DUB_LANGS) entry.lang else "fr"
-        val whole = if (entry.wholeSeries) "1" else "0"
-        settings.set(key(entry.id), "${entry.season}|${entry.episode}|$lang|$whole|${entry.title}")
-    }
-
-    fun remove(settings: Settings, id: String) {
-        settings.set(key(id), null)
     }
 }
 

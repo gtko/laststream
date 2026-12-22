@@ -107,6 +107,17 @@ object DetailModel {
         return lens to first
     }
 
+    /** Épisode tel que montré : sans image ni résumé tant qu'il n'est pas vu, si le profil masque les spoilers. */
+    fun shownEpisode(e: Episode, watched: Boolean, hideSpoilers: Boolean): Episode =
+        if (hideSpoilers && !watched) e.copy(watched = false, stillUrl = null, overview = null) else e.copy(watched = watched)
+
+    /** « Filler » ou « Récap » pour un épisode d'anime hors de l'histoire ; vide sinon. */
+    fun fillerLabel(e: Episode, french: Boolean): String = when (e.filler) {
+        "recap" -> if (french) "Récap" else "Recap"
+        null -> ""
+        else -> "Filler"
+    }
+
     /** Ligne de méta d'un épisode : durée et date de diffusion (« 48 min · 2024-03-12 » → date courte). */
     fun episodeMeta(e: Episode, french: Boolean): String = listOfNotNull(
         e.runtimeMin?.takeIf { it > 0 }?.let { EndTime.formatMinutes(it, french) },

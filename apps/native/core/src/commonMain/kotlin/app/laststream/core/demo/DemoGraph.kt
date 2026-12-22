@@ -101,6 +101,7 @@ class DemoGraph(simulate: Boolean = true) : AppGraph {
     }
 
     override val watched: WatchedRepository = DemoWatchedRepository()
+    override val migration: MigrationRepository = DemoMigration(library, watched, titles)
     override val follows: FollowRepository = DemoFollowRepository()
     override val ratings: RatingsSource = DemoRatingsSource()
 

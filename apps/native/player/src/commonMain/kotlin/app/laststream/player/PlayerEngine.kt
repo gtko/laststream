@@ -124,7 +124,20 @@ data class LoadOptions(
     val lowEnd: Boolean = false,
     /** Piste audio externe séparée (flux adaptatifs YouTube : vidéo MP4 + audio AAC/Opus). */
     val audioUrl: String? = null,
+    /** Mémoire tampon choisie sur cet appareil (`player/bufferLevel.ts`). */
+    val buffer: BufferLevel = BufferLevel.Standard,
 )
+
+/** Taille du tampon de lecture : octets d'avance et de retour, pause avant reprise (secondes). Une box la plafonne. */
+enum class BufferLevel(val id: String, val aheadMib: Int, val backMib: Int, val pauseWaitSec: Int) {
+    Standard("standard", 150, 50, 2),
+    Large("large", 512, 64, 5),
+    Max("max", 1024, 128, 10);
+
+    companion object {
+        fun of(id: String): BufferLevel = entries.firstOrNull { it.id == id } ?: Standard
+    }
+}
 
 /** Réglages fins appliqués par [PlayerEngine.tune], une propriété du moteur à la fois. */
 sealed interface Tuning {
@@ -136,6 +149,9 @@ sealed interface Tuning {
 
     /** Affiche ou masque les sous-titres dessinés par le moteur (le mode karaoké les dessine lui-même). */
     data class SubtitleVisible(val visible: Boolean) : Tuning
+
+    /** Second sous-titre, affiché en haut (mode apprentissage) ; null : aucun. */
+    data class SecondSubtitle(val id: Int?) : Tuning
 
     /** Mode nuit : compresse la dynamique (dialogues audibles, explosions moins fortes). */
     data class NightAudio(val enabled: Boolean) : Tuning

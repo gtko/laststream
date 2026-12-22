@@ -49,7 +49,7 @@ internal fun HomePage(o: ProfileOptions) {
     val banned = PrefsMapping.genresOf(o.homeGenres.value).toSet()
     val count = GENRE_OPTIONS.count { (ids, _) -> ids.any { it in banned } }
     SettingsCard(null) {
-        SettingHint(tx("Les films vus ou regardés à 90 % et les séries vues en entier ne sont plus proposés sur l’accueil. Ils restent dans la bibliothèque, la recherche et la fiche.", "Movies watched to 90% and shows watched in full are no longer suggested on the home page. They stay in the library, search and title page."))
+        SettingHint(tx("Les films déjà vus ne sont plus proposés sur l’accueil. Ils restent dans la bibliothèque, la recherche et la fiche.", "Movies you’ve watched are no longer suggested on the home page. They stay in the library, search and title page."))
     }
     SettingsCard(null) {
         val open = mode == SourceMode.Open
@@ -74,7 +74,7 @@ internal fun HomePage(o: ProfileOptions) {
             o.homeGenres.set(PrefsMapping.toggleGenres(o.homeGenres.value, ids, banned = ids.none { it in banned }))
         }
     }
-    HiddenTitlesHomeCard(o.hiddenTitles)
+    HiddenTitlesHomeCard()
 }
 
 /** Réglages › Famille (settings.ts `familyPanel`) : code parental à définir, puis le floutage des scènes sensibles. */

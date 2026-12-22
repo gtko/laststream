@@ -33,6 +33,7 @@ import app.laststream.ui.design.LsSearchField
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.shell.FocusMemory
 import app.laststream.ui.shell.LocalCatalogCache
+import app.laststream.ui.shell.LocalRemoteTargets
 import app.laststream.ui.shell.RestoreFocus
 import app.laststream.ui.shell.ShellText
 import app.laststream.ui.shell.rememberFocusMemory
@@ -161,6 +162,15 @@ fun SearchScreen() {
     val ctrl = remember(graph, query) { SearchController(query, graph, scope) }
 
     SearchEffects(ctrl, graph)
+    // Texte tapé sur le téléphone qui sert de télécommande.
+    val fromPhone = LocalRemoteTargets.current.search
+    LaunchedEffect(fromPhone) {
+        fromPhone.collect { q ->
+            if (q == null) return@collect
+            query.setTextAndPlaceCursorAtEnd(q)
+            fromPhone.value = null
+        }
+    }
 
     val loadedItems = (ctrl.state as? SearchState.Done)?.rawItems.orEmpty()
     val suggestions = SearchParityModel.suggestionsFor(query.text.toString(), loadedItems, cache.trending.orEmpty())

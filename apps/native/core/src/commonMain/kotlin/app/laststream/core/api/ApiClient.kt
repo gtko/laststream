@@ -108,6 +108,11 @@ class ApiClient(
         userRaw(path, method, body, profileId, false, headers, prefix = "/party")
     }
 
+    /** POST `/remote/pair` : ouvre un appairage de télécommande pour cet écran, avec le compte connecté. */
+    suspend fun remotePair(): JsonObject =
+        userRaw("/pair", HttpMethod.Post, null, null, false, emptyMap(), prefix = "/remote") as? JsonObject
+            ?: throw ApiException(ApiException.INVALID_RESPONSE)
+
     private suspend fun userRaw(
         path: String,
         method: HttpMethod,

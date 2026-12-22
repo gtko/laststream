@@ -66,7 +66,6 @@ data class DirectoryAddon(
     val description: String,
     val category: AddonCategory,
     val manifestUrl: String,
-    val version: String = "1.0.0",
     val configurable: Boolean = false,
     val types: List<String> = emptyList(),
 ) {
@@ -79,14 +78,12 @@ data class DirectoryAddon(
 /** Logique pure du catalogue d'extensions : répertoire, filtrage par catégorie/recherche, tri et détection d'installation. */
 object AddonCatalogLogic {
     val DIRECTORY: List<DirectoryAddon> = listOf(
-        DirectoryAddon("torrentio", "Torrentio", "Flux communautaires films, séries et animés compatibles débrideur.", AddonCategory.Streaming, "https://torrentio.strem.fun/manifest.json", "0.0.15", true, listOf("Films", "Séries", "Animés")),
-        DirectoryAddon("comet", "Comet", "Agrégateur rapide avec prise en charge Real-Debrid, AllDebrid et TorBox.", AddonCategory.Streaming, "https://comet.elfhosted.com/manifest.json", "1.4.0", true, listOf("Films", "Séries")),
-        DirectoryAddon("mediafusion", "MediaFusion", "Sources multi-langues, sports et catalogues communautaires.", AddonCategory.Streaming, "https://mediafusion.elfhosted.com/manifest.json", "4.2.0", true, listOf("Films", "Séries", "TV")),
-        DirectoryAddon("opensubtitles-v3", "OpenSubtitles v3", "Sous-titres multilingues synchronisés pour films et séries.", AddonCategory.Subtitles, "https://opensubtitles-v3.strem.io/manifest.json", "1.0.0", false, listOf("Films", "Séries")),
-        DirectoryAddon("kitsu-anime", "Anime Kitsu", "Catalogue et métadonnées dédiés aux animés japonais et saisonniers.", AddonCategory.Anime, "https://anime-kitsu.strem.fun/manifest.json", "1.2.0", false, listOf("Animés")),
-        DirectoryAddon("streaming-catalogs", "Streaming Catalogs", "Tendances Netflix, Prime Video, Disney+, Apple TV+ et HBO Max.", AddonCategory.Catalogs, "https://7a82163c306e-stremio-netflix-catalog-addon.baby-beamup.club/manifest.json", "2.1.0", true, listOf("Films", "Séries")),
-        DirectoryAddon("public-domain", "Classiques du domaine public", "Films libres de droits accessibles immédiatement sans configuration.", AddonCategory.Catalogs, "https://publicdomain.strem.fun/manifest.json", "1.0.0", false, listOf("Films")),
-        DirectoryAddon("tmdb-meta", "TMDB Métadonnées", "Fiches, distributions et affiches enrichies depuis The Movie Database.", AddonCategory.Metadata, "https://tmdb-addon.strem.fun/manifest.json", "2.3.0", true, listOf("Films", "Séries")),
+        DirectoryAddon("torrentio", "Torrentio", "Flux communautaires films, séries et animés compatibles débrideur.", AddonCategory.Streaming, "https://torrentio.strem.fun/manifest.json", true, listOf("Films", "Séries", "Animés")),
+        DirectoryAddon("comet", "Comet", "Agrégateur rapide avec prise en charge Real-Debrid, AllDebrid et TorBox.", AddonCategory.Streaming, "https://comet.elfhosted.com/manifest.json", true, listOf("Films", "Séries")),
+        DirectoryAddon("mediafusion", "MediaFusion", "Sources multi-langues, sports et catalogues communautaires.", AddonCategory.Streaming, "https://mediafusion.elfhosted.com/manifest.json", true, listOf("Films", "Séries", "TV")),
+        DirectoryAddon("opensubtitles-v3", "OpenSubtitles v3", "Sous-titres multilingues synchronisés pour films et séries.", AddonCategory.Subtitles, "https://opensubtitles-v3.strem.io/manifest.json", false, listOf("Films", "Séries")),
+        DirectoryAddon("kitsu-anime", "Anime Kitsu", "Catalogue et métadonnées dédiés aux animés japonais et saisonniers.", AddonCategory.Anime, "https://anime-kitsu.strem.fun/manifest.json", false, listOf("Animés")),
+        DirectoryAddon("streaming-catalogs", "Streaming Catalogs", "Tendances Netflix, Prime Video, Disney+, Apple TV+ et HBO Max.", AddonCategory.Catalogs, "https://7a82163c306e-stremio-netflix-catalog-addon.baby-beamup.club/manifest.json", true, listOf("Films", "Séries")),
     )
 
     fun filter(
@@ -136,7 +133,6 @@ private data class AddonCatalogActions(
 fun AddonCatalogScreen(
     repo: SourceListRepository = LocalAppGraph.current.sourceList,
     items: List<DirectoryAddon> = AddonCatalogLogic.DIRECTORY,
-    onHealthCheck: suspend (String) -> AddonHealthResult = { AddonConfigLogic.defaultHealthCheck(it) },
     onClose: (() -> Unit)? = null,
 ) {
     val en = SourcesText.current.en
@@ -163,7 +159,7 @@ fun AddonCatalogScreen(
         onConfigure = { configTarget = it },
         onTest = { addon ->
             healthMap[addon.id] = AddonHealthResult(AddonHealthState.Checking)
-            scope.launch { healthMap[addon.id] = onHealthCheck(addon.manifestUrl) }
+            scope.launch { healthMap[addon.id] = AddonConfigLogic.healthOf(repo.probeAddon(addon.manifestUrl)) }
         },
     )
 
@@ -182,7 +178,7 @@ fun AddonCatalogScreen(
         manifestUrl = target?.manifestUrl.orEmpty(),
         configureUrl = target?.configureUrl,
         onApply = { link -> repo.addAddon(link) },
-        onHealthCheck = onHealthCheck,
+        onHealthCheck = { AddonConfigLogic.healthOf(repo.probeAddon(it)) },
         onDismiss = { configTarget = null },
     )
 }
@@ -280,7 +276,6 @@ private fun AddonCatalogCard(
 
 private fun buildMetaLine(addon: DirectoryAddon, en: Boolean): String = buildList {
     add(catText(en, addon.category.labelFr, addon.category.labelEn))
-    add("v${addon.version}")
     if (addon.types.isNotEmpty()) add(addon.types.joinToString(", "))
 }.joinToString(" · ")
 

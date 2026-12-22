@@ -35,6 +35,7 @@ import app.laststream.core.tmdb.DiscoveryMapper
 import app.laststream.core.tmdb.MovieAvailabilityRules
 import app.laststream.core.tmdb.TmdbImages
 import app.laststream.core.tmdb.TmdbMapper
+import io.ktor.http.HttpMethod
 import io.ktor.http.encodeURLPathPart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -152,6 +153,19 @@ class RealDiscoveryRepository(
         val id = o.long("tmdbId")?.toString() ?: return@mapNotNull null
         TitleRating(typeOf(o.str("type")), id, o.num("rating") ?: return@mapNotNull null)
     }
+
+    override suspend fun setRating(title: TitleSummary, stars: Double?): Result<Unit> = runCatching {
+        val pid = profileState.profile?.id ?: error("no_profile")
+        val path = "/profiles/${pid.encodeURLPathPart()}/ratings/${TmdbMapper.typeSegment(title.type)}/${title.id.encodeURLPathPart()}"
+        val body = stars?.let {
+            buildJsonObject {
+                put("rating", it)
+                put("title", title.title)
+                title.year?.let { y -> put("year", y.toString()) }
+            }
+        }
+        api.userUnit(path, if (body == null) HttpMethod.Delete else HttpMethod.Put, body, profileId = pid)
+    }.rethrowCancellation()
 
     override suspend fun calendar(from: CivilDate, to: CivilDate): List<CalEvent> = coroutineScope {
         val follows = userJson("/follows").objects("items")

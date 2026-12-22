@@ -100,7 +100,7 @@ private fun PlaybackMore(ctx: SettingsContext) {
     }
     SettingsCard(tx("Séries et épisodes", "Shows and episodes")) {
         SwitchRow(tx("Passer les épisodes filler (anime)", "Skip filler episodes (anime)"), tx("L’enchaînement et « prochain non vu » sautent les épisodes filler et récap repérés. Ils restent lançables à la main.", "Autoplay and “next unwatched” skip detected filler and recap episodes. You can still play them yourself."), o.skipFiller, first = true)
-        SwitchRow(tx("Masquer les spoilers", "Hide spoilers"), tx("Floute le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.", "Blurs the summary and image of episodes you haven’t seen yet. “Reveal” shows them."), o.hideSpoilers)
+        SwitchRow(tx("Masquer les spoilers", "Hide spoilers"), tx("Cache le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.", "Hides the summary and image of episodes you haven’t seen yet. “Reveal” shows them."), o.hideSpoilers)
     }
     SettingsCard(tx("Résolution", "Resolution")) {
         SettingRow(tx("Résolution maximale", "Maximum resolution"), tx("La source choisie d’office ne dépasse pas ce plafond tant qu’une source plus légère existe (moins de données). Tu peux toujours choisir une autre source à la main.", "The source picked for you stays under this cap while a lighter one exists (less data). You can always pick another source yourself."), first = true) {
@@ -110,7 +110,7 @@ private fun PlaybackMore(ctx: SettingsContext) {
     }
     SettingsCard(tx("Connexion", "Connection")) {
         SettingRow(tx("Débit de ma connexion", "My connection speed"), tx("Sert à choisir une source que ta connexion peut lire.", "Used to pick a source your connection can play."), first = true) {
-            SettingSelect(tx("Débit de ma connexion", "My connection speed"), listOf("auto" to tx("Automatique (mesure)", "Automatic (measured)")) + BANDWIDTHS.map { "$it" to "$it Mb/s" }, o.bandwidth.value) { o.bandwidth.set(it) }
+            SettingSelect(tx("Débit de ma connexion", "My connection speed"), listOf("auto" to tx("Automatique", "Automatic")) + BANDWIDTHS.map { "$it" to "$it Mb/s" }, o.bandwidth.value) { o.bandwidth.set(it) }
         }
     }
     SettingsCard(tx("Mémoire tampon", "Buffer")) {

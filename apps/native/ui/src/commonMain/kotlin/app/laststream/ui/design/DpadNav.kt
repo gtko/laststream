@@ -2,16 +2,10 @@ package app.laststream.ui.design
 
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.gestures.BringIntoViewSpec
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -33,7 +27,6 @@ import androidx.compose.ui.node.LayoutAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.platform.InspectorInfo
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -41,16 +34,11 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 
 /** Part de hauteur commune (de la plus petite des deux) pour que deux éléments soient sur la même ligne. */
 private const val SAME_LINE = 0.3f
 
 private const val BESIDE = 0.5f
-
-/** Touche maintenue : un pas au plus toutes les 110 ms, comme le web (sinon la liste file sans qu'on puisse viser). */
-private const val HOLD_STEP_MS = 90L
 
 internal fun sameLine(a: Rect, b: Rect): Boolean =
     min(a.bottom, b.bottom) - max(a.top, b.top) >= SAME_LINE * min(a.height, b.height)
@@ -74,16 +62,32 @@ private const val SKIP_UP = 0.4f
  * titre) : on passe droit aux cartes juste dessous, et on y monte depuis le bout de la rangée. Null si rien n'est affiché dans cette direction.
  */
 internal fun nextLine(from: Rect, others: List<Rect>, down: Boolean, screen: Float): Rect? {
-    val ahead = others.filter { !beside(from, it) && if (down) it.center.y > from.center.y else it.center.y < from.center.y }
-    fun gap(r: Rect) = if (down) r.top - from.bottom else from.top - r.bottom
-    val first = ahead.minByOrNull(::gap) ?: return null
-    fun aligned(r: Rect) = r.left < from.right && r.right > from.left
-    if (ahead.any { beside(first, it) && aligned(it) }) return first
+    val ahead = Ahead(from, others, down)
+    val first = ahead.nearest(ahead.all) ?: return null
+    if (ahead.all.any { beside(first, it) && ahead.aligned(it) }) return first
     val atEnd = others.none { sameLine(from, it) && it.left >= from.right }
     if (!down && atEnd) return first
-    val reach = if (down) first.bottom + screen * HEADER_GAP else first.top - screen * SKIP_UP
-    val beyond = ahead.filter { !beside(first, it) && aligned(it) && if (down) it.top <= reach else it.bottom >= reach }
-    return beyond.minByOrNull(::gap) ?: first
+    return ahead.nearest(ahead.beyond(first, screen)) ?: first
+}
+
+/** Éléments en avant de [from] : sous lui si [down], au-dessus sinon. */
+private class Ahead(private val from: Rect, others: List<Rect>, private val down: Boolean) {
+    val all = others.filter { !beside(from, it) && isAhead(it) }
+
+    private fun isAhead(r: Rect) = if (down) r.center.y > from.center.y else r.center.y < from.center.y
+
+    private fun gap(r: Rect) = if (down) r.top - from.bottom else from.top - r.bottom
+
+    fun nearest(rects: List<Rect>): Rect? = rects.minByOrNull(::gap)
+
+    /** Dans la largeur de l'élément choisi. */
+    fun aligned(r: Rect) = r.left < from.right && r.right > from.left
+
+    /** Lignes alignées juste derrière [first] : les cartes sous un en-tête en descendant, la vraie ligne suivante en montant. */
+    fun beyond(first: Rect, screen: Float): List<Rect> {
+        val reach = if (down) first.bottom + screen * HEADER_GAP else first.top - screen * SKIP_UP
+        return all.filter { !beside(first, it) && aligned(it) && if (down) it.top <= reach else it.bottom >= reach }
+    }
 }
 
 /**
@@ -234,38 +238,47 @@ class DpadNav {
         if (cur == null) {
             return top?.focus() == true || manager.moveFocus(dir)
         }
-        val zone = cur.zone
         // Élément sorti de l'écran (texte lu plus bas) : la première flèche le ramène.
         if (cur.isOffScreen()) {
             cur.show()
             return true
         }
-        if (zone.rail && dir == FocusDirection.Right) return page?.focus() ?: false
+        if (cur.zone.rail && dir == FocusDirection.Right) return page?.focus() ?: false
+        if (step(manager, cur, dir) && current !== cur) return true
+        if (dir == FocusDirection.Down) cur.showBelow()
+        return cross(cur.zone, dir)
+    }
+
+    /** Un pas dans la zone de [cur], limité par [accepts]. */
+    private fun step(manager: FocusManager, cur: NavLeafNode, dir: FocusDirection): Boolean {
         val at = cur.rect()
         // Le fond du lecteur prend tout l'écran : aucune ligne à comparer, Compose choisit seul.
         val backdrop = at.height > cur.screenHeight() * BACKDROP
+        val vertical = dir == FocusDirection.Down || dir == FocusDirection.Up
         from = at.takeUnless { backdrop }
-        target = when {
-            !backdrop && (dir == FocusDirection.Down || dir == FocusDirection.Up) -> {
-                val others = zone.leaves.filter { it !== cur && it.usable }.map { it.rect() }
-                nextLine(at, others, down = dir == FocusDirection.Down, screen = cur.screenHeight())
-            }
-            else -> null
-        }
-        fromZone = zone
+        target = if (vertical && !backdrop) lineFrom(cur, at, down = dir == FocusDirection.Down) else null
+        fromZone = cur.zone
         move = dir
-        val moved = try {
-            manager.moveFocus(dir) || (target != null && run { target = null; manager.moveFocus(dir) })
+        try {
+            if (manager.moveFocus(dir)) return true
+            if (target == null) return false
+            target = null
+            return manager.moveFocus(dir)
         } finally {
             move = null
         }
-        if (moved && current !== cur) return true
-        if (dir == FocusDirection.Down) cur.showBelow()
-        return when (dir) {
-            FocusDirection.Left -> zone.left?.focus() ?: (zone.leadsTo(page) && rail?.focus() == true)
-            FocusDirection.Right -> zone.right?.focus() ?: false
-            else -> false
-        }
+    }
+
+    private fun lineFrom(cur: NavLeafNode, at: Rect, down: Boolean): Rect? {
+        val others = cur.zone.leaves.filter { it !== cur && it.usable }.map { it.rect() }
+        return nextLine(at, others, down, cur.screenHeight())
+    }
+
+    /** Bout de ligne : la colonne voisine, ou le menu à gauche de la page. */
+    private fun cross(zone: NavZone, dir: FocusDirection): Boolean = when (dir) {
+        FocusDirection.Left -> zone.left?.focus() ?: (zone.leadsTo(page) && rail?.focus() == true)
+        FocusDirection.Right -> zone.right?.focus() ?: false
+        else -> false
     }
 }
 
@@ -361,89 +374,5 @@ internal class NavLeafNode(var enabled: Boolean) : Modifier.Node(), FocusRequest
 
     override fun applyFocusProperties(focusProperties: FocusProperties) {
         if (nav.move != null && !nav.accepts(this)) focusProperties.canFocus = false
-    }
-}
-
-/** Limite la répétition d'une flèche maintenue à un pas par [HOLD_STEP_MS]. */
-internal class HoldLimiter {
-    private var held: Any? = null
-    private var since: TimeMark? = null
-
-    /** Vrai si l'appui doit déplacer le focus ; faux pour une répétition trop rapide. */
-    fun accept(key: Any): Boolean {
-        val mark = since
-        if (held == key && mark != null && mark.elapsedNow().inWholeMilliseconds < HOLD_STEP_MS) return false
-        held = key
-        since = TimeSource.Monotonic.markNow()
-        return true
-    }
-
-    fun release() {
-        held = null
-    }
-}
-
-/**
- * Contenu d'un menu surgissant (`Popup`) : il a sa propre racine, donc ses propres flèches. Il devient la zone active
- * tant qu'il est ouvert et prend le focus à la télécommande.
- */
-@Composable
-fun PopupNav(content: @Composable () -> Unit) {
-    val nav = LocalDpadNav.current
-    val input = LocalInputMode.current
-    val zone = remember { NavZone("menu surgissant") }
-    DisposableEffect(zone) {
-        nav.open(zone)
-        onDispose { nav.close(zone) }
-    }
-    CompositionLocalProvider(LocalNavZone provides zone) {
-        Box(Modifier.dpadFocusNavigation(nav, LocalFocusManager.current)) { content() }
-    }
-    LaunchedEffect(zone) {
-        repeat(10) {
-            if (!input.isRemote || zone.focus()) return@LaunchedEffect
-            delay(32)
-        }
-    }
-}
-
-/**
- * Panneau ou bulle posé par-dessus la page dans la même fenêtre : tant que [active], les flèches y restent. Fermé, le
- * focus revient à l'élément qui l'a ouvert, sans attendre la fin de l'animation de sortie.
- */
-@Composable
-fun OverlayNav(name: String, active: Boolean = true, content: @Composable () -> Unit) {
-    val nav = LocalDpadNav.current
-    val input = LocalInputMode.current
-    val zone = remember(name) { NavZone(name) }
-    if (active) {
-        DisposableEffect(nav, zone) {
-            nav.open(zone)
-            onDispose {
-                nav.close(zone)
-                if (input.isRemote && nav.current?.zone === zone) nav.top?.focus()
-            }
-        }
-        LaunchedEffect(nav, zone) {
-            repeat(10) {
-                if (!input.isRemote || nav.current?.zone === zone || zone.focus()) return@LaunchedEffect
-                delay(32)
-            }
-        }
-    }
-    CompositionLocalProvider(LocalNavZone provides zone, content = content)
-}
-
-/** Bande de l'écran où un élément choisi est à l'aise ; au-delà, la page le ramène au milieu (« centrage doux » du web). */
-private const val COMFORT_START = 0.12f
-private const val COMFORT_END = 0.86f
-
-/** Défilement en TV : l'élément choisi revient au milieu de l'écran dès qu'il approche d'un bord. */
-@OptIn(ExperimentalFoundationApi::class)
-internal val TvBringIntoView = object : BringIntoViewSpec {
-    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = when {
-        size >= containerSize * (COMFORT_END - COMFORT_START) -> if (offset in 0f..containerSize * COMFORT_START) 0f else offset - containerSize * COMFORT_START / 2f
-        offset >= containerSize * COMFORT_START && offset + size <= containerSize * COMFORT_END -> 0f
-        else -> offset - (containerSize - size) / 2f
     }
 }

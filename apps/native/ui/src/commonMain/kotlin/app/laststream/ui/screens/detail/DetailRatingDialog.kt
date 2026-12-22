@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.MediaType
+import app.laststream.core.model.TitleSummary
+import app.laststream.core.repo.DiscoveryRepository
 import app.laststream.core.repo.Settings
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsButton
@@ -134,6 +136,32 @@ object DetailRatingStore {
         settings.set("$p.review", review.takeIf { it.isNotEmpty() })
         settings.set("$p.react", reactions.takeIf { it.isNotEmpty() }?.joinToString(","))
     }
+
+    /**
+     * Note du compte (la même que sur le web) à l'ouverture de la fiche : elle remplace celle de l'appareil, sauf si un
+     * envoi avait échoué, qui repart alors. Avis et réactions restent sur l'appareil.
+     */
+    suspend fun sync(settings: Settings, discovery: DiscoveryRepository, title: TitleSummary): DetailPersonalRating {
+        val local = load(settings, title.type, title.id)
+        if (settings.get(pendingKey(title)) != null) {
+            send(settings, discovery, title, local.stars)
+            return local
+        }
+        val remote = discovery.ratings().firstOrNull { it.type == title.type && it.id == title.id }?.rating
+        val merged = local.copy(stars = clampStars(remote))
+        if (merged != local) save(settings, title.type, title.id, merged)
+        return merged
+    }
+
+    /** Envoie la note au compte ; vrai une fois reçue, sinon elle attend la prochaine ouverture de la fiche. */
+    suspend fun send(settings: Settings, discovery: DiscoveryRepository, title: TitleSummary, stars: Double?): Boolean {
+        settings.set(pendingKey(title), "1")
+        val ok = discovery.setRating(title, clampStars(stars)).isSuccess
+        if (ok) settings.set(pendingKey(title), null)
+        return ok
+    }
+
+    private fun pendingKey(title: TitleSummary) = keyPrefix(title.type, title.id) + ".pending"
 }
 
 /** Bandeau « TA NOTE » sous les actions (parité Tauri `rate.ts`) : libellé, valeur, 5 étoiles et réactions. */

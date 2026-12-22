@@ -11,8 +11,10 @@ android {
         applicationId = "com.laststream.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "2.0.0-native"
+        // Release : -PlsVersionCode=AAAAMMJJNN -PlsVersionName=X.Y.Z, même numérotation que l'app actuelle (Android refuse un
+        // numéro plus petit que celui déjà installé).
+        versionCode = (findProperty("lsVersionCode") as String?)?.toInt() ?: 1
+        versionName = (findProperty("lsVersionName") as String?) ?: "2.0.0-native"
         // Box et téléphones ARM seulement : pas de bibliothèques x86 (APK deux fois plus léger).
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }

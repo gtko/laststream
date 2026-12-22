@@ -63,7 +63,7 @@ fun main() {
                 LocalSkiaDirectContextProvider provides { findSkiaDirectContext(window) },
             ) {
                 // Échap ne ferme pas la fenêtre (onExit null) : il revient en arrière, comme sur le web.
-                App(Platform.Desktop, graph, demo = demo, imageCacheDir = images)
+                App(Platform.Desktop, graph, demo = demo, imageCacheDir = images, keyPresser = remember(window) { WindowKeyPresser(window) })
             }
         }
     }

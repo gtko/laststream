@@ -7,6 +7,9 @@ import kotlin.math.roundToInt
 /** Ordre de la liste des sources : recommandé (classement du serveur), qualité, taille, débit. */
 enum class SourceSort { Recommended, Quality, Size, Bitrate }
 
+/** Ce qui départage les sources pour cette lecture : débit utilisable et langue audio imposée ; null : pas de préférence. */
+data class SourceWish(val maxKbps: Double? = null, val language: String? = null, val assumedDurationSec: Double? = null)
+
 /**
  * Choix de la source, comme le web : « Lecture » lance directement la meilleure source ; la liste des sources permet d'en
  * choisir une autre ; en cas d'erreur on passe à la suivante. Fonctions pures, testées.
@@ -141,6 +144,7 @@ object SourceChoice {
         maxVideoHeight: Int = 0,
         decoders: Set<String> = emptySet(),
         durationSec: Double? = null,
+        wish: SourceWish = SourceWish(),
     ): List<StreamSource> = sources.map { s ->
         val fits = maxVideoHeight <= 0 || heightOf(s) <= maxVideoHeight
         val software = decoders.isNotEmpty() && when (codecTag(s)) {
@@ -149,15 +153,34 @@ object SourceChoice {
             "H.264" -> "avc" !in decoders
             else -> false
         }
-        Ranked(s, fits, software, isHeavy(s, durationSec))
+        val kbps = bitrateKbps(s.sizeBytes, durationSec ?: wish.assumedDurationSec)
+        Ranked(s, fits, software, isHeavy(s, durationSec), tooFast = kbps != null && kbps > (wish.maxKbps ?: Double.MAX_VALUE), speech = speechRank(s, wish.language))
     }.sortedWith(
         compareByDescending<Ranked> { it.fits }
+            .thenBy { it.tooFast }
+            .thenBy { it.speech }
             .thenBy { it.software }
             .thenBy { it.heavy }
             .thenByDescending { it.source.score },
     ).map { it.source }
 
-    private data class Ranked(val source: StreamSource, val fits: Boolean, val software: Boolean, val heavy: Boolean)
+    private data class Ranked(val source: StreamSource, val fits: Boolean, val software: Boolean, val heavy: Boolean, val tooFast: Boolean, val speech: Int)
+
+    /** 0 : la source annonce cette langue (ou plusieurs) ; 1 : rien d'annoncé ; 2 : seulement d'autres langues. */
+    private fun speechRank(s: StreamSource, language: String?): Int {
+        if (language == null) return 0
+        val langs = audioLangs(s)
+        return when {
+            langs.isEmpty() -> 1
+            "MULTI" in langs || LangPolicy.normalize(language).uppercase() in langs -> 0
+            else -> 2
+        }
+    }
+
+    /** Débit utilisable d'après « Débit de ma connexion » (Mb/s), avec 20 % de marge ; null en automatique. */
+    fun usableKbps(setting: String): Double? = setting.toIntOrNull()?.takeIf { it > 0 }?.let { it * 1_000 * BANDWIDTH_HEADROOM }
+
+    private const val BANDWIDTH_HEADROOM = 0.8
 
     /** Zéro indique une limite inconnue. La préférence ne peut pas relever la limite du décodeur matériel. */
     fun effectiveMaxHeight(preference: String, hardware: Int): Int {

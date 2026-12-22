@@ -1,6 +1,8 @@
 package app.laststream.core.data
 
 import app.laststream.core.api.ApiClient
+import app.laststream.core.model.FeedbackKind
+import app.laststream.core.model.FeedbackReport
 import app.laststream.core.model.ForumAuthor
 import app.laststream.core.model.ForumCategory
 import app.laststream.core.model.ForumHome
@@ -16,6 +18,8 @@ import io.ktor.http.encodeURLParameter
 import io.ktor.http.encodeURLPathPart
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /** Adaptateur HTTP du forum communautaire (`/user/forum/…`, réf. `apps/web/src/data/forumApi.ts`). */
 class RealForumRepository(private val api: ApiClient, private val profileState: ProfileState) : ForumRepository {
@@ -49,6 +53,16 @@ class RealForumRepository(private val api: ApiClient, private val profileState: 
     override suspend fun react(postId: String, emoji: String, on: Boolean): Result<List<ForumReaction>> = runCatching {
         val payload = api.encode(ReactBodyDto.serializer(), ReactBodyDto(emoji, on))
         call("/posts/${postId.encodeURLPathPart()}/reactions", ReactionsDto.serializer(), HttpMethod.Put, payload).reactions.map { it.toDomain() }
+    }.rethrowCancellation()
+
+    override suspend fun feedback(report: FeedbackReport): Result<ForumTopic> = runCatching {
+        val payload = buildJsonObject {
+            put("kind", if (report.kind == FeedbackKind.Idea) "idea" else "bug")
+            put("message", report.message)
+            report.version?.let { put("version", it) }
+            report.platform?.let { put("platform", it) }
+        }
+        call("/feedback", CreatedTopicDto.serializer(), HttpMethod.Post, payload).topic.toDomain()
     }.rethrowCancellation()
 }
 

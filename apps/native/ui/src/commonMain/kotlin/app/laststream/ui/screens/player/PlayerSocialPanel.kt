@@ -77,17 +77,14 @@ object PlayerSocialLogic {
     }
 }
 
-/** Panneau Social intégré au lecteur : « Avec qui ? », amis sur ce titre, watch party et envoi à un ami. */
+/** Panneau Social intégré au lecteur : amis sur ce titre, watch party et envoi à un ami. */
 @Composable
 internal fun SocialPanel(ctx: PanelContext) {
     val social = ctx.session.graph.social
     val party = ctx.session.graph.party
     val req = ctx.session.request
     val snapshot by social.friends.collectAsState()
-    var withPids by remember(req) { mutableStateOf(emptySet<String>()) }
     var rooms by remember(req) { mutableStateOf<List<PartyRoom>>(emptyList()) }
-    var activeRoom by remember(req) { mutableStateOf<PartyRoom?>(null) }
-    var inviteLink by remember(req) { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
 
     LaunchedEffect(req) {
@@ -102,66 +99,26 @@ internal fun SocialPanel(ctx: PanelContext) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        WatchingWithSection(friends, withPids) { pid ->
-            withPids = if (pid in withPids) withPids - pid else withPids + pid
-        }
         if (watching.isNotEmpty()) WatchingNowSection(watching, ctx)
         PartySection(
-            state = PartyUiState(activeRoom, inviteLink, rooms, busy),
+            rooms, busy,
             onCreate = {
                 busy = true
-                launchPartyRoom(ctx) { room -> busy = false; if (room != null) activeRoom = room }
+                launchPartyRoom(ctx) { busy = false }
             },
-            onCopyLink = { room -> fetchInviteLink(ctx, room) { inviteLink = it } },
-            onJoin = { room -> joinPartyRoom(ctx, room) { activeRoom = it } },
+            onJoin = { room -> ctx.openParty(room.id) },
         )
-        SendToFriendSection(friends, activeRoom, ctx)
+        SendToFriendSection(friends, ctx)
     }
 }
 
-private fun launchPartyRoom(ctx: PanelContext, onDone: (PartyRoom?) -> Unit) {
+/** Crée le salon puis l'ouvre : la page de la soirée invite les amis et tient les lecteurs synchronisés. */
+private fun launchPartyRoom(ctx: PanelContext, onDone: () -> Unit) {
     val req = ctx.session.request
     ctx.session.scope.launch {
         ctx.session.graph.party.createRoom(NewParty(req.title, PartyVisibility.Private, req.season, req.episode))
-            .onSuccess { ctx.toast(tx("Soirée lancée !", "Watch party started!")); onDone(it) }
-            .onFailure { ctx.toast(tx("Impossible de lancer la soirée.", "Could not start the party.")); onDone(null) }
-    }
-}
-
-private fun fetchInviteLink(ctx: PanelContext, room: PartyRoom, onLink: (String) -> Unit) {
-    ctx.session.scope.launch {
-        ctx.session.graph.party.createInviteLink(room.id)
-            .onSuccess { onLink(it); ctx.toast(tx("Lien prêt : $it", "Link ready: $it")) }
-            .onFailure { ctx.toast(tx("Lien indisponible.", "Invite link unavailable.")) }
-    }
-}
-
-private fun joinPartyRoom(ctx: PanelContext, room: PartyRoom, onJoined: (PartyRoom) -> Unit) {
-    ctx.session.scope.launch {
-        ctx.session.graph.party.openSession(room.id)
-            .onSuccess { onJoined(room); ctx.toast(tx("Salon rejoint : ${room.title}", "Joined room: ${room.title}")) }
-            .onFailure { ctx.toast(tx("Impossible de rejoindre ce salon.", "Could not join this room.")) }
-    }
-}
-
-private data class PartyUiState(
-    val activeRoom: PartyRoom?,
-    val inviteLink: String?,
-    val rooms: List<PartyRoom>,
-    val busy: Boolean,
-)
-
-@Composable
-private fun WatchingWithSection(friends: List<Friend>, selected: Set<String>, onToggle: (String) -> Unit) {
-    PanelHeading(tx("Avec qui regardes-tu ?", "Who are you watching with?"))
-    if (friends.isEmpty()) {
-        LsText(tx("Ajoute des amis depuis l’onglet Social.", "Add friends from the Social tab."), Modifier.padding(horizontal = 14.dp), style = Ls.type.body15, color = Ls.colors.dim)
-        return
-    }
-    FlowRow(Modifier.padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        friends.take(10).forEach { f ->
-            LsChip(f.displayName, f.pid in selected, { onToggle(f.pid) })
-        }
+            .onSuccess { onDone(); ctx.openParty(it.id) }
+            .onFailure { ctx.toast(tx("Impossible de lancer la soirée.", "Could not start the party.")); onDone() }
     }
 }
 
@@ -182,49 +139,27 @@ private fun WatchingNowSection(watching: List<Friend>, ctx: PanelContext) {
 }
 
 @Composable
-private fun PartySection(
-    state: PartyUiState,
-    onCreate: () -> Unit,
-    onCopyLink: (PartyRoom) -> Unit,
-    onJoin: (PartyRoom) -> Unit,
-) {
+private fun PartySection(rooms: List<PartyRoom>, busy: Boolean, onCreate: () -> Unit, onJoin: (PartyRoom) -> Unit) {
     PanelHeading(tx("Soirée (Watch Party)", "Watch Party"))
-    val activeRoom = state.activeRoom
     Column(Modifier.padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (activeRoom == null) {
-            LsButton(tx("Lancer une soirée", "Start a watch party"), onCreate, enabled = !state.busy, size = LsButtonSize.Small)
-        } else {
-            LsText(tx("Salon actif · ${activeRoom.title}", "Active room · ${activeRoom.title}"), style = Ls.type.body15, color = Ls.colors.text)
-            LsButton(tx("Lien d’invitation", "Invite link"), { onCopyLink(activeRoom) }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
-            if (state.inviteLink != null) LsText(state.inviteLink, style = Ls.type.cardMeta, color = Ls.colors.dim, maxLines = 2)
-        }
+        LsButton(tx("Lancer une soirée", "Start a watch party"), onCreate, enabled = !busy, size = LsButtonSize.Small)
     }
-    state.rooms.forEach { r ->
-        val detail = tx("${r.host} · ${r.participants}/${r.maxParticipants}", "${r.host} · ${r.participants}/${r.maxParticipants}")
-        PanelOption(r.title, detail, activeRoom?.id == r.id, { onJoin(r) })
-    }
+    rooms.forEach { r -> PanelOption(r.title, "${r.host} · ${r.participants}/${r.maxParticipants}", false, { onJoin(r) }) }
 }
 
 @Composable
-private fun SendToFriendSection(friends: List<Friend>, activeRoom: PartyRoom?, ctx: PanelContext) {
+private fun SendToFriendSection(friends: List<Friend>, ctx: PanelContext) {
     if (friends.isEmpty()) return
-    val heading = if (activeRoom != null) tx("Inviter à la soirée", "Invite to watch party") else tx("Envoyer ce titre à un ami", "Send this title to a friend")
-    PanelHeading(heading)
+    PanelHeading(tx("Envoyer ce titre à un ami", "Send this title to a friend"))
     val french = tx("fr", "en") == "fr"
     friends.take(8).forEach { f ->
         val status = if (f.status == PresenceStatus.Offline) tx("Hors ligne", "Offline") else tx("En ligne", "Online")
         PanelOption(f.displayName, status, false, {
             ctx.session.scope.launch {
-                if (activeRoom != null) {
-                    ctx.session.graph.party.inviteFriend(activeRoom.id, f.pid)
-                        .onSuccess { ctx.toast(tx("Invitation envoyée à ${f.displayName}", "Invite sent to ${f.displayName}")) }
-                        .onFailure { ctx.toast(tx("Invitation impossible.", "Could not send invite.")) }
-                } else {
-                    val msg = PlayerSocialLogic.shareMessage(ctx.session.request, ctx.state.value.positionSec, french = french)
-                    ctx.session.graph.social.messages.sendMessage("dm:${f.pid}", msg)
-                        .onSuccess { ctx.toast(tx("Envoyé à ${f.displayName}", "Sent to ${f.displayName}")) }
-                        .onFailure { ctx.toast(tx("Envoi impossible.", "Could not send message.")) }
-                }
+                val msg = PlayerSocialLogic.shareMessage(ctx.session.request, ctx.state.value.positionSec, french = french)
+                ctx.session.graph.social.messages.sendMessage("dm:${f.pid}", msg)
+                    .onSuccess { ctx.toast(tx("Envoyé à ${f.displayName}", "Sent to ${f.displayName}")) }
+                    .onFailure { ctx.toast(tx("Envoi impossible.", "Could not send message.")) }
             }
         })
     }

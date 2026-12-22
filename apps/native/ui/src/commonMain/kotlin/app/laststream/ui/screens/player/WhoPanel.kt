@@ -186,7 +186,7 @@ private fun WhoAiSection(
                 Modifier
                     .clip(RoundedCornerShape(999.dp))
                     .background(if (who.aiLoading) colors.onMedia.copy(alpha = 0.65f) else colors.onMedia)
-                    .navLeaf()
+                    .navLeaf(!who.aiLoading)
                     .clickable(enabled = !who.aiLoading, role = Role.Button, onClick = onAsk)
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,

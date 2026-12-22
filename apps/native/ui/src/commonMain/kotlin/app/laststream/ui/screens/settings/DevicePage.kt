@@ -34,19 +34,6 @@ internal fun DevicePage(prefs: AppPreferences, profileName: String? = null) {
         }
     }
     DeviceDownloadsCard()
-    SettingsCard(tx("Moteur de lecture", "Playback engine")) {
-        SettingRow(
-            tx("Moteur", "Engine"),
-            tx("Automatique : mpv, puis VLC intégré si la vidéo ne démarre pas. Appliqué à la prochaine lecture.", "Automatic: mpv, then built-in VLC if the video doesn’t start. Applied at the next playback."),
-            first = true,
-        ) {
-            SettingSelect(
-                tx("Moteur de lecture", "Playback engine"),
-                listOf("auto" to tx("Automatique", "Automatic"), "mpv" to "mpv", "libvlc" to tx("VLC intégré", "Built-in VLC")),
-                o.desktopEngine.value,
-            ) { o.desktopEngine.set(it) }
-        }
-    }
     DeviceDataCard(profileName)
     SettingsCard(tx("À propos", "About")) {
         SettingRow(tx("Version", "Version"), first = true) { SettingValue(LocalAppVersion.current) }

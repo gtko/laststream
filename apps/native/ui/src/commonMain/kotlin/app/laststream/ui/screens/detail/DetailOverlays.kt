@@ -50,6 +50,7 @@ internal fun rememberDetailOverlays(detail: TitleDetail): DetailOverlaysState {
         )
     }
     LaunchedEffect(state, t.type, t.id) {
+        runCatching { DetailRatingStore.sync(graph.settings, graph.discovery, t) }.onSuccess { state.personalRating = it }
         state.hidden = runCatching {
             graph.watched.hidden().any { it.type == t.type && it.id == t.id }
         }.getOrDefault(false)
@@ -76,6 +77,7 @@ internal fun DetailOverlaysHost(
 @Composable
 private fun RatingOverlay(detail: TitleDetail, overlays: DetailOverlaysState, toast: LsToastState) {
     val graph = LocalAppGraph.current
+    val scope = rememberCoroutineScope()
     val t = detail.summary
     DetailRatingDialog(
         visible = overlays.ratingOpen,
@@ -85,10 +87,17 @@ private fun RatingOverlay(detail: TitleDetail, overlays: DetailOverlaysState, to
             DetailRatingStore.save(graph.settings, t.type, t.id, next)
             overlays.personalRating = next
             overlays.ratingOpen = false
-            val msg = next.stars?.let {
-                tx("Note enregistrée : ${DetailRatingStore.starsText(it)}", "Rating saved: ${DetailRatingStore.starsText(it)}")
-            } ?: tx("Avis mis à jour", "Review updated")
-            toast.show(msg)
+            scope.launch {
+                val sent = DetailRatingStore.send(graph.settings, graph.discovery, t, next.stars)
+                val stars = next.stars
+                toast.show(
+                    when {
+                        !sent -> tx("Note gardée sur cet appareil, envoyée plus tard.", "Rating kept on this device, sent later.")
+                        stars == null -> tx("Avis mis à jour", "Review updated")
+                        else -> tx("Note enregistrée : ${DetailRatingStore.starsText(stars)}", "Rating saved: ${DetailRatingStore.starsText(stars)}")
+                    },
+                )
+            }
         },
         onDismiss = { overlays.ratingOpen = false },
     )

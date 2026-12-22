@@ -109,6 +109,7 @@ object PlayerFx {
         is Tuning.SubtitleDelay -> listOf("sub-delay" to subtitleDelay(t.sec))
         is Tuning.SubtitleSpeed -> listOf("sub-speed" to subtitleSpeed(t.ratio))
         is Tuning.SubtitleVisible -> listOf("sub-visibility" to if (t.visible) "yes" else "no")
+        is Tuning.SecondSubtitle -> listOf("secondary-sid" to (t.id?.toString() ?: "no"))
         is Tuning.NightAudio -> listOf("af" to audioFilter(t.enabled))
         is Tuning.Picture -> if (gpu) gpuPictureProperties(t.mode) else listOf("vf" to softwarePictureFilter(t.mode))
         is Tuning.PictureAdjust -> pictureProperties(t.settings)

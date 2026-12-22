@@ -3,6 +3,8 @@ package app.laststream.core.contract
 import app.laststream.core.FakeServer
 import app.laststream.core.Fixtures
 import app.laststream.core.demo.DemoForum
+import app.laststream.core.model.FeedbackKind
+import app.laststream.core.model.FeedbackReport
 import app.laststream.core.repo.ForumRepository
 import app.laststream.core.testGraph
 import io.ktor.http.HttpMethod
@@ -41,6 +43,13 @@ abstract class ForumRepositoryContract {
         assertTrue(repo.reply(topicId, "Réponse contrat").isSuccess)
         assertTrue(repo.react(postId, "🔥", true).isSuccess)
     }
+
+    @Test
+    fun retourDeLAppOuvreUnSujet() = runTest {
+        val report = FeedbackReport.of(FeedbackKind.Bug, "Lecture", "Rien sur https://hote/cle?token=1, écris à moi@exemple.fr", "2.0.1", "tv")
+        assertEquals("Lecture. Rien sur [lien] écris à [e-mail]", report.message)
+        assertTrue(ready().feedback(report).isSuccess)
+    }
 }
 
 class DemoForumRepositoryContractTest : ForumRepositoryContract() {
@@ -61,6 +70,7 @@ class RealForumRepositoryContractTest : ForumRepositoryContract() {
         server.json(HttpMethod.Get, "/user/forum/categories/cinema/topics", """{"topics":[{"id":"t1","categoryId":"cinema","title":"Dune","author":{"pid":"f1"},"createdAt":1,"lastPostAt":2,"lastPoster":{"pid":"f1"}}]}""")
         server.json(HttpMethod.Get, "/user/forum/topics/t1", """{"topic":{"id":"t1","categoryId":"cinema","title":"Dune","author":{"pid":"f1"},"createdAt":1,"lastPostAt":2,"lastPoster":{"pid":"f1"},"posts":[{"id":"p1","author":{"pid":"f1"},"body":"Bonjour","createdAt":1}]}}""")
         server.json(HttpMethod.Post, "/user/forum/topics", """{"topic":{"id":"t2","categoryId":"cinema","title":"Sujet contrat","author":{"pid":"p1"},"createdAt":3,"lastPostAt":3,"lastPoster":{"pid":"p1"}}}""")
+        server.json(HttpMethod.Post, "/user/forum/feedback", """{"topic":{"id":"t3","categoryId":"bugs","title":"Lecture","author":{"pid":"p1"},"createdAt":3,"lastPostAt":3,"lastPoster":{"pid":"p1"}},"grouped":false,"reporters":1}""")
         server.json(HttpMethod.Post, "/user/forum/topics/t1/posts", """{"post":{"id":"p2","author":{"pid":"p1"},"body":"Réponse contrat","createdAt":4}}""")
         server.json(HttpMethod.Put, "/user/forum/posts/p1/reactions", """{"reactions":[{"emoji":"🔥","count":1,"mine":true}]}""")
         return testGraph(server).also {

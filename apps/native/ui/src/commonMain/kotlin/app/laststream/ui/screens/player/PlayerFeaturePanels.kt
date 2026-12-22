@@ -35,6 +35,8 @@ internal class PanelContext(
     val close: () -> Unit,
     val toast: (String) -> Unit,
     val openPerson: (String) -> Unit = {},
+    /** Quitte la lecture pour la page de la soirée, qui la relance pour tout le monde. */
+    val openParty: (String) -> Unit = {},
 )
 
 /** Titre d'un panneau du lecteur complet. */

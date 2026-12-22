@@ -1,6 +1,7 @@
 package app.laststream.core.demo
 
 import app.laststream.core.model.FORUM_REACTIONS
+import app.laststream.core.model.FeedbackReport
 import app.laststream.core.model.ForumAuthor
 import app.laststream.core.model.ForumCategory
 import app.laststream.core.model.ForumHome
@@ -134,6 +135,9 @@ class DemoForum(private val clock: () -> Long) : ForumRepository {
         val t = topicsList.firstOrNull { it.id == id } ?: throw NoSuchElementException("topic_not_found")
         return ForumTopicDetail(t, postsByTopic[id].orEmpty().toList(), more = false)
     }
+
+    override suspend fun feedback(report: FeedbackReport): Result<ForumTopic> =
+        createTopic("idees", report.message.take(MAX_TITLE_LEN), report.message)
 
     override suspend fun createTopic(categoryId: String, title: String, body: String): Result<ForumTopic> {
         val cleanTitle = title.trim()

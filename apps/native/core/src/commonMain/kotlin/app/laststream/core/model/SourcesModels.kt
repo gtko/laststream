@@ -69,6 +69,9 @@ data class AddonManifest(
 @Serializable
 enum class AddonStatus { Unknown, Loading, Ok, Warn, Error }
 
+/** Essai d'une extension depuis l'appareil : son état et le temps de réponse de son manifest, null si elle ne répond pas. */
+data class AddonProbe(val status: AddonStatus, val latencyMs: Int? = null)
+
 /** Une ligne de la liste unique des sources. [key] : `m:<id>` (médiathèque) ou `a:<adresse>` (extension). */
 sealed interface SourceEntry {
     val key: String

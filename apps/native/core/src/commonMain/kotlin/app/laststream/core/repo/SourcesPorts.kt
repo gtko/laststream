@@ -1,5 +1,6 @@
 package app.laststream.core.repo
 
+import app.laststream.core.model.AddonProbe
 import app.laststream.core.model.AddonRef
 import app.laststream.core.model.AddonTitle
 import app.laststream.core.model.DetectedBox
@@ -38,6 +39,8 @@ interface SourceListRepository {
     suspend fun refresh()
     /** Ajoute une extension (adresse du manifest ou lien `stremio://`) en bas de la liste. */
     suspend fun addAddon(url: String): Result<Unit>
+    /** Interroge l'extension depuis l'appareil, sans l'ajouter : répond-elle, et en combien de temps. */
+    suspend fun probeAddon(url: String): AddonProbe
     /** Retirer, activer, déplacer, renommer une ligne, ou afficher ses catalogues sur l'accueil. */
     suspend fun apply(key: String, action: EntryAction): Result<Unit>
     /** Connexion Plex : demande un code PIN plex.tv. */

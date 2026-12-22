@@ -186,7 +186,6 @@ private fun SourcesPanelContent(
     )
     SourceListBody(entries, reorder, onAdd = { onDialog(SourcesDialog.Add) }) { onDialog(SourcesDialog.Actions(it)) }
     SourcesQuickToolsCard(t.en, onAddonCatalog = { onDialog(SourcesDialog.AddonCatalog) }, onPhoneRemote = { onDialog(SourcesDialog.PhoneRemote) })
-    MediaServersSection(onChanged = { reorder.scope.launch { repo.refresh() } })
     OwnedOnlyCard(repo)
     SourcesTvSection(repo, toast, onAddIptv = { onDialog(SourcesDialog.Connect("m3u")) })
 }

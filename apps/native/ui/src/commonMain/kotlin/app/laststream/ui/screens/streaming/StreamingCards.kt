@@ -105,6 +105,28 @@ private fun CardMeta(title: String, sub: String, avatar: (@Composable () -> Unit
 /** État d'une vidéo pour sa carte. */
 internal data class VideoMarks(val seen: Boolean, val later: Boolean, val fresh: Boolean)
 
+/** Vu et « plus tard » au survol ou au doigt. */
+@Composable
+private fun VideoThumbButtons(marks: VideoMarks, onSeen: () -> Unit, onLater: () -> Unit, modifier: Modifier) {
+    val t = TvStrings.current
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ThumbButton(LsIcons.Check, marks.seen, if (marks.seen) t.markUnseen else t.markSeen, onSeen)
+        ThumbButton(LsIcons.Clock, marks.later, if (marks.later) t.removeLater else t.watchLater, onLater)
+    }
+}
+
+/** Vue, gardée pour plus tard (en TV, où le petit bouton n'est pas affiché) ou nouvelle. */
+@Composable
+private fun VideoStateBadge(marks: VideoMarks, tv: Boolean, modifier: Modifier) {
+    val t = TvStrings.current
+    val colors = LocalLsColors.current
+    when {
+        marks.seen -> ThumbBadge("✓ " + t.seenBadge, modifier)
+        tv && marks.later -> ThumbBadge(t.watchLater, modifier)
+        marks.fresh -> ThumbBadge(t.newBadge, modifier, bg = colors.accent, fg = colors.onAccent)
+    }
+}
+
 /**
  * Vidéo YouTube (`.ch-card`, 300 dp) : miniature (assombrie si vue), pastilles « NOUVEAU » / « VU » et « YouTube »,
  * boutons « Vu » et « À regarder plus tard », titre et « chaîne · il y a 3 h ».
@@ -120,29 +142,19 @@ internal fun VideoCard(
     modifier: Modifier = Modifier,
     width: Dp = 300.dp,
 ) {
-    val t = TvStrings.current
-    val colors = LocalLsColors.current
     // Télécommande : OK maintenu garde la vidéo pour plus tard (les petits boutons sont pour la souris et le doigt).
     val tv = LocalLsMetrics.current.isTv
     Box(if (width == Dp.Unspecified) modifier.fillMaxWidth() else modifier.width(width)) {
         FocusableCard(onOpen, Modifier.fillMaxWidth(), grow = 1.03f, onLongClick = if (tv) onLater else null, contentDescription = v.title + " · " + v.channel) {
             Column {
                 Thumb(v.thumb, v.title, marks.seen) {
-                    when {
-                        marks.seen -> ThumbBadge("✓ " + t.seenBadge, Modifier.align(Alignment.TopStart).padding(10.dp))
-                        tv && marks.later -> ThumbBadge(t.watchLater, Modifier.align(Alignment.TopStart).padding(10.dp))
-                        marks.fresh -> ThumbBadge(t.newBadge, Modifier.align(Alignment.TopStart).padding(10.dp), bg = colors.accent, fg = colors.onAccent)
-                    }
+                    VideoStateBadge(marks, tv, Modifier.align(Alignment.TopStart).padding(10.dp))
                     ThumbBadge("YouTube", Modifier.align(Alignment.BottomEnd).padding(10.dp))
                 }
                 CardMeta(v.title, sub)
             }
         }
-        Row(Modifier.align(Alignment.TopEnd).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (tv) return@Row
-            ThumbButton(LsIcons.Check, marks.seen, if (marks.seen) t.markUnseen else t.markSeen, onSeen)
-            ThumbButton(LsIcons.Clock, marks.later, if (marks.later) t.removeLater else t.watchLater, onLater)
-        }
+        if (!tv) VideoThumbButtons(marks, onSeen, onLater, Modifier.align(Alignment.TopEnd).padding(8.dp))
     }
 }
 

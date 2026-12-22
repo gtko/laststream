@@ -37,7 +37,10 @@ internal object MpvOptions {
         "audio-client-name" to "Laststream",
         "title" to "Laststream",
         // Réseau : tampon généreux (le flux vient souvent d'un débrideur lointain) et reconnexion des flux HTTP.
+        // La taille du tampon ne dépend que des octets : une limite en secondes plafonnerait les vidéos à faible débit.
         "cache" to "yes",
+        "cache-secs" to "3600",
+        "demuxer-readahead-secs" to "3600",
         "demuxer-max-bytes" to "150MiB",
         "demuxer-max-back-bytes" to "50MiB",
         "network-timeout" to "30",
@@ -65,6 +68,10 @@ internal object MpvOptions {
         // Sans langue de sous-titres demandée, aucun sous-titre complet ; la sélection fine se fait au chargement
         // (TrackSelection), avec les pistes forcées.
         add(MpvStep.Set("sid", "auto"))
+        add(MpvStep.Set("secondary-sid", "no"))
+        add(MpvStep.Set("demuxer-max-bytes", "${options.buffer.aheadMib}MiB"))
+        add(MpvStep.Set("demuxer-max-back-bytes", "${options.buffer.backMib}MiB"))
+        add(MpvStep.Set("cache-pause-wait", options.buffer.pauseWaitSec.toString()))
         add(MpvStep.Set("aid", "auto"))
         addAll(headerSteps(options.headers))
         add(MpvStep.Command(listOf("change-list", "audio-files", "clr", "")))

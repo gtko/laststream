@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import app.laststream.core.api.systemNowMillis
 import app.laststream.core.i18n.PlayerTexts
 import app.laststream.player.PlayerState
+import app.laststream.ui.screens.discover.localOffset
+import app.laststream.ui.screens.discover.wallClockMs
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.nav.Route
@@ -134,8 +136,11 @@ internal fun BoxScope.SkipAndNextLayer(
     onSkipFocus: (Boolean) -> Unit,
 ) {
     val skip by remember { derivedStateOf { SkipLogic.active(extras.segments, ps.value.positionSec) } }
-    val card by remember(autoNext) {
-        derivedStateOf { SkipLogic.nextCard(extras.segments, ps.value.positionSec, ps.value.durationSec, session.nextEpisode != null, autoNext) }
+    val credits by remember { derivedStateOf { SkipLogic.nextCard(extras.segments, ps.value.positionSec, ps.value.durationSec, session.nextEpisode != null, false).show } }
+    // Demandé une fois à l'arrivée du générique : la carte ne change pas de question pendant qu'elle s'affiche.
+    val late = remember(credits, session.nextEpisode) { if (autoNext && credits) wallClockMs().let { session.lateReminder(it, localOffset(it)) } else null }
+    val card by remember(autoNext, late) {
+        derivedStateOf { SkipLogic.nextCard(extras.segments, ps.value.positionSec, ps.value.durationSec, session.nextEpisode != null, autoNext && late == null) }
     }
     var dismissed by remember(session.request) { mutableStateOf(false) }
     val karaoke by remember {
@@ -149,7 +154,7 @@ internal fun BoxScope.SkipAndNextLayer(
     }
     val next = session.nextEpisode
     AnimatedVisibility(card.show && !dismissed && next != null, bottom, enter = fadeIn(tween(260)) + slideInHorizontally(tween(260)) { it / 4 }, exit = fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { it / 4 }) {
-        if (next != null) NextEpisodeCard(next, card, { session.playNext() }, { dismissed = true })
+        if (next != null) NextEpisodeCard(next, card, late, { session.playNext() }, { dismissed = true })
     }
     LaunchedEffect(card.countdown, dismissed) {
         if (card.countdown == 0 && !dismissed) session.playNext()

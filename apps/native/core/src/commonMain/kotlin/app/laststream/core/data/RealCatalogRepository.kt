@@ -32,6 +32,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -44,6 +45,8 @@ class RealCatalogRepository(
     private val profileState: ProfileState,
     private val library: RealLibraryRepository,
     private val clock: () -> Long,
+    /** Ce que l'accueil peut proposer à ce profil ([HomeVisibility]). */
+    private val visibility: suspend () -> (TitleSummary) -> Boolean = { { true } },
 ) : CatalogRepository {
 
     private val episodesMutex = Mutex()
@@ -61,16 +64,19 @@ class RealCatalogRepository(
         val kid = profileState.kidMaxAge != null
         val hero = async { if (kid) Result.success(emptyList()) else attempt { heroItems() } }
         val rows = HomeRows.homeRows(rowContext(), kid).map { def -> async { attempt { loadRow(def) } } }
-        val cont = library.continueWatching.value
+        val shown = async { visibility() }
+        val cont = library.continueWatching.value.filter(shown.await())
         val results = rows.awaitAll()
         val heroItems = hero.await().getOrNull().orEmpty()
         val loaded = results.mapNotNull { it.getOrNull() }
         // Tout est en panne (serveur injoignable, config absente) : l'erreur remonte pour que l'écran propose de réessayer.
         if (loaded.isEmpty() && heroItems.isEmpty()) results.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { throw it }
+        val visible = shown.await()
         buildList {
-            if (heroItems.isNotEmpty()) add(HomeRow("hero", if (lang == "en") "Featured" else "À la une", heroItems, RowStyle.Hero))
+            val hero8 = heroItems.filter(visible)
+            if (hero8.isNotEmpty()) add(HomeRow("hero", if (lang == "en") "Featured" else "À la une", hero8, RowStyle.Hero))
             if (cont.isNotEmpty()) add(HomeRow("continue", strings().continueWatching, cont, RowStyle.Continue))
-            addAll(dedupe(loaded))
+            addAll(dedupe(loaded.onlyShown(visible)))
         }
     }
 
@@ -82,8 +88,12 @@ class RealCatalogRepository(
         val results = ids.mapNotNull { HomeRows.byId(it) }.map { async { attempt { loadRow(it) } } }.awaitAll()
         val loaded = results.mapNotNull { it.getOrNull() }
         if (loaded.isEmpty()) results.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { throw it }
-        loaded
+        loaded.onlyShown(visibility())
     }
+
+    /** Rangées sans les titres écartés par le profil ; une rangée vidée disparaît. */
+    private fun List<HomeRow>.onlyShown(visible: (TitleSummary) -> Boolean): List<HomeRow> =
+        map { it.copy(items = it.items.filter(visible)) }.filter { it.items.isNotEmpty() }
 
     override suspend fun search(query: String): List<TitleSummary> {
         val q = query.trim()
@@ -140,14 +150,25 @@ class RealCatalogRepository(
 
     override suspend fun episodes(seriesId: String, season: Int): List<Episode> = coroutineScope {
         val progress = async { runCatching { library.titleProgress(MediaType.Series, seriesId) }.getOrDefault(emptyList()) }
+        val extra = async { withTimeoutOrNull(FILLERS_TIMEOUT_MS) { fillers(seriesId) }.orEmpty() }
         val list = runCatching { seriesEpisodes(seriesId).season(season) }.getOrNull()?.takeIf { it.isNotEmpty() }
             ?: TmdbMapper.seasonEpisodes(tmdb.get("tv/$seriesId/season/$season"), season, strings())
+        val fillers = extra.await()
         val bySeasonEp = progress.await().associateBy { it.season to it.episode }
-        list.map { e ->
+        list.map { it.copy(filler = fillers["${it.season}:${it.number}"]) }.map { e ->
             val p = bySeasonEp[e.season to e.number] ?: return@map e
             val ratio = if (p.durationSec > 0) (p.positionSec / p.durationSec).toFloat().coerceIn(0f, 1f) else null
             e.copy(progress = ratio, watched = p.finished || (ratio ?: 0f) > 0.95f, positionSec = RealLibraryRepository.resumeOf(p))
         }
+    }
+
+    /** Épisodes filler et récap d'un anime (`GET /lt/series/:id/fillers`), « saison:épisode » vers `filler` ou `recap`. */
+    private suspend fun fillers(seriesId: String): Map<String, String> {
+        val raw = attempt { api.lt("series/$seriesId/fillers", mapOf("language" to ctx().tag)) as? JsonObject }.getOrNull()
+        return raw?.objects("fillers").orEmpty().mapNotNull { f ->
+            val kind = f.str("kind")?.takeIf { it == "filler" || it == "recap" } ?: return@mapNotNull null
+            "${f.long("season") ?: return@mapNotNull null}:${f.long("episode") ?: return@mapNotNull null}" to kind
+        }.toMap()
     }
 
     /** Saisons et épisodes canoniques du serveur (une lecture par série et par session). */
@@ -342,5 +363,6 @@ class RealCatalogRepository(
     companion object {
         const val HERO_SIZE = 8
         const val LIBRES_MAX = 12
+        const val FILLERS_TIMEOUT_MS = 2_000L
     }
 }

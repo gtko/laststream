@@ -1,5 +1,8 @@
 package app.laststream.core.contract
 
+import kotlin.test.assertNotNull
+import app.laststream.core.model.AddonStatus
+import app.laststream.core.model.AddonProbe
 import app.laststream.core.model.DownloadAction
 import app.laststream.core.model.DownloadState
 import app.laststream.core.model.EntryAction
@@ -41,6 +44,15 @@ abstract class SourceListRepositoryContract {
         assertTrue(repo.addAddon(addonUrl).isSuccess)
         assertIs<SourceEntry.Addon>(repo.entries.value.last())
         assertTrue(repo.addAddon(addonUrl).isFailure, "ajout en double accepté")
+    }
+
+    @Test
+    fun testerUneExtensionNeLAjoutePas() = runTest {
+        val repo = ready()
+        val before = repo.entries.value
+        assertNotNull(repo.probeAddon(addonUrl).latencyMs)
+        assertEquals(AddonProbe(AddonStatus.Error), repo.probeAddon("pas une adresse"))
+        assertEquals(before, repo.entries.value)
     }
 
     @Test

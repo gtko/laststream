@@ -1,6 +1,5 @@
 package app.laststream.ui.screens.detail
 
-import app.laststream.ui.design.navLeaf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -47,6 +46,8 @@ import app.laststream.core.repo.TitleRatings
 import app.laststream.ui.design.ContentRow
 import app.laststream.ui.design.FocusableCard
 import app.laststream.ui.design.Ls
+import app.laststream.ui.design.LsButton
+import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.design.LsChip
 import app.laststream.ui.design.LsDialog
 import app.laststream.ui.design.LsIcon
@@ -57,12 +58,14 @@ import app.laststream.ui.design.LsProgressBar
 import app.laststream.ui.design.LsSkeleton
 import app.laststream.ui.design.LsText
 import app.laststream.ui.design.PosterCard
+import app.laststream.ui.design.navLeaf
 import app.laststream.ui.design.rememberShimmer
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.nav.Route
 import app.laststream.ui.screens.player.SourceChoice
 import app.laststream.ui.screens.player.SourceRow
+import app.laststream.ui.screens.settings.rememberAppPreferences
 
 /** Épisodes (`#f-p-eps`) : pastilles des saisons, heure de fin de saison, rangée d'épisodes avec progression et « vu ». */
 @Composable
@@ -108,9 +111,15 @@ internal fun EpisodesSection(
         } else {
             val next = DetailModel.nextEpisode(episodes, target)
             WatchBar(watch)
+            val hide = rememberAppPreferences().options.hideSpoilers.on
+            var revealed by remember(season) { mutableStateOf(false) }
+            val spoilers = hide && !revealed
+            if (spoilers && episodes.any { !watch.isWatched(it) }) {
+                LsButton(tx("Révéler les épisodes non vus", "Reveal unwatched episodes"), { revealed = true }, Modifier.padding(horizontal = metrics.gutter), kind = LsButtonKind.Ghost)
+            }
             ContentRow(episodes, key = { "${it.season}:${it.number}" }, itemSpacing = 20.dp, grow = 1.03f) { _, e ->
                 val epEnds = if (watch.isWatched(e)) "" else EndTime.episodeEndsText(e.runtimeMin ?: detail.runtimeMin, e.positionSec, now, utcOffsetMinutes(now), french)
-                EpisodeCard(e.copy(watched = watch.isWatched(e)), e.number == next, width, french, epEnds, { watch.onToggle(e) }) { onPlay(e) }
+                EpisodeCard(DetailModel.shownEpisode(e, watch.isWatched(e), spoilers), e.number == next, width, french, epEnds, { watch.onToggle(e) }) { onPlay(e) }
             }
         }
     }
@@ -155,7 +164,7 @@ private fun EpisodeCard(e: Episode, isNext: Boolean, width: androidx.compose.ui.
                     )
                 }
             }
-            val meta = listOf(DetailModel.episodeMeta(e, french), endsText).filter { it.isNotBlank() }.joinToString(" · ")
+            val meta = listOf(DetailModel.fillerLabel(e, french), DetailModel.episodeMeta(e, french), endsText).filter { it.isNotBlank() }.joinToString(" · ")
             if (meta.isNotEmpty()) LsText(meta, style = type.cardMeta, color = colors.dim, maxLines = 1)
             e.overview?.takeIf { it.isNotBlank() }?.let {
                 LsText(it, style = type.body15.copy(fontSize = 14.sp, lineHeight = 1.5.em), color = colors.muted, maxLines = 2)

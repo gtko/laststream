@@ -64,7 +64,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.laststream.core.api.systemNowMillis
-import app.laststream.core.i18n.PlayerTexts
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.PlayRequest
 import app.laststream.player.PlayerEngine
@@ -136,7 +135,7 @@ fun PlayerScreen(request: PlayRequest) {
     val extras = remember { PlayerExtras(engine, graph, scope) }
     val reactions = remember { ReactionController(scope) }
     val notes = remember { PlayerNotesController(graph, scope, reactions) }
-    val subs = remember { SubtitleTools(engine, graph, scope) { langPrefsOf(prefs, graph.settings.get(SubtitleTools.rememberKey(session.request.title.id))) } }
+    val subs = remember { SubtitleTools(engine, graph, scope) { session.languages() } }
     remember(session) {
         session.onLoaded = { r, src -> extras.onLoad(r) { session.recapEpisodes(r) }; subs.onLoad(r, src.filename); notes.load(r) }
     }
@@ -249,7 +248,7 @@ fun PlayerScreen(request: PlayRequest) {
         engine.events.collect { ev ->
             when (ev) {
                 is PlayerEvent.Error -> session.onError(ev.message)
-                PlayerEvent.Ended -> if (!(prefs.autoNext && session.playNext())) {
+                PlayerEvent.Ended -> if (!(prefs.autoNext && !session.asksBeforeNext() && session.playNext())) {
                     session.saveProgress(finished = true)
                     leave()
                 }
@@ -314,6 +313,8 @@ fun PlayerScreen(request: PlayRequest) {
         togglePlay = ::togglePlay, seekBy = { seekBy(it, true) }, window = window, engine = engine, session = session,
         extras = extras, openPanel = ::openPanel, clip = { openPanel(PlayerPanel.Clip) }, onFeedback = ::showFeedback,
     )
+
+    PhoneRemotePlayer(remember(session, engine) { PlayerPhoneRemote(session, engine, extras, subs, actions, ::leave) })
 
     fun handleKey(e: KeyEvent): Boolean {
         if (e.type == KeyEventType.KeyUp) {
@@ -509,41 +510,10 @@ fun PlayerScreen(request: PlayRequest) {
                 window = if (desktop) window else null,
                 onWake = ::wake,
             )
-            if (reactOpen && session.phase == PlayerPhase.Playing) {
-                OverlayNav("bulle de réaction") {
-                    ReactPopover(
-                        positionSec = ps.value.positionSec,
-                        onPickEmoji = { emoji ->
-                            reactOpen = false
-                            notes.post(session.request, ps.value.positionSec, emoji = true, body = emoji) { ok ->
-                                if (!ok) toast.show(tx("Réaction affichée localement.", "Reaction shown locally."))
-                            }
-                        },
-                        onPostText = { text ->
-                            reactOpen = false
-                            notes.post(session.request, ps.value.positionSec, emoji = false, body = text) { ok ->
-                                toast.show(if (ok) tx("Note posée sur la barre.", "Note added to timeline.") else tx("Note affichée localement.", "Note shown locally."))
-                            }
-                        },
-                        onDismiss = { reactOpen = false; wake() },
-                    )
-                }
-            }
-            if (markBarOpen && session.phase == PlayerPhase.Playing) {
-                OverlayNav("bulle de segment") {
-                    MarkBarPopover(
-                        currentTimeSec = ps.value.positionSec,
-                        durationSec = ps.value.durationSec,
-                        onScrub = { engine.seek(it); wake() },
-                        onSend = { k, r ->
-                            extras.saveMark(k, r) { ok -> toast.show(if (ok) PlayerTexts.current.markSaved else PlayerTexts.current.markInvalid) }
-                            markBarOpen = false
-                            wake()
-                        },
-                        onClose = { markBarOpen = false; wake() },
-                    )
-                }
-            }
+            PlayerBubbles(
+                reactOpen = reactOpen, markBarOpen = markBarOpen, session = session, extras = extras, notes = notes, ps = ps, toast = toast,
+                onClose = { reactOpen = false; markBarOpen = false; wake() }, onScrub = { engine.seek(it); wake() },
+            )
             PlayerCinemaLoaderLayer(
                 session = session, extras = extras, ps = ps, episodeLine = episodeLine, hPad = hPad,
                 cancelFocus = cancelFocus, onBack = { leave() },
@@ -587,14 +557,14 @@ fun PlayerScreen(request: PlayRequest) {
                                 TracksWithOnline(ps, { k, id -> subs.select(ps.value.tracks, k, id) }) { openPanel(PlayerPanel.Subtitles) }
                             }
                             PlayerPanel.Speed -> SidePanel(tx("Réglages", "Settings"), null, wide = false, onClose = { closePanel() }, bottomPadding = panelBottom) {
-                                SettingsPanel(panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel, { toast.show(it) }) { id -> closePanel(); nav.go(Route.Person(id)) })
+                                SettingsPanel(panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel, { toast.show(it) }, nav))
                             }
                             PlayerPanel.Sources -> SidePanel(Strings.current.sources, null, wide = wide, onClose = { closePanel() }, bottomPadding = panelBottom) {
                                 SourcesPanel(session.sources, session.current, onPick = { session.switchTo(it); closePanel() }, durationSec = ps.value.durationSec.takeIf { it > 0 }, titleName = listOfNotNull(title.title, episodeLine).joinToString(" · "))
                             }
                             PlayerPanel.None -> {}
                             else -> SidePanel(panelTitle(shownPanel), null, wide = false, onClose = { closePanel() }, bottomPadding = panelBottom) {
-                                FeaturePanel(shownPanel, panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel, { toast.show(it) }) { id -> closePanel(); nav.go(Route.Person(id)) })
+                                FeaturePanel(shownPanel, panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel, { toast.show(it) }, nav))
                             }
                         }
                     }

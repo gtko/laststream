@@ -14,6 +14,8 @@ import app.laststream.core.i18n.PlayerTexts
 import app.laststream.player.PlayerEngine
 import app.laststream.player.PlayerState
 import app.laststream.player.TrackKind
+import app.laststream.ui.nav.Navigator
+import app.laststream.ui.nav.Route
 import app.laststream.ui.design.LsPlayerIcons
 import app.laststream.ui.screens.detail.tx
 
@@ -81,8 +83,13 @@ internal fun panelCtx(
     open: (PlayerPanel) -> Unit,
     close: () -> Unit,
     toast: (String) -> Unit,
-    openPerson: (String) -> Unit = {},
-) = PanelContext(session, extras, subs, state, open, close, toast, openPerson)
+    nav: Navigator,
+) = PanelContext(
+    session, extras, subs, state, open, close, toast,
+    openPerson = { id -> close(); nav.go(Route.Person(id)) },
+    // La soirée remplace le lecteur : elle relance la lecture pour tout le monde.
+    openParty = { id -> close(); nav.replace(Route.Party(id)) },
+)
 
 /** Audio et sous-titres du fichier, puis accès aux sous-titres en ligne et à la synchro. */
 @Composable

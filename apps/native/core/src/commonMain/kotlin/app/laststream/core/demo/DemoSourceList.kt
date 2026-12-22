@@ -3,6 +3,7 @@ package app.laststream.core.demo
 import app.laststream.core.model.AddonCatalog
 import app.laststream.core.model.AddonManifest
 import app.laststream.core.model.AddonRef
+import app.laststream.core.model.AddonProbe
 import app.laststream.core.model.AddonSource
 import app.laststream.core.model.AddonStatus
 import app.laststream.core.model.AddonTitle
@@ -63,6 +64,9 @@ class DemoSourceList(private val titles: List<TitleSummary>) : SourceListReposit
     }
 
     override suspend fun refresh() {}
+
+    override suspend fun probeAddon(url: String): AddonProbe =
+        if (url.startsWith("https://")) AddonProbe(AddonStatus.Ok, latencyMs = 0) else AddonProbe(AddonStatus.Error)
 
     override suspend fun addAddon(url: String): Result<Unit> {
         val u = url.trim().replace(Regex("^stremio://", RegexOption.IGNORE_CASE), "https://")

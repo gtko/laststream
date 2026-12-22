@@ -28,15 +28,6 @@ import app.laststream.ui.screens.auth.errorText
 import app.laststream.ui.screens.detail.tx
 import kotlinx.coroutines.launch
 
-/** Titre masqué de l'accueil (`hidden.ts`). */
-internal data class HiddenTitleItem(val key: String, val title: String, val mediaType: String)
-
-/** Filtre de type pour les titres masqués. */
-internal enum class HiddenFilter { All, Movie, Tv }
-
-/** Type de feedback utilisateur (`feedback.ts`). */
-internal enum class FeedbackKind { Bug, Idea, Other }
-
 /** Filtre de la page Nouveautés / Découvrir (`featuresPage.ts`). */
 internal enum class FeatureDiscoveryFilter { All, Todo, Done }
 
@@ -52,42 +43,16 @@ internal data class DiscoverableFeature(
     val howEn: String,
 )
 
-/** Logique pure des titres masqués et badges de fonctionnalités (testable unitairement). */
+/** Logique pure des badges de fonctionnalités (testable unitairement). */
 internal object AccountExtrasLogic {
     val FEATURES: List<DiscoverableFeature> = listOf(
         DiscoverableFeature("lang-rules", "Langues", "Règles de langue avancées", "Advanced language rules", "Choisis VF ou VOSTFR selon le type et l’origine.", "Choose dub or sub by type and origin.", "Réglages › Langues › Plus de réglages", "Settings › Languages › More settings"),
         DiscoverableFeature("avatar-studio", "Profils", "Studio d’avatar", "Avatar studio", "Crée un avatar Héros vectoriel ou DiceBear.", "Create a vector Hero or DiceBear avatar.", "Réglages › Compte › Profils › Studio d’avatar", "Settings › Account › Profiles › Avatar studio"),
-        DiscoverableFeature("migration", "Sync", "Assistant de migration", "Migration assistant", "Importe ton historique depuis Stremio, Plex, Simkl ou Nuvio.", "Import your history from Stremio, Plex, Simkl or Nuvio.", "Réglages › Compte › Importer depuis une autre app", "Settings › Account › Import from another app"),
+        DiscoverableFeature("migration", "Sync", "Assistant de migration", "Migration assistant", "Importe ton historique depuis Stremio, Simkl ou Nuvio.", "Import your history from Stremio, Simkl or Nuvio.", "Réglages › Compte › Importer depuis une autre app", "Settings › Account › Import from another app"),
         DiscoverableFeature("trakt-simkl", "Sync", "Synchro Trakt & Simkl", "Trakt & Simkl sync", "Synchronise automatiquement tes films et séries vus.", "Automatically sync your watched movies and shows.", "Réglages › Compte › Suivi Trakt et Simkl", "Settings › Account › Trakt and Simkl tracking"),
         DiscoverableFeature("household", "Foyer", "Partage de foyer", "Household sharing", "Invite un proche sur un profil avec son propre identifiant.", "Invite someone to a profile with their own login.", "Réglages › Compte › Foyer", "Settings › Account › Household"),
         DiscoverableFeature("hidden-titles", "Accueil", "Titres masqués", "Hidden titles", "Retire un titre de l’accueil et réaffiche-le quand tu veux.", "Hide a title from Home and restore it anytime.", "Réglages › Accueil › Titres masqués", "Settings › Home › Hidden titles"),
     )
-
-    fun decodeHidden(raw: String): List<HiddenTitleItem> {
-        if (raw.isBlank()) return emptyList()
-        return raw.split(';').mapNotNull { entry ->
-            val p = entry.split('|')
-            if (p.size != 3 || p[0].isBlank() || p[1].isBlank()) null
-            else HiddenTitleItem(p[0], p[1], if (p[2] == "tv") "tv" else "movie")
-        }
-    }
-
-    fun encodeHidden(items: List<HiddenTitleItem>): String =
-        items.joinToString(";") { "${it.key}|${it.title.replace('|', ' ').replace(';', ' ')}|${it.mediaType}" }
-
-    fun filterHidden(items: List<HiddenTitleItem>, filter: HiddenFilter, query: String): List<HiddenTitleItem> {
-        val q = foldText(query)
-        return items.filter { item ->
-            val typeOk = when (filter) {
-                HiddenFilter.All -> true
-                HiddenFilter.Movie -> item.mediaType == "movie"
-                HiddenFilter.Tv -> item.mediaType == "tv"
-            }
-            typeOk && (q.isEmpty() || q in foldText(item.title))
-        }
-    }
-
-    fun unhide(items: List<HiddenTitleItem>, key: String): List<HiddenTitleItem> = items.filterNot { it.key == key }
 
     fun decodeBadges(raw: String): Set<String> = raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
 
@@ -105,12 +70,6 @@ internal object AccountExtrasLogic {
         FeatureDiscoveryFilter.All -> FEATURES
         FeatureDiscoveryFilter.Todo -> FEATURES.filter { it.id !in badges }
         FeatureDiscoveryFilter.Done -> FEATURES.filter { it.id in badges }
-    }
-
-    fun validateFeedback(kind: FeedbackKind, message: String, reason: String): String? {
-        if (message.isNotBlank() || reason.isNotBlank()) return null
-        return if (kind == FeedbackKind.Idea) tx("Décris ton idée en quelques mots.", "Describe your idea in a few words.")
-        else tx("Dis-nous en quelques mots ce qui ne va pas.", "Tell us in a few words what happened.")
     }
 
     fun validateDeleteConfirmation(password: String, confirmWord: String, requireWord: Boolean): String? = when {
@@ -131,14 +90,14 @@ internal fun AccountExtrasCard(ctx: SettingsContext) {
         tx("Découvrir et améliorer Laststream", "Discover and improve Laststream"),
         tx("Partage un retour avec l’équipe ou explore toutes les fonctionnalités disponibles.", "Share feedback with the team or explore all available features."),
     ) {
-        SettingRow(
-            tx("Envoyer un feedback", "Send feedback"),
-            tx("Signaler un bug, proposer une idée ou envoyer un commentaire.", "Report a bug, suggest an idea or send a comment."),
-            first = true,
-        ) {
-            SettingAction(tx("Écrire", "Write"), { overlay.show { FeedbackPage(onClose = overlay::close) } })
-        }
         if (!ctx.kid) {
+            SettingRow(
+                tx("Envoyer un feedback", "Send feedback"),
+                tx("Signaler un bug ou proposer une idée à l’équipe, sur le forum.", "Report a bug or suggest an idea to the team, on the forum."),
+                first = true,
+            ) {
+                SettingAction(tx("Écrire", "Write"), { overlay.show { FeedbackPage(onClose = overlay::close) } })
+            }
             SettingRow(
                 tx("Nouveautés et fonctionnalités", "What’s new & features"),
                 tx("$pct % des fonctionnalités découvertes (${badges.size}/${AccountExtrasLogic.FEATURES.size}).", "$pct% of features discovered (${badges.size}/${AccountExtrasLogic.FEATURES.size})."),
@@ -148,87 +107,6 @@ internal fun AccountExtrasCard(ctx: SettingsContext) {
                     { overlay.show { FeaturesDiscoveryPage(ctx.prefs.options.discoveredFeatures, onClose = overlay::close) } },
                     kind = LsButtonKind.Primary,
                 )
-            }
-        }
-    }
-}
-
-/** Carte « Titres masqués » intégrée dans Réglages › Accueil (`HomePage`). */
-@Composable
-internal fun HiddenTitlesHomeCard(pref: Pref) {
-    val overlay = LocalSettingsOverlay.current
-    val count = AccountExtrasLogic.decodeHidden(pref.value).size
-    SettingsCard(
-        tx("Titres masqués", "Hidden titles"),
-        tx("Les titres retirés via « Ne plus proposer » n’apparaissent plus sur l’accueil.", "Titles hidden via “Don’t suggest again” no longer appear on Home."),
-    ) {
-        SettingRow(
-            tx("Titres masqués", "Hidden titles"),
-            if (count == 0) tx("Aucun titre masqué", "No hidden titles") else tx("$count titre(s) masqué(s)", "$count hidden title(s)"),
-            first = true,
-        ) {
-            SettingAction(tx("Gérer", "Manage"), { overlay.show { HiddenTitlesPage(pref, onClose = overlay::close) } })
-        }
-    }
-}
-
-/** Page « Titres masqués » (`hidden.ts`) : filtres, recherche, réaffichage unitaire ou global avec annulation. */
-@Composable
-internal fun HiddenTitlesPage(pref: Pref, onClose: () -> Unit) {
-    var filter by remember { mutableStateOf(HiddenFilter.All) }
-    val query = rememberTextFieldState()
-    var lastRemoved by remember { mutableStateOf<List<HiddenTitleItem>>(emptyList()) }
-    val all = AccountExtrasLogic.decodeHidden(pref.value)
-    val shown = AccountExtrasLogic.filterHidden(all, filter, query.text.toString())
-
-    OverlayPage(tx("Titres masqués", "Hidden titles"), onClose) {
-        if (lastRemoved.isNotEmpty()) {
-            HiddenUndoBanner(lastRemoved.size) {
-                pref.set(AccountExtrasLogic.encodeHidden((all + lastRemoved).distinctBy { it.key }))
-                lastRemoved = emptyList()
-            }
-        }
-        SettingSegmented(
-            listOf(HiddenFilter.All to tx("Tous", "All"), HiddenFilter.Movie to tx("Films", "Movies"), HiddenFilter.Tv to tx("Séries", "Shows")),
-            filter,
-        ) { filter = it }
-        SettingTextField(null, query, placeholder = tx("Filtrer les titres masqués…", "Filter hidden titles…"))
-        HiddenTitlesListCard(allEmpty = all.isEmpty(), shown = shown) { item ->
-            lastRemoved = listOf(item)
-            pref.set(AccountExtrasLogic.encodeHidden(AccountExtrasLogic.unhide(all, item.key)))
-        }
-        if (all.isNotEmpty()) {
-            SettingAction(tx("Tout réafficher", "Unhide all"), { lastRemoved = all; pref.set("") })
-        }
-    }
-}
-
-@Composable
-private fun HiddenUndoBanner(count: Int, onUndo: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Ls.colors.surface).padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        LsText(tx("$count titre(s) réaffiché(s).", "$count title(s) restored."), Modifier.weight(1f), style = Ls.type.bodySmall, color = Ls.colors.textHi)
-        SettingAction(tx("Annuler", "Undo"), onUndo)
-    }
-}
-
-@Composable
-private fun HiddenTitlesListCard(allEmpty: Boolean, shown: List<HiddenTitleItem>, onUnhide: (HiddenTitleItem) -> Unit) {
-    SettingsCard(null) {
-        if (shown.isEmpty()) {
-            SettingHint(
-                if (allEmpty) tx("Aucun titre masqué pour l’instant.", "No hidden titles yet.")
-                else tx("Aucun titre masqué ne correspond à ce filtre.", "No hidden title matches this filter."),
-            )
-            return@SettingsCard
-        }
-        shown.forEachIndexed { i, item ->
-            val kind = if (item.mediaType == "tv") tx("Série", "Show") else tx("Film", "Movie")
-            SettingRow(item.title, kind, first = i == 0) {
-                SettingAction(tx("Réafficher", "Unhide"), { onUnhide(item) })
             }
         }
     }
@@ -268,53 +146,6 @@ internal fun SecureDeleteAccountPage(onClose: () -> Unit, requireConfirmWord: Bo
                     r.exceptionOrNull()?.let { error = errorText(it) }
                 }
             }, enabled = !busy)
-        }
-    }
-}
-
-/** Formulaire de feedback utilisateur (`feedback.ts`). */
-@Composable
-internal fun FeedbackPage(onClose: () -> Unit) {
-    var kind by remember { mutableStateOf(FeedbackKind.Bug) }
-    var reason by remember { mutableStateOf("") }
-    var includeTech by remember { mutableStateOf(true) }
-    var postForum by remember { mutableStateOf(true) }
-    val message = rememberTextFieldState()
-    var error by remember { mutableStateOf<String?>(null) }
-    var sent by remember { mutableStateOf(false) }
-
-    OverlayPage(tx("Envoyer un feedback", "Send feedback"), onClose) {
-        if (sent) {
-            SettingsCard(tx("Merci, c’est envoyé.", "Thanks, it’s sent.")) {
-                SettingHint(tx("Ton retour a bien été enregistré pour l’équipe Laststream.", "Your feedback has been recorded for the Laststream team."))
-            }
-            LsButton(tx("Fermer", "Close"), onClose)
-            return@OverlayPage
-        }
-        SettingSegmented(
-            listOf(FeedbackKind.Bug to tx("Bug", "Bug"), FeedbackKind.Idea to tx("Idée", "Idea"), FeedbackKind.Other to tx("Autre", "Other")),
-            kind,
-        ) { kind = it; error = null }
-        val motifs = listOf("Lecture", "Sous-titres", "Interface", "Sync", "Autre")
-        SettingChips(motifs.map { it to it }, selected = { it == reason }) { picked -> reason = if (reason == picked) "" else picked }
-        SettingTextField(tx("Ton message", "Your message"), message, placeholder = tx("Décris ton retour…", "Describe your feedback…"), invalid = error != null)
-        SettingsCard(null) {
-            SettingRow(tx("Joindre les détails techniques", "Attach technical details"), tx("Version et appareil, sans e-mail ni lien de source.", "Version and device, no email or source links."), first = true) {
-                SettingSwitch(includeTech, tx("Joindre les détails techniques", "Attach technical details")) { includeTech = it }
-            }
-            if (kind != FeedbackKind.Other) {
-                SettingRow(tx("Publier aussi sur le forum", "Also post on the forum"), tx("Partage sous le nom de ton profil.", "Shared under your profile name.")) {
-                    SettingSwitch(postForum, tx("Publier aussi sur le forum", "Also post on the forum")) { postForum = it }
-                }
-            }
-        }
-        SettingMessage(error, error = true)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LsButton(Strings.current.cancel, onClose, kind = LsButtonKind.Ghost)
-            LsButton(tx("Envoyer", "Send"), {
-                val err = AccountExtrasLogic.validateFeedback(kind, message.text.toString(), reason)
-                if (err != null) { error = err } else { error = null; sent = true }
-            })
         }
     }
 }

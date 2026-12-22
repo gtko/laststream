@@ -11,7 +11,6 @@ import app.laststream.player.Tuning
 import app.laststream.player.PlayerEngine
 import app.laststream.player.Track
 import app.laststream.player.TrackKind
-import app.laststream.ui.screens.settings.AppPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -85,6 +84,7 @@ internal class SubtitleTools(
         val subNow = tracks.firstOrNull { it.kind == TrackKind.Subtitle && it.selected }?.id
         if (pick.audioId != null && pick.audioId != audioNow) engine.selectTrack(TrackKind.Audio, pick.audioId)
         if (pick.subtitleId != subNow) engine.selectTrack(TrackKind.Subtitle, pick.subtitleId)
+        if (pick.secondSubtitleId != null) engine.tune(Tuning.SecondSubtitle(pick.secondSubtitleId))
         reapply()
     }
 
@@ -92,6 +92,7 @@ internal class SubtitleTools(
     fun select(tracks: List<Track>, kind: TrackKind, id: Int?) {
         policyApplied = true
         engine.selectTrack(kind, id)
+        if (kind == TrackKind.Subtitle) engine.tune(Tuning.SecondSubtitle(null))
         val next = tracks.map { if (it.kind == kind) it.copy(selected = it.id == id) else it }
         request?.let { graph.settings.set(rememberKey(it.title.id), LangPolicy.remember(next)) }
     }
@@ -151,10 +152,4 @@ internal class SubtitleTools(
         const val KARAOKE = "laststream.player.karaoke"
         fun rememberKey(titleId: String) = "laststream.player.tracks.$titleId"
     }
-}
-
-/** Préférences de langue d'une lecture : réglages du profil et choix mémorisé pour ce titre. */
-internal fun langPrefsOf(prefs: AppPreferences, remembered: String?): LangPrefs {
-    val (audio, sub) = LangPolicy.recall(remembered)
-    return LangPrefs(prefs.audioLanguages(), prefs.subtitleLanguages().firstOrNull(), audio, sub)
 }

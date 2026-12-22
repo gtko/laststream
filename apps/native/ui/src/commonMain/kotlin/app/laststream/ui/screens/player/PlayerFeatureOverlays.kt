@@ -50,6 +50,7 @@ import app.laststream.core.i18n.PlayerTexts
 import app.laststream.core.model.CastMember
 import app.laststream.core.model.Episode
 import app.laststream.core.model.SkipSegment
+import app.laststream.ui.screens.detail.tx
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsButton
 import app.laststream.ui.design.LsButtonKind
@@ -98,7 +99,7 @@ internal fun SkipButton(segment: SkipSegment, onSkip: () -> Unit, onFocus: (Bool
 
 /** Carte « Épisode suivant » (`.lp-next`) : vignette avec anneau de compte à rebours, titre, Lecture / Regarder le générique. */
 @Composable
-internal fun NextEpisodeCard(episode: Episode, card: NextCard, onPlay: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+internal fun NextEpisodeCard(episode: Episode, card: NextCard, late: LateReminder?, onPlay: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val colors = Ls.colors
     val p = PlayerTexts.current
     Row(
@@ -116,10 +117,11 @@ internal fun NextEpisodeCard(episode: Episode, card: NextCard, onPlay: () -> Uni
             if (card.countdown != null) CountdownRing(card.countdown, card.ratio)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LsText(app.laststream.core.i18n.Strings.current.nextEpisode, style = Ls.type.eyebrow.copy(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold), color = colors.accent, uppercase = true)
+            LsText(late?.kicker ?: app.laststream.core.i18n.Strings.current.nextEpisode, style = Ls.type.eyebrow.copy(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold), color = colors.accent, uppercase = true)
             LsText("${episode.number}. ${episode.title}", style = Ls.type.rowTitle.copy(fontSize = 18.sp), color = colors.text, maxLines = 2)
+            if (late != null) LsText(late.note, style = Ls.type.body15.copy(fontSize = 14.sp), color = colors.muted, maxLines = 2)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                LsButton(app.laststream.core.i18n.Strings.current.play, onPlay, size = LsButtonSize.Small, icon = app.laststream.ui.design.LsPlayerIcons.Play)
+                LsButton(if (late != null) tx("On continue", "Keep going") else app.laststream.core.i18n.Strings.current.play, onPlay, size = LsButtonSize.Small, icon = app.laststream.ui.design.LsPlayerIcons.Play)
                 LsButton(p.watchCredits, onDismiss, kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
             }
         }

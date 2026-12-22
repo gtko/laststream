@@ -29,7 +29,25 @@ data class TitleSummary(
     val imdbId: String? = null,
     /** Pour « Reprendre » : position de reprise en secondes. */
     val resumePositionSec: Double? = null,
+    /** Genres et origine TMDB, quand la source du titre les donne (règles de langue, genres exclus de l'accueil). */
+    val facts: TitleFacts? = null,
 )
+
+/** Genres et origine d'un titre (`ItemFacts` du web) : identifiants de genre TMDB, langue et pays d'origine. */
+@Serializable
+data class TitleFacts(val genreIds: List<Int> = emptyList(), val originalLanguage: String? = null, val originCountries: List<String> = emptyList()) {
+    /** Un anime : Animation (16) d'origine japonaise, TMDB n'ayant pas de genre à part (data/anime.ts). */
+    val isAnime: Boolean get() = ANIMATION in genreIds && (originalLanguage == "ja" || "JP" in originCountries)
+    /** Animation ou programme jeunesse, hors animés. */
+    val isCartoon: Boolean get() = !isAnime && (ANIMATION in genreIds || KIDS_TV in genreIds)
+    val isDocumentary: Boolean get() = DOCUMENTARY in genreIds
+
+    companion object {
+        const val ANIMATION = 16
+        const val DOCUMENTARY = 99
+        const val KIDS_TV = 10762
+    }
+}
 
 @Serializable
 enum class RowStyle { Posters, Landscape, Continue, Top10, Hero }
@@ -60,6 +78,8 @@ data class Episode(
     val streamId: String? = null,
     /** Position de reprise en secondes, si l'épisode est commencé. */
     val positionSec: Double? = null,
+    /** Épisode d'anime hors de l'histoire : `filler` ou `recap` (d'après MyAnimeList) ; null sinon. */
+    val filler: String? = null,
 )
 
 @Serializable

@@ -103,7 +103,15 @@ class DemoDiscovery(private val titles: List<TitleSummary>, private val today: (
         YearPlay(t.type, t.id, if (t.type == MediaType.Series) 1 else 0, if (t.type == MediaType.Series) 1 + i else 0, 12 + i, true, day * 86_400_000L + (21 + i % 3) * 3_600_000L)
     }
 
-    override suspend fun ratings(): List<TitleRating> = titles.mapIndexed { i, t -> TitleRating(t.type, t.id, 5.0 - i % 4) }
+    private val rated = titles.mapIndexed { i, t -> TitleRating(t.type, t.id, 5.0 - i % 4) }.toMutableList()
+
+    override suspend fun ratings(): List<TitleRating> = rated.toList()
+
+    override suspend fun setRating(title: TitleSummary, stars: Double?): Result<Unit> {
+        rated.removeAll { it.type == title.type && it.id == title.id }
+        if (stars != null) rated += TitleRating(title.type, title.id, stars)
+        return Result.success(Unit)
+    }
 
     override suspend fun calendar(from: CivilDate, to: CivilDate): List<CalEvent> {
         val d = today()

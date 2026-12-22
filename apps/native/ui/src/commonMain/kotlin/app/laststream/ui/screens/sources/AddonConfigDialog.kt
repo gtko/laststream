@@ -11,7 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -24,6 +23,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.laststream.core.i18n.SourcesText
+import app.laststream.core.model.AddonProbe
+import app.laststream.core.model.AddonStatus
+import app.laststream.core.repo.SourceListRepository
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsButton
 import app.laststream.ui.design.LsButtonKind
@@ -33,14 +35,6 @@ import app.laststream.ui.design.LsText
 import kotlinx.coroutines.launch
 
 private fun cfgText(en: Boolean, fr: String, enText: String): String = if (en) enText else fr
-
-/** Champ dynamique de configuration d'une extension (clé API, préférences, manifest URL). */
-data class AddonConfigField(
-    val key: String,
-    val label: String,
-    val placeholder: String = "",
-    val secret: Boolean = false,
-)
 
 /** État du test de santé d'une extension Stremio. */
 enum class AddonHealthState { Idle, Checking, Ok, Warn, Error }
@@ -54,7 +48,7 @@ data class AddonHealthResult(
 
 /**
  * Logique pure de configuration d'une extension (réf. apps/web/src/ui/addonConfig.ts) : extraction de lien
- * d'installation Stremio, assainissement des erreurs (aucune clé de débrideur exposée), construction d'URL et santé.
+ * d'installation Stremio, assainissement des erreurs (aucune clé de débrideur exposée), libellé du test de santé.
  */
 object AddonConfigLogic {
     private const val MAX_LINK = 2048
@@ -84,23 +78,15 @@ object AddonConfigLogic {
     /** Retire toute URL d'un message d'erreur pour ne jamais exposer de jeton ou de clé API. */
     fun sanitizeError(raw: String?): String = raw.orEmpty().replace(URL_STRIP_RE, "").trim()
 
-    /** Champs dynamiques par défaut proposés pour configurer une extension. */
-    fun defaultFields(en: Boolean = false): List<AddonConfigField> = listOf(
-        AddonConfigField("apiKey", cfgText(en, "Clé API / Débrideur (optionnel)", "API / Debrid key (optional)"), "rd_…", secret = true),
-        AddonConfigField("lang", cfgText(en, "Langue préférée", "Preferred language"), "fr"),
+    /** Résultat du test fait par l'appareil ([SourceListRepository.probeAddon]). */
+    fun healthOf(probe: AddonProbe): AddonHealthResult = AddonHealthResult(
+        when (probe.status) {
+            AddonStatus.Ok -> AddonHealthState.Ok
+            AddonStatus.Warn -> AddonHealthState.Warn
+            else -> AddonHealthState.Error
+        },
+        probe.latencyMs,
     )
-
-    /** Construit l'URL de manifest configurée à partir de l'URL saisie ou des champs dynamiques. */
-    fun resolveManifestUrl(baseManifestUrl: String, pastedUrl: String, fieldValues: Map<String, String>): String {
-        val direct = extractInstallLink(pastedUrl)
-        if (direct.isNotEmpty()) return direct
-        val base = extractInstallLink(baseManifestUrl)
-        if (base.isEmpty()) return ""
-        val pairs = fieldValues.entries.map { (k, v) -> k.trim() to v.trim() }.filter { (k, v) -> k.isNotEmpty() && v.isNotEmpty() }
-        if (pairs.isEmpty()) return base
-        val prefix = base.substringBeforeLast("/manifest.json")
-        return "$prefix/${pairs.joinToString("|") { (k, v) -> "$k=$v" }}/manifest.json"
-    }
 
     /** Libellé lisible du résultat de santé d'une extension. */
     fun healthLabel(result: AddonHealthResult, en: Boolean = false): String = when (result.state) {
@@ -121,17 +107,11 @@ object AddonConfigLogic {
         val base = cfgText(en, "Inaccessible", "Unreachable")
         return if (clean.isEmpty()) base else "$base · $clean"
     }
-
-    /** Vérification locale déterministe utilisée par défaut si aucun contrôleur réseau n'est injecté. */
-    fun defaultHealthCheck(manifestUrl: String): AddonHealthResult =
-        if (extractInstallLink(manifestUrl).isEmpty()) AddonHealthResult(AddonHealthState.Error, message = "Lien /manifest.json invalide")
-        else AddonHealthResult(AddonHealthState.Ok, latencyMs = 42)
 }
 
 private data class AddonConfigParams(
     val manifestUrl: String,
     val configureUrl: String?,
-    val fields: List<AddonConfigField>,
     val onApply: suspend (String) -> Result<Unit>,
     val onHealthCheck: suspend (String) -> AddonHealthResult,
 )
@@ -139,7 +119,7 @@ private data class AddonConfigParams(
 /**
  * Fenêtre de configuration d'une extension (réf. apps/web/src/ui/addonConfig.ts) :
  * 1) Avertissement sur la clé de débrideur avant tout accès tiers ;
- * 2) Configuration (champs dynamiques, URL manifest, ouverture navigateur, test de santé, application).
+ * 2) Configuration (ouverture de la page de l'extension, lien d'installation, test de santé, application).
  */
 @Composable
 fun AddonConfigDialog(
@@ -147,15 +127,14 @@ fun AddonConfigDialog(
     addonName: String,
     manifestUrl: String,
     configureUrl: String? = null,
-    fields: List<AddonConfigField> = AddonConfigLogic.defaultFields(SourcesText.current.en),
     onApply: suspend (String) -> Result<Unit>,
-    onHealthCheck: suspend (String) -> AddonHealthResult = { AddonConfigLogic.defaultHealthCheck(it) },
+    onHealthCheck: suspend (String) -> AddonHealthResult,
     onDismiss: () -> Unit,
 ) {
     val en = SourcesText.current.en
     var confirmed by remember(open, manifestUrl) { mutableStateOf(false) }
     val title = cfgText(en, "Configurer $addonName", "Configure $addonName")
-    val params = AddonConfigParams(manifestUrl, configureUrl, fields, onApply, onHealthCheck)
+    val params = AddonConfigParams(manifestUrl, configureUrl, onApply, onHealthCheck)
     LsDialog(open, onDismiss, title = title, maxWidth = 540.dp) {
         if (!confirmed) AddonConfigWarningStep(en, onDismiss) { confirmed = true }
         else AddonConfigFormStep(en, params, onDismiss)
@@ -190,23 +169,25 @@ private fun AddonConfigWarningStep(en: Boolean, onCancel: () -> Unit, onContinue
 private fun AddonConfigFormStep(en: Boolean, params: AddonConfigParams, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     val urlState = rememberTextFieldState(params.manifestUrl)
-    val values = remember(params.fields) { mutableStateMapOf<String, String>() }
     var health by remember { mutableStateOf(AddonHealthResult()) }
     var statusMsg by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         HostHeaderRow(en, params.configureUrl ?: params.manifestUrl, params.configureUrl)
-        DynamicConfigFields(params.fields, values)
+        LsText(
+            cfgText(en, "Règle l’extension sur sa page, puis colle ici le lien d’installation qu’elle te donne.", "Set the addon up on its page, then paste the install link it gives you here."),
+            style = Ls.type.meta.copy(fontSize = 13.sp), color = Ls.colors.muted,
+        )
         SourceField(cfgText(en, "Lien d’installation (manifest URL)", "Install link (manifest URL)"), urlState, placeholder = "https://…/manifest.json")
         HealthBadgeRow(en, health) {
-            val target = AddonConfigLogic.resolveManifestUrl(params.manifestUrl, urlState.text.toString(), values)
+            val target = AddonConfigLogic.extractInstallLink(urlState.text.toString())
             health = AddonHealthResult(AddonHealthState.Checking)
             scope.launch { health = params.onHealthCheck(target) }
         }
         statusMsg?.let { LsText(it, style = Ls.type.bodySmall.copy(fontSize = 13.sp), color = Ls.colors.dangerText) }
         ConfigFormFooter(en, busy, onDismiss) {
-            val resolved = AddonConfigLogic.resolveManifestUrl(params.manifestUrl, urlState.text.toString(), values)
+            val resolved = AddonConfigLogic.extractInstallLink(urlState.text.toString())
             if (resolved.isEmpty()) {
                 statusMsg = cfgText(en, "Le lien doit finir par /manifest.json.", "Link must end with /manifest.json.")
                 return@ConfigFormFooter
@@ -232,15 +213,6 @@ private fun HostHeaderRow(en: Boolean, hostSource: String, configureUrl: String?
         if (!configureUrl.isNullOrBlank()) {
             LsButton(cfgText(en, "Ouvrir dans le navigateur", "Open in browser"), { runCatching { uri.openUri(configureUrl) } }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
         }
-    }
-}
-
-@Composable
-private fun DynamicConfigFields(fields: List<AddonConfigField>, values: MutableMap<String, String>) {
-    for (field in fields) {
-        val state = rememberTextFieldState(values[field.key].orEmpty())
-        values[field.key] = state.text.toString()
-        SourceField(field.label, state, placeholder = field.placeholder, secret = field.secret)
     }
 }
 

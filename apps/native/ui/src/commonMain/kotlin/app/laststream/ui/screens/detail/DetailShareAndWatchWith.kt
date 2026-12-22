@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.laststream.core.API_BASE
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.Friend
 import app.laststream.core.model.MediaType
@@ -45,11 +46,11 @@ import app.laststream.ui.design.LsText
 
 /** Logique pure du partage de fiche (ui/shareDialog.ts). */
 object DetailShareModel {
-    /** URL de partage canonique d'un titre à partir de `shareBase`. */
+    /** Adresse de la fiche sur l'app web (`#/movie/550`, `#/tv/1399`), ouverte sur le serveur de l'app. */
     fun shareUrl(shareBase: String, type: MediaType, id: String): String {
-        val base = shareBase.trimEnd('/').ifEmpty { "https://laststream.app" }
-        val kind = if (type == MediaType.Series) "series" else "movie"
-        return "$base/#/detail/$kind/$id"
+        val base = shareBase.trimEnd('/').ifEmpty { API_BASE }
+        val kind = if (type == MediaType.Series) "tv" else "movie"
+        return "$base/#/$kind/$id"
     }
 
     /** Message envoyé à un ami : note optionnelle + titre + lien. */

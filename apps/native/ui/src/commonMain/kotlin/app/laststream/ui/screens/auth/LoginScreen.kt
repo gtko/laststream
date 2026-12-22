@@ -210,7 +210,7 @@ internal fun AuthField(
         ) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (placeholder != null && state.text.isEmpty()) LsText(placeholder, style = textStyle, color = colors.dim.copy(alpha = 0.8f), maxLines = 1)
-                val m = Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { focused = it.isFocused }
+                val m = Modifier.navLeaf().fillMaxWidth().focusRequester(focus).onFocusChanged { focused = it.isFocused }
                 if (secret) {
                     BasicSecureTextField(
                         state = state,

@@ -2,6 +2,7 @@ package app.laststream.ui.screens.browse
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import app.laststream.core.API_BASE
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.TitleSummary
@@ -149,7 +150,7 @@ object CardContextLogic {
 
     fun shareUrl(title: TitleSummary): String {
         val segment = if (title.type == MediaType.Series) "tv" else "movie"
-        return "https://laststream.app/#/$segment/${title.id}"
+        return "$API_BASE/#/$segment/${title.id}"
     }
 
     private fun watchedLabel(isSeries: Boolean, watched: Boolean, en: Boolean): String = when {

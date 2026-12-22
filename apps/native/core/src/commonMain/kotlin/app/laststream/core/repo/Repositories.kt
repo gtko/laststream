@@ -163,6 +163,10 @@ interface AppGraph {
     val trailers: TrailerStreamResolver get() = NoTrailerStreamResolver
     /** « Qui est à l'écran ? » : reconnaissance des visages sur l'appareil (défaut : aucune, casting seul). */
     val faces: FaceRepository get() = NoFaceRepository
+    /** Import depuis Stremio, Simkl ou Nuvio (réglages › compte). */
+    val migration: MigrationRepository
+    /** Télécommande par téléphone (défaut : indisponible). */
+    val phoneRemote: PhoneRemote get() = NoPhoneRemote
 }
 
 /**
@@ -207,6 +211,8 @@ interface DiscoveryRepository {
     /** Lectures de l'année (rétrospective). */
     suspend fun yearPlays(year: Int): List<YearPlay>
     suspend fun ratings(): List<TitleRating>
+    /** Note du profil sur 5 (demi-points), gardée sur le compte ; null la retire. */
+    suspend fun setRating(title: TitleSummary, stars: Double?): Result<Unit>
     /** Sorties des titres et personnes suivis entre [from] et [to] inclus. */
     suspend fun calendar(from: CivilDate, to: CivilDate): List<CalEvent>
     /** « La sélection de la semaine » écrite par l'IA. */

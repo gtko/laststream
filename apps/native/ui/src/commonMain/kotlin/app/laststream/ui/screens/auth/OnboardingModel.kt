@@ -28,8 +28,8 @@ enum class OnboardingSourceChoice(val labelFr: String, val labelEn: String, val 
     LocalServer(
         "Serveur local",
         "Local media server",
-        "Plex, Jellyfin, Kodi, WebDAV, FTP ou dossier local",
-        "Plex, Jellyfin, Kodi, WebDAV, FTP or local folder",
+        "Plex, Jellyfin ou Emby, sur ton réseau ou à distance",
+        "Plex, Jellyfin or Emby, on your network or remotely",
     ),
     FreeClassics(
         "Classiques libres",

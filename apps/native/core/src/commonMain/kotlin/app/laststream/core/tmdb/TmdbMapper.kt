@@ -13,10 +13,13 @@ import app.laststream.core.model.Episode
 import app.laststream.core.model.MediaType
 import app.laststream.core.model.Season
 import app.laststream.core.model.TitleDetail
+import app.laststream.core.model.TitleFacts
 import app.laststream.core.model.TitleSummary
 import app.laststream.core.model.TrailerVideo
 import app.laststream.core.model.WatchProviderBadge
 import app.laststream.core.model.WatchProvidersGroup
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -52,8 +55,19 @@ object TmdbMapper {
             overview = raw.str("overview"),
             rating = raw.num("vote_average")?.takeIf { it > 0 },
             imdbId = raw.str("imdb_id") ?: raw.obj("external_ids")?.str("imdb_id"),
+            facts = facts(raw),
         )
     }
+
+    /** Genres (`genre_ids` d'une liste, `genres` d'une fiche) et origine ; null si le résultat n'en dit rien. */
+    fun facts(raw: JsonObject): TitleFacts? {
+        val ids = strings(raw["genre_ids"]).mapNotNull { it.toIntOrNull() } + raw.objects("genres").mapNotNull { it.long("id")?.toInt() }
+        val countries = strings(raw["origin_country"])
+        val lang = raw.str("original_language")
+        return if (ids.isEmpty() && countries.isEmpty() && lang == null) null else TitleFacts(ids.distinct(), lang, countries)
+    }
+
+    private fun strings(list: JsonElement?): List<String> = (list as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
 
     /** Éléments d'une liste TMDB (`results`), sans doublon, films et séries seulement. */
     fun results(page: JsonObject?, ctx: LocaleContext, forced: MediaType? = null): List<TitleSummary> =

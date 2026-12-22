@@ -1,5 +1,6 @@
 package app.laststream.core.repo
 
+import app.laststream.core.model.FeedbackReport
 import app.laststream.core.model.ForumHome
 import app.laststream.core.model.ForumPost
 import app.laststream.core.model.ForumReaction
@@ -18,6 +19,9 @@ interface ForumRepository {
     suspend fun createTopic(categoryId: String, title: String, body: String): Result<ForumTopic>
     suspend fun reply(topicId: String, body: String): Result<ForumPost>
     suspend fun react(postId: String, emoji: String, on: Boolean): Result<List<ForumReaction>>
+
+    /** Retour envoyé depuis l'app : ouvre un sujet, ou rejoint celui du même signalement. */
+    suspend fun feedback(report: FeedbackReport): Result<ForumTopic>
 }
 
 /** Implémentation vide par défaut (pour les graphes de test sans forum). */
@@ -31,5 +35,7 @@ object EmptyForumRepository : ForumRepository {
     override suspend fun reply(topicId: String, body: String): Result<ForumPost> =
         Result.failure(UnsupportedOperationException("forum"))
     override suspend fun react(postId: String, emoji: String, on: Boolean): Result<List<ForumReaction>> =
+        Result.failure(UnsupportedOperationException("forum"))
+    override suspend fun feedback(report: FeedbackReport): Result<ForumTopic> =
         Result.failure(UnsupportedOperationException("forum"))
 }

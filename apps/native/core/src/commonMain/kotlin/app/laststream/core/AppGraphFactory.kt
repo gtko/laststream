@@ -1,6 +1,8 @@
 package app.laststream.core
 
 import app.laststream.core.api.ApiClient
+import app.laststream.core.api.ApiException
+import app.laststream.core.api.str
 import app.laststream.core.api.KtorSocketConnector
 import app.laststream.core.api.SocketConnector
 import app.laststream.core.api.SessionStore
@@ -10,10 +12,14 @@ import app.laststream.core.data.AccountAddons
 import app.laststream.core.data.DownloadStore
 import app.laststream.core.data.DownloadTransfer
 import app.laststream.core.data.FaceRuntime
+import app.laststream.core.data.HomeVisibility
 import app.laststream.core.data.MediaServerClient
 import app.laststream.core.data.MediaServerStore
 import app.laststream.core.data.MemoryDownloadStore
+import app.laststream.core.data.PhoneBrowse
 import app.laststream.core.data.ProfileState
+import app.laststream.core.data.RealPhoneRemote
+import app.laststream.core.data.ScreenPair
 import app.laststream.core.data.RealAccountRepository
 import app.laststream.core.data.RealDownloadsRepository
 import app.laststream.core.data.RealSourceListRepository
@@ -29,6 +35,7 @@ import app.laststream.core.data.RealForumRepository
 import app.laststream.core.data.RealLibraryRepository
 import app.laststream.core.data.RealRatingsSource
 import app.laststream.core.data.RealWatchedRepository
+import app.laststream.core.data.RealMigrationRepository
 import app.laststream.core.data.RealPlaybackRepository
 import app.laststream.core.data.RealPartyRepository
 import app.laststream.core.data.RealSocialRepository
@@ -41,11 +48,14 @@ import app.laststream.core.data.SocialHttp
 import app.laststream.core.data.TmdbClient
 import app.laststream.core.data.YouTubeTrailerResolver
 import app.laststream.core.data.rethrowCancellation
+import app.laststream.core.model.PlaybackPolicy
 import app.laststream.core.repo.AppGraph
 import app.laststream.core.repo.FaceRepository
 import app.laststream.core.repo.FollowRepository
 import app.laststream.core.repo.NoFaceRepository
 import app.laststream.core.repo.ForumRepository
+import app.laststream.core.repo.MigrationRepository
+import app.laststream.core.repo.PhoneRemote
 import app.laststream.core.repo.RatingsSource
 import app.laststream.core.repo.TrailerStreamResolver
 import app.laststream.core.repo.WatchedRepository
@@ -86,9 +96,12 @@ class RealAppGraph(
 
     override val library = RealLibraryRepository(api, profileState, tmdb)
     override val watched: WatchedRepository = RealWatchedRepository(api) { profileState.profile?.id }
+    override val migration: MigrationRepository = RealMigrationRepository(api, profileState, tmdb, library, watched)
     override val follows: FollowRepository = RealFollowRepository(api, profileState)
     override val ratings: RatingsSource = RealRatingsSource(api)
-    override val catalog = RealCatalogRepository(api, tmdb, profileState, library, clock)
+    override val catalog = RealCatalogRepository(api, tmdb, profileState, library, clock) {
+        HomeVisibility(settings, watched, { profileState.profile?.id }) { PlaybackPolicy.homeFilter(sourceList.mode.value, sourceList.ownedOnly.value, sourceList.owned.value) }.current()
+    }
     override val sources = RealSourceRepository(api, tmdb, catalog)
     override val playback = RealPlaybackRepository(api, tmdb)
     override val trailers: TrailerStreamResolver = YouTubeTrailerResolver(engine, clock)
@@ -129,6 +142,11 @@ class RealAppGraph(
     } ?: NoFaceRepository
     override val accounts = RealAccountRepository(api, auth)
     override val connections = RealConnectionsRepository(api, auth, clock)
+    private val remoteScope = CoroutineScope(backgroundScope.coroutineContext + Dispatchers.Default.limitedParallelism(1))
+    override val phoneRemote: PhoneRemote = RealPhoneRemote(base, settings, sockets, remoteScope, clock, PhoneBrowse(catalog)) {
+        val pair = api.remotePair()
+        ScreenPair(pair.str("id") ?: throw ApiException(ApiException.INVALID_RESPONSE), pair.str("token") ?: throw ApiException(ApiException.INVALID_RESPONSE))
+    }
 }
 
 /** Nom de l'appareil montré au téléphone qui valide la connexion par QR code. */

@@ -1,5 +1,6 @@
 package app.laststream.player.mpv
 
+import app.laststream.player.BufferLevel
 import app.laststream.player.PlayerEvent
 
 /**
@@ -79,6 +80,19 @@ internal object MpvConfig {
     /** Tampon par défaut (devant, derrière) : 64 / 16 Mio, plafonnés selon la mémoire ([capBuffer]). */
     fun bufferBytes(totalMemBytes: Long): Pair<String, String> =
         capBuffer("demuxer-max-bytes", "${64 * MIB}", totalMemBytes) to capBuffer("demuxer-max-back-bytes", "${16 * MIB}", totalMemBytes)
+
+    /** Tampon d'une lecture : 64 / 16 Mio au niveau standard (mémoire d'un mobile), celui du niveau choisi sinon, toujours plafonné. */
+    fun bufferOptions(level: BufferLevel, totalMemBytes: Long): List<Pair<String, String>> {
+        val (fwd, back) = if (level == BufferLevel.Standard) bufferBytes(totalMemBytes) else {
+            capBuffer("demuxer-max-bytes", "${level.aheadMib}MiB", totalMemBytes) to capBuffer("demuxer-max-back-bytes", "${level.backMib}MiB", totalMemBytes)
+        }
+        val wait = if (level == BufferLevel.Standard) "5" else level.pauseWaitSec.toString()
+        return listOf(
+            "demuxer-max-bytes" to fwd,
+            "demuxer-max-back-bytes" to back,
+            "cache-pause-wait" to capBuffer("cache-pause-wait", wait, totalMemBytes),
+        )
+    }
 
     /**
      * Tampon plafonné selon la mémoire : sur une box de 2 Go, 512 Mio d'avance faisaient tuer l'app. Moins de 3 Go : 48 Mio
