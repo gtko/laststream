@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.auth
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -224,7 +225,7 @@ internal fun AuthField(
                 } else {
                     BasicTextField(
                         state = state,
-                        modifier = m,
+                        modifier = Modifier.navLeaf().then(m),
                         readOnly = readOnly,
                         textStyle = textStyle,
                         cursorBrush = SolidColor(colors.accent),

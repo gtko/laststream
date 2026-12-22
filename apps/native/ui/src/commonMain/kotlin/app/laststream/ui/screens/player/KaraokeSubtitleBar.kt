@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.player
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -184,6 +185,7 @@ private fun KaraokeWordChip(
         Modifier
             .clip(RoundedCornerShape(6.dp))
             .background(bg)
+            .navLeaf()
             .clickable(onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 2.dp),
     ) {

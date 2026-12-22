@@ -77,4 +77,6 @@ tasks.withType<Test>().configureEach {
 tasks.withType<Test>().configureEach {
     forkEvery = 1
     maxHeapSize = "1024m"
+    // Classes en parallèle à la demande (-Pui.forks=3) : les mesures de fluidité restent seules sur la machine par défaut.
+    maxParallelForks = providers.gradleProperty("ui.forks").orNull?.toInt() ?: 1
 }

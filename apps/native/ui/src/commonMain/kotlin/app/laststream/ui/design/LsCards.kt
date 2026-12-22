@@ -221,7 +221,7 @@ fun ContinueCard(
 private fun TileIconButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier, alpha: Float, iconSize: Dp, pill: Boolean = false) {
     val colors = LocalLsColors.current
     Box(
-        modifier.size(44.dp).graphicsLayer { this.alpha = alpha }.clickable(onClickLabel = label, onClick = onClick),
+        modifier.size(44.dp).graphicsLayer { this.alpha = alpha }.navLeaf().clickable(onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         val shape = if (pill) androidx.compose.foundation.shape.RoundedCornerShape(50) else CircleShape

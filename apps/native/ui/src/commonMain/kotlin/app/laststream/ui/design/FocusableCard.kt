@@ -128,6 +128,7 @@ fun FocusableCard(
                 scaleY = s
                 transformOrigin = origin
             }
+            .navLeaf()
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged {
                 focus.value = it.isFocused

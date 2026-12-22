@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.player
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -220,6 +221,7 @@ internal fun SeekBar(
                 focused = it.isFocused
                 if (it.isFocused) report(PlayerRemote.Focus.Seek)
             }
+            .navLeaf()
             .focusable(interactionSource = source)
             .hoverable(source)
             .pointerInput(Unit) {

@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.scenes
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -241,6 +242,7 @@ private fun ReelNextCard(scene: SceneDef, media: ResolvedSceneMedia?, onClick: (
             .clip(shape)
             .background(colors.surface.copy(alpha = 0.88f))
             .border(1.dp, colors.line, shape)
+            .navLeaf()
             .clickable(onClick = onClick)
             .padding(10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),

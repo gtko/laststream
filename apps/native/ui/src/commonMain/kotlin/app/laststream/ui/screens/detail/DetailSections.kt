@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.detail
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -172,6 +173,7 @@ private fun EpisodeWatchedBadge(e: Episode, modifier: Modifier, onToggle: () -> 
             .size(34.dp)
             .clip(CircleShape)
             .background(if (e.watched) colors.accent else colors.bg.copy(alpha = 0.72f))
+            .navLeaf()
             .clickable(onClick = onToggle),
         contentAlignment = Alignment.Center,
     ) {

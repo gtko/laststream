@@ -1,5 +1,9 @@
 package app.laststream.ui.shell
 
+import app.laststream.ui.design.NavZone
+import app.laststream.ui.design.LocalNavZone
+import app.laststream.ui.design.LocalDpadNav
+import androidx.compose.runtime.SideEffect
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,19 +25,15 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusTarget
 import app.laststream.ui.design.PerfZones
 import app.laststream.ui.design.RecompositionProbe
-import kotlinx.coroutines.delay
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.TvStrings
@@ -54,7 +54,6 @@ import app.laststream.ui.design.LsToastHost
 import app.laststream.ui.design.Rail
 import app.laststream.ui.design.RailEntry
 import app.laststream.ui.design.RailScaffold
-import app.laststream.ui.design.dpad
 import app.laststream.ui.design.isBackOrBackspace
 import app.laststream.ui.design.rememberToastState
 import app.laststream.ui.nav.LocalAppGraph
@@ -151,12 +150,15 @@ fun MainShell(
     val graph = LocalAppGraph.current
     val metrics = LocalLsMetrics.current
     val perf = LocalLsPerf.current
-    val focusManager = LocalFocusManager.current
+    val dpad = LocalDpadNav.current
+    val railZone = remember { NavZone("menu", rail = true) }
+    // Une zone de flèches par page de la pile : la place du dernier élément choisi y survit au passage par une fiche.
+    val zones = remember { HashMap<Any, NavZone>() }
     val scope = rememberCoroutineScope()
     val holder = rememberSaveableStateHolder()
     val originTracker = remember { CardOriginTracker() }
     val nav = remember {
-        StackNavigator(onRemoved = { holder.removeState(it) }, consumeOrigin = { originTracker.consume() }).apply {
+        StackNavigator(onRemoved = { holder.removeState(it); zones.remove(it) }, consumeOrigin = { originTracker.consume() }).apply {
             if (initialRoute.isTopLevel) navigateTop(initialRoute) else go(initialRoute)
         }
     }
@@ -196,7 +198,7 @@ fun MainShell(
         val before = nav.top
         nav.navigateTop(route)
         // Même page : elle ne se recompose pas, on rend la main à son contenu (le rail se referme).
-        if (nav.top == before && back.railHasFocus) focusManager.moveFocus(FocusDirection.Right)
+        if (nav.top == before && back.railHasFocus) dpad.page?.focus()
     }
 
     systemBack { handleBack() }
@@ -214,6 +216,12 @@ fun MainShell(
         val route = top.route
         val phoneChrome = !metrics.hasRail && route.isTopLevel && route != Route.Settings
         val insets = PageInsets(bottom = if (phoneChrome) metrics.tabBarHeight else 0.dp)
+        val zone = zones.getOrPut(top.key) { NavZone("page") }
+        val hasRail = metrics.hasRail && route !is Route.Player && route !is Route.LiveTv
+        SideEffect {
+            dpad.page = zone
+            dpad.rail = railZone.takeIf { hasRail }
+        }
         val pages = remember(holder) {
             movableContentOf { entry: StackEntry, pageInsets: PageInsets ->
                 AnimatedContent(
@@ -228,30 +236,8 @@ fun MainShell(
                     label = "page",
                 ) { e ->
                     holder.SaveableStateProvider(e.key) {
-                        CompositionLocalProvider(LocalPageInsets provides pageInsets) {
-                            // Filet : si la page n'a rien pris au bout de l'animation (fiche sans élément focalisable,
-                            // carte disparue…), elle prend le focus elle-même pour que Retour et les flèches arrivent.
-                            val pageFocus = remember { FocusRequester() }
-                            var pageHasFocus by remember { mutableStateOf(false) }
-                            var pageDirectFocus by remember { mutableStateOf(false) }
-                            Box(
-                                Modifier.fillMaxSize()
-                                    .focusRequester(pageFocus)
-                                    .onFocusChanged {
-                                        pageHasFocus = it.hasFocus
-                                        pageDirectFocus = it.isFocused
-                                    }
-                                    .onKeyEvent { e ->
-                                        if (pageDirectFocus && e.type == KeyEventType.KeyDown && e.dpad() != null) {
-                                            focusManager.moveFocus(FocusDirection.Enter)
-                                        } else false
-                                    }
-                                    .focusTarget(),
-                            ) { Page(e.route) }
-                            LaunchedEffect(Unit) {
-                                delay(LsDurations.MED + 400L)
-                                if (!pageHasFocus && !back.railHasFocus && !menuOpen) runCatching { pageFocus.requestFocus() }
-                            }
+                        CompositionLocalProvider(LocalPageInsets provides pageInsets, LocalNavZone provides zones.getOrPut(e.key) { NavZone("page") }) {
+                            PageFocus(isMenuFocused = { back.railHasFocus || menuOpen }) { Page(e.route) }
                         }
                     }
                 }
@@ -273,14 +259,14 @@ fun MainShell(
                 true
             },
         ) {
-            if (metrics.hasRail && route !is Route.Player && route !is Route.LiveTv) {
+            if (hasRail) {
                 val uri = LocalUriHandler.current
                 val profileActions = remember(profile.id, account.locked, account.profiles.size, profile.kid, profile.isMain) {
                     railProfileEntries(t.s.switchProfile, DiscoveryText.current.stats, t.s.signOut, !account.locked && account.profiles.size > 1, profile.kid, profile.isMain && !profile.kid && !account.locked)
                 }
                 RailScaffold(
                     rail = {
-                        Box(Modifier.onFocusChanged { back.railHasFocus = it.hasFocus }) {
+                        CompositionLocalProvider(LocalNavZone provides railZone) { Box(Modifier.onFocusChanged { back.railHasFocus = it.hasFocus }) {
                             Rail(
                                 entries = railEntries(t, streamingOn && !profile.kid, tv = !profile.kid),
                                 current = nav.section.railId,
@@ -299,7 +285,7 @@ fun MainShell(
                                 onBack = { handleBack() }, currentFocus = railFocus,
                                 profileActions = profileActions, profileBackLabel = tx("Retour au menu", "Return to menu"),
                             )
-                        }
+                        } }
                     },
                 ) { pages(top, insets) }
             } else {

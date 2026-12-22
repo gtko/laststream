@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.player
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -258,6 +259,7 @@ private fun WhoFaceFrameBox(
             }
             .hoverable(interaction)
             .semantics { contentDescription = desc }
+            .navLeaf()
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
     ) {
         if (scanning) WhoFaceAimOverlay(accent = colors.accent)
@@ -319,6 +321,7 @@ private fun WhoFaceTag(
             .clip(shape)
             .background(TagBg.copy(alpha = if (selected) 0.97f else 0.94f))
             .border(1.dp, if (selected) colors.accent else colors.onMedia.copy(alpha = 0.10f), shape)
+            .navLeaf()
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

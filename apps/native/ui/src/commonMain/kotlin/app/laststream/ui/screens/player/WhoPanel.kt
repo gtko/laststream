@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.player
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
@@ -161,6 +162,7 @@ private fun WhoStepButton(glyph: String, onClick: () -> Unit) {
             .size(32.dp)
             .clip(CircleShape)
             .background(colors.onMedia.copy(alpha = 0.12f))
+            .navLeaf()
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -184,6 +186,7 @@ private fun WhoAiSection(
                 Modifier
                     .clip(RoundedCornerShape(999.dp))
                     .background(if (who.aiLoading) colors.onMedia.copy(alpha = 0.65f) else colors.onMedia)
+                    .navLeaf()
                     .clickable(enabled = !who.aiLoading, role = Role.Button, onClick = onAsk)
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -228,6 +231,7 @@ private fun WhoCastRow(member: CastMember, role: String?, onClick: () -> Unit) {
             .clip(RoundedCornerShape(12.dp))
             .background(colors.onMedia.copy(alpha = if (hovered) 0.14f else 0.07f))
             .hoverable(interaction)
+            .navLeaf()
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
             .padding(start = 6.dp, top = 6.dp, bottom = 6.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

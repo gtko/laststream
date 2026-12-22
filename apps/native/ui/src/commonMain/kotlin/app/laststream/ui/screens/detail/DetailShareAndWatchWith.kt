@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.detail
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -232,7 +233,7 @@ private fun ShareNoteField(note: String, onChange: (String) -> Unit) {
         BasicTextField(
             value = note,
             onValueChange = onChange,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.navLeaf().fillMaxWidth(),
             textStyle = Ls.type.body15.copy(color = colors.text),
             cursorBrush = SolidColor(colors.accent),
             maxLines = 2,

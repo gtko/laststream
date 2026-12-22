@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.home
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -278,6 +279,7 @@ private fun CustomizeInputField(value: String, onChange: (String) -> Unit, place
         textStyle = type.body15.copy(color = colors.text),
         cursorBrush = SolidColor(colors.accent),
         modifier = Modifier
+            .navLeaf()
             .fillMaxWidth()
             .clip(shape)
             .background(colors.surface2)

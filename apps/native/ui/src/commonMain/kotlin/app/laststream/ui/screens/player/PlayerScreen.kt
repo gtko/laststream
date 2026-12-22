@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.player
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -394,6 +395,7 @@ fun PlayerScreen(request: PlayRequest) {
                 }
                 .focusRequester(rootFocus)
                 .onFocusChanged { if (it.isFocused) focusKind = PlayerRemote.Focus.None }
+                .navLeaf()
                 .focusable(),
         ) {
             val wide = maxWidth >= 900.dp

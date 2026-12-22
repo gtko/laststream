@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.settings
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -74,7 +75,7 @@ private fun FieldInput(state: TextFieldState, kind: FieldKind, style: TextStyle,
     if (kind == FieldKind.Password || kind == FieldKind.Pin) {
         BasicSecureTextField(state = state, modifier = m, inputTransformation = limit, textStyle = style, cursorBrush = cursor, keyboardOptions = keyboard)
     } else {
-        BasicTextField(state = state, modifier = m, inputTransformation = limit, textStyle = style, cursorBrush = cursor, lineLimits = TextFieldLineLimits.SingleLine, keyboardOptions = keyboard)
+        BasicTextField(state = state, modifier = Modifier.navLeaf().then(m), inputTransformation = limit, textStyle = style, cursorBrush = cursor, lineLimits = TextFieldLineLimits.SingleLine, keyboardOptions = keyboard)
     }
 }
 

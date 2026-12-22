@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.detail
 
+import app.laststream.ui.design.PopupNav
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -113,19 +114,21 @@ internal fun DetailActionsMenu(
         onDismissRequest = onDismiss,
         properties = PopupProperties(focusable = true),
     ) {
-        Column(
-            Modifier
-                .widthIn(min = 240.dp, max = 300.dp)
-                .clip(shape)
-                .background(colors.surface.copy(alpha = 0.98f))
-                .border(1.dp, colors.line2, shape)
-                .padding(6.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            for (item in items) {
-                OverflowMenuRow(item) {
-                    onDismiss()
-                    item.onClick()
+        PopupNav {
+            Column(
+                Modifier
+                    .widthIn(min = 240.dp, max = 300.dp)
+                    .clip(shape)
+                    .background(colors.surface.copy(alpha = 0.98f))
+                    .border(1.dp, colors.line2, shape)
+                    .padding(6.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                for (item in items) {
+                    OverflowMenuRow(item) {
+                        onDismiss()
+                        item.onClick()
+                    }
                 }
             }
         }

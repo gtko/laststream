@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.player
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -306,7 +307,7 @@ private fun ReactNoteInputRow(state: TextFieldState, canSend: Boolean, onSend: (
             }
             BasicTextField(
                 state = state,
-                modifier = Modifier.fillMaxWidth().onPreviewKeyEvent { ev ->
+                modifier = Modifier.navLeaf().fillMaxWidth().onPreviewKeyEvent { ev ->
                     if (ev.type == KeyEventType.KeyDown && ev.key == Key.Enter && canSend) { onSend(); true } else false
                 },
                 textStyle = Ls.type.body15.copy(fontSize = 13.5.sp, color = colors.text),

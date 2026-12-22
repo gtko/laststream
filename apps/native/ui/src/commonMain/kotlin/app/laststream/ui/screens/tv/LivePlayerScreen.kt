@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.tv
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -116,6 +117,7 @@ fun LivePlayerScreen(start: TvChannel, list: List<TvChannel>) {
         Modifier.fillMaxSize().background(LocalLsColors.current.shade)
             .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && liveKeyOf(e)?.let(::onKey) == true }
             .pointerInput(Unit) { detectTapGestures { wake++ } }
+            .navLeaf()
             .focusRequester(focus).focusable(),
     ) {
         VideoSurface(engine, Modifier.fillMaxSize())

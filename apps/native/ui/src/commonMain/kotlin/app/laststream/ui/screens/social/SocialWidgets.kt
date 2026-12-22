@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.social
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -267,7 +268,7 @@ fun SocialField(
         if (state.text.isEmpty()) LsText(placeholder, style = textStyle, color = colors.dim.copy(alpha = 0.8f), maxLines = 1)
         BasicTextField(
             state = state,
-            modifier = Modifier.fillMaxWidth().let { m -> focusRequester?.let { m.focusRequester(it) } ?: m }.onFocusChanged { focused = it.isFocused },
+            modifier = Modifier.navLeaf().fillMaxWidth().let { m -> focusRequester?.let { m.focusRequester(it) } ?: m }.onFocusChanged { focused = it.isFocused },
             textStyle = textStyle,
             cursorBrush = SolidColor(colors.accent),
             lineLimits = TextFieldLineLimits.SingleLine,

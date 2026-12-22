@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.discover
 
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -117,6 +118,7 @@ internal fun PersonPhotoLightbox(
         Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.90f))
+            .focusProperties { canFocus = false }
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onDismiss)
             .onPreviewKeyEvent { handleLightboxKey(it, photos.size > 1, prev, next, onDismiss) }
             .padding(24.dp),
@@ -156,6 +158,7 @@ private fun LightboxImageFrame(url: String, description: String, modifier: Modif
         modifier
             .fillMaxWidth(0.82f)
             .fillMaxHeight(0.84f)
+            .focusProperties { canFocus = false }
             .clickable(remember { MutableInteractionSource() }, indication = null) {},
         contentAlignment = Alignment.Center,
     ) {

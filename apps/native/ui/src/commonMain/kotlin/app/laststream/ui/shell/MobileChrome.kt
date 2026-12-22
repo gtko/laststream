@@ -1,5 +1,6 @@
 package app.laststream.ui.shell
 
+import app.laststream.ui.design.PopupNav
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -126,22 +127,24 @@ private fun ExploreMenu(current: Route, onDismiss: () -> Unit, onPick: (Route) -
     val type = LocalLsType.current
     val shape = RoundedCornerShape(14.dp)
     Popup(offset = IntOffset(0, 120), onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
-        Column(
-            Modifier.widthIn(min = 200.dp).clip(shape).background(colors.surface).border(1.dp, colors.line2, shape).padding(6.dp),
-        ) {
-            exploreEntries(t).forEach { (r, label) ->
-                val i = rememberLsInteraction()
-                val on = r == current || (r is Route.Library && current is Route.Library)
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                        .background(if (i.state.hoverVisible || i.state.ringVisible) colors.surface2 else Color.Transparent)
-                        .lsClickable(i, { onPick(r) }, label = label)
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Box(Modifier.width(3.dp).height(18.dp).background(if (on) colors.accent else Color.Transparent))
-                    LsText(label, style = type.pill, color = if (on) colors.text else colors.muted, maxLines = 1)
+        PopupNav {
+            Column(
+                Modifier.widthIn(min = 200.dp).clip(shape).background(colors.surface).border(1.dp, colors.line2, shape).padding(6.dp),
+            ) {
+                exploreEntries(t).forEach { (r, label) ->
+                    val i = rememberLsInteraction()
+                    val on = r == current || (r is Route.Library && current is Route.Library)
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                            .background(if (i.state.hoverVisible || i.state.ringVisible) colors.surface2 else Color.Transparent)
+                            .lsClickable(i, { onPick(r) }, label = label)
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(Modifier.width(3.dp).height(18.dp).background(if (on) colors.accent else Color.Transparent))
+                        LsText(label, style = type.pill, color = if (on) colors.text else colors.muted, maxLines = 1)
+                    }
                 }
             }
         }

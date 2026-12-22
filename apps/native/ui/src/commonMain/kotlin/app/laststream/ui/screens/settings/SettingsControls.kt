@@ -203,7 +203,8 @@ internal fun <T> SettingSelect(title: String, options: List<Pair<T, String>>, se
             .then(
                 if (tv) Modifier.onRemoteKeys(onDpad = { d: Dpad ->
                     when (d) {
-                        Dpad.Left -> { if (idx > 0) onSelect(options[idx - 1].first); true }
+                        // Première valeur : Gauche rend la main au menu des rubriques.
+                        Dpad.Left -> { if (idx > 0) onSelect(options[idx - 1].first); idx > 0 }
                         Dpad.Right -> { if (idx in 0 until options.size - 1) onSelect(options[idx + 1].first); true }
                         else -> false
                     }

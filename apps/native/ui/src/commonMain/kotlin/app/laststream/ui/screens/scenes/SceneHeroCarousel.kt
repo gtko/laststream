@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.scenes
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -342,6 +343,7 @@ private fun HeroThumbChip(scene: SceneDef, number: Int, active: Boolean, progres
             .clip(shape)
             .background(colors.surface2)
             .border(if (active) 2.5.dp else 1.dp, if (active) colors.onMedia else colors.line, shape)
+            .navLeaf()
             .clickable(onClick = onClick),
     ) {
         LsImage(media?.backdropUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)

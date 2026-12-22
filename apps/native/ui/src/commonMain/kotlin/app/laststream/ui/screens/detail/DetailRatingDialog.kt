@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.detail
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -149,6 +150,7 @@ internal fun PersonalRatingStrip(rating: DetailPersonalRating, onOpen: () -> Uni
                 .clip(RoundedCornerShape(12.dp))
                 .background(colors.ink.copy(alpha = 0.08f))
                 .border(1.dp, colors.ink.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
+                .navLeaf()
                 .clickable(role = Role.Button, onClick = onOpen)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -256,6 +258,7 @@ private fun StarButton(index: Int, stars: Double, french: Boolean, onPick: (Doub
             .size(40.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(if (lit) colors.accent.copy(alpha = 0.16f) else colors.ink.copy(alpha = 0.08f))
+            .navLeaf()
             .clickable(role = Role.Button) { onPick(index.toDouble()) }
             .semantics { contentDescription = desc },
         contentAlignment = Alignment.Center,
@@ -323,7 +326,7 @@ private fun ReviewInputBox(review: String, onChange: (String) -> Unit) {
             BasicTextField(
                 value = review,
                 onValueChange = onChange,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.navLeaf().fillMaxWidth(),
                 textStyle = Ls.type.body15.copy(color = colors.text),
                 cursorBrush = SolidColor(colors.accent),
                 maxLines = 4,

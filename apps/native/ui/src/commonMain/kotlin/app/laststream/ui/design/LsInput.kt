@@ -1,5 +1,7 @@
 package app.laststream.ui.design
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -143,10 +145,10 @@ fun Modifier.onBackKey(enabled: Boolean = true, onBack: () -> Unit): Modifier =
 private const val PAGE_FOCUS_STEPS = 4
 
 /** Déplace le focus plusieurs fois de suite (PagePréc / PageSuiv, CH+ / CH−) ; vrai si au moins un pas a réussi. */
-private fun FocusManager.moveFocusSteps(direction: FocusDirection, steps: Int = PAGE_FOCUS_STEPS): Boolean {
+private fun DpadNav.goSteps(manager: FocusManager, direction: FocusDirection, steps: Int = PAGE_FOCUS_STEPS): Boolean {
     var moved = false
     repeat(steps) {
-        if (!moveFocus(direction)) return moved
+        if (!go(manager, direction)) return moved
         moved = true
     }
     return moved
@@ -156,17 +158,32 @@ private fun FocusManager.moveFocusSteps(direction: FocusDirection, steps: Int = 
  * Navigation spatiale aux flèches (remote/spatial.ts du web) : sur Android TV le D-pad déplace déjà le focus, mais pas
  * les flèches du clavier au bureau. Posé à la racine par [LsTheme] : seulement si personne n'a consommé la touche
  * (un champ de texte garde ses flèches). Gère aussi PagePréc / PageSuiv et CH+ / CH−.
+ *
+ * Une flèche est toujours consommée, même au bout d'une ligne : sinon Android déplacerait lui-même le focus, sans les
+ * règles de [DpadNav].
  */
-fun Modifier.dpadFocusNavigation(focusManager: FocusManager): Modifier = onKeyEvent { e ->
-    if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
-    when (e.dpad()) {
-        Dpad.Left -> focusManager.moveFocus(FocusDirection.Left)
-        Dpad.Right -> focusManager.moveFocus(FocusDirection.Right)
-        Dpad.Up -> focusManager.moveFocus(FocusDirection.Up)
-        Dpad.Down -> focusManager.moveFocus(FocusDirection.Down)
-        null -> when (e.key) {
-            Key.PageUp, Key.ChannelUp -> focusManager.moveFocusSteps(FocusDirection.Up)
-            Key.PageDown, Key.ChannelDown -> focusManager.moveFocusSteps(FocusDirection.Down)
+@Composable
+fun Modifier.dpadFocusNavigation(nav: DpadNav, focusManager: FocusManager): Modifier {
+    val hold = remember { HoldLimiter() }
+    return onKeyEvent { e ->
+        if (e.type != KeyEventType.KeyDown) {
+            hold.release()
+            return@onKeyEvent false
+        }
+        val dir = when (e.dpad()) {
+            Dpad.Left -> FocusDirection.Left
+            Dpad.Right -> FocusDirection.Right
+            Dpad.Up -> FocusDirection.Up
+            Dpad.Down -> FocusDirection.Down
+            null -> null
+        }
+        when {
+            dir != null -> {
+                if (hold.accept(dir)) nav.go(focusManager, dir)
+                true
+            }
+            e.key == Key.PageUp || e.key == Key.ChannelUp -> nav.goSteps(focusManager, FocusDirection.Up)
+            e.key == Key.PageDown || e.key == Key.ChannelDown -> nav.goSteps(focusManager, FocusDirection.Down)
             else -> false
         }
     }

@@ -125,6 +125,7 @@ fun <T> ContentRow(
     val type = LocalLsType.current
     val scope = rememberCoroutineScope()
     val row = remember { RowFocus() }
+    val navRow = remember { NavRow() }
     val tv = metrics.isTv
     val count = items.size
 
@@ -166,10 +167,10 @@ fun <T> ContentRow(
                     layout(p.width, (p.height - top - bottom).coerceAtLeast(0)) { p.place(0, -top) }
                 },
         ) {
-            CompositionLocalProvider(LocalBringIntoViewSpec provides NoAutoScroll) {
+            CompositionLocalProvider(LocalBringIntoViewSpec provides NoAutoScroll, LocalNavRow provides navRow) {
                 LazyRow(
                     state = state,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().navRow(navRow),
                     contentPadding = PaddingValues(start = startPadding, end = metrics.gutter, top = padTop, bottom = padBottom),
                     horizontalArrangement = Arrangement.spacedBy(itemSpacing),
                 ) {

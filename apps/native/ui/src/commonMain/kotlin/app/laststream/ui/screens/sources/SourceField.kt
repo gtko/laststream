@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.sources
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -73,7 +74,7 @@ internal fun SourceField(
                 BasicSecureTextField(state = state, modifier = m, textStyle = textStyle, cursorBrush = SolidColor(colors.accent), keyboardOptions = options, onKeyboardAction = KeyboardActionHandler { onDone() })
             } else {
                 BasicTextField(
-                    state = state, modifier = m, textStyle = textStyle, cursorBrush = SolidColor(colors.accent),
+                    state = state, modifier = Modifier.navLeaf().then(m), textStyle = textStyle, cursorBrush = SolidColor(colors.accent),
                     lineLimits = TextFieldLineLimits.SingleLine, keyboardOptions = options, onKeyboardAction = KeyboardActionHandler { onDone() },
                 )
             }

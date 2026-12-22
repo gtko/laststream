@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.tv
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -261,7 +262,7 @@ private fun GuideSearchInput(value: String, label: String, placeholder: String, 
                 singleLine = true,
                 textStyle = type.cardMeta.copy(fontSize = 12.sp, color = colors.textHi),
                 cursorBrush = SolidColor(colors.accent),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.navLeaf().fillMaxWidth(),
             )
         }
     }
