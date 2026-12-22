@@ -80,6 +80,8 @@ import app.laststream.ui.design.LsPlayerIcons
 import app.laststream.ui.design.LsText
 import app.laststream.ui.design.LsToastHost
 import app.laststream.ui.design.dpad
+import app.laststream.ui.design.OverlayNav
+import app.laststream.ui.design.isBack
 import app.laststream.ui.design.isBackOrBackspace
 import app.laststream.ui.design.isConfirm
 import app.laststream.ui.design.rememberToastState
@@ -216,7 +218,6 @@ fun PlayerScreen(request: PlayRequest) {
     fun closePanel() {
         panel = PlayerPanel.None
         wake()
-        if (tv || input.isRemote) focusLater(playFocus)
     }
     fun leave() { nav.back() }
     fun onBack() {
@@ -320,7 +321,8 @@ fun PlayerScreen(request: PlayRequest) {
             return false
         }
         if (e.type != KeyEventType.KeyDown) return false
-        if (e.isBackOrBackspace()) { swallow = e.key; onBack(); return true }
+        // Bulle ou panneau ouvert : Retour arrière efface une lettre de la note ou de la recherche.
+        if (if (overlayOpen) e.isBack() else e.isBackOrBackspace()) { swallow = e.key; onBack(); return true }
         when (e.key) {
             Key.MediaPlayPause -> { togglePlay(); show(false); return true }
             Key.MediaPlay -> { if (ready()) engine.setPaused(false); return true }
@@ -328,7 +330,7 @@ fun PlayerScreen(request: PlayRequest) {
             Key.MediaFastForward -> { seekBy(PlayerRemote.STEP_SEC, true); return true }
             Key.MediaRewind -> { seekBy(-PlayerRemote.STEP_SEC, true); return true }
         }
-        if (panel != PlayerPanel.None) { wake(); return false }
+        if (overlayOpen) { wake(); return false }
         if (desktop) {
             val a = PlayerKeys.action(e.key, e.isShiftPressed)
             if (a != null && actions.run(a)) { wake(); if (a == KeyAction.TogglePlay) swallow = e.key; return true }
@@ -508,35 +510,39 @@ fun PlayerScreen(request: PlayRequest) {
                 onWake = ::wake,
             )
             if (reactOpen && session.phase == PlayerPhase.Playing) {
-                ReactPopover(
-                    positionSec = ps.value.positionSec,
-                    onPickEmoji = { emoji ->
-                        reactOpen = false
-                        notes.post(session.request, ps.value.positionSec, emoji = true, body = emoji) { ok ->
-                            if (!ok) toast.show(tx("Réaction affichée localement.", "Reaction shown locally."))
-                        }
-                    },
-                    onPostText = { text ->
-                        reactOpen = false
-                        notes.post(session.request, ps.value.positionSec, emoji = false, body = text) { ok ->
-                            toast.show(if (ok) tx("Note posée sur la barre.", "Note added to timeline.") else tx("Note affichée localement.", "Note shown locally."))
-                        }
-                    },
-                    onDismiss = { reactOpen = false; wake() },
-                )
+                OverlayNav("bulle de réaction") {
+                    ReactPopover(
+                        positionSec = ps.value.positionSec,
+                        onPickEmoji = { emoji ->
+                            reactOpen = false
+                            notes.post(session.request, ps.value.positionSec, emoji = true, body = emoji) { ok ->
+                                if (!ok) toast.show(tx("Réaction affichée localement.", "Reaction shown locally."))
+                            }
+                        },
+                        onPostText = { text ->
+                            reactOpen = false
+                            notes.post(session.request, ps.value.positionSec, emoji = false, body = text) { ok ->
+                                toast.show(if (ok) tx("Note posée sur la barre.", "Note added to timeline.") else tx("Note affichée localement.", "Note shown locally."))
+                            }
+                        },
+                        onDismiss = { reactOpen = false; wake() },
+                    )
+                }
             }
             if (markBarOpen && session.phase == PlayerPhase.Playing) {
-                MarkBarPopover(
-                    currentTimeSec = ps.value.positionSec,
-                    durationSec = ps.value.durationSec,
-                    onScrub = { engine.seek(it); wake() },
-                    onSend = { k, r ->
-                        extras.saveMark(k, r) { ok -> toast.show(if (ok) PlayerTexts.current.markSaved else PlayerTexts.current.markInvalid) }
-                        markBarOpen = false
-                        wake()
-                    },
-                    onClose = { markBarOpen = false; wake() },
-                )
+                OverlayNav("bulle de segment") {
+                    MarkBarPopover(
+                        currentTimeSec = ps.value.positionSec,
+                        durationSec = ps.value.durationSec,
+                        onScrub = { engine.seek(it); wake() },
+                        onSend = { k, r ->
+                            extras.saveMark(k, r) { ok -> toast.show(if (ok) PlayerTexts.current.markSaved else PlayerTexts.current.markInvalid) }
+                            markBarOpen = false
+                            wake()
+                        },
+                        onClose = { markBarOpen = false; wake() },
+                    )
+                }
             }
             PlayerCinemaLoaderLayer(
                 session = session, extras = extras, ps = ps, episodeLine = episodeLine, hPad = hPad,
@@ -574,20 +580,22 @@ fun PlayerScreen(request: PlayRequest) {
                 var shownPanel by remember { mutableStateOf(panel) }
                 if (panel != PlayerPanel.None) shownPanel = panel
                 val panelBottom = if (uiShown && session.phase == PlayerPhase.Playing) 96.dp else 0.dp
-                Box(Modifier.focusRequester(panelFocus).onFocusChanged { if (it.hasFocus) focusKind = PlayerRemote.Focus.Control }) {
-                    when (shownPanel) {
-                        PlayerPanel.Tracks -> SidePanel(tx("Audio et sous-titres", "Audio and subtitles"), null, wide = wide, onClose = { closePanel() }, bottomPadding = panelBottom) {
-                            TracksWithOnline(ps, { k, id -> subs.select(ps.value.tracks, k, id) }) { openPanel(PlayerPanel.Subtitles) }
-                        }
-                        PlayerPanel.Speed -> SidePanel(tx("Réglages", "Settings"), null, wide = false, onClose = { closePanel() }, bottomPadding = panelBottom) {
-                            SettingsPanel(panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel, { toast.show(it) }) { id -> closePanel(); nav.go(Route.Person(id)) })
-                        }
-                        PlayerPanel.Sources -> SidePanel(Strings.current.sources, null, wide = wide, onClose = { closePanel() }, bottomPadding = panelBottom) {
-                            SourcesPanel(session.sources, session.current, onPick = { session.switchTo(it); closePanel() }, durationSec = ps.value.durationSec.takeIf { it > 0 }, titleName = listOfNotNull(title.title, episodeLine).joinToString(" · "))
-                        }
-                        PlayerPanel.None -> {}
-                        else -> SidePanel(panelTitle(shownPanel), null, wide = false, onClose = { closePanel() }, bottomPadding = panelBottom) {
-                            FeaturePanel(shownPanel, panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel, { toast.show(it) }) { id -> closePanel(); nav.go(Route.Person(id)) })
+                OverlayNav("panneau du lecteur", active = panel != PlayerPanel.None) {
+                    Box(Modifier.focusRequester(panelFocus).onFocusChanged { if (it.hasFocus) focusKind = PlayerRemote.Focus.Control }) {
+                        when (shownPanel) {
+                            PlayerPanel.Tracks -> SidePanel(tx("Audio et sous-titres", "Audio and subtitles"), null, wide = wide, onClose = { closePanel() }, bottomPadding = panelBottom) {
+                                TracksWithOnline(ps, { k, id -> subs.select(ps.value.tracks, k, id) }) { openPanel(PlayerPanel.Subtitles) }
+                            }
+                            PlayerPanel.Speed -> SidePanel(tx("Réglages", "Settings"), null, wide = false, onClose = { closePanel() }, bottomPadding = panelBottom) {
+                                SettingsPanel(panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel, { toast.show(it) }) { id -> closePanel(); nav.go(Route.Person(id)) })
+                            }
+                            PlayerPanel.Sources -> SidePanel(Strings.current.sources, null, wide = wide, onClose = { closePanel() }, bottomPadding = panelBottom) {
+                                SourcesPanel(session.sources, session.current, onPick = { session.switchTo(it); closePanel() }, durationSec = ps.value.durationSec.takeIf { it > 0 }, titleName = listOfNotNull(title.title, episodeLine).joinToString(" · "))
+                            }
+                            PlayerPanel.None -> {}
+                            else -> SidePanel(panelTitle(shownPanel), null, wide = false, onClose = { closePanel() }, bottomPadding = panelBottom) {
+                                FeaturePanel(shownPanel, panelCtx(session, extras, subs, ps, ::openPanel, ::closePanel, { toast.show(it) }) { id -> closePanel(); nav.go(Route.Person(id)) })
+                            }
                         }
                     }
                 }

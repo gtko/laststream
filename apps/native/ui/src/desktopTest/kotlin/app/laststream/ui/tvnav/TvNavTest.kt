@@ -1,7 +1,13 @@
 package app.laststream.ui.tvnav
 
 import androidx.compose.ui.input.key.Key
+import app.laststream.core.demo.DemoGraph
 import app.laststream.core.model.MediaType
+import app.laststream.core.model.PlayRequest
+import app.laststream.core.model.TitleSummary
+import app.laststream.player.PlayerState
+import app.laststream.ui.screens.FakePlayerEngine
+import kotlinx.coroutines.runBlocking
 import app.laststream.ui.nav.LibraryTab
 import app.laststream.ui.nav.Route
 import app.laststream.ui.shell.CaptureGraph
@@ -73,4 +79,23 @@ class TvNavSettingsTest {
         press(Key.DirectionDown, downs)
         press(Key.DirectionRight)
     }
+}
+
+/** Lecteur : barre de commandes et chaque panneau. */
+class TvNavPlayerTest {
+    private fun player(name: String, request: PlayRequest) {
+        val graph = DemoGraph(simulate = false)
+        runBlocking {
+            graph.auth.signIn("", "")
+            graph.auth.selectProfile("p1")
+        }
+        tvWalk(
+            name, Route.Player(request), graph = graph,
+            engine = { FakePlayerEngine(PlayerState(tracks = FakePlayerEngine.TRACKS, positionSec = 600.0)) },
+            steps = { walkPlayer() },
+        )
+    }
+
+    @Test fun film() = player("lecteur-film", PlayRequest(TitleSummary("45745", MediaType.Movie, "Sintel", 2010)))
+    @Test fun serie() = player("lecteur-serie", PlayRequest(TitleSummary("demo-s1", MediaType.Series, "Spring Tales", 2019), season = 1, episode = 1))
 }

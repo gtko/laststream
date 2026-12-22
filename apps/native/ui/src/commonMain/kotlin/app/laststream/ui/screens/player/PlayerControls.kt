@@ -123,7 +123,14 @@ internal fun PlayerButton(
     }
 }
 
-/** Bouton texte du lecteur (`.lp-tbtn`) : icône et libellé (libellé masqué sous 900 dp de large). */
+/** Largeur en dp d'un [PlayerTextButton] sans libellé (comme un bouton rond), et espace avant son libellé. */
+internal const val PLAYER_TEXT_BUTTON_ICON = 48
+internal const val PLAYER_TEXT_BUTTON_GAP = 8
+
+@Composable
+internal fun playerTextStyle() = Ls.type.body15.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold)
+
+/** Bouton texte du lecteur (`.lp-tbtn`) : icône et libellé (masqué quand la place manque, [PlayerBarFit]). */
 @Composable
 internal fun PlayerTextButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, active: Boolean = false, showLabel: Boolean = true) {
     val colors = Ls.colors
@@ -149,7 +156,7 @@ internal fun PlayerTextButton(icon: ImageVector, label: String, onClick: () -> U
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         LsIcon(icon, tint = fg, size = 24.dp, contentDescription = if (showLabel) null else label)
-        if (showLabel) LsText(label, style = Ls.type.body15.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold), color = fg, maxLines = 1)
+        if (showLabel) LsText(label, style = playerTextStyle(), color = fg, maxLines = 1)
     }
 }
 

@@ -230,13 +230,15 @@ internal fun BoxScope.CinemaIndicatorPill(active: Boolean, uiShown: Boolean) {
     }
 }
 
+internal fun reactLabel(): String = tx("Réagir ici", "React here")
+
 /** Bouton accent « Réagir ici » de la barre inférieure (`social-player.css`). */
 @Composable
 internal fun ReactAccentButton(active: Boolean, showLabel: Boolean, onClick: () -> Unit) {
     val colors = Ls.colors
     val i = rememberLsInteraction()
     val ringStyle = LsRings.control()
-    val label = tx("Réagir ici", "React here")
+    val label = reactLabel()
     Row(
         Modifier
             .ring(ringStyle, 12.dp) { if (i.state.ringVisible || active) 1f else 0f }

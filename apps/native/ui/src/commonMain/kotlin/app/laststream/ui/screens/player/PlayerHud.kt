@@ -7,13 +7,16 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -23,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.PlayerTexts
@@ -132,6 +137,9 @@ private fun BottomLeftControls(
     }
 }
 
+private const val BAR_GAP = 4
+
+/** Boutons de droite. Ils gardent leur libellé tant qu'il y a la place ([PlayerBarFit]) ; sur téléphone, la rangée défile. */
 @Composable
 private fun BottomRightControls(
     session: PlayerSession,
@@ -139,18 +147,46 @@ private fun BottomRightControls(
     a: BottomBarActions,
     window: WindowControls?,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (session.episodes.isNotEmpty()) PlayerTextButton(LsPlayerIcons.List, PlayerTexts.current.episodes, { a.openPanel(PlayerPanel.Episodes) }, active = s.panel == PlayerPanel.Episodes, showLabel = s.wide)
-        if (session.nextEpisode != null) PlayerTextButton(LsPlayerIcons.Next, Strings.current.nextEpisode, a.onNext, showLabel = s.wide)
-        if (s.hasChapters) PlayerButton(LsIcons.Layers, PlayerTexts.current.chapters, { a.openPanel(PlayerPanel.Chapters) }, active = s.panel == PlayerPanel.Chapters)
-        PlayerButton(MarkBracketsIcon, tx("Marquer un segment", "Mark segment"), a.onMarkBar, active = s.markBarOpen)
-        ReactAccentButton(active = s.reactOpen, showLabel = s.wide, onClick = a.onReact)
-        PlayerButton(LsIcons.Share, tx("Partager un extrait (X)", "Share a clip (X)"), { a.openPanel(PlayerPanel.Clip) }, active = s.panel == PlayerPanel.Clip)
-        PlayerButton(LsIcons.Film, tx("Mode cinéma", "Cinema mode"), a.onCinema, active = s.cinemaMode)
-        PlayerTextButton(LsPlayerIcons.Tracks, tx("Audio et sous-titres", "Audio and subtitles"), { a.openPanel(PlayerPanel.Tracks) }, active = s.panel == PlayerPanel.Tracks, showLabel = s.wide)
-        PlayerTextButton(LsPlayerIcons.Source, Strings.current.sources, { a.openPanel(PlayerPanel.Sources) }, active = s.panel == PlayerPanel.Sources, showLabel = s.wide)
-        window?.let { w ->
-            PlayerButton(if (w.isFullscreen) LsPlayerIcons.FullExit else LsPlayerIcons.Full, tx("Plein écran (F)", "Full screen (F)"), { w.toggleFullscreen() })
+    val tracksText = tx("Audio et sous-titres", "Audio and subtitles")
+    val sourcesText = Strings.current.sources
+    val reactText = reactLabel()
+    val episodesText = PlayerTexts.current.episodes.takeIf { session.episodes.isNotEmpty() }
+    val nextText = Strings.current.nextEpisode.takeIf { session.nextEpisode != null }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val textStyle = playerTextStyle()
+    // Du plus utile au moins utile : le dernier est le premier à perdre son libellé.
+    val texts = listOfNotNull(tracksText, sourcesText, reactText, episodesText, nextText)
+    val labels = remember(texts, textStyle, density) {
+        texts.map { t ->
+            val w = with(density) { measurer.measure(t, textStyle, maxLines = 1).size.width.toDp().value.toInt() + 1 }
+            BarLabel(PLAYER_TEXT_BUTTON_ICON, PLAYER_TEXT_BUTTON_ICON + PLAYER_TEXT_BUTTON_GAP + w)
+        }
+    }
+    val round = 3 + (if (s.hasChapters) 1 else 0) + (if (window != null) 1 else 0)
+    val fixed = List(round) { PLAYER_TEXT_BUTTON_ICON }
+    BoxWithConstraints(contentAlignment = Alignment.CenterEnd) {
+        val room = maxWidth.value.toInt()
+        val shown = if (s.wide) texts.zip(PlayerBarFit.shown(room, fixed, labels, BAR_GAP)).toMap() else emptyMap()
+        val tight = PlayerBarFit.iconsWidth(fixed, labels, BAR_GAP) > room
+        fun wide(text: String) = shown[text] == true
+        Row(
+            if (tight) Modifier.horizontalScroll(rememberScrollState()) else Modifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(BAR_GAP.dp),
+        ) {
+            if (episodesText != null) PlayerTextButton(LsPlayerIcons.List, episodesText, { a.openPanel(PlayerPanel.Episodes) }, active = s.panel == PlayerPanel.Episodes, showLabel = wide(episodesText))
+            if (nextText != null) PlayerTextButton(LsPlayerIcons.Next, nextText, a.onNext, showLabel = wide(nextText))
+            if (s.hasChapters) PlayerButton(LsIcons.Layers, PlayerTexts.current.chapters, { a.openPanel(PlayerPanel.Chapters) }, active = s.panel == PlayerPanel.Chapters)
+            PlayerButton(MarkBracketsIcon, tx("Marquer un segment", "Mark segment"), a.onMarkBar, active = s.markBarOpen)
+            ReactAccentButton(active = s.reactOpen, showLabel = wide(reactText), onClick = a.onReact)
+            PlayerButton(LsIcons.Share, tx("Partager un extrait (X)", "Share a clip (X)"), { a.openPanel(PlayerPanel.Clip) }, active = s.panel == PlayerPanel.Clip)
+            PlayerButton(LsIcons.Film, tx("Mode cinéma", "Cinema mode"), a.onCinema, active = s.cinemaMode)
+            PlayerTextButton(LsPlayerIcons.Tracks, tracksText, { a.openPanel(PlayerPanel.Tracks) }, active = s.panel == PlayerPanel.Tracks, showLabel = wide(tracksText))
+            PlayerTextButton(LsPlayerIcons.Source, sourcesText, { a.openPanel(PlayerPanel.Sources) }, active = s.panel == PlayerPanel.Sources, showLabel = wide(sourcesText))
+            window?.let { w ->
+                PlayerButton(if (w.isFullscreen) LsPlayerIcons.FullExit else LsPlayerIcons.Full, tx("Plein écran (F)", "Full screen (F)"), { w.toggleFullscreen() })
+            }
         }
     }
 }

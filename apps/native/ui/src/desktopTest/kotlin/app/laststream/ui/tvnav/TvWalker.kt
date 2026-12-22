@@ -24,6 +24,7 @@ import androidx.compose.ui.test.runDesktopComposeUiTest
 import app.laststream.core.Platform
 import app.laststream.core.i18n.Strings
 import app.laststream.core.repo.AppGraph
+import app.laststream.player.PlayerEngine
 import app.laststream.ui.App
 import app.laststream.ui.design.LsTvWidth
 import app.laststream.ui.nav.Route
@@ -32,6 +33,7 @@ import app.laststream.ui.screens.player.LocalPlayerEngineFactory
 import app.laststream.ui.shell.CaptureGraph
 import java.io.File
 import kotlin.math.abs
+import kotlin.math.min
 import kotlin.test.fail
 import kotlin.time.Duration.Companion.minutes
 
@@ -41,6 +43,9 @@ internal const val TV_H = 720
 
 /** Plus longue ligne suivie, puis pas de l'horloge virtuelle : assez long pour un parcours rapide, assez court pour laisser vivre les animations. */
 private const val MAX_STEPS = 45
+
+/** Plus petit côté lisible d'un bouton du lecteur, en pixels. */
+private const val MIN_BUTTON = 36f
 private const val STEP_MS = 120L
 
 /** Élément focalisé vu par la télécommande : son texte, sa place entière et la part vraiment visible à l'écran. */
@@ -182,13 +187,14 @@ internal class TvWalker(private val ui: ComposeUiTest, private val screen: Strin
         if (up.same(end)) return
         check(up, "Haut depuis $end")
         note(up)
+        repeat(2) { note(press(Key.DirectionRight)) }
         jump(end)
     }
 
     /** Remet le focus sur un élément déjà vu, pour continuer le parcours là où il en était. */
     private fun jump(to: Stop) {
         repeat(3) {
-            val node = focusables().filter { label(it) == to.label }.minByOrNull { abs(box(it).left - to.box.left) + abs(box(it).top - to.box.top) }
+            val node = focusables().filter { label(it) == to.label }.minByOrNull { if (it.id == to.id) -1f else abs(box(it).left - to.box.left) + abs(box(it).top - to.box.top) }
             if (node != null) ui.runOnUiThread { node.config[SemanticsActions.RequestFocus].action?.invoke() }
             settle(360)
             if (focus().label == to.label) return
@@ -272,6 +278,79 @@ internal class TvWalker(private val ui: ComposeUiTest, private val screen: Strin
         if (missed.isNotEmpty()) problem("${missed.size} élément(s) jamais atteint(s) : ${missed.take(12).joinToString()}")
     }
 
+    /**
+     * Lecteur : une flèche montre les commandes, Lecture est choisie ; chaque bouton des barres du bas et du haut
+     * s'atteint par Droite ; OK ouvre son panneau, dont toutes les lignes s'atteignent sans en sortir ; Retour le ferme et
+     * rend le bouton qui l'a ouvert.
+     */
+    fun walkPlayer() {
+        press(Key.DirectionDown)
+        check(focus(), "l'affichage des commandes")
+        val bottom = bar()
+        press(Key.DirectionUp, 2)
+        val top = bar()
+        if (top.first().box.top >= bottom.first().box.top) problem("la barre du haut n'est pas atteinte : ${top.first()}")
+        for (b in bottom + top) openAndLeave(b, bottom + top)
+    }
+
+    /** Boutons de la ligne choisie, de gauche à droite. */
+    private fun bar(): List<Stop> {
+        repeat(20) { press(Key.DirectionLeft) }
+        var cur = focus()
+        val buttons = ArrayList<Stop>()
+        while (buttons.size < 30) {
+            buttons += cur
+            trace.append("bouton $cur\n")
+            if (min(cur.box.width, cur.box.height) < MIN_BUTTON) problem("$cur trop petit pour être lu")
+            val next = press(Key.DirectionRight)
+            check(next, "Droite depuis $cur")
+            if (next.same(cur) || next.lost) break
+            if (!sameLine(cur, next)) problem("Droite quitte la barre : $cur → $next")
+            cur = next
+        }
+        return buttons
+    }
+
+    private fun openAndLeave(b: Stop, bars: List<Stop>) {
+        jump(b)
+        if (focus().label != b.label) {
+            problem("impossible de revenir sur $b (sur ${focus()})")
+            return
+        }
+        if (skipOk(b)) return
+        press(Key.Enter)
+        settle(600)
+        if (focus().label == b.label) {
+            trace.append("sans panneau : $b\n")
+            return
+        }
+        check(focus(), "OK sur $b")
+        trace.append("panneau de $b : ${focus()}\n")
+        for (key in listOf(Key.DirectionDown, Key.DirectionUp)) {
+            var at = focus()
+            var n = 0
+            while (n++ < 40) {
+                val next = press(key)
+                if (next.same(at) || next.lost) break
+                if (bars.any { it.same(next) } || next.box.width > TV_W * 0.8f) {
+                    problem("le panneau de $b laisse sortir : $at → $next")
+                    break
+                }
+                check(next, "flèche dans le panneau de $b")
+                trace.append("   ${if (key == Key.DirectionDown) "↓" else "↑"} $next\n")
+                at = next
+            }
+        }
+        press(Key.Escape)
+        settle(600)
+        val back = focus()
+        check(back, "Retour depuis le panneau de $b")
+        if (back.label != b.label) problem("Retour depuis le panneau de $b rend $back")
+    }
+
+    /** Boutons qui quittent la page ou l'épisode : vérifiés ailleurs. */
+    private fun skipOk(b: Stop) = listOf("Quitter", "Retour", "Lecture", "Pause", "Réduire", "suivant").any { b.label.contains(it, ignoreCase = true) }
+
     fun write(dir: File) {
         dir.mkdirs()
         File(dir, "$screen.txt").writeText(problems.joinToString("\n", "DÉFAUTS ${problems.size}\n") { "- $it" } + "\n\n" + trace)
@@ -293,11 +372,13 @@ internal fun tvWalk(
     columnRight: Float = TV_W.toFloat(),
     graph: AppGraph = CaptureGraph(null, initial),
     before: TvWalker.() -> Unit = {},
+    engine: () -> PlayerEngine = { FakePlayerEngine() },
+    steps: TvWalker.() -> Unit = { walk(left, columnRight) },
 ) = runDesktopComposeUiTest(TV_W, TV_H, testTimeout = 5.minutes) {
     mainClock.autoAdvance = false
     Strings.current = Strings.fr
     setContent {
-        CompositionLocalProvider(LocalPlayerEngineFactory provides { FakePlayerEngine() }) {
+        CompositionLocalProvider(LocalPlayerEngineFactory provides engine) {
             // Rien n'est peint : seules la mise en page et le focus comptent ici, et le dessin prenait 95 % du temps.
             Box(Modifier.fillMaxSize().drawWithContent { }) {
                 App(Platform.AndroidTv, graph, tvWidth = LsTvWidth.SMALL, initialRoute = route)
@@ -307,7 +388,7 @@ internal fun tvWalk(
     TvWalker(this, screen).apply {
         settle(3000)
         before()
-        walk(left, columnRight)
+        steps()
         assertClean()
     }
 }

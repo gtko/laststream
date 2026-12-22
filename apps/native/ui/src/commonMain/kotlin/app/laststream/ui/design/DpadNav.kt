@@ -407,6 +407,33 @@ fun PopupNav(content: @Composable () -> Unit) {
     }
 }
 
+/**
+ * Panneau ou bulle posé par-dessus la page dans la même fenêtre : tant que [active], les flèches y restent. Fermé, le
+ * focus revient à l'élément qui l'a ouvert, sans attendre la fin de l'animation de sortie.
+ */
+@Composable
+fun OverlayNav(name: String, active: Boolean = true, content: @Composable () -> Unit) {
+    val nav = LocalDpadNav.current
+    val input = LocalInputMode.current
+    val zone = remember(name) { NavZone(name) }
+    if (active) {
+        DisposableEffect(nav, zone) {
+            nav.open(zone)
+            onDispose {
+                nav.close(zone)
+                if (input.isRemote && nav.current?.zone === zone) nav.top?.focus()
+            }
+        }
+        LaunchedEffect(nav, zone) {
+            repeat(10) {
+                if (!input.isRemote || nav.current?.zone === zone || zone.focus()) return@LaunchedEffect
+                delay(32)
+            }
+        }
+    }
+    CompositionLocalProvider(LocalNavZone provides zone, content = content)
+}
+
 /** Bande de l'écran où un élément choisi est à l'aise ; au-delà, la page le ramène au milieu (« centrage doux » du web). */
 private const val COMFORT_START = 0.12f
 private const val COMFORT_END = 0.86f
