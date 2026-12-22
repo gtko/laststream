@@ -38,13 +38,19 @@ class FaceInstaller(
         var done = 0L
         val step = { n: Long -> done += n; progress(done, total) }
         for (m in models) {
-            if (!ok(m.name, m.bytes, m.sha256)) if (m.gzipped > 0) fetchGzip(m) else fetchFile(m)
+            installModel(m)
             step(m.download)
         }
         if (archive != null) {
             val missing = archive.entries.filter { !ok(it.name, it.bytes, it.sha256) }
             if (missing.isNotEmpty()) extract(archive.url, missing) { step(it) } else step(archive.entries.sumOf { it.packed })
         }
+    }
+
+    private suspend fun installModel(m: FaceFile) = when {
+        ok(m.name, m.bytes, m.sha256) -> Unit
+        m.gzipped > 0 -> fetchGzip(m)
+        else -> fetchFile(m)
     }
 
     private suspend fun fetchFile(f: FaceFile) {

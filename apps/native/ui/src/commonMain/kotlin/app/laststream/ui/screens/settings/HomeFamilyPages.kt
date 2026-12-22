@@ -128,14 +128,7 @@ internal suspend fun saveParentalPin(accounts: AccountRepository, mainId: String
 private fun SensitiveCard(o: ProfileOptions) {
     val scenes = LocalAppGraph.current.sensitive
     val (cats, mode) = PrefsMapping.sensitiveOf(o.sensitive.value)
-    var status by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
-    // Modèle téléchargé dès le premier choix, pour que la prochaine lecture soit protégée sans attendre.
-    LaunchedEffect(cats.isNotEmpty()) {
-        if (cats.isEmpty() || !scenes.supported) { status = null; return@LaunchedEffect }
-        runCatching { scenes.prepare { done, total -> if (total > 0) status = tx("Préparation de l’analyse : ${done * 100 / total} %", "Preparing the analysis: ${done * 100 / total}%") to false } }
-            .onSuccess { scenes.close(); status = tx("Prêt : les scènes choisies seront masquées pendant la lecture.", "Ready: the chosen scenes will be hidden during playback.") to false }
-            .onFailure { if (it !is CancellationException) status = tx("L’analyse n’a pas pu être préparée. Vérifie la connexion ; un nouvel essai aura lieu à la prochaine lecture.", "The analysis could not be prepared. Check the connection; it will be tried again at the next playback.") to true }
-    }
+    val status = sensitivePreparation(scenes, cats.isNotEmpty())
     SettingsCard(tx("Scènes sensibles", "Sensitive scenes"), sensitiveHint(scenes)) {
         PrefsMapping.SENSITIVE_CATEGORIES.forEachIndexed { i, c ->
             val (label, desc) = sensitiveLabel(c)
@@ -148,6 +141,27 @@ private fun SensitiveCard(o: ProfileOptions) {
         }
         status?.let { SettingMessage(it.first, it.second) }
     }
+}
+
+/** Modèle téléchargé dès le premier choix, pour que la prochaine lecture soit protégée sans attendre ; message d'avancement. */
+@Composable
+private fun sensitivePreparation(scenes: SensitiveScenes, active: Boolean): Pair<String, Boolean>? {
+    var status by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    LaunchedEffect(active) {
+        status = null
+        if (!active || !scenes.supported) return@LaunchedEffect
+        status = runCatching {
+            scenes.prepare { done, total -> status = tx("Préparation de l’analyse : ${done * 100 / total} %", "Preparing the analysis: ${done * 100 / total}%") to false }
+            scenes.close()
+        }.fold(
+            { tx("Prêt : les scènes choisies seront masquées pendant la lecture.", "Ready: the chosen scenes will be hidden during playback.") to false },
+            { e ->
+                if (e is CancellationException) throw e
+                tx("L’analyse n’a pas pu être préparée. Vérifie la connexion ; un nouvel essai aura lieu à la prochaine lecture.", "The analysis could not be prepared. Check the connection; it will be tried again at the next playback.") to true
+            },
+        )
+    }
+    return status
 }
 
 private fun sensitiveHint(scenes: SensitiveScenes): String = if (scenes.supported) {
