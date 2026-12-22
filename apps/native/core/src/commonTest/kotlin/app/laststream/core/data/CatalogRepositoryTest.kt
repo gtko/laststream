@@ -8,7 +8,9 @@ import app.laststream.core.model.MediaType
 import app.laststream.core.model.RowStyle
 import app.laststream.core.testGraph
 import io.ktor.http.HttpMethod
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -102,7 +104,9 @@ class CatalogRepositoryTest {
         val server = FakeServer().also(Fixtures::account)
         server.json(HttpMethod.Get, "$cfg/series/1399/episodes", Fixtures.EPISODES_1399)
         server.json(HttpMethod.Get, "$cfg/series/1399/fillers", """{"fillers":[{"season":1,"episode":2,"kind":"filler"},{"season":1,"episode":1,"kind":"autre"},{"episode":1,"kind":"recap"}]}""")
-        assertEquals(listOf(null, "filler"), ready(server).catalog.episodes("1399", 1).map { it.filler })
+        // Vraie horloge : avec le temps virtuel de runTest, le délai d'attente des « fillers » peut expirer avant la réponse.
+        val episodes = withContext(Dispatchers.Default) { ready(server).catalog.episodes("1399", 1) }
+        assertEquals(listOf(null, "filler"), episodes.map { it.filler })
     }
 
     @Test
