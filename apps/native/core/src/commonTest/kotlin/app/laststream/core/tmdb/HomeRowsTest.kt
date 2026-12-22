@@ -47,4 +47,25 @@ class HomeRowsTest {
         assertTrue(HomeRows.keep(raw("""{"id":1,"release_date":"2027-01-01","vote_count":500}"""), MediaType.Movie, soon, "2026-12-15", true))
         assertEquals("Top 10 movies", HomeRows.byId("top-films")!!.title("en"))
     }
+
+    /** Votes et genres : bornes du filtre qualité, titre sans nombre de votes accepté. */
+    @Test
+    fun filtreQualite() {
+        fun raw(json: String) = Json.parseToJsonElement(json).jsonObject
+        assertTrue(HomeRows.passesQuality(raw("""{"vote_count":200,"genre_ids":[18]}"""), MediaType.Movie))
+        assertFalse(HomeRows.passesQuality(raw("""{"vote_count":199}"""), MediaType.Movie))
+        assertTrue(HomeRows.passesQuality(raw("""{"vote_count":100}"""), MediaType.Series))
+        assertFalse(HomeRows.passesQuality(raw("""{"vote_count":99}"""), MediaType.Series))
+        assertTrue(HomeRows.passesQuality(raw("{}"), MediaType.Movie))
+        assertFalse(HomeRows.passesQuality(raw("""{"vote_count":9000,"genre_ids":[18,10764]}"""), MediaType.Series))
+    }
+
+    /** Chaque rangée des pages Films et Séries existe, et a un titre dans les deux langues. */
+    @Test
+    fun rangeesDesPagesEtTitres() {
+        assertEquals(HomeRows.MOVIES_HUB + HomeRows.SERIES_HUB, (HomeRows.MOVIES_HUB + HomeRows.SERIES_HUB).mapNotNull { HomeRows.byId(it)?.id })
+        assertTrue((HomeRows.ADULT + HomeRows.KID).all { it.fr.isNotBlank() && it.en.isNotBlank() && it.title("en") == it.en && it.title("fr") == it.fr })
+        assertTrue(HomeRows.byId("cinema")!!.cinema && !HomeRows.byId("films")!!.cinema)
+        assertEquals(10, HomeRows.byId("top-films")!!.minItems)
+    }
 }
