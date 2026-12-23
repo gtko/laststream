@@ -134,7 +134,7 @@ fun PlayerScreen(request: PlayRequest) {
     }
     val extras = remember { PlayerExtras(engine, graph, scope) }
     val reactions = remember { ReactionController(scope) }
-    val notes = remember { PlayerNotesController(graph, scope, reactions) }
+    val notes = remember { PlayerNotesController(graph, scope, reactions, extras.cinema) }
     val subs = remember { SubtitleTools(engine, graph, scope) { session.languages() } }
     remember(session) {
         session.onLoaded = { r, src -> extras.onLoad(r) { session.recapEpisodes(r) }; subs.onLoad(r, src.filename); notes.load(r) }
@@ -258,7 +258,10 @@ fun PlayerScreen(request: PlayRequest) {
     LaunchedEffect(engine) {
         engine.state.collect {
             if (it.started) session.onStarted()
-            if (session.phase == PlayerPhase.Playing && !it.paused) notes.onTick(it.positionSec)
+            if (session.phase == PlayerPhase.Playing && !it.paused) {
+                extras.cinema.tick(it.positionSec, it.durationSec)
+                notes.onTick(it.positionSec)
+            }
         }
     }
     LaunchedEffect(feedback?.id) {
@@ -445,7 +448,8 @@ fun PlayerScreen(request: PlayRequest) {
             if (session.phase == PlayerPhase.Playing) {
                 FloatingReactionsLayer(reactions.reactions, reactions.flashes)
                 HudFeedbackBadge(feedback)
-                CinemaIndicatorPill(notes.cinemaMode, uiShown)
+                CinemaIndicatorPill(extras.cinema.active, uiShown)
+                WatchChip(session, extras.cinema, uiShown && !overlayOpen) { engine.seek(it); wake() }
             }
             if (session.phase == PlayerPhase.Playing && !overlayOpen) {
                 SkipAndNextLayer(ps, session, extras, subs, prefs.autoNext, tv || input.isRemote) { f ->
@@ -492,7 +496,7 @@ fun PlayerScreen(request: PlayRequest) {
                 barState = BottomBarState(
                     wide = wide, desktop = desktop, compactTouch = input.isTouch && !wide,
                     remaining = remaining, panel = panel, hasChapters = extras.chapters.isNotEmpty(),
-                    reactOpen = reactOpen, markBarOpen = markBarOpen, cinemaMode = notes.cinemaMode,
+                    reactOpen = reactOpen, markBarOpen = markBarOpen, cinemaOn = extras.cinema.active,
                 ),
                 barActions = BottomBarActions(
                     onToggleRemaining = { remaining = !remaining },
@@ -502,11 +506,6 @@ fun PlayerScreen(request: PlayRequest) {
                     onNext = { session.playNext() },
                     onReact = { panel = PlayerPanel.None; markBarOpen = false; reactOpen = !reactOpen; wake() },
                     onMarkBar = { panel = PlayerPanel.None; reactOpen = false; markBarOpen = !markBarOpen; wake() },
-                    onCinema = {
-                        notes.toggleCinemaMode()
-                        val lbl = if (notes.cinemaMode) tx("Mode cinéma activé", "Cinema mode on") else tx("Mode cinéma désactivé", "Cinema mode off")
-                        showFeedback(HudFeedback(systemNowMillis(), lbl, LsIcons.Film))
-                    },
                 ),
                 window = if (desktop) window else null,
                 onWake = ::wake,

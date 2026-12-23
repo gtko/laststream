@@ -44,6 +44,8 @@ internal class PlayerExtras(
     var night by mutableStateOf(graph.settings.get(NIGHT) == "1"); private set
     var picture by mutableStateOf(PictureMode.entries.firstOrNull { it.name == graph.settings.get(PICTURE) } ?: PictureMode.Off); private set
     var pictureSettings by mutableStateOf(PictureSettings()); private set
+    /** Mode cinéma de la séance. */
+    val cinema = PlayerCinema()
     /** Scènes sensibles choisies par le profil, analysées et masquées pendant la lecture. */
     val sensitive = SensitiveWatch(engine, graph.sensitive)
     /** Saut automatique de l'intro et du récap (réglage de l'appareil). */

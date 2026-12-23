@@ -47,7 +47,7 @@ internal data class BottomBarState(
     val hasChapters: Boolean,
     val reactOpen: Boolean,
     val markBarOpen: Boolean,
-    val cinemaMode: Boolean,
+    val cinemaOn: Boolean,
 )
 
 /** Actions de la barre inférieure du lecteur. */
@@ -59,7 +59,6 @@ internal data class BottomBarActions(
     val onNext: () -> Unit,
     val onReact: () -> Unit,
     val onMarkBar: () -> Unit,
-    val onCinema: () -> Unit,
 )
 
 /** Barre inférieure animée (SeekBar enrichie + contrôles). */
@@ -84,14 +83,15 @@ internal fun BoxScope.PlayerBottomBarLayer(
         enter = fadeIn(tween(300)) + slideInVertically(tween(300)) { 12 },
         exit = fadeOut(tween(300)) + slideOutVertically(tween(300)) { 12 },
     ) {
-        val clusters = remember(notes.notes, ps.value.durationSec) {
-            NotesTimelineLogic.cluster(notes.notes, ps.value.durationSec)
-        }
+        val duration by remember { derivedStateOf { ps.value.durationSec } }
+        val clusters = remember(notes.markers(), duration) { NotesTimelineLogic.cluster(notes.markers(), duration) }
+        val heat = remember(notes.markers(), duration) { notes.heatBars(duration) }
         Column(Modifier.fillMaxWidth().padding(start = hPad, end = hPad, bottom = 20.dp)) {
+            HeatStrip(heat, ps)
             SeekBar(
                 ps, { session.engine.seek(it); onWake() }, focusRequester = seekFocus,
                 marks = extras::marks, chapters = { extras.chapters },
-                noteClusters = { if (notes.cinemaMode) emptyList() else clusters },
+                noteClusters = { clusters },
                 antiSpoiler = notes.antiSpoiler,
                 thumbnailUrl = session.currentEpisode?.stillUrl ?: session.request.title.backdropUrl,
             )
@@ -209,7 +209,7 @@ private fun MomentButtons(reactLabel: Boolean, s: BottomBarState, a: BottomBarAc
     PlayerButton(MarkBracketsIcon, tx("Marquer un segment", "Mark segment"), a.onMarkBar, active = s.markBarOpen)
     ReactAccentButton(active = s.reactOpen, showLabel = reactLabel, onClick = a.onReact)
     PlayerButton(LsIcons.Share, tx("Partager un extrait (X)", "Share a clip (X)"), { a.openPanel(PlayerPanel.Clip) }, active = s.panel == PlayerPanel.Clip)
-    PlayerButton(LsIcons.Film, tx("Mode cinéma", "Cinema mode"), a.onCinema, active = s.cinemaMode)
+    PlayerButton(LsIcons.Film, tx("Mode cinéma", "Cinema mode"), { a.openPanel(PlayerPanel.Cinema) }, active = s.cinemaOn || s.panel == PlayerPanel.Cinema)
 }
 
 /** Couche animée de chargement cinéma (`CinemaLoadingView` + barre retour transparente). */
