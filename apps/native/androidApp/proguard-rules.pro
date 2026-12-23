@@ -21,3 +21,11 @@
 # résultats). Télémétrie coupée : son ContentProvider est retiré du manifeste, ses classes ne sont jamais appelées.
 -keep class ai.onnxruntime.** { *; }
 -dontwarn ai.onnxruntime.**
+
+# Poids du code (budget `android.apk.dexBytes`) : classes renommées rangées dans un seul paquet, et contrôles de nullité
+# des paramètres retirés (ajoutés par Kotlin pour les appelants Java, il n'y en a pas ici). `!!` reste contrôlé.
+-repackageclasses
+-assumenosideeffects class kotlin.jvm.internal.Intrinsics {
+    public static void checkNotNullParameter(java.lang.Object, java.lang.String);
+    public static void checkNotNullExpressionValue(java.lang.Object, java.lang.String);
+}
