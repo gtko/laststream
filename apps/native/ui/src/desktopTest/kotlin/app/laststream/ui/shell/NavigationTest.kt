@@ -1,5 +1,6 @@
 package app.laststream.ui.shell
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -16,6 +17,8 @@ import app.laststream.core.Platform
 import app.laststream.core.i18n.Strings
 import app.laststream.ui.App
 import app.laststream.ui.design.LsTvWidth
+import app.laststream.ui.screens.FakePlayerEngine
+import app.laststream.ui.screens.player.LocalPlayerEngineFactory
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.test.fail
@@ -78,7 +81,11 @@ class NavigationTest {
         Strings.current = Strings.fr
         // Graphe « réel » déconnecté, qui ne valide jamais le QR : seule la démo fait entrer.
         val graph = CaptureGraph(null, CaptureGraph.Initial.SignedOut)
-        setContent { App(Platform.AndroidTv, graph, tvWidth = LsTvWidth.SMALL) }
+        setContent {
+            CompositionLocalProvider(LocalPlayerEngineFactory provides { FakePlayerEngine() }) {
+                App(Platform.AndroidTv, graph, tvWidth = LsTvWidth.SMALL)
+            }
+        }
         settle(1500)
 
         // 1. Connexion TV : QR par défaut, focus sur « Utiliser mes identifiants ».
@@ -117,8 +124,15 @@ class NavigationTest {
         settle(800) // anti-rebond de 300 ms
         waitText("Résultats", "résultats")
 
-        // 6. Vers la droite jusqu'au résultat, OK : la fiche remplace la recherche.
-        moveUntil(Key.DirectionRight, "Sintel", "résultat")
+        // 6. Vers la droite jusque dans la zone résultats (clavier → filtre/résultat), puis vers Sintel, OK.
+        repeat(10) {
+            val f = focusedText()
+            if (f.length > 2) return@repeat
+            press(Key.DirectionRight)
+        }
+        if (!focusedText().contains("Sintel", ignoreCase = true)) {
+            moveUntil(Key.DirectionDown, "Sintel", "résultat", max = 10)
+        }
         press(Key.Enter)
         settle(800)
         waitText("Résultats", "fiche", present = false)

@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,8 +40,11 @@ import app.laststream.ui.design.LsIcon
 import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsImage
 import app.laststream.ui.design.LsText
+import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.shell.FocusMemory
 import app.laststream.ui.shell.focusKey
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 /** Rangée « Tes amis » (ensembleHome.ts `friendsRowHTML`) : une tuile par ami, puis « Ajouter un ami ». */
 @Composable
@@ -122,8 +128,11 @@ private fun sessionWidth(): androidx.compose.ui.unit.Dp {
     return if (metrics.isTv) 400.dp else minOf(360.dp, vw * 0.78f)
 }
 
+/** Identité affichée dans le cartouche d'une carte de salon. */
+private data class SessionWho(val name: String, val color: String, val avatar: String? = null)
+
 /** Ce qu'affiche une carte de salon : image, pastille, titre et sous-titre, action. */
-private data class SessionView(val image: String?, val badge: String, val title: String, val sub: String, val action: String?, val who: Pair<String, String>?)
+private data class SessionView(val image: String?, val badge: String, val title: String, val sub: String, val action: String?, val who: SessionWho?)
 
 private fun viewOf(item: SessionItem, s: SocialStrings, now: Long): SessionView = when (item) {
     is SessionItem.Room -> roomView(item, s)
@@ -137,14 +146,14 @@ private fun roomView(item: SessionItem.Room, s: SocialStrings): SessionView {
     val count = "${r.participants} / ${r.maxParticipants}"
     return SessionView(
         r.posterUrl, badge, r.title, fill(s.hostIs, "host" to r.host) + " · " + count,
-        if (r.hasRoom) s.joinRoomShort else s.roomFullTag, item.host?.let { it.displayName to it.avatarColor },
+        if (r.hasRoom) s.joinRoomShort else s.roomFullTag, item.host?.let { SessionWho(it.displayName, it.avatarColor, it.avatar) },
     )
 }
 
 private fun watchView(item: SessionItem.Watch, s: SocialStrings): SessionView {
     val f = item.friend
     val t = f.watching?.title
-    return SessionView(t?.backdropUrl ?: t?.posterUrl, s.watchingNow, f.displayName, friendLine(f, s), null, f.displayName to f.avatarColor)
+    return SessionView(t?.backdropUrl ?: t?.posterUrl, s.watchingNow, f.displayName, friendLine(f, s), null, SessionWho(f.displayName, f.avatarColor, f.avatar))
 }
 
 private fun nightAction(e: app.laststream.core.model.Evening, s: SocialStrings): String = when {
@@ -160,7 +169,7 @@ private fun nightView(item: SessionItem.Night, s: SocialStrings, now: Long): Ses
     val title = if (e.isHost) s.eveningLabel else fill(s.eveningOf, "host" to e.hostName)
     return SessionView(
         null, dayLabel(e.startsAt, now, off, s) + " · " + timeLabel(e.startsAt, off, s.isEnglish), title,
-        listOf(e.title, going).filter { it.isNotEmpty() }.joinToString(" · "), nightAction(e, s), e.hostName to e.hostColor,
+        listOf(e.title, going).filter { it.isNotEmpty() }.joinToString(" · "), nightAction(e, s), SessionWho(e.hostName, e.hostColor, e.hostAvatar),
     )
 }
 
@@ -195,7 +204,7 @@ private fun SessionArt(v: SessionView, live: Boolean, modifier: Modifier) {
             style = type.chip.copy(fontSize = 12.sp), color = badgeFg, uppercase = true, maxLines = 1,
         )
         Row(Modifier.align(Alignment.BottomStart).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            v.who?.let { (name, color) -> FriendAvatar(name, color, 36.dp) }
+            v.who?.let { FriendAvatar(it.name, it.color, 36.dp, avatar = it.avatar) }
             Column(Modifier.weight(1f)) {
                 LsText(v.title, style = type.cardTitle.copy(fontSize = 16.sp), color = colors.onMedia, maxLines = 1)
                 LsText(v.sub, style = type.cardMeta, color = colors.onMedia.copy(alpha = 0.8f), maxLines = 1)
@@ -222,35 +231,58 @@ fun ActivityRow(items: List<ActivityEntry>, memory: FocusMemory, onOpen: (Activi
     if (items.isEmpty()) return
     val s = SocialStrings.current
     val metrics = LocalLsMetrics.current
+    val resolvedPosters = rememberResolvedActivityPosters(items)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(metrics.rowTitleGap)) {
         SectionHead(s.friendsActivity, Modifier.padding(horizontal = metrics.gutter))
-        ContentRow(items, key = { it.id }) { _, it -> ActivityCard(it, { onOpen(it) }, Modifier.focusKey(memory, "act:${it.id}")) }
+        ContentRow(items, key = { it.id }) { _, it ->
+            val poster = activityPosterUrl(it, resolvedPosters)
+            ActivityCard(it, poster, { onOpen(it) }, Modifier.focusKey(memory, "act:${it.id}"))
+        }
     }
 }
 
+private fun activityPosterKey(entry: ActivityEntry): String = "${entry.title.type}:${entry.title.id}"
+
+private fun activityPosterUrl(entry: ActivityEntry, resolved: Map<String, String>): String? =
+    entry.title.posterUrl?.takeIf { it.isNotBlank() } ?: resolved[activityPosterKey(entry)]?.takeIf { it.isNotBlank() }
+
 @Composable
-private fun ActivityCard(it: ActivityEntry, onClick: () -> Unit, modifier: Modifier) {
+private fun rememberResolvedActivityPosters(items: List<ActivityEntry>): Map<String, String> {
+    val catalog = LocalAppGraph.current.catalog
+    val resolved = remember { mutableStateMapOf<String, String>() }
+    LaunchedEffect(items) {
+        val missing = items.filter { entry ->
+            entry.title.posterUrl.isNullOrBlank() && entry.title.id.isNotBlank() && activityPosterKey(entry) !in resolved
+        }.distinctBy(::activityPosterKey)
+        if (missing.isEmpty()) return@LaunchedEffect
+        coroutineScope {
+            missing.forEach { entry ->
+                val key = activityPosterKey(entry)
+                launch {
+                    resolved[key] = runCatching { catalog.detail(entry.title.type, entry.title.id).summary.posterUrl }.getOrNull().orEmpty()
+                }
+            }
+        }
+    }
+    return resolved
+}
+
+@Composable
+private fun ActivityCard(it: ActivityEntry, posterUrl: String?, onClick: () -> Unit, modifier: Modifier) {
     val s = SocialStrings.current
     val colors = LocalLsColors.current
     val metrics = LocalLsMetrics.current
     val type = LocalLsType.current
-    val badge = if (it.kind == app.laststream.core.model.ActivityKind.Rated && it.rating != null) "★ " + it.rating.toString().replace('.', ',') else activityBadge(it.kind, s)
+    val rated = it.kind == app.laststream.core.model.ActivityKind.Rated && it.rating != null
+    val badge = if (rated) "★ " + it.rating.toString().replace('.', ',') else activityBadge(it.kind, s)
+    val posterShape = RoundedCornerShape(metrics.cardRadius)
     FocusableCard(onClick, modifier.width(if (metrics.isTv) 190.dp else 168.dp), contentDescription = "${it.name} · $badge · ${it.title.title}") {
         Column {
-            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).cardMedia(metrics.cardRadius)) {
-                LsImage(it.title.posterUrl, it.title.title, Modifier.matchParentSize(), fallback = { CardFallbackTitle(it.title.title) })
-                Row(
-                    Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(999.dp)).background(colors.bg.copy(alpha = 0.8f))
-                        .border(1.dp, colors.line, RoundedCornerShape(999.dp)).padding(start = 3.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    FriendAvatar(it.name, it.avatarColor, 24.dp)
-                    LsText(it.name, style = type.tileOverlay, maxLines = 1)
-                }
-                LsText(
-                    badge, Modifier.align(Alignment.BottomStart).padding(8.dp).clip(RoundedCornerShape(6.dp)).background(colors.accent).padding(horizontal = 8.dp, vertical = 3.dp),
-                    style = type.tileOverlay, color = colors.onAccent, maxLines = 1,
-                )
+            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(posterShape).cardMedia(metrics.cardRadius).background(colors.surface2)) {
+                LsImage(posterUrl, it.title.title, Modifier.matchParentSize(), fallback = { CardFallbackTitle(it.title.title) })
+                Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.55f to colors.bg.copy(alpha = 0f), 1f to colors.bg.copy(alpha = 0.88f))))
+                ActivityFriendPill(it, Modifier.align(Alignment.TopStart).padding(8.dp))
+                if (badge.isNotEmpty()) ActivityPosterBadge(badge, rated, Modifier.align(Alignment.BottomEnd).padding(8.dp))
             }
             LsText(it.title.title, Modifier.padding(top = 10.dp), style = type.cardTitle, maxLines = 1)
             LsText(
@@ -259,4 +291,32 @@ private fun ActivityCard(it: ActivityEntry, onClick: () -> Unit, modifier: Modif
             )
         }
     }
+}
+
+@Composable
+private fun ActivityFriendPill(it: ActivityEntry, modifier: Modifier) {
+    val colors = LocalLsColors.current
+    Row(
+        modifier.clip(RoundedCornerShape(999.dp)).background(colors.bg.copy(alpha = 0.84f))
+            .border(1.dp, colors.line, RoundedCornerShape(999.dp)).padding(start = 3.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FriendAvatar(it.name, it.avatarColor, 24.dp, avatar = it.avatar)
+        LsText(it.name, style = LocalLsType.current.tileOverlay, color = colors.onMedia, maxLines = 1)
+    }
+}
+
+@Composable
+private fun ActivityPosterBadge(badge: String, rated: Boolean, modifier: Modifier) {
+    val colors = LocalLsColors.current
+    val badgeBg = if (rated) colors.accent else colors.bg.copy(alpha = 0.88f)
+    val badgeFg = if (rated) colors.onAccent else colors.onMedia
+    val border = if (rated) colors.accent else colors.line
+    LsText(
+        badge,
+        modifier.clip(RoundedCornerShape(6.dp)).background(badgeBg).border(1.dp, border, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 3.dp),
+        style = LocalLsType.current.tileOverlay,
+        color = badgeFg,
+        maxLines = 1,
+    )
 }

@@ -30,6 +30,10 @@ data class TvChannel(
     val epgId: String = id,
     /** Flux jugé instable par le serveur : classé en dernier. */
     val unreliable: Boolean = false,
+    /** Code pays ISO-2 éventuel (`FR`, `BE`…). */
+    val country: String = "",
+    /** Codes de langue éventuels (`fra`, `eng`…). */
+    val languages: List<String> = emptyList(),
 )
 
 /** Programme du guide (`lt/tv/epg`) ; [start] et [stop] en secondes depuis l'époque. */
@@ -72,4 +76,6 @@ data class TvShow(
     val popularity: Double = 0.0,
     val airings: List<TvAiring> = emptyList(),
     val replay: ReplayOffer? = null,
+    /** Identifiants de genre TMDB (`genre_ids`), utilisés par les onglets de la page Replay. */
+    val genreIds: List<Int> = emptyList(),
 )

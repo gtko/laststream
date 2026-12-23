@@ -58,6 +58,10 @@ Réglages requis sur le dépôt :
 - APK Android : chaque release joint `android-latest.json` (versionCode, URL de l'APK de la release, SHA-256). Le Worker
   `laststream-edge` le relit sur `releases/latest/download/` et le sert sur `https://app.laststream.app/app/android/latest.json`
   (bouton « Télécharger l'APK » du site, mise à jour en un tap de l'app). Aucun secret supplémentaire.
+- App native Kotlin (`apps/native`) : jobs `native-android` et `native-windows`, fichiers `Laststream-Natif-X.Y.Z.apk` et
+  `Laststream-Natif-X.Y.Z-windows.exe`, plus `native-latest.json` (`scripts/release/native-feed.mjs`), relu par l'app elle-même
+  pour sa mise à jour intégrée. Un échec de ces jobs n'empêche pas la release. L'APK porte le même identifiant et la même clé que
+  l'app actuelle : l'installer la remplace.
 - Settings → Actions → General → Workflow permissions : « Read and write permissions ».
 - Si `main` est protégée, autoriser GitHub Actions à contourner la protection (bypass) : le workflow pousse le commit de release
   et le tag directement.

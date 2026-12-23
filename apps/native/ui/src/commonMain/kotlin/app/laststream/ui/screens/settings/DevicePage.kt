@@ -33,9 +33,11 @@ internal fun DevicePage(prefs: AppPreferences, profileName: String? = null) {
             )
         }
     }
+    DeviceDownloadsCard()
     DeviceDataCard(profileName)
     SettingsCard(tx("À propos", "About")) {
         SettingRow(tx("Version", "Version"), first = true) { SettingValue(LocalAppVersion.current) }
+        AppUpdateRow()
         LocalRenderInfo.current?.let { render -> SettingRow(tx("Rendu graphique", "Graphics rendering")) { SettingValue(render) } }
         SettingRow(tx("Appareil", "Device")) {
             SettingValue(

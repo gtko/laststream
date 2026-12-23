@@ -22,7 +22,15 @@ import androidx.compose.ui.unit.dp
 import app.laststream.core.api.systemNowMillis
 import app.laststream.core.i18n.PlayerTexts
 import app.laststream.player.PlayerState
+import app.laststream.ui.screens.discover.localOffset
+import app.laststream.ui.screens.discover.wallClockMs
+import app.laststream.ui.nav.LocalAppGraph
+import app.laststream.ui.nav.LocalNavigator
+import app.laststream.ui.nav.Route
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /**
  * Effets du lecteur complet pendant la lecture : règles de langue dès que les pistes sont connues, repères et chapitres
@@ -32,13 +40,66 @@ import kotlinx.coroutines.delay
 internal fun PlayerFeatureEffects(session: PlayerSession, extras: PlayerExtras, subs: SubtitleTools, toast: (String) -> Unit) {
     val engine = session.engine
     LaunchedEffect(engine) {
+        val changes = MediaChanges(extras, subs)
         engine.state.collect { s ->
-            subs.onTracks(s.tracks)
-            extras.onMedia(s.durationSec, s.chapters, subs.main?.cues.orEmpty())
-            if (s.started && !s.paused && session.phase == PlayerPhase.Playing) autoSkip(extras, s.positionSec, toast)
+            changes.apply(s)
+            if (s.started && !s.paused && session.phase == PlayerPhase.Playing) {
+                if (extras.who.analyzedAt != null) extras.who.reset()
+                autoSkip(extras, s.positionSec, toast)
+            }
         }
     }
+    WhoPauseEffect(session, extras)
+    WhoWarmEffect(session, extras)
     StallEffect(session)
+    SensitiveEffect(extras.sensitive, toast)
+}
+
+/** L'état arrive à chaque image : pistes, repères et chapitres ne sont recalculés que lorsqu'ils changent. */
+private class MediaChanges(private val extras: PlayerExtras, private val subs: SubtitleTools) {
+    private var tracks: List<*>? = null
+    private var media: Triple<Double, List<*>, Int>? = null
+
+    fun apply(s: PlayerState) {
+        if (s.tracks != tracks) {
+            tracks = s.tracks
+            subs.onTracks(s.tracks)
+        }
+        val cues = subs.main?.cues.orEmpty()
+        val now = Triple(s.durationSec, s.chapters, cues.size)
+        if (now == media) return
+        media = now
+        extras.onMedia(s.durationSec, s.chapters, cues)
+    }
+}
+
+@Composable
+private fun WhoPauseEffect(session: PlayerSession, extras: PlayerExtras) {
+    val engine = session.engine
+    // Déclenchement automatique de « Qui est à l'écran ? » après 300 ms de pause tenue (parité sessionWho.ts AUTO_DELAY_MS).
+    LaunchedEffect(engine, session) {
+        engine.state
+            .map { s -> Pair(s.started && s.paused, (s.positionSec * 2.0).toLong()) }
+            .distinctUntilChanged()
+            .collectLatest { (pausedNow, _) ->
+                if (!pausedNow) return@collectLatest
+                delay(WhoController.AUTO_PAUSE_DELAY_MS)
+                val cur = engine.state.value
+                if (cur.started && cur.paused && session.phase == PlayerPhase.Playing) {
+                    extras.who.analyze(session.request, extras.genres, extras.cast, cur.positionSec)
+                }
+            }
+    }
+}
+
+/** Portraits du casting préparés pendant la lecture, sauf sur un appareil modeste (le processeur reste au lecteur). */
+@Composable
+private fun WhoWarmEffect(session: PlayerSession, extras: PlayerExtras) {
+    LaunchedEffect(session, extras.cast) {
+        if (session.lowEnd || extras.cast.isEmpty()) return@LaunchedEffect
+        delay(WhoController.WARM_AFTER_MS)
+        extras.who.warm(session.request, extras.genres, extras.cast)
+    }
 }
 
 private fun autoSkip(extras: PlayerExtras, positionSec: Double, toast: (String) -> Unit) {
@@ -81,24 +142,59 @@ internal fun BoxScope.SkipAndNextLayer(
     onSkipFocus: (Boolean) -> Unit,
 ) {
     val skip by remember { derivedStateOf { SkipLogic.active(extras.segments, ps.value.positionSec) } }
-    val card by remember(autoNext) {
-        derivedStateOf { SkipLogic.nextCard(extras.segments, ps.value.positionSec, ps.value.durationSec, session.nextEpisode != null, autoNext) }
-    }
+    val late = rememberLateReminder(ps, session, extras, autoNext)
+    val card by remember(autoNext, late) { derivedStateOf { nextCard(ps.value, session, extras, autoNext && late == null) } }
     var dismissed by remember(session.request) { mutableStateOf(false) }
-    val karaoke by remember {
-        derivedStateOf { subs.karaokeLine(ps.value.positionSec)?.let { it.copy(partial = if (it.partial > 0.3f) 1f else 0f) } }
-    }
+    SensitiveTag(extras.sensitive, Modifier.align(Alignment.TopCenter).padding(top = 76.dp, start = 20.dp, end = 20.dp), remote, onSkipFocus)
+    KaraokeLayer(ps, session, subs)
     val bottom = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 132.dp)
-    KaraokeOverlay(karaoke, Modifier.align(Alignment.BottomCenter).padding(bottom = 120.dp, start = 40.dp, end = 40.dp))
     val s = skip
-    AnimatedVisibility(s != null && !(card.show && !dismissed), bottom, enter = fadeIn(tween(200)) + slideInHorizontally(tween(200)) { it / 4 }, exit = fadeOut(tween(150))) {
+    val cardShown = card.show && !dismissed
+    AnimatedVisibility(s != null && !cardShown, bottom, enter = fadeIn(tween(200)) + slideInHorizontally(tween(200)) { it / 4 }, exit = fadeOut(tween(150))) {
         if (s != null) SkipButton(s, { extras.skip(s) }, onSkipFocus, grabFocus = remote)
     }
     val next = session.nextEpisode
-    AnimatedVisibility(card.show && !dismissed && next != null, bottom, enter = fadeIn(tween(260)) + slideInHorizontally(tween(260)) { it / 4 }, exit = fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { it / 4 }) {
-        if (next != null) NextEpisodeCard(next, card, { session.playNext() }, { dismissed = true })
+    AnimatedVisibility(cardShown && next != null, bottom, enter = fadeIn(tween(260)) + slideInHorizontally(tween(260)) { it / 4 }, exit = fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { it / 4 }) {
+        if (next != null) NextEpisodeCard(next, card, late, { session.playNext() }, { dismissed = true })
     }
     LaunchedEffect(card.countdown, dismissed) {
         if (card.countdown == 0 && !dismissed) session.playNext()
     }
+}
+
+private fun nextCard(s: PlayerState, session: PlayerSession, extras: PlayerExtras, auto: Boolean) =
+    SkipLogic.nextCard(extras.segments, s.positionSec, s.durationSec, session.nextEpisode != null, auto)
+
+/** Rappel « il est tard », demandé une fois à l'arrivée du générique : la carte ne change pas de question pendant qu'elle s'affiche. */
+@Composable
+private fun rememberLateReminder(ps: State<PlayerState>, session: PlayerSession, extras: PlayerExtras, autoNext: Boolean): LateReminder? {
+    val credits by remember { derivedStateOf { nextCard(ps.value, session, extras, false).show } }
+    return remember(credits, session.nextEpisode) {
+        if (autoNext && credits) wallClockMs().let { session.lateReminder(it, localOffset(it)) } else null
+    }
+}
+
+@Composable
+private fun BoxScope.KaraokeLayer(
+    ps: State<PlayerState>,
+    session: PlayerSession,
+    subs: SubtitleTools,
+) {
+    val graph = LocalAppGraph.current
+    val nav = LocalNavigator.current
+    val notebook = remember(graph) { WordsNotebookRepository(graph.settings) }
+    val karaoke by remember {
+        derivedStateOf { subs.karaokeLine(ps.value.positionSec)?.let { it.copy(partial = if (it.partial > 0.3f) 1f else 0f) } }
+    }
+    KaraokeSubtitleBar(
+        line = karaoke,
+        lang = subs.main?.lang.orEmpty().ifBlank { "en" },
+        title = session.request.title.title,
+        mediaKey = session.request.title.id,
+        timeSec = ps.value.positionSec,
+        notebook = notebook,
+        onWordClick = { if (!session.engine.state.value.paused) session.engine.setPaused(true) },
+        onOpenNotebook = { nav.go(Route.Words) },
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 120.dp, start = 40.dp, end = 40.dp),
+    )
 }

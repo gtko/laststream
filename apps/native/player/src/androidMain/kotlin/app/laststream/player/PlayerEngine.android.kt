@@ -41,9 +41,12 @@ actual fun VideoSurface(engine: PlayerEngine, modifier: Modifier) {
         SurfaceView(context).apply {
             holder.addCallback(object : SurfaceHolder.Callback {
                 override fun surfaceCreated(holder: SurfaceHolder) = mpv.onSurfaceCreated(holder.surface)
-                override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) =
+                override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
                     mpv.onSurfaceChanged(width, height)
+                    mpv.sampler = SurfaceSampler(holder.surface, width, height)
+                }
                 override fun surfaceDestroyed(holder: SurfaceHolder) {
+                    mpv.sampler = null
                     if (!mpv.state.value.paused) mpv.setPaused(true)
                     mpv.onSurfaceDestroyed()
                 }

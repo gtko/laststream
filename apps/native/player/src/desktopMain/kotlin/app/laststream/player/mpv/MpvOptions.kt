@@ -23,6 +23,8 @@ internal object MpvOptions {
     fun initial(extra: Map<String, String> = emptyMap()): List<Pair<String, String>> = (linkedMapOf(
         "vo" to "libmpv",
         "hwdec" to "auto-copy-safe",
+        "hwdec-codecs" to "all",
+        "vd-lavc-threads" to "0",
         "config" to "no",
         "terminal" to "no",
         "msg-level" to "all=warn",
@@ -35,7 +37,10 @@ internal object MpvOptions {
         "audio-client-name" to "Laststream",
         "title" to "Laststream",
         // Réseau : tampon généreux (le flux vient souvent d'un débrideur lointain) et reconnexion des flux HTTP.
+        // La taille du tampon ne dépend que des octets : une limite en secondes plafonnerait les vidéos à faible débit.
         "cache" to "yes",
+        "cache-secs" to "3600",
+        "demuxer-readahead-secs" to "3600",
         "demuxer-max-bytes" to "150MiB",
         "demuxer-max-back-bytes" to "50MiB",
         "network-timeout" to "30",
@@ -43,6 +48,13 @@ internal object MpvOptions {
         // Sous-titres : taille relative à l'image, pas à la fenêtre (l'image est rendue à sa taille, puis mise à l'échelle).
         "sub-auto" to "no",
         "sub-ass-override" to "scale",
+        // Fluidité du rendu logiciel : zimg multi-fils (13x moins de CPU en 4K 10-bit), SIMD libswscale et abandon VO.
+        "sws-fast" to "yes",
+        "sws-allow-zimg" to "yes",
+        "zimg-fast" to "yes",
+        "zimg-scaler" to "bilinear",
+        "zimg-threads" to "auto",
+        "framedrop" to "vo",
     ) + extra).toList()
 
     /**
@@ -56,9 +68,17 @@ internal object MpvOptions {
         // Sans langue de sous-titres demandée, aucun sous-titre complet ; la sélection fine se fait au chargement
         // (TrackSelection), avec les pistes forcées.
         add(MpvStep.Set("sid", "auto"))
+        add(MpvStep.Set("secondary-sid", "no"))
+        add(MpvStep.Set("demuxer-max-bytes", "${options.buffer.aheadMib}MiB"))
+        add(MpvStep.Set("demuxer-max-back-bytes", "${options.buffer.backMib}MiB"))
+        add(MpvStep.Set("cache-pause-wait", options.buffer.pauseWaitSec.toString()))
         add(MpvStep.Set("aid", "auto"))
         addAll(headerSteps(options.headers))
-        add(MpvStep.Set("sws-scaler", if (options.lowEnd) "fast-bilinear" else "bicubic"))
+        add(MpvStep.Command(listOf("change-list", "audio-files", "clr", "")))
+        options.audioUrl?.takeIf { it.isNotBlank() }?.let {
+            add(MpvStep.Command(listOf("change-list", "audio-files", "append", it)))
+        }
+        add(MpvStep.Set("sws-scaler", if (options.lowEnd) "fast-bilinear" else "bilinear"))
         add(MpvStep.Set("pause", "no"))
         add(MpvStep.Command(listOf("loadfile", url, "replace")))
     }

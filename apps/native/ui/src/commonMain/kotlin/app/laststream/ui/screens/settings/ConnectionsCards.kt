@@ -109,7 +109,7 @@ private fun DeviceCodeBox(c: SyncDeviceCode) {
         Box(Modifier.size(132.dp).clip(RoundedCornerShape(12.dp)).background(Ls.colors.textHi).padding(8.dp)) {
             QrImage(c.qrUrl, tx("QR code de ${serviceName(c.service)}", "${serviceName(c.service)} QR code"), Modifier.fillMaxWidth().aspectRatio(1f))
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SettingHint(tx("Scanne le QR code ou ouvre ${c.verificationUrl} et saisis :", "Scan the QR code or open ${c.verificationUrl} and type:"))
             LsText(c.userCode, style = Ls.type.body15.copy(fontSize = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.12.em), color = Ls.colors.textHi, maxLines = 1)
             SettingHint(tx("En attente de validation…", "Waiting for approval…"))

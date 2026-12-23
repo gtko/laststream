@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.tv
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -53,12 +54,13 @@ import app.laststream.ui.design.LsIconButton
 import app.laststream.ui.design.LsIcons
 import app.laststream.ui.design.LsProgressBar
 import app.laststream.ui.design.LsText
-import app.laststream.ui.design.isBack
+import app.laststream.ui.design.isBackOrBackspace
 import app.laststream.ui.design.isConfirm
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.screens.detail.utcOffsetMinutes
 import app.laststream.ui.screens.player.LocalPlayerEngineFactory
+import app.laststream.ui.screens.player.SensitiveGuard
 import kotlinx.coroutines.delay
 
 /** Délai sans première image avant de passer au flux suivant (player.ts : 20 s). */
@@ -70,11 +72,11 @@ private const val BANNER_MS = 4_000L
 internal enum class LiveKey { Back, Up, Down, Toggle, Pause }
 
 internal fun liveKeyOf(e: KeyEvent): LiveKey? = when {
-    e.isBack() -> LiveKey.Back
+    e.isBackOrBackspace() -> LiveKey.Back
     e.key == Key.DirectionUp || e.key == Key.ChannelUp || e.key == Key.PageUp -> LiveKey.Up
     e.key == Key.DirectionDown || e.key == Key.ChannelDown || e.key == Key.PageDown -> LiveKey.Down
-    e.isConfirm() -> LiveKey.Toggle
     e.key == Key.Spacebar || e.key == Key.MediaPlayPause -> LiveKey.Pause
+    e.isConfirm() -> LiveKey.Toggle
     else -> null
 }
 
@@ -116,9 +118,11 @@ fun LivePlayerScreen(start: TvChannel, list: List<TvChannel>) {
         Modifier.fillMaxSize().background(LocalLsColors.current.shade)
             .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && liveKeyOf(e)?.let(::onKey) == true }
             .pointerInput(Unit) { detectTapGestures { wake++ } }
+            .navLeaf()
             .focusRequester(focus).focusable(),
     ) {
         VideoSurface(engine, Modifier.fillMaxSize())
+        SensitiveGuard(engine)
         if (session.failed) LiveError(ch, { session.retry() }, { nav.back() })
         AnimatedVisibility(banner || !started, enter = fadeIn(), exit = fadeOut()) {
             LiveBanner(ch, onBack = { nav.back() }, onPrev = { session.zap(-1) }, onNext = { session.zap(1) }, canZap = session.list.size > 1)

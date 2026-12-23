@@ -66,7 +66,7 @@ class SettingsExtrasPagesTest {
         settle(2500)
         // Rubrique Lecture ouverte, « Plus de réglages » déplié : la ligne est là, avec son interrupteur.
         seen("Moins de réglages")
-        seen("Floute le résumé")
+        seen("Cache le résumé")
         onAllNodes(hasSetTextAction())[0].performTextInput("zzzz")
         settle(300)
         seen("Aucun réglage ne correspond.")

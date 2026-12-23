@@ -1,5 +1,6 @@
 package app.laststream.core
 
+import app.laststream.core.api.API_BASE
 import kotlin.test.Test
 import kotlin.test.assertTrue
 

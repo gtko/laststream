@@ -1,5 +1,6 @@
 package app.laststream.player.mpv
 
+import app.laststream.player.BufferLevel
 import app.laststream.player.PlayerEvent
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -133,7 +134,7 @@ class MpvConfigTest {
     }
 
     @Test fun frameCaptureSizes() {
-        assertEquals(640, MpvConfig.frameMaxWidth(1920, box2g))
+        assertEquals(1280, MpvConfig.frameMaxWidth(1920, box2g))
         assertEquals(1280, MpvConfig.frameMaxWidth(1280, phone6g))
         assertEquals(64, MpvConfig.frameMaxWidth(1, phone6g))
         assertEquals(1920, MpvConfig.frameMaxWidth(99999, phone6g))
@@ -143,5 +144,17 @@ class MpvConfigTest {
         assertEquals(640 to 360, MpvConfig.scaledSize(1920, 1080, 640))
         assertEquals(320 to 180, MpvConfig.scaledSize(320, 180, 640))
         assertEquals(0 to 0, MpvConfig.scaledSize(0, 180, 640))
+    }
+
+    @Test fun leTamponChoisiResteSousLePlafondDeLaMemoire() {
+        val standard = MpvConfig.bufferOptions(BufferLevel.Standard, phone6g).toMap()
+        assertEquals("${64 * mib}", standard["demuxer-max-bytes"])
+        assertEquals("5", standard["cache-pause-wait"])
+        val large = MpvConfig.bufferOptions(BufferLevel.Large, phone6g).toMap()
+        assertEquals("512MiB", large["demuxer-max-bytes"])
+        assertEquals("64MiB", large["demuxer-max-back-bytes"])
+        val box = MpvConfig.bufferOptions(BufferLevel.Max, box2g).toMap()
+        assertEquals("1.5", box["cache-pause-wait"])
+        assertFalse(box["demuxer-max-bytes"] == "1024MiB", "plafonné sur une box de 2 Go")
     }
 }

@@ -7,6 +7,26 @@ plugins {
     alias(libs.plugins.kover)
 }
 
+// JNA pour le bureau : le jar officiel moins ses bibliothèques natives de systèmes que l'app ne vise pas (AIX, Solaris, BSD,
+// Linux hors x64 et arm64…), plus d'un mégaoctet dans chaque installeur.
+val jnaFull: Configuration by configurations.creating {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+dependencies { jnaFull(libs.jna) }
+val jnaTargets = listOf("win32-x86-64", "win32-aarch64", "linux-x86-64", "linux-aarch64", "darwin-x86-64", "darwin-aarch64")
+val jnaSlimJar = tasks.register<Jar>("jnaSlimJar") {
+    archiveFileName.set("jna-${libs.versions.jna.get()}-allege.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("jna"))
+    val kept = jnaTargets
+    from({ zipTree(jnaFull.singleFile) }) {
+        exclude { file ->
+            file.name.contains("jnidispatch") && kept.none { file.path.startsWith("com/sun/jna/$it/") }
+        }
+        exclude("META-INF/MANIFEST.MF")
+    }
+}
+
 kotlin {
     jvmToolchain(21)
     android {
@@ -39,7 +59,7 @@ kotlin {
             implementation(kotlin("test-junit"))
         }
         getByName("desktopMain").dependencies {
-            implementation(libs.jna)
+            implementation(files(jnaSlimJar))
         }
         getByName("desktopTest").dependencies {
             // Test de fumée : vraie fenêtre Compose (Skiko natif de la machine) et capture d'écran.

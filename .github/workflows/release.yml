@@ -519,8 +519,109 @@ jobs:
         path: dist/Laststream-*-webos.ipk
         if-no-files-found: error
 
+  # App native Kotlin (apps/native), « Laststream Natif » : APK et installeur Windows joints à la release, à côté des apps
+  # Tauri qui restent celles du site et de Google Play. native-latest.json est le flux de sa mise à jour intégrée
+  # (core/data/RealAppUpdates.kt). N'empêche jamais la release : en échec, elle sort sans l'app native.
+  native-android:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.skip != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+    - name: checkout the tag
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        ref: ${{ format('refs/tags/{0}', needs.prepare.outputs.tag) }}
+        persist-credentials: false
+    - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+      with:
+        distribution: temurin
+        java-version: '21'
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        packages: 'platform-tools platforms;android-37.1 build-tools;36.0.0'
+    # Même clé que l'app actuelle : l'APK natif s'installe par-dessus.
+    - name: Restore the signing keystore
+      env:
+        ANDROID_DEBUG_KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+      run: |
+        set -euo pipefail
+        if [ -z "$ANDROID_DEBUG_KEYSTORE_B64" ]; then echo "::error::Secret ANDROID_DEBUG_KEYSTORE_B64 absent"; exit 1; fi
+        printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/ls-signing.keystore"
+        test -s "$RUNNER_TEMP/ls-signing.keystore"
+    - name: Build the native APK
+      working-directory: apps/native
+      env:
+        ORG_GRADLE_PROJECT_lsVersionCode: ${{ needs.prepare.outputs.version_code }}
+        ORG_GRADLE_PROJECT_lsVersionName: ${{ needs.prepare.outputs.version }}
+        ORG_GRADLE_PROJECT_lsKeystore: ${{ runner.temp }}/ls-signing.keystore
+      run: |
+        set -euo pipefail
+        ./gradlew --no-daemon :androidApp:assembleRelease
+        apk=androidApp/build/outputs/apk/release/androidApp-release.apk
+        bash scripts/check-apk-r8.sh "$apk"
+        bash scripts/check-apk-natives.sh "$apk"
+        mkdir -p ../../dist
+        cp "$apk" "../../dist/Laststream-Natif-${VERSION}.apk"
+    - name: Upload the native APK
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      with:
+        name: native-android
+        path: dist/Laststream-Natif-*.apk
+        if-no-files-found: error
+
+  native-windows:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.skip != 'true' }}
+    runs-on: windows-2025
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      VERSION_CODE: ${{ needs.prepare.outputs.version_code }}
+    steps:
+    - name: checkout the tag
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        ref: ${{ format('refs/tags/{0}', needs.prepare.outputs.tag) }}
+        persist-credentials: false
+        # libmpv-2.dll (apps/tauri/mpv) est stockée en LFS.
+        lfs: true
+    - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      with:
+        node-version: 22
+    - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+      with:
+        distribution: temurin
+        java-version: '21'
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        packages: 'platforms;android-37.1'
+    - name: Build the native Windows installer
+      run: |
+        set -euo pipefail
+        ORG_GRADLE_PROJECT_lsDesktopVersion="$(node scripts/release/native-feed.mjs windows-version "$VERSION_CODE")"
+        export ORG_GRADLE_PROJECT_lsDesktopVersion
+        (cd apps/native && ./gradlew --no-daemon :desktopApp:packageReleaseExe)
+        mkdir -p dist
+        cp apps/native/desktopApp/build/compose/binaries/main-release/exe/*.exe "dist/Laststream-Natif-${VERSION}-windows.exe"
+    - name: Upload the native installer
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      with:
+        name: native-windows
+        path: dist/Laststream-Natif-*.exe
+        if-no-files-found: error
+
   publish:
-    needs: [prepare, android, tauri, webos]
+    needs: [prepare, android, tauri, webos, native-android, native-windows]
     if: ${{ always() && needs.prepare.outputs.skip != 'true' && needs.android.result == 'success' && needs.tauri.result == 'success' && needs.webos.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -557,6 +658,34 @@ jobs:
         files=(dl/tauri/Laststream-*-windows-x86_64.setup.exe dl/tauri/Laststream-*-linux-x86_64.AppImage dl/tauri/Laststream-*-linux-x86_64.deb dl/tauri/tauri-*-latest.json dl/tauri/tauri-*-latest.json.sig dl/tauri/Laststream-Setup-*.exe dl/tauri/latest.json dl/tauri/latest.json.sig)
         [ "${#files[@]}" -eq 10 ] || { echo "::error::10 fichiers Tauri attendus, ${#files[@]} trouvés"; exit 1; }
         gh release upload "$TAG" "${files[@]}" --clobber
+    # App native : seulement si ses deux paquets sont là, le flux annonce les deux.
+    - name: Checkout the release scripts
+      if: ${{ needs.native-android.result == 'success' && needs.native-windows.result == 'success' }}
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        ref: ${{ format('refs/tags/{0}', needs.prepare.outputs.tag) }}
+        persist-credentials: false
+        path: src
+        sparse-checkout: scripts/release
+    - name: Download the native app
+      if: ${{ needs.native-android.result == 'success' && needs.native-windows.result == 'success' }}
+      uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      with:
+        pattern: native-*
+        merge-multiple: true
+        path: dl/native
+    - name: Upload the native app and its update feed
+      if: ${{ needs.native-android.result == 'success' && needs.native-windows.result == 'success' }}
+      env:
+        VERSION: ${{ needs.prepare.outputs.version }}
+        VERSION_CODE: ${{ needs.prepare.outputs.version_code }}
+      run: |
+        set -euo pipefail
+        apk="dl/native/Laststream-Natif-${VERSION}.apk"
+        exe="dl/native/Laststream-Natif-${VERSION}-windows.exe"
+        node src/scripts/release/native-feed.mjs feed --version "$VERSION" --tag "$TAG" --code "$VERSION_CODE" --apk "$apk" --exe "$exe" > dl/native/native-latest.json
+        cat dl/native/native-latest.json
+        gh release upload "$TAG" "$apk" "$exe" dl/native/native-latest.json --clobber
     - name: Upload the assets and publish the release
       run: |
         set -euo pipefail

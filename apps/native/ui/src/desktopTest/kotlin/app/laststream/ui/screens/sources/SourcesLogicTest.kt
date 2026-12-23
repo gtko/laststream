@@ -48,6 +48,7 @@ class SourcesLogicTest {
         AddonStatus.entries.forEach { assertTrue(SourcesLogic.statusLabel(it, fr).isNotBlank()) }
         MediaServerKind.entries.forEach { assertTrue(SourcesLogic.brandColor(it, null) != 0L) }
         assertTrue(SourcesLogic.brandColor(MediaServerKind.Debrid, "alldebrid") != SourcesLogic.brandColor(MediaServerKind.Debrid, "torbox"))
+        assertTrue(SourcesLogic.brandColor(MediaServerKind.Debrid, "premiumize") != SourcesLogic.brandColor(MediaServerKind.Debrid, "realdebrid"))
     }
 
     @Test
@@ -55,10 +56,10 @@ class SourcesLogicTest {
         assertEquals("https://a.b/x/configure", SourcesLogic.configureUrl(addon))
         assertNull(SourcesLogic.configureUrl(plex))
         assertNull(SourcesLogic.configureUrl(legacy))
-        assertEquals(listOf(RowAction.Toggle, RowAction.Configure, RowAction.MoveDown, RowAction.HomeCatalogs, RowAction.Remove), SourcesLogic.actions(addon, 0, 3, tv = false))
-        assertEquals(listOf(RowAction.Toggle, RowAction.MoveUp, RowAction.Remove), SourcesLogic.actions(plex, 2, 3, tv = false))
-        assertEquals(listOf(RowAction.Toggle, RowAction.Move, RowAction.Remove), SourcesLogic.actions(plex, 0, 2, tv = true))
-        assertEquals(listOf(RowAction.Toggle, RowAction.Remove), SourcesLogic.actions(plex, 0, 1, tv = true))
+        assertEquals(listOf(RowAction.Toggle, RowAction.Configure, RowAction.Rename, RowAction.MoveDown, RowAction.HomeCatalogs, RowAction.Remove), SourcesLogic.actions(addon, 0, 3, tv = false))
+        assertEquals(listOf(RowAction.Toggle, RowAction.Rename, RowAction.MoveUp, RowAction.Remove), SourcesLogic.actions(plex, 2, 3, tv = false))
+        assertEquals(listOf(RowAction.Toggle, RowAction.Rename, RowAction.Move, RowAction.Remove), SourcesLogic.actions(plex, 0, 2, tv = true))
+        assertEquals(listOf(RowAction.Toggle, RowAction.Rename, RowAction.Remove), SourcesLogic.actions(plex, 0, 1, tv = true))
     }
 
     @Test

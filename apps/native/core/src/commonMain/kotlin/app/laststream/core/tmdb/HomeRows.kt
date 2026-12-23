@@ -33,6 +33,8 @@ data class RowDef(
     val style: RowStyle = RowStyle.Posters,
     /** Titres à venir admis (sinon : déjà sortis seulement). */
     val upcoming: Boolean = false,
+    /** Films uniquement en salle (« Au cinéma en ce moment »). */
+    val cinema: Boolean = false,
     /** Rangée affichée seulement certains mois. */
     val months: Set<Int>? = null,
     val minItems: Int = MIN_ITEMS,
@@ -67,7 +69,7 @@ object HomeRows {
         tv("series", "Séries populaires", "Popular shows"),
         RowDef("libres", "Classiques libres", "Free classics", RowSource.Libres, minItems = 6),
         RowDef("top-series", "Top 10 séries de la semaine", "Top 10 series of the week", RowSource.Top10("tv"), RowStyle.Top10, minItems = 10),
-        RowDef("cinema", "Au cinéma en ce moment", "In cinemas now", RowSource.TmdbList("movie/now_playing", MediaType.Movie), upcoming = true, minItems = 6),
+        RowDef("cinema", "Au cinéma en ce moment", "In cinemas now", RowSource.TmdbList("movie/now_playing", MediaType.Movie), upcoming = true, cinema = true, minItems = 6),
         RowDef("top-films", "Top 10 films", "Top 10 movies", RowSource.Top10("movie"), RowStyle.Top10, minItems = 10),
         RowDef("trending-day", "Tendances aujourd’hui", "Trending today", RowSource.TmdbList("trending/all/day")),
         RowDef("soon-streaming", "Bientôt en streaming", "Coming soon to streaming", RowSource.TmdbList("movie/upcoming", MediaType.Movie), upcoming = true),
@@ -157,18 +159,23 @@ object HomeRows {
     /** Genres « bruit » : actualités, talk-shows, téléréalité. */
     private val NOISE_GENRES = setOf(10763, 10767, 10764)
 
+    /** Un titre passe le filtre qualité (hors genres « bruit » et seuil de votes minimal). */
+    fun passesQuality(raw: JsonObject, type: MediaType): Boolean {
+        val genres = (raw["genre_ids"] as? kotlinx.serialization.json.JsonArray).orEmpty()
+            .mapNotNull { (it as? JsonPrimitive)?.content?.toIntOrNull() }
+        if (genres.any { it in NOISE_GENRES }) return false
+        val votes = raw.int("vote_count") ?: return true
+        return votes >= if (type == MediaType.Series) 100 else 200
+    }
+
     /**
      * Un titre de liste générique est écarté s'il relève du bruit ou s'il a trop peu de votes (films 200, séries 100), ou
      * (hors rangée « à venir ») s'il n'est pas encore sorti.
      */
     fun keep(raw: JsonObject, type: MediaType, row: RowDef, today: String, generic: Boolean): Boolean {
         val date = raw.str("release_date") ?: raw.str("first_air_date")
-        if (!row.upcoming && date != null && date.take(10) > today) return false
+        if (!row.upcoming && !MovieAvailabilityRules.releasedByDate(date, today)) return false
         if (!generic) return true
-        val genres = (raw["genre_ids"] as? kotlinx.serialization.json.JsonArray).orEmpty()
-            .mapNotNull { (it as? JsonPrimitive)?.content?.toIntOrNull() }
-        if (genres.any { it in NOISE_GENRES }) return false
-        val votes = raw.int("vote_count") ?: return true
-        return votes >= if (type == MediaType.Series) 100 else 200
+        return passesQuality(raw, type)
     }
 }

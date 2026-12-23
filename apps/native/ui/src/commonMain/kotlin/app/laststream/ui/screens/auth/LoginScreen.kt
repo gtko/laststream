@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.auth
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -209,7 +210,7 @@ internal fun AuthField(
         ) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (placeholder != null && state.text.isEmpty()) LsText(placeholder, style = textStyle, color = colors.dim.copy(alpha = 0.8f), maxLines = 1)
-                val m = Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { focused = it.isFocused }
+                val m = Modifier.navLeaf().fillMaxWidth().focusRequester(focus).onFocusChanged { focused = it.isFocused }
                 if (secret) {
                     BasicSecureTextField(
                         state = state,
@@ -224,7 +225,7 @@ internal fun AuthField(
                 } else {
                     BasicTextField(
                         state = state,
-                        modifier = m,
+                        modifier = Modifier.navLeaf().then(m),
                         readOnly = readOnly,
                         textStyle = textStyle,
                         cursorBrush = SolidColor(colors.accent),

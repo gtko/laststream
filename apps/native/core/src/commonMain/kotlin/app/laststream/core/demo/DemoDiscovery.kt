@@ -9,6 +9,8 @@ import app.laststream.core.model.DiscoverQuery
 import app.laststream.core.model.EditorialRow
 import app.laststream.core.model.HomeRow
 import app.laststream.core.model.MediaType
+import app.laststream.core.model.PersonCredit
+import app.laststream.core.model.PersonExternalIds
 import app.laststream.core.model.PersonPage
 import app.laststream.core.model.PersonRef
 import app.laststream.core.model.PersonRole
@@ -54,10 +56,29 @@ class DemoDiscovery(private val titles: List<TitleSummary>, private val today: (
     override suspend fun person(id: String): PersonPage = PersonPage(
         id = id, name = "Colin Levy", department = "Directing", gender = 2,
         biography = "Réalisateur et animateur, il a signé plusieurs films libres du Blender Institute.",
-        birthday = "1990-05-12", birthPlace = "Californie, États-Unis", movies = titles.size, series = 0,
-        firstYear = 2006, lastYear = 2015, averageRating = 7.1,
+        birthday = "1990-05-12", birthPlace = "Californie, États-Unis",
+        movies = titles.count { it.type == MediaType.Movie }, series = titles.count { it.type == MediaType.Series },
+        firstYear = 2006, lastYear = 2019, averageRating = 7.1,
         popular = titles, recent = titles.sortedByDescending { it.year }, best = titles.reversed(), directed = titles.take(2),
+        backdropUrl = titles.firstNotNullOfOrNull { it.backdropUrl } ?: "https://image.tmdb.org/t/p/w1280/sintel-bg.jpg",
+        externalIds = PersonExternalIds(imdbId = "nm3541278", instagramId = "colinlevy", twitterId = "colinlevy"),
+        photos = titles.mapNotNull { it.posterUrl }.ifEmpty { listOf("https://image.tmdb.org/t/p/w500/colin.jpg") },
+        filmography = titles.mapIndexed { i, t ->
+            PersonCredit(
+                title = t,
+                year = t.year,
+                date = "${t.year ?: 2010}-01-01",
+                roles = if (i < 2) listOf("Réalisateur", "Scénario") else listOf("Acteur"),
+                character = if (i >= 2) "Narrateur" else null,
+                popularity = (titles.size - i) * 10.0,
+                votes = 250 - i * 20,
+            )
+        },
     )
+
+    override suspend fun personWhy(id: String, language: String): String =
+        if (language.startsWith("en")) "American director and animator behind Blender Institute open-source shorts like Sintel."
+        else "Réalisateur et animateur américain, connu notamment pour le court métrage libre Sintel."
 
     override suspend fun watchedTitles(): List<WatchedTitle> {
         val now = today().epochDay * 86_400_000L
@@ -82,7 +103,15 @@ class DemoDiscovery(private val titles: List<TitleSummary>, private val today: (
         YearPlay(t.type, t.id, if (t.type == MediaType.Series) 1 else 0, if (t.type == MediaType.Series) 1 + i else 0, 12 + i, true, day * 86_400_000L + (21 + i % 3) * 3_600_000L)
     }
 
-    override suspend fun ratings(): List<TitleRating> = titles.mapIndexed { i, t -> TitleRating(t.type, t.id, 5.0 - i % 4) }
+    private val rated = titles.mapIndexed { i, t -> TitleRating(t.type, t.id, 5.0 - i % 4) }.toMutableList()
+
+    override suspend fun ratings(): List<TitleRating> = rated.toList()
+
+    override suspend fun setRating(title: TitleSummary, stars: Double?): Result<Unit> {
+        rated.removeAll { it.type == title.type && it.id == title.id }
+        if (stars != null) rated += TitleRating(title.type, title.id, stars)
+        return Result.success(Unit)
+    }
 
     override suspend fun calendar(from: CivilDate, to: CivilDate): List<CalEvent> {
         val d = today()

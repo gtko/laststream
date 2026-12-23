@@ -14,6 +14,8 @@ import app.laststream.core.repo.AppGraph
 import app.laststream.player.Tuning
 import app.laststream.player.MediaChapter
 import app.laststream.player.PictureMode
+import app.laststream.player.PicturePreset
+import app.laststream.player.PictureSettings
 import app.laststream.player.PlayerEngine
 import app.laststream.player.PlayerFx
 import kotlinx.coroutines.CoroutineScope
@@ -36,9 +38,14 @@ internal class PlayerExtras(
     var segments by mutableStateOf<List<SkipSegment>>(emptyList()); private set
     var chapters by mutableStateOf<List<AutoChapter>>(emptyList()); private set
     var cast by mutableStateOf<List<CastMember>>(emptyList()); private set
+    var genres by mutableStateOf<List<String>>(emptyList()); private set
     var recap by mutableStateOf<Recap?>(null); private set
+    val who = WhoController(engine, graph, scope)
     var night by mutableStateOf(graph.settings.get(NIGHT) == "1"); private set
     var picture by mutableStateOf(PictureMode.entries.firstOrNull { it.name == graph.settings.get(PICTURE) } ?: PictureMode.Off); private set
+    var pictureSettings by mutableStateOf(PictureSettings()); private set
+    /** Scènes sensibles choisies par le profil, analysées et masquées pendant la lecture. */
+    val sensitive = SensitiveWatch(engine, graph.sensitive)
     /** Saut automatique de l'intro et du récap (réglage de l'appareil). */
     var autoSkip by mutableStateOf(graph.settings.get(AUTO_INTRO) == "1"); private set
     /** Segment déjà sauté automatiquement (une fois par segment et par lecture). */
@@ -60,6 +67,7 @@ internal class PlayerExtras(
         applyEffects()
         if (sameTitle) return
         autoSkipped.clear()
+        who.reset()
         server = emptyList()
         own = OwnMarks.decode(graph.settings.get(OwnMarks.key(req.title.id, req.season, req.episode)))
         recompute()
@@ -67,7 +75,9 @@ internal class PlayerExtras(
         job = scope.launch {
             server = runCatching { graph.playback.skipInfo(req).segments }.getOrDefault(emptyList())
             recompute()
-            cast = runCatching { graph.catalog.detail(req.title.type, req.title.id).cast }.getOrDefault(emptyList())
+            val detail = runCatching { graph.catalog.detail(req.title.type, req.title.id) }.getOrNull()
+            cast = detail?.cast.orEmpty()
+            genres = detail?.genres.orEmpty()
             val season = req.season
             val episode = req.episode
             recap = if (req.title.type == MediaType.Series && season != null && episode != null) {
@@ -129,9 +139,22 @@ internal class PlayerExtras(
         engine.tune(Tuning.Picture(mode))
     }
 
+    fun applyPicturePreset(preset: PicturePreset) {
+        val base = PlayerFx.presetSettings(preset)
+        updatePictureSettings(base.copy(zoom = pictureSettings.zoom, aspectOverride = pictureSettings.aspectOverride))
+    }
+
+    fun updatePictureSettings(settings: PictureSettings) {
+        pictureSettings = settings
+        engine.tune(Tuning.PictureAdjust(settings))
+    }
+
+    fun resetPictureSettings() = updatePictureSettings(PictureSettings())
+
     private fun applyEffects() {
         if (night) engine.tune(Tuning.NightAudio(true))
         if (picture != PictureMode.Off) engine.tune(Tuning.Picture(picture))
+        if (pictureSettings != PictureSettings()) engine.tune(Tuning.PictureAdjust(pictureSettings))
     }
 
     /** Repère posé à la main : gardé sur l'appareil (prioritaire) et envoyé à lastAddon. */
@@ -151,9 +174,15 @@ internal class PlayerExtras(
     fun clip(onDone: (Result<String>) -> Unit) {
         val st = engine.state.value
         val range = PlayerFx.clipRange(st.positionSec, st.durationSec)
+            ?: return onDone(Result.failure(IllegalStateException("clip")))
+        clipRange(range.first, range.second, onDone)
+    }
+
+    /** Extrait sur une plage choisie [fromSec]..[toSec], écrit par le moteur. */
+    fun clipRange(fromSec: Double, toSec: Double, onDone: (Result<String>) -> Unit) {
         val name = request?.title?.title ?: "laststream"
-        if (range == null || !engine.capabilities.clips) return onDone(Result.failure(IllegalStateException("clip")))
-        scope.launch { onDone(engine.saveClip(range.first, range.second, name)) }
+        if (!engine.capabilities.clips || toSec <= fromSec) return onDone(Result.failure(IllegalStateException("clip")))
+        scope.launch { onDone(engine.saveClip(fromSec, toSec, name)) }
     }
 
     companion object {

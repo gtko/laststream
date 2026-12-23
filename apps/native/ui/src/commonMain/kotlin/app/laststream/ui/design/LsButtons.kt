@@ -19,7 +19,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,10 +33,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 
 /** Source d'interactions + drapeau de focus + état visuel, pour les contrôles du design system. */
 class LsInteraction internal constructor(val source: MutableInteractionSource, val focus: FocusFlag, val state: LsInteractionState)
@@ -57,6 +71,7 @@ fun Modifier.lsClickable(
     focusRequester: FocusRequester? = null,
     focusable: Boolean = true,
 ): Modifier = this
+    .navLeaf(enabled && focusable)
     .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
     .focusProperties { canFocus = focusable }
     .onFocusChanged { interaction.focus.value = it.isFocused }
@@ -125,7 +140,7 @@ fun LsButton(
             .ring(ringStyle, radius) { ring.value }
             .clip(RoundedCornerShape(radius))
             .background(bg)
-            .then(if (kind == LsButtonKind.Outline) Modifier.border(1.5.dp, colors.accent, RoundedCornerShape(radius)) else Modifier)
+            .buttonBorder(kind, hover, radius, colors)
             .lsClickable(i, onClick, enabled, label = contentDescription ?: text, focusRequester = focusRequester)
             .defaultMinSize(minHeight = minH)
             .padding(pad),
@@ -136,6 +151,12 @@ fun LsButton(
         // Téléphone : un libellé trop long passe à la ligne au lieu de sortir du bouton (`white-space: normal`).
         if (text != null) LsText(text, style = style, color = fg, maxLines = if (metrics.isMobile) 2 else 1, align = androidx.compose.ui.text.style.TextAlign.Center)
     }
+}
+
+private fun Modifier.buttonBorder(kind: LsButtonKind, hover: Boolean, radius: Dp, colors: LsColors): Modifier = when (kind) {
+    LsButtonKind.Outline -> border(1.5.dp, colors.accent, RoundedCornerShape(radius))
+    LsButtonKind.Ghost -> border(1.dp, colors.ink.copy(alpha = if (hover) 0.24f else 0.14f), RoundedCornerShape(radius))
+    LsButtonKind.Primary -> this
 }
 
 private data class Quad(val minH: Dp, val pad: PaddingValues, val style: androidx.compose.ui.text.TextStyle, val icon: Dp)
@@ -160,6 +181,7 @@ fun LsRoundButton(
     val metrics = LocalLsMetrics.current
     val i = rememberLsInteraction()
     val hover = i.state.hoverVisible
+    var tooltipDismissed by remember { mutableStateOf(false) }
     val bgTarget = when {
         selected -> colors.accent.copy(alpha = 0.25f)
         hover -> colors.roundHover
@@ -179,10 +201,68 @@ fun LsRoundButton(
             .clip(CircleShape)
             .background(bg)
             .border(1.dp, if (selected) colors.accent else colors.ink.copy(alpha = 0.16f), CircleShape)
+            .dismissTooltipOnClick { tooltipDismissed = it }
             .lsClickable(i, onClick, label = contentDescription, focusRequester = focusRequester, focusable = focusable),
         contentAlignment = Alignment.Center,
     ) {
         LsIcon(icon, tint = colors.text, size = 22.dp, contentDescription = contentDescription)
+        LsHoverTooltip(hover && !tooltipDismissed, contentDescription)
+    }
+}
+
+private fun Modifier.dismissTooltipOnClick(onDismiss: (Boolean) -> Unit): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            when (awaitPointerEvent(PointerEventPass.Initial).type) {
+                PointerEventType.Press -> onDismiss(true)
+                PointerEventType.Exit -> onDismiss(false)
+            }
+        }
+    }
+}
+
+/** Place l'infobulle centrée au-dessus du bouton (ou dessous près du bord haut), sans recouvrir la cible. */
+internal class RoundButtonTooltipPositionProvider(private val gapPx: Int) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset {
+        val desiredX = anchorBounds.left + (anchorBounds.width - popupContentSize.width) / 2
+        val maxX = (windowSize.width - popupContentSize.width - gapPx).coerceAtLeast(0)
+        val x = desiredX.coerceIn(minOf(gapPx, maxX), maxX)
+        val aboveY = anchorBounds.top - popupContentSize.height - gapPx
+        val maxY = (windowSize.height - popupContentSize.height - gapPx).coerceAtLeast(0)
+        val y = if (aboveY >= gapPx) aboveY else (anchorBounds.bottom + gapPx).coerceAtMost(maxY)
+        return IntOffset(x, y)
+    }
+}
+
+/** Infobulle discrète au survol souris sur bureau uniquement (aucune allocation ni nœud hors survol). */
+@Composable
+internal fun LsHoverTooltip(hover: Boolean, text: String) {
+    if (!hover || text.isBlank()) return
+    val metrics = LocalLsMetrics.current
+    if (metrics.isTv || metrics.isMobile) return
+    val colors = LocalLsColors.current
+    val shape = RoundedCornerShape(8.dp)
+    val gapPx = with(LocalDensity.current) { 8.dp.roundToPx() }
+    val provider = remember(gapPx) { RoundButtonTooltipPositionProvider(gapPx) }
+    val textStyle = LocalLsTextStyle.current.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    Popup(
+        popupPositionProvider = provider,
+        properties = PopupProperties(focusable = false),
+    ) {
+        Box(
+            Modifier
+                .clip(shape)
+                .background(colors.surface.copy(alpha = 0.96f))
+                .border(1.dp, colors.line2, shape)
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+        ) {
+            LsText(text, style = textStyle, color = colors.text, maxLines = 1)
+        }
     }
 }
 

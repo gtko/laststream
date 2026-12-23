@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -104,7 +105,12 @@ private fun LivePreview(h: NowOnChannel) {
         }
     }
     val alpha by animateFloatAsState(if (state.started) 1f else 0f, label = "livePreview")
-    if (alpha > 0f) VideoSurface(engine, Modifier.fillMaxWidth().aspectRatio(16f / 9f).graphicsLayer { this.alpha = alpha })
+    VideoSurface(engine, Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha })
+    if (!state.started) {
+        Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = 1f - alpha }) {
+            ProgramMedia(h.current.icon, h.channel, h.current.title)
+        }
+    }
 }
 
 @Composable

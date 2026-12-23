@@ -91,7 +91,14 @@ fun reduceParty(state: PartyState, event: PartyEvent): PartyState = when (event)
         countdownAt = event.countdownAt, end = null, error = null,
     )
     is PartyEvent.State -> state.copy(playback = event.playback)
-    is PartyEvent.Media -> state.copy(room = state.room?.copy(media = event.media), playback = event.playback)
+    is PartyEvent.Media -> state.copy(
+        room = state.room?.copy(
+            media = event.media,
+            title = event.title ?: state.room.title,
+            posterUrl = event.posterUrl ?: state.room.posterUrl,
+        ),
+        playback = event.playback,
+    )
     is PartyEvent.Join -> state.copy(participants = state.participants.filter { it.name != event.participant.name } + event.participant)
     is PartyEvent.Leave -> state.copy(participants = state.participants.filter { it.name != event.user })
     is PartyEvent.Chat -> state.copy(chat = (state.chat.filter { it.id != event.line.id } + event.line).takeLast(PARTY_CHAT_MEMORY))

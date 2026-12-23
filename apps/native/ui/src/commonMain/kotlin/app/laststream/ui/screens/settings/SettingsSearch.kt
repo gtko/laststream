@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.laststream.ui.design.navLeaf
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsIcon
 import app.laststream.ui.design.LsIcons
@@ -155,7 +156,7 @@ private fun FindField(state: androidx.compose.foundation.text.input.TextFieldSta
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (state.text.isEmpty()) LsText(tx("Chercher un réglage", "Search settings"), style = style, color = colors.dim, maxLines = 1)
             BasicTextField(
-                state, Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+                state, Modifier.navLeaf().fillMaxWidth().onFocusChanged { focused = it.isFocused },
                 textStyle = style, cursorBrush = SolidColor(colors.accent), lineLimits = TextFieldLineLimits.SingleLine,
             )
         }

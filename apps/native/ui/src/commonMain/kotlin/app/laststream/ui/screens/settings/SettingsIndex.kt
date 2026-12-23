@@ -9,13 +9,14 @@ import app.laststream.ui.screens.settings.SettingsSection.Family
 import app.laststream.ui.screens.settings.SettingsSection.Home
 import app.laststream.ui.screens.settings.SettingsSection.Languages
 import app.laststream.ui.screens.settings.SettingsSection.Playback
+import app.laststream.ui.screens.settings.SettingsSection.Sources
 
 /**
  * Index de la recherche des Réglages : libellés (identiques à ceux des lignes, pour la mise en évidence) et mots de leur
  * description, rubrique par rubrique. Seules les rubriques de [sections] (celles du profil ouvert) sont proposées.
  */
 internal fun settingsIndex(sections: List<SettingsSection>): List<SettingEntry> =
-    (playbackEntries() + languageEntries() + otherEntries()).filter { it.section in sections }
+    (playbackEntries() + languageEntries() + sourcesEntries() + otherEntries()).filter { it.section in sections }
 
 private fun e(section: SettingsSection, label: String, description: String = "", more: Boolean = false) = SettingEntry(section, label, description, more)
 
@@ -43,17 +44,29 @@ private fun languageEntries() = listOf(
     e(Languages, Strings.current.interfaceLanguage, tx("menus textes anglais français", "menus texts english french")),
     e(Languages, tx("Pays", "Country"), tx("région classification sorties", "region rating releases")),
     e(Languages, tx("Toujours dans ma langue", "Always in my language"), tx("règles de langue doublée VOSTFR genre", "language rules dubbed genre"), more = true),
+    e(Languages, tx("Règles conditionnelles avancées", "Advanced conditional rules"), tx("anime japon films séries US VOSTFR VF", "anime japan movies series US sub dub"), more = true),
     e(Languages, tx("Mode apprentissage", "Learning mode"), tx("apprendre une langue karaoké", "learn a language karaoke"), more = true),
     e(Languages, tx("Langue apprise", "Language learnt"), tx("apprendre", "learn"), more = true),
     e(Languages, tx("Langue", "Language"), tx("bandes-annonces synopsis", "trailers synopses"), more = true),
     e(Languages, tx("Titres originaux", "Original titles"), tx("logo version originale", "logo original version"), more = true),
 )
 
+private fun sourcesEntries() = listOf(
+    e(Sources, tx("Ajouter une source", "Add a source"), tx("extension stremio addon manifest torrentio comet mediafusion", "stremio addon manifest torrentio comet mediafusion")),
+    e(Sources, tx("Débrideurs", "Debrid services"), tx("alldebrid real-debrid torbox premiumize clé api", "alldebrid real-debrid torbox premiumize api key")),
+    e(Sources, tx("Serveurs de médias", "Media servers"), tx("plex jellyfin emby médiathèque nas", "plex jellyfin emby media library nas")),
+    e(Sources, tx("Vérifier les sources", "Check sources"), tx("tester état diagnostic", "test status diagnostics")),
+    e(Sources, tx("Seulement ce que je possède", "Only what I own"), tx("médiathèque", "media library")),
+    e(Sources, tx("TV et chaînes", "TV and channels"), tx("iptv m3u xtream freebox hdhomerun fritzbox", "iptv m3u xtream freebox hdhomerun fritzbox")),
+)
+
 private fun otherEntries() = listOf(
     e(Appearance, tx("Ambiance", "Ambiance"), tx("thème palette fond clair sombre", "theme palette background light dark")),
     e(Appearance, tx("Couleur d’accent", "Accent colour"), tx("personnalisé code couleur", "custom colour code")),
     e(Appearance, tx("Mes ambiances", "My themes"), tx("créer importer exporter lstheme", "create import export lstheme")),
+    e(Home, tx("Seulement ce que je possède", "Only what I own"), tx("médiathèque accueil plex jellyfin", "media library home plex jellyfin")),
     e(Home, tx("Genres à ne jamais proposer", "Genres never to suggest"), tx("accueil exclure", "home exclude")),
+    e(Home, tx("Titres masqués", "Hidden titles"), tx("ne plus proposer réafficher accueil", "hide unhide home")),
     e(Family, tx("Code parental", "Parental code"), tx("PIN enfant", "PIN kids")),
     e(Family, tx("Nudité", "Nudity"), tx("scènes sensibles flouter", "sensitive scenes blur")),
     e(Family, tx("Scènes suggestives", "Suggestive scenes"), tx("scènes sensibles flouter", "sensitive scenes blur")),
@@ -63,6 +76,7 @@ private fun otherEntries() = listOf(
     e(Device, tx("Mode économie", "Saver mode"), tx("animations flous performances", "animations blur performance")),
     e(Device, tx("Taille de l’interface", "Interface size"), tx("TV grande petite", "TV large small")),
     e(Device, tx("Interface TV", "TV interface"), tx("télécommande flèches clavier", "remote arrows keyboard")),
+    e(Device, tx("Stockage", "Storage"), tx("téléchargements hors ligne espace", "downloads offline space")),
     e(Device, tx("Bibliothèque", "Library"), tx("données de cet appareil", "data on this device")),
     e(Device, tx("Vider le cache", "Clear the cache"), tx("données catalogue", "data catalogue")),
     e(Device, tx("Version", "Version"), tx("à propos", "about")),
@@ -75,4 +89,8 @@ private fun otherEntries() = listOf(
     e(Account, "Simkl", tx("synchronisation historique", "sync history")),
     e(Account, tx("Foyer", "Household"), tx("invitation lien proche", "invite link")),
     e(Account, tx("Billets de parrainage", "Referral tickets"), tx("inviter parrainage filleul", "invite guest")),
+    e(Account, tx("Assistant de migration", "Migration assistant"), tx("importer stremio simkl nuvio", "import stremio simkl nuvio")),
+    e(Account, tx("Envoyer un feedback", "Send feedback"), tx("bug idée retour commentaire", "bug idea comment")),
+    e(Account, tx("Nouveautés et fonctionnalités", "What’s new & features"), tx("badges découvrir fonctions", "badges discover features")),
+    e(Account, tx("Studio d’avatar", "Avatar studio"), tx("dicebear héros personnaliser graine", "dicebear heroes customize seed")),
 )

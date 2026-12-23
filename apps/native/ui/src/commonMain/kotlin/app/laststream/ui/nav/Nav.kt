@@ -13,8 +13,12 @@ sealed interface Route {
     data object Home : Route
     data object Movies : Route
     data object Series : Route
+    data object Documentaires : Route
     data object Search : Route
+    /** Ancienne « Ma liste » : ouvre l'onglet « Ma bibliothèque » de [Library], gardée pour compatibilité. */
     data object MyList : Route
+    /** Bibliothèque du profil (rail « library ») ; [tab] choisit l'onglet ouvert. */
+    data class Library(val tab: LibraryTab = LibraryTab.WatchLater) : Route
     data object Settings : Route
     data object Sources : Route
     data object Downloads : Route
@@ -45,9 +49,17 @@ sealed interface Route {
     /** Social (ensemble.ts, friendsPage.ts, socialProfile.ts, socialConvThread.ts, party/) : pages du lot social. */
     data object Ensemble : Route
     data object Friends : Route
+    data object FriendsWall : Route
+    data class Forum(val topicId: String? = null) : Route
     data class FriendProfile(val pid: String) : Route
     data class Conversation(val conv: String, val title: String) : Route
     data class Party(val roomId: String) : Route
+    /** Carnet « Mes mots » (karaoké & révisions espacées, `#/mots`). */
+    data object Words : Route
+    /** Tableau des fonctionnalités et badges (`#/fonctions`). */
+    data object Features : Route
+    /** Envoi de feedback utilisateur (`tvRailProfile.ts`). */
+    data object Feedback : Route
 }
 
 interface Navigator {

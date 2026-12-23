@@ -1,5 +1,6 @@
 package app.laststream.core.data
 
+import app.laststream.core.model.AddonProbe
 import app.laststream.core.api.ApiException
 import app.laststream.core.model.AddonRef
 import app.laststream.core.model.AddonSource
@@ -99,6 +100,13 @@ class RealSourceListRepository(
     /** [block], ou null s'il échoue (l'annulation est toujours propagée). */
     private suspend fun <T> quiet(block: suspend () -> T): T? =
         runCatching { block() }.onFailure { if (it is CancellationException) throw it }.getOrNull()
+
+    override suspend fun probeAddon(url: String): AddonProbe {
+        val start = clock()
+        val (_, status, _) = reads.manifest(url)
+        val answered = status == AddonStatus.Ok || status == AddonStatus.Warn
+        return AddonProbe(if (answered) status else AddonStatus.Error, (clock() - start).toInt().takeIf { answered })
+    }
 
     override suspend fun addAddon(url: String): Result<Unit> = runCatching {
         val manifest = AddonManifests.normalizeManifestUrl(url).ifEmpty { throw ApiException("invalid_url") }
@@ -239,6 +247,11 @@ class RealSourceListRepository(
         tv.value = store.tvLists
     }.onFailure { if (it is CancellationException) throw it }
 
+    override suspend fun removeTvList(id: String): Result<Unit> = runCatching {
+        store.tvLists = store.tvLists.filter { it.id != id }
+        tv.value = store.tvLists
+    }.onFailure { if (it is CancellationException) throw it }
+
     override suspend fun homeRows(): List<HomeRow> = reads.homeRows(list.value.filterIsInstance<SourceEntry.Addon>())
 
     override suspend fun ownedStreams(request: PlayRequest): List<StreamSource> =
@@ -254,6 +267,6 @@ class RealSourceListRepository(
     companion object {
         const val PLEX_POLL_MS = 2_000L
         const val PLEX_WAIT_MS = 5 * 60_000L
-        val DEBRID_NAMES = mapOf("realdebrid" to "Real-Debrid", "alldebrid" to "AllDebrid", "torbox" to "TorBox")
+        val DEBRID_NAMES = mapOf("realdebrid" to "Real-Debrid", "alldebrid" to "AllDebrid", "torbox" to "TorBox", "premiumize" to "Premiumize")
     }
 }

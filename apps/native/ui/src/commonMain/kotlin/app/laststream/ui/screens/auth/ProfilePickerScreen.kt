@@ -50,12 +50,12 @@ import app.laststream.core.repo.AuthRepository
 import app.laststream.ui.design.LocalLsColors
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsType
+import app.laststream.ui.design.LsAvatar
 import app.laststream.ui.design.LsButton
 import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.design.LsDialog
 import app.laststream.ui.design.LsIcon
 import app.laststream.ui.design.LsIcons
-import app.laststream.ui.design.LsImage
 import app.laststream.ui.design.LsRings
 import app.laststream.ui.design.LsText
 import app.laststream.ui.design.lsClickable
@@ -183,22 +183,16 @@ private fun ProfileTile(p: Profile, modifier: Modifier, onClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        val corner = av * 22f / 112f
         Box(
             Modifier.size(av)
                 .graphicsLayer { scaleX = scale; scaleY = scale }
-                .ring(LsRings.control(), av * 22f / 112f) { ring.value }
+                .ring(LsRings.control(), corner) { ring.value }
                 .clip(shape)
-                .background(profileColor(p))
                 .border(3.dp, border, shape),
             contentAlignment = Alignment.Center,
         ) {
-            if (p.avatarUrl != null) LsImage(p.avatarUrl, null, Modifier.size(av))
-            else LsText(
-                p.name.trim().take(1).uppercase().ifEmpty { "?" },
-                style = type.heroTitle.copy(fontSize = if (mobile) 38.sp else 46.sp, letterSpacing = 0.em, lineHeight = 1.em),
-                color = colors.textHi,
-                maxLines = 1,
-            )
+            LsAvatar(p.name, profileColor(p), size = av, cornerRadius = corner, avatarUrl = p.avatarUrl ?: p.avatar)
             if (p.hasPin) {
                 Box(
                     Modifier.align(Alignment.BottomEnd).padding(6.dp).size(28.dp).clip(CircleShape).background(colors.shade.copy(alpha = 0.55f)),

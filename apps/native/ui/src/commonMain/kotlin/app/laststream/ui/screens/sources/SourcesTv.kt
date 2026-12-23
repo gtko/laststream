@@ -2,6 +2,8 @@ package app.laststream.ui.screens.sources
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -39,7 +41,7 @@ internal fun boxName(model: BoxModel): String = when (model) {
  * FRITZ!Box), à ajouter d'un geste, et les playlists déjà ajoutées.
  */
 @Composable
-internal fun SourcesTvSection(repo: SourceListRepository, toast: LsToastState) {
+internal fun SourcesTvSection(repo: SourceListRepository, toast: LsToastState, onAddIptv: () -> Unit = {}) {
     val t = SourcesText.current
     val lists by repo.tvLists.collectAsState()
     var found by remember { mutableStateOf<List<DetectedBox>?>(null) }
@@ -65,11 +67,18 @@ internal fun SourcesTvSection(repo: SourceListRepository, toast: LsToastState) {
                     }
                 }
             }
-            LsButton(t.searchAgain, { round++ }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small, enabled = found != null)
+            Row(androidx.compose.ui.Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LsButton(t.searchAgain, { round++ }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small, enabled = found != null)
+                LsButton(t.addIptv, onAddIptv, kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
+            }
         }
         if (lists.isNotEmpty()) SettingsCard(t.myLists) {
             lists.forEachIndexed { i, list ->
-                SettingRow(list.name, listOfNotNull(SourcesLogic.hostOf(list.url).ifBlank { null }, t.channels(list.channels).takeIf { list.channels > 0 }).joinToString(" · "), first = i == 0) {}
+                SettingRow(list.name, listOfNotNull(SourcesLogic.hostOf(list.url).ifBlank { null }, t.channels(list.channels).takeIf { list.channels > 0 }).joinToString(" · "), first = i == 0) {
+                    LsButton(t.remove, {
+                        scope.launch { repo.removeTvList(list.id).onSuccess { toast.show(t.saved) }.onFailure { toast.show(t.error(it.message)) } }
+                    }, kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
+                }
             }
         }
     }

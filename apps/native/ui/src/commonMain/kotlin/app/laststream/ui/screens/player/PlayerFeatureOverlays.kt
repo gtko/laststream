@@ -50,6 +50,7 @@ import app.laststream.core.i18n.PlayerTexts
 import app.laststream.core.model.CastMember
 import app.laststream.core.model.Episode
 import app.laststream.core.model.SkipSegment
+import app.laststream.ui.screens.detail.tx
 import app.laststream.ui.design.Ls
 import app.laststream.ui.design.LsButton
 import app.laststream.ui.design.LsButtonKind
@@ -98,7 +99,7 @@ internal fun SkipButton(segment: SkipSegment, onSkip: () -> Unit, onFocus: (Bool
 
 /** Carte « Épisode suivant » (`.lp-next`) : vignette avec anneau de compte à rebours, titre, Lecture / Regarder le générique. */
 @Composable
-internal fun NextEpisodeCard(episode: Episode, card: NextCard, onPlay: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+internal fun NextEpisodeCard(episode: Episode, card: NextCard, late: LateReminder?, onPlay: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val colors = Ls.colors
     val p = PlayerTexts.current
     Row(
@@ -116,10 +117,11 @@ internal fun NextEpisodeCard(episode: Episode, card: NextCard, onPlay: () -> Uni
             if (card.countdown != null) CountdownRing(card.countdown, card.ratio)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LsText(app.laststream.core.i18n.Strings.current.nextEpisode, style = Ls.type.eyebrow.copy(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold), color = colors.accent, uppercase = true)
+            LsText(late?.kicker ?: app.laststream.core.i18n.Strings.current.nextEpisode, style = Ls.type.eyebrow.copy(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold), color = colors.accent, uppercase = true)
             LsText("${episode.number}. ${episode.title}", style = Ls.type.rowTitle.copy(fontSize = 18.sp), color = colors.text, maxLines = 2)
+            if (late != null) LsText(late.note, style = Ls.type.body15.copy(fontSize = 14.sp), color = colors.muted, maxLines = 2)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                LsButton(app.laststream.core.i18n.Strings.current.play, onPlay, size = LsButtonSize.Small, icon = app.laststream.ui.design.LsPlayerIcons.Play)
+                LsButton(if (late != null) tx("On continue", "Keep going") else app.laststream.core.i18n.Strings.current.play, onPlay, size = LsButtonSize.Small, icon = app.laststream.ui.design.LsPlayerIcons.Play)
                 LsButton(p.watchCredits, onDismiss, kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
             }
         }
@@ -186,33 +188,66 @@ internal fun karaokeText(l: KaraokeLine, said: Color, current: Color, later: Col
     }
 }
 
-/** « Qui est à l'écran » en pause : les premiers rôles du casting (photo ronde, nom, personnage). */
+/** « Qui est à l'écran » en pause : les premiers rôles du casting (photo ronde, nom, personnage), cliquables vers leur fiche. */
 @Composable
-internal fun PauseCast(cast: List<CastMember>, modifier: Modifier = Modifier) {
+internal fun PauseCast(
+    cast: List<CastMember>,
+    modifier: Modifier = Modifier,
+    facesCount: Int = 0,
+    onPerson: (String) -> Unit = {},
+    onOpenWho: (() -> Unit)? = null,
+) {
     val colors = Ls.colors
+    val p = PlayerTexts.current
     Column(modifier.padding(end = 48.dp, bottom = 140.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        LsText(PlayerTexts.current.whoOnScreen, style = Ls.type.eyebrow.copy(fontWeight = FontWeight.ExtraBold), color = colors.accent, uppercase = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            val head = if (facesCount > 0) "${p.whoOnScreen} · ${p.whoFacesFound.replace("{n}", facesCount.toString())}" else p.whoOnScreen
+            LsText(head, style = Ls.type.eyebrow.copy(fontWeight = FontWeight.ExtraBold), color = colors.accent, uppercase = true)
+            if (onOpenWho != null) LsButton(p.whoAskAi, onOpenWho, kind = LsButtonKind.Ghost, size = LsButtonSize.Small)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            cast.take(if (Ls.metrics.isMobile) 3 else 5).forEach { CastChip(it) }
+            cast.take(if (Ls.metrics.isMobile) 3 else 5).forEach { member ->
+                CastChip(member, onClick = { onPerson(member.id) })
+            }
         }
     }
 }
 
 @Composable
-internal fun CastChip(member: CastMember, modifier: Modifier = Modifier) {
+internal fun CastChip(member: CastMember, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val colors = Ls.colors
-    Column(modifier.width(92.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val interaction = rememberLsInteraction()
+    val ringStyle = LsRings.control()
+    val interactive = if (onClick != null) {
+        modifier
+            .ring(ringStyle, 14.dp) { if (interaction.state.ringVisible) 1f else 0f }
+            .clip(RoundedCornerShape(14.dp))
+            .lsClickable(interaction, onClick, label = member.name)
+            .padding(6.dp)
+    } else {
+        modifier
+    }
+    Column(interactive.width(92.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         LsImage(member.photoUrl, member.name, Modifier.size(72.dp).clip(CircleShape))
         LsText(member.name, style = Ls.type.cardTitle.copy(fontSize = 13.sp, textAlign = TextAlign.Center), color = colors.text, maxLines = 2)
         member.character?.let { LsText(it, style = Ls.type.cardMeta.copy(fontSize = 12.sp, textAlign = TextAlign.Center), color = colors.dim, maxLines = 1) }
     }
 }
 
-/** Repères sur la barre de lecture : segments (intro, générique) en clair, débuts de scènes en fines encoches. */
+/** Repères sur la barre de lecture (`.lp-marks` dans `player-ui.css`) : fins traits au-dessus de la piste, encoches de scènes. */
 internal fun DrawScope.drawSeekMarks(marks: List<SeekMark>, top: Float, h: Float, segment: Color, notch: Color) {
+    val barH = 3.dp.toPx()
+    val barTop = (top - 7.dp.toPx()).coerceAtLeast(0f)
+    val barRadius = androidx.compose.ui.geometry.CornerRadius(barH / 2f)
     for (m in marks) {
-        if (m.kind != null) {
-            drawRect(segment, Offset(size.width * m.from, top), Size(size.width * (m.to - m.from), h))
+        val kind = m.kind
+        if (kind != null) {
+            val w = (size.width * (m.to - m.from)).coerceAtLeast(4.dp.toPx())
+            val color = when (kind) {
+                app.laststream.core.model.SkipKind.Credits, app.laststream.core.model.SkipKind.PostCredits -> segment.copy(alpha = 0.40f)
+                else -> segment.copy(alpha = 0.70f)
+            }
+            drawRoundRect(color, Offset(size.width * m.from, barTop), Size(w, barH), barRadius)
         } else {
             val w = 2.dp.toPx()
             drawRect(notch, Offset(size.width * m.from - w / 2, top), Size(w, h))

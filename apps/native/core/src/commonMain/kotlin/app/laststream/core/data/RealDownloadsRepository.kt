@@ -17,6 +17,7 @@ import app.laststream.core.repo.SourceRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlin.coroutines.coroutineContext
 
 /**
  * Téléchargements réels (apps/web/src/downloads/manager.ts) : index persisté sans aucun lien, file lancée dans l'ordre
@@ -45,7 +47,7 @@ class RealDownloadsRepository(
     private val json = Json { ignoreUnknownKeys = true }
     private val ser = ListSerializer(DownloadItem.serializer())
     private val state = MutableStateFlow(load())
-    private val jobs = mutableMapOf<String, Job>()
+    private val jobs = MutableStateFlow<Map<String, Job>>(emptyMap())
 
     override val items: StateFlow<List<DownloadItem>> = state.asStateFlow()
 
@@ -55,7 +57,11 @@ class RealDownloadsRepository(
 
     /** Index enregistré ; un transfert interrompu par la fermeture de l'app repart en file. */
     private fun load(): List<DownloadItem> = runCatching { settings.get(KEY)?.let { json.decodeFromString(ser, it) } }.getOrNull().orEmpty()
-        .map { if (it.state == DownloadState.Running) it.copy(state = DownloadState.Pending) else it }
+        .map { saved ->
+            val reset = if (saved.state == DownloadState.Running) saved.copy(state = DownloadState.Pending) else saved
+            val onDisk = store.size(localName(reset))
+            if (onDisk > 0 && onDisk != reset.bytesDone && reset.state != DownloadState.Done) reset.copy(bytesDone = onDisk) else reset
+        }
 
     private fun persist() = settings.set(KEY, json.encodeToString(ser, state.value))
 
@@ -66,35 +72,59 @@ class RealDownloadsRepository(
 
     private fun item(id: String): DownloadItem? = state.value.firstOrNull { it.id == id }
 
+    private fun takeJob(id: String): Job? {
+        var removed: Job? = null
+        jobs.update { map -> removed = map[id]; map - id }
+        return removed
+    }
+
     /** Lance les premiers de la file dans la limite de [concurrency]. */
     private fun schedule() {
         for (next in Downloads.toStart(state.value, concurrency)) {
             edit(next.id) { Downloads.transition(it, DownloadState.Running, clock()) }
-            jobs[next.id] = scope.launch { run(next.id) }
+            val job = scope.launch { run(next.id) }
+            jobs.update { it + (next.id to job) }
         }
     }
 
     private suspend fun run(id: String) {
+        val self = coroutineContext[Job]
+        var finished = false
         val outcome = try {
             download(id)
+            finished = true
             null
         } catch (e: CancellationException) {
             throw e
         } catch (e: DownloadStoreException) {
+            finished = true
             if (e.code == "store_full") DownloadErrorCode.StoreFull else DownloadErrorCode.StoreFailed
         } catch (e: DownloadFailure) {
+            finished = true
             e.code
         } catch (e: ApiException) {
+            finished = true
             if (e.code == ApiException.NETWORK) DownloadErrorCode.Network else DownloadErrorCode.ResolveFailed
+        } catch (_: Exception) {
+            finished = true
+            DownloadErrorCode.Network
+        } finally {
+            jobs.update { map -> if (map[id] === self) map - id else map }
         }
-        jobs.remove(id)
-        finish(id, outcome)
-        schedule()
+        if (finished) {
+            finish(id, outcome)
+            schedule()
+        }
     }
 
     private suspend fun finish(id: String, error: DownloadErrorCode?) {
         val cur = item(id)?.takeIf { it.state == DownloadState.Running } ?: return
-        if (error == null) return edit(id) { Downloads.transition(it, DownloadState.Done, clock()).copy(attempts = 0) }
+        if (error == null) {
+            return edit(id) {
+                Downloads.transition(it, DownloadState.Done, clock())
+                    .copy(attempts = 0, bytesTotal = it.bytesTotal ?: it.bytesDone.takeIf { b -> b > 0 })
+            }
+        }
         val attempts = cur.attempts + 1
         if (Downloads.retryable(error, attempts)) {
             edit(id) { Downloads.transition(it, DownloadState.Pending, clock()).copy(attempts = attempts) }
@@ -107,7 +137,8 @@ class RealDownloadsRepository(
     private suspend fun download(id: String) {
         val cur = item(id) ?: return
         val request = PlayRequest(cur.title, cur.season, cur.episode)
-        val stream = Downloads.pick(resolve(request), cur.match) ?: throw DownloadFailure(DownloadErrorCode.ResolveFailed)
+        val candidates = resolve(request).filter { isDownloadableUrl(it.url) }
+        val stream = Downloads.pick(candidates, cur.match) ?: throw DownloadFailure(DownloadErrorCode.ResolveFailed)
         val name = localName(cur)
         var lastSaved = 0L
         transfer.fetch(stream, name) { done, total ->
@@ -136,17 +167,18 @@ class RealDownloadsRepository(
         val cur = item(id) ?: throw NoSuchElementException(id)
         when (action) {
             DownloadAction.Pause -> if (cur.state == DownloadState.Pending || cur.state == DownloadState.Running) {
-                jobs.remove(id)?.cancel()
                 edit(id) { it.copy(state = DownloadState.Paused, updatedAt = clock()) }
+                takeJob(id)?.cancelAndJoin()
             }
             DownloadAction.Resume -> if (cur.state == DownloadState.Paused || cur.state == DownloadState.Error) {
                 edit(id) { Downloads.transition(it, DownloadState.Pending, clock()).copy(attempts = 0) }
             }
             DownloadAction.Remove -> {
-                jobs.remove(id)?.cancel()
-                store.remove(localName(cur))
+                val job = takeJob(id)
                 state.update { list -> list.filter { it.id != id } }
                 persist()
+                job?.cancelAndJoin()
+                store.remove(localName(cur))
             }
             is DownloadAction.Move -> Downloads.move(state.value, id, action.by)?.let { state.value = it; persist() }
             DownloadAction.Top -> Downloads.move(state.value, id, 0, top = true)?.let { state.value = it; persist() }
@@ -159,7 +191,17 @@ class RealDownloadsRepository(
         val done = item(id)?.takeIf { it.state == DownloadState.Done } ?: return null
         val name = localName(done)
         if (store.size(name) <= 0) return null
-        return StreamSource("offline#$id", done.filename ?: done.title.title, store.pathOf(name), OFFLINE, done.match.quality, done.bytesTotal, filename = done.filename)
+        return StreamSource(
+            id = "offline#$id",
+            label = done.filename ?: done.title.title,
+            url = store.pathOf(name),
+            origin = OFFLINE,
+            quality = done.match.quality,
+            sizeBytes = done.bytesTotal ?: done.bytesDone,
+            language = done.match.language,
+            score = OFFLINE_SCORE,
+            filename = done.filename,
+        )
     }
 
     override suspend fun space(): StorageSpace = store.usage().let { (used, free) -> StorageSpace(used, free) }
@@ -167,8 +209,14 @@ class RealDownloadsRepository(
     companion object {
         const val KEY = "laststream.downloads.v1"
         const val OFFLINE = "Hors ligne"
+        const val OFFLINE_SCORE = 10_000_000.0
         const val SAVE_EVERY_BYTES = 8L * 1024 * 1024
         const val RETRY_BASE_MS = 2_000L
+        private val HLS_URL = Regex("\\.m3u8(?:[?#]|$)", RegexOption.IGNORE_CASE)
+
+        /** Lien HTTP(S) téléchargeable directement (jamais une playlist HLS `.m3u8`). */
+        fun isDownloadableUrl(url: String): Boolean =
+            (url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)) && !HLS_URL.containsMatchIn(url)
 
         /** Flux d'un titre au moment de télécharger : la médiathèque et les extensions, comme pour la lecture. */
         fun resolverOf(sources: SourceRepository, list: SourceListRepository): suspend (PlayRequest) -> List<StreamSource> = { req ->

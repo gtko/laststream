@@ -32,6 +32,12 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+        }
+        getByName("desktopMain").dependencies {
+            implementation(libs.coil.svg)
+        }
         // Tests bureau : rendu de la galerie du design system en PNG (build/gallery/).
         getByName("desktopTest").dependencies {
             implementation(compose.desktop.currentOs)
@@ -63,9 +69,17 @@ tasks.withType<Test>().configureEach {
     inputs.dir(rootProject.file("spec")).withPathSensitivity(PathSensitivity.RELATIVE)
     // Mesures de fluidité (perf/UiFluidityTest), lues par le job `perf` (docs/performance.md).
     systemProperty("perf.out", layout.buildDirectory.dir("perf").get().asFile.absolutePath)
+    // Durée laissée à chaque test : le parcours de fluidité prend près d'une minute sur une machine lente, et le délai par
+    // défaut de kotlinx-coroutines-test (1 min) l'emporte sur le `testTimeout` demandé par le test.
+    systemProperty("kotlinx.coroutines.test.default_timeout", "300s")
     providers.gradleProperty("perf.trace").orNull?.let { systemProperty("perf.trace", it) }
 }
 
 // Chaque classe de test dans sa propre JVM : le chargeur d'images Coil est un singleton de processus, que la coque
 // configure une seule fois au démarrage de l'app ; partagé entre classes de test, il serait déjà figé.
-tasks.withType<Test>().configureEach { forkEvery = 1 }
+tasks.withType<Test>().configureEach {
+    forkEvery = 1
+    maxHeapSize = "1024m"
+    // Classes en parallèle à la demande (-Pui.forks=3) : les mesures de fluidité restent seules sur la machine par défaut.
+    maxParallelForks = providers.gradleProperty("ui.forks").orNull?.toInt() ?: 1
+}

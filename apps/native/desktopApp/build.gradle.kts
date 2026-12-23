@@ -159,6 +159,8 @@ tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(st
 // `Depends: libmpv2` au paquet produit (dpkg-deb, présent partout où jpackage sait faire un .deb).
 tasks.withType<AbstractJPackageTask>().matching { it.name == "packageDeb" || it.name == "packageReleaseDeb" }.configureEach {
     val outputDir = destinationDir
+    // Paquet publié : compression xz, environ 4 Mo de moins à télécharger que le zstd par défaut d'Ubuntu.
+    val compression = if (name == "packageReleaseDeb") listOf("-Zxz") else emptyList()
     doLast {
         val deb = outputDir.get().asFile.walkTopDown().firstOrNull { it.extension == "deb" } ?: return@doLast
         val work = temporaryDir.resolve("deb").apply { deleteRecursively() }
@@ -170,7 +172,7 @@ tasks.withType<AbstractJPackageTask>().matching { it.name == "packageDeb" || it.
         run("dpkg-deb", "-R", deb.absolutePath, work.absolutePath)
         val control = work.resolve("DEBIAN/control")
         control.writeText(addDebDependency(control.readText(), "libmpv2"))
-        run("dpkg-deb", "--root-owner-group", "-b", work.absolutePath, deb.absolutePath)
+        run("dpkg-deb", "--root-owner-group", *compression.toTypedArray(), "-b", work.absolutePath, deb.absolutePath)
         logger.lifecycle("${deb.name} : dépendance libmpv2 ajoutée")
     }
 }

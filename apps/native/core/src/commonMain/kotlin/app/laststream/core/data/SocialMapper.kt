@@ -39,32 +39,36 @@ internal fun mediaTitle(type: String, tmdbId: Long, name: String?, poster: Strin
 
 fun WatchingDto.toWatching() = FriendWatching(mediaTitle(type, tmdbId, title, poster).copy(imdbId = imdbId), season, episode, pos, duration, paused)
 
-fun FriendViewDto.toFriend() = Friend(
-    pid = pid, handle = handle.toHandle(), avatarColor = avatarColorOf(avatarColor), status = presenceOf(status), avatar = avatar,
+internal fun resolveAvatar(avatar: String?, base: String): String? =
+    ProfileMapper.avatarUrl(avatar, base) ?: avatar?.trim()?.takeIf { it.isNotEmpty() }
+
+fun FriendViewDto.toFriend(base: String = "") = Friend(
+    pid = pid, handle = handle.toHandle(), avatarColor = avatarColorOf(avatarColor), status = presenceOf(status), avatar = resolveAvatar(avatar, base),
     statusEmoji = customStatus?.emoji, statusText = customStatus?.text, watching = watching?.toWatching(), lastSeen = lastSeen,
     household = household, favorite = favorite, nickname = nickname, muted = muted,
 )
 
-fun FriendRequestDto.toRequest(incoming: Boolean) = FriendRequest(pid, handle.toHandle(), avatarColorOf(avatarColor), createdAt, incoming)
+fun FriendRequestDto.toRequest(incoming: Boolean, base: String = "") =
+    FriendRequest(pid, handle.toHandle(), avatarColorOf(avatarColor), createdAt, incoming, avatar = resolveAvatar(avatar, base))
 
-fun FriendsResponseDto.toSnapshot() = FriendsSnapshot(
-    friends.map { it.toFriend() }, household.map { it.toFriend().copy(household = true) },
-    incoming.map { it.toRequest(true) }, outgoing.map { it.toRequest(false) },
+fun FriendsResponseDto.toSnapshot(base: String = "") = FriendsSnapshot(
+    friends.map { it.toFriend(base) }, household.map { it.toFriend(base).copy(household = true) },
+    incoming.map { it.toRequest(true, base) }, outgoing.map { it.toRequest(false, base) },
 )
 
-fun SocialMeDto.toMe() = SocialMe(pid, handle.toHandle(), myStatusOf(status), avatarColorOf(avatarColor))
+fun SocialMeDto.toMe(base: String = "") = SocialMe(pid, handle.toHandle(), myStatusOf(status), avatarColorOf(avatarColor), avatar = resolveAvatar(avatar, base))
 
-fun SocialProfileDto.toProfile() = SocialProfile(
-    pid = pid, handle = handle.toHandle(), avatarColor = avatarColorOf(avatarColor), bio = bio,
+fun SocialProfileDto.toProfile(base: String = "") = SocialProfile(
+    pid = pid, handle = handle.toHandle(), avatarColor = avatarColorOf(avatarColor), avatar = resolveAvatar(avatar, base), bio = bio,
     statusEmoji = customStatus?.emoji, statusText = customStatus?.text, statusExpiresAt = customStatus?.expiresAt, bannerUrl = TmdbImages.large(banner?.backdrop),
     favorites = favorites.map { mediaTitle(it.type, it.tmdbId, it.title, it.poster) }, hoursWatched = stats.hoursWatched?.toInt(),
     notes = stats.notes, friends = stats.friends, friendSince = friendSince, commonTitles = commonTitles, mutualFriends = mutualFriends,
 )
 
-fun HomeFriendDto.toFriend() = Friend(pid, handle.toHandle(), avatarColorOf(avatarColor), avatar = avatar, nickname = nickname)
+fun HomeFriendDto.toFriend(base: String = "") = Friend(pid, handle.toHandle(), avatarColorOf(avatarColor), avatar = resolveAvatar(avatar, base), nickname = nickname)
 
-fun HomeWatchingItemDto.toWatch() = FriendWatch(
-    friend.toFriend(), mediaTitle(media.type, media.tmdbId, media.title, media.poster), updatedAt, media.season, media.episode,
+fun HomeWatchingItemDto.toWatch(base: String = "") = FriendWatch(
+    friend.toFriend(base), mediaTitle(media.type, media.tmdbId, media.title, media.poster), updatedAt, media.season, media.episode,
     pos, duration, finished, live,
 )
 

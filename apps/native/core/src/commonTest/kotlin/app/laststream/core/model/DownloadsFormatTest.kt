@@ -53,7 +53,7 @@ class DownloadsFormatTest {
         assertEquals(CatalogState.Off, SourceCatalog.forPlatform(AppPlatform.Tv).flatMap { it.items }.first { it.id == "folder" }.state)
         assertEquals(CatalogState.Ready, desktop.first { it.id == "plex" }.state)
         val found = SourceCatalog.filter(SourceCatalog.forPlatform(AppPlatform.Phone), "DÉBRIDEUR") { SourceCatalogText.name(it, false) }
-        assertEquals(listOf("realdebrid", "alldebrid", "torbox"), found.flatMap { it.items }.map { it.id })
+        assertEquals(listOf("realdebrid", "alldebrid", "torbox", "premiumize"), found.flatMap { it.items }.map { it.id })
         assertTrue(SourceCatalogText.offNote("folder", true).startsWith("Available"))
         assertEquals("", SourceCatalogText.offNote("plex", false))
         assertEquals("", SourceCatalogText.description("inconnu", false))

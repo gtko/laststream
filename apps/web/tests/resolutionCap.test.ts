@@ -101,7 +101,7 @@ describe('plafond de résolution : tri des sources', () => {
 
 describe('plafond de résolution : recommandation', () => {
   const list = () => toSourceViews([
-    mk('2160p', { score: 95, estBitrateKbps: 40000 }),
+    mk('2160p', { score: 95, estBitrateKbps: 18000 }), // 4K légère : sous le plafond équilibré (25 Mb/s)
     mk('1440p', { score: 90, estBitrateKbps: 20000 }),
     mk('1080p', { score: 80, estBitrateKbps: 8000 }),
     mk('720p', { score: 60, estBitrateKbps: 4000 }),

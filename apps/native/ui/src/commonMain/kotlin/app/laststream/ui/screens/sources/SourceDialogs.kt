@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,42 +50,85 @@ internal fun platformOf(metrics: LsMetrics): AppPlatform = when {
     else -> AppPlatform.Desktop
 }
 
-/** Fenêtres de la page Sources : actions d'une ligne, « Que veux-tu ajouter ? », connexion d'une source. */
+/** Fenêtres de la page Sources : actions d'une ligne, « Que veux-tu ajouter ? », connexion, catalogue, config et télécommande. */
 @Composable
 internal fun SourcesDialogs(dialog: SourcesDialog?, entries: List<SourceEntry>, reorder: ReorderState, set: (SourcesDialog?) -> Unit) {
     val actions = dialog as? SourcesDialog.Actions
     val entry = actions?.let { a -> entries.firstOrNull { it.key == a.key } }
     LsDialog(entry != null, { set(null) }, title = entry?.name, maxWidth = 420.dp) {
-        if (entry != null) ActionsBody(entry, entries, reorder) { set(null) }
+        if (entry != null) {
+            ActionsBody(
+                entry = entry,
+                entries = entries,
+                reorder = reorder,
+                onRename = { set(SourcesDialog.Rename(entry.key)) },
+                onConfigure = { set(SourcesDialog.ConfigureAddon(entry.key)) },
+                close = { set(null) },
+            )
+        }
+    }
+    val rename = dialog as? SourcesDialog.Rename
+    val renameEntry = rename?.let { r -> entries.firstOrNull { it.key == r.key } }
+    LsDialog(renameEntry != null, { set(null) }, title = SourcesText.current.rename, maxWidth = 460.dp) {
+        if (renameEntry != null) RenameConnect(renameEntry, reorder) { set(null) }
     }
     LsDialog(dialog == SourcesDialog.Add, { set(null) }, title = SourcesText.current.whatToAdd, maxWidth = 720.dp) {
         AddCatalogBody { set(SourcesDialog.Connect(it)) }
     }
+    LsDialog(dialog == SourcesDialog.AddonCatalog, { set(null) }, title = null, maxWidth = 720.dp) {
+        AddonCatalogScreen(onClose = { set(null) })
+    }
+    PhoneRemoteDialog(open = dialog == SourcesDialog.PhoneRemote, onDismiss = { set(null) })
+    val configTarget = (dialog as? SourcesDialog.ConfigureAddon)?.let { c ->
+        entries.firstOrNull { it.key == c.key } as? SourceEntry.Addon
+    }
+    val repo = LocalAppGraph.current.sourceList
+    AddonConfigDialog(
+        open = configTarget != null,
+        addonName = configTarget?.name.orEmpty(),
+        manifestUrl = configTarget?.addon?.url.orEmpty(),
+        configureUrl = configTarget?.let(SourcesLogic::configureUrl),
+        onApply = { link -> repo.addAddon(link) },
+        onHealthCheck = { AddonConfigLogic.healthOf(repo.probeAddon(it)) },
+        onDismiss = { set(null) },
+    )
     val connect = dialog as? SourcesDialog.Connect
     LsDialog(connect != null, { set(null) }, title = connect?.let { SourceCatalogText.name(it.id, SourcesText.current.en) }, maxWidth = 520.dp) {
         if (connect != null) ConnectBody(connect.id, reorder) { set(null) }
     }
 }
 
-/** Menu d'une ligne (`.ep-menu` du web, fenêtre en TV) : activer, configurer, déplacer, catalogues, retirer. */
+/** Menu d'une ligne (`.ep-menu` du web, fenêtre en TV) : activer, configurer, renommer, déplacer, catalogues, retirer. */
 @Composable
-private fun ActionsBody(entry: SourceEntry, entries: List<SourceEntry>, reorder: ReorderState, close: () -> Unit) {
+private fun ActionsBody(
+    entry: SourceEntry,
+    entries: List<SourceEntry>,
+    reorder: ReorderState,
+    onRename: () -> Unit,
+    onConfigure: () -> Unit,
+    close: () -> Unit,
+) {
     val t = SourcesText.current
     val repo = LocalAppGraph.current.sourceList
-    val uri = LocalUriHandler.current
     val index = entries.indexOf(entry)
     LsText(SourcesLogic.statusLabel(SourcesLogic.status(entry), t), style = Ls.type.meta.copy(fontSize = 13.sp), color = Ls.colors.dim)
     for (action in SourcesLogic.actions(entry, index, entries.size, Ls.metrics.isTv)) {
         LsButton(actionLabel(action, entry, t), {
-            close()
-            if (action == RowAction.Configure) SourcesLogic.configureUrl(entry)?.let { runCatching { uri.openUri(it) } }
-            else perform(action, entry, entries, reorder, repo)
+            when (action) {
+                RowAction.Rename -> onRename()
+                RowAction.Configure -> onConfigure()
+                else -> {
+                    close()
+                    perform(action, entry, entries, reorder, repo)
+                }
+            }
         }, Modifier.fillMaxWidth(), kind = if (action == RowAction.Remove) LsButtonKind.Outline else LsButtonKind.Ghost)
     }
 }
 
 private fun actionLabel(action: RowAction, entry: SourceEntry, t: SourcesText): String = when (action) {
     RowAction.Toggle -> if (entry.enabled) t.disable else t.enable
+    RowAction.Rename -> t.rename
     RowAction.Move -> t.move
     RowAction.MoveUp -> t.moveUp
     RowAction.MoveDown -> t.moveDown
@@ -105,7 +147,7 @@ private fun perform(action: RowAction, entry: SourceEntry, entries: List<SourceE
         RowAction.MoveDown -> reorder.move(entries, entry.key, index + 1)
         RowAction.HomeCatalogs -> reorder.run { repo.apply(entry.key, EntryAction.HomeCatalogs(!onHome)) }
         RowAction.Remove -> reorder.run { repo.apply(entry.key, EntryAction.Remove) }
-        RowAction.Configure -> Unit
+        RowAction.Configure, RowAction.Rename -> Unit
     }
 }
 
@@ -164,7 +206,7 @@ private fun ConnectBody(id: String, reorder: ReorderState, close: () -> Unit) {
     when (id) {
         "plex" -> PlexConnect(reorder, close)
         "jellyfin", "emby" -> ServerConnect(id, reorder, close)
-        "realdebrid", "alldebrid", "torbox" -> DebridConnect(id, reorder, close)
+        "realdebrid", "alldebrid", "torbox", "premiumize" -> DebridConnect(id, reorder, close)
         "m3u" -> IptvConnect(reorder, close)
         "link" -> LinkConnect(close)
         else -> AddonConnect(reorder, close)

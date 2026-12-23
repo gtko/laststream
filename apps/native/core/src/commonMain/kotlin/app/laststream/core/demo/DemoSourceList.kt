@@ -3,6 +3,7 @@ package app.laststream.core.demo
 import app.laststream.core.model.AddonCatalog
 import app.laststream.core.model.AddonManifest
 import app.laststream.core.model.AddonRef
+import app.laststream.core.model.AddonProbe
 import app.laststream.core.model.AddonSource
 import app.laststream.core.model.AddonStatus
 import app.laststream.core.model.AddonTitle
@@ -63,6 +64,9 @@ class DemoSourceList(private val titles: List<TitleSummary>) : SourceListReposit
     }
 
     override suspend fun refresh() {}
+
+    override suspend fun probeAddon(url: String): AddonProbe =
+        if (url.startsWith("https://")) AddonProbe(AddonStatus.Ok, latencyMs = 0) else AddonProbe(AddonStatus.Error)
 
     override suspend fun addAddon(url: String): Result<Unit> {
         val u = url.trim().replace(Regex("^stremio://", RegexOption.IGNORE_CASE), "https://")
@@ -142,6 +146,11 @@ class DemoSourceList(private val titles: List<TitleSummary>) : SourceListReposit
         return Result.success(Unit)
     }
 
+    override suspend fun removeTvList(id: String): Result<Unit> {
+        tv.value = tv.value.filter { it.id != id }
+        return Result.success(Unit)
+    }
+
     override suspend fun homeRows(): List<HomeRow> = list.value.filterIsInstance<SourceEntry.Addon>().filter { it.enabled && it.onHome }.flatMap { a ->
         a.manifest?.catalogs.orEmpty().map { c -> HomeRow("addon:${a.addon.key}:${c.type}:${c.id}", "${c.name} · ${a.name}", titles.filter { it.type == MediaType.Movie } + DemoAddonFiche.card) }
     }
@@ -160,7 +169,7 @@ class DemoSourceList(private val titles: List<TitleSummary>) : SourceListReposit
     }
 
     private companion object {
-        val DEBRID_NAMES = mapOf("realdebrid" to "Real-Debrid", "alldebrid" to "AllDebrid", "torbox" to "TorBox")
+        val DEBRID_NAMES = mapOf("realdebrid" to "Real-Debrid", "alldebrid" to "AllDebrid", "torbox" to "TorBox", "premiumize" to "Premiumize")
         const val DEMO_FILE = "https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_1080p_h264.mov"
     }
 }

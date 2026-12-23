@@ -1,5 +1,8 @@
 package app.laststream.ui.design
 
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -191,6 +194,12 @@ fun LsDialog(
         }
     }
     if (!present) return
+    val nav = LocalDpadNav.current
+    val zone = remember { NavZone("fenêtre") }
+    DisposableEffect(zone) {
+        nav.open(zone)
+        onDispose { nav.close(zone) }
+    }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         // La fenêtre est composée au passage suivant : quelques essais.
@@ -204,42 +213,46 @@ fun LsDialog(
             .fillMaxSize()
             .graphicsLayer { alpha = k.value }
             .background(colors.backdrop)
+            .focusProperties { canFocus = false }
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onDismiss)
             .onBackKey { onDismiss() }
             .padding(16.dp),
         contentAlignment = Alignment.Center,
     ) {
         val zoom = !metrics.isTv
-        Column(
-            Modifier
-                .widthIn(max = maxWidth)
-                .fillMaxWidth()
-                .graphicsLayer {
-                    if (zoom) {
-                        val s = 0.94f + 0.06f * k.value
-                        scaleX = s
-                        scaleY = s
-                        translationY = (1f - k.value) * 12.dp.toPx()
+        CompositionLocalProvider(LocalNavZone provides zone) {
+            Column(
+                Modifier
+                    .widthIn(max = maxWidth)
+                    .fillMaxWidth()
+                    .graphicsLayer {
+                        if (zoom) {
+                            val s = 0.94f + 0.06f * k.value
+                            scaleX = s
+                            scaleY = s
+                            translationY = (1f - k.value) * 12.dp.toPx()
+                        }
+                    }
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(colors.surface)
+                    .border(1.dp, colors.line2, RoundedCornerShape(20.dp))
+                    .focusProperties { canFocus = false }
+                    .clickable(remember { MutableInteractionSource() }, indication = null) {}
+                    .focusRequester(focus)
+                    .focusGroup()
+                    .padding(28.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                if (title != null || showClose) {
+                    Box(Modifier.fillMaxWidth()) {
+                        if (title != null) LsText(title, Modifier.padding(end = 48.dp), style = LocalLsType.current.dialogTitle)
+                        if (showClose) {
+                            LsRoundButton(LsIcons.Close, onDismiss, "Fermer", Modifier.align(Alignment.TopEnd), size = 44.dp)
+                        }
                     }
                 }
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.surface)
-                .border(1.dp, colors.line2, RoundedCornerShape(20.dp))
-                .clickable(remember { MutableInteractionSource() }, indication = null) {}
-                .focusRequester(focus)
-                .focusGroup()
-                .padding(28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            if (title != null || showClose) {
-                Box(Modifier.fillMaxWidth()) {
-                    if (title != null) LsText(title, Modifier.padding(end = 48.dp), style = LocalLsType.current.dialogTitle)
-                    if (showClose) {
-                        LsRoundButton(LsIcons.Close, onDismiss, "Fermer", Modifier.align(Alignment.TopEnd), size = 44.dp)
-                    }
-                }
+                content()
             }
-            content()
         }
     }
 }

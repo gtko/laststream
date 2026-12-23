@@ -106,6 +106,26 @@ class StreamingRepositoryTest {
     }
 
     @Test
+    fun avatarsDesChainesSuivies() = runTest {
+        val s = FakeServer()
+        val repo = signedGraph(s) {
+            StreamingServer.install(it)
+            it.json(
+                HttpMethod.Get,
+                "$cfg/lt/channels/avatars",
+                """{"${StreamingServer.YT}":"https://yt.example/avatar.jpg","demo_streamer":"http://insecure.example/a.jpg","":"https://x.example/b.jpg"}""",
+            )
+        }.streaming
+        assertEquals(emptyMap(), repo.avatars(emptyList()))
+        assertEquals(0, s.count(HttpMethod.Get, "$cfg/lt/channels/avatars"))
+        val got = repo.avatars(listOf(yt, tw))
+        val q = s.last(HttpMethod.Get, "$cfg/lt/channels/avatars").query
+        assertEquals(StreamingServer.YT, q["yt"])
+        assertEquals("Demo_Streamer", q["tw"])
+        assertEquals(mapOf(StreamingServer.YT to "https://yt.example/avatar.jpg"), got)
+    }
+
+    @Test
     fun plusTardEtVuSontSynchronises() = runTest {
         val s = FakeServer()
         val local = InMemorySettings()

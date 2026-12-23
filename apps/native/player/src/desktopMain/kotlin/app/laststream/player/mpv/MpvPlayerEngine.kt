@@ -5,10 +5,12 @@ import app.laststream.player.PictureMode
 import app.laststream.player.PlayerCapabilities
 import app.laststream.player.PlayerEngine
 import app.laststream.player.PlayerEvent
+import app.laststream.player.FrameSampling
 import app.laststream.player.PlayerFx
 import app.laststream.player.PlayerState
 import app.laststream.player.TrackKind
 import app.laststream.player.Tuning
+import app.laststream.player.VideoFrame as CapturedVideoFrame
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +44,10 @@ internal class MpvPlayerEngine(
     override val events: SharedFlow<PlayerEvent> = _events.asSharedFlow()
 
     private val reducer = StateReducer()
-    val renderer: SwVideoRenderer
+    private val onFirstFrame: () -> Unit = { _state.update { it.copy(started = true) } }
+    val glRenderer: GlVideoRenderer?
+    @Volatile private var swRenderer: SwVideoRenderer? = null
+    val renderer: SwVideoRenderer get() = swRenderer ?: fallbackToSw()
     private val eventThread: Thread
     @Volatile private var released = false
 
@@ -51,6 +56,7 @@ internal class MpvPlayerEngine(
     private var currentOptions = LoadOptions()
     private var fileLoaded = false
     private val pendingSubtitles = mutableListOf<List<String>>()
+    private var pendingLoad: Pair<String, LoadOptions>? = null
 
     init {
         for ((name, value) in MpvOptions.initial(extraOptions)) {
@@ -64,20 +70,56 @@ internal class MpvPlayerEngine(
         }
         lib.mpv_request_log_messages(handle, "error")
         StateReducer.observed.forEachIndexed { index, prop -> lib.mpv_observe_property(handle, index + 1L, prop.name, prop.format) }
-        renderer = SwVideoRenderer(lib, handle) { _state.update { it.copy(started = true) } }
+        if (shouldUseOpenGl()) {
+            glRenderer = GlVideoRenderer(lib, handle, onFirstFrame, ::flushPendingLoad)
+        } else {
+            glRenderer = null
+            swRenderer = SwVideoRenderer(lib, handle, onFirstFrame)
+        }
         eventThread = Thread(::eventLoop, "mpv-evenements").apply { isDaemon = true; start() }
+    }
+
+    /** Repli vers le rendu logiciel si OpenGL échoue sur un pilote précis. */
+    @Synchronized
+    fun fallbackToSw(): SwVideoRenderer {
+        swRenderer?.let { return it }
+        glRenderer?.close()
+        return SwVideoRenderer(lib, handle, onFirstFrame).also {
+            swRenderer = it
+            flushPendingLoad()
+        }
+    }
+
+    private fun flushPendingLoad() {
+        val next = synchronized(loadLock) { pendingLoad.also { pendingLoad = null } } ?: return
+        MpvOptions.loadSteps(next.first, next.second).forEach(::send)
     }
 
     override fun load(url: String, options: LoadOptions) {
         if (released) return
-        synchronized(loadLock) {
+        val defer = synchronized(loadLock) {
             currentOptions = options
             fileLoaded = false
             pendingSubtitles.clear()
+            val waitingGl = glRenderer != null && glRenderer.isAvailable && !glRenderer.isContextReady && swRenderer == null
+            pendingLoad = if (waitingGl) url to options else null
+            waitingGl
         }
         _state.update { reducer.reset(it) }
-        renderer.clear()
-        MpvOptions.loadSteps(url, options).forEach(::send)
+        glRenderer?.clear()
+        swRenderer?.clear()
+        if (!defer) {
+            MpvOptions.loadSteps(url, options).forEach(::send)
+        } else {
+            // Garde-fou : si aucune surface OpenGL n'attache son contexte sous 700 ms, bascule en rendu logiciel.
+            Thread({
+                runCatching { Thread.sleep(GL_ATTACH_TIMEOUT_MS) }
+                if (!released && glRenderer?.isContextReady == false && swRenderer == null) {
+                    val hasPending = synchronized(loadLock) { pendingLoad != null }
+                    if (hasPending) fallbackToSw()
+                }
+            }, "mpv-gl-fallback").apply { isDaemon = true; start() }
+        }
     }
 
     override fun setPaused(paused: Boolean) = setProperty("pause", if (paused) "yes" else "no")
@@ -99,30 +141,54 @@ internal class MpvPlayerEngine(
     }
 
     override val capabilities = PlayerCapabilities(
+        frameCapture = true,
         nightAudio = true,
         pictureModes = setOf(PictureMode.Film, PictureMode.Anime),
         clips = true,
         subtitleSync = true,
     )
 
-    // Rendu logiciel : le profil d'image passe par des filtres vidéo de ffmpeg (voir PlayerFx.properties).
-    override fun tune(tuning: Tuning) = PlayerFx.properties(tuning, gpu = false).forEach { (k, v) -> setProperty(k, v) }
+    override suspend fun captureFrame(maxWidth: Int): CapturedVideoFrame? = withContext(Dispatchers.IO) {
+        if (released) return@withContext null
+        val raw = rawFrame() ?: return@withContext null
+        FrameEncoder.encodeRgbx(raw.rgbx, raw.width, raw.height, maxWidth, CapturedVideoFrame.maxBytes(maxWidth))
+    }
+
+    private fun rawFrame() = glRenderer?.takeIf { it.isAvailable }?.captureRawFrame() ?: swRenderer?.captureRawFrame()
+
+    override suspend fun sampleFrame(size: Int): IntArray? = withContext(Dispatchers.IO) {
+        if (released) null else rawFrame()?.let { FrameSampling.fromRgbx(it.rgbx, it.width, it.height, size) }
+    }
+
+    override fun tune(tuning: Tuning) =
+        PlayerFx.properties(tuning, gpu = glRenderer?.isAvailable == true).forEach { (k, v) -> setProperty(k, v) }
 
     override suspend fun saveClip(fromSec: Double, toSec: Double, name: String): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             check(!released) { "lecteur libéré" }
-            val dir = ClipFolder.pick(System.getProperty("user.home") ?: ".").apply { mkdirs() }
-            val file = File(dir, PlayerFx.clipFileName(name, toSec))
-            // Commande synchrone (hors du fil de l'interface) : on sait quand le fichier est écrit.
-            val err = lib.mpv_command(handle, (PlayerFx.clipCommand(fromSec, toSec, file.absolutePath) + null).toTypedArray())
-            check(err >= 0 && file.length() > 0) { lib.mpv_error_string(err) ?: "extrait impossible" }
-            file.absolutePath
+            val home = System.getProperty("user.home") ?: "."
+            ClipSaver.save(
+                fromSec = fromSec,
+                toSec = toSec,
+                name = name,
+                home = home,
+                dumpCache = { s, e, file ->
+                    val err = lib.mpv_command(handle, (PlayerFx.clipCommand(s, e, file.absolutePath) + null).toTypedArray())
+                    err to if (err < 0) lib.mpv_error_string(err) else null
+                },
+                sourcePath = {
+                    lib.mpv_get_property_string(handle, "path")?.let { ptr ->
+                        try { ptr.getString(0, "UTF-8") } finally { lib.mpv_free(ptr) }
+                    }
+                },
+            )
         }
     }
 
     override fun stop() {
         command(listOf("stop"))
-        renderer.clear()
+        glRenderer?.clear()
+        swRenderer?.clear()
     }
 
     override fun release() {
@@ -132,10 +198,16 @@ internal class MpvPlayerEngine(
         }
         // Ordre imposé par mpv : contexte de rendu libéré avant le cœur ; le fil d'événements sorti de mpv_wait_event
         // avant mpv_terminate_destroy (les deux ne doivent pas se croiser).
-        renderer.close()
+        val glFreed = glRenderer?.closeAndReport() ?: true
+        swRenderer?.close()
         lib.mpv_wakeup(handle)
         eventThread.join(2_000)
-        lib.mpv_terminate_destroy(handle)
+        if (glFreed) {
+            lib.mpv_terminate_destroy(handle)
+        } else {
+            lib.mpv_command_async(handle, 0, arrayOf("quit", null))
+            Thread({ lib.mpv_terminate_destroy(handle) }, "mpv-cleanup").apply { isDaemon = true; start() }
+        }
     }
 
     private fun send(step: MpvStep) = when (step) {
@@ -183,7 +255,14 @@ internal class MpvPlayerEngine(
         val format = prop.getInt(Native.POINTER_SIZE.toLong())
         val value = prop.getPointer(Native.POINTER_SIZE * 2L)?.let { readValue(it, format) }
         val next = _state.updateAndGet { reducer.reduce(it, name, value) }
-        if (name == "dwidth" || name == "dheight") renderer.setVideoSize(next.videoWidth, next.videoHeight)
+        if (name == "dwidth" || name == "dheight") swRenderer?.setVideoSize(next.videoWidth, next.videoHeight)
+    }
+
+    internal companion object {
+        private const val GL_ATTACH_TIMEOUT_MS = 700L
+
+        fun shouldUseOpenGl(): Boolean =
+            System.getProperty("skiko.renderApi").equals("OPENGL", ignoreCase = true)
     }
 
     private fun readValue(data: Pointer, format: Int): Any? = when (format) {

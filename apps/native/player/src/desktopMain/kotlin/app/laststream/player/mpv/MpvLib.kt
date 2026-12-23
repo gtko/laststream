@@ -50,6 +50,11 @@ internal fun interface MpvUpdateCallback : Callback {
     fun invoke(callbackCtx: Pointer?)
 }
 
+/** `void *(*get_proc_address)(void *ctx, const char *name)` : résout les fonctions OpenGL pour libmpv GPU. */
+internal fun interface MpvGetProcAddressCallback : Callback {
+    fun invoke(ctx: Pointer?, name: String): Pointer?
+}
+
 /** Constantes de client.h et render.h (vérifiées sur les en-têtes de mpv 0.37). */
 internal object Mpv {
     // mpv_format
@@ -80,12 +85,17 @@ internal object Mpv {
     // mpv_render_param_type
     const val RENDER_PARAM_INVALID = 0
     const val RENDER_PARAM_API_TYPE = 1
+    const val RENDER_PARAM_OPENGL_INIT_PARAMS = 2
+    const val RENDER_PARAM_OPENGL_FBO = 3
+    const val RENDER_PARAM_FLIP_Y = 4
+    const val RENDER_PARAM_BLOCK_FOR_TARGET_TIME = 12
     const val RENDER_PARAM_SKIP_RENDERING = 13
     const val RENDER_PARAM_SW_SIZE = 17
     const val RENDER_PARAM_SW_FORMAT = 18
     const val RENDER_PARAM_SW_STRIDE = 19
     const val RENDER_PARAM_SW_POINTER = 20
 
+    const val RENDER_API_TYPE_OPENGL = "opengl"
     const val RENDER_API_TYPE_SW = "sw"
     const val RENDER_UPDATE_FRAME = 1L
 

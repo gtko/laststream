@@ -91,12 +91,13 @@ class TvScreensTest {
         assertTrue(has(t.liveNow), "pas de « En direct maintenant »")
         assertTrue(has(t.zap))
         tap(t.guide)
+        assertTrue(has(t.tvLiveTitle) && has(t.myPlaylist), "en-tête du guide absent")
         assertTrue(has(t.allChannels) && has(t.freeChannels), "filtres du guide absents")
         tap("Pluto TV")
         tap(t.tonight)
         assertTrue(has(t.primeTime) || has(t.noEvening))
         tap(t.replay)
-        assertTrue(has("Démo Replay", sub = true), "replay absent")
+        assertTrue(has(t.seeDetails) && has(t.tabReality) && has(t.weekPicks), "replay Tauri absent")
     }
 
     @Test

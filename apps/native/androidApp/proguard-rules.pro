@@ -16,3 +16,8 @@
 # Classes de la JVM de bureau référencées par Ktor (détection du débogueur) : absentes d'Android, jamais appelées.
 -dontwarn java.lang.management.**
 -dontwarn org.slf4j.**
+
+# ONNX Runtime (« Qui est à l'écran ? ») : sa bibliothèque JNI crée et lit ses classes Java par leur nom (tenseurs, sessions,
+# résultats). Télémétrie coupée : son ContentProvider est retiré du manifeste, ses classes ne sont jamais appelées.
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**

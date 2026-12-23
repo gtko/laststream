@@ -202,7 +202,12 @@ internal fun ErrorView(message: String, canChooseSource: Boolean, onRetry: () ->
 @Composable
 internal fun PauseOverlay(logoUrl: String?, title: String, episodeLine: String?, synopsis: String?) {
     val colors = Ls.colors
-    Box(Modifier.fillMaxSize().background(colors.shade.copy(alpha = 0.82f)).padding(horizontal = 96.dp), contentAlignment = Alignment.CenterStart) {
+    val scrim = Brush.horizontalGradient(
+        0f to colors.shade.copy(alpha = 0.88f),
+        0.6f to colors.shade.copy(alpha = 0.55f),
+        1f to colors.shade.copy(alpha = 0.35f),
+    )
+    Box(Modifier.fillMaxSize().background(scrim).padding(horizontal = 96.dp), contentAlignment = Alignment.CenterStart) {
         Column(Modifier.widthIn(max = 620.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LsText(tx("Tu regardes", "You’re watching"), style = Ls.type.eyebrow.copy(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.08.em), color = colors.muted, uppercase = true)
             PlayerTitleArt(logoUrl, title, 120.dp, 360.dp, 44f)
@@ -237,17 +242,27 @@ internal fun BoxScope.SeekRipple(forward: Boolean, k: State<Float>) {
 }
 
 /** Panneaux du lecteur (`.lp-panel`) : glissent depuis la droite, verre sombre, la vidéo reste visible. */
-enum class PlayerPanel { None, Tracks, Speed, Sources, Episodes, Subtitles, Chapters, Dialog, Who, Recap, Mark }
+enum class PlayerPanel { None, Tracks, Speed, Sources, Episodes, Subtitles, Chapters, Dialog, Who, Recap, Mark, Social, Clip, Picture }
 
 @Composable
-internal fun SidePanel(title: String, subtitle: String?, wide: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun SidePanel(
+    title: String,
+    subtitle: String?,
+    wide: Boolean,
+    onClose: () -> Unit,
+    bottomPadding: androidx.compose.ui.unit.Dp = 0.dp,
+    content: @Composable () -> Unit,
+) {
     val colors = Ls.colors
+    val border = colors.onMedia.copy(alpha = 0.10f)
     Column(
         Modifier
             .fillMaxHeight()
-            .width(if (wide) 780.dp else 460.dp)
-            .background(Color(0xF2110F18))
-            .drawBehind { drawLine(colors.onMedia.copy(alpha = 0.1f), Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) }
+            .padding(bottom = bottomPadding)
+            .widthIn(max = if (wide) 780.dp else 460.dp)
+            .fillMaxWidth()
+            .background(Color(0xF50C0D11))
+            .drawBehind { drawRect(border, Offset.Zero, androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height)) }
             .focusGroup(),
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 26.dp, end = 20.dp, top = 20.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -380,14 +395,5 @@ internal fun SpeedPanel(state: State<PlayerState>, onSpeed: (Double) -> Unit) {
                 LsChip(label, kotlin.math.abs(speed - v) < 0.01, { onSpeed(v) })
             }
         }
-    }
-}
-
-/** Sources (`.lp-opt`) : la source en cours cochée, la recommandée marquée. */
-@Composable
-internal fun SourcesPanel(sources: List<StreamSource>, current: StreamSource?, onPick: (StreamSource) -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (sources.isEmpty()) LsText(Strings.current.noSourceForTitle, Modifier.padding(14.dp), style = Ls.type.body15, color = Ls.colors.dim)
-        sources.forEachIndexed { i, s -> SourceRow(s, selected = s.id == current?.id, recommended = i == 0, onClick = { onPick(s) }) }
     }
 }

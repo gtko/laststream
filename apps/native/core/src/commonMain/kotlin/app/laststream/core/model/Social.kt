@@ -56,7 +56,7 @@ data class Friend(
 
 /** Demande d'ami reçue ([incoming]) ou envoyée. */
 @Serializable
-data class FriendRequest(val pid: String, val handle: Handle, val avatarColor: String, val createdAt: Long, val incoming: Boolean)
+data class FriendRequest(val pid: String, val handle: Handle, val avatarColor: String, val createdAt: Long, val incoming: Boolean, val avatar: String? = null)
 
 /** Amis, foyer et demandes (`GET /social/friends`). */
 @Serializable
@@ -72,7 +72,7 @@ data class FriendsSnapshot(
 
 /** Profil social agissant (`GET /social/me`). */
 @Serializable
-data class SocialMe(val pid: String, val handle: Handle, val status: MyStatus, val avatarColor: String, val custom: CustomStatus? = null)
+data class SocialMe(val pid: String, val handle: Handle, val status: MyStatus, val avatarColor: String, val custom: CustomStatus? = null, val avatar: String? = null)
 
 /** Statut personnalisé (`customStatus`) : emoji, texte (60 caractères au plus), échéance d'effacement (ms) ou aucune. */
 @Serializable
@@ -84,6 +84,7 @@ data class SocialProfile(
     val pid: String,
     val handle: Handle,
     val avatarColor: String,
+    val avatar: String? = null,
     val bio: String? = null,
     val statusEmoji: String? = null,
     val statusText: String? = null,
@@ -127,6 +128,7 @@ data class Conversation(
     val peerPid: String? = null,
     val group: Boolean = false,
     val last: ChatMessage? = null,
+    val avatar: String? = null,
 )
 
 /** Note posée sur un titre à un instant (`FriendNote`). [hidden] : masquée par l'anti-spoiler. */
@@ -143,6 +145,7 @@ data class FriendNote(
     val season: Int? = null,
     val episode: Int? = null,
     val hidden: Boolean = false,
+    val authorPid: String = "",
 )
 
 /** Genre d'événement d'activité (`ActivityKind`). */
@@ -162,6 +165,7 @@ data class ActivityEntry(
     val season: Int? = null,
     val episode: Int? = null,
     val rating: Double? = null,
+    val avatar: String? = null,
 )
 
 /** Réponse à une soirée (`EveningResponse`). */
@@ -173,7 +177,7 @@ enum class EveningResponse { Pending, Yes, Maybe, No }
 enum class EveningScope { Upcoming, Past, Invites }
 
 @Serializable
-data class EveningGuest(val pid: String, val name: String, val avatarColor: String, val response: EveningResponse)
+data class EveningGuest(val pid: String, val name: String, val avatarColor: String, val response: EveningResponse, val avatar: String? = null)
 
 /** Soirée planifiée (`Evening`). [weeklyInterval] : 1 chaque semaine, 2 une semaine sur deux, null sans récurrence. */
 @Serializable
@@ -191,6 +195,7 @@ data class Evening(
     val cancelled: Boolean = false,
     val weeklyInterval: Int? = null,
     val partyId: String? = null,
+    val hostAvatar: String? = null,
 ) {
     /** Invités qui ont dit oui. */
     val going: Int get() = guests.count { it.response == EveningResponse.Yes }

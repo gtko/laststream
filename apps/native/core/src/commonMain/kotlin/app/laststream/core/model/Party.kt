@@ -145,7 +145,7 @@ sealed interface PartyEvent {
         val countdownAt: Long? = null,
     ) : PartyEvent
     data class State(val playback: PartyPlayback, val by: String) : PartyEvent
-    data class Media(val media: PartyMedia, val playback: PartyPlayback) : PartyEvent
+    data class Media(val media: PartyMedia, val playback: PartyPlayback, val title: String? = null, val posterUrl: String? = null) : PartyEvent
     data class Join(val participant: PartyParticipant) : PartyEvent
     data class Leave(val user: String) : PartyEvent
     data class Chat(val line: PartyChatLine) : PartyEvent

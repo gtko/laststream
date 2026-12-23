@@ -17,6 +17,9 @@ kover = "0.9.11"
 profileinstaller = "1.4.1"
 robolectric = "4.18.1"
 junit = "4.13.2"
+# « Qui est à l'écran ? » : classes Java seules dans les paquets, bibliothèque native téléchargée au premier usage
+# (core/data/FaceModels.kt, même version : vérifié par FaceModelsTest).
+onnxruntime = "1.32.0"
 
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -32,6 +35,7 @@ ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
+coil-svg = { module = "io.coil-kt.coil3:coil-svg", version.ref = "coil" }
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 libmpv-android = { module = "dev.jdtech.mpv:libmpv", version.ref = "libmpvAndroid" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
@@ -41,6 +45,8 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 junit = { module = "junit:junit", version.ref = "junit" }
+onnxruntime = { module = "com.microsoft.onnxruntime:onnxruntime", version.ref = "onnxruntime" }
+onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
 
 [plugins]
 kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

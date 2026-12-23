@@ -1,5 +1,7 @@
 package app.laststream.ui.screens.player
 
+import app.laststream.ui.screens.FakeNavigator
+import app.laststream.core.model.MediaType
 import androidx.compose.runtime.mutableStateOf
 import app.laststream.core.demo.DemoPlayback
 import app.laststream.core.model.PlayRequest
@@ -35,10 +37,12 @@ internal class RecordingEngine(
     override fun tune(tuning: Tuning) {
         calls += when (tuning) {
             is Tuning.SubtitleDelay -> "delay=${tuning.sec}"
-            is Tuning.SubtitleSpeed -> "speed=${"%.3f".format(tuning.ratio)}"
+            is Tuning.SubtitleSpeed -> "speed=${"%.3f".format(java.util.Locale.US, tuning.ratio)}"
             is Tuning.SubtitleVisible -> "subs=${tuning.visible}"
             is Tuning.NightAudio -> "night=${tuning.enabled}"
             is Tuning.Picture -> "picture=${tuning.mode}"
+            is Tuning.SecondSubtitle -> "second=${tuning.id}"
+            is Tuning.PictureAdjust -> "adjust=${tuning.settings.preset}"
         }
     }
     override fun addExternalSubtitle(url: String, title: String?, language: String?) { calls += "sub-add=$url" }
@@ -126,7 +130,7 @@ class PlayerFeaturesTest {
         val g = PlayerGraph()
         val e = RecordingEngine()
         val prefs = AppPreferences(g.settings)
-        val s = SubtitleTools(e, g, scope) { langPrefsOf(prefs, null) }
+        val s = SubtitleTools(e, g, scope) { TitleLanguages.of(prefs, LangFacts(MediaType.Movie)) }
         s.onLoad(PlayRequest(g.movie), "film.mkv")
         assertEquals(listOf("fr", "en"), s.online.map { it.language })
         assertNotNull(s.main)
@@ -151,6 +155,13 @@ class PlayerFeaturesTest {
         e.calls.clear()
         s.onLoad(PlayRequest(g.movie), "autre.mkv")
         assertTrue("sub-add=demo://sous-titres/en.srt" in e.calls)
+        // Fichier de sous-titres local importé : ajouté et conservé au changement de source.
+        e.calls.clear()
+        s.useLocal("/tmp/film.fr.srt")
+        assertTrue("sub-add=/tmp/film.fr.srt" in e.calls)
+        e.calls.clear()
+        s.onLoad(PlayRequest(g.movie), "autre2.mkv")
+        assertTrue("sub-add=/tmp/film.fr.srt" in e.calls)
     }
 
     @Test
@@ -158,7 +169,7 @@ class PlayerFeaturesTest {
         val g = PlayerGraph()
         val e = RecordingEngine(FakePlayerEngine(PlayerState(tracks = FakePlayerEngine.TRACKS)))
         val prefs = AppPreferences(g.settings)
-        val s = SubtitleTools(e, g, scope) { langPrefsOf(prefs, g.settings.get(SubtitleTools.rememberKey("1001"))) }
+        val s = SubtitleTools(e, g, scope) { TitleLanguages.of(prefs, LangFacts(MediaType.Movie, remembered = g.settings.get(SubtitleTools.rememberKey("1001")))) }
         s.onLoad(PlayRequest(g.movie), null)
         s.onTracks(FakePlayerEngine.TRACKS)
         assertTrue("select=Subtitle:3" in e.calls, "VF : sous-titres forcés français")
@@ -214,7 +225,7 @@ class PlayerFeaturesTest {
         session.onError("bloquée")
         assertEquals(2, loaded.size)
         assertTrue(e.fake.loads.last().second is LoadOptions)
-        val ctx = panelCtx(session, PlayerExtras(e, g, scope), SubtitleTools(e, g, scope) { LangPrefs(listOf("fr"), null) }, mutableStateOf(PlayerState()), {}, {}, {})
+        val ctx = panelCtx(session, PlayerExtras(e, g, scope), SubtitleTools(e, g, scope) { LangPrefs(listOf("fr"), null) }, mutableStateOf(PlayerState()), {}, {}, {}, FakeNavigator())
         assertEquals(session, ctx.session)
         assertEquals("", panelTitle(PlayerPanel.None))
         assertTrue(PlayerPanel.entries.filter { it.ordinal >= PlayerPanel.Episodes.ordinal }.all { panelTitle(it).isNotEmpty() })

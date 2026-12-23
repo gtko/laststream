@@ -46,9 +46,9 @@ object PlayerKeys {
         else -> simple[key] ?: panels[key]?.let { KeyAction.Open(it) }
     }
 
-    /** Touches utiles aussi à la télécommande (TV, téléphone) : scènes par CH+ / CH−, épisode suivant. */
+    /** Touches utiles aussi à la télécommande (TV, téléphone, mode TV sur PC) : scènes par CH+ / CH− / PagePréc / PageSuiv, épisode suivant. */
     fun remoteAction(key: Key): KeyAction? = when (key) {
-        Key.ChannelDown, Key.ChannelUp, Key.MediaNext -> simple[key]
+        Key.ChannelDown, Key.ChannelUp, Key.PageDown, Key.PageUp, Key.MediaNext -> simple[key]
         else -> null
     }
 }

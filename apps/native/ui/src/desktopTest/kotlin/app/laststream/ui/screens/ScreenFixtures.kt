@@ -1,6 +1,8 @@
 package app.laststream.ui.screens
 
+import app.laststream.core.demo.DemoFollowRepository
 import app.laststream.core.demo.DemoGraph
+import app.laststream.core.demo.DemoWatchedRepository
 import app.laststream.core.model.*
 import app.laststream.core.repo.*
 import app.laststream.core.settings.InMemorySettings
@@ -25,6 +27,7 @@ import java.io.File
  */
 class ScreenGraph(private val art: File?) : AppGraph {
     private val demo = DemoGraph(simulate = false)
+    override val migration = demo.migration
     private fun img(path: String): String? = art?.resolve(path)?.takeIf { it.isFile }?.toURI()?.toString()
 
     private val similarIds = listOf(
@@ -56,6 +59,7 @@ class ScreenGraph(private val art: File?) : AppGraph {
     override val connections = demo.connections
     override val tonight = demo.tonight
     override val discovery = demo.discovery
+    override val forum = demo.forum
     override val social = demo.social
     override val party = demo.party
     override val settings: Settings = InMemorySettings()
@@ -115,6 +119,9 @@ class ScreenGraph(private val art: File?) : AppGraph {
         StreamSource("s3", "Gardiens.du.phare.2025.720p", "https://example.invalid/c.mkv", "Serveur maison", "720p", 900_000_000, "en", score = 0.4),
     )
 
+    override val watched: WatchedRepository = DemoWatchedRepository()
+    override val follows: FollowRepository = DemoFollowRepository()
+
     override val sources = object : SourceRepository {
         override suspend fun streams(request: PlayRequest) = streams
     }
@@ -154,6 +161,10 @@ class FakePlayerEngine(initial: PlayerState = PlayerState(), override val capabi
     override fun addExternalSubtitle(url: String, title: String?, language: String?) {}
     override fun stop() {}
     override fun release() { released = true }
+    /** Image relue par l'analyse des scènes sensibles (null : illisible) et nombre de lectures. */
+    var sample: IntArray? = null
+    var samples = 0
+    override suspend fun sampleFrame(size: Int): IntArray? { samples++; return sample }
 
     companion object {
         val TRACKS = listOf(

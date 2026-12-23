@@ -1,5 +1,7 @@
 package app.laststream.ui.design
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,11 +82,15 @@ fun Modifier.trackInputMode(state: InputModeState): Modifier = this
 
 // ---------- Touches : D-pad, OK, Retour ----------
 
-/** Touche OK de la télécommande, Entrée du clavier. */
-fun KeyEvent.isConfirm(): Boolean = key == Key.DirectionCenter || key == Key.Enter || key == Key.NumPadEnter || key == Key.ButtonA
+/** Touche OK de la télécommande, Entrée ou Espace du clavier (hors champ de saisie). */
+fun KeyEvent.isConfirm(): Boolean =
+    key == Key.DirectionCenter || key == Key.Enter || key == Key.NumPadEnter || key == Key.Spacebar || key == Key.ButtonA
 
 /** Retour : touche Retour d'Android TV, Échap au bureau, bouton B de manette. */
 fun KeyEvent.isBack(): Boolean = key == Key.Back || key == Key.Escape || key == Key.ButtonB
+
+/** Retour au clavier hors champ de saisie : [isBack] ou Retour arrière (`Backspace`). */
+fun KeyEvent.isBackOrBackspace(): Boolean = isBack() || key == Key.Backspace
 
 /** Touche « Menu » (OK maintenu du web, menu contextuel) : touche Menu de la télécommande, touche contextuelle du clavier. */
 fun KeyEvent.isMenu(): Boolean = key == Key.Menu
@@ -119,28 +125,66 @@ fun Modifier.onRemoteKeys(
     }
 }
 
-/** Retour intercepté avant les enfants (dialogue, rail ouvert, clavier à l'écran) : vrai si consommé. */
+/**
+ * Retour intercepté avant les enfants (dialogue, rail ouvert, clavier à l'écran) : Échap / Retour Android en passe
+ * preview, et Retour arrière (`Backspace`) en passe normale pour laisser les champs de texte effacer leurs caractères.
+ */
 fun Modifier.onBackKey(enabled: Boolean = true, onBack: () -> Unit): Modifier =
     if (!enabled) this else onPreviewKeyEvent { e ->
         if (e.isBack()) {
             if (e.type == KeyEventType.KeyUp) onBack()
             true
         } else false
+    }.onKeyEvent { e ->
+        if (e.key == Key.Backspace && e.type == KeyEventType.KeyDown) {
+            onBack()
+            true
+        } else false
     }
+
+private const val PAGE_FOCUS_STEPS = 4
+
+/** Déplace le focus plusieurs fois de suite (PagePréc / PageSuiv, CH+ / CH−) ; vrai si au moins un pas a réussi. */
+private fun DpadNav.goSteps(manager: FocusManager, direction: FocusDirection, steps: Int = PAGE_FOCUS_STEPS): Boolean {
+    var moved = false
+    repeat(steps) {
+        if (!go(manager, direction)) return moved
+        moved = true
+    }
+    return moved
+}
 
 /**
  * Navigation spatiale aux flèches (remote/spatial.ts du web) : sur Android TV le D-pad déplace déjà le focus, mais pas
  * les flèches du clavier au bureau. Posé à la racine par [LsTheme] : seulement si personne n'a consommé la touche
- * (un champ de texte garde ses flèches).
+ * (un champ de texte garde ses flèches). Gère aussi PagePréc / PageSuiv et CH+ / CH−.
+ *
+ * Une flèche est toujours consommée, même au bout d'une ligne : sinon Android déplacerait lui-même le focus, sans les
+ * règles de [DpadNav].
  */
-fun Modifier.dpadFocusNavigation(focusManager: FocusManager): Modifier = onKeyEvent { e ->
-    if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
-    val dir = when (e.dpad()) {
-        Dpad.Left -> FocusDirection.Left
-        Dpad.Right -> FocusDirection.Right
-        Dpad.Up -> FocusDirection.Up
-        Dpad.Down -> FocusDirection.Down
-        null -> return@onKeyEvent false
+@Composable
+fun Modifier.dpadFocusNavigation(nav: DpadNav, focusManager: FocusManager): Modifier {
+    val hold = remember { HoldLimiter() }
+    return onKeyEvent { e ->
+        if (e.type != KeyEventType.KeyDown) {
+            hold.release()
+            return@onKeyEvent false
+        }
+        val dir = when (e.dpad()) {
+            Dpad.Left -> FocusDirection.Left
+            Dpad.Right -> FocusDirection.Right
+            Dpad.Up -> FocusDirection.Up
+            Dpad.Down -> FocusDirection.Down
+            null -> null
+        }
+        when {
+            dir != null -> {
+                if (hold.accept(dir)) nav.go(focusManager, dir)
+                true
+            }
+            e.key == Key.PageUp || e.key == Key.ChannelUp -> nav.goSteps(focusManager, FocusDirection.Up)
+            e.key == Key.PageDown || e.key == Key.ChannelDown -> nav.goSteps(focusManager, FocusDirection.Down)
+            else -> false
+        }
     }
-    focusManager.moveFocus(dir)
 }

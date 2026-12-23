@@ -13,12 +13,20 @@ data class LangPrefs(
     val rememberedAudio: String? = null,
     /** Sous-titres mémorisés pour ce titre : code de langue, ou [OFF]. */
     val rememberedSubtitle: String? = null,
+    /** Sous-titres même quand l'audio est déjà dans leur langue (règle de genre « toujours »). */
+    val subtitleAlways: Boolean = false,
+    /** Aucun sous-titre, pas même une piste « forcée » (règle « version originale seule »). */
+    val noSubtitles: Boolean = false,
+    /** Mode apprentissage : langue apprise, affichée en second sous-titre quand l'audio est dans cette langue. */
+    val learning: String? = null,
+    /** Une règle (« toujours dans ma langue », genre, choix mémorisé) impose l'audio : elle oriente aussi la source. */
+    val steersSource: Boolean = false,
 ) {
     companion object { const val OFF = "off" }
 }
 
 /** Pistes choisies : audio (null : laisser le moteur) et sous-titres (null : aucun). */
-data class TrackPick(val audioId: Int?, val subtitleId: Int?)
+data class TrackPick(val audioId: Int?, val subtitleId: Int?, val secondSubtitleId: Int? = null)
 
 /**
  * Règles de langue des pistes (apps/web/src/player/langPolicy.ts), communes aux deux moteurs :
@@ -77,20 +85,28 @@ object LangPolicy {
     fun pickSubtitle(tracks: List<Track>, prefs: LangPrefs, audioLang: String): Track? {
         val subs = tracks.filter { it.kind == TrackKind.Subtitle }
         val remembered = prefs.rememberedSubtitle
-        if (remembered == LangPrefs.OFF) return null
+        if (remembered == LangPrefs.OFF || (remembered == null && prefs.noSubtitles)) return null
         val wanted = normalize(remembered ?: prefs.subtitle)
-        if (wanted.isNotEmpty() && wanted != audioLang) {
-            val full = subs.filter { trackLang(it) == wanted && !isForced(it) }
-            (full.firstOrNull { !isSdh(it) } ?: full.firstOrNull())?.let { return it }
-        }
+        if (wanted.isNotEmpty() && (wanted != audioLang || prefs.subtitleAlways)) fullSubtitle(subs, wanted)?.let { return it }
         // Audio déjà dans la langue voulue (ou rien de mieux) : seulement une piste forcée dans la langue de l'audio.
         return subs.firstOrNull { isForced(it) && audioLang.isNotEmpty() && trackLang(it) == audioLang }
+    }
+
+    /** Sous-titre complet dans [lang], sans annotations pour malentendants si une piste normale existe. */
+    private fun fullSubtitle(subs: List<Track>, lang: String): Track? {
+        val full = subs.filter { trackLang(it) == lang && !isForced(it) }
+        return full.firstOrNull { !isSdh(it) } ?: full.firstOrNull()
     }
 
     fun pick(tracks: List<Track>, prefs: LangPrefs): TrackPick {
         val audio = pickAudio(tracks, prefs)
         val audioLang = audio?.let(::trackLang).orEmpty()
-        return TrackPick(audio?.id, pickSubtitle(tracks, prefs, audioLang)?.id)
+        val subtitle = pickSubtitle(tracks, prefs, audioLang)
+        val learnt = prefs.learning?.let(::normalize)?.takeIf { it == audioLang && prefs.rememberedSubtitle == null }
+            ?.let { fullSubtitle(tracks.filter { t -> t.kind == TrackKind.Subtitle }, it) }
+        // Une seule des deux langues : elle prend la place du sous-titre principal.
+        if (subtitle == null) return TrackPick(audio?.id, learnt?.id)
+        return TrackPick(audio?.id, subtitle.id, learnt?.id?.takeIf { it != subtitle.id })
     }
 
     /** Valeur mémorisée d'un choix manuel : `audio|sous-titres` (langues ; `off` pour sans sous-titres). */

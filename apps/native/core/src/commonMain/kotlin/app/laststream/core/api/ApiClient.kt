@@ -37,7 +37,9 @@ class ApiClient(
     engine: HttpClientEngine,
     val base: String,
     private val session: SessionStore,
-    private val clock: () -> Long = ::systemNowMillis,
+    responses: Int = 256,
+    requests: Int = MAX_IN_FLIGHT,
+    clock: () -> Long = ::systemNowMillis,
 ) {
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
 
@@ -48,8 +50,8 @@ class ApiClient(
             connectTimeoutMillis = 10_000
         }
     }
-    private val ltSlots = Semaphore(MAX_IN_FLIGHT)
-    private val cache = ResponseCache(clock)
+    private val ltSlots = Semaphore(requests)
+    private val cache = ResponseCache(clock, maxEntries = responses)
 
     /** Appelé quand le serveur refuse la session (401 `unauthorized`) : l'app revient à l'écran de connexion. */
     var onUnauthorized: () -> Unit = {}
@@ -87,7 +89,7 @@ class ApiClient(
 
     // ---------- /party ----------
 
-    /** Appel `/party{path}` (salons de visionnage), mêmes en-têtes que `/user`, décodé avec `ser`. */
+    /** Appel `/party{path}` (salons de visionnage) ou d'une autre route [prefix], mêmes en-têtes que `/user`, décodé avec `ser`. */
     suspend fun <T> party(
         path: String,
         ser: KSerializer<T>,
@@ -95,8 +97,9 @@ class ApiClient(
         body: JsonElement? = null,
         profileId: String? = null,
         headers: Map<String, String> = emptyMap(),
+        prefix: String = "/party",
     ): T {
-        val el = userRaw(path, method, body, profileId, false, headers, prefix = "/party")
+        val el = userRaw(path, method, body, profileId, false, headers, prefix = prefix)
             ?: throw ApiException(ApiException.INVALID_RESPONSE)
         return runCatching { json.decodeFromJsonElement(ser, el) }.getOrElse { throw ApiException(ApiException.INVALID_RESPONSE, cause = it) }
     }
@@ -162,10 +165,7 @@ class ApiClient(
     /** GET `/{config}/lt/{path}` (mis en cache). Les paramètres nuls sont omis. */
     suspend fun lt(path: String, params: Map<String, String?> = emptyMap()): JsonElement {
         val url = configUrl(listOf("lt") + path.split('/').filter { it.isNotEmpty() }, params)
-        cache.get(url)?.let { return it }
-        val value = ltSlots.withPermit { getWithRetry(url, LT_TIMEOUT_MS) }
-        cache.put(url, value)
-        return value
+        return cache.resolve(url) { ltSlots.withPermit { getWithRetry(url, LT_TIMEOUT_MS) } }
     }
 
     /**

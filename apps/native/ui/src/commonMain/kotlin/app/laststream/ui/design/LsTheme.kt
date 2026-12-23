@@ -1,5 +1,6 @@
 package app.laststream.ui.design
 
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,6 +52,7 @@ object Ls {
  * @param lite mode économie ; par défaut actif en TV, comme `data-tv-lite` sur les box Android TV.
  * @param tvWidth largeur logique de l'interface TV ([LsTvWidth]).
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun LsTheme(
     device: LsDevice,
@@ -70,6 +72,8 @@ fun LsTheme(
         val perf = remember(lite, reducedMotion) { LsPerf(lite, reducedMotion) }
         val input = inputMode ?: remember(device) { InputModeState(InputModeState.initialFor(device)) }
         val selection = remember(colors) { TextSelectionColors(colors.accent, colors.accent.copy(alpha = 0.35f)) }
+        val nav = remember { DpadNav() }
+        val bringIntoView = if (metrics.isTv) TvBringIntoView else LocalBringIntoViewSpec.current
         val textStyle = remember(type, colors) { type.body15.copy(color = colors.text) }
         CompositionLocalProvider(
             LocalLsColors provides colors,
@@ -78,11 +82,13 @@ fun LsTheme(
             LocalLsPerf provides perf,
             LocalLsScreen provides screen,
             LocalInputMode provides input,
+            LocalDpadNav provides nav,
+            LocalBringIntoViewSpec provides bringIntoView,
             LocalTextSelectionColors provides selection,
             LocalLsTextStyle provides textStyle,
         ) {
             val focusManager = LocalFocusManager.current
-            Box(Modifier.fillMaxSize().background(colors.bg).trackInputMode(input).dpadFocusNavigation(focusManager)) { content() }
+            Box(Modifier.fillMaxSize().background(colors.bg).trackInputMode(input).dpadFocusNavigation(nav, focusManager)) { content() }
         }
     }
 }

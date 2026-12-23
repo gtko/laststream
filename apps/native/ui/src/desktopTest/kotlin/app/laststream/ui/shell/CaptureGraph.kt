@@ -17,7 +17,11 @@ import app.laststream.core.model.TitleSummary
 import app.laststream.core.repo.AccountRepository
 import app.laststream.core.demo.DemoStreamingRepository
 import app.laststream.core.demo.DemoTvRepository
+import app.laststream.core.demo.DemoFollowRepository
+import app.laststream.core.demo.DemoWatchedRepository
 import app.laststream.core.repo.AppGraph
+import app.laststream.core.repo.FollowRepository
+import app.laststream.core.repo.WatchedRepository
 import app.laststream.core.repo.AuthRepository
 import app.laststream.core.repo.AuthState
 import app.laststream.core.repo.CatalogRepository
@@ -73,6 +77,7 @@ class CaptureGraph(private val art: File?, initial: Initial = Initial.Profile) :
     )
 
     private val titles = mocks.map(::summary)
+    override val migration = app.laststream.core.demo.DemoGraph(simulate = false).migration
     override val sourceList = app.laststream.core.demo.DemoSourceList(titles)
     override val downloads = app.laststream.core.demo.DemoDownloads(titles)
     private val movies = titles.filter { it.type == MediaType.Movie }
@@ -152,6 +157,9 @@ class CaptureGraph(private val art: File?, initial: Initial = Initial.Profile) :
         }
         override suspend fun saveProgress(request: PlayRequest, positionSec: Double, durationSec: Double) {}
     }
+
+    override val watched: WatchedRepository = DemoWatchedRepository()
+    override val follows: FollowRepository = DemoFollowRepository()
 
     override val sources = object : SourceRepository {
         override suspend fun streams(request: PlayRequest) = emptyList<StreamSource>()

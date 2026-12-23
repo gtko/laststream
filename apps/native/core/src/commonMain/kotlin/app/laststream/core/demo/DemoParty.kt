@@ -102,5 +102,15 @@ class DemoPartySession(room: PartyRoom, private val clock: () -> Long) : PartySe
         apply(PartyEvent.State(PartyPlayback(true, mutable.value.playback?.pos ?: 0.0, at, (mutable.value.playback?.rev ?: 0) + 1), "Démo"))
     }
 
+    override fun changeTitle(title: TitleSummary, season: Int?, episode: Int?) {
+        val media = PartyMedia(title.type, title.id, title.imdbId, season, episode)
+        val rev = (mutable.value.playback?.rev ?: 0) + 1
+        apply(PartyEvent.Media(media, PartyPlayback(false, 0.0, clock(), rev), title = title.title, posterUrl = title.posterUrl))
+    }
+
+    override fun updateSettings(settings: PartySettings) {
+        apply(PartyEvent.Settings(settings))
+    }
+
     override fun leave() = apply(PartyEvent.Link(PartyLink.Closed))
 }

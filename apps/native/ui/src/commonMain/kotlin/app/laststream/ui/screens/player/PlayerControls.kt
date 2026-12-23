@@ -1,5 +1,6 @@
 package app.laststream.ui.screens.player
 
+import app.laststream.ui.design.navLeaf
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -122,7 +123,14 @@ internal fun PlayerButton(
     }
 }
 
-/** Bouton texte du lecteur (`.lp-tbtn`) : icône et libellé (libellé masqué sous 900 dp de large). */
+/** Largeur en dp d'un [PlayerTextButton] sans libellé (comme un bouton rond), et espace avant son libellé. */
+internal const val PLAYER_TEXT_BUTTON_ICON = 48
+internal const val PLAYER_TEXT_BUTTON_GAP = 8
+
+@Composable
+internal fun playerTextStyle() = Ls.type.body15.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold)
+
+/** Bouton texte du lecteur (`.lp-tbtn`) : icône et libellé (masqué quand la place manque, [PlayerBarFit]). */
 @Composable
 internal fun PlayerTextButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, active: Boolean = false, showLabel: Boolean = true) {
     val colors = Ls.colors
@@ -148,7 +156,7 @@ internal fun PlayerTextButton(icon: ImageVector, label: String, onClick: () -> U
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         LsIcon(icon, tint = fg, size = 24.dp, contentDescription = if (showLabel) null else label)
-        if (showLabel) LsText(label, style = Ls.type.body15.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold), color = fg, maxLines = 1)
+        if (showLabel) LsText(label, style = playerTextStyle(), color = fg, maxLines = 1)
     }
 }
 
@@ -158,16 +166,26 @@ internal fun PlayerTextButton(icon: ImageVector, label: String, onClick: () -> U
  * Clic ou glisser : saut. Les flèches (±10 s) sont gérées par l'écran.
  */
 @Composable
-internal fun SeekBar(state: State<PlayerState>, onSeek: (Double) -> Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null, marks: () -> List<SeekMark> = { emptyList() }) {
+internal fun SeekBar(
+    state: State<PlayerState>,
+    onSeek: (Double) -> Unit,
+    modifier: Modifier = Modifier,
+    focusRequester: FocusRequester? = null,
+    marks: () -> List<SeekMark> = { emptyList() },
+    chapters: () -> List<AutoChapter> = { emptyList() },
+    noteClusters: () -> List<NoteCluster> = { emptyList() },
+    antiSpoiler: Boolean = false,
+    thumbnailUrl: String? = null,
+) {
     val colors = Ls.colors
     val metrics = Ls.metrics
     val input = Ls.input
     val reduced = Ls.perf.reducedMotion
+    val french = tx("fr", "en") == "fr"
     val report = LocalPlayerFocus.current
     val source = remember { MutableInteractionSource() }
     var focused by remember { mutableStateOf(false) }
     var hovered by remember { mutableStateOf(false) }
-    // Glisser en cours : fraction prévisualisée (-1 sinon) ; survol : fraction sous la souris (-1 sinon).
     var drag by remember { mutableFloatStateOf(-1f) }
     var hoverAt by remember { mutableFloatStateOf(-1f) }
     var widthPx by remember { mutableFloatStateOf(1f) }
@@ -175,14 +193,30 @@ internal fun SeekBar(state: State<PlayerState>, onSeek: (Double) -> Unit, modifi
     val trackH by animateDpAsState(if (lit) 8.dp else 5.dp, LsMotion.tween(120, LsEasing.Standard, reduced = reduced), label = "seekH")
     val thumb by animateFloatAsState(if (!lit) 0f else if (metrics.isTv && focused) 1.5f else 1f, LsMotion.tween(120, LsEasing.Standard, reduced = reduced), label = "seekThumb")
     val accent = colors.accent
-    val rest = colors.onMedia.copy(alpha = 0.24f)
-    val buf = colors.onMedia.copy(alpha = 0.34f)
+    val rest = colors.onMedia.copy(alpha = 0.15f)
+    val buf = colors.onMedia.copy(alpha = 0.30f)
     val thumbColor = colors.text
-    val markColor = colors.onMedia.copy(alpha = 0.22f)
+    val thumbShadow = colors.shade.copy(alpha = 0.45f)
+    val markColor = colors.onMedia.copy(alpha = 0.70f)
     val notchColor = colors.shade.copy(alpha = 0.85f)
+    val chapHighlight = colors.onMedia.copy(alpha = 0.28f)
+    val dotBorder = colors.bg.copy(alpha = 0.92f)
     val tvFocus = metrics.isTv && focused && input.isRemote
     val keyRing = !metrics.isTv && focused && input.isRemote
     val ringStyle = LsRings.control()
+    val activeFrac = if (drag >= 0f) drag else hoverAt
+    val hoverInfo = if (activeFrac >= 0f && (drag >= 0f || metrics.device == LsDevice.Desktop)) {
+        MarkbarLogic.hoverInfo(
+            fraction = activeFrac,
+            durationSec = state.value.durationSec,
+            marks = marks(),
+            chapters = chapters(),
+            noteClusters = noteClusters(),
+            currentPosSec = state.value.positionSec,
+            antiSpoiler = antiSpoiler,
+            french = french,
+        )
+    } else null
     Box(
         modifier
             .fillMaxWidth()
@@ -194,6 +228,7 @@ internal fun SeekBar(state: State<PlayerState>, onSeek: (Double) -> Unit, modifi
                 focused = it.isFocused
                 if (it.isFocused) report(PlayerRemote.Focus.Seek)
             }
+            .navLeaf()
             .focusable(interactionSource = source)
             .hoverable(source)
             .pointerInput(Unit) {
@@ -235,25 +270,26 @@ internal fun SeekBar(state: State<PlayerState>, onSeek: (Double) -> Unit, modifi
                 drawRoundRect(rest, Offset(0f, top), Size(size.width, h), r)
                 if (buffered > 0f) drawRoundRect(buf, Offset(0f, top), Size(size.width * buffered, h), r)
                 if (played > 0f) drawRoundRect(accent, Offset(0f, top), Size(size.width * played, h), r)
-                // Chapitres et repères (intro, générique) : segments éclaircis, encoches aux débuts de scènes.
+                drawHoveredChapter(hoverInfo?.hoveredChapter, d, top, h, chapHighlight)
                 drawSeekMarks(marks(), top, h, markColor, notchColor)
-                if (thumb > 0f) drawCircle(thumbColor, radius = 7.5.dp.toPx() * thumb, center = Offset(size.width * played, size.height / 2f))
+                drawSeekNoteDots(noteClusters(), st.positionSec, antiSpoiler, dotBorder, accent)
+                if (thumb > 0f) {
+                    val cx = size.width * played
+                    val cy = size.height / 2f
+                    val rThumb = 7.5.dp.toPx() * thumb
+                    drawCircle(thumbShadow, radius = rThumb + 2.dp.toPx(), center = Offset(cx, cy + 1.dp.toPx()))
+                    drawCircle(thumbColor, radius = rThumb, center = Offset(cx, cy))
+                }
             },
     ) {
-        val at = if (drag >= 0f) drag else hoverAt
-        if (at >= 0f && metrics.device == LsDevice.Desktop) {
-            val density = LocalDensity.current
-            val x = with(density) { (widthPx * at).toDp() }
-            LsText(
-                EndTime.clock(at * state.value.durationSec),
-                Modifier
-                    .offset(x = x - 24.dp, y = (-30).dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(colors.bg.copy(alpha = 0.9f))
-                    .border(1.dp, colors.line2, RoundedCornerShape(6.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                style = Ls.type.contLeft.copy(fontWeight = FontWeight.Bold),
-                color = colors.text, maxLines = 1,
+        if (hoverInfo != null) {
+            ScrubThumbPreview(
+                info = hoverInfo,
+                cursorPx = widthPx * activeFrac,
+                barWidthPx = widthPx,
+                thumbnailUrl = thumbnailUrl,
+                videoWidth = state.value.videoWidth,
+                videoHeight = state.value.videoHeight,
             )
         }
     }

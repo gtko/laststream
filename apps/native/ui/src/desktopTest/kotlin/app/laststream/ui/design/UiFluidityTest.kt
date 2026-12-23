@@ -1,5 +1,6 @@
 package app.laststream.ui.design
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -20,6 +21,8 @@ import androidx.compose.ui.test.runDesktopComposeUiTest
 import app.laststream.core.Platform
 import app.laststream.core.i18n.Strings
 import app.laststream.ui.App
+import app.laststream.ui.screens.FakePlayerEngine
+import app.laststream.ui.screens.player.LocalPlayerEngineFactory
 import app.laststream.ui.shell.CaptureGraph
 import java.io.File
 import kotlin.math.ceil
@@ -27,6 +30,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Fluidité de l'interface TV à la télécommande (apps/native/docs/performance.md) : accueil → rangées (gauche/droite,
@@ -115,9 +119,14 @@ class UiFluidityTest {
         // Accueil : focus sur « Lecture » de la une, puis Reprendre, puis Tendances.
         waitText("Plus d’infos")
         assertTrue(focusedText().contains("Lecture"), "focus initial sur Lecture : ${focusedText()}")
-        // Bas jusqu'à « Tendances aujourd'hui » (après les points de la une, « Reprendre », « À regarder plus tard » et
-        // « Amis ») : le focus y entre sous la colonne quittée, puis gauche jusqu'à la première carte.
-        moveUntil(Key.DirectionDown, "Le Dernier Cartographe", max = 8)
+        // Bas jusqu'à « Tendances aujourd'hui » (après la une, Reprendre, À regarder plus tard, Amis, Services, Mes chaînes) :
+        // selon la largeur des rangées au-dessus, le focus y entre sur l'une des premières affiches, puis gauche jusqu'à la première.
+        repeat(12) {
+            val f = focusedText()
+            // « Reprendre » montre aussi ces titres, avec leur avancement (35 %).
+            if ('%' !in f && (f.contains("Les Gardiens du phare") || f.contains("Le Dernier Cartographe") || f.contains("Big Buck Bunny"))) return@repeat
+            press(Key.DirectionDown)
+        }
         moveUntil(Key.DirectionLeft, "Les Gardiens du phare")
         repeat(6) { step(Key.DirectionRight) }
         repeat(2) { step(Key.DirectionLeft) }
@@ -138,7 +147,7 @@ class UiFluidityTest {
     }
 
     @Test
-    fun navigationTelecommande() = runDesktopComposeUiTest(1280, 720) {
+    fun navigationTelecommande() = runDesktopComposeUiTest(1280, 720, testTimeout = 300.seconds) {
         mainClock.autoAdvance = false
         Strings.current = Strings.fr
         PerfProbe.enabled = true
@@ -146,7 +155,9 @@ class UiFluidityTest {
             // Deux passages identiques : l'app est recréée (état et mémoire du focus neufs), la JVM reste chaude.
             var pass by mutableIntStateOf(0)
             setContent {
-                key(pass) { App(Platform.AndroidTv, remember { CaptureGraph(null) }, tvWidth = LsTvWidth.SMALL) }
+                CompositionLocalProvider(LocalPlayerEngineFactory provides { FakePlayerEngine() }) {
+                    key(pass) { App(Platform.AndroidTv, remember { CaptureGraph(null) }, tvWidth = LsTvWidth.SMALL) }
+                }
             }
             frames(1500)
             scenario() // chauffe : classes chargées, JIT

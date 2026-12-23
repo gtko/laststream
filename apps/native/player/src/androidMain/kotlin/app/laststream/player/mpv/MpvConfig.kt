@@ -1,5 +1,6 @@
 package app.laststream.player.mpv
 
+import app.laststream.player.BufferLevel
 import app.laststream.player.PlayerEvent
 
 /**
@@ -13,7 +14,7 @@ internal object MpvConfig {
     /** Sous 3 Go : appareil modeste (tampon réduit, plafond 1080p, captures en 640 px). */
     const val LOW_MEM_BYTES = 3L * GIB
     const val LOW_MEM_PAUSE_WAIT_SECS = 1.5
-    const val LOW_MEM_FRAME_MAX_WIDTH = 640
+    const val LOW_MEM_FRAME_MAX_WIDTH = 1280
     const val FRAME_MAX_WIDTH = 1920
 
     /** Appareil vu par le lecteur : mémoire totale (0 si inconnue) et téléviseur ou non. */
@@ -79,6 +80,19 @@ internal object MpvConfig {
     /** Tampon par défaut (devant, derrière) : 64 / 16 Mio, plafonnés selon la mémoire ([capBuffer]). */
     fun bufferBytes(totalMemBytes: Long): Pair<String, String> =
         capBuffer("demuxer-max-bytes", "${64 * MIB}", totalMemBytes) to capBuffer("demuxer-max-back-bytes", "${16 * MIB}", totalMemBytes)
+
+    /** Tampon d'une lecture : 64 / 16 Mio au niveau standard (mémoire d'un mobile), celui du niveau choisi sinon, toujours plafonné. */
+    fun bufferOptions(level: BufferLevel, totalMemBytes: Long): List<Pair<String, String>> {
+        val (fwd, back) = if (level == BufferLevel.Standard) bufferBytes(totalMemBytes) else {
+            capBuffer("demuxer-max-bytes", "${level.aheadMib}MiB", totalMemBytes) to capBuffer("demuxer-max-back-bytes", "${level.backMib}MiB", totalMemBytes)
+        }
+        val wait = if (level == BufferLevel.Standard) "5" else level.pauseWaitSec.toString()
+        return listOf(
+            "demuxer-max-bytes" to fwd,
+            "demuxer-max-back-bytes" to back,
+            "cache-pause-wait" to capBuffer("cache-pause-wait", wait, totalMemBytes),
+        )
+    }
 
     /**
      * Tampon plafonné selon la mémoire : sur une box de 2 Go, 512 Mio d'avance faisaient tuer l'app. Moins de 3 Go : 48 Mio
@@ -206,7 +220,7 @@ internal object MpvConfig {
 
     // ---------- Capture d'image ----------
 
-    /** Largeur de capture bornée (64..1920), 640 px au plus sous 3 Go (pic mémoire du Bitmap). */
+    /** Largeur de capture bornée (64..1920), 1280 px au plus sous 3 Go (pic mémoire du Bitmap ; assez pour les petits visages). */
     fun frameMaxWidth(requested: Int, totalMemBytes: Long): Int {
         val bounded = requested.coerceIn(64, FRAME_MAX_WIDTH)
         return if (totalMemBytes in 1 until LOW_MEM_BYTES) minOf(bounded, LOW_MEM_FRAME_MAX_WIDTH) else bounded

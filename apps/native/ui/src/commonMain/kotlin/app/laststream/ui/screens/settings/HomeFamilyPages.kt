@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,11 +19,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.laststream.core.model.ProfileDraft
+import app.laststream.core.model.SourceMode
 import app.laststream.core.repo.AccountRepository
+import app.laststream.core.repo.SensitiveScenes
 import app.laststream.ui.design.LsButtonKind
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.screens.auth.errorText
 import app.laststream.ui.screens.detail.tx
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** Genres proposés à l'exclusion (data/homeFilters.ts `GENRE_OPTIONS`) : libellé et identifiants TMDB (film, série). */
@@ -37,13 +42,29 @@ internal val GENRE_OPTIONS: List<Pair<List<String>, Pair<String, String>>> = lis
     listOf("telenovela") to ("Télénovelas" to "Telenovelas"), listOf("10767") to ("Talk-show" to "Talk show"), listOf("10764") to ("Téléréalité" to "Reality"),
 )
 
-/** Réglages › Accueil (homeprefs.ts) : ce qui n'est plus proposé, genres à ne jamais proposer. Absent d'un profil enfant. */
+/** Réglages › Accueil (homeprefs.ts) : ce qui n'est plus proposé, médiathèque seule, genres à ne jamais proposer. Absent d'un profil enfant. */
 @Composable
 internal fun HomePage(o: ProfileOptions) {
+    val sources = LocalAppGraph.current.sourceList
+    val ownedOnly by sources.ownedOnly.collectAsState()
+    val mode by sources.mode.collectAsState()
+    val scope = rememberCoroutineScope()
     val banned = PrefsMapping.genresOf(o.homeGenres.value).toSet()
     val count = GENRE_OPTIONS.count { (ids, _) -> ids.any { it in banned } }
     SettingsCard(null) {
-        SettingHint(tx("Les films vus ou regardés à 90 % et les séries vues en entier ne sont plus proposés sur l’accueil. Ils restent dans la bibliothèque, la recherche et la fiche.", "Movies watched to 90% and shows watched in full are no longer suggested on the home page. They stay in the library, search and title page."))
+        SettingHint(tx("Les films déjà vus ne sont plus proposés sur l’accueil. Ils restent dans la bibliothèque, la recherche et la fiche.", "Movies you’ve watched are no longer suggested on the home page. They stay in the library, search and title page."))
+    }
+    SettingsCard(null) {
+        val open = mode == SourceMode.Open
+        val label = tx("Seulement ce que je possède", "Only what I own")
+        val desc = if (open) {
+            tx("Une extension Stremio est active : tout le catalogue reste affiché. Sans extension, l’accueil ne montre que les films et séries de ta médiathèque (Plex, Jellyfin…).", "A Stremio add-on is active: the whole catalogue stays visible. Without add-ons, the home page only shows titles from your media library (Plex, Jellyfin…).")
+        } else {
+            tx("L’accueil ne montre que les films et séries présents dans ta médiathèque (Plex, Jellyfin…).", "The home page only shows films and shows from your media library (Plex, Jellyfin…).")
+        }
+        SettingRow(label, desc, first = true) {
+            SettingSwitch(ownedOnly, label) { on -> scope.launch { sources.setOwnedOnly(on) } }
+        }
     }
     SettingsCard(tx("Genres à ne jamais proposer", "Genres never to suggest"), tx("Les titres de ces genres sortent de l’accueil (films et séries).", "Titles of these genres leave the home page (movies and shows).")) {
         Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -56,9 +77,10 @@ internal fun HomePage(o: ProfileOptions) {
             o.homeGenres.set(PrefsMapping.toggleGenres(o.homeGenres.value, ids, banned = ids.none { it in banned }))
         }
     }
+    HiddenTitlesHomeCard()
 }
 
-/** Réglages › Famille (settings.ts `familyPanel`) : code parental à définir, puis le floutage des scènes sensibles. */
+/** Réglages › Famille (settings.ts `familyPanel`) : code parental à définir, puis les scènes sensibles à masquer. */
 @Composable
 internal fun FamilyPage(ctx: SettingsContext) {
     val profiles = ctx.account?.profiles.orEmpty()
@@ -104,11 +126,10 @@ internal suspend fun saveParentalPin(accounts: AccountRepository, mainId: String
 /** Scènes sensibles (settingsPanels.ts `sensitiveCard`) : une catégorie à la fois, propre au profil ; flouter ou cacher. */
 @Composable
 private fun SensitiveCard(o: ProfileOptions) {
+    val scenes = LocalAppGraph.current.sensitive
     val (cats, mode) = PrefsMapping.sensitiveOf(o.sensitive.value)
-    SettingsCard(
-        tx("Scènes sensibles", "Sensitive scenes"),
-        tx("Pendant la lecture, l’image est analysée sur ton appareil et floutée dès qu’une scène choisie apparaît. Rien n’est envoyé.", "During playback, the picture is analysed on your device and blurred as soon as a chosen scene appears. Nothing is sent."),
-    ) {
+    val status = sensitivePreparation(scenes, cats.isNotEmpty())
+    SettingsCard(tx("Scènes sensibles", "Sensitive scenes"), sensitiveHint(scenes)) {
         PrefsMapping.SENSITIVE_CATEGORIES.forEachIndexed { i, c ->
             val (label, desc) = sensitiveLabel(c)
             SettingRow(label, desc, first = i == 0) {
@@ -118,7 +139,42 @@ private fun SensitiveCard(o: ProfileOptions) {
         SettingRow(tx("Masquage", "Masking"), tx("Flouter garde les couleurs et les formes ; cacher remplace l’image par du noir.", "Blur keeps colours and shapes; hide replaces the picture with black.")) {
             SettingSelect(tx("Masquage", "Masking"), listOf("blur" to tx("Flouter", "Blur"), "hide" to tx("Cacher", "Hide")), mode) { o.sensitive.set(PrefsMapping.sensitiveJson(cats, it)) }
         }
+        status?.let { SettingMessage(it.first, it.second) }
     }
+}
+
+/** Modèle téléchargé dès le premier choix, pour que la prochaine lecture soit protégée sans attendre ; message d'avancement. */
+@Composable
+private fun sensitivePreparation(scenes: SensitiveScenes, active: Boolean): Pair<String, Boolean>? {
+    var status by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    LaunchedEffect(active) {
+        status = null
+        if (!active || !scenes.supported) return@LaunchedEffect
+        status = runCatching {
+            scenes.prepare { done, total -> status = tx("Préparation de l’analyse : ${done * 100 / total} %", "Preparing the analysis: ${done * 100 / total}%") to false }
+            scenes.close()
+        }.fold(
+            { tx("Prêt : les scènes choisies seront masquées pendant la lecture.", "Ready: the chosen scenes will be hidden during playback.") to false },
+            { e ->
+                if (e is CancellationException) throw e
+                tx("L’analyse n’a pas pu être préparée. Vérifie la connexion ; un nouvel essai aura lieu à la prochaine lecture.", "The analysis could not be prepared. Check the connection; it will be tried again at the next playback.") to true
+            },
+        )
+    }
+    return status
+}
+
+private fun sensitiveHint(scenes: SensitiveScenes): String = if (scenes.supported) {
+    val mb = scenes.downloadBytes / 1_000_000
+    tx(
+        "Pendant la lecture, l’image est analysée sur cet appareil et masquée quand une scène choisie apparaît. Rien n’est envoyé. Le premier choix télécharge environ $mb Mo. Aucune analyse n’est parfaite : une scène peut lui échapper.",
+        "During playback, the picture is analysed on this device and hidden when a chosen scene appears. Nothing is sent. The first choice downloads about $mb MB. No analysis is perfect: a scene can slip through.",
+    )
+} else {
+    tx(
+        "Cet appareil ne peut pas analyser l’image : aucune scène n’y sera masquée. Tes choix sont gardés pour tes autres appareils.",
+        "This device cannot analyse the picture: no scene will be hidden here. Your choices are kept for your other devices.",
+    )
 }
 
 private fun sensitiveLabel(c: String): Pair<String, String> = when (c) {

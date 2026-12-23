@@ -47,6 +47,32 @@ data class MediaChapter(val title: String, val startSec: Double)
 /** Profil d'image (« image améliorée ») : aucun, film (débruitage, netteté, couleurs) ou animation (aplats, traits). */
 enum class PictureMode { Off, Film, Anime }
 
+/** Préréglage colorimétrique du panneau Image & Audio. */
+enum class PicturePreset { Standard, Cinema, Vivid, Night }
+
+/** Rapport d'aspect forcé (`video-aspect-override` de mpv). */
+enum class AspectOverride(val mpvValue: String) {
+    Auto("-1"),
+    Ratio16x9("16:9"),
+    Ratio4x3("4:3"),
+    Ratio21x9("21:9"),
+    Stretch("0"),
+}
+
+/**
+ * Réglages d'image mpv : luminosité, contraste, saturation, gamma (`-100..100`), zoom (`-0.5..1.0`),
+ * et rapport d'aspect forcé.
+ */
+data class PictureSettings(
+    val brightness: Int = 0,
+    val contrast: Int = 0,
+    val saturation: Int = 0,
+    val gamma: Int = 0,
+    val zoom: Double = 0.0,
+    val aspectOverride: AspectOverride = AspectOverride.Auto,
+    val preset: PicturePreset = PicturePreset.Standard,
+)
+
 sealed interface PlayerEvent {
     data object Ended : PlayerEvent
     data class Error(val message: String) : PlayerEvent
@@ -74,7 +100,19 @@ data class PlayerCapabilities(
 )
 
 /** Image affichée (sans sous-titres), en JPEG. Ajout au contrat. */
-class VideoFrame(val width: Int, val height: Int, val jpeg: ByteArray)
+class VideoFrame(val width: Int, val height: Int, val jpeg: ByteArray) {
+    companion object {
+        /** Largeur envoyée à l'IA (`/lt/who-ai`) : son image tient sous [AI_MAX_BYTES] (60 000 caractères en base64). */
+        const val AI_MAX_WIDTH = 640
+        const val AI_MAX_BYTES = 42_000
+
+        /** Image analysée sur l'appareil (visages) : jamais envoyée, donc nette. */
+        const val LOCAL_MAX_BYTES = 900_000
+
+        /** Poids maximal du JPEG d'une capture demandée à [maxWidth] pixels. */
+        fun maxBytes(maxWidth: Int): Int = if (maxWidth <= AI_MAX_WIDTH) AI_MAX_BYTES else LOCAL_MAX_BYTES
+    }
+}
 
 data class LoadOptions(
     val startSec: Double = 0.0,
@@ -84,7 +122,22 @@ data class LoadOptions(
     val subtitleLanguages: List<String> = emptyList(),
     /** Appareil modeste (TV < 3 Go) : réglages de rendu allégés. */
     val lowEnd: Boolean = false,
+    /** Piste audio externe séparée (flux adaptatifs YouTube : vidéo MP4 + audio AAC/Opus). */
+    val audioUrl: String? = null,
+    /** Mémoire tampon choisie sur cet appareil (`player/bufferLevel.ts`). */
+    val buffer: BufferLevel = BufferLevel.Standard,
 )
+
+/** Taille du tampon de lecture : octets d'avance et de retour, pause avant reprise (secondes). Une box la plafonne. */
+enum class BufferLevel(val id: String, val aheadMib: Int, val backMib: Int, val pauseWaitSec: Int) {
+    Standard("standard", 150, 50, 2),
+    Large("large", 512, 64, 5),
+    Max("max", 1024, 128, 10);
+
+    companion object {
+        fun of(id: String): BufferLevel = entries.firstOrNull { it.id == id } ?: Standard
+    }
+}
 
 /** Réglages fins appliqués par [PlayerEngine.tune], une propriété du moteur à la fois. */
 sealed interface Tuning {
@@ -97,11 +150,17 @@ sealed interface Tuning {
     /** Affiche ou masque les sous-titres dessinés par le moteur (le mode karaoké les dessine lui-même). */
     data class SubtitleVisible(val visible: Boolean) : Tuning
 
+    /** Second sous-titre, affiché en haut (mode apprentissage) ; null : aucun. */
+    data class SecondSubtitle(val id: Int?) : Tuning
+
     /** Mode nuit : compresse la dynamique (dialogues audibles, explosions moins fortes). */
     data class NightAudio(val enabled: Boolean) : Tuning
 
     /** Profil d'image (« image améliorée »). */
     data class Picture(val mode: PictureMode) : Tuning
+
+    /** Réglages colorimétriques, zoom et ratio d'aspect mpv. */
+    data class PictureAdjust(val settings: PictureSettings) : Tuning
 }
 
 interface PlayerEngine {
@@ -128,6 +187,12 @@ interface PlayerEngine {
      * Ajout au contrat, défaut : non prise en charge. Ne bloque pas l'appelant (travail hors du fil principal).
      */
     suspend fun captureFrame(maxWidth: Int = 1280): VideoFrame? = null
+
+    /**
+     * Image affichée réduite à un carré de [size] pixels ARVB, pour l'analyse sur l'appareil plusieurs fois par seconde
+     * (scènes sensibles) ; null si aucune image n'est lisible pour l'instant. Défaut : non prise en charge.
+     */
+    suspend fun sampleFrame(size: Int): IntArray? = null
 
     // ---------- Ajouts au contrat (lecteur complet), sans effet par défaut : voir [capabilities] ----------
 

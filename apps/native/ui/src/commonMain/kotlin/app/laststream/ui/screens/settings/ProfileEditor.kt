@@ -53,21 +53,39 @@ internal fun ProfileEditor(profile: Profile?, owner: Boolean, main: Profile?, on
     var form by remember { mutableStateOf(ProfileForm.of(profile)) }
     var dubOnly by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
+    var studio by remember { mutableStateOf(false) }
     var pickedUrl by remember { mutableStateOf(profile?.avatarUrl) }
     var error by remember { mutableStateOf<String?>(null) }
     val title = if (profile == null) Strings.current.addProfile else tx("Modifier le profil", "Edit profile")
+    if (studio) {
+        AvatarStudioDialog(
+            profileName = name.text.toString().ifBlank { profile?.name.orEmpty() },
+            currentAvatar = form.avatar,
+            currentColor = form.color,
+            onApply = { av, col -> form = form.copy(avatar = av, color = col); pickedUrl = null; studio = false },
+            onClose = { studio = false },
+        )
+        return
+    }
     if (picking) {
         OverlayPage(tx("Choisir un avatar", "Choose an avatar"), { picking = false }) {
-            AvatarPicker(form.kid, form.avatar) { a -> form = form.copy(avatar = a?.value); pickedUrl = a?.imageUrl; picking = false }
+            AvatarPicker(form.kid, form.avatar, onOpenStudio = { picking = false; studio = true }) { a ->
+                form = form.copy(avatar = a?.value)
+                pickedUrl = a?.imageUrl
+                picking = false
+            }
         }
         return
     }
     val canKid = canEditKid(profile, owner)
     val needsParental = needsParentalPin(profile, owner, main, form.kid)
     OverlayPage(title, onClose) {
-        ProfileAvatar(previewOf(profile, name.text.toString(), form.color, pickedUrl), 96.dp)
+        ProfileAvatar(previewOf(profile, name.text.toString(), form.color, pickedUrl, form.avatar), 96.dp)
         if (owner) SettingTextField(tx("Nom", "Name"), name, invalid = error != null && name.text.isBlank())
-        SettingAction(tx("Changer d’avatar", "Change avatar"), { picking = true })
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            SettingAction(tx("Changer d’avatar", "Change avatar"), { picking = true })
+            SettingAction(tx("Studio d’avatar", "Avatar studio"), { studio = true })
+        }
         ColorChoices(form.color) { form = form.copy(color = it) }
         if (canKid) KidOptions(form, dubOnly, { form = it }, { dubOnly = it })
         PinFields(profile, form, pin, if (needsParental) parental else null) { form = it }

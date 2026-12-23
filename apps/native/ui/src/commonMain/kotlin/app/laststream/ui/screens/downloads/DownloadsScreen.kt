@@ -49,6 +49,7 @@ import app.laststream.ui.design.LsText
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.nav.LocalNavigator
 import app.laststream.ui.nav.Route
+import app.laststream.ui.screens.player.SourceHandoff
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.time.TimeSource
@@ -59,7 +60,11 @@ internal class DownloadActions(private val repo: DownloadsRepository, private va
         scope.launch { repo.apply(id, action) }
     }
 
-    fun play(item: DownloadItem) = play(PlayRequest(item.title, item.season, item.episode))
+    fun play(item: DownloadItem) {
+        val req = PlayRequest(item.title, item.season, item.episode)
+        repo.offlineSource(req)?.let { SourceHandoff.put(req, listOf(it), it.id) }
+        play(req)
+    }
 }
 
 /**

@@ -83,4 +83,10 @@ internal object StreamingJson {
 
     /** Réglage `channelsSeen` : chaîne compacte, null si absent ou d'un autre type. */
     fun seen(el: JsonElement?): String? = (el as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+    /** Réponse `lt/channels/avatars` : objet plat identifiant → URL HTTPS. */
+    fun avatars(el: JsonElement): Map<String, String> = (el as? JsonObject).orEmpty().mapNotNull { (k, v) ->
+        val url = (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.let(::https)
+        if (k.isBlank() || url == null) null else k to url
+    }.toMap()
 }
