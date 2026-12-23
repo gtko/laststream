@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { evaluate, findBudgetLoosening, formatValue, roundLike, toMarkdown } from './budget.mjs';
+import { evaluate, findBudgetLoosening, formatValue, machineFactor, roundLike, toMarkdown } from './budget.mjs';
 
 const budget = (metrics) => ({ metrics });
 
@@ -47,4 +47,27 @@ test('formats et arrondis', () => {
   assert.equal(roundLike(54_467_201, 'octets'), 54_468_000);
   const md = toMarkdown(evaluate(budget({ x: { max: 2, label: 'X' } }), { x: 1.9 }), { mainAvailable: false });
   assert.match(md, /\| ✅ \| X `x` \| 1.90 \| ≤ 2 \| — \| — \|/);
+});
+
+test('machine plus lente : seuils des durées relevés d’autant, jamais tailles ni recompositions', () => {
+  const b = {
+    machine: { metric: 'ref', reference: 10, maxFactor: 1.5 },
+    metrics: { t: { unit: 'ms', max: 100 }, taille: { unit: 'octets', max: 100 }, n: { unit: '', max: 1 } },
+  };
+  const status = (results) => evaluate(b, results).map((r) => r.status);
+  assert.deepEqual(status({ ref: 10, t: 110, taille: 110, n: 1 }), ['dépassé', 'dépassé', 'ok']);
+  assert.deepEqual(status({ ref: 12, t: 110, taille: 110, n: 1.1 }), ['ok', 'dépassé', 'dépassé']);
+  assert.deepEqual(status({ ref: 12, t: 121, taille: 1, n: 1 })[0], 'dépassé');
+  assert.equal(machineFactor(b, { ref: 40 }), 1.5);
+  assert.equal(machineFactor(b, { ref: 5 }), 1);
+  assert.equal(machineFactor(b, {}), 1);
+  assert.equal(machineFactor(budget({}), { ref: 40 }), 1);
+});
+
+test('la tolérance aux machines lentes ne peut que se resserrer', () => {
+  const m = (reference, maxFactor) => ({ machine: { metric: 'ref', reference, maxFactor }, metrics: {} });
+  assert.deepEqual(findBudgetLoosening(m(10, 1.5), m(10, 1.4)), []);
+  assert.equal(findBudgetLoosening(m(10, 1.5), m(10, 1.6)).length, 1);
+  assert.equal(findBudgetLoosening(m(10, 1.5), m(9, 1.5)).length, 1);
+  assert.equal(findBudgetLoosening(budget({}), m(10, 1.5)).length, 1);
 });

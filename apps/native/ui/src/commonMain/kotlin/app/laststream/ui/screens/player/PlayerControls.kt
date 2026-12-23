@@ -76,7 +76,7 @@ internal val LocalPlayerFocus = staticCompositionLocalOf<(PlayerRemote.Focus) ->
 
 /** Anneau des commandes du lecteur : TV 3 dp accent à 3 dp (lecteur web en mode TV), sinon celui des boutons. */
 @Composable
-private fun playerRing(): RingStyle {
+internal fun playerRing(): RingStyle {
     val m = Ls.metrics
     return if (m.isTv) RingStyle(Ls.colors.accent, 3.dp, 3.dp) else LsRings.control()
 }

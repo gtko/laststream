@@ -54,6 +54,7 @@ internal fun panelTitle(panel: PlayerPanel): String {
         PlayerPanel.Social -> tx("Social · Avec qui ?", "Social · Watching with")
         PlayerPanel.Clip -> tx("Partager un extrait", "Share a clip")
         PlayerPanel.Picture -> tx("Image et audio", "Picture & audio")
+        PlayerPanel.Cinema -> tx("Mode cinéma", "Cinema mode")
         else -> ""
     }
 }
@@ -71,6 +72,7 @@ internal fun FeaturePanel(panel: PlayerPanel, ctx: PanelContext) {
         PlayerPanel.Mark -> MarkPanel(ctx)
         PlayerPanel.Social -> SocialPanel(ctx)
         PlayerPanel.Clip -> ClipPanel(ctx)
+        PlayerPanel.Cinema -> CinemaPanel(ctx.extras.cinema)
         PlayerPanel.Picture -> PlayerPicturePanel(
             settings = ctx.extras.pictureSettings,
             nightAudio = ctx.extras.night,

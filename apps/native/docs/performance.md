@@ -22,12 +22,16 @@ Les mesures brutes sont dans l'artefact `native-perf` (`build/perf/perf-results.
 
 - Un seuil ne peut que **se resserrer** (`max` baisse, `min` monte) : `scripts/perf/budget-ratchet.mjs` compare
   `perf-budget.json` à celui de la branche cible (même principe que `scripts/arch/ratchet-shrink-only.mjs`).
-- Une régression voulue (nouvelle fonction qui coûte) se négocie : étiquette **`perf-budget-relax`** sur la PR, puis
-  relancer le job (l'ajout d'une étiquette ne relance pas la CI). Le relâchement est alors signalé en avertissement.
+- Une régression voulue (nouvelle fonction qui coûte) se négocie : étiquette **`perf-budget-relax`** sur la PR, ce qui
+  relance les contrôles. Le relâchement est alors signalé en avertissement.
 - Marges : les **tailles** et **recompositions** sont stables, leurs seuils sont serrés (marge 0 à 3 %) ; les **temps**
   sont bruités en CI (machines partagées), leurs seuils ont 30 à 50 % de marge et les valeurs sont des médianes. Les
   tailles du bureau dépendent du JDK de la CI (Temurin) : seuils posés avec 10 % de marge depuis un JDK Ubuntu, à
   resserrer avec la valeur « resserrable » du premier passage en CI.
+
+- Machines lentes : deux runners de la CI peuvent différer de 50 % pour le même code. `machine` dans `perf-budget.json` nomme
+  une mesure indépendante de notre code (libmpv qui décode sans rendu) ; si elle dépasse sa référence, les seuils des
+  **durées** montent d'autant, au plus × 1,5. Tailles, mémoire et recompositions ne bougent jamais.
 
 ## Ce qui est mesuré et comment le reproduire
 

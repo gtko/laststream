@@ -38,7 +38,10 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.laststream.core.model.CinemaElement
 import app.laststream.core.model.FriendNote
+import app.laststream.core.model.HeatBar
+import app.laststream.core.model.HeatRules
 import app.laststream.core.model.PlayRequest
 import app.laststream.core.repo.AppGraph
 import app.laststream.ui.design.Ls
@@ -135,24 +138,23 @@ object NotesTimelineLogic {
     }
 }
 
-/** Contrôleur des notes horodatées et du mode cinéma pour la session de lecture courante. */
+/** Contrôleur des notes horodatées et de leur carte de chaleur pour la session de lecture courante. */
 @Stable
 internal class PlayerNotesController(
     private val graph: AppGraph,
     private val scope: CoroutineScope,
     val reactions: ReactionController,
+    private val cinema: PlayerCinema,
 ) {
     var notes by mutableStateOf<List<FriendNote>>(emptyList()); private set
-    var cinemaMode by mutableStateOf(false); private set
     var antiSpoiler by mutableStateOf(true); private set
 
     private val fired = mutableSetOf<String>()
     private var lastPos = Double.NaN
 
-    fun toggleCinemaMode() {
-        cinemaMode = !cinemaMode
-        if (cinemaMode) reactions.clear()
-    }
+    /** Notes marquées sur la barre et carte de chaleur, vides quand le mode cinéma les masque. */
+    fun markers(): List<FriendNote> = if (cinema.hides(CinemaElement.Markers)) emptyList() else notes
+    fun heatBars(durationSec: Double): List<HeatBar> = HeatRules.bars(HeatRules.buckets(markers().map { it.positionSec }, durationSec))
 
     fun load(request: PlayRequest) {
         fired.clear()
@@ -165,7 +167,7 @@ internal class PlayerNotesController(
     fun onTick(positionSec: Double) {
         val prev = lastPos
         lastPos = positionSec
-        if (!prev.isFinite() || cinemaMode) return
+        if (!prev.isFinite() || cinema.hides(CinemaElement.Notes)) return
         val released = NotesTimelineLogic.rearmed(prev, positionSec, notes)
         if (released.isNotEmpty()) fired.removeAll(released)
         val crossed = NotesTimelineLogic.crossing(prev, positionSec, notes, fired)
@@ -179,7 +181,7 @@ internal class PlayerNotesController(
     fun post(request: PlayRequest, positionSec: Double, emoji: Boolean, body: String, onDone: (Boolean) -> Unit = {}) {
         val author = graph.social.me.value?.handle?.name ?: tx("Moi", "Me")
         val color = graph.social.me.value?.avatarColor ?: "#FF5A36"
-        if (!cinemaMode) {
+        if (!cinema.hides(CinemaElement.Notes)) {
             if (emoji) reactions.pushEmoji(body, author)
             else reactions.pushTextFlash(author, color, body)
         }

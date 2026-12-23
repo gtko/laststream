@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { evaluate, toMarkdown } from './budget.mjs';
+import { evaluate, machineFactor, toMarkdown } from './budget.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2);
@@ -32,8 +32,10 @@ let main = {};
 if (opts.main && fs.existsSync(opts.main)) main = readJson(opts.main);
 
 const rows = evaluate(budget, results, main);
+const slowness = machineFactor(budget, results);
+const machineNote = slowness > 1 ? `Machine ${Math.round((slowness - 1) * 100)} % plus lente que la référence : seuils des durées relevés d'autant.\n\n` : '';
 const markdown = `## Performances de l'app native\n\n${toMarkdown(rows, { mainAvailable: Object.keys(main).length > 0 })}
-Seuils : \`apps/native/config/perf-budget.json\` (ne peuvent que se resserrer). Lire et reproduire : \`apps/native/docs/performance.md\`.\n`;
+${machineNote}Seuils : \`apps/native/config/perf-budget.json\` (ne peuvent que se resserrer). Lire et reproduire : \`apps/native/docs/performance.md\`.\n`;
 console.log(markdown);
 if (opts.summary) fs.appendFileSync(opts.summary, markdown);
 if (opts.out) {
