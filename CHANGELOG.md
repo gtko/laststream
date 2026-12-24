@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.262 – 2026-12-24
+
+- App native Kotlin : carte de chaleur, mode cinéma et « un ami regarde aussi » (#442) — @gtko
+- App native Kotlin : version 1 (télécommande, visages, réglages et imports réels) (#441) — @gtko
+
 ## v1.0.261 – 2026-12-16
 
 - App native : 10 concepts en CI, suivi des performances, mise à jour Windows (#438) — @gtko
