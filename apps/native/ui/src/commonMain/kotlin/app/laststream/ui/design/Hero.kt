@@ -304,7 +304,7 @@ fun LsScore(score: String, label: String?, value: Double?, modifier: Modifier = 
 
 /**
  * Boutons de la une : Lecture (plein), Bande-annonce et Plus d'infos (translucides). Sur téléphone : trois boutons
- * compacts sur toute la largeur. « Plus d'infos » est réduit à son icône, avec une infobulle au survol.
+ * compacts, la bande-annonce prend la place qui reste. « Plus d'infos » est réduit à son icône, avec une infobulle au survol.
  */
 @Composable
 fun RowScope.HeroButtons(
@@ -325,7 +325,7 @@ fun RowScope.HeroButtons(
     val play by animateFloatAsState(if (quiet) 0.6f else 1f, LsMotion.tween(LsDurations.HERO_QUIET, LsEasing.Ease, reduced = reduced), label = "heroPlay")
     val fadeSpec = LsMotion.tween<Float>(LsDurations.HERO_QUIET, LsEasing.Ease, reduced = reduced)
     val sizeSpec = LsMotion.tween<IntSize>(LsDurations.HERO_QUIET, LsEasing.Ease, reduced = reduced)
-    LsButton(playLabel, onPlay, (if (mobile) Modifier.weight(1f) else Modifier).graphicsLayer { alpha = play }, icon = LsIcons.Play, size = size, focusRequester = playFocus)
+    LsButton(playLabel, onPlay, Modifier.graphicsLayer { alpha = play }, icon = LsIcons.Play, size = size, focusRequester = playFocus)
     if (mobile) {
         LsButton(trailerLabel, onTrailer ?: {}, Modifier.weight(1f), kind = LsButtonKind.Ghost, icon = LsIcons.Play, size = size, enabled = trailerEnabled)
         LsButton(null, onInfo, Modifier.size(40.dp), kind = LsButtonKind.Ghost, icon = LsIcons.Info, size = LsButtonSize.Compact, contentDescription = infoLabel)

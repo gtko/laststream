@@ -262,7 +262,7 @@ private fun SideLayout(
     val top = if (tv) (vh * 5f).coerceIn(28.dp, 56.dp) else metrics.topbarHeight + 20.dp
 
     val columns = rememberNavColumns("saisie", "résultats")
-    Row(Modifier.fillMaxSize().padding(start = (vw * 2.5f).coerceIn(20.dp, 40.dp))) {
+    Row(Modifier.fillMaxSize().padding(start = if (tv) (vw * 2.5f).coerceIn(20.dp, 40.dp) else metrics.gutter)) {
         val sideMod = Modifier.width(colW).padding(top = top, bottom = 32.dp)
         NavColumn(columns, 0) {
             if (tv) TvSearchSidebar(query, entry, sidebar.suggestions, sidebar.onPickSuggestion, sideMod)

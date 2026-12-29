@@ -144,7 +144,7 @@ internal fun ReelCenterQuote(quote: String, modifier: Modifier = Modifier) {
     LsText(
         quote,
         modifier = modifier.widthIn(max = 820.dp),
-        style = type.heroTitle.copy(fontSize = size, lineHeight = size * 1.18f, fontWeight = FontWeight.ExtraBold),
+        style = type.heroTitle.copy(fontSize = size, lineHeight = size * 1.18f, fontWeight = FontWeight.SemiBold),
         color = colors.onMedia,
         align = TextAlign.Center,
         maxLines = 4,
@@ -178,7 +178,7 @@ internal fun ReelBottomBar(
         verticalAlignment = Alignment.Bottom,
     ) {
         Column(Modifier.weight(1f, fill = false).padding(end = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LsText(title, style = type.sectionTitle.copy(fontSize = 26.sp, fontWeight = FontWeight.ExtraBold), color = colors.onMedia, maxLines = 1)
+            LsText(title, style = type.sectionTitle.copy(fontSize = 26.sp, fontWeight = FontWeight.SemiBold), color = colors.onMedia, maxLines = 1)
             LsText(year, style = type.body15.copy(fontWeight = FontWeight.SemiBold), color = colors.onMedia.copy(alpha = 0.8f), maxLines = 1)
             ReelBottomActions(isLater, canStep, onPlayFilmFromHere, onToggleWatchLater, onOpenDialog, onPrev, onNext)
         }

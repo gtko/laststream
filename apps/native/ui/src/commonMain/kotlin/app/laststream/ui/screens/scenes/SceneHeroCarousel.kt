@@ -213,7 +213,7 @@ private fun HeroSlideCopy(
         LsText(eyebrow, style = type.eyebrow.copy(fontWeight = FontWeight.ExtraBold), color = colors.accent, uppercase = true)
         LsText(
             sceneQuote(scene, Strings.current.code),
-            style = type.heroTitle.copy(fontSize = quoteSize, lineHeight = quoteLine, fontWeight = FontWeight.ExtraBold),
+            style = type.heroTitle.copy(fontSize = quoteSize, lineHeight = quoteLine, fontWeight = FontWeight.SemiBold),
             color = colors.onMedia,
             maxLines = 3,
         )

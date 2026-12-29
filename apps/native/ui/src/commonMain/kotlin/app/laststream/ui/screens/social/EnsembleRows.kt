@@ -217,8 +217,8 @@ private fun SessionArt(v: SessionView, live: Boolean, modifier: Modifier) {
 @Composable
 private fun SessionAction(text: String, primary: Boolean) {
     val colors = LocalLsColors.current
-    val bg = if (primary) colors.accent else colors.ink.copy(alpha = 0.14f)
-    val fg = if (primary) colors.onAccent else colors.dim
+    val bg = if (primary) colors.primary else colors.ink.copy(alpha = 0.14f)
+    val fg = if (primary) colors.onPrimary else colors.dim
     LsText(
         text, Modifier.clip(RoundedCornerShape(999.dp)).background(bg).padding(horizontal = 18.dp, vertical = 10.dp),
         style = LocalLsType.current.button.copy(fontSize = 14.sp), color = fg, maxLines = 1,

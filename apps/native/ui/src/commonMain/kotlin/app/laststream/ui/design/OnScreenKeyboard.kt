@@ -165,7 +165,6 @@ fun LsSearchField(
     val border by animateColorAsState(if (glow) colors.accent else colors.line2, label = "searchBorder")
     val halo by animateFloatAsState(if (glow) 1f else 0f, label = "searchHalo")
     val shape = RoundedCornerShape(50)
-    val fieldBg = Color(0xFF1F1B2A)
     val textStyle = type.body15.copy(
         color = colors.text,
         fontSize = if (tall) (vh.value * 2.6f).coerceIn(18f, 26f).sp else 15.sp,
@@ -177,7 +176,7 @@ fun LsSearchField(
             .height(if (tall) (vh * 8f).coerceIn(52.dp, 68.dp) else 44.dp)
             .ring(RingStyle(colors.accent.copy(alpha = 0.55f), 3.dp, 1.5.dp), 999.dp) { halo }
             .clip(shape)
-            .background(if (colors.isLight) colors.surface else fieldBg)
+            .background(if (colors.isLight) colors.surface else colors.surface2)
             .border(1.dp, border, shape)
             .padding(start = if (tall) 18.dp else 14.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

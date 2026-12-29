@@ -163,29 +163,29 @@ fun AuthButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     val hover = i.state.hoverVisible && enabled
     val bg by animateColorAsState(
         when {
-            primary -> if (hover || i.state.ringVisible) colors.accentHover else colors.accent
-            hover -> colors.accent.copy(alpha = 0.18f)
+            primary -> if (hover) colors.textHi else colors.primary
+            hover -> colors.ink.copy(alpha = 0.1f)
             else -> Color.Transparent
         },
         LsMotion.tween(LsDurations.HOVER, LsEasing.Standard), label = "authBtn",
     )
     val scale by animateFloatAsState(if (i.state.ringVisible) metrics.buttonGrow else 1f, LsMotion.tween(LsDurations.FAST, LsEasing.Standard), label = "authBtnScale")
     val ring = animateFloatAsState(if (i.state.ringVisible) 1f else 0f, LsMotion.tween(LsDurations.FAST, LsEasing.Standard), label = "authRing")
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(28.dp)
     Box(
         modifier
             .fillMaxWidth()
             .graphicsLayer { scaleX = scale; scaleY = scale; alpha = if (enabled) 1f else 0.5f }
-            .ring(LsRings.control(), 12.dp) { ring.value }
+            .ring(LsRings.control(), 28.dp) { ring.value }
             .clip(shape)
             .background(bg)
-            .then(if (primary) Modifier else Modifier.border(1.5.dp, colors.accent, shape))
+            .then(if (primary) Modifier else Modifier.border(1.5.dp, colors.line3, shape))
             .lsClickable(i, onClick, enabled, label = text)
             .heightIn(min = 50.dp)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        LsText(text, style = LocalLsType.current.button.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = if (primary) colors.onAccent else colors.text, maxLines = 2)
+        LsText(text, style = LocalLsType.current.button.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = if (primary) colors.onPrimary else colors.text, maxLines = 2)
     }
 }
 

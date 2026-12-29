@@ -201,7 +201,7 @@ private fun RailBrandHeader(labels: Float, vh: Dp) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         LogoMark(size = minOf(44.dp, 6 * vh))
-        Wordmark(Modifier.graphicsLayer { alpha = labels }, style = LocalLsType.current.wordmark.copy(fontSize = LocalLsType.current.rowTitle.fontSize * 1.1f, fontWeight = FontWeight.ExtraBold))
+        Wordmark(Modifier.graphicsLayer { alpha = labels }, style = LocalLsType.current.wordmark.copy(fontSize = LocalLsType.current.rowTitle.fontSize * 1.1f, fontWeight = FontWeight.SemiBold))
     }
 }
 

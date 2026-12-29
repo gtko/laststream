@@ -45,7 +45,10 @@ import app.laststream.ui.design.LsMotion
 import app.laststream.ui.design.LsRoundButton
 
 private val PreviewMediaAlignment = BiasAlignment(0f, -0.5f)
-private val ShortStageHeight = 380.dp
+private val ShortStageHeight = 360.dp
+
+/** Sous cette hauteur, la note laisse sa place au titre et aux boutons. */
+private val ShortScoreHeight = 280.dp
 
 internal data class PreviewPlaybackState(
     val muted: Boolean,
@@ -62,6 +65,7 @@ internal class PreviewCallbacks(
 
 internal data class PreviewBodyLayout(
     val showOverview: Boolean,
+    val showScore: Boolean,
     val overviewMaxLines: Int,
     val logoMaxHeight: Dp,
     val logoMaxWidth: Dp,
@@ -144,11 +148,13 @@ private fun CinemaPeekBanner(
     val metrics = LocalLsMetrics.current
     val perf = LocalLsPerf.current
     val settle = rememberSettleScale(state.title.id, perf.lite || perf.reducedMotion)
-    val showOverview = stageHeight >= ShortStageHeight
-    val logoMaxHeight = (stageHeight * 0.24f).coerceIn(56.dp, 128.dp)
-    val bottomPadding = (stageHeight * 0.10f).coerceIn(18.dp, 48.dp)
-    val verticalGap = (stageHeight * 0.022f).coerceIn(8.dp, 14.dp)
-    val overviewMaxLines = if (stageHeight >= 480.dp) 3 else 2
+    val covered = if (metrics.hasTopNav) metrics.topbarHeight else 0.dp
+    val visibleHeight = stageHeight - covered
+    val showOverview = visibleHeight >= ShortStageHeight
+    val logoMaxHeight = (visibleHeight * 0.24f).coerceIn(56.dp, 128.dp)
+    val bottomPadding = (visibleHeight * 0.10f).coerceIn(18.dp, 48.dp)
+    val verticalGap = (visibleHeight * 0.022f).coerceIn(8.dp, 14.dp)
+    val overviewMaxLines = if (visibleHeight >= 480.dp) 3 else 2
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -162,7 +168,7 @@ private fun CinemaPeekBanner(
     ) {
         val bodyMaxWidth = (maxWidth * 0.56f).coerceIn(360.dp, 760.dp).coerceAtMost(maxWidth)
         val logoMaxWidth = (maxWidth * 0.40f).coerceIn(240.dp, 520.dp).coerceAtMost(bodyMaxWidth)
-        val bodyLayout = PreviewBodyLayout(showOverview, overviewMaxLines, logoMaxHeight, logoMaxWidth, verticalGap, largeTitle = true)
+        val bodyLayout = PreviewBodyLayout(showOverview, visibleHeight >= ShortScoreHeight, overviewMaxLines, logoMaxHeight, logoMaxWidth, verticalGap, largeTitle = true)
         PreviewBackdrop(state, Modifier.matchParentSize().graphicsLayer { scaleX = settle; scaleY = settle })
         PreviewTrailerLayer(state, playback.muted, callbacks.onTrailerFailed, Modifier.matchParentSize())
         CinemaPeekShade(Modifier.matchParentSize())
@@ -172,7 +178,7 @@ private fun CinemaPeekBanner(
             onClick = callbacks.onDismiss,
             contentDescription = Strings.current.close,
             size = 36.dp,
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = metrics.gutter),
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = covered + 16.dp, end = metrics.gutter),
         )
         PreviewBody(
             state = state,
@@ -209,7 +215,7 @@ private fun CompactHoverCard(
     val perf = LocalLsPerf.current
     val shape = RoundedCornerShape(14.dp)
     val elevation = if (perf.lite) 0.dp else 24.dp
-    val bodyLayout = PreviewBodyLayout(showOverview = true, overviewMaxLines = 2, logoMaxHeight = 40.dp, logoMaxWidth = 360.dp, spacing = 10.dp, largeTitle = false)
+    val bodyLayout = PreviewBodyLayout(showOverview = true, showScore = true, overviewMaxLines = 2, logoMaxHeight = 40.dp, logoMaxWidth = 360.dp, spacing = 10.dp, largeTitle = false)
     Column(
         modifier
             .widthIn(min = 360.dp, max = 420.dp)

@@ -121,7 +121,7 @@ private fun BestResultInfo(
         BestResultBadge(if (french) "MEILLEUR RÉSULTAT" else "BEST RESULT")
         LsText(
             text = item.title,
-            style = type.rowTitle.copy(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold),
+            style = type.rowTitle.copy(fontSize = 22.sp, fontWeight = FontWeight.SemiBold),
             color = colors.textHi,
             maxLines = 2,
         )

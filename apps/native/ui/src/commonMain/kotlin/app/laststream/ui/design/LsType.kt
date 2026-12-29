@@ -56,14 +56,14 @@ class LsType(val title: FontFamily, val body: FontFamily, metrics: LsMetrics) {
 
     /** Titre texte de la une (`.hero-title`) : interligne 0,9, approche -0,05 em. */
     val heroTitle = TextStyle(
-        fontFamily = title, fontWeight = FontWeight.ExtraBold, fontSize = metrics.heroTitleSize,
+        fontFamily = title, fontWeight = FontWeight.SemiBold, fontSize = metrics.heroTitleSize,
         lineHeight = if (mobile) 0.96.em else 0.9.em, letterSpacing = (-0.05).em, lineHeightStyle = Tight,
     )
     val heroDesc = TextStyle(fontFamily = body, fontSize = if (mobile) 13.sp else 17.sp, lineHeight = if (mobile) 1.45.em else 1.55.em, fontWeight = FontWeight.Medium)
     val meta = TextStyle(fontFamily = body, fontSize = if (mobile) 13.sp else 15.sp, fontWeight = FontWeight.Medium)
 
     /** Titre de page (`.hub-title`). */
-    val pageTitle = TextStyle(fontFamily = title, fontWeight = FontWeight.ExtraBold, fontSize = if (mobile) 32.sp else 52.sp, letterSpacing = (-0.045).em, lineHeightStyle = Tight)
+    val pageTitle = TextStyle(fontFamily = title, fontWeight = FontWeight.SemiBold, fontSize = if (mobile) 32.sp else 52.sp, letterSpacing = (-0.045).em, lineHeightStyle = Tight)
 
     /** Titre de section de fiche (`.f-sec-title`). */
     val sectionTitle = TextStyle(fontFamily = title, fontWeight = FontWeight.Bold, fontSize = 24.sp, letterSpacing = (-0.03).em)
@@ -73,7 +73,7 @@ class LsType(val title: FontFamily, val body: FontFamily, metrics: LsMetrics) {
     val tileOverlay = TextStyle(fontFamily = body, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
 
     /** Nom sur une vignette paysage (`.cont-name`, `.t-title`) et repli d'affiche (`.card-fallback`). */
-    val tileName = TextStyle(fontFamily = title, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, lineHeight = 1.1.em, lineHeightStyle = Tight)
+    val tileName = TextStyle(fontFamily = title, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 1.1.em, lineHeightStyle = Tight)
     val fallback = TextStyle(fontFamily = title, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 1.15.em)
     val contCode = TextStyle(fontFamily = body, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     val contLeft = TextStyle(fontFamily = body, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
@@ -89,7 +89,7 @@ class LsType(val title: FontFamily, val body: FontFamily, metrics: LsMetrics) {
     val wordmark = TextStyle(fontFamily = title, fontWeight = FontWeight.Bold, fontSize = 20.sp, letterSpacing = (-0.03).em)
     val railLabel = TextStyle(fontFamily = body, fontWeight = FontWeight.SemiBold, fontSize = metrics.railFontSize)
     val tabBar = TextStyle(fontFamily = body, fontWeight = FontWeight.Medium, fontSize = 11.sp)
-    val rank = TextStyle(fontFamily = title, fontWeight = FontWeight.ExtraBold, fontSize = metrics.top10RankSize, lineHeight = 0.8.em, lineHeightStyle = Tight)
+    val rank = TextStyle(fontFamily = title, fontWeight = FontWeight.SemiBold, fontSize = metrics.top10RankSize, lineHeight = 0.8.em, lineHeightStyle = Tight)
     val key = TextStyle(fontFamily = title, fontWeight = FontWeight.Bold, fontSize = if (metrics.isTv) 24.sp else 20.sp)
-    val dialogTitle = TextStyle(fontFamily = title, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, letterSpacing = (-0.035).em)
+    val dialogTitle = TextStyle(fontFamily = title, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, letterSpacing = (-0.035).em)
 }

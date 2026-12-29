@@ -73,7 +73,7 @@ fun LsChip(
             .defaultMinSize(minHeight = if (metrics.isMobile) 34.dp else 42.dp)
             .padding(horizontal = if (metrics.isMobile) 13.dp else 18.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         if (icon != null) LsIcon(icon, tint = fg, size = 18.dp)
         LsText(text, style = type.pill, color = fg, maxLines = 1)

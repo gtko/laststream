@@ -179,14 +179,14 @@ private fun SourceFilterChip(label: String, count: Int? = null, selected: Boolea
             .defaultMinSize(minHeight = 32.dp)
             .ring(LsRings.control(), 16.dp) { if (i.state.ringVisible) 1f else 0f }
             .clip(shape)
-            .background(if (selected) colors.accent else Color.Transparent)
-            .border(1.dp, if (selected || lit) colors.accent else colors.line2, shape)
+            .background(if (selected) colors.primary else Color.Transparent)
+            .border(1.dp, if (selected) colors.primary else if (lit) colors.accent else colors.line2, shape)
             .lsClickable(i, onClick, label = label)
             .padding(horizontal = 12.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        val fg = if (selected) colors.onAccent else if (lit) colors.text else colors.muted
+        val fg = if (selected) colors.onPrimary else if (lit) colors.text else colors.muted
         LsText(label, style = Ls.type.cardMeta.copy(fontSize = 12.5.sp, fontWeight = FontWeight.Bold), color = fg, maxLines = 1)
         if (count != null) {
             LsText(count.toString(), style = Ls.type.contLeft.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold), color = fg.copy(alpha = 0.75f), maxLines = 1)

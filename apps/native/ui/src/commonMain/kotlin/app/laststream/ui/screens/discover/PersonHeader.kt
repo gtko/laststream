@@ -355,7 +355,7 @@ private fun PersonStatCell(value: String, label: String) {
     val colors = LocalLsColors.current
     val type = LocalLsType.current
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        LsText(value, style = type.pageTitle.copy(fontSize = 26.sp, fontWeight = FontWeight.ExtraBold), color = colors.text, maxLines = 1)
+        LsText(value, style = type.pageTitle.copy(fontSize = 26.sp, fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
         LsText(label, style = type.eyebrow.copy(fontSize = 12.sp, letterSpacing = 0.06.em), color = colors.dim, uppercase = true, maxLines = 1)
     }
 }

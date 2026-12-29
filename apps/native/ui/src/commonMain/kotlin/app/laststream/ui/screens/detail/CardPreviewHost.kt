@@ -303,9 +303,11 @@ private fun BoxScope.CardPreviewPlacedSlot(
         val viewportH = with(density) { constraints.maxHeight.toDp().value }
         val stageHeight = with(density) {
             val anchorTop = anchor?.let { (it.top - hostBounds.rect.top).toDp().value }
+            // La barre du haut du bureau couvre le haut de la scène.
+            val covered = if (metrics.hasTopNav) metrics.topbarHeight.value else 0f
             val defaultHeight = (viewportH * 0.56f).coerceIn(320f, 640f)
             val maxHeight = (viewportH * 0.78f).coerceAtLeast(360f)
-            CardPreviewLayout.stageHeight(anchorTop, defaultHeight = defaultHeight, maxHeight = maxHeight).dp
+            CardPreviewLayout.stageHeight(anchorTop, defaultHeight, minHeight = 220f + covered, maxHeight = maxHeight).dp
         }
         val previewModifier = previewPlacementModifier(metrics, anchor, hostBounds.rect, constraints.maxWidth, constraints.maxHeight)
         CardPreview(
