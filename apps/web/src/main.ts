@@ -13,13 +13,9 @@ import './styles/app.css';
 import './styles/search.css';
 import './styles/collections.css';
 import './styles/settings.css';
-import './styles/settings-nav.css';
-import './styles/homeprefs.css';
 import './styles/social.css';
 import './styles/friendRail.css';
 import './styles/ensemble.css';
-import './styles/evenings.css';
-import './styles/homeSocial.css';
 import './styles/friendLibrary.css';
 import './styles/chat.css';
 import './styles/partylobby.css';
@@ -31,7 +27,6 @@ import './styles/shows.css';
 import './styles/scrollbars.css';
 import './styles/credits.css';
 import './styles/downloads.css';
-import './styles/downloads-tv.css';
 import './styles/adaptive.css';
 // Styles chargés avec leur page (performances, 2026-12-14) : calendrier (ui/calendarPage.ts), conversations (ui/socialConv*.ts),
 // extras du lecteur (player/ui.ts : miniature, notes, repères, bulles, salon dans le lecteur).

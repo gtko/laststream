@@ -6,6 +6,7 @@ import { avatarHTML } from './socialFmt';
 import { esc } from './util';
 import { t, intlLocale } from '../i18n';
 import type { Evening, EveningGuest, EveningRecurrence } from '@laststream/protocol/social';
+import '../styles/evenings.css';
 
 /** Fenêtre d'ouverture du salon par l'hôte : de T-15 min à T+2 h (miroir du serveur). */
 const OPEN_BEFORE_MS = 15 * 60 * 1000;

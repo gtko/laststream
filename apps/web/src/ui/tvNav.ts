@@ -9,6 +9,7 @@ import { markUserKeyActivity } from './focusSettle';
 import { startTvHold } from './tvHold';
 import { glideTo } from '../remote/glide';
 import { mountTvRail, openTvRail } from './tvRail';
+import '../styles/downloads-tv.css';
 
 const DIRS: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 /** Touche maintenue : un pas toutes les 110 ms au plus, pour que le défilement doux suive au lieu de s'emballer. */

@@ -5,6 +5,7 @@ import { onEveningsReset } from '../data/eveningsStore';
 import { esc } from './util';
 import { pushLayer } from './backStack';
 import { observeAvatars } from './avatar-art';
+import '../styles/evenings.css';
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 

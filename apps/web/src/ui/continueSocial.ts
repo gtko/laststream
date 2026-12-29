@@ -8,6 +8,7 @@ import { homeProgress } from '../data/socialV3Api';
 import { userStore } from '../data/userStore';
 import { NOBODY_ELSE, friendAhead, friendName } from '../data/homeSocial';
 import { socialAvailable } from './socialButton';
+import '../styles/homeSocial.css';
 type HomeTitleProgress = Awaited<ReturnType<typeof homeProgress>>['items'][number];
 
 type Ahead = ReturnType<typeof friendAhead>;
