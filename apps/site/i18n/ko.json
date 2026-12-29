@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "모든 것이 클라우드에서: 설치도 관리도 필요 없어요.",
  "Unlimited screens, for the whole household.": "화면 수 무제한, 온 가족이 함께.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream 클라우드 요금제가 곧 출시됩니다. 설치 필요 없이, 화면 수 무제한. 코드는 계속 공개되며, 누구나 지금 바로 집에서 실행할 수 있습니다.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream 클라우드 요금제가 곧 출시됩니다. 설치 필요 없이, 화면 수 무제한. 지금도 자신의 서버에서 Laststream을 무료로 실행할 수 있어요. 코드는 <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>에 공개되어 있습니다."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream 클라우드 요금제가 곧 출시됩니다. 설치 필요 없이, 화면 수 무제한. 지금도 자신의 서버에서 Laststream을 무료로 실행할 수 있어요. 코드는 <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>에 공개되어 있습니다.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream은 영화, 시리즈, 라이브 TV를 한곳에 모아 주는 앱입니다. 확장 프로그램을 추가하면 소스를 정렬해 가장 좋은 것을 모든 화면에서 재생합니다.",
+ "From your extensions to your screen.": "확장 프로그램에서 내 화면까지.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream은 영화를 제공하지 않습니다. 추가한 확장 프로그램을 읽고, 제공되는 항목을 정렬한 뒤 재생을 시작합니다.",
+ "Hit pause: everyone stops.": "일시정지를 누르면 모두 멈춥니다.",
+ "Switch profiles: the posters change too.": "프로필을 바꾸면 포스터도 바뀝니다."
 }

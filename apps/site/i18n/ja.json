@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "すべてクラウドで完結。インストールも管理も不要です。",
  "Unlimited screens, for the whole household.": "画面数は無制限、世帯全員で使えます。",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream のクラウドプランは近日公開予定です。インストール不要、画面数は無制限。コードは公開されたままで、誰でも今すぐ自宅で動かせます。",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream のクラウドプランは近日公開予定です。インストール不要、画面数は無制限。ご自身のサーバーでLaststreamを今すぐ無料で動かすこともできます。コードは <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> で公開されています。"
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream のクラウドプランは近日公開予定です。インストール不要、画面数は無制限。ご自身のサーバーでLaststreamを今すぐ無料で動かすこともできます。コードは <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> で公開されています。",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststreamは、映画、シリーズ、ライブTVをひとつにまとめるアプリです。拡張機能を追加すると、ソースを並べ替えて最適なものを再生します。すべての画面で。",
+ "From your extensions to your screen.": "拡張機能から、あなたの画面へ。",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststreamは映画を提供しません。追加した拡張機能を読み込み、その内容を並べ替えて再生を始めます。",
+ "Hit pause: everyone stops.": "一時停止すると、全員が止まります。",
+ "Switch profiles: the posters change too.": "プロフィールを切り替えると、ポスターも変わります。"
 }

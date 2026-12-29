@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Allt i molnet: inget att installera eller underhålla.",
  "Unlimited screens, for the whole household.": "Obegränsat antal skärmar för hela hushållet.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststreams molnerbjudande kommer snart: inget att installera, obegränsat antal skärmar. Koden förblir öppen: vem som helst kan redan köra den hemma.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststreams molnerbjudande kommer snart: inget att installera, obegränsat antal skärmar. Du kan redan köra Laststream gratis på din egen server: koden är öppen på <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststreams molnerbjudande kommer snart: inget att installera, obegränsat antal skärmar. Du kan redan köra Laststream gratis på din egen server: koden är öppen på <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream är appen som samlar dina filmer, serier och din live-tv. Du lägger till dina tillägg, den sorterar källorna och startar den bästa, på alla dina skärmar.",
+ "From your extensions to your screen.": "Från dina tillägg till din skärm.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream tillhandahåller inga filmer. Den läser tilläggen du lägger till, sorterar det de erbjuder och startar uppspelningen.",
+ "Hit pause: everyone stops.": "Tryck på paus: alla stannar.",
+ "Switch profiles: the posters change too.": "Byt profil: affischerna byts också."
 }

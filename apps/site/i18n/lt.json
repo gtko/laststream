@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Viskas debesijoje: nieko nereikia diegti ar prižiūrėti.",
  "Unlimited screens, for the whole household.": "Neribotas ekranų skaičius visam namų ūkiui.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream debesijos pasiūlymas pasirodys netrukus: nieko nereikia diegti, neribotas ekranų skaičius. Kodas lieka viešas: kiekvienas jau dabar gali jį paleisti namuose.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream debesijos pasiūlymas pasirodys netrukus: nieko nereikia diegti, neribotas ekranų skaičius. Jau dabar gali nemokamai paleisti Laststream savo serveryje: jo kodas viešas <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream debesijos pasiūlymas pasirodys netrukus: nieko nereikia diegti, neribotas ekranų skaičius. Jau dabar gali nemokamai paleisti Laststream savo serveryje: jo kodas viešas <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream – tai programėlė, sujungianti tavo filmus, serialus ir tiesioginę TV. Tu pridedi plėtinius, ji surūšiuoja šaltinius ir paleidžia geriausią visuose tavo ekranuose.",
+ "From your extensions to your screen.": "Nuo tavo plėtinių iki tavo ekrano.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream neteikia jokių filmų. Ji skaito tavo pridėtus plėtinius, surūšiuoja, ką jie siūlo, ir pradeda atkūrimą.",
+ "Hit pause: everyone stops.": "Paspausk pauzę: sustoja visi.",
+ "Switch profiles: the posters change too.": "Pakeisk profilį: pasikeis ir plakatai."
 }

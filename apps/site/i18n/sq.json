@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Gjithçka në cloud: asgjë për të instaluar apo mirëmbajtur.",
  "Unlimited screens, for the whole household.": "Ekrane të pakufizuara, për gjithë familjen.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Oferta në cloud e Laststream vjen së shpejti: asgjë për të instaluar, ekrane të pakufizuara. Kodi mbetet publik: kushdo mund ta përdorë që tani në shtëpi.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Oferta në cloud e Laststream vjen së shpejti: asgjë për të instaluar, ekrane të pakufizuara. Mund ta përdorësh që tani Laststream falas në serverin tënd: kodi i tij është publik në <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Oferta në cloud e Laststream vjen së shpejti: asgjë për të instaluar, ekrane të pakufizuara. Mund ta përdorësh që tani Laststream falas në serverin tënd: kodi i tij është publik në <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream është aplikacioni që bashkon filmat, serialet dhe TV-në tënde live. Ti shton zgjerimet, ai rendit burimet dhe nis më të mirin, në të gjitha ekranet e tua.",
+ "From your extensions to your screen.": "Nga zgjerimet e tua te ekrani yt.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream nuk ofron asnjë film. Ai lexon zgjerimet që shton, rendit atë që ofrojnë dhe nis luajtjen.",
+ "Hit pause: everyone stops.": "Shtyp pauzën: ndalojnë të gjithë.",
+ "Switch profiles: the posters change too.": "Ndërro profilin: ndryshojnë edhe posterat."
 }

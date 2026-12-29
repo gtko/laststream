@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">功能</a></li>
         <li><a href="#demo">示範</a></li>
-        <li><a href="#etapes">運作方式</a></li>
+        <li><a href="#experience">運作方式</a></li>
         <li><a href="#ensemble">一起看</a></li>
         <li><a href="#tarif">價格</a></li>
         <li><a href="#faq">常見問題</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/zh-TW/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">電影院般的首頁、為你排序的來源，以及自動開始的播放。全家人都有個人檔案，好友就在身邊，你的進度也會跟著你切換畫面。</p>
+      <p class="lead hero-in" style="--d:5">Laststream 是一款把你的電影、影集和電視直播匯集在一起的應用程式。你新增擴充功能，它整理片源並播放最合適的一個，在你的所有螢幕上。</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">下載 Laststream</a>
-        <a class="btn btn-ghost" href="#etapes">運作方式 <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">運作方式 <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows、Mac、Linux、Android 與瀏覽器。Laststream 不託管任何內容：它會讀取你設定的外掛。可搭配 Stremio 外掛使用。</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">運作方式</p>
+      <h2 id="story-title" class="display fill">從你的擴充功能，到你的螢幕。</h2>
+      <p class="lead">Laststream 不提供任何影片。它讀取你新增的擴充功能，整理它們提供的內容，然後開始播放。</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>你的外掛，由你決定規則</h3><p>Laststream 不託管任何東西：由你新增外掛，應用程式會以內建的保護機制讀取它們。</p></li>
+          <li><h3>電影院般的首頁</h3><p>大型精選海報、可瀏覽的列、預告片、系列作品。開啟應用程式，挑選一部吧。</p></li>
+          <li><h3>為你排序的來源</h3><p>依語言、畫質、大小排序。你可以查看全部，並手動挑選其中一個。</p></li>
+          <li><h3>自動播放</h3><p>Laststream 會測量你的連線狀況，並自動啟動可正常運作的最佳來源。</p></li>
+          <li><h3>你的進度會跟著你，從電腦到手機。</h3><p>播放進度、清單與設定會在 Windows、Mac、Linux、Android 與瀏覽器之間同步。搭火車時，也可以下載作品離線觀看。</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">換你轉台了。</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="附有大型精選海報的 Laststream 首頁。" decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>探索</strong> 依類型、年代、國家或服務篩選。</p>
         <p class="zap-cap"><strong>兒童檔案。</strong>內容依年齡過濾，前提是有分級資訊。</p>
       </div>
-      <p class="zap-hint" id="zap-hint">換你轉台了。</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="Laststream 數據一覽">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">功能，沒有你用不到的</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">個螢幕：Windows、Mac、Linux、Android、瀏覽器</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">歷來託管的內容</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">使用體驗</p>
-      <h2 id="story-title" class="display fill">為沙發而設計，也為你的口袋而設計。</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · 首頁</p>
-            <h3>電影院般的首頁。</h3>
-            <p>大型精選海報、可瀏覽的列、預告片、系列作品。開啟應用程式，挑選一部吧。</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="附有大型精選海報的 Laststream 首頁。" loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · 作品頁與來源</p>
-            <h3>清楚的作品頁。最佳來源自動選定。</h3>
-            <p>劇情簡介、評分與可看狀態。來源依語言、畫質、大小排序，Laststream 會啟動在你的連線下播放最順暢的來源。</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="作品頁包含劇情簡介、評分與播放按鈕。" loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · 家庭</p>
-            <h3>人人都有個人檔案，連最小的家人也不例外。</h3>
-            <p>由密碼保護的兒童檔案，內容依年齡過濾，並有專屬推薦。</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Léo 的兒童檔案與其推薦內容。" loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · 隨處觀看</p>
-            <h3>你的進度會跟著你，從電腦到手機。</h3>
-            <p>播放進度、清單與設定會在 Windows、Mac、Linux、Android 與瀏覽器之間同步。搭火車時，也可以下載作品離線觀看。</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="手機上的 Laststream 首頁。" loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">你需要的一切，沒有多餘的。</h2>
         <p class="lead">為沙發上的觀看而設計，也適合手機使用，一開啟就很快。</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>電視直播與節目表</h3><p>一鍵切換頻道，並查看節目表。</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>AI 推薦</h3><p>每個個人檔案都有每日清單，依你看過與喜歡的內容推薦。</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>離線下載</h3><p>出門前先下載作品，即可在火車上或度假時無網路觀看。</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>真正的內建播放器</h3><p>mpv 或 libVLC：音軌、字幕、子母畫面與迷你播放器。</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>電影院般的首頁</h3>
-            <p>大型精選海報、可瀏覽的列、預告片、系列作品，以及每部作品清楚的頁面。</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Laststream 中的電影列。" loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>為你排序的來源</h3><p>依語言、畫質、大小排序。你可以查看全部，並手動挑選其中一個。</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>自動播放</h3><p>Laststream 會測量你的連線狀況，並自動啟動可正常運作的最佳來源。</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>電視直播與節目表</h3><p>一鍵切換頻道，並查看節目表。</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>真正的內建播放器</h3><p>mpv 或 libVLC：音軌、字幕、子母畫面與迷你播放器。</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>好友、訊息與同步觀影</h3><p>新增好友、與他們聊天、追蹤他們的動態、分享你的片庫，並透過同步播放一起觀看。<a class="card-link" href="#ensemble">查看「一起看」<span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>個人檔案與兒童模式</h3><p>每人一個個人檔案，另有由密碼保護的兒童檔案。</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>AI 推薦</h3><p>每個個人檔案都有每日清單，依你看過與喜歡的內容推薦。</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>上映日曆</h3><p>即將上映的電影與電視節目，逐日列出，讓你不錯過任何內容。</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>離線下載</h3><p>出門前先下載作品，即可在火車上或度假時無網路觀看。</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>觀看統計</h3><p>觀看時間、喜愛的類型、每月趨勢。所有資料都保留在你的帳號中。</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>符合你風格的主題</h3><p>多種現成主題，以及可自訂的強調色。</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>同步</h3><p>進度、清單與設定會跟著你在電腦、手機與瀏覽器之間切換。</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>你的外掛，由你決定規則</h3><p>Laststream 不託管任何東西：由你新增外掛，應用程式會以內建的保護機制讀取它們。</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>支援 Stremio</h3><p>貼上外掛的網址：其目錄與來源會一併新增。</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">全家適用</p>
+        <h2 id="famille-title" class="display fill">適合全家人。</h2>
+        <p class="lead">每個人都有自己的個人檔案。最小的家人也有自己的檔案，並受到妥善保護。</p>
+        <ul class="checklist">
+          <li data-reveal><strong>每人一個個人檔案。</strong>片庫、播放進度與設定各自獨立；外掛則為共用。</li>
+          <li data-reveal style="--d:1"><strong>兒童檔案。</strong>內容依年齡過濾，前提是有分級資訊。</li>
+          <li data-reveal style="--d:2"><strong>離開需要密碼。</strong>兒童檔案不會開啟外掛或設定，只能輸入密碼才能離開。</li>
+          <li data-reveal style="--d:3"><strong>人人都有推薦。</strong>每個個人檔案都有每日清單。</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léo 的兒童檔案，有專屬推薦。" loading="lazy">
+        <figcaption id="fam-hint">切換個人檔案，海報也會跟著改變。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">一起看</p>
+        <h2 id="ensemble-title" class="display fill">與你所愛的人一起觀看。</h2>
+        <p class="lead">好友、訊息、共享片庫與同步觀影：現已推出。簡單易用，並由你掌控。</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>同步觀影</h3>
+            <p>播放、暫停與拖曳進度會同步給所有人。可建立好友專用或公開的房間，並附上加入連結。</p>
+            <p class="party-guest"><strong>沒有帳號？</strong>訪客可透過邀請連結加入，不需要帳號。</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>同步播放</span>
+            <p class="party-hint" id="party-hint">按下暫停，所有人都會停下。</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>好友</h3><p>在同一處傳送與接受請求、查看誰在線上，並找到你的好友。</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>訊息與聊天</h3><p>直接在應用程式中與好友聊天，規劃你的下一個電影之夜。</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>動態消息</h3><p>追蹤好友正在看的內容，找到你的下一個靈感。</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>共享片庫</h3><p>你可以選擇要讓好友看到哪些作品，可逐一選擇，也可一次全選。</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="基本規則">
+        <li data-reveal><strong>需要帳號。</strong>社交功能需要 Laststream 帳號；只有同步觀影的訪客可以不用帳號。</li>
+        <li data-reveal style="--d:1"><strong>不能從兒童檔案使用。</strong>好友、訊息與同步觀影無法從兒童檔案使用。</li>
+        <li data-reveal style="--d:2"><strong>使用你自己的來源。</strong>每位參與者都使用自己的來源觀看，帳號之間不會共用任何內容。</li>
+        <li data-reveal style="--d:3"><strong>預設為私人。</strong>在你選擇分享前，你的片庫都是私人的。</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>選擇一部作品：來源會自動為你排序，並依你的連線狀況自動啟動最佳來源。</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">全家適用</p>
-        <h2 id="famille-title" class="display fill">適合全家人。</h2>
-        <p class="lead">每個人都有自己的個人檔案。最小的家人也有自己的檔案，並受到妥善保護。</p>
-        <ul class="checklist">
-          <li data-reveal><strong>每人一個個人檔案。</strong>片庫、播放進度與設定各自獨立；外掛則為共用。</li>
-          <li data-reveal style="--d:1"><strong>兒童檔案。</strong>內容依年齡過濾，前提是有分級資訊。</li>
-          <li data-reveal style="--d:2"><strong>離開需要密碼。</strong>兒童檔案不會開啟外掛或設定，只能輸入密碼才能離開。</li>
-          <li data-reveal style="--d:3"><strong>人人都有推薦。</strong>每個個人檔案都有每日清單。</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léo 的兒童檔案，有專屬推薦。" loading="lazy">
-        <figcaption>為 Léo 建立的兒童檔案，有專屬推薦。</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">連結 2</span><code>連結已使用 · 延長 6 個月</code><span class="pill pill-used">已使用</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">一起看</p>
-        <h2 id="ensemble-title" class="display fill">與你所愛的人一起觀看。</h2>
-        <p class="lead">好友、訊息、共享片庫與同步觀影：現已推出。簡單易用，並由你掌控。</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>同步觀影</h3>
-            <p>播放、暫停與拖曳進度會同步給所有人。可建立好友專用或公開的房間，並附上加入連結。</p>
-            <p class="party-guest"><strong>沒有帳號？</strong>訪客可透過邀請連結加入，不需要帳號。</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>同步播放</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>好友</h3><p>在同一處傳送與接受請求、查看誰在線上，並找到你的好友。</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>訊息與聊天</h3><p>直接在應用程式中與好友聊天，規劃你的下一個電影之夜。</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>動態消息</h3><p>追蹤好友正在看的內容，找到你的下一個靈感。</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>共享片庫</h3><p>你可以選擇要讓好友看到哪些作品，可逐一選擇，也可一次全選。</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="基本規則">
-        <li data-reveal><strong>需要帳號。</strong>社交功能需要 Laststream 帳號；只有同步觀影的訪客可以不用帳號。</li>
-        <li data-reveal style="--d:1"><strong>不能從兒童檔案使用。</strong>好友、訊息與同步觀影無法從兒童檔案使用。</li>
-        <li data-reveal style="--d:2"><strong>使用你自己的來源。</strong>每位參與者都使用自己的來源觀看，帳號之間不會共用任何內容。</li>
-        <li data-reveal style="--d:3"><strong>預設為私人。</strong>在你選擇分享前，你的片庫都是私人的。</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"MB","others":"其他平台就在下方。","label":{"windows":["下載 Windows 版","已偵測：Windows"],"android":["下載 Android APK","已偵測：Android"],"ios":["安裝網頁版","已偵測：iPhone 或 iPad"],"mac":["下載 Mac 版","已偵測：macOS"],"linux":["下載 Linux 版","已偵測：Linux"],"web":["在瀏覽器中開啟","無法辨識你的平台"]},"close":"關閉","dialog":"放大的截圖","badge":"適用於你的裝置"}</script>
 </body>
 </html>

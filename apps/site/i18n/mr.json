@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "सर्व काही क्लाउडमध्ये: काहीही इन्स्टॉल किंवा सांभाळायचे नाही.",
  "Unlimited screens, for the whole household.": "अमर्याद स्क्रीन, संपूर्ण घरासाठी.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream ची क्लाउड ऑफर लवकरच येत आहे: काहीही इन्स्टॉल करायचे नाही, अमर्याद स्क्रीन. कोड सार्वजनिकच राहतो: कोणीही आत्ताच तो घरी चालवू शकतो.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream ची क्लाउड ऑफर लवकरच येत आहे: काहीही इन्स्टॉल करायचे नाही, अमर्याद स्क्रीन. तू आत्ताच Laststream तुझ्या स्वतःच्या सर्व्हरवर मोफत चालवू शकतोस: त्याचा कोड <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> वर सार्वजनिक आहे."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream ची क्लाउड ऑफर लवकरच येत आहे: काहीही इन्स्टॉल करायचे नाही, अमर्याद स्क्रीन. तू आत्ताच Laststream तुझ्या स्वतःच्या सर्व्हरवर मोफत चालवू शकतोस: त्याचा कोड <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> वर सार्वजनिक आहे.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream हे तुमचे चित्रपट, मालिका आणि लाइव्ह टीव्ही एकत्र आणणारे अ‍ॅप आहे. तुम्ही तुमचे एक्स्टेंशन जोडता, ते स्रोत क्रमाने लावून सर्वोत्तम सुरू करते, तुमच्या सर्व स्क्रीनवर.",
+ "From your extensions to your screen.": "तुमच्या एक्स्टेंशनपासून तुमच्या स्क्रीनपर्यंत.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream कोणताही चित्रपट पुरवत नाही. तुम्ही जोडलेले एक्स्टेंशन वाचते, त्यांनी दिलेले पर्याय क्रमाने लावते आणि प्लेबॅक सुरू करते.",
+ "Hit pause: everyone stops.": "पॉज दाबा: सगळ्यांचे थांबते.",
+ "Switch profiles: the posters change too.": "प्रोफाइल बदला: पोस्टरही बदलतात."
 }

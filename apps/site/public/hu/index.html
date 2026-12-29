@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">Funkciók</a></li>
         <li><a href="#demo">Demó</a></li>
-        <li><a href="#etapes">Hogyan működik</a></li>
+        <li><a href="#experience">Hogyan működik</a></li>
         <li><a href="#ensemble">Együtt</a></li>
         <li><a href="#tarif">Árazás</a></li>
         <li><a href="#faq">GYIK</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/hu/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">Moziszerű főképernyő, a forrásokat neked rendezve, és automatikusan induló lejátszás. Profilok az egész családnak, a barátaid kéznél, a haladásod pedig követ egyik képernyőről a másikra.</p>
+      <p class="lead hero-in" style="--d:5">A Laststream az az alkalmazás, amely egy helyre gyűjti a filmjeidet, sorozataidat és az élő tévét. Te hozzáadod a bővítményeidet, az app rendezi a forrásokat, és elindítja a legjobbat, minden képernyődön.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Laststream letöltése</a>
-        <a class="btn btn-ghost" href="#etapes">Hogyan működik <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">Hogyan működik <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android és böngésző. A Laststream nem tárol tartalmat: a beállított bővítményeidet olvassa. Működik Stremio-bővítményekkel.</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">Hogyan működik</p>
+      <h2 id="story-title" class="display fill">A bővítményeidtől a képernyődig.</h2>
+      <p class="lead">A Laststream nem biztosít filmeket. Beolvassa a hozzáadott bővítményeket, rendezi a kínálatukat, és elindítja a lejátszást.</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>A bővítményeid, a te szabályaid</h3><p>A Laststream semmit sem tárol: te adod hozzá a bővítményeidet, az app pedig beépített védelmekkel olvassa őket.</p></li>
+          <li><h3>Moziszerű főképernyő</h3><p>Nagy kiemelt plakát, böngészhető sorok, előzetesek, gyűjtemények. Nyisd meg az appot, és válassz valamit.</p></li>
+          <li><h3>Forrásaid, neked rendezve</h3><p>Nyelv, majd minőség, majd méret szerint rendezve. Mindet láthatod, és kézzel is kiválaszthatod.</p></li>
+          <li><h3>Automatikus lejátszás</h3><p>A Laststream megméri a kapcsolatodat, és magától elindítja a működő legjobb forrást.</p></li>
+          <li><h3>A haladásod követ PC-ről telefonra.</h3><p>A lejátszási állás, a listák és a beállítások szinkronban vannak Windows, Mac, Linux, Android és a böngésző között. A vonatra pedig töltsd le a címeidet offline megtekintéshez.</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">Most te kapcsolgatsz.</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream főképernyő nagy kiemelt plakáttal." decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>Felfedezés</strong> Szűrés műfaj, évtized, ország vagy szolgáltatás szerint.</p>
         <p class="zap-cap"><strong>Gyerekprofil.</strong> A tartalmakat életkor szerint szűri, ha van korhatár-besorolás.</p>
       </div>
-      <p class="zap-hint" id="zap-hint">Most te kapcsolgatsz.</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="A Laststream számokban">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">funkció, nincs fölösleg</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">képernyő: Windows, Mac, Linux, Android, böngésző</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">tárolt tartalom, eddig</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">Az élmény</p>
-      <h2 id="story-title" class="display fill">A kanapéra szánva. És a zsebedbe is.</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · Főoldal</p>
-            <h3>Moziszerű főképernyő.</h3>
-            <p>Nagy kiemelt plakát, böngészhető sorok, előzetesek, gyűjtemények. Nyisd meg az appot, és válassz valamit.</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Laststream főképernyő nagy kiemelt plakáttal." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · Címoldal és források</p>
-            <h3>Átlátható címoldal. A legjobb forrás, egymagában.</h3>
-            <p>Összefoglaló, értékelések, elérhetőség. A források nyelv, majd minőség, majd méret szerint rendeződnek, és a Laststream azt indítja, amelyik a legjobban megy a kapcsolatodon.</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Címoldal összefoglalóval, értékelésekkel és a Lejátszás gombbal." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · Család</p>
-            <h3>Profil mindenkinek. A legkisebbeknek is.</h3>
-            <p>Kóddal védett gyerekprofil, életkor szerint szűrt tartalommal és saját ajánlásokkal.</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Léo gyerekprofilja az ajánlásaival." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · Bárhol</p>
-            <h3>A haladásod követ PC-ről telefonra.</h3>
-            <p>A lejátszási állás, a listák és a beállítások szinkronban vannak Windows, Mac, Linux, Android és a böngésző között. A vonatra pedig töltsd le a címeidet offline megtekintéshez.</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="Laststream főképernyő telefonon." loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">Minden, amire szükséged van. Semmi felesleges.</h2>
         <p class="lead">Kanapéra éppúgy, mint telefonra tervezett felület, amely már a megnyitásnál gyors.</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Élő TV és műsorújság</h3><p>Válts a csatornáid között, és nézd meg a műsorújságot, egy koppintással.</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>MI-alapú ajánlások</h3><p>Napi lista minden profilhoz, a megnézett és kedvelt tartalmaid alapján.</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Letöltések offline használatra</h3><p>Töltsd le a címeket indulás előtt, és nézd őket kapcsolat nélkül, a vonaton vagy nyaraláson.</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Valódi beépített lejátszó</h3><p>mpv vagy libVLC: hangsávok, feliratok, kép a képben és minilejátszó.</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>Moziszerű főképernyő</h3>
-            <p>Nagy kiemelt plakát, böngészhető sorok, előzetesek, gyűjtemények és átlátható oldal minden címhez.</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Filmsorok a Laststreamben." loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>Forrásaid, neked rendezve</h3><p>Nyelv, majd minőség, majd méret szerint rendezve. Mindet láthatod, és kézzel is kiválaszthatod.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>Automatikus lejátszás</h3><p>A Laststream megméri a kapcsolatodat, és magától elindítja a működő legjobb forrást.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>Élő TV és műsorújság</h3><p>Válts a csatornáid között, és nézd meg a műsorújságot, egy koppintással.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>Valódi beépített lejátszó</h3><p>mpv vagy libVLC: hangsávok, feliratok, kép a képben és minilejátszó.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>Barátok, üzenetek és watch party</h3><p>Add hozzá a barátaidat, beszélgess velük, kövesd a tevékenységhírfolyamukat, oszd meg a könyvtáradat, és nézzetek együtt szinkronizált lejátszással. <a class="card-link" href="#ensemble">Tekintsd meg az Együtt részt <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>Profilok és gyerekmód</h3><p>Személyenként egy profil, és kóddal védett gyerekprofil.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>MI-alapú ajánlások</h3><p>Napi lista minden profilhoz, a megnézett és kedvelt tartalmaid alapján.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>Megjelenési naptár</h3><p>Közelgő premierek és TV-műsorok, napról napra, hogy semmit se hagyj ki.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>Letöltések offline használatra</h3><p>Töltsd le a címeket indulás előtt, és nézd őket kapcsolat nélkül, a vonaton vagy nyaraláson.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Megtekintési statisztikák</h3><p>Megnézett idő, kedvenc műfajok, havi trendek. Minden a fiókodban marad.</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>Témák, amelyek hozzád illenek</h3><p>Több kész téma és testreszabható kiemelőszín.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>Szinkronizálás</h3><p>A haladásod, a listáid és a beállításaid követnek PC-n, telefonon és böngészőben.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>A bővítményeid, a te szabályaid</h3><p>A Laststream semmit sem tárol: te adod hozzá a bővítményeidet, az app pedig beépített védelmekkel olvassa őket.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Működik a Stremióval</h3><p>Illeszd be a bővítmény URL-jét: katalógusai és forrásai hozzáadódnak.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">A családnak</p>
+        <h2 id="famille-title" class="display fill">Az egész családnak.</h2>
+        <p class="lead">Mindenkinek saját profilja van. A legkisebbeknek is van, jól védve.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>Személyenként egy profil.</strong> A könyvtár, a lejátszási állás és a beállítások külön vannak; a bővítmények közösek.</li>
+          <li data-reveal style="--d:1"><strong>Gyerekprofil.</strong> A tartalmakat életkor szerint szűri, ha van korhatár-besorolás.</li>
+          <li data-reveal style="--d:2"><strong>Kilépési kód.</strong> A gyerekprofil nem nyit meg bővítményeket és beállításokat, és csak a kóddal lehet kilépni belőle.</li>
+          <li data-reveal style="--d:3"><strong>Ajánlások mindenkinek.</strong> Napi lista minden profilhoz.</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léo gyerekprofilja, saját ajánlásokkal." loading="lazy">
+        <figcaption id="fam-hint">Válts profilt: a plakátok is váltanak.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Együtt</p>
+        <h2 id="ensemble-title" class="display fill">Nézz együtt a szeretteiddel.</h2>
+        <p class="lead">Barátok, üzenetek, megosztott könyvtárak és watch party: már elérhető. Egyszerű, és a te irányításod alatt áll.</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>Watch party</h3>
+            <p>A lejátszás, a szünet és a keresés mindenkinél tükröződik. Szobák barátoknak vagy nyilvánosak, csatlakozási linkkel.</p>
+            <p class="party-guest"><strong>Nincs fiókod?</strong> Vendégként meghívólinken keresztül fiók nélkül is csatlakozhatsz.</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Szinkronizált lejátszás</span>
+            <p class="party-hint" id="party-hint">Nyomj szünetet: mindenkinél megáll.</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Barátok</h3><p>Küldj és fogadj kéréseket, lásd, ki van online, és találd meg a barátaidat egy helyen.</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Üzenetek és csevegések</h3><p>Beszélgess a barátaiddal közvetlenül az appban, és tervezd meg a következő filmestéd.</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Tevékenységhírfolyam</h3><p>Kövesd, mit néznek a barátaid, és találd meg a következő ötletedet.</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Megosztott könyvtárak</h3><p>Te döntöd el, mely címeket láthatják a barátaid, egyenként vagy egyszerre mindet.</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="Az alapszabályok">
+        <li data-reveal><strong>Fiókkal.</strong> A közösségi funkciókhoz Laststream-fiók kell; csak a watch party vendége lehet fiók nélkül.</li>
+        <li data-reveal style="--d:1"><strong>Nem gyerekprofilból.</strong> Barátok, üzenetek és watch party nem érhetők el gyerekprofilból.</li>
+        <li data-reveal style="--d:2"><strong>Saját forrásaid.</strong> Minden résztvevő a saját forrásaival néz: a fiókok között semmi sem közös.</li>
+        <li data-reveal style="--d:3"><strong>Alapértelmezésben privát.</strong> A könyvtárad addig privát marad, amíg meg nem osztod.</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>Válassz egy címet: a forrásaid neked rendeződnek, és a kapcsolatod alapján a legjobb automatikusan elindul.</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">A családnak</p>
-        <h2 id="famille-title" class="display fill">Az egész családnak.</h2>
-        <p class="lead">Mindenkinek saját profilja van. A legkisebbeknek is van, jól védve.</p>
-        <ul class="checklist">
-          <li data-reveal><strong>Személyenként egy profil.</strong> A könyvtár, a lejátszási állás és a beállítások külön vannak; a bővítmények közösek.</li>
-          <li data-reveal style="--d:1"><strong>Gyerekprofil.</strong> A tartalmakat életkor szerint szűri, ha van korhatár-besorolás.</li>
-          <li data-reveal style="--d:2"><strong>Kilépési kód.</strong> A gyerekprofil nem nyit meg bővítményeket és beállításokat, és csak a kóddal lehet kilépni belőle.</li>
-          <li data-reveal style="--d:3"><strong>Ajánlások mindenkinek.</strong> Napi lista minden profilhoz.</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léo gyerekprofilja, saját ajánlásokkal." loading="lazy">
-        <figcaption>Gyerekprofil Léónak, saját ajánlásokkal.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">2. link</span><code>Link felhasználva · +6 hónap</code><span class="pill pill-used">Felhasznált</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Együtt</p>
-        <h2 id="ensemble-title" class="display fill">Nézz együtt a szeretteiddel.</h2>
-        <p class="lead">Barátok, üzenetek, megosztott könyvtárak és watch party: már elérhető. Egyszerű, és a te irányításod alatt áll.</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>Watch party</h3>
-            <p>A lejátszás, a szünet és a keresés mindenkinél tükröződik. Szobák barátoknak vagy nyilvánosak, csatlakozási linkkel.</p>
-            <p class="party-guest"><strong>Nincs fiókod?</strong> Vendégként meghívólinken keresztül fiók nélkül is csatlakozhatsz.</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Szinkronizált lejátszás</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Barátok</h3><p>Küldj és fogadj kéréseket, lásd, ki van online, és találd meg a barátaidat egy helyen.</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Üzenetek és csevegések</h3><p>Beszélgess a barátaiddal közvetlenül az appban, és tervezd meg a következő filmestéd.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Tevékenységhírfolyam</h3><p>Kövesd, mit néznek a barátaid, és találd meg a következő ötletedet.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Megosztott könyvtárak</h3><p>Te döntöd el, mely címeket láthatják a barátaid, egyenként vagy egyszerre mindet.</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="Az alapszabályok">
-        <li data-reveal><strong>Fiókkal.</strong> A közösségi funkciókhoz Laststream-fiók kell; csak a watch party vendége lehet fiók nélkül.</li>
-        <li data-reveal style="--d:1"><strong>Nem gyerekprofilból.</strong> Barátok, üzenetek és watch party nem érhetők el gyerekprofilból.</li>
-        <li data-reveal style="--d:2"><strong>Saját forrásaid.</strong> Minden résztvevő a saját forrásaival néz: a fiókok között semmi sem közös.</li>
-        <li data-reveal style="--d:3"><strong>Alapértelmezésben privát.</strong> A könyvtárad addig privát marad, amíg meg nem osztod.</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"MB","others":"A többi platform alább található.","label":{"windows":["Letöltés Windowsra","Felismerve: Windows"],"android":["Android APK letöltése","Felismerve: Android"],"ios":["A webes verzió telepítése","Felismerve: iPhone vagy iPad"],"mac":["Letöltés Macre","Felismerve: macOS"],"linux":["Letöltés Linuxra","Felismerve: Linux"],"web":["Megnyitás böngészőben","A platformodat nem sikerült felismerni"]},"close":"Bezárás","dialog":"Nagyított képernyőkép","badge":"Az eszközödhöz"}</script>
 </body>
 </html>

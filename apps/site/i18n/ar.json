@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "كل شيء في السحابة: لا شيء لتثبيته ولا لصيانته.",
  "Unlimited screens, for the whole household.": "شاشات غير محدودة، للأسرة كلها.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "العرض السحابي من Laststream قادم قريبًا: لا شيء لتثبيته، وشاشات غير محدودة. الكود يبقى عامًا: يستطيع أي شخص تشغيله في منزله من الآن.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "العرض السحابي من Laststream قادم قريبًا: لا شيء لتثبيته، وشاشات غير محدودة. يمكنك من الآن تشغيل Laststream مجانًا على خادمك الخاص: الكود متاح للعامة على <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "العرض السحابي من Laststream قادم قريبًا: لا شيء لتثبيته، وشاشات غير محدودة. يمكنك من الآن تشغيل Laststream مجانًا على خادمك الخاص: الكود متاح للعامة على <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream هو التطبيق الذي يجمع أفلامك ومسلسلاتك والبث التلفزيوني المباشر. تضيف إضافاتك، فيرتّب المصادر ويشغّل أفضلها، على كل شاشاتك.",
+ "From your extensions to your screen.": "من إضافاتك إلى شاشتك.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "لا يوفّر Laststream أي أفلام. يقرأ الإضافات التي تضيفها، ويرتّب ما تقدّمه، ثم يبدأ التشغيل.",
+ "Hit pause: everyone stops.": "أوقف مؤقتًا: يتوقف الجميع.",
+ "Switch profiles: the posters change too.": "بدّل الملف الشخصي: تتغيّر الملصقات أيضًا."
 }

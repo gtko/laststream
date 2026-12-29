@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">תכונות</a></li>
         <li><a href="#demo">הדגמה</a></li>
-        <li><a href="#etapes">איך זה עובד</a></li>
+        <li><a href="#experience">איך זה עובד</a></li>
         <li><a href="#ensemble">Together</a></li>
         <li><a href="#tarif">תמחור</a></li>
         <li><a href="#faq">שאלות נפוצות</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/he/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">מסך בית בסגנון קולנוע, מקורות ממוינים בשבילך, והשמעה שמתחילה לבד. פרופילים לכל המשפחה, החברים שלך קרובים, וההתקדמות שלך עוקבת אחריך ממסך למסך.</p>
+      <p class="lead hero-in" style="--d:5">Laststream היא האפליקציה שמאחדת את הסרטים, הסדרות והטלוויזיה בשידור חי שלך. מוסיפים את התוספים, והיא ממיינת את המקורות ומפעילה את הטוב ביותר, בכל המסכים שלך.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">הורד את Laststream</a>
-        <a class="btn btn-ghost" href="#etapes">איך זה עובד <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">איך זה עובד <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android ודפדפן. Laststream לא מאחסנת תוכן: היא קוראת את התוספים שאתה מגדיר. עובדת עם תוספי Stremio.</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">איך זה עובד</p>
+      <h2 id="story-title" class="display fill">מהתוספים שלך אל המסך שלך.</h2>
+      <p class="lead">Laststream לא מספקת סרטים. היא קוראת את התוספים שמוסיפים, ממיינת את מה שהם מציעים ומתחילה בהפעלה.</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>התוספים שלך, הכללים שלך</h3><p>Laststream לא מאחסנת דבר: אתה מוסיף את התוספים שלך, והאפליקציה קוראת אותם עם הגנות מובנות.</p></li>
+          <li><h3>מסך בית בסגנון קולנוע</h3><p>כרזה גדולה מודגשת, שורות לעיון, טריילרים, אוספים. פתח את האפליקציה ובחר משהו.</p></li>
+          <li><h3>מקורות, ממוינים בשבילך</h3><p>ממוינים לפי שפה, אחר כך איכות, אחר כך גודל. אפשר לראות את כולם ולבחור אחד ידנית.</p></li>
+          <li><h3>השמעה אוטומטית</h3><p>Laststream בודקת את החיבור שלך ומפעילה לבד את המקור הטוב ביותר שעובד.</p></li>
+          <li><h3>ההתקדמות שלך עוקבת אחריך, ממחשב לטלפון.</h3><p>התקדמות ההשמעה, הרשימות וההגדרות מסונכרנים בין Windows, Mac, Linux, Android והדפדפן. וגם לרכבת: הורד את הכותרים שלך לצפייה לא מקוונת.</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">תורך לזפזפ.</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="מסך הבית של Laststream עם כרזה גדולה מודגשת." decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>גילוי</strong> סינון לפי ז׳אנר, עשור, מדינה או שירות.</p>
         <p class="zap-cap"><strong>פרופיל לילדים.</strong> התוכן מסונן לפי גיל, על בסיס דירוגי גיל כשהם זמינים.</p>
       </div>
-      <p class="zap-hint" id="zap-hint">תורך לזפזפ.</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="Laststream במספרים">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">תכונות, בלי מה שלא צריך</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">מסכים: Windows, Mac, Linux, Android, דפדפן</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">תכנים מאוחסנים, אי פעם</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">החוויה</p>
-      <h2 id="story-title" class="display fill">נבנה לספה. וגם לכיס שלך.</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · בית</p>
-            <h3>מסך בית בסגנון קולנוע.</h3>
-            <p>כרזה גדולה מודגשת, שורות לעיון, טריילרים, אוספים. פתח את האפליקציה ובחר משהו.</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="מסך הבית של Laststream עם כרזה גדולה מודגשת." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · דף הכותרת והמקורות</p>
-            <h3>דף כותרת ברור. המקור הטוב ביותר, לבד.</h3>
-            <p>תקציר, דירוגים, זמינות. המקורות ממוינים לפי שפה, איכות ואז גודל, ו-Laststream מפעילה את המקור שמתנגן הכי טוב בחיבור שלך.</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="דף כותר עם תקציר, דירוגים וכפתור ההפעלה." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · משפחה</p>
-            <h3>פרופיל לכולם. גם לצעירים ביותר.</h3>
-            <p>פרופיל ילדים מוגן בקוד, תוכן מסונן לפי גיל והמלצות משלו.</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="פרופיל הילדים של לאו עם ההמלצות שלו." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · בכל מקום</p>
-            <h3>ההתקדמות שלך עוקבת אחריך, ממחשב לטלפון.</h3>
-            <p>התקדמות ההשמעה, הרשימות וההגדרות מסונכרנים בין Windows, Mac, Linux, Android והדפדפן. וגם לרכבת: הורד את הכותרים שלך לצפייה לא מקוונת.</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="מסך הבית של Laststream בטלפון." loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">הכול מה שצריך. שום דבר מיותר.</h2>
         <p class="lead">ממשק שנבנה לספה לא פחות מלטלפון שלך, מהיר ברגע שפותחים אותו.</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>טלוויזיה חיה ומדריך שידורים</h3><p>עבור בין הערוצים שלך ובדוק את מדריך השידורים, בלחיצה אחת.</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>המלצות AI</h3><p>רשימה יומית לכל פרופיל, על בסיס מה שראית ואהבת.</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>הורדות לצפייה לא מקוונת</h3><p>הורד את הכותרים לפני שאתה יוצא, וצפה בהם בלי חיבור, ברכבת או בחופשה.</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>נגן מובנה אמיתי</h3><p>mpv או libVLC: רצועות אודיו, כתוביות, תמונה בתוך תמונה ונגן מיני.</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>מסך בית בסגנון קולנוע</h3>
-            <p>כרזה גדולה מודגשת, שורות לעיון, טריילרים, אוספים ודף ברור לכל כותר.</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="שורות של סרטים ב-Laststream." loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>מקורות, ממוינים בשבילך</h3><p>ממוינים לפי שפה, אחר כך איכות, אחר כך גודל. אפשר לראות את כולם ולבחור אחד ידנית.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>השמעה אוטומטית</h3><p>Laststream בודקת את החיבור שלך ומפעילה לבד את המקור הטוב ביותר שעובד.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>טלוויזיה חיה ומדריך שידורים</h3><p>עבור בין הערוצים שלך ובדוק את מדריך השידורים, בלחיצה אחת.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>נגן מובנה אמיתי</h3><p>mpv או libVLC: רצועות אודיו, כתוביות, תמונה בתוך תמונה ונגן מיני.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>חברים, הודעות וצפייה משותפת</h3><p>הוסף חברים, שוחח איתם, עקוב אחר פיד הפעילות שלהם, שתף את הספרייה שלך וצפה יחד עם השמעה מסונכרנת. <a class="card-link" href="#ensemble">לצפייה ב-Together <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>פרופילים ומצב ילדים</h3><p>פרופיל לכל אדם, ופרופיל ילדים מוגן בקוד.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>המלצות AI</h3><p>רשימה יומית לכל פרופיל, על בסיס מה שראית ואהבת.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>לוח יציאות</h3><p>יציאות וסדרות טלוויזיה קרובות, יום אחר יום, כדי שלא תפספס כלום.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>הורדות לצפייה לא מקוונת</h3><p>הורד את הכותרים לפני שאתה יוצא, וצפה בהם בלי חיבור, ברכבת או בחופשה.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>סטטיסטיקות צפייה</h3><p>זמן צפייה, ז׳אנרים מועדפים, מגמות חודשיות. הכול נשאר בחשבון שלך.</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>ערכות נושא שמתאימות לך</h3><p>כמה ערכות נושא מוכנות וצבע הדגשה להתאמה אישית.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>סנכרון</h3><p>ההתקדמות, הרשימות וההגדרות עוקבות אחריך במחשב, בטלפון ובדפדפן.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>התוספים שלך, הכללים שלך</h3><p>Laststream לא מאחסנת דבר: אתה מוסיף את התוספים שלך, והאפליקציה קוראת אותם עם הגנות מובנות.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>עובד עם Stremio</h3><p>הדבק את הכתובת של התוסף: הקטלוגים והמקורות שלו יתווספו.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">למשפחה</p>
+        <h2 id="famille-title" class="display fill">לכל המשפחה.</h2>
+        <p class="lead">לכולם יש פרופיל משלהם. לצעירים ביותר יש פרופיל מוגן היטב.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>פרופיל לכל אדם.</strong> הספרייה, התקדמות ההשמעה וההגדרות נפרדים; התוספים משותפים.</li>
+          <li data-reveal style="--d:1"><strong>פרופיל לילדים.</strong> התוכן מסונן לפי גיל, על בסיס דירוגי גיל כשהם זמינים.</li>
+          <li data-reveal style="--d:2"><strong>קוד ליציאה.</strong> פרופיל הילדים לא פותח תוספים או הגדרות, ואפשר לצאת ממנו רק עם הקוד.</li>
+          <li data-reveal style="--d:3"><strong>המלצות לכולם.</strong> רשימה יומית לכל פרופיל.</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="פרופיל הילדים של לאו, עם ההמלצות שלו." loading="lazy">
+        <figcaption id="fam-hint">מחליפים פרופיל: גם הכרזות מתחלפות.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Together</p>
+        <h2 id="ensemble-title" class="display fill">צפה עם האנשים שאתה אוהב.</h2>
+        <p class="lead">חברים, הודעות, ספריות משותפות וצפייה משותפת: זמין עכשיו. פשוט, ותחת שליטתך.</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>צפייה משותפת</h3>
+            <p>הפעלה, השהיה וקפיצה משתקפות אצל כולם. חדרים לחברים או ציבוריים, עם קישור להצטרפות.</p>
+            <p class="party-guest"><strong>אין לך חשבון?</strong> אורח יכול להצטרף בלי חשבון, דרך קישור הזמנה.</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>השמעה מסונכרנת</span>
+            <p class="party-hint" id="party-hint">לחיצה על השהיה: כולם עוצרים.</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>חברים</h3><p>שלח ואשר בקשות, ראה מי מחובר ומצא את החברים שלך במקום אחד.</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>הודעות וצ׳אטים</h3><p>שוחח עם החברים שלך ישירות באפליקציה ותכנן את ערב הסרטים הבא.</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>פיד פעילות</h3><p>עקוב אחר מה שהחברים שלך צופים בו, ומצא את הרעיון הבא שלך.</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>ספריות משותפות</h3><p>אתה בוחר אילו כותרים החברים שלך יכולים לראות, אחד אחד או כולם בבת אחת.</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="הכללים הבסיסיים">
+        <li data-reveal><strong>עם חשבון.</strong> תכונות חברתיות דורשות חשבון Laststream; רק אורח בצפייה משותפת יכול להסתדר בלעדיו.</li>
+        <li data-reveal style="--d:1"><strong>לא מפרופיל ילדים.</strong> חברים, הודעות וצפייה משותפת לא זמינים מפרופיל ילדים.</li>
+        <li data-reveal style="--d:2"><strong>המקורות שלך.</strong> כל משתתף צופה עם המקורות שלו: שום דבר לא משותף בין חשבונות.</li>
+        <li data-reveal style="--d:3"><strong>פרטי כברירת מחדל.</strong> הספרייה שלך נשארת פרטית עד שתבחר לשתף אותה.</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>בחר כותר: המקורות ממוינים בשבילך, והטוב ביותר מתחיל אוטומטית, לפי החיבור שלך.</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">למשפחה</p>
-        <h2 id="famille-title" class="display fill">לכל המשפחה.</h2>
-        <p class="lead">לכולם יש פרופיל משלהם. לצעירים ביותר יש פרופיל מוגן היטב.</p>
-        <ul class="checklist">
-          <li data-reveal><strong>פרופיל לכל אדם.</strong> הספרייה, התקדמות ההשמעה וההגדרות נפרדים; התוספים משותפים.</li>
-          <li data-reveal style="--d:1"><strong>פרופיל לילדים.</strong> התוכן מסונן לפי גיל, על בסיס דירוגי גיל כשהם זמינים.</li>
-          <li data-reveal style="--d:2"><strong>קוד ליציאה.</strong> פרופיל הילדים לא פותח תוספים או הגדרות, ואפשר לצאת ממנו רק עם הקוד.</li>
-          <li data-reveal style="--d:3"><strong>המלצות לכולם.</strong> רשימה יומית לכל פרופיל.</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="פרופיל הילדים של לאו, עם ההמלצות שלו." loading="lazy">
-        <figcaption>פרופיל ילדים עבור לאו, עם המלצות משלו.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">קישור 2</span><code>הקישור נוצל · +6 חודשים</code><span class="pill pill-used">נוצל</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Together</p>
-        <h2 id="ensemble-title" class="display fill">צפה עם האנשים שאתה אוהב.</h2>
-        <p class="lead">חברים, הודעות, ספריות משותפות וצפייה משותפת: זמין עכשיו. פשוט, ותחת שליטתך.</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>צפייה משותפת</h3>
-            <p>הפעלה, השהיה וקפיצה משתקפות אצל כולם. חדרים לחברים או ציבוריים, עם קישור להצטרפות.</p>
-            <p class="party-guest"><strong>אין לך חשבון?</strong> אורח יכול להצטרף בלי חשבון, דרך קישור הזמנה.</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>השמעה מסונכרנת</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>חברים</h3><p>שלח ואשר בקשות, ראה מי מחובר ומצא את החברים שלך במקום אחד.</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>הודעות וצ׳אטים</h3><p>שוחח עם החברים שלך ישירות באפליקציה ותכנן את ערב הסרטים הבא.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>פיד פעילות</h3><p>עקוב אחר מה שהחברים שלך צופים בו, ומצא את הרעיון הבא שלך.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>ספריות משותפות</h3><p>אתה בוחר אילו כותרים החברים שלך יכולים לראות, אחד אחד או כולם בבת אחת.</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="הכללים הבסיסיים">
-        <li data-reveal><strong>עם חשבון.</strong> תכונות חברתיות דורשות חשבון Laststream; רק אורח בצפייה משותפת יכול להסתדר בלעדיו.</li>
-        <li data-reveal style="--d:1"><strong>לא מפרופיל ילדים.</strong> חברים, הודעות וצפייה משותפת לא זמינים מפרופיל ילדים.</li>
-        <li data-reveal style="--d:2"><strong>המקורות שלך.</strong> כל משתתף צופה עם המקורות שלו: שום דבר לא משותף בין חשבונות.</li>
-        <li data-reveal style="--d:3"><strong>פרטי כברירת מחדל.</strong> הספרייה שלך נשארת פרטית עד שתבחר לשתף אותה.</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"MB","others":"שאר הפלטפורמות נמצאות מתחת.","label":{"windows":["הורד ל-Windows","זוהה: Windows"],"android":["הורד את ה-APK ל-Android","זוהה: Android"],"ios":["התקן את גרסת הווב","זוהה: iPhone או iPad"],"mac":["הורד ל-Mac","זוהה: macOS"],"linux":["הורד ל-Linux","זוהה: Linux"],"web":["פתח בדפדפן","הפלטפורמה שלך לא זוהתה"]},"close":"סגור","dialog":"צילום מסך מוגדל","badge":"למכשיר שלך"}</script>
 </body>
 </html>

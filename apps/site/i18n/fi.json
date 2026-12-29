@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Kaikki pilvessä: ei mitään asennettavaa tai ylläpidettävää.",
  "Unlimited screens, for the whole household.": "Rajattomasti näyttöjä koko kotitaloudelle.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststreamin pilvitarjous tulee pian: ei mitään asennettavaa, rajattomasti näyttöjä. Koodi pysyy julkisena: kuka tahansa voi jo nyt ajaa sitä kotona.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststreamin pilvitarjous tulee pian: ei mitään asennettavaa, rajattomasti näyttöjä. Voit jo nyt ajaa Laststreamia ilmaiseksi omalla palvelimellasi: sen koodi on julkinen <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>-palvelussa."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststreamin pilvitarjous tulee pian: ei mitään asennettavaa, rajattomasti näyttöjä. Voit jo nyt ajaa Laststreamia ilmaiseksi omalla palvelimellasi: sen koodi on julkinen <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>-palvelussa.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream on sovellus, joka kokoaa yhteen elokuvasi, sarjasi ja suorat TV-lähetykset. Sinä lisäät laajennukset, se järjestää lähteet ja käynnistää parhaan, kaikilla näytöilläsi.",
+ "From your extensions to your screen.": "Laajennuksistasi näytöllesi.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream ei tarjoa elokuvia. Se lukee lisäämäsi laajennukset, järjestää niiden tarjonnan ja aloittaa toiston.",
+ "Hit pause: everyone stops.": "Paina taukoa: kaikki pysähtyvät.",
+ "Switch profiles: the posters change too.": "Vaihda profiilia: julisteetkin vaihtuvat."
 }

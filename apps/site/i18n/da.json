@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Alt i skyen: intet at installere eller vedligeholde.",
  "Unlimited screens, for the whole household.": "Ubegrænsede skærme til hele husstanden.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststreams cloudtilbud kommer snart: intet at installere, ubegrænsede skærme. Koden forbliver offentlig: alle kan allerede køre den derhjemme.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststreams cloudtilbud kommer snart: intet at installere, ubegrænsede skærme. Du kan allerede køre Laststream gratis på din egen server: koden er offentlig på <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststreams cloudtilbud kommer snart: intet at installere, ubegrænsede skærme. Du kan allerede køre Laststream gratis på din egen server: koden er offentlig på <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream er appen, der samler dine film, serier og live-tv. Du tilføjer dine tilføjelser, den sorterer kilderne og starter den bedste på alle dine skærme.",
+ "From your extensions to your screen.": "Fra dine tilføjelser til din skærm.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream leverer ingen film. Den læser de tilføjelser, du vælger, sorterer det, de tilbyder, og starter afspilningen.",
+ "Hit pause: everyone stops.": "Tryk på pause: alle stopper.",
+ "Switch profiles: the posters change too.": "Skift profil: plakaterne skifter også."
 }

@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">सुविधाएँ</a></li>
         <li><a href="#demo">डेमो</a></li>
-        <li><a href="#etapes">यह कैसे काम करता है</a></li>
+        <li><a href="#experience">यह कैसे काम करता है</a></li>
         <li><a href="#ensemble">साथ में</a></li>
         <li><a href="#tarif">कीमत</a></li>
         <li><a href="#faq">FAQ</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/hi/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">सिनेमा जैसी होम स्क्रीन, तुम्हारे लिए छँटे हुए स्रोत, और अपने-आप शुरू होने वाला प्लेबैक। पूरे परिवार के लिए प्रोफ़ाइल, तुम्हारे दोस्त पास ही, और तुम्हारी प्रगति एक स्क्रीन से अगली तक तुम्हारे साथ चलती है।</p>
+      <p class="lead hero-in" style="--d:5">Laststream वह ऐप है जो तुम्हारी फ़िल्में, सीरीज़ और लाइव टीवी को एक जगह लाता है। तुम अपने एक्सटेंशन जोड़ते हो, यह स्रोतों को क्रम में लगाकर सबसे अच्छा चलाता है, तुम्हारी सभी स्क्रीन पर।</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Laststream डाउनलोड करो</a>
-        <a class="btn btn-ghost" href="#etapes">यह कैसे काम करता है <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">यह कैसे काम करता है <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android और ब्राउज़र। Laststream कोई सामग्री होस्ट नहीं करता: यह तुम्हारे सेट किए एक्सटेंशन पढ़ता है। Stremio ऐडऑन के साथ काम करता है।</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">यह कैसे काम करता है</p>
+      <h2 id="story-title" class="display fill">तुम्हारे एक्सटेंशन से तुम्हारी स्क्रीन तक।</h2>
+      <p class="lead">Laststream कोई फ़िल्म नहीं देता। यह तुम्हारे जोड़े एक्सटेंशन पढ़ता है, उनके दिए विकल्पों को क्रम में लगाता है और प्लेबैक शुरू करता है।</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>तुम्हारे एक्सटेंशन, तुम्हारे नियम</h3><p>Laststream कुछ भी होस्ट नहीं करता: तुम अपने एक्सटेंशन जोड़ते हो, और ऐप उन्हें अंतर्निर्मित सुरक्षा के साथ पढ़ता है।</p></li>
+          <li><h3>सिनेमा जैसी होम स्क्रीन</h3><p>एक बड़ा फ़ीचर्ड पोस्टर, ब्राउज़ करने की पंक्तियाँ, ट्रेलर, संग्रह। ऐप खोलो, कुछ चुनो।</p></li>
+          <li><h3>स्रोत, तुम्हारे लिए छँटे हुए</h3><p>भाषा, फिर गुणवत्ता, फिर आकार के हिसाब से छँटे। तुम सब देख सकते हो और हाथ से एक चुन सकते हो।</p></li>
+          <li><h3>अपने-आप प्लेबैक</h3><p>Laststream तुम्हारे कनेक्शन को मापता है और अपने-आप सबसे अच्छा काम करने वाला स्रोत शुरू करता है।</p></li>
+          <li><h3>तुम्हारी प्रगति PC से फ़ोन तक तुम्हारे साथ चलती है।</h3><p>प्लेबैक प्रगति, सूचियाँ और सेटिंग्स Windows, Mac, Linux, Android और ब्राउज़र में सिंक होती हैं। और ट्रेन के लिए, ऑफ़लाइन देखने हेतु अपने शीर्षक डाउनलोड करो।</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">अब चैनल बदलने की बारी तुम्हारी।</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="बड़े फ़ीचर्ड पोस्टर वाली Laststream होम स्क्रीन।" decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>खोजो</strong> शैली, दशक, देश या सेवा के हिसाब से फ़िल्टर करो।</p>
         <p class="zap-cap"><strong>बच्चों की प्रोफ़ाइल।</strong> उपलब्ध होने पर उम्र रेटिंग के आधार पर उम्र के हिसाब से सामग्री छाँटी जाती है।</p>
       </div>
-      <p class="zap-hint" id="zap-hint">अब चैनल बदलने की बारी तुम्हारी।</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="आँकड़ों में Laststream">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">सुविधाएँ, बेकार की कोई चीज़ नहीं</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">स्क्रीन: Windows, Mac, Linux, Android, ब्राउज़र</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">अब तक कुल होस्ट की गई सामग्री</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">अनुभव</p>
-      <h2 id="story-title" class="display fill">सोफ़े के लिए बना। और तुम्हारी जेब के लिए भी।</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · होम</p>
-            <h3>सिनेमा जैसी होम स्क्रीन।</h3>
-            <p>एक बड़ा फ़ीचर्ड पोस्टर, ब्राउज़ करने की पंक्तियाँ, ट्रेलर, संग्रह। ऐप खोलो, कुछ चुनो।</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="बड़े फ़ीचर्ड पोस्टर वाली Laststream होम स्क्रीन।" loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · शीर्षक पेज और स्रोत</p>
-            <h3>एक साफ़ शीर्षक पेज। सबसे अच्छा स्रोत, अपने-आप।</h3>
-            <p>सार, रेटिंग, उपलब्धता। स्रोत भाषा, फिर गुणवत्ता, फिर आकार से छँटते हैं, और Laststream वह शुरू करता है जो तुम्हारे कनेक्शन पर सबसे अच्छा चले।</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="सार, रेटिंग और प्ले बटन वाला शीर्षक पेज।" loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · परिवार</p>
-            <h3>हर किसी के लिए एक प्रोफ़ाइल। सबसे छोटों के लिए भी।</h3>
-            <p>एक कोड से सुरक्षित बच्चों की प्रोफ़ाइल, उम्र के हिसाब से छाँटी गई सामग्री और अपनी सिफ़ारिशें।</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Léo की बच्चों की प्रोफ़ाइल, उसकी सिफ़ारिशों के साथ।" loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · हर जगह</p>
-            <h3>तुम्हारी प्रगति PC से फ़ोन तक तुम्हारे साथ चलती है।</h3>
-            <p>प्लेबैक प्रगति, सूचियाँ और सेटिंग्स Windows, Mac, Linux, Android और ब्राउज़र में सिंक होती हैं। और ट्रेन के लिए, ऑफ़लाइन देखने हेतु अपने शीर्षक डाउनलोड करो।</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="फ़ोन पर Laststream होम स्क्रीन।" loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">जो चाहिए सब कुछ। जो नहीं चाहिए कुछ नहीं।</h2>
         <p class="lead">एक ऐसा इंटरफ़ेस जो सोफ़े के लिए भी उतना ही बना है जितना तुम्हारे फ़ोन के लिए, खोलते ही तेज़।</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>लाइव टीवी और गाइड</h3><p>एक टैप में अपने चैनलों के बीच बदलो और प्रोग्राम गाइड देखो।</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>AI सिफ़ारिशें</h3><p>हर प्रोफ़ाइल के लिए रोज़ की सूची, जो तुमने देखा और पसंद किया उसी पर आधारित।</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>ऑफ़लाइन डाउनलोड</h3><p>निकलने से पहले अपने शीर्षक डाउनलोड करो और ट्रेन में या छुट्टी पर बिना कनेक्शन के देखो।</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>एक असली अंतर्निर्मित प्लेयर</h3><p>mpv या libVLC: ऑडियो ट्रैक, सबटाइटल, पिक्चर-इन-पिक्चर और एक मिनी प्लेयर।</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>सिनेमा जैसी होम स्क्रीन</h3>
-            <p>एक बड़ा फ़ीचर्ड पोस्टर, ब्राउज़ करने की पंक्तियाँ, ट्रेलर, संग्रह और हर शीर्षक का एक साफ़ पेज।</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Laststream में फ़िल्मों की पंक्तियाँ।" loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>स्रोत, तुम्हारे लिए छँटे हुए</h3><p>भाषा, फिर गुणवत्ता, फिर आकार के हिसाब से छँटे। तुम सब देख सकते हो और हाथ से एक चुन सकते हो।</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>अपने-आप प्लेबैक</h3><p>Laststream तुम्हारे कनेक्शन को मापता है और अपने-आप सबसे अच्छा काम करने वाला स्रोत शुरू करता है।</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>लाइव टीवी और गाइड</h3><p>एक टैप में अपने चैनलों के बीच बदलो और प्रोग्राम गाइड देखो।</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>एक असली अंतर्निर्मित प्लेयर</h3><p>mpv या libVLC: ऑडियो ट्रैक, सबटाइटल, पिक्चर-इन-पिक्चर और एक मिनी प्लेयर।</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>दोस्त, संदेश और वॉच पार्टी</h3><p>अपने दोस्त जोड़ो, उनसे चैट करो, उनकी गतिविधि फ़ीड देखो, अपनी लाइब्रेरी साझा करो और सिंक्रनाइज़्ड प्लेबैक के साथ साथ में देखो। <a class="card-link" href="#ensemble">साथ में देखो <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>प्रोफ़ाइल और बच्चों का मोड</h3><p>हर व्यक्ति की एक प्रोफ़ाइल, और एक कोड से सुरक्षित बच्चों की प्रोफ़ाइल।</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>AI सिफ़ारिशें</h3><p>हर प्रोफ़ाइल के लिए रोज़ की सूची, जो तुमने देखा और पसंद किया उसी पर आधारित।</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>रिलीज़ कैलेंडर</h3><p>आने वाली रिलीज़ और टीवी शो, दिन-ब-दिन, ताकि कुछ भी न छूटे।</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>ऑफ़लाइन डाउनलोड</h3><p>निकलने से पहले अपने शीर्षक डाउनलोड करो और ट्रेन में या छुट्टी पर बिना कनेक्शन के देखो।</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>देखने के आँकड़े</h3><p>देखा गया समय, पसंदीदा शैलियाँ, मासिक रुझान। सब कुछ तुम्हारे अकाउंट पर रहता है।</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>तुम्हारे अनुरूप थीम</h3><p>कई तैयार थीम और अपनी पसंद का एक्सेंट रंग।</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>सिंक</h3><p>प्रगति, सूचियाँ और सेटिंग्स PC, फ़ोन और ब्राउज़र में तुम्हारे साथ चलती हैं।</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>तुम्हारे एक्सटेंशन, तुम्हारे नियम</h3><p>Laststream कुछ भी होस्ट नहीं करता: तुम अपने एक्सटेंशन जोड़ते हो, और ऐप उन्हें अंतर्निर्मित सुरक्षा के साथ पढ़ता है।</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Stremio के साथ काम करता है</h3><p>ऐडऑन का URL चिपकाओ: उसके कैटलॉग और स्रोत जुड़ जाते हैं।</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">परिवार के लिए</p>
+        <h2 id="famille-title" class="display fill">पूरे परिवार के लिए।</h2>
+        <p class="lead">हर किसी की अपनी प्रोफ़ाइल होती है। सबसे छोटों की भी, अच्छी तरह सुरक्षित।</p>
+        <ul class="checklist">
+          <li data-reveal><strong>हर व्यक्ति की अलग प्रोफ़ाइल।</strong> लाइब्रेरी, प्लेबैक की प्रगति और सेटिंग्स अलग रहती हैं; एक्सटेंशन साझा होते हैं।</li>
+          <li data-reveal style="--d:1"><strong>बच्चों की प्रोफ़ाइल।</strong> उपलब्ध होने पर उम्र रेटिंग के आधार पर उम्र के हिसाब से सामग्री छाँटी जाती है।</li>
+          <li data-reveal style="--d:2"><strong>बाहर निकलने के लिए एक कोड।</strong> बच्चों की प्रोफ़ाइल न एक्सटेंशन खोलती है न सेटिंग्स, और इससे बाहर सिर्फ़ कोड से निकला जा सकता है।</li>
+          <li data-reveal style="--d:3"><strong>हर किसी के लिए सिफ़ारिशें।</strong> हर प्रोफ़ाइल के लिए रोज़ की सूची।</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léo की बच्चों की प्रोफ़ाइल, अपनी सिफ़ारिशों के साथ।" loading="lazy">
+        <figcaption id="fam-hint">प्रोफ़ाइल बदलो: पोस्टर भी बदल जाते हैं।</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">साथ में</p>
+        <h2 id="ensemble-title" class="display fill">उन लोगों के साथ देखो जिन्हें तुम प्यार करते हो।</h2>
+        <p class="lead">दोस्त, संदेश, साझा लाइब्रेरी और वॉच पार्टी: अभी उपलब्ध। सरल, और तुम्हारे नियंत्रण में।</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>वॉच पार्टी</h3>
+            <p>प्ले, पॉज़ और सीक सबके लिए एक जैसे होते हैं। दोस्तों या सार्वजनिक के लिए रूम, जुड़ने के लिए लिंक के साथ।</p>
+            <p class="party-guest"><strong>अकाउंट नहीं है?</strong> आमंत्रण लिंक के ज़रिए कोई मेहमान बिना अकाउंट के जुड़ सकता है।</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>सिंक्रनाइज़्ड प्लेबैक</span>
+            <p class="party-hint" id="party-hint">पॉज़ दबाओ: सबका रुक जाता है।</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>दोस्त</h3><p>अनुरोध भेजो और स्वीकार करो, देखो कौन ऑनलाइन है और एक ही जगह अपने दोस्त ढूँढो।</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>संदेश और चैट</h3><p>ऐप में ही दोस्तों से चैट करो और अगली फ़िल्म की रात की योजना बनाओ।</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>गतिविधि फ़ीड</h3><p>देखो तुम्हारे दोस्त क्या देख रहे हैं, और अपना अगला विचार पाओ।</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>साझा लाइब्रेरी</h3><p>तुम चुनते हो कि तुम्हारे दोस्त कौन से शीर्षक देख सकते हैं, एक-एक करके या एक साथ सब।</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="मूल नियम">
+        <li data-reveal><strong>अकाउंट के साथ।</strong> सोशल सुविधाओं के लिए Laststream अकाउंट चाहिए; सिर्फ़ वॉच पार्टी का मेहमान बिना अकाउंट के काम चला सकता है।</li>
+        <li data-reveal style="--d:1"><strong>बच्चों की प्रोफ़ाइल से नहीं।</strong> बच्चों की प्रोफ़ाइल से दोस्त, संदेश और वॉच पार्टी उपलब्ध नहीं हैं।</li>
+        <li data-reveal style="--d:2"><strong>तुम्हारे अपने स्रोत।</strong> हर भागीदार अपने स्रोतों से देखता है: अकाउंट्स के बीच कुछ भी साझा नहीं होता।</li>
+        <li data-reveal style="--d:3"><strong>डिफ़ॉल्ट रूप से निजी।</strong> जब तक तुम साझा करना न चुनो, तुम्हारी लाइब्रेरी निजी रहती है।</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>कोई शीर्षक चुनो: स्रोत तुम्हारे लिए छँट जाते हैं और तुम्हारे कनेक्शन के आधार पर सबसे अच्छा अपने-आप शुरू होता है।</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">परिवार के लिए</p>
-        <h2 id="famille-title" class="display fill">पूरे परिवार के लिए।</h2>
-        <p class="lead">हर किसी की अपनी प्रोफ़ाइल होती है। सबसे छोटों की भी, अच्छी तरह सुरक्षित।</p>
-        <ul class="checklist">
-          <li data-reveal><strong>हर व्यक्ति की अलग प्रोफ़ाइल।</strong> लाइब्रेरी, प्लेबैक की प्रगति और सेटिंग्स अलग रहती हैं; एक्सटेंशन साझा होते हैं।</li>
-          <li data-reveal style="--d:1"><strong>बच्चों की प्रोफ़ाइल।</strong> उपलब्ध होने पर उम्र रेटिंग के आधार पर उम्र के हिसाब से सामग्री छाँटी जाती है।</li>
-          <li data-reveal style="--d:2"><strong>बाहर निकलने के लिए एक कोड।</strong> बच्चों की प्रोफ़ाइल न एक्सटेंशन खोलती है न सेटिंग्स, और इससे बाहर सिर्फ़ कोड से निकला जा सकता है।</li>
-          <li data-reveal style="--d:3"><strong>हर किसी के लिए सिफ़ारिशें।</strong> हर प्रोफ़ाइल के लिए रोज़ की सूची।</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léo की बच्चों की प्रोफ़ाइल, अपनी सिफ़ारिशों के साथ।" loading="lazy">
-        <figcaption>Léo के लिए बच्चों की प्रोफ़ाइल, अपनी सिफ़ारिशों के साथ।</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">लिंक 2</span><code>लिंक इस्तेमाल हो चुका · +6 महीने</code><span class="pill pill-used">इस्तेमाल हुआ</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">साथ में</p>
-        <h2 id="ensemble-title" class="display fill">उन लोगों के साथ देखो जिन्हें तुम प्यार करते हो।</h2>
-        <p class="lead">दोस्त, संदेश, साझा लाइब्रेरी और वॉच पार्टी: अभी उपलब्ध। सरल, और तुम्हारे नियंत्रण में।</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>वॉच पार्टी</h3>
-            <p>प्ले, पॉज़ और सीक सबके लिए एक जैसे होते हैं। दोस्तों या सार्वजनिक के लिए रूम, जुड़ने के लिए लिंक के साथ।</p>
-            <p class="party-guest"><strong>अकाउंट नहीं है?</strong> आमंत्रण लिंक के ज़रिए कोई मेहमान बिना अकाउंट के जुड़ सकता है।</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>सिंक्रनाइज़्ड प्लेबैक</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>दोस्त</h3><p>अनुरोध भेजो और स्वीकार करो, देखो कौन ऑनलाइन है और एक ही जगह अपने दोस्त ढूँढो।</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>संदेश और चैट</h3><p>ऐप में ही दोस्तों से चैट करो और अगली फ़िल्म की रात की योजना बनाओ।</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>गतिविधि फ़ीड</h3><p>देखो तुम्हारे दोस्त क्या देख रहे हैं, और अपना अगला विचार पाओ।</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>साझा लाइब्रेरी</h3><p>तुम चुनते हो कि तुम्हारे दोस्त कौन से शीर्षक देख सकते हैं, एक-एक करके या एक साथ सब।</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="मूल नियम">
-        <li data-reveal><strong>अकाउंट के साथ।</strong> सोशल सुविधाओं के लिए Laststream अकाउंट चाहिए; सिर्फ़ वॉच पार्टी का मेहमान बिना अकाउंट के काम चला सकता है।</li>
-        <li data-reveal style="--d:1"><strong>बच्चों की प्रोफ़ाइल से नहीं।</strong> बच्चों की प्रोफ़ाइल से दोस्त, संदेश और वॉच पार्टी उपलब्ध नहीं हैं।</li>
-        <li data-reveal style="--d:2"><strong>तुम्हारे अपने स्रोत।</strong> हर भागीदार अपने स्रोतों से देखता है: अकाउंट्स के बीच कुछ भी साझा नहीं होता।</li>
-        <li data-reveal style="--d:3"><strong>डिफ़ॉल्ट रूप से निजी।</strong> जब तक तुम साझा करना न चुनो, तुम्हारी लाइब्रेरी निजी रहती है।</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"MB","others":"बाकी प्लेटफ़ॉर्म ठीक नीचे हैं।","label":{"windows":["Windows के लिए डाउनलोड करो","पहचाना गया: Windows"],"android":["Android APK डाउनलोड करो","पहचाना गया: Android"],"ios":["वेब वर्शन इंस्टॉल करो","पहचाना गया: iPhone या iPad"],"mac":["Mac के लिए डाउनलोड करो","पहचाना गया: macOS"],"linux":["Linux के लिए डाउनलोड करो","पहचाना गया: Linux"],"web":["ब्राउज़र में खोलो","तुम्हारा प्लेटफ़ॉर्म पहचाना नहीं गया"]},"close":"बंद करो","dialog":"बड़ा किया गया स्क्रीनशॉट","badge":"तुम्हारे डिवाइस के लिए"}</script>
 </body>
 </html>

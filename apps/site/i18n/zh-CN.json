@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "一切都在云端：无需安装，也无需维护。",
  "Unlimited screens, for the whole household.": "屏幕数量不限，全家共享。",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream 云端方案即将推出：无需安装，屏幕数量不限。代码保持公开：任何人现在就可以在家中运行。",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream 云端方案即将推出：无需安装，屏幕数量不限。你现在就可以在自己的服务器上免费运行 Laststream：其代码在 <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> 上公开。"
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream 云端方案即将推出：无需安装，屏幕数量不限。你现在就可以在自己的服务器上免费运行 Laststream：其代码在 <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> 上公开。",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream 是一款把你的电影、剧集和电视直播汇集在一起的应用。你添加扩展，它整理片源并播放最合适的一个，在你的所有屏幕上。",
+ "From your extensions to your screen.": "从你的扩展，到你的屏幕。",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream 不提供任何影片。它读取你添加的扩展，整理它们提供的内容，然后开始播放。",
+ "Hit pause: everyone stops.": "按下暂停，所有人都会停下。",
+ "Switch profiles: the posters change too.": "切换个人资料，海报也会随之改变。"
 }
