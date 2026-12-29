@@ -57,7 +57,7 @@ const actual = join(dir, 'actual');
 if (!existsSync(actual)) throw new Error(`${actual} introuvable : est-ce bien l'artefact « ${ARTIFACT} » ?`);
 let n = 0;
 for (const f of readdirSync(actual)) {
-  const m = /^(desktop|mobile|tv)__(.+)\.png$/.exec(f);
+  const m = /^(desktop|mobile|tablet|landscape|tv)__(.+)\.png$/.exec(f);
   if (!m || (only.size && !only.has(m[2]))) continue;
   mkdirSync(join(REFS, m[1]), { recursive: true });
   copyFileSync(join(actual, f), join(REFS, m[1], `${m[2]}.png`));

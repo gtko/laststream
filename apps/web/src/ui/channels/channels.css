@@ -128,7 +128,7 @@
 
 /* ---------- Espace Streaming (#/streaming, streaming.js) : classes st-* ---------- */
 .f-top.has-tabs + .ch-page { padding-top: 100px; }
-.st-page { display: flex; flex-direction: column; gap: 34px; padding: 96px 0 96px; outline: none; }
+.st-page { display: flex; flex-direction: column; gap: 34px; padding: var(--page-top) 0 96px; outline: none; }
 .st-pad, .st-sec, .st-head { padding: 0 var(--gutter); }
 .st-row { padding-inline-start: var(--gutter); }
 .st-row .ch-row { margin-inline-end: 0; padding-inline-end: var(--gutter); }
@@ -237,10 +237,10 @@ button.st-ava-b:hover .st-ring { border-color: var(--line-2); }
   .st-void-card { transition: none; }
 }
 
-@media (max-width: 900px) {
-  .st-hero { grid-template-columns: 1fr; margin: 0 16px; }
+@media (max-width: 900px) and (max-aspect-ratio: 1) {
+  .st-hero { grid-template-columns: 1fr; margin: 0 var(--gutter); }
   .st-hero-body { padding: 20px; }
-  .st-tv { margin: 0 16px; padding: 22px 18px; }
+  .st-tv { margin: 0 var(--gutter); padding: 22px 18px; }
 }
 
 /* Mes chaînes : recherche et découverte (thèmes YouTube, lives Twitch en français) */

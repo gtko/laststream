@@ -287,10 +287,19 @@ function settle(scope: HTMLElement) {
 
 /* ---------------------------------------------------------- Transitions d'écran ---------------------------------------------------------- */
 
+/** Ce qui change d'un écran à l'autre : tout, sauf la barre du haut commune (elle clignotait à chaque page). */
+function contentOf(el: HTMLElement): Element[] {
+  const bar = el.querySelector('.topbar');
+  if (!bar) return [el];
+  const out: Element[] = [];
+  for (let n: Element = bar; n !== el && n.parentElement; n = n.parentElement) out.push(...Array.from(n.parentElement.children).filter((c) => c !== n));
+  return out;
+}
+
 /** Écran qui s'ouvre : fondu court (opacité seule : un `transform` déplacerait les barres fixes de la page). */
 export function enterView(el: HTMLElement | null | undefined) {
   if (!motionOn() || !el || root.classList.contains('is-morphing')) return; // transition partagée en cours (viewMorph.js)
-  el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: EASE_STD });
+  for (const part of contentOf(el)) part.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: EASE_STD });
 }
 
 /** Retour à l'accueil : rien ne remonte, fondu de l'écran seulement. */
@@ -298,7 +307,7 @@ export function returnView(el: HTMLElement | null | undefined) {
   if (!el) return;
   quietUntil = performance.now() + 600;
   settle(el);
-  if (motionOn() && !root.classList.contains('is-morphing')) el.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 200, easing: EASE_STD });
+  if (motionOn() && !root.classList.contains('is-morphing')) contentOf(el).forEach((part) => part.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 200, easing: EASE_STD }));
 }
 
 /* ------------------------------------------------------- Barre de progression ------------------------------------------------------- */

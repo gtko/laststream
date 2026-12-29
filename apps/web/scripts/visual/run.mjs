@@ -23,7 +23,7 @@ import { PNG } from 'pngjs';
 import { preview } from 'vite';
 import { installNetwork, makeDemoClip } from './network.mjs';
 import { brokenStylesheets, focusRingIssues, horizontalOverflow, layoutIssues, settle, unstyledClasses } from './page-checks.mjs';
-import { SCREENS, VIEWPORTS, expectedShots } from './screens.mjs';
+import { A11Y_AS, SCREENS, VIEWPORTS, expectedShots } from './screens.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
 const REPO = resolve(ROOT, '..', '..');
@@ -191,7 +191,7 @@ async function capture(context, screen, viewport) {
       if (!frozenLayout.has(key)) r.problems.push(`mise en page, ${issue}`);
     }
     for (const v of await axeViolations(page, scope)) {
-      const key = `${viewport}/${screen.id}: ${v.id}`;
+      const key = `${A11Y_AS[viewport] ?? viewport}/${screen.id}: ${v.id}`;
       seenA11y.add(key);
       if (!frozenA11y.has(key)) r.problems.push(`accessibilité (${v.impact}) ${v.id} : ${v.help}, ${v.nodes} élément(s), ex. ${v.target}`);
     }

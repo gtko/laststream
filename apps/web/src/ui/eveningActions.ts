@@ -9,6 +9,7 @@ import { toast } from './dom';
 import { openSheet } from './sheet';
 import { esc } from './util';
 import { t } from '../i18n';
+import '../styles/evenings.css';
 
 /** Ce qu'il faut d'une soirée pour la confirmation et l'envoi. */
 interface EveningRef { id: string; title: string; recurrence?: unknown; seriesId?: string | null }

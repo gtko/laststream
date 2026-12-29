@@ -3,7 +3,7 @@
 
 /* ---------- Page ---------- */
 .retro-page { padding: 0 var(--gutter) 96px; outline: none; }
-.retro-head { display: flex; flex-direction: column; gap: 10px; max-width: 760px; padding: 84px 0 24px; }
+.retro-head { display: flex; flex-direction: column; gap: 10px; max-width: 760px; padding: var(--page-top) 0 24px; }
 .retro-title { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }
 .retro-body { display: flex; flex-direction: column; gap: 16px; }
 .retro-summary { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; max-width: 560px; }
@@ -242,7 +242,6 @@ html.retro-open, html.retro-open body { overflow: hidden; }
 
 @media (max-width: 640px) {
   .retro-page { padding-bottom: 72px; }
-  .retro-head { padding-top: 72px; }
   .rs-slide { padding: 76px 20px 36px; }
   .rs-nav { display: none; }
 }

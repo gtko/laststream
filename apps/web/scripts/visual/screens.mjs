@@ -8,13 +8,22 @@
 export const VIEWPORTS = {
   desktop: { viewport: { width: 1280, height: 800 } },
   mobile: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  /** Tablette tenue droite, au doigt : barre du haut complète et onglets du bas. */
+  tablet: { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true },
+  /** Téléphone couché : l'image, le titre et les boutons tiennent dans 390 px de haut. */
+  landscape: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true },
   tv: {
     viewport: { width: 1280, height: 720 },
     userAgent: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 WebAppManager',
   },
 };
 
+/** Formats qui affichent le même contenu que le téléphone : les défauts d'accessibilité déjà gelés pour lui y sont les
+ * mêmes (balisage identique), ils partagent donc ses exceptions. Mise en page et focus restent contrôlés sans exception. */
+export const A11Y_AS = { tablet: 'mobile', landscape: 'mobile' };
+
 const ALL = ['desktop', 'mobile', 'tv'];
+const EVERY = Object.keys(VIEWPORTS);
 const SETTINGS = ['playback', 'audio', 'appearance', 'home', 'family', 'sources', 'device', 'account'];
 
 /**
@@ -52,20 +61,20 @@ const HIDDEN_SEED = JSON.stringify({
 
 /** @type {Screen[]} */
 export const SCREENS = [
-  { id: 'accueil', hash: '#/', route: 'home', ready: '.row-title' },
+  { id: 'accueil', hash: '#/', route: 'home', ready: '.row-title', viewports: EVERY },
   { id: 'accueil-enfant', hash: '#/', route: 'home', profile: 'leo', ready: '.row-title', viewports: ['desktop'] },
-  { id: 'fiche-film', hash: '#/movie/1001', route: 'fiche', ready: '#detail h1' },
+  { id: 'fiche-film', hash: '#/movie/1001', route: 'fiche', ready: '#detail h1', viewports: EVERY },
   { id: 'fiche-serie', hash: '#/tv/2001', route: 'fiche', ready: '#detail h1' },
-  { id: 'films', hash: '#/films', route: 'hub', ready: '#detail .row-title' },
+  { id: 'films', hash: '#/films', route: 'hub', ready: '#detail .row-title', viewports: [...ALL, 'tablet'] },
   { id: 'series', hash: '#/series', route: 'hub', ready: '#detail .row-title' },
   { id: 'documentaires', hash: '#/documentaires', route: 'hub', ready: '#detail h1' },
-  { id: 'tv', hash: '#/tele', route: 'tele', ready: '#detail h1' },
+  { id: 'tv', hash: '#/tele', route: 'tele', ready: '#detail h1', viewports: [...ALL, 'tablet'] },
   { id: 'tv-guide', hash: '#/tv-live', route: 'tvlive', ready: '#detail h1', viewports: ['desktop'] },
   // Streaming dépend d'un interrupteur lu après le démarrage : l'adresse est ouverte une fois l'accueil affiché.
   { id: 'streaming', hash: '#/', route: 'ch', ready: '.row-title', steps: [{ hash: '#/streaming', wait: '#detail h1' }] },
-  { id: 'ma-liste', hash: '#/library', route: 'library', ready: '#detail h1' },
+  { id: 'ma-liste', hash: '#/library', route: 'library', ready: '#detail h1', viewports: EVERY },
   { id: 'accueil-modifier', hash: '#/accueil/modifier', route: 'homeedit', ready: '#detail h1' },
-  { id: 'recherche', hash: '#/search', route: 'search', ready: '#detail input' },
+  { id: 'recherche', hash: '#/search', route: 'search', ready: '#detail input', viewports: [...ALL, 'tablet'] },
   { id: 'explorer', hash: '#/discover', route: 'discover', ready: '#detail h1' },
   { id: 'calendrier', hash: '#/calendar', route: 'calendar', ready: '#detail h1', viewports: ['desktop', 'mobile'] },
   { id: 'choisir', hash: '#/choisir', route: 'pick', ready: '#detail h1', viewports: ['desktop', 'mobile'] },

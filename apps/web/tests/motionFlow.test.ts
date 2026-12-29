@@ -176,6 +176,16 @@ describe('mouvement de l’interface', () => {
     late.remove();
   });
 
+  it('changement d’écran : la barre commune ne clignote pas, le reste apparaît en fondu', () => {
+    const view = document.createElement('div');
+    view.innerHTML = '<div class="shell-top"><header class="topbar"></header><div id="tabs"></div></div><main id="content"></main>';
+    const faded: Element[] = [];
+    view.querySelectorAll('*').forEach((el) => { el.animate = () => { faded.push(el); return {} as Animation; }; });
+    view.animate = () => { faded.push(view); return {} as Animation; };
+    motion.enterView(view);
+    expect(faded.map((el) => el.id)).toEqual(['tabs', 'content']);
+  });
+
   it('barre de progression : visible après 120 ms, terminée puis effacée', async () => {
     const end = motion.navProgress();
     const end2 = motion.navProgress();

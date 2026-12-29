@@ -102,15 +102,10 @@ img.m-img.m-loaded { opacity: 1; }
 /* Notification : arrive par le bas avec la courbe d'entrée. */
 .toast { transition-timing-function: var(--m-ease-out); transition-duration: var(--m-med); }
 
-/* Barre d'onglets du téléphone : pastille derrière l'icône de l'onglet courant (Material 3). */
+/* Barre d'onglets du téléphone : la pastille glisse jusqu'à l'onglet choisi. */
 .tab { position: relative; transition: color var(--m-fast) var(--m-ease); }
-.tab.is-current::before {
-  content: ''; position: absolute; inset: 0; border-radius: 18px;
-  background: rgba(var(--ink-rgb), 0.12); z-index: 0;
-  animation: m-pill var(--m-med) var(--m-ease-out);
-}
+.tabbar::before { transition: transform var(--m-med) var(--m-ease-out), opacity var(--m-fast) var(--m-ease); }
 .tab > svg, .tab > .tab-label, .tab > .avatar-tab { position: relative; z-index: 1; }
-@keyframes m-pill { from { opacity: 0; scale: 0.5 1; } to { opacity: 1; scale: 1 1; } }
 
 /* Barre de progression de navigation (page chargée à la demande). */
 .m-progress {

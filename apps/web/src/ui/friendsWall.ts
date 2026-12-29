@@ -14,7 +14,6 @@ import { validateHandle } from '../data/socialV2Api';
 import { detailEl, toast } from './dom';
 import { teardownFiche } from './fiche';
 import { brand } from './fragments';
-import { tabbar } from './home';
 import { ICON } from './icons';
 import { copyInvite, linkOf, refreshInvites, usableInvite } from './invites';
 import { qrSvg } from './qrcode';
@@ -124,7 +123,7 @@ function pageHTML(s: SocialState) {
     '<input id="fw-add-in" class="fw-add-in" name="handle" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="' + tr('Ajouter un ami : Nom#TAG') + '">' +
     '<button type="submit" class="btn btn-primary">' + ICON.plus + tr('Ajouter') + '</button><p class="fw-add-msg" id="fw-add-msg" role="status"></p></form>' +
     '<div class="fw-body"><div class="fw-main" id="fw-main"></div><aside class="fw-side" aria-label="' + tr('Inviter et profils du compte') + '"><section class="fw-box fw-invite" id="fw-invite" aria-labelledby="fw-h-inv"></section><div id="fw-home"></div></aside></div>' +
-    '</article>' + tabbar('ensemble') + '</div>';
+    '</article>' + '</div>';
 }
 
 let written = '';

@@ -10,6 +10,7 @@ import { card, chipHTML, chipsHTML, switchRow } from './settings-ui';
 import { getOwnedOnly } from '../mediaServers/owned';
 import { sourceMode } from '../mediaServers/presence';
 import { t as tr, tn } from '../i18n';
+import '../styles/homeprefs.css';
 
 /** Retire un titre de l'accueil, avec annulation dans le message. */
 function hideFromHome(key: string, title?: string, poster?: string) {

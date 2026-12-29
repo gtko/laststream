@@ -1,7 +1,7 @@
 /* Vue TV de #/downloads (ODY-234), d'après docs/design/telechargements/project/tv-telechargements.dc.html.
  * Tout est limité à <html data-device="tv"> : le rendu mobile et bureau n'est pas touché. Grandes cibles, texte lisible à 3 m,
  * focus très visible (télécommande : le focus est le seul repère). */
-[data-device="tv"] .dl-page { max-width: none; padding: 20px 48px 72px; gap: 14px; }
+[data-device="tv"] .dl-page { max-width: none; padding: var(--page-top) var(--gutter) 72px; gap: 14px; }
 [data-device="tv"] .dl-h1 { font-size: 34px; }
 [data-device="tv"] .dl-sec-t { font-family: var(--ff-title); font-size: 24px; font-weight: 700; }
 [data-device="tv"] .dl-space-l { font-size: 24px; }

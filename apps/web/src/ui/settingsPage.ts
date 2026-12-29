@@ -6,6 +6,7 @@ import { detailEl } from './dom';
 import { bindSettingsNav, syncNav } from './settings-nav';
 import { bindSettingsSearch } from './settingsSearch';
 import { bindSteps, syncSteps } from './settingsTvStep';
+import '../styles/homeprefs.css';
 
 const root = detailEl as HTMLElement;
 

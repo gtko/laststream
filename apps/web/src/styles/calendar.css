@@ -6,7 +6,7 @@
   --cal-out: #8c889a;
   --cal-chip-line: var(--line-3);
   --cal-soft-accent: #ff8a6b;
-  max-width: 1440px; margin: 0 auto; padding: 92px var(--gutter) 96px;
+  padding: var(--page-top) var(--gutter) 96px;
   display: flex; flex-direction: column; gap: 18px;
 }
 .cal-k-tv { --k: #8FA8FF; }

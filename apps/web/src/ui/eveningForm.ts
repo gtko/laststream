@@ -17,6 +17,7 @@ import { openSheet } from './sheet';
 import { avatarHTML } from './socialFmt';
 import { esc } from './util';
 import { t as tr } from '../i18n';
+import '../styles/evenings.css';
 
 type Person = Evening['host'] & { household?: boolean };
 type Slot = FormProblem['field'];

@@ -12,6 +12,9 @@ export const socialAvailable = () => isServerMode() && !isKidProfile();
 const countText = (n: number) => (n > 99 ? '99+' : String(n));
 const labelOf = (n: number) => t('Amis') + (n > 0 ? t(', {n} notification', { n }) + (n > 1 ? 's' : '') : '');
 
+/** Pastille de l'entrée « Amis » du rail latéral, tenue à jour par paintSocialBadges. */
+export const friendsBadgeHTML = () => badgeHTML(getState().badge);
+
 function badgeHTML(n: number) {
   return '<span class="soc-badge" data-soc-badge' + (n > 0 ? '' : ' hidden') + '>' + countText(n) + '</span>';
 }

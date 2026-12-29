@@ -1,6 +1,7 @@
 /* Comportements du menu des Réglages : état actif, clavier (↑/↓ avec boucle, Début/Fin, tabindex itinérant) et passage
  * du menu au panneau à la télécommande (→ entre dans le panneau, ← ou Retour revient au menu).
  * Le HTML est dans settings-ui.ts (navHTML) ; l'affichage du panneau reste à la charge de l'appelant. */
+import '../styles/settings-nav.css';
 
 const ITEMS = '.set-nav-list [data-set-cat]';
 /** Cibles atteignables dans un panneau, dans l'ordre du document (mêmes règles que la navigation spatiale, plus les champs). */

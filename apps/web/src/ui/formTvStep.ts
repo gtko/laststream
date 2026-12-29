@@ -5,6 +5,7 @@
  * qui ne coche rien nativement). */
 import { toDateInput } from '../data/eveningForm';
 import { intlLocale, t } from '../i18n';
+import '../styles/evenings.css';
 
 type Field = HTMLInputElement | HTMLSelectElement;
 

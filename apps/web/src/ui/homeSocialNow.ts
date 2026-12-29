@@ -9,6 +9,7 @@ import { esc } from './util';
 import { t } from '../i18n';
 import type { SocialState } from '../data/socialStore';
 import type { FriendV3 } from '../data/socialV3Api';
+import '../styles/homeSocial.css';
 
 /** Salon ouvert d'un ami (listParties, déjà filtré par friendRooms). */
 export interface NowRoom {

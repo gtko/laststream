@@ -18,6 +18,7 @@ import { esc } from './util';
 import { t } from '../i18n';
 import type { FriendV3 } from '../data/socialV3Api';
 import type { Evening } from '../data/homeSocial';
+import '../styles/homeSocial.css';
 
 type Room = Awaited<ReturnType<typeof listParties>>['rooms'][number];
 type WatchItem = Awaited<ReturnType<typeof homeWatching>>['items'][number];

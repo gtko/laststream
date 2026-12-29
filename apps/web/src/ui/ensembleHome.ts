@@ -25,6 +25,7 @@ import { t } from '../i18n';
 import type { SocialState } from '../data/socialStore';
 import type { ActivityItem, FriendV3 } from '../data/socialV3Api';
 import type { Evening } from '../data/homeSocial';
+import '../styles/homeSocial.css';
 
 type Room = Awaited<ReturnType<typeof listParties>>['rooms'][number];
 

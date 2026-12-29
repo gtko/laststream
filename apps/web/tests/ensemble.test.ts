@@ -166,7 +166,7 @@ describe('page Ensemble', () => {
     expect(Array.from(d.querySelectorAll('.ens-tabs a')).map((a) => a.textContent)).toEqual(['Maintenant', 'Ce soir', 'À venir', 'Salons publics', 'Passées']);
     expect(Array.from(d.querySelectorAll('.ens-tabs a[aria-current="page"]')).map((a) => a.textContent)).toEqual(['Maintenant']);
     expect(d.querySelector('.ens-tabs a[href="#/ensemble/ce-soir"]')).not.toBeNull();
-    expect(d.querySelector('.ens-root .tabbar')).not.toBeNull();
+    expect(d.querySelector('.tabbar')).toBeNull(); // une seule barre d'onglets, posée dans <body> (ui/shell.ts)
     expect(d.querySelector('.topbar .nav-ens.is-current')).not.toBeNull();
   });
 

@@ -13,13 +13,9 @@ import './styles/app.css';
 import './styles/search.css';
 import './styles/collections.css';
 import './styles/settings.css';
-import './styles/settings-nav.css';
-import './styles/homeprefs.css';
 import './styles/social.css';
 import './styles/friendRail.css';
 import './styles/ensemble.css';
-import './styles/evenings.css';
-import './styles/homeSocial.css';
 import './styles/friendLibrary.css';
 import './styles/chat.css';
 import './styles/partylobby.css';
@@ -31,7 +27,7 @@ import './styles/shows.css';
 import './styles/scrollbars.css';
 import './styles/credits.css';
 import './styles/downloads.css';
-import './styles/downloads-tv.css';
+import './styles/adaptive.css';
 // Styles chargés avec leur page (performances, 2026-12-14) : calendrier (ui/calendarPage.ts), conversations (ui/socialConv*.ts),
 // extras du lecteur (player/ui.ts : miniature, notes, repères, bulles, salon dans le lecteur).
 import { auth, initAuth, isKidProfile, kidSection, offlineWithoutSession, onForumHash, setForumVisitor } from './data/auth';
@@ -45,6 +41,10 @@ import { ensureServerSetup } from './ui/server-setup';
 import { app as appNode, detailEl as detailNode, toast } from './ui/dom';
 import { state } from './ui/state';
 import { load } from './ui/home';
+import { pageBar } from './ui/pageBar';
+import { syncShell } from './ui/shell';
+import { DESK_RAIL } from './ui/shellRoute';
+import { motionHooks } from './ui/motionHooks';
 import { parseRoute, showView } from './ui/router';
 import { startDlBadgeWatch } from './ui/dlBadgeWatch';
 import { startAndroidBack } from './ui/androidBack';
@@ -160,8 +160,15 @@ applyDeviceMode(); // mode TV (ODY-234) : data-device sur <html>
 // Navigation à la télécommande (flèches centrées, défilement doux), chargée à part et seulement en mode TV.
 if (isTvDevice()) void import('./ui/tvNav').then((m) => m.startTvNav(), () => {});
 // Bureau (souris, écran large) : même menu en rail à gauche qu'en mode TV, ouvert au survol.
-else if (!isKidProfile() && typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches) {
-  void import('./ui/tvRail').then((m) => m.mountTvRail(), () => {});
+else if (!isKidProfile() && !forumVisit && typeof matchMedia === 'function') {
+  const desk = matchMedia(DESK_RAIL);
+  const root = document.documentElement;
+  // La classe est posée avant le chargement du rail : la page prend tout de suite sa place, sans montrer la barre du haut.
+  const rail = () => { root.classList.add('has-tv-rail'); void import('./ui/tvRail').then((m) => m.mountTvRail(), () => root.classList.remove('has-tv-rail')); };
+  if (desk.matches) rail();
+  else desk.addEventListener?.('change', () => { if (desk.matches) rail(); });
+}
+if (!isTvDevice() && !isKidProfile() && typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches) {
   // Même aperçu qu'en mode TV en haut de l'écran, ouvert au survol d'une affiche.
   void import('./ui/tvPeek').then((m) => m.startDeskPeek(), () => {});
 }
@@ -179,6 +186,9 @@ applyTheme(readTheme()); // après la synchronisation des préférences du profi
 if (/[?&]theme=lstheme1\./.test(location.search)) void import('./ui/themeLink').then((m) => m.receiveThemeLink());
 // Social (amis, discussions, partage, salon d'attente) : chargé quand l'accueil est affiché, ou au premier usage d'un de ses points d'entrée.
 setSocialNotifier(toast);
+// Ossature commune : barre du haut des pages et onglets du bas, avant le premier rendu.
+motionHooks.shell = syncShell;
+motionHooks.pageBar = pageBar;
 setSocialLoader(() => import('./ui/socialBoot').then((m) => m.bootSocial()));
 // Pastille des téléchargements en cours (ODY-234) : abonnement permanent, qui démarre le gestionnaire dès le lancement (hors profil enfant).
 startDlBadgeWatch();
@@ -200,6 +210,7 @@ if (first) {
   detailEl.hidden = false;
   showView(first);
 }
+syncShell();
 // Invitation au foyer : écran sans compte dans la vue détail, chargé seulement à l'ouverture de ce lien.
 if (foyerTok !== null) {
   state.inDetail = true;

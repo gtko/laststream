@@ -24,6 +24,7 @@ import { downloadsTabBadgeHTML } from './downloadBtn';
 import { app } from './dom';
 import { brand, row, section } from './fragments';
 import { ICON } from './icons';
+import { motionHooks } from './motionHooks';
 import { renderLater, renderLibrary } from './library';
 import { keepRowState } from './rows';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';
@@ -311,14 +312,15 @@ export function tabbar(current = 'home') {
     return '<nav class="tabbar" aria-label="' + t('Navigation principale') + '">' +
       // Accueil : inerte sur l'accueil, lien ordinaire (data-go) depuis les autres pages (Ensemble...).
       tab(here('home'), { href: true, html: ' href="#/"' + (current === 'home' ? ' data-noop' : ' data-go') + curAttr('home') }, 'home', t('Accueil')) +
-      tab('', { html: ' data-search aria-label="' + t('Rechercher') + '"' }, 'search', t('Rechercher')) +
+      tab(here('search'), { html: ' data-search aria-label="' + t('Rechercher') + '"' + curAttr('search') }, 'search', t('Rechercher')) +
       tab(here('ensemble'), { href: true, html: ' href="#/ensemble" data-go' + curAttr('ensemble') }, 'users', t('Ensemble'), badge) +
-      tab('', { href: true, html: ' href="#/library" data-libnav' }, 'list', t('Ma liste')) +
-      tab('', { href: true, html: ' href="#/downloads" data-go data-dl-nav' }, 'download', t('Téléchargés'), downloadsTabBadgeHTML()) + '</nav>';
+      tab(here('library'), { href: true, html: ' href="#/library" data-libnav' + curAttr('library') }, 'list', t('Ma liste')) +
+      tab(here('downloads'), { href: true, html: ' href="#/downloads" data-go data-dl-nav' + curAttr('downloads') }, 'download', t('Téléchargés'), downloadsTabBadgeHTML()) + '</nav>';
   }
-  const items = TABS.map(([label, icon, isHome]) => {
-    // Accueil : courant et inerte sur l'accueil seulement, lien ordinaire (data-go) depuis les autres pages (LAST-488).
-    const on = Boolean(isHome) && current === 'home';
+  // Profil enfant : ni Stats ni Réglages (ces adresses lui sont fermées, l'onglet ramenait à l'accueil sans rien dire).
+  const items = TABS.filter(([label]) => !isKidProfile() || (label !== 'Stats' && label !== 'Profil')).map(([label, icon, isHome]) => {
+    // Accueil : inerte sur l'accueil seulement, lien ordinaire (data-go) depuis les autres pages (LAST-488).
+    const on = '#/' + (current === 'home' ? '' : current) === tabHref(label);
     const nav = isHome ? (on ? ' data-noop' : ' data-go') : tabData(label);
     return '<a href="' + tabHref(label) + '"' + nav + ' class="tab' + (on ? ' is-current' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' +
       (icon ? ICON[icon as keyof typeof ICON] : '<span class="avatar avatar-tab" aria-hidden="true">' + esc(initialOf()) + '</span>') +
@@ -361,7 +363,7 @@ let offlineShown = false;
 function showOffline() {
   offlineShown = true;
   syncTopbar();
-  void offlineMod().then((m) => m.renderOfflineHome(headerA(), deviceOffline(), () => { syncTopbar(); observeTiles(app); }), () => {
+  void offlineMod().then((m) => m.renderOfflineHome(headerA(), deviceOffline(), () => { syncTopbar(); motionHooks.shell(); observeTiles(app); }), () => {
     app.innerHTML = errorView(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
   });
 }
@@ -399,8 +401,9 @@ export function renderHome() {
   const d = visibleHome(state.data);
   homeStale = false;
   startHomeLive();
-  app.innerHTML = (d.kids ? viewKids(d) : viewA(d)) + footer() + tabbar(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+  app.innerHTML = (d.kids ? viewKids(d) : viewA(d)) + footer(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
   syncTopbar();
+  motionHooks.shell();
   hydrateContinue(document.getElementById('cont-slot'));
   void refreshHome(true); // ouverture de l'accueil : la rangée reflète le compte sans attendre le prochain tour (60 s)
   renderAI();

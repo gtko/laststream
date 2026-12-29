@@ -1,5 +1,5 @@
 /* Personnaliser l'accueil (ui/homeEdit.ts, homeAdd.ts, homeCreate.ts) et menu « ⋯ » des rangées (ui/homeRowMenu.ts). */
-.he-page { max-width: 1440px; margin: 0 auto; padding: 88px 40px 64px; display: flex; flex-direction: column; gap: 22px; }
+.he-page { max-width: 1600px; padding: var(--page-top) var(--gutter) 64px; display: flex; flex-direction: column; gap: 22px; }
 .he-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; }
 .he-head-text { flex: 1 1 420px; display: flex; flex-direction: column; gap: 8px; }
 .he-intro { margin: 0; max-width: 720px; font-size: 15px; line-height: 1.5; color: var(--soft); }
@@ -58,7 +58,7 @@
 .he-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
 @media (max-width: 640px) {
-  .he-page { padding: 72px 16px 96px; gap: 16px; }
+  .he-page { padding: var(--page-top) var(--gutter) 96px; gap: 16px; }
   .he-row { gap: 8px; padding: 6px 6px 6px 10px; }
   .he-thumbs, .he-grip { display: none; }
   .he-grab { flex: 1 1 auto; }

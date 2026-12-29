@@ -636,7 +636,7 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .upd-later { min-height: 40px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .upd-later:hover { color: var(--text); }
 /* Sous 760 px la barre basse (72 px) est affichée : le bandeau se place au-dessus. */
-@media (max-width: 760px) { .uiupd-banner { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px + 10px); } }
+.has-tabbar .uiupd-banner { bottom: calc(var(--tabbar-space) + 10px); }
 
 /* Avatars illustrés (DiceBear) : l'illustration entière (contain) remplace l'initiale ; la couleur du profil reste le repli. */
 [data-avatar][data-art] { background-size: contain; background-position: center; background-repeat: no-repeat; font-size: 0; color: transparent; text-shadow: none; }

@@ -24,6 +24,7 @@ import { t as tr } from '../i18n';
 import type { Json } from '../data/lt';
 import type { FriendV3 } from '../data/socialV3Api';
 import type { WhoMedia, WhoRow } from './withWhoModel';
+import '../styles/evenings.css';
 
 /** Salon ouvert, tel que renvoyé par la liste des salons. */
 type Room = Json;

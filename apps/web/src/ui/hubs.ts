@@ -6,7 +6,6 @@ import { HUBS, type HubId } from '../data/rows';
 import { detailEl } from './dom';
 import { teardownFiche } from './fiche';
 import { brand } from './fragments';
-import { tabbar } from './home';
 import { loadHubRows } from './registry';
 import { socialAvailable } from './socialButton';
 import { state } from './state';
@@ -37,7 +36,7 @@ export async function showHub(id: string) {
     '<h1 class="hub-title" id="hub-title" tabindex="-1">' + esc(hub.title) + '</h1>' +
     '<div class="rows hub-rows" id="hub-rows"></div>' +
     '<div class="hub-sk" aria-hidden="true"><span class="sk sk-line"></span><div class="row">' + '<span class="sk sk-card"></span>'.repeat(6) + '</div></div>' +
-    '<p class="sr-only" role="status">' + t('Chargement du catalogue…') + '</p></article>' + tabbar('hub') + '</div>';
+    '<p class="sr-only" role="status">' + t('Chargement du catalogue…') + '</p></article>' + '</div>';
   const h1 = root.querySelector<HTMLElement>('#hub-title');
   if (h1) h1.focus({ preventScroll: true });
   const slot = root.querySelector('#hub-rows') as HTMLElement;
