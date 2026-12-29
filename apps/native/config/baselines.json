@@ -12,7 +12,6 @@
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/DesignGallery.kt :: CognitiveComplexMethod": 2,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/DesignGallery.kt :: CyclomaticComplexMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/Hero.kt :: CognitiveComplexMethod": 2,
-    "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/Hero.kt :: CyclomaticComplexMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/LsButtons.kt :: CognitiveComplexMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/LsButtons.kt :: CyclomaticComplexMethod": 1,
     "apps/native/ui/src/commonMain/kotlin/app/laststream/ui/design/LsCards.kt :: CognitiveComplexMethod": 2,
