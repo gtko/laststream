@@ -197,7 +197,7 @@ internal fun PlexConnect(reorder: ReorderState, close: () -> Unit) {
         Lead(t.plexLead)
         val p = pin
         if (p != null) {
-            LsText(p.code, style = Ls.type.pageTitle.copy(fontSize = 40.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 6.sp), color = Ls.colors.text)
+            LsText(p.code, style = Ls.type.pageTitle.copy(fontSize = 40.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 6.sp), color = Ls.colors.text)
             LsText(t.plexCode(p.code), style = Ls.type.bodySmall.copy(fontSize = 14.sp), color = Ls.colors.muted)
             LsButton(t.plexOpen, { runCatching { uri.openUri(p.authUrl) } }, Modifier.fillMaxWidth())
         }

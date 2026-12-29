@@ -2,8 +2,8 @@
  * Couleurs : jetons globaux de styles.css ; les trois valeurs propres à la palette sont définies une seule fois ici. */
 
 .adm-pal-layer {
-  --adm-pal-scrim: rgba(8, 7, 12, 0.66);
-  --adm-pal-active: #26202e;
+  --adm-pal-scrim: rgba(var(--bg-rgb), 0.66);
+  --adm-pal-active: var(--line);
   --adm-pal-faint: #8d889c;
   --adm-pal-shadow: 0 30px 80px rgba(var(--shade-rgb), 0.55);
   position: fixed;

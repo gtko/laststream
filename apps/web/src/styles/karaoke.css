@@ -11,7 +11,7 @@
 .lp-subs.is-karaoke.bg-box .kw-now::before { content: none; }
 .lp-subs.is-karaoke.k-glow .kw-now::after { content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1; color: transparent; text-shadow: 0 0 0.45em var(--fill), 0 0 0.12em var(--fill); opacity: min(1, calc(var(--kp, 0) * 4)); pointer-events: none; }
 /* Pastille : un fond de couleur glisse d'un mot à l'autre (position mise à jour par karaoke/view.ts). */
-.lp-subs.is-karaoke.k-pill .kw-now { color: #141218; background: none; }
+.lp-subs.is-karaoke.k-pill .kw-now { color: var(--surface-low); background: none; }
 .lp-subs.is-karaoke.k-pill .kw-now::before { content: none; }
 .lp-subs .kw-pill { position: absolute; left: 0; top: 0; z-index: -1; border-radius: 0.3em; background: var(--kc, var(--kdef, #ffd84d)); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
 .lp-subs.is-karaoke.is-dual > .lp-sub-top { font-size: 1em; font-style: normal; font-weight: 600; }

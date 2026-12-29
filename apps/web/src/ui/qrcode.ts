@@ -258,7 +258,7 @@ export function qrSvg(text: string, label?: string | null): SVGSVGElement {
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += `M${x + 4} ${y + 4}h1v1h-1z`;
   const path = document.createElementNS(NS, 'path');
   path.setAttribute('d', d);
-  path.setAttribute('fill', '#0c0b11');
+  path.setAttribute('fill', '#0b0b0c');
   svg.append(path);
   return svg;
 }

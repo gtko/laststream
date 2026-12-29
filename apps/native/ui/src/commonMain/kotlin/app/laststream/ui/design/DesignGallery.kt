@@ -91,7 +91,7 @@ fun DesignGallery(
             )
         }) {
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = if (metrics.hasRail) 64.dp else metrics.tabBarHeight + 24.dp),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = if (!metrics.isMobile) 64.dp else metrics.tabBarHeight + 24.dp),
             ) {
                 if (section == GallerySection.All || section == GallerySection.Home) {
                     GalleryHero(art)
@@ -107,10 +107,10 @@ fun DesignGallery(
                 if (section == GallerySection.All || section == GallerySection.Search) GallerySearch()
             }
         }
-        if (!metrics.hasRail) {
+        if (metrics.isMobile) {
             LsTabBar(TabBarEntries.default, current, { current = it }, Modifier.align(Alignment.BottomCenter), profileName = "Alex", profileColor = LocalLsColors.current.teal)
         }
-        LsToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = if (metrics.hasRail) 0.dp else metrics.tabBarHeight))
+        LsToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = if (metrics.isMobile) metrics.tabBarHeight else 0.dp))
         LsDialog(dialog, { dialog = false }, title = "Sources") {
             LsText("Choisis la source de lecture. Les sources de ton foyer passent en premier.", color = LocalLsColors.current.muted)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

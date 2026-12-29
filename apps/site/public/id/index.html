@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laststream - Bioskopmu, di mana saja</title>
 <meta name="description" content="Laststream menyatukan katalogmu, TV langsung, pemutar bawaan, profil, teman, dan watch party dalam satu aplikasi. Windows, Mac, Linux, Android, dan web. Hanya dengan undangan.">
-<meta name="theme-color" content="#0c0b11">
+<meta name="theme-color" content="#0b0b0c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://laststream.app/id/">
 <link rel="alternate" hreflang="fr" href="https://laststream.app/">
@@ -87,7 +87,7 @@
 <meta name="twitter:description" content="Katalog, TV langsung, pemutar bawaan, profil, teman, dan watch party.">
 <meta name="twitter:image" content="https://laststream.app/assets/og.png">
 <meta name="twitter:image:alt" content="Logo Laststream dan tagline Bioskopmu, di mana saja">
-<link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/host-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/home.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="application/ld+json">
@@ -139,7 +139,6 @@
         <li><a href="#fonctions">Fitur</a></li>
         <li><a href="#demo">Demo</a></li>
         <li><a href="#etapes">Cara kerjanya</a></li>
-        <li><a href="#apercu">Pratinjau</a></li>
         <li><a href="#ensemble">Bersama</a></li>
         <li><a href="#tarif">Harga</a></li>
         <li><a href="#faq">FAQ</a></li>
@@ -165,24 +164,28 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <div class="wall" aria-hidden="true" data-wall></div>
-    <div class="wrap hero-copy">
+    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-copy">
+      <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/id/beta/">Invitation only</a></p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Malam ini</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">nonton apa?</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Malam ini</span></span> <span class="hero-line"><span class="hero-word" style="--d:3">nonton apa?</span></span>
       </h1>
+      </div>
+      <div class="hero-side">
       <p class="lead hero-in" style="--d:5">Beranda ala bioskop, sumber diurutkan untukmu, dan pemutaran yang mulai sendiri. Profil untuk seluruh keluarga, teman-temanmu dekat di tangan, dan progresmu mengikutimu dari satu layar ke layar berikutnya.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Unduh Laststream</a>
         <a class="btn btn-ghost" href="#etapes">Cara kerjanya <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android, dan browser. Laststream tidak meng-host konten: ia membaca ekstensi yang kamu atur. Berfungsi dengan add-on Stremio.</p>
+      </div>
     </div>
     </div>
     <div class="zap hero-in" style="--d:8" data-zap>
       <div class="tv">
         <div class="tv-screen">
-          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Beranda Laststream dengan poster unggulan besar." fetchpriority="high" decoding="async">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Beranda Laststream dengan poster unggulan besar." decoding="async">
           <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Halaman judul: sinopsis, rating, ketersediaan, dan tombol Putar." aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Deretan film di Laststream." aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Serial populer dengan lencana musim baru." aria-hidden="true" loading="lazy" decoding="async">
@@ -234,7 +237,7 @@
   <!-- DÉMO VIDÉO -->
   <section class="section demo" id="demo" aria-labelledby="demo-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">Demo</p>
         <h2 id="demo-title" class="display fill">Lihat semuanya dalam semenit.</h2>
         <p class="lead">Laststream dalam video, dengan narasi dan subtitle. Pilih bahasa demo.</p>
@@ -254,36 +257,14 @@
 
   <!-- STORY (signature) -->
   <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head">
+    <div class="wrap story-head section-head">
       <p class="eyebrow">Pengalaman</p>
       <h2 id="story-title" class="display fill">Dibuat untuk sofa. Dan untuk saku(mu).</h2>
     </div>
-    <div class="story-grid" data-story>
-      <div class="story-stage" aria-hidden="true">
-        <div class="stage-inner">
-          <div class="laptop" data-laptop>
-            <div class="laptop-lid">
-              <div class="laptop-display">
-                <img class="screen is-active" data-screen="0" src="/assets/shots/home-1200.webp" width="1200" height="750" alt="">
-                <img class="screen" data-screen="1" src="/assets/shots/title-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <img class="screen" data-screen="2" src="/assets/shots/kids-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <span class="glare"></span>
-              </div>
-            </div>
-            <div class="laptop-base"><span></span></div>
-          </div>
-          <div class="phone" data-phone>
-            <div class="phone-display">
-              <img src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="" loading="lazy">
-              <span class="island"></span>
-            </div>
-          </div>
-        </div>
-        <ol class="story-dots"><li class="is-active"></li><li></li><li></li><li></li></ol>
-      </div>
+    <div class="story-grid">
 
       <div class="story-steps">
-        <article class="story-step is-active" data-step="0">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">01 · Beranda</p>
             <h3>Beranda ala bioskop.</h3>
@@ -291,7 +272,7 @@
             <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Beranda Laststream dengan poster unggulan besar." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="1">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">02 · Halaman judul dan sumber</p>
             <h3>Halaman judul yang jelas. Sumber terbaik, dengan sendirinya.</h3>
@@ -299,7 +280,7 @@
             <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Halaman judul dengan sinopsis, rating, dan tombol Putar." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="2">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">03 · Keluarga</p>
             <h3>Profil untuk semua orang. Bahkan yang paling kecil.</h3>
@@ -307,7 +288,7 @@
             <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Profil anak Léo dengan rekomendasinya." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="3">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">04 · Di mana saja</p>
             <h3>Progresmu mengikutimu, dari PC ke ponsel.</h3>
@@ -384,28 +365,6 @@
         </li>
       </ol>
     </div>
-  </section>
-
-  <!-- PREVIEW -->
-  <section class="section" id="apercu" aria-labelledby="apercu-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Pratinjau</p>
-        <h2 id="apercu-title" class="display fill">Berfokus pada gambar.</h2>
-        <p class="lead">Tangkapan layar asli aplikasi: gelap dan mudah dibaca. Klik untuk memperbesar.</p>
-      </div>
-    </div>
-    <ul class="gallery" data-gallery>
-      <li data-reveal><button type="button" class="shot" data-full="/assets/shots/title-1200.webp"><img src="/assets/shots/title-600.webp" width="600" height="375" alt="Halaman judul: sinopsis, rating, ketersediaan, dan tombol Putar." loading="lazy"></button><p><strong>Halaman judul yang jelas</strong> Semua informasi sudah ada sebelum kamu menekan putar.</p></li>
-      <li data-reveal style="--d:1"><button type="button" class="shot" data-full="/assets/shots/home-rows-1200.webp"><img src="/assets/shots/home-rows-600.webp" width="600" height="375" alt="Deretan poster dengan Top 10 hari ini." loading="lazy"></button><p><strong>Beranda ala bioskop</strong> Deretan poster dan Top 10 hari ini.</p></li>
-      <li data-reveal style="--d:2"><button type="button" class="shot" data-full="/assets/shots/series-1200.webp"><img src="/assets/shots/series-600.webp" width="600" height="375" alt="Serial populer dengan lencana musim baru." loading="lazy"></button><p><strong>Serial populer</strong> Lencana musim baru dan top 10 mingguan.</p></li>
-      <li data-reveal style="--d:3"><button type="button" class="shot" data-full="/assets/shots/explore-1200.webp"><img src="/assets/shots/explore-600.webp" width="600" height="375" alt="Halaman Jelajahi dengan filter menurut genre, dekade, dan negara." loading="lazy"></button><p><strong>Jelajahi</strong> Filter menurut genre, dekade, negara, atau layanan.</p></li>
-      <li data-reveal style="--d:4"><button type="button" class="shot" data-full="/assets/shots/settings-1200.webp"><img src="/assets/shots/settings-600.webp" width="600" height="375" alt="Pengaturan tema dan warna aksen." loading="lazy"></button><p><strong>Tema</strong> Warna aksen yang bisa disesuaikan.</p></li>
-    </ul>
-    <dialog class="lightbox" id="lightbox" aria-label="Tangkapan layar diperbesar">
-      <form method="dialog"><button class="lightbox-close" type="submit" aria-label="Tutup">×</button></form>
-      <img alt="">
-    </dialog>
   </section>
 
   <!-- FAMILY -->
@@ -515,7 +474,7 @@
   <!-- DOWNLOAD -->
   <section class="section" id="telecharger" aria-labelledby="dl-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">Unduh</p>
         <h2 id="dl-title" class="display fill">Pilih platformmu.</h2>
         <p class="lead"><strong>Hanya dengan undangan.</strong> Kamu butuh kode undangan untuk membuat akun. Laststream tidak meng-host konten apa pun: ia membaca ekstensi yang kamu atur.</p>
@@ -585,7 +544,7 @@
   <!-- PRICING -->
   <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow" id="tarif-k">Harga</p>
         <h2 class="display prix" data-tarifs-prix>€2 sebulan<span class="prix-dot">.</span></h2>
         <p class="lead" data-tarifs-prix>Dibayar tahunan, €24, untuk seluruh rumah tangga. Kodenya tetap publik: siapa pun bisa menjalankannya di rumah.</p>
@@ -678,9 +637,9 @@
 
   <!-- FINAL CTA -->
   <section class="final" aria-labelledby="final-title">
-    <div class="wrap center">
+    <div class="final-in">
       <h2 id="final-title" class="display huge fill">Bioskopmu, di mana saja.</h2>
-      <div class="actions center-actions">
+      <div class="actions">
         <a class="btn btn-primary" href="#telecharger">Unduh Laststream</a>
         <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Buka di browser <span aria-hidden="true">→</span></a>
       </div>

@@ -1,6 +1,6 @@
 /* Couleurs qui suivent le film (ui/tint.js). --bg et --ls-glow sont posées sur <html> par le script ; déclarées comme
  * couleurs, elles passent d'une teinte à l'autre en douceur. Sans teinte, tout reste exactement comme avant. */
-@property --bg { syntax: '<color>'; inherits: true; initial-value: #0c0b11; }
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #0b0b0c; }
 @property --ls-glow { syntax: '<color>'; inherits: true; initial-value: rgba(0, 0, 0, 0); }
 
 :root { --ls-glow: rgba(var(--shade-rgb), 0); transition: --bg 0.9s ease, --ls-glow 0.9s ease; }
@@ -30,13 +30,6 @@ html[data-tv-lite] .is-tinted .f-scrim::after { display: none; }
     background:
       linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 28%, transparent 62%),
       linear-gradient(0deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 35%, transparent) 28%, transparent 52%);
-  }
-  .is-tinted .s-a .scrim {
-    background:
-      linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 85%, transparent) 35%, transparent 70%),
-      linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 94%, transparent) 9%, color-mix(in srgb, var(--bg) 80%, transparent) 18%,
-        color-mix(in srgb, var(--bg) 58%, transparent) 28%, color-mix(in srgb, var(--bg) 34%, transparent) 38%,
-        color-mix(in srgb, var(--bg) 14%, transparent) 47%, transparent 56%);
   }
 }
 

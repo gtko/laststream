@@ -578,7 +578,7 @@
  "“Who’s watching?” screen: the “Add a profile” tile is framed, next to the Camille profile.": "“谁在观看？”界面：“添加资料”方块与 Camille 资料并列，已用框标出。",
  "…then “Don’t suggest on Home”.": "……然后选择“不在首页推荐”。",
  "To start: a 48-hour trial for €0.50, cancel before the first yearly charge.": "先试用：0.50 € 体验 48 小时，首次年度扣款前可随时取消。",
- "<span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:1\">What are we</span></span> <span class=\"hero-line\"><span class=\"hero-word grad\" style=\"--d:3\">watching tonight?</span></span>": "<span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:1\">今晚</span></span> <span class=\"hero-line\"><span class=\"hero-word grad\" style=\"--d:3\">看什么？</span></span>",
+ "<span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:1\">What are we</span></span> <span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:3\">watching tonight?</span></span>": "<span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:1\">今晚</span></span> <span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:3\">看什么？</span></span>",
  "<strong>A cinema-style home screen</strong> A large featured poster, rows to browse, trailers, collections. Open the app, pick something.": "<strong>影院式首页</strong> 大幅推荐海报、可浏览的行、预告片、合集。打开应用，选一部看看。",
  "<strong>Movies</strong> Poster rows to browse, with the week's top picks.": "<strong>电影</strong> 一排排海报任你浏览，还有本周精选。",
  "Billed yearly, €24, for the whole household. The code stays public: anyone can also run it at home.": "按年付费，€24，全家共享。代码保持公开：任何人都可以在家中运行。",

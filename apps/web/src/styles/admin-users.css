@@ -30,7 +30,7 @@
 .adm-online-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--adm-ok); flex: none; }
 
 /* ---------- Avatars (initiale, couleur par pseudo) ---------- */
-.adm-av { width: 30px; height: 30px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font-family: var(--ff-title); font-weight: 800; font-size: 12px; color: var(--on-accent); }
+.adm-av { width: 30px; height: 30px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font-family: var(--ff-title); font-weight: 600; font-size: 12px; color: var(--on-accent); }
 .adm-av--0 { background: var(--adm-s1); }
 .adm-av--1 { background: var(--adm-s2); }
 .adm-av--2 { background: var(--adm-s3); }

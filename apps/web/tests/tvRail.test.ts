@@ -214,45 +214,11 @@ describe('sur bureau, à la souris', () => {
     h.kid = false;
   });
 
-  it('écran large : rail posé hors TV, ouvert au survol puis refermé', () => {
-    globalThis.matchMedia = mq(true);
-    location.hash = '#/series';
-    mountTvRail();
-    const r = document.getElementById('tv-rail')!;
-    expect(r.hidden).toBe(false);
-    expect(document.documentElement.classList.contains('has-tv-rail')).toBe(true);
-    expect(r.querySelector('[data-tvr="series"]')!.getAttribute('aria-current')).toBe('page');
-    r.dispatchEvent(new MouseEvent('mouseenter'));
-    expect(r.classList.contains('is-open')).toBe(true);
-    expect(document.documentElement.classList.contains('tv-rail-open')).toBe(false); // pas de couche Retour au survol
-    r.dispatchEvent(new MouseEvent('mouseleave'));
-    expect(r.classList.contains('is-open')).toBe(false);
-  });
-
-  it('un clic sur une entrée referme le rail sans voler le focus', () => {
+  it('écran large : pas de rail, la barre du haut garde ses libellés', () => {
     globalThis.matchMedia = mq(true);
     mountTvRail();
-    const r = document.getElementById('tv-rail')!;
-    r.dispatchEvent(new MouseEvent('mouseenter'));
-    (r.querySelector('[data-tvr="films"]') as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    expect(r.classList.contains('is-open')).toBe(false);
-    expect(r.classList.contains('is-hover')).toBe(false);
-  });
-
-  it('clic sur l’avatar : menu du profil, refermé en quittant le rail', () => {
-    globalThis.matchMedia = mq(true);
-    mountTvRail();
-    const r = document.getElementById('tv-rail')!;
-    r.dispatchEvent(new MouseEvent('mouseenter'));
-    (r.querySelector('[data-tvr-profile]') as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
-    expect(r.classList.contains('is-profile')).toBe(true);
-    expect(r.querySelector('.tvr-list')!.hasAttribute('hidden')).toBe(true);
-    (r.querySelector('[data-tvr-back]') as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
-    expect(r.classList.contains('is-profile')).toBe(false);
-    (r.querySelector('[data-tvr-profile]') as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
-    r.dispatchEvent(new MouseEvent('mouseleave'));
-    expect(r.classList.contains('is-profile')).toBe(false);
-    expect(r.classList.contains('is-open')).toBe(false);
+    expect(document.getElementById('tv-rail')?.hidden ?? true).toBe(true);
+    expect(document.documentElement.classList.contains('has-tv-rail')).toBe(false);
   });
 
   it('écran étroit : pas de rail (barre du haut et barre du bas)', () => {

@@ -70,7 +70,7 @@
 .mg-chk input:hover { border-color: var(--muted); }
 .mg-chk input:checked {
   border-color: var(--accent); background-color: var(--accent);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c0b11' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b0b0c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
 }
 .mg-chk input:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 /* Formulaire d'import : champs empilés sans filet entre eux, case et boutons détachés. */

@@ -21,7 +21,7 @@ describe('ambiances : contrastes', () => {
   it('Laststream reprend exactement les jetons de styles.css', () => {
     const k = paletteTokens(paletteById('laststream'));
     expect([k['--bg'], k['--surface'], k['--text'], k['--muted'], k['--dim'], k['--accent'], k['--on-accent']]).toEqual(
-      ['#0c0b11', '#17151f', '#f4f2f7', '#c9c4d6', '#a19dae', '#ff5a36', '#0c0b11'],
+      ['#0b0b0c', '#161617', '#f3f1ec', '#c6c3bb', '#a09d95', '#ff5a36', '#0b0b0c'],
     );
   });
 

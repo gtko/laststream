@@ -39,7 +39,8 @@ class TvNavLibraryTest {
 
 class TvNavSocialTest {
     @Test fun ensemble() = tvWalk("ensemble", Route.Ensemble)
-    @Test fun amis() = tvWalk("amis", Route.Friends)
+    @Test fun amis() = tvWalk("amis", Route.Friends, columnRight = 900f)
+    @Test fun amisVolet() = tvWalk("amis-volet", Route.Friends, left = 900f) { press(Key.DirectionRight, 6) }
     @Test fun forum() = tvWalk("forum", Route.Forum())
     @Test fun ficheAmi() = tvWalk("fiche-ami", Route.FriendProfile("f1"))
     @Test fun conversation() = tvWalk("conversation", Route.Conversation("f1", "Camille"))

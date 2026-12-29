@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laststream - Sinemanız, her yerde</title>
 <meta name="description" content="Laststream kataloğunu, canlı TV’yi, yerleşik oynatıcıyı, profilleri, arkadaşları ve izleme partisini tek bir uygulamada bir araya getirir. Windows, Mac, Linux, Android ve web. Yalnızca davetle.">
-<meta name="theme-color" content="#0c0b11">
+<meta name="theme-color" content="#0b0b0c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://laststream.app/tr/">
 <link rel="alternate" hreflang="fr" href="https://laststream.app/">
@@ -87,7 +87,7 @@
 <meta name="twitter:description" content="Katalog, canlı TV, yerleşik oynatıcı, profiller, arkadaşlar ve izleme partisi.">
 <meta name="twitter:image" content="https://laststream.app/assets/og.png">
 <meta name="twitter:image:alt" content="Laststream logosu ve “Sinemanız, her yerde” sloganı">
-<link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/host-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/home.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="application/ld+json">
@@ -139,7 +139,6 @@
         <li><a href="#fonctions">Özellikler</a></li>
         <li><a href="#demo">Demo</a></li>
         <li><a href="#etapes">Nasıl çalışır</a></li>
-        <li><a href="#apercu">Önizleme</a></li>
         <li><a href="#ensemble">Birlikte</a></li>
         <li><a href="#tarif">Fiyatlandırma</a></li>
         <li><a href="#faq">SSS</a></li>
@@ -165,24 +164,28 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <div class="wall" aria-hidden="true" data-wall></div>
-    <div class="wrap hero-copy">
+    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-copy">
+      <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/tr/beta/">Invitation only</a></p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Bu akşam</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">ne izliyoruz?</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Bu akşam</span></span> <span class="hero-line"><span class="hero-word" style="--d:3">ne izliyoruz?</span></span>
       </h1>
+      </div>
+      <div class="hero-side">
       <p class="lead hero-in" style="--d:5">Sinema tarzı bir ana ekran, senin için sıralanmış kaynaklar ve kendiliğinden başlayan oynatma. Tüm aile için profiller, yakınındaki arkadaşların ve ilerlemen bir ekrandan diğerine seninle gelir.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Laststream’i indir</a>
         <a class="btn btn-ghost" href="#etapes">Nasıl çalışır <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android ve tarayıcı. Laststream içerik barındırmaz: yapılandırdığın eklentileri okur. Stremio eklentileriyle çalışır.</p>
+      </div>
     </div>
     </div>
     <div class="zap hero-in" style="--d:8" data-zap>
       <div class="tv">
         <div class="tv-screen">
-          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Büyük öne çıkan afişli Laststream ana ekranı." fetchpriority="high" decoding="async">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Büyük öne çıkan afişli Laststream ana ekranı." decoding="async">
           <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Bir içerik sayfası: özet, puanlar, erişilebilirlik ve Oynat düğmesi." aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream’de film sıraları." aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Yeni sezon rozetli popüler diziler." aria-hidden="true" loading="lazy" decoding="async">
@@ -234,7 +237,7 @@
   <!-- DÉMO VIDÉO -->
   <section class="section demo" id="demo" aria-labelledby="demo-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">Demo</p>
         <h2 id="demo-title" class="display fill">Hepsini bir dakikada gör.</h2>
         <p class="lead">Laststream videoda, seslendirme ve altyazılarla. Demo dilini seç.</p>
@@ -254,36 +257,14 @@
 
   <!-- STORY (signature) -->
   <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head">
+    <div class="wrap story-head section-head">
       <p class="eyebrow">Deneyim</p>
       <h2 id="story-title" class="display fill">Koltuk için tasarlandı. Cebin için de.</h2>
     </div>
-    <div class="story-grid" data-story>
-      <div class="story-stage" aria-hidden="true">
-        <div class="stage-inner">
-          <div class="laptop" data-laptop>
-            <div class="laptop-lid">
-              <div class="laptop-display">
-                <img class="screen is-active" data-screen="0" src="/assets/shots/home-1200.webp" width="1200" height="750" alt="">
-                <img class="screen" data-screen="1" src="/assets/shots/title-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <img class="screen" data-screen="2" src="/assets/shots/kids-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <span class="glare"></span>
-              </div>
-            </div>
-            <div class="laptop-base"><span></span></div>
-          </div>
-          <div class="phone" data-phone>
-            <div class="phone-display">
-              <img src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="" loading="lazy">
-              <span class="island"></span>
-            </div>
-          </div>
-        </div>
-        <ol class="story-dots"><li class="is-active"></li><li></li><li></li><li></li></ol>
-      </div>
+    <div class="story-grid">
 
       <div class="story-steps">
-        <article class="story-step is-active" data-step="0">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">01 · Ana sayfa</p>
             <h3>Sinema tarzı bir ana ekran.</h3>
@@ -291,7 +272,7 @@
             <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Büyük öne çıkan afişli Laststream ana ekranı." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="1">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">02 · İçerik sayfası ve kaynaklar</p>
             <h3>Net bir içerik sayfası. En iyi kaynak, tek başına.</h3>
@@ -299,7 +280,7 @@
             <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Özet, puanlar ve Oynat düğmesi olan bir içerik sayfası." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="2">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">03 · Aile</p>
             <h3>Herkes için bir profil. En küçükler dahil.</h3>
@@ -307,7 +288,7 @@
             <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Léo’nun çocuk profili ve önerileri." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="3">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">04 · Her yerde</p>
             <h3>İlerlemen PC’den telefona seninle gelir.</h3>
@@ -384,28 +365,6 @@
         </li>
       </ol>
     </div>
-  </section>
-
-  <!-- PREVIEW -->
-  <section class="section" id="apercu" aria-labelledby="apercu-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Önizleme</p>
-        <h2 id="apercu-title" class="display fill">Görüntüye odaklı.</h2>
-        <p class="lead">Uygulamanın gerçek ekran görüntüleri: koyu ve okunaklı. Büyütmek için tıkla.</p>
-      </div>
-    </div>
-    <ul class="gallery" data-gallery>
-      <li data-reveal><button type="button" class="shot" data-full="/assets/shots/title-1200.webp"><img src="/assets/shots/title-600.webp" width="600" height="375" alt="Bir içerik sayfası: özet, puanlar, erişilebilirlik ve Oynat düğmesi." loading="lazy"></button><p><strong>Net bir içerik sayfası</strong> Oynat’a basmadan önce her şey orada.</p></li>
-      <li data-reveal style="--d:1"><button type="button" class="shot" data-full="/assets/shots/home-rows-1200.webp"><img src="/assets/shots/home-rows-600.webp" width="600" height="375" alt="Günün ilk 10’uyla afiş sıraları." loading="lazy"></button><p><strong>Sinema tarzı bir ana ekran</strong> Afiş sıraları ve günün ilk 10’u.</p></li>
-      <li data-reveal style="--d:2"><button type="button" class="shot" data-full="/assets/shots/series-1200.webp"><img src="/assets/shots/series-600.webp" width="600" height="375" alt="Yeni sezon rozetli popüler diziler." loading="lazy"></button><p><strong>Popüler diziler</strong> Yeni sezon rozetleri ve haftalık ilk 10.</p></li>
-      <li data-reveal style="--d:3"><button type="button" class="shot" data-full="/assets/shots/explore-1200.webp"><img src="/assets/shots/explore-600.webp" width="600" height="375" alt="Tür, on yıl ve ülkeye göre filtreli Keşfet sayfası." loading="lazy"></button><p><strong>Keşfet</strong> Türe, on yıla, ülkeye veya hizmete göre filtrele.</p></li>
-      <li data-reveal style="--d:4"><button type="button" class="shot" data-full="/assets/shots/settings-1200.webp"><img src="/assets/shots/settings-600.webp" width="600" height="375" alt="Tema ve vurgu rengi ayarları." loading="lazy"></button><p><strong>Temalar</strong> Özelleştirilebilir vurgu rengi.</p></li>
-    </ul>
-    <dialog class="lightbox" id="lightbox" aria-label="Büyütülmüş ekran görüntüsü">
-      <form method="dialog"><button class="lightbox-close" type="submit" aria-label="Kapat">×</button></form>
-      <img alt="">
-    </dialog>
   </section>
 
   <!-- FAMILY -->
@@ -515,7 +474,7 @@
   <!-- DOWNLOAD -->
   <section class="section" id="telecharger" aria-labelledby="dl-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">İndir</p>
         <h2 id="dl-title" class="display fill">Platformunu seç.</h2>
         <p class="lead"><strong>Yalnızca davetle.</strong> Hesabını oluşturmak için bir davet kodu gerekir. Laststream içerik barındırmaz: yapılandırdığın eklentileri okur.</p>
@@ -585,7 +544,7 @@
   <!-- PRICING -->
   <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow" id="tarif-k">Fiyatlandırma</p>
         <h2 class="display prix" data-tarifs-prix>Ayda 2 €<span class="prix-dot">.</span></h2>
         <p class="lead" data-tarifs-prix>Yıllık ödenir, 24 €, tüm hane için. Kod herkese açık kalır: herkes evinde çalıştırabilir.</p>
@@ -678,9 +637,9 @@
 
   <!-- FINAL CTA -->
   <section class="final" aria-labelledby="final-title">
-    <div class="wrap center">
+    <div class="final-in">
       <h2 id="final-title" class="display huge fill">Sinemanız, her yerde.</h2>
-      <div class="actions center-actions">
+      <div class="actions">
         <a class="btn btn-primary" href="#telecharger">Laststream’i indir</a>
         <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Tarayıcıda aç <span aria-hidden="true">→</span></a>
       </div>

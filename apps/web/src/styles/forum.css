@@ -1,7 +1,7 @@
 /* Forum communautaire (LAST-1651) : accueil, catégories, sujets, messages, éditeur Markdown et modération. */
 .fo-body { padding: 104px var(--gutter) 96px; display: flex; flex-direction: column; gap: 22px; max-width: 980px; }
-.fo-h1 { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; overflow-wrap: anywhere; }
-.fo-h2 { margin: 0 0 10px; font-family: var(--ff-title); font-weight: 800; font-size: 18px; }
+.fo-h1 { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; overflow-wrap: anywhere; }
+.fo-h2 { margin: 0 0 10px; font-family: var(--ff-title); font-weight: 600; font-size: 18px; }
 .fo-lede { margin: 6px 0 0; color: var(--soft); font-size: 15px; line-height: 1.5; max-width: 60ch; }
 .fo-dim { color: var(--dim); font-size: 13px; }
 .fo-empty { margin: 0; color: var(--dim); }
@@ -29,7 +29,7 @@
 .fo-cat:hover, .fo-cat:focus-visible { border-color: var(--accent); transform: translateY(-1px); }
 .fo-cat-ic { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--bg); }
 .fo-cat-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.fo-cat-name { font-family: var(--ff-title); font-weight: 800; font-size: 16px; }
+.fo-cat-name { font-family: var(--ff-title); font-weight: 600; font-size: 16px; }
 .fo-cat-desc { color: var(--soft); font-size: 13px; line-height: 1.45; }
 .fo-cat-meta { flex: 1 1 100%; display: flex; gap: 10px; padding-inline-start: 58px; font-size: 13px; color: var(--soft); }
 
@@ -154,7 +154,7 @@
 .fo-hero-t { flex: 1 1 380px; display: flex; flex-direction: column; gap: 14px; }
 .fo-stats { flex: 1 1 360px; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: end; }
 .fo-stat { padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--line); display: flex; flex-direction: column-reverse; gap: 2px; }
-.fo-stat-n { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: 26px; font-variant-numeric: tabular-nums; }
+.fo-stat-n { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: 26px; font-variant-numeric: tabular-nums; }
 .fo-stat-l { color: var(--soft); font-size: 13px; }
 .fo-home, .fo-pulse { display: flex; flex-direction: column; gap: 28px; }
 .fo-home[hidden], .fo-sec[hidden] { display: none; }
@@ -180,7 +180,7 @@
 .fo-ev { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: flex-start; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
 .fo-ev-date { flex: none; width: 52px; height: 56px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: color-mix(in srgb, var(--accent) 16%, var(--bg)); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .fo-ev-date.is-big { width: 72px; height: 78px; border-radius: 16px; }
-.fo-ev-day { font-family: var(--ff-title); font-weight: 800; font-size: 22px; line-height: 1; }
+.fo-ev-day { font-family: var(--ff-title); font-weight: 600; font-size: 22px; line-height: 1; }
 .fo-ev-date.is-big .fo-ev-day { font-size: 30px; }
 .fo-ev-mon { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--soft); }
 .fo-ev-main { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }

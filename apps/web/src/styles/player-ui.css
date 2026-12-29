@@ -43,7 +43,7 @@
 
 .lp-load-logo { max-width: min(420px, 70vw); margin-top: 6px; }
 .lp-load-logo img { display: block; max-width: 100%; max-height: 110px; object-fit: contain; filter: drop-shadow(0 4px 18px rgba(var(--shade-rgb), 0.6)); }
-.lp-load-logo span { font-family: var(--ff-title); font-weight: 800; font-size: 26px; }
+.lp-load-logo span { font-family: var(--ff-title); font-weight: 600; font-size: 26px; }
 .lp-load-src { margin: 0; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 13px; font-weight: 800; color: var(--soft); }
 .lp-load-src:empty { display: none; }
 
@@ -53,7 +53,7 @@
 .lp-pause-in { max-width: 620px; display: flex; flex-direction: column; gap: 10px; }
 .lp-pause-k { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .lp-pause-logo img { max-width: 360px; max-height: 120px; object-fit: contain; }
-.lp-pause-logo span { font-family: var(--ff-title); font-weight: 800; font-size: clamp(28px, 4vw, 48px); }
+.lp-pause-logo span { font-family: var(--ff-title); font-weight: 600; font-size: clamp(28px, 4vw, 48px); }
 .lp-pause-ep { margin: 0; font-family: var(--ff-title); font-weight: 700; font-size: 20px; }
 .lp-pause-syn { margin: 0; font-size: 17px; line-height: 1.55; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 

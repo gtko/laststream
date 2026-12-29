@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laststream – A mozid, bárhol</title>
 <meta name="description" content="A Laststream egy appban egyesíti a katalógust, az élő TV-t, a beépített lejátszót, a profilokat, a barátokat és a watch partyt. Windows, Mac, Linux, Android és web. Csak meghívóval.">
-<meta name="theme-color" content="#0c0b11">
+<meta name="theme-color" content="#0b0b0c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://laststream.app/hu/">
 <link rel="alternate" hreflang="fr" href="https://laststream.app/">
@@ -87,7 +87,7 @@
 <meta name="twitter:description" content="Katalógus, élő TV, beépített lejátszó, profilok, barátok és watch party.">
 <meta name="twitter:image" content="https://laststream.app/assets/og.png">
 <meta name="twitter:image:alt" content="A Laststream logó és a „A mozid, bárhol” szlogen">
-<link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/host-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/home.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="application/ld+json">
@@ -139,7 +139,6 @@
         <li><a href="#fonctions">Funkciók</a></li>
         <li><a href="#demo">Demó</a></li>
         <li><a href="#etapes">Hogyan működik</a></li>
-        <li><a href="#apercu">Előnézet</a></li>
         <li><a href="#ensemble">Együtt</a></li>
         <li><a href="#tarif">Árazás</a></li>
         <li><a href="#faq">GYIK</a></li>
@@ -165,24 +164,28 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <div class="wall" aria-hidden="true" data-wall></div>
-    <div class="wrap hero-copy">
+    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-copy">
+      <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/hu/beta/">Invitation only</a></p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Mit nézünk</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">ma este?</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Mit nézünk</span></span> <span class="hero-line"><span class="hero-word" style="--d:3">ma este?</span></span>
       </h1>
+      </div>
+      <div class="hero-side">
       <p class="lead hero-in" style="--d:5">Moziszerű főképernyő, a forrásokat neked rendezve, és automatikusan induló lejátszás. Profilok az egész családnak, a barátaid kéznél, a haladásod pedig követ egyik képernyőről a másikra.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Laststream letöltése</a>
         <a class="btn btn-ghost" href="#etapes">Hogyan működik <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android és böngésző. A Laststream nem tárol tartalmat: a beállított bővítményeidet olvassa. Működik Stremio-bővítményekkel.</p>
+      </div>
     </div>
     </div>
     <div class="zap hero-in" style="--d:8" data-zap>
       <div class="tv">
         <div class="tv-screen">
-          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream főképernyő nagy kiemelt plakáttal." fetchpriority="high" decoding="async">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream főképernyő nagy kiemelt plakáttal." decoding="async">
           <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Címoldal: összefoglaló, értékelések, elérhetőség és a Lejátszás gomb." aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Filmsorok a Laststreamben." aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Népszerű sorozatok új évad jelzőkkel." aria-hidden="true" loading="lazy" decoding="async">
@@ -234,7 +237,7 @@
   <!-- DÉMO VIDÉO -->
   <section class="section demo" id="demo" aria-labelledby="demo-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">A demó</p>
         <h2 id="demo-title" class="display fill">Nézd meg mindezt egy perc alatt.</h2>
         <p class="lead">A Laststream videón, hangalámondással és feliratokkal. Válaszd ki a demó nyelvét.</p>
@@ -254,36 +257,14 @@
 
   <!-- STORY (signature) -->
   <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head">
+    <div class="wrap story-head section-head">
       <p class="eyebrow">Az élmény</p>
       <h2 id="story-title" class="display fill">A kanapéra szánva. És a zsebedbe is.</h2>
     </div>
-    <div class="story-grid" data-story>
-      <div class="story-stage" aria-hidden="true">
-        <div class="stage-inner">
-          <div class="laptop" data-laptop>
-            <div class="laptop-lid">
-              <div class="laptop-display">
-                <img class="screen is-active" data-screen="0" src="/assets/shots/home-1200.webp" width="1200" height="750" alt="">
-                <img class="screen" data-screen="1" src="/assets/shots/title-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <img class="screen" data-screen="2" src="/assets/shots/kids-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <span class="glare"></span>
-              </div>
-            </div>
-            <div class="laptop-base"><span></span></div>
-          </div>
-          <div class="phone" data-phone>
-            <div class="phone-display">
-              <img src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="" loading="lazy">
-              <span class="island"></span>
-            </div>
-          </div>
-        </div>
-        <ol class="story-dots"><li class="is-active"></li><li></li><li></li><li></li></ol>
-      </div>
+    <div class="story-grid">
 
       <div class="story-steps">
-        <article class="story-step is-active" data-step="0">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">01 · Főoldal</p>
             <h3>Moziszerű főképernyő.</h3>
@@ -291,7 +272,7 @@
             <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Laststream főképernyő nagy kiemelt plakáttal." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="1">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">02 · Címoldal és források</p>
             <h3>Átlátható címoldal. A legjobb forrás, egymagában.</h3>
@@ -299,7 +280,7 @@
             <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Címoldal összefoglalóval, értékelésekkel és a Lejátszás gombbal." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="2">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">03 · Család</p>
             <h3>Profil mindenkinek. A legkisebbeknek is.</h3>
@@ -307,7 +288,7 @@
             <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Léo gyerekprofilja az ajánlásaival." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="3">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">04 · Bárhol</p>
             <h3>A haladásod követ PC-ről telefonra.</h3>
@@ -384,28 +365,6 @@
         </li>
       </ol>
     </div>
-  </section>
-
-  <!-- PREVIEW -->
-  <section class="section" id="apercu" aria-labelledby="apercu-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Előnézet</p>
-        <h2 id="apercu-title" class="display fill">A képre fókuszálva.</h2>
-        <p class="lead">Valódi képernyőképek az appról: sötét és olvasható. Kattints a nagyításhoz.</p>
-      </div>
-    </div>
-    <ul class="gallery" data-gallery>
-      <li data-reveal><button type="button" class="shot" data-full="/assets/shots/title-1200.webp"><img src="/assets/shots/title-600.webp" width="600" height="375" alt="Címoldal: összefoglaló, értékelések, elérhetőség és a Lejátszás gomb." loading="lazy"></button><p><strong>Átlátható címoldal</strong> Minden ott van, mielőtt elindítanád a lejátszást.</p></li>
-      <li data-reveal style="--d:1"><button type="button" class="shot" data-full="/assets/shots/home-rows-1200.webp"><img src="/assets/shots/home-rows-600.webp" width="600" height="375" alt="Plakátsorok a nap Top 10 listájával." loading="lazy"></button><p><strong>Moziszerű főképernyő</strong> Plakátsorok és a nap Top 10 listája.</p></li>
-      <li data-reveal style="--d:2"><button type="button" class="shot" data-full="/assets/shots/series-1200.webp"><img src="/assets/shots/series-600.webp" width="600" height="375" alt="Népszerű sorozatok új évad jelzőkkel." loading="lazy"></button><p><strong>Népszerű sorozatok</strong> Új évad jelzések és a heti Top 10.</p></li>
-      <li data-reveal style="--d:3"><button type="button" class="shot" data-full="/assets/shots/explore-1200.webp"><img src="/assets/shots/explore-600.webp" width="600" height="375" alt="Felfedezés oldal műfaj, évtized és ország szerinti szűrőkkel." loading="lazy"></button><p><strong>Felfedezés</strong> Szűrés műfaj, évtized, ország vagy szolgáltatás szerint.</p></li>
-      <li data-reveal style="--d:4"><button type="button" class="shot" data-full="/assets/shots/settings-1200.webp"><img src="/assets/shots/settings-600.webp" width="600" height="375" alt="Téma- és kiemelőszín-beállítások." loading="lazy"></button><p><strong>Témák</strong> Testreszabható kiemelőszín.</p></li>
-    </ul>
-    <dialog class="lightbox" id="lightbox" aria-label="Nagyított képernyőkép">
-      <form method="dialog"><button class="lightbox-close" type="submit" aria-label="Bezárás">×</button></form>
-      <img alt="">
-    </dialog>
   </section>
 
   <!-- FAMILY -->
@@ -515,7 +474,7 @@
   <!-- DOWNLOAD -->
   <section class="section" id="telecharger" aria-labelledby="dl-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">Letöltés</p>
         <h2 id="dl-title" class="display fill">Válaszd ki a platformodat.</h2>
         <p class="lead"><strong>Csak meghívóval.</strong> Fiók létrehozásához meghívókódra van szükséged. A Laststream nem tárol tartalmat: a beállított bővítményeidet olvassa.</p>
@@ -585,7 +544,7 @@
   <!-- PRICING -->
   <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow" id="tarif-k">Árazás</p>
         <h2 class="display prix" data-tarifs-prix>Havi 2 €<span class="prix-dot">.</span></h2>
         <p class="lead" data-tarifs-prix>Évente fizetve, 24 €, az egész háztartásnak. A kód nyilvános marad: bárki futtathatja otthon.</p>
@@ -678,9 +637,9 @@
 
   <!-- FINAL CTA -->
   <section class="final" aria-labelledby="final-title">
-    <div class="wrap center">
+    <div class="final-in">
       <h2 id="final-title" class="display huge fill">A mozid, bárhol.</h2>
-      <div class="actions center-actions">
+      <div class="actions">
         <a class="btn btn-primary" href="#telecharger">Laststream letöltése</a>
         <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Megnyitás böngészőben <span aria-hidden="true">→</span></a>
       </div>

@@ -105,8 +105,8 @@ img.m-img.m-loaded { opacity: 1; }
 /* Barre d'onglets du téléphone : pastille derrière l'icône de l'onglet courant (Material 3). */
 .tab { position: relative; transition: color var(--m-fast) var(--m-ease); }
 .tab.is-current::before {
-  content: ''; position: absolute; top: 3px; left: 50%; width: 56px; height: 30px; margin-left: -28px; border-radius: 15px;
-  background: color-mix(in srgb, var(--accent) 18%, transparent); z-index: 0;
+  content: ''; position: absolute; inset: 0; border-radius: 18px;
+  background: rgba(var(--ink-rgb), 0.12); z-index: 0;
   animation: m-pill var(--m-med) var(--m-ease-out);
 }
 .tab > svg, .tab > .tab-label, .tab > .avatar-tab { position: relative; z-index: 1; }

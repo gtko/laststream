@@ -51,7 +51,7 @@ kotlin {
     }
 }
 
-// Ressources Compose (polices Sora et Plus Jakarta Sans) : classe Res dans le package du design system.
+// Ressources Compose (police Host Grotesk) : classe Res dans le package du design system.
 compose.resources {
     publicResClass = false
     packageOfResClass = "app.laststream.ui.resources"

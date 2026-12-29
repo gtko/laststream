@@ -98,7 +98,11 @@ fun SceneHeroCarousel(
     val jumpTo: (Int) -> Unit = { target -> index = ((target % daily.size) + daily.size) % daily.size }
     val heroHeight = if (metrics.isMobile) 440.dp else if (metrics.isTv) 560.dp else 540.dp
 
-    Box(modifier.fillMaxWidth().height(heroHeight).hoverable(hoverSource).background(colors.surface)) {
+    // Même cadre que la une de l'accueil ; hors TV, il commence sous la barre du haut.
+    val frame = Modifier
+        .padding(start = if (metrics.isTv) 0.dp else metrics.frameInset, end = metrics.frameInset, top = if (metrics.isTv) metrics.frameInset else metrics.topbarHeight)
+        .clip(RoundedCornerShape(metrics.frameRadius))
+    Box(modifier.fillMaxWidth().then(frame).height(heroHeight).hoverable(hoverSource).background(colors.surface)) {
         HeroBackdrop(media?.backdropUrl, perf.reducedMotion)
         HeroScrim(colors.bg)
         Column(Modifier.fillMaxSize().padding(bottom = 16.dp), verticalArrangement = Arrangement.Bottom) {
@@ -209,7 +213,7 @@ private fun HeroSlideCopy(
         LsText(eyebrow, style = type.eyebrow.copy(fontWeight = FontWeight.ExtraBold), color = colors.accent, uppercase = true)
         LsText(
             sceneQuote(scene, Strings.current.code),
-            style = type.heroTitle.copy(fontSize = quoteSize, lineHeight = quoteLine, fontWeight = FontWeight.ExtraBold),
+            style = type.heroTitle.copy(fontSize = quoteSize, lineHeight = quoteLine, fontWeight = FontWeight.SemiBold),
             color = colors.onMedia,
             maxLines = 3,
         )

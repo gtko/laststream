@@ -15,7 +15,7 @@
   overflow-y: auto;
   background: radial-gradient(ellipse 900px 500px at 60% 100%, #2a1020, var(--bg, var(--bg)) 70%);
   color: var(--text, var(--text));
-  font-family: var(--ff-body, 'Plus Jakarta Sans', system-ui, sans-serif);
+  font-family: var(--ff-body, 'Host Grotesk', system-ui, sans-serif);
 }
 .rf-page [hidden] { display: none !important; }
 .rf-page svg { flex: none; }
@@ -26,7 +26,7 @@
 /* Typographie */
 .rf-h1 {
   margin: 16px 0 22px;
-  font-family: var(--ff-title, 'Sora', sans-serif);
+  font-family: var(--ff-title, 'Host Grotesk', sans-serif);
   font-size: clamp(40px, 7vw, 72px);
   font-weight: 800;
   line-height: 0.98;
@@ -39,9 +39,9 @@
 .rf-fine { margin: 18px 0 0; font-size: 13px; color: var(--dim); }
 .rf-mono { font-family: ui-monospace, 'Cascadia Mono', monospace; color: #ff9a80; font-weight: 700; }
 .rf-accent { color: var(--accent, var(--accent)); }
-.rf-wordmark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--ff-title, 'Sora', sans-serif); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
+.rf-wordmark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--ff-title, 'Host Grotesk', sans-serif); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
 .rf-logo { width: 30px; height: 30px; }
-.rf-logo-big { font-family: var(--ff-title, 'Sora', sans-serif); font-weight: 800; font-size: clamp(28px, 9vw, 46px); letter-spacing: -0.04em; line-height: 1; }
+.rf-logo-big { font-family: var(--ff-title, 'Host Grotesk', sans-serif); font-weight: 800; font-size: clamp(28px, 9vw, 46px); letter-spacing: -0.04em; line-height: 1; }
 .rf-logo-big span { color: var(--text); }
 .rf-logo-sm { font-size: 26px; }
 .rf-kicker { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #ffb36b; }
@@ -77,7 +77,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 12px;
   height: 58px; padding: 0 30px; border: 0; border-radius: 18px;
   background: var(--accent, var(--accent)); color: var(--on-accent);
-  font-family: var(--ff-title, 'Sora', sans-serif); font-size: 17px; font-weight: 700;
+  font-family: var(--ff-title, 'Host Grotesk', sans-serif); font-size: 17px; font-weight: 700;
   cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 .rf-cta:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -12px rgba(var(--accent-rgb), 0.8); }
@@ -126,7 +126,7 @@
 .rf-av {
   position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
   width: 52px; height: 52px; border-radius: 50%; background-size: cover; background-position: center;
-  color: var(--on-accent); font-family: var(--ff-title, 'Sora', sans-serif); font-size: 20px; font-weight: 800;
+  color: var(--on-accent); font-family: var(--ff-title, 'Host Grotesk', sans-serif); font-size: 20px; font-weight: 800;
 }
 .rf-av--note, .rf-av--friend { width: 46px; height: 46px; font-size: 18px; }
 .rf-av--form { width: 52px; height: 52px; }
@@ -154,7 +154,7 @@
 .rf-top { position: absolute; top: 0; left: 0; z-index: 3; padding: 24px 20px; }
 .rf-stage { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 32px; min-height: 100%; box-sizing: border-box; padding: 96px 20px 40px; }
 .rf-copy { display: flex; flex-direction: column; min-width: 0; }
-.rf-note { display: flex; gap: 14px; align-items: flex-start; margin-top: 4px; padding: 16px 18px; border-radius: 20px; background: rgba(var(--surface-rgb), 0.85); border: 1px solid #2e2a3a; }
+.rf-note { display: flex; gap: 14px; align-items: flex-start; margin-top: 4px; padding: 16px 18px; border-radius: 20px; background: rgba(var(--surface-rgb), 0.85); border: 1px solid var(--raise); }
 .rf-note > div { min-width: 0; }
 .rf-note-who { margin: 0 0 4px; font-size: 13px; color: var(--dim); }
 .rf-note-who strong { color: var(--text); }
@@ -180,7 +180,7 @@
   background: repeating-linear-gradient(to bottom, var(--bg) 0 3px, transparent 3px 6px, var(--bg) 6px 8px, transparent 8px 13px) center / 46px 60% no-repeat;
 }
 .rf-shine { z-index: 2; }
-.rf-fan-title { width: 100%; max-width: 480px; margin: 0; font-family: var(--ff-title, 'Sora', sans-serif); font-size: 15px; font-weight: 700; color: var(--soft); }
+.rf-fan-title { width: 100%; max-width: 480px; margin: 0; font-family: var(--ff-title, 'Host Grotesk', sans-serif); font-size: 15px; font-weight: 700; color: var(--soft); }
 .rf-fan { position: relative; width: min(480px, 100%); aspect-ratio: 2 / 1; }
 .rf-poster {
   position: absolute; width: 28%; aspect-ratio: 2 / 3; margin: 0; overflow: hidden; border-radius: 16px;
@@ -192,7 +192,7 @@
   display: flex; align-items: flex-end; padding: 10px;
   background: linear-gradient(135deg, #ff8a4c, #7b5bf5);
 }
-.rf-poster-name { font-family: var(--ff-title, 'Sora', sans-serif); font-size: 13px; font-weight: 800; line-height: 1.2; color: var(--on-accent); }
+.rf-poster-name { font-family: var(--ff-title, 'Host Grotesk', sans-serif); font-size: 13px; font-weight: 800; line-height: 1.2; color: var(--on-accent); }
 .rf-fan-a { left: 4%; top: 14%; rotate: -8deg; animation-delay: 1.9s; }
 .rf-fan-b { left: 36%; top: 0; width: 32%; z-index: 2; border: 2px solid var(--accent, var(--accent)); box-shadow: 0 30px 60px -20px rgba(var(--accent-rgb), 0.6); animation-delay: 2.05s; }
 .rf-fan-c { left: 68%; top: 14%; rotate: 8deg; animation-delay: 2.2s; }
@@ -207,7 +207,7 @@
 }
 .rf-mini-text { flex-grow: 1; min-width: 0; padding: 0 16px; }
 .rf-mini-text span { font-size: 10px; font-weight: 800; letter-spacing: 0.2em; }
-.rf-mini-text strong { display: block; min-width: 0; margin-top: 4px; font-family: var(--ff-title, 'Sora', sans-serif); font-size: 15px; overflow-wrap: anywhere; }
+.rf-mini-text strong { display: block; min-width: 0; margin-top: 4px; font-family: var(--ff-title, 'Host Grotesk', sans-serif); font-size: 15px; overflow-wrap: anywhere; }
 .rf-mini-stub { width: 70px; align-self: stretch; border-inline-start: 2px dashed rgba(var(--bg-rgb), 0.4); background: repeating-linear-gradient(to bottom, var(--bg) 0 2px, transparent 2px 5px, var(--bg) 5px 6px, transparent 6px 9px) center / 30px 46px no-repeat; }
 .rf-form { margin-top: 4px; }
 .rf-form .rf-field:first-of-type { margin-top: 12px; }
@@ -225,7 +225,7 @@
   flex: 1; display: flex; align-items: center; justify-content: center;
   border-radius: 0 18px 18px 0; background: linear-gradient(120deg, #ff8a4c, #ffc078); border-inline-start: 2px dashed rgba(var(--bg-rgb), 0.4);
 }
-.rf-torn-stub span { transform: rotate(-90deg); font-family: var(--ff-title, 'Sora', sans-serif); font-size: 12px; font-weight: 800; letter-spacing: 0.2em; color: var(--on-accent); }
+.rf-torn-stub span { transform: rotate(-90deg); font-family: var(--ff-title, 'Host Grotesk', sans-serif); font-size: 12px; font-weight: 800; letter-spacing: 0.2em; color: var(--on-accent); }
 .rf-tear { animation: rfTear 1.4s cubic-bezier(0.5, 0, 0.6, 1) 0.4s both; transform-origin: 0 50%; }
 .rf-friend, .rf-next {
   display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 18px; padding: 16px; text-align: start;
@@ -237,7 +237,7 @@
 .rf-friend > div > span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }
 .rf-next { margin-top: 14px; gap: 14px; background: linear-gradient(120deg, rgba(var(--accent-rgb), 0.16), rgba(123, 91, 245, 0.12)); border: 1px solid #3a2a30; }
 .rf-next > div { display: flex; flex-direction: column; gap: 2px; text-align: start; }
-.rf-next strong { font-family: var(--ff-title, 'Sora', sans-serif); font-size: 15px; }
+.rf-next strong { font-family: var(--ff-title, 'Host Grotesk', sans-serif); font-size: 15px; }
 .rf-next > div > span { font-size: 12px; color: var(--muted); }
 .rf-next-tickets { position: relative; flex: none; width: 74px; height: 46px; }
 .rf-next-tickets i { position: absolute; top: 6px; width: 46px; height: 30px; border-radius: 6px; animation: rfTk 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }

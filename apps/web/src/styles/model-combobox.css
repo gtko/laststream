@@ -67,7 +67,7 @@
 .mcb-sk-wrap { flex: 1 1 auto; overflow: hidden; padding: 4px 0; }
 .mcb-sk-wrap[hidden], .mcb-empty[hidden] { display: none; }
 .mcb-sk { display: grid; grid-template-columns: 20px 1fr 90px; gap: 8px; align-items: center; padding: 12px 14px; }
-.mcb-sk i { display: block; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--line), #2f2b3c, var(--line)); background-size: 200% 100%; animation: mcb-shimmer 1.3s linear infinite; }
+.mcb-sk i { display: block; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--line), var(--raise), var(--line)); background-size: 200% 100%; animation: mcb-shimmer 1.3s linear infinite; }
 .mcb-sk .mcb-sk-dot { width: 14px; height: 14px; border-radius: 50%; }
 .mcb-sk .mcb-sk-a { width: 55%; margin-bottom: 7px; }
 .mcb-sk .mcb-sk-b { width: 35%; height: 8px; }
@@ -94,7 +94,7 @@
   .mcb:not(.is-free) .mcb-field-main { display: none; }
   .mcb:not(.is-free) .mcb-trig { display: flex; }
 }
-.mcb-veil { position: fixed; inset: 0; z-index: 2000; background: rgba(5, 4, 8, 0.62); }
+.mcb-veil { position: fixed; inset: 0; z-index: 2000; background: rgba(var(--bg-rgb), 0.62); }
 .mcb.is-sheet .mcb-pop { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 2001; height: 80vh; height: 80dvh; max-height: none; border-radius: 18px 18px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .mcb.is-sheet .mcb-sheet-h { display: block; flex: none; padding: 0 12px 8px; }
 .mcb-handle { width: 38px; height: 4px; margin: 8px auto 10px; border-radius: 2px; background: var(--line-3); }

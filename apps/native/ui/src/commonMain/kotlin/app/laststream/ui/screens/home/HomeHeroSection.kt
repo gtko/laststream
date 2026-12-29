@@ -3,6 +3,7 @@ package app.laststream.ui.screens.home
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -18,7 +19,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.laststream.core.i18n.Strings
 import app.laststream.core.model.MediaType
@@ -31,9 +31,8 @@ import app.laststream.ui.design.HeroDots
 import app.laststream.ui.design.HeroSlide
 import app.laststream.ui.design.LocalLsMetrics
 import app.laststream.ui.design.LocalLsPerf
-import app.laststream.ui.design.LocalLsScreen
-import app.laststream.ui.design.LsLayout
 import app.laststream.ui.design.LsSkeleton
+import app.laststream.ui.design.heroHeight
 import app.laststream.ui.design.rememberShimmer
 import app.laststream.ui.nav.LocalAppGraph
 import app.laststream.ui.screens.browse.formatScore
@@ -49,18 +48,14 @@ private const val HERO_MS = 10_000L
 /** Délai d'inactivité du pointeur avant d'escamoter les textes pendant la bande-annonce (5 s). */
 private const val HERO_IDLE_QUIET_MS = 5_000L
 
-/** Hauteur de la une : 56,25 % de la largeur de l'écran, 600 dp au moins (520 sur tablette) ; bandeau sur téléphone. */
-@Composable
-internal fun heroHeight(): Dp {
-    val metrics = LocalLsMetrics.current
-    val vw = LocalLsScreen.current?.width ?: 1280.dp
-    return if (metrics.isMobile) metrics.topbarHeight + vw * 0.5625f + 150.dp
-    else maxOf(vw * 0.5625f, if (metrics.layout == LsLayout.Tablet) 520.dp else 600.dp)
-}
-
 @Composable
 internal fun HeroSkeleton() {
-    LsSkeleton(Modifier.fillMaxWidth().height(heroHeight()), radius = 0.dp, shimmer = rememberShimmer())
+    val metrics = LocalLsMetrics.current
+    val top = if (metrics.isTv) metrics.frameInset else metrics.topbarHeight
+    LsSkeleton(
+        Modifier.fillMaxWidth().padding(start = if (metrics.isTv) 0.dp else metrics.frameInset, end = metrics.frameInset, top = top).height(heroHeight() - top),
+        radius = metrics.frameRadius, shimmer = rememberShimmer(),
+    )
 }
 
 /** La une en carrousel : diapositive courante, bande-annonce vidéo optionnelle avec muet/son, pastilles et boutons. */

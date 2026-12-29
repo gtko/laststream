@@ -2,7 +2,7 @@
  * en pointillés), colonne d'explications, rangée « À explorer ». La carte est un carré : bulles en % de sa largeur. */
 .taste-page { padding: 0 var(--gutter) 96px; outline: none; }
 .taste-head { display: flex; flex-direction: column; gap: 10px; max-width: 760px; padding: 84px 0 24px; }
-.taste-title { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }
+.taste-title { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }
 .taste-intro { margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
 .taste-body { display: flex; flex-direction: column; gap: 32px; }
 .taste-layout { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 32px; align-items: start; }
@@ -18,7 +18,7 @@
 .taste-me {
   position: absolute; left: 50%; top: 50%; width: 16%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%);
   display: grid; place-items: center; border-radius: 50%; background: var(--text); color: var(--bg);
-  font-family: var(--ff-title); font-weight: 800; font-size: clamp(12px, 2.4vw, 16px);
+  font-family: var(--ff-title); font-weight: 600; font-size: clamp(12px, 2.4vw, 16px);
 }
 .taste-node {
   position: absolute; transform: translate(-50%, -50%); aspect-ratio: 1 / 1; min-width: 64px;

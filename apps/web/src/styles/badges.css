@@ -14,7 +14,7 @@
 .bdg-bluray { background: #1e3a5f; color: #dbeafe; border-color: #3b6ea5; }
 .bdg-webdl { background: #0e4f4f; color: #ccfbf1; border-color: #2a8c8c; }
 .bdg-webrip { background: #3f4a1f; color: #ecfccb; border-color: #6b7f3a; }
-.bdg-hdtv, .bdg-dvd, .bdg-web { background: #2a2636; color: #e4e0f0; border-color: #4a4560; }
+.bdg-hdtv, .bdg-dvd, .bdg-web { background: var(--raise); color: #e4e0f0; border-color: var(--line-3); }
 .bdg-cam { background: #5c1d1d; color: #fecaca; border-color: #a04848; }
 
 /* Codec vidéo */
@@ -35,17 +35,17 @@
 .bdg-truehd { background: #1e1b4b; color: #e0e7ff; border-color: #6366f1; }
 .bdg-dtshdma { background: #3b0a2a; color: #fce7f3; border-color: #be185d; }
 .bdg-dtsx { background: #4a044e; color: #fae8ff; border-color: #a21caf; }
-.bdg-dts { background: #3f1d4a; color: #f5e8ff; border-color: #86468f; }
+.bdg-dts { background: var(--line-3); color: #f5e8ff; border-color: #86468f; }
 .bdg-ddp { background: #0b3b2e; color: #d1fae5; border-color: #10b981; }
 .bdg-dd { background: #123524; color: #bbf7d0; border-color: #34d399; }
 .bdg-flac { background: #14365d; color: #dbeafe; border-color: #3b82f6; }
 .bdg-opus { background: #7c2d12; color: #ffedd5; border-color: #ea580c; }
 .bdg-aac { background: #334155; color: #f1f5f9; border-color: #64748b; }
-.bdg-mp3 { background: #3f3f46; color: #f4f4f5; border-color: #71717a; }
+.bdg-mp3 { background: var(--raise); color: #f4f4f5; border-color: #71717a; }
 .bdg-atmos { background: linear-gradient(135deg, #0f172a, #334155); color: #f8fafc; border-color: #94a3b8; }
 
 /* Canaux */
-.bdg-ch20, .bdg-ch51, .bdg-ch71 { background: #272335; color: #ece8f7; border-color: #6b6485; }
+.bdg-ch20, .bdg-ch51, .bdg-ch71 { background: var(--raise); color: #ece8f7; border-color: #6b6485; }
 
 /* Pastille de débit : luminosité décroissante (clair, moyen, sombre) + symbole */
 .s-fit { margin-inline-start: 0; font-size: 12px; }
@@ -57,6 +57,6 @@
 
 /* Logos officiels (public/badges/*.svg, sources et marques dans SOURCES.md) : même hauteur, plaque sombre commune.
  * Les logos noirs (.bdg-mono) passent en blanc ; les autres gardent leurs couleurs. */
-.bdg.bdg-logo { background: #120f1d; border-color: #3d3852; padding: 0 6px; }
+.bdg.bdg-logo { background: var(--surface); border-color: var(--line-3); padding: 0 6px; }
 .bdg-logo .bdg-img { display: block; height: 18px; width: auto; max-width: 120px; object-fit: contain; }
 .bdg-logo.bdg-mono .bdg-img { filter: invert(1); }

@@ -26,9 +26,9 @@ class DesignTokensTest {
 
     @Test
     fun melangeCommeLeWeb() {
-        // palettes.ts : mix("#17151f", "#ff5a36", 0.04) = "#201820"
-        assertEquals(0, channelDistance(mix(0xFF17151F, 0xFFFF5A36, 0.04f), 0xFF201820))
-        assertEquals(0xFF0C0B11, onAccent(0xFFFF5A36))
+        // palettes.ts : mix("#161617", "#ff5a36", 0.04) = "#1f1918"
+        assertEquals(0, channelDistance(mix(0xFF161617, 0xFFFF5A36, 0.04f), 0xFF1F1918))
+        assertEquals(0xFF0B0B0C, onAccent(0xFFFF5A36))
     }
 
     @Test

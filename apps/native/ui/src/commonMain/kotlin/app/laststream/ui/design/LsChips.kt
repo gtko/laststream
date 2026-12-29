@@ -73,7 +73,7 @@ fun LsChip(
             .defaultMinSize(minHeight = if (metrics.isMobile) 34.dp else 42.dp)
             .padding(horizontal = if (metrics.isMobile) 13.dp else 18.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         if (icon != null) LsIcon(icon, tint = fg, size = 18.dp)
         LsText(text, style = type.pill, color = fg, maxLines = 1)
@@ -107,21 +107,10 @@ fun LsTag(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null
     }
 }
 
-/** Sur-titre de la une (`.eyebrow` : « TENDANCE N°1 · FILM »), majuscules espacées sur fond translucide. */
+/** Sur-titre de la une (`.eyebrow` : « Tendance n°1 · Film »), texte simple au-dessus du titre. */
 @Composable
 fun LsEyebrow(text: String, modifier: Modifier = Modifier) {
-    val colors = LocalLsColors.current
-    val mobile = LocalLsMetrics.current.isMobile
-    val shape = RoundedCornerShape(6.dp)
-    Box(
-        modifier
-            .clip(shape)
-            .background(colors.ink.copy(alpha = 0.12f))
-            .border(1.dp, colors.ink.copy(alpha = 0.14f), shape)
-            .padding(horizontal = if (mobile) 9.dp else 12.dp, vertical = if (mobile) 4.dp else 6.dp),
-    ) {
-        LsText(text, style = LocalLsType.current.eyebrow, color = colors.text, maxLines = 1, uppercase = true)
-    }
+    LsText(text, modifier, style = LocalLsType.current.eyebrow, color = LocalLsColors.current.soft, maxLines = 1)
 }
 
 /** Pastille « +N » ou « Nouveau » à l'accent (`.t-new`, `.cont-new`). */

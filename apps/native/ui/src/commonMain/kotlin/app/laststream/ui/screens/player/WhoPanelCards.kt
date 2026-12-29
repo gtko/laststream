@@ -180,7 +180,7 @@ private fun WhoAiActorHero(actor: WhoAiActor) {
             Modifier.align(Alignment.BottomStart).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            LsText(actor.name, style = Ls.type.rowTitle.copy(fontSize = 21.sp, fontWeight = FontWeight.ExtraBold), color = colors.onMedia, maxLines = 2)
+            LsText(actor.name, style = Ls.type.rowTitle.copy(fontSize = 21.sp, fontWeight = FontWeight.SemiBold), color = colors.onMedia, maxLines = 2)
             if (actor.note.isNotBlank()) {
                 LsText(actor.note, style = Ls.type.cardMeta.copy(fontSize = 13.sp), color = colors.onMedia.copy(alpha = 0.85f), maxLines = 2)
             }

@@ -1,7 +1,7 @@
 /* Page « Mon carnet de mots » (#/mots, LAST-1729). */
 .words-page { max-width: 860px; padding: 0 var(--gutter) 96px; outline: none; }
 .words-head { display: flex; flex-direction: column; gap: 10px; padding: 84px 0 24px; }
-.words-title { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }
+.words-title { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }
 .words-intro { margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); max-width: 60ch; }
 .words-review-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 16px; background: var(--bg-2, rgba(var(--ink-rgb), 0.04)); border: 1px solid var(--line-2, rgba(var(--ink-rgb), 0.1)); margin-bottom: 18px; }
 .words-review-cta p { margin: 0; }

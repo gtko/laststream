@@ -80,10 +80,10 @@
 
 /* Aperçu : bouton plein, bouton avec anneau de focus, lien et pastille. */
 .set-ap-prev { display: flex; flex-direction: column; gap: 8px; }
-.set-ap-prev-b { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; padding: 16px; border-radius: 12px; background: #16151d; }
+.set-ap-prev-b { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; padding: 16px; border-radius: 12px; background: var(--surface); }
 .set-ap-pv-btn, .set-ap-pv-ring { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 10px; font-size: 14px; font-weight: 700; }
 .set-ap-pv-btn { background: var(--a); color: var(--a-on, var(--on-accent)); }
-.set-ap-pv-ring { color: var(--text); background: rgba(var(--ink-rgb), 0.08); box-shadow: 0 0 0 2px #16151d, 0 0 0 4px var(--a); }
+.set-ap-pv-ring { color: var(--text); background: rgba(var(--ink-rgb), 0.08); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--a); }
 .set-ap-pv-link { color: var(--a); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .set-ap-pv-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 999px; background: color-mix(in srgb, var(--a) 18%, transparent); color: var(--a); font-size: 12.5px; font-weight: 700; }
 

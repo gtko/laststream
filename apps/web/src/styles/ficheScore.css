@@ -6,7 +6,7 @@
   background: conic-gradient(var(--tone) calc(var(--p) * 1%), rgba(var(--ink-rgb), 0.14) 0);
 }
 .ss-ring::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: rgba(var(--bg-rgb), 0.88); }
-.ss-ring strong { position: relative; font-family: var(--ff-title); font-weight: 800; font-size: 19px; letter-spacing: -0.02em; color: var(--text); }
+.ss-ring strong { position: relative; font-family: var(--ff-title); font-weight: 600; font-size: 19px; letter-spacing: -0.02em; color: var(--text); }
 .ss-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ss-label { font-family: var(--ff-title); font-weight: 700; font-size: 17px; color: var(--text); }
 .ss-vibe { font-size: 15px; font-weight: 500; color: var(--soft); }

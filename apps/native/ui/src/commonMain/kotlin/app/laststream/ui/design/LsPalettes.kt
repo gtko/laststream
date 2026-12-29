@@ -24,7 +24,7 @@ data class LsPalette(
     val line: Long? = null,
     val muted: Long? = null,
     val dim: Long? = null,
-    /** Police des titres propre à l'ambiance (le web la charge depuis Google Fonts) ; null : Sora. */
+    /** Police des titres propre à l'ambiance (le web la charge depuis Google Fonts) ; null : Host Grotesk. */
     val fontTitle: String? = null,
     val credit: String? = null,
 )
@@ -44,7 +44,7 @@ object LsPalettes {
     const val DEFAULT_ID = "laststream"
 
     val all: List<LsPalette> = listOf(
-        LsPalette("laststream", "Laststream", false, 0xFF0C0B11, 0xFF17151F, 0xFFF4F2F7, 0xFFFF5A36, 0xFF24212E, 0xFFC9C4D6, 0xFFA19DAE),
+        LsPalette("laststream", "Laststream", false, 0xFF0B0B0C, 0xFF161617, 0xFFF3F1EC, 0xFFFF5A36, 0xFF252528, 0xFFC6C3BB, 0xFFA09D95),
         LsPalette("salle", "Salle", false, 0xFF110D09, 0xFF1D1711, 0xFFF5EDE2, 0xFFF0A830, muted = 0xFFCFC2B0, dim = 0xFFAC9D8A, fontTitle = "Fraunces"),
         LsPalette("regie", "Régie", false, 0xFF0E1113, 0xFF171C1F, 0xFFE8EEF0, 0xFF3DDC84, muted = 0xFFBFCACF, dim = 0xFF95A3A9, fontTitle = "Space Grotesk"),
         LsPalette("affiche", "Affiche", true, 0xFFF6F0E6, 0xFFFFFAF2, 0xFF1D1A16, 0xFFC8291B, 0xFFE4D9C7, 0xFF4F483F, 0xFF6B6258),
@@ -153,7 +153,7 @@ internal fun ensureContrast(fg: Long, bg: Long, minRatio: Double, toward: Long):
 }
 
 /** Texte sur l'accent : le fond sombre donné tant qu'il tient 4,5:1, sinon blanc. */
-internal fun onAccent(accent: Long, dark: Long = 0xFF0C0B11): Long = if (contrastRatio(accent, dark) >= 4.5) dark else 0xFFFFFFFF
+internal fun onAccent(accent: Long, dark: Long = 0xFF0B0B0C): Long = if (contrastRatio(accent, dark) >= 4.5) dark else 0xFFFFFFFF
 
 /** Écart absolu maximal entre deux couleurs, par canal (tests). */
 internal fun channelDistance(a: Long, b: Long): Int = listOf(16, 8, 0).maxOf { abs(ch(a, it) - ch(b, it)) }

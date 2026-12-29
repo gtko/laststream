@@ -4,6 +4,7 @@
  * Gauche / droite et haut / bas : l'aperçu suit le titre ; focus hors des vignettes, Retour, OK : il se ferme.
  * Ordinateur avec le menu en rail (startDeskPeek, chargé par main.ts) : survol d'une affiche, par la carte de survol de
  * ui/hover.ts qui passe la main ; rien ne défile, l'aperçu prend la place au-dessus de la rangée, avec ses boutons. */
+import { isKidProfile } from '../data/auth';
 import { getDetail } from './catalog';
 import { tmdbVoteFallback } from '../data/ratingSummary';
 import { REDUCE, STILL, ambientOn } from './constants';
@@ -403,10 +404,10 @@ export function showPeek(tile: HTMLElement, mouse = false): boolean {
 }
 
 /**
- * Survol à la souris : sur ordinateur, seulement avec le menu en rail (écran large, hors profil enfant) ; en mode TV
+ * Survol à la souris : sur ordinateur, seulement sur un écran large et hors profil enfant ; en mode TV
  * (souris d'un PC en interface TV, pointeur de la télécommande LG), toujours : c'est le même aperçu que la télécommande.
  */
-const deskOpen = (tile: HTMLElement): boolean => (isTv() || document.documentElement.classList.contains('has-tv-rail')) && showPeek(tile, true);
+const deskOpen = (tile: HTMLElement): boolean => (isTv() || (!isKidProfile() && matchMedia('(min-width: 1024px)').matches)) && showPeek(tile, true);
 
 /** Pendant le temps d'arrêt : détail (logo, bande-annonce) et image de fond demandés d'avance, l'aperçu s'ouvre complet. */
 function prefetch(tile: HTMLElement): void {

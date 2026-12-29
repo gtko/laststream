@@ -84,7 +84,7 @@ enum class LsButtonKind { Primary, Ghost, Outline }
 enum class LsButtonSize { Regular, Small, Pill, Compact }
 
 /**
- * Bouton (`.btn`, `.btn-primary`, `.btn-ghost`) : survol plus clair et levé d'1 dp, désactivé à 45 %. En TV le focus
+ * Bouton en pilule (`.btn`, `.btn-primary`, `.btn-ghost`), le principal dans la couleur du texte : survol plus clair et levé d'1 dp, désactivé à 45 %. En TV le focus
  * l'agrandit (×1,05) avec un anneau accent de 4 dp ; au clavier, anneau accent de 2 dp écarté de 3 dp.
  */
 @Composable
@@ -106,12 +106,12 @@ fun LsButton(
     val i = rememberLsInteraction()
     val hover = i.state.hoverVisible && enabled
     val bgTarget = when (kind) {
-        LsButtonKind.Primary -> if (hover || (i.state.ringVisible && !metrics.isTv)) colors.accentHover else colors.accent
+        LsButtonKind.Primary -> if (hover) colors.textHi else colors.primary
         LsButtonKind.Ghost -> colors.ink.copy(alpha = if (hover) 0.22f else 0.14f)
-        LsButtonKind.Outline -> if (hover) colors.accent.copy(alpha = 0.18f) else Color.Transparent
+        LsButtonKind.Outline -> if (hover) colors.ink.copy(alpha = 0.1f) else Color.Transparent
     }
     val fg = when (kind) {
-        LsButtonKind.Primary -> colors.onAccent
+        LsButtonKind.Primary -> colors.onPrimary
         else -> colors.text
     }
     val bg by animateColorAsState(bgTarget, LsMotion.tween(LsDurations.HOVER, LsEasing.Standard, reduced = perf.reducedMotion), label = "btnBg")
@@ -121,7 +121,7 @@ fun LsButton(
         LsMotion.tween(LsDurations.FAST, LsEasing.Standard, reduced = perf.reducedMotion), label = "btnScale",
     )
     val ring = ringAlpha(i.state.ringVisible)
-    val radius = if (size == LsButtonSize.Pill) 28.dp else 10.dp
+    val radius = 28.dp
     val (minH, pad, style, iconSize) = when (size) {
         LsButtonSize.Regular -> Quad(48.dp, PaddingValues(horizontal = 26.dp, vertical = 14.dp), type.button, 18.dp)
         LsButtonSize.Small -> Quad(38.dp, PaddingValues(horizontal = 16.dp, vertical = 8.dp), type.button.copy(fontSize = 14.sp), 16.dp)
@@ -140,7 +140,7 @@ fun LsButton(
             .ring(ringStyle, radius) { ring.value }
             .clip(RoundedCornerShape(radius))
             .background(bg)
-            .buttonBorder(kind, hover, radius, colors)
+            .then(if (kind == LsButtonKind.Outline) Modifier.border(1.5.dp, colors.line3, RoundedCornerShape(radius)) else Modifier)
             .lsClickable(i, onClick, enabled, label = contentDescription ?: text, focusRequester = focusRequester)
             .defaultMinSize(minHeight = minH)
             .padding(pad),
@@ -151,12 +151,6 @@ fun LsButton(
         // Téléphone : un libellé trop long passe à la ligne au lieu de sortir du bouton (`white-space: normal`).
         if (text != null) LsText(text, style = style, color = fg, maxLines = if (metrics.isMobile) 2 else 1, align = androidx.compose.ui.text.style.TextAlign.Center)
     }
-}
-
-private fun Modifier.buttonBorder(kind: LsButtonKind, hover: Boolean, radius: Dp, colors: LsColors): Modifier = when (kind) {
-    LsButtonKind.Outline -> border(1.5.dp, colors.accent, RoundedCornerShape(radius))
-    LsButtonKind.Ghost -> border(1.dp, colors.ink.copy(alpha = if (hover) 0.24f else 0.14f), RoundedCornerShape(radius))
-    LsButtonKind.Primary -> this
 }
 
 private data class Quad(val minH: Dp, val pad: PaddingValues, val style: androidx.compose.ui.text.TextStyle, val icon: Dp)

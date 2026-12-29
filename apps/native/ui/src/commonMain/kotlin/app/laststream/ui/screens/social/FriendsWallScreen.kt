@@ -57,6 +57,8 @@ import app.laststream.core.model.PresenceStatus
 import app.laststream.core.model.activityItems
 import app.laststream.core.model.friendsOrder
 import app.laststream.core.repo.SocialRepository
+import app.laststream.ui.design.NavColumn
+import app.laststream.ui.design.rememberNavColumns
 import app.laststream.ui.design.FocusableCard
 import app.laststream.ui.design.LocalLsColors
 import app.laststream.ui.design.LocalLsMetrics
@@ -158,14 +160,19 @@ private fun FriendsWallWide(data: WallUiData, listState: LazyListState, memory: 
     val insets = LocalPageInsets.current
     val topPad = insets.top + metrics.topbarHeight + 20.dp
     val bottomPad = insets.bottom + 96.dp
+    // Une zone par colonne : Droite va au volet, Gauche en revient là où on était dans le fil.
+    val zones = rememberNavColumns("fil", "volet")
     Row(Modifier.fillMaxSize().padding(horizontal = metrics.gutter), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-        LazyColumn(Modifier.weight(1f).fillMaxHeight(), state = listState, contentPadding = PaddingValues(top = topPad, bottom = bottomPad), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-            wallMainItems(data, columns = 3, memory, social, onActivity, onReact)
+        val feed = Modifier.weight(1f).fillMaxHeight()
+        NavColumn(zones, 0) {
+            LazyColumn(feed, state = listState, contentPadding = PaddingValues(top = topPad, bottom = bottomPad), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+                wallMainItems(data, columns = 3, memory, social, onActivity, onReact)
+            }
         }
-        Column(Modifier.width(310.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = topPad, bottom = bottomPad), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        NavColumn(zones, 1) { Column(Modifier.width(310.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = topPad, bottom = bottomPad), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             InviteFriendCard(data.inviteUrl, data.meHandle)
             if (data.snapshot.household.isNotEmpty()) HouseholdSidebarCard(data.snapshot.household, memory)
-        }
+        } }
     }
 }
 

@@ -31,7 +31,7 @@ val LocalLsType = staticCompositionLocalOf<LsType> { error("LsTheme absent : env
 val LocalLsPerf = staticCompositionLocalOf { LsPerf() }
 val LocalLsScreen = staticCompositionLocalOf<LsScreen?> { null }
 
-/** Style de texte courant (le web hérite de `body` : Plus Jakarta Sans, couleur --text). Utilisé par [LsText]. */
+/** Style de texte courant (le web hérite de `body` : Host Grotesk, couleur --text). Utilisé par [LsText]. */
 val LocalLsTextStyle = staticCompositionLocalOf { TextStyle.Default }
 
 /** Accès court aux jetons : `Ls.colors.accent`, `Ls.metrics.gutter`, `Ls.type.rowTitle`. */

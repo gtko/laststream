@@ -270,7 +270,7 @@ object QrCode {
 
 /** QR code dessiné au canevas : modules sombres sur fond blanc, marge de 4 modules (comme `qrSvg`). */
 @Composable
-fun QrImage(text: String, label: String, modifier: Modifier = Modifier, dark: Color = Color(0xFF0C0B11)) {
+fun QrImage(text: String, label: String, modifier: Modifier = Modifier, dark: Color = Color(0xFF0B0B0C)) {
     val m = remember(text) { QrCode.matrix(text) }
     Canvas(modifier.semantics { contentDescription = label }) {
         val n = m.size + 8

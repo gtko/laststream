@@ -59,7 +59,7 @@ describe('couleurs : calculs', () => {
   it('contraste du texte réellement posé (onAccent) : toutes les palettes passent AA', () => {
     for (const p of PRESETS) expect(textContrast(p.accent)).toBeGreaterThanOrEqual(4.5);
     // Stremio : le texte sombre échoue (4,35), l'application passe au blanc (4,51).
-    expect(contrastRatio('#7B5BF5', '#0c0b11')).toBeLessThan(4.5);
+    expect(contrastRatio('#7B5BF5', '#0b0b0c')).toBeLessThan(4.5);
     expect(onAccent('#7B5BF5')).toBe('#ffffff');
     expect(formatRatio(textContrast('#7B5BF5'))).toBe('4,5');
   });
@@ -86,7 +86,7 @@ describe('cartes de thème', () => {
     expect(page().querySelector('[data-set-color]')).toBeNull();
     expect(panel().hidden).toBe(true);
     expect(radio('stremio').style.getPropertyValue('--a-on')).toBe('#ffffff');
-    expect(radio('teal').style.getPropertyValue('--a-on')).toBe('#0c0b11');
+    expect(radio('teal').style.getPropertyValue('--a-on')).toBe('#0b0b0c');
   });
 
   it('mention de synchronisation selon le mode (compte ou appareil)', () => {
@@ -133,7 +133,7 @@ describe('panneau Personnalisé', () => {
     expect(radio('custom').classList.contains('is-rainbow')).toBe(false);
     const ok = page().querySelector('[data-set-ap-ok]') as HTMLElement;
     expect(ok.getAttribute('role')).toBe('status');
-    expect(ok.textContent).toBe('Texte bien lisible, contraste 10,8 sur 1, AA atteint');
+    expect(ok.textContent).toBe('Texte bien lisible, contraste 10,9 sur 1, AA atteint');
   });
 
   it('revenir sur Personnalisé retrouve la dernière couleur choisie', () => {

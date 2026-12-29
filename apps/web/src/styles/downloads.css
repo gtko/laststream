@@ -60,7 +60,7 @@
 }
 /* En tête de Ma liste : alignée sur la marge de la page comme la grille (sinon collée aux bords, anneau rogné). */
 .svc-page > .dl-libcard { margin-inline: var(--gutter); }
-.dl-libcard:hover { border-color: var(--line-2); background: #1b1924; }
+.dl-libcard:hover { border-color: var(--line-2); background: var(--surface); }
 .dl-libcard:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .dl-libcard-ic { position: relative; width: 44px; height: 44px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(var(--accent-rgb), 0.16); color: var(--accent); }
 .dl-libcard-ic svg { width: 20px; height: 20px; }

@@ -172,9 +172,9 @@ private fun GuestPickChip(f: Friend, selected: Boolean, onClick: () -> Unit) {
     val colors = LocalLsColors.current
     val interaction = rememberLsInteraction()
     val shape = RoundedCornerShape(999.dp)
-    val bg = if (selected) colors.accent else colors.surface2
-    val fg = if (selected) colors.onAccent else colors.text
-    val border = if (selected) colors.accent else colors.line
+    val bg = if (selected) colors.primary else colors.surface2
+    val fg = if (selected) colors.onPrimary else colors.text
+    val border = if (selected) colors.primary else colors.line
     Row(
         Modifier.clip(shape).background(bg).border(1.dp, border, shape)
             .lsClickable(interaction, onClick, label = f.displayName)

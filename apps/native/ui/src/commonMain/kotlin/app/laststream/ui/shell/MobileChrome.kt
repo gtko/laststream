@@ -84,25 +84,25 @@ fun MobileTopBar(
                 LsText(t.explore, style = LocalLsType.current.body15.copy(fontSize = 17.sp, fontWeight = FontWeight.Medium), color = colors.text, maxLines = 1)
                 LsIcon(LsIcons.Chev, Modifier.graphicsLayer { rotationZ = 90f }, tint = colors.text, size = 14.dp)
             }
-            if (menu) ExploreMenu(current, onDismiss = { menu = false }) { menu = false; onNavigate(it) }
+            if (menu) ExploreMenu(current, exploreEntries(t), onDismiss = { menu = false }) { menu = false; onNavigate(it) }
         }
         Spacer(Modifier.weight(1f))
         LsIconButton(LsIcons.Search, { onNavigate(Route.Search) }, t.s.search)
-        ProfileSquare(profileName, profileColor, profileAvatarUrl, onProfile)
+        ProfileRound(profileName, profileColor, profileAvatarUrl, onProfile)
     }
 }
 
-/** Avatar carré de la barre du haut (`.avatar`, 44 dp, arrondi 12). */
+/** Avatar rond de la barre du haut (`.avatar`, 44 dp). */
 @Composable
-private fun ProfileSquare(name: String, color: Color, avatarUrl: String?, onClick: () -> Unit) {
+internal fun ProfileRound(name: String, color: Color, avatarUrl: String?, onClick: () -> Unit) {
     val i = rememberLsInteraction()
     val ring = animateFloatAsState(if (i.state.ringVisible) 1f else 0f, label = "avatarRing")
     Box(
-        Modifier.size(44.dp).ring(LsRings.control(), 12.dp) { ring.value }
+        Modifier.size(44.dp).ring(LsRings.control(), 22.dp) { ring.value }
             .lsClickable(i, onClick, label = ShellText.current.s.profile),
         contentAlignment = Alignment.Center,
     ) {
-        LsAvatar(name, color, size = 44.dp, cornerRadius = 12.dp, avatarUrl = avatarUrl)
+        LsAvatar(name, color, size = 44.dp, round = true, avatarUrl = avatarUrl)
     }
 }
 
@@ -121,8 +121,7 @@ private fun exploreEntries(t: ShellText): List<Pair<Route, String>> {
 
 /** Menu « Explorer » (`.nav-pop`) : pages du catalogue, la courante soulignée d'accent. */
 @Composable
-private fun ExploreMenu(current: Route, onDismiss: () -> Unit, onPick: (Route) -> Unit) {
-    val t = ShellText.current
+internal fun ExploreMenu(current: Route, entries: List<Pair<Route, String>>, onDismiss: () -> Unit, onPick: (Route) -> Unit) {
     val colors = LocalLsColors.current
     val type = LocalLsType.current
     val shape = RoundedCornerShape(14.dp)
@@ -131,7 +130,7 @@ private fun ExploreMenu(current: Route, onDismiss: () -> Unit, onPick: (Route) -
             Column(
                 Modifier.widthIn(min = 200.dp).clip(shape).background(colors.surface).border(1.dp, colors.line2, shape).padding(6.dp),
             ) {
-                exploreEntries(t).forEach { (r, label) ->
+                entries.forEach { (r, label) ->
                     val i = rememberLsInteraction()
                     val on = r == current || (r is Route.Library && current is Route.Library)
                     Row(

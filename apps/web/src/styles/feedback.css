@@ -34,5 +34,5 @@
 /* Dans le lecteur (ordinateur) : panneau à droite, la vidéo reste visible derrière. */
 @media (min-width: 768px) {
   .sh-veil:has(> .fb-side) { align-items: flex-start; justify-content: flex-end; padding: 96px clamp(20px, 3vw, 40px) 0 0; background: rgba(var(--shade-rgb), 0.35); }
-  .sh.fb-side { width: min(420px, calc(100vw - 48px)); max-height: calc(100dvh - 140px); background: rgba(20, 18, 27, 0.97); box-shadow: 0 20px 60px rgba(var(--shade-rgb), 0.6); }
+  .sh.fb-side { width: min(420px, calc(100vw - 48px)); max-height: calc(100dvh - 140px); background: rgba(var(--surface-rgb), 0.97); box-shadow: 0 20px 60px rgba(var(--shade-rgb), 0.6); }
 }

@@ -134,7 +134,7 @@ test('laststream.app/api/android : APK d\'une release GitHub du dépôt accepté
 
 test('polices : en-tête CORS pour le formulaire de paiement Stripe ; autres assets sans', async () => {
   const env = fakeEnv();
-  const font = await get('https://laststream.app/assets/fonts/jakarta-latin-400.woff2', env);
+  const font = await get('https://laststream.app/assets/fonts/host-latin-var.woff2', env);
   assert.equal(font.headers.get('access-control-allow-origin'), '*');
   const page = await get('https://laststream.app/paiement/', env);
   assert.equal(page.headers.get('access-control-allow-origin'), null);

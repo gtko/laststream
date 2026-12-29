@@ -21,7 +21,7 @@
   background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px);
 }
 .pfe-head-in { max-width: 1160px; margin: 0 auto; min-height: 72px; padding: 12px 32px; display: flex; align-items: center; gap: 12px; }
-.pfe-title { margin: 0; font-family: var(--ff-title); font-size: 22px; font-weight: 800; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pfe-title { margin: 0; font-family: var(--ff-title); font-size: 22px; font-weight: 600; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pfe-head-end { display: flex; align-items: center; gap: 10px; flex: none; }
 .pfe-icon-btn {
   width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%;
@@ -45,12 +45,12 @@
 .pfe-art {
   position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 16px;
   background-color: var(--surface-2); background-size: cover; background-position: center; background-repeat: no-repeat;
-  font-family: var(--ff-title); font-weight: 800; color: var(--text-hi); text-shadow: 0 1px 6px rgba(var(--shade-rgb), 0.35);
+  font-family: var(--ff-title); font-weight: 600; color: var(--text-hi); text-shadow: 0 1px 6px rgba(var(--shade-rgb), 0.35);
 }
 .pfe-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .pfe-hero { display: block; }
 .pfe-hero-art { width: 168px; height: 168px; border-radius: 36px; font-size: 72px; transition: background-color 0.2s; }
-.pfe-hero-name { margin: 0; max-width: 100%; font-family: var(--ff-title); font-size: 24px; font-weight: 800; overflow-wrap: anywhere; }
+.pfe-hero-name { margin: 0; max-width: 100%; font-family: var(--ff-title); font-size: 24px; font-weight: 600; overflow-wrap: anywhere; }
 .pfe-hero-name.is-empty { color: var(--dim); font-weight: 600; }
 .pfe-pill {
   display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 12px; border-radius: 999px; width: fit-content;
@@ -59,7 +59,7 @@
 }
 .pfe-pill svg { width: 15px; height: 15px; color: var(--accent); }
 .pfe-mini { padding: 18px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
-.pfe-mini-title { margin: 0 0 14px; text-align: center; font-family: var(--ff-title); font-size: 15px; font-weight: 800; color: var(--muted); }
+.pfe-mini-title { margin: 0 0 14px; text-align: center; font-family: var(--ff-title); font-size: 15px; font-weight: 600; color: var(--muted); }
 .pfe-mini-row { display: flex; justify-content: center; gap: 12px; }
 .pfe-mini-pf { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 56px; opacity: 0.55; }
 .pfe-mini-pf.is-me { opacity: 1; }
@@ -70,7 +70,7 @@
 
 /* ---------- Sections ---------- */
 .pfe-card { display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
-.pfe-h2 { margin: 0; font-family: var(--ff-title); font-size: 19px; font-weight: 800; }
+.pfe-h2 { margin: 0; font-family: var(--ff-title); font-size: 19px; font-weight: 600; }
 .pfe-h3 { margin: 0; padding: 0; font-family: var(--ff-title); font-size: 15px; font-weight: 700; color: var(--soft); }
 .pfe-h4 { font-size: 13px; font-weight: 700; color: var(--dim); }
 .pfe-sub { display: flex; flex-direction: column; gap: 12px; }
@@ -135,7 +135,7 @@ select.pfe-input { width: auto; min-width: 140px; }
 .pfe-pin-boxes { display: flex; gap: 10px; }
 .pfe-pin-box {
   width: 52px; height: 56px; padding: 0; text-align: center; border-radius: 12px; border: 1px solid var(--line-2);
-  background: var(--bg); color: var(--text); font-family: var(--ff-title); font-size: 24px; font-weight: 800;
+  background: var(--bg); color: var(--text); font-family: var(--ff-title); font-size: 24px; font-weight: 600;
 }
 .pfe-pin-box:hover:not(:disabled) { border-color: var(--dim); }
 .pfe-pin-box:disabled { opacity: 0.4; }
@@ -149,7 +149,7 @@ select.pfe-input { width: auto; min-width: 140px; }
 .pfe-danger-btn:hover:not(:disabled) { background: #c4343a; }
 
 /* ---------- Confirmations ---------- */
-.pfe-dialog-back { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(8, 7, 12, 0.78); backdrop-filter: blur(6px); }
+.pfe-dialog-back { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(var(--bg-rgb), 0.78); backdrop-filter: blur(6px); }
 .pfe-dialog { width: min(440px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 26px 24px 22px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 24px 60px rgba(var(--shade-rgb), 0.5); }
 .pfe-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 4px; }
 

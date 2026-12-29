@@ -244,7 +244,7 @@
  "<span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:1\">One key.</span></span> <span class=\"hero-line\"><span class=\"hero-word grad\" style=\"--d:3\">One way in.</span></span>": [
   "/en/beta/"
  ],
- "<span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:1\">What are we</span></span> <span class=\"hero-line\"><span class=\"hero-word grad\" style=\"--d:3\">watching tonight?</span></span>": [
+ "<span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:1\">What are we</span></span> <span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:3\">watching tonight?</span></span>": [
   "/en/"
  ],
  "<span class=\"inv-n\">Access</span><code>1 year · all your screens</code><span class=\"pill pill-used\">Active</span>": [
@@ -295,9 +295,6 @@
   "/en/"
  ],
  "<strong>A cinema-style home screen</strong> A large featured poster, rows to browse, trailers, collections. Open the app, pick something.": [
-  "/en/"
- ],
- "<strong>A cinema-style home screen</strong> Poster rows and the Top 10 of the day.": [
   "/en/"
  ],
  "<strong>A clear title page</strong> Everything is there before you hit play.": [
@@ -399,9 +396,6 @@
  ],
  "<strong>The counter is real.</strong> It updates live. When it reads zero, there are no keys left.": [
   "/en/beta/"
- ],
- "<strong>Themes</strong> A customizable accent color.": [
-  "/en/"
  ],
  "<strong>With an account.</strong> Social features require a Laststream account; only a watch party guest can do without one.": [
   "/en/"
@@ -759,7 +753,6 @@
   "/en/guides/clean-up-recommendations/"
  ],
  "Close": [
-  "/en/",
   "app.js"
  ],
  "Close menu": [
@@ -963,7 +956,6 @@
   "/en/guides/invite-someone/"
  ],
  "Enlarged screenshot": [
-  "/en/",
   "app.js"
  ],
  "Enter a valid email address.": [
@@ -1054,9 +1046,6 @@
  ],
  "Films watched or played to 90% and series watched in full are no longer suggested on Home. They stay in your library, search and their page.": [
   "/en/guides/clean-up-recommendations/"
- ],
- "Focused on the picture.": [
-  "/en/"
  ],
  "Follow what your friends are watching, and find your next idea.": [
   "/en/"
@@ -1899,11 +1888,7 @@
  "Poster menu on Home: the “Don’t suggest again” entry is framed in yellow": [
   "/en/guides/clean-up-recommendations/"
  ],
- "Poster rows with the Top 10 of the day.": [
-  "/en/"
- ],
  "Preview": [
-  "/en/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -1966,9 +1951,6 @@
  ],
  "Read the notice, then tap “Got it, continue”.": [
   "/en/guides/import-from-stremio/"
- ],
- "Real screenshots of the app: dark and readable. Click to enlarge.": [
-  "/en/"
  ],
  "Release calendar": [
   "/en/"
@@ -2446,9 +2428,6 @@
  ],
  "The “Together” page gathers open rooms, “Join with a code” and “Plan an evening” for later.": [
   "/en/guides/watch-party/"
- ],
- "Theme and accent color settings.": [
-  "/en/"
  ],
  "Themes that fit you": [
   "/en/"

@@ -133,7 +133,7 @@ private class BackState {
 
 /**
  * Coque de l'app, profil ouvert : pile de pages avec état sauvegardé (`SaveableStateHolder`), fondu de 280 ms entre deux
- * pages (transition de vue du web), rail sur TV et écran large, barre du haut et onglets sur téléphone, Retour / Échap :
+ * pages (transition de vue du web), rail sur TV, barre du haut sur bureau, barre du haut et onglets sur téléphone, Retour / Échap :
  * page précédente, puis le rail, puis double appui pour quitter depuis l'accueil (comme la télécommande LG du web).
  *
  * @param onExit ferme l'app (Android) ; null sur bureau (Échap ne quitte pas la fenêtre).
@@ -221,7 +221,8 @@ fun MainShell(
     ) {
         val top = nav.top
         val route = top.route
-        val phoneChrome = !metrics.hasRail && route.isTopLevel && route != Route.Settings
+        val topChrome = !metrics.hasRail && route.isTopLevel && route != Route.Settings
+        val phoneChrome = topChrome && !metrics.hasTopNav
         val insets = PageInsets(bottom = if (phoneChrome) metrics.tabBarHeight else 0.dp)
         FullscreenFor(route)
         val zone = zones.getOrPut(top.key) { NavZone("page") }
@@ -299,8 +300,12 @@ fun MainShell(
             } else {
                 pages(top, insets)
             }
+            val avatarRef = profile.avatarUrl ?: profile.avatar
+            // Téléchargements a son bouton Retour à cette place sur bureau.
+            if (topChrome && metrics.hasTopNav && route != Route.Downloads) {
+                DesktopTopNav(nav.section, navigateTop, TopNavProfile(profile.name, color, avatarRef, profile.kid), { menuOpen = true }, Modifier.align(Alignment.TopCenter))
+            }
             if (phoneChrome) {
-                val avatarRef = profile.avatarUrl ?: profile.avatar
                 if (route != Route.Search) {
                     MobileTopBar(nav.section, navigateTop, profile.name, color, { menuOpen = true }, Modifier.align(Alignment.TopCenter), profileAvatarUrl = avatarRef)
                 }

@@ -44,7 +44,7 @@ html.sc-reel-open { overflow: hidden; }
 
 .sc-rl-q {
   position: absolute; z-index: 2; left: clamp(16px, 14vw, 220px); right: clamp(16px, 14vw, 220px); bottom: 250px; margin: 0; pointer-events: none;
-  text-align: center; font-family: var(--ff-title); font-weight: 800; font-size: clamp(24px, 2.9vw, 42px); line-height: 1.2; text-wrap: balance;
+  text-align: center; font-family: var(--ff-title); font-weight: 600; font-size: clamp(24px, 2.9vw, 42px); line-height: 1.2; text-wrap: balance;
   text-shadow: 0 2px 16px rgba(var(--shade-rgb), 0.9);
 }
 /* Pendant la lecture, la réplique s'efface : ce sont les sous-titres du film qui parlent. */
@@ -60,7 +60,7 @@ html.sc-reel-open { overflow: hidden; }
 }
 
 .sc-rl-info { position: absolute; z-index: 3; left: clamp(16px, 3.4vw, 48px); bottom: clamp(20px, 5vh, 48px); max-width: min(640px, 60vw); }
-.sc-rl-t { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(22px, 2vw, 30px); line-height: 1.1; }
+.sc-rl-t { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(22px, 2vw, 30px); line-height: 1.1; }
 .sc-rl-m { margin: 6px 0 16px; font-size: 15px; font-weight: 600; color: rgba(var(--on-media-rgb), 0.82); }
 .sc-rl-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .sc-rl-acts .btn svg { width: 18px; height: 18px; }

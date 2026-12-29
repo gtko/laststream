@@ -69,7 +69,7 @@ internal fun PreviewBody(
     val rating = state.title.rating?.takeIf { it > 0.0 }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(layout.spacing)) {
         PreviewTitle(state, layout.logoMaxHeight, layout.logoMaxWidth, layout.largeTitle)
-        PreviewScoreAndMeta(rating, meta, layout.largeTitle)
+        PreviewScoreAndMeta(rating.takeIf { layout.showScore }, meta, layout.largeTitle)
         if (layout.showOverview && !overview.isNullOrBlank()) {
             LsText(overview, style = Ls.type.bodySmall, color = colors.soft, maxLines = layout.overviewMaxLines)
         }

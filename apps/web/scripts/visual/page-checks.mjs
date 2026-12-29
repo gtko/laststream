@@ -103,6 +103,8 @@ export function layoutIssues(scopeSelector) {
     for (let j = i + 1; j < items.length; j++) {
       const a = items[i]; const b = items[j];
       if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      // Barre d'onglets flottante : le contenu défile dessous, c'est voulu.
+      if (Boolean(a.el.closest('.tabbar')) !== Boolean(b.el.closest('.tabbar'))) continue;
       const ix = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
       const iy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
       const pair = [name(a.el), name(b.el)].sort().join(' / ');
