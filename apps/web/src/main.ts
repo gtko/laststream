@@ -32,6 +32,7 @@ import './styles/scrollbars.css';
 import './styles/credits.css';
 import './styles/downloads.css';
 import './styles/downloads-tv.css';
+import './styles/adaptive.css';
 // Styles chargés avec leur page (performances, 2026-12-14) : calendrier (ui/calendarPage.ts), conversations (ui/socialConv*.ts),
 // extras du lecteur (player/ui.ts : miniature, notes, repères, bulles, salon dans le lecteur).
 import { auth, initAuth, isKidProfile, kidSection, offlineWithoutSession, onForumHash, setForumVisitor } from './data/auth';
@@ -45,6 +46,9 @@ import { ensureServerSetup } from './ui/server-setup';
 import { app as appNode, detailEl as detailNode, toast } from './ui/dom';
 import { state } from './ui/state';
 import { load } from './ui/home';
+import { pageBar } from './ui/pageBar';
+import { syncShell } from './ui/shell';
+import { motionHooks } from './ui/motionHooks';
 import { parseRoute, showView } from './ui/router';
 import { startDlBadgeWatch } from './ui/dlBadgeWatch';
 import { startAndroidBack } from './ui/androidBack';
@@ -179,6 +183,9 @@ applyTheme(readTheme()); // après la synchronisation des préférences du profi
 if (/[?&]theme=lstheme1\./.test(location.search)) void import('./ui/themeLink').then((m) => m.receiveThemeLink());
 // Social (amis, discussions, partage, salon d'attente) : chargé quand l'accueil est affiché, ou au premier usage d'un de ses points d'entrée.
 setSocialNotifier(toast);
+// Ossature commune : barre du haut des pages et onglets du bas, avant le premier rendu.
+motionHooks.shell = syncShell;
+motionHooks.pageBar = pageBar;
 setSocialLoader(() => import('./ui/socialBoot').then((m) => m.bootSocial()));
 // Pastille des téléchargements en cours (ODY-234) : abonnement permanent, qui démarre le gestionnaire dès le lancement (hors profil enfant).
 startDlBadgeWatch();
@@ -200,6 +207,7 @@ if (first) {
   detailEl.hidden = false;
   showView(first);
 }
+syncShell();
 // Invitation au foyer : écran sans compte dans la vue détail, chargé seulement à l'ouverture de ce lien.
 if (foyerTok !== null) {
   state.inDetail = true;

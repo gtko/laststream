@@ -1,5 +1,5 @@
 /* Forum communautaire (LAST-1651) : accueil, catégories, sujets, messages, éditeur Markdown et modération. */
-.fo-body { padding: 104px var(--gutter) 96px; display: flex; flex-direction: column; gap: 22px; max-width: 980px; }
+.fo-body { padding: var(--page-top) var(--gutter) 96px; display: flex; flex-direction: column; gap: 22px; max-width: 980px; }
 .fo-h1 { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; overflow-wrap: anywhere; }
 .fo-h2 { margin: 0 0 10px; font-family: var(--ff-title); font-weight: 600; font-size: 18px; }
 .fo-lede { margin: 6px 0 0; color: var(--soft); font-size: 15px; line-height: 1.5; max-width: 60ch; }
@@ -139,7 +139,7 @@
 .fo-radio { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 
 @media (max-width: 720px) {
-  .fo-body { padding: 84px 16px 96px; gap: 18px; }
+  .fo-body { padding: var(--page-top) var(--gutter) 96px; gap: 18px; }
   .fo-hero { padding: 16px; }
   .fo-topic { flex-wrap: wrap; }
   .fo-topic-stats { width: 100%; justify-content: space-between; padding-inline-start: 48px; }

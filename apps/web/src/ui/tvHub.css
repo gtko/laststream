@@ -1,5 +1,5 @@
 /* Espace TV (ui/tvHub.js) : accueil « En direct » et soirée. Classes tvh-*. */
-.tvh { position: relative; display: flex; flex-direction: column; gap: 36px; padding: 96px 0 96px; outline: none; }
+.tvh { position: relative; display: flex; flex-direction: column; gap: 36px; padding: var(--page-top) 0 96px; outline: none; }
 .tvh-sk { display: flex; flex-direction: column; gap: 18px; padding: 0 var(--gutter); }
 .tvh-row { padding-inline-start: var(--gutter); }
 .tvh-sec { display: flex; flex-direction: column; gap: 14px; padding: 0 var(--gutter); min-width: 0; }
@@ -61,9 +61,9 @@
 .tvh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 22px 18px; }
 .tvh .tvh-grid .card { width: 100%; flex: none; }
 
-@media (max-width: 900px) {
-  .tvh { padding-top: 84px; gap: 28px; }
-  .tvh-hero { grid-template-columns: 1fr; margin: 0 16px; }
+@media (max-width: 900px) and (max-aspect-ratio: 1) {
+  .tvh { gap: 28px; }
+  .tvh-hero { grid-template-columns: 1fr; margin: 0 var(--gutter); }
   .tvh-hero-body { padding: 22px 20px 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .tvh-chip, .tvh-chip:hover { transition: none; transform: none; } }

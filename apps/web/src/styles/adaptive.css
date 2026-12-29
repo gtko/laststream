@@ -1,0 +1,80 @@
+/* Adaptation aux écrans : barre commune des pages, tablette tactile, téléphone couché,
+ * grands écrans. Les mesures fluides (--gutter, --card-w, --land-w, --page-top) sont dans styles.css. La TV garde les siennes.
+ * Le préfixe `html` est voulu : une fois l'app construite, styles.css est servi après cette feuille, l'ordre ne suffit donc pas. */
+
+/* ---------- Barre commune des pages (ui/fragments.ts, pageBar) ---------- */
+html .topbar .bar-back { margin-inline-end: -12px; }
+/* Onglets d'un espace (TV, Streaming) : une ligne sous la barre, qui défile avec la page. */
+html .shell-top.has-tabs { padding: calc(var(--topbar-h) + var(--ann-h, 0px) + 10px) calc(var(--gutter) - 14px) 0; }
+html .shell-top .hub-tabs { position: static; transform: none; width: max-content; max-width: 100%; }
+html .shell-top.has-tabs + * { padding-top: 22px; }
+html .shell-top.has-tabs + .tv-page .tv-head { padding-top: 0; }
+
+/* ---------- Doigt : cibles de 44 px au moins, sans changer l'aspect ---------- */
+@media (pointer: coarse) {
+  html .s-a .nav > a, html .nav-drop-btn { min-height: 44px; display: inline-flex; align-items: center; }
+  html .s-a .nav > a.is-folded { display: none; }
+  html .s-a .nav > a.is-current::after { bottom: 4px; }
+  html .topbar .brand { min-height: 44px; }
+  html .nav-tonight { min-height: 44px; }
+  html .nav-pop a, html .nav-pop-item { min-height: 48px; }
+  html .pill, html .hub-tab, html :is(.lib-controls, .srch-filters, .fl-modes, .he-place, .he-tabs, .he-add .pills) .pill { min-height: 44px; }
+  html .row-title .row-link { position: relative; }
+  html .row-title .row-link::after { content: ''; position: absolute; inset: -14px -10px; }
+  html .hb-more, html .set-switch, html .feat-home-x { position: relative; }
+  html .hb-more::before, html .set-switch::before, html .feat-home-x::before { content: ''; position: absolute; inset: 50% auto auto 50%; width: 48px; height: 44px; transform: translate(-50%, -50%); }
+  html input[type="checkbox"] { width: 22px; height: 22px; }
+}
+@media (pointer: coarse) and (max-width: 760px) { html .s-a .nav > a { display: none; } }
+
+/* ---------- Téléphone couché : une hauteur de 360 à 430 px, tout tient dans l'écran ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  html:root { --topbar-h: 56px; --frame: 8px; }
+  html .s-a { --title-size: 44px; --logo-h: 64px; --hero-h: calc(100svh - var(--topbar-h) - var(--frame)); }
+  html .s-a .topbar { padding-block: 6px; }
+  html .s-a .hero-slide { padding: 16px calc(var(--gutter) - var(--frame)) 18px; }
+  html .s-a .hero-content { gap: 8px; }
+  html .s-a .hero-content :is(.rates-hero, .prov-mini, .hero-note), html .s-a .hero-dots { display: none; }
+  html .s-a .hero-desc { font-size: 14px; -webkit-line-clamp: 2; line-clamp: 2; }
+  html .s-a .hero-actions .btn { min-height: 44px; padding: 9px 18px; font-size: 14px; }
+  html .f-first { height: auto; min-height: 100svh; padding: 72px var(--gutter) 20px; }
+  html .f-top { padding-block: 10px; }
+  html .f-info { width: min(68vw, 560px); gap: 8px; }
+  html .f-title { font-size: 40px; }
+  html .f-title .logo-img { max-height: 72px; }
+  html .f-info :is(.f-prov, .f-why, .rates-hero) { display: none; }
+  html .f-ov { font-size: 14px; -webkit-line-clamp: 2; }
+  html .f-actions { gap: 10px; }
+  html .btn-pill { min-height: 46px; padding: 0 22px; font-size: 15px; }
+  html .btn-round { width: 46px; height: 46px; }
+}
+
+/* ---------- Grands écrans (27 pouces et plus) : textes et commandes suivent la taille des images ---------- */
+@media (min-width: 2200px) {
+  :root:not([data-device="tv"]) { --topbar-h: 84px; --frame: 20px; --r-frame: 34px; --r-card: 18px; }
+  :root:not([data-device="tv"]) .s-a .nav, :root:not([data-device="tv"]) .nav-drop-btn { font-size: 18px; }
+  :root:not([data-device="tv"]) .topbar .wordmark { font-size: 25px; }
+  :root:not([data-device="tv"]) .topbar :is(.icon-btn, .avatar) { width: 54px; height: 54px; border-radius: 27px; }
+  :root:not([data-device="tv"]) .topbar .nav-tonight { height: 54px; font-size: 17px; }
+  :root:not([data-device="tv"]) :is(.row-title, .f-sec-title) { font-size: 30px; }
+  :root:not([data-device="tv"]) .rows { --rows-gap: 56px; }
+  :root:not([data-device="tv"]) .row { gap: 22px; }
+  :root:not([data-device="tv"]) :is(.card-title, .s-a .card-title) { font-size: 18px; }
+  :root:not([data-device="tv"]) :is(.card-meta, .row-link) { font-size: 16px; }
+  :root:not([data-device="tv"]) .s-a { --title-size: clamp(124px, 6.4vw, 220px); }
+  :root:not([data-device="tv"]) .s-a .hero-content { width: 560px; gap: 18px; }
+  :root:not([data-device="tv"]) .s-a .hero-content > .hero-title { width: calc(100vw - 2 * var(--gutter) - 608px - var(--side, 0px)); }
+  :root:not([data-device="tv"]) .s-a .hero-content .hero-desc, :root:not([data-device="tv"]) .f-ov { font-size: 21px; }
+  :root:not([data-device="tv"]) :is(.meta, .f-meta) { font-size: 19px; }
+  :root:not([data-device="tv"]) .s-a .hero-actions .btn { min-height: 60px; padding-inline: 28px; font-size: 19px; }
+  :root:not([data-device="tv"]) .s-a .hero-actions [data-info] { width: 60px; padding: 0; }
+  :root:not([data-device="tv"]) .f-info { width: min(40vw, 900px); gap: 20px; }
+  :root:not([data-device="tv"]) .btn-pill { min-height: 68px; font-size: 22px; }
+  :root:not([data-device="tv"]) .btn-round { width: 68px; height: 68px; }
+  :root:not([data-device="tv"]) .pill { min-height: 50px; padding: 0 24px; font-size: 18px; }
+  :root:not([data-device="tv"]) .hub-tab { font-size: 21px; }
+}
+
+/* ---------- Très petits téléphones ---------- */
+@media (max-width: 760px) { html .topbar .bar-back { margin-inline-end: 0; } }
+@media (max-width: 379px) { html .tab-label { font-size: 10px; letter-spacing: -0.01em; } }

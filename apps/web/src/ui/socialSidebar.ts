@@ -483,8 +483,7 @@ function paintConversation() {
 
 /** La barre de navigation du bas est-elle affichée ? Alors la page « Amis » s'arrête au-dessus d'elle (mobile). */
 function syncTabbed() {
-  const bar = document.querySelector('#app:not([hidden]) .tabbar, #detail:not([hidden]) .tabbar');
-  root!.classList.toggle('ss-tabbed', !!bar);
+  root!.classList.toggle('ss-tabbed', document.documentElement.classList.contains('has-tabbar'));
 }
 
 /** Ouvre la barre latérale (sans effet si le social n'est pas disponible). */

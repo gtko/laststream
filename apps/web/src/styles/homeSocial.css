@@ -63,8 +63,8 @@
 .hsr-mobile { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 8px; }
 .hsr-mlive { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
 .hsr-mjoin { width: 100%; }
-@media (min-width: 768px) { .hsr-mobile { display: none; } }
-@media (max-width: 767px) { .hsr-room { display: none; } }
+@media (min-width: 1024px) { .hsr-mobile { display: none; } }
+@media (max-width: 1023px) { .hsr-room { display: none; } }
 
 /* « Avec tes amis, maintenant » (concept 1 de la maquette amis) : cartes 16:9 de ce que regardent les amis, salons, amis en ligne. */
 .hsn-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
@@ -96,7 +96,7 @@
 .hsn-os { margin: 0; font-size: 14px; color: var(--dim); }
 .hsn-online .hsn-acts { margin-top: 4px; }
 /* Mobile : les salons sont déjà dans la carte « regarde en ce moment » du haut de page. */
-@media (max-width: 767px) { .hsn-card.is-room { display: none; } }
+@media (max-width: 1023px) { .hsn-card.is-room { display: none; } }
 /* TV : cartes plus grandes, lisibles à 3 m. */
 :root[data-device="tv"] .hsn-card { width: 400px; }
 :root[data-device="tv"] .hsn-online { width: 300px; }

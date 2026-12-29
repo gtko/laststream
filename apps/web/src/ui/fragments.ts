@@ -2,6 +2,7 @@
 import { ICON } from './icons';
 import { friendsButtonHTML } from './socialButton';
 import { esc } from './util';
+import { motionHooks } from './motionHooks';
 import { t } from '../i18n';
 
 /** Titre affiché (nom, clé de la fiche) et détail chargé (logo, bande-annonce). */
@@ -50,8 +51,10 @@ function backBtn() {
   return '<button type="button" class="f-round" data-back data-tip="' + t('Retour') + '" aria-label="' + t('Retour à l’accueil') + '">' + ICON.back + '</button>';
 }
 
-/** Barre fixe du haut : retour, accueil, amis ; `center` : onglets d'un espace (TV, Streaming), au centre. */
+/** Barre fixe du haut : barre commune, ou boutons flottants sur les pages plein cadre ; `center` : onglets d'un espace. */
 export function topBar(withActions: boolean, center = '') {
+  const common = withActions ? '' : motionHooks.pageBar(center);
+  if (common) return common;
   const friends = friendsButtonHTML('f-round'); // vide hors compte connecté (profil enfant, mode local)
   const actions = withActions
     ? '<button type="button" class="f-round" data-share data-tip="' + t('Partager') + '" aria-label="' + t('Partager') + '">' + ICON.share + '</button>' +

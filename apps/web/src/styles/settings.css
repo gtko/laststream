@@ -5,8 +5,8 @@
 .set-page { --set-gap: 36px; --set-nav-w: 260px; }
 
 /* ---------- Mise en page à deux colonnes ---------- */
-.set-layout { display: grid; grid-template-columns: var(--set-nav-w) minmax(0, 680px); gap: 64px; padding: 104px var(--gutter) 110px; align-items: start; }
-.set-side { position: sticky; top: calc(96px + var(--ann-h, 0px)); display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.set-layout { display: grid; grid-template-columns: var(--set-nav-w) minmax(0, 680px); gap: 64px; padding: var(--page-top) var(--gutter) 110px; align-items: start; }
+.set-side { position: sticky; top: calc(var(--page-top) + var(--ann-h, 0px)); display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .set-title { margin: 0; padding: 0 14px; font-family: var(--ff-title); font-weight: 700; font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; outline: none; }
 .set-main { display: flex; flex-direction: column; gap: var(--set-gap); min-width: 0; }
 #set-la { display: flex; flex-direction: column; gap: var(--set-gap); }
@@ -137,7 +137,7 @@ select.set-input { appearance: none; -webkit-appearance: none; padding-inline-en
 
 /* ---------- Écrans moyens ---------- */
 @media (max-width: 1023px) {
-  .set-layout { gap: 40px; padding-top: 92px; }
+  .set-layout { gap: 40px; }
   .set-side { top: calc(84px + var(--ann-h, 0px)); }
 }
 @media (max-width: 900px) and (min-width: 641px) {
@@ -154,7 +154,7 @@ select.set-input { appearance: none; -webkit-appearance: none; padding-inline-en
 
 /* ---------- Téléphone : le menu, puis un panneau à la fois ---------- */
 @media (max-width: 640px) {
-  .set-layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 76px 24px 110px; }
+  .set-layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: var(--page-top) var(--gutter) 110px; }
   .set-side { position: static; gap: 16px; }
   .set-title { padding: 0; font-size: 32px; letter-spacing: -0.03em; }
   .set-page.is-menu .set-main, .set-page:not(.is-menu) .set-side { display: none; }

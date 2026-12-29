@@ -1,7 +1,7 @@
 /* Page « Statistiques » (#/stats, ui/stats.js) : cartes de chiffres, panneaux responsives, graphiques SVG maison (ui/statsCharts.js).
  * Les graphiques sont dessinés sur une largeur de 360 unités : la police et les barres suivent la largeur de l'écran. */
 .stats-page { padding: 0 var(--gutter) 96px; outline: none; }
-.stats-head { display: flex; flex-direction: column; gap: 10px; max-width: 760px; padding: 84px 0 24px; }
+.stats-head { display: flex; flex-direction: column; gap: 10px; max-width: 760px; padding: var(--page-top) 0 24px; }
 .stats-title { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }
 .stats-intro { margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
 .stats-body { display: flex; flex-direction: column; gap: 16px; }
@@ -54,7 +54,6 @@
 
 @media (max-width: 640px) {
   .stats-page { padding-bottom: 72px; }
-  .stats-head { padding-top: 72px; }
   .stats-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats-kv { grid-template-columns: 1fr; gap: 4px; }
   .stats-kv dd { margin-bottom: 10px; }

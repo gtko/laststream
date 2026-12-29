@@ -2,9 +2,9 @@
  * (recherche + type + tri) sur une ligne, grille d'affiches 2:3, barre de sélection flottante en bas.
  * TV (:root[data-device="tv"]) : affiches plus grandes, focus agrandi, cases toujours visibles, barre de sélection
  * au-dessus de la grille (atteinte par la flèche haut), bouton « Réafficher » du survol masqué. */
-.hid-page { max-width: 2400px; margin: 0 auto; padding-bottom: 120px; }
+.hid-page { padding-bottom: 120px; }
 
-.hid-head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 110px var(--gutter) 0; }
+.hid-head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: var(--page-top) var(--gutter) 0; }
 .hid-title { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(34px, 4.2vw, 60px); line-height: 1.05; letter-spacing: -0.03em; color: var(--text-hi); outline: none; }
 .hid-intro { margin: 0; max-width: 640px; font-size: 15px; line-height: 1.5; color: var(--soft); }
 .hid-summary { margin: 4px 0 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
@@ -60,7 +60,6 @@
 .hid-bar-n { margin-inline-end: 6px; font-size: 14px; font-weight: 700; color: var(--text-hi); }
 
 @media (max-width: 640px) {
-  .hid-head { padding-top: 76px; }
   .hid-tools { padding-top: 18px; gap: 10px; }
   .hid-search { max-width: none; flex-basis: 100%; }
   .hid-sorts { margin-inline-start: 0; }

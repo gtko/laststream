@@ -9,10 +9,16 @@ interface MotionHooks {
   navProgress(): () => void;
   /** Changement d'adresse : transition partagée affiche → fiche (ui/viewMorph.js). */
   nav(route: () => void): void;
+  /** Onglets du bas à remettre à jour (ui/shell.ts, branché par main.ts). */
+  shell(): void;
+  /** Barre commune des pages (ui/pageBar.ts, branché par main.ts) ; vide : boutons flottants. */
+  pageBar(tabs: string): string;
 }
 export const motionHooks: MotionHooks = {
   enterView: () => {},
   returnView: () => {},
   navProgress: () => () => {},
   nav: (route) => route(),
+  shell: () => {},
+  pageBar: () => '',
 };

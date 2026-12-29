@@ -13,7 +13,6 @@ import { openEveningForm } from './eveningForm';
 import { EVENING_TABS, mountEveningsPane } from './eveningsPane';
 import { teardownFiche } from './fiche';
 import { brand } from './fragments';
-import { tabbar } from './home';
 import { ICON } from './icons';
 import { mountPartiesPane, openCreateParty } from './parties';
 import { ensFriendsBadgeHTML, socialAvailable } from './socialButton';
@@ -92,7 +91,7 @@ function mountSocialPage(current: string) {
     '</section><aside class="ens-side" id="ens-side" aria-label="' + tr('Amis, activité et billets') + '"></aside></div>';
   // eslint-disable-next-line laststream/no-html-sink -- contenu dynamique échappé par esc (nom du profil, libellés)
   root.innerHTML = '<div class="s-a ens-root' + (home ? ' ens-home' : '') + '">' + barHTML(true) + '<article class="svc-page ens-page" aria-labelledby="ens-title">' +
-    (home ? heroHTML() : headHTML()) + tabsHTML(current) + body + '</article>' + tabbar('ensemble') + '</div>';
+    (home ? heroHTML() : headHTML()) + tabsHTML(current) + body + '</article>' + '</div>';
   const homeEl = root.querySelector('#ens-home');
   if (homeEl) mountEnsembleHome(homeEl);
   const panel = root.querySelector('#ens-panel');
@@ -112,7 +111,7 @@ export function showEnsemble(tab = 'maintenant') {
     // eslint-disable-next-line laststream/no-html-sink -- contenu dynamique échappé par esc (nom du profil, libellés)
     root.innerHTML = '<div class="s-a ens-root">' + barHTML(false) + '<article class="svc-page ens-page" aria-labelledby="ens-title">' +
       '<header class="ens-head"><div class="ens-head-t"><h1 class="ens-title" id="ens-title" tabindex="-1">' + tr('Ensemble') + '</h1></div></header>' +
-      '<p class="row-msg" role="status">' + (isKidProfile() ? tr('Les salons ne sont pas disponibles sur un profil enfant.') : tr('Connecte-toi à un compte Laststream pour regarder à plusieurs.')) + '</p></article>' + tabbar() + '</div>';
+      '<p class="row-msg" role="status">' + (isKidProfile() ? tr('Les salons ne sont pas disponibles sur un profil enfant.') : tr('Connecte-toi à un compte Laststream pour regarder à plusieurs.')) + '</p></article>' + '</div>';
   } else mountSocialPage(current);
   const h1 = root.querySelector<HTMLElement>('#ens-title');
   if (h1) h1.focus({ preventScroll: true });

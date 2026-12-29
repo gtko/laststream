@@ -15,7 +15,6 @@ import { IMG } from './constants';
 import { detailEl, modal, toast } from './dom';
 import { teardownFiche } from './fiche';
 import { brand } from './fragments';
-import { tabbar } from './home';
 import { ICON } from './icons';
 import { state } from './state';
 import { observeTiles, posterCard } from './tiles';
@@ -82,7 +81,7 @@ export function showSearch() {
     '<article class="svc-page search-page" aria-labelledby="search-title">' +
     '<h1 class="sr-only" id="search-title" tabindex="-1">' + tr('Recherche') + '</h1>' + (side ? tvSearchHTML(searchFieldHTML(q, tv), body, tv) : body) +
     '<p class="sr-only" id="search-status" role="status" aria-live="polite"></p>' +
-    '</article>' + (tv ? '' : tabbar('search')) + '</div>';
+    '</article>' + '</div>';
   const inp = input();
   const key = inp && inp.closest('.search-root')?.querySelector('[data-tvs-key]'); if (inp) { (key instanceof HTMLElement ? key : inp).focus(); run(inp.value); }
 }

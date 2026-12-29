@@ -40,6 +40,7 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   ({ topBar } = await import('../src/ui/fragments'));
   ({ tabbar } = await import('../src/ui/home'));
+  (await import('../src/ui/motionHooks')).motionHooks.pageBar = (await import('../src/ui/pageBar')).pageBar;
   // Enregistre le délégué de clics (events.js) : le lien Accueil passe par go().
   await import('../src/ui/events');
 });
@@ -58,11 +59,12 @@ afterEach(() => {
 });
 
 describe('LAST-1200 : lien Accueil dans la barre du haut', () => {
-  it('juste après le bouton retour, un lien Accueil vers #/ (avec ou sans actions)', () => {
-    for (const withActions of [false, true]) {
+  it('juste après le bouton retour, un lien Accueil vers #/ (page ordinaire et page plein cadre)', () => {
+    for (const [hash, withActions, sel] of [['#/person/31', false, '.topbar a.brand'], ['#/movie/1', true, '.f-top a.f-home'], ['#/movie/1', false, '.f-top a.f-home']] as const) {
+      location.hash = hash;
       scratch(topBar(withActions));
       const back = $('#scratch [data-back]');
-      const home = $<HTMLAnchorElement>('#scratch .f-top a.f-home');
+      const home = $<HTMLAnchorElement>('#scratch ' + sel);
       expect(home, 'lien Accueil').not.toBeNull();
       expect(home.getAttribute('href')).toBe('#/');
       expect(home.getAttribute('aria-label')).toBe('Laststream, accueil');
@@ -71,21 +73,25 @@ describe('LAST-1200 : lien Accueil dans la barre du haut', () => {
   });
 
   it('le lien Accueil navigue par go() (data-go), sans être neutralisé', () => {
-    scratch(topBar(false));
+    location.hash = '#/movie/1';
+    scratch(topBar(true));
     const home = $<HTMLAnchorElement>('#scratch a.f-home');
     expect(home.hasAttribute('data-go')).toBe(true);
     expect(home.hasAttribute('data-noop')).toBe(false);
   });
 
   it('clic depuis une page profonde : on revient à #/', () => {
-    scratch(topBar(true));
-    state.inDetail = true;
-    location.hash = '#/person/31';
-    $<HTMLAnchorElement>('#scratch a.f-home').click();
-    expect(location.hash).toBe('#/');
+    for (const hash of ['#/person/31', '#/movie/1']) {
+      state.inDetail = true;
+      location.hash = hash;
+      scratch(topBar(false));
+      $<HTMLAnchorElement>('#scratch a[href="#/"]').click();
+      expect(location.hash, hash).toBe('#/');
+    }
   });
 });
 
+// Les pages n'embarquent plus leur barre d'onglets : une seule, commune (tests/appShell.test.ts).
 describe('LAST-488 : onglet Accueil de la barre du bas hors de l’accueil', () => {
   it('compte connecté : Accueil reste un lien sur un hub et sur la recherche', () => {
     scratch(tabbar('hub'));
@@ -100,25 +106,6 @@ describe('LAST-488 : onglet Accueil de la barre du bas hors de l’accueil', () 
     expectAccueilCliquable();
     scratch(tabbar('search'));
     expectAccueilCliquable();
-  });
-
-  it('la page Recherche rend sa barre sans neutraliser Accueil', async () => {
-    const { showSearch } = await import('../src/ui/search');
-    document.getElementById('detail')!.hidden = false;
-    showSearch();
-    expectAccueilCliquable(document.getElementById('detail')!);
-  });
-
-  it('la page hub rend sa barre sans neutraliser Accueil', async () => {
-    const registry = await import('../src/ui/registry');
-    vi.spyOn(registry, 'loadHubRows').mockImplementation(async (_ids: string[], slot: HTMLElement) => {
-      slot.innerHTML = '';
-      return 0;
-    });
-    const { showHub } = await import('../src/ui/hubs');
-    document.getElementById('detail')!.hidden = false;
-    await showHub('films');
-    expectAccueilCliquable(document.getElementById('detail')!);
   });
 
   it('l’accueil garde son onglet courant, inerte (comportement inchangé)', () => {
