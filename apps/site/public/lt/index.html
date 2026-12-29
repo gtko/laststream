@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/lt/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64 bitų diegimo programa · <span id="win-meta">Windows 10 ir 11</span></p>
-          <p>Pilnas gimtasis grotuvas (mpv), mini grotuvas ir automatiniai atnaujinimai.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Atsisiųsti Windows versijai</a>
-          <p class="dl-note">Jei pasirodo Windows SmartScreen: Daugiau informacijos, tada Vis tiek paleisti. Turi seną programėlę? Įdiek šią: prisijungimas ir nustatymai persikels, tada pašalink seną.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64 bitų diegimo programa · <span id="win-meta">Windows 10 ir 11</span></p>
+          </div>
+          <p class="dl-desc">Pilnas gimtasis grotuvas (mpv), mini grotuvas ir automatiniai atnaujinimai.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Atsisiųsti Windows versijai</a>
+          </div>
+          <details class="howto"><summary>Kaip įdiegti</summary>
+            <p>Jei pasirodo Windows SmartScreen: Daugiau informacijos, tada Vis tiek paleisti. Turi seną programėlę? Įdiek šią: prisijungimas ir nustatymai persikels, tada pašalink seną.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK failas · <span id="apk-meta">Telefonas, planšetė ir Android TV</span></p>
-          <p>Gimtasis libVLC grotuvas, mini grotuvas ir atnaujinimai vienu bakstelėjimu.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Atsisiųsti APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK failas · <span id="apk-meta">Telefonas, planšetė ir Android TV</span></p>
+          </div>
+          <p class="dl-desc">Gimtasis libVLC grotuvas, mini grotuvas ir atnaujinimai vienu bakstelėjimu.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Atsisiųsti APK</a>
+          </div>
           <details class="howto"><summary>Kaip įdiegti</summary>
             <ol><li>Atsisiųsk APK failą į savo telefoną arba planšetę.</li><li>Atidaryk. Android paprašys leidimo diegti iš šio šaltinio: pasirink „Leisti iš nežinomų šaltinių“ (arba „Leisti iš šio šaltinio“) savo naršyklei.</li><li>Patvirtink diegimą, tada atidaryk Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Disko vaizdas · <span id="mac-meta">macOS 11 arba naujesnė</span></p>
-          <p>Pilnas gimtasis grotuvas (mpv), mini grotuvas ir automatiniai atnaujinimai.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Disko vaizdas · <span id="mac-meta">macOS 11 arba naujesnė</span></p>
+          </div>
+          <p class="dl-desc">Pilnas gimtasis grotuvas (mpv), mini grotuvas ir automatiniai atnaujinimai.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac (M1 ir naujesni)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>Atidaryk .dmg failą, tada nuvilk Laststream į Programas.</li><li>Programėlę Apple dar nepatvirtino (notarized): jei macOS jos neleidžia atidaryti, eik į Sistemos nustatymus, Privatumas ir sauga, tada „Vis tiek atidaryti“.</li><li>Norėdamas patikrinti savo Mac: Apple meniu, „Apie šį Mac“. „Chip Apple“ reiškia Apple Silicon, „Processor Intel“ – Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 bitų · <span id="linux-meta">AppImage arba .deb</span></p>
-          <p>Pilnas gimtasis grotuvas (mpv) ir mini grotuvas. AppImage atsinaujina pats.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 bitų · <span id="linux-meta">AppImage arba .deb</span></p>
+          </div>
+          <p class="dl-desc">Pilnas gimtasis grotuvas (mpv) ir mini grotuvas. AppImage atsinaujina pats.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb paketas</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> padaryk failą vykdomu (Ypatybės arba <code>chmod +x</code>), tada paleisk.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Atnaujinimai tada ateis su kitu .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Naršyklė</h3>
-          <p class="dl-meta">Nereikia diegti · Visi įrenginiai</p>
-          <p>Visa programa skirtuke su ta pačia sinchronizacija. Puikiai tinka išbandyti.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Atidaryti naršyklėje</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Naršyklė</h3>
+            <p class="dl-meta">Nereikia diegti · Visi įrenginiai</p>
+          </div>
+          <p class="dl-desc">Visa programa skirtuke su ta pačia sinchronizacija. Puikiai tinka išbandyti.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Atidaryti naršyklėje</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone ir iPad</h3>
-          <p class="dl-meta">Žiniatinklio versija įdiegiama · Gimtoji programėlė – netrukus</p>
-          <p>Įdiek žiniatinklio versiją: ji atsidaro kaip tikra programėlė, visame ekrane.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Įdiegti žiniatinklio versiją</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone ir iPad</h3>
+            <p class="dl-meta">Žiniatinklio versija įdiegiama · Gimtoji programėlė – netrukus</p>
+          </div>
+          <p class="dl-desc">Įdiek žiniatinklio versiją: ji atsidaro kaip tikra programėlė, visame ekrane.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Įdiegti žiniatinklio versiją</a>
+          </div>
           <details class="howto"><summary>Kaip įdiegti</summary>
             <ul><li><strong>Safari:</strong> bakstelk Bendrinti, tada „Pridėti į pagrindinį ekraną“.</li></ul>
           </details>

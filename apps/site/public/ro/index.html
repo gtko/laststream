@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/ro/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">Program de instalare 64 de biți · <span id="win-meta">Windows 10 și 11</span></p>
-          <p>Player nativ complet (mpv), mini player și actualizări automate.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Descarcă pentru Windows</a>
-          <p class="dl-note">Dacă apare Windows SmartScreen: Mai multe informații, apoi Rulează oricum. Ai vechea aplicație? Instalează aceasta: conectarea și setările tale se transferă, apoi dezinstalează-o pe cea veche.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">Program de instalare 64 de biți · <span id="win-meta">Windows 10 și 11</span></p>
+          </div>
+          <p class="dl-desc">Player nativ complet (mpv), mini player și actualizări automate.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Descarcă pentru Windows</a>
+          </div>
+          <details class="howto"><summary>Cum se instalează</summary>
+            <p>Dacă apare Windows SmartScreen: Mai multe informații, apoi Rulează oricum. Ai vechea aplicație? Instalează aceasta: conectarea și setările tale se transferă, apoi dezinstalează-o pe cea veche.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">Fișier APK · <span id="apk-meta">Telefon, tabletă și Android TV</span></p>
-          <p>Player libVLC nativ, mini player și actualizări dintr-o singură atingere.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Descarcă APK-ul</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">Fișier APK · <span id="apk-meta">Telefon, tabletă și Android TV</span></p>
+          </div>
+          <p class="dl-desc">Player libVLC nativ, mini player și actualizări dintr-o singură atingere.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Descarcă APK-ul</a>
+          </div>
           <details class="howto"><summary>Cum se instalează</summary>
             <ol><li>Descarcă fișierul APK pe telefonul sau tableta ta.</li><li>Deschide-l. Android îți va cere să permiți instalarea din această sursă: alege „Permite din surse necunoscute” (sau „Permite din această sursă”) pentru browserul tău.</li><li>Confirmă instalarea, apoi deschide Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Imagine de disc · <span id="mac-meta">macOS 11 sau mai nou</span></p>
-          <p>Player nativ complet (mpv), mini player și actualizări automate.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Imagine de disc · <span id="mac-meta">macOS 11 sau mai nou</span></p>
+          </div>
+          <p class="dl-desc">Player nativ complet (mpv), mini player și actualizări automate.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac cu Apple Silicon (M1 și ulterior)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac cu Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>Deschide fișierul .dmg, apoi trage Laststream în Aplicații.</li><li>Aplicația nu este încă notarizată de Apple: dacă macOS refuză să o deschidă, mergi în Setări sistem, Confidențialitate și securitate, apoi „Deschide oricum”.</li><li>Pentru a verifica Mac-ul: meniul Apple, „Despre acest Mac”. „Cip Apple” înseamnă Apple Silicon, „Procesor Intel” înseamnă Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 de biți · <span id="linux-meta">AppImage sau .deb</span></p>
-          <p>Player nativ complet (mpv) și mini player. AppImage-ul se actualizează singur.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 de biți · <span id="linux-meta">AppImage sau .deb</span></p>
+          </div>
+          <p class="dl-desc">Player nativ complet (mpv) și mini player. AppImage-ul se actualizează singur.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">Pachet .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> fă fișierul executabil (Proprietăți, sau <code>chmod +x</code>), apoi rulează-l.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Actualizările vin apoi odată cu următorul .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Browser</h3>
-          <p class="dl-meta">Fără instalare · Toate dispozitivele</p>
-          <p>Întreaga aplicație într-un tab, cu aceeași sincronizare. Ideal pentru a o încerca.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Deschide în browser</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Browser</h3>
+            <p class="dl-meta">Fără instalare · Toate dispozitivele</p>
+          </div>
+          <p class="dl-desc">Întreaga aplicație într-un tab, cu aceeași sincronizare. Ideal pentru a o încerca.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Deschide în browser</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone și iPad</h3>
-          <p class="dl-meta">Versiune web instalabilă · Aplicație nativă în curând</p>
-          <p>Instalează versiunea web: se deschide ca o aplicație reală, pe tot ecranul.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instalează versiunea web</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone și iPad</h3>
+            <p class="dl-meta">Versiune web instalabilă · Aplicație nativă în curând</p>
+          </div>
+          <p class="dl-desc">Instalează versiunea web: se deschide ca o aplicație reală, pe tot ecranul.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instalează versiunea web</a>
+          </div>
           <details class="howto"><summary>Cum se instalează</summary>
             <ul><li><strong>Safari:</strong> apasă Partajează, apoi „Adaugă pe ecranul de start”.</li></ul>
           </details>

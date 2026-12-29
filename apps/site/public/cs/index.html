@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/cs/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64bitový instalátor · <span id="win-meta">Windows 10 a 11</span></p>
-          <p>Plný nativní přehrávač (mpv), mini přehrávač a automatické aktualizace.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Stáhnout pro Windows</a>
-          <p class="dl-note">Pokud se objeví Windows SmartScreen: Další informace, pak Přesto spustit. Máš starou aplikaci? Nainstaluj tuto: tvé přihlášení a nastavení se přenesou, pak odinstaluj tu starou.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64bitový instalátor · <span id="win-meta">Windows 10 a 11</span></p>
+          </div>
+          <p class="dl-desc">Plný nativní přehrávač (mpv), mini přehrávač a automatické aktualizace.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Stáhnout pro Windows</a>
+          </div>
+          <details class="howto"><summary>Jak to nainstalovat</summary>
+            <p>Pokud se objeví Windows SmartScreen: Další informace, pak Přesto spustit. Máš starou aplikaci? Nainstaluj tuto: tvé přihlášení a nastavení se přenesou, pak odinstaluj tu starou.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">Soubor APK · <span id="apk-meta">Telefon, tablet a Android TV</span></p>
-          <p>Nativní přehrávač libVLC, mini přehrávač a aktualizace jedním klepnutím.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Stáhnout APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">Soubor APK · <span id="apk-meta">Telefon, tablet a Android TV</span></p>
+          </div>
+          <p class="dl-desc">Nativní přehrávač libVLC, mini přehrávač a aktualizace jedním klepnutím.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Stáhnout APK</a>
+          </div>
           <details class="howto"><summary>Jak to nainstalovat</summary>
             <ol><li>Stáhni soubor APK do telefonu nebo tabletu.</li><li>Otevři soubor. Android se zeptá, zda povolit instalaci z tohoto zdroje: zvol „Povolit z neznámých zdrojů“ (nebo „Povolit z tohoto zdroje“) pro svůj prohlížeč.</li><li>Potvrď instalaci a pak otevři Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Diskový obraz · <span id="mac-meta">macOS 11 nebo novější</span></p>
-          <p>Plný nativní přehrávač (mpv), mini přehrávač a automatické aktualizace.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Diskový obraz · <span id="mac-meta">macOS 11 nebo novější</span></p>
+          </div>
+          <p class="dl-desc">Plný nativní přehrávač (mpv), mini přehrávač a automatické aktualizace.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac s čipem Apple Silicon (M1 a novější)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac s procesorem Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>Otevři soubor .dmg a přetáhni Laststream do Aplikací.</li><li>Aplikaci zatím Apple nenotarizoval: pokud ji macOS odmítne otevřít, jdi do Nastavení systému, Soukromí &amp; zabezpečení, a zvol „Přesto otevřít“.</li><li>Pro kontrolu svého Macu: menu Apple, „O tomto Macu“. „Čip Apple“ znamená Apple Silicon, „Procesor Intel“ znamená Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64bitová verze · <span id="linux-meta">AppImage nebo .deb</span></p>
-          <p>Plný nativní přehrávač (mpv) a mini přehrávač. AppImage se aktualizuje sám.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64bitová verze · <span id="linux-meta">AppImage nebo .deb</span></p>
+          </div>
+          <p class="dl-desc">Plný nativní přehrávač (mpv) a mini přehrávač. AppImage se aktualizuje sám.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb balíček</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> nastav soubor jako spustitelný (Vlastnosti, nebo <code>chmod +x</code>), pak ho spusť.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Aktualizace pak přijdou s novým .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Prohlížeč</h3>
-          <p class="dl-meta">Bez instalace · Všechna zařízení</p>
-          <p>Celá aplikace v záložce se stejnou synchronizací. Skvělé pro vyzkoušení.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Otevřít v prohlížeči</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Prohlížeč</h3>
+            <p class="dl-meta">Bez instalace · Všechna zařízení</p>
+          </div>
+          <p class="dl-desc">Celá aplikace v záložce se stejnou synchronizací. Skvělé pro vyzkoušení.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Otevřít v prohlížeči</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone a iPad</h3>
-          <p class="dl-meta">Instalovatelná webová verze · Nativní aplikace připravujeme</p>
-          <p>Nainstaluj webovou verzi: otevře se jako skutečná aplikace na celou obrazovku.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Nainstalovat webovou verzi</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone a iPad</h3>
+            <p class="dl-meta">Instalovatelná webová verze · Nativní aplikace připravujeme</p>
+          </div>
+          <p class="dl-desc">Nainstaluj webovou verzi: otevře se jako skutečná aplikace na celou obrazovku.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Nainstalovat webovou verzi</a>
+          </div>
           <details class="howto"><summary>Jak to nainstalovat</summary>
             <ul><li><strong>Safari:</strong> klepni na Sdílet a potom na „Přidat na plochu“.</li></ul>
           </details>

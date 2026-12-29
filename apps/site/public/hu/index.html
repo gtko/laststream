@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/hu/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64 bites telepítő · <span id="win-meta">Windows 10 és 11</span></p>
-          <p>Teljes natív lejátszó (mpv), minilejátszó és automatikus frissítések.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Letöltés Windowsra</a>
-          <p class="dl-note">Ha a Windows SmartScreen megjelenik: További információ, majd Futtatás mindenképpen. Van régi appod? Ezt telepítsd: a bejelentkezésed és a beállításaid átkerülnek, utána távolítsd el a régit.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64 bites telepítő · <span id="win-meta">Windows 10 és 11</span></p>
+          </div>
+          <p class="dl-desc">Teljes natív lejátszó (mpv), minilejátszó és automatikus frissítések.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Letöltés Windowsra</a>
+          </div>
+          <details class="howto"><summary>Telepítés</summary>
+            <p>Ha a Windows SmartScreen megjelenik: További információ, majd Futtatás mindenképpen. Van régi appod? Ezt telepítsd: a bejelentkezésed és a beállításaid átkerülnek, utána távolítsd el a régit.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK fájl · <span id="apk-meta">Telefon, tablet és Android TV</span></p>
-          <p>Natív libVLC-lejátszó, minilejátszó és egy koppintásos frissítések.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APK letöltése</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK fájl · <span id="apk-meta">Telefon, tablet és Android TV</span></p>
+          </div>
+          <p class="dl-desc">Natív libVLC-lejátszó, minilejátszó és egy koppintásos frissítések.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APK letöltése</a>
+          </div>
           <details class="howto"><summary>Telepítés</summary>
             <ol><li>Töltsd le az APK-fájlt a telefonodra vagy tabletedre.</li><li>Nyisd meg. Az Android megkérdezi, engedélyezed-e a telepítést ebből a forrásból: a böngészőhöz válaszd az „Ismeretlen forrásokból is” (vagy „Engedélyezés ettől a forrástól”) lehetőséget.</li><li>Erősítsd meg a telepítést, majd nyisd meg a Laststreamet.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Lemezkép · <span id="mac-meta">macOS 11 vagy újabb</span></p>
-          <p>Teljes natív lejátszó (mpv), minilejátszó és automatikus frissítések.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Lemezkép · <span id="mac-meta">macOS 11 vagy újabb</span></p>
+          </div>
+          <p class="dl-desc">Teljes natív lejátszó (mpv), minilejátszó és automatikus frissítések.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac (M1 és újabb)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>Nyisd meg a .dmg fájlt, majd húzd a Laststreamet az Alkalmazások mappába.</li><li>Az appot az Apple még nem hitelesítette: ha a macOS nem nyitja meg, menj a Rendszerbeállítások, Adatvédelem &amp; biztonság menüpontra, majd válaszd a „Megnyitás mindenképpen” lehetőséget.</li><li>A Mac ellenőrzéséhez: Apple-menü, „A Macről”. A „Chip Apple” Apple Silicon-t, a „Processzor Intel” Intelt jelent.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 bites · <span id="linux-meta">AppImage vagy .deb</span></p>
-          <p>Teljes natív lejátszó (mpv) és minilejátszó. Az AppImage magától frissül.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 bites · <span id="linux-meta">AppImage vagy .deb</span></p>
+          </div>
+          <p class="dl-desc">Teljes natív lejátszó (mpv) és minilejátszó. Az AppImage magától frissül.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb csomag</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> tedd a fájlt futtathatóvá (Tulajdonságok, vagy <code>chmod +x</code>), majd indítsd el.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. A frissítések ezután a következő .deb csomaggal érkeznek.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Böngésző</h3>
-          <p class="dl-meta">Telepítés nélkül · Minden eszköz</p>
-          <p>Az egész app egy lapon, ugyanazzal a szinkronnal. Kiválóan alkalmas kipróbálásra.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Megnyitás böngészőben</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Böngésző</h3>
+            <p class="dl-meta">Telepítés nélkül · Minden eszköz</p>
+          </div>
+          <p class="dl-desc">Az egész app egy lapon, ugyanazzal a szinkronnal. Kiválóan alkalmas kipróbálásra.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Megnyitás böngészőben</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone és iPad</h3>
-          <p class="dl-meta">Telepíthető webes verzió · Natív app hamarosan</p>
-          <p>Telepítsd a webes verziót: valódi appként, teljes képernyőn nyílik meg.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">A webes verzió telepítése</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone és iPad</h3>
+            <p class="dl-meta">Telepíthető webes verzió · Natív app hamarosan</p>
+          </div>
+          <p class="dl-desc">Telepítsd a webes verziót: valódi appként, teljes képernyőn nyílik meg.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">A webes verzió telepítése</a>
+          </div>
           <details class="howto"><summary>Telepítés</summary>
             <ul><li><strong>Safari:</strong> koppints a Megosztásra, majd a „Hozzáadás a főképernyőhöz” gombra.</li></ul>
           </details>

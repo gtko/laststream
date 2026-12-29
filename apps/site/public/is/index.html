@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/is/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64-bita uppsetningarforrit · <span id="win-meta">Windows 10 og 11</span></p>
-          <p>Fullur innbyggður spilari (mpv), smáspilari og sjálfvirkar uppfærslur.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Sækja fyrir Windows</a>
-          <p class="dl-note">Ef Windows SmartScreen birtist: Frekari upplýsingar, og síðan Keyra samt. Ertu með gamla forritið? Settu þetta upp: innskráningin og stillingarnar flytjast með, og fjarlægðu síðan það gamla.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64-bita uppsetningarforrit · <span id="win-meta">Windows 10 og 11</span></p>
+          </div>
+          <p class="dl-desc">Fullur innbyggður spilari (mpv), smáspilari og sjálfvirkar uppfærslur.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Sækja fyrir Windows</a>
+          </div>
+          <details class="howto"><summary>Hvernig er það sett upp</summary>
+            <p>Ef Windows SmartScreen birtist: Frekari upplýsingar, og síðan Keyra samt. Ertu með gamla forritið? Settu þetta upp: innskráningin og stillingarnar flytjast með, og fjarlægðu síðan það gamla.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK-skrá · <span id="apk-meta">Sími, spjaldtölva og Android TV</span></p>
-          <p>Innbyggður libVLC-spilari, smáspilari og uppfærslur með einum smelli.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Sækja APK-skrána</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK-skrá · <span id="apk-meta">Sími, spjaldtölva og Android TV</span></p>
+          </div>
+          <p class="dl-desc">Innbyggður libVLC-spilari, smáspilari og uppfærslur með einum smelli.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Sækja APK-skrána</a>
+          </div>
           <details class="howto"><summary>Hvernig er það sett upp</summary>
             <ol><li>Sæktu APK-skrána í símann eða spjaldtölvuna.</li><li>Opnaðu hana. Android biður þig um að leyfa uppsetningu frá þessari uppsprettu: veldu „Leyfa frá óþekktum uppsprettum“ (eða „Leyfa frá þessari uppsprettu“) fyrir vafrann þinn.</li><li>Staðfestu uppsetninguna og opnaðu síðan Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Diskmynd · <span id="mac-meta">macOS 11 eða nýrra</span></p>
-          <p>Fullur innbyggður spilari (mpv), smáspilari og sjálfvirkar uppfærslur.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Diskmynd · <span id="mac-meta">macOS 11 eða nýrra</span></p>
+          </div>
+          <p class="dl-desc">Fullur innbyggður spilari (mpv), smáspilari og sjálfvirkar uppfærslur.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac (M1 og nýrri)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>Opnaðu .dmg-skrána og dragðu síðan Laststream í Forrit.</li><li>Forritið er ekki enn staðfest af Apple: ef macOS neitar að opna það, farðu í Kerfisstillingar, Persónuvernd &amp; öryggi, og síðan „Opna samt“.</li><li>Til að athuga Mac-tölvuna þína: Apple-valmyndin, „Um þessa Mac“. „Chip Apple“ þýðir Apple Silicon, „Processor Intel“ þýðir Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bita · <span id="linux-meta">AppImage eða .deb</span></p>
-          <p>Fullur innbyggður spilari (mpv) og smáspilari. AppImage uppfærir sig sjálf.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bita · <span id="linux-meta">AppImage eða .deb</span></p>
+          </div>
+          <p class="dl-desc">Fullur innbyggður spilari (mpv) og smáspilari. AppImage uppfærir sig sjálf.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb-pakki</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> gerðu skrána keyranlega (Eiginleikar, eða <code>chmod +x</code>) og keyrðu hana síðan.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Uppfærslur koma þá með næsta .deb-pakka.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Vafri</h3>
-          <p class="dl-meta">Engin uppsetning · Öll tæki</p>
-          <p>Allt forritið í flipa, með sömu samstillingu. Frábært til að prófa það.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Opna í vafra</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Vafri</h3>
+            <p class="dl-meta">Engin uppsetning · Öll tæki</p>
+          </div>
+          <p class="dl-desc">Allt forritið í flipa, með sömu samstillingu. Frábært til að prófa það.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Opna í vafra</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone og iPad</h3>
-          <p class="dl-meta">Uppsetjanleg vefútgáfa · Sérstakt forrit væntanlegt</p>
-          <p>Settu upp vefútgáfuna: hún opnast eins og alvöru forrit, á öllum skjánum.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Settu upp vefútgáfuna</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone og iPad</h3>
+            <p class="dl-meta">Uppsetjanleg vefútgáfa · Sérstakt forrit væntanlegt</p>
+          </div>
+          <p class="dl-desc">Settu upp vefútgáfuna: hún opnast eins og alvöru forrit, á öllum skjánum.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Settu upp vefútgáfuna</a>
+          </div>
           <details class="howto"><summary>Hvernig er það sett upp</summary>
             <ul><li><strong>Safari:</strong> ýttu á Deila og síðan „Bæta við heimaskjá“.</li></ul>
           </details>

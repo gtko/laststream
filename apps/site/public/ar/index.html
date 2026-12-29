@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/ar/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">مثبّت 64 بت · <span id="win-meta">Windows 10 و11</span></p>
-          <p>مشغّل mpv الأصلي الكامل ومشغّل مصغّر وتحديثات تلقائية.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>تنزيل لنظام Windows</a>
-          <p class="dl-note">إذا ظهرت شاشة Windows SmartScreen: «مزيد من المعلومات»، ثم «تشغيل على أي حال». لديك التطبيق القديم؟ ثبّت هذا: يبقى تسجيل دخولك وإعداداتك كما هي، ثم أزل القديم.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">مثبّت 64 بت · <span id="win-meta">Windows 10 و11</span></p>
+          </div>
+          <p class="dl-desc">مشغّل mpv الأصلي الكامل ومشغّل مصغّر وتحديثات تلقائية.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>تنزيل لنظام Windows</a>
+          </div>
+          <details class="howto"><summary>كيفية التثبيت</summary>
+            <p>إذا ظهرت شاشة Windows SmartScreen: «مزيد من المعلومات»، ثم «تشغيل على أي حال». لديك التطبيق القديم؟ ثبّت هذا: يبقى تسجيل دخولك وإعداداتك كما هي، ثم أزل القديم.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">ملف APK · <span id="apk-meta">هاتف وجهاز لوحي وAndroid TV</span></p>
-          <p>مشغّل libVLC الأصلي، ومشغّل مصغّر، وتحديثات بنقرة واحدة.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">نزّل ملف APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">ملف APK · <span id="apk-meta">هاتف وجهاز لوحي وAndroid TV</span></p>
+          </div>
+          <p class="dl-desc">مشغّل libVLC الأصلي، ومشغّل مصغّر، وتحديثات بنقرة واحدة.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">نزّل ملف APK</a>
+          </div>
           <details class="howto"><summary>كيفية التثبيت</summary>
             <ol><li>نزّل ملف APK على هاتفك أو جهازك اللوحي.</li><li>افتحه. سيطلب منك Android السماح بالتثبيت من هذا المصدر: اختر «السماح من مصادر غير معروفة» (أو «السماح من هذا المصدر») لمتصفحك.</li><li>أكّد التثبيت، ثم افتح Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">صورة قرص · <span id="mac-meta">macOS 11 أو أحدث</span></p>
-          <p>مشغّل mpv الأصلي الكامل ومشغّل مصغّر وتحديثات تلقائية.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">صورة قرص · <span id="mac-meta">macOS 11 أو أحدث</span></p>
+          </div>
+          <p class="dl-desc">مشغّل mpv الأصلي الكامل ومشغّل مصغّر وتحديثات تلقائية.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac بمعالج Apple Silicon (M1 وما بعده)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac بمعالج Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>افتح ملف .dmg، ثم اسحب Laststream إلى «التطبيقات».</li><li>لم تحصل التطبيق على توثيق Apple بعد: إذا رفض macOS فتحه، فاذهب إلى «إعدادات النظام»، ثم «الخصوصية والأمان»، ثم «فتح على أي حال».</li><li>للتحقق من جهاز Mac: قائمة Apple، ثم «حول هذا الـ Mac». تعني «Chip Apple» معالج Apple Silicon، و«Processor Intel» تعني Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 بت · <span id="linux-meta">AppImage أو .deb</span></p>
-          <p>مشغّل mpv الأصلي الكامل ومشغّل مصغّر. تُحدّث AppImage نفسها تلقائيًا.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 بت · <span id="linux-meta">AppImage أو .deb</span></p>
+          </div>
+          <p class="dl-desc">مشغّل mpv الأصلي الكامل ومشغّل مصغّر. تُحدّث AppImage نفسها تلقائيًا.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">حزمة .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> اجعل الملف قابلًا للتنفيذ (من الخصائص، أو <code>chmod +x</code>)، ثم شغّله.</li><li><strong>.deb (Debian وUbuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. تأتي التحديثات بعدها مع ملف .deb التالي.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>المتصفح</h3>
-          <p class="dl-meta">بلا تثبيت · كل الأجهزة</p>
-          <p>التطبيق كله في تبويب، بالمزامنة نفسها. ممتاز لتجربته.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">فتح في المتصفح</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>المتصفح</h3>
+            <p class="dl-meta">بلا تثبيت · كل الأجهزة</p>
+          </div>
+          <p class="dl-desc">التطبيق كله في تبويب، بالمزامنة نفسها. ممتاز لتجربته.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">فتح في المتصفح</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone وiPad</h3>
-          <p class="dl-meta">نسخة ويب قابلة للتثبيت · التطبيق الأصلي قريبًا</p>
-          <p>ثبّت نسخة الويب: تُفتح كتطبيق حقيقي، بملء الشاشة.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">تثبيت نسخة الويب</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone وiPad</h3>
+            <p class="dl-meta">نسخة ويب قابلة للتثبيت · التطبيق الأصلي قريبًا</p>
+          </div>
+          <p class="dl-desc">ثبّت نسخة الويب: تُفتح كتطبيق حقيقي، بملء الشاشة.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">تثبيت نسخة الويب</a>
+          </div>
           <details class="howto"><summary>كيفية التثبيت</summary>
             <ul><li><strong>Safari:</strong> اضغط مشاركة، ثم «إضافة إلى الشاشة الرئيسية».</li></ul>
           </details>

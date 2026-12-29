@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/el/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">Πρόγραμμα εγκατάστασης 64-bit · <span id="win-meta">Windows 10 και 11</span></p>
-          <p>Πλήρες εγγενές πρόγραμμα αναπαραγωγής (mpv), mini player και αυτόματες ενημερώσεις.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Λήψη για Windows</a>
-          <p class="dl-note">Αν εμφανιστεί το SmartScreen των Windows: Περισσότερες πληροφορίες, μετά Εκτέλεση ούτως ή άλλως. Έχεις την παλιά εφαρμογή; Εγκατάστησε αυτή: η σύνδεσή σου και οι ρυθμίσεις μεταφέρονται, μετά απεγκατάστησε την παλιά.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">Πρόγραμμα εγκατάστασης 64-bit · <span id="win-meta">Windows 10 και 11</span></p>
+          </div>
+          <p class="dl-desc">Πλήρες εγγενές πρόγραμμα αναπαραγωγής (mpv), mini player και αυτόματες ενημερώσεις.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Λήψη για Windows</a>
+          </div>
+          <details class="howto"><summary>Πώς να την εγκαταστήσεις</summary>
+            <p>Αν εμφανιστεί το SmartScreen των Windows: Περισσότερες πληροφορίες, μετά Εκτέλεση ούτως ή άλλως. Έχεις την παλιά εφαρμογή; Εγκατάστησε αυτή: η σύνδεσή σου και οι ρυθμίσεις μεταφέρονται, μετά απεγκατάστησε την παλιά.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">Αρχείο APK · <span id="apk-meta">Τηλέφωνο, tablet και Android TV</span></p>
-          <p>Εγγενές πρόγραμμα αναπαραγωγής libVLC, mini player και ενημερώσεις με ένα πάτημα.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Λήψη του APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">Αρχείο APK · <span id="apk-meta">Τηλέφωνο, tablet και Android TV</span></p>
+          </div>
+          <p class="dl-desc">Εγγενές πρόγραμμα αναπαραγωγής libVLC, mini player και ενημερώσεις με ένα πάτημα.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Λήψη του APK</a>
+          </div>
           <details class="howto"><summary>Πώς να την εγκαταστήσεις</summary>
             <ol><li>Κατέβασε το αρχείο APK στο τηλέφωνο ή το tablet σου.</li><li>Άνοιξέ το. Το Android θα σου ζητήσει να επιτρέψεις την εγκατάσταση από αυτή την πηγή: διάλεξε «Να επιτρέπεται από άγνωστες πηγές» (ή «Να επιτρέπεται από αυτή την πηγή») για το πρόγραμμα περιήγησής σου.</li><li>Επιβεβαίωσε την εγκατάσταση, μετά άνοιξε το Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Εικόνα δίσκου · <span id="mac-meta">macOS 11 ή νεότερο</span></p>
-          <p>Πλήρες εγγενές πρόγραμμα αναπαραγωγής (mpv), mini player και αυτόματες ενημερώσεις.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Εικόνα δίσκου · <span id="mac-meta">macOS 11 ή νεότερο</span></p>
+          </div>
+          <p class="dl-desc">Πλήρες εγγενές πρόγραμμα αναπαραγωγής (mpv), mini player και αυτόματες ενημερώσεις.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac με Apple Silicon (M1 και νεότερα)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac με Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>Άνοιξε το αρχείο .dmg, μετά σύρε το Laststream στις Εφαρμογές.</li><li>Η εφαρμογή δεν έχει ακόμα υπογραφή από την Apple: αν το macOS αρνηθεί να την ανοίξει, πήγαινε στις Ρυθμίσεις συστήματος, Απόρρητο και ασφάλεια, μετά «Άνοιγμα ούτως ή άλλως».</li><li>Για να ελέγξεις τον Mac σου: μενού Apple, «Σχετικά με αυτό το Mac». Το «Chip Apple» σημαίνει Apple Silicon, το «Processor Intel» σημαίνει Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage ή .deb</span></p>
-          <p>Πλήρες εγγενές πρόγραμμα αναπαραγωγής (mpv) και mini player. Το AppImage ενημερώνεται μόνο του.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage ή .deb</span></p>
+          </div>
+          <p class="dl-desc">Πλήρες εγγενές πρόγραμμα αναπαραγωγής (mpv) και mini player. Το AppImage ενημερώνεται μόνο του.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">πακέτο .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> κάνε το αρχείο εκτελέσιμο (Ιδιότητες, ή <code>chmod +x</code>), και μετά εκτέλεσέ το.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Οι ενημερώσεις έρχονται μετά με το επόμενο .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Πρόγραμμα περιήγησης</h3>
-          <p class="dl-meta">Χωρίς εγκατάσταση · Όλες οι συσκευές</p>
-          <p>Ολόκληρη η εφαρμογή σε μια καρτέλα, με τον ίδιο συγχρονισμό. Ιδανικό για δοκιμή.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Άνοιγμα στο πρόγραμμα περιήγησης</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Πρόγραμμα περιήγησης</h3>
+            <p class="dl-meta">Χωρίς εγκατάσταση · Όλες οι συσκευές</p>
+          </div>
+          <p class="dl-desc">Ολόκληρη η εφαρμογή σε μια καρτέλα, με τον ίδιο συγχρονισμό. Ιδανικό για δοκιμή.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Άνοιγμα στο πρόγραμμα περιήγησης</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone και iPad</h3>
-          <p class="dl-meta">Εγκαταστάσιμη έκδοση web · Εγγενής εφαρμογή σύντομα</p>
-          <p>Εγκατάστησε την έκδοση web: ανοίγει σαν πραγματική εφαρμογή, σε πλήρη οθόνη.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Εγκατάστησε την έκδοση web</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone και iPad</h3>
+            <p class="dl-meta">Εγκαταστάσιμη έκδοση web · Εγγενής εφαρμογή σύντομα</p>
+          </div>
+          <p class="dl-desc">Εγκατάστησε την έκδοση web: ανοίγει σαν πραγματική εφαρμογή, σε πλήρη οθόνη.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Εγκατάστησε την έκδοση web</a>
+          </div>
           <details class="howto"><summary>Πώς να την εγκαταστήσεις</summary>
             <ul><li><strong>Safari:</strong> πάτα Κοινοποίηση, μετά «Προσθήκη στην αρχική οθόνη».</li></ul>
           </details>

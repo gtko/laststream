@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/et/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64-bitne paigaldaja · <span id="win-meta">Windows 10 ja 11</span></p>
-          <p>Täielik natiivne mängija (mpv), miniatuurmängija ja automaatsed uuendused.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Laadi alla Windowsile</a>
-          <p class="dl-note">Kui ilmub Windows SmartScreen: vajuta „Lisainfo“ ja seejärel „Käivita ikkagi“. Sul on vana rakendus? Paigalda see uus: sisselogimine ja seaded kanduvad üle, seejärel eemalda vana.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64-bitne paigaldaja · <span id="win-meta">Windows 10 ja 11</span></p>
+          </div>
+          <p class="dl-desc">Täielik natiivne mängija (mpv), miniatuurmängija ja automaatsed uuendused.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Laadi alla Windowsile</a>
+          </div>
+          <details class="howto"><summary>Kuidas paigaldada</summary>
+            <p>Kui ilmub Windows SmartScreen: vajuta „Lisainfo“ ja seejärel „Käivita ikkagi“. Sul on vana rakendus? Paigalda see uus: sisselogimine ja seaded kanduvad üle, seejärel eemalda vana.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK-fail · <span id="apk-meta">Telefon, tahvelarvuti ja Android TV</span></p>
-          <p>Natiivne libVLC mängija, miniatuurmängija ja ühe puudutusega uuendused.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Laadi APK alla</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK-fail · <span id="apk-meta">Telefon, tahvelarvuti ja Android TV</span></p>
+          </div>
+          <p class="dl-desc">Natiivne libVLC mängija, miniatuurmängija ja ühe puudutusega uuendused.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Laadi APK alla</a>
+          </div>
           <details class="howto"><summary>Kuidas paigaldada</summary>
             <ol><li>Laadi APK-fail oma telefoni või tahvelarvutisse.</li><li>Ava fail. Android küsib, kas lubada paigaldamine sellest allikast: vali oma brauseri jaoks „Luba tundmatutest allikatest“ (või „Luba sellest allikast“).</li><li>Kinnita paigaldus ja ava seejärel Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Ketta tõmmis · <span id="mac-meta">macOS 11 või uuem</span></p>
-          <p>Täielik natiivne mängija (mpv), miniatuurmängija ja automaatsed uuendused.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Ketta tõmmis · <span id="mac-meta">macOS 11 või uuem</span></p>
+          </div>
+          <p class="dl-desc">Täielik natiivne mängija (mpv), miniatuurmängija ja automaatsed uuendused.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac (M1 ja uuem)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>Ava .dmg-fail ja lohista Laststream kausta Rakendused.</li><li>Rakendust ei ole Apple’i poolt veel notariseeritud: kui macOS ei luba seda avada, mine Süsteemiseadetesse, Privaatsus &amp; turvalisus ja vali „Ava ikkagi“.</li><li>Oma Maci kontrollimiseks: Apple’i menüü, „Teave selle Maci kohta“. „Kiip Apple“ tähendab Apple Silicon’i, „Protsessor Intel“ tähendab Inteli.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bitine · <span id="linux-meta">AppImage või .deb</span></p>
-          <p>Täielik natiivne mängija (mpv) ja miniatuurmängija. AppImage uuendab end ise.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bitine · <span id="linux-meta">AppImage või .deb</span></p>
+          </div>
+          <p class="dl-desc">Täielik natiivne mängija (mpv) ja miniatuurmängija. AppImage uuendab end ise.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb-pakett</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> tee fail käivitatavaks (Omadused või <code>chmod +x</code>) ja käivita see.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Uuendused tulevad siis järgmise .deb-paketiga.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Brauser</h3>
-          <p class="dl-meta">Paigaldamist pole · Kõik seadmed</p>
-          <p>Terve rakendus brauseris, sama sünkroonimisega. Hea proovimiseks.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Ava brauseris</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Brauser</h3>
+            <p class="dl-meta">Paigaldamist pole · Kõik seadmed</p>
+          </div>
+          <p class="dl-desc">Terve rakendus brauseris, sama sünkroonimisega. Hea proovimiseks.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Ava brauseris</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone ja iPad</h3>
-          <p class="dl-meta">Paigaldatav veebiversioon · Natiivne rakendus tulekul</p>
-          <p>Paigalda veebiversioon: see avaneb nagu päris rakendus, täisekraanil.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Paigalda veebiversioon</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone ja iPad</h3>
+            <p class="dl-meta">Paigaldatav veebiversioon · Natiivne rakendus tulekul</p>
+          </div>
+          <p class="dl-desc">Paigalda veebiversioon: see avaneb nagu päris rakendus, täisekraanil.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Paigalda veebiversioon</a>
+          </div>
           <details class="howto"><summary>Kuidas paigaldada</summary>
             <ul><li><strong>Safari:</strong> puuduta Jaga ja seejärel „Lisa avaekraanile“.</li></ul>
           </details>

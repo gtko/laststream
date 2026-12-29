@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/nl/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64-bit-installatieprogramma · <span id="win-meta">Windows 10 en 11</span></p>
-          <p>Volledige native speler (mpv), minispeler en automatische updates.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Downloaden voor Windows</a>
-          <p class="dl-note">Als Windows SmartScreen verschijnt: Meer informatie, en daarna Toch uitvoeren. Heb je de oude app? Installeer deze: je inlog en instellingen blijven behouden, verwijder daarna de oude.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64-bit-installatieprogramma · <span id="win-meta">Windows 10 en 11</span></p>
+          </div>
+          <p class="dl-desc">Volledige native speler (mpv), minispeler en automatische updates.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Downloaden voor Windows</a>
+          </div>
+          <details class="howto"><summary>Zo installeer je het</summary>
+            <p>Als Windows SmartScreen verschijnt: Meer informatie, en daarna Toch uitvoeren. Heb je de oude app? Installeer deze: je inlog en instellingen blijven behouden, verwijder daarna de oude.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK-bestand · <span id="apk-meta">Telefoon, tablet en Android TV</span></p>
-          <p>Native libVLC-speler, minispeler en updates met één tik.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">De APK downloaden</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK-bestand · <span id="apk-meta">Telefoon, tablet en Android TV</span></p>
+          </div>
+          <p class="dl-desc">Native libVLC-speler, minispeler en updates met één tik.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">De APK downloaden</a>
+          </div>
           <details class="howto"><summary>Zo installeer je het</summary>
             <ol><li>Download het APK-bestand naar je telefoon of tablet.</li><li>Open het bestand. Android vraagt of je installatie vanaf deze bron toestaat: kies „Toestaan vanuit onbekende bronnen” (of „Toestaan vanuit deze bron”) voor je browser.</li><li>Bevestig de installatie en open daarna Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Schijfkopie · <span id="mac-meta">macOS 11 of later</span></p>
-          <p>Volledige native speler (mpv), minispeler en automatische updates.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Schijfkopie · <span id="mac-meta">macOS 11 of later</span></p>
+          </div>
+          <p class="dl-desc">Volledige native speler (mpv), minispeler en automatische updates.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon-Mac (M1 en nieuwer)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel-Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>Open het .dmg-bestand en sleep Laststream naar Programma’s.</li><li>De app is nog niet door Apple genotariseerd: als macOS weigert hem te openen, ga dan naar Systeeminstellingen, Privacy &amp; Beveiliging, en kies daarna „Toch openen”.</li><li>Om je Mac te controleren: Apple-menu, „Over deze Mac”. „Chip Apple” betekent Apple Silicon, „Processor Intel” betekent Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage of .deb</span></p>
-          <p>Volledige native speler (mpv) en minispeler. De AppImage werkt zichzelf bij.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage of .deb</span></p>
+          </div>
+          <p class="dl-desc">Volledige native speler (mpv) en minispeler. De AppImage werkt zichzelf bij.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb-pakket</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> maak het bestand uitvoerbaar (Eigenschappen, of <code>chmod +x</code>) en start het daarna.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Updates komen dan met de volgende .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Browser</h3>
-          <p class="dl-meta">Geen installatie · Alle apparaten</p>
-          <p>De hele app in een tabblad, met dezelfde synchronisatie. Ideaal om hem uit te proberen.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Openen in browser</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Browser</h3>
+            <p class="dl-meta">Geen installatie · Alle apparaten</p>
+          </div>
+          <p class="dl-desc">De hele app in een tabblad, met dezelfde synchronisatie. Ideaal om hem uit te proberen.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Openen in browser</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone en iPad</h3>
-          <p class="dl-meta">Installeerbare webversie · Native app komt eraan</p>
-          <p>Installeer de webversie: die opent als een echte app, op volledig scherm.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">De webversie installeren</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone en iPad</h3>
+            <p class="dl-meta">Installeerbare webversie · Native app komt eraan</p>
+          </div>
+          <p class="dl-desc">Installeer de webversie: die opent als een echte app, op volledig scherm.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">De webversie installeren</a>
+          </div>
           <details class="howto"><summary>Zo installeer je het</summary>
             <ul><li><strong>Safari:</strong> tik op Delen en daarna op „Zet op beginscherm”.</li></ul>
           </details>

@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/da/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64-bit-installationsprogram · <span id="win-meta">Windows 10 og 11</span></p>
-          <p>Fuld indbygget afspiller (mpv), minispiller og automatiske opdateringer.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Download til Windows</a>
-          <p class="dl-note">Hvis Windows SmartScreen vises: Flere oplysninger, og derefter Kør alligevel. Har du den gamle app? Installer denne: dit login og dine indstillinger overføres, og derefter afinstallerer du den gamle.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64-bit-installationsprogram · <span id="win-meta">Windows 10 og 11</span></p>
+          </div>
+          <p class="dl-desc">Fuld indbygget afspiller (mpv), minispiller og automatiske opdateringer.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Download til Windows</a>
+          </div>
+          <details class="howto"><summary>Sådan installerer du den</summary>
+            <p>Hvis Windows SmartScreen vises: Flere oplysninger, og derefter Kør alligevel. Har du den gamle app? Installer denne: dit login og dine indstillinger overføres, og derefter afinstallerer du den gamle.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK-fil · <span id="apk-meta">Telefon, tablet og Android TV</span></p>
-          <p>Indbygget libVLC-afspiller, minispiller og opdateringer med ét tryk.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Download APK’en</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK-fil · <span id="apk-meta">Telefon, tablet og Android TV</span></p>
+          </div>
+          <p class="dl-desc">Indbygget libVLC-afspiller, minispiller og opdateringer med ét tryk.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Download APK’en</a>
+          </div>
           <details class="howto"><summary>Sådan installerer du den</summary>
             <ol><li>Download APK-filen til din telefon eller tablet.</li><li>Åbn den. Android beder dig om at tillade installation fra denne kilde: vælg „Tillad fra ukendte kilder“ (eller „Tillad fra denne kilde“) for din browser.</li><li>Bekræft installationen, og åbn derefter Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Diskbillede · <span id="mac-meta">macOS 11 eller nyere</span></p>
-          <p>Fuld indbygget afspiller (mpv), minispiller og automatiske opdateringer.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Diskbillede · <span id="mac-meta">macOS 11 eller nyere</span></p>
+          </div>
+          <p class="dl-desc">Fuld indbygget afspiller (mpv), minispiller og automatiske opdateringer.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon-Mac (M1 og nyere)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel-Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>Åbn .dmg-filen, og træk derefter Laststream over i Programmer.</li><li>Appen er endnu ikke notariseret af Apple: hvis macOS nægter at åbne den, så gå til Systemindstillinger, Privatliv og sikkerhed, og derefter „Åbn alligevel“.</li><li>For at tjekke din Mac: Apple-menuen, „Om denne Mac“. „Chip Apple“ betyder Apple Silicon, „Processor Intel“ betyder Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage eller .deb</span></p>
-          <p>Fuld indbygget afspiller (mpv) og minispiller. AppImage opdaterer sig selv.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage eller .deb</span></p>
+          </div>
+          <p class="dl-desc">Fuld indbygget afspiller (mpv) og minispiller. AppImage opdaterer sig selv.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb-pakke</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> gør filen eksekverbar (Egenskaber, eller <code>chmod +x</code>), og kør den derefter.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Opdateringer kommer så med den næste .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Browser</h3>
-          <p class="dl-meta">Ingen installation · Alle enheder</p>
-          <p>Hele appen i en fane, med samme synkronisering. Godt til at prøve den af.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Åbn i browser</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Browser</h3>
+            <p class="dl-meta">Ingen installation · Alle enheder</p>
+          </div>
+          <p class="dl-desc">Hele appen i en fane, med samme synkronisering. Godt til at prøve den af.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Åbn i browser</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone og iPad</h3>
-          <p class="dl-meta">Installerbar webversion · Indbygget app kommer snart</p>
-          <p>Installer webversionen: den åbnes som en rigtig app, i fuld skærm.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Installer webversionen</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone og iPad</h3>
+            <p class="dl-meta">Installerbar webversion · Indbygget app kommer snart</p>
+          </div>
+          <p class="dl-desc">Installer webversionen: den åbnes som en rigtig app, i fuld skærm.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Installer webversionen</a>
+          </div>
           <details class="howto"><summary>Sådan installerer du den</summary>
             <ul><li><strong>Safari:</strong> tryk på Del, og derefter „Føj til hjemmeskærm“.</li></ul>
           </details>

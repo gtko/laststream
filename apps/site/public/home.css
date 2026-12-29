@@ -379,15 +379,16 @@ html:not(.js) .remote, html:not(.js) #zap-hint { display: none; }
 .js .fill.fill-ready { color: var(--fill-base); }
 .js .fill.fill-ready .fill-top {
   display: block;
-  position: absolute; inset: 0;
+  /* Le fond découpé par le texte doit couvrir les jambages (p, g), plus bas que la ligne serrée du titre. */
+  position: absolute; inset: 0 0 -.2em;
   background: var(--fill-grad);
   -webkit-background-clip: text; background-clip: text;
   color: transparent;
-  clip-path: inset(-.1em 100% -.2em 0);
+  clip-path: inset(-.1em 100% 0 0);
   transition: clip-path 1.6s var(--ease);
   pointer-events: none;
 }
-.js .fill.fill-ready.is-in .fill-top { clip-path: inset(-.1em 0 -.2em 0); }
+.js .fill.fill-ready.is-in .fill-top { clip-path: inset(-.1em 0 0 0); }
 @supports (animation-timeline: view()) {
   .js .fill.fill-ready .fill-top {
     transition: none;
@@ -396,8 +397,8 @@ html:not(.js) .remote, html:not(.js) #zap-hint { display: none; }
     animation-range: entry 40% cover 45%;
   }
   @keyframes fillReveal {
-    from { clip-path: inset(-.1em 100% -.2em 0); }
-    to { clip-path: inset(-.1em 0 -.2em 0); }
+    from { clip-path: inset(-.1em 100% 0 0); }
+    to { clip-path: inset(-.1em 0 0 0); }
   }
 }
 
@@ -535,25 +536,105 @@ html:not(.js) .remote, html:not(.js) #zap-hint { display: none; }
   .rules { grid-template-columns: 1fr; }
 }
 
-/* Téléchargements */
-.downloads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
-.dl { display: flex; flex-direction: column; gap: 12px; }
-.dl h3 { font-size: 26px; margin-bottom: 0; }
+/* Téléchargements : la plateforme détectée dans un grand cadre, les autres en lignes alignées dessous */
+.downloads { display: grid; }
+.dl {
+  position: relative;
+  display: grid; grid-template-columns: 48px minmax(0, 3fr) minmax(0, 5fr) minmax(0, 440px); grid-template-rows: auto auto;
+  column-gap: 24px; align-items: start;
+  padding: 26px 0; border-top: 1px solid var(--line);
+}
+.dl > :is(.dl-icon, .dl-id, .dl-actions) { grid-row: 1 / span 2; }
+.dl > .dl-id { grid-column: 2; }
+.dl > .dl-desc { grid-column: 3; }
+.dl > .howto { grid-column: 3; grid-row: 2; }
+.dl > .dl-actions { grid-column: 4; }
+.dl:not(:has(.howto)) > .dl-desc { grid-row: 1 / span 2; }
+.dl h3 { font-size: 24px; letter-spacing: -.03em; line-height: 1.2; }
+.dl-meta { margin-top: 4px; font-size: 14px; color: var(--muted); }
+.dl-desc { max-width: 52ch; font-size: 16px; color: var(--ink-2); }
+.dl-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--bg-alt-2); }
+.dl-icon::before { content: ""; width: 24px; height: 24px; background: var(--ink); -webkit-mask: var(--os) center / contain no-repeat; mask: var(--os) center / contain no-repeat; }
+.dl[data-os="windows"] { --os: url(/assets/os/windows.svg); }
+.dl[data-os="android"] { --os: url(/assets/os/android.svg); }
+.dl[data-os="mac"] { --os: url(/assets/os/apple.svg); }
+.dl[data-os="linux"] { --os: url(/assets/os/linux.svg); }
+.dl[data-os="web"] { --os: url(/assets/os/web.svg); }
+.dl[data-os="ios"] { --os: url(/assets/os/ios.svg); }
+/* Un ou deux fichiers par plateforme (Mac Apple Silicon / Intel, Linux AppImage / .deb) */
+.dl-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.dl-actions .btn { white-space: normal; text-align: center; }
+.dl:not(.is-main) .btn { --btn-h: 44px; padding: 0 20px; font-size: 15px; }
 /* Un seul bouton clair à la fois : celui de la plateforme détectée */
 .dl:not(.is-main) .btn-primary { background: var(--ghost-bg); color: var(--ink); }
 .dl:not(.is-main) .btn-primary:hover { background: var(--ghost-bg-hover); }
-.card .dl-meta { font-size: 14px; color: var(--muted); }
-.dl .btn { margin-top: auto; width: 100%; white-space: normal; text-align: center; padding-inline: 18px; }
-.card .dl-note { font-size: 14px; color: var(--muted); }
-/* Deux fichiers pour une plateforme (Mac Apple Silicon / Intel, Linux AppImage / .deb) */
-.dl-actions { margin-top: auto; display: grid; gap: 8px; }
-.dl-actions .btn { margin-top: 0; }
-.howto summary { cursor: pointer; font-size: 15px; font-weight: 500; color: var(--accent-ink); padding: 6px 0; }
-.howto ol, .howto ul { padding-inline-start: 18px; margin-top: 8px; display: grid; gap: 6px; font-size: 15px; color: var(--ink-2); }
+.dl.is-main .btn:first-child { background: var(--btn-bg); color: var(--on-accent); }
+.dl.is-main .btn:first-child:hover { background: var(--btn-bg-hover); }
+.howto summary {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 32px;
+  list-style: none; cursor: pointer; font-size: 15px; font-weight: 500; color: var(--accent-ink);
+}
+.howto summary::-webkit-details-marker { display: none; }
+.howto summary::after {
+  content: ""; width: 7px; height: 7px; margin-top: -4px;
+  border: solid currentColor; border-width: 0 1.7px 1.7px 0;
+  transform: rotate(45deg); transition: transform .35s var(--ease-out);
+}
+.howto[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
+.howto :is(ol, ul, p) { max-width: 60ch; margin-top: 6px; font-size: 15px; color: var(--ink-2); }
+.howto :is(ol, ul) { padding-inline-start: 18px; display: grid; gap: 6px; }
 .howto ol { list-style: decimal; }
 .howto ul { list-style: disc; }
-@media (max-width: 1100px) { .downloads { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .downloads { grid-template-columns: 1fr; } }
+.howto code { overflow-wrap: anywhere; }
+
+/* Sans cadre au-dessus (JavaScript coupé), la première ligne garde son filet. */
+.dl.is-main + .dl { border-top: 0; }
+
+/* Cadre de la plateforme détectée (classe et capture posées par app.js) */
+.dl.is-main {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr repeat(4, auto);
+  column-gap: clamp(28px, 4vw, 64px); align-items: start; justify-items: start;
+  min-height: 520px; margin-bottom: 12px; padding: clamp(28px, 3.4vw, 52px);
+  border: 0; border-radius: var(--r-frame); background: var(--surface); overflow: hidden;
+}
+.dl.is-main > * { grid-column: 1; grid-row: auto; }
+.dl.is-main::before {
+  content: "Pour ton appareil";
+  grid-column: 1; grid-row: 1; align-self: start; justify-self: end;
+  padding: 5px 12px; border-radius: 99px;
+  background: var(--bg-alt-2); color: var(--ink);
+  font-size: 13px; font-weight: 600;
+}
+.dl.is-main:lang(en)::before { content: "For your device"; }
+.dl.is-main > .dl-icon { grid-row: 1; width: 64px; height: 64px; border-radius: 18px; margin-bottom: 40px; }
+.dl.is-main > .dl-icon::before { width: 32px; height: 32px; }
+.dl.is-main > .dl-id { grid-row: 2; }
+.dl.is-main > .dl-desc { grid-row: 3; margin-top: 16px; font-size: 18px; line-height: 1.45; }
+.dl.is-main > .dl-actions { grid-row: 4; justify-content: flex-start; margin-top: 26px; }
+.dl.is-main > .howto { grid-row: 5; margin-top: 14px; }
+.dl.is-main h3 { font-size: clamp(40px, 4.4vw, 64px); letter-spacing: -.045em; line-height: 1; }
+.dl.is-main .dl-meta { margin-top: 12px; font-size: 15px; }
+.dl.is-main > .dl-shot { grid-column: 2; grid-row: 1 / -1; position: relative; align-self: stretch; justify-self: stretch; margin-bottom: calc(-1 * clamp(28px, 3.4vw, 52px)); }
+.dl-shot img { position: absolute; top: 0; inset-inline-start: 0; width: 128%; height: 100%; max-width: none; object-fit: cover; object-position: 0 0; border-radius: 16px 16px 0 0; box-shadow: 0 0 0 1px var(--frame-ring), 0 30px 80px var(--img-shadow); }
+.dl-shot.is-phone img { inset-inline: 0; margin-inline: auto; width: min(300px, 100%); height: auto; border-radius: 38px; box-shadow: 0 0 0 8px #1c1c1f, 0 0 0 10px #48484e, 0 40px 90px var(--img-shadow); }
+
+@media (max-width: 1100px) {
+  .dl:not(.is-main) { grid-template-columns: 48px minmax(0, 1fr) minmax(0, auto); grid-template-rows: none; row-gap: 6px; }
+  .dl:not(.is-main) > :is(.dl-icon, .dl-id, .dl-actions) { grid-row: 1; }
+  .dl:not(.is-main) > .dl-actions { grid-column: 3; max-width: 340px; }
+  .dl:not(.is-main) > :is(.dl-desc, .howto) { grid-column: 2 / -1; grid-row: auto; }
+}
+@media (max-width: 760px) {
+  .dl:not(.is-main) { grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; }
+  .dl:not(.is-main) > :is(.dl-desc, .dl-actions, .howto) { grid-column: 1 / -1; grid-row: auto; }
+  .dl:not(.is-main) > .dl-desc { margin-top: 8px; }
+  .dl:not(.is-main) > .dl-actions { max-width: none; margin-top: 10px; }
+  .dl-actions .btn { flex: 1 1 auto; }
+  .dl.is-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 24px 24px 0; }
+  .dl.is-main > .dl-icon { margin-bottom: 28px; }
+  .dl.is-main > .dl-actions { width: 100%; }
+  .dl.is-main > .dl-shot { grid-column: 1; grid-row: 6; height: 260px; margin: 28px 0 0; }
+}
 
 /* Tarif : service en ligne / auto-hébergement */
 .section-head:has(.prix) { max-width: none; }
@@ -646,17 +727,8 @@ html:not(.js) .remote, html:not(.js) #zap-hint { display: none; }
 @media (max-width: 1080px) { .header-inner { gap: 12px; } }
 
 /* Téléchargements : plateforme détectée (app.js) */
-.dl-os { display: inline-block; margin-top: 18px; justify-self: start; padding: 6px 14px; border-radius: 99px; background: var(--bg-alt-2); color: var(--ink); font-size: 15px; font-weight: 500; }
-.dl.is-main { box-shadow: 0 0 0 1.5px var(--ink); }
-.dl.is-main::before {
-  content: "Pour ton appareil";
-  position: absolute; top: -12px; left: 24px;
-  padding: 3px 10px; border-radius: 99px;
-  background: var(--btn-bg); color: var(--on-accent);
-  font-size: 12px; font-weight: 600; letter-spacing: .01em;
-}
-.dl.is-main:lang(en)::before { content: "For your device"; }
-.downloads { padding-top: 12px; }
+.dl-os { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 18px; font-size: 15px; color: var(--ink-2); }
+.dl-os-pill { padding: 6px 14px; border-radius: 99px; background: var(--bg-alt-2); color: var(--ink); font-weight: 500; }
 
 /* Renvois vers la page des clés bêta (LAST-1712) */
 .eyebrow-link { color: inherit; text-decoration: none; }

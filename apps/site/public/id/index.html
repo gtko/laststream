@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/id/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">Installer 64-bit · <span id="win-meta">Windows 10 dan 11</span></p>
-          <p>Pemutar native lengkap (mpv), mini player, dan pembaruan otomatis.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Unduh untuk Windows</a>
-          <p class="dl-note">Jika SmartScreen Windows muncul: Info lainnya, lalu Tetap jalankan. Punya aplikasi lama? Pasang yang ini: masuk dan pengaturanmu ikut terbawa, lalu hapus yang lama.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">Installer 64-bit · <span id="win-meta">Windows 10 dan 11</span></p>
+          </div>
+          <p class="dl-desc">Pemutar native lengkap (mpv), mini player, dan pembaruan otomatis.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Unduh untuk Windows</a>
+          </div>
+          <details class="howto"><summary>Cara memasangnya</summary>
+            <p>Jika SmartScreen Windows muncul: Info lainnya, lalu Tetap jalankan. Punya aplikasi lama? Pasang yang ini: masuk dan pengaturanmu ikut terbawa, lalu hapus yang lama.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">Berkas APK · <span id="apk-meta">Ponsel, tablet, dan Android TV</span></p>
-          <p>Pemutar libVLC native, mini player, dan pembaruan satu ketukan.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Unduh APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">Berkas APK · <span id="apk-meta">Ponsel, tablet, dan Android TV</span></p>
+          </div>
+          <p class="dl-desc">Pemutar libVLC native, mini player, dan pembaruan satu ketukan.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Unduh APK</a>
+          </div>
           <details class="howto"><summary>Cara memasangnya</summary>
             <ol><li>Unduh berkas APK ke ponsel atau tablet-mu.</li><li>Buka berkas tersebut. Android akan meminta izin pemasangan dari sumber ini: pilih «Izinkan dari sumber tidak dikenal» (atau «Izinkan dari sumber ini») untuk browser-mu.</li><li>Konfirmasi pemasangan, lalu buka Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Disk image · <span id="mac-meta">macOS 11 atau lebih baru</span></p>
-          <p>Pemutar native lengkap (mpv), mini player, dan pembaruan otomatis.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Disk image · <span id="mac-meta">macOS 11 atau lebih baru</span></p>
+          </div>
+          <p class="dl-desc">Pemutar native lengkap (mpv), mini player, dan pembaruan otomatis.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac Apple Silicon (M1 ke atas)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>Buka berkas .dmg, lalu seret Laststream ke Applications.</li><li>Aplikasi belum dinotarisasi oleh Apple: jika macOS menolak membukanya, buka Pengaturan Sistem, Privasi &amp; Keamanan, lalu «Tetap buka».</li><li>Untuk mengecek Mac-mu: menu Apple, «Tentang Mac Ini». «Chip Apple» berarti Apple Silicon, «Prosesor Intel» berarti Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage atau .deb</span></p>
-          <p>Pemutar native lengkap (mpv) dan mini player. AppImage memperbarui dirinya sendiri.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage atau .deb</span></p>
+          </div>
+          <p class="dl-desc">Pemutar native lengkap (mpv) dan mini player. AppImage memperbarui dirinya sendiri.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">Paket .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> jadikan berkas bisa dieksekusi (Properti, atau <code>chmod +x</code>), lalu jalankan.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Pembaruan kemudian datang lewat .deb berikutnya.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Browser</h3>
-          <p class="dl-meta">Tanpa pemasangan · Semua perangkat</p>
-          <p>Seluruh aplikasi dalam satu tab, dengan sinkronisasi yang sama. Bagus untuk dicoba.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Buka di browser</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Browser</h3>
+            <p class="dl-meta">Tanpa pemasangan · Semua perangkat</p>
+          </div>
+          <p class="dl-desc">Seluruh aplikasi dalam satu tab, dengan sinkronisasi yang sama. Bagus untuk dicoba.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Buka di browser</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone dan iPad</h3>
-          <p class="dl-meta">Versi web yang bisa dipasang · Aplikasi native segera hadir</p>
-          <p>Pasang versi web: ia terbuka seperti aplikasi sungguhan, layar penuh.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Pasang versi web</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone dan iPad</h3>
+            <p class="dl-meta">Versi web yang bisa dipasang · Aplikasi native segera hadir</p>
+          </div>
+          <p class="dl-desc">Pasang versi web: ia terbuka seperti aplikasi sungguhan, layar penuh.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Pasang versi web</a>
+          </div>
           <details class="howto"><summary>Cara memasangnya</summary>
             <ul><li><strong>Safari:</strong> ketuk Bagikan, lalu «Tambahkan ke Layar Utama».</li></ul>
           </details>

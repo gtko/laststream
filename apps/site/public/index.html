@@ -458,26 +458,41 @@
         <p class="dl-beta"><a href="/beta/">Pas d’invitation&nbsp;? Demande une clé bêta <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">Installateur 64 bits · <span id="win-meta">Windows 10 et 11</span></p>
-          <p>Lecteur natif complet (mpv), mini-lecteur et mises à jour automatiques.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Télécharger pour Windows</a>
-          <p class="dl-note">Si Windows SmartScreen s'affiche : Informations complémentaires, puis Exécuter quand même. Tu as l'ancienne app ? Installe celle-ci : ta connexion et tes réglages sont repris, puis désinstalle l'ancienne.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">Installateur 64 bits · <span id="win-meta">Windows 10 et 11</span></p>
+          </div>
+          <p class="dl-desc">Lecteur natif complet (mpv), mini-lecteur et mises à jour automatiques.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Télécharger pour Windows</a>
+          </div>
+          <details class="howto"><summary>Comment l'installer</summary>
+            <p>Si Windows SmartScreen s'affiche : Informations complémentaires, puis Exécuter quand même. Tu as l'ancienne app ? Installe celle-ci : ta connexion et tes réglages sont repris, puis désinstalle l'ancienne.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">Fichier APK · <span id="apk-meta">Téléphone, tablette et Android TV</span></p>
-          <p>Lecteur natif libVLC, mini-lecteur et mise à jour en un tap.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Télécharger l'APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">Fichier APK · <span id="apk-meta">Téléphone, tablette et Android TV</span></p>
+          </div>
+          <p class="dl-desc">Lecteur natif libVLC, mini-lecteur et mise à jour en un tap.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Télécharger l'APK</a>
+          </div>
           <details class="howto"><summary>Comment l'installer</summary>
             <ol><li>Télécharge le fichier APK sur ton téléphone ou ta tablette.</li><li>Ouvre-le. Android te demande d'autoriser l'installation depuis cette source : choisis « Autoriser les sources inconnues » (ou « Autoriser depuis cette source ») pour ton navigateur.</li><li>Valide l'installation, puis ouvre Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Image disque · <span id="mac-meta">macOS 11 ou plus récent</span></p>
-          <p>Lecteur natif complet (mpv), mini-lecteur et mises à jour automatiques.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Image disque · <span id="mac-meta">macOS 11 ou plus récent</span></p>
+          </div>
+          <p class="dl-desc">Lecteur natif complet (mpv), mini-lecteur et mises à jour automatiques.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac Apple Silicon (M1 et plus)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac Intel</a>
@@ -486,10 +501,13 @@
             <ol><li>Ouvre le fichier .dmg, puis glisse Laststream dans Applications.</li><li>L'app n'est pas encore notarisée par Apple : si macOS refuse de l'ouvrir, va dans Réglages Système, Confidentialité et sécurité, puis « Ouvrir quand même ».</li><li>Pour connaître ton Mac : menu Pomme, « À propos de ce Mac ». « Puce Apple » pour Apple Silicon, « Processeur Intel » pour Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 bits · <span id="linux-meta">AppImage ou .deb</span></p>
-          <p>Lecteur natif complet (mpv) et mini-lecteur. L'AppImage se met à jour toute seule.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 bits · <span id="linux-meta">AppImage ou .deb</span></p>
+          </div>
+          <p class="dl-desc">Lecteur natif complet (mpv) et mini-lecteur. L'AppImage se met à jour toute seule.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">Paquet .deb</a>
@@ -498,17 +516,27 @@
             <ul><li><strong>AppImage :</strong> rends le fichier exécutable (Propriétés, ou <code>chmod +x</code>), puis lance-le.</li><li><strong>.deb (Debian, Ubuntu) :</strong> <code>sudo apt install ./Laststream-*.deb</code>. Les mises à jour passent alors par le .deb suivant.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Navigateur</h3>
-          <p class="dl-meta">Aucune installation · Tous appareils</p>
-          <p>Toute l'app dans un onglet, avec la même synchronisation. Idéal pour essayer.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Ouvrir dans le navigateur</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Navigateur</h3>
+            <p class="dl-meta">Aucune installation · Tous appareils</p>
+          </div>
+          <p class="dl-desc">Toute l'app dans un onglet, avec la même synchronisation. Idéal pour essayer.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Ouvrir dans le navigateur</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone et iPad</h3>
-          <p class="dl-meta">Version web installable · App native bientôt</p>
-          <p>Installe la version web : elle s'ouvre comme une vraie app, en plein écran.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Installer la version web</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone et iPad</h3>
+            <p class="dl-meta">Version web installable · App native bientôt</p>
+          </div>
+          <p class="dl-desc">Installe la version web : elle s'ouvre comme une vraie app, en plein écran.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Installer la version web</a>
+          </div>
           <details class="howto"><summary>Comment l'installer</summary>
             <ul><li><strong>Safari :</strong> touche Partager, puis « Sur l'écran d'accueil ».</li></ul>
           </details>

@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/eu/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64 biteko instalatzailea · <span id="win-meta">Windows 10 eta 11</span></p>
-          <p>Erreproduktore natibo osoa (mpv), mini erreproduktorea eta eguneraketa automatikoak.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Deskargatu Windowsentzat</a>
-          <p class="dl-note">Windows SmartScreen agertzen bada: Informazio gehiago, eta gero Exekutatu hala ere. Aplikazio zaharra duzu? Instalatu hau: zure saio-hasiera eta ezarpenak eramaten dira, eta gero desinstalatu zaharra.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64 biteko instalatzailea · <span id="win-meta">Windows 10 eta 11</span></p>
+          </div>
+          <p class="dl-desc">Erreproduktore natibo osoa (mpv), mini erreproduktorea eta eguneraketa automatikoak.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Deskargatu Windowsentzat</a>
+          </div>
+          <details class="howto"><summary>Nola instalatu</summary>
+            <p>Windows SmartScreen agertzen bada: Informazio gehiago, eta gero Exekutatu hala ere. Aplikazio zaharra duzu? Instalatu hau: zure saio-hasiera eta ezarpenak eramaten dira, eta gero desinstalatu zaharra.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK fitxategia · <span id="apk-meta">Telefonoa, tableta eta Android TV</span></p>
-          <p>libVLC erreproduktore natiboa, mini erreproduktorea eta sakatu bakarreko eguneraketak.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Deskargatu APK-a</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK fitxategia · <span id="apk-meta">Telefonoa, tableta eta Android TV</span></p>
+          </div>
+          <p class="dl-desc">libVLC erreproduktore natiboa, mini erreproduktorea eta sakatu bakarreko eguneraketak.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Deskargatu APK-a</a>
+          </div>
           <details class="howto"><summary>Nola instalatu</summary>
             <ol><li>Deskargatu APK fitxategia zure telefono edo tabletara.</li><li>Ireki. Androidek iturri honetatik instalatzea baimentzeko galdetuko dizu: aukeratu «Baimendu iturri ezezagunetatik» (edo «Baimendu iturri honetatik») zure nabigatzailerako.</li><li>Berretsi instalazioa, eta gero ireki Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Disko-irudia · <span id="mac-meta">macOS 11 edo berriagoa</span></p>
-          <p>Erreproduktore natibo osoa (mpv), mini erreproduktorea eta eguneraketa automatikoak.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Disko-irudia · <span id="mac-meta">macOS 11 edo berriagoa</span></p>
+          </div>
+          <p class="dl-desc">Erreproduktore natibo osoa (mpv), mini erreproduktorea eta eguneraketa automatikoak.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac (M1 eta ondorengoak)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>Ireki .dmg fitxategia, eta arrastatu Laststream Aplikazioetara.</li><li>Aplikazioa oraindik ez da Appleren notarizatua: macOS-ek irekitzea uzten ez badu, joan Sistemaren ezarpenak, Pribatutasuna &amp; Segurtasuna, eta gero «Ireki hala ere».</li><li>Zure Mac egiaztatzeko: Apple menua, «Mac honi buruz». «Chip Apple» Apple Silicon esan nahi du, «Prozesadorea Intel» Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 bit · <span id="linux-meta">AppImage edo .deb</span></p>
-          <p>Erreproduktore natibo osoa (mpv) eta mini erreproduktorea. AppImage-ak bere burua eguneratzen du.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 bit · <span id="linux-meta">AppImage edo .deb</span></p>
+          </div>
+          <p class="dl-desc">Erreproduktore natibo osoa (mpv) eta mini erreproduktorea. AppImage-ak bere burua eguneratzen du.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb paketea</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> egin fitxategia exekutagarri (Propietateak, edo <code>chmod +x</code>), eta gero exekutatu.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Eguneraketak hurrengo .deb-arekin etorriko dira.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Nabigatzailea</h3>
-          <p class="dl-meta">Instalaziorik gabe · Gailu guztietan</p>
-          <p>Aplikazio osoa fitxa batean, sinkronizazio berarekin. Probatzeko bikaina.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Ireki nabigatzailean</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Nabigatzailea</h3>
+            <p class="dl-meta">Instalaziorik gabe · Gailu guztietan</p>
+          </div>
+          <p class="dl-desc">Aplikazio osoa fitxa batean, sinkronizazio berarekin. Probatzeko bikaina.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Ireki nabigatzailean</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone eta iPad</h3>
-          <p class="dl-meta">Instala daitekeen web bertsioa · Aplikazio natiboa laster</p>
-          <p>Instalatu web bertsioa: benetako aplikazio baten moduan irekitzen da, pantaila osoan.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instalatu web bertsioa</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone eta iPad</h3>
+            <p class="dl-meta">Instala daitekeen web bertsioa · Aplikazio natiboa laster</p>
+          </div>
+          <p class="dl-desc">Instalatu web bertsioa: benetako aplikazio baten moduan irekitzen da, pantaila osoan.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instalatu web bertsioa</a>
+          </div>
           <details class="howto"><summary>Nola instalatu</summary>
             <ul><li><strong>Safari:</strong> sakatu Partekatu, eta gero «Gehitu hasierako pantailan».</li></ul>
           </details>

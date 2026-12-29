@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/uk/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">Інсталятор 64-bit · <span id="win-meta">Windows 10 та 11</span></p>
-          <p>Повноцінний нативний програвач (mpv), міні-програвач і автоматичні оновлення.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Завантажити для Windows</a>
-          <p class="dl-note">Якщо з’явилося попередження SmartScreen у Windows: «Докладніше», потім «Все одно запустити». Маєш старий застосунок? Встанови цей: вхід і налаштування перенесуться, після чого видали старий.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">Інсталятор 64-bit · <span id="win-meta">Windows 10 та 11</span></p>
+          </div>
+          <p class="dl-desc">Повноцінний нативний програвач (mpv), міні-програвач і автоматичні оновлення.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Завантажити для Windows</a>
+          </div>
+          <details class="howto"><summary>Як встановити</summary>
+            <p>Якщо з’явилося попередження SmartScreen у Windows: «Докладніше», потім «Все одно запустити». Маєш старий застосунок? Встанови цей: вхід і налаштування перенесуться, після чого видали старий.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">Файл APK · <span id="apk-meta">Телефон, планшет і Android TV</span></p>
-          <p>Нативний програвач libVLC, міні-програвач і оновлення в один дотик.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Завантажити APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">Файл APK · <span id="apk-meta">Телефон, планшет і Android TV</span></p>
+          </div>
+          <p class="dl-desc">Нативний програвач libVLC, міні-програвач і оновлення в один дотик.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Завантажити APK</a>
+          </div>
           <details class="howto"><summary>Як встановити</summary>
             <ol><li>Завантаж файл APK на телефон або планшет.</li><li>Відкрий його. Android попросить дозволити встановлення з цього джерела: обери «Дозволити з невідомих джерел» (або «Дозволити з цього джерела») для свого браузера.</li><li>Підтверди встановлення, потім відкрий Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Образ диска · <span id="mac-meta">macOS 11 або новіша</span></p>
-          <p>Повноцінний нативний програвач (mpv), міні-програвач і автоматичні оновлення.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Образ диска · <span id="mac-meta">macOS 11 або новіша</span></p>
+          </div>
+          <p class="dl-desc">Повноцінний нативний програвач (mpv), міні-програвач і автоматичні оновлення.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac на Apple Silicon (M1 і новіші)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac з процесором Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>Відкрий файл .dmg і перетягни Laststream до «Програм».</li><li>Застосунок ще не нотаризовано Apple: якщо macOS відмовляється його відкривати, перейди в «Системні налаштування», «Конфіденційність &amp; безпека», потім «Все одно відкрити».</li><li>Щоб перевірити свій Mac: меню Apple, «Про цей Mac». «Чип Apple» означає Apple Silicon, «Процесор Intel» — Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage або .deb</span></p>
-          <p>Повноцінний нативний програвач (mpv) і міні-програвач. AppImage оновлюється сам.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage або .deb</span></p>
+          </div>
+          <p class="dl-desc">Повноцінний нативний програвач (mpv) і міні-програвач. AppImage оновлюється сам.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">пакет .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> зроби файл виконуваним (Властивості або <code>chmod +x</code>), потім запусти його.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Оновлення тоді приходитимуть разом із наступним .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Браузер</h3>
-          <p class="dl-meta">Без встановлення · Усі пристрої</p>
-          <p>Увесь застосунок у вкладці, з тією самою синхронізацією. Чудово, щоб спробувати.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Відкрити в браузері</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Браузер</h3>
+            <p class="dl-meta">Без встановлення · Усі пристрої</p>
+          </div>
+          <p class="dl-desc">Увесь застосунок у вкладці, з тією самою синхронізацією. Чудово, щоб спробувати.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Відкрити в браузері</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone і iPad</h3>
-          <p class="dl-meta">Веб-версія з можливістю встановлення · Нативний застосунок незабаром</p>
-          <p>Встанови веб-версію: вона відкривається як справжній застосунок, на весь екран.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Встанови веб-версію</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone і iPad</h3>
+            <p class="dl-meta">Веб-версія з можливістю встановлення · Нативний застосунок незабаром</p>
+          </div>
+          <p class="dl-desc">Встанови веб-версію: вона відкривається як справжній застосунок, на весь екран.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Встанови веб-версію</a>
+          </div>
           <details class="howto"><summary>Як встановити</summary>
             <ul><li><strong>Safari:</strong> натисни «Поділитися», потім «На початковий екран».</li></ul>
           </details>

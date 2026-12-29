@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/zh-TW/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64 位元安裝程式 · <span id="win-meta">Windows 10 與 11</span></p>
-          <p>完整原生播放器（mpv）、迷你播放器與自動更新。</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>下載 Windows 版</a>
-          <p class="dl-note">若出現 Windows SmartScreen：點選「詳細資訊」，然後選「仍要執行」。已安裝舊版應用程式？請安裝這個版本：你的登入狀態與設定會保留，之後再解除安裝舊版即可。</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64 位元安裝程式 · <span id="win-meta">Windows 10 與 11</span></p>
+          </div>
+          <p class="dl-desc">完整原生播放器（mpv）、迷你播放器與自動更新。</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>下載 Windows 版</a>
+          </div>
+          <details class="howto"><summary>安裝方式</summary>
+            <p>若出現 Windows SmartScreen：點選「詳細資訊」，然後選「仍要執行」。已安裝舊版應用程式？請安裝這個版本：你的登入狀態與設定會保留，之後再解除安裝舊版即可。</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK 檔案 · <span id="apk-meta">手機、平板與 Android TV</span></p>
-          <p>原生 libVLC 播放器、迷你播放器與一鍵更新。</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">下載 APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK 檔案 · <span id="apk-meta">手機、平板與 Android TV</span></p>
+          </div>
+          <p class="dl-desc">原生 libVLC 播放器、迷你播放器與一鍵更新。</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">下載 APK</a>
+          </div>
           <details class="howto"><summary>安裝方式</summary>
             <ol><li>將 APK 檔案下載到你的手機或平板。</li><li>開啟檔案。Android 會要求你允許此來源安裝：請為你的瀏覽器選擇「允許來自未知的來源」（或「允許來自此來源」）。</li><li>確認安裝後，開啟 Laststream。</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">磁碟映像 · <span id="mac-meta">macOS 11 或更新版本</span></p>
-          <p>完整原生播放器（mpv）、迷你播放器與自動更新。</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">磁碟映像 · <span id="mac-meta">macOS 11 或更新版本</span></p>
+          </div>
+          <p class="dl-desc">完整原生播放器（mpv）、迷你播放器與自動更新。</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac（M1 及之後機型）</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>開啟 .dmg 檔案，然後將 Laststream 拖曳到「應用程式」資料夾。</li><li>此應用程式尚未經 Apple 公證：若 macOS 拒絕開啟，請前往「系統設定」、「隱私權與安全性」，然後選「仍要打開」。</li><li>如何查看你的 Mac：點選蘋果選單，「關於這台 Mac」。「晶片 Apple」表示 Apple Silicon，「處理器 Intel」表示 Intel。</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 位元 · <span id="linux-meta">AppImage 或 .deb</span></p>
-          <p>完整原生播放器（mpv）與迷你播放器。AppImage 會自動更新。</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 位元 · <span id="linux-meta">AppImage 或 .deb</span></p>
+          </div>
+          <p class="dl-desc">完整原生播放器（mpv）與迷你播放器。AppImage 會自動更新。</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb 套件</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage：</strong>先將檔案設為可執行（內容，或使用 <code>chmod +x</code>），再執行即可。</li><li><strong>.deb（Debian、Ubuntu）：</strong> <code>sudo apt install ./Laststream-*.deb</code>。之後的更新會隨新的 .deb 檔提供。</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>瀏覽器</h3>
-          <p class="dl-meta">免安裝 · 所有裝置</p>
-          <p>整個應用程式在一個分頁中運行，並保持相同的同步。很適合先試用。</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">在瀏覽器中開啟</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>瀏覽器</h3>
+            <p class="dl-meta">免安裝 · 所有裝置</p>
+          </div>
+          <p class="dl-desc">整個應用程式在一個分頁中運行，並保持相同的同步。很適合先試用。</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">在瀏覽器中開啟</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone 與 iPad</h3>
-          <p class="dl-meta">可安裝的網頁版 · 原生應用程式即將推出</p>
-          <p>安裝網頁版：會以全螢幕方式開啟，就像真正的應用程式。</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">安裝網頁版</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone 與 iPad</h3>
+            <p class="dl-meta">可安裝的網頁版 · 原生應用程式即將推出</p>
+          </div>
+          <p class="dl-desc">安裝網頁版：會以全螢幕方式開啟，就像真正的應用程式。</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">安裝網頁版</a>
+          </div>
           <details class="howto"><summary>安裝方式</summary>
             <ul><li><strong>Safari：</strong>點選分享，然後選「加入主畫面」。</li></ul>
           </details>

@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/be/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">Інсталятар 64-bit · <span id="win-meta">Windows 10 і 11</span></p>
-          <p>Поўнавартасны натыўны прайгравальнік (mpv), міні-прайгравальнік і аўтаматычныя абнаўленні.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Спампаваць для Windows</a>
-          <p class="dl-note">Калі з'яўляецца SmartScreen Windows: «Больш падрабязна», затым «Усё роўна запусціць». Ёсць старая праграма? Усталюйце гэтую: ваш уваход і налады перанясуцца, затым выдаліце старую.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">Інсталятар 64-bit · <span id="win-meta">Windows 10 і 11</span></p>
+          </div>
+          <p class="dl-desc">Поўнавартасны натыўны прайгравальнік (mpv), міні-прайгравальнік і аўтаматычныя абнаўленні.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Спампаваць для Windows</a>
+          </div>
+          <details class="howto"><summary>Як усталяваць</summary>
+            <p>Калі з'яўляецца SmartScreen Windows: «Больш падрабязна», затым «Усё роўна запусціць». Ёсць старая праграма? Усталюйце гэтую: ваш уваход і налады перанясуцца, затым выдаліце старую.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">Файл APK · <span id="apk-meta">Тэлефон, планшэт і Android TV</span></p>
-          <p>Натыўны прайгравальнік libVLC, міні-прайгравальнік і абнаўленні ў адно націсканне.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Спампаваць APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">Файл APK · <span id="apk-meta">Тэлефон, планшэт і Android TV</span></p>
+          </div>
+          <p class="dl-desc">Натыўны прайгравальнік libVLC, міні-прайгравальнік і абнаўленні ў адно націсканне.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Спампаваць APK</a>
+          </div>
           <details class="howto"><summary>Як усталяваць</summary>
             <ol><li>Спампуйце файл APK на свой тэлефон або планшэт.</li><li>Адкрыйце яго. Android папросіць дазволіць усталяванне з гэтай крыніцы: абярыце «Дазволіць з невядомых крыніц» (або «Дазволіць з гэтай крыніцы») для свайго браўзера.</li><li>Пацвердзіце ўсталяванне, затым адкрыйце Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Вобраз дыска · <span id="mac-meta">macOS 11 або навейшая</span></p>
-          <p>Поўнавартасны натыўны прайгравальнік (mpv), міні-прайгравальнік і аўтаматычныя абнаўленні.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Вобраз дыска · <span id="mac-meta">macOS 11 або навейшая</span></p>
+          </div>
+          <p class="dl-desc">Поўнавартасны натыўны прайгравальнік (mpv), міні-прайгравальнік і аўтаматычныя абнаўленні.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac з чыпам Apple Silicon (M1 і новейшыя)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac з Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>Адкрыйце файл .dmg, затым перацягніце Laststream у «Праграмы».</li><li>Праграма пакуль не нататарызавана Apple: калі macOS не дазваляе яе адкрыць, перайдзіце ў «Сістэмныя налады», «Прыватнасць &amp; Бяспека», затым «Усё роўна адкрыць».</li><li>Каб праверыць свой Mac: меню Apple, «Пра гэты Mac». «Чып Apple» — гэта Apple Silicon, «Працэсар Intel» — гэта Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage або .deb</span></p>
-          <p>Поўнавартасны натыўны прайгравальнік (mpv) і міні-прайгравальнік. AppImage абнаўляецца сам.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage або .deb</span></p>
+          </div>
+          <p class="dl-desc">Поўнавартасны натыўны прайгравальнік (mpv) і міні-прайгравальнік. AppImage абнаўляецца сам.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb-пакет</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> зрабіце файл выканальным («Уласцівасці» або <code>chmod +x</code>), затым запусціце яго.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Абнаўленні потым прыходзяць з наступным .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Браўзер</h3>
-          <p class="dl-meta">Без усталявання · Усе прылады</p>
-          <p>Уся праграма ў укладцы, з той жа сінхранізацыяй. Выдатна, каб паспрабаваць.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Адкрыць у браўзеры</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Браўзер</h3>
+            <p class="dl-meta">Без усталявання · Усе прылады</p>
+          </div>
+          <p class="dl-desc">Уся праграма ў укладцы, з той жа сінхранізацыяй. Выдатна, каб паспрабаваць.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Адкрыць у браўзеры</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone і iPad</h3>
-          <p class="dl-meta">Вэб-версія для ўсталявання · Натыўная праграма хутка</p>
-          <p>Усталюйце вэб-версію: яна адкрываецца як сапраўдная праграма, на ўвесь экран.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Усталюйце вэб-версію</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone і iPad</h3>
+            <p class="dl-meta">Вэб-версія для ўсталявання · Натыўная праграма хутка</p>
+          </div>
+          <p class="dl-desc">Усталюйце вэб-версію: яна адкрываецца як сапраўдная праграма, на ўвесь экран.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Усталюйце вэб-версію</a>
+          </div>
           <details class="howto"><summary>Як усталяваць</summary>
             <ul><li><strong>Safari:</strong> націсніце «Падзяліцца», затым «На галоўны экран».</li></ul>
           </details>

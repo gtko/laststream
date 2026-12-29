@@ -60,6 +60,27 @@
     main.classList.add('is-main');
     if (T.badge) main.setAttribute('data-badge', T.badge);
     main.parentNode.insertBefore(main, main.parentNode.firstChild);
+    main.appendChild(shot(os === 'android' || os === 'ios'));
+  }
+  // Télécharger ouvre les consignes d'installation de la même carte : c'est là qu'on en a besoin.
+  cards.forEach(function (c) {
+    var how = c.querySelector('.howto');
+    if (!how) return;
+    c.querySelectorAll('.dl-actions a').forEach(function (a) { a.addEventListener('click', function () { how.open = true; }); });
+  });
+  /** Capture décorative de l'app, sur l'écran de la plateforme détectée (téléphone ou fenêtre). */
+  function shot(phone) {
+    var box = document.createElement('div');
+    box.className = 'dl-shot' + (phone ? ' is-phone' : '');
+    box.setAttribute('aria-hidden', 'true');
+    var img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.width = phone ? 600 : 1200;
+    img.height = phone ? 1298 : 750;
+    img.src = '/assets/shots/' + (phone ? 'mobile-home-600.webp' : 'home-1200.webp');
+    box.appendChild(img);
+    return box;
   }
   var cta = document.getElementById('hero-cta');
   if (cta) {
@@ -68,7 +89,16 @@
     else if (os === 'android' || os === 'mac' || os === 'linux') cta.href = '#telecharger';
   }
   var line = document.getElementById('dl-os');
-  if (line) line.textContent = LABEL[os][1] + '. ' + T.others;
+  if (line) {
+    line.textContent = '';
+    [['dl-os-pill', LABEL[os][1]], ['dl-os-rest', T.others]].forEach(function (x) {
+      var s = document.createElement('span');
+      s.className = x[0];
+      s.textContent = x[1];
+      line.appendChild(s);
+      line.appendChild(document.createTextNode(' '));
+    });
+  }
 
   // Cartes : version, taille et liens à jour (routes même origine). `files` : [id du lien, fichier tiré de l'URL du flux].
   // Le flux pointe sur le fichier de mise à jour (Mac : .app.tar.gz) ; l'installation se fait avec le .dmg voisin.

@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/vi/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">Trình cài đặt 64-bit · <span id="win-meta">Windows 10 và 11</span></p>
-          <p>Trình phát gốc đầy đủ (mpv), trình phát thu nhỏ và cập nhật tự động.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Tải cho Windows</a>
-          <p class="dl-note">Nếu Windows SmartScreen xuất hiện: Thêm thông tin, rồi Vẫn chạy. Đang dùng ứng dụng cũ? Cài đặt ứng dụng này: thông tin đăng nhập và cài đặt của bạn sẽ được giữ lại, rồi gỡ ứng dụng cũ.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">Trình cài đặt 64-bit · <span id="win-meta">Windows 10 và 11</span></p>
+          </div>
+          <p class="dl-desc">Trình phát gốc đầy đủ (mpv), trình phát thu nhỏ và cập nhật tự động.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Tải cho Windows</a>
+          </div>
+          <details class="howto"><summary>Cách cài đặt</summary>
+            <p>Nếu Windows SmartScreen xuất hiện: Thêm thông tin, rồi Vẫn chạy. Đang dùng ứng dụng cũ? Cài đặt ứng dụng này: thông tin đăng nhập và cài đặt của bạn sẽ được giữ lại, rồi gỡ ứng dụng cũ.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">Tệp APK · <span id="apk-meta">Điện thoại, máy tính bảng và Android TV</span></p>
-          <p>Trình phát libVLC gốc, trình phát thu nhỏ và cập nhật chỉ với một chạm.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Tải tệp APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">Tệp APK · <span id="apk-meta">Điện thoại, máy tính bảng và Android TV</span></p>
+          </div>
+          <p class="dl-desc">Trình phát libVLC gốc, trình phát thu nhỏ và cập nhật chỉ với một chạm.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Tải tệp APK</a>
+          </div>
           <details class="howto"><summary>Cách cài đặt</summary>
             <ol><li>Tải tệp APK về điện thoại hoặc máy tính bảng của bạn.</li><li>Mở tệp. Android sẽ hỏi bạn có cho phép cài đặt từ nguồn này không: chọn «Cho phép từ nguồn không xác định» (hoặc «Cho phép từ nguồn này») cho trình duyệt của bạn.</li><li>Xác nhận cài đặt, rồi mở Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Ảnh đĩa · <span id="mac-meta">macOS 11 trở lên</span></p>
-          <p>Trình phát gốc đầy đủ (mpv), trình phát thu nhỏ và cập nhật tự động.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Ảnh đĩa · <span id="mac-meta">macOS 11 trở lên</span></p>
+          </div>
+          <p class="dl-desc">Trình phát gốc đầy đủ (mpv), trình phát thu nhỏ và cập nhật tự động.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac Apple Silicon (M1 trở lên)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>Mở tệp .dmg, rồi kéo Laststream vào Applications.</li><li>Ứng dụng chưa được Apple công chứng: nếu macOS từ chối mở, hãy vào Cài đặt hệ thống, Quyền riêng tư và bảo mật, rồi chọn «Vẫn mở».</li><li>Để kiểm tra Mac của bạn: menu Apple, «Giới thiệu về máy Mac này». «Chip Apple» nghĩa là Apple Silicon, «Bộ xử lý Intel» nghĩa là Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage hoặc .deb</span></p>
-          <p>Trình phát gốc đầy đủ (mpv) và trình phát thu nhỏ. AppImage tự cập nhật.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage hoặc .deb</span></p>
+          </div>
+          <p class="dl-desc">Trình phát gốc đầy đủ (mpv) và trình phát thu nhỏ. AppImage tự cập nhật.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">Gói .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> cấp quyền thực thi cho tệp (Thuộc tính, hoặc <code>chmod +x</code>), rồi chạy nó.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Các bản cập nhật sau đó sẽ đi kèm gói .deb tiếp theo.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Trình duyệt</h3>
-          <p class="dl-meta">Không cần cài đặt · Mọi thiết bị</p>
-          <p>Toàn bộ ứng dụng trong một tab, với cùng cơ chế đồng bộ. Thích hợp để dùng thử.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Mở trong trình duyệt</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Trình duyệt</h3>
+            <p class="dl-meta">Không cần cài đặt · Mọi thiết bị</p>
+          </div>
+          <p class="dl-desc">Toàn bộ ứng dụng trong một tab, với cùng cơ chế đồng bộ. Thích hợp để dùng thử.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Mở trong trình duyệt</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone và iPad</h3>
-          <p class="dl-meta">Phiên bản web có thể cài đặt · Ứng dụng gốc sắp ra mắt</p>
-          <p>Cài đặt phiên bản web: nó mở như một ứng dụng thực thụ, toàn màn hình.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Cài đặt phiên bản web</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone và iPad</h3>
+            <p class="dl-meta">Phiên bản web có thể cài đặt · Ứng dụng gốc sắp ra mắt</p>
+          </div>
+          <p class="dl-desc">Cài đặt phiên bản web: nó mở như một ứng dụng thực thụ, toàn màn hình.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Cài đặt phiên bản web</a>
+          </div>
           <details class="howto"><summary>Cách cài đặt</summary>
             <ul><li><strong>Safari:</strong> nhấn Chia sẻ, rồi «Thêm vào Màn hình chính».</li></ul>
           </details>

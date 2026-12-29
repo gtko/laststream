@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/fa/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">نصب‌کننده ۶۴ بیتی · <span id="win-meta">ویندوز ۱۰ و ۱۱</span></p>
-          <p>پخش‌کننده بومی کامل (mpv)، مینی‌پلیر و به‌روزرسانی خودکار.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>دانلود برای Windows</a>
-          <p class="dl-note">اگر SmartScreen ویندوز ظاهر شد: «اطلاعات بیشتر»، سپس «اجرا به هر حال». برنامه قدیمی دارید؟ این یکی را نصب کنید: ورود و تنظیماتتان منتقل می‌شوند، سپس قدیمی را حذف کنید.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">نصب‌کننده ۶۴ بیتی · <span id="win-meta">ویندوز ۱۰ و ۱۱</span></p>
+          </div>
+          <p class="dl-desc">پخش‌کننده بومی کامل (mpv)، مینی‌پلیر و به‌روزرسانی خودکار.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>دانلود برای Windows</a>
+          </div>
+          <details class="howto"><summary>نحوه نصب</summary>
+            <p>اگر SmartScreen ویندوز ظاهر شد: «اطلاعات بیشتر»، سپس «اجرا به هر حال». برنامه قدیمی دارید؟ این یکی را نصب کنید: ورود و تنظیماتتان منتقل می‌شوند، سپس قدیمی را حذف کنید.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">فایل APK · <span id="apk-meta">گوشی، تبلت و Android TV</span></p>
-          <p>پخش‌کننده بومی libVLC، مینی‌پلیر و به‌روزرسانی با یک لمس.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">دانلود APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">فایل APK · <span id="apk-meta">گوشی، تبلت و Android TV</span></p>
+          </div>
+          <p class="dl-desc">پخش‌کننده بومی libVLC، مینی‌پلیر و به‌روزرسانی با یک لمس.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">دانلود APK</a>
+          </div>
           <details class="howto"><summary>نحوه نصب</summary>
             <ol><li>فایل APK را روی گوشی یا تبلت‌تان دانلود کنید.</li><li>بازش کنید. Android از شما اجازه نصب از این منبع را می‌خواهد: برای مرورگرتان «اجازه از منابع ناشناس» (یا «اجازه از این منبع») را انتخاب کنید.</li><li>نصب را تأیید کنید، سپس Laststream را باز کنید.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">تصویر دیسک · <span id="mac-meta">macOS 11 به بعد</span></p>
-          <p>پخش‌کننده بومی کامل (mpv)، مینی‌پلیر و به‌روزرسانی خودکار.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">تصویر دیسک · <span id="mac-meta">macOS 11 به بعد</span></p>
+          </div>
+          <p class="dl-desc">پخش‌کننده بومی کامل (mpv)، مینی‌پلیر و به‌روزرسانی خودکار.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac با تراشه Apple Silicon (M1 و جدیدتر)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac با پردازنده Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>فایل .dmg را باز کنید، سپس Laststream را به Applications بکشید.</li><li>برنامه هنوز توسط Apple تأیید نشده است: اگر macOS از باز کردنش خودداری کرد، به «تنظیمات سیستم»، «حریم خصوصی و امنیت» بروید، سپس «به هر حال باز کن» را بزنید.</li><li>برای بررسی Mac: منوی Apple، «درباره این Mac». «Chip Apple» یعنی Apple Silicon، «Processor Intel» یعنی Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">۶۴ بیتی · <span id="linux-meta">AppImage یا .deb</span></p>
-          <p>پخش‌کننده بومی کامل (mpv) و مینی‌پلیر. AppImage خودش را به‌روز می‌کند.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">۶۴ بیتی · <span id="linux-meta">AppImage یا .deb</span></p>
+          </div>
+          <p class="dl-desc">پخش‌کننده بومی کامل (mpv) و مینی‌پلیر. AppImage خودش را به‌روز می‌کند.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">بسته .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> فایل را اجرایی کنید (ویژگی‌ها، یا <code>chmod +x</code>) و سپس اجرا کنید.</li><li><strong>.deb (Debian، Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. به‌روزرسانی‌ها بعدها همراه .deb جدید می‌رسند.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>مرورگر</h3>
-          <p class="dl-meta">بدون نصب · همه دستگاه‌ها</p>
-          <p>کل برنامه در یک زبانه، با همان همگام‌سازی. برای امتحان عالی است.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">باز کردن در مرورگر</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>مرورگر</h3>
+            <p class="dl-meta">بدون نصب · همه دستگاه‌ها</p>
+          </div>
+          <p class="dl-desc">کل برنامه در یک زبانه، با همان همگام‌سازی. برای امتحان عالی است.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">باز کردن در مرورگر</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone و iPad</h3>
-          <p class="dl-meta">نسخه وب قابل نصب · برنامه بومی به‌زودی</p>
-          <p>نسخه وب را نصب کنید: مثل یک برنامه واقعی، تمام‌صفحه باز می‌شود.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">نصب نسخه وب</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone و iPad</h3>
+            <p class="dl-meta">نسخه وب قابل نصب · برنامه بومی به‌زودی</p>
+          </div>
+          <p class="dl-desc">نسخه وب را نصب کنید: مثل یک برنامه واقعی، تمام‌صفحه باز می‌شود.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">نصب نسخه وب</a>
+          </div>
           <details class="howto"><summary>نحوه نصب</summary>
             <ul><li><strong>Safari:</strong> روی «اشتراک‌گذاری» بزنید، سپس «افزودن به صفحه اصلی».</li></ul>
           </details>

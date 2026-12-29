@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/ko/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64비트 설치 파일 · <span id="win-meta">Windows 10 및 11</span></p>
-          <p>완전한 기본 플레이어(mpv), 미니 플레이어, 자동 업데이트.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Windows용 다운로드</a>
-          <p class="dl-note">Windows SmartScreen이 나타나면 “추가 정보”, 그다음 “그래도 실행”을 누르세요. 예전 앱이 있다면 이 앱을 설치하세요. 로그인과 설정은 그대로 옮겨지니, 그다음 예전 앱을 제거하면 돼요.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64비트 설치 파일 · <span id="win-meta">Windows 10 및 11</span></p>
+          </div>
+          <p class="dl-desc">완전한 기본 플레이어(mpv), 미니 플레이어, 자동 업데이트.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Windows용 다운로드</a>
+          </div>
+          <details class="howto"><summary>설치 방법</summary>
+            <p>Windows SmartScreen이 나타나면 “추가 정보”, 그다음 “그래도 실행”을 누르세요. 예전 앱이 있다면 이 앱을 설치하세요. 로그인과 설정은 그대로 옮겨지니, 그다음 예전 앱을 제거하면 돼요.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK 파일 · <span id="apk-meta">휴대폰, 태블릿, Android TV</span></p>
-          <p>기본 libVLC 플레이어, 미니 플레이어, 한 번의 탭으로 업데이트.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APK 다운로드</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK 파일 · <span id="apk-meta">휴대폰, 태블릿, Android TV</span></p>
+          </div>
+          <p class="dl-desc">기본 libVLC 플레이어, 미니 플레이어, 한 번의 탭으로 업데이트.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APK 다운로드</a>
+          </div>
           <details class="howto"><summary>설치 방법</summary>
             <ol><li>APK 파일을 휴대폰이나 태블릿에 다운로드하세요.</li><li>파일을 여세요. Android가 이 출처에서의 설치를 허용할지 물으면, 브라우저에 대해 “알 수 없는 출처 허용”(또는 “이 출처 허용”)을 선택하세요.</li><li>설치를 확인한 다음 Laststream을 여세요.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">디스크 이미지 · <span id="mac-meta">macOS 11 이상</span></p>
-          <p>완전한 기본 플레이어(mpv), 미니 플레이어, 자동 업데이트.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">디스크 이미지 · <span id="mac-meta">macOS 11 이상</span></p>
+          </div>
+          <p class="dl-desc">완전한 기본 플레이어(mpv), 미니 플레이어, 자동 업데이트.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac (M1 이후)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>.dmg 파일을 열고 Laststream을 응용 프로그램 폴더로 드래그하세요.</li><li>앱은 아직 Apple의 공증을 받지 않았어요. macOS가 열기를 거부하면 시스템 설정, 개인정보 보호 &amp; 보안으로 가서 “그래도 열기”를 선택하세요.</li><li>Mac을 확인하려면 Apple 메뉴의 “이 Mac에 관하여”를 보세요. “칩 Apple”은 Apple Silicon을, “프로세서 Intel”은 Intel을 뜻해요.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64비트 · <span id="linux-meta">AppImage 또는 .deb</span></p>
-          <p>완전한 기본 플레이어(mpv)와 미니 플레이어. AppImage는 스스로 업데이트돼요.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64비트 · <span id="linux-meta">AppImage 또는 .deb</span></p>
+          </div>
+          <p class="dl-desc">완전한 기본 플레이어(mpv)와 미니 플레이어. AppImage는 스스로 업데이트돼요.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb 패키지</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> 파일을 실행 가능하게 설정(속성 또는 <code>chmod +x</code>)한 다음 실행하세요.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. 이후 업데이트는 새 .deb 파일로 제공돼요.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>브라우저</h3>
-          <p class="dl-meta">설치 불필요 · 모든 기기</p>
-          <p>같은 동기화 기능을 갖춘 전체 앱을 브라우저 탭에서 실행해요. 미리 써 보기에 좋아요.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">브라우저에서 열기</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>브라우저</h3>
+            <p class="dl-meta">설치 불필요 · 모든 기기</p>
+          </div>
+          <p class="dl-desc">같은 동기화 기능을 갖춘 전체 앱을 브라우저 탭에서 실행해요. 미리 써 보기에 좋아요.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">브라우저에서 열기</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone 및 iPad</h3>
-          <p class="dl-meta">설치 가능한 웹 버전 · 네이티브 앱은 곧 출시</p>
-          <p>웹 버전을 설치하면 전체 화면의 실제 앱처럼 열려요.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">웹 버전 설치</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone 및 iPad</h3>
+            <p class="dl-meta">설치 가능한 웹 버전 · 네이티브 앱은 곧 출시</p>
+          </div>
+          <p class="dl-desc">웹 버전을 설치하면 전체 화면의 실제 앱처럼 열려요.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">웹 버전 설치</a>
+          </div>
           <details class="howto"><summary>설치 방법</summary>
             <ul><li><strong>Safari:</strong> 공유를 누른 다음 “홈 화면에 추가”를 선택하세요.</li></ul>
           </details>

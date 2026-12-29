@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/sr/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64-bit инсталер · <span id="win-meta">Windows 10 и 11</span></p>
-          <p>Потпуни изворни плејер (mpv), мини плејер и аутоматска ажурирања.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Преузми за Windows</a>
-          <p class="dl-note">Ако се појави Windows SmartScreen: Још информација, па Ипак покрени. Имате стару апликацију? Инсталирајте ову: ваша пријава и подешавања се преносе, па деинсталирајте стару.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64-bit инсталер · <span id="win-meta">Windows 10 и 11</span></p>
+          </div>
+          <p class="dl-desc">Потпуни изворни плејер (mpv), мини плејер и аутоматска ажурирања.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Преузми за Windows</a>
+          </div>
+          <details class="howto"><summary>Како се инсталира</summary>
+            <p>Ако се појави Windows SmartScreen: Још информација, па Ипак покрени. Имате стару апликацију? Инсталирајте ову: ваша пријава и подешавања се преносе, па деинсталирајте стару.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK датотека · <span id="apk-meta">Телефон, таблет и Android TV</span></p>
-          <p>Изворни libVLC плејер, мини плејер и ажурирања у једном додиру.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Преузмите APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK датотека · <span id="apk-meta">Телефон, таблет и Android TV</span></p>
+          </div>
+          <p class="dl-desc">Изворни libVLC плејер, мини плејер и ажурирања у једном додиру.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Преузмите APK</a>
+          </div>
           <details class="howto"><summary>Како се инсталира</summary>
             <ol><li>Преузмите APK датотеку на телефон или таблет.</li><li>Отворите га. Android ће тражити да дозволите инсталацију из овог извора: изаберите „Дозволи из непознатих извора“ (или „Дозволи из овог извора“) за свој прегледач.</li><li>Потврдите инсталацију, па отворите Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Диск слика · <span id="mac-meta">macOS 11 или новији</span></p>
-          <p>Потпуни изворни плејер (mpv), мини плејер и аутоматска ажурирања.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Диск слика · <span id="mac-meta">macOS 11 или новији</span></p>
+          </div>
+          <p class="dl-desc">Потпуни изворни плејер (mpv), мини плејер и аутоматска ажурирања.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac (M1 и новији)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>Отворите .dmg датотеку, па превуците Laststream у Applications.</li><li>Apple још није нотарисао апликацију: ако macOS одбије да је отвори, идите у Системска подешавања, Приватност &amp; безбедност, па „Ипак отвори“.</li><li>Да проверите свој Mac: Apple мени, „О овом Mac-u“. „Chip Apple“ значи Apple Silicon, „Processor Intel“ значи Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage или .deb</span></p>
-          <p>Потпуни изворни плејер (mpv) и мини плејер. AppImage се сам ажурира.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage или .deb</span></p>
+          </div>
+          <p class="dl-desc">Потпуни изворни плејер (mpv) и мини плејер. AppImage се сам ажурира.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb пакет</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> учините датотеку извршном (Својства, или <code>chmod +x</code>), па је покрените.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Ажурирања затим стижу уз следећи .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Прегледач</h3>
-          <p class="dl-meta">Без инсталације · Сви уређаји</p>
-          <p>Цела апликација у картици, с истом синхронизацијом. Одлично за пробу.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Отвори у прегледачу</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Прегледач</h3>
+            <p class="dl-meta">Без инсталације · Сви уређаји</p>
+          </div>
+          <p class="dl-desc">Цела апликација у картици, с истом синхронизацијом. Одлично за пробу.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Отвори у прегледачу</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone и iPad</h3>
-          <p class="dl-meta">Инсталабилна веб верзија · Изворна апликација ускоро</p>
-          <p>Инсталирајте веб верзију: отвара се као права апликација, на целом екрану.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Инсталирајте веб верзију</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone и iPad</h3>
+            <p class="dl-meta">Инсталабилна веб верзија · Изворна апликација ускоро</p>
+          </div>
+          <p class="dl-desc">Инсталирајте веб верзију: отвара се као права апликација, на целом екрану.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Инсталирајте веб верзију</a>
+          </div>
           <details class="howto"><summary>Како се инсталира</summary>
             <ul><li><strong>Safari:</strong> додирните Дели, па „Додај на почетни екран“.</li></ul>
           </details>
