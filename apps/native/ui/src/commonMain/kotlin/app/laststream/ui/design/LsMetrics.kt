@@ -52,7 +52,10 @@ data class LsMetrics(
     val rowsGap: Dp,
     val rowItemGap: Dp,
     val rowTitleGap: Dp = 14.dp,
-    val cardRadius: Dp = 10.dp,
+    val cardRadius: Dp = 14.dp,
+    /** Cadre de la une (`--frame`, `--r-frame`) : marge autour de l'image et arrondi. */
+    val frameInset: Dp,
+    val frameRadius: Dp,
     /** Anneau de focus (`--focus-ring`, `--focus-ring-offset`) et place réservée autour dans ce qui défile (`--ring-room`). */
     val ringWidth: Dp,
     val ringOffset: Dp,
@@ -71,14 +74,15 @@ data class LsMetrics(
     val railIconSize: Dp,
     val railFontSize: TextUnit,
     val railPadding: Dp,
-    /** Barre d'onglets du téléphone (`.tabbar`). */
-    val tabBarHeight: Dp = 72.dp,
+    /** Barre d'onglets flottante du téléphone (`.tabbar`), marge du bas comprise. */
+    val tabBarHeight: Dp = 84.dp,
 ) {
     val isTv: Boolean get() = device == LsDevice.Tv
     val isMobile: Boolean get() = layout == LsLayout.Mobile
 
-    /** Le rail remplace la barre du haut en TV et sur un écran large ; en dessous, barre du haut et barre d'onglets. */
-    val hasRail: Boolean get() = isTv || layout == LsLayout.Wide
+    /** Le rail est réservé à la TV (télécommande) ; un écran large de bureau a une barre du haut avec ses libellés. */
+    val hasRail: Boolean get() = isTv
+    val hasTopNav: Boolean get() = !isTv && layout == LsLayout.Wide
 
     companion object {
         /**
@@ -93,10 +97,12 @@ data class LsMetrics(
             return LsMetrics(
                 device = device,
                 layout = layout,
+                frameInset = if (mobile) 8.dp else 14.dp,
+                frameRadius = if (mobile) 24.dp else 26.dp,
                 gutter = if (mobile) 16.dp else if (tablet) 32.dp else 64.dp,
-                heroTitleSize = if (mobile) 30.sp else if (tablet) 64.sp else 84.sp,
+                heroTitleSize = if (mobile) 38.sp else if (tablet) 64.sp else 88.sp,
                 heroLogoHeight = if (mobile) 40.dp else if (tablet) 110.dp else 150.dp,
-                heroBottomPadding = if (mobile) 20.dp else 84.dp,
+                heroBottomPadding = if (mobile) 20.dp else if (tablet) 56.dp else 48.dp,
                 topbarHeight = if (mobile) 60.dp else if (tablet) 68.dp else 76.dp,
                 posterWidth = if (mobile) 150.dp else 200.dp,
                 landWidth = if (mobile) 240.dp else 320.dp,

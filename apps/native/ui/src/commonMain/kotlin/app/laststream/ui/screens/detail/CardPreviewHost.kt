@@ -328,7 +328,7 @@ private fun BoxScope.previewPlacementModifier(
     maxWidthPx: Int,
     maxHeightPx: Int,
 ): Modifier {
-    if (metrics.hasRail) return Modifier.align(Alignment.TopStart)
+    if (metrics.hasRail || metrics.hasTopNav) return Modifier.align(Alignment.TopStart)
     if (anchor == null) {
         return Modifier
             .align(Alignment.TopCenter)

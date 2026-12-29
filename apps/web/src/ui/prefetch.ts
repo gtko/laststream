@@ -128,6 +128,6 @@ function keepSkeletonArt() {
   const img = bg.querySelector('img');
   const it = state.byKey.get(state.ficheKey);
   if (!img || (img.complete && img.naturalWidth > 0) || !it || !it.backdrop || img.src === it.backdrop) return;
-  bg.style.background = '#0c0b11 url("' + it.backdrop.replace(/"/g, '%22') + '") center 20% / cover no-repeat';
+  bg.style.background = '#0b0b0c url("' + it.backdrop.replace(/"/g, '%22') + '") center 20% / cover no-repeat';
 }
 if (typeof MutationObserver === 'function' && detailEl) new MutationObserver(keepSkeletonArt).observe(root, { childList: true });

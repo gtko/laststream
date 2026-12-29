@@ -71,8 +71,8 @@ internal data class PreviewBodyLayout(
 
 /**
  * Aperçu enrichi d'une carte (parité Tauri `tvPeek.css` / `styles.css`) :
- * - Bureau large et TV (`hasRail`) : bandeau cinématique plein cadre en haut de fenêtre (`#tv-peek`) ;
- * - Tablette sans rail : carte flottante `.hc` à vignette 16:9 non écrasée + corps dessous.
+ * - Bureau large et TV : bandeau cinématique plein cadre en haut de fenêtre (`#tv-peek`) ;
+ * - Tablette : carte flottante `.hc` à vignette 16:9 non écrasée + corps dessous.
  */
 @Composable
 fun CardPreview(
@@ -101,7 +101,7 @@ fun CardPreview(
         onToggleMute = { trailerMuted = !trailerMuted },
         onTrailerFailed = { trailerFailed = true },
     )
-    if (metrics.hasRail) {
+    if (metrics.hasRail || metrics.hasTopNav) {
         CinemaPeekBanner(state, stageHeight, progress, hoverSource, playback, callbacks, modifier)
     } else {
         CompactHoverCard(state, progress, hoverSource, playback, callbacks, modifier)

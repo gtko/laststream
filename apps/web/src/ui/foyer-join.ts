@@ -63,7 +63,7 @@ const PLAY = '<svg class="fj-arrow" width="18" height="18" viewBox="0 0 24 24" f
 const KEY = icon(24, '<g class="fj-turn"><circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"></path></g>', 'fj-key-svg');
 const CLOCK = icon(14, '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>');
 const EYE = icon(20, '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle>');
-const LOGO = '<svg class="fj-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#ff5a36"></rect><path d="M11 8.5 L24 16 L11 23.5Z" fill="#0c0b11"></path><rect x="8" y="12.2" width="18" height="1.6" fill="#ff5a36"></rect><rect x="8" y="15.2" width="18" height="1.6" fill="#ff5a36"></rect><rect x="8" y="18.2" width="18" height="1.6" fill="#ff5a36"></rect></svg>';
+const LOGO = '<svg class="fj-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#ff5a36"></rect><path d="M11 8.5 L24 16 L11 23.5Z" fill="#0b0b0c"></path><rect x="8" y="12.2" width="18" height="1.6" fill="#ff5a36"></rect><rect x="8" y="15.2" width="18" height="1.6" fill="#ff5a36"></rect><rect x="8" y="18.2" width="18" height="1.6" fill="#ff5a36"></rect></svg>';
 
 /** Score du mot de passe (0 à 4), même grille que la maquette : longueur, mélange de types, signes. */
 function passwordScore(p: string) {

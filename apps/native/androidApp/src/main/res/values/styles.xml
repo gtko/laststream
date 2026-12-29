@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ls_bg">#0C0B11</color>
+    <color name="ls_bg">#0B0B0C</color>
 
     <!-- Fond sombre dès l'ouverture, barres système transparentes : l'interface Compose va d'un bord à l'autre. -->
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">

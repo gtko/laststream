@@ -49,39 +49,43 @@ data class LsColors(
     /** Contour du survol souris d'une carte (`outline: 2px solid var(--dim)`). */
     val hoverOutline: Color get() = dim
 
-    /** Fond des boutons ronds au survol (`rgba(60, 56, 78, 0.75)` en dur dans le web). */
-    val roundHover: Color get() = Color(0xBF3C384E)
+    /** Fond des boutons ronds au survol (`rgba(58, 58, 63, 0.75)`). */
+    val roundHover: Color get() = Color(0xBF3A3A3F)
 
-    /** Contour du numéro du Top 10 (`-webkit-text-stroke: 6px #5b566a`). */
-    val rankStroke: Color get() = Color(0xFF5B566A)
+    /** Contour du numéro du Top 10 (`-webkit-text-stroke: 6px #57565a`). */
+    val rankStroke: Color get() = Color(0xFF57565A)
 
-    /** Voile des modales (`rgba(6, 5, 9, 0.78)`). */
-    val backdrop: Color get() = Color(0xC7060509)
+    /** Voile des modales (`rgba(5, 5, 6, 0.78)`). */
+    val backdrop: Color get() = Color(0xC7050506)
+
+    /** Bouton principal : couleur du texte (clair sur sombre), l'accent restant à la progression et à la page courante. */
+    val primary: Color get() = text
+    val onPrimary: Color get() = bg
 
     companion object {
         /** Ambiance par défaut, valeurs exactes de styles.css (le web n'applique alors aucun jeton calculé). */
         val Default = LsColors(
-            bg = Color(0xFF0C0B11),
-            surface = Color(0xFF17151F),
-            surface2 = Color(0xFF1D1520),
-            surfaceLow = Color(0xFF15121D),
-            surface3 = Color(0xFF2B2440),
-            raise = Color(0xFF2F2B3B),
-            line = Color(0xFF24212E),
-            line2 = Color(0xFF2A2735),
-            line3 = Color(0xFF3A3647),
-            text = Color(0xFFF4F2F7),
-            soft = Color(0xFFE4E0EC),
-            muted = Color(0xFFC9C4D6),
-            dim = Color(0xFFA19DAE),
+            bg = Color(0xFF0B0B0C),
+            surface = Color(0xFF161617),
+            surface2 = Color(0xFF1D1B1B),
+            surfaceLow = Color(0xFF111112),
+            surface3 = Color(0xFF29292C),
+            raise = Color(0xFF2E2E32),
+            line = Color(0xFF252528),
+            line2 = Color(0xFF2D2D31),
+            line3 = Color(0xFF3D3D42),
+            text = Color(0xFFF3F1EC),
+            soft = Color(0xFFE3E0D9),
+            muted = Color(0xFFC6C3BB),
+            dim = Color(0xFFA09D95),
             accent = Color(0xFFFF5A36),
             accentHover = Color(0xFFFF6D4D),
-            onAccent = Color(0xFF0C0B11),
+            onAccent = Color(0xFF0B0B0C),
             textHi = Color.White,
             ink = Color.White,
             shade = Color.Black,
             onMedia = Color.White,
-            inputBorder = Color(0xFF6B6680),
+            inputBorder = Color(0xFF6E6C69),
             danger = Color(0xFFFF8F80),
             dangerText = Color(0xFFFFC2B8),
             dangerBg = Color(0x1FFF5A36),

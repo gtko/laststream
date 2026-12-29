@@ -3,6 +3,7 @@ package app.laststream.ui.design
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,9 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -36,8 +34,8 @@ object TabBarEntries {
 }
 
 /**
- * Barre d'onglets du téléphone (`.tabbar`, 72 dp, sous 760 px de large) : icône et libellé, onglet courant en `--text`
- * avec une pastille accent 18 % derrière l'icône, qui s'ouvre en largeur (`m-pill`, 280 ms).
+ * Barre d'onglets du téléphone (`.tabbar`, sous 760 px de large) : pilule flottante posée au-dessus de la page, icône et
+ * libellé, onglet courant en `--text` avec une pastille claire derrière l'icône, qui s'ouvre en largeur (`m-pill`, 280 ms).
  */
 @Composable
 fun LsTabBar(
@@ -51,13 +49,16 @@ fun LsTabBar(
     profileAvatarUrl: String? = null,
 ) {
     val colors = LocalLsColors.current
-    val line = colors.line
+    val metrics = LocalLsMetrics.current
+    val shape = RoundedCornerShape(metrics.frameRadius)
     Row(
         modifier
             .fillMaxWidth()
-            .height(LocalLsMetrics.current.tabBarHeight)
-            .background(colors.bg.copy(alpha = 0.96f))
-            .drawBehind { drawRect(line, Offset.Zero, Size(size.width, 1.dp.toPx())) },
+            .height(metrics.tabBarHeight)
+            .padding(start = metrics.frameInset, end = metrics.frameInset, bottom = 12.dp)
+            .clip(shape)
+            .background(colors.surface.copy(alpha = 0.97f))
+            .border(1.dp, colors.line2, shape),
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -96,7 +97,7 @@ private fun Tab(label: String, current: Boolean, onClick: () -> Unit, icon: @Com
                 Modifier.size(56.dp, 30.dp)
                     .graphicsLayer { alpha = pill; scaleX = 0.5f + 0.5f * pill }
                     .clip(RoundedCornerShape(15.dp))
-                    .background(colors.accent.copy(alpha = 0.18f)),
+                    .background(colors.ink.copy(alpha = 0.12f)),
             )
             icon(fg)
         }

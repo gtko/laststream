@@ -117,7 +117,7 @@ class UiFluidityTest {
 
     private fun ComposeUiTest.scenario() {
         // Accueil : focus sur « Lecture » de la une, puis Reprendre, puis Tendances.
-        waitText("Plus d’infos")
+        waitText("Bande-annonce")
         assertTrue(focusedText().contains("Lecture"), "focus initial sur Lecture : ${focusedText()}")
         // Bas jusqu'à « Tendances aujourd'hui » (après la une, Reprendre, À regarder plus tard, Amis, Services, Mes chaînes) :
         // selon la largeur des rangées au-dessus, le focus y entre sur l'une des premières affiches, puis gauche jusqu'à la première.

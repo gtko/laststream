@@ -65,7 +65,7 @@ object MpvHost {
     @Volatile private var embedVo = false
     private val prewarmStarted = AtomicBoolean(false)
     @Volatile private var cachedCaPath: String? = null
-    private const val OPAQUE_BG = 0xFF0C0B11.toInt()
+    private const val OPAQUE_BG = 0xFF0B0B0C.toInt()
     private const val SURFACE_WAIT_MS = 500L
     private const val STOP_HIDE_DELAY_MS = 350L
     private val hideSurfaceTask = Runnable { hideSurface() }

@@ -84,7 +84,7 @@ object RailEntries {
 
 /**
  * Page + rail : la page laisse la place du rail fermé (`padding-inline-start: --tv-rail-w`), le rail s'ouvre par-dessus.
- * Le rail n'existe qu'en TV et sur écran large ([LsMetrics.hasRail]) ; sinon seule la page est affichée (barre d'onglets).
+ * Le rail n'existe qu'en TV ([LsMetrics.hasRail]) ; sinon seule la page est affichée (barre du haut ou d'onglets).
  */
 @Composable
 fun RailScaffold(rail: @Composable () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
