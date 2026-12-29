@@ -501,7 +501,7 @@ describe('thème', () => {
   });
 
   it('choisit un texte lisible sur l’accent', () => {
-    expect(onAccent('#ff5a36')).toBe('#0c0b11');
+    expect(onAccent('#ff5a36')).toBe('#0b0b0c');
     expect(onAccent('#101010')).toBe('#ffffff');
   });
 });

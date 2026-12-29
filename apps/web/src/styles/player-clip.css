@@ -1,5 +1,5 @@
 /* Clip à partager (LAST-1725) : panneau du bas du lecteur, au-dessus des commandes. L'image reste visible au-dessus (aperçu). */
-.lp-clip { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 6; width: min(760px, calc(100% - 32px)); max-height: calc(100% - 48px); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; border-radius: 20px; background: rgba(12, 12, 16, 0.94); backdrop-filter: blur(14px); color: var(--on-media); box-shadow: 0 16px 50px rgba(var(--shade-rgb), 0.5); animation: lp-clip-in 0.22s ease-out both; outline: none; }
+.lp-clip { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 6; width: min(760px, calc(100% - 32px)); max-height: calc(100% - 48px); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; border-radius: 20px; background: rgba(var(--bg-rgb), 0.94); backdrop-filter: blur(14px); color: var(--on-media); box-shadow: 0 16px 50px rgba(var(--shade-rgb), 0.5); animation: lp-clip-in 0.22s ease-out both; outline: none; }
 .lp.is-clip .lp-bottom, .lp.is-clip .lp-center, .lp.is-clip .lp-top { opacity: 0; pointer-events: none; }
 .lp-clip-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .lp-clip-t { margin: 0; font-size: 18px; font-weight: 700; }

@@ -118,7 +118,7 @@ select.set-input { appearance: none; -webkit-appearance: none; padding-inline-en
 .set-chips { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
 .set-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 36px; padding: 0 14px 0 10px; border-radius: 999px; border: 1.5px solid var(--line-2); background: var(--bg); color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; transition: border-color 0.15s, background-color 0.15s, color 0.15s; }
 .set-chip-l { display: block; min-width: 0; line-height: 1; overflow: hidden; text-overflow: ellipsis; }
-.set-chip-i { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #4a4658; display: grid; place-items: center; transition: background-color 0.15s, border-color 0.15s; }
+.set-chip-i { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line-3); display: grid; place-items: center; transition: background-color 0.15s, border-color 0.15s; }
 .set-chip:hover { border-color: var(--muted); color: var(--text); }
 .set-chip[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); }
 .set-chip[aria-checked="true"] .set-chip-i { background: var(--accent); border-color: var(--accent); }

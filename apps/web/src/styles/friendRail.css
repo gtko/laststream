@@ -12,7 +12,7 @@
 /* ---------- Rail d'amis ---------- */
 .friend-rail { display: none; }
 @media (min-width: 768px) {
-  .page-a.has-rail { padding-inline-end: 76px; }
+  .page-a.has-rail { padding-inline-end: 76px; --side: 76px; }
   .page-a.has-rail .topbar { right: 76px; }
   body.ss-open .page-a.has-rail .topbar { right: 456px; } /* barre des amis (380 px) + rail */
   .friend-rail {
@@ -54,5 +54,5 @@
   .friend-strip, .hsr-mobile { position: relative; z-index: 2; }
   .friend-strip:not(:empty) { padding-top: calc(var(--topbar-h) + 8px); }
   .friend-strip:empty + .hsr-mobile:not(:empty) { padding-top: calc(var(--topbar-h) + 8px); }
-  .friend-strip:not(:empty) ~ .hero, .hsr-mobile:not(:empty) ~ .hero { margin-top: calc(var(--topbar-h) * -1); }
+  .friend-strip:not(:empty) ~ .hero, .hsr-mobile:not(:empty) ~ .hero { margin-top: 8px; }
 }

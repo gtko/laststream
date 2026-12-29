@@ -18,7 +18,7 @@
 .pv { display: flex; flex-direction: column; }
 .pv-head {
   position: relative; padding: 64px 28px 20px; border-radius: 20px 20px 0 0; overflow: hidden;
-  background: linear-gradient(180deg, rgba(10, 9, 14, 0.15), var(--surface) 92%), var(--pv-bg, none) center / cover no-repeat, var(--surface-2, #15131c);
+  background: linear-gradient(180deg, rgba(var(--bg-rgb), 0.15), var(--surface) 92%), var(--pv-bg, none) center / cover no-repeat, var(--surface-2, var(--surface));
 }
 .pv-kicker { margin: 0 0 6px; color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .pv-title { margin: 0; font-family: var(--ff-title); font-size: clamp(24px, 4vw, 34px); line-height: 1.1; padding-inline-end: 48px; }

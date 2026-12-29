@@ -36,7 +36,7 @@
 }
 .tk-num { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; opacity: 0.8; }
 .tk-head {
-  font-family: var(--ff-title); font-weight: 800; font-size: 19px; letter-spacing: -0.02em;
+  font-family: var(--ff-title); font-weight: 600; font-size: 19px; letter-spacing: -0.02em;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .tk-sub { font-size: 12px; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -46,7 +46,7 @@
   display: flex; align-items: center; justify-content: center; border-inline-start: 2px dashed rgba(var(--bg-rgb), 0.35);
 }
 .tk-stub-t {
-  transform: rotate(-90deg); font-family: var(--ff-title); font-weight: 800; font-size: 13px;
+  transform: rotate(-90deg); font-family: var(--ff-title); font-weight: 600; font-size: 13px;
   letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap;
 }
 /* Fond réel de la carte des billets (attribut data-tk-card posé par invites.js) : les encoches prennent sa couleur. */
@@ -115,7 +115,7 @@
 .tk-pick img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .tk-noimg {
   display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
-  background: var(--surface-2); color: var(--dim); font-family: var(--ff-title); font-weight: 800; font-size: 22px;
+  background: var(--surface-2); color: var(--dim); font-family: var(--ff-title); font-weight: 600; font-size: 22px;
 }
 .tk-check {
   position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%;
@@ -138,7 +138,7 @@
   width: 56px; height: 56px; border-radius: 50%; flex: 0 0 auto;
   display: flex; align-items: center; justify-content: center;
   background: linear-gradient(135deg, var(--tk-used-a), var(--tk-used-b));
-  color: var(--on-accent); font-family: var(--ff-title); font-weight: 800; font-size: 22px;
+  color: var(--on-accent); font-family: var(--ff-title); font-weight: 600; font-size: 22px;
 }
 
 /* ---- Carte repliable (accordéon) ---- */
@@ -236,7 +236,7 @@
 @media (max-width: 760px) { .tk-compose:not(.is-sheet) .tk-picks-h { padding-inline-end: 0; } }
 
 /* ---- Feuille du bas (mobile) ---- */
-.tk-scrim { position: fixed; inset: 0; z-index: 560; background: rgba(6, 5, 10, 0.62); animation: tkFade 0.18s ease both; }
+.tk-scrim { position: fixed; inset: 0; z-index: 560; background: rgba(var(--bg-rgb), 0.62); animation: tkFade 0.18s ease both; }
 .tk-compose.is-sheet {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 561; margin: 0; gap: 14px; flex-direction: column; flex-wrap: nowrap;
   max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain;

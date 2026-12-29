@@ -35,7 +35,7 @@
   background: conic-gradient(var(--accent) calc(var(--p) * 1%), rgba(var(--ink-rgb), 0.1) 0);
 }
 .onb-ring::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: var(--surface); }
-.onb-ring span { position: relative; font-family: var(--ff-title); font-weight: 800; font-size: 18px; color: var(--text-hi); }
+.onb-ring span { position: relative; font-family: var(--ff-title); font-weight: 600; font-size: 18px; color: var(--text-hi); }
 .onb-ring.is-full span { color: var(--accent); }
 .onb-ring.is-full svg { width: 30px; height: 30px; }
 

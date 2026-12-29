@@ -93,7 +93,7 @@
 /* ---------- Mode TV (#/chaines/tv) ---------- */
 .ch-tv { position: fixed; inset: 0; z-index: 80; background: var(--shade); color: var(--text); overflow: hidden; }
 .ch-tv .ch-frame { position: absolute; inset: 0; }
-.ch-tv-ui { position: absolute; inset: 0; pointer-events: none; transition: opacity .4s ease; background: linear-gradient(90deg, rgba(7, 8, 12, .88) 0%, rgba(7, 8, 12, .4) 24%, rgba(7, 8, 12, 0) 40%), linear-gradient(0deg, rgba(7, 8, 12, .92) 0%, rgba(7, 8, 12, 0) 42%); }
+.ch-tv-ui { position: absolute; inset: 0; pointer-events: none; transition: opacity .4s ease; background: linear-gradient(90deg, rgba(var(--bg-rgb), .88) 0%, rgba(var(--bg-rgb), .4) 24%, rgba(var(--bg-rgb), 0) 40%), linear-gradient(0deg, rgba(var(--bg-rgb), .92) 0%, rgba(var(--bg-rgb), 0) 42%); }
 .ch-tv.is-idle .ch-tv-ui { opacity: 0; }
 .ch-tv-ui > * { pointer-events: auto; }
 .ch-tv-nav { position: absolute; top: 32px; inset-inline-start: 40px; width: min(300px, 40vw); display: flex; flex-direction: column; gap: 6px; max-height: calc(100% - 330px); overflow: hidden; }
@@ -153,7 +153,7 @@
 
 /* Live mis en avant */
 .st-hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); margin: 0 var(--gutter); border-radius: 22px; overflow: hidden; border: 1px solid var(--line-2); background: var(--surface); }
-.st-hero-media { position: relative; display: block; aspect-ratio: 16 / 9; background: #241c38; }
+.st-hero-media { position: relative; display: block; aspect-ratio: 16 / 9; background: var(--raise); }
 .st-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .st-hero-body { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 30px 32px; min-width: 0; }
 .st-who { display: flex; gap: 12px; align-items: center; min-width: 0; }

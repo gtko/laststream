@@ -35,7 +35,7 @@ export function customBar(): string {
 
 /** Formulaire de l'éditeur, prérempli. */
 function editorHTML(p: PaletteDef, note?: string): string {
-  const font = p.fontTitle || 'Sora';
+  const font = p.fontTitle || 'Host Grotesk';
   const colors = FIELDS.map(([k, label]) =>
     '<div class="set-ap-ed-c" data-nav><label class="set-ap-lbl" for="ap-ed-' + k + '">' + esc(label) + '</label>' +
     '<input type="color" class="set-ap-ed-sw" id="ap-ed-' + k + '" name="' + k + '" value="' + esc(p.colors[k]) + '"></div>').join('');

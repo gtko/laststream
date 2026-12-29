@@ -14,7 +14,7 @@
 .pk-mode:hover, .pk-mode:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
 .pk-mode-i { grid-row: span 2; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: rgba(var(--ink-rgb), 0.08); color: var(--accent); }
 .pk-mode-i svg { width: 26px; height: 26px; }
-.pk-mode-t { font-family: var(--ff-title); font-weight: 800; font-size: 18px; }
+.pk-mode-t { font-family: var(--ff-title); font-weight: 600; font-size: 18px; }
 .pk-mode-d { color: var(--muted); font-size: 14px; line-height: 1.4; }
 .pk-live {
   display: flex; max-width: 900px; align-items: center; gap: 14px; margin-top: 18px; padding: 14px 16px; border-radius: 14px;
@@ -28,7 +28,7 @@
 /* ---------- Swipe ---------- */
 .pk-sw, .pk-duel-page { padding: 100px var(--gutter) 64px; max-width: calc(1180px + 2 * var(--gutter)); margin: 0 auto; }
 .pk-sw-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
-.pk-sw-title { font-family: var(--ff-title); font-size: 28px; font-weight: 800; }
+.pk-sw-title { font-family: var(--ff-title); font-size: 28px; font-weight: 600; }
 .pk-sw-sub { color: var(--muted); margin-top: 4px; }
 .pk-sw-side { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .pk-hint { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--surface); color: var(--soft); font-size: 14px; }
@@ -59,7 +59,7 @@
   position: absolute; left: 0; right: 0; bottom: 0; padding: 80px 28px 24px;
   background: linear-gradient(to top, rgba(var(--bg-rgb), 0.95) 20%, rgba(var(--bg-rgb), 0.6) 60%, transparent);
 }
-.pk-card-t { font-family: var(--ff-title); font-size: clamp(24px, 3.4vw, 40px); font-weight: 800; line-height: 1.1; }
+.pk-card-t { font-family: var(--ff-title); font-size: clamp(24px, 3.4vw, 40px); font-weight: 600; line-height: 1.1; }
 .pk-card-m { margin-top: 8px; color: var(--soft); font-weight: 600; }
 .pk-card-o { margin-top: 10px; color: var(--muted); max-width: 70ch; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pk-stamp {
@@ -96,11 +96,11 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
 .pk-end p { color: var(--muted); margin: 10px auto 0; max-width: 50ch; }
 .pk-end .f-actions { justify-content: center; margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; }
 
-.pk-match { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(6, 5, 10, 0.78); backdrop-filter: blur(6px); }
+.pk-match { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(var(--bg-rgb), 0.78); backdrop-filter: blur(6px); }
 .pk-match[hidden] { display: none; }
 .pk-match-in { width: min(520px, 100%); border-radius: 22px; overflow: hidden; background: var(--surface); text-align: center; padding-bottom: 24px; animation: pk-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
 .pk-match-in img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-.pk-match-k { margin-top: 18px; color: var(--accent); font-family: var(--ff-title); font-weight: 800; font-size: 28px; }
+.pk-match-k { margin-top: 18px; color: var(--accent); font-family: var(--ff-title); font-weight: 600; font-size: 28px; }
 .pk-match-in h2 { font-family: var(--ff-title); font-size: 22px; margin-top: 6px; padding: 0 20px; }
 .pk-match-w { color: var(--muted); margin-top: 6px; }
 .pk-match-in .f-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
@@ -113,7 +113,7 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
 .pk-dot.is-cur { background: var(--text); }
 .pk-q { font-family: var(--ff-title); font-size: 22px; font-weight: 700; text-align: center; margin: 8px 0 20px; }
 .pk-duel { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 20px; max-width: 760px; margin: 0 auto; }
-.pk-vs { align-self: center; font-family: var(--ff-title); font-weight: 800; font-size: 22px; color: var(--accent); }
+.pk-vs { align-self: center; font-family: var(--ff-title); font-weight: 600; font-size: 22px; color: var(--accent); }
 .pk-duel-card {
   display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 10px; border-radius: 18px; background: var(--surface);
   border: 2px solid transparent; transition: transform 0.2s, border-color 0.2s, opacity 0.2s;
@@ -129,7 +129,7 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
 .pk-res-hero { position: relative; border-radius: 22px; overflow: hidden; min-height: 360px; display: flex; align-items: flex-end; background: var(--surface); }
 .pk-res-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pk-res-in { position: relative; padding: 120px 32px 28px; width: 100%; background: linear-gradient(to top, rgba(var(--bg-rgb), 0.96) 35%, transparent); }
-.pk-res-t { font-family: var(--ff-title); font-size: clamp(28px, 4vw, 48px); font-weight: 800; margin-top: 6px; }
+.pk-res-t { font-family: var(--ff-title); font-size: clamp(28px, 4vw, 48px); font-weight: 600; margin-top: 6px; }
 .pk-res-why { color: var(--soft); margin-top: 8px; }
 .pk-res-in .f-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 
@@ -175,7 +175,7 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
 }
 .pk-tn-body { position: relative; display: flex; flex-direction: column; gap: 14px; max-width: 680px; min-width: 0; animation: pk-in 0.5s ease both; }
 .pk-tn-eyebrow { margin: 0; color: var(--accent); font-weight: 800; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
-.pk-tn-title { margin: 0; font-family: var(--ff-title); font-size: clamp(34px, 4.6vw, 66px); font-weight: 800; line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
+.pk-tn-title { margin: 0; font-family: var(--ff-title); font-size: clamp(34px, 4.6vw, 66px); font-weight: 600; line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
 .pk-tn-meta { margin: 0; color: var(--soft); font-size: 16px; font-weight: 600; }
 .pk-tn-ov { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.5; max-width: 58ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .pk-tn-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }

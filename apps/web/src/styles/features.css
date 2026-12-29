@@ -2,7 +2,7 @@
  * Couleurs : jetons du thème seulement (or pour les badges obtenus, accent pour l'avancement). */
 .feat-page { padding: 0 var(--gutter) 96px; outline: none; }
 .feat-head { display: flex; flex-direction: column; gap: 10px; max-width: 760px; padding: 84px 0 20px; }
-.feat-title { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }
+.feat-title { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }
 .feat-intro { margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
 
 .feat-sum { display: flex; align-items: center; gap: 24px; padding: 20px 24px; border-radius: 18px; border: 1px solid var(--line);
@@ -24,7 +24,7 @@
 .feat-filter:focus-visible, .feat-try:focus-visible { outline: 3px solid var(--text-hi); outline-offset: 2px; }
 
 .feat-group { margin-top: 28px; }
-.feat-group h2 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; font-family: var(--ff-title); font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+.feat-group h2 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; font-family: var(--ff-title); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 .feat-g-n { font-family: var(--ff-body); font-size: 13px; font-weight: 700; color: var(--dim); }
 .feat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 

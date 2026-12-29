@@ -2,7 +2,7 @@
  * Les graphiques sont dessinés sur une largeur de 360 unités : la police et les barres suivent la largeur de l'écran. */
 .stats-page { padding: 0 var(--gutter) 96px; outline: none; }
 .stats-head { display: flex; flex-direction: column; gap: 10px; max-width: 760px; padding: 84px 0 24px; }
-.stats-title { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }
+.stats-title { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }
 .stats-intro { margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
 .stats-body { display: flex; flex-direction: column; gap: 16px; }
 .stats-loading { margin: 0; font-size: 13px; color: var(--dim); }
@@ -10,7 +10,7 @@
 .stats-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 .stat-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 16px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
 .stat-k { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.stat-v { font-family: var(--ff-title); font-size: clamp(22px, 3vw, 30px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--text); overflow-wrap: anywhere; }
+.stat-v { font-family: var(--ff-title); font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; color: var(--text); overflow-wrap: anywhere; }
 .stat-s { font-size: 12px; line-height: 1.4; color: var(--dim); }
 
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
@@ -40,7 +40,7 @@
 .sp-meta { font-size: 12px; color: var(--dim); }
 
 .stats-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 560px; padding: 28px 24px; border-radius: 16px; border: 1.5px dashed var(--line-2); font-size: 15px; line-height: 1.5; color: var(--muted); }
-.stats-empty-t { margin: 0; font-family: var(--ff-title); font-size: 20px; font-weight: 800; color: var(--text); }
+.stats-empty-t { margin: 0; font-family: var(--ff-title); font-size: 20px; font-weight: 600; color: var(--text); }
 
 /* Raccourcis en tête de page : rétrospective (#/retro, déc. et janv.), récap du mois, carte du goût (#/gout). */
 .stats-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
@@ -48,7 +48,7 @@
   background: linear-gradient(120deg, #3a0f4f, #7c3aed 55%, var(--accent)); box-shadow: 0 12px 32px rgba(124, 58, 237, 0.25); }
 .stats-retro strong { font-family: var(--ff-title); font-size: 20px; letter-spacing: -0.01em; }
 .stats-retro span { font-size: 14px; opacity: 0.86; }
-.stats-retro + .stats-retro { background: linear-gradient(120deg, #2a1840, #5a1f4f); box-shadow: none; }
+.stats-retro + .stats-retro { background: linear-gradient(120deg, var(--raise), #5a1f4f); box-shadow: none; }
 .stats-retro.is-taste { background: linear-gradient(120deg, var(--surface-3), color-mix(in srgb, var(--teal) 45%, var(--surface-3))); }
 .stats-retro:focus-visible { outline: 3px solid var(--text-hi); outline-offset: 3px; }
 

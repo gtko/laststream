@@ -71,6 +71,8 @@ button.tvr-me { cursor: pointer; }
 .has-tv-rail #app, .has-tv-rail #detail { padding-inline-start: var(--tv-rail-w); box-sizing: border-box; }
 :root[data-device="tv"].has-tv-rail .friend-rail, :root[data-device="tv"].has-tv-rail .friend-strip { display: none; }
 :root[data-device="tv"].has-tv-rail .page-a.has-rail { padding-inline-end: 0; }
+.has-tv-rail .s-a { --side: var(--tv-rail-w); }
+.has-tv-rail .s-a .hero { --topbar-h: 14px; }
 .has-tv-rail .topbar, .has-tv-rail .f-top { left: var(--tv-rail-w); }
 .has-tv-rail .topbar > .brand, .has-tv-rail .topbar > .nav, .has-tv-rail .f-top .f-home { display: none; }
 
@@ -88,12 +90,3 @@ button.tvr-me { cursor: pointer; }
 .tvr-pmenu { display: flex; flex-direction: column; gap: max(6px, 0.6vh); flex: 1 1 auto; min-height: 0; }
 .tvr-plist { display: flex; flex-direction: column; gap: max(6px, 0.6vh); padding-top: 1vh; border-top: 1px solid var(--line); }
 .tvr-pback { height: min(60px, 7vh); }
-
-/* Bureau : rail plus étroit, ouvert au survol par-dessus la page. */
-:root:not([data-device="tv"]) { --tv-rail-w: 76px; --tv-rail-open: 260px; }
-:root:not([data-device="tv"]) .tv-rail { padding-inline: 12px; }
-:root:not([data-device="tv"]) .tv-rail.is-hover { box-shadow: 24px 0 60px rgba(var(--shade-rgb), 0.5); }
-:root:not([data-device="tv"]) .tvr-i { height: min(44px, 5vh); font-size: 15px; }
-:root:not([data-device="tv"]) .tvr-ico svg { width: 22px; height: 22px; }
-:root:not([data-device="tv"]) .tvr-i:hover { background: var(--surface-2); color: var(--text-hi); }
-:root:not([data-device="tv"]) .tvr-i:focus:not(:focus-visible) { background: none; color: inherit; }

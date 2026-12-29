@@ -16,7 +16,7 @@ export interface PaletteDef {
   credit?: string;
   base: 'dark' | 'light';
   colors: { bg: string; surface: string; text: string; accent: string; line?: string; muted?: string; dim?: string };
-  /** Police des titres (Google Fonts, licence OFL). Absente : celle de l'application (Sora). */
+  /** Police des titres (Google Fonts, licence OFL). Absente : celle de l'application (Host Grotesk). */
   fontTitle?: string;
 }
 
@@ -24,7 +24,7 @@ export const DEFAULT_PALETTE_ID = 'laststream';
 
 export const PALETTES: readonly [PaletteDef, ...PaletteDef[]] = [
   { id: 'laststream', name: 'Laststream', origin: 'maison', base: 'dark',
-    colors: { bg: '#0c0b11', surface: '#17151f', text: '#f4f2f7', accent: '#ff5a36', line: '#24212e', muted: '#c9c4d6', dim: '#a19dae' } },
+    colors: { bg: '#0b0b0c', surface: '#161617', text: '#f3f1ec', accent: '#ff5a36', line: '#252528', muted: '#c6c3bb', dim: '#a09d95' } },
   { id: 'salle', name: 'Salle', origin: 'maison', base: 'dark', fontTitle: 'Fraunces',
     colors: { bg: '#110d09', surface: '#1d1711', text: '#f5ede2', accent: '#f0a830', muted: '#cfc2b0', dim: '#ac9d8a' } },
   { id: 'regie', name: 'Régie', origin: 'maison', base: 'dark', fontTitle: 'Space Grotesk',
@@ -137,14 +137,14 @@ export function paletteTokens(p: PaletteDef, accent: string = p.colors.accent): 
 }
 
 /** Texte sur l'accent : le fond sombre donné tant qu'il tient 4,5:1, sinon blanc. */
-export function onAccent(accent: string, dark = '#0c0b11'): string {
+export function onAccent(accent: string, dark = '#0b0b0c'): string {
   return contrastRatio(accent, dark) >= 4.5 ? dark : '#ffffff';
 }
 
 // ---------- Ambiances personnelles : validation, fichier .lstheme et code de partage ----------
 
 /** Polices de titre proposées (Google Fonts, licence OFL). Toute autre valeur est ignorée. */
-export const TITLE_FONTS = ['Sora', 'Fraunces', 'Space Grotesk', 'Bricolage Grotesque', 'Outfit', 'DM Serif Display'] as const;
+export const TITLE_FONTS = ['Host Grotesk', 'Sora', 'Fraunces', 'Space Grotesk', 'Bricolage Grotesque', 'Outfit', 'DM Serif Display'] as const;
 
 const HEX6 = /^#[0-9a-f]{6}$/i;
 const CODE_PREFIX = 'lstheme1.';

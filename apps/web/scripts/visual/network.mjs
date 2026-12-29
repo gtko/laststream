@@ -1,7 +1,7 @@
 // Réseau des tests visuels : tout ce qui sort de l'app est servi en local ou coupé, pour un rendu identique d'un run à
 // l'autre et sans dépendre d'internet ni d'un serveur Laststream.
 //  - catalogue factice (apps/site/guides-capture/mock-catalog.mjs : titres inventés, jaquettes générées) ;
-//  - polices de l'app (Sora, Plus Jakarta Sans) servies depuis apps/site/public/assets/fonts au lieu de Google Fonts ;
+//  - polices de l'app (Host Grotesk) servies depuis apps/site/public/assets/fonts au lieu de Google Fonts ;
 //  - films libres de la démo : petit clip généré par ffmpeg (aucun fichier lourd dans le dépôt) ;
 //  - interrupteurs (/flags) : espaces derrière un flag allumés, pour les capturer aussi ;
 //  - tout autre hôte : coupé (et compté, pour le rapport).
@@ -16,13 +16,11 @@ const FONT_FILE_HOST = 'fonts.local.test';
 
 /** Polices de l'app en local : chaque graisse demandée pointe sur le fichier le plus proche disponible. */
 const FONT_FACES = [
-  ['Sora', 600, 'sora-latin-700.woff2'],
-  ['Sora', 700, 'sora-latin-700.woff2'],
-  ['Sora', 800, 'sora-latin-800.woff2'],
-  ['Plus Jakarta Sans', 400, 'jakarta-latin-400.woff2'],
-  ['Plus Jakarta Sans', 500, 'jakarta-latin-500.woff2'],
-  ['Plus Jakarta Sans', 600, 'jakarta-latin-600.woff2'],
-  ['Plus Jakarta Sans', 700, 'jakarta-latin-700.woff2'],
+  ['Host Grotesk', 400, 'host-latin-var.woff2'],
+  ['Host Grotesk', 500, 'host-latin-var.woff2'],
+  ['Host Grotesk', 600, 'host-latin-var.woff2'],
+  ['Host Grotesk', 700, 'host-latin-var.woff2'],
+  ['Host Grotesk', 800, 'host-latin-var.woff2'],
 ];
 const FONT_CSS = FONT_FACES.map(([family, weight, file]) =>
   `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:block;src:url(https://${FONT_FILE_HOST}/${file}) format('woff2')}`,

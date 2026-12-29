@@ -37,16 +37,16 @@
 .as-prev-name { font-family: var(--ff-title); font-size: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .as-prev-sub { font-size: 14px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .as-bgs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.as-swatch { width: 28px; height: 28px; flex: none; padding: 0; border-radius: 14px; border: 2px solid #3a3446; cursor: pointer; }
+.as-swatch { width: 28px; height: 28px; flex: none; padding: 0; border-radius: 14px; border: 2px solid var(--raise); cursor: pointer; }
 .as-swatch[aria-pressed="true"] { border-color: var(--accent); }
 .as-prev-actions { margin-inline-start: auto; display: flex; gap: 12px; flex: none; }
-.as-btn { height: 48px; padding: 0 22px; border-radius: 24px; border: 1px solid #3a3446; background: transparent; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; white-space: nowrap; }
+.as-btn { height: 48px; padding: 0 22px; border-radius: 24px; border: 1px solid var(--raise); background: transparent; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; white-space: nowrap; }
 .as-btn:hover { color: var(--text); }
 .as-btn-primary { padding: 0 26px; border-color: transparent; background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .as-btn-primary:hover { background: var(--accent-hover); color: var(--on-accent); }
 
 /* ---------- Avatars : tuiles, cartes, mosaïques ---------- */
-.as-art { position: relative; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 22px; background-color: var(--surface-2); background-size: cover; background-position: center; background-repeat: no-repeat; overflow: hidden; font-family: var(--ff-title); font-size: 40px; font-weight: 800; color: var(--text-hi); text-shadow: 0 1px 6px rgba(var(--shade-rgb), 0.35); }
+.as-art { position: relative; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 22px; background-color: var(--surface-2); background-size: cover; background-position: center; background-repeat: no-repeat; overflow: hidden; font-family: var(--ff-title); font-size: 40px; font-weight: 600; color: var(--text-hi); text-shadow: 0 1px 6px rgba(var(--shade-rgb), 0.35); }
 .as-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .as-prev-art { width: 112px; height: 112px; border-radius: 28px; flex: none; font-size: 52px; }
 .as-content { flex: 1; min-height: 0; overflow-y: auto; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 30px; }
@@ -85,15 +85,15 @@
 .as-crumbs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--dim); }
 .as-crumb-h { font-size: 22px; color: var(--text); }
 .as-chips, .as-subtabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.as-chip { height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid #2f2a3a; background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.as-chip { height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid var(--raise); background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
 .as-chip:hover { color: var(--text); }
 .as-chip[aria-pressed="true"] { background: var(--accent); border-color: transparent; color: var(--on-accent); font-weight: 600; }
-.as-more { align-self: center; height: 44px; padding: 0 22px; border-radius: 22px; border: 1px solid #3a3446; background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.as-more { align-self: center; height: 44px; padding: 0 22px; border-radius: 22px; border: 1px solid var(--raise); background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
 .as-more:hover { color: var(--text); }
 
 /* ---------- Initiale et couleur ---------- */
 .as-initial { display: flex; align-items: center; gap: 28px; padding: 8px 0; }
-.as-initial-art { width: 148px; height: 148px; flex: none; border-radius: 36px; display: grid; place-items: center; font-family: var(--ff-title); font-size: 64px; font-weight: 800; color: #221f2b; }
+.as-initial-art { width: 148px; height: 148px; flex: none; border-radius: 36px; display: grid; place-items: center; font-family: var(--ff-title); font-size: 64px; font-weight: 600; color: var(--line); }
 .as-initial-text { display: flex; flex-direction: column; gap: 10px; max-width: 460px; }
 .as-initial-text p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--dim); }
 
@@ -110,7 +110,7 @@
   .as-banner { padding: 10px 16px; }
   .as-body { flex-direction: column; }
   .as-rail { width: 100%; flex: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 10px 16px; gap: 8px; border-inline-end: 0; border-bottom: 1px solid var(--line);  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(10px, var(--ring-room)) max(10px, var(--ring-room)); margin-block: calc(10px - max(10px, var(--ring-room))) calc(10px - max(10px, var(--ring-room))); padding-inline: max(16px, var(--ring-room)) max(16px, var(--ring-room)); margin-inline: calc(16px - max(16px, var(--ring-room))) calc(16px - max(16px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
-  .as-rail-item { height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #2f2a3a; font-size: 14px; white-space: nowrap; }
+  .as-rail-item { height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--raise); font-size: 14px; white-space: nowrap; }
   .as-rail-item[aria-pressed="true"] { background: var(--accent); border-color: transparent; color: var(--on-accent); }
   .as-rail-n { display: none; }
   .as-main { flex: 1; }

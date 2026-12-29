@@ -82,6 +82,10 @@ afterEach(() => {
   delete document.documentElement.dataset.device;
 });
 
+/** Largeur d'écran vue par l'aperçu au survol (media query de 1024 px). */
+const wideScreen = (wide: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: wide, addEventListener: () => undefined }));
+afterEach(() => vi.unstubAllGlobals());
+
 describe('calculs', () => {
   it('pose le bas de la vignette en bas de l’écran, borné à la page', () => {
     expect(bottomScroll({ scroll: 100, bottom: 900, view: 1080, max: 4000 })).toBe(0);
@@ -308,14 +312,15 @@ describe('ordinateur (survol)', () => {
     expect(peekActions('movie:2')).toContain('is-on');
     expect(peekActions('movie:2')).toContain('data-open="movie:2"');
   });
-  it('crochet de la carte de survol : avec le menu en rail sur ordinateur, toujours en mode TV', () => {
+  it('crochet de la carte de survol : sur un écran large d’ordinateur, toujours en mode TV', () => {
     startDeskPeek();
     startDeskPeek();
     const hk = h.hook;
     const { a } = page(600, 650);
     delete document.documentElement.dataset.device;
-    expect(hk.open(a)).toBe(false); // pas de rail
-    document.documentElement.classList.add('has-tv-rail');
+    wideScreen(false);
+    expect(hk.open(a)).toBe(false); // écran étroit
+    wideScreen(true);
     expect(hk.open(a)).toBe(true);
     expect(h.glides).toEqual([]);
     const el = pk.el as HTMLElement;
@@ -329,8 +334,8 @@ describe('ordinateur (survol)', () => {
     hk.close();
     expect(hk.isOpen()).toBe(false);
     expect(hk.owns(a)).toBe(false);
-    document.documentElement.classList.remove('has-tv-rail');
-    document.documentElement.dataset.device = 'tv'; // souris en interface TV, sans rail (profil enfant) : aperçu quand même
+    wideScreen(false);
+    document.documentElement.dataset.device = 'tv'; // souris en interface TV : aperçu quand même
     expect(hk.open(a)).toBe(true);
     expect(pk.el?.classList.contains('is-mouse')).toBe(true);
   });
@@ -404,7 +409,7 @@ describe('son de la bande-annonce', () => {
   it('ordinateur : bouton son dans l’aperçu, rappel de touche masqué', async () => {
     startDeskPeek();
     delete document.documentElement.dataset.device;
-    document.documentElement.classList.add('has-tv-rail');
+    wideScreen(true);
     const { a } = page(600, 650);
     h.hook.open(a);
     await vi.advanceTimersByTimeAsync(PEEK_TRAILER_MS);
@@ -420,7 +425,6 @@ describe('son de la bande-annonce', () => {
     closePeek();
     togglePeekSound(); // sans aperçu : seulement retenu
     expect(peekSound()).toBe(false);
-    document.documentElement.classList.remove('has-tv-rail');
   });
 
   it('fondu enchaîné de l’image au titre voisin', async () => {
