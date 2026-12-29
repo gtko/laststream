@@ -93,4 +93,16 @@ describe('syncShell : barre d’onglets commune', () => {
     expect(home.hasAttribute('data-noop')).toBe(false);
     expect(home.hasAttribute('data-go')).toBe(true);
   });
+
+  it('profil enfant : les onglets fermés disparaissent, la barre reste la même', () => {
+    go('#/search');
+    const bar = bars()[0]!;
+    expect(bar.querySelector('a[href="#/ensemble"]')).not.toBeNull();
+    auth.profile = { ...ADULT, isKid: true } as unknown as typeof auth.profile;
+    go('#/search');
+    expect(bars()).toHaveLength(1);
+    expect(bars()[0]).toBe(bar);
+    expect(bar.querySelector('a[href="#/ensemble"]')).toBeNull();
+    expect(bar.style.getPropertyValue('--tab-n')).toBe(String(bar.children.length));
+  });
 });
