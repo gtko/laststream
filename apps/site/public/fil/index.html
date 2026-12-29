@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laststream - Ang sinehan mo, saanman</title>
 <meta name="description" content="Pinag-iisa ng Laststream ang katalogo mo, live TV, built-in player, mga profile, kaibigan, at sabayang panonood sa iisang app. Windows, Mac, Linux, Android, at web. Sa imbitasyon lang.">
-<meta name="theme-color" content="#0c0b11">
+<meta name="theme-color" content="#0b0b0c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://laststream.app/fil/">
 <link rel="alternate" hreflang="fr" href="https://laststream.app/">
@@ -87,7 +87,7 @@
 <meta name="twitter:description" content="Katalogo, live TV, built-in player, mga profile, kaibigan, at sabayang panonood.">
 <meta name="twitter:image" content="https://laststream.app/assets/og.png">
 <meta name="twitter:image:alt" content="Logo ng Laststream at ang tagline na Ang sinehan mo, saanman">
-<link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/host-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/home.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="application/ld+json">
@@ -139,7 +139,6 @@
         <li><a href="#fonctions">Mga feature</a></li>
         <li><a href="#demo">Demo</a></li>
         <li><a href="#etapes">Paano ito gumagana</a></li>
-        <li><a href="#apercu">Preview</a></li>
         <li><a href="#ensemble">Together</a></li>
         <li><a href="#tarif">Presyo</a></li>
         <li><a href="#faq">FAQ</a></li>
@@ -165,24 +164,28 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <div class="wall" aria-hidden="true" data-wall></div>
-    <div class="wrap hero-copy">
+    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-copy">
+      <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/fil/beta/">Invitation only</a></p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Anong panonoorin</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">natin ngayong gabi?</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Anong panonoorin</span></span> <span class="hero-line"><span class="hero-word" style="--d:3">natin ngayong gabi?</span></span>
       </h1>
+      </div>
+      <div class="hero-side">
       <p class="lead hero-in" style="--d:5">Home screen na parang sinehan, mga pinagmulang inayos para sa iyo, at playback na kusang nagsisimula. Mga profile para sa buong pamilya, malapit lang ang mga kaibigan mo, at ang progreso mo ay sumusunod sa iyo mula screen patungo sa susunod.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">I-download ang Laststream</a>
         <a class="btn btn-ghost" href="#etapes">Paano ito gumagana <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android, at browser. Walang nilalamang na-host ang Laststream: binabasa nito ang mga extension na iniset mo. Gumagana sa Stremio add-on.</p>
+      </div>
     </div>
     </div>
     <div class="zap hero-in" style="--d:8" data-zap>
       <div class="tv">
         <div class="tv-screen">
-          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Home screen ng Laststream na may malaking featured poster." fetchpriority="high" decoding="async">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Home screen ng Laststream na may malaking featured poster." decoding="async">
           <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Pahina ng titulo: synopsis, rating, availability, at ang Play button." aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Mga hilera ng pelikula sa Laststream." aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Mga sikat na serye na may badge ng bagong season." aria-hidden="true" loading="lazy" decoding="async">
@@ -234,7 +237,7 @@
   <!-- DÉMO VIDÉO -->
   <section class="section demo" id="demo" aria-labelledby="demo-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">Ang demo</p>
         <h2 id="demo-title" class="display fill">Tingnan ang lahat sa loob ng isang minuto.</h2>
         <p class="lead">Laststream sa video, may voiceover at subtitle. Piliin ang wika ng demo.</p>
@@ -254,36 +257,14 @@
 
   <!-- STORY (signature) -->
   <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head">
+    <div class="wrap story-head section-head">
       <p class="eyebrow">Ang karanasan</p>
       <h2 id="story-title" class="display fill">Ginawa para sa sopa. At para sa bulsa mo.</h2>
     </div>
-    <div class="story-grid" data-story>
-      <div class="story-stage" aria-hidden="true">
-        <div class="stage-inner">
-          <div class="laptop" data-laptop>
-            <div class="laptop-lid">
-              <div class="laptop-display">
-                <img class="screen is-active" data-screen="0" src="/assets/shots/home-1200.webp" width="1200" height="750" alt="">
-                <img class="screen" data-screen="1" src="/assets/shots/title-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <img class="screen" data-screen="2" src="/assets/shots/kids-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <span class="glare"></span>
-              </div>
-            </div>
-            <div class="laptop-base"><span></span></div>
-          </div>
-          <div class="phone" data-phone>
-            <div class="phone-display">
-              <img src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="" loading="lazy">
-              <span class="island"></span>
-            </div>
-          </div>
-        </div>
-        <ol class="story-dots"><li class="is-active"></li><li></li><li></li><li></li></ol>
-      </div>
+    <div class="story-grid">
 
       <div class="story-steps">
-        <article class="story-step is-active" data-step="0">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">01 · Home</p>
             <h3>Home screen na parang sinehan.</h3>
@@ -291,7 +272,7 @@
             <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Home screen ng Laststream na may malaking featured poster." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="1">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">02 · Pahina ng pamagat at mga pinagmulan</p>
             <h3>Malinaw na pahina ng pamagat. Ang pinakamahusay na pinagmulan, mag-isa.</h3>
@@ -299,7 +280,7 @@
             <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Pahina ng titulo na may synopsis, rating, at ang Play button." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="2">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">03 · Pamilya</p>
             <h3>Profile para sa lahat. Kahit ang pinakabata.</h3>
@@ -307,7 +288,7 @@
             <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Profile ng bata ni Léo kasama ang mga rekomendasyon nito." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="3">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">04 · Saanman</p>
             <h3>Sumusunod sa iyo ang progreso mo, mula PC hanggang telepono.</h3>
@@ -384,28 +365,6 @@
         </li>
       </ol>
     </div>
-  </section>
-
-  <!-- PREVIEW -->
-  <section class="section" id="apercu" aria-labelledby="apercu-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Preview</p>
-        <h2 id="apercu-title" class="display fill">Nakatuon sa larawan.</h2>
-        <p class="lead">Totoong screenshot ng app: madilim at madaling basahin. I-click para palakihin.</p>
-      </div>
-    </div>
-    <ul class="gallery" data-gallery>
-      <li data-reveal><button type="button" class="shot" data-full="/assets/shots/title-1200.webp"><img src="/assets/shots/title-600.webp" width="600" height="375" alt="Pahina ng titulo: synopsis, rating, availability, at ang Play button." loading="lazy"></button><p><strong>Malinaw na pahina ng pamagat</strong> Nandoon na ang lahat bago mo pindutin ang play.</p></li>
-      <li data-reveal style="--d:1"><button type="button" class="shot" data-full="/assets/shots/home-rows-1200.webp"><img src="/assets/shots/home-rows-600.webp" width="600" height="375" alt="Mga hilera ng poster kasama ang Top 10 ngayong araw." loading="lazy"></button><p><strong>Home screen na parang sinehan</strong> Mga hilera ng poster at ang Top 10 ngayong araw.</p></li>
-      <li data-reveal style="--d:2"><button type="button" class="shot" data-full="/assets/shots/series-1200.webp"><img src="/assets/shots/series-600.webp" width="600" height="375" alt="Mga sikat na serye na may badge ng bagong season." loading="lazy"></button><p><strong>Sikat na serye</strong> Mga badge ng bagong season at lingguhang top 10.</p></li>
-      <li data-reveal style="--d:3"><button type="button" class="shot" data-full="/assets/shots/explore-1200.webp"><img src="/assets/shots/explore-600.webp" width="600" height="375" alt="Pahina ng Tuklasin na may mga filter ayon sa genre, dekada, at bansa." loading="lazy"></button><p><strong>Tuklasin</strong> Nagsasala ayon sa genre, dekada, bansa, o serbisyo.</p></li>
-      <li data-reveal style="--d:4"><button type="button" class="shot" data-full="/assets/shots/settings-1200.webp"><img src="/assets/shots/settings-600.webp" width="600" height="375" alt="Mga setting ng tema at accent color." loading="lazy"></button><p><strong>Mga tema</strong> Isang nako-customize na accent color.</p></li>
-    </ul>
-    <dialog class="lightbox" id="lightbox" aria-label="Pinalaking screenshot">
-      <form method="dialog"><button class="lightbox-close" type="submit" aria-label="Isara">×</button></form>
-      <img alt="">
-    </dialog>
   </section>
 
   <!-- FAMILY -->
@@ -515,7 +474,7 @@
   <!-- DOWNLOAD -->
   <section class="section" id="telecharger" aria-labelledby="dl-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">I-download</p>
         <h2 id="dl-title" class="display fill">Piliin ang iyong platform.</h2>
         <p class="lead"><strong>Sa imbitasyon lang.</strong> Kailangan mo ng invitation code para makagawa ng account. Walang nilalamang na-host ang Laststream: binabasa nito ang mga extension na iniset mo.</p>
@@ -585,7 +544,7 @@
   <!-- PRICING -->
   <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow" id="tarif-k">Presyo</p>
         <h2 class="display prix" data-tarifs-prix>€2 kada buwan<span class="prix-dot">.</span></h2>
         <p class="lead" data-tarifs-prix>Binabayaran taon-taon, €24, para sa buong sambahayan. Pampubliko ang code: sinuman ay maaaring patakbuhin ito sa bahay.</p>
@@ -678,9 +637,9 @@
 
   <!-- FINAL CTA -->
   <section class="final" aria-labelledby="final-title">
-    <div class="wrap center">
+    <div class="final-in">
       <h2 id="final-title" class="display huge fill">Ang sinehan mo, saanman.</h2>
-      <div class="actions center-actions">
+      <div class="actions">
         <a class="btn btn-primary" href="#telecharger">I-download ang Laststream</a>
         <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Buksan sa browser <span aria-hidden="true">→</span></a>
       </div>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laststream - നിങ്ങളുടെ സിനിമ, എവിടെയും</title>
 <meta name="description" content="Laststream നിങ്ങളുടെ കാറ്റലോഗ്, ലൈവ് ടിവി, ബിൽറ്റ്-ഇൻ പ്ലെയർ, പ്രൊഫൈലുകൾ, സുഹൃത്തുക്കൾ, വാച്ച് പാർട്ടി എന്നിവ ഒരൊറ്റ ആപ്പിൽ ഒരുമിപ്പിക്കുന്നു. Windows, Mac, Linux, Android, വെബ്. ക്ഷണം വഴി മാത്രം.">
-<meta name="theme-color" content="#0c0b11">
+<meta name="theme-color" content="#0b0b0c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://laststream.app/ml/">
 <link rel="alternate" hreflang="fr" href="https://laststream.app/">
@@ -87,7 +87,7 @@
 <meta name="twitter:description" content="കാറ്റലോഗ്, ലൈവ് ടിവി, ബിൽറ്റ്-ഇൻ പ്ലെയർ, പ്രൊഫൈലുകൾ, സുഹൃത്തുക്കൾ, വാച്ച് പാർട്ടി.">
 <meta name="twitter:image" content="https://laststream.app/assets/og.png">
 <meta name="twitter:image:alt" content="Laststream ലോഗോയും « Your cinema, everywhere » എന്ന ടാഗ്‌ലൈനും">
-<link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/host-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/home.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="application/ld+json">
@@ -139,7 +139,6 @@
         <li><a href="#fonctions">സവിശേഷതകൾ</a></li>
         <li><a href="#demo">ഡെമോ</a></li>
         <li><a href="#etapes">ഇത് എങ്ങനെ പ്രവർത്തിക്കുന്നു</a></li>
-        <li><a href="#apercu">പ്രിവ്യൂ</a></li>
         <li><a href="#ensemble">Together</a></li>
         <li><a href="#tarif">വില</a></li>
         <li><a href="#faq">പതിവുചോദ്യങ്ങൾ</a></li>
@@ -165,24 +164,28 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <div class="wall" aria-hidden="true" data-wall></div>
-    <div class="wrap hero-copy">
+    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-copy">
+      <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/ml/beta/">Invitation only</a></p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">ഇന്ന് രാത്രി</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">എന്ത് കാണാം?</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">ഇന്ന് രാത്രി</span></span> <span class="hero-line"><span class="hero-word" style="--d:3">എന്ത് കാണാം?</span></span>
       </h1>
+      </div>
+      <div class="hero-side">
       <p class="lead hero-in" style="--d:5">സിനിമാ ശൈലിയിലുള്ള ഹോം സ്ക്രീൻ, നിങ്ങൾക്കായി ക്രമീകരിച്ച ഉറവിടങ്ങൾ, സ്വയം തുടങ്ങുന്ന പ്ലേബാക്ക്. കുടുംബത്തിന് മുഴുവൻ പ്രൊഫൈലുകൾ, സുഹൃത്തുക്കൾ അടുത്ത്, ഒരു സ്ക്രീനിൽ നിന്ന് അടുത്തതിലേക്ക് നിങ്ങളുടെ പുരോഗതിയും കൂടെ വരും.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Laststream ഡൗൺലോഡ് ചെയ്യുക</a>
         <a class="btn btn-ghost" href="#etapes">ഇത് എങ്ങനെ പ്രവർത്തിക്കുന്നു <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android, ബ്രൗസർ. Laststream ഉള്ളടക്കമൊന്നും ഹോസ്റ്റ് ചെയ്യുന്നില്ല: നിങ്ങൾ കോൺഫിഗർ ചെയ്യുന്ന എക്സ്റ്റൻഷനുകൾ വായിക്കുന്നു. Stremio ആഡ്-ഓണുകളോടൊപ്പം പ്രവർത്തിക്കുന്നു.</p>
+      </div>
     </div>
     </div>
     <div class="zap hero-in" style="--d:8" data-zap>
       <div class="tv">
         <div class="tv-screen">
-          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="വലിയ മുൻനിര പോസ്റ്ററോടെ Laststream ഹോം സ്ക്രീൻ." fetchpriority="high" decoding="async">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="വലിയ മുൻനിര പോസ്റ്ററോടെ Laststream ഹോം സ്ക്രീൻ." decoding="async">
           <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="ഒരു ശീർഷക പേജ്: സംഗ്രഹം, റേറ്റിംഗുകൾ, ലഭ്യത, പ്ലേ ബട്ടൺ." aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream-ലെ സിനിമകളുടെ നിരകൾ." aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="പുതിയ സീസൺ ബാഡ്ജുകളോടെ ജനപ്രിയ സീരീസ്." aria-hidden="true" loading="lazy" decoding="async">
@@ -234,7 +237,7 @@
   <!-- DÉMO VIDÉO -->
   <section class="section demo" id="demo" aria-labelledby="demo-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">ഡെമോ</p>
         <h2 id="demo-title" class="display fill">ഒരു മിനിറ്റിൽ എല്ലാം കാണുക.</h2>
         <p class="lead">Laststream വീഡിയോയിൽ, വോയ്‌സ്ഓവറും സബ്ടൈറ്റിലുകളും സഹിതം. ഡെമോ ഭാഷ തിരഞ്ഞെടുക്കുക.</p>
@@ -254,36 +257,14 @@
 
   <!-- STORY (signature) -->
   <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head">
+    <div class="wrap story-head section-head">
       <p class="eyebrow">അനുഭവം</p>
       <h2 id="story-title" class="display fill">സോഫയ്ക്കായി ഉണ്ടാക്കിയത്. നിങ്ങളുടെ പോക്കറ്റിനും.</h2>
     </div>
-    <div class="story-grid" data-story>
-      <div class="story-stage" aria-hidden="true">
-        <div class="stage-inner">
-          <div class="laptop" data-laptop>
-            <div class="laptop-lid">
-              <div class="laptop-display">
-                <img class="screen is-active" data-screen="0" src="/assets/shots/home-1200.webp" width="1200" height="750" alt="">
-                <img class="screen" data-screen="1" src="/assets/shots/title-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <img class="screen" data-screen="2" src="/assets/shots/kids-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <span class="glare"></span>
-              </div>
-            </div>
-            <div class="laptop-base"><span></span></div>
-          </div>
-          <div class="phone" data-phone>
-            <div class="phone-display">
-              <img src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="" loading="lazy">
-              <span class="island"></span>
-            </div>
-          </div>
-        </div>
-        <ol class="story-dots"><li class="is-active"></li><li></li><li></li><li></li></ol>
-      </div>
+    <div class="story-grid">
 
       <div class="story-steps">
-        <article class="story-step is-active" data-step="0">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">01 · ഹോം</p>
             <h3>സിനിമാ ശൈലിയിലുള്ള ഹോം സ്ക്രീൻ.</h3>
@@ -291,7 +272,7 @@
             <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="വലിയ മുൻനിര പോസ്റ്ററോടെ Laststream ഹോം സ്ക്രീൻ." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="1">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">02 · ശീർഷക പേജും ഉറവിടങ്ങളും</p>
             <h3>വ്യക്തമായ ശീർഷക പേജ്. മികച്ച ഉറവിടം, അതുമാത്രം.</h3>
@@ -299,7 +280,7 @@
             <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="സംഗ്രഹം, റേറ്റിംഗുകൾ, പ്ലേ ബട്ടൺ എന്നിവയുള്ള ഒരു ശീർഷക പേജ്." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="2">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">03 · കുടുംബം</p>
             <h3>വീട്ടിലെ എല്ലാവർക്കുമുള്ള ഒരു പ്രൊഫൈൽ. ഏറ്റവും ഇളയവർക്കും.</h3>
@@ -307,7 +288,7 @@
             <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="ലിയോയുടെ കുട്ടികളുടെ പ്രൊഫൈൽ, അതിന്റെ ശുപാർശകളോടെ." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="3">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">04 · എല്ലായിടത്തും</p>
             <h3>നിങ്ങളുടെ പുരോഗതി PC-യിൽ നിന്ന് ഫോണിലേക്ക് നിങ്ങളെ പിന്തുടരുന്നു.</h3>
@@ -384,28 +365,6 @@
         </li>
       </ol>
     </div>
-  </section>
-
-  <!-- PREVIEW -->
-  <section class="section" id="apercu" aria-labelledby="apercu-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">പ്രിവ്യൂ</p>
-        <h2 id="apercu-title" class="display fill">ചിത്രത്തിൽ ശ്രദ്ധ കേന്ദ്രീകരിച്ചത്.</h2>
-        <p class="lead">ആപ്പിന്റെ യഥാർത്ഥ സ്ക്രീൻഷോട്ടുകൾ: ഇരുണ്ടതും വായിക്കാൻ എളുപ്പമുള്ളതും. വലുതാക്കാൻ ക്ലിക്ക് ചെയ്യുക.</p>
-      </div>
-    </div>
-    <ul class="gallery" data-gallery>
-      <li data-reveal><button type="button" class="shot" data-full="/assets/shots/title-1200.webp"><img src="/assets/shots/title-600.webp" width="600" height="375" alt="ഒരു ശീർഷക പേജ്: സംഗ്രഹം, റേറ്റിംഗുകൾ, ലഭ്യത, പ്ലേ ബട്ടൺ." loading="lazy"></button><p><strong>വ്യക്തമായ ശീർഷക പേജ്</strong> പ്ലേ അമർത്തുന്നതിന് മുമ്പേ എല്ലാം അവിടെയുണ്ട്.</p></li>
-      <li data-reveal style="--d:1"><button type="button" class="shot" data-full="/assets/shots/home-rows-1200.webp"><img src="/assets/shots/home-rows-600.webp" width="600" height="375" alt="ദിവസത്തെ മുൻനിര 10ഉള്ള പോസ്റ്റർ നിരകൾ." loading="lazy"></button><p><strong>സിനിമാ ശൈലിയിലുള്ള ഹോം സ്ക്രീൻ</strong> പോസ്റ്റർ നിരകളും ദിവസത്തെ മുൻനിര 10ഉം.</p></li>
-      <li data-reveal style="--d:2"><button type="button" class="shot" data-full="/assets/shots/series-1200.webp"><img src="/assets/shots/series-600.webp" width="600" height="375" alt="പുതിയ സീസൺ ബാഡ്ജുകളോടെ ജനപ്രിയ സീരീസ്." loading="lazy"></button><p><strong>ജനപ്രിയ സീരീസ്</strong> പുതിയ സീസൺ ബാഡ്ജുകളും ആഴ്ചയിലെ മുൻനിര 10ഉം.</p></li>
-      <li data-reveal style="--d:3"><button type="button" class="shot" data-full="/assets/shots/explore-1200.webp"><img src="/assets/shots/explore-600.webp" width="600" height="375" alt="വിഭാഗം, ദശകം, രാജ്യം അനുസരിച്ചുള്ള ഫിൽട്ടറുകളോടെ കണ്ടെത്തൽ പേജ്." loading="lazy"></button><p><strong>കണ്ടെത്തുക</strong> വിഭാഗം, ദശകം, രാജ്യം അല്ലെങ്കിൽ സേവനം അനുസരിച്ച് ഫിൽട്ടർ ചെയ്യുന്നു.</p></li>
-      <li data-reveal style="--d:4"><button type="button" class="shot" data-full="/assets/shots/settings-1200.webp"><img src="/assets/shots/settings-600.webp" width="600" height="375" alt="തീം, ആക്സന്റ് നിറ ക്രമീകരണങ്ങൾ." loading="lazy"></button><p><strong>തീമുകൾ</strong> ഇഷ്ടാനുസൃതമാക്കാവുന്ന ആക്സന്റ് നിറം.</p></li>
-    </ul>
-    <dialog class="lightbox" id="lightbox" aria-label="വലുതാക്കിയ സ്ക്രീൻഷോട്ട്">
-      <form method="dialog"><button class="lightbox-close" type="submit" aria-label="അടയ്ക്കുക">×</button></form>
-      <img alt="">
-    </dialog>
   </section>
 
   <!-- FAMILY -->
@@ -515,7 +474,7 @@
   <!-- DOWNLOAD -->
   <section class="section" id="telecharger" aria-labelledby="dl-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">ഡൗൺലോഡ്</p>
         <h2 id="dl-title" class="display fill">നിങ്ങളുടെ പ്ലാറ്റ്ഫോം തിരഞ്ഞെടുക്കുക.</h2>
         <p class="lead"><strong>ക്ഷണം വഴി മാത്രം.</strong> അക്കൗണ്ട് സൃഷ്ടിക്കാൻ ഒരു ക്ഷണ കോഡ് വേണം. Laststream ഉള്ളടക്കമൊന്നും ഹോസ്റ്റ് ചെയ്യുന്നില്ല: നിങ്ങൾ കോൺഫിഗർ ചെയ്യുന്ന എക്സ്റ്റൻഷനുകൾ മാത്രമാണ് അത് വായിക്കുന്നത്.</p>
@@ -585,7 +544,7 @@
   <!-- PRICING -->
   <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow" id="tarif-k">വില</p>
         <h2 class="display prix" data-tarifs-prix>മാസം €2<span class="prix-dot">.</span></h2>
         <p class="lead" data-tarifs-prix>വർഷത്തിലൊരിക്കൽ €24, മുഴുവൻ കുടുംബത്തിനും. കോഡ് പൊതുവായി തുടരുന്നു: ആർക്കും വീട്ടിൽ ഇത് പ്രവർത്തിപ്പിക്കാം.</p>
@@ -678,9 +637,9 @@
 
   <!-- FINAL CTA -->
   <section class="final" aria-labelledby="final-title">
-    <div class="wrap center">
+    <div class="final-in">
       <h2 id="final-title" class="display huge fill">നിങ്ങളുടെ സിനിമ, എവിടെയും.</h2>
-      <div class="actions center-actions">
+      <div class="actions">
         <a class="btn btn-primary" href="#telecharger">Laststream ഡൗൺലോഡ് ചെയ്യുക</a>
         <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">ബ്രൗസറിൽ തുറക്കുക <span aria-hidden="true">→</span></a>
       </div>

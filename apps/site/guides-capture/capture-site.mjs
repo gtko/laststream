@@ -84,6 +84,13 @@ async function newContext(browser, { mobile }) {
 async function waitHome(page) {
   await page.locator('.row-title').first().waitFor({ state: 'visible', timeout: 30_000 });
   await sleep(2500);
+  // La reprise de démonstration n'a pas d'image dans le catalogue factice (vignette vide) et la carte des badges
+  // prend la place des affiches : la capture montre directement les rangées, révélées par un aller-retour de défilement.
+  await page.addStyleTag({ content: '.hb:has(#cont-slot), .feat-home { display: none !important; }' });
+  for (const top of [500, 1000, 0]) {
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+    await sleep(700);
+  }
 }
 
 async function imagesSettled(page) {
@@ -118,7 +125,7 @@ async function desktop(browser) {
     await open(page, '#/');
     await waitHome(page);
     await snap(page, 'home');
-    await page.locator('.row-title').first().evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 70 }));
+    await page.locator('.row-title:visible').first().evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 70 }));
     await sleep(800);
     await snap(page, 'home-rows');
 

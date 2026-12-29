@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laststream - あなたの映画館、どこにでも</title>
 <meta name="description" content="Laststreamは、カタログ、ライブテレビ、内蔵プレーヤー、プロフィール、友だち、ウォッチパーティーを1つのアプリにまとめています。Windows、Mac、Linux、Android、Webに対応。招待制です。">
-<meta name="theme-color" content="#0c0b11">
+<meta name="theme-color" content="#0b0b0c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://laststream.app/ja/">
 <link rel="alternate" hreflang="fr" href="https://laststream.app/">
@@ -87,7 +87,7 @@
 <meta name="twitter:description" content="カタログ、ライブテレビ、内蔵プレーヤー、プロフィール、友だち、ウォッチパーティー。">
 <meta name="twitter:image" content="https://laststream.app/assets/og.png">
 <meta name="twitter:image:alt" content="Laststreamのロゴとキャッチコピー「あなたの映画館、どこにでも」">
-<link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/host-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/home.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="application/ld+json">
@@ -139,7 +139,6 @@
         <li><a href="#fonctions">機能</a></li>
         <li><a href="#demo">デモ</a></li>
         <li><a href="#etapes">仕組み</a></li>
-        <li><a href="#apercu">プレビュー</a></li>
         <li><a href="#ensemble">一緒に</a></li>
         <li><a href="#tarif">料金</a></li>
         <li><a href="#faq">よくある質問</a></li>
@@ -165,24 +164,28 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <div class="wall" aria-hidden="true" data-wall></div>
-    <div class="wrap hero-copy">
+    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-copy">
+      <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/ja/beta/">Invitation only</a></p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">今夜、</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">何を観る？</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">今夜、</span></span> <span class="hero-line"><span class="hero-word" style="--d:3">何を観る？</span></span>
       </h1>
+      </div>
+      <div class="hero-side">
       <p class="lead hero-in" style="--d:5">映画館のようなホーム画面、自動で並べ替えられたソース、そして自動で始まる再生。家族全員のためのプロフィール、身近な友だち、そして画面をまたいでも続く再生の位置。</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Laststreamをダウンロード</a>
         <a class="btn btn-ghost" href="#etapes">仕組み <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows、Mac、Linux、Android、ブラウザに対応。Laststreamはコンテンツをホストせず、設定されたアドオンを読み取ります。Stremioアドオンに対応しています。</p>
+      </div>
     </div>
     </div>
     <div class="zap hero-in" style="--d:8" data-zap>
       <div class="tv">
         <div class="tv-screen">
-          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="大きな注目ポスター付きのLaststreamホーム画面。" fetchpriority="high" decoding="async">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="大きな注目ポスター付きのLaststreamホーム画面。" decoding="async">
           <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="タイトルページ：あらすじ、評価、視聴可否、再生ボタン。" aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststreamの映画の列。" aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="新シーズンのバッジが付いた人気シリーズ。" aria-hidden="true" loading="lazy" decoding="async">
@@ -234,7 +237,7 @@
   <!-- DÉMO VIDÉO -->
   <section class="section demo" id="demo" aria-labelledby="demo-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">デモ</p>
         <h2 id="demo-title" class="display fill">1分で全体がわかります。</h2>
         <p class="lead">Laststreamの動画（ナレーションと字幕付き）。デモの言語を選んでください。</p>
@@ -254,36 +257,14 @@
 
   <!-- STORY (signature) -->
   <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head">
+    <div class="wrap story-head section-head">
       <p class="eyebrow">体験</p>
       <h2 id="story-title" class="display fill">ソファのためにも、ポケットのためにも。</h2>
     </div>
-    <div class="story-grid" data-story>
-      <div class="story-stage" aria-hidden="true">
-        <div class="stage-inner">
-          <div class="laptop" data-laptop>
-            <div class="laptop-lid">
-              <div class="laptop-display">
-                <img class="screen is-active" data-screen="0" src="/assets/shots/home-1200.webp" width="1200" height="750" alt="">
-                <img class="screen" data-screen="1" src="/assets/shots/title-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <img class="screen" data-screen="2" src="/assets/shots/kids-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <span class="glare"></span>
-              </div>
-            </div>
-            <div class="laptop-base"><span></span></div>
-          </div>
-          <div class="phone" data-phone>
-            <div class="phone-display">
-              <img src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="" loading="lazy">
-              <span class="island"></span>
-            </div>
-          </div>
-        </div>
-        <ol class="story-dots"><li class="is-active"></li><li></li><li></li><li></li></ol>
-      </div>
+    <div class="story-grid">
 
       <div class="story-steps">
-        <article class="story-step is-active" data-step="0">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">01 · ホーム</p>
             <h3>映画館のようなホーム画面。</h3>
@@ -291,7 +272,7 @@
             <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="大きな注目ポスター付きのLaststreamホーム画面。" loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="1">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">02 · タイトルページとソース</p>
             <h3>見やすいタイトルページ。最適なソースを自動選択。</h3>
@@ -299,7 +280,7 @@
             <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="あらすじ、評価、再生ボタンを備えたタイトルページ。" loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="2">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">03 · ファミリー</p>
             <h3>全員のためのプロフィール。一番小さなお子さまにも。</h3>
@@ -307,7 +288,7 @@
             <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Léoのキッズプロフィールとそのおすすめ。" loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="3">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">04 · どこでも</p>
             <h3>再生の続きは、PCからスマートフォンへ引き継がれます。</h3>
@@ -384,28 +365,6 @@
         </li>
       </ol>
     </div>
-  </section>
-
-  <!-- PREVIEW -->
-  <section class="section" id="apercu" aria-labelledby="apercu-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">プレビュー</p>
-        <h2 id="apercu-title" class="display fill">映像に集中。</h2>
-        <p class="lead">アプリの実際のスクリーンショット：ダークで読みやすいデザインです。クリックで拡大します。</p>
-      </div>
-    </div>
-    <ul class="gallery" data-gallery>
-      <li data-reveal><button type="button" class="shot" data-full="/assets/shots/title-1200.webp"><img src="/assets/shots/title-600.webp" width="600" height="375" alt="タイトルページ：あらすじ、評価、視聴可否、再生ボタン。" loading="lazy"></button><p><strong>見やすいタイトルページ</strong> 再生前に必要な情報がすべて揃っています。</p></li>
-      <li data-reveal style="--d:1"><button type="button" class="shot" data-full="/assets/shots/home-rows-1200.webp"><img src="/assets/shots/home-rows-600.webp" width="600" height="375" alt="今日のトップ10を含むポスターの列。" loading="lazy"></button><p><strong>映画館のようなホーム画面</strong> ポスターの列と今日のトップ10。</p></li>
-      <li data-reveal style="--d:2"><button type="button" class="shot" data-full="/assets/shots/series-1200.webp"><img src="/assets/shots/series-600.webp" width="600" height="375" alt="新シーズンのバッジが付いた人気シリーズ。" loading="lazy"></button><p><strong>人気のシリーズ</strong> 新シーズンのバッジと週間トップ10。</p></li>
-      <li data-reveal style="--d:3"><button type="button" class="shot" data-full="/assets/shots/explore-1200.webp"><img src="/assets/shots/explore-600.webp" width="600" height="375" alt="ジャンル、年代、国で絞り込める「探す」ページ。" loading="lazy"></button><p><strong>探す</strong> ジャンル、年代、国、サービスで絞り込めます。</p></li>
-      <li data-reveal style="--d:4"><button type="button" class="shot" data-full="/assets/shots/settings-1200.webp"><img src="/assets/shots/settings-600.webp" width="600" height="375" alt="テーマとアクセントカラーの設定。" loading="lazy"></button><p><strong>テーマ</strong> アクセントカラーをカスタマイズできます。</p></li>
-    </ul>
-    <dialog class="lightbox" id="lightbox" aria-label="拡大したスクリーンショット">
-      <form method="dialog"><button class="lightbox-close" type="submit" aria-label="閉じる">×</button></form>
-      <img alt="">
-    </dialog>
   </section>
 
   <!-- FAMILY -->
@@ -515,7 +474,7 @@
   <!-- DOWNLOAD -->
   <section class="section" id="telecharger" aria-labelledby="dl-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">ダウンロード</p>
         <h2 id="dl-title" class="display fill">プラットフォームを選択してください。</h2>
         <p class="lead"><strong>招待制。</strong> アカウントの作成には招待コードが必要です。Laststreamはコンテンツをホストしません。設定されたアドオンを読み取るだけです。</p>
@@ -585,7 +544,7 @@
   <!-- PRICING -->
   <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow" id="tarif-k">料金</p>
         <h2 class="display prix" data-tarifs-prix>月額€2<span class="prix-dot">。</span></h2>
         <p class="lead" data-tarifs-prix>年払い€24で、世帯全員が使えます。コードは公開されており、誰でも自宅で動かせます。</p>
@@ -678,9 +637,9 @@
 
   <!-- FINAL CTA -->
   <section class="final" aria-labelledby="final-title">
-    <div class="wrap center">
+    <div class="final-in">
       <h2 id="final-title" class="display huge fill">あなたの映画館、どこにでも。</h2>
-      <div class="actions center-actions">
+      <div class="actions">
         <a class="btn btn-primary" href="#telecharger">Laststreamをダウンロード</a>
         <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">ブラウザで開く <span aria-hidden="true">→</span></a>
       </div>

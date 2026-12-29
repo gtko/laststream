@@ -197,7 +197,9 @@ body.modal-open { overflow: hidden; }
   background: rgba(var(--bg-rgb), 0.72); font-size: 12px; font-weight: 700;
 }
 
-.rows { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+.rows { --rows-gap: 40px; display: flex; flex-direction: column; gap: var(--rows-gap); min-width: 0; }
+/* Bloc d'accueil encore vide : il reste en place (les observateurs le surveillent) mais ne laisse pas d'espace. */
+.rows > .hb:not(:has(> [id$="-slot"] > *, > :not([id$="-slot"]))) { margin-bottom: calc(-1 * var(--rows-gap)); }
 .row-section { display: flex; flex-direction: column; gap: 14px; min-width: 0; contain: layout style; }
 .row-title { font-family: var(--ff-title); font-size: 22px; font-weight: 600; letter-spacing: -0.025em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .row {
@@ -445,7 +447,7 @@ body.modal-open { overflow: hidden; }
   /* Seule la diapositive affichée donne sa hauteur : une autre plus haute (titre sur deux lignes) laissait un grand vide sous les boutons. */
   .s-a .hero-slide:not(.is-current) { position: absolute; inset: 0 0 auto; }
   .s-a .hero .preview-sound { top: 10px; right: 10px; }
-  .s-a .rows { margin-top: 24px; padding: 0 16px 110px; gap: 32px; }
+  .s-a .rows { --rows-gap: 32px; margin-top: 24px; padding: 0 16px 110px; }
   .s-a .card { width: 150px; flex-basis: 150px; }
   .s-a .cont { flex-basis: 260px; height: 150px; }
   .s-a .top-item { flex-basis: 200px; height: 190px; }

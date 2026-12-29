@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laststream - तुझे चित्रपटगृह, सर्वत्र</title>
 <meta name="description" content="Laststream तुझा कॅटलॉग, लाइव्ह टीव्ही, अंगभूत प्लेयर, प्रोफाइल, मित्र आणि एकत्र पाहणे एकाच अ‍ॅपमध्ये एकत्र आणते. Windows, Mac, Linux, Android आणि वेब. फक्त आमंत्रणाद्वारे.">
-<meta name="theme-color" content="#0c0b11">
+<meta name="theme-color" content="#0b0b0c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://laststream.app/mr/">
 <link rel="alternate" hreflang="fr" href="https://laststream.app/">
@@ -87,7 +87,7 @@
 <meta name="twitter:description" content="कॅटलॉग, लाइव्ह टीव्ही, अंगभूत प्लेयर, प्रोफाइल, मित्र आणि एकत्र पाहणे.">
 <meta name="twitter:image" content="https://laststream.app/assets/og.png">
 <meta name="twitter:image:alt" content="Laststream लोगो आणि टॅगलाइन तुझे चित्रपटगृह, सर्वत्र">
-<link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/host-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/home.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="application/ld+json">
@@ -139,7 +139,6 @@
         <li><a href="#fonctions">वैशिष्ट्ये</a></li>
         <li><a href="#demo">डेमो</a></li>
         <li><a href="#etapes">हे कसे काम करते</a></li>
-        <li><a href="#apercu">पूर्वावलोकन</a></li>
         <li><a href="#ensemble">एकत्र</a></li>
         <li><a href="#tarif">किंमत</a></li>
         <li><a href="#faq">वारंवार विचारले जाणारे प्रश्न</a></li>
@@ -165,24 +164,28 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <div class="wall" aria-hidden="true" data-wall></div>
-    <div class="wrap hero-copy">
+    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-copy">
+      <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/mr/beta/">Invitation only</a></p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">आज रात्री</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">काय पाहूया?</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">आज रात्री</span></span> <span class="hero-line"><span class="hero-word" style="--d:3">काय पाहूया?</span></span>
       </h1>
+      </div>
+      <div class="hero-side">
       <p class="lead hero-in" style="--d:5">चित्रपटगृहासारखी होम स्क्रीन, तुझ्यासाठी लावलेले स्रोत आणि आपोआप सुरू होणारा प्लेबॅक. संपूर्ण कुटुंबासाठी प्रोफाइल, तुझे मित्र जवळ, आणि तुझी प्रगती एका स्क्रीनवरून दुसऱ्यावर तुझ्यासोबत येते.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Laststream डाउनलोड कर</a>
         <a class="btn btn-ghost" href="#etapes">हे कसे काम करते <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android आणि ब्राउझर. Laststream कोणताही मजकूर होस्ट करत नाही: तुम्ही कॉन्फिगर केलेले एक्स्टेंशन ते वाचते. Stremio अ‍ॅड-ऑनसह काम करते.</p>
+      </div>
     </div>
     </div>
     <div class="zap hero-in" style="--d:8" data-zap>
       <div class="tv">
         <div class="tv-screen">
-          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="मोठ्या ठळक पोस्टरसह Laststream होम स्क्रीन." fetchpriority="high" decoding="async">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="मोठ्या ठळक पोस्टरसह Laststream होम स्क्रीन." decoding="async">
           <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="शीर्षक पान: सारांश, रेटिंग, उपलब्धता आणि प्ले बटण." aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream मधील चित्रपटांच्या रांगा." aria-hidden="true" loading="lazy" decoding="async">
           <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="नवीन सीझन बॅजसह लोकप्रिय मालिका." aria-hidden="true" loading="lazy" decoding="async">
@@ -234,7 +237,7 @@
   <!-- DÉMO VIDÉO -->
   <section class="section demo" id="demo" aria-labelledby="demo-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">डेमो</p>
         <h2 id="demo-title" class="display fill">एका मिनिटात सर्व पहा.</h2>
         <p class="lead">Laststream व्हिडिओवर, व्हॉइसओव्हर आणि उपशीर्षकांसह. डेमो भाषा निवड.</p>
@@ -254,36 +257,14 @@
 
   <!-- STORY (signature) -->
   <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head">
+    <div class="wrap story-head section-head">
       <p class="eyebrow">अनुभव</p>
       <h2 id="story-title" class="display fill">सोफ्यासाठी बनवलेले. आणि तुमच्या खिशासाठीही.</h2>
     </div>
-    <div class="story-grid" data-story>
-      <div class="story-stage" aria-hidden="true">
-        <div class="stage-inner">
-          <div class="laptop" data-laptop>
-            <div class="laptop-lid">
-              <div class="laptop-display">
-                <img class="screen is-active" data-screen="0" src="/assets/shots/home-1200.webp" width="1200" height="750" alt="">
-                <img class="screen" data-screen="1" src="/assets/shots/title-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <img class="screen" data-screen="2" src="/assets/shots/kids-1200.webp" width="1200" height="750" alt="" loading="lazy">
-                <span class="glare"></span>
-              </div>
-            </div>
-            <div class="laptop-base"><span></span></div>
-          </div>
-          <div class="phone" data-phone>
-            <div class="phone-display">
-              <img src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="" loading="lazy">
-              <span class="island"></span>
-            </div>
-          </div>
-        </div>
-        <ol class="story-dots"><li class="is-active"></li><li></li><li></li><li></li></ol>
-      </div>
+    <div class="story-grid">
 
       <div class="story-steps">
-        <article class="story-step is-active" data-step="0">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">01 · होम</p>
             <h3>चित्रपटगृहासारखी होम स्क्रीन.</h3>
@@ -291,7 +272,7 @@
             <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="मोठ्या ठळक पोस्टरसह Laststream होम स्क्रीन." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="1">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">02 · शीर्षक पान आणि स्रोत</p>
             <h3>स्पष्ट शीर्षक पान. सर्वोत्तम स्रोत, स्वतःहून.</h3>
@@ -299,7 +280,7 @@
             <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="सारांश, रेटिंग आणि प्ले बटण असलेले शीर्षक पान." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="2">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">03 · कुटुंब</p>
             <h3>सर्वांसाठी एक प्रोफाइल. अगदी सर्वात लहानांसाठीही.</h3>
@@ -307,7 +288,7 @@
             <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Léo चे मुलांचे प्रोफाइल त्याच्या शिफारशींसह." loading="lazy">
           </div>
         </article>
-        <article class="story-step" data-step="3">
+        <article class="story-step" data-reveal>
           <div class="step-copy">
             <p class="step-kicker">04 · सर्वत्र</p>
             <h3>तुमची प्रगती PC पासून फोनपर्यंत तुमच्यासोबत येते.</h3>
@@ -384,28 +365,6 @@
         </li>
       </ol>
     </div>
-  </section>
-
-  <!-- PREVIEW -->
-  <section class="section" id="apercu" aria-labelledby="apercu-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">पूर्वावलोकन</p>
-        <h2 id="apercu-title" class="display fill">चित्रावर लक्ष केंद्रित.</h2>
-        <p class="lead">ॲपचे खरे स्क्रीनशॉट: गडद आणि वाचण्यायोग्य. मोठे करण्यासाठी क्लिक करा.</p>
-      </div>
-    </div>
-    <ul class="gallery" data-gallery>
-      <li data-reveal><button type="button" class="shot" data-full="/assets/shots/title-1200.webp"><img src="/assets/shots/title-600.webp" width="600" height="375" alt="शीर्षक पान: सारांश, रेटिंग, उपलब्धता आणि प्ले बटण." loading="lazy"></button><p><strong>स्पष्ट शीर्षक पान</strong> प्ले दाबण्यापूर्वी सर्व काही तिथे असते.</p></li>
-      <li data-reveal style="--d:1"><button type="button" class="shot" data-full="/assets/shots/home-rows-1200.webp"><img src="/assets/shots/home-rows-600.webp" width="600" height="375" alt="दिवसाच्या टॉप 10 सह पोस्टर रांगा." loading="lazy"></button><p><strong>चित्रपटगृहासारखी होम स्क्रीन</strong> पोस्टर रांगा आणि दिवसातील टॉप 10.</p></li>
-      <li data-reveal style="--d:2"><button type="button" class="shot" data-full="/assets/shots/series-1200.webp"><img src="/assets/shots/series-600.webp" width="600" height="375" alt="नवीन सीझन बॅजसह लोकप्रिय मालिका." loading="lazy"></button><p><strong>लोकप्रिय मालिका</strong> नवीन-सीझन बॅज आणि साप्ताहिक टॉप 10.</p></li>
-      <li data-reveal style="--d:3"><button type="button" class="shot" data-full="/assets/shots/explore-1200.webp"><img src="/assets/shots/explore-600.webp" width="600" height="375" alt="शैली, दशक आणि देशानुसार फिल्टर असलेले शोधा पान." loading="lazy"></button><p><strong>शोधा</strong> शैली, दशक, देश किंवा सेवेनुसार फिल्टर.</p></li>
-      <li data-reveal style="--d:4"><button type="button" class="shot" data-full="/assets/shots/settings-1200.webp"><img src="/assets/shots/settings-600.webp" width="600" height="375" alt="थीम आणि अ‍ॅक्सेंट रंग सेटिंग्ज." loading="lazy"></button><p><strong>थीम</strong> सानुकूल करता येणारा अ‍ॅक्सेंट रंग.</p></li>
-    </ul>
-    <dialog class="lightbox" id="lightbox" aria-label="मोठा केलेला स्क्रीनशॉट">
-      <form method="dialog"><button class="lightbox-close" type="submit" aria-label="बंद कर">×</button></form>
-      <img alt="">
-    </dialog>
   </section>
 
   <!-- FAMILY -->
@@ -515,7 +474,7 @@
   <!-- DOWNLOAD -->
   <section class="section" id="telecharger" aria-labelledby="dl-title">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow">डाउनलोड</p>
         <h2 id="dl-title" class="display fill">तुझा प्लॅटफॉर्म निवड.</h2>
         <p class="lead"><strong>फक्त आमंत्रणाद्वारे.</strong> खाते तयार करण्यासाठी आमंत्रण कोड लागतो. Laststream कोणताही कंटेंट होस्ट करत नाही: तू कॉन्फिगर केलेले विस्तार ते वाचते.</p>
@@ -585,7 +544,7 @@
   <!-- PRICING -->
   <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
-      <div class="section-head center">
+      <div class="section-head">
         <p class="eyebrow" id="tarif-k">किंमत</p>
         <h2 class="display prix" data-tarifs-prix>महिन्याला €2<span class="prix-dot">.</span></h2>
         <p class="lead" data-tarifs-prix>वार्षिक पेमेंट, €24, संपूर्ण घरासाठी. कोड सार्वजनिक राहतो: कोणीही ते घरी चालवू शकतो.</p>
@@ -678,9 +637,9 @@
 
   <!-- FINAL CTA -->
   <section class="final" aria-labelledby="final-title">
-    <div class="wrap center">
+    <div class="final-in">
       <h2 id="final-title" class="display huge fill">तुमचा सिनेमा, सर्वत्र.</h2>
-      <div class="actions center-actions">
+      <div class="actions">
         <a class="btn btn-primary" href="#telecharger">Laststream डाउनलोड कर</a>
         <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">ब्राउझरमध्ये उघडा <span aria-hidden="true">→</span></a>
       </div>

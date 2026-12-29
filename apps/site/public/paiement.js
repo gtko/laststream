@@ -153,31 +153,29 @@
       appearance: {
         theme: 'night',
         variables: {
-          colorPrimary: '#ff5a36',
-          colorBackground: '#1a1722',
-          colorText: '#f4f2f7',
-          colorTextSecondary: '#b3afc0',
-          colorTextPlaceholder: '#8a8598',
+          colorPrimary: '#f3f1ec',
+          colorBackground: '#161617',
+          colorText: '#f3f1ec',
+          colorTextSecondary: '#b5b2a9',
+          colorTextPlaceholder: '#8f8c85',
           colorDanger: '#ff8a8a',
-          colorIcon: '#b3afc0',
-          fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+          colorIcon: '#b5b2a9',
+          fontFamily: '"Host Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
           fontSizeBase: '16px',
           borderRadius: '12px',
           spacingUnit: '4px',
         },
         rules: {
-          '.Input': { border: '1px solid #2e2a3b', boxShadow: 'none', padding: '12px 14px' },
-          '.Input:focus': { border: '1px solid #ff5a36', boxShadow: '0 0 0 3px rgba(255, 90, 54, 0.16)' },
-          '.Label': { fontWeight: '600', color: '#f4f2f7' },
-          '.Tab': { border: '1px solid #2e2a3b', backgroundColor: '#1a1722', boxShadow: 'none' },
-          '.Tab:hover': { borderColor: '#4a4560' },
-          '.Tab--selected, .Tab--selected:hover': { borderColor: '#ff5a36', boxShadow: '0 0 0 1px #ff5a36', backgroundColor: '#231f2e' },
-          '.AccordionItem': { border: '1px solid #2e2a3b', backgroundColor: '#1a1722', boxShadow: 'none' },
+          '.Input': { border: '1px solid #2a2a2d', boxShadow: 'none', padding: '12px 14px' },
+          '.Input:focus': { border: '1px solid #f3f1ec', boxShadow: '0 0 0 3px rgba(243, 241, 236, 0.16)' },
+          '.Label': { fontWeight: '600', color: '#f3f1ec' },
+          '.Tab': { border: '1px solid #2a2a2d', backgroundColor: '#161617', boxShadow: 'none' },
+          '.Tab:hover': { borderColor: '#6e6c69' },
+          '.Tab--selected, .Tab--selected:hover': { borderColor: '#f3f1ec', boxShadow: '0 0 0 1px #f3f1ec', backgroundColor: '#1f1f21' },
+          '.AccordionItem': { border: '1px solid #2a2a2d', backgroundColor: '#161617', boxShadow: 'none' },
         },
       },
-      fonts: [400, 500, 600].map(function (w) {
-        return { family: 'Plus Jakarta Sans', src: 'url(' + origin + '/assets/fonts/jakarta-latin-' + w + '.woff2)', weight: String(w), display: 'swap' };
-      }),
+      fonts: [{ family: 'Host Grotesk', src: 'url(' + origin + '/assets/fonts/host-latin-var.woff2)', weight: '300 800', display: 'swap' }],
     };
   }
 

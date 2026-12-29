@@ -26,7 +26,7 @@ function head(lang, { title, description, url, image, imageAlt, alternates, json
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#0c0b11">
+<meta name="theme-color" content="#0b0b0c">
 <link rel="canonical" href="${SITE}${url}">
 ${alternates.map(([l, href]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${href}">`).join('\n')}
 <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
@@ -47,8 +47,7 @@ ${alternates.map(([l, href]) => `<link rel="alternate" hreflang="${l}" href="${S
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${SITE}${image}">
 <meta name="twitter:image:alt" content="${esc(imageAlt)}">
-<link rel="preload" href="/assets/fonts/sora-latin-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/jakarta-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/host-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/guides/guides.css">${jsonLd ? `\n<script type="application/ld+json">\n${JSON.stringify(jsonLd, null, 2)}\n</script>` : ''}
 </head>
