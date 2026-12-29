@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Kõik pilves: midagi pole vaja paigaldada ega hooldada.",
  "Unlimited screens, for the whole household.": "Piiramatult ekraane kogu leibkonnale.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststreami pilvepakkumine tuleb varsti: midagi pole vaja paigaldada, piiramatult ekraane. Kood jääb avalikuks: igaüks saab seda juba praegu kodus käitada.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststreami pilvepakkumine tuleb varsti: midagi pole vaja paigaldada, piiramatult ekraane. Saad Laststreami juba praegu oma serveris tasuta käitada: selle kood on avalik saidil <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststreami pilvepakkumine tuleb varsti: midagi pole vaja paigaldada, piiramatult ekraane. Saad Laststreami juba praegu oma serveris tasuta käitada: selle kood on avalik saidil <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream on rakendus, mis toob kokku sinu filmid, sarjad ja otse-TV. Sina lisad laiendused, rakendus sorteerib allikad ja käivitab parima kõigil sinu ekraanidel.",
+ "From your extensions to your screen.": "Sinu laiendustest sinu ekraanile.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream ei paku filme. See loeb sinu lisatud laiendusi, sorteerib nende pakutava ja alustab esitamist.",
+ "Hit pause: everyone stops.": "Vajuta pausi: kõik peatuvad.",
+ "Switch profiles: the posters change too.": "Vaheta profiili: ka plakatid vahetuvad."
 }

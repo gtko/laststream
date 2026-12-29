@@ -2,18 +2,6 @@
  ".deb package": [
   "/en/"
  ],
- "01 · Home": [
-  "/en/"
- ],
- "02 · Title page and sources": [
-  "/en/"
- ],
- "03 · Family": [
-  "/en/"
- ],
- "04 · Everywhere": [
-  "/en/"
- ],
  "1 min": [
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/"
@@ -263,15 +251,6 @@
   "/en/",
   "/en/beta/"
  ],
- "<span class=\"stat-num\"><span class=\"count\" data-to=\"0\" data-from=\"100\">0</span></span><span class=\"stat-label\">content hosted, ever</span>": [
-  "/en/"
- ],
- "<span class=\"stat-num\"><span class=\"count\" data-to=\"15\">15</span></span><span class=\"stat-label\">features, nothing you don't need</span>": [
-  "/en/"
- ],
- "<span class=\"stat-num\"><span class=\"count\" data-to=\"5\">5</span></span><span class=\"stat-label\">screens: Windows, Mac, Linux, Android, browser</span>": [
-  "/en/"
- ],
  "<span data-submit>Send me my key</span><i class=\"bk-spin\" aria-hidden=\"true\"></i>": [
   "/en/beta/"
  ],
@@ -439,19 +418,10 @@
  "A cinema-style home screen": [
   "/en/"
  ],
- "A cinema-style home screen, sources sorted for you, and playback that starts on its own. Profiles for the whole family, your friends close at hand, and your progress follows you from one screen to the next.": [
-  "/en/"
- ],
- "A cinema-style home screen.": [
-  "/en/"
- ],
  "A cinema-style home, sources sorted for you and playback that starts on its own.": [
   "/en/beta/"
  ],
  "A circle that grows by word of mouth.": [
-  "/en/"
- ],
- "A clear title page. The best source, on its own.": [
   "/en/"
  ],
  "A daily list for each profile, based on what you've watched and liked.": [
@@ -466,17 +436,8 @@
  "A key was already requested from this device or this connection. It is one key per person.": [
   "/en/beta/"
  ],
- "A kids profile for Léo, with its own recommendations.": [
-  "/en/"
- ],
  "A kids profile only shows titles whose age rating is known and at or below the chosen age. The parental code is needed to leave it.": [
   "/en/guides/kids-profile/"
- ],
- "A kids profile protected by a code, content filtered by age and its own recommendations.": [
-  "/en/"
- ],
- "A large featured poster, rows to browse, trailers, collections and a clear page for each title.": [
-  "/en/"
  ],
  "A large featured poster, rows to browse, trailers, collections. Open the app, pick something.": [
   "/en/"
@@ -488,9 +449,6 @@
   "/en/guides/add-a-source/"
  ],
  "A native app is planned. In the meantime, the web version installs like an app and works very well.": [
-  "/en/"
- ],
- "A profile for everyone. Even the youngest.": [
   "/en/"
  ],
  "A real built-in player": [
@@ -512,9 +470,6 @@
  ],
  "A source that finds the title (see <a href=\"/en/guides/add-a-source/\">Add a Stremio source</a>).": [
   "/en/guides/watch-party/"
- ],
- "A title page with synopsis, ratings and the Play button.": [
-  "/en/"
  ],
  "A title page: synopsis, ratings, availability and the Play button.": [
   "/en/"
@@ -556,9 +511,6 @@
  ],
  "Add friends - Laststream guides": [
   "/en/guides/add-friends/"
- ],
- "Add your friends, chat with them, follow their activity feed, share your library and watch together with synchronized playback. <a class=\"card-link\" href=\"#ensemble\">See Together <span aria-hidden=\"true\">→</span></a>": [
-  "/en/"
  ],
  "All keys are gone.": [
   "/en/beta/"
@@ -1096,9 +1048,6 @@
  "Friends, import and settings": [
   "/en/guides/"
  ],
- "Friends, messages and watch party": [
-  "/en/"
- ],
  "Friends, messages, shared libraries and watch party: available now. Simple, and under your control.": [
   "/en/"
  ],
@@ -1111,6 +1060,9 @@
  ],
  "From the app or the website": [
   "/en/delete-account/"
+ ],
+ "From your extensions to your screen.": [
+  "/en/"
  ],
  "Full native player (mpv) and mini player. The AppImage updates itself.": [
   "/en/"
@@ -1185,6 +1137,9 @@
  ],
  "Guides - Laststream": [
   "/en/guides/"
+ ],
+ "Hit pause: everyone stops.": [
+  "/en/"
  ],
  "Hit play": [
   "/en/"
@@ -1396,9 +1351,6 @@
  "Laststream does not host, provide or sell any movie or show. Title information (synopses, posters, cast) comes from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Laststream is not affiliated with Stremio. Trademarks belong to their owners.": [
   "/en/legal-notice/"
  ],
- "Laststream home screen on a phone.": [
-  "/en/"
- ],
  "Laststream home screen with a large featured poster.": [
   "/en/"
  ],
@@ -1434,9 +1386,6 @@
  "Laststream hosts nothing: you add your extensions, and the app reads them with built-in protections.": [
   "/en/"
  ],
- "Laststream in numbers": [
-  "/en/"
- ],
  "Laststream is not affiliated with Stremio.": [
   "/en/",
   "/en/beta/",
@@ -1465,6 +1414,9 @@
  "Laststream is opening its beta a few seats at a time. Each key creates one account, with the full service. When the stock runs out, you can save your spot for the next opening.": [
   "/en/beta/"
  ],
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": [
+  "/en/"
+ ],
  "Laststream logo and the tagline Your cinema, everywhere": [
   "/en/",
   "/en/beta/",
@@ -1478,6 +1430,9 @@
  ],
  "Laststream online": [
   "/en/payment/"
+ ],
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": [
+  "/en/"
  ],
  "Laststream shows what can be imported: “Library”, “Watchlist”, “Watched”, “Playback progress”. Untick what you don’t want (1), then “Import” (2).": [
   "/en/guides/import-from-stremio/"
@@ -1570,9 +1525,6 @@
  "Loading timeout": [
   "/en/guides/live-tv/"
  ],
- "Léo's kids profile with its recommendations.": [
-  "/en/"
- ],
  "Léo's kids profile, with its own recommendations.": [
   "/en/"
  ],
@@ -1583,9 +1535,6 @@
   "app.js"
  ],
  "Mac": [
-  "/en/"
- ],
- "Made for the couch. And for your pocket.": [
   "/en/"
  ],
  "Main navigation": [
@@ -1721,9 +1670,6 @@
   "/en/beta/"
  ],
  "One key per person. Not one more.": [
-  "/en/"
- ],
- "One profile per person, and a kids profile protected by a code.": [
   "/en/"
  ],
  "One spot per person. One email only, the one with your key: no newsletter.": [
@@ -1927,9 +1873,6 @@
  "Processing payment…": [
   "/en/payment/"
  ],
- "Profiles and kids mode": [
-  "/en/"
- ],
  "Profiles for the family": [
   "/en/beta/"
  ],
@@ -1939,9 +1882,6 @@
  ],
  "Programme guide": [
   "/en/guides/live-tv/"
- ],
- "Progress, lists and settings follow you across PC, phone and browser.": [
-  "/en/"
  ],
  "Publisher": [
   "/en/legal-notice/"
@@ -2204,10 +2144,7 @@
  "Switch between your channels and check the program guide, in one tap.": [
   "/en/"
  ],
- "Sync": [
-  "/en/"
- ],
- "Synopsis, ratings, availability. Sources are sorted by language, quality then size, and Laststream starts the one that plays best on your connection.": [
+ "Switch profiles: the posters change too.": [
   "/en/"
  ],
  "Tap a programme to see its details, then “Watch”.": [
@@ -2317,9 +2254,6 @@
  ],
  "The essential guides": [
   "/en/guides/"
- ],
- "The experience": [
-  "/en/"
  ],
  "The eye, now open and orange, is framed; the message “Visible to your friends” shows at the bottom.": [
   "/en/guides/share-your-library/"

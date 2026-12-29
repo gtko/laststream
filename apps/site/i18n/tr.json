@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Her şey bulutta: kurulacak ya da bakımı yapılacak bir şey yok.",
  "Unlimited screens, for the whole household.": "Sınırsız ekran, tüm hane için.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream bulut teklifi yakında geliyor: kurulum yok, sınırsız ekran. Kod herkese açık kalıyor: herkes şimdiden evinde çalıştırabilir.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream bulut teklifi yakında geliyor: kurulum yok, sınırsız ekran. Laststream'i şimdiden kendi sunucunda ücretsiz çalıştırabilirsin: kodu <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> üzerinde herkese açık."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream bulut teklifi yakında geliyor: kurulum yok, sınırsız ekran. Laststream'i şimdiden kendi sunucunda ücretsiz çalıştırabilirsin: kodu <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> üzerinde herkese açık.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream; filmlerini, dizilerini ve canlı TV'ni bir araya getiren uygulamadır. Sen eklentilerini eklersin, o kaynakları sıralar ve en iyisini tüm ekranlarında başlatır.",
+ "From your extensions to your screen.": "Eklentilerinden ekranına.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream film sağlamaz. Eklediğin eklentileri okur, sunduklarını sıralar ve oynatmayı başlatır.",
+ "Hit pause: everyone stops.": "Duraklat: herkes durur.",
+ "Switch profiles: the posters change too.": "Profili değiştir: afişler de değişir."
 }

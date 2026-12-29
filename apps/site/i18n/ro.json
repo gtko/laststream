@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Totul în cloud: nimic de instalat sau de întreținut.",
  "Unlimited screens, for the whole household.": "Ecrane nelimitate, pentru toată familia.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Oferta cloud Laststream vine în curând: nimic de instalat, ecrane nelimitate. Codul rămâne public: oricine îl poate rula deja acasă.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Oferta cloud Laststream vine în curând: nimic de instalat, ecrane nelimitate. Poți deja rula Laststream gratuit pe propriul server: codul său este public pe <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Oferta cloud Laststream vine în curând: nimic de instalat, ecrane nelimitate. Poți deja rula Laststream gratuit pe propriul server: codul său este public pe <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream este aplicația care îți adună filmele, serialele și televiziunea în direct. Tu adaugi extensiile, ea sortează sursele și o pornește pe cea mai bună, pe toate ecranele tale.",
+ "From your extensions to your screen.": "De la extensiile tale la ecranul tău.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream nu oferă niciun film. Citește extensiile pe care le adaugi, sortează ce propun și pornește redarea.",
+ "Hit pause: everyone stops.": "Apasă pauză: se opresc toți.",
+ "Switch profiles: the posters change too.": "Schimbă profilul: se schimbă și afișele."
 }

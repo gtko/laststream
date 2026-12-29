@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Allt í skýinu: ekkert að setja upp eða viðhalda.",
  "Unlimited screens, for the whole household.": "Ótakmarkaður fjöldi skjáa fyrir allt heimilið.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Skýjatilboð Laststream kemur bráðum: ekkert að setja upp, ótakmarkaður fjöldi skjáa. Kóðinn er áfram opinn: hver sem er getur þegar keyrt hann heima.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Skýjatilboð Laststream kemur bráðum: ekkert að setja upp, ótakmarkaður fjöldi skjáa. Þú getur þegar keyrt Laststream ókeypis á þínum eigin netþjóni: kóðinn er opinn á <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Skýjatilboð Laststream kemur bráðum: ekkert að setja upp, ótakmarkaður fjöldi skjáa. Þú getur þegar keyrt Laststream ókeypis á þínum eigin netþjóni: kóðinn er opinn á <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream er forritið sem safnar saman kvikmyndunum þínum, þáttunum og beinni útsendingu. Þú bætir við viðbótunum þínum, það flokkar veiturnar og ræsir þá bestu, á öllum skjánum þínum.",
+ "From your extensions to your screen.": "Frá viðbótunum þínum á skjáinn þinn.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream útvegar engar kvikmyndir. Það les viðbæturnar sem þú bætir við, flokkar það sem þær bjóða og byrjar spilun.",
+ "Hit pause: everyone stops.": "Ýttu á hlé: allir stoppa.",
+ "Switch profiles: the posters change too.": "Skiptu um prófíl: veggspjöldin breytast líka."
 }

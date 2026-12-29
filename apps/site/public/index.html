@@ -140,7 +140,7 @@
       <ul>
         <li><a href="#fonctions">Fonctions</a></li>
         <li><a href="#demo">Démo</a></li>
-        <li><a href="#etapes">Comment ça marche</a></li>
+        <li><a href="#experience">Comment ça marche</a></li>
         <li><a href="#ensemble">Ensemble</a></li>
         <li><a href="#tarif">Tarif</a></li>
         <li><a href="#faq">FAQ</a></li>
@@ -167,7 +167,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/beta/">Inscription sur invitation</a></p>
@@ -177,16 +185,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">Un accueil façon cinéma, des sources triées pour toi et une lecture qui démarre toute seule. Des profils pour toute la famille, tes amis à portée de main, et ta reprise qui te suit d'un écran à l'autre.</p>
+      <p class="lead hero-in" style="--d:5">Laststream est l'app qui réunit tes films, tes séries et ta TV en direct. Tu y ajoutes tes extensions, elle range les sources et lance la meilleure, sur tous tes écrans.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Télécharger Laststream</a>
-        <a class="btn btn-ghost" href="#etapes">Comment ça marche <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">Comment ça marche <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android et navigateur. Laststream n'héberge aucun contenu : il lit les extensions que tu configures. Compatible avec les extensions Stremio.</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">Comment ça marche</p>
+      <h2 id="story-title" class="display fill">De tes extensions à ton écran.</h2>
+      <p class="lead">Laststream ne fournit aucun film. Il lit les extensions que tu ajoutes, classe ce qu'elles proposent et lance la lecture.</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>Tes extensions, tes règles</h3><p>Laststream n'héberge rien : tu ajoutes tes extensions, l'app les lit avec des protections intégrées.</p></li>
+          <li><h3>Un accueil façon cinéma</h3><p>Une grande affiche à la une, des rangées à parcourir, des bandes-annonces, des collections. Tu ouvres, tu choisis.</p></li>
+          <li><h3>Des sources bien rangées</h3><p>Triées par langue, puis qualité, puis taille. Tu peux tout voir et choisir à la main.</p></li>
+          <li><h3>Lecture automatique</h3><p>Laststream mesure ton débit et lance seul la meilleure source qui passe.</p></li>
+          <li><h3>Ta reprise te suit, du PC au téléphone.</h3><p>Reprise de lecture, listes et réglages sont synchronisés entre Windows, Mac, Linux, Android et le navigateur. Et pour le train, tu télécharges tes titres hors ligne.</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">À toi de zapper.</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Accueil de Laststream avec une grande affiche à la une." decoding="async">
@@ -225,17 +262,7 @@
         <p class="zap-cap"><strong>Découvrir</strong> Filtres par genre, décennie, pays ou service.</p>
         <p class="zap-cap"><strong>Un profil enfant.</strong> Les contenus sont filtrés selon l'âge, d'après les classifications d'âge quand elles existent.</p>
       </div>
-      <p class="zap-hint" id="zap-hint">À toi de zapper.</p>
     </div>
-  </section>
-
-  <!-- CHIFFRES -->
-  <section class="stats" aria-label="Laststream en chiffres">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">fonctionnalités, rien de superflu</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">écrans : Windows, Mac, Linux, Android, navigateur</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">contenu hébergé, jamais</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -259,51 +286,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">L'expérience</p>
-      <h2 id="story-title" class="display fill">Pensé pour le canapé. Et pour la poche.</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · Accueil</p>
-            <h3>Un accueil façon cinéma.</h3>
-            <p>Une grande affiche à la une, des rangées à parcourir, des bandes-annonces, des collections. Tu ouvres, tu choisis.</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Accueil de Laststream avec une grande affiche à la une." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · Fiche et sources</p>
-            <h3>Une fiche claire. La meilleure source, toute seule.</h3>
-            <p>Synopsis, notes, disponibilité. Les sources sont triées par langue, qualité puis taille, et Laststream lance celle qui passe le mieux avec ton débit.</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Fiche d'un titre avec synopsis, notes et bouton Lecture." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · Famille</p>
-            <h3>Un profil pour chacun. Même les plus jeunes.</h3>
-            <p>Un profil enfant protégé par un code, des contenus filtrés selon l'âge et ses propres recommandations.</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Profil enfant de Léo avec ses recommandations." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · Partout</p>
-            <h3>Ta reprise te suit, du PC au téléphone.</h3>
-            <p>Reprise de lecture, listes et réglages sont synchronisés entre Windows, Mac, Linux, Android et le navigateur. Et pour le train, tu télécharges tes titres hors ligne.</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="Accueil de Laststream sur téléphone." loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FONCTIONS -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -312,29 +294,74 @@
         <h2 id="fonctions-title" class="display fill">Tout ce qu'il faut. Rien de superflu.</h2>
         <p class="lead">Une interface pensée pour le canapé comme pour le téléphone, rapide dès l'ouverture.</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>TV en direct et guide</h3><p>Zappe entre tes chaînes et consulte le guide des programmes, en un geste.</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Recommandations par IA</h3><p>Une liste du jour par profil, d'après ce que tu as vu et aimé.</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Téléchargements hors ligne</h3><p>Télécharge tes titres avant de partir et regarde-les sans connexion, dans le train comme en vacances.</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Un vrai lecteur intégré</h3><p>mpv ou libVLC : pistes audio, sous-titres, image dans l'image et mini-lecteur.</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>Un accueil façon cinéma</h3>
-            <p>Une grande affiche à la une, des rangées à parcourir, des bandes-annonces, des collections et une fiche claire pour chaque titre.</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Rangées de films dans Laststream." loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>Des sources bien rangées</h3><p>Triées par langue, puis qualité, puis taille. Tu peux tout voir et choisir à la main.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>Lecture automatique</h3><p>Laststream mesure ton débit et lance seul la meilleure source qui passe.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>TV en direct et guide</h3><p>Zappe entre tes chaînes et consulte le guide des programmes, en un geste.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>Un vrai lecteur intégré</h3><p>mpv ou libVLC : pistes audio, sous-titres, image dans l'image et mini-lecteur.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>Amis, messages et watch party</h3><p>Ajoute tes amis, discute avec eux, suis leur fil d'activité, partage ta bibliothèque et regardez ensemble en lecture synchronisée. <a class="card-link" href="#ensemble">Voir Ensemble <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>Profils et mode enfant</h3><p>Un profil par personne, un profil enfant protégé par un code.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>Recommandations par IA</h3><p>Une liste du jour par profil, d'après ce que tu as vu et aimé.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>Calendrier des sorties</h3><p>Les sorties à venir et les émissions TV, jour par jour, pour ne rien rater.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>Téléchargements hors ligne</h3><p>Télécharge tes titres avant de partir et regarde-les sans connexion, dans le train comme en vacances.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Statistiques de visionnage</h3><p>Temps passé, genres préférés, tendances par mois. Tout reste sur ton compte.</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>Des thèmes à ta couleur</h3><p>Plusieurs thèmes prêts à l'emploi et une couleur d'accent personnalisable.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>Synchronisation</h3><p>Reprise, listes et réglages te suivent entre PC, téléphone et navigateur.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>Tes extensions, tes règles</h3><p>Laststream n'héberge rien : tu ajoutes tes extensions, l'app les lit avec des protections intégrées.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Compatible Stremio</h3><p>Colle l'URL d'un addon : catalogues et sources s'ajoutent.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILLE -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">En famille</p>
+        <h2 id="famille-title" class="display fill">Pour toute la famille.</h2>
+        <p class="lead">Chaque personne a son profil. Les plus jeunes ont le leur, bien protégé.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>Un profil par personne.</strong> Bibliothèque, reprise de lecture et réglages sont séparés : les extensions sont communes.</li>
+          <li data-reveal style="--d:1"><strong>Un profil enfant.</strong> Les contenus sont filtrés selon l'âge, d'après les classifications d'âge quand elles existent.</li>
+          <li data-reveal style="--d:2"><strong>Un code pour en sortir.</strong> Le profil enfant n'ouvre ni les extensions ni les réglages, et on n'en sort qu'avec le code.</li>
+          <li data-reveal style="--d:3"><strong>Des recommandations pour chacun.</strong> Une liste du jour par profil.</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Profil enfant de Léo, avec ses propres recommandations." loading="lazy">
+        <figcaption id="fam-hint">Change de profil : les affiches changent aussi.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ENSEMBLE -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Ensemble</p>
+        <h2 id="ensemble-title" class="display fill">Regarde avec ceux que tu aimes.</h2>
+        <p class="lead">Amis, messages, bibliothèques partagées et watch party : c'est disponible. Simple, et sous ton contrôle.</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>Watch party</h3>
+            <p>Lecture, pause et avance se répercutent chez tout le monde. Salons entre amis ou publics, avec un lien pour rejoindre.</p>
+            <p class="party-guest"><strong>Pas de compte ?</strong> Un invité peut rejoindre sans compte, via un lien d'invitation.</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy">
+            <span class="party-sync"><i></i>Lecture synchronisée</span>
+            <p class="party-hint" id="party-hint">Mets en pause : tout le monde s'arrête.</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Amis</h3><p>Envoie et accepte des demandes, vois qui est en ligne et retrouve tes amis au même endroit.</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Messages et discussions</h3><p>Discute avec tes amis directement dans l'app et organise la prochaine séance.</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Fil d'activité</h3><p>Suis ce que regardent tes amis, pour trouver ta prochaine idée.</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Bibliothèques partagées</h3><p>Tu choisis les titres visibles par tes amis, un par un ou d'un coup.</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="Les règles du jeu">
+        <li data-reveal><strong>Avec un compte.</strong> Les fonctions sociales demandent un compte Laststream : seul l'invité d'une watch party peut s'en passer.</li>
+        <li data-reveal style="--d:1"><strong>Pas depuis un profil enfant.</strong> Amis, messages et watch party ne sont pas accessibles depuis un profil enfant.</li>
+        <li data-reveal style="--d:2"><strong>Chacun ses sources.</strong> Chaque participant lit avec ses propres sources : rien n'est partagé entre comptes.</li>
+        <li data-reveal style="--d:3"><strong>Privée par défaut.</strong> Ta bibliothèque reste privée tant que tu ne choisis pas de la partager.</li>
       </ul>
     </div>
   </section>
@@ -368,27 +395,6 @@
           <p>Choisis un titre : les sources sont triées pour toi et la meilleure démarre toute seule selon ton débit.</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILLE -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">En famille</p>
-        <h2 id="famille-title" class="display fill">Pour toute la famille.</h2>
-        <p class="lead">Chaque personne a son profil. Les plus jeunes ont le leur, bien protégé.</p>
-        <ul class="checklist">
-          <li data-reveal><strong>Un profil par personne.</strong> Bibliothèque, reprise de lecture et réglages sont séparés : les extensions sont communes.</li>
-          <li data-reveal style="--d:1"><strong>Un profil enfant.</strong> Les contenus sont filtrés selon l'âge, d'après les classifications d'âge quand elles existent.</li>
-          <li data-reveal style="--d:2"><strong>Un code pour en sortir.</strong> Le profil enfant n'ouvre ni les extensions ni les réglages, et on n'en sort qu'avec le code.</li>
-          <li data-reveal style="--d:3"><strong>Des recommandations pour chacun.</strong> Une liste du jour par profil.</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Profil enfant de Léo, avec ses propres recommandations." loading="lazy">
-        <figcaption>Un profil enfant pour Léo, avec ses propres recommandations.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -438,41 +444,6 @@
           <li><span class="inv-n">Lien 2</span><code>Lien consommé · +6 mois</code><span class="pill pill-used">Utilisé</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- ENSEMBLE -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Ensemble</p>
-        <h2 id="ensemble-title" class="display fill">Regarde avec ceux que tu aimes.</h2>
-        <p class="lead">Amis, messages, bibliothèques partagées et watch party : c'est disponible. Simple, et sous ton contrôle.</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>Watch party</h3>
-            <p>Lecture, pause et avance se répercutent chez tout le monde. Salons entre amis ou publics, avec un lien pour rejoindre.</p>
-            <p class="party-guest"><strong>Pas de compte ?</strong> Un invité peut rejoindre sans compte, via un lien d'invitation.</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy">
-            <span class="party-sync"><i></i>Lecture synchronisée</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Amis</h3><p>Envoie et accepte des demandes, vois qui est en ligne et retrouve tes amis au même endroit.</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Messages et discussions</h3><p>Discute avec tes amis directement dans l'app et organise la prochaine séance.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Fil d'activité</h3><p>Suis ce que regardent tes amis, pour trouver ta prochaine idée.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Bibliothèques partagées</h3><p>Tu choisis les titres visibles par tes amis, un par un ou d'un coup.</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="Les règles du jeu">
-        <li data-reveal><strong>Avec un compte.</strong> Les fonctions sociales demandent un compte Laststream : seul l'invité d'une watch party peut s'en passer.</li>
-        <li data-reveal style="--d:1"><strong>Pas depuis un profil enfant.</strong> Amis, messages et watch party ne sont pas accessibles depuis un profil enfant.</li>
-        <li data-reveal style="--d:2"><strong>Chacun ses sources.</strong> Chaque participant lit avec ses propres sources : rien n'est partagé entre comptes.</li>
-        <li data-reveal style="--d:3"><strong>Privée par défaut.</strong> Ta bibliothèque reste privée tant que tu ne choisis pas de la partager.</li>
-      </ul>
     </div>
   </section>
 
@@ -679,5 +650,6 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 </body>
 </html>

@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Semua di cloud: tidak ada yang perlu dipasang atau dirawat.",
  "Unlimited screens, for the whole household.": "Layar tanpa batas, untuk seluruh rumah tangga.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Penawaran cloud Laststream segera hadir: tanpa instalasi, layar tanpa batas. Kodenya tetap publik: siapa pun sudah bisa menjalankannya di rumah.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Penawaran cloud Laststream segera hadir: tanpa instalasi, layar tanpa batas. Kamu sudah bisa menjalankan Laststream gratis di servermu sendiri: kodenya publik di <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Penawaran cloud Laststream segera hadir: tanpa instalasi, layar tanpa batas. Kamu sudah bisa menjalankan Laststream gratis di servermu sendiri: kodenya publik di <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream adalah aplikasi yang menyatukan film, serial, dan TV langsungmu. Kamu menambahkan ekstensi, aplikasi mengurutkan sumber dan memutar yang terbaik, di semua layarmu.",
+ "From your extensions to your screen.": "Dari ekstensimu ke layarmu.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream tidak menyediakan film. Aplikasi ini membaca ekstensi yang kamu tambahkan, mengurutkan isinya, lalu mulai memutar.",
+ "Hit pause: everyone stops.": "Tekan jeda: semua berhenti.",
+ "Switch profiles: the posters change too.": "Ganti profil: posternya ikut berganti."
 }

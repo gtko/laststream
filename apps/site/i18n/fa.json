@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "همه‌چیز در فضای ابری: چیزی برای نصب یا نگهداری نیست.",
  "Unlimited screens, for the whole household.": "صفحه‌های نامحدود، برای همهٔ خانواده.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "پیشنهاد ابری Laststream به‌زودی می‌آید: بدون نصب، با صفحه‌های نامحدود. کد همچنان عمومی است: هر کسی از همین حالا می‌تواند آن را در خانه اجرا کند.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "پیشنهاد ابری Laststream به‌زودی می‌آید: بدون نصب، با صفحه‌های نامحدود. از همین حالا می‌توانی Laststream را رایگان روی سرور خودت اجرا کنی: کد آن در <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> عمومی است."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "پیشنهاد ابری Laststream به‌زودی می‌آید: بدون نصب، با صفحه‌های نامحدود. از همین حالا می‌توانی Laststream را رایگان روی سرور خودت اجرا کنی: کد آن در <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> عمومی است.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream برنامه‌ای است که فیلم‌ها، سریال‌ها و تلویزیون زنده‌تان را یک‌جا جمع می‌کند. شما افزونه‌هایتان را اضافه می‌کنید، برنامه منابع را مرتب می‌کند و بهترین را روی همهٔ صفحه‌هایتان پخش می‌کند.",
+ "From your extensions to your screen.": "از افزونه‌های شما تا صفحهٔ شما.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream هیچ فیلمی ارائه نمی‌دهد. افزونه‌هایی را که اضافه می‌کنید می‌خواند، پیشنهادهایشان را مرتب می‌کند و پخش را شروع می‌کند.",
+ "Hit pause: everyone stops.": "مکث را بزنید: همه متوقف می‌شوند.",
+ "Switch profiles: the posters change too.": "نمایه را عوض کنید: پوسترها هم عوض می‌شوند."
 }

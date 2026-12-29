@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Popeth yn y cwmwl: dim i'w osod na'i gynnal.",
  "Unlimited screens, for the whole household.": "Sgriniau diderfyn, i'r aelwyd gyfan.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Mae cynnig cwmwl Laststream yn dod cyn bo hir: dim i'w osod, sgriniau diderfyn. Mae'r cod yn aros yn gyhoeddus: gall unrhyw un ei redeg gartref eisoes.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Mae cynnig cwmwl Laststream yn dod cyn bo hir: dim i'w osod, sgriniau diderfyn. Gelli di eisoes redeg Laststream am ddim ar dy weinydd dy hun: mae ei god yn gyhoeddus ar <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Mae cynnig cwmwl Laststream yn dod cyn bo hir: dim i'w osod, sgriniau diderfyn. Gelli di eisoes redeg Laststream am ddim ar dy weinydd dy hun: mae ei god yn gyhoeddus ar <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream yw'r ap sy'n dod â'th ffilmiau, cyfresi a theledu byw at ei gilydd. Rwyt ti'n ychwanegu dy estyniadau, mae'n trefnu'r ffynonellau ac yn dechrau'r un orau, ar bob un o'th sgriniau.",
+ "From your extensions to your screen.": "O'th estyniadau i'th sgrin.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Nid yw Laststream yn darparu ffilmiau. Mae'n darllen yr estyniadau rwyt ti'n eu hychwanegu, yn trefnu'r hyn maen nhw'n ei gynnig ac yn dechrau chwarae.",
+ "Hit pause: everyone stops.": "Pwysa saib: mae pawb yn stopio.",
+ "Switch profiles: the posters change too.": "Newidia broffil: mae'r posteri'n newid hefyd."
 }

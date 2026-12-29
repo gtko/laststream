@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">Funkcie</a></li>
         <li><a href="#demo">Ukážka</a></li>
-        <li><a href="#etapes">Ako to funguje</a></li>
+        <li><a href="#experience">Ako to funguje</a></li>
         <li><a href="#ensemble">Spolu</a></li>
         <li><a href="#tarif">Cenník</a></li>
         <li><a href="#faq">Časté otázky</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/sk/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">Domovská obrazovka ako v kine, zdroje zoradené za teba a prehrávanie, ktoré sa spustí samo. Profily pre celú rodinu, priatelia na dosah a tvoj postup ťa sprevádza z jednej obrazovky na ďalšiu.</p>
+      <p class="lead hero-in" style="--d:5">Laststream je aplikácia, ktorá spája tvoje filmy, seriály a živú televíziu. Ty pridáš rozšírenia, ona zoradí zdroje a spustí ten najlepší na všetkých tvojich obrazovkách.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Stiahnuť Laststream</a>
-        <a class="btn btn-ghost" href="#etapes">Ako to funguje <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">Ako to funguje <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android a prehliadač. Laststream nehostí žiadny obsah: číta rozšírenia, ktoré nastavíš. Funguje s doplnkami Stremio.</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">Ako to funguje</p>
+      <h2 id="story-title" class="display fill">Od tvojich rozšírení až na tvoju obrazovku.</h2>
+      <p class="lead">Laststream neposkytuje žiadne filmy. Číta rozšírenia, ktoré pridáš, zoradí ich ponuku a spustí prehrávanie.</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>Tvoje rozšírenia, tvoje pravidlá</h3><p>Laststream nič nehostí: pridáš svoje rozšírenia a aplikácia ich číta so vstavanými ochranami.</p></li>
+          <li><h3>Domovská obrazovka ako v kine</h3><p>Veľký úvodný plagát, rady na prezeranie, traileri, kolekcie. Otvor aplikáciu a vyber si niečo.</p></li>
+          <li><h3>Zdroje, zoradené za teba</h3><p>Zoradené podľa jazyka, potom kvality, potom veľkosti. Môžeš ich vidieť všetky a vybrať si jeden ručne.</p></li>
+          <li><h3>Automatické prehrávanie</h3><p>Laststream zmeria tvoje pripojenie a sám spustí najlepší zdroj, ktorý funguje.</p></li>
+          <li><h3>Tvoj postup ťa nasleduje, z PC do telefónu.</h3><p>Postup prehrávania, zoznamy a nastavenia sa synchronizujú medzi Windows, Macom, Linuxom, Androidom a prehliadačom. A do vlaku si stiahni tituly na sledovanie offline.</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">Teraz prepínaš ty.</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Domovská obrazovka Laststream s veľkým úvodným plagátom." decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>Objavovať</strong> Filtre podľa žánru, dekády, krajiny alebo služby.</p>
         <p class="zap-cap"><strong>Detský profil.</strong> Obsah je filtrovaný podľa veku, na základe vekových hodnotení, ak sú dostupné.</p>
       </div>
-      <p class="zap-hint" id="zap-hint">Teraz prepínaš ty.</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="Laststream v číslach">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">funkcií, nič zbytočné</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">obrazoviek: Windows, Mac, Linux, Android, prehliadač</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">hostovaného obsahu, navždy</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">Skúsenosť</p>
-      <h2 id="story-title" class="display fill">Stvorené pre gauč. A pre tvoje vrecko.</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · Domov</p>
-            <h3>Domovská obrazovka ako v kine.</h3>
-            <p>Veľký úvodný plagát, rady na prezeranie, traileri, kolekcie. Otvor aplikáciu a vyber si niečo.</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Domovská obrazovka Laststream s veľkým úvodným plagátom." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · Titulná stránka a zdroje</p>
-            <h3>Prehľadná titulná stránka. Najlepší zdroj, sám osebe.</h3>
-            <p>Synopsa, hodnotenia, dostupnosť. Zdroje sú zoradené podľa jazyka, kvality, potom veľkosti a Laststream spustí ten, ktorý sa na tvojom pripojení prehráva najlepšie.</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Stránka titulu so synopsou, hodnoteniami a tlačidlom Prehrať." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · Rodina</p>
-            <h3>Profil pre každého. Aj pre tých najmenších.</h3>
-            <p>Detský profil chránený kódom, obsah filtrovaný podľa veku a vlastné odporúčania.</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Detský profil Léo s jeho odporúčaniami." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · Všade</p>
-            <h3>Tvoj postup ťa nasleduje, z PC do telefónu.</h3>
-            <p>Postup prehrávania, zoznamy a nastavenia sa synchronizujú medzi Windows, Macom, Linuxom, Androidom a prehliadačom. A do vlaku si stiahni tituly na sledovanie offline.</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="Domovská obrazovka Laststream na telefóne." loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">Všetko, čo potrebuješ. Nič navyše.</h2>
         <p class="lead">Rozhranie vytvorené pre gauč rovnako ako pre tvoj telefón, rýchle hneď po otvorení.</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Živá TV a programový sprievodca</h3><p>Prepínaj medzi kanálmi a pozri si programový sprievodca jedným ťuknutím.</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Odporúčania od AI</h3><p>Denný zoznam pre každý profil, podľa toho, čo si pozeral a čo sa ti páčilo.</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Stiahnutia na offline</h3><p>Pred odchodom si stiahni tituly a pozeraj ich bez pripojenia, vo vlaku alebo na dovolenke.</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Skutočný vstavaný prehrávač</h3><p>mpv alebo libVLC: zvukové stopy, titulky, obraz v obraze a mini prehrávač.</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>Domovská obrazovka ako v kine</h3>
-            <p>Veľký úvodný plagát, rady na prezeranie, traileri, kolekcie a prehľadná stránka každého titulu.</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Rady filmov v Laststream." loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>Zdroje, zoradené za teba</h3><p>Zoradené podľa jazyka, potom kvality, potom veľkosti. Môžeš ich vidieť všetky a vybrať si jeden ručne.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>Automatické prehrávanie</h3><p>Laststream zmeria tvoje pripojenie a sám spustí najlepší zdroj, ktorý funguje.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>Živá TV a programový sprievodca</h3><p>Prepínaj medzi kanálmi a pozri si programový sprievodca jedným ťuknutím.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>Skutočný vstavaný prehrávač</h3><p>mpv alebo libVLC: zvukové stopy, titulky, obraz v obraze a mini prehrávač.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>Priatelia, správy a spoločné sledovanie</h3><p>Pridaj priateľov, píš s nimi, sleduj ich kanál aktivity, zdieľaj knižnicu a sleduj spolu so synchronizovaným prehrávaním. <a class="card-link" href="#ensemble">Pozri Spolu <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>Profily a detský režim</h3><p>Jeden profil na osobu a detský profil chránený kódom.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>Odporúčania od AI</h3><p>Denný zoznam pre každý profil, podľa toho, čo si pozeral a čo sa ti páčilo.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>Kalendár premiér</h3><p>Nadchádzajúce premiéry a seriály, deň po dni, aby si nič nezmeškal.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>Stiahnutia na offline</h3><p>Pred odchodom si stiahni tituly a pozeraj ich bez pripojenia, vo vlaku alebo na dovolenke.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Štatistiky sledovania</h3><p>Čas sledovania, obľúbené žánre, mesačné trendy. Všetko zostáva na tvojom účte.</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>Témy, ktoré ti sadnú</h3><p>Niekoľko hotových tém a prispôsobiteľná farba zvýraznenia.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>Synchronizácia</h3><p>Postup, zoznamy a nastavenia ťa nasledujú na PC, telefóne aj v prehliadači.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>Tvoje rozšírenia, tvoje pravidlá</h3><p>Laststream nič nehostí: pridáš svoje rozšírenia a aplikácia ich číta so vstavanými ochranami.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Funguje so Stremio</h3><p>Vlož URL doplnku: pridajú sa jeho katalógy a zdroje.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">Pre celú rodinu</p>
+        <h2 id="famille-title" class="display fill">Pre celú rodinu.</h2>
+        <p class="lead">Každý má vlastný profil. Tí najmenší majú svoj, dobre chránený.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>Jeden profil na osobu.</strong> Knižnica, postup prehrávania a nastavenia sú oddelené; rozšírenia sú spoločné.</li>
+          <li data-reveal style="--d:1"><strong>Detský profil.</strong> Obsah je filtrovaný podľa veku, na základe vekových hodnotení, ak sú dostupné.</li>
+          <li data-reveal style="--d:2"><strong>Kód na odchod.</strong> Detský profil neotvorí rozšírenia ani nastavenia a odísť z neho môžeš len s kódom.</li>
+          <li data-reveal style="--d:3"><strong>Odporúčania pre všetkých.</strong> Denný zoznam pre každý profil.</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Detský profil Léo, s vlastnými odporúčaniami." loading="lazy">
+        <figcaption id="fam-hint">Prepni profil: zmenia sa aj plagáty.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Spolu</p>
+        <h2 id="ensemble-title" class="display fill">Sleduj s ľuďmi, ktorých máš rád.</h2>
+        <p class="lead">Priatelia, správy, zdieľané knižnice a spoločné sledovanie: k dispozícii teraz. Jednoduché a pod tvojou kontrolou.</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>Spoločné sledovanie</h3>
+            <p>Spustenie, pauza a pretáčanie sa zrkadlia pre všetkých. Miestnosti pre priateľov alebo verejné, s odkazom na pripojenie.</p>
+            <p class="party-guest"><strong>Nemáš účet?</strong> Hosť sa môže pripojiť bez účtu cez odkaz na pozvánku.</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Synchronizované prehrávanie</span>
+            <p class="party-hint" id="party-hint">Daj pauzu: zastavia sa všetci.</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Priatelia</h3><p>Posielaj a prijímaj žiadosti, vidíš, kto je online, a nájdeš priateľov na jednom mieste.</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Správy a chaty</h3><p>Píš si s priateľmi priamo v aplikácii a naplánuj si ďalší filmový večer.</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Kanál aktivity</h3><p>Sleduj, čo pozerajú tvoji priatelia, a nájdi svoj ďalší nápad.</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Zdieľané knižnice</h3><p>Vyberáš, ktoré tituly môžu tvoji priatelia vidieť, jeden po druhom alebo všetky naraz.</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="Základné pravidlá">
+        <li data-reveal><strong>S účtom.</strong> Sociálne funkcie vyžadujú účet Laststream; bez účtu sa zaobíde len hosť spoločného sledovania.</li>
+        <li data-reveal style="--d:1"><strong>Nie z detského profilu.</strong> Priatelia, správy a spoločné sledovanie nie sú z detského profilu dostupné.</li>
+        <li data-reveal style="--d:2"><strong>Tvoje vlastné zdroje.</strong> Každý účastník sleduje so svojimi zdrojmi: medzi účtami sa nič nezdieľa.</li>
+        <li data-reveal style="--d:3"><strong>Predvolene súkromné.</strong> Tvoja knižnica zostáva súkromná, kým sa sám nerozhodneš ju zdieľať.</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>Vyber titul: zdroje sa zoradia za teba a najlepší sa spustí automaticky podľa tvojho pripojenia.</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">Pre celú rodinu</p>
-        <h2 id="famille-title" class="display fill">Pre celú rodinu.</h2>
-        <p class="lead">Každý má vlastný profil. Tí najmenší majú svoj, dobre chránený.</p>
-        <ul class="checklist">
-          <li data-reveal><strong>Jeden profil na osobu.</strong> Knižnica, postup prehrávania a nastavenia sú oddelené; rozšírenia sú spoločné.</li>
-          <li data-reveal style="--d:1"><strong>Detský profil.</strong> Obsah je filtrovaný podľa veku, na základe vekových hodnotení, ak sú dostupné.</li>
-          <li data-reveal style="--d:2"><strong>Kód na odchod.</strong> Detský profil neotvorí rozšírenia ani nastavenia a odísť z neho môžeš len s kódom.</li>
-          <li data-reveal style="--d:3"><strong>Odporúčania pre všetkých.</strong> Denný zoznam pre každý profil.</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Detský profil Léo, s vlastnými odporúčaniami." loading="lazy">
-        <figcaption>Detský profil pre Léo s vlastnými odporúčaniami.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">Odkaz 2</span><code>Odkaz použitý · +6 mesiacov</code><span class="pill pill-used">Použitý</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Spolu</p>
-        <h2 id="ensemble-title" class="display fill">Sleduj s ľuďmi, ktorých máš rád.</h2>
-        <p class="lead">Priatelia, správy, zdieľané knižnice a spoločné sledovanie: k dispozícii teraz. Jednoduché a pod tvojou kontrolou.</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>Spoločné sledovanie</h3>
-            <p>Spustenie, pauza a pretáčanie sa zrkadlia pre všetkých. Miestnosti pre priateľov alebo verejné, s odkazom na pripojenie.</p>
-            <p class="party-guest"><strong>Nemáš účet?</strong> Hosť sa môže pripojiť bez účtu cez odkaz na pozvánku.</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Synchronizované prehrávanie</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Priatelia</h3><p>Posielaj a prijímaj žiadosti, vidíš, kto je online, a nájdeš priateľov na jednom mieste.</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Správy a chaty</h3><p>Píš si s priateľmi priamo v aplikácii a naplánuj si ďalší filmový večer.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Kanál aktivity</h3><p>Sleduj, čo pozerajú tvoji priatelia, a nájdi svoj ďalší nápad.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Zdieľané knižnice</h3><p>Vyberáš, ktoré tituly môžu tvoji priatelia vidieť, jeden po druhom alebo všetky naraz.</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="Základné pravidlá">
-        <li data-reveal><strong>S účtom.</strong> Sociálne funkcie vyžadujú účet Laststream; bez účtu sa zaobíde len hosť spoločného sledovania.</li>
-        <li data-reveal style="--d:1"><strong>Nie z detského profilu.</strong> Priatelia, správy a spoločné sledovanie nie sú z detského profilu dostupné.</li>
-        <li data-reveal style="--d:2"><strong>Tvoje vlastné zdroje.</strong> Každý účastník sleduje so svojimi zdrojmi: medzi účtami sa nič nezdieľa.</li>
-        <li data-reveal style="--d:3"><strong>Predvolene súkromné.</strong> Tvoja knižnica zostáva súkromná, kým sa sám nerozhodneš ju zdieľať.</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"MB","others":"Ďalšie platformy sú hneď nižšie.","label":{"windows":["Stiahnuť pre Windows","Zistené: Windows"],"android":["Stiahnuť APK pre Android","Zistené: Android"],"ios":["Inštalácia webovej verzie","Zistené: iPhone alebo iPad"],"mac":["Stiahnuť pre Mac","Zistené: macOS"],"linux":["Stiahnuť pre Linux","Zistené: Linux"],"web":["Otvoriť v prehliadači","Tvoja platforma nebola rozpoznaná"]},"close":"Zavrieť","dialog":"Zväčšená snímka obrazovky","badge":"Pre tvoje zariadenie"}</script>
 </body>
 </html>

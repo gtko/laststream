@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">Funktioner</a></li>
         <li><a href="#demo">Demo</a></li>
-        <li><a href="#etapes">Sådan virker det</a></li>
+        <li><a href="#experience">Sådan virker det</a></li>
         <li><a href="#ensemble">Sammen</a></li>
         <li><a href="#tarif">Priser</a></li>
         <li><a href="#faq">Ofte stillede spørgsmål</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/da/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">En startskærm i biografstil, kilder sorteret for dig, og afspilning, der starter af sig selv. Profiler til hele familien, dine venner lige ved hånden, og dit forløb følger dig fra skærm til skærm.</p>
+      <p class="lead hero-in" style="--d:5">Laststream er appen, der samler dine film, serier og live-tv. Du tilføjer dine tilføjelser, den sorterer kilderne og starter den bedste på alle dine skærme.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Download Laststream</a>
-        <a class="btn btn-ghost" href="#etapes">Sådan virker det <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">Sådan virker det <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android og browser. Laststream hoster intet indhold: den læser de tilføjelser, du opsætter. Virker med Stremio-tilføjelser.</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">Sådan virker det</p>
+      <h2 id="story-title" class="display fill">Fra dine tilføjelser til din skærm.</h2>
+      <p class="lead">Laststream leverer ingen film. Den læser de tilføjelser, du vælger, sorterer det, de tilbyder, og starter afspilningen.</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>Dine tilføjelser, dine regler</h3><p>Laststream hoster intet: du tilføjer dine tilføjelser, og appen læser dem med indbyggede beskyttelser.</p></li>
+          <li><h3>En startskærm i biografstil</h3><p>En stor fremhævet plakat, rækker at browse i, trailere, samlinger. Åbn appen, og vælg noget.</p></li>
+          <li><h3>Kilder, sorteret for dig</h3><p>Sorteret efter sprog, derefter kvalitet, derefter størrelse. Du kan se dem alle og vælge en selv.</p></li>
+          <li><h3>Automatisk afspilning</h3><p>Laststream måler din forbindelse og starter den bedste kilde, der virker, af sig selv.</p></li>
+          <li><h3>Dit fremskridt følger dig, fra pc til telefon.</h3><p>Afspilningsforløb, lister og indstillinger synkroniseres på tværs af Windows, Mac, Linux, Android og browseren. Og til toget kan du downloade dine titler til visning offline.</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">Din tur til at zappe.</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststreams startskærm med en stor fremhævet plakat." decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>Udforsk</strong> Filtrer efter genre, årti, land eller tjeneste.</p>
         <p class="zap-cap"><strong>En børneprofil.</strong> Indhold filtreres efter alder, baseret på aldersvurderinger, når de findes.</p>
       </div>
-      <p class="zap-hint" id="zap-hint">Din tur til at zappe.</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="Laststream i tal">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">funktioner, intet unødvendigt</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">skærme: Windows, Mac, Linux, Android, browser</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">indhold hostet nogensinde</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">Oplevelsen</p>
-      <h2 id="story-title" class="display fill">Lavet til sofaen. Og til lommen.</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · Hjem</p>
-            <h3>En startskærm i biografstil.</h3>
-            <p>En stor fremhævet plakat, rækker at browse i, trailere, samlinger. Åbn appen, og vælg noget.</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Laststreams startskærm med en stor fremhævet plakat." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · Titelside og kilder</p>
-            <h3>En tydelig titelside. Den bedste kilde, helt af sig selv.</h3>
-            <p>Synopsis, bedømmelser, tilgængelighed. Kilder sorteres efter sprog, kvalitet og derefter størrelse, og Laststream starter den, der spiller bedst på din forbindelse.</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="En titelside med synopsis, bedømmelser og knappen Afspil." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · Familie</p>
-            <h3>En profil til alle. Også de yngste.</h3>
-            <p>En børneprofil beskyttet af en kode, indhold filtreret efter alder og sine egne anbefalinger.</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Léos børneprofil med sine anbefalinger." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · Overalt</p>
-            <h3>Dit fremskridt følger dig, fra pc til telefon.</h3>
-            <p>Afspilningsforløb, lister og indstillinger synkroniseres på tværs af Windows, Mac, Linux, Android og browseren. Og til toget kan du downloade dine titler til visning offline.</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="Laststreams startskærm på en telefon." loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">Alt det, du har brug for. Intet du ikke har brug for.</h2>
         <p class="lead">En grænseflade bygget til sofaen lige så meget som til din telefon, hurtig fra det øjeblik, du åbner den.</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Live-TV og guide</h3><p>Skift mellem dine kanaler og tjek programguiden med ét tryk.</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>AI-anbefalinger</h3><p>En daglig liste for hver profil, baseret på det, du har set og kunne lide.</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Offline-downloads</h3><p>Download dine titler, før du tager af sted, og se dem uden forbindelse, i toget eller på ferie.</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>En rigtig indbygget afspiller</h3><p>mpv eller libVLC: lydspor, undertekster, billede-i-billede og en minispiller.</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>En startskærm i biografstil</h3>
-            <p>En stor fremhævet plakat, rækker at browse i, trailere, samlinger og en tydelig side for hver titel.</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Rækker af film i Laststream." loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>Kilder, sorteret for dig</h3><p>Sorteret efter sprog, derefter kvalitet, derefter størrelse. Du kan se dem alle og vælge en selv.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>Automatisk afspilning</h3><p>Laststream måler din forbindelse og starter den bedste kilde, der virker, af sig selv.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>Live-TV og guide</h3><p>Skift mellem dine kanaler og tjek programguiden med ét tryk.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>En rigtig indbygget afspiller</h3><p>mpv eller libVLC: lydspor, undertekster, billede-i-billede og en minispiller.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>Venner, beskeder og fælles visning</h3><p>Tilføj dine venner, chat med dem, følg deres aktivitetsfeed, del dit bibliotek og se sammen med synkroniseret afspilning. <a class="card-link" href="#ensemble">Se Sammen <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>Profiler og børnetilstand</h3><p>En profil pr. person, og en børneprofil beskyttet af en kode.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>AI-anbefalinger</h3><p>En daglig liste for hver profil, baseret på det, du har set og kunne lide.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>Udgivelseskalender</h3><p>Kommende udgivelser og tv-serier, dag for dag, så du ikke går glip af noget.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>Offline-downloads</h3><p>Download dine titler, før du tager af sted, og se dem uden forbindelse, i toget eller på ferie.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Visningsstatistik</h3><p>Set tid, favoritgenrer, månedlige tendenser. Alt bliver på din konto.</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>Temaer, der passer til dig</h3><p>Flere færdige temaer og en tilpasselig accentfarve.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>Synkronisering</h3><p>Fremskridt, lister og indstillinger følger dig på tværs af pc, telefon og browser.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>Dine tilføjelser, dine regler</h3><p>Laststream hoster intet: du tilføjer dine tilføjelser, og appen læser dem med indbyggede beskyttelser.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Virker med Stremio</h3><p>Indsæt en tilføjelses URL: dens kataloger og kilder tilføjes.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">Til familien</p>
+        <h2 id="famille-title" class="display fill">Til hele familien.</h2>
+        <p class="lead">Alle har deres egen profil. De yngste har deres, godt beskyttet.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>En profil pr. person.</strong> Bibliotek, afspilningsforløb og indstillinger er adskilt; tilføjelser deles.</li>
+          <li data-reveal style="--d:1"><strong>En børneprofil.</strong> Indhold filtreres efter alder, baseret på aldersvurderinger, når de findes.</li>
+          <li data-reveal style="--d:2"><strong>En kode for at komme ud.</strong> Børneprofilen åbner hverken tilføjelser eller indstillinger, og du kan kun forlade den med koden.</li>
+          <li data-reveal style="--d:3"><strong>Anbefalinger til alle.</strong> En daglig liste for hver profil.</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léos børneprofil, med sine egne anbefalinger." loading="lazy">
+        <figcaption id="fam-hint">Skift profil: plakaterne skifter også.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Sammen</p>
+        <h2 id="ensemble-title" class="display fill">Se med de mennesker, du holder af.</h2>
+        <p class="lead">Venner, beskeder, delte biblioteker og fælles visning: tilgængeligt nu. Enkelt og under din kontrol.</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>Fælles visning</h3>
+            <p>Afspil, pause og spoling spejles for alle. Rum til venner eller offentlige, med et link til at deltage.</p>
+            <p class="party-guest"><strong>Ingen konto?</strong> En gæst kan deltage uden konto via et invitationslink.</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Synkroniseret afspilning</span>
+            <p class="party-hint" id="party-hint">Tryk på pause: alle stopper.</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Venner</h3><p>Send og accepter anmodninger, se hvem der er online, og find dine venner ét sted.</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Beskeder og chats</h3><p>Chat med dine venner direkte i appen og planlæg din næste filmaften.</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Aktivitetsfeed</h3><p>Følg med i, hvad dine venner ser, og find din næste idé.</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Delte biblioteker</h3><p>Du vælger, hvilke titler dine venner kan se, én ad gangen eller alle på én gang.</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="Grundreglerne">
+        <li data-reveal><strong>Med konto.</strong> Sociale funktioner kræver en Laststream-konto; kun en gæst til en fælles visning kan klare sig uden.</li>
+        <li data-reveal style="--d:1"><strong>Ikke fra en børneprofil.</strong> Venner, beskeder og fælles visning er ikke tilgængelige fra en børneprofil.</li>
+        <li data-reveal style="--d:2"><strong>Dine egne kilder.</strong> Hver deltager ser med sine egne kilder: intet deles mellem konti.</li>
+        <li data-reveal style="--d:3"><strong>Privat som standard.</strong> Dit bibliotek forbliver privat, indtil du vælger at dele det.</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>Vælg en titel: kilderne sorteres for dig, og den bedste starter automatisk ud fra din forbindelse.</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">Til familien</p>
-        <h2 id="famille-title" class="display fill">Til hele familien.</h2>
-        <p class="lead">Alle har deres egen profil. De yngste har deres, godt beskyttet.</p>
-        <ul class="checklist">
-          <li data-reveal><strong>En profil pr. person.</strong> Bibliotek, afspilningsforløb og indstillinger er adskilt; tilføjelser deles.</li>
-          <li data-reveal style="--d:1"><strong>En børneprofil.</strong> Indhold filtreres efter alder, baseret på aldersvurderinger, når de findes.</li>
-          <li data-reveal style="--d:2"><strong>En kode for at komme ud.</strong> Børneprofilen åbner hverken tilføjelser eller indstillinger, og du kan kun forlade den med koden.</li>
-          <li data-reveal style="--d:3"><strong>Anbefalinger til alle.</strong> En daglig liste for hver profil.</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léos børneprofil, med sine egne anbefalinger." loading="lazy">
-        <figcaption>En børneprofil til Léo, med sine egne anbefalinger.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">Link 2</span><code>Link brugt · +6 måneder</code><span class="pill pill-used">Brugt</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Sammen</p>
-        <h2 id="ensemble-title" class="display fill">Se med de mennesker, du holder af.</h2>
-        <p class="lead">Venner, beskeder, delte biblioteker og fælles visning: tilgængeligt nu. Enkelt og under din kontrol.</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>Fælles visning</h3>
-            <p>Afspil, pause og spoling spejles for alle. Rum til venner eller offentlige, med et link til at deltage.</p>
-            <p class="party-guest"><strong>Ingen konto?</strong> En gæst kan deltage uden konto via et invitationslink.</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Synkroniseret afspilning</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Venner</h3><p>Send og accepter anmodninger, se hvem der er online, og find dine venner ét sted.</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Beskeder og chats</h3><p>Chat med dine venner direkte i appen og planlæg din næste filmaften.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Aktivitetsfeed</h3><p>Følg med i, hvad dine venner ser, og find din næste idé.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Delte biblioteker</h3><p>Du vælger, hvilke titler dine venner kan se, én ad gangen eller alle på én gang.</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="Grundreglerne">
-        <li data-reveal><strong>Med konto.</strong> Sociale funktioner kræver en Laststream-konto; kun en gæst til en fælles visning kan klare sig uden.</li>
-        <li data-reveal style="--d:1"><strong>Ikke fra en børneprofil.</strong> Venner, beskeder og fælles visning er ikke tilgængelige fra en børneprofil.</li>
-        <li data-reveal style="--d:2"><strong>Dine egne kilder.</strong> Hver deltager ser med sine egne kilder: intet deles mellem konti.</li>
-        <li data-reveal style="--d:3"><strong>Privat som standard.</strong> Dit bibliotek forbliver privat, indtil du vælger at dele det.</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"MB","others":"De andre platforme står lige nedenfor.","label":{"windows":["Download til Windows","Registreret: Windows"],"android":["Download Android-APK’en","Registreret: Android"],"ios":["Installer webversionen","Registreret: iPhone eller iPad"],"mac":["Download til Mac","Registreret: macOS"],"linux":["Download til Linux","Registreret: Linux"],"web":["Åbn i browser","Din platform blev ikke genkendt"]},"close":"Luk","dialog":"Forstørret skærmbillede","badge":"Til din enhed"}</script>
 </body>
 </html>

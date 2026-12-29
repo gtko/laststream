@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">機能</a></li>
         <li><a href="#demo">デモ</a></li>
-        <li><a href="#etapes">仕組み</a></li>
+        <li><a href="#experience">仕組み</a></li>
         <li><a href="#ensemble">一緒に</a></li>
         <li><a href="#tarif">料金</a></li>
         <li><a href="#faq">よくある質問</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/ja/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">映画館のようなホーム画面、自動で並べ替えられたソース、そして自動で始まる再生。家族全員のためのプロフィール、身近な友だち、そして画面をまたいでも続く再生の位置。</p>
+      <p class="lead hero-in" style="--d:5">Laststreamは、映画、シリーズ、ライブTVをひとつにまとめるアプリです。拡張機能を追加すると、ソースを並べ替えて最適なものを再生します。すべての画面で。</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Laststreamをダウンロード</a>
-        <a class="btn btn-ghost" href="#etapes">仕組み <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">仕組み <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows、Mac、Linux、Android、ブラウザに対応。Laststreamはコンテンツをホストせず、設定されたアドオンを読み取ります。Stremioアドオンに対応しています。</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">仕組み</p>
+      <h2 id="story-title" class="display fill">拡張機能から、あなたの画面へ。</h2>
+      <p class="lead">Laststreamは映画を提供しません。追加した拡張機能を読み込み、その内容を並べ替えて再生を始めます。</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>アドオンはあなた次第、ルールもあなた次第</h3><p>Laststreamは何もホストしません。アドオンはご自身で追加し、アプリは内蔵の保護機能を使ってそれらを読み取ります。</p></li>
+          <li><h3>映画館のようなホーム画面</h3><p>大きな注目ポスター、閲覧用の列、予告編、コレクション。アプリを開いて、好きなものを選びましょう。</p></li>
+          <li><h3>自動で並べ替えられたソース</h3><p>言語、画質、サイズの順に並んでいます。すべて表示して、手動で選ぶこともできます。</p></li>
+          <li><h3>自動再生</h3><p>Laststreamは回線速度を測定し、動作する最適なソースを自動で開始します。</p></li>
+          <li><h3>再生の続きは、PCからスマートフォンへ引き継がれます。</h3><p>再生の続き、リスト、設定は、Windows、Mac、Linux、Android、ブラウザ間で同期されます。電車内などでは、タイトルをダウンロードしてオフラインで視聴できます。</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">さあ、チャンネルを替えてみよう。</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="大きな注目ポスター付きのLaststreamホーム画面。" decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>探す</strong> ジャンル、年代、国、サービスで絞り込めます。</p>
         <p class="zap-cap"><strong>キッズプロフィール。</strong> 年齢区分が分かる場合はそれに基づいて、年齢でコンテンツを絞り込みます。</p>
       </div>
-      <p class="zap-hint" id="zap-hint">さあ、チャンネルを替えてみよう。</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="数字で見るLaststream">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">機能、不要なものは一つもなし</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">対応画面：Windows、Mac、Linux、Android、ブラウザ</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">これまでにホストしたコンテンツ数</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">体験</p>
-      <h2 id="story-title" class="display fill">ソファのためにも、ポケットのためにも。</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · ホーム</p>
-            <h3>映画館のようなホーム画面。</h3>
-            <p>大きな注目ポスター、閲覧用の列、予告編、コレクション。アプリを開いて、好きなものを選びましょう。</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="大きな注目ポスター付きのLaststreamホーム画面。" loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · タイトルページとソース</p>
-            <h3>見やすいタイトルページ。最適なソースを自動選択。</h3>
-            <p>あらすじ、評価、視聴可否。ソースは言語、画質、サイズの順に並び、Laststreamは回線で最も快適に再生できるものを開始します。</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="あらすじ、評価、再生ボタンを備えたタイトルページ。" loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · ファミリー</p>
-            <h3>全員のためのプロフィール。一番小さなお子さまにも。</h3>
-            <p>コードで保護されたキッズプロフィール。年齢で絞り込まれたコンテンツと専用のおすすめ。</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Léoのキッズプロフィールとそのおすすめ。" loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · どこでも</p>
-            <h3>再生の続きは、PCからスマートフォンへ引き継がれます。</h3>
-            <p>再生の続き、リスト、設定は、Windows、Mac、Linux、Android、ブラウザ間で同期されます。電車内などでは、タイトルをダウンロードしてオフラインで視聴できます。</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="スマートフォンで表示したLaststreamのホーム画面。" loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">必要なものはすべて。不要なものは何もなし。</h2>
         <p class="lead">ソファで使う場合もスマートフォンで使う場合も快適なインターフェース。開いた瞬間から素早く動作します。</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>ライブテレビと番組表</h3><p>ワンタップでチャンネルを切り替え、番組表を確認できます。</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>AIによるおすすめ</h3><p>視聴したものや高評価したものに基づく、プロフィールごとの毎日のリスト。</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>オフラインのダウンロード</h3><p>出かける前にタイトルをダウンロードしておけば、電車や旅行先など接続がない場所でも視聴できます。</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>本格的な内蔵プレーヤー</h3><p>mpvまたはlibVLC：音声トラック、字幕、ピクチャーインピクチャー、ミニプレーヤー。</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>映画館のようなホーム画面</h3>
-            <p>大きな注目ポスター、閲覧用の列、予告編、コレクション、各タイトルの見やすいページ。</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Laststreamの映画の列。" loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>自動で並べ替えられたソース</h3><p>言語、画質、サイズの順に並んでいます。すべて表示して、手動で選ぶこともできます。</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>自動再生</h3><p>Laststreamは回線速度を測定し、動作する最適なソースを自動で開始します。</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>ライブテレビと番組表</h3><p>ワンタップでチャンネルを切り替え、番組表を確認できます。</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>本格的な内蔵プレーヤー</h3><p>mpvまたはlibVLC：音声トラック、字幕、ピクチャーインピクチャー、ミニプレーヤー。</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>友だち、メッセージ、ウォッチパーティー</h3><p>友だちを追加し、チャットしたり、アクティビティを追ったり、ライブラリを共有したり、同期再生で一緒に視聴したりできます。<a class="card-link" href="#ensemble">「一緒に」を見る <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>プロフィールとキッズモード</h3><p>1人1プロフィール、そしてコードで保護されたキッズプロフィール。</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>AIによるおすすめ</h3><p>視聴したものや高評価したものに基づく、プロフィールごとの毎日のリスト。</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>公開カレンダー</h3><p>今後の公開作品とテレビ番組を日ごとに表示し、見逃しを防ぎます。</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>オフラインのダウンロード</h3><p>出かける前にタイトルをダウンロードしておけば、電車や旅行先など接続がない場所でも視聴できます。</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>視聴統計</h3><p>視聴時間、好きなジャンル、月ごとの傾向。すべてご自身のアカウントに保存されます。</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>あなたに合うテーマ</h3><p>複数の定番テーマと、カスタマイズ可能なアクセントカラー。</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>同期</h3><p>再生の続き、リスト、設定は、PC、スマートフォン、ブラウザをまたいで引き継がれます。</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>アドオンはあなた次第、ルールもあなた次第</h3><p>Laststreamは何もホストしません。アドオンはご自身で追加し、アプリは内蔵の保護機能を使ってそれらを読み取ります。</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Stremioに対応</h3><p>アドオンのURLを貼り付けると、そのカタログとソースが追加されます。</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">家族のために</p>
+        <h2 id="famille-title" class="display fill">家族みんなのために。</h2>
+        <p class="lead">全員が自分のプロフィールを持てます。小さなお子さまのプロフィールも、しっかり保護されています。</p>
+        <ul class="checklist">
+          <li data-reveal><strong>1人1プロフィール。</strong> ライブラリ、再生の続き、設定は別々ですが、アドオンは共有されます。</li>
+          <li data-reveal style="--d:1"><strong>キッズプロフィール。</strong> 年齢区分が分かる場合はそれに基づいて、年齢でコンテンツを絞り込みます。</li>
+          <li data-reveal style="--d:2"><strong>終了にはコードが必要です。</strong> キッズプロフィールではアドオンも設定も開けず、コードを入力しないと退出できません。</li>
+          <li data-reveal style="--d:3"><strong>全員におすすめ。</strong> プロフィールごとに毎日のリストを表示します。</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léoのキッズプロフィール（専用のおすすめ付き）。" loading="lazy">
+        <figcaption id="fam-hint">プロフィールを切り替えると、ポスターも変わります。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">一緒に</p>
+        <h2 id="ensemble-title" class="display fill">大切な人と一緒に視聴しましょう。</h2>
+        <p class="lead">友だち、メッセージ、共有ライブラリ、ウォッチパーティー：今すぐ利用できます。シンプルで、思いのままに管理できます。</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>ウォッチパーティー</h3>
+            <p>再生、一時停止、シークは全員に同期されます。友だち向けの非公開ルームも、公開ルームも作れ、参加用のリンクが付きます。</p>
+            <p class="party-guest"><strong>アカウントがない場合は？</strong> ゲストは招待リンクからアカウントなしで参加できます。</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>同期再生</span>
+            <p class="party-hint" id="party-hint">一時停止すると、全員が止まります。</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>友だち</h3><p>リクエストの送信と承認、オンラインの人の確認、友だちの検索を1か所で行えます。</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>メッセージとチャット</h3><p>アプリ内で友だちとチャットして、次の映画の夜を計画しましょう。</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>アクティビティ</h3><p>友だちが見ているものをチェックして、次に見たい作品を見つけましょう。</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>共有ライブラリ</h3><p>友だちに見せるタイトルは、1つずつでも、まとめてでも選べます。</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="基本ルール">
+        <li data-reveal><strong>アカウントが必要。</strong> ソーシャル機能にはLaststreamアカウントが必要です。アカウントなしで利用できるのはウォッチパーティーのゲストだけです。</li>
+        <li data-reveal style="--d:1"><strong>キッズプロフィールからは利用不可。</strong> 友だち、メッセージ、ウォッチパーティーはキッズプロフィールからは利用できません。</li>
+        <li data-reveal style="--d:2"><strong>ご自身のソース。</strong> 参加者はそれぞれ自分のソースで視聴します。アカウント間で共有されるものはありません。</li>
+        <li data-reveal style="--d:3"><strong>初期設定は非公開。</strong> 共有を選ぶまで、ライブラリは非公開のままです。</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>タイトルを選ぶと、ソースが自動で並べ替えられ、回線状況に基づいて最適なものが自動で始まります。</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">家族のために</p>
-        <h2 id="famille-title" class="display fill">家族みんなのために。</h2>
-        <p class="lead">全員が自分のプロフィールを持てます。小さなお子さまのプロフィールも、しっかり保護されています。</p>
-        <ul class="checklist">
-          <li data-reveal><strong>1人1プロフィール。</strong> ライブラリ、再生の続き、設定は別々ですが、アドオンは共有されます。</li>
-          <li data-reveal style="--d:1"><strong>キッズプロフィール。</strong> 年齢区分が分かる場合はそれに基づいて、年齢でコンテンツを絞り込みます。</li>
-          <li data-reveal style="--d:2"><strong>終了にはコードが必要です。</strong> キッズプロフィールではアドオンも設定も開けず、コードを入力しないと退出できません。</li>
-          <li data-reveal style="--d:3"><strong>全員におすすめ。</strong> プロフィールごとに毎日のリストを表示します。</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léoのキッズプロフィール（専用のおすすめ付き）。" loading="lazy">
-        <figcaption>Léo用のキッズプロフィール。専用のおすすめ付き。</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">リンク 2</span><code>使用済みリンク · +6か月</code><span class="pill pill-used">使用済み</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">一緒に</p>
-        <h2 id="ensemble-title" class="display fill">大切な人と一緒に視聴しましょう。</h2>
-        <p class="lead">友だち、メッセージ、共有ライブラリ、ウォッチパーティー：今すぐ利用できます。シンプルで、思いのままに管理できます。</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>ウォッチパーティー</h3>
-            <p>再生、一時停止、シークは全員に同期されます。友だち向けの非公開ルームも、公開ルームも作れ、参加用のリンクが付きます。</p>
-            <p class="party-guest"><strong>アカウントがない場合は？</strong> ゲストは招待リンクからアカウントなしで参加できます。</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>同期再生</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>友だち</h3><p>リクエストの送信と承認、オンラインの人の確認、友だちの検索を1か所で行えます。</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>メッセージとチャット</h3><p>アプリ内で友だちとチャットして、次の映画の夜を計画しましょう。</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>アクティビティ</h3><p>友だちが見ているものをチェックして、次に見たい作品を見つけましょう。</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>共有ライブラリ</h3><p>友だちに見せるタイトルは、1つずつでも、まとめてでも選べます。</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="基本ルール">
-        <li data-reveal><strong>アカウントが必要。</strong> ソーシャル機能にはLaststreamアカウントが必要です。アカウントなしで利用できるのはウォッチパーティーのゲストだけです。</li>
-        <li data-reveal style="--d:1"><strong>キッズプロフィールからは利用不可。</strong> 友だち、メッセージ、ウォッチパーティーはキッズプロフィールからは利用できません。</li>
-        <li data-reveal style="--d:2"><strong>ご自身のソース。</strong> 参加者はそれぞれ自分のソースで視聴します。アカウント間で共有されるものはありません。</li>
-        <li data-reveal style="--d:3"><strong>初期設定は非公開。</strong> 共有を選ぶまで、ライブラリは非公開のままです。</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"MB","others":"他のプラットフォームは下にあります。","label":{"windows":["Windows版をダウンロード","検出：Windows"],"android":["Android APKをダウンロード","検出：Android"],"ios":["Web版をインストールする","検出：iPhone または iPad"],"mac":["Mac版をダウンロード","検出：macOS"],"linux":["Linux版をダウンロード","検出：Linux"],"web":["ブラウザで開く","お使いのプラットフォームを認識できませんでした"]},"close":"閉じる","dialog":"拡大したスクリーンショット","badge":"お使いの端末向け"}</script>
 </body>
 </html>

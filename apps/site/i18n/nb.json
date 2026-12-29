@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Alt i skyen: ingenting å installere eller vedlikeholde.",
  "Unlimited screens, for the whole household.": "Ubegrensede skjermer for hele husstanden.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Skytilbudet fra Laststream kommer snart: ingenting å installere, ubegrensede skjermer. Koden forblir åpen: alle kan allerede kjøre den hjemme.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Skytilbudet fra Laststream kommer snart: ingenting å installere, ubegrensede skjermer. Du kan allerede kjøre Laststream gratis på din egen server: koden er åpen på <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Skytilbudet fra Laststream kommer snart: ingenting å installere, ubegrensede skjermer. Du kan allerede kjøre Laststream gratis på din egen server: koden er åpen på <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream er appen som samler filmene, seriene og direkte-TV-en din. Du legger til utvidelsene dine, den sorterer kildene og starter den beste, på alle skjermene dine.",
+ "From your extensions to your screen.": "Fra utvidelsene dine til skjermen din.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream leverer ingen filmer. Den leser utvidelsene du legger til, sorterer det de tilbyr, og starter avspillingen.",
+ "Hit pause: everyone stops.": "Trykk på pause: alle stopper.",
+ "Switch profiles: the posters change too.": "Bytt profil: plakatene byttes også."
 }

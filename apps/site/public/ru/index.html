@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">Возможности</a></li>
         <li><a href="#demo">Демо</a></li>
-        <li><a href="#etapes">Как это работает</a></li>
+        <li><a href="#experience">Как это работает</a></li>
         <li><a href="#ensemble">Вместе</a></li>
         <li><a href="#tarif">Цены</a></li>
         <li><a href="#faq">Частые вопросы</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/ru/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">Главный экран в стиле кинотеатра, источники сортируются за вас, а воспроизведение запускается само. Профили для всей семьи, друзья под рукой, а ваш прогресс переходит с одного экрана на другой.</p>
+      <p class="lead hero-in" style="--d:5">Laststream — это приложение, которое собирает вместе ваши фильмы, сериалы и прямой эфир. Вы добавляете расширения, оно сортирует источники и запускает лучший на всех ваших экранах.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Скачать Laststream</a>
-        <a class="btn btn-ghost" href="#etapes">Как это работает <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">Как это работает <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android и браузер. Laststream не размещает контент: приложение читает расширения, которые вы настроили. Работает с дополнениями Stremio.</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">Как это работает</p>
+      <h2 id="story-title" class="display fill">От ваших расширений до вашего экрана.</h2>
+      <p class="lead">Laststream не предоставляет фильмы. Он читает добавленные вами расширения, сортирует то, что они предлагают, и запускает воспроизведение.</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>Ваши расширения, ваши правила</h3><p>Laststream ничего не размещает: вы добавляете расширения, а приложение читает их со встроенной защитой.</p></li>
+          <li><h3>Главный экран в стиле кинотеатра</h3><p>Большой постер на главной, ряды для просмотра, трейлеры, подборки. Откройте приложение и выберите что-нибудь.</p></li>
+          <li><h3>Источники, отсортированные за вас</h3><p>Отсортированы по языку, затем по качеству и размеру. Можно увидеть все и выбрать вручную.</p></li>
+          <li><h3>Автоматическое воспроизведение</h3><p>Laststream измеряет ваше соединение и сам запускает лучший рабочий источник.</p></li>
+          <li><h3>Ваш прогресс следует за вами, с ПК на телефон.</h3><p>Прогресс просмотра, списки и настройки синхронизируются между Windows, Mac, Linux, Android и браузером. А в поезд скачайте фильмы для просмотра без сети.</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">Твоя очередь переключать.</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Главный экран Laststream с крупным рекомендованным постером." decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>Обзор</strong> Фильтры по жанру, десятилетию, стране или сервису.</p>
         <p class="zap-cap"><strong>Детский профиль.</strong> Контент фильтруется по возрасту, по возрастным рейтингам, когда они есть.</p>
       </div>
-      <p class="zap-hint" id="zap-hint">Твоя очередь переключать.</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="Laststream в цифрах">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">функций, без лишнего</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">экранов: Windows, Mac, Linux, Android, браузер</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">контента на наших серверах, за всё время</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">Опыт</p>
-      <h2 id="story-title" class="display fill">Создан для дивана. И для кармана.</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · Главная</p>
-            <h3>Главный экран в стиле кинотеатра.</h3>
-            <p>Большой постер на главной, ряды для просмотра, трейлеры, подборки. Откройте приложение и выберите что-нибудь.</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Главный экран Laststream с крупным рекомендованным постером." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · Страница фильма и источники</p>
-            <h3>Понятная страница фильма. Лучший источник — отдельно.</h3>
-            <p>Синопсис, рейтинги, доступность. Источники сортируются по языку, качеству и размеру, а Laststream запускает тот, что лучше всего идёт на вашем соединении.</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Страница фильма с синопсисом, рейтингами и кнопкой «Играть»." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · Семья</p>
-            <h3>Профиль для каждого. Даже для самых маленьких.</h3>
-            <p>Детский профиль под защитой кода, контент по возрасту и свои рекомендации.</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Детский профиль Léo с его рекомендациями." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · Везде</p>
-            <h3>Ваш прогресс следует за вами, с ПК на телефон.</h3>
-            <p>Прогресс просмотра, списки и настройки синхронизируются между Windows, Mac, Linux, Android и браузером. А в поезд скачайте фильмы для просмотра без сети.</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="Главный экран Laststream на телефоне." loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">Всё, что нужно. Ничего лишнего.</h2>
         <p class="lead">Интерфейс, созданный и для дивана, и для телефона, быстрый с первой секунды.</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Телеканалы и телепрограмма</h3><p>Переключайтесь между каналами и смотрите программу передач в одно касание.</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Рекомендации ИИ</h3><p>Ежедневный список для каждого профиля, основанный на том, что вы смотрели и что вам понравилось.</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Офлайн-загрузки</h3><p>Скачайте свои фильмы заранее и смотрите их без подключения: в поезде или в отпуске.</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Настоящий встроенный плеер</h3><p>mpv или libVLC: аудиодорожки, субтитры, картинка в картинке и мини-плеер.</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>Главный экран в стиле кинотеатра</h3>
-            <p>Большой постер на главной, ряды для просмотра, трейлеры, подборки и понятная страница каждого фильма.</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Ряды фильмов в Laststream." loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>Источники, отсортированные за вас</h3><p>Отсортированы по языку, затем по качеству и размеру. Можно увидеть все и выбрать вручную.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>Автоматическое воспроизведение</h3><p>Laststream измеряет ваше соединение и сам запускает лучший рабочий источник.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>Телеканалы и телепрограмма</h3><p>Переключайтесь между каналами и смотрите программу передач в одно касание.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>Настоящий встроенный плеер</h3><p>mpv или libVLC: аудиодорожки, субтитры, картинка в картинке и мини-плеер.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>Друзья, сообщения и совместный просмотр</h3><p>Добавляйте друзей, общайтесь с ними, следите за их лентой активности, делитесь медиатекой и смотрите вместе с синхронизированным воспроизведением. <a class="card-link" href="#ensemble">Подробнее о разделе «Вместе» <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>Профили и детский режим</h3><p>Один профиль на человека и детский профиль под защитой кода.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>Рекомендации ИИ</h3><p>Ежедневный список для каждого профиля, основанный на том, что вы смотрели и что вам понравилось.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>Календарь выхода</h3><p>Ближайшие релизы фильмов и сериалов по дням, чтобы ничего не пропустить.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>Офлайн-загрузки</h3><p>Скачайте свои фильмы заранее и смотрите их без подключения: в поезде или в отпуске.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Статистика просмотров</h3><p>Время просмотра, любимые жанры, месячные тенденции. Всё хранится в вашем аккаунте.</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>Темы на любой вкус</h3><p>Несколько готовых тем и настраиваемый цвет акцента.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>Синхронизация</h3><p>Прогресс, списки и настройки следуют за вами на ПК, телефоне и в браузере.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>Ваши расширения, ваши правила</h3><p>Laststream ничего не размещает: вы добавляете расширения, а приложение читает их со встроенной защитой.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Работает с Stremio</h3><p>Вставьте адрес дополнения: его каталоги и источники будут добавлены.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">Для семьи</p>
+        <h2 id="famille-title" class="display fill">Для всей семьи.</h2>
+        <p class="lead">У каждого свой профиль. У самых маленьких — свой, хорошо защищённый.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>Один профиль на человека.</strong> Медиатека, прогресс просмотра и настройки раздельные; расширения общие.</li>
+          <li data-reveal style="--d:1"><strong>Детский профиль.</strong> Контент фильтруется по возрасту, по возрастным рейтингам, когда они есть.</li>
+          <li data-reveal style="--d:2"><strong>Код для выхода.</strong> Детский профиль не открывает ни расширения, ни настройки, и выйти из него можно только по коду.</li>
+          <li data-reveal style="--d:3"><strong>Рекомендации для всех.</strong> Ежедневный список для каждого профиля.</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Детский профиль Léo, со своими рекомендациями." loading="lazy">
+        <figcaption id="fam-hint">Смените профиль: постеры тоже сменятся.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Вместе</p>
+        <h2 id="ensemble-title" class="display fill">Смотрите вместе с близкими.</h2>
+        <p class="lead">Друзья, сообщения, общие медиатеки и совместный просмотр: уже доступны. Просто и под вашим контролем.</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>Совместный просмотр</h3>
+            <p>Пауза, перемотка и воспроизведение синхронизируются для всех. Комнаты для друзей или публичные, со ссылкой для входа.</p>
+            <p class="party-guest"><strong>Нет аккаунта?</strong> Гость может присоединиться без аккаунта по ссылке-приглашению.</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Синхронизированное воспроизведение</span>
+            <p class="party-hint" id="party-hint">Нажмите на паузу: остановятся все.</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Друзья</h3><p>Отправляйте и принимайте запросы, смотрите, кто в сети, и находите друзей в одном месте.</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Сообщения и чаты</h3><p>Общайтесь с друзьями прямо в приложении и планируйте следующий киновечер.</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Лента активности</h3><p>Смотрите, что смотрят друзья, и находите следующую идею.</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Общие медиатеки</h3><p>Вы выбираете, какие фильмы видят ваши друзья, по одному или все сразу.</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="Основные правила">
+        <li data-reveal><strong>С аккаунтом.</strong> Социальные функции требуют аккаунта Laststream; без аккаунта может обойтись только гость совместного просмотра.</li>
+        <li data-reveal style="--d:1"><strong>Не из детского профиля.</strong> Друзья, сообщения и совместный просмотр недоступны из детского профиля.</li>
+        <li data-reveal style="--d:2"><strong>Свои источники.</strong> Каждый участник смотрит со своими источниками: между аккаунтами ничем не делятся.</li>
+        <li data-reveal style="--d:3"><strong>Приватно по умолчанию.</strong> Ваша медиатека остаётся закрытой, пока вы сами не решите ею поделиться.</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>Выберите фильм: источники сортируются за вас, и лучший запускается автоматически, исходя из вашего соединения.</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">Для семьи</p>
-        <h2 id="famille-title" class="display fill">Для всей семьи.</h2>
-        <p class="lead">У каждого свой профиль. У самых маленьких — свой, хорошо защищённый.</p>
-        <ul class="checklist">
-          <li data-reveal><strong>Один профиль на человека.</strong> Медиатека, прогресс просмотра и настройки раздельные; расширения общие.</li>
-          <li data-reveal style="--d:1"><strong>Детский профиль.</strong> Контент фильтруется по возрасту, по возрастным рейтингам, когда они есть.</li>
-          <li data-reveal style="--d:2"><strong>Код для выхода.</strong> Детский профиль не открывает ни расширения, ни настройки, и выйти из него можно только по коду.</li>
-          <li data-reveal style="--d:3"><strong>Рекомендации для всех.</strong> Ежедневный список для каждого профиля.</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Детский профиль Léo, со своими рекомендациями." loading="lazy">
-        <figcaption>Детский профиль для Léo, со своими рекомендациями.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">Ссылка 2</span><code>Ссылка использована · +6 мес.</code><span class="pill pill-used">Использована</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Вместе</p>
-        <h2 id="ensemble-title" class="display fill">Смотрите вместе с близкими.</h2>
-        <p class="lead">Друзья, сообщения, общие медиатеки и совместный просмотр: уже доступны. Просто и под вашим контролем.</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>Совместный просмотр</h3>
-            <p>Пауза, перемотка и воспроизведение синхронизируются для всех. Комнаты для друзей или публичные, со ссылкой для входа.</p>
-            <p class="party-guest"><strong>Нет аккаунта?</strong> Гость может присоединиться без аккаунта по ссылке-приглашению.</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Синхронизированное воспроизведение</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Друзья</h3><p>Отправляйте и принимайте запросы, смотрите, кто в сети, и находите друзей в одном месте.</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Сообщения и чаты</h3><p>Общайтесь с друзьями прямо в приложении и планируйте следующий киновечер.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Лента активности</h3><p>Смотрите, что смотрят друзья, и находите следующую идею.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Общие медиатеки</h3><p>Вы выбираете, какие фильмы видят ваши друзья, по одному или все сразу.</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="Основные правила">
-        <li data-reveal><strong>С аккаунтом.</strong> Социальные функции требуют аккаунта Laststream; без аккаунта может обойтись только гость совместного просмотра.</li>
-        <li data-reveal style="--d:1"><strong>Не из детского профиля.</strong> Друзья, сообщения и совместный просмотр недоступны из детского профиля.</li>
-        <li data-reveal style="--d:2"><strong>Свои источники.</strong> Каждый участник смотрит со своими источниками: между аккаунтами ничем не делятся.</li>
-        <li data-reveal style="--d:3"><strong>Приватно по умолчанию.</strong> Ваша медиатека остаётся закрытой, пока вы сами не решите ею поделиться.</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"МБ","others":"Остальные платформы ниже.","label":{"windows":["Скачать для Windows","Определено: Windows"],"android":["Скачать APK для Android","Определено: Android"],"ios":["Установите веб-версию","Определено: iPhone или iPad"],"mac":["Скачать для Mac","Определено: macOS"],"linux":["Скачать для Linux","Определено: Linux"],"web":["Открыть в браузере","Ваша платформа не распознана"]},"close":"Закрыть","dialog":"Увеличенный скриншот","badge":"Для вашего устройства"}</script>
 </body>
 </html>

@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Alles in de cloud: niets te installeren of te onderhouden.",
  "Unlimited screens, for the whole household.": "Onbeperkt aantal schermen, voor het hele huishouden.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Het cloudaanbod van Laststream komt binnenkort: niets te installeren, onbeperkt aantal schermen. De code blijft openbaar: iedereen kan hem nu al thuis draaien.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Het cloudaanbod van Laststream komt binnenkort: niets te installeren, onbeperkt aantal schermen. Je kunt Laststream nu al gratis op je eigen server draaien: de code is openbaar op <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Het cloudaanbod van Laststream komt binnenkort: niets te installeren, onbeperkt aantal schermen. Je kunt Laststream nu al gratis op je eigen server draaien: de code is openbaar op <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream is de app die je films, series en live-tv samenbrengt. Jij voegt je extensies toe, de app sorteert de bronnen en start de beste, op al je schermen.",
+ "From your extensions to your screen.": "Van je extensies naar je scherm.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream levert geen films. Het leest de extensies die je toevoegt, sorteert wat ze aanbieden en start het afspelen.",
+ "Hit pause: everyone stops.": "Druk op pauze: iedereen stopt.",
+ "Switch profiles: the posters change too.": "Wissel van profiel: de posters wisselen mee."
 }

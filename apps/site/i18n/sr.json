@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Све у облаку: ништа за инсталирање ни одржавање.",
  "Unlimited screens, for the whole household.": "Неограничен број екрана, за цело домаћинство.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Понуда Laststream-а у облаку стиже ускоро: ништа за инсталирање, неограничен број екрана. Код остаје јаван: свако већ може да га покрене код куће.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Понуда Laststream-а у облаку стиже ускоро: ништа за инсталирање, неограничен број екрана. Laststream већ сада можеш бесплатно да покренеш на сопственом серверу: његов код је јаван на <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Понуда Laststream-а у облаку стиже ускоро: ништа за инсталирање, неограничен број екрана. Laststream већ сада можеш бесплатно да покренеш на сопственом серверу: његов код је јаван на <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream је апликација која окупља ваше филмове, серије и ТВ уживо. Ви додајете додатке, а она ређа изворе и покреће најбољи, на свим вашим екранима.",
+ "From your extensions to your screen.": "Од ваших додатака до вашег екрана.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream не пружа филмове. Чита додатке које додате, ређа оно што нуде и покреће репродукцију.",
+ "Hit pause: everyone stops.": "Притисните паузу: сви стају.",
+ "Switch profiles: the posters change too.": "Промените профил: мењају се и постери."
 }

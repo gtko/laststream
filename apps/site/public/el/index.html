@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">Λειτουργίες</a></li>
         <li><a href="#demo">Επίδειξη</a></li>
-        <li><a href="#etapes">Πώς λειτουργεί</a></li>
+        <li><a href="#experience">Πώς λειτουργεί</a></li>
         <li><a href="#ensemble">Together</a></li>
         <li><a href="#tarif">Τιμολόγηση</a></li>
         <li><a href="#faq">Συχνές ερωτήσεις</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/el/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">Αρχική οθόνη σαν κινηματογράφος, πηγές ταξινομημένες για σένα, και αναπαραγωγή που ξεκινά μόνη της. Προφίλ για όλη την οικογένεια, οι φίλοι σου κοντά σου, και η πρόοδός σου ακολουθεί από οθόνη σε οθόνη.</p>
+      <p class="lead hero-in" style="--d:5">Το Laststream είναι η εφαρμογή που συγκεντρώνει τις ταινίες, τις σειρές και τη ζωντανή τηλεόρασή σου. Προσθέτεις τις επεκτάσεις σου, ταξινομεί τις πηγές και ξεκινά την καλύτερη, σε όλες τις οθόνες σου.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Λήψη του Laststream</a>
-        <a class="btn btn-ghost" href="#etapes">Πώς λειτουργεί <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">Πώς λειτουργεί <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android και πρόγραμμα περιήγησης. Το Laststream δεν φιλοξενεί περιεχόμενο: διαβάζει τις επεκτάσεις που ρυθμίζεις. Λειτουργεί με πρόσθετα Stremio.</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">Πώς λειτουργεί</p>
+      <h2 id="story-title" class="display fill">Από τις επεκτάσεις σου στην οθόνη σου.</h2>
+      <p class="lead">Το Laststream δεν παρέχει ταινίες. Διαβάζει τις επεκτάσεις που προσθέτεις, ταξινομεί όσα προσφέρουν και ξεκινά την αναπαραγωγή.</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>Οι επεκτάσεις σου, οι κανόνες σου</h3><p>Το Laststream δεν φιλοξενεί τίποτα: προσθέτεις τις επεκτάσεις σου, και η εφαρμογή τις διαβάζει με ενσωματωμένες προστασίες.</p></li>
+          <li><h3>Αρχική οθόνη σαν κινηματογράφος</h3><p>Μια μεγάλη προβαλλόμενη αφίσα, σειρές για περιήγηση, τρέιλερ, συλλογές. Άνοιξε την εφαρμογή, διάλεξε κάτι.</p></li>
+          <li><h3>Πηγές, ταξινομημένες για σένα</h3><p>Ταξινομημένες ανά γλώσσα, μετά ποιότητα, μετά μέγεθος. Μπορείς να τις δεις όλες και να διαλέξεις μία με το χέρι.</p></li>
+          <li><h3>Αυτόματη αναπαραγωγή</h3><p>Το Laststream μετρά τη σύνδεσή σου και ξεκινά μόνο του την καλύτερη πηγή που λειτουργεί.</p></li>
+          <li><h3>Η πρόοδός σου σε ακολουθεί, από τον υπολογιστή στο τηλέφωνο.</h3><p>Η πρόοδος αναπαραγωγής, οι λίστες και οι ρυθμίσεις συγχρονίζονται σε Windows, Mac, Linux, Android και πρόγραμμα περιήγησης. Και για το τρένο, κατέβασε τους τίτλους σου για προβολή εκτός σύνδεσης.</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">Σειρά σου να κάνεις ζάπινγκ.</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Αρχική οθόνη του Laststream με μεγάλη προβαλλόμενη αφίσα." decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>Ανακάλυψε</strong> Φίλτρα ανά είδος, δεκαετία, χώρα ή υπηρεσία.</p>
         <p class="zap-cap"><strong>Προφίλ παιδιών.</strong> Το περιεχόμενο φιλτράρεται ανά ηλικία, με βάση τις ηλικιακές κατηγορίες όταν είναι διαθέσιμες.</p>
       </div>
-      <p class="zap-hint" id="zap-hint">Σειρά σου να κάνεις ζάπινγκ.</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="Το Laststream σε αριθμούς">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">λειτουργίες, τίποτα περιττό</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">οθόνες: Windows, Mac, Linux, Android, πρόγραμμα περιήγησης</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">περιεχόμενο φιλοξενούμενο, ποτέ</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">Η εμπειρία</p>
-      <h2 id="story-title" class="display fill">Φτιαγμένο για τον καναπέ. Και για την τσέπη σου.</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · Αρχική</p>
-            <h3>Αρχική οθόνη σαν κινηματογράφος.</h3>
-            <p>Μια μεγάλη προβαλλόμενη αφίσα, σειρές για περιήγηση, τρέιλερ, συλλογές. Άνοιξε την εφαρμογή, διάλεξε κάτι.</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Αρχική οθόνη του Laststream με μεγάλη προβαλλόμενη αφίσα." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · Σελίδα τίτλου και πηγές</p>
-            <h3>Καθαρή σελίδα τίτλου. Η καλύτερη πηγή, μόνη της.</h3>
-            <p>Περίληψη, βαθμολογίες, διαθεσιμότητα. Οι πηγές ταξινομούνται ανά γλώσσα, ποιότητα και μετά μέγεθος, και το Laststream ξεκινά αυτή που παίζει καλύτερα στη σύνδεσή σου.</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Μια σελίδα τίτλου με περίληψη, βαθμολογίες και το κουμπί Play." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · Οικογένεια</p>
-            <h3>Ένα προφίλ για όλους. Ακόμα και για τους μικρότερους.</h3>
-            <p>Ένα προφίλ παιδιών προστατευμένο με κωδικό, περιεχόμενο φιλτραρισμένο ανά ηλικία και δικές του συστάσεις.</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Η προσωπική σελίδα του προφίλ παιδιών του Léo με τις δικές του συστάσεις." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · Παντού</p>
-            <h3>Η πρόοδός σου σε ακολουθεί, από τον υπολογιστή στο τηλέφωνο.</h3>
-            <p>Η πρόοδος αναπαραγωγής, οι λίστες και οι ρυθμίσεις συγχρονίζονται σε Windows, Mac, Linux, Android και πρόγραμμα περιήγησης. Και για το τρένο, κατέβασε τους τίτλους σου για προβολή εκτός σύνδεσης.</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="Αρχική οθόνη του Laststream σε τηλέφωνο." loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">Όλα όσα χρειάζεσαι. Τίποτα περιττό.</h2>
         <p class="lead">Μια διεπαφή φτιαγμένη τόσο για τον καναπέ όσο και για το τηλέφωνό σου, γρήγορη από τη στιγμή που την ανοίγεις.</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Κανάλια Live TV και οδηγός</h3><p>Άλλαξε ανάμεσα στα κανάλια σου και δες τον οδηγό προγράμματος, με ένα πάτημα.</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Συστάσεις με τεχνητή νοημοσύνη</h3><p>Μια καθημερινή λίστα για κάθε προφίλ, με βάση όσα έχεις δει και αγαπήσει.</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Λήψεις για χρήση εκτός σύνδεσης</h3><p>Κατέβασε τους τίτλους σου πριν φύγεις και δες τους χωρίς σύνδεση, στο τρένο ή στις διακοπές.</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Ένα πραγματικό ενσωματωμένο πρόγραμμα αναπαραγωγής</h3><p>mpv ή libVLC: κομμάτια ήχου, υπότιτλοι, εικόνα-σε-εικόνα και mini player.</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>Αρχική οθόνη σαν κινηματογράφος</h3>
-            <p>Μια μεγάλη προβαλλόμενη αφίσα, σειρές για περιήγηση, τρέιλερ, συλλογές και καθαρή σελίδα για κάθε τίτλο.</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Σειρές ταινιών στο Laststream." loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>Πηγές, ταξινομημένες για σένα</h3><p>Ταξινομημένες ανά γλώσσα, μετά ποιότητα, μετά μέγεθος. Μπορείς να τις δεις όλες και να διαλέξεις μία με το χέρι.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>Αυτόματη αναπαραγωγή</h3><p>Το Laststream μετρά τη σύνδεσή σου και ξεκινά μόνο του την καλύτερη πηγή που λειτουργεί.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>Κανάλια Live TV και οδηγός</h3><p>Άλλαξε ανάμεσα στα κανάλια σου και δες τον οδηγό προγράμματος, με ένα πάτημα.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>Ένα πραγματικό ενσωματωμένο πρόγραμμα αναπαραγωγής</h3><p>mpv ή libVLC: κομμάτια ήχου, υπότιτλοι, εικόνα-σε-εικόνα και mini player.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>Φίλοι, μηνύματα και κοινή παρακολούθηση</h3><p>Πρόσθεσε φίλους, συνομίλησε μαζί τους, παρακολούθησε τη ροή δραστηριότητάς τους, μοιράσου τη βιβλιοθήκη σου και δείτε μαζί με συγχρονισμένη αναπαραγωγή. <a class="card-link" href="#ensemble">Δες το Together <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>Προφίλ και λειτουργία παιδιών</h3><p>Ένα προφίλ για κάθε άτομο, και ένα προφίλ παιδιών προστατευμένο με κωδικό.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>Συστάσεις με τεχνητή νοημοσύνη</h3><p>Μια καθημερινή λίστα για κάθε προφίλ, με βάση όσα έχεις δει και αγαπήσει.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>Ημερολόγιο κυκλοφοριών</h3><p>Επερχόμενες κυκλοφορίες και σειρές, μέρα με τη μέρα, για να μη χάνεις τίποτα.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>Λήψεις για χρήση εκτός σύνδεσης</h3><p>Κατέβασε τους τίτλους σου πριν φύγεις και δες τους χωρίς σύνδεση, στο τρένο ή στις διακοπές.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Στατιστικά προβολής</h3><p>Χρόνος παρακολούθησης, αγαπημένα είδη, μηνιαίες τάσεις. Όλα μένουν στον λογαριασμό σου.</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>Θέματα που σου ταιριάζουν</h3><p>Αρκετά έτοιμα θέματα και ένα προσαρμόσιμο χρώμα τονισμού.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>Συγχρονισμός</h3><p>Η πρόοδος, οι λίστες και οι ρυθμίσεις σε ακολουθούν σε υπολογιστή, τηλέφωνο και πρόγραμμα περιήγησης.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>Οι επεκτάσεις σου, οι κανόνες σου</h3><p>Το Laststream δεν φιλοξενεί τίποτα: προσθέτεις τις επεκτάσεις σου, και η εφαρμογή τις διαβάζει με ενσωματωμένες προστασίες.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Λειτουργεί με Stremio</h3><p>Επικόλλησε τη διεύθυνση ενός πρόσθετου: προστίθενται οι κατάλογοι και οι πηγές του.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">Για όλη την οικογένεια</p>
+        <h2 id="famille-title" class="display fill">Για όλη την οικογένεια.</h2>
+        <p class="lead">Ο καθένας έχει το δικό του προφίλ. Οι μικρότεροι έχουν το δικό τους, καλά προστατευμένο.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>Ένα προφίλ για κάθε άτομο.</strong> Η βιβλιοθήκη, η πρόοδος αναπαραγωγής και οι ρυθμίσεις είναι χωριστές· οι επεκτάσεις είναι κοινές.</li>
+          <li data-reveal style="--d:1"><strong>Προφίλ παιδιών.</strong> Το περιεχόμενο φιλτράρεται ανά ηλικία, με βάση τις ηλικιακές κατηγορίες όταν είναι διαθέσιμες.</li>
+          <li data-reveal style="--d:2"><strong>Κωδικός για έξοδο.</strong> Το προφίλ παιδιών δεν ανοίγει ούτε επεκτάσεις ούτε ρυθμίσεις, και μπορείς να το αφήσεις μόνο με τον κωδικό.</li>
+          <li data-reveal style="--d:3"><strong>Συστάσεις για όλους.</strong> Μια καθημερινή λίστα για κάθε προφίλ.</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Το προφίλ παιδιών του Léo, με τις δικές του συστάσεις." loading="lazy">
+        <figcaption id="fam-hint">Άλλαξε προφίλ: αλλάζουν και οι αφίσες.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Together</p>
+        <h2 id="ensemble-title" class="display fill">Παρακολούθησε με τους ανθρώπους που αγαπάς.</h2>
+        <p class="lead">Φίλοι, μηνύματα, κοινές βιβλιοθήκες και κοινή παρακολούθηση: διαθέσιμα τώρα. Απλά, και υπό τον έλεγχό σου.</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>Κοινή παρακολούθηση</h3>
+            <p>Το play, η παύση και η αναζήτηση αντικατοπτρίζονται για όλους. Αίθουσες για φίλους ή δημόσιες, με σύνδεσμο συμμετοχής.</p>
+            <p class="party-guest"><strong>Χωρίς λογαριασμό;</strong> Ένας επισκέπτης μπορεί να συμμετάσχει χωρίς λογαριασμό, μέσω συνδέσμου πρόσκλησης.</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Συγχρονισμένη αναπαραγωγή</span>
+            <p class="party-hint" id="party-hint">Πάτησε παύση: σταματούν όλοι.</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Φίλοι</h3><p>Στείλε και αποδέξου αιτήματα, δες ποιος είναι online και βρες τους φίλους σου σε ένα μέρος.</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Μηνύματα και συνομιλίες</h3><p>Συνομίλησε με τους φίλους σου μέσα στην εφαρμογή και σχεδίασε τη επόμενη βραδιά ταινίας.</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Ροή δραστηριότητας</h3><p>Παρακολούθησε τι βλέπουν οι φίλοι σου και βρες την επόμενη ιδέα σου.</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Κοινές βιβλιοθήκες</h3><p>Διαλέγεις ποιους τίτλους βλέπουν οι φίλοι σου, έναν έναν ή όλους μαζί.</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="Οι βασικοί κανόνες">
+        <li data-reveal><strong>Με λογαριασμό.</strong> Οι κοινωνικές λειτουργίες απαιτούν λογαριασμό Laststream· μόνο ένας επισκέπτης κοινής παρακολούθησης μπορεί να κάνει χωρίς.</li>
+        <li data-reveal style="--d:1"><strong>Όχι από προφίλ παιδιών.</strong> Φίλοι, μηνύματα και κοινή παρακολούθηση δεν είναι διαθέσιμα από προφίλ παιδιών.</li>
+        <li data-reveal style="--d:2"><strong>Οι δικές σου πηγές.</strong> Κάθε συμμετέχων βλέπει με τις δικές του πηγές· τίποτα δεν μοιράζεται μεταξύ λογαριασμών.</li>
+        <li data-reveal style="--d:3"><strong>Ιδιωτικό από προεπιλογή.</strong> Η βιβλιοθήκη σου παραμένει ιδιωτική μέχρι να επιλέξεις να τη μοιραστείς.</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>Διάλεξε έναν τίτλο: οι πηγές ταξινομούνται για σένα και η καλύτερη ξεκινά αυτόματα, ανάλογα με τη σύνδεσή σου.</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">Για όλη την οικογένεια</p>
-        <h2 id="famille-title" class="display fill">Για όλη την οικογένεια.</h2>
-        <p class="lead">Ο καθένας έχει το δικό του προφίλ. Οι μικρότεροι έχουν το δικό τους, καλά προστατευμένο.</p>
-        <ul class="checklist">
-          <li data-reveal><strong>Ένα προφίλ για κάθε άτομο.</strong> Η βιβλιοθήκη, η πρόοδος αναπαραγωγής και οι ρυθμίσεις είναι χωριστές· οι επεκτάσεις είναι κοινές.</li>
-          <li data-reveal style="--d:1"><strong>Προφίλ παιδιών.</strong> Το περιεχόμενο φιλτράρεται ανά ηλικία, με βάση τις ηλικιακές κατηγορίες όταν είναι διαθέσιμες.</li>
-          <li data-reveal style="--d:2"><strong>Κωδικός για έξοδο.</strong> Το προφίλ παιδιών δεν ανοίγει ούτε επεκτάσεις ούτε ρυθμίσεις, και μπορείς να το αφήσεις μόνο με τον κωδικό.</li>
-          <li data-reveal style="--d:3"><strong>Συστάσεις για όλους.</strong> Μια καθημερινή λίστα για κάθε προφίλ.</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Το προφίλ παιδιών του Léo, με τις δικές του συστάσεις." loading="lazy">
-        <figcaption>Ένα προφίλ παιδιών για τον Léo, με τις δικές του συστάσεις.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">Σύνδεσμος 2</span><code>Σύνδεσμος χρησιμοποιήθηκε · +6 μήνες</code><span class="pill pill-used">Χρησιμοποιημένος</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Together</p>
-        <h2 id="ensemble-title" class="display fill">Παρακολούθησε με τους ανθρώπους που αγαπάς.</h2>
-        <p class="lead">Φίλοι, μηνύματα, κοινές βιβλιοθήκες και κοινή παρακολούθηση: διαθέσιμα τώρα. Απλά, και υπό τον έλεγχό σου.</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>Κοινή παρακολούθηση</h3>
-            <p>Το play, η παύση και η αναζήτηση αντικατοπτρίζονται για όλους. Αίθουσες για φίλους ή δημόσιες, με σύνδεσμο συμμετοχής.</p>
-            <p class="party-guest"><strong>Χωρίς λογαριασμό;</strong> Ένας επισκέπτης μπορεί να συμμετάσχει χωρίς λογαριασμό, μέσω συνδέσμου πρόσκλησης.</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Συγχρονισμένη αναπαραγωγή</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Φίλοι</h3><p>Στείλε και αποδέξου αιτήματα, δες ποιος είναι online και βρες τους φίλους σου σε ένα μέρος.</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Μηνύματα και συνομιλίες</h3><p>Συνομίλησε με τους φίλους σου μέσα στην εφαρμογή και σχεδίασε τη επόμενη βραδιά ταινίας.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Ροή δραστηριότητας</h3><p>Παρακολούθησε τι βλέπουν οι φίλοι σου και βρες την επόμενη ιδέα σου.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Κοινές βιβλιοθήκες</h3><p>Διαλέγεις ποιους τίτλους βλέπουν οι φίλοι σου, έναν έναν ή όλους μαζί.</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="Οι βασικοί κανόνες">
-        <li data-reveal><strong>Με λογαριασμό.</strong> Οι κοινωνικές λειτουργίες απαιτούν λογαριασμό Laststream· μόνο ένας επισκέπτης κοινής παρακολούθησης μπορεί να κάνει χωρίς.</li>
-        <li data-reveal style="--d:1"><strong>Όχι από προφίλ παιδιών.</strong> Φίλοι, μηνύματα και κοινή παρακολούθηση δεν είναι διαθέσιμα από προφίλ παιδιών.</li>
-        <li data-reveal style="--d:2"><strong>Οι δικές σου πηγές.</strong> Κάθε συμμετέχων βλέπει με τις δικές του πηγές· τίποτα δεν μοιράζεται μεταξύ λογαριασμών.</li>
-        <li data-reveal style="--d:3"><strong>Ιδιωτικό από προεπιλογή.</strong> Η βιβλιοθήκη σου παραμένει ιδιωτική μέχρι να επιλέξεις να τη μοιραστείς.</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"MB","others":"Οι άλλες πλατφόρμες είναι αμέσως παρακάτω.","label":{"windows":["Λήψη για Windows","Εντοπίστηκε: Windows"],"android":["Λήψη του APK για Android","Εντοπίστηκε: Android"],"ios":["Εγκατάστησε την έκδοση web","Εντοπίστηκε: iPhone ή iPad"],"mac":["Λήψη για Mac","Εντοπίστηκε: macOS"],"linux":["Λήψη για Linux","Εντοπίστηκε: Linux"],"web":["Άνοιγμα στο πρόγραμμα περιήγησης","Η πλατφόρμα σου δεν αναγνωρίστηκε"]},"close":"Κλείσιμο","dialog":"Μεγεθυμένο στιγμιότυπο","badge":"Για τη συσκευή σου"}</script>
 </body>
 </html>

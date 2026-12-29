@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">Functies</a></li>
         <li><a href="#demo">Demo</a></li>
-        <li><a href="#etapes">Zo werkt het</a></li>
+        <li><a href="#experience">Zo werkt het</a></li>
         <li><a href="#ensemble">Samen</a></li>
         <li><a href="#tarif">Prijzen</a></li>
         <li><a href="#faq">Veelgestelde vragen</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/nl/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">Een home-scherm zoals in de bioscoop, bronnen die voor je zijn gesorteerd, en afspelen dat vanzelf start. Profielen voor het hele gezin, je vrienden dichtbij, en je voortgang volgt je van het ene scherm naar het volgende.</p>
+      <p class="lead hero-in" style="--d:5">Laststream is de app die je films, series en live-tv samenbrengt. Jij voegt je extensies toe, de app sorteert de bronnen en start de beste, op al je schermen.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Laststream downloaden</a>
-        <a class="btn btn-ghost" href="#etapes">Zo werkt het <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">Zo werkt het <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android en browser. Laststream host geen inhoud: het leest de extensies die jij instelt. Werkt met Stremio-add-ons.</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">Zo werkt het</p>
+      <h2 id="story-title" class="display fill">Van je extensies naar je scherm.</h2>
+      <p class="lead">Laststream levert geen films. Het leest de extensies die je toevoegt, sorteert wat ze aanbieden en start het afspelen.</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>Je extensies, jouw regels</h3><p>Laststream host niets: je voegt je extensies toe, en de app leest ze met ingebouwde beveiligingen.</p></li>
+          <li><h3>Een home-scherm zoals in de bioscoop</h3><p>Een grote uitgelichte poster, rijen om doorheen te bladeren, trailers, collecties. Open de app en kies iets.</p></li>
+          <li><h3>Bronnen, voor je gesorteerd</h3><p>Gesorteerd op taal, dan kwaliteit, dan grootte. Je kunt ze allemaal zien en er zelf een kiezen.</p></li>
+          <li><h3>Automatisch afspelen</h3><p>Laststream meet je verbinding en start vanzelf de beste bron die werkt.</p></li>
+          <li><h3>Je voortgang volgt je, van pc naar telefoon.</h3><p>Afspeelvoortgang, lijsten en instellingen worden gesynchroniseerd tussen Windows, Mac, Linux, Android en de browser. En voor in de trein kun je je titels downloaden om offline te kijken.</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">Jouw beurt om te zappen.</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream-home met een grote uitgelichte poster." decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>Ontdekken</strong> Filters op genre, decennium, land of dienst.</p>
         <p class="zap-cap"><strong>Een kinderprofiel.</strong> De inhoud wordt op leeftijd gefilterd, op basis van leeftijdsclassificaties als die beschikbaar zijn.</p>
       </div>
-      <p class="zap-hint" id="zap-hint">Jouw beurt om te zappen.</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="Laststream in cijfers">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">functies, niets wat je niet nodig hebt</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">schermen: Windows, Mac, Linux, Android, browser</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">inhoud ooit gehost</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">De ervaring</p>
-      <h2 id="story-title" class="display fill">Gemaakt voor op de bank. En voor je zak.</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · Home</p>
-            <h3>Een home-scherm zoals in de bioscoop.</h3>
-            <p>Een grote uitgelichte poster, rijen om doorheen te bladeren, trailers, collecties. Open de app en kies iets.</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Laststream-home met een grote uitgelichte poster." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · Titelpagina en bronnen</p>
-            <h3>Een duidelijke titelpagina. De beste bron, op zichzelf.</h3>
-            <p>Synopsis, beoordelingen, beschikbaarheid. Bronnen worden gesorteerd op taal, kwaliteit en grootte, en Laststream start degene die het best speelt op jouw verbinding.</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Een titelpagina met synopsis, beoordelingen en de knop Afspelen." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · Gezin</p>
-            <h3>Een profiel voor iedereen. Zelfs voor de jongsten.</h3>
-            <p>Een kinderprofiel beveiligd met een code, inhoud gefilterd op leeftijd en eigen aanbevelingen.</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Het kinderprofiel van Léo met de aanbevelingen." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · Overal</p>
-            <h3>Je voortgang volgt je, van pc naar telefoon.</h3>
-            <p>Afspeelvoortgang, lijsten en instellingen worden gesynchroniseerd tussen Windows, Mac, Linux, Android en de browser. En voor in de trein kun je je titels downloaden om offline te kijken.</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="Laststream-home op een telefoon." loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">Alles wat je nodig hebt. Niets wat je niet nodig hebt.</h2>
         <p class="lead">Een interface gebouwd voor de bank zo goed als voor je telefoon, snel vanaf het moment dat je hem opent.</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Live-tv en gids</h3><p>Schakel met één tik tussen je zenders en bekijk de programmagids.</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>AI-aanbevelingen</h3><p>Een dagelijkse lijst voor elk profiel, op basis van wat je hebt bekeken en leuk vond.</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Offline downloads</h3><p>Download je titels voordat je weggaat en kijk ze zonder verbinding, in de trein of op vakantie.</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Een echte ingebouwde speler</h3><p>mpv of libVLC: audiosporen, ondertitels, beeld-in-beeld en een minispeler.</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>Een home-scherm zoals in de bioscoop</h3>
-            <p>Een grote uitgelichte poster, rijen om doorheen te bladeren, trailers, collecties en een duidelijke pagina voor elke titel.</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Rijen met films in Laststream." loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>Bronnen, voor je gesorteerd</h3><p>Gesorteerd op taal, dan kwaliteit, dan grootte. Je kunt ze allemaal zien en er zelf een kiezen.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>Automatisch afspelen</h3><p>Laststream meet je verbinding en start vanzelf de beste bron die werkt.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>Live-tv en gids</h3><p>Schakel met één tik tussen je zenders en bekijk de programmagids.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>Een echte ingebouwde speler</h3><p>mpv of libVLC: audiosporen, ondertitels, beeld-in-beeld en een minispeler.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>Vrienden, berichten en kijkfeestje</h3><p>Voeg je vrienden toe, chat met ze, volg hun activiteitenfeed, deel je bibliotheek en kijk samen met gesynchroniseerd afspelen. <a class="card-link" href="#ensemble">Bekijk Samen <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>Profielen en kindermodus</h3><p>Eén profiel per persoon, en een kinderprofiel beveiligd met een code.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>AI-aanbevelingen</h3><p>Een dagelijkse lijst voor elk profiel, op basis van wat je hebt bekeken en leuk vond.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>Uitgavekalender</h3><p>Aankomende releases en tv-series, dag voor dag, zodat je niets mist.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>Offline downloads</h3><p>Download je titels voordat je weggaat en kijk ze zonder verbinding, in de trein of op vakantie.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Kijkstatistieken</h3><p>Bekeken tijd, favoriete genres, maandelijkse trends. Alles blijft op je account.</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>Thema’s die bij je passen</h3><p>Verschillende kant-en-klare thema’s en een aanpasbare accentkleur.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>Synchroniseren</h3><p>Voortgang, lijsten en instellingen volgen je op pc, telefoon en browser.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>Je extensies, jouw regels</h3><p>Laststream host niets: je voegt je extensies toe, en de app leest ze met ingebouwde beveiligingen.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Werkt met Stremio</h3><p>Plak het adres van een add-on: de catalogi en bronnen worden toegevoegd.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">Voor het gezin</p>
+        <h2 id="famille-title" class="display fill">Voor het hele gezin.</h2>
+        <p class="lead">Iedereen heeft een eigen profiel. De jongsten hebben het hunne, goed beschermd.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>Eén profiel per persoon.</strong> Bibliotheek, afspeelvoortgang en instellingen zijn apart; extensies worden gedeeld.</li>
+          <li data-reveal style="--d:1"><strong>Een kinderprofiel.</strong> De inhoud wordt op leeftijd gefilterd, op basis van leeftijdsclassificaties als die beschikbaar zijn.</li>
+          <li data-reveal style="--d:2"><strong>Een code om eruit te komen.</strong> Het kinderprofiel opent geen extensies en geen instellingen, en je kunt het alleen verlaten met de code.</li>
+          <li data-reveal style="--d:3"><strong>Aanbevelingen voor iedereen.</strong> Een dagelijkse lijst voor elk profiel.</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Het kinderprofiel van Léo, met eigen aanbevelingen." loading="lazy">
+        <figcaption id="fam-hint">Wissel van profiel: de posters wisselen mee.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Samen</p>
+        <h2 id="ensemble-title" class="display fill">Kijk samen met de mensen van wie je houdt.</h2>
+        <p class="lead">Vrienden, berichten, gedeelde bibliotheken en kijkfeestje: nu beschikbaar. Eenvoudig en onder jouw controle.</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>Kijkfeestje</h3>
+            <p>Afspelen, pauzeren en zoeken worden voor iedereen gespiegeld. Kamers voor vrienden of openbaar, met een link om mee te doen.</p>
+            <p class="party-guest"><strong>Geen account?</strong> Een gast kan zonder account meedoen, via een uitnodigingslink.</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Gesynchroniseerd afspelen</span>
+            <p class="party-hint" id="party-hint">Druk op pauze: iedereen stopt.</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Vrienden</h3><p>Verstuur en accepteer verzoeken, zie wie online is en vind je vrienden op één plek.</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Berichten en chats</h3><p>Chat met je vrienden direct in de app en plan je volgende filmavond.</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Activiteitenfeed</h3><p>Volg wat je vrienden bekijken, en vind je volgende idee.</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Gedeelde bibliotheken</h3><p>Je kiest welke titels je vrienden kunnen zien, één voor één of allemaal tegelijk.</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="De basisregels">
+        <li data-reveal><strong>Met account.</strong> Sociale functies vereisen een Laststream-account; alleen een gast van een kijkfeestje kan zonder.</li>
+        <li data-reveal style="--d:1"><strong>Niet vanuit een kinderprofiel.</strong> Vrienden, berichten en kijkfeestjes zijn niet beschikbaar vanuit een kinderprofiel.</li>
+        <li data-reveal style="--d:2"><strong>Je eigen bronnen.</strong> Elke deelnemer kijkt met zijn eigen bronnen: niets wordt tussen accounts gedeeld.</li>
+        <li data-reveal style="--d:3"><strong>Standaard privé.</strong> Je bibliotheek blijft privé tot je kiest om hem te delen.</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>Kies een titel: de bronnen worden voor je gesorteerd en de beste start vanzelf, op basis van je verbinding.</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">Voor het gezin</p>
-        <h2 id="famille-title" class="display fill">Voor het hele gezin.</h2>
-        <p class="lead">Iedereen heeft een eigen profiel. De jongsten hebben het hunne, goed beschermd.</p>
-        <ul class="checklist">
-          <li data-reveal><strong>Eén profiel per persoon.</strong> Bibliotheek, afspeelvoortgang en instellingen zijn apart; extensies worden gedeeld.</li>
-          <li data-reveal style="--d:1"><strong>Een kinderprofiel.</strong> De inhoud wordt op leeftijd gefilterd, op basis van leeftijdsclassificaties als die beschikbaar zijn.</li>
-          <li data-reveal style="--d:2"><strong>Een code om eruit te komen.</strong> Het kinderprofiel opent geen extensies en geen instellingen, en je kunt het alleen verlaten met de code.</li>
-          <li data-reveal style="--d:3"><strong>Aanbevelingen voor iedereen.</strong> Een dagelijkse lijst voor elk profiel.</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Het kinderprofiel van Léo, met eigen aanbevelingen." loading="lazy">
-        <figcaption>Een kinderprofiel voor Léo, met eigen aanbevelingen.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">Link 2</span><code>Link gebruikt · +6 maanden</code><span class="pill pill-used">Gebruikt</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Samen</p>
-        <h2 id="ensemble-title" class="display fill">Kijk samen met de mensen van wie je houdt.</h2>
-        <p class="lead">Vrienden, berichten, gedeelde bibliotheken en kijkfeestje: nu beschikbaar. Eenvoudig en onder jouw controle.</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>Kijkfeestje</h3>
-            <p>Afspelen, pauzeren en zoeken worden voor iedereen gespiegeld. Kamers voor vrienden of openbaar, met een link om mee te doen.</p>
-            <p class="party-guest"><strong>Geen account?</strong> Een gast kan zonder account meedoen, via een uitnodigingslink.</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Gesynchroniseerd afspelen</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Vrienden</h3><p>Verstuur en accepteer verzoeken, zie wie online is en vind je vrienden op één plek.</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Berichten en chats</h3><p>Chat met je vrienden direct in de app en plan je volgende filmavond.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Activiteitenfeed</h3><p>Volg wat je vrienden bekijken, en vind je volgende idee.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Gedeelde bibliotheken</h3><p>Je kiest welke titels je vrienden kunnen zien, één voor één of allemaal tegelijk.</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="De basisregels">
-        <li data-reveal><strong>Met account.</strong> Sociale functies vereisen een Laststream-account; alleen een gast van een kijkfeestje kan zonder.</li>
-        <li data-reveal style="--d:1"><strong>Niet vanuit een kinderprofiel.</strong> Vrienden, berichten en kijkfeestjes zijn niet beschikbaar vanuit een kinderprofiel.</li>
-        <li data-reveal style="--d:2"><strong>Je eigen bronnen.</strong> Elke deelnemer kijkt met zijn eigen bronnen: niets wordt tussen accounts gedeeld.</li>
-        <li data-reveal style="--d:3"><strong>Standaard privé.</strong> Je bibliotheek blijft privé tot je kiest om hem te delen.</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"MB","others":"De andere platforms staan hieronder.","label":{"windows":["Downloaden voor Windows","Gedetecteerd: Windows"],"android":["De Android-APK downloaden","Gedetecteerd: Android"],"ios":["De webversie installeren","Gedetecteerd: iPhone of iPad"],"mac":["Downloaden voor Mac","Gedetecteerd: macOS"],"linux":["Downloaden voor Linux","Gedetecteerd: Linux"],"web":["Openen in browser","Je platform is niet herkend"]},"close":"Sluiten","dialog":"Vergrote schermafbeelding","badge":"Voor je apparaat"}</script>
 </body>
 </html>

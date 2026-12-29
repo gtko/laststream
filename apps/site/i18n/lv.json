@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Viss mākonī: nekas nav jāinstalē vai jāuztur.",
  "Unlimited screens, for the whole household.": "Neierobežots ekrānu skaits visai mājsaimniecībai.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream mākoņa piedāvājums būs drīzumā: nekas nav jāinstalē, neierobežots ekrānu skaits. Kods paliek publisks: ikviens jau tagad var to darbināt mājās.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream mākoņa piedāvājums būs drīzumā: nekas nav jāinstalē, neierobežots ekrānu skaits. Jau tagad vari bez maksas darbināt Laststream savā serverī: tā kods ir publisks <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream mākoņa piedāvājums būs drīzumā: nekas nav jāinstalē, neierobežots ekrānu skaits. Jau tagad vari bez maksas darbināt Laststream savā serverī: tā kods ir publisks <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream ir lietotne, kas apvieno tavas filmas, seriālus un tiešraides TV. Tu pievieno papildinājumus, tā sakārto avotus un palaiž labāko visos tavos ekrānos.",
+ "From your extensions to your screen.": "No taviem papildinājumiem līdz tavam ekrānam.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream nenodrošina filmas. Tā nolasa tevis pievienotos papildinājumus, sakārto to piedāvājumu un sāk atskaņošanu.",
+ "Hit pause: everyone stops.": "Nospied pauzi: apstājas visi.",
+ "Switch profiles: the posters change too.": "Nomaini profilu: mainās arī plakāti."
 }

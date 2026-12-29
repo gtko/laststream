@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Todo en la nube: nada que instalar ni mantener.",
  "Unlimited screens, for the whole household.": "Pantallas ilimitadas, para todo el hogar.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "La oferta en la nube de Laststream llega pronto: nada que instalar, pantallas ilimitadas. El código sigue siendo público: cualquiera ya puede instalarlo en casa.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "La oferta en la nube de Laststream llega pronto: nada que instalar, pantallas ilimitadas. Ya puedes instalar Laststream gratis en tu propio servidor: su código es público en <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "La oferta en la nube de Laststream llega pronto: nada que instalar, pantallas ilimitadas. Ya puedes instalar Laststream gratis en tu propio servidor: su código es público en <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream es la app que reúne tus películas, tus series y tu TV en directo. Tú añades tus extensiones, ella ordena las fuentes y lanza la mejor, en todas tus pantallas.",
+ "From your extensions to your screen.": "De tus extensiones a tu pantalla.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream no proporciona ninguna película. Lee las extensiones que añades, ordena lo que ofrecen e inicia la reproducción.",
+ "Hit pause: everyone stops.": "Pulsa pausa: todos se detienen.",
+ "Switch profiles: the posters change too.": "Cambia de perfil: los carteles también cambian."
 }

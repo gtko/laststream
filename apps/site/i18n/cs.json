@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Vše v cloudu: nic k instalaci ani údržbě.",
  "Unlimited screens, for the whole household.": "Neomezený počet obrazovek pro celou domácnost.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Cloudová nabídka Laststream bude brzy: nic k instalaci, neomezený počet obrazovek. Kód zůstává veřejný: každý si ho už teď může spustit doma.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Cloudová nabídka Laststream bude brzy: nic k instalaci, neomezený počet obrazovek. Už teď můžeš Laststream zdarma provozovat na vlastním serveru: jeho kód je veřejný na <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Cloudová nabídka Laststream bude brzy: nic k instalaci, neomezený počet obrazovek. Už teď můžeš Laststream zdarma provozovat na vlastním serveru: jeho kód je veřejný na <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream je aplikace, která spojuje tvoje filmy, seriály a živou televizi. Ty přidáš rozšíření, ona seřadí zdroje a spustí ten nejlepší na všech tvých obrazovkách.",
+ "From your extensions to your screen.": "Od tvých rozšíření až na tvou obrazovku.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream žádné filmy neposkytuje. Čte rozšíření, která přidáš, seřadí jejich nabídku a spustí přehrávání.",
+ "Hit pause: everyone stops.": "Dej pauzu: zastaví se všichni.",
+ "Switch profiles: the posters change too.": "Přepni profil: změní se i plakáty."
 }

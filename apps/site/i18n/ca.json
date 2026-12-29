@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Tot al núvol: res a instal·lar ni a mantenir.",
  "Unlimited screens, for the whole household.": "Pantalles il·limitades, per a tota la llar.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "L'oferta al núvol de Laststream arriba aviat: res a instal·lar, pantalles il·limitades. El codi continua sent públic: qualsevol ja el pot instal·lar a casa.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "L'oferta al núvol de Laststream arriba aviat: res a instal·lar, pantalles il·limitades. Ja pots instal·lar Laststream gratuïtament al teu propi servidor: el seu codi és públic a <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "L'oferta al núvol de Laststream arriba aviat: res a instal·lar, pantalles il·limitades. Ja pots instal·lar Laststream gratuïtament al teu propi servidor: el seu codi és públic a <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream és l'app que reuneix les teves pel·lícules, sèries i TV en directe. Tu hi afegeixes les extensions, ella ordena les fonts i engega la millor, a totes les teves pantalles.",
+ "From your extensions to your screen.": "De les teves extensions a la teva pantalla.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream no proporciona cap pel·lícula. Llegeix les extensions que afegeixes, ordena el que ofereixen i inicia la reproducció.",
+ "Hit pause: everyone stops.": "Posa pausa: tothom s'atura.",
+ "Switch profiles: the posters change too.": "Canvia de perfil: els cartells també canvien."
 }

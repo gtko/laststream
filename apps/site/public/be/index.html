@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">Магчымасці</a></li>
         <li><a href="#demo">Дэма</a></li>
-        <li><a href="#etapes">Як гэта працуе</a></li>
+        <li><a href="#experience">Як гэта працуе</a></li>
         <li><a href="#ensemble">Разам</a></li>
         <li><a href="#tarif">Цэны</a></li>
         <li><a href="#faq">Частыя пытанні</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/be/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">Галоўная ў стылі кінатэатра, крыніцы адсартаваныя за вас і прайграванне, якое пачынаецца само. Профілі для ўсёй сям'і, вашы сябры пад рукой, а прагрэс ідзе за вамі з аднаго экрана на другі.</p>
+      <p class="lead hero-in" style="--d:5">Laststream — гэта праграма, якая збірае разам вашы фільмы, серыялы і прамы эфір. Вы дадаяце пашырэнні, яна сартуе крыніцы і запускае найлепшую на ўсіх вашых экранах.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Спампаваць Laststream</a>
-        <a class="btn btn-ghost" href="#etapes">Як гэта працуе <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">Як гэта працуе <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android і браўзер. Laststream не змяшчае кантэнту: ён чытае пашырэнні, якія вы наладзілі. Працуе з дадаткамі Stremio.</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">Як гэта працуе</p>
+      <h2 id="story-title" class="display fill">Ад вашых пашырэнняў да вашага экрана.</h2>
+      <p class="lead">Laststream не дае фільмаў. Ён чытае дададзеныя вамі пашырэнні, сартуе тое, што яны прапануюць, і пачынае прайграванне.</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>Вашы пашырэнні, вашыя правілы</h3><p>Laststream нічога не змяшчае: вы дадаяце свае пашырэнні, а праграма чытае іх з убудаванымі абаронамі.</p></li>
+          <li><h3>Галоўная старонка ў стылі кінатэатра</h3><p>Вялікі асноўны пастэр, радкі для прагляду, трэйлеры, калекцыі. Адкрыйце праграму і абярыце што-небудзь.</p></li>
+          <li><h3>Крыніцы, адсартаваныя за вас</h3><p>Адсартавана па мове, затым па якасці, затым па памеры. Можна ўбачыць усе і абраць адну ўручную.</p></li>
+          <li><h3>Аўтаматычнае прайграванне</h3><p>Laststream вымярае ваша злучэнне і сам запускае лепшую працуючую крыніцу.</p></li>
+          <li><h3>Ваш прагрэс ідзе за вамі — ад ПК да тэлефона.</h3><p>Прагрэс прайгравання, спісы і налады сінхранізуюцца паміж Windows, Mac, Linux, Android і браўзерам. А для цягніка спампуйце свае назвы для прагляду без сеткі.</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">Твая чарга пераключаць.</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Галоўная Laststream з вялікім асноўным пастэрам." decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>Агляд</strong> Фільтры па жанры, дзесяцігоддзі, краіне або сэрвісе.</p>
         <p class="zap-cap"><strong>Дзіцячы профіль.</strong> Кантэнт фільтруецца па ўзросце, на аснове ўзроставых рэйтынгаў, калі яны ёсць.</p>
       </div>
-      <p class="zap-hint" id="zap-hint">Твая чарга пераключаць.</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="Laststream у лічбах">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">функцый, без лішняга</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">экранаў: Windows, Mac, Linux, Android, браўзер</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">кантэнту размешчана ўсяго</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">Вопыт карыстання</p>
-      <h2 id="story-title" class="display fill">Створана для канапы. І для кішэні.</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · Галоўная</p>
-            <h3>Галоўная ў стылі кінатэатра.</h3>
-            <p>Вялікі асноўны пастэр, радкі для прагляду, трэйлеры, калекцыі. Адкрыйце праграму і абярыце што-небудзь.</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Галоўная Laststream з вялікім асноўным пастэрам." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · Старонка назвы і крыніцы</p>
-            <h3>Выразная старонка назвы. Лепшая крыніца — адразу.</h3>
-            <p>Апісанне, рэйтынгі, наяўнасць. Крыніцы сартуюцца па мове, якасці, потым па памеры, і Laststream запускае тую, што лепш за ўсё працуе на вашым злучэнні.</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Старонка назвы з апісаннем, рэйтынгамі і кнопкай «Прайграць»." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · Сям'я</p>
-            <h3>Профіль для ўсіх. Нават для самых маленькіх.</h3>
-            <p>Дзіцячы профіль, абаронены кодам, з фільтрацыяй кантэнту па ўзросце і ўласнымі рэкамендацыямі.</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Дзіцячы профіль Леа з яго рэкамендацыямі." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · Усюды</p>
-            <h3>Ваш прагрэс ідзе за вамі — ад ПК да тэлефона.</h3>
-            <p>Прагрэс прайгравання, спісы і налады сінхранізуюцца паміж Windows, Mac, Linux, Android і браўзерам. А для цягніка спампуйце свае назвы для прагляду без сеткі.</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="Галоўная Laststream на тэлефоне." loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">Усё, што трэба. Нічога лішняга.</h2>
         <p class="lead">Інтэрфейс, створаны і для канапы, і для тэлефона, — хуткі ад першага націску.</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Прамое тэлебачанне і праграма</h3><p>Пераключайцеся паміж каналамі і глядзіце праграму перадач у адно націсканне.</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Рэкамендацыі ШІ</h3><p>Штодзённы спіс для кожнага профілю, на аснове таго, што вы глядзелі і што вам спадабалася.</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Спампоўкі для афлайн-прагляду</h3><p>Спампуйце свае назвы перад выездам і глядзіце іх без злучэння — у цягніку або на адпачынку.</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Сапраўдны ўбудаваны прайгравальнік</h3><p>mpv або libVLC: гукавыя дарожкі, субцітры, карцінка ў карцінцы і міні-прайгравальнік.</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>Галоўная старонка ў стылі кінатэатра</h3>
-            <p>Вялікі асноўны пастэр, радкі для прагляду, трэйлеры, калекцыі і выразная старонка для кожнай назвы.</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Радкі фільмаў у Laststream." loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>Крыніцы, адсартаваныя за вас</h3><p>Адсартавана па мове, затым па якасці, затым па памеры. Можна ўбачыць усе і абраць адну ўручную.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>Аўтаматычнае прайграванне</h3><p>Laststream вымярае ваша злучэнне і сам запускае лепшую працуючую крыніцу.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>Прамое тэлебачанне і праграма</h3><p>Пераключайцеся паміж каналамі і глядзіце праграму перадач у адно націсканне.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>Сапраўдны ўбудаваны прайгравальнік</h3><p>mpv або libVLC: гукавыя дарожкі, субцітры, карцінка ў карцінцы і міні-прайгравальнік.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>Сябры, паведамленні і сумесны прагляд</h3><p>Дадавайце сяброў, размаўляйце з імі, сачыце за іх стужкай актыўнасці, дзяліцеся бібліятэкай і глядзіце разам з сінхронным прайграваннем. <a class="card-link" href="#ensemble">Глядзіце «Разам» <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>Профілі і рэжым для дзяцей</h3><p>Адзін профіль на чалавека і дзіцячы профіль, абаронены кодам.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>Рэкамендацыі ШІ</h3><p>Штодзённы спіс для кожнага профілю, на аснове таго, што вы глядзелі і што вам спадабалася.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>Каляндар выпускаў</h3><p>Наступныя выпускі і серыялы па днях, каб вы нічога не прапусцілі.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>Спампоўкі для афлайн-прагляду</h3><p>Спампуйце свае назвы перад выездам і глядзіце іх без злучэння — у цягніку або на адпачынку.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Статыстыка прагляду</h3><p>Час прагляду, улюбёныя жанры, месячныя тэндэнцыі. Усё застаецца на вашым уліковым запісе.</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>Тэмы, якія вам пасуюць</h3><p>Некалькі гатовых тэм і колер акцэнту, які можна наладзіць.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>Сінхранізацыя</h3><p>Прагрэс, спісы і налады ідуць за вамі па ПК, тэлефону і браўзеру.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>Вашы пашырэнні, вашыя правілы</h3><p>Laststream нічога не змяшчае: вы дадаяце свае пашырэнні, а праграма чытае іх з убудаванымі абаронамі.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Працуе з Stremio</h3><p>Устаўце URL дадатка: яго каталогі і крыніцы будуць дададзены.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">Для сям'і</p>
+        <h2 id="famille-title" class="display fill">Для ўсёй сям'і.</h2>
+        <p class="lead">У кожнага ёсць свой профіль. У самых маленькіх таксама свой, добра абаронены.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>Адзін профіль на чалавека.</strong> Бібліятэка, прагрэс прайгравання і налады асобныя; дадаткі агульныя.</li>
+          <li data-reveal style="--d:1"><strong>Дзіцячы профіль.</strong> Кантэнт фільтруецца па ўзросце, на аснове ўзроставых рэйтынгаў, калі яны ёсць.</li>
+          <li data-reveal style="--d:2"><strong>Код для выхаду.</strong> Дзіцячы профіль не адкрывае ні дадаткаў, ні налад, і выйсці з яго можна толькі з кодам.</li>
+          <li data-reveal style="--d:3"><strong>Рэкамендацыі для ўсіх.</strong> Штодзённы спіс для кожнага профілю.</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Дзіцячы профіль Леа, з уласнымі рэкамендацыямі." loading="lazy">
+        <figcaption id="fam-hint">Змяніце профіль: постары таксама зменяцца.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Разам</p>
+        <h2 id="ensemble-title" class="display fill">Глядзіце разам з тымі, каго любіце.</h2>
+        <p class="lead">Сябры, паведамленні, агульныя бібліятэкі і сумесны прагляд: ужо даступна. Проста і пад вашым кантролем.</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>Сумесны прагляд</h3>
+            <p>Прайграванне, паўза і перамотка адлюстроўваюцца ва ўсіх. Пакоі для сяброў або публічныя, са спасылкай для далучэння.</p>
+            <p class="party-guest"><strong>Няма ўліковага запісу?</strong> Госць можа далучыцца без уліковага запісу, па спасылцы-запрашэнні.</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Сінхроннае прайграванне</span>
+            <p class="party-hint" id="party-hint">Націсніце паўзу: спыняцца ўсе.</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Сябры</h3><p>Адпраўляйце і прымайце запыты, бачце, хто ў сетцы, і знаходзьце сяброў у адным месцы.</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Паведамленні і чаты</h3><p>Размаўляйце з сябрамі проста ў праграме і плануйце наступны вечар з фільмам.</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Стужка актыўнасці</h3><p>Сачыце, што глядзяць вашы сябры, і знаходзьце наступную ідэю.</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Агульныя бібліятэкі</h3><p>Вы выбіраеце, якія назвы могуць бачыць вашы сябры, — па адной або ўсе разам.</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="Асноўныя правілы">
+        <li data-reveal><strong>З уліковым запісам.</strong> Сацыяльныя функцыі патрабуюць уліковага запісу Laststream; без яго можа абысціся толькі госць сумеснага прагляду.</li>
+        <li data-reveal style="--d:1"><strong>Не з дзіцячага профілю.</strong> Сябры, паведамленні і сумесны прагляд недаступныя з дзіцячага профілю.</li>
+        <li data-reveal style="--d:2"><strong>Вашы крыніцы.</strong> Кожны ўдзельнік глядзіць з уласнымі крыніцамі: паміж уліковымі запісамі нічым не дзеляцца.</li>
+        <li data-reveal style="--d:3"><strong>Па змаўчанні прыватна.</strong> Ваша бібліятэка застаецца прыватнай, пакуль вы не вырашыце ёю падзяліцца.</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>Абярыце назву: крыніцы сартуюцца за вас, і лепшая запускаецца аўтаматычна, зыходзячы з вашага злучэння.</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">Для сям'і</p>
-        <h2 id="famille-title" class="display fill">Для ўсёй сям'і.</h2>
-        <p class="lead">У кожнага ёсць свой профіль. У самых маленькіх таксама свой, добра абаронены.</p>
-        <ul class="checklist">
-          <li data-reveal><strong>Адзін профіль на чалавека.</strong> Бібліятэка, прагрэс прайгравання і налады асобныя; дадаткі агульныя.</li>
-          <li data-reveal style="--d:1"><strong>Дзіцячы профіль.</strong> Кантэнт фільтруецца па ўзросце, на аснове ўзроставых рэйтынгаў, калі яны ёсць.</li>
-          <li data-reveal style="--d:2"><strong>Код для выхаду.</strong> Дзіцячы профіль не адкрывае ні дадаткаў, ні налад, і выйсці з яго можна толькі з кодам.</li>
-          <li data-reveal style="--d:3"><strong>Рэкамендацыі для ўсіх.</strong> Штодзённы спіс для кожнага профілю.</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Дзіцячы профіль Леа, з уласнымі рэкамендацыямі." loading="lazy">
-        <figcaption>Дзіцячы профіль для Леа, з уласнымі рэкамендацыямі.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">Спасылка 2</span><code>Спасылка выкарыстана · +6 месяцаў</code><span class="pill pill-used">Выкарыстана</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Разам</p>
-        <h2 id="ensemble-title" class="display fill">Глядзіце разам з тымі, каго любіце.</h2>
-        <p class="lead">Сябры, паведамленні, агульныя бібліятэкі і сумесны прагляд: ужо даступна. Проста і пад вашым кантролем.</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>Сумесны прагляд</h3>
-            <p>Прайграванне, паўза і перамотка адлюстроўваюцца ва ўсіх. Пакоі для сяброў або публічныя, са спасылкай для далучэння.</p>
-            <p class="party-guest"><strong>Няма ўліковага запісу?</strong> Госць можа далучыцца без уліковага запісу, па спасылцы-запрашэнні.</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Сінхроннае прайграванне</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Сябры</h3><p>Адпраўляйце і прымайце запыты, бачце, хто ў сетцы, і знаходзьце сяброў у адным месцы.</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Паведамленні і чаты</h3><p>Размаўляйце з сябрамі проста ў праграме і плануйце наступны вечар з фільмам.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Стужка актыўнасці</h3><p>Сачыце, што глядзяць вашы сябры, і знаходзьце наступную ідэю.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Агульныя бібліятэкі</h3><p>Вы выбіраеце, якія назвы могуць бачыць вашы сябры, — па адной або ўсе разам.</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="Асноўныя правілы">
-        <li data-reveal><strong>З уліковым запісам.</strong> Сацыяльныя функцыі патрабуюць уліковага запісу Laststream; без яго можа абысціся толькі госць сумеснага прагляду.</li>
-        <li data-reveal style="--d:1"><strong>Не з дзіцячага профілю.</strong> Сябры, паведамленні і сумесны прагляд недаступныя з дзіцячага профілю.</li>
-        <li data-reveal style="--d:2"><strong>Вашы крыніцы.</strong> Кожны ўдзельнік глядзіць з уласнымі крыніцамі: паміж уліковымі запісамі нічым не дзеляцца.</li>
-        <li data-reveal style="--d:3"><strong>Па змаўчанні прыватна.</strong> Ваша бібліятэка застаецца прыватнай, пакуль вы не вырашыце ёю падзяліцца.</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"МБ","others":"Іншыя платформы — ніжэй.","label":{"windows":["Спампаваць для Windows","Выяўлена: Windows"],"android":["Спампуйце APK для Android","Выяўлена: Android"],"ios":["Усталюйце вэб-версію","Выяўлена: iPhone або iPad"],"mac":["Спампаваць для Mac","Выяўлена: macOS"],"linux":["Спампаваць для Linux","Выяўлена: Linux"],"web":["Адкрыць у браўзеры","Вашу платформу не распазналі"]},"close":"Зачыніць","dialog":"Павялічаны скрыншот","badge":"Для вашай прылады"}</script>
 </body>
 </html>

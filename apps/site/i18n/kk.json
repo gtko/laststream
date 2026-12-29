@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "Бәрі бұлтта: ештеңе орнатып, күтіп-ұстаудың қажеті жоқ.",
  "Unlimited screens, for the whole household.": "Шектеусіз экрандар, бүкіл отбасыға.",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream бұлттық ұсынысы жақында шығады: ештеңе орнатпайсың, экрандар шектеусіз. Код ашық болып қалады: кез келген адам оны қазірдің өзінде үйде іске қоса алады.",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream бұлттық ұсынысы жақында шығады: ештеңе орнатпайсың, экрандар шектеусіз. Laststream-ді қазірдің өзінде өз серверіңде тегін іске қоса аласың: оның коды <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> сайтында ашық."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream бұлттық ұсынысы жақында шығады: ештеңе орнатпайсың, экрандар шектеусіз. Laststream-ді қазірдің өзінде өз серверіңде тегін іске қоса аласың: оның коды <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> сайтында ашық.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream — фильмдеріңді, сериалдарыңды және тікелей эфирді біріктіретін қолданба. Сен кеңейтімдеріңді қосасың, ол дереккөздерді сұрыптап, ең жақсысын барлық экраныңда іске қосады.",
+ "From your extensions to your screen.": "Кеңейтімдеріңнен экраныңа дейін.",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream фильм ұсынбайды. Ол сен қосқан кеңейтімдерді оқып, олар ұсынғанды сұрыптайды да, ойнатуды бастайды.",
+ "Hit pause: everyone stops.": "Кідіртуді бас: бәрі тоқтайды.",
+ "Switch profiles: the posters change too.": "Профильді ауыстыр: постерлер де өзгереді."
 }

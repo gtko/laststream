@@ -650,5 +650,10 @@
  "Everything in the cloud: nothing to install, nothing to maintain.": "ทุกอย่างอยู่บนคลาวด์ ไม่ต้องติดตั้งหรือดูแลอะไรเลย",
  "Unlimited screens, for the whole household.": "จำนวนหน้าจอไม่จำกัด สำหรับทั้งครัวเรือน",
  "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "แพ็กเกจคลาวด์ของ Laststream จะมาเร็วๆ นี้ ไม่ต้องติดตั้ง จำนวนหน้าจอไม่จำกัด โค้ดยังคงเปิดเผยต่อสาธารณะ ทุกคนสามารถรันที่บ้านได้ตั้งแต่ตอนนี้",
- "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "แพ็กเกจคลาวด์ของ Laststream จะมาเร็วๆ นี้ ไม่ต้องติดตั้ง จำนวนหน้าจอไม่จำกัด ตอนนี้คุณรัน Laststream ฟรีบนเซิร์ฟเวอร์ของตัวเองได้แล้ว โค้ดเปิดเผยต่อสาธารณะบน <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "แพ็กเกจคลาวด์ของ Laststream จะมาเร็วๆ นี้ ไม่ต้องติดตั้ง จำนวนหน้าจอไม่จำกัด ตอนนี้คุณรัน Laststream ฟรีบนเซิร์ฟเวอร์ของตัวเองได้แล้ว โค้ดเปิดเผยต่อสาธารณะบน <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.",
+ "Laststream is the app that brings your movies, series and live TV together. You add your extensions, it sorts the sources and starts the best one, on all your screens.": "Laststream คือแอปที่รวมภาพยนตร์ ซีรีส์ และทีวีสดของคุณไว้ด้วยกัน คุณเพิ่มส่วนขยาย แอปจะจัดเรียงแหล่งที่มาและเล่นอันที่ดีที่สุด บนทุกหน้าจอของคุณ",
+ "From your extensions to your screen.": "จากส่วนขยายสู่หน้าจอของคุณ",
+ "Laststream provides no movies. It reads the extensions you add, sorts what they offer and starts playback.": "Laststream ไม่ได้ให้บริการภาพยนตร์ แอปอ่านส่วนขยายที่คุณเพิ่ม จัดเรียงสิ่งที่ส่วนขยายเสนอ แล้วเริ่มเล่น",
+ "Hit pause: everyone stops.": "กดหยุดชั่วคราว ทุกคนก็หยุดด้วย",
+ "Switch profiles: the posters change too.": "สลับโปรไฟล์ โปสเตอร์ก็เปลี่ยนตาม"
 }

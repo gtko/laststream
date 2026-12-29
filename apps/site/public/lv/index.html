@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">Funkcijas</a></li>
         <li><a href="#demo">Demonstrācija</a></li>
-        <li><a href="#etapes">Kā tas darbojas</a></li>
+        <li><a href="#experience">Kā tas darbojas</a></li>
         <li><a href="#ensemble">Kopā</a></li>
         <li><a href="#tarif">Cenas</a></li>
         <li><a href="#faq">BUJ</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/lv/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">Kinoteātra stila sākuma ekrāns, avoti sakārtoti tev, un atskaņošana sākas pati. Profili visai ģimenei, draugi tuvumā, un tavs progress seko tev no viena ekrāna uz otru.</p>
+      <p class="lead hero-in" style="--d:5">Laststream ir lietotne, kas apvieno tavas filmas, seriālus un tiešraides TV. Tu pievieno papildinājumus, tā sakārto avotus un palaiž labāko visos tavos ekrānos.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Lejupielādē Laststream</a>
-        <a class="btn btn-ghost" href="#etapes">Kā tas darbojas <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">Kā tas darbojas <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android un pārlūkprogramma. Laststream nepiedāvā saturu: tas nolasa papildinājumus, ko konfigurē. Darbojas ar Stremio papildinājumiem.</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">Kā tas darbojas</p>
+      <h2 id="story-title" class="display fill">No taviem papildinājumiem līdz tavam ekrānam.</h2>
+      <p class="lead">Laststream nenodrošina filmas. Tā nolasa tevis pievienotos papildinājumus, sakārto to piedāvājumu un sāk atskaņošanu.</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>Tavi papildinājumi, tavi noteikumi</h3><p>Laststream nepiedāvā neko: tu pievieno savus papildinājumus, un lietotne tos nolasa ar iebūvētām aizsardzībām.</p></li>
+          <li><h3>Kinoteātra stila sākuma ekrāns</h3><p>Liels izcelts plakāts, rindas pārlūkošanai, treileri, kolekcijas. Atver lietotni, izvēlies kaut ko.</p></li>
+          <li><h3>Avoti, sakārtoti tev</h3><p>Sakārtots pēc valodas, tad kvalitātes, tad izmēra. Vari redzēt visus un izvēlēties vienu pašrocīgi.</p></li>
+          <li><h3>Automātiska atskaņošana</h3><p>Laststream izmēra tavu savienojumu un pats sāk labāko darbojošos avotu.</p></li>
+          <li><h3>Tavs progress seko tev, no datora uz tālruni.</h3><p>Atskaņošanas progress, saraksti un iestatījumi tiek sinhronizēti starp Windows, Mac, Linux, Android un pārlūkprogrammu. Un vilcienam lejupielādē savus titulus skatīšanai bezsaistē.</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">Tava kārta pārslēgt.</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream sākuma ekrāns ar lielu izceltu plakātu." decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>Atklāt</strong> Filtrē pēc žanra, desmitgades, valsts vai pakalpojuma.</p>
         <p class="zap-cap"><strong>Bērnu profils.</strong> Saturs tiek filtrēts pēc vecuma, pamatojoties uz vecuma ierobežojumiem, kad tie ir pieejami.</p>
       </div>
-      <p class="zap-hint" id="zap-hint">Tava kārta pārslēgt.</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="Laststream skaitļos">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">funkcijas bez liekā</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">ekrāni: Windows, Mac, Linux, Android, pārlūkprogramma</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">satura glabāts jebkad</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">Pieredze</p>
-      <h2 id="story-title" class="display fill">Radīts dīvānam. Un tavai kabatai.</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · Sākums</p>
-            <h3>Kinoteātra stila sākuma ekrāns.</h3>
-            <p>Liels izcelts plakāts, rindas pārlūkošanai, treileri, kolekcijas. Atver lietotni, izvēlies kaut ko.</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Laststream sākuma ekrāns ar lielu izceltu plakātu." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · Satura lapa un avoti</p>
-            <h3>Skaidra satura lapa. Labākais avots pats.</h3>
-            <p>Sinopsis, vērtējumi, pieejamība. Avoti tiek sakārtoti pēc valodas, kvalitātes un izmēra, un Laststream sāk to, kas labāk atskaņojas tavā savienojumā.</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Titula lapa ar sinopsi, vērtējumiem un pogu Atskaņot." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · Ģimene</p>
-            <h3>Profils visiem. Pat vismazākajiem.</h3>
-            <p>Bērnu profils, aizsargāts ar kodu, saturs filtrēts pēc vecuma un savi ieteikumi.</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Léo bērnu profils ar tā ieteikumiem." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · Visur</p>
-            <h3>Tavs progress seko tev, no datora uz tālruni.</h3>
-            <p>Atskaņošanas progress, saraksti un iestatījumi tiek sinhronizēti starp Windows, Mac, Linux, Android un pārlūkprogrammu. Un vilcienam lejupielādē savus titulus skatīšanai bezsaistē.</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="Laststream sākuma ekrāns tālrunī." loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">Viss, kas vajadzīgs. Nekas lieks.</h2>
         <p class="lead">Saskarne veidota gan dīvānam, gan tavam tālrunim, ātra no pirmās atvēršanas brīža.</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Tiešraides TV un programma</h3><p>Pārslēdzies starp kanāliem un pārbaudi programmu vienā pieskārienā.</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>MI ieteikumi</h3><p>Ikdienas saraksts katram profilam, pamatojoties uz to, ko esi skatījies un ko esi novērtējis.</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Lejupielāde bezsaistei</h3><p>Pirms došanās lejupielādē savus titulus un skaties tos bez savienojuma — vilcienā vai atvaļinājumā.</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Īsts iebūvēts atskaņotājs</h3><p>mpv vai libVLC: audio celiņi, subtitri, attēls attēlā un mini atskaņotājs.</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>Kinoteātra stila sākuma ekrāns</h3>
-            <p>Liels izcelts plakāts, rindas pārlūkošanai, treileri, kolekcijas un skaidra lapa katram titulam.</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Filmu rindas Laststream." loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>Avoti, sakārtoti tev</h3><p>Sakārtots pēc valodas, tad kvalitātes, tad izmēra. Vari redzēt visus un izvēlēties vienu pašrocīgi.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>Automātiska atskaņošana</h3><p>Laststream izmēra tavu savienojumu un pats sāk labāko darbojošos avotu.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>Tiešraides TV un programma</h3><p>Pārslēdzies starp kanāliem un pārbaudi programmu vienā pieskārienā.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>Īsts iebūvēts atskaņotājs</h3><p>mpv vai libVLC: audio celiņi, subtitri, attēls attēlā un mini atskaņotājs.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>Draugi, ziņas un kopīga skatīšanās</h3><p>Pievieno draugus, tērzē ar viņiem, seko viņu aktivitāšu lentai, dalies ar bibliotēku un skaties kopā ar sinhronizētu atskaņošanu. <a class="card-link" href="#ensemble">Skat. Kopā <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>Profili un bērnu režīms</h3><p>Viens profils katram, un bērnu profils, aizsargāts ar kodu.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>MI ieteikumi</h3><p>Ikdienas saraksts katram profilam, pamatojoties uz to, ko esi skatījies un ko esi novērtējis.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>Izlaišanas kalendārs</h3><p>Gaidāmie laidieni un TV seriāli, dienu pa dienai, lai neko nepalaistu garām.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>Lejupielāde bezsaistei</h3><p>Pirms došanās lejupielādē savus titulus un skaties tos bez savienojuma — vilcienā vai atvaļinājumā.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Skatīšanās statistika</h3><p>Skatīts laiks, iecienītākie žanri, mēneša tendences. Viss paliek tavā kontā.</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>Motīvi, kas tev piestāv</h3><p>Vairākas gatavas tēmas un pielāgojama akcenta krāsa.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>Sinhronizācija</h3><p>Progress, saraksti un iestatījumi seko tev datorā, tālrunī un pārlūkprogrammā.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>Tavi papildinājumi, tavi noteikumi</h3><p>Laststream nepiedāvā neko: tu pievieno savus papildinājumus, un lietotne tos nolasa ar iebūvētām aizsardzībām.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Darbojas ar Stremio</h3><p>Ieliec papildinājuma URL: tā katalogi un avoti tiks pievienoti.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">Ģimenei</p>
+        <h2 id="famille-title" class="display fill">Visai ģimenei.</h2>
+        <p class="lead">Katram ir savs profils. Vismazākajiem arī, labi aizsargāts.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>Viens profils katram.</strong> Bibliotēka, atskaņošanas progress un iestatījumi ir atsevišķi; papildinājumi ir kopīgi.</li>
+          <li data-reveal style="--d:1"><strong>Bērnu profils.</strong> Saturs tiek filtrēts pēc vecuma, pamatojoties uz vecuma ierobežojumiem, kad tie ir pieejami.</li>
+          <li data-reveal style="--d:2"><strong>Kods, lai izietu.</strong> Bērnu profils neatver ne papildinājumus, ne iestatījumus, un iziet var tikai ar kodu.</li>
+          <li data-reveal style="--d:3"><strong>Ieteikumi visiem.</strong> Ikdienas saraksts katram profilam.</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léo bērnu profils ar saviem ieteikumiem." loading="lazy">
+        <figcaption id="fam-hint">Nomaini profilu: mainās arī plakāti.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Kopā</p>
+        <h2 id="ensemble-title" class="display fill">Skaties ar cilvēkiem, kurus mīli.</h2>
+        <p class="lead">Draugi, ziņas, kopīgas bibliotēkas un kopīga skatīšanās: jau pieejams. Vienkārši un tavā kontrolē.</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>Kopīga skatīšanās</h3>
+            <p>Atskaņošana, pauze un pārtīšana ir spoguļotas visiem. Telpas draugiem vai publiskas, ar saiti pievienoties.</p>
+            <p class="party-guest"><strong>Nav konta?</strong> Viesis var pievienoties bez konta, izmantojot uzaicinājuma saiti.</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Sinhronizēta atskaņošana</span>
+            <p class="party-hint" id="party-hint">Nospied pauzi: apstājas visi.</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Draugi</h3><p>Sūti un pieņem pieprasījumus, redzi, kas ir tiešsaistē, un atrodi draugus vienā vietā.</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Ziņas un tērzēšana</h3><p>Tērzē ar draugiem tieši lietotnē un plāno nākamo filmu vakaru.</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Aktivitāšu lenta</h3><p>Seko, ko skatās tavi draugi, un atrodi nākamo ideju.</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Kopīgas bibliotēkas</h3><p>Tu izvēlies, kurus tituļus draugi var redzēt, pa vienam vai visus uzreiz.</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="Pamatnoteikumi">
+        <li data-reveal><strong>Ar kontu.</strong> Sociālās funkcijas prasa Laststream kontu; tikai kopīgas skatīšanās viesis var iztikt bez tā.</li>
+        <li data-reveal style="--d:1"><strong>Ne no bērnu profila.</strong> Draugi, ziņas un kopīga skatīšanās no bērnu profila nav pieejami.</li>
+        <li data-reveal style="--d:2"><strong>Tavi paši avoti.</strong> Katrs dalībnieks skatās ar saviem avotiem: starp kontiem nekas netiek kopīgots.</li>
+        <li data-reveal style="--d:3"><strong>Pēc noklusējuma privāti.</strong> Tava bibliotēka paliek privāta, kamēr pati nenolemsi to kopīgot.</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>Izvēlies titulu: avoti tiek sakārtoti tavā labā, un labākais sākas automātiski atkarībā no tava savienojuma.</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">Ģimenei</p>
-        <h2 id="famille-title" class="display fill">Visai ģimenei.</h2>
-        <p class="lead">Katram ir savs profils. Vismazākajiem arī, labi aizsargāts.</p>
-        <ul class="checklist">
-          <li data-reveal><strong>Viens profils katram.</strong> Bibliotēka, atskaņošanas progress un iestatījumi ir atsevišķi; papildinājumi ir kopīgi.</li>
-          <li data-reveal style="--d:1"><strong>Bērnu profils.</strong> Saturs tiek filtrēts pēc vecuma, pamatojoties uz vecuma ierobežojumiem, kad tie ir pieejami.</li>
-          <li data-reveal style="--d:2"><strong>Kods, lai izietu.</strong> Bērnu profils neatver ne papildinājumus, ne iestatījumus, un iziet var tikai ar kodu.</li>
-          <li data-reveal style="--d:3"><strong>Ieteikumi visiem.</strong> Ikdienas saraksts katram profilam.</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léo bērnu profils ar saviem ieteikumiem." loading="lazy">
-        <figcaption>Léo bērnu profils ar viņa paša ieteikumiem.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">Saite 2</span><code>Saite izmantota · +6 mēn.</code><span class="pill pill-used">Izmantota</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Kopā</p>
-        <h2 id="ensemble-title" class="display fill">Skaties ar cilvēkiem, kurus mīli.</h2>
-        <p class="lead">Draugi, ziņas, kopīgas bibliotēkas un kopīga skatīšanās: jau pieejams. Vienkārši un tavā kontrolē.</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>Kopīga skatīšanās</h3>
-            <p>Atskaņošana, pauze un pārtīšana ir spoguļotas visiem. Telpas draugiem vai publiskas, ar saiti pievienoties.</p>
-            <p class="party-guest"><strong>Nav konta?</strong> Viesis var pievienoties bez konta, izmantojot uzaicinājuma saiti.</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Sinhronizēta atskaņošana</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Draugi</h3><p>Sūti un pieņem pieprasījumus, redzi, kas ir tiešsaistē, un atrodi draugus vienā vietā.</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Ziņas un tērzēšana</h3><p>Tērzē ar draugiem tieši lietotnē un plāno nākamo filmu vakaru.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Aktivitāšu lenta</h3><p>Seko, ko skatās tavi draugi, un atrodi nākamo ideju.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Kopīgas bibliotēkas</h3><p>Tu izvēlies, kurus tituļus draugi var redzēt, pa vienam vai visus uzreiz.</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="Pamatnoteikumi">
-        <li data-reveal><strong>Ar kontu.</strong> Sociālās funkcijas prasa Laststream kontu; tikai kopīgas skatīšanās viesis var iztikt bez tā.</li>
-        <li data-reveal style="--d:1"><strong>Ne no bērnu profila.</strong> Draugi, ziņas un kopīga skatīšanās no bērnu profila nav pieejami.</li>
-        <li data-reveal style="--d:2"><strong>Tavi paši avoti.</strong> Katrs dalībnieks skatās ar saviem avotiem: starp kontiem nekas netiek kopīgots.</li>
-        <li data-reveal style="--d:3"><strong>Pēc noklusējuma privāti.</strong> Tava bibliotēka paliek privāta, kamēr pati nenolemsi to kopīgot.</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"MB","others":"Citas platformas ir tieši zemāk.","label":{"windows":["Lejupielādēt Windows versiju","Noteikts: Windows"],"android":["Lejupielādē Android APK","Noteikts: Android"],"ios":["Instalē tīmekļa versiju","Noteikts: iPhone vai iPad"],"mac":["Lejupielādēt Mac versiju","Noteikts: macOS"],"linux":["Lejupielādēt Linux versiju","Noteikts: Linux"],"web":["Atvērt pārlūkprogrammā","Tava platforma nav atpazīta"]},"close":"Aizvērt","dialog":"Palielināts ekrānuzņēmums","badge":"Tavai ierīcei"}</script>
 </body>
 </html>

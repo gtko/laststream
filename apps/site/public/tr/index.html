@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">Özellikler</a></li>
         <li><a href="#demo">Demo</a></li>
-        <li><a href="#etapes">Nasıl çalışır</a></li>
+        <li><a href="#experience">Nasıl çalışır</a></li>
         <li><a href="#ensemble">Birlikte</a></li>
         <li><a href="#tarif">Fiyatlandırma</a></li>
         <li><a href="#faq">SSS</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/tr/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">Sinema tarzı bir ana ekran, senin için sıralanmış kaynaklar ve kendiliğinden başlayan oynatma. Tüm aile için profiller, yakınındaki arkadaşların ve ilerlemen bir ekrandan diğerine seninle gelir.</p>
+      <p class="lead hero-in" style="--d:5">Laststream; filmlerini, dizilerini ve canlı TV'ni bir araya getiren uygulamadır. Sen eklentilerini eklersin, o kaynakları sıralar ve en iyisini tüm ekranlarında başlatır.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Laststream’i indir</a>
-        <a class="btn btn-ghost" href="#etapes">Nasıl çalışır <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">Nasıl çalışır <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android ve tarayıcı. Laststream içerik barındırmaz: yapılandırdığın eklentileri okur. Stremio eklentileriyle çalışır.</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">Nasıl çalışır</p>
+      <h2 id="story-title" class="display fill">Eklentilerinden ekranına.</h2>
+      <p class="lead">Laststream film sağlamaz. Eklediğin eklentileri okur, sunduklarını sıralar ve oynatmayı başlatır.</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>Eklentilerin, kuralların</h3><p>Laststream hiçbir şey barındırmaz: eklentilerini sen eklersin, uygulama bunları yerleşik korumalarla okur.</p></li>
+          <li><h3>Sinema tarzı bir ana ekran</h3><p>Büyük öne çıkan bir afiş, göz atılacak sıralar, fragmanlar, koleksiyonlar. Uygulamayı aç, bir şey seç.</p></li>
+          <li><h3>Senin için sıralanmış kaynaklar</h3><p>Dile, sonra kaliteye, sonra boyuta göre sıralanır. Hepsini görebilir ve birini elle seçebilirsin.</p></li>
+          <li><h3>Otomatik oynatma</h3><p>Laststream bağlantını ölçer ve çalışan en iyi kaynağı kendiliğinden başlatır.</p></li>
+          <li><h3>İlerlemen PC’den telefona seninle gelir.</h3><p>Oynatma ilerlemesi, listeler ve ayarlar Windows, Mac, Linux, Android ve tarayıcı arasında eşitlenir. Trende izlemek için içeriklerini çevrimdışı izleme amacıyla indir.</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">Kanal değiştirme sırası sizde.</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Büyük öne çıkan afişli Laststream ana ekranı." decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>Keşfet</strong> Türe, on yıla, ülkeye veya hizmete göre filtrele.</p>
         <p class="zap-cap"><strong>Bir çocuk profili.</strong> İçerikler, yaş derecelendirmeleri mevcut olduğunda bunlara göre, yaşa göre filtrelenir.</p>
       </div>
-      <p class="zap-hint" id="zap-hint">Kanal değiştirme sırası sizde.</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="Rakamlarla Laststream">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">özellik, gereksiz hiçbiri yok</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">ekran: Windows, Mac, Linux, Android, tarayıcı</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">bugüne kadar barındırılan içerik</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">Deneyim</p>
-      <h2 id="story-title" class="display fill">Koltuk için tasarlandı. Cebin için de.</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · Ana sayfa</p>
-            <h3>Sinema tarzı bir ana ekran.</h3>
-            <p>Büyük öne çıkan bir afiş, göz atılacak sıralar, fragmanlar, koleksiyonlar. Uygulamayı aç, bir şey seç.</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Büyük öne çıkan afişli Laststream ana ekranı." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · İçerik sayfası ve kaynaklar</p>
-            <h3>Net bir içerik sayfası. En iyi kaynak, tek başına.</h3>
-            <p>Özet, puanlar, erişilebilirlik. Kaynaklar dile, kaliteye, sonra boyuta göre sıralanır ve Laststream bağlantında en iyi oynayanı başlatır.</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Özet, puanlar ve Oynat düğmesi olan bir içerik sayfası." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · Aile</p>
-            <h3>Herkes için bir profil. En küçükler dahil.</h3>
-            <p>Bir kodla korunan çocuk profili, yaşa göre filtrelenmiş içerikler ve kendi önerileri.</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Léo’nun çocuk profili ve önerileri." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · Her yerde</p>
-            <h3>İlerlemen PC’den telefona seninle gelir.</h3>
-            <p>Oynatma ilerlemesi, listeler ve ayarlar Windows, Mac, Linux, Android ve tarayıcı arasında eşitlenir. Trende izlemek için içeriklerini çevrimdışı izleme amacıyla indir.</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="Telefonda Laststream ana ekranı." loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">İhtiyacın olan her şey. İhtiyacın olmayan hiçbir şey.</h2>
         <p class="lead">Koltuk için olduğu kadar telefonun için de tasarlanmış bir arayüz; açtığın andan itibaren hızlı.</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Canlı TV ve rehber</h3><p>Kanalların arasında tek dokunuşla geçiş yap ve program rehberine bak.</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Yapay zekâ önerileri</h3><p>İzlediklerine ve beğendiklerine dayalı, her profil için günlük bir liste.</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Çevrimdışı indirmeler</h3><p>Yola çıkmadan önce içeriklerini indir ve trende ya da tatilde bağlantı olmadan izle.</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Gerçek bir yerleşik oynatıcı</h3><p>mpv veya libVLC: ses parçaları, altyazılar, resim içinde resim ve mini oynatıcı.</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>Sinema tarzı bir ana ekran</h3>
-            <p>Büyük öne çıkan bir afiş, göz atılacak sıralar, fragmanlar, koleksiyonlar ve her içerik için net bir sayfa.</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Laststream’de film sıraları." loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>Senin için sıralanmış kaynaklar</h3><p>Dile, sonra kaliteye, sonra boyuta göre sıralanır. Hepsini görebilir ve birini elle seçebilirsin.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>Otomatik oynatma</h3><p>Laststream bağlantını ölçer ve çalışan en iyi kaynağı kendiliğinden başlatır.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>Canlı TV ve rehber</h3><p>Kanalların arasında tek dokunuşla geçiş yap ve program rehberine bak.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>Gerçek bir yerleşik oynatıcı</h3><p>mpv veya libVLC: ses parçaları, altyazılar, resim içinde resim ve mini oynatıcı.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>Arkadaşlar, mesajlar ve izleme partisi</h3><p>Arkadaşlarını ekle, onlarla sohbet et, etkinlik akışlarını takip et, kütüphaneni paylaş ve eşzamanlı oynatmayla birlikte izle. <a class="card-link" href="#ensemble">Birlikte’ye bak <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>Profiller ve çocuk modu</h3><p>Kişi başına bir profil ve bir kodla korunan çocuk profili.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>Yapay zekâ önerileri</h3><p>İzlediklerine ve beğendiklerine dayalı, her profil için günlük bir liste.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>Yayın takvimi</h3><p>Yaklaşan yayınlar ve TV dizileri, gün gün; hiçbir şeyi kaçırmayasın diye.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>Çevrimdışı indirmeler</h3><p>Yola çıkmadan önce içeriklerini indir ve trende ya da tatilde bağlantı olmadan izle.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>İzleme istatistikleri</h3><p>İzlenen süre, favori türler, aylık eğilimler. Hepsi hesabında kalır.</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>Sana uyan temalar</h3><p>Birkaç hazır tema ve özelleştirilebilir bir vurgu rengi.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>Eşitleme</h3><p>İlerlemen, listelerin ve ayarların PC, telefon ve tarayıcıda seninle gelir.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>Eklentilerin, kuralların</h3><p>Laststream hiçbir şey barındırmaz: eklentilerini sen eklersin, uygulama bunları yerleşik korumalarla okur.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Stremio ile çalışır</h3><p>Bir eklentinin URL’sini yapıştır: katalogları ve kaynakları eklenir.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">Aile için</p>
+        <h2 id="famille-title" class="display fill">Tüm aile için.</h2>
+        <p class="lead">Herkesin kendi profili var. En küçükler de kendilerininkine sahip, iyi korunmuş.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>Kişi başına bir profil.</strong> Kütüphane, oynatma ilerlemesi ve ayarlar ayrıdır; eklentiler ortaktır.</li>
+          <li data-reveal style="--d:1"><strong>Bir çocuk profili.</strong> İçerikler, yaş derecelendirmeleri mevcut olduğunda bunlara göre, yaşa göre filtrelenir.</li>
+          <li data-reveal style="--d:2"><strong>Çıkmak için bir kod.</strong> Çocuk profili ne eklentileri ne de ayarları açar; ondan yalnızca kodla çıkabilirsin.</li>
+          <li data-reveal style="--d:3"><strong>Herkes için öneriler.</strong> Her profil için günlük bir liste.</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léo’nun çocuk profili, kendi önerileriyle." loading="lazy">
+        <figcaption id="fam-hint">Profili değiştir: afişler de değişir.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Birlikte</p>
+        <h2 id="ensemble-title" class="display fill">Sevdiklerinle birlikte izle.</h2>
+        <p class="lead">Arkadaşlar, mesajlar, paylaşılan kütüphaneler ve izleme partisi: şu an kullanılabilir. Basit ve kontrolün altında.</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>İzleme partisi</h3>
+            <p>Oynat, duraklat ve ileri sar herkes için yansıtılır. Arkadaşlara özel veya herkese açık odalar, katılmak için bağlantıyla.</p>
+            <p class="party-guest"><strong>Hesabın yok mu?</strong> Bir misafir, davet bağlantısıyla hesap olmadan katılabilir.</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Eşzamanlı oynatma</span>
+            <p class="party-hint" id="party-hint">Duraklat: herkes durur.</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Arkadaşlar</h3><p>İstek gönder ve kabul et, kimin çevrimiçi olduğunu gör ve arkadaşlarını tek yerde bul.</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Mesajlar ve sohbetler</h3><p>Arkadaşlarınla uygulamanın içinde doğrudan sohbet et ve bir sonraki film gecenizi planla.</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Etkinlik akışı</h3><p>Arkadaşlarının ne izlediğini takip et ve bir sonraki fikrini bul.</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Paylaşılan kütüphaneler</h3><p>Arkadaşlarının hangi içerikleri görebileceğini tek tek ya da hepsini bir kerede sen seçersin.</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="Temel kurallar">
+        <li data-reveal><strong>Hesapla.</strong> Sosyal özellikler bir Laststream hesabı gerektirir; yalnızca izleme partisi misafiri hesapsız yapabilir.</li>
+        <li data-reveal style="--d:1"><strong>Çocuk profilinden değil.</strong> Arkadaşlar, mesajlar ve izleme partisi çocuk profilinden kullanılamaz.</li>
+        <li data-reveal style="--d:2"><strong>Kendi kaynakların.</strong> Her katılımcı kendi kaynaklarıyla izler: hesaplar arasında hiçbir şey paylaşılmaz.</li>
+        <li data-reveal style="--d:3"><strong>Varsayılan olarak özel.</strong> Kütüphanen, paylaşmayı seçene kadar özel kalır.</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>Bir içerik seç: kaynaklar senin için sıralanır ve bağlantına göre en iyisi kendiliğinden başlar.</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">Aile için</p>
-        <h2 id="famille-title" class="display fill">Tüm aile için.</h2>
-        <p class="lead">Herkesin kendi profili var. En küçükler de kendilerininkine sahip, iyi korunmuş.</p>
-        <ul class="checklist">
-          <li data-reveal><strong>Kişi başına bir profil.</strong> Kütüphane, oynatma ilerlemesi ve ayarlar ayrıdır; eklentiler ortaktır.</li>
-          <li data-reveal style="--d:1"><strong>Bir çocuk profili.</strong> İçerikler, yaş derecelendirmeleri mevcut olduğunda bunlara göre, yaşa göre filtrelenir.</li>
-          <li data-reveal style="--d:2"><strong>Çıkmak için bir kod.</strong> Çocuk profili ne eklentileri ne de ayarları açar; ondan yalnızca kodla çıkabilirsin.</li>
-          <li data-reveal style="--d:3"><strong>Herkes için öneriler.</strong> Her profil için günlük bir liste.</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Léo’nun çocuk profili, kendi önerileriyle." loading="lazy">
-        <figcaption>Léo için, kendi önerileriyle bir çocuk profili.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">Bağlantı 2</span><code>Bağlantı kullanıldı · +6 ay</code><span class="pill pill-used">Kullanıldı</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Birlikte</p>
-        <h2 id="ensemble-title" class="display fill">Sevdiklerinle birlikte izle.</h2>
-        <p class="lead">Arkadaşlar, mesajlar, paylaşılan kütüphaneler ve izleme partisi: şu an kullanılabilir. Basit ve kontrolün altında.</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>İzleme partisi</h3>
-            <p>Oynat, duraklat ve ileri sar herkes için yansıtılır. Arkadaşlara özel veya herkese açık odalar, katılmak için bağlantıyla.</p>
-            <p class="party-guest"><strong>Hesabın yok mu?</strong> Bir misafir, davet bağlantısıyla hesap olmadan katılabilir.</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Eşzamanlı oynatma</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Arkadaşlar</h3><p>İstek gönder ve kabul et, kimin çevrimiçi olduğunu gör ve arkadaşlarını tek yerde bul.</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Mesajlar ve sohbetler</h3><p>Arkadaşlarınla uygulamanın içinde doğrudan sohbet et ve bir sonraki film gecenizi planla.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Etkinlik akışı</h3><p>Arkadaşlarının ne izlediğini takip et ve bir sonraki fikrini bul.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Paylaşılan kütüphaneler</h3><p>Arkadaşlarının hangi içerikleri görebileceğini tek tek ya da hepsini bir kerede sen seçersin.</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="Temel kurallar">
-        <li data-reveal><strong>Hesapla.</strong> Sosyal özellikler bir Laststream hesabı gerektirir; yalnızca izleme partisi misafiri hesapsız yapabilir.</li>
-        <li data-reveal style="--d:1"><strong>Çocuk profilinden değil.</strong> Arkadaşlar, mesajlar ve izleme partisi çocuk profilinden kullanılamaz.</li>
-        <li data-reveal style="--d:2"><strong>Kendi kaynakların.</strong> Her katılımcı kendi kaynaklarıyla izler: hesaplar arasında hiçbir şey paylaşılmaz.</li>
-        <li data-reveal style="--d:3"><strong>Varsayılan olarak özel.</strong> Kütüphanen, paylaşmayı seçene kadar özel kalır.</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"MB","others":"Diğer platformlar hemen aşağıda.","label":{"windows":["Windows için indir","Algılandı: Windows"],"android":["Android APK’sını indir","Algılandı: Android"],"ios":["Web sürümünü kur","Algılandı: iPhone veya iPad"],"mac":["Mac için indir","Algılandı: macOS"],"linux":["Linux için indir","Algılandı: Linux"],"web":["Tarayıcıda aç","Platformun tanınmadı"]},"close":"Kapat","dialog":"Büyütülmüş ekran görüntüsü","badge":"Cihazın için"}</script>
 </body>
 </html>

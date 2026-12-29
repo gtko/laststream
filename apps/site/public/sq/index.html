@@ -138,7 +138,7 @@
       <ul>
         <li><a href="#fonctions">Veçoritë</a></li>
         <li><a href="#demo">Demo</a></li>
-        <li><a href="#etapes">Si funksionon</a></li>
+        <li><a href="#experience">Si funksionon</a></li>
         <li><a href="#ensemble">Së bashku</a></li>
         <li><a href="#tarif">Çmimet</a></li>
         <li><a href="#faq">Pyetjet e shpeshta</a></li>
@@ -164,7 +164,15 @@
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-top">
-    <img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-wall" aria-hidden="true">
+      <div class="hw-col"><img src="/assets/wall/p/1005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1016.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1008.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1011.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1003.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1012.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2001.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1013.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/2002.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1006.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1010.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/2005.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1004.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1015.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1019.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1007.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+      <div class="hw-col"><img src="/assets/wall/p/1021.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1020.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1023.webp" width="280" height="420" alt="" loading="lazy" decoding="async"><img src="/assets/wall/p/1014.webp" width="280" height="420" alt="" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="hero-media"><img class="hero-bg" src="/assets/wall/hero.webp" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></div>
     <div class="hero-copy">
       <div class="hero-main">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span><a class="eyebrow-link" href="/sq/beta/">Invitation only</a></p>
@@ -173,16 +181,45 @@
       </h1>
       </div>
       <div class="hero-side">
-      <p class="lead hero-in" style="--d:5">Një ekran kryefaqe si kinema, burimet të renditura për ty, dhe riprodhim që nis vetvetiu. Profile për të gjithë familjen, miqtë e tu afër, dhe progresi yt të ndjek nga një ekran te tjetri.</p>
+      <p class="lead hero-in" style="--d:5">Laststream është aplikacioni që bashkon filmat, serialet dhe TV-në tënde live. Ti shton zgjerimet, ai rendit burimet dhe nis më të mirin, në të gjitha ekranet e tua.</p>
       <div class="actions hero-in" style="--d:6">
         <a class="btn btn-primary" id="hero-cta" href="#telecharger">Shkarko Laststream</a>
-        <a class="btn btn-ghost" href="#etapes">Si funksionon <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#experience">Si funksionon <span aria-hidden="true">→</span></a>
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android dhe shfletues. Laststream nuk strehon përmbajtje: lexon zgjerimet që konfiguron. Funksionon me shtesat Stremio.</p>
       </div>
     </div>
     </div>
-    <div class="zap hero-in" style="--d:8" data-zap>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : une scène fixe pilotée par le défilement (home-motion.js) -->
+  <section class="story" id="experience" aria-labelledby="story-title">
+    <div class="wrap section-head">
+      <p class="eyebrow">Si funksionon</p>
+      <h2 id="story-title" class="display fill">Nga zgjerimet e tua te ekrani yt.</h2>
+      <p class="lead">Laststream nuk ofron asnjë film. Ai lexon zgjerimet që shton, rendit atë që ofrojnë dhe nis luajtjen.</p>
+    </div>
+    <div class="flow" data-flow>
+      <div class="flow-stage">
+        <div class="flow-text">
+          <ol class="flow-steps">
+          <li><h3>Zgjerimet e tua, rregullat e tua</h3><p>Laststream nuk strehon asgjë: ti shton zgjerimet e tua, dhe aplikacioni i lexon me mbrojtje të integruara.</p></li>
+          <li><h3>Një ekran kryefaqe si kinema</h3><p>Një poster i madh i veçuar, rreshta për të shfletuar, trailera, koleksione. Hap aplikacionin, zgjidh diçka.</p></li>
+          <li><h3>Burimet, të renditura për ty</h3><p>Të renditura sipas gjuhës, pastaj cilësisë, pastaj madhësisë. Mund t'i shohësh të gjitha dhe të zgjedhësh një me dorë.</p></li>
+          <li><h3>Riprodhim automatik</h3><p>Laststream mat lidhjen tënde dhe nis burimin më të mirë që funksionon, vetvetiu.</p></li>
+          <li><h3>Progresi yt të ndjek, nga PC te telefoni.</h3><p>Progresi i riprodhimit, listat dhe cilësimet sinkronizohen mes Windows, Mac, Linux, Android dhe shfletuesit. Dhe për trenin, shkarko titujt e tu për shikim offline.</p></li>
+          </ol>
+          <div class="flow-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="flow-view" aria-hidden="true" dir="ltr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA TÉLÉ À ZAPPER -->
+  <section class="zap-sec" aria-labelledby="zap-hint">
+    <h2 class="display center" id="zap-hint">Radha jote për të ndërruar kanalet.</h2>
+    <div class="zap" data-zap>
       <div class="tv">
         <div class="tv-screen">
           <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Ekrani kryesor i Laststream me një poster të madh të veçuar." decoding="async">
@@ -221,17 +258,7 @@
         <p class="zap-cap"><strong>Zbulo</strong> Filtron sipas zhanrit, dekadës, vendit ose shërbimit.</p>
         <p class="zap-cap"><strong>Një profil për fëmijë.</strong> Përmbajtja filtrohet sipas moshës, bazuar te vlerësimet e moshës kur ato janë të disponueshme.</p>
       </div>
-      <p class="zap-hint" id="zap-hint">Radha jote për të ndërruar kanalet.</p>
     </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="stats" aria-label="Laststream në numra">
-    <ul class="wrap stats-grid">
-      <li data-reveal><span class="stat-num"><span class="count" data-to="15">15</span></span><span class="stat-label">veçori, asgjë që nuk të duhet</span></li>
-      <li data-reveal style="--d:1"><span class="stat-num"><span class="count" data-to="5">5</span></span><span class="stat-label">ekrane: Windows, Mac, Linux, Android, shfletues</span></li>
-      <li data-reveal style="--d:2"><span class="stat-num"><span class="count" data-to="0" data-from="100">0</span></span><span class="stat-label">përmbajtje e strehuar, kurrë</span></li>
-    </ul>
   </section>
 
   <!-- DÉMO VIDÉO -->
@@ -255,51 +282,6 @@
     </div>
   </section>
 
-  <!-- STORY (signature) -->
-  <section class="story" id="experience" aria-labelledby="story-title">
-    <div class="wrap story-head section-head">
-      <p class="eyebrow">Përvoja</p>
-      <h2 id="story-title" class="display fill">I bërë për divanin. Dhe për xhepin tënd.</h2>
-    </div>
-    <div class="story-grid">
-
-      <div class="story-steps">
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">01 · Kryefaqja</p>
-            <h3>Një ekran kryefaqe si kinema.</h3>
-            <p>Një poster i madh i veçuar, rreshta për të shfletuar, trailera, koleksione. Hap aplikacionin, zgjidh diçka.</p>
-            <img class="step-shot" src="/assets/shots/home-600.webp" width="600" height="375" alt="Ekrani kryesor i Laststream me një poster të madh të veçuar." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">02 · Faqja e titullit dhe burimet</p>
-            <h3>Një faqe titulli e qartë. Burimi më i mirë, automatikisht.</h3>
-            <p>Përmbledhje, vlerësime, disponueshmëri. Burimet renditen sipas gjuhës, cilësisë dhe pastaj madhësisë, dhe Laststream nis atë që luan më mirë në lidhjen tënde.</p>
-            <img class="step-shot" src="/assets/shots/title-600.webp" width="600" height="375" alt="Një faqe titulli me përmbledhje, vlerësime dhe butonin Luaj." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">03 · Familja</p>
-            <h3>Një profil për të gjithë. Edhe për më të vegjlit.</h3>
-            <p>Një profil për fëmijë i mbrojtur me kod, përmbajtje e filtruar sipas moshës dhe rekomandimet e veta.</p>
-            <img class="step-shot" src="/assets/shots/kids-600.webp" width="600" height="375" alt="Profili për fëmijë i Léo me rekomandimet e tij." loading="lazy">
-          </div>
-        </article>
-        <article class="story-step" data-reveal>
-          <div class="step-copy">
-            <p class="step-kicker">04 · Kudo</p>
-            <h3>Progresi yt të ndjek, nga PC te telefoni.</h3>
-            <p>Progresi i riprodhimit, listat dhe cilësimet sinkronizohen mes Windows, Mac, Linux, Android dhe shfletuesit. Dhe për trenin, shkarko titujt e tu për shikim offline.</p>
-            <img class="step-shot step-shot-phone" src="/assets/shots/mobile-home-600.webp" width="600" height="1298" alt="Ekrani kryesor i Laststream në telefon." loading="lazy">
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURES -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-title">
     <div class="wrap">
@@ -308,29 +290,73 @@
         <h2 id="fonctions-title" class="display fill">Gjithçka që të duhet. Asgjë që nuk të duhet.</h2>
         <p class="lead">Një ndërfaqe e ndërtuar për divanin po aq sa për telefonin tënd, e shpejtë që në momentin kur e hap.</p>
       </div>
+      <ul class="tiles">
+        <li class="tile" data-reveal><div class="tile-copy"><h3>TV live dhe udhëzuesi</h3><p>Ndërro mes kanaleve të tua dhe shiko udhëzuesin e programit, me një prekje.</p></div><div class="tile-fx" data-fx="tv" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Rekomandime me AI</h3><p>Një listë ditore për çdo profil, bazuar në atë që ke parë dhe pëlqyer.</p></div><div class="tile-fx" data-fx="reco" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Shkarkimet offline</h3><p>Shkarko titujt e tu përpara se të nisesh dhe shiko pa lidhje, në tren ose me pushime.</p></div><div class="tile-fx" data-fx="offline" aria-hidden="true" dir="ltr"></div></li>
+        <li class="tile" data-reveal><div class="tile-copy"><h3>Një luajtës i vërtetë i integruar</h3><p>mpv ose libVLC: gjurmët audio, nëntitrat, figura-në-figurë dhe një mini luajtës.</p></div><div class="tile-fx" data-fx="player" aria-hidden="true" dir="ltr"></div></li>
+      </ul>
       <ul class="bento">
-        <li class="card card-hero" data-reveal>
-          <div class="card-text">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-            <h3>Një ekran kryefaqe si kinema</h3>
-            <p>Një poster i madh i veçuar, rreshta për të shfletuar, trailera, koleksione dhe një faqe e qartë për çdo titull.</p>
-          </div>
-          <img src="/assets/shots/movies-600.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 90vw" width="1200" height="750" alt="Rreshta filmash në Laststream." loading="lazy">
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>Burimet, të renditura për ty</h3><p>Të renditura sipas gjuhës, pastaj cilësisë, pastaj madhësisë. Mund t'i shohësh të gjitha dhe të zgjedhësh një me dorë.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>Riprodhim automatik</h3><p>Laststream mat lidhjen tënde dhe nis burimin më të mirë që funksionon, vetvetiu.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg></span><h3>TV live dhe udhëzuesi</h3><p>Ndërro mes kanaleve të tua dhe shiko udhëzuesin e programit, me një prekje.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></span><h3>Një luajtës i vërtetë i integruar</h3><p>mpv ose libVLC: gjurmët audio, nëntitrat, figura-në-figurë dhe një mini luajtës.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5 1.6 0 3 .7 4 1.8 1-1.1 2.4-1.8 4-1.8 2.5 0 5 2 6 5"/></svg></span><h3>Miqtë, mesazhet dhe shikimi së bashku</h3><p>Shto miqtë e tu, bisedo me ta, ndiq rrjedhën e aktivitetit, ndaj bibliotekën dhe shiko së bashku me riprodhim të sinkronizuar. <a class="card-link" href="#ensemble">Shih Së bashku <span aria-hidden="true">→</span></a></p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 19c1-3 3.5-5 6-5s5 2 6 5M15 19c.5-2 1.5-3.5 3-3.5S20.5 17 21 19"/></svg></span><h3>Profilet dhe modaliteti për fëmijë</h3><p>Një profil për çdo person, dhe një profil për fëmijë i mbrojtur me kod.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span><h3>Rekomandime me AI</h3><p>Një listë ditore për çdo profil, bazuar në atë që ke parë dhe pëlqyer.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>Kalendari i daljeve</h3><p>Daljet dhe serialet TV që vijnë, ditë për ditë, që të mos humbasësh asgjë.</p></li>
-        <li class="card card-wide" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><h3>Shkarkimet offline</h3><p>Shkarko titujt e tu përpara se të nisesh dhe shiko pa lidhje, në tren ose me pushime.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Statistikat e shikimit</h3><p>Koha e shikuar, zhanret e preferuara, tendencat mujore. Gjithçka mbetet në llogarinë tënde.</p></li>
         <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span><h3>Tema që të përshtaten</h3><p>Disa tema gati dhe një ngjyrë theksi e personalizueshme.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>Sinkronizo</h3><p>Progresi, listat dhe cilësimet të ndjekin nëpër PC, telefon dhe shfletues.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><h3>Zgjerimet e tua, rregullat e tua</h3><p>Laststream nuk strehon asgjë: ti shton zgjerimet e tua, dhe aplikacioni i lexon me mbrojtje të integruara.</p></li>
         <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Funksionon me Stremio</h3><p>Ngjit URL-në e një shtese: katalogët dhe burimet e saj shtohen.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">Për familjen</p>
+        <h2 id="famille-title" class="display fill">Për gjithë familjen.</h2>
+        <p class="lead">Çdo person ka profilin e vet. Më të vegjlit kanë të tyren, të mbrojtur mirë.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>Një profil për çdo person.</strong> Biblioteka, progresi i riprodhimit dhe cilësimet janë të ndara; zgjerimet ndahen.</li>
+          <li data-reveal style="--d:1"><strong>Një profil për fëmijë.</strong> Përmbajtja filtrohet sipas moshës, bazuar te vlerësimet e moshës kur ato janë të disponueshme.</li>
+          <li data-reveal style="--d:2"><strong>Një kod për të dalë.</strong> Profili i fëmijëve nuk hap as zgjerime as cilësime, dhe mund të dalësh vetëm me kod.</li>
+          <li data-reveal style="--d:3"><strong>Rekomandime për të gjithë.</strong> Një listë ditore për çdo profil.</li>
+        </ul>
+      </div>
+      <figure class="split-media fam" data-fam>
+        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Profili për fëmijë i Léo, me rekomandimet e veta." loading="lazy">
+        <figcaption id="fam-hint">Ndërro profilin: ndryshojnë edhe posterat.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TOGETHER -->
+  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Së bashku</p>
+        <h2 id="ensemble-title" class="display fill">Shiko me njerëzit që do.</h2>
+        <p class="lead">Miqtë, mesazhet, bibliotekat e ndara dhe shikimi së bashku: të disponueshme tani. Thjesht, dhe nën kontrollin tënd.</p>
+      </div>
+      <ul class="social">
+        <li class="card card-party" data-reveal>
+          <div class="party-copy">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
+            <h3>Shikimi së bashku</h3>
+            <p>Luajtja, pauza dhe kërkimi pasqyrohen për të gjithë. Dhoma për miqtë ose publike, me një lidhje për t'u bashkuar.</p>
+            <p class="party-guest"><strong>Nuk ke llogari?</strong> Një mysafir mund të bashkohet pa llogari, përmes një lidhjeje ftese.</p>
+          </div>
+          <div class="party-visual" data-party>
+            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Riprodhim i sinkronizuar</span>
+            <p class="party-hint" id="party-hint">Shtyp pauzën: ndalojnë të gjithë.</p>
+          </div>
+        </li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Miqtë</h3><p>Dërgo dhe prano kërkesa, shiko kush është në linjë dhe gjej miqtë e tu në një vend.</p></li>
+        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Mesazhet dhe bisedat</h3><p>Bisedo me miqtë direkt në aplikacion dhe planifiko natën tjetër të filmave.</p></li>
+        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Rrjedha e aktivitetit</h3><p>Ndiq çfarë po shikojnë miqtë e tu, dhe gjej idenë tënde të radhës.</p></li>
+        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Bibliotekat e ndara</h3><p>Ti zgjedh cilët tituj mund t'i shohin miqtë e tu, një nga një ose të gjithë njëherësh.</p></li>
+      </ul>
+      <ul class="checklist rules" aria-label="Rregullat themelore">
+        <li data-reveal><strong>Me llogari.</strong> Veçoritë sociale kërkojnë llogari Laststream; vetëm një mysafir i shikimit së bashku mund të bëjë pa të.</li>
+        <li data-reveal style="--d:1"><strong>Jo nga një profil për fëmijë.</strong> Miqtë, mesazhet dhe shikimi së bashku nuk janë të disponueshme nga një profil për fëmijë.</li>
+        <li data-reveal style="--d:2"><strong>Burimet e tua.</strong> Çdo pjesëmarrës shikon me burimet e veta: asgjë nuk ndahet mes llogarive.</li>
+        <li data-reveal style="--d:3"><strong>Privat si parazgjedhje.</strong> Biblioteka jote mbetet private derisa të zgjedhësh ta ndash.</li>
       </ul>
     </div>
   </section>
@@ -364,27 +390,6 @@
           <p>Zgjidh një titull: burimet renditen për ty dhe më i miri nis automatikisht, bazuar në lidhjen tënde.</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- FAMILY -->
-  <section class="section section-alt" id="famille" aria-labelledby="famille-title">
-    <div class="wrap split">
-      <div class="split-copy">
-        <p class="eyebrow">Për familjen</p>
-        <h2 id="famille-title" class="display fill">Për gjithë familjen.</h2>
-        <p class="lead">Çdo person ka profilin e vet. Më të vegjlit kanë të tyren, të mbrojtur mirë.</p>
-        <ul class="checklist">
-          <li data-reveal><strong>Një profil për çdo person.</strong> Biblioteka, progresi i riprodhimit dhe cilësimet janë të ndara; zgjerimet ndahen.</li>
-          <li data-reveal style="--d:1"><strong>Një profil për fëmijë.</strong> Përmbajtja filtrohet sipas moshës, bazuar te vlerësimet e moshës kur ato janë të disponueshme.</li>
-          <li data-reveal style="--d:2"><strong>Një kod për të dalë.</strong> Profili i fëmijëve nuk hap as zgjerime as cilësime, dhe mund të dalësh vetëm me kod.</li>
-          <li data-reveal style="--d:3"><strong>Rekomandime për të gjithë.</strong> Një listë ditore për çdo profil.</li>
-        </ul>
-      </div>
-      <figure class="split-media" data-reveal>
-        <img src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1000px) 600px, 92vw" width="1200" height="750" alt="Profili për fëmijë i Léo, me rekomandimet e veta." loading="lazy">
-        <figcaption>Një profil për fëmijë për Léo, me rekomandimet e veta.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -434,40 +439,6 @@
           <li><span class="inv-n">Lidhja 2</span><code>Lidhja e përdorur · +6 muaj</code><span class="pill pill-used">E përdorur</span></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <!-- TOGETHER -->
-  <section class="section section-alt" id="ensemble" aria-labelledby="ensemble-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Së bashku</p>
-        <h2 id="ensemble-title" class="display fill">Shiko me njerëzit që do.</h2>
-        <p class="lead">Miqtë, mesazhet, bibliotekat e ndara dhe shikimi së bashku: të disponueshme tani. Thjesht, dhe nën kontrollin tënd.</p>
-      </div>
-      <ul class="social">
-        <li class="card card-party" data-reveal>
-          <div class="party-copy">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 2-4 2z"/></svg></span>
-            <h3>Shikimi së bashku</h3>
-            <p>Luajtja, pauza dhe kërkimi pasqyrohen për të gjithë. Dhoma për miqtë ose publike, me një lidhje për t'u bashkuar.</p>
-            <p class="party-guest"><strong>Nuk ke llogari?</strong> Një mysafir mund të bashkohet pa llogari, përmes një lidhjeje ftese.</p>
-          </div>
-          <div class="party-visual" aria-hidden="true">
-            <img src="/assets/shots/movies-600.webp" width="600" height="375" alt="" loading="lazy"> <span class="party-sync"><i></i>Riprodhim i sinkronizuar</span>
-          </div>
-        </li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg></span><h3>Miqtë</h3><p>Dërgo dhe prano kërkesa, shiko kush është në linjë dhe gjej miqtë e tu në një vend.</p></li>
-        <li class="card" data-reveal><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H8l-4 3z"/><path d="M19 9h1v9l-3-2.5h-6V16"/></svg></span><h3>Mesazhet dhe bisedat</h3><p>Bisedo me miqtë direkt në aplikacion dhe planifiko natën tjetër të filmave.</p></li>
-        <li class="card" data-reveal style="--d:1"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><h3>Rrjedha e aktivitetit</h3><p>Ndiq çfarë po shikojnë miqtë e tu, dhe gjej idenë tënde të radhës.</p></li>
-        <li class="card" data-reveal style="--d:2"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="12" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 6l2.5 14"/></svg></span><h3>Bibliotekat e ndara</h3><p>Ti zgjedh cilët tituj mund t'i shohin miqtë e tu, një nga një ose të gjithë njëherësh.</p></li>
-      </ul>
-      <ul class="checklist rules" aria-label="Rregullat themelore">
-        <li data-reveal><strong>Me llogari.</strong> Veçoritë sociale kërkojnë llogari Laststream; vetëm një mysafir i shikimit së bashku mund të bëjë pa të.</li>
-        <li data-reveal style="--d:1"><strong>Jo nga një profil për fëmijë.</strong> Miqtë, mesazhet dhe shikimi së bashku nuk janë të disponueshme nga një profil për fëmijë.</li>
-        <li data-reveal style="--d:2"><strong>Burimet e tua.</strong> Çdo pjesëmarrës shikon me burimet e veta: asgjë nuk ndahet mes llogarive.</li>
-        <li data-reveal style="--d:3"><strong>Privat si parazgjedhje.</strong> Biblioteka jote mbetet private derisa të zgjedhësh ta ndash.</li>
-      </ul>
     </div>
   </section>
 
@@ -673,6 +644,7 @@
 
 <script src="/app.js" defer></script>
 <script src="/home.js" defer></script>
+<script src="/home-motion.js" defer></script>
 <script type="application/json" id="ls-i18n">{"mb":"MB","others":"Platformat e tjera janë më poshtë.","label":{"windows":["Shkarko për Windows","U zbulua: Windows"],"android":["Shkarko APK-në për Android","U zbulua: Android"],"ios":["Instalo versionin web","U zbulua: iPhone ose iPad"],"mac":["Shkarko për Mac","U zbulua: macOS"],"linux":["Shkarko për Linux","U zbulua: Linux"],"web":["Hap në shfletues","Platforma jote nuk u njoh"]},"close":"Mbyll","dialog":"Pamje e zmadhuar","badge":"Për pajisjen tënde"}</script>
 </body>
 </html>
