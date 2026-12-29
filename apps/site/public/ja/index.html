@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/ja/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64ビット インストーラー · <span id="win-meta">Windows 10 および 11</span></p>
-          <p>ネイティブの高機能プレーヤー（mpv）、ミニプレーヤー、自動更新。</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Windows版をダウンロード</a>
-          <p class="dl-note">Windows SmartScreenが表示された場合：「詳細情報」を選び、「実行」を押してください。古いアプリをお使いの場合は、このアプリをインストールしてください。サインインと設定は引き継がれるので、その後で古いアプリをアンインストールしてください。</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64ビット インストーラー · <span id="win-meta">Windows 10 および 11</span></p>
+          </div>
+          <p class="dl-desc">ネイティブの高機能プレーヤー（mpv）、ミニプレーヤー、自動更新。</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Windows版をダウンロード</a>
+          </div>
+          <details class="howto"><summary>インストール方法</summary>
+            <p>Windows SmartScreenが表示された場合：「詳細情報」を選び、「実行」を押してください。古いアプリをお使いの場合は、このアプリをインストールしてください。サインインと設定は引き継がれるので、その後で古いアプリをアンインストールしてください。</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APKファイル · <span id="apk-meta">スマートフォン、タブレット、Android TV</span></p>
-          <p>ネイティブのlibVLCプレーヤー、ミニプレーヤー、ワンタップ更新。</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APKをダウンロード</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APKファイル · <span id="apk-meta">スマートフォン、タブレット、Android TV</span></p>
+          </div>
+          <p class="dl-desc">ネイティブのlibVLCプレーヤー、ミニプレーヤー、ワンタップ更新。</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APKをダウンロード</a>
+          </div>
           <details class="howto"><summary>インストール方法</summary>
             <ol><li>APKファイルをスマートフォンまたはタブレットにダウンロードします。</li><li>開いてください。Androidから、この提供元からのインストールを許可するよう求められます。お使いのブラウザで「不明なアプリのインストールを許可」（または「この提供元を許可」）を選んでください。</li><li>インストールを確認し、Laststreamを開きます。</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">ディスクイメージ · <span id="mac-meta">macOS 11以降</span></p>
-          <p>ネイティブの高機能プレーヤー（mpv）、ミニプレーヤー、自動更新。</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">ディスクイメージ · <span id="mac-meta">macOS 11以降</span></p>
+          </div>
+          <p class="dl-desc">ネイティブの高機能プレーヤー（mpv）、ミニプレーヤー、自動更新。</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon搭載Mac（M1以降）</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>.dmgファイルを開き、LaststreamをApplicationsフォルダにドラッグします。</li><li>このアプリはまだAppleの公証を受けていません。macOSで開けない場合は、「システム設定」→「プライバシーとセキュリティ」を開き、「このまま開く」を選んでください。</li><li>Macを確認するには：Appleメニューから「このMacについて」を開きます。「チップ Apple」はApple Silicon、「プロセッサ Intel」はIntelを意味します。</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64ビット · <span id="linux-meta">AppImage または .deb</span></p>
-          <p>ネイティブの高機能プレーヤー（mpv）とミニプレーヤー。AppImageは自動で更新されます。</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64ビット · <span id="linux-meta">AppImage または .deb</span></p>
+          </div>
+          <p class="dl-desc">ネイティブの高機能プレーヤー（mpv）とミニプレーヤー。AppImageは自動で更新されます。</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb パッケージ</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> ファイルを実行可能にし（プロパティ、または <code>chmod +x</code>）、その後に起動します。</li><li><strong>.deb（Debian、Ubuntu）:</strong> <code>sudo apt install ./Laststream-*.deb</code>。以降のアップデートは次の .deb で提供されます。</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>ブラウザ</h3>
-          <p class="dl-meta">インストール不要 · すべての端末</p>
-          <p>アプリ全体をブラウザのタブで利用でき、同じ同期機能が使えます。お試しにぴったりです。</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">ブラウザで開く</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>ブラウザ</h3>
+            <p class="dl-meta">インストール不要 · すべての端末</p>
+          </div>
+          <p class="dl-desc">アプリ全体をブラウザのタブで利用でき、同じ同期機能が使えます。お試しにぴったりです。</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">ブラウザで開く</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhoneとiPad</h3>
-          <p class="dl-meta">インストール可能なWeb版 · ネイティブアプリは近日公開</p>
-          <p>Web版をインストールすると、本物のアプリのように全画面で開きます。</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Web版をインストールする</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhoneとiPad</h3>
+            <p class="dl-meta">インストール可能なWeb版 · ネイティブアプリは近日公開</p>
+          </div>
+          <p class="dl-desc">Web版をインストールすると、本物のアプリのように全画面で開きます。</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Web版をインストールする</a>
+          </div>
           <details class="howto"><summary>インストール方法</summary>
             <ul><li><strong>Safari:</strong> 共有をタップし、「ホーム画面に追加」を選びます。</li></ul>
           </details>

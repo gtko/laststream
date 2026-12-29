@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/ca/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">Instal·lador de 64 bits · <span id="win-meta">Windows 10 i 11</span></p>
-          <p>Reproductor natiu complet (mpv), minireproductor i actualitzacions automàtiques.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Descarrega per a Windows</a>
-          <p class="dl-note">Si apareix SmartScreen de Windows: Més informació i després Executa igualment. Tens l’app antiga? Instal·la aquesta: el teu inici de sessió i la configuració es mantenen, i després desinstal·la l’antiga.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">Instal·lador de 64 bits · <span id="win-meta">Windows 10 i 11</span></p>
+          </div>
+          <p class="dl-desc">Reproductor natiu complet (mpv), minireproductor i actualitzacions automàtiques.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Descarrega per a Windows</a>
+          </div>
+          <details class="howto"><summary>Com s’instal·la</summary>
+            <p>Si apareix SmartScreen de Windows: Més informació i després Executa igualment. Tens l’app antiga? Instal·la aquesta: el teu inici de sessió i la configuració es mantenen, i després desinstal·la l’antiga.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">Fitxer APK · <span id="apk-meta">Telèfon, tauleta i Android TV</span></p>
-          <p>Reproductor libVLC natiu, minireproductor i actualitzacions d’un sol toc.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Descarrega l’APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">Fitxer APK · <span id="apk-meta">Telèfon, tauleta i Android TV</span></p>
+          </div>
+          <p class="dl-desc">Reproductor libVLC natiu, minireproductor i actualitzacions d’un sol toc.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Descarrega l’APK</a>
+          </div>
           <details class="howto"><summary>Com s’instal·la</summary>
             <ol><li>Descarrega el fitxer APK al teu telèfon o tauleta.</li><li>Obre’l. Android et demanarà que permetis la instal·lació des d’aquesta font: tria «Permet des de fonts desconegudes» (o «Permet des d’aquesta font») per al teu navegador.</li><li>Confirma la instal·lació i després obre Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Imatge de disc · <span id="mac-meta">macOS 11 o posterior</span></p>
-          <p>Reproductor natiu complet (mpv), minireproductor i actualitzacions automàtiques.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Imatge de disc · <span id="mac-meta">macOS 11 o posterior</span></p>
+          </div>
+          <p class="dl-desc">Reproductor natiu complet (mpv), minireproductor i actualitzacions automàtiques.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac amb Apple Silicon (M1 i posteriors)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac amb Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>Obre el fitxer .dmg i després arrossega Laststream a Aplicacions.</li><li>L’app encara no està notaritzada per Apple: si macOS no la deixa obrir, ves a Configuració del sistema, Privadesa &amp; Seguretat, i després «Obre igualment».</li><li>Per comprovar el teu Mac: menú Apple, «Sobre aquest Mac». «Xip Apple» vol dir Apple Silicon, «Processador Intel» vol dir Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 bits · <span id="linux-meta">AppImage o .deb</span></p>
-          <p>Reproductor natiu complet (mpv) i minireproductor. L’AppImage s’actualitza sola.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 bits · <span id="linux-meta">AppImage o .deb</span></p>
+          </div>
+          <p class="dl-desc">Reproductor natiu complet (mpv) i minireproductor. L’AppImage s’actualitza sola.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">Paquet .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> fes el fitxer executable (Propietats, o <code>chmod +x</code>) i després executa’l.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Les actualitzacions arribaran amb el següent .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Navegador</h3>
-          <p class="dl-meta">Sense instal·lació · Tots els dispositius</p>
-          <p>Tota l’app en una pestanya, amb la mateixa sincronització. Ideal per provar-la.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Obre al navegador</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Navegador</h3>
+            <p class="dl-meta">Sense instal·lació · Tots els dispositius</p>
+          </div>
+          <p class="dl-desc">Tota l’app en una pestanya, amb la mateixa sincronització. Ideal per provar-la.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Obre al navegador</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone i iPad</h3>
-          <p class="dl-meta">Versió web instal·lable · App nativa en camí</p>
-          <p>Instal·la la versió web: s’obre com una app de veritat, a pantalla completa.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instal·la la versió web</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone i iPad</h3>
+            <p class="dl-meta">Versió web instal·lable · App nativa en camí</p>
+          </div>
+          <p class="dl-desc">Instal·la la versió web: s’obre com una app de veritat, a pantalla completa.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instal·la la versió web</a>
+          </div>
           <details class="howto"><summary>Com s’instal·la</summary>
             <ul><li><strong>Safari:</strong> toca Compartir i després «Afegeix a la pantalla d’inici».</li></ul>
           </details>

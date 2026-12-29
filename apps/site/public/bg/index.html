@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/bg/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">Инсталатор 64-bit · <span id="win-meta">Windows 10 и 11</span></p>
-          <p>Пълен роден плейър (mpv), мини плейър и автоматични обновявания.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Изтегли за Windows</a>
-          <p class="dl-note">Ако се появи SmartScreen на Windows: Още информация, после Стартирай все пак. Имаш старото приложение? Инсталирай това: входът и настройките ти се запазват, после премахни старото.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">Инсталатор 64-bit · <span id="win-meta">Windows 10 и 11</span></p>
+          </div>
+          <p class="dl-desc">Пълен роден плейър (mpv), мини плейър и автоматични обновявания.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Изтегли за Windows</a>
+          </div>
+          <details class="howto"><summary>Как се инсталира</summary>
+            <p>Ако се появи SmartScreen на Windows: Още информация, после Стартирай все пак. Имаш старото приложение? Инсталирай това: входът и настройките ти се запазват, после премахни старото.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK файл · <span id="apk-meta">Телефон, таблет и Android TV</span></p>
-          <p>Роден плейър libVLC, мини плейър и обновявания с едно докосване.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Изтегли APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK файл · <span id="apk-meta">Телефон, таблет и Android TV</span></p>
+          </div>
+          <p class="dl-desc">Роден плейър libVLC, мини плейър и обновявания с едно докосване.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Изтегли APK</a>
+          </div>
           <details class="howto"><summary>Как се инсталира</summary>
             <ol><li>Изтегли APK файла на телефона или таблета си.</li><li>Отвори го. Android ще поиска разрешение за инсталиране от този източник: избери „Разреши от неизвестни източници“ (или „Разреши от този източник“) за браузъра си.</li><li>Потвърди инсталацията, после отвори Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Дисков образ · <span id="mac-meta">macOS 11 или по-нова</span></p>
-          <p>Пълен роден плейър (mpv), мини плейър и автоматични обновявания.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Дисков образ · <span id="mac-meta">macOS 11 или по-нова</span></p>
+          </div>
+          <p class="dl-desc">Пълен роден плейър (mpv), мини плейър и автоматични обновявания.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac с Apple Silicon (M1 и по-нов)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>Отвори файла .dmg, после провлачи Laststream в Applications.</li><li>Приложението все още не е нотариално заверено от Apple: ако macOS откаже да го отвори, отиди в Системни настройки, Поверителност и сигурност, после „Все пак отвори“.</li><li>За да провериш Mac-а си: меню Apple, „Относно този Mac“. „Чип Apple“ означава Apple Silicon, „Процесор Intel“ означава Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage или .deb</span></p>
-          <p>Пълен роден плейър (mpv) и мини плейър. AppImage се обновява сам.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage или .deb</span></p>
+          </div>
+          <p class="dl-desc">Пълен роден плейър (mpv) и мини плейър. AppImage се обновява сам.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb пакет</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> направи файла изпълним (Свойства или <code>chmod +x</code>), после го стартирай.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Актуализациите идват със следващия .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Браузър</h3>
-          <p class="dl-meta">Без инсталиране · Всички устройства</p>
-          <p>Цялото приложение в раздел, със същата синхронизация. Чудесно за пробване.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Отвори в браузър</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Браузър</h3>
+            <p class="dl-meta">Без инсталиране · Всички устройства</p>
+          </div>
+          <p class="dl-desc">Цялото приложение в раздел, със същата синхронизация. Чудесно за пробване.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Отвори в браузър</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone и iPad</h3>
-          <p class="dl-meta">Уеб версия за инсталиране · Собствено приложение идва скоро</p>
-          <p>Инсталирай уеб версията: отваря се като истинско приложение, на цял екран.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Инсталирай уеб версията</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone и iPad</h3>
+            <p class="dl-meta">Уеб версия за инсталиране · Собствено приложение идва скоро</p>
+          </div>
+          <p class="dl-desc">Инсталирай уеб версията: отваря се като истинско приложение, на цял екран.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Инсталирай уеб версията</a>
+          </div>
           <details class="howto"><summary>Как се инсталира</summary>
             <ul><li><strong>Safari:</strong> докосни Споделяне, после „Добави към началния екран“.</li></ul>
           </details>

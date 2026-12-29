@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/lv/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64 bitu instalētājs · <span id="win-meta">Windows 10 un 11</span></p>
-          <p>Pilnvērtīgs iebūvēts atskaņotājs (mpv), mini atskaņotājs un automātiski atjauninājumi.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Lejupielādēt Windows versiju</a>
-          <p class="dl-note">Ja parādās Windows SmartScreen: Vairāk informācijas, tad Palaist tik un tā. Vai tev ir vecā lietotne? Instalē šo: tavs pierakstīšanās un iestatījumi pārnesīsies, tad atinstalē veco.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64 bitu instalētājs · <span id="win-meta">Windows 10 un 11</span></p>
+          </div>
+          <p class="dl-desc">Pilnvērtīgs iebūvēts atskaņotājs (mpv), mini atskaņotājs un automātiski atjauninājumi.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Lejupielādēt Windows versiju</a>
+          </div>
+          <details class="howto"><summary>Kā to instalēt</summary>
+            <p>Ja parādās Windows SmartScreen: Vairāk informācijas, tad Palaist tik un tā. Vai tev ir vecā lietotne? Instalē šo: tavs pierakstīšanās un iestatījumi pārnesīsies, tad atinstalē veco.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK fails · <span id="apk-meta">Tālrunis, planšetdators un Android TV</span></p>
-          <p>Iebūvēts libVLC atskaņotājs, mini atskaņotājs un atjauninājumi ar vienu pieskārienu.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Lejupielādē APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK fails · <span id="apk-meta">Tālrunis, planšetdators un Android TV</span></p>
+          </div>
+          <p class="dl-desc">Iebūvēts libVLC atskaņotājs, mini atskaņotājs un atjauninājumi ar vienu pieskārienu.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Lejupielādē APK</a>
+          </div>
           <details class="howto"><summary>Kā to instalēt</summary>
             <ol><li>Lejupielādē APK failu savā tālrunī vai planšetdatorā.</li><li>Atver to. Android prasīs atļauju instalēt no šī avota: izvēlies „Atļaut no nezināmiem avotiem” (vai „Atļaut no šī avota”) savai pārlūkprogrammai.</li><li>Apstiprini instalēšanu un atver Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Diska attēls · <span id="mac-meta">macOS 11 vai jaunāks</span></p>
-          <p>Pilnvērtīgs iebūvēts atskaņotājs (mpv), mini atskaņotājs un automātiski atjauninājumi.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Diska attēls · <span id="mac-meta">macOS 11 vai jaunāks</span></p>
+          </div>
+          <p class="dl-desc">Pilnvērtīgs iebūvēts atskaņotājs (mpv), mini atskaņotājs un automātiski atjauninājumi.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac (M1 un jaunāks)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>Atver .dmg failu, tad velc Laststream uz mapi Lietojumprogrammas.</li><li>Lietotni Apple vēl nav notarizējis: ja macOS atsakās to atvērt, dodies uz Sistēmas iestatījumi, Privātums un drošība, tad „Atvērt tik un tā”.</li><li>Lai pārbaudītu savu Mac: Apple izvēlne, „Par šo Mac”. „Chip Apple” nozīmē Apple Silicon, „Processor Intel” nozīmē Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 bitu · <span id="linux-meta">AppImage vai .deb</span></p>
-          <p>Pilnvērtīgs iebūvēts atskaņotājs (mpv) un mini atskaņotājs. AppImage atjaunina sevi pats.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 bitu · <span id="linux-meta">AppImage vai .deb</span></p>
+          </div>
+          <p class="dl-desc">Pilnvērtīgs iebūvēts atskaņotājs (mpv) un mini atskaņotājs. AppImage atjaunina sevi pats.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb pakotne</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> padari failu izpildāmu (Rekvizīti vai <code>chmod +x</code>), tad palaid to.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Atjauninājumi tad nāk ar nākamo .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Pārlūkprogramma</h3>
-          <p class="dl-meta">Bez instalēšanas · Visas ierīces</p>
-          <p>Visa lietotne cilnē ar tādu pašu sinhronizāciju. Lieliski, lai izmēģinātu.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Atvērt pārlūkprogrammā</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Pārlūkprogramma</h3>
+            <p class="dl-meta">Bez instalēšanas · Visas ierīces</p>
+          </div>
+          <p class="dl-desc">Visa lietotne cilnē ar tādu pašu sinhronizāciju. Lieliski, lai izmēģinātu.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Atvērt pārlūkprogrammā</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone un iPad</h3>
-          <p class="dl-meta">Instalējama tīmekļa versija · Vietējā lietotne drīz</p>
-          <p>Instalē tīmekļa versiju: tā atveras kā īsta lietotne, pilnā ekrānā.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instalē tīmekļa versiju</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone un iPad</h3>
+            <p class="dl-meta">Instalējama tīmekļa versija · Vietējā lietotne drīz</p>
+          </div>
+          <p class="dl-desc">Instalē tīmekļa versiju: tā atveras kā īsta lietotne, pilnā ekrānā.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instalē tīmekļa versiju</a>
+          </div>
           <details class="howto"><summary>Kā to instalēt</summary>
             <ul><li><strong>Safari:</strong> pieskaries Dalīties, tad „Pievienot sākuma ekrānam”.</li></ul>
           </details>

@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/cy/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">Gosodwr 64-bit · <span id="win-meta">Windows 10 ac 11</span></p>
-          <p>Chwaraewr brodorol llawn (mpv), chwaraewr bach a diweddariadau awtomatig.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Lawrlwytho ar gyfer Windows</a>
-          <p class="dl-note">Os daw SmartScreen Windows i’r golwg: Rhagor o wybodaeth, yna Rhedeg beth bynnag. Oes gennyt yr hen ap? Gosoda hwn: mae dy fewngofnodi a’th osodiadau’n cael eu trosglwyddo, yna dadosod yr hen un.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">Gosodwr 64-bit · <span id="win-meta">Windows 10 ac 11</span></p>
+          </div>
+          <p class="dl-desc">Chwaraewr brodorol llawn (mpv), chwaraewr bach a diweddariadau awtomatig.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Lawrlwytho ar gyfer Windows</a>
+          </div>
+          <details class="howto"><summary>Sut i’w gosod</summary>
+            <p>Os daw SmartScreen Windows i’r golwg: Rhagor o wybodaeth, yna Rhedeg beth bynnag. Oes gennyt yr hen ap? Gosoda hwn: mae dy fewngofnodi a’th osodiadau’n cael eu trosglwyddo, yna dadosod yr hen un.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">Ffeil APK · <span id="apk-meta">Ffôn, tabled a Android TV</span></p>
-          <p>Chwaraewr libVLC brodorol, chwaraewr bach a diweddariadau un tap.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Lawrlwytho’r APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">Ffeil APK · <span id="apk-meta">Ffôn, tabled a Android TV</span></p>
+          </div>
+          <p class="dl-desc">Chwaraewr libVLC brodorol, chwaraewr bach a diweddariadau un tap.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Lawrlwytho’r APK</a>
+          </div>
           <details class="howto"><summary>Sut i’w gosod</summary>
             <ol><li>Lawrlwytha’r ffeil APK i dy ffôn neu dabled.</li><li>Agora hi. Bydd Android yn gofyn i ti ganiatáu gosod o’r ffynhonnell hon: dewisa “Caniatáu o ffynonellau anhysbys” (neu “Caniatáu o’r ffynhonnell hon”) ar gyfer dy borwr.</li><li>Cadarnha’r gosodiad, yna agor Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Delwedd ddisg · <span id="mac-meta">macOS 11 neu’n ddiweddarach</span></p>
-          <p>Chwaraewr brodorol llawn (mpv), chwaraewr bach a diweddariadau awtomatig.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Delwedd ddisg · <span id="mac-meta">macOS 11 neu’n ddiweddarach</span></p>
+          </div>
+          <p class="dl-desc">Chwaraewr brodorol llawn (mpv), chwaraewr bach a diweddariadau awtomatig.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac Apple Silicon (M1 ac yn ddiweddarach)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>Agora’r ffeil .dmg, yna llusga Laststream i Geisiadau.</li><li>Nid yw’r ap wedi’i ddilysu gan Apple eto: os yw macOS yn gwrthod ei agor, dos i Gosodiadau System, Preifatrwydd &amp; Diogelwch, yna “Agor beth bynnag”.</li><li>I wirio dy Mac: dewislen Apple, “Ynglŷn â’r Mac hwn”. Mae “Sglodyn Apple” yn golygu Apple Silicon, mae “Prosesydd Intel” yn golygu Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage neu .deb</span></p>
-          <p>Chwaraewr brodorol llawn (mpv) a chwaraewr bach. Mae’r AppImage yn diweddaru ei hun.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage neu .deb</span></p>
+          </div>
+          <p class="dl-desc">Chwaraewr brodorol llawn (mpv) a chwaraewr bach. Mae’r AppImage yn diweddaru ei hun.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">Pecyn .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> gwna’r ffeil yn weithredadwy (Priodweddau, neu <code>chmod +x</code>), yna rhed hi.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Daw diweddariadau gyda’r .deb nesaf wedyn.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Porwr</h3>
-          <p class="dl-meta">Dim gosodiad · Pob dyfais</p>
-          <p>Yr ap cyfan mewn tab, gyda’r un cysoni. Gwych ar gyfer rhoi cynnig arno.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Agor yn y porwr</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Porwr</h3>
+            <p class="dl-meta">Dim gosodiad · Pob dyfais</p>
+          </div>
+          <p class="dl-desc">Yr ap cyfan mewn tab, gyda’r un cysoni. Gwych ar gyfer rhoi cynnig arno.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Agor yn y porwr</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone ac iPad</h3>
-          <p class="dl-meta">Fersiwn we y gellir ei gosod · Ap brodorol ar y ffordd</p>
-          <p>Gosoda’r fersiwn we: mae’n agor fel ap go iawn, sgrin lawn.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Gosoda’r fersiwn we</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone ac iPad</h3>
+            <p class="dl-meta">Fersiwn we y gellir ei gosod · Ap brodorol ar y ffordd</p>
+          </div>
+          <p class="dl-desc">Gosoda’r fersiwn we: mae’n agor fel ap go iawn, sgrin lawn.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Gosoda’r fersiwn we</a>
+          </div>
           <details class="howto"><summary>Sut i’w gosod</summary>
             <ul><li><strong>Safari:</strong> tapia Rhannu, yna “Ychwanegu at y Sgrin Hafan”.</li></ul>
           </details>

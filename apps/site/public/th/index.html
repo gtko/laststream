@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/th/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">ตัวติดตั้ง 64 บิต · <span id="win-meta">Windows 10 และ 11</span></p>
-          <p>เครื่องเล่นเนทีฟเต็มรูปแบบ (mpv) มินิเพลเยอร์ และการอัปเดตอัตโนมัติ</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>ดาวน์โหลดสำหรับ Windows</a>
-          <p class="dl-note">หาก Windows SmartScreen ขึ้นมา: ข้อมูลเพิ่มเติม แล้วเลือก เรียกใช้ต่อไป มีแอปเก่าอยู่หรือไม่? ติดตั้งอันนี้: การลงชื่อเข้าใช้และการตั้งค่าจะยังอยู่ แล้วถอนการติดตั้งอันเก่า</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">ตัวติดตั้ง 64 บิต · <span id="win-meta">Windows 10 และ 11</span></p>
+          </div>
+          <p class="dl-desc">เครื่องเล่นเนทีฟเต็มรูปแบบ (mpv) มินิเพลเยอร์ และการอัปเดตอัตโนมัติ</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>ดาวน์โหลดสำหรับ Windows</a>
+          </div>
+          <details class="howto"><summary>วิธีติดตั้ง</summary>
+            <p>หาก Windows SmartScreen ขึ้นมา: ข้อมูลเพิ่มเติม แล้วเลือก เรียกใช้ต่อไป มีแอปเก่าอยู่หรือไม่? ติดตั้งอันนี้: การลงชื่อเข้าใช้และการตั้งค่าจะยังอยู่ แล้วถอนการติดตั้งอันเก่า</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">ไฟล์ APK · <span id="apk-meta">โทรศัพท์ แท็บเล็ต และ Android TV</span></p>
-          <p>เครื่องเล่น libVLC เนทีฟ มินิเพลเยอร์ และการอัปเดตด้วยการแตะครั้งเดียว</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">ดาวน์โหลด APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">ไฟล์ APK · <span id="apk-meta">โทรศัพท์ แท็บเล็ต และ Android TV</span></p>
+          </div>
+          <p class="dl-desc">เครื่องเล่น libVLC เนทีฟ มินิเพลเยอร์ และการอัปเดตด้วยการแตะครั้งเดียว</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">ดาวน์โหลด APK</a>
+          </div>
           <details class="howto"><summary>วิธีติดตั้ง</summary>
             <ol><li>ดาวน์โหลดไฟล์ APK ลงในโทรศัพท์หรือแท็บเล็ต</li><li>เปิดไฟล์ Android จะขอให้อนุญาตการติดตั้งจากแหล่งนี้: เลือก “อนุญาตจากแหล่งที่ไม่รู้จัก” (หรือ “อนุญาตจากแหล่งนี้”) สำหรับเบราว์เซอร์</li><li>ยืนยันการติดตั้ง แล้วเปิด Laststream</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">ไฟล์ภาพดิสก์ · <span id="mac-meta">macOS 11 ขึ้นไป</span></p>
-          <p>เครื่องเล่นเนทีฟเต็มรูปแบบ (mpv) มินิเพลเยอร์ และการอัปเดตอัตโนมัติ</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">ไฟล์ภาพดิสก์ · <span id="mac-meta">macOS 11 ขึ้นไป</span></p>
+          </div>
+          <p class="dl-desc">เครื่องเล่นเนทีฟเต็มรูปแบบ (mpv) มินิเพลเยอร์ และการอัปเดตอัตโนมัติ</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac Apple Silicon (M1 ขึ้นไป)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>เปิดไฟล์ .dmg แล้วลาก Laststream ไปยัง Applications</li><li>แอปยังไม่ผ่านการรับรองจาก Apple หาก macOS ไม่ยอมเปิด ให้ไปที่ การตั้งค่าระบบ, ความเป็นส่วนตัว &amp; ความปลอดภัย แล้วเลือก “Open Anyway”</li><li>ตรวจสอบ Mac: เมนู Apple แล้วเลือก “เกี่ยวกับเครื่องนี้” “Chip Apple” หมายถึง Apple Silicon “Processor Intel” หมายถึง Intel</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 บิต · <span id="linux-meta">AppImage หรือ .deb</span></p>
-          <p>เครื่องเล่นเนทีฟเต็มรูปแบบ (mpv) และมินิเพลเยอร์ AppImage อัปเดตตัวเอง</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 บิต · <span id="linux-meta">AppImage หรือ .deb</span></p>
+          </div>
+          <p class="dl-desc">เครื่องเล่นเนทีฟเต็มรูปแบบ (mpv) และมินิเพลเยอร์ AppImage อัปเดตตัวเอง</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">แพ็กเกจ .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> ทำให้ไฟล์รันได้ (คุณสมบัติ หรือ <code>chmod +x</code>) แล้วเรียกใช้</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code> การอัปเดตจะมาพร้อม .deb ตัวถัดไป.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>เบราว์เซอร์</h3>
-          <p class="dl-meta">ไม่ต้องติดตั้ง · ทุกอุปกรณ์</p>
-          <p>แอปทั้งหมดในแท็บเดียว ซิงก์แบบเดียวกัน เหมาะสำหรับการลองใช้</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">เปิดในเบราว์เซอร์</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>เบราว์เซอร์</h3>
+            <p class="dl-meta">ไม่ต้องติดตั้ง · ทุกอุปกรณ์</p>
+          </div>
+          <p class="dl-desc">แอปทั้งหมดในแท็บเดียว ซิงก์แบบเดียวกัน เหมาะสำหรับการลองใช้</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">เปิดในเบราว์เซอร์</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone และ iPad</h3>
-          <p class="dl-meta">เวอร์ชันเว็บที่ติดตั้งได้ · แอปเนทีฟเร็วๆ นี้</p>
-          <p>ติดตั้งเวอร์ชันเว็บ: เปิดเหมือนแอปจริง เต็มหน้าจอ</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">ติดตั้งเวอร์ชันเว็บ</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone และ iPad</h3>
+            <p class="dl-meta">เวอร์ชันเว็บที่ติดตั้งได้ · แอปเนทีฟเร็วๆ นี้</p>
+          </div>
+          <p class="dl-desc">ติดตั้งเวอร์ชันเว็บ: เปิดเหมือนแอปจริง เต็มหน้าจอ</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">ติดตั้งเวอร์ชันเว็บ</a>
+          </div>
           <details class="howto"><summary>วิธีติดตั้ง</summary>
             <ul><li><strong>Safari:</strong> แตะแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”</li></ul>
           </details>

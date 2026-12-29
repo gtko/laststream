@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/sq/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">Instaluesi 64-bit · <span id="win-meta">Windows 10 dhe 11</span></p>
-          <p>Luajtës i plotë native (mpv), mini luajtës dhe përditësime automatike.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Shkarko për Windows</a>
-          <p class="dl-note">Nëse shfaqet Windows SmartScreen: Më shumë informacion, pastaj Nis gjithsesi. Ke aplikacionin e vjetër? Instalo këtë: hyrja dhe cilësimet e tua kalojnë, pastaj çinstalo të vjetrin.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">Instaluesi 64-bit · <span id="win-meta">Windows 10 dhe 11</span></p>
+          </div>
+          <p class="dl-desc">Luajtës i plotë native (mpv), mini luajtës dhe përditësime automatike.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Shkarko për Windows</a>
+          </div>
+          <details class="howto"><summary>Si ta instalosh</summary>
+            <p>Nëse shfaqet Windows SmartScreen: Më shumë informacion, pastaj Nis gjithsesi. Ke aplikacionin e vjetër? Instalo këtë: hyrja dhe cilësimet e tua kalojnë, pastaj çinstalo të vjetrin.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">Skedar APK · <span id="apk-meta">Telefon, tablet dhe Android TV</span></p>
-          <p>Luajtës native libVLC, mini luajtës dhe përditësime me një prekje.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Shkarko APK-në</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">Skedar APK · <span id="apk-meta">Telefon, tablet dhe Android TV</span></p>
+          </div>
+          <p class="dl-desc">Luajtës native libVLC, mini luajtës dhe përditësime me një prekje.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Shkarko APK-në</a>
+          </div>
           <details class="howto"><summary>Si ta instalosh</summary>
             <ol><li>Shkarko skedarin APK në telefonin ose tabletin tënd.</li><li>Hape. Android do të të kërkojë të lejosh instalimin nga ky burim: zgjidh „Lejo nga burime të panjohura“ (ose „Lejo nga ky burim“) për shfletuesin tënd.</li><li>Konfirmo instalimin, pastaj hap Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Imazh disku · <span id="mac-meta">macOS 11 ose më i ri</span></p>
-          <p>Luajtës i plotë native (mpv), mini luajtës dhe përditësime automatike.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Imazh disku · <span id="mac-meta">macOS 11 ose më i ri</span></p>
+          </div>
+          <p class="dl-desc">Luajtës i plotë native (mpv), mini luajtës dhe përditësime automatike.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac me Apple Silicon (M1 e më të reja)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac me Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>Hap skedarin .dmg, pastaj zvarrit Laststream në Aplikacionet.</li><li>Aplikacioni nuk është ende i noterizuar nga Apple: nëse macOS refuzon ta hapë, shko te Cilësimet e sistemit, Privatësia &amp; Siguria, pastaj „Hap gjithsesi“.</li><li>Për ta kontrolluar Mac-un: menyja Apple, „Rreth këtij Mac-u“. „Chip Apple“ do të thotë Apple Silicon, „Procesor Intel“ do të thotë Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage ose .deb</span></p>
-          <p>Luajtës i plotë native (mpv) dhe mini luajtës. AppImage përditësohet vetvetiu.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage ose .deb</span></p>
+          </div>
+          <p class="dl-desc">Luajtës i plotë native (mpv) dhe mini luajtës. AppImage përditësohet vetvetiu.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">Paketa .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> bëje skedarin të ekzekutueshëm (Vetitë, ose <code>chmod +x</code>), pastaj ekzekutoje.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Përditësimet vijnë më pas me .deb-in e ardhshëm.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Shfletuesi</h3>
-          <p class="dl-meta">Pa instalim · Të gjitha pajisjet</p>
-          <p>I gjithë aplikacioni në një skedë, me të njëjtin sinkronizim. Shumë i mirë për ta provuar.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Hap në shfletues</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Shfletuesi</h3>
+            <p class="dl-meta">Pa instalim · Të gjitha pajisjet</p>
+          </div>
+          <p class="dl-desc">I gjithë aplikacioni në një skedë, me të njëjtin sinkronizim. Shumë i mirë për ta provuar.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Hap në shfletues</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone dhe iPad</h3>
-          <p class="dl-meta">Version web i instalueshëm · Aplikacioni native së shpejti</p>
-          <p>Instalo versionin web: hapet si një aplikacion i vërtetë, në ekran të plotë.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instalo versionin web</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone dhe iPad</h3>
+            <p class="dl-meta">Version web i instalueshëm · Aplikacioni native së shpejti</p>
+          </div>
+          <p class="dl-desc">Instalo versionin web: hapet si një aplikacion i vërtetë, në ekran të plotë.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instalo versionin web</a>
+          </div>
           <details class="howto"><summary>Si ta instalosh</summary>
             <ul><li><strong>Safari:</strong> shtyp Ndaj, pastaj „Shto në ekranin kryesor“.</li></ul>
           </details>

@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/pt-BR/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">Instalador de 64 bits · <span id="win-meta">Windows 10 e 11</span></p>
-          <p>Player nativo completo (mpv), mini player e atualizações automáticas.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Baixar para Windows</a>
-          <p class="dl-note">Se o Windows SmartScreen aparecer: Mais informações e depois Executar mesmo assim. Tem o app antigo? Instale este: seu login e configurações são mantidos, depois desinstale o antigo.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">Instalador de 64 bits · <span id="win-meta">Windows 10 e 11</span></p>
+          </div>
+          <p class="dl-desc">Player nativo completo (mpv), mini player e atualizações automáticas.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Baixar para Windows</a>
+          </div>
+          <details class="howto"><summary>Como instalar</summary>
+            <p>Se o Windows SmartScreen aparecer: Mais informações e depois Executar mesmo assim. Tem o app antigo? Instale este: seu login e configurações são mantidos, depois desinstale o antigo.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">Arquivo APK · <span id="apk-meta">Celular, tablet e Android TV</span></p>
-          <p>Player libVLC nativo, mini player e atualizações com um toque.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Baixar o APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">Arquivo APK · <span id="apk-meta">Celular, tablet e Android TV</span></p>
+          </div>
+          <p class="dl-desc">Player libVLC nativo, mini player e atualizações com um toque.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Baixar o APK</a>
+          </div>
           <details class="howto"><summary>Como instalar</summary>
             <ol><li>Baixe o arquivo APK para o seu celular ou tablet.</li><li>Abra-o. O Android pedirá permissão para instalar a partir desta fonte: escolha “Permitir de fontes desconhecidas” (ou “Permitir desta fonte”) para o seu navegador.</li><li>Confirme a instalação e abra o Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Imagem de disco · <span id="mac-meta">macOS 11 ou posterior</span></p>
-          <p>Player nativo completo (mpv), mini player e atualizações automáticas.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Imagem de disco · <span id="mac-meta">macOS 11 ou posterior</span></p>
+          </div>
+          <p class="dl-desc">Player nativo completo (mpv), mini player e atualizações automáticas.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac com Apple Silicon (M1 ou posterior)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>Abra o arquivo .dmg e arraste o Laststream para Aplicativos.</li><li>O app ainda não foi notarizado pela Apple: se o macOS se recusar a abri-lo, vá em Ajustes do Sistema, Privacidade e Segurança, e depois em “Abrir mesmo assim”.</li><li>Para verificar seu Mac: menu Apple, “Sobre este Mac”. “Chip Apple” significa Apple Silicon, “Processador Intel” significa Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 bits · <span id="linux-meta">AppImage ou .deb</span></p>
-          <p>Player nativo completo (mpv) e mini player. O AppImage se atualiza sozinho.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 bits · <span id="linux-meta">AppImage ou .deb</span></p>
+          </div>
+          <p class="dl-desc">Player nativo completo (mpv) e mini player. O AppImage se atualiza sozinho.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">Pacote .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> torne o arquivo executável (Propriedades, ou <code>chmod +x</code>) e depois execute-o.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Depois, as atualizações vêm com o próximo .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Navegador</h3>
-          <p class="dl-meta">Sem instalação · Todos os dispositivos</p>
-          <p>O app inteiro em uma aba, com a mesma sincronização. Ótimo para experimentar.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Abrir no navegador</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Navegador</h3>
+            <p class="dl-meta">Sem instalação · Todos os dispositivos</p>
+          </div>
+          <p class="dl-desc">O app inteiro em uma aba, com a mesma sincronização. Ótimo para experimentar.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Abrir no navegador</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone e iPad</h3>
-          <p class="dl-meta">Versão web instalável · App nativo em breve</p>
-          <p>Instale a versão web: ela abre como um app de verdade, em tela cheia.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instale a versão web</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone e iPad</h3>
+            <p class="dl-meta">Versão web instalável · App nativo em breve</p>
+          </div>
+          <p class="dl-desc">Instale a versão web: ela abre como um app de verdade, em tela cheia.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instale a versão web</a>
+          </div>
           <details class="howto"><summary>Como instalar</summary>
             <ul><li><strong>Safari:</strong> toque em Compartilhar e depois em “Adicionar à Tela de Início”.</li></ul>
           </details>

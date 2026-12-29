@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/kk/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64-bit орнатушы · <span id="win-meta">Windows 10 және 11</span></p>
-          <p>Толық жергілікті плеер (mpv), мини-плеер және автоматты жаңартулар.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Windows үшін жүктеу</a>
-          <p class="dl-note">Windows SmartScreen пайда болса: «Толығырақ», содан кейін «Бәрібір іске қосу». Ескі қолданба бар ма? Мынаны орнат: кіруің мен параметрлерің көшеді, содан кейін ескісін жой.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64-bit орнатушы · <span id="win-meta">Windows 10 және 11</span></p>
+          </div>
+          <p class="dl-desc">Толық жергілікті плеер (mpv), мини-плеер және автоматты жаңартулар.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Windows үшін жүктеу</a>
+          </div>
+          <details class="howto"><summary>Қалай орнатуға болады</summary>
+            <p>Windows SmartScreen пайда болса: «Толығырақ», содан кейін «Бәрібір іске қосу». Ескі қолданба бар ма? Мынаны орнат: кіруің мен параметрлерің көшеді, содан кейін ескісін жой.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK файлы · <span id="apk-meta">Телефон, планшет және Android TV</span></p>
-          <p>Жергілікті libVLC плеері, мини-плеер және бір рет басып жаңарту.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APK жүктеу</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK файлы · <span id="apk-meta">Телефон, планшет және Android TV</span></p>
+          </div>
+          <p class="dl-desc">Жергілікті libVLC плеері, мини-плеер және бір рет басып жаңарту.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APK жүктеу</a>
+          </div>
           <details class="howto"><summary>Қалай орнатуға болады</summary>
             <ol><li>APK файлын телефоныңа немесе планшетіңе жүктеп ал.</li><li>Аш. Android осы дереккөзден орнатуға рұқсат сұрайды: браузерің үшін «Белгісіз дереккөздерден рұқсат ету» (немесе «Осы дереккөзден рұқсат ету») таңда.</li><li>Орнатуды растап, содан кейін Laststream-ды аш.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Дискі бейнесі · <span id="mac-meta">macOS 11 немесе кейінгі</span></p>
-          <p>Толық жергілікті плеер (mpv), мини-плеер және автоматты жаңартулар.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Дискі бейнесі · <span id="mac-meta">macOS 11 немесе кейінгі</span></p>
+          </div>
+          <p class="dl-desc">Толық жергілікті плеер (mpv), мини-плеер және автоматты жаңартулар.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac (M1 және кейінгі)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>.dmg файлын аш, содан кейін Laststream-ды Қолданбаларға сүйреп апар.</li><li>Қолданба әлі Apple арқылы нотариалды расталмаған: егер macOS ашудан бас тартса, Жүйе параметрлеріне, Құпиялылық &amp; Қауіпсіздік бөліміне өт, содан кейін «Бәрібір ашу».</li><li>Mac-ыңды тексеру үшін: Apple мәзірі, «Осы Mac туралы». «Chip Apple» Apple Silicon дегенді, «Processor Intel» Intel дегенді білдіреді.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage немесе .deb</span></p>
-          <p>Толық жергілікті плеер (mpv) және мини-плеер. AppImage өздігінен жаңарады.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage немесе .deb</span></p>
+          </div>
+          <p class="dl-desc">Толық жергілікті плеер (mpv) және мини-плеер. AppImage өздігінен жаңарады.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb пакеті</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> файлды орындалатын етіңіз (Қасиеттері, немесе <code>chmod +x</code>), содан кейін іске қосыңыз.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Жаңартулар кейінгі .deb арқылы келеді.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Браузер</h3>
-          <p class="dl-meta">Орнатусыз · Барлық құрылғылар</p>
-          <p>Бүкіл қолданба бір қойындыда, сол синхрондаумен. Сынап көру үшін тамаша.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Браузерде ашу</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Браузер</h3>
+            <p class="dl-meta">Орнатусыз · Барлық құрылғылар</p>
+          </div>
+          <p class="dl-desc">Бүкіл қолданба бір қойындыда, сол синхрондаумен. Сынап көру үшін тамаша.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Браузерде ашу</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone және iPad</h3>
-          <p class="dl-meta">Орнатылатын веб-нұсқа · Жергілікті қолданба жақында</p>
-          <p>Веб-нұсқаны орнат: ол толық экранда нақты қолданба сияқты ашылады.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Веб-нұсқаны орнату</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone және iPad</h3>
+            <p class="dl-meta">Орнатылатын веб-нұсқа · Жергілікті қолданба жақында</p>
+          </div>
+          <p class="dl-desc">Веб-нұсқаны орнат: ол толық экранда нақты қолданба сияқты ашылады.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Веб-нұсқаны орнату</a>
+          </div>
           <details class="howto"><summary>Қалай орнатуға болады</summary>
             <ul><li><strong>Safari:</strong> «Бөлісу» түймесін басып, содан кейін «Басты экранға қосу».</li></ul>
           </details>

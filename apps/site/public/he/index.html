@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/he/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">מתקין 64 סיביות · <span id="win-meta">Windows 10 ו-11</span></p>
-          <p>נגן מקורי מלא (mpv), נגן מיני ועדכונים אוטומטיים.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>הורד ל-Windows</a>
-          <p class="dl-note">אם מופיע Windows SmartScreen: מידע נוסף, ואז הפעל בכל זאת. יש לך את האפליקציה הישנה? התקן את זו: ההתחברות וההגדרות שלך יעברו, ואז הסר את הישנה.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">מתקין 64 סיביות · <span id="win-meta">Windows 10 ו-11</span></p>
+          </div>
+          <p class="dl-desc">נגן מקורי מלא (mpv), נגן מיני ועדכונים אוטומטיים.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>הורד ל-Windows</a>
+          </div>
+          <details class="howto"><summary>איך מתקינים</summary>
+            <p>אם מופיע Windows SmartScreen: מידע נוסף, ואז הפעל בכל זאת. יש לך את האפליקציה הישנה? התקן את זו: ההתחברות וההגדרות שלך יעברו, ואז הסר את הישנה.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">קובץ APK · <span id="apk-meta">טלפון, טאבלט ו-Android TV</span></p>
-          <p>נגן libVLC מקורי, נגן מיני ועדכונים בלחיצה אחת.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">הורד את קובץ ה-APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">קובץ APK · <span id="apk-meta">טלפון, טאבלט ו-Android TV</span></p>
+          </div>
+          <p class="dl-desc">נגן libVLC מקורי, נגן מיני ועדכונים בלחיצה אחת.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">הורד את קובץ ה-APK</a>
+          </div>
           <details class="howto"><summary>איך מתקינים</summary>
             <ol><li>הורד את קובץ ה-APK לטלפון או לטאבלט שלך.</li><li>פתח אותו. אנדרואיד תבקש ממך לאשר התקנה ממקור הזה: בחר “אפשר ממקורות לא מוכרים” (או “אפשר ממקור זה”) עבור הדפדפן שלך.</li><li>אשר את ההתקנה, ואז פתח את Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">קובץ דיסק · <span id="mac-meta">macOS 11 ומעלה</span></p>
-          <p>נגן מקורי מלא (mpv), נגן מיני ועדכונים אוטומטיים.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">קובץ דיסק · <span id="mac-meta">macOS 11 ומעלה</span></p>
+          </div>
+          <p class="dl-desc">נגן מקורי מלא (mpv), נגן מיני ועדכונים אוטומטיים.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac עם Apple Silicon (M1 ומעלה)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac עם Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>פתח את קובץ ה-.dmg, ואז גרור את Laststream לתיקיית היישומים.</li><li>האפליקציה עדיין לא אושרה על ידי Apple: אם macOS מסרב לפתוח אותה, היכנס להגדרות המערכת, ל-Privacy &amp; Security, ואז לחץ על “Open Anyway”.</li><li>כדי לבדוק את ה-Mac שלך: תפריט Apple, “אודות ה-Mac”. “Chip Apple” פירושו Apple Silicon, “Processor Intel” פירושו Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 סיביות · <span id="linux-meta">AppImage או .deb</span></p>
-          <p>נגן מקורי מלא (mpv) ונגן מיני. ה-AppImage מתעדכן מעצמו.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 סיביות · <span id="linux-meta">AppImage או .deb</span></p>
+          </div>
+          <p class="dl-desc">נגן מקורי מלא (mpv) ונגן מיני. ה-AppImage מתעדכן מעצמו.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">חבילת .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> הפוך את הקובץ להרצה (מאפיינים, או <code>chmod +x</code>), ואז הפעל אותו.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. העדכונים מגיעים אז עם ה-.deb הבא.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>דפדפן</h3>
-          <p class="dl-meta">ללא התקנה · כל המכשירים</p>
-          <p>כל האפליקציה בלשונית, עם אותו סנכרון. מצוין לנסות.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">פתח בדפדפן</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>דפדפן</h3>
+            <p class="dl-meta">ללא התקנה · כל המכשירים</p>
+          </div>
+          <p class="dl-desc">כל האפליקציה בלשונית, עם אותו סנכרון. מצוין לנסות.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">פתח בדפדפן</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone ו-iPad</h3>
-          <p class="dl-meta">גרסת ווב להתקנה · אפליקציה מקורית בקרוב</p>
-          <p>התקן את גרסת הווב: היא נפתחת כמו אפליקציה אמיתית, במסך מלא.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">התקן את גרסת הווב</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone ו-iPad</h3>
+            <p class="dl-meta">גרסת ווב להתקנה · אפליקציה מקורית בקרוב</p>
+          </div>
+          <p class="dl-desc">התקן את גרסת הווב: היא נפתחת כמו אפליקציה אמיתית, במסך מלא.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">התקן את גרסת הווב</a>
+          </div>
           <details class="howto"><summary>איך מתקינים</summary>
             <ul><li><strong>Safari:</strong> הקש על שיתוף, ואז “הוסף למסך הבית”.</li></ul>
           </details>

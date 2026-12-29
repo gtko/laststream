@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/fi/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64-bittinen asennusohjelma · <span id="win-meta">Windows 10 ja 11</span></p>
-          <p>Täysi natiivisoitin (mpv), minisoitin ja automaattiset päivitykset.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Lataa Windowsille</a>
-          <p class="dl-note">Jos Windowsin SmartScreen ilmestyy: valitse Lisätietoja ja sitten Suorita silti. Onko sinulla vanha sovellus? Asenna tämä: kirjautumisesi ja asetuksesi siirtyvät, minkä jälkeen poista vanha.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64-bittinen asennusohjelma · <span id="win-meta">Windows 10 ja 11</span></p>
+          </div>
+          <p class="dl-desc">Täysi natiivisoitin (mpv), minisoitin ja automaattiset päivitykset.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Lataa Windowsille</a>
+          </div>
+          <details class="howto"><summary>Asennusohjeet</summary>
+            <p>Jos Windowsin SmartScreen ilmestyy: valitse Lisätietoja ja sitten Suorita silti. Onko sinulla vanha sovellus? Asenna tämä: kirjautumisesi ja asetuksesi siirtyvät, minkä jälkeen poista vanha.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK-tiedosto · <span id="apk-meta">Puhelin, tabletti ja Android TV</span></p>
-          <p>Natiivi libVLC-soitin, minisoitin ja yhdellä napautuksella tehtävät päivitykset.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Lataa APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK-tiedosto · <span id="apk-meta">Puhelin, tabletti ja Android TV</span></p>
+          </div>
+          <p class="dl-desc">Natiivi libVLC-soitin, minisoitin ja yhdellä napautuksella tehtävät päivitykset.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Lataa APK</a>
+          </div>
           <details class="howto"><summary>Asennusohjeet</summary>
             <ol><li>Lataa APK-tiedosto puhelimeesi tai tablettiisi.</li><li>Avaa se. Android kysyy, sallitaanko asennus tästä lähteestä: valitse selaimellesi ”Salli tuntemattomista lähteistä” (tai ”Salli tästä lähteestä”).</li><li>Vahvista asennus ja avaa Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Levykuva · <span id="mac-meta">macOS 11 tai uudempi</span></p>
-          <p>Täysi natiivisoitin (mpv), minisoitin ja automaattiset päivitykset.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Levykuva · <span id="mac-meta">macOS 11 tai uudempi</span></p>
+          </div>
+          <p class="dl-desc">Täysi natiivisoitin (mpv), minisoitin ja automaattiset päivitykset.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon -Mac (M1 ja uudemmat)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel-Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>Avaa .dmg-tiedosto ja vedä Laststream Ohjelmat-kansioon.</li><li>Apple ei ole vielä notarisoinut sovellusta: jos macOS ei suostu avaamaan sitä, mene kohtaan Järjestelmäasetukset, Tietosuoja &amp; turvallisuus, ja valitse sitten « Avaa silti ».</li><li>Tarkistaaksesi Macin: Omena-valikko, « Tietoja tästä Macista ». « Siru Apple » tarkoittaa Apple Siliconia, « Suoritin Intel » tarkoittaa Intelia.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bittinen · <span id="linux-meta">AppImage tai .deb</span></p>
-          <p>Täysi natiivisoitin (mpv) ja minisoitin. AppImage päivittää itsensä.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bittinen · <span id="linux-meta">AppImage tai .deb</span></p>
+          </div>
+          <p class="dl-desc">Täysi natiivisoitin (mpv) ja minisoitin. AppImage päivittää itsensä.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb-paketti</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> tee tiedostosta suoritettava (Ominaisuudet tai <code>chmod +x</code>) ja käynnistä se.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Päivitykset tulevat sen jälkeen seuraavan .deb-paketin mukana.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Selain</h3>
-          <p class="dl-meta">Ei asennusta · Kaikki laitteet</p>
-          <p>Koko sovellus välilehdessä, samalla synkronoinnilla. Hyvä tapa kokeilla.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Avaa selaimessa</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Selain</h3>
+            <p class="dl-meta">Ei asennusta · Kaikki laitteet</p>
+          </div>
+          <p class="dl-desc">Koko sovellus välilehdessä, samalla synkronoinnilla. Hyvä tapa kokeilla.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Avaa selaimessa</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone ja iPad</h3>
-          <p class="dl-meta">Asennettava verkkoversio · Natiivisovellus tulossa pian</p>
-          <p>Asenna verkkoversio: se avautuu kuin oikea sovellus, koko ruudulla.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Asenna verkkoversio</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone ja iPad</h3>
+            <p class="dl-meta">Asennettava verkkoversio · Natiivisovellus tulossa pian</p>
+          </div>
+          <p class="dl-desc">Asenna verkkoversio: se avautuu kuin oikea sovellus, koko ruudulla.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Asenna verkkoversio</a>
+          </div>
           <details class="howto"><summary>Asennusohjeet</summary>
             <ul><li><strong>Safari:</strong> napauta Jaa-painiketta ja valitse ”Lisää Koti-valikkoon”.</li></ul>
           </details>

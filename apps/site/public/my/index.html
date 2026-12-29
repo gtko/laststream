@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/my/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64-bit တပ်ဆင်ကိရိယာ · <span id="win-meta">Windows 10 နှင့် 11</span></p>
-          <p>အပြည့်အဝ native ဗီဒီယိုဖွင့်စက် (mpv)၊ mini player နှင့် အလိုအလျောက် အပ်ဒိတ်များ။</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Windows အတွက် ဒေါင်းလုဒ်</a>
-          <p class="dl-note">Windows SmartScreen ပေါ်လာလျှင် — More info၊ ထို့နောက် Run anyway ကို နှိပ်ပါ။ အဟောင်းအက်ပ် ရှိပြီးလား? ဤအက်ပ်ကို တပ်ဆင်ပါ — လက်မှတ်ထိုးဝင်ခြင်းနှင့် ဆက်တင်များ ကူးယူလာမည်၊ ထို့နောက် အဟောင်းကို ဖယ်ရှားပါ။</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64-bit တပ်ဆင်ကိရိယာ · <span id="win-meta">Windows 10 နှင့် 11</span></p>
+          </div>
+          <p class="dl-desc">အပြည့်အဝ native ဗီဒီယိုဖွင့်စက် (mpv)၊ mini player နှင့် အလိုအလျောက် အပ်ဒိတ်များ။</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Windows အတွက် ဒေါင်းလုဒ်</a>
+          </div>
+          <details class="howto"><summary>တပ်ဆင်ပုံ</summary>
+            <p>Windows SmartScreen ပေါ်လာလျှင် — More info၊ ထို့နောက် Run anyway ကို နှိပ်ပါ။ အဟောင်းအက်ပ် ရှိပြီးလား? ဤအက်ပ်ကို တပ်ဆင်ပါ — လက်မှတ်ထိုးဝင်ခြင်းနှင့် ဆက်တင်များ ကူးယူလာမည်၊ ထို့နောက် အဟောင်းကို ဖယ်ရှားပါ။</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK ဖိုင် · <span id="apk-meta">ဖုန်း၊ တက်ဘလက်နှင့် Android TV</span></p>
-          <p>Native libVLC ဗီဒီယိုဖွင့်စက်၊ mini player နှင့် တစ်ချက်နှိပ်အပ်ဒိတ်များ။</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APK ကို ဒေါင်းလုဒ်</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK ဖိုင် · <span id="apk-meta">ဖုန်း၊ တက်ဘလက်နှင့် Android TV</span></p>
+          </div>
+          <p class="dl-desc">Native libVLC ဗီဒီယိုဖွင့်စက်၊ mini player နှင့် တစ်ချက်နှိပ်အပ်ဒိတ်များ။</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APK ကို ဒေါင်းလုဒ်</a>
+          </div>
           <details class="howto"><summary>တပ်ဆင်ပုံ</summary>
             <ol><li>APK ဖိုင်ကို ဖုန်း သို့မဟုတ် တက်ဘလက်သို့ ဒေါင်းလုဒ်ဆွဲပါ။</li><li>ဖွင့်ပါ။ Android က ဤရင်းမြစ်မှ တပ်ဆင်ခွင့်ပေးရန် မေးလိမ့်မည် — ဘရောင်ဇာအတွက် “မသိသော ရင်းမြစ်များမှ ခွင့်ပြုရန်” (သို့မဟုတ် “ဤရင်းမြစ်မှ ခွင့်ပြုရန်”) ကို ရွေးပါ။</li><li>တပ်ဆင်မှုကို အတည်ပြုပြီး Laststream ကို ဖွင့်ပါ။</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Disk image · <span id="mac-meta">macOS 11 သို့မဟုတ် နောက်ပိုင်း</span></p>
-          <p>အပြည့်အဝ native ဗီဒီယိုဖွင့်စက် (mpv)၊ mini player နှင့် အလိုအလျောက် အပ်ဒိတ်များ။</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Disk image · <span id="mac-meta">macOS 11 သို့မဟုတ် နောက်ပိုင်း</span></p>
+          </div>
+          <p class="dl-desc">အပြည့်အဝ native ဗီဒီယိုဖွင့်စက် (mpv)၊ mini player နှင့် အလိုအလျောက် အပ်ဒိတ်များ။</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac (M1 နှင့် နောက်ပိုင်း)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>.dmg ဖိုင်ကို ဖွင့်ပြီး Laststream ကို Applications သို့ ဆွဲချပါ။</li><li>အက်ပ်ကို Apple မှ notarize မလုပ်ရသေးပါ — macOS က ဖွင့်ခွင့်မပေးပါက System Settings၊ Privacy &amp; Security သို့ သွားပြီး “Open Anyway” ကို ရွေးပါ။</li><li>Mac ကို စစ်ရန် — Apple မီနူး၊ “ဤ Mac အကြောင်း”။ “Chip Apple” ဆိုလျှင် Apple Silicon၊ “Processor Intel” ဆိုလျှင် Intel။</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage သို့မဟုတ် .deb</span></p>
-          <p>အပြည့်အဝ native ဗီဒီယိုဖွင့်စက် (mpv) နှင့် mini player။ AppImage သည် ကိုယ်တိုင် အပ်ဒိတ်လုပ်သည်။</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage သို့မဟုတ် .deb</span></p>
+          </div>
+          <p class="dl-desc">အပြည့်အဝ native ဗီဒီယိုဖွင့်စက် (mpv) နှင့် mini player။ AppImage သည် ကိုယ်တိုင် အပ်ဒိတ်လုပ်သည်။</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb ပက်ကေ့ဂျ်</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> ဖိုင်ကို လည်ပတ်နိုင်အောင် လုပ်ပါ (Properties၊ သို့မဟုတ် <code>chmod +x</code>)၊ ထို့နောက် run ပါ။</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>။ အပ်ဒိတ်များကို နောက် .deb နှင့်အတူ ရရှိမည်။</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>ဘရောင်ဇာ</h3>
-          <p class="dl-meta">တပ်ဆင်စရာ မလို · စက်အားလုံး</p>
-          <p>အက်ပ်တစ်ခုလုံး tab တစ်ခုတွင်၊ တူညီသော ထပ်တူပြုမှုဖြင့်။ စမ်းကြည့်ရန် ကောင်းသည်။</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">ဘရောင်ဇာတွင် ဖွင့်ရန်</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>ဘရောင်ဇာ</h3>
+            <p class="dl-meta">တပ်ဆင်စရာ မလို · စက်အားလုံး</p>
+          </div>
+          <p class="dl-desc">အက်ပ်တစ်ခုလုံး tab တစ်ခုတွင်၊ တူညီသော ထပ်တူပြုမှုဖြင့်။ စမ်းကြည့်ရန် ကောင်းသည်။</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">ဘရောင်ဇာတွင် ဖွင့်ရန်</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone နှင့် iPad</h3>
-          <p class="dl-meta">တပ်ဆင်နိုင်သော ဝဘ်ဗားရှင်း · Native အက်ပ် မကြာမီ</p>
-          <p>ဝဘ်ဗားရှင်းကို တပ်ဆင်ပါ — အမှန်တကယ် အက်ပ်ကဲ့သို့ မျက်နှာပြင်အပြည့်ဖြင့် ဖွင့်သည်။</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">ဝဘ်ဗားရှင်းကို တပ်ဆင်ပါ</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone နှင့် iPad</h3>
+            <p class="dl-meta">တပ်ဆင်နိုင်သော ဝဘ်ဗားရှင်း · Native အက်ပ် မကြာမီ</p>
+          </div>
+          <p class="dl-desc">ဝဘ်ဗားရှင်းကို တပ်ဆင်ပါ — အမှန်တကယ် အက်ပ်ကဲ့သို့ မျက်နှာပြင်အပြည့်ဖြင့် ဖွင့်သည်။</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">ဝဘ်ဗားရှင်းကို တပ်ဆင်ပါ</a>
+          </div>
           <details class="howto"><summary>တပ်ဆင်ပုံ</summary>
             <ul><li><strong>Safari:</strong> Share ကို နှိပ်ပြီး “Add to Home Screen” ကို ရွေးပါ။</li></ul>
           </details>

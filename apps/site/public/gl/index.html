@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/gl/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">Instalador de 64 bits · <span id="win-meta">Windows 10 e 11</span></p>
-          <p>Reprodutor nativo completo (mpv), minireprodutor e actualizacións automáticas.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Descargar para Windows</a>
-          <p class="dl-note">Se aparece Windows SmartScreen: Máis información e despois Executar igualmente. Tes a aplicación antiga? Instala esta: a túa sesión e os axustes pasan á nova e despois desinstala a antiga.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">Instalador de 64 bits · <span id="win-meta">Windows 10 e 11</span></p>
+          </div>
+          <p class="dl-desc">Reprodutor nativo completo (mpv), minireprodutor e actualizacións automáticas.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Descargar para Windows</a>
+          </div>
+          <details class="howto"><summary>Como instalala</summary>
+            <p>Se aparece Windows SmartScreen: Máis información e despois Executar igualmente. Tes a aplicación antiga? Instala esta: a túa sesión e os axustes pasan á nova e despois desinstala a antiga.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">Ficheiro APK · <span id="apk-meta">Teléfono, tablet e Android TV</span></p>
-          <p>Reprodutor libVLC nativo, minireprodutor e actualizacións dun só toque.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Descarga o APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">Ficheiro APK · <span id="apk-meta">Teléfono, tablet e Android TV</span></p>
+          </div>
+          <p class="dl-desc">Reprodutor libVLC nativo, minireprodutor e actualizacións dun só toque.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Descarga o APK</a>
+          </div>
           <details class="howto"><summary>Como instalala</summary>
             <ol><li>Descarga o ficheiro APK no teu teléfono ou tablet.</li><li>Ábreo. Android pedirache permiso para instalar desde esta fonte: escolle “Permitir desde fontes descoñecidas” (ou “Permitir desde esta fonte”) para o teu navegador.</li><li>Confirma a instalación e despois abre Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Imaxe de disco · <span id="mac-meta">macOS 11 ou posterior</span></p>
-          <p>Reprodutor nativo completo (mpv), minireprodutor e actualizacións automáticas.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Imaxe de disco · <span id="mac-meta">macOS 11 ou posterior</span></p>
+          </div>
+          <p class="dl-desc">Reprodutor nativo completo (mpv), minireprodutor e actualizacións automáticas.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac con Apple Silicon (M1 e posteriores)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac con Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>Abre o ficheiro .dmg e arrastra Laststream a Aplicacións.</li><li>A aplicación aínda non está notarizada pola Apple: se macOS se nega a abrila, vai a Axustes do Sistema, Privacidade &amp; Seguridade, e despois “Abrir igualmente”.</li><li>Para comprobar o teu Mac: menú Apple, “Sobre este Mac”. “Chip Apple” significa Apple Silicon, “Procesador Intel” significa Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 bits · <span id="linux-meta">AppImage ou .deb</span></p>
-          <p>Reprodutor nativo completo (mpv) e minireprodutor. O AppImage actualízase só.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 bits · <span id="linux-meta">AppImage ou .deb</span></p>
+          </div>
+          <p class="dl-desc">Reprodutor nativo completo (mpv) e minireprodutor. O AppImage actualízase só.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">Paquete .deb</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> fai o ficheiro executable (Propiedades, ou <code>chmod +x</code>) e despois execútao.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. As actualizacións chegarán co seguinte .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Navegador</h3>
-          <p class="dl-meta">Sen instalación · Todos os dispositivos</p>
-          <p>Toda a aplicación nunha pestana, coa mesma sincronización. Ideal para probala.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Abrir no navegador</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Navegador</h3>
+            <p class="dl-meta">Sen instalación · Todos os dispositivos</p>
+          </div>
+          <p class="dl-desc">Toda a aplicación nunha pestana, coa mesma sincronización. Ideal para probala.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Abrir no navegador</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone e iPad</h3>
-          <p class="dl-meta">Versión web instalable · Aplicación nativa en breve</p>
-          <p>Instala a versión web: ábrese como unha aplicación real, a pantalla completa.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instala a versión web</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone e iPad</h3>
+            <p class="dl-meta">Versión web instalable · Aplicación nativa en breve</p>
+          </div>
+          <p class="dl-desc">Instala a versión web: ábrese como unha aplicación real, a pantalla completa.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instala a versión web</a>
+          </div>
           <details class="howto"><summary>Como instalala</summary>
             <ul><li><strong>Safari:</strong> toca Compartir e despois “Engadir á pantalla de inicio”.</li></ul>
           </details>

@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/fil/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64-bit installer · <span id="win-meta">Windows 10 at 11</span></p>
-          <p>Buong native player (mpv), mini player, at awtomatikong update.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>I-download para sa Windows</a>
-          <p class="dl-note">Kung lumabas ang Windows SmartScreen: More info, saka Run anyway. May lumang app ka na? I-install ang bago: madadala ang sign-in at mga setting mo, saka i-uninstall ang luma.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64-bit installer · <span id="win-meta">Windows 10 at 11</span></p>
+          </div>
+          <p class="dl-desc">Buong native player (mpv), mini player, at awtomatikong update.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>I-download para sa Windows</a>
+          </div>
+          <details class="howto"><summary>Paano ito i-install</summary>
+            <p>Kung lumabas ang Windows SmartScreen: More info, saka Run anyway. May lumang app ka na? I-install ang bago: madadala ang sign-in at mga setting mo, saka i-uninstall ang luma.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK file · <span id="apk-meta">Phone, tablet at Android TV</span></p>
-          <p>Native libVLC player, mini player, at update sa isang tap.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">I-download ang APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK file · <span id="apk-meta">Phone, tablet at Android TV</span></p>
+          </div>
+          <p class="dl-desc">Native libVLC player, mini player, at update sa isang tap.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">I-download ang APK</a>
+          </div>
           <details class="howto"><summary>Paano ito i-install</summary>
             <ol><li>I-download ang APK file sa iyong telepono o tablet.</li><li>Buksan ito. Magtatanong ang Android kung papayagan ang pag-install mula sa pinagmulang ito: piliin ang “Payagan mula sa hindi kilalang pinagmulan” (o “Payagan mula sa pinagmulang ito”) para sa browser mo.</li><li>Kumpirmahin ang pag-install, saka buksan ang Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Disk image · <span id="mac-meta">macOS 11 pataas</span></p>
-          <p>Buong native player (mpv), mini player, at awtomatikong update.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Disk image · <span id="mac-meta">macOS 11 pataas</span></p>
+          </div>
+          <p class="dl-desc">Buong native player (mpv), mini player, at awtomatikong update.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac (M1 pataas)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>Buksan ang .dmg file, saka i-drag ang Laststream sa Applications.</li><li>Hindi pa na-notarize ng Apple ang app: kung hindi ito buksan ng macOS, pumunta sa System Settings, Privacy &amp; Security, saka ang “Buksan pa rin”.</li><li>Para suriin ang Mac mo: Apple menu, “About This Mac”. Ang “Chip Apple” ay nangangahulugang Apple Silicon, ang “Processor Intel” ay Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bit · <span id="linux-meta">AppImage o .deb</span></p>
-          <p>Buong native player (mpv) at mini player. Kusang nag-a-update ang AppImage.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bit · <span id="linux-meta">AppImage o .deb</span></p>
+          </div>
+          <p class="dl-desc">Buong native player (mpv) at mini player. Kusang nag-a-update ang AppImage.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb package</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> gawing executable ang file (Properties, o <code>chmod +x</code>), saka patakbuhin.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Ang mga update ay darating kasama ng susunod na .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Browser</h3>
-          <p class="dl-meta">Walang install · Lahat ng device</p>
-          <p>Ang buong app sa isang tab, may parehong sync. Mainam para subukan.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Buksan sa browser</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Browser</h3>
+            <p class="dl-meta">Walang install · Lahat ng device</p>
+          </div>
+          <p class="dl-desc">Ang buong app sa isang tab, may parehong sync. Mainam para subukan.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Buksan sa browser</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone at iPad</h3>
-          <p class="dl-meta">Web version na puwedeng i-install · Native app, malapit na</p>
-          <p>I-install ang web version: bumubukas ito na parang totoong app, sa buong screen.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">I-install ang web version</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone at iPad</h3>
+            <p class="dl-meta">Web version na puwedeng i-install · Native app, malapit na</p>
+          </div>
+          <p class="dl-desc">I-install ang web version: bumubukas ito na parang totoong app, sa buong screen.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">I-install ang web version</a>
+          </div>
           <details class="howto"><summary>Paano ito i-install</summary>
             <ul><li><strong>Safari:</strong> i-tap ang Share, saka ang “Idagdag sa Home Screen”.</li></ul>
           </details>

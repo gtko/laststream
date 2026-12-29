@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/hi/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64-बिट इंस्टॉलर · <span id="win-meta">Windows 10 और 11</span></p>
-          <p>पूरा नेटिव प्लेयर (mpv), मिनी प्लेयर और अपने-आप अपडेट।</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Windows के लिए डाउनलोड करो</a>
-          <p class="dl-note">अगर Windows SmartScreen दिखे: और जानकारी, फिर फिर भी चलाओ। पुराना ऐप है? यह वाला इंस्टॉल करो: तुम्हारा साइन-इन और सेटिंग्स साथ आ जाएँगी, फिर पुराना अनइंस्टॉल करो।</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64-बिट इंस्टॉलर · <span id="win-meta">Windows 10 और 11</span></p>
+          </div>
+          <p class="dl-desc">पूरा नेटिव प्लेयर (mpv), मिनी प्लेयर और अपने-आप अपडेट।</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Windows के लिए डाउनलोड करो</a>
+          </div>
+          <details class="howto"><summary>इसे कैसे इंस्टॉल करो</summary>
+            <p>अगर Windows SmartScreen दिखे: और जानकारी, फिर फिर भी चलाओ। पुराना ऐप है? यह वाला इंस्टॉल करो: तुम्हारा साइन-इन और सेटिंग्स साथ आ जाएँगी, फिर पुराना अनइंस्टॉल करो।</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK फ़ाइल · <span id="apk-meta">फ़ोन, टैबलेट और Android TV</span></p>
-          <p>नेटिव libVLC प्लेयर, मिनी प्लेयर और एक टैप में अपडेट।</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APK डाउनलोड करो</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK फ़ाइल · <span id="apk-meta">फ़ोन, टैबलेट और Android TV</span></p>
+          </div>
+          <p class="dl-desc">नेटिव libVLC प्लेयर, मिनी प्लेयर और एक टैप में अपडेट।</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APK डाउनलोड करो</a>
+          </div>
           <details class="howto"><summary>इसे कैसे इंस्टॉल करो</summary>
             <ol><li>APK फ़ाइल अपने फ़ोन या टैबलेट पर डाउनलोड करो।</li><li>इसे खोलो। Android पूछेगा कि इस स्रोत से इंस्टॉलेशन की अनुमति दें: अपने ब्राउज़र के लिए “अज्ञात स्रोतों से अनुमति दो” (या “इस स्रोत से अनुमति दो”) चुनो।</li><li>इंस्टॉलेशन की पुष्टि करो, फिर Laststream खोलो।</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">डिस्क इमेज · <span id="mac-meta">macOS 11 या बाद का</span></p>
-          <p>पूरा नेटिव प्लेयर (mpv), मिनी प्लेयर और अपने-आप अपडेट।</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">डिस्क इमेज · <span id="mac-meta">macOS 11 या बाद का</span></p>
+          </div>
+          <p class="dl-desc">पूरा नेटिव प्लेयर (mpv), मिनी प्लेयर और अपने-आप अपडेट।</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac (M1 और बाद के)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>.dmg फ़ाइल खोलो, फिर Laststream को Applications में खींचो।</li><li>ऐप अभी Apple से notarized नहीं है: अगर macOS इसे खोलने से मना करे, तो सिस्टम सेटिंग्स, Privacy &amp; Security पर जाओ, फिर “फिर भी खोलो”।</li><li>अपना Mac जाँचने के लिए: Apple मेनू, “इस Mac के बारे में”। “Chip Apple” का मतलब Apple Silicon है, “Processor Intel” का मतलब Intel।</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-बिट · <span id="linux-meta">AppImage या .deb</span></p>
-          <p>पूरा नेटिव प्लेयर (mpv) और मिनी प्लेयर। AppImage अपने-आप अपडेट होता है।</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-बिट · <span id="linux-meta">AppImage या .deb</span></p>
+          </div>
+          <p class="dl-desc">पूरा नेटिव प्लेयर (mpv) और मिनी प्लेयर। AppImage अपने-आप अपडेट होता है।</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb पैकेज</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> फ़ाइल को चलाने योग्य बनाओ (Properties, या <code>chmod +x</code>), फिर उसे चलाओ।</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>। अपडेट अगले .deb के साथ आएँगे।</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>ब्राउज़र</h3>
-          <p class="dl-meta">कोई इंस्टॉलेशन नहीं · सभी डिवाइस</p>
-          <p>पूरा ऐप एक टैब में, उसी सिंक के साथ। आज़माने के लिए बढ़िया।</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">ब्राउज़र में खोलो</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>ब्राउज़र</h3>
+            <p class="dl-meta">कोई इंस्टॉलेशन नहीं · सभी डिवाइस</p>
+          </div>
+          <p class="dl-desc">पूरा ऐप एक टैब में, उसी सिंक के साथ। आज़माने के लिए बढ़िया।</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">ब्राउज़र में खोलो</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone और iPad</h3>
-          <p class="dl-meta">इंस्टॉल हो सकने वाला वेब वर्शन · नेटिव ऐप जल्द आ रहा है</p>
-          <p>वेब वर्शन इंस्टॉल करो: यह पूरी स्क्रीन पर एक असली ऐप की तरह खुलता है।</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">वेब वर्शन इंस्टॉल करो</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone और iPad</h3>
+            <p class="dl-meta">इंस्टॉल हो सकने वाला वेब वर्शन · नेटिव ऐप जल्द आ रहा है</p>
+          </div>
+          <p class="dl-desc">वेब वर्शन इंस्टॉल करो: यह पूरी स्क्रीन पर एक असली ऐप की तरह खुलता है।</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">वेब वर्शन इंस्टॉल करो</a>
+          </div>
           <details class="howto"><summary>इसे कैसे इंस्टॉल करो</summary>
             <ul><li><strong>Safari:</strong> शेयर पर टैप करो, फिर “Add to Home Screen”।</li></ul>
           </details>

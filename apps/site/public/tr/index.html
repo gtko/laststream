@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/tr/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64 bit kurulum programı · <span id="win-meta">Windows 10 ve 11</span></p>
-          <p>Tam yerel oynatıcı (mpv), mini oynatıcı ve otomatik güncellemeler.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Windows için indir</a>
-          <p class="dl-note">Windows SmartScreen görünürse: Ek bilgi, sonra Yine de çalıştır. Eski uygulaman mı var? Bunu kur: oturum açman ve ayarların taşınır, sonra eskisini kaldır.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64 bit kurulum programı · <span id="win-meta">Windows 10 ve 11</span></p>
+          </div>
+          <p class="dl-desc">Tam yerel oynatıcı (mpv), mini oynatıcı ve otomatik güncellemeler.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Windows için indir</a>
+          </div>
+          <details class="howto"><summary>Nasıl kurulur</summary>
+            <p>Windows SmartScreen görünürse: Ek bilgi, sonra Yine de çalıştır. Eski uygulaman mı var? Bunu kur: oturum açman ve ayarların taşınır, sonra eskisini kaldır.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK dosyası · <span id="apk-meta">Telefon, tablet ve Android TV</span></p>
-          <p>Yerel libVLC oynatıcı, mini oynatıcı ve tek dokunuşla güncellemeler.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APK’yı indir</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK dosyası · <span id="apk-meta">Telefon, tablet ve Android TV</span></p>
+          </div>
+          <p class="dl-desc">Yerel libVLC oynatıcı, mini oynatıcı ve tek dokunuşla güncellemeler.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">APK’yı indir</a>
+          </div>
           <details class="howto"><summary>Nasıl kurulur</summary>
             <ol><li>APK dosyasını telefonuna veya tabletine indir.</li><li>Aç. Android bu kaynaktan kuruluma izin vermeni isteyecek: tarayıcın için “Bilinmeyen kaynaklara izin ver” (veya “Bu kaynağa izin ver”) seç.</li><li>Kurulumu onayla, sonra Laststream’i aç.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Disk imajı · <span id="mac-meta">macOS 11 veya üzeri</span></p>
-          <p>Tam yerel oynatıcı (mpv), mini oynatıcı ve otomatik güncellemeler.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Disk imajı · <span id="mac-meta">macOS 11 veya üzeri</span></p>
+          </div>
+          <p class="dl-desc">Tam yerel oynatıcı (mpv), mini oynatıcı ve otomatik güncellemeler.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Apple Silicon Mac (M1 ve sonrası)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Intel Mac</a>
@@ -481,10 +496,13 @@
             <ol><li>.dmg dosyasını aç, sonra Laststream’i Uygulamalar’a sürükle.</li><li>Uygulama henüz Apple tarafından notarize edilmedi: macOS açmayı reddederse Sistem Ayarları, Gizlilik &amp; Güvenlik’e git, sonra “Yine de Aç”a dokun.</li><li>Mac’ini kontrol etmek için: Apple menüsü, “Bu Mac Hakkında”. “Chip Apple” Apple Silicon, “İşlemci Intel” Intel anlamına gelir.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64 bit · <span id="linux-meta">AppImage veya .deb</span></p>
-          <p>Tam yerel oynatıcı (mpv) ve mini oynatıcı. AppImage kendini günceller.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64 bit · <span id="linux-meta">AppImage veya .deb</span></p>
+          </div>
+          <p class="dl-desc">Tam yerel oynatıcı (mpv) ve mini oynatıcı. AppImage kendini günceller.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb paketi</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> dosyayı çalıştırılabilir yap (Özellikler’den veya <code>chmod +x</code> ile), sonra çalıştır.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Güncellemeler bundan sonra yeni .deb ile gelir.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Tarayıcı</h3>
-          <p class="dl-meta">Kurulum yok · Tüm cihazlar</p>
-          <p>Aynı eşitlemeyle tüm uygulama bir sekmede. Denemek için harika.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Tarayıcıda aç</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Tarayıcı</h3>
+            <p class="dl-meta">Kurulum yok · Tüm cihazlar</p>
+          </div>
+          <p class="dl-desc">Aynı eşitlemeyle tüm uygulama bir sekmede. Denemek için harika.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Tarayıcıda aç</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone ve iPad</h3>
-          <p class="dl-meta">Kurulabilir web sürümü · Yerel uygulama yakında</p>
-          <p>Web sürümünü kur: gerçek bir uygulama gibi tam ekran açılır.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Web sürümünü kur</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone ve iPad</h3>
+            <p class="dl-meta">Kurulabilir web sürümü · Yerel uygulama yakında</p>
+          </div>
+          <p class="dl-desc">Web sürümünü kur: gerçek bir uygulama gibi tam ekran açılır.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Web sürümünü kur</a>
+          </div>
           <details class="howto"><summary>Nasıl kurulur</summary>
             <ul><li><strong>Safari:</strong> Paylaş’a dokun, sonra “Ana Ekrana Ekle”ye dokun.</li></ul>
           </details>

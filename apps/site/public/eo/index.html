@@ -453,26 +453,41 @@
         <p class="dl-beta"><a href="/eo/beta/">No invitation? Request a beta key <span aria-hidden="true">→</span></a></p>
       </div>
       <ul class="downloads">
-        <li class="card dl" data-os="windows" data-reveal>
-          <h3>Windows</h3>
-          <p class="dl-meta">64-bita instalilo · <span id="win-meta">Windows 10 kaj 11</span></p>
-          <p>Plena denaska reproduktilo (mpv), mini-reproduktilo kaj aŭtomataj ĝisdatigoj.</p>
-          <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Elŝuti por Windows</a>
-          <p class="dl-note">Se aperas Windows SmartScreen: Pli da informoj, poste Lanĉi tamen. Ĉu vi havas la malnovan aplikaĵon? Instalu ĉi tiun: via ensaluto kaj agordoj transportiĝas, poste malinstalu la malnovan.</p>
+        <li class="dl" data-os="windows" data-reveal>
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Windows</h3>
+            <p class="dl-meta">64-bita instalilo · <span id="win-meta">Windows 10 kaj 11</span></p>
+          </div>
+          <p class="dl-desc">Plena denaska reproduktilo (mpv), mini-reproduktilo kaj aŭtomataj ĝisdatigoj.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="win-link" href="https://github.com/gtko/laststream/releases/latest" download>Elŝuti por Windows</a>
+          </div>
+          <details class="howto"><summary>Kiel instali ĝin</summary>
+            <p>Se aperas Windows SmartScreen: Pli da informoj, poste Lanĉi tamen. Ĉu vi havas la malnovan aplikaĵon? Instalu ĉi tiun: via ensaluto kaj agordoj transportiĝas, poste malinstalu la malnovan.</p>
+          </details>
         </li>
-        <li class="card dl" data-os="android" data-reveal style="--d:1">
-          <h3>Android</h3>
-          <p class="dl-meta">APK-dosiero · <span id="apk-meta">Telefono, tablokomputilo kaj Android TV</span></p>
-          <p>Denaska libVLC-reproduktilo, mini-reproduktilo kaj ĝisdatigoj per unu tuko.</p>
-          <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Elŝuti la APK</a>
+        <li class="dl" data-os="android" data-reveal style="--d:1">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Android</h3>
+            <p class="dl-meta">APK-dosiero · <span id="apk-meta">Telefono, tablokomputilo kaj Android TV</span></p>
+          </div>
+          <p class="dl-desc">Denaska libVLC-reproduktilo, mini-reproduktilo kaj ĝisdatigoj per unu tuko.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" id="apk-link" href="https://github.com/gtko/laststream/releases/latest">Elŝuti la APK</a>
+          </div>
           <details class="howto"><summary>Kiel instali ĝin</summary>
             <ol><li>Elŝutu la APK-dosieron en vian telefonon aŭ tablokomputilon.</li><li>Malfermu ĝin. Android demandos al vi permesi instaladon el ĉi tiu fonto: elektu “Permesi el nekonataj fontoj” (aŭ “Permesi el ĉi tiu fonto”) por via retumilo.</li><li>Konfirmu la instaladon, poste malfermu Laststream.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="mac" data-reveal style="--d:2">
-          <h3>Mac</h3>
-          <p class="dl-meta">Diska bildo · <span id="mac-meta">macOS 11 aŭ pli nova</span></p>
-          <p>Plena denaska reproduktilo (mpv), mini-reproduktilo kaj aŭtomataj ĝisdatigoj.</p>
+        <li class="dl" data-os="mac" data-reveal style="--d:2">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Mac</h3>
+            <p class="dl-meta">Diska bildo · <span id="mac-meta">macOS 11 aŭ pli nova</span></p>
+          </div>
+          <p class="dl-desc">Plena denaska reproduktilo (mpv), mini-reproduktilo kaj aŭtomataj ĝisdatigoj.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="mac-arm-link" href="https://github.com/gtko/laststream/releases/latest">Mac kun Apple Silicon (M1 kaj pli novaj)</a>
             <a class="btn btn-ghost-solid" id="mac-intel-link" href="https://github.com/gtko/laststream/releases/latest">Mac kun Intel</a>
@@ -481,10 +496,13 @@
             <ol><li>Malfermu la .dmg-dosieron, poste trenu Laststream en Aplikaĵojn.</li><li>La aplikaĵo ankoraŭ ne estas notariigita de Apple: se macOS rifuzas malfermi ĝin, iru al Sistemaj agordoj, Privateco &amp; sekureco, poste “Malfermi tamen”.</li><li>Por kontroli vian Mac: menuo Apple, “Pri ĉi tiu Mac”. “Ĉipo Apple” signifas Apple Silicon, “Procesoro Intel” signifas Intel.</li></ol>
           </details>
         </li>
-        <li class="card dl" data-os="linux" data-reveal style="--d:3">
-          <h3>Linux</h3>
-          <p class="dl-meta">64-bita · <span id="linux-meta">AppImage aŭ .deb</span></p>
-          <p>Plena denaska reproduktilo (mpv) kaj mini-reproduktilo. La AppImage ĝisdatigas sin mem.</p>
+        <li class="dl" data-os="linux" data-reveal style="--d:3">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Linux</h3>
+            <p class="dl-meta">64-bita · <span id="linux-meta">AppImage aŭ .deb</span></p>
+          </div>
+          <p class="dl-desc">Plena denaska reproduktilo (mpv) kaj mini-reproduktilo. La AppImage ĝisdatigas sin mem.</p>
           <div class="dl-actions">
             <a class="btn btn-primary" id="linux-appimage-link" href="https://github.com/gtko/laststream/releases/latest">AppImage</a>
             <a class="btn btn-ghost-solid" id="linux-deb-link" href="https://github.com/gtko/laststream/releases/latest">.deb-pakaĵo</a>
@@ -493,17 +511,27 @@
             <ul><li><strong>AppImage:</strong> faru la dosieron ekzekutebla (Trajtoj, aŭ <code>chmod +x</code>), poste lanĉu ĝin.</li><li><strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Ĝisdatigoj venos poste kun la sekva .deb.</li></ul>
           </details>
         </li>
-        <li class="card dl" data-os="web" data-reveal style="--d:4">
-          <h3>Retumilo</h3>
-          <p class="dl-meta">Neniu instalado · Ĉiuj aparatoj</p>
-          <p>La tuta aplikaĵo en langeto, kun la sama sinkronigo. Bonega por provi ĝin.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Malfermi en retumilo</a>
+        <li class="dl" data-os="web" data-reveal style="--d:4">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>Retumilo</h3>
+            <p class="dl-meta">Neniu instalado · Ĉiuj aparatoj</p>
+          </div>
+          <p class="dl-desc">La tuta aplikaĵo en langeto, kun la sama sinkronigo. Bonega por provi ĝin.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Malfermi en retumilo</a>
+          </div>
         </li>
-        <li class="card dl" data-os="ios" data-reveal style="--d:5">
-          <h3>iPhone kaj iPad</h3>
-          <p class="dl-meta">Instalebla retversio · Denaska aplikaĵo baldaŭ</p>
-          <p>Instali la retversion: ĝi malfermiĝas kiel vera aplikaĵo, tutekrane.</p>
-          <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instali la retversion</a>
+        <li class="dl" data-os="ios" data-reveal style="--d:5">
+          <span class="dl-icon" aria-hidden="true"></span>
+          <div class="dl-id">
+            <h3>iPhone kaj iPad</h3>
+            <p class="dl-meta">Instalebla retversio · Denaska aplikaĵo baldaŭ</p>
+          </div>
+          <p class="dl-desc">Instali la retversion: ĝi malfermiĝas kiel vera aplikaĵo, tutekrane.</p>
+          <div class="dl-actions">
+            <a class="btn btn-ghost-solid" href="https://app.laststream.app" rel="noopener">Instali la retversion</a>
+          </div>
           <details class="howto"><summary>Kiel instali ĝin</summary>
             <ul><li><strong>Safari:</strong> tuku Kunhavigi, poste “Aldoni al hejma ekrano”.</li></ul>
           </details>
