@@ -1,5 +1,5 @@
-/* Rail latéral du mode TV (ui/tvRail.ts, maquette « A · Rail latéral ») : colonne d'icônes fixe à gauche, qui s'élargit avec
- * les libellés quand elle a le focus. Chargé avec la navigation TV seulement. Hauteurs en vh : tout tient sur une TV en 540 px. */
+/* Rail latéral de la TV et du bureau (ui/tvRail.ts, maquette « A · Rail latéral ») : colonne d'icônes fixe à gauche, qui s'élargit avec
+ * les libellés quand elle a le focus. Hauteurs en vh : tout tient sur une TV en 540 px. */
 :root { --tv-rail-w: 96px; --tv-rail-open: 320px; }
 
 .tv-rail {
@@ -90,3 +90,14 @@ button.tvr-me { cursor: pointer; }
 .tvr-pmenu { display: flex; flex-direction: column; gap: max(6px, 0.6vh); flex: 1 1 auto; min-height: 0; }
 .tvr-plist { display: flex; flex-direction: column; gap: max(6px, 0.6vh); padding-top: 1vh; border-top: 1px solid var(--line); }
 .tvr-pback { height: min(60px, 7vh); }
+
+.tvr-ico .soc-badge { top: 0; right: 4px; }
+
+/* Bureau : rail plus étroit (largeurs dans adaptive.css), ouvert au survol par-dessus la page. */
+:root:not([data-device="tv"]) .tv-rail { padding-inline: 12px; }
+:root:not([data-device="tv"]) .tv-rail:not(.is-open) > * { max-width: calc(var(--tv-rail-w) - 24px); }
+:root:not([data-device="tv"]) .tv-rail.is-hover::before { opacity: 0.6; }
+:root:not([data-device="tv"]) .tvr-i { height: min(44px, 5vh); font-size: 15px; }
+:root:not([data-device="tv"]) .tvr-ico svg { width: 22px; height: 22px; }
+:root:not([data-device="tv"]) .tvr-i:hover { background: var(--surface-2); color: var(--text-hi); }
+:root:not([data-device="tv"]) .tvr-i:focus:not(:focus-visible) { background: none; color: inherit; }

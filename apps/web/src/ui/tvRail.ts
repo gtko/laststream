@@ -1,8 +1,8 @@
-/* Rail latéral (maquette « A · Rail latéral », 2026-12-11) : remplace la barre du haut en mode TV. Au bureau, la barre du
- * haut garde ses libellés (refonte « Plein cadre ») : douze icônes sans texte se lisaient mal à la souris.
+/* Rail latéral (maquette « A · Rail latéral », 2026-12-11) : remplace la barre du haut en mode TV et sur bureau (choix de
+ * Grégoire, 2026-12-29). Bureau : souris et au moins 1024 px ; il s'ouvre avec ses libellés au survol, par-dessus la page.
  * Une colonne d'icônes à gauche ; flèche gauche (au bout de ce qui est à gauche) l'ouvre avec les libellés, haut / bas y
  * choisissent, OK ouvre, droite ou Retour referme et rend le focus là où il était. Profil adulte connecté ou local ; le profil
- * enfant garde sa barre (pas de rail). Le rail d'amis de droite est masqué (« Ensemble » montre qui est en ligne). */
+ * enfant garde sa barre (pas de rail). En TV, le rail d'amis de droite est masqué (« Ensemble » montre qui est en ligne) ; au bureau il reste. */
 import { canAdmin, isKidProfile, isProfileLocked, isServerMode } from '../data/auth';
 import { feedbackAvailable } from '../data/feedback';
 import { channelsOn } from '../data/flags';
@@ -14,7 +14,8 @@ import { inProfileMode, profileMenuHTML, setProfileMode, type ProfileMenuOptions
 import { pushLayer } from './backStack';
 import { brandMark } from './fragments';
 import { ICON } from './icons';
-import { socialAvailable } from './socialButton';
+import { friendsBadgeHTML, socialAvailable } from './socialButton';
+import { DESK_RAIL } from './shellRoute';
 import { esc } from './util';
 import { focusFirstOnScreen } from '../remote/spatial';
 import { t } from '../i18n';
@@ -74,7 +75,7 @@ export function onlineCount(s: { friends: { pid: string; status: string }[]; hou
 const itemHTML = (e: RailEntry, current: string, online: number) => {
   const cur = e.id === current ? ' aria-current="page"' : '';
   const badge = e.id === 'ensemble' && online > 0 ? '<span class="tvr-x tvr-online">' + esc(t('{n} en ligne', { n: online })) + '</span>' : '';
-  const dl = e.id === 'downloads' ? badgeHTML('tvr-badge') : '';
+  const dl = e.id === 'downloads' ? badgeHTML('tvr-badge') : e.id === 'friends' ? friendsBadgeHTML() : '';
   return '<a href="' + e.href + '"' + e.attrs + cur + ' class="tvr-i" data-tvr="' + e.id + '"' +
     ' aria-label="' + esc(e.label + (online > 0 && e.id === 'ensemble' ? ', ' + t('{n} en ligne', { n: online }) : '')) + '">' +
     '<span class="tvr-ico">' + ICON[e.icon] + (badge ? '<span class="tvr-dot" aria-hidden="true"></span>' : '') + dl + '</span>' +
@@ -126,8 +127,11 @@ const options = (): RailOptions => ({
 /** Mode TV en cours (posé sur <html> par applyDeviceMode). */
 const tvMode = () => document.documentElement.dataset.device === 'tv';
 
-/** Le rail n'est pas pour le profil enfant (il garde sa barre), ni hors du mode TV. */
-const wanted = () => !isKidProfile() && tvMode();
+/** Ordinateur assez large (sinon : barre du haut, et onglets du bas sur téléphone et tablette). */
+const desk = () => typeof matchMedia === 'function' && matchMedia(DESK_RAIL).matches;
+
+/** Le rail n'est pas pour le profil enfant (il garde sa barre) ; hors TV, seulement sur ordinateur. */
+const wanted = () => !isKidProfile() && (tvMode() || desk());
 
 /** Redessine le rail (sauf s'il a le focus : seule la page marquée change). */
 function paint() {
@@ -235,13 +239,26 @@ function onProfileClick(e: MouseEvent): boolean {
   return true;
 }
 
+/** Survol à la souris (bureau) : le rail s'ouvre par-dessus la page, sans prendre le focus ni la touche Retour. */
+function onHover(e: MouseEvent) {
+  const r = rail();
+  if (!r || tvMode()) return;
+  if (e.type === 'mouseenter') { r.classList.add('is-open', 'is-hover'); return; }
+  if (!r.classList.contains('is-hover')) return; // ouvert au clavier : il reste ouvert
+  r.classList.remove('is-hover');
+  if (r.contains(document.activeElement)) (document.activeElement as HTMLElement).blur(); // menu du profil ouvert au clic
+  setOpen(false);
+  r.classList.remove('is-open');
+  setProfileMode(r, false);
+}
+
 /** Choix d'une entrée : le rail se referme, et le focus va sur la nouvelle page dès qu'elle est dessinée. */
 function onClick(e: MouseEvent) {
   if (!inRail(e.target) || !(e.target as Element).closest('.tvr-i')) return;
   if (onProfileClick(e)) return;
   lastOutside = null;
   setOpen(false);
-  rail()?.classList.remove('is-open');
+  rail()?.classList.remove('is-open', 'is-hover');
   (document.activeElement as HTMLElement | null)?.blur();
   if (!tvMode()) return; // souris : rien ne prend le focus d'office
   window.setTimeout(() => { if (document.activeElement === document.body || !document.activeElement) focusFirstOnScreen(); }, 700);
@@ -263,6 +280,8 @@ export function mountTvRail(): void {
       r.setAttribute('aria-label', t('Menu principal'));
       r.addEventListener('keydown', onKey);
       r.addEventListener('click', onClick);
+      r.addEventListener('mouseenter', onHover);
+      r.addEventListener('mouseleave', onHover);
       document.body.appendChild(r);
     }
     r.hidden = false;
@@ -273,6 +292,7 @@ export function mountTvRail(): void {
   if (wired) return;
   wired = true;
   window.addEventListener('hashchange', sync);
+  if (typeof matchMedia === 'function') matchMedia(DESK_RAIL).addEventListener?.('change', sync);
   document.addEventListener('focusin', onFocusIn);
   subscribe((s) => { const n = onlineCount(s); if (n !== online) { online = n; paint(); } });
   online = onlineCount(getState());

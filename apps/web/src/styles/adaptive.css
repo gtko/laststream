@@ -10,6 +10,27 @@ html .shell-top .hub-tabs { position: static; transform: none; width: max-conten
 html .shell-top.has-tabs + * { padding-top: 22px; }
 html .shell-top.has-tabs + .tv-page .tv-head { padding-top: 0; }
 
+/* ---------- Bureau : le menu est le rail de gauche, comme sur TV (ui/tvRail.ts, tvRail.css) ----------
+ * Ici, ce qui place la page : lu avant l'arrivée du rail, pour qu'elle ne bouge pas. */
+html.has-tv-rail:not([data-device="tv"]) { --tv-rail-w: 76px; --tv-rail-open: 260px; --topbar-h: 14px; --page-top: 72px; }
+html.has-tv-rail:not([data-device="tv"]) :is(#app, #detail) { padding-inline-start: var(--tv-rail-w); box-sizing: border-box; }
+html.has-tv-rail:not([data-device="tv"]) .topbar:not(.has-back) { display: none; }
+/* Sous-page : il ne reste de la barre du haut que le bouton Retour, au-dessus du titre. */
+html.has-tv-rail:not([data-device="tv"]) .topbar.has-back { display: flex; inset-inline-start: var(--tv-rail-w); right: auto; padding-block: 14px; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.has-tv-rail:not([data-device="tv"]) .topbar.has-back::before { display: none; }
+html.has-tv-rail:not([data-device="tv"]) .topbar.has-back > :not(.bar-back) { display: none; }
+@media (min-width: 2200px) {
+  html.has-tv-rail:not([data-device="tv"]) { --tv-rail-w: 96px; --tv-rail-open: 320px; --page-top: 88px; }
+  html.has-tv-rail:not([data-device="tv"]) .tvr-i:not(.tvr-me) { height: min(56px, 5vh); }
+  html.has-tv-rail:not([data-device="tv"]) .tvr-i { gap: 16px; font-size: 19px; }
+  html.has-tv-rail:not([data-device="tv"]) .tvr-ico { width: 72px; }
+  html.has-tv-rail:not([data-device="tv"]) .tvr-ico svg { width: 28px; height: 28px; }
+  html.has-tv-rail:not([data-device="tv"]) .tvr-brand { margin-inline-start: 14px; }
+}
+/* Rail d'amis à droite : toute la hauteur, et sa largeur s'ajoute à celle du menu. */
+html.has-tv-rail:not([data-device="tv"]) .page-a.has-rail { --side: calc(var(--tv-rail-w) + 76px); }
+html.has-tv-rail:not([data-device="tv"]) :is(.friend-rail, .tv-rail) { top: var(--ann-h, 0px); }
+
 /* ---------- Doigt : cibles de 44 px au moins, sans changer l'aspect ---------- */
 @media (pointer: coarse) {
   html .s-a .nav > a, html .nav-drop-btn { min-height: 44px; display: inline-flex; align-items: center; }

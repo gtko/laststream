@@ -35,7 +35,7 @@
 
 .search-body {
   display: flex; flex-direction: column; gap: 20px; min-width: 0;
-  padding: calc(var(--topbar-h, 76px) + 20px) var(--gutter) 96px;
+  padding: var(--page-top) var(--gutter) 96px;
 }
 .srch-top { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .srch-filters .pill { min-height: 36px; padding: 0 14px; font-size: 14px; }
@@ -221,7 +221,7 @@
 /* Bureau (sideLayout « desk ») : même mise en page que la TV, à la souris. Colonne plus étroite, collée sous la barre du haut,
  * recherches récentes en liste verticale ; la loupe de la barre du haut disparaît (le champ est déjà là). */
 .is-side:not(.is-tvs) .tvs { grid-template-columns: clamp(260px, 24vw, 360px) minmax(0, 1fr); }
-.tvs-desk { top: calc(var(--topbar-h, 76px) + 20px); }
+.tvs-desk { top: var(--page-top); }
 .tvs-desk .search-bar { height: 52px; }
 .tvs-desk .search-input { font-size: 18px; }
 .tvs-desk .srch-recent { display: flex; flex-direction: column; gap: 10px; }

@@ -4,6 +4,9 @@
  *  - sous-page : ouverte depuis une autre (collection, service, personne…) : même barre, avec Retour en tête, onglets ;
  *  - plein cadre : une fiche, une émission, un duel, un salon : l'image prend l'écran, boutons ronds Retour et Accueil. */
 
+/** Ordinateur : le menu est un rail à gauche, comme sur TV (ui/tvRail.ts). Une tablette couchée, au doigt, garde la barre du haut. */
+export const DESK_RAIL = '(min-width: 1024px) and (pointer: fine)';
+
 /** Entrée du menu principal (topnav) de chaque adresse, la première qui correspond gagne. */
 const NAV: [string, string][] = [
   ['#/series', 'series'], ['#/films', 'films'], ['#/scenes', 'scenes'], ['#/documentaires', 'documentaires'],

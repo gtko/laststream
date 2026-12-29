@@ -48,6 +48,7 @@ import { state } from './ui/state';
 import { load } from './ui/home';
 import { pageBar } from './ui/pageBar';
 import { syncShell } from './ui/shell';
+import { DESK_RAIL } from './ui/shellRoute';
 import { motionHooks } from './ui/motionHooks';
 import { parseRoute, showView } from './ui/router';
 import { startDlBadgeWatch } from './ui/dlBadgeWatch';
@@ -164,8 +165,15 @@ applyDeviceMode(); // mode TV (ODY-234) : data-device sur <html>
 // Navigation à la télécommande (flèches centrées, défilement doux), chargée à part et seulement en mode TV.
 if (isTvDevice()) void import('./ui/tvNav').then((m) => m.startTvNav(), () => {});
 // Bureau (souris, écran large) : même menu en rail à gauche qu'en mode TV, ouvert au survol.
-else if (!isKidProfile() && typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches) {
-  void import('./ui/tvRail').then((m) => m.mountTvRail(), () => {});
+else if (!isKidProfile() && !forumVisit && typeof matchMedia === 'function') {
+  const desk = matchMedia(DESK_RAIL);
+  const root = document.documentElement;
+  // La classe est posée avant le chargement du rail : la page prend tout de suite sa place, sans montrer la barre du haut.
+  const rail = () => { root.classList.add('has-tv-rail'); void import('./ui/tvRail').then((m) => m.mountTvRail(), () => root.classList.remove('has-tv-rail')); };
+  if (desk.matches) rail();
+  else desk.addEventListener?.('change', () => { if (desk.matches) rail(); });
+}
+if (!isTvDevice() && !isKidProfile() && typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches) {
   // Même aperçu qu'en mode TV en haut de l'écran, ouvert au survol d'une affiche.
   void import('./ui/tvPeek').then((m) => m.startDeskPeek(), () => {});
 }

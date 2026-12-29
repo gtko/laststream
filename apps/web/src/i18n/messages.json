@@ -12814,6 +12814,7 @@
   "src/ui/home.ts",
   "src/ui/hubs.ts",
   "src/ui/kids.ts",
+  "src/ui/pageBar.ts",
   "src/ui/search.ts"
  ],
  "Priorité {pos}": [
@@ -14179,6 +14180,7 @@
   "src/ui/homeCreate.ts",
   "src/ui/keyLegend.ts",
   "src/ui/migration.ts",
+  "src/ui/pageBar.ts",
   "src/ui/pickSwipe.ts",
   "src/ui/profile-editor.ts",
   "src/ui/referral-join.ts",
