@@ -7,6 +7,8 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /** Requête reçue par le faux serveur. */
 data class Recorded(
@@ -24,8 +26,11 @@ data class Reply(val status: Int = 200, val body: String = "", val headers: Map<
  * Faux services/core pour `ktor-client-mock` : routes (méthode + expression régulière sur le chemin) et journal des
  * requêtes. Une route inconnue répond 404 `{"error":"not_found"}`.
  */
+@OptIn(ExperimentalAtomicApi::class)
 class FakeServer {
-    val requests = mutableListOf<Recorded>()
+    /** Le moteur répond depuis plusieurs fils à la fois : le journal est remplacé d'un bloc, jamais modifié sur place. */
+    private val log = AtomicReference<List<Recorded>>(emptyList())
+    val requests: List<Recorded> get() = log.load()
     private val routes = mutableListOf<Triple<HttpMethod, Regex, (Recorded) -> Reply>>()
 
     fun on(method: HttpMethod, path: String, reply: (Recorded) -> Reply) {
@@ -47,7 +52,7 @@ class FakeServer {
             headers = req.headers.entries().associate { it.key.lowercase() to it.value.first() },
             body = (req.body as? TextContent)?.text,
         )
-        requests += rec
+        do { val seen = log.load() } while (!log.compareAndSet(seen, seen + rec))
         val handler = routes.firstOrNull { it.first == rec.method && it.second.matches(rec.path) }?.third
         val reply = handler?.invoke(rec) ?: Reply(404, """{"error":"not_found"}""")
         respond(

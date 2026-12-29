@@ -263,9 +263,9 @@ class CatalogRepositoryTest {
         assertEquals(RowStyle.Top10, rows.first { it.id == "top-films" }.style)
         assertEquals(10, rows.first { it.id == "top-films" }.items.size)
         assertEquals("Films populaires", rows.first { it.id == "films" }.title)
-        val discover = server.requests.first { it.path == "$cfg/tmdb/discover/movie" }
-        assertEquals("BE", discover.query["watch_region"])
-        assertEquals("popularity.desc", discover.query["sort_by"])
+        // Les rangées partent en parallèle : l'ordre d'arrivée des requêtes varie.
+        val discover = server.requests.filter { it.path == "$cfg/tmdb/discover/movie" }
+        assertTrue(discover.any { it.query["watch_region"] == "BE" && it.query["sort_by"] == "popularity.desc" }, discover.map { it.query }.toString())
     }
 
     @Test
