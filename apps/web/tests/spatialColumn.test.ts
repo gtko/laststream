@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-// Haut / bas en mode TV : on entre dans la rangée voisine par l'élément le plus proche de la colonne, pas par un indice
-// retenu (les tuiles de largeurs différentes faisaient dériver le focus de côté).
 import { describe, expect, it } from 'vitest';
 import { nearestToColumn } from '../src/remote/spatial';
 

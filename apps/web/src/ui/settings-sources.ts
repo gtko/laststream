@@ -1,7 +1,3 @@
-/* Réglages > Sources : une seule liste pour la médiathèque (serveurs de médias, sur l'appareil) et les extensions Stremio
- * (configuration du compte), rangée par glisser-déposer, clavier ou menu « … ». Activation par interrupteur, informations
- * lues dans le manifest de l'addon amont, enregistrement automatique (voir setSourcesAutosave). Les lignes de la
- * médiathèque sont dessinées par settings-media.js (chargé à la demande) via setMediaRowRenderer. */
 import { getBase, isAndroidApp } from '../data/config';
 import { isMask, testSource } from '../data/configApi';
 import { connectShell, isShellEnvironment, openExternal } from '../player/shell';
@@ -22,32 +18,24 @@ import { addonKey, isMediaKey, keyId, mergeOrder, moveKey, parseOrder, splitOrde
 
 const TRACKER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>';
 const DEFAULT_NAMES = [tr('Addon amont'), tr('Torznab'), ''];
-/** Source du compte (extension ou ancienne source Torznab) avec son état d'affichage. */
 type Src = Json;
 
 const TYPE_FR: Record<string, string> = { movie: tr('Films'), series: tr('Séries'), anime: tr('Animés'), tv: 'TV', channel: tr('Chaînes') };
 
 let list: Src[] = [];
 const info = new Map<string, Json>();
-const safety = new Map<string, string>(); // verdict « torrents seulement » par source (id de session), issu du diagnostic quotidien
+const safety = new Map<string, string>();
 let seq = 0;
 
-// ---------- Liste unique (médiathèque + extensions) ----------
 const ORDER_KEY = 'laststream.sourcesOrder';
-/** Ligne d'un serveur de médias (settings-media.js), une fois ce module chargé. @type {((id: string) => string) | null} */
 let mediaRow: ((id: string) => string) | null = null;
-/** Enregistrement automatique (settings.js), appelé après chaque changement de la liste. @type {(() => void) | null} */
 let autosave: (() => void) | null = null;
 
-/** settings-media.js fournit le contenu des lignes de la médiathèque ; la liste est redessinée avec.
- * @param {(id: string) => string} fn */
 export function setMediaRowRenderer(fn: (id: string) => string) {
   mediaRow = fn;
   renderSources();
 }
 
-/** settings.js branche ici l'enregistrement de la configuration (plus de bouton « Enregistrer » pour les sources).
- * @param {() => void} fn */
 export function setSourcesAutosave(fn: () => void) {
   autosave = fn;
 }
@@ -61,7 +49,6 @@ function readOrder() {
   try { return parseOrder(localStorage.getItem(ORDER_KEY)); } catch (_) { return []; }
 }
 
-/** Clé stable d'une extension (adresse du manifest) ; une même adresse deux fois reçoit un suffixe. */
 function addonKeys() {
   const seen = new Map();
   return list.map((s) => {
@@ -72,17 +59,14 @@ function addonKeys() {
   });
 }
 
-/** Ordre affiché : clés `m:` (serveurs) et `a:` (extensions), et la table clé → extension. */
 function currentOrder() {
   const keys = addonKeys();
   const byKey = new Map(keys.map((k, i) => [addonKey(k), list[i]]));
   return { order: mergeOrder(readOrder(), getServers().map((x) => x.id), keys), byKey };
 }
 
-/** Applique un nouvel ordre : extensions (compte), serveurs (appareil), puis enregistre.
- * @param {string[]} next @param {Map<string, any>} byKey */
 function applyOrder(next: string[], byKey: Map<string, Src>) {
-  try { localStorage.setItem(ORDER_KEY, JSON.stringify(next)); } catch (_) { /* stockage plein : l'ordre reste celui des deux listes */ }
+  try { localStorage.setItem(ORDER_KEY, JSON.stringify(next)); } catch (_) {}
   const split = splitOrder(next);
   list = split.addons.map((k) => byKey.get(addonKey(k))).filter(Boolean);
   setServerOrder(split.media, split.after);
@@ -90,7 +74,6 @@ function applyOrder(next: string[], byKey: Map<string, Src>) {
   changed();
 }
 
-/** « 6 sources · 3 activées » en tête de la liste. */
 export function boardSummaryHTML() {
   return '<p class="src-summary" id="src-summary" aria-live="polite">' + esc(summaryText()) + '</p>';
 }
@@ -108,13 +91,10 @@ function renderSummary() {
   if (el) el.textContent = summaryText();
 }
 
-// ---------- Manifest ----------
-/** `stremio://…` → `https://…` (les autres adresses sont inchangées, espaces retirés). */
 export function toHttpsUrl(raw: unknown) {
   return String(raw || '').trim().replace(/^stremio:\/\//i, 'https://');
 }
 
-/** `stremio://…` → https, avec ou sans /manifest.json : renvoie l'adresse du manifest (vide si invalide). */
 export function normalizeManifestUrl(raw: unknown) {
   let u = toHttpsUrl(raw);
   if (!u) return '';
@@ -126,7 +106,6 @@ export function normalizeManifestUrl(raw: unknown) {
   } catch (_) { return ''; }
 }
 
-/** Page de configuration d'un addon : le /manifest.json devient /configure (préfixe de config et query gardés). */
 export function configureUrl(raw: unknown) {
   const manifest = normalizeManifestUrl(raw);
   if (!manifest) return '';
@@ -135,7 +114,6 @@ export function configureUrl(raw: unknown) {
   return url.toString();
 }
 
-/** Nom, version, description, logo, types, présence de la ressource « stream » et de la configuration d'un manifest Stremio. */
 export function manifestInfo(m: Json) {
   const resources = Array.isArray(m && m.resources) ? m.resources.map((r: Json) => (typeof r === 'string' ? r : r && r.name)) : [];
   const hints = (m && m.behaviorHints && typeof m.behaviorHints === 'object') ? m.behaviorHints : {};
@@ -173,7 +151,6 @@ async function loadInfo(src: Src) {
     const m = manifestInfo(await fetchManifest(url));
     result = { ...m, status: m.hasStream ? 'ok' : 'warn', error: m.hasStream ? '' : tr('Pas de ressource « stream »') };
   } catch (_) {
-    // Bloqué par CORS ou injoignable depuis le navigateur : lastAddon teste la source à notre place.
     try {
       const r = await testSource({ type: 'upstream', name: src.name || tr('Source'), url }, getBase());
       result = { name: r.name || '', logo: r.logo || '', version: r.version || '', desc: r.description || '', types: r.types || [], configurable: !!r.configurable, status: r.ok ? 'ok' : 'ko', error: r.ok ? '' : r.error || tr('Source injoignable') };
@@ -183,9 +160,7 @@ async function loadInfo(src: Src) {
   }
   info.set(src.id, result);
   refreshCatalogs(url, result);
-  // Nom du manifest retenu pour les flux que l'appareil récupère lui-même (« via ton appareil »).
   if (result.name) rememberAddonName(url, result.name);
-  // Le nom du manifest remplit le champ « Nom » tant que l'utilisateur ne l'a pas modifié.
   if (result.name && (DEFAULT_NAMES.includes(src.name) || src.autoName === src.name)) {
     src.name = result.name;
     src.autoName = result.name;
@@ -193,22 +168,18 @@ async function loadInfo(src: Src) {
   paintCard(src.id);
 }
 
-// ---------- Modèle ----------
 function toModel(s: Json) {
   seq += 1;
   return { ...s, id: 's' + seq, enabled: s.enabled !== false, open: false, autoName: '' };
 }
 
-/** Appelé quand la configuration est chargée. */
 export function initSources(sources: Json[] | null) {
   list = (sources || []).map(toModel);
   info.clear();
   safety.clear();
-  // À l'ouverture de la page : manifest, puis diagnostic « torrents seulement » (au plus une fois par jour et par addon).
   list.forEach((s, i) => { if (s.type === 'upstream' && s.url) setTimeout(() => { void loadInfo(s); void checkDaily(s); }, 150 * i); });
 }
 
-/** Nouvelle extension, panneau d'édition ouvert (tuile « Extension Stremio » de « Ajouter une source »). */
 export function addSource() {
   syncFromDom();
   const s = toModel({ type: 'upstream', name: tr('Addon amont'), url: '' });
@@ -219,7 +190,6 @@ export function addSource() {
   if (inp) inp.focus();
 }
 
-/** Lit les champs ouverts vers le modèle. */
 function syncFromDom() {
   detailEl.querySelectorAll<HTMLElement>('.src-card').forEach((card) => {
     const s = list.find((x) => x.id === card.dataset.srcid);
@@ -232,7 +202,6 @@ function syncFromDom() {
   });
 }
 
-/** Sources à enregistrer, dans l'ordre de priorité. Les clés masquées sont renvoyées telles quelles (le serveur les conserve). */
 export function serializeSources() {
   syncFromDom();
   return list.map((s) => {
@@ -242,7 +211,6 @@ export function serializeSources() {
   });
 }
 
-/** Résultats de « Tester les sources » : mettent à jour les pastilles. */
 export function applyTestResults(results: Json[]) {
   results.forEach((r) => {
     const s = list.find((x) => x.name === r.name && x.type === r.type);
@@ -253,7 +221,6 @@ export function applyTestResults(results: Json[]) {
   });
 }
 
-// ---------- Rendu ----------
 const STATUS_LABEL: Record<string, string> = { ok: tr('Source disponible'), warn: tr('Disponible mais sans ressource « stream »'), ko: tr('Source en erreur'), unk: tr('Pas encore testée'), load: tr('Vérification…') };
 
 function host(u: string) {
@@ -271,12 +238,10 @@ function cardParts(s: Src, pos: number) {
   return { status, name, sub, logo, err: i.error || '' , pos };
 }
 
-/** Vrai pour un addon amont dont le manifest déclare une configuration (behaviorHints.configurable / configurationRequired). */
 function isConfigurable(s: Src) {
   return s.type !== 'torznab' && !!configureUrl(s.url) && !!(info.get(s.id) || {}).configurable;
 }
 
-/** Adresse copiée par « Copier l’URL » : le manifest d’un addon (ou l’adresse d’une ancienne source, conservée telle quelle). */
 function copyTarget(s: Src) {
   return s.type === 'torznab' ? String(s.baseUrl || '') : normalizeManifestUrl(s.url);
 }
@@ -319,14 +284,11 @@ function cardHTML(s: Src, pos: number, key: string) {
     '<div class="src-edit"' + (s.open ? '' : ' hidden') + '>' + editHTML(s) + '</div></div>';
 }
 
-/** Aucune source : explique quoi ajouter. */
 function emptyHTML() {
   return '<div class="src-empty"><p class="set-row-l">' + tr('Aucune source pour l’instant') + '</p><p class="set-hint">' +
     tr('Ajoute tes films (un dossier, un NAS, Plex, Jellyfin…) ou une extension Stremio avec « Ajouter une source ».') + '</p></div>';
 }
 
-/** Ligne d'un serveur de médias : poignée et position, puis le contenu dessiné par settings-media.js.
- */
 function mediaCardHTML(id: string, pos: number) {
   const sv = getServers().find((x) => x.id === id);
   if (!sv) return '';
@@ -339,7 +301,7 @@ function mediaCardHTML(id: string, pos: number) {
 
 function rowsHTML() {
   const { order, byKey } = currentOrder();
-  if (!order.length) return mediaRow ? '' : emptyHTML(); // la grille d'ajout, ouverte d'emblée, suffit
+  if (!order.length) return mediaRow ? '' : emptyHTML();
   return order.map((k, i) => (isMediaKey(k) ? mediaCardHTML(keyId(k), i + 1) : cardHTML(byKey.get(k), i + 1, k))).join('');
 }
 
@@ -351,18 +313,16 @@ export function sourcesHTML() {
     '<p class="sr-only" id="src-live" aria-live="polite"></p>';
 }
 
-/** Redessine toute la liste (les champs ouverts sont relus avant). Exportée : la médiathèque l'appelle quand ses serveurs changent. */
 export function renderSources() {
   const box = detailEl.querySelector('#set-sources');
   if (!box) return;
   syncFromDom();
-  box.innerHTML = rowsHTML(); // eslint-disable-line laststream/no-html-sink -- gabarits de la liste, textes échappés par esc()
+  box.innerHTML = rowsHTML(); // eslint-disable-line laststream/no-html-sink
   const hint = box.parentElement?.querySelector<HTMLElement>('.src-order-hint') ?? null;
   if (hint) hint.hidden = currentOrder().order.length < 2;
   renderSummary();
 }
 
-/** Met à jour une carte en place (pastille, nom, logo) sans toucher aux champs en cours de saisie. */
 function paintCard(id: string) {
   const card = detailEl.querySelector<HTMLElement>('.src-card[data-srcid="' + id + '"]');
   const s = list.find((x) => x.id === id);
@@ -370,18 +330,15 @@ function paintCard(id: string) {
   const pos = currentOrder().order.indexOf(card.dataset.srckey as string) + 1;
   const head = card.querySelector('.src-head')!;
   const open = !(card.querySelector('.ep-menu') as HTMLElement).hidden;
-  head.innerHTML = headHTML(s, pos); // eslint-disable-line laststream/no-html-sink -- gabarits de la liste, textes échappés par esc()
+  head.innerHTML = headHTML(s, pos); // eslint-disable-line laststream/no-html-sink
   if (open) { (head.querySelector('.ep-menu') as HTMLElement).hidden = false; }
   card.dataset.status = (info.get(id) || {}).status || 'unk';
   const cats = card.querySelector('.src-cats');
-  if (cats) cats.outerHTML = catalogBoxHTML(normalizeManifestUrl(s.url), info.get(id)); // eslint-disable-line laststream/no-html-sink -- gabarits de la liste, textes échappés par esc()
+  if (cats) cats.outerHTML = catalogBoxHTML(normalizeManifestUrl(s.url), info.get(id)); // eslint-disable-line laststream/no-html-sink
   const nameInput = card.querySelector<HTMLInputElement>('[data-sf="name"]');
   if (nameInput && document.activeElement !== nameInput) nameInput.value = s.name || '';
 }
 
-// ---------- Réordonner ----------
-/** Déplace la ligne `key` à l'index `to` de la liste unique.
- */
 function move(key: string, to: number) {
   syncFromDom();
   const { order, byKey } = currentOrder();
@@ -437,20 +394,16 @@ detailEl.addEventListener('dragend', () => {
   detailEl.querySelectorAll<HTMLElement>('.src-card').forEach((c) => { c.classList.remove('is-drag', 'is-over'); c.draggable = false; });
 });
 
-// ---------- Configuration de l’addon ----------
-/** Page web hors de l’app : navigateur Android du système, sinon nouvel onglet. */
 function openWeb(url: string) {
   if (isAndroidApp()) window.open(url, '_system');
   else window.open(url, '_blank', 'noopener');
 }
 
-/** Coque Windows : navigateur par défaut via la coque ; repli sur l’ouverture web si la coque ne répond pas. */
 function openOutside(url: string) {
   if (!isShellEnvironment()) { openWeb(url); return Promise.resolve(); }
   return connectShell().then((t) => { if (t) openExternal(t, url); else openWeb(url); }, () => openWeb(url));
 }
 
-/** Le lien d’installation remplit le champ URL (panneau d’édition ouvert), relit le manifest ; l’enregistrement reste celui de la page. */
 async function applyInstallLink(card: Element, s: Src, link: string) {
   const input = card.querySelector<HTMLInputElement>('[data-sf="url"]');
   if (input) input.value = toHttpsUrl(link);
@@ -464,7 +417,6 @@ async function applyInstallLink(card: Element, s: Src, link: string) {
   return { status: i.status === 'ok' || i.status === 'warn' ? i.status : 'ko', error: i.error || '' };
 }
 
-/** « Configurer » : avertissement sur la clé du débrideur, puis la page /configure de l’addon dans une fenêtre de l’app. */
 function openConfigure(card: Element, s: Src, opener: Element | null) {
   const page = configureUrl(s.url);
   if (!page) return;
@@ -476,10 +428,8 @@ function openConfigure(card: Element, s: Src, opener: Element | null) {
   }, opener);
 }
 
-// ---------- Addons « torrents seulement » ----------
-const TEST_STREAM = '/stream/movie/tt0133093.json'; // Matrix : un flux de test suffit pour savoir ce que renvoie l’addon
+const TEST_STREAM = '/stream/movie/tt0133093.json';
 
-/** Flux de test de l’addon, lu depuis l’app. Ne contacte jamais le débrideur : seul l’addon répond. */
 async function probeStreams(manifest: string) {
   const u = new URL(manifest);
   const base = u.origin + u.pathname.replace(/\/manifest\.json$/i, '');
@@ -491,13 +441,12 @@ async function probeStreams(manifest: string) {
     const body = await res.json();
     return classifyStreams(body && body.streams, u.origin);
   } catch (_) {
-    return 'unknown'; // CORS, hors ligne ou réponse illisible
+    return 'unknown';
   } finally {
     clearTimeout(timer);
   }
 }
 
-/** Diagnostic en arrière-plan, à l’ouverture de la page : au plus une fois par jour et par addon (horodatage local). */
 async function checkDaily(s: Src) {
   const manifest = normalizeManifestUrl(s.url);
   if (!manifest) return;
@@ -505,7 +454,6 @@ async function checkDaily(s: Src) {
   const prev = readCheck(key);
   const now = Date.now();
   if (!isDue(prev, now)) { setVerdict(s.id, prev!.verdict); return; }
-  // Horodatage posé avant le test : une autre ouverture pendant le test ne le relance pas.
   writeCheck(key, { at: now, verdict: prev ? prev.verdict : 'unknown' });
   const verdict = await probeStreams(manifest);
   writeCheck(key, { at: now, verdict });
@@ -517,13 +465,11 @@ function setVerdict(id: string, verdict: string) {
   paintSafety(id);
 }
 
-/** Avertissement d’un addon « torrents seulement » : seul message affiché, avec « Configurer ». */
 function safetyHTML() {
   return '<p class="src-safety-line">' + tr('Ne renvoie que des torrents : aucune source lisible') + '</p>' +
     '<div class="src-cfg-actions"><button type="button" class="btn btn-ghost btn-sm" data-safe-config>' + tr('Configurer') + '</button></div>';
 }
 
-/** Ligne d’avertissement d’un addon : masquée tant que tout va bien (rien n’est affiché). */
 function safetyRow(id: string) {
   const torrents = safety.get(id) === 'torrents';
   return '<div class="src-safety"' + (torrents ? '' : ' hidden') + '>' + (torrents ? safetyHTML() : '') + '</div>';
@@ -532,10 +478,9 @@ function safetyRow(id: string) {
 function paintSafety(id: string) {
   const card = detailEl.querySelector('.src-card[data-srcid="' + id + '"]');
   const row = card && card.querySelector('.src-safety');
-  if (row) row.outerHTML = safetyRow(id); // eslint-disable-line laststream/no-html-sink -- gabarits de la liste, textes échappés par esc()
+  if (row) row.outerHTML = safetyRow(id); // eslint-disable-line laststream/no-html-sink
 }
 
-// ---------- Actions ----------
 function closeMenus() {
   detailEl.querySelectorAll<HTMLElement>('.src-card .ep-menu').forEach((m) => { m.hidden = true; });
   detailEl.querySelectorAll('[data-src-menu]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
@@ -549,7 +494,7 @@ function toggleEnabled(id: string, on: boolean) {
   if (card) {
     card.classList.toggle('is-off', !on);
     const wasOpen = !(card.querySelector('.ep-menu') as HTMLElement).hidden;
-    card.querySelector('.src-head')!.innerHTML = headHTML(s, currentOrder().order.indexOf(card.dataset.srckey as string) + 1); // eslint-disable-line laststream/no-html-sink -- gabarits de la liste, textes échappés par esc()
+    card.querySelector('.src-head')!.innerHTML = headHTML(s, currentOrder().order.indexOf(card.dataset.srckey as string) + 1); // eslint-disable-line laststream/no-html-sink
     if (wasOpen) (card.querySelector('.ep-menu') as HTMLElement).hidden = false;
   }
   changed();
@@ -565,7 +510,7 @@ detailEl.addEventListener('click', (e) => {
   if (t.closest('[data-src-up]')) { e.preventDefault(); closeMenus(); if (step(key, -1)) focusHandle(key); return; }
   if (t.closest('[data-src-down]')) { e.preventDefault(); closeMenus(); if (step(key, 1)) focusHandle(key); return; }
   const id = card.dataset.srcid;
-  if (!id) return; // ligne de la médiathèque : ses actions sont dans settings-media.js
+  if (!id) return;
   const menu = t.closest('[data-src-menu]');
   if (menu) {
     e.preventDefault();
@@ -638,15 +583,14 @@ detailEl.addEventListener('change', (e) => {
     const s = list.find((x) => x.id === card.dataset.srcid);
     const inp = t as HTMLInputElement;
     const https = toHttpsUrl(inp.value);
-    if (https !== inp.value) inp.value = https; // stremio:// → https://
-    renderSources(); // nouvelle adresse : nouvelle clé de la ligne dans l'ordre unique
+    if (https !== inp.value) inp.value = https;
+    renderSources();
     if (s) loadInfo(s).then(() => { const n = card.querySelector<HTMLInputElement>('[data-sf="name"]'); if (n && s.name) n.value = s.name; changed(); });
     return;
   }
   if (t.matches('[data-sf]')) { syncFromDom(); changed(); }
 });
 
-// Clavier sur la poignée : flèches haut / bas déplacent la source.
 detailEl.addEventListener('keydown', (e) => {
   const h = e.target instanceof Element && e.target.closest('[data-src-handle]');
   if (!h || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;

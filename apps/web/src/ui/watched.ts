@@ -1,4 +1,3 @@
-/* « Vu » : épisodes, saisons, série entière et films. Affichage optimiste, retour arrière si le serveur refuse. */
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { seasonEpisodes } from './seasons';
 import { newEpisodeCount } from '../data/episodes';
@@ -15,7 +14,6 @@ import { refreshFicheEnds } from './ficheEnds';
 import { t as tr } from '../i18n';
 import type { WatchedRef } from '../data/userStore';
 
-/** Série telle que la fiche ou le menu contextuel la connaissent : clé, identifiant TMDB et saisons. */
 export interface SeriesModel { key: string; id: string | number; seasons?: Array<{ season_number: number; episode_count?: number }> }
 const root = detailEl as HTMLElement;
 const data = (el: Element) => (el as HTMLElement).dataset;
@@ -23,13 +21,11 @@ const data = (el: Element) => (el as HTMLElement).dataset;
 const today = () => new Date().toISOString().slice(0, 10);
 const isAired = (e: { air_date?: string | null }) => !e.air_date || e.air_date <= today();
 
-/** Épisodes diffusés de la saison actuellement affichée. */
 export function seasonAired() {
   const s = state.seasonEps;
   return s ? s.eps.filter(isAired).map((e) => ({ season: s.n, episode: e.episode_number })) : [];
 }
 
-/** Vu en entier : le titre sort de « À regarder plus tard » (réglage actif par défaut, voir data/watchLater.ts). */
 function leaveWatchLater(key: string) {
   if (!userStore.inLater(key)) return;
   void import('../data/watchLater').then((m) => m.leaveIfWatched(key)).then((out) => { if (out) toast(tr('Vu : retiré de « À regarder plus tard »')); }, () => {});
@@ -37,7 +33,6 @@ function leaveWatchLater(key: string) {
 
 const allWatched = (key: string, refs: WatchedRef[]) => refs.length > 0 && refs.every((r) => userStore.isWatched(key, r.season, r.episode));
 
-/** Applique le changement tout de suite, puis confirme auprès du serveur ; en cas d'échec l'affichage revient en arrière. */
 export async function mark(key: string, refs: WatchedRef[] | null, watched: boolean) {
   const pending = userStore.setWatched(key, refs, watched);
   refreshWatchedUI();
@@ -46,17 +41,16 @@ export async function mark(key: string, refs: WatchedRef[] | null, watched: bool
     refreshWatchedUI();
     toast(tr('Enregistrement impossible : modification annulée'));
   } else if (!watched && key.startsWith('tv:')) {
-    setSeriesCompleted(key, false); // un épisode non vu : la série n'est plus vue en entier
+    setSeriesCompleted(key, false);
   } else if (watched && key.startsWith('movie:')) {
-    showRatePrompt(key); // « Tu as aimé ? »
+    showRatePrompt(key);
   }
   if (ok && watched) leaveWatchLater(key);
   return ok;
 }
 
-/** Remet à jour tout ce qui montre l'état « vu » : cartes d'épisodes, boutons, libellé de lecture, badges des tuiles. */
 export function refreshWatchedUI() {
-  refreshFicheEnds(); // « encore N épisodes avant minuit » suit les épisodes marqués vus
+  refreshFicheEnds();
   const m = state.model;
   if (m && m.type === 'tv') {
     root.querySelectorAll<HTMLElement>('.ep[data-ep]').forEach((li) => {
@@ -95,18 +89,17 @@ export function refreshWatchedUI() {
   }
   refreshRatingUI();
   refreshNewBadges();
-  notifyHomeChange(); // l'accueil retire les titres devenus vus
+  notifyHomeChange();
   document.querySelectorAll('[data-tile^="movie:"]').forEach((el) => {
     const on = userStore.isWatched(data(el).tile as string);
     const media = el.querySelector('.card-media');
     if (!media) return;
     const badge = media.querySelector('.t-watched');
-    if (on && !badge) media.insertAdjacentHTML('beforeend', '<span class="t-watched" aria-hidden="true" title="' + tr('Vu') + '">' + ICON.check + '</span>'); // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
+    if (on && !badge) media.insertAdjacentHTML('beforeend', '<span class="t-watched" aria-hidden="true" title="' + tr('Vu') + '">' + ICON.check + '</span>'); // eslint-disable-line laststream/no-html-sink
     else if (!on && badge) badge.remove();
   });
 }
 
-/** Toutes les saisons (hors saison 0) : épisodes diffusés. */
 async function seriesAired(m: SeriesModel) {
   const seasons = (m.seasons || []).filter((s) => s.season_number > 0);
   const lists = await Promise.all(seasons.map((s) => seasonEpisodes(m.id, s.season_number).catch(() => null)));
@@ -117,7 +110,6 @@ async function seriesAired(m: SeriesModel) {
   return out;
 }
 
-/** Tous les épisodes précédant celui-ci (saisons antérieures complètes, puis la saison courante jusqu'à lui). */
 function untilHere(m: SeriesModel, s: number, e: number) {
   const out: WatchedRef[] = [];
   (m.seasons || []).filter((x) => x.season_number > 0 && x.season_number < s).forEach((x) => {
@@ -132,10 +124,8 @@ function closeMenu() {
   root.querySelectorAll('[data-eps-menu]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
 }
 
-/** Un clic répété pendant l'enregistrement (ou juste après) est ignoré : la bascule ne s'annule pas toute seule (ODY-237). */
 const once = <T>(key: string, el: Element, fn: () => Promise<T>) => runOnce(key, fn, { el, cooldown: TOGGLE_COOLDOWN_MS });
 
-/** Verrou « saison » : une clé par saison, pour que marquer la saison 2 juste après la 1 ne soit pas ignoré (ODY-257). */
 export const seasonLockKey = (key: string, season: unknown) => 'season:' + key + ':' + season;
 
 document.addEventListener('click', async (e) => {
@@ -192,16 +182,14 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && root.querySelector('.f-eps-head .ep-menu:not([hidden])')) { e.stopPropagation(); closeMenu(); }
 }, true);
 
-/** Série entière : tous les épisodes diffusés (saison 0 exclue). */
 export async function markSeries(m: SeriesModel, watched: boolean) {
   const refs = await seriesAired(m);
   if (!refs.length) throw new Error(tr('aucun épisode diffusé connu pour cette série'));
   const ok = await mark(m.key, refs, watched);
-  if (ok && watched) setSeriesCompleted(m.key, true); // « vue en entier » : la série sort de l'accueil
+  if (ok && watched) setSeriesCompleted(m.key, true);
   return ok;
 }
 
-/** Bascule d'un épisode (bouton coche d'une carte). */
 export function toggleEpisode(btn: Element) {
   const m = state.model;
   if (!m) return Promise.resolve(false);

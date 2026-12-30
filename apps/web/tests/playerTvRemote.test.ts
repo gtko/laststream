@@ -1,5 +1,3 @@
-// Lecteur à la télécommande (mode TV) : touches selon que les commandes sont affichées, étapes du Retour, déplacement
-// entre les boutons du lecteur.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { focusDefault, moveTvFocus, runTvAction, tvBackStep, tvFocusOf, tvPlayerKey } from '../src/ui/playerRemote';
 import { keyToAction } from '../src/player/keys';
@@ -59,7 +57,6 @@ describe('Retour en mode TV', () => {
 describe('déplacement entre les boutons du lecteur', () => {
   afterEach(() => document.body.replaceChildren());
 
-  /** Lecteur minimal : barre du haut, progression, barre du bas, avec des positions posées à la main (jsdom ne calcule rien). */
   function player() {
     const root = document.createElement('div');
     root.className = 'lp is-ui';

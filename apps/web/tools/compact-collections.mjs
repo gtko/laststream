@@ -1,17 +1,10 @@
 #!/usr/bin/env node
-/* Compacte le catalogue de collections de Focale (MIT, © 2026 Shika34) pour l'application :
- *   node tools/compact-collections.mjs <nuvio-collections-fr.json> [sortie]
- * Ne garde que les sources TMDB (les sources `trakt` et `addon` sont ignorées : pas de clé Trakt, aucun addon tiers),
- * retire les champs inutiles (identifiants de sources, valeurs nulles) et masque les dossiers sans source TMDB.
- * La sortie (src/data/collections/focale.json) est servie comme asset et chargée à la demande (fetch). */
 import fs from 'node:fs';
 import path from 'node:path';
 
 const [input, output = 'src/data/collections/focale.json'] = process.argv.slice(2);
 if (!input) { console.error('usage : node tools/compact-collections.mjs <entrée.json> [sortie.json]'); process.exit(1); }
 
-// Dossiers de « Découvrir » dont les sources sont Trakt/addon : on garde leur visuel (marqués `hidden`, absents des
-// collections) pour que la page Découvrir les remplace par une requête TMDB (« Meilleures séries ») ou par nos recommandations.
 const KEEP_ART = new Set(['folder-25429024', 'folder-XUX2DKEX']);
 const KINDS = new Set(['DISCOVER', 'LIST', 'COLLECTION', 'COMPANY']);
 const raw = JSON.parse(fs.readFileSync(input, 'utf8'));

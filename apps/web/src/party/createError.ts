@@ -1,4 +1,3 @@
-/* Messages humains quand la création d'un salon (watch party) échoue : un texte par code d'erreur du serveur. */
 import { UserApiError } from '../data/userApi';
 import { t } from '../i18n';
 

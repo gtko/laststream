@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// Lecture qui démarre : les bandes-annonces YouTube restées dans la page (aperçu TV, héros) sont retirées.
 import { describe, expect, it } from 'vitest';
 import { silenceYoutubeIframes } from '../src/ui/ytSilence';
 import fs from 'node:fs';

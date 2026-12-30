@@ -1,4 +1,3 @@
-// Initialisation Sentry : options (confidentialité, pas de performance ni de Session Replay), environnement, et aucun envoi en test.
 import { getClient, getDefaultIntegrations, type Breadcrumb, type ErrorEvent } from '@sentry/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { auth } from '../src/data/auth';

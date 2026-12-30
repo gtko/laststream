@@ -1,4 +1,3 @@
-/* Onglet « Activité » de la barre latérale : fil des amis (socialStore.activity, GET /activity), le plus récent d'abord. */
 import { ago, avatarHTML, episodeCode, nameHTML, posterBox } from './socialFmt';
 import { esc } from './util';
 import { t } from '../i18n';
@@ -13,7 +12,6 @@ const VERB: Record<string, string> = {
   listed: t('a ajouté à une liste'),
 };
 
-/** Phrase d'un événement : « a commencé Severance · S02E03 ». */
 export function activityText(it: ActivityItem) {
   const m: Partial<ActivityItem['media']> = it.media || {};
   const ep = episodeCode({ type: (m.type as string) === 'tv' || m.type === 'series' ? 'series' : 'movie', season: m.season, episode: m.episode });
@@ -31,7 +29,6 @@ function rowHTML(it: ActivityItem) {
     (m.poster ? posterBox(m.poster, m.title, 'ss-poster-s') : '') + '</button></li>';
 }
 
-/** Contenu du fil. `status` : 'loading' | 'error' | 'ok'. */
 export function activityHTML(items: ActivityItem[], status: string) {
   if (status === 'error') return '<p class="ss-empty" role="alert">' + t('Activité indisponible.') + ' <button type="button" class="ss-link" data-ss-act="act-retry">' + t('Réessayer') + '</button></p>';
   if (!items.length) {

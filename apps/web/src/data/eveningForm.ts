@@ -2,14 +2,8 @@ import type { CreateEveningBody } from './socialV3Api';
 import { UserApiError } from './userApi';
 import { t as tr } from '../i18n';
 
-/* Formulaire de soirée planifiée (LAST-199, lot B) : plafonds du serveur (docs/social.md, « Soirées planifiées »), validation,
- * corps de création et textes d'erreur. Pur : aucune lecture du DOM ni du réseau, l'instant courant est un paramètre. */
-
-/** Titre : 1 à 80 caractères (points de code) une fois les espaces retirés. */
 export const TITLE_MAX = 80;
-/** Invités au plus (l'hôte exclu). */
 export const MAX_GUESTS = 19;
-/** Début : au plus tôt dans 1 minute, au plus tard dans 90 jours. */
 const MIN_LEAD_MS = 60_000;
 const MAX_LEAD_MS = 90 * 86_400_000;
 
@@ -17,13 +11,10 @@ type Repeat = 'once' | 'weekly' | 'biweekly';
 
 export interface EveningFormInput {
   title: string;
-  /** `AAAA-MM-JJ` (champ date), heure locale du navigateur. */
   date: string;
-  /** `HH:MM`. */
   time: string;
   guests: readonly string[];
   repeat: Repeat;
-  /** `AAAA-MM-JJ` : dernier jour de la série (facultatif, ignoré pour une soirée ponctuelle). */
   until: string;
 }
 
@@ -34,7 +25,6 @@ export interface FormProblem {
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
-/** Instant (ms) de `date` + `time` à l'heure locale ; `NaN` si l'une des deux est absente, mal formée ou n'existe pas (30 février). */
 export function parseLocal(date: string, time = '00:00'): number {
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   const t = /^(\d{2}):(\d{2})$/.exec(time);
@@ -53,7 +43,6 @@ export const toTimeInput = (ms: number): string => {
   return pad(d.getHours()) + ':' + pad(d.getMinutes());
 };
 
-/** Créneau proposé : 21 h ce soir, ou demain si 20 h sont passées. */
 export function defaultStart(now: number): { date: string; time: string } {
   const d = new Date(now);
   d.setHours(21, 0, 0, 0);
@@ -69,17 +58,12 @@ export function localTimeZone(): string {
   }
 }
 
-/** Fin d'une série : le dernier jour choisi, jusqu'à minuit ; `undefined` si le champ est vide ou invalide. */
 function untilOf(input: EveningFormInput): number | undefined {
   if (input.repeat === 'once' || !input.until) return undefined;
   const at = parseLocal(input.until, '23:59');
   return Number.isNaN(at) ? undefined : at + 59_999;
 }
 
-/**
- * Problèmes du formulaire, vides s'il est valide. `when: false` : l'horaire n'a pas changé (modification d'une soirée), il n'est
- * pas revérifié contre la fenêtre du serveur.
- */
 export function validateEvening(input: EveningFormInput, now: number, o: { when?: boolean } = {}): FormProblem[] {
   const out: FormProblem[] = [];
   const title = input.title.trim();
@@ -101,7 +85,6 @@ export function validateEvening(input: EveningFormInput, now: number, o: { when?
   return out;
 }
 
-/** Corps de `POST /evenings` ; à n'appeler que sur un formulaire valide. */
 export function buildCreateBody(input: EveningFormInput, tz: string): CreateEveningBody {
   const until = untilOf(input);
   const body: CreateEveningBody = { title: input.title.trim(), startsAt: parseLocal(input.date, input.time), tz, guests: [...new Set(input.guests)] };
@@ -122,7 +105,6 @@ const ERRORS: Record<string, string> = {
 };
 export const EVENING_FALLBACK = tr('Cette action est impossible pour le moment.');
 
-/** Texte humain d'une erreur du serveur des soirées ; un code inconnu donne le texte générique. */
 export function eveningErrorText(err: unknown): string {
   return (err instanceof UserApiError && ERRORS[err.code]) || EVENING_FALLBACK;
 }

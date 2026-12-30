@@ -1,6 +1,3 @@
-// Panneau de création du salon (watch party) : amis proposés puis invités à la création ; rien pour un profil enfant.
-// Fichier à part de partyPanelUi.test.ts : il mocke le store social et l’API d’invitation, et monte le panneau avec un
-// adaptateur de lecteur réglable (le montage de partyPanelUi.test.ts fige un adaptateur nul).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -25,7 +22,6 @@ let partyBridge: typeof import('../src/party/bridge')['partyBridge'];
 let auth: typeof import('../src/data/auth')['auth'];
 let isKidProfile: typeof import('../src/data/auth')['isKidProfile'];
 
-/** Lecteur prêt : le bouton « Créer le salon » est actif. */
 const READY_ADAPTER = { ready: true, req: { type: 'movie', id: '693134', name: 'Dune', season: null, episode: null, key: 'movie:693134' }, poster: null };
 let adapter: object | null = null;
 

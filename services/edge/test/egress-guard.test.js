@@ -6,7 +6,6 @@ import { afterEach, describe, it } from 'node:test';
 import worker from '../src/index.js';
 import { DebridEgressBlockedError, guardedFetch, isDebridHost, reportBlockedDebrid } from '../src/egress-guard.js';
 
-// Clé fictive : elle ne doit jamais apparaître dans les journaux ni dans l'événement Sentry.
 const DEBRID_KEY = 'cle-api-de-test-7f3a9c';
 const SENTRY_PUBLIC_KEY = 'cle-publique-de-test';
 const SENTRY_DSN = `https://${SENTRY_PUBLIC_KEY}@o0.ingest.sentry.io/4500000000001`;
@@ -19,7 +18,6 @@ afterEach(() => {
   console.error = realConsoleError;
 });
 
-/** Capture les lignes passées à console.error pendant le test. */
 function captureLogs() {
   const lines = [];
   console.error = (...args) => {
@@ -28,7 +26,6 @@ function captureLogs() {
   return lines;
 }
 
-/** Faux contexte d'exécution : waitUntil collecte les promesses pour pouvoir les attendre. */
 function fakeCtx() {
   const pending = [];
   return {
@@ -39,7 +36,6 @@ function fakeCtx() {
   };
 }
 
-/** Remplace le fetch global ; chaque appel est enregistré (entrée, options). */
 function fakeGlobalFetch(respond = () => new Response('ok')) {
   const calls = [];
   globalThis.fetch = async (input, init) => {
@@ -49,7 +45,6 @@ function fakeGlobalFetch(respond = () => new Response('ok')) {
   return calls;
 }
 
-/** fetchFn factice passé à guardedFetch : ne doit jamais être appelé pour un hôte debrid. */
 function spyFetchFn(respond = () => new Response('ok')) {
   const calls = [];
   const fn = async (input, init) => {
@@ -59,7 +54,6 @@ function spyFetchFn(respond = () => new Response('ok')) {
   return { fn, calls };
 }
 
-/** Décode l'enveloppe Sentry (en-tête, en-tête d'élément, événement). */
 function parseEnvelope(body) {
   const [envelopeHeader, itemHeader, event] = body.trimEnd().split('\n');
   return { envelopeHeader: JSON.parse(envelopeHeader), itemHeader: JSON.parse(itemHeader), event: JSON.parse(event) };

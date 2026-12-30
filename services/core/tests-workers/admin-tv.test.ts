@@ -1,14 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { env, exports as workerExports } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { WorkerEnv } from '../src/platform/workers/env.js';
 import { TV_CRON_KEY } from '../src/platform/workers/tv-store.js';
-
-/**
- * API TV d'administration contre le vrai Worker : la liaison R2 `TV` porte la trace du dernier passage du cron
- * (écrite par refreshTvFromEnv), GET /admin/tv la restitue, POST /admin/tv/rerun relance sans toucher au réseau
- * quand un passage est déjà en cours (verrou KV présent).
- */
 
 const workerEnv = env as unknown as WorkerEnv;
 const worker = (workerExports as unknown as { default: { fetch(input: string, init?: RequestInit): Promise<Response> } }).default;

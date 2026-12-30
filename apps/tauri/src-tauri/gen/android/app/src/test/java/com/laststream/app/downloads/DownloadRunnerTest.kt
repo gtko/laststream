@@ -25,7 +25,6 @@ class DownloadRunnerTest {
         onProgress(Progress(50, 100))
         TransferResult(100, 100, "e", null)
     }
-    /** Un faux transfert qui tourne jusqu'à l'annulation. */
     private fun blocking(started: CountDownLatch): TransferRun = { _, cancelled, _, _ ->
         started.countDown()
         while (!cancelled()) Thread.sleep(5)
@@ -42,7 +41,7 @@ class DownloadRunnerTest {
         assertEquals(100L, rec.result?.bytesDone)
         assertTrue(rec.progress.get() >= 1)
         waitIdle(runner)
-        assertEquals(0, states.last()) // l'écouteur apprend que plus rien ne tourne
+        assertEquals(0, states.last())
         assertTrue(states.contains(1))
     }
 
@@ -93,7 +92,7 @@ class DownloadRunnerTest {
         runner.start(req("a"), "old", oldRec, { true }, { r, c, p, _ ->
             started.countDown()
             while (!c()) Thread.sleep(5)
-            Thread.sleep(50) // fin lente : le nouveau job ne doit pas démarrer avant
+            Thread.sleep(50)
             oldEnded.set(true)
             throw TransferException(DownloadCode.CANCELLED)
         })
@@ -142,7 +141,7 @@ class DownloadRunnerTest {
             })
         }
         Thread.sleep(200)
-        assertEquals(6, runner.activeCount()) // 4 actifs et 2 en attente, tous dans la table
+        assertEquals(6, runner.activeCount())
         release.countDown()
         recs.forEach { it.await() }
         assertEquals(4, peak.get())
@@ -172,7 +171,6 @@ class DownloadRunnerTest {
         val end = System.currentTimeMillis() + 5_000
         while (runner.isActive() && System.currentTimeMillis() < end) Thread.sleep(5)
         assertFalse(runner.isActive())
-        // l'écouteur est appelé après le retrait : laisse le temps au dernier évènement
         Thread.sleep(50)
     }
 
@@ -183,7 +181,7 @@ class DownloadRunnerTest {
         val oldRec = Recorder()
         runner.start(req("a"), "old", oldRec, { true }, { _, _, _, _ ->
             started.countDown()
-            release.await(5, TimeUnit.SECONDS) // ignore l'annulation
+            release.await(5, TimeUnit.SECONDS)
             throw TransferException(DownloadCode.CANCELLED)
         })
         assertTrue(started.await(5, TimeUnit.SECONDS))
@@ -206,7 +204,6 @@ class DownloadRunnerTest {
         runner.start(req("a"), "A", rec, { true }, { _, cancelled, _, register ->
             register { aborted.set(true) }
             registered.countDown()
-            // lecture bloquée : seule la coupure de la connexion la réveille
             val end = System.currentTimeMillis() + 5_000
             while (!aborted.get() && System.currentTimeMillis() < end) Thread.sleep(5)
             if (cancelled()) throw TransferException(DownloadCode.CANCELLED) else throw TransferException(DownloadCode.NETWORK)
@@ -232,7 +229,6 @@ class DownloadRunnerTest {
         runner.cancel("a")
         proceed.countDown()
         rec.await()
-        // annulé avant le transfert : soit le transfert n'a pas démarré, soit la coupure a été déclenchée à l'enregistrement
         assertTrue(rec.error == "cancelled" || aborted.get())
     }
 }

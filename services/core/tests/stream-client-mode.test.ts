@@ -4,11 +4,6 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { createApp } from '../src/app.js';
 import { serveApp } from './serve.js';
 
-/*
- * Mode « client » (seul mode) : /stream livre les torrents sans lien, l'appareil débride lui-même.
- * Le serveur ne contacte jamais AllDebrid : le fetch simulé journalise chaque hôte appelé et le test exige zéro appel.
- */
-
 const SECRET = 'client-mode-secret';
 const AD_KEY = 'AD-CLIENT-MODE-KEY-SECRET';
 const CDN_URL = 'https://cdn.example.test/film-vostfr.mkv';
@@ -82,16 +77,12 @@ describe('mode client : aucun appel AllDebrid depuis le serveur', () => {
       expect(s.url).toBeUndefined();
       expect(s.behaviorHints?.lastDebrid).toBe('client');
     }
-    // Aucune URL /play nulle part.
     expect(JSON.stringify(body)).not.toContain('/play/');
-    // Le lien HTTP direct reste tel quel.
     expect(body.streams.filter((s) => s.url !== undefined).map((s) => s.url)).toEqual([CDN_URL]);
     expect(body.streams.find((s) => s.url === CDN_URL)?.behaviorHints?.lastDebrid).toBeUndefined();
-    // L'appareil reçoit le fichier attendu pour choisir le bon fichier du magnet.
     const vff = torrents.find((s) => s.infoHash === H.vff);
     expect(vff?.fileIdx).toBe(3);
     expect(vff?.laststream?.client?.copies[0]).toMatchObject({ infoHash: H.vff, fileIdx: 3 });
-    // La clé n'apparaît nulle part dans la réponse.
     expect(JSON.stringify(body)).not.toContain(AD_KEY);
   });
 

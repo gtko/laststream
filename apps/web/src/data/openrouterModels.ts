@@ -1,8 +1,3 @@
-/**
- * Catalogue public des modèles OpenRouter (GET /api/v1/models, sans clé) pour le choix du modèle dans Réglages > Serveur.
- * Lecture défensive (prix en chaînes, $ par token, champs manquants), dédoublonnage, cache localStorage de 24 h.
- * Aucune clé API n'est jamais envoyée à cet endpoint : la requête part sans en-tête d'authentification ni cookie.
- */
 import { appFetch } from './crossFetch';
 import { t, intlLocale } from '../i18n';
 
@@ -11,12 +6,10 @@ export const CACHE_KEY = 'ls_openrouter_models_v1';
 export const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 12_000;
 
-/** Hypothèses de l'estimation affichée sous le champ : une recommandation ≈ 1 500 tokens lus et 400 écrits. */
 export const ESTIMATE_RUNS = 100;
 export const ESTIMATE_INPUT_TOKENS = 1500;
 export const ESTIMATE_OUTPUT_TOKENS = 400;
 
-/** Seuils des badges : « Économique » si entrée + sortie ≤ 1 $ par million, « Long contexte » à partir de 500 000 tokens. */
 const ECO_MAX_PER_M = 1;
 const LONG_CONTEXT_MIN = 500_000;
 
@@ -24,16 +17,13 @@ export interface OrModel {
   id: string;
   name: string;
   provider: string;
-  /** Fenêtre de contexte en tokens (0 si inconnue). */
   ctx: number;
-  /** Prix en $ par million de tokens ; null si inconnu ou variable (routeurs). */
   inPrice: number | null;
   outPrice: number | null;
 }
 
 export type SortKey = 'price' | 'ctx' | 'name';
 
-/** $ par token (chaîne ou nombre) → $ par million ; null si absent, négatif (prix variable) ou illisible. */
 function perMillion(v: unknown): number | null {
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
   if (!Number.isFinite(n) || n < 0) return null;
@@ -42,7 +32,6 @@ function perMillion(v: unknown): number | null {
 
 const titleCase = (slug: string) => slug.split(/[-_]/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
-/** Réponse brute → modèles triés par nom, sans doublon d'identifiant. Toute entrée sans identifiant est ignorée. */
 export function parseModels(json: unknown): OrModel[] {
   const data = json && typeof json === 'object' && Array.isArray((json as { data?: unknown }).data) ? (json as { data: unknown[] }).data : [];
   const raw: { id: string; name: string; slug: string; label: string; ctx: number; inPrice: number | null; outPrice: number | null }[] = [];
@@ -83,28 +72,24 @@ export function badges(m: OrModel): { free: boolean; eco: boolean; long: boolean
 
 const NBSP = ' ';
 
-/** Montant en dollars, format français : « 0,15 $ », « 0,075 $ » sous 0,10, « 0 $ » pour zéro. */
 export function money(n: number): string {
   if (n === 0) return '0' + NBSP + '$';
   const digits = n < 0.1 ? 3 : 2;
   return n.toLocaleString(intlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: digits }) + NBSP + '$';
 }
 
-/** « 0,15 $ / 0,60 $ » (par million, entrée / sortie), « Gratuit », ou « Prix variable » (routeurs). */
 export function priceLabel(m: OrModel): string {
   if (isFreeModel(m)) return t('Gratuit');
   if (m.inPrice === null || m.outPrice === null) return t('Prix variable');
   return money(m.inPrice) + ' / ' + money(m.outPrice);
 }
 
-/** « 128 k », « 1 M », « 1,05 M » ; '' si inconnu. */
 export function ctxLabel(ctx: number): string {
   if (!ctx) return '';
   if (ctx >= 1e6) return (Math.round(ctx / 1e4) / 100).toLocaleString(intlLocale()) + NBSP + 'M';
   return Math.round(ctx / 1000) + NBSP + 'k';
 }
 
-/** Coût estimé de ESTIMATE_RUNS recommandations, en $ (null si le prix est inconnu). */
 export function estimateCost(m: OrModel): number | null {
   if (isFreeModel(m)) return 0;
   if (m.inPrice === null || m.outPrice === null) return null;
@@ -120,10 +105,8 @@ export function estimateText(m: OrModel | undefined): string {
   return '≈ ' + cost.toLocaleString(intlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + NBSP + '$' + per + '.';
 }
 
-/** Minuscules sans accents, pour une recherche tolérante. */
 export const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-/** Filtre sur le nom, le fournisseur et l'identifiant (tous les mots doivent apparaître). */
 export function filterModels(list: OrModel[], query: string): OrModel[] {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   if (!words.length) return list;
@@ -140,7 +123,6 @@ const COMPARE: Record<SortKey, (a: OrModel, b: OrModel) => number> = {
   name: (a, b) => a.name.localeCompare(b.name, intlLocale()) || a.id.localeCompare(b.id),
 };
 
-/** Groupes par fournisseur (ordre alphabétique), modèles triés dans chaque groupe. */
 export function groupModels(list: OrModel[], sort: SortKey): { provider: string; models: OrModel[] }[] {
   const groups = new Map<string, OrModel[]>();
   for (const m of list) {
@@ -159,7 +141,7 @@ let legacyCleared = false;
 function readCache(): CacheEntry | null {
   if (!legacyCleared) {
     legacyCleared = true;
-    try { globalThis.localStorage?.removeItem(LEGACY_CACHE_KEY); } catch { /* stockage indisponible */ }
+    try { globalThis.localStorage?.removeItem(LEGACY_CACHE_KEY); } catch {}
   }
   try {
     const raw = globalThis.localStorage?.getItem(CACHE_KEY);
@@ -173,17 +155,11 @@ function readCache(): CacheEntry | null {
   }
 }
 
-/** Liste en cache encore fraîche (moins de 24 h), sans requête. */
 export function cachedModels(now = Date.now()): OrModel[] | null {
   const c = readCache();
-  // Horloge reculée (date future) : cache rejeté.
   return c && now - c.at >= 0 && now - c.at < CACHE_TTL_MS && c.models.length ? c.models : null;
 }
 
-/**
- * Liste des modèles : cache frais, sinon requête publique (sans clé, sans cookie). En cas d'échec, la dernière liste
- * connue (même périmée) sert de repli ; sans elle, l'erreur remonte et l'interface passe en saisie libre.
- */
 export async function loadModels(opts: { force?: boolean; now?: number } = {}): Promise<OrModel[]> {
   const now = opts.now ?? Date.now();
   if (!opts.force) {
@@ -197,7 +173,7 @@ export async function loadModels(opts: { force?: boolean; now?: number } = {}): 
     if (!res.ok) throw new Error(t('HTTP {status}', { status: res.status }));
     const models = parseModels(await res.json());
     if (!models.length) throw new Error(t('Liste vide'));
-    try { globalThis.localStorage?.setItem(CACHE_KEY, JSON.stringify({ at: now, models } satisfies CacheEntry)); } catch { /* quota : pas de cache */ }
+    try { globalThis.localStorage?.setItem(CACHE_KEY, JSON.stringify({ at: now, models } satisfies CacheEntry)); } catch {}
     return models;
   } catch (err) {
     const stale = readCache();

@@ -13,13 +13,6 @@ import { fastEntry, M3uAccumulator, type Programme, XmltvIngest } from './tv-fee
 import { applyHealth, type HealthChange, type HealthMap, type HealthOptions, type HealthReport } from './tv-health.js';
 import { epgSourceId, type PassPlan, type TvPassTrace } from './tv-passes.js';
 
-/**
- * Construction du catalogue TV et de l'EPG sur Cloudflare Workers (Cron Trigger), en flux : aucune source n'est lue en
- * entier en mémoire (128 Mo par isolat). Les fichiers iptv-org (jusqu'à 32 Mo de JSON) sont parcourus élément par
- * élément et filtrés aux pays retenus ; l'EPG XMLTV (jusqu'à 256 Mo décompressé) est décompressé en flux et filtré aux
- * chaînes retenues, fenêtre maintenant → +24 h. Le résultat tient dans R2 (voir TvBlobStore).
- */
-
 const TV_SOURCES = {
   freetv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8',
   pluto: 'https://i.mjh.nz/PlutoTV/.channels.json',
@@ -33,24 +26,16 @@ const TV_SOURCES = {
   ],
 } as const;
 
-/**
- * Pays gardés par défaut : tous (liste vide). La variable TV_COUNTRIES peut restreindre à quelques codes. Pour tenir dans
- * la mémoire d'un isolat, seules les chaînes iptv-org qui ont un flux sont gardées (voir loadIptvOrg).
- */
 export const DEFAULT_TV_COUNTRIES: readonly string[] = [];
 
-/** Clés R2. */
 export const TV_KEYS = { catalog: 'catalog.json', epg: 'epg.json', probe: 'probe.json' } as const;
 
-/** URL XMLTV lues pour l'EPG, dans l'ordre de priorité (la première source gagne pour une chaîne). */
 export const TV_EPG_URLS: readonly string[] = TV_SOURCES.epg;
 
-/** Plan d'une passe complète ; `probe` active les sondages et le contrôle de santé des flux. */
 export function fullPlan(probe: boolean): PassPlan {
   return { kind: 'full', catalog: true, epg: TV_EPG_URLS, probes: probe, health: probe };
 }
 
-/** Code court d'une erreur de source (jamais de message brut : une URL ou une clé pourrait y figurer). */
 function errorCode(error: unknown): string {
   if (error instanceof Error) {
     if (error.name === 'TimeoutError' || error.name === 'AbortError') return 'delai_depasse';
@@ -59,7 +44,6 @@ function errorCode(error: unknown): string {
   return 'erreur_reseau';
 }
 
-/** Exécute le travail d'une source et range son résultat dans la trace (échec compris ; l'erreur est relancée). */
 async function timedSource<T>(trace: TvPassTrace | undefined, id: string, work: () => Promise<T>): Promise<T> {
   const started = Date.now();
   try {
@@ -72,7 +56,6 @@ async function timedSource<T>(trace: TvPassTrace | undefined, id: string, work: 
   }
 }
 
-/** Stockage d'objets (R2 sous Workers). Le contenu est du JSON texte. */
 export interface TvBlobStore {
   get(key: string): Promise<string | undefined>;
   put(key: string, value: string): Promise<void>;
@@ -91,45 +74,27 @@ export interface EpgSnapshot {
   programmes: Record<string, Programme[]>;
 }
 
-/**
- * Résultats de sondage « lisible sans relais depuis une page web » : url → [1 oui / 0 non, date du sondage en s, adresse
- * finale]. L'adresse finale n'existe que pour un lien de redirection sans CORS dont le flux d'arrivée, lui, est lisible
- * (Samsung TV Plus via jmp2.uk) : la chaîne pointe alors directement sur ce flux.
- */
 export interface ProbeSnapshot {
   v: 1;
   results: Record<string, [0 | 1, number, string?]>;
-  /** Sondes en échec (LAST-137) : url → date de la dernière tentative en s. En reprise, les URL jamais tentées passent avant. */
   failed?: Record<string, number>;
-  /** Test de santé des flux (tv-health.ts) : url → [échecs consécutifs, date du dernier contrôle en s, dernier succès en s]. */
   health?: HealthMap;
-  /** Bilan du dernier passage de santé (chaînes retirées et remises). Conservé quand un passage ne contrôle pas. */
   report?: HealthReport;
 }
 
 export interface TvBuildOptions {
   fetch?: typeof fetch;
-  /** Codes pays à garder ; liste vide ou absente : tous les pays. */
   countries?: readonly string[];
-  /** Origine de la page web, présentée aux flux pour savoir s'ils répondent avec CORS. */
   probeOrigin?: string;
-  /** Sonder les flux (CORS). Désactivé pour une première construction rapide. */
   probe?: boolean;
-  /** Plafond de sondages par exécution (nombre de sous-requêtes) et durée maximale du sondage. */
   maxProbes?: number;
   probeBudgetMs?: number;
   now?: () => number;
-  /** Réutilisation des sondages : durée de validité (s). */
   probeTtlSec?: number;
-  /** Réglages du test de santé des flux (seuil, budget…). Les contrôles ne tournent qu'avec `probe`. */
   health?: Omit<HealthOptions, 'fetch' | 'now' | 'check'>;
-  /** Plan de la passe (reprise du cron, LAST-137). Absent : passe complète, selon `probe`. */
   plan?: PassPlan;
-  /** Trace du passage : résultat de chaque source et sondes. Remplie même si la construction échoue. */
   trace?: TvPassTrace;
-  /** EPG : seules ces URL sont lues. Absent : toutes. */
   epgOnly?: readonly string[];
-  /** EPG : snapshot précédent à compléter (reprise d'une source EPG en échec). */
   epgSeed?: EpgSnapshot;
 }
 
@@ -141,7 +106,6 @@ const MAX_EPG_CHARS = 768 * 1024 * 1024;
 const EPG_AHEAD_SECONDS = 24 * 3600;
 const EPG_BEHIND_SECONDS = 1800;
 
-/** Flux qui échoue au-delà de `max` octets (source démesurée). */
 function limited(stream: ReadableStream<Uint8Array>, max: number): ReadableStream<Uint8Array> {
   let seen = 0;
   return stream.pipeThrough(
@@ -166,7 +130,6 @@ async function openStream(fetcher: typeof fetch, url: string, timeoutMs: number,
 
 const str = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-/** Tableau JSON racine d'iptv-org, élément par élément : `pick` renvoie l'élément réduit à garder, ou null. */
 async function collect(
   fetcher: typeof fetch,
   file: string,
@@ -181,7 +144,6 @@ async function collect(
   return out;
 }
 
-/** Filtre pays : ensemble vide = tous les pays. */
 type CountryFilter = (code: string) => boolean;
 
 export function countryFilter(codes: readonly string[]): CountryFilter {
@@ -189,10 +151,6 @@ export function countryFilter(codes: readonly string[]): CountryFilter {
   return set.size === 0 ? () => true : (code) => set.has(code.toUpperCase());
 }
 
-/**
- * Fichiers iptv-org réduits aux pays retenus. Les flux sont lus d'abord : une chaîne sans flux n'est gardée que si elle
- * est exclue (fermée, adulte), pour que Free-TV ne la réintroduise pas. Ainsi le catalogue mondial tient en mémoire.
- */
 async function loadIptvOrg(fetcher: typeof fetch, keep: CountryFilter): Promise<IptvOrgRaw> {
   const allStreams = await collect(fetcher, 'streams', (r) => (str(r.channel) === '' ? null : { channel: r.channel, feed: r.feed, url: r.url, quality: r.quality, labels: r.labels }));
   const streamed = new Set(allStreams.map((stream) => str(stream.channel)));
@@ -225,14 +183,12 @@ async function loadIptvOrg(fetcher: typeof fetch, keep: CountryFilter): Promise<
   return { channels, streams, feeds, logos, countries: countryList, languages, blocklist };
 }
 
-/** Playlist Free-TV, ligne à ligne, limitée aux pays retenus. */
 async function loadFreeTv(fetcher: typeof fetch, keep: CountryFilter) {
   const acc = new M3uAccumulator((entry) => keep(entry.attrs['tvg-country'] ?? ''));
   await scanLines(await openStream(fetcher, TV_SOURCES.freetv, 60000, MAX_PLAYLIST_BYTES), (line) => acc.push(line));
   return acc.entries;
 }
 
-/** Chaînes FAST françaises (Pluto TV, Samsung TV Plus) : seul `regions.fr.channels` est parcouru. */
 async function loadFast(fetcher: typeof fetch, url: string, source: 'pluto' | 'samsung', prefix: string, slug: string): Promise<FastEntry[]> {
   const out: FastEntry[] = [];
   await scanJson(await openStream(fetcher, url, 60000, MAX_JSON_BYTES), ['regions', 'fr', 'channels'], (text) => {
@@ -242,13 +198,11 @@ async function loadFast(fetcher: typeof fetch, url: string, source: 'pluto' | 's
         if (typeof info === 'object' && info !== null) out.push(fastEntry(id, info as Record<string, unknown>, source, prefix, slug));
       }
     } catch {
-      // entrée illisible : ignorée
     }
   });
   return out;
 }
 
-/** Catalogue : toutes les sources en parallèle ; une source en échec est absente (catalogue partiel). */
 export async function buildCatalogStreaming(options: TvBuildOptions = {}): Promise<TvCatalog> {
   const fetcher = guardedFetch(options.fetch ?? fetch, 'tv-build');
   const countries = countryFilter(options.countries ?? DEFAULT_TV_COUNTRIES);
@@ -269,7 +223,6 @@ export async function buildCatalogStreaming(options: TvBuildOptions = {}): Promi
   return buildCatalog(input);
 }
 
-/** Identifiants EPG des chaînes d'un catalogue. */
 export function epgIdsOf(catalog: TvCatalog): Set<string> {
   const ids = new Set<string>();
   for (const channel of catalog.channels) {
@@ -280,7 +233,6 @@ export function epgIdsOf(catalog: TvCatalog): Set<string> {
   return ids;
 }
 
-/** Programmes d'une source XMLTV (gzip ou non) lus en flux, décompression comprise. */
 async function ingestEpgSource(fetcher: typeof fetch, url: string, ingest: XmltvIngest): Promise<void> {
   let stream: ReadableStream<Uint8Array> = await openStream(fetcher, url, 120000, MAX_EPG_COMPRESSED_BYTES);
   if (/\.gz$/i.test(url)) stream = stream.pipeThrough(new DecompressionStream('gzip') as unknown as ReadableWritablePair<Uint8Array, Uint8Array>);
@@ -301,7 +253,6 @@ async function ingestEpgSource(fetcher: typeof fetch, url: string, ingest: Xmltv
   }
 }
 
-/** EPG réduit : chaînes retenues, de maintenant (moins 30 min) à +24 h. Toutes les sources en échec : exception. */
 export async function buildEpgStreaming(wanted: ReadonlySet<string>, options: TvBuildOptions = {}): Promise<EpgSnapshot> {
   const fetcher = guardedFetch(options.fetch ?? fetch, 'tv-build');
   const nowMs = (options.now ?? Date.now)();
@@ -309,8 +260,6 @@ export async function buildEpgStreaming(wanted: ReadonlySet<string>, options: Tv
   const from = now - EPG_BEHIND_SECONDS;
   const to = now + EPG_AHEAD_SECONDS;
   const store = new Map<string, Programme[]>();
-  // Reprise : on repart des programmes du passage précédent, dans la fenêtre courante. Une chaîne déjà présente n'est
-  // pas remplacée par une source relue : la priorité exacte revient à la passe complète suivante.
   for (const [id, list] of Object.entries(options.epgSeed?.programmes ?? {})) {
     const kept = list.filter((programme) => programme.stop >= from && programme.start <= to);
     if (kept.length > 0) store.set(id, kept);
@@ -337,10 +286,6 @@ export async function buildEpgStreaming(wanted: ReadonlySet<string>, options: Tv
   return { v: 1, builtAt: nowMs, epgStats, programmes };
 }
 
-/**
- * Hôtes de redirection des chaînes FAST (liens i.mjh.nz) : leur réponse 302 n'a pas d'en-tête CORS, aucune page web ne
- * peut la suivre (LAST-1680). Un lien vers ces hôtes n'est lisible dans une page que remplacé par son adresse finale.
- */
 const JUMP_HOSTS: ReadonlySet<string> = new Set(['jmp2.uk']);
 
 const isJumpUrl = (url: string): boolean => {
@@ -351,10 +296,8 @@ const isJumpUrl = (url: string): boolean => {
   }
 };
 
-/** Paramètres d'une adresse de session (jeton signé, expiration) : une telle adresse finale ne peut pas être gardée. */
 const SESSION_PARAMS = /^(jwt|token|exp|expires|hdnts|hdnea|policy|signature|key-pair-id)$/i;
 
-/** Adresse finale gardable dans le catalogue : https, sans identifiant ni jeton de session. */
 function stableUrl(raw: string): boolean {
   let url: URL;
   try {
@@ -372,18 +315,11 @@ const MAX_PROBE_REDIRECTS = 5;
 
 interface DirectProbe {
   direct: boolean;
-  /** Adresse finale à lire à la place du lien sondé (redirection sans CORS, flux d'arrivée lisible). */
   resolved?: string;
 }
 
-/**
- * Réponse à une requête d'une page web : le flux répond-il avec CORS pour cette origine ? Inconnu (undefined) si
- * injoignable. Les redirections sont suivies une à une, comme le ferait le navigateur : chaque saut doit porter l'en-tête
- * CORS (un 302 sans en-tête bloque la page même si le flux d'arrivée l'a). Quand seuls les sauts en manquent et que
- * l'adresse finale est stable, elle est renvoyée pour remplacer le lien.
- */
 async function probeDirect(fetcher: typeof fetch, url: string, origin: string): Promise<DirectProbe | undefined> {
-  if (!url.startsWith('https://')) return { direct: false }; // http : bloqué comme contenu mixte sur une page https
+  if (!url.startsWith('https://')) return { direct: false };
   let current = url;
   let hopsAllowed = true;
   try {
@@ -411,11 +347,6 @@ async function probeDirect(fetcher: typeof fetch, url: string, origin: string): 
   }
 }
 
-/**
- * Renseigne `direct` sur chaque flux : http → false ; https sondé → résultat du sondage ; sinon inconnu (absent).
- * Les sondages récents de `previous` sont réutilisés ; les nouveaux sont ajoutés à `results`.
- */
-/** Bilan d'un passage de sondages : sondes faites, sondages restants faute de budget (reprise à la passe suivante). */
 export interface DirectRun {
   snapshot: ProbeSnapshot;
   probed: number;
@@ -426,33 +357,27 @@ export async function applyDirect(catalog: TvCatalog, previous: ProbeSnapshot | 
   return (await probeDirectStreams(catalog, previous, options)).snapshot;
 }
 
-/** Sondages de `applyDirect`, avec leur bilan. */
 export async function probeDirectStreams(catalog: TvCatalog, previous: ProbeSnapshot | undefined, options: TvBuildOptions): Promise<DirectRun> {
   const fetcher = guardedFetch(options.fetch ?? fetch, 'tv-build');
   const nowSec = Math.floor((options.now ?? Date.now)() / 1000);
   const ttl = options.probeTtlSec ?? 24 * 3600;
   const results: ProbeSnapshot['results'] = {};
   for (const [url, entry] of Object.entries(previous?.results ?? {})) {
-    // Lien de redirection jugé lisible avant LAST-1680 (redirection suivie côté serveur, sans adresse finale) : à resonder.
     if (entry[0] === 1 && entry[2] === undefined && isJumpUrl(url)) continue;
     if (nowSec - entry[1] < ttl) results[url] = entry;
   }
 
   const urls = new Set<string>();
   for (const channel of catalog.channels) {
-    // Flux principal et deux premiers de repli : les suivants servent rarement.
     urls.add(channel.url);
     for (const alt of channel.alternatives.slice(0, 2)) urls.add(alt.url);
   }
-  // Échecs de sondage (LAST-137) : url → date de la dernière tentative. Ils ne vont pas dans `results` (inconnu ≠ non).
   const attempts = new Map<string, number>();
   for (const [url, at] of Object.entries(previous?.failed ?? {})) if (urls.has(url) && results[url] === undefined) attempts.set(url, at);
   let probed = 0;
   let pending = 0;
   if (options.probe === true) {
     const all = [...urls].filter((url) => url.startsWith('https://') && results[url] === undefined);
-    // Les URL jamais sondées passent avant les échecs, et ceux-ci du plus anciennement tentés au plus récent : un flux
-    // en échec en tête de liste ne doit pas occuper le budget à chaque passe et priver le reste du catalogue de sondes.
     const untried = all.filter((url) => !attempts.has(url));
     const retry = all.filter((url) => attempts.has(url)).sort((a, b) => (attempts.get(a) ?? 0) - (attempts.get(b) ?? 0));
     const todo = [...untried, ...retry].slice(0, options.maxProbes ?? 800);
@@ -474,13 +399,11 @@ export async function probeDirectStreams(catalog: TvCatalog, previous: ProbeSnap
     };
     await Promise.all(Array.from({ length: 8 }, () => worker()));
     probed = Math.min(next, todo.length);
-    // Seules les URL jamais tentées restent dues : les échecs ne sont retentés qu'à la passe complète.
     pending = Math.max(0, untried.length - probed);
   }
   const known = (url: string): Known => {
     if (!url.startsWith('https://')) return { direct: false };
     const entry = results[url];
-    // Lien de redirection jamais résolu : illisible dans une page, quel que soit le flux d'arrivée.
     if (entry === undefined) return isJumpUrl(url) ? { direct: false } : {};
     if (entry[0] === 1 && entry[2] !== undefined) return { direct: true, url: entry[2] };
     return { direct: entry[0] === 1 && !isJumpUrl(url) };
@@ -490,7 +413,6 @@ export async function probeDirectStreams(catalog: TvCatalog, previous: ProbeSnap
   return { snapshot: attempts.size > 0 ? { v: 1, results, failed } : { v: 1, results }, probed, pending };
 }
 
-/** Verdict d'un flux : lisible dans une page (absent : inconnu), et adresse finale à lire à la place du lien. */
 interface Known {
   direct?: boolean;
   url?: string;
@@ -517,10 +439,8 @@ const parse = <T extends { v: number }>(text: string | undefined): T | undefined
   }
 };
 
-/** Nombre de noms de chaînes détaillés dans le journal du Cron, par liste (au-delà : le total seulement). */
 const HEALTH_LOG_NAMES = 40;
 
-/** Journal d'un passage de santé : compteurs, puis noms des chaînes retirées et remises (40 au plus chacune). */
 export function healthLog(report: HealthReport, dead: number): string {
   const names = (changes: HealthChange[]): string => {
     const shown = changes
@@ -540,31 +460,23 @@ export interface RefreshResult {
   channels: number;
   programmes: number;
   epgOk: boolean;
-  /** Chaînes retirées du catalogue par le test de santé des flux. */
   removed?: number;
 }
 
-/**
- * Cycle complet du Cron : catalogue, sondage, EPG, puis écriture dans le stockage. Une erreur de l'EPG laisse l'ancien
- * EPG en place (les chaînes restent servies) ; une erreur de catalogue laisse l'ancien catalogue.
- */
 export async function refreshTv(store: TvBlobStore, options: TvBuildOptions = {}): Promise<RefreshResult> {
   const plan = options.plan ?? fullPlan(options.probe === true);
   const cached = parse<CatalogSnapshot>(await store.get(TV_KEYS.catalog));
-  // Reprise sans échec de catalogue : le catalogue déjà écrit sert, il n'est pas reconstruit.
   const reused = cached !== undefined && !plan.catalog;
   const catalog = cached !== undefined && reused ? cached.catalog : await buildCatalogStreaming(options);
   const previous = parse<ProbeSnapshot>(await store.get(TV_KEYS.probe));
   const direct = await probeDirectStreams(catalog, previous, { ...options, probe: plan.probes });
   const probes = direct.snapshot;
   const health = await applyHealth(catalog, previous?.health, { ...options.health, fetch: options.fetch, now: options.now, check: plan.health });
-  // Trace des sondes seulement quand ce passage sondait (absent sinon, voir TvPassTrace.probes).
   if (options.trace !== undefined && plan.probes) {
     options.trace.probes = direct.probed;
     options.trace.probesPending = direct.pending > 0;
   }
   probes.health = health.health;
-  // Bilan gardé dans probe.json ; un passage sans contrôle de santé garde le bilan précédent.
   if (plan.health) probes.report = health.report;
   else if (previous?.report !== undefined) probes.report = previous.report;
   console.log(healthLog(health.report, health.dead));
@@ -572,8 +484,6 @@ export async function refreshTv(store: TvBlobStore, options: TvBuildOptions = {}
   const snapshot: CatalogSnapshot = cached !== undefined && reused ? { ...cached, catalog } : { v: 1, builtAt, catalog };
   await store.put(TV_KEYS.catalog, JSON.stringify(snapshot));
   await store.put(TV_KEYS.probe, JSON.stringify(probes));
-  // EPG : en reprise, seules les sources en échec sont relues, sur le snapshot précédent. Sans source EPG à relire,
-  // le snapshot précédent reste servi tel quel.
   const previousEpg = plan.kind === 'resume' || plan.epg.length === 0 ? parse<EpgSnapshot>(await store.get(TV_KEYS.epg)) : undefined;
   let programmes = 0;
   let epgOk = false;
@@ -587,7 +497,6 @@ export async function refreshTv(store: TvBlobStore, options: TvBuildOptions = {}
       await store.put(TV_KEYS.epg, JSON.stringify(epg));
       epgOk = true;
     } catch {
-      // ancien EPG conservé
     }
   }
   return { channels: catalog.channels.length, programmes, epgOk, removed: health.removed };

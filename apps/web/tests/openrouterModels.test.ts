@@ -1,4 +1,3 @@
-// Catalogue OpenRouter : lecture défensive, prix et badges, estimation, recherche sans accents, tri, cache 24 h, repli réseau.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   badges, CACHE_KEY, CACHE_TTL_MS, cachedModels, ctxLabel, ESTIMATE_INPUT_TOKENS, ESTIMATE_OUTPUT_TOKENS, ESTIMATE_RUNS, estimateCost,
@@ -111,7 +110,7 @@ describe('recherche et tri', () => {
     expect(groups.map((g) => g.provider)).toEqual(['Anthropic', 'Google', 'Meta', 'Mistral', 'OpenAI', 'Openrouter', 'Zeta']);
     const mistral = (sort: 'price' | 'ctx' | 'name') => groupModels(list, sort).find((g) => g.provider === 'Mistral')!.models.map((m) => m.id);
     expect(mistral('name')).toEqual(['mistralai/mistral-large', 'mistralai/mistral-large-2407']);
-    expect(mistral('price')).toEqual(['mistralai/mistral-large', 'mistralai/mistral-large-2407']); // prix inconnu en dernier
+    expect(mistral('price')).toEqual(['mistralai/mistral-large', 'mistralai/mistral-large-2407']);
     const two = [
       { id: 'p/a', name: 'A', provider: 'P', ctx: 1000, inPrice: 5, outPrice: 5 },
       { id: 'p/b', name: 'B', provider: 'P', ctx: 9000, inPrice: 0.1, outPrice: 0.1 },
@@ -138,11 +137,9 @@ describe('loadModels : cache 24 h et repli', () => {
     expect(init.credentials).toBe('omit');
     expect(new Headers(init.headers).has('authorization')).toBe(false);
     expect(JSON.parse(localStorage.getItem(CACHE_KEY)!).at).toBe(now);
-    // Encore frais : pas de nouvelle requête.
     await loadModels({ now: now + CACHE_TTL_MS - 1 });
     expect(f).toHaveBeenCalledTimes(1);
     expect(cachedModels(now + CACHE_TTL_MS - 1)).toHaveLength(8);
-    // Périmé : nouvelle requête.
     expect(cachedModels(now + CACHE_TTL_MS)).toBeNull();
     await loadModels({ now: now + CACHE_TTL_MS });
     expect(f).toHaveBeenCalledTimes(2);

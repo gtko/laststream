@@ -21,7 +21,6 @@ const ARM = 'https://arm.haglund.dev/api/v2/imdb';
 const INTRODB_KEY = 'idb_test_key_0123456789';
 const TMDB_CONFIG = tokenFor({ tmdbToken: KEYS.tmdbToken });
 
-/** Séries mockées : intros et génériques (outro) par numéro d'épisode, durée de 40 min (2400 s). */
 interface MockShow {
   tv: number;
   episodes: number;
@@ -29,21 +28,16 @@ interface MockShow {
   outros: Record<number, [number, number]>;
 }
 const SHOWS: Record<string, MockShow> = {
-  // Saison 1 : épisodes 2 à 4 concordent (intro ~20-105 s, générique à 120 s de la fin).
   'tt7000001': {
     tv: 7001,
     episodes: 8,
     intros: { 2: [20, 105], 3: [21, 105], 4: [22, 108] },
     outros: { 2: [2280, 2390], 3: [2282, 2392], 4: [2279, 2389] },
   },
-  // Un seul voisin avec intro : rien à déduire.
   'tt7000002': { tv: 7002, episodes: 3, intros: { 2: [20, 105] }, outros: {} },
-  // Deux voisins qui ne concordent pas : rien à déduire.
   'tt7000003': { tv: 7003, episodes: 3, intros: { 2: [20, 105], 3: [60, 140] }, outros: {} },
 };
-/** Film mocké : aucun segment IntroDB (le test ne vérifie que la communauté). */
 const MOVIE = 'tt7100009';
-/** Proposition envoyée à IntroDB qui échoue côté amont (la proposition locale doit tout de même réussir). */
 const FAILING_FORWARD = 'tt7100008';
 
 let upstream: MockUpstream;
@@ -66,7 +60,6 @@ beforeAll(() => {
       if (body.imdb_id === FAILING_FORWARD) return json({ error: 'down' }, 500);
       return json({ ok: true, submission: { id: 'mock' } });
     },
-    // SkipDB sans donnée (forme réelle, comme Stargate Universe S01E03).
     [SKIPDB]: (call) =>
       json({
         imdb_id: call.url.searchParams.get('imdb_id'),
@@ -102,7 +95,6 @@ beforeAll(() => {
   upstream = mockUpstream(handlers);
 });
 
-/** Un test = une application (limites de débit et caches isolés). */
 async function freshApp(): Promise<RunningApp> {
   return startApp({ fetch: upstream.fetch, lookupHost: fakeLookup() });
 }
@@ -318,7 +310,6 @@ describe('déduction de saison (sans clé IntroDB)', () => {
         { kind: 'credits', start: 2280, end: 2390, source: 'inferred', inferred: true, confidence: 0.5 },
       ],
     });
-    // Au plus 6 recherches de voisins, les plus proches de la cible (ep. 2 à 7 pour la cible 1).
     const siblings = introDbCalls()
       .slice(mark)
       .filter((c) => c.url.searchParams.get('imdb_id') === 'tt7000001' && c.url.searchParams.get('episode') !== '1')
@@ -358,7 +349,6 @@ describe('déduction de saison (sans clé IntroDB)', () => {
         { kind: 'credits', start: 2280, end: 2390, source: 'inferred', inferred: true, confidence: 0.5 },
       ],
     });
-    // Épisode 5 (sans source) : sa proposition d'intro (20,5 s) entre dans le consensus et déplace la médiane.
     const res = await post(app, config, submitBody({ imdbId: 'tt7000001', episode: 5, start: 20.5, end: 105 }));
     expect(res.status).toBe(200);
     const after = await (await skipGet(app, config, 'series', 'tt7000001', 1, 1)).json();

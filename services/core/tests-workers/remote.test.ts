@@ -1,11 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- messages JSON dynamiques du protocole de la télécommande */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { exports as workerExports } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-
-/**
- * Télécommande (LAST-1690) contre le vrai Worker : appairage par un compte, échange de la clé du QR code par un téléphone sans
- * compte, relais des commandes et de l'état par le Durable Object RemoteRoom.
- */
 
 const worker = (workerExports as unknown as { default: { fetch(input: string, init?: RequestInit): Promise<Response> } }).default;
 const ADMIN = 'admin-test-secret-with-more-than-32-chars';
@@ -100,7 +95,6 @@ describe('télécommande sur Workers', () => {
     screen.send({ t: 'arm' });
     const armed = await screen.type('armed');
 
-    // Sans la bonne clé : refus. Avec : jeton, et la clé ne resert pas.
     expect((await api('POST', `/remote/${id}/claim`, { body: { k: 'A'.repeat(22), name: 'Pixel' } })).status).toBe(410);
     const claimed = await api('POST', `/remote/${id}/claim`, { body: { k: armed.k, name: 'Pixel 8' } });
     expect(claimed.status).toBe(201);
@@ -121,7 +115,6 @@ describe('télécommande sur Workers', () => {
     screen.send({ t: 'state', s: { title: 'Matrix', paused: false } });
     expect((await phone.type('state')).s).toEqual({ title: 'Matrix', paused: false });
 
-    // Parcourir : la demande du téléphone arrive à l'écran, la réponse ne va qu'à ce téléphone.
     phone.send({ t: 'cmd', c: { a: 'detail', key: 'movie:603', r: 7 } });
     expect((await screen.type('cmd')).c).toEqual({ a: 'detail', key: 'movie:603', r: 7 });
     screen.send({ t: 'data', rid: claimed.body.rid, d: { kind: 'detail', r: 7, name: 'Matrix' } });

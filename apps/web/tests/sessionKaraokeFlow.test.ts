@@ -1,6 +1,3 @@
-// Sous-titres calés sur la voix et karaoké côté session (sessionKaraoke.ts) : synchro automatique au premier sous-titre,
-// autre version qui colle mieux, vérification en cours de film, mot touché, bouton « Synchroniser », lecteur natif Android
-// (karaoké dessiné par le natif, ou décalage seul). Module du karaoké, pistes et réseau simulés.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlayerSession } from '../src/player/sessionTypes';
 
@@ -70,7 +67,6 @@ function session(engine: Record<string, unknown>, style: Record<string, string> 
   return S.P;
 }
 const toasts = () => (S.ui as unknown as { toast: ReturnType<typeof vi.fn> }).toast.mock.calls.map((c) => String(c[0])).join(' | ');
-/** Deux passages de la boucle : le premier charge le module du karaoké. */
 async function ticks(p: PlayerSession, n = 2, st: { time: number; paused?: boolean } = { time }) {
   for (let i = 0; i < n; i++) { k.karaokeTick(p, st); await new Promise((r) => setTimeout(r, 5)); }
 }
@@ -94,11 +90,10 @@ describe('calque : synchro puis karaoké', () => {
     expect(toasts()).toContain('recalés sur les voix');
     await ticks(p, 1);
     expect(h.karaoke.update).toHaveBeenCalled();
-    time = 3.5; // première réplique, recalée de +2 s
+    time = 3.5;
     expect(h.viewSource!.current!()).toMatchObject({ index: 0, colors: ['#fff'] });
     expect(h.viewSource!.playing!()).toBe(true);
     expect(h.viewSource!.line!()).not.toBeNull();
-    // Mot touché : pause et bulle du mot, avec la phrase et sa traduction.
     const word = (S.ui as unknown as { root: HTMLElement }).root.querySelector('.kw') as HTMLElement;
     word.click();
     expect(h.popover).toHaveBeenCalledTimes(1);
@@ -107,11 +102,9 @@ describe('calque : synchro puis karaoké', () => {
     expect(ctx.sentenceTr).toBe('Bonjour');
     await ctx.clip();
     k.karaokeNudge();
-    // Dix minutes plus tard : vérification, nouveau calage.
     time = 700;
     await ticks(p, 1, { time, paused: false });
     await vi.waitFor(() => expect(p.subs.offset).toBe(4.5));
-    // Karaoké coupé : la synchro reste suivie, le karaoké s'arrête.
     p.subs.style.karaoke = 'off';
     await ticks(p, 1, { time });
     expect(h.karaoke.dispose).toHaveBeenCalled();

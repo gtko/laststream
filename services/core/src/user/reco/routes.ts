@@ -8,16 +8,6 @@ import { parseWith, UserApiError } from '../validation.js';
 import { rankCandidates } from './rank-core.js';
 import { featureVector, RECO_KINDS, topFeatures } from './taste-core.js';
 
-/**
- * Algorithme de recommandation, sous /user/profiles/:id/reco. Le calcul se fait ici, sur le serveur ; chaque profil du
- * foyer a son propre goût.
- *
- * - POST /reco/events → signaux de l'app par lot (affichages, fiches, lectures, ajouts, « Pas pour moi »…) → { accepted }
- * - POST /reco/rank   → classe des candidats pour ce profil (ou un groupe : `with`) → { items: [{ item, score, explore, why }] }
- * - GET  /reco/taste  → goût du profil (traits les plus aimés et rejetés), pour la transparence
- */
-
-/** Signaux par lot, candidats par classement. */
 export const MAX_EVENTS = 50;
 export const MAX_CANDIDATES = 200;
 
@@ -49,7 +39,6 @@ const eventSchema = z.object({
 const eventsSchema = z.object({ events: z.array(eventSchema).min(1).max(MAX_EVENTS) });
 const rankSchema = z.object({
   candidates: z.array(z.object({ i: ITEM, f: featuresSchema.optional() })).min(1).max(MAX_CANDIDATES),
-  /** Autres profils du compte présents (soirée à plusieurs). */
   with: z.array(z.string().min(1).max(64)).max(11).optional(),
   explore: z.boolean().optional(),
   ...CONTEXT,

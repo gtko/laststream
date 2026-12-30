@@ -14,7 +14,7 @@ class FakeHls {
   constructor(readonly cfg: Record<string, unknown>) { made.push(this); }
   on(ev: string, cb: Cb): void { this.handlers[ev] = cb; }
   loadSource(url: string): void { this.src = url; }
-  attachMedia(): void { /* rien */ }
+  attachMedia(): void {}
   destroy(): void { this.destroyed = true; }
 }
 const flush = async (): Promise<void> => { for (let i = 0; i < 4; i++) await Promise.resolve(); };
@@ -132,7 +132,7 @@ describe('aperçu vivant de la chaîne à la une', () => {
   it('pause hors de l’écran, reprise au retour', () => {
     let cb: IntersectionObserverCallback = () => undefined;
     const disconnect = vi.fn();
-    vi.stubGlobal('IntersectionObserver', class { constructor(fn: IntersectionObserverCallback) { cb = fn; } observe(): void { /* rien */ } disconnect = disconnect; });
+    vi.stubGlobal('IntersectionObserver', class { constructor(fn: IntersectionObserverCallback) { cb = fn; } observe(): void {} disconnect = disconnect; });
     const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
     const box = document.createElement('div');
     startLivePreview(box, 'ch9', { url: 'https://a/x.mp4' });

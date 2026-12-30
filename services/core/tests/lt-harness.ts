@@ -7,20 +7,14 @@ import { serveApp } from './serve.js';
 
 export * from './harness-core.js';
 
-/** Démarre l'application sur un port libre. */
 export async function startApp(options: {
   fetch?: typeof fetch;
   lookupHost?: (h: string) => Promise<readonly string[]>;
   allowPlain?: boolean;
-  /** Base des données utilisateur : ':memory:' par défaut (jamais de fichier dans le projet pendant les tests). */
   userDbPath?: string;
-  /** Limites /user/* par minute : élevées par défaut, pour que les tests fonctionnels ne soient pas bridés. */
   userRateLimits?: Partial<{ read: number; write: number; sensitive: number; loginPerUsername: number; authPerIp: number }>;
-  /** Détection automatique des segments de saut (binaires, URL locales autorisées, budget). */
   skipDetect?: AppDeps['skipDetect'];
-  /** Miniatures de la barre (ffmpeg, cache, origines locales de test). */
   thumbs?: AppDeps['thumbs'];
-  /** Dépendances supplémentaires (administration : métriques, caches, TV, salons, limites). */
   extra?: Partial<AppDeps>;
 }): Promise<RunningApp> {
   const app = createApp({
@@ -51,10 +45,6 @@ export async function startApp(options: {
   };
 }
 
-/**
- * Lettre d'un lot de recommandations (appels parallèles au modèle, un par angle) : A à E selon l'angle du prompt.
- * Les réponses simulées s'en servent pour que chaque lot propose des titres distincts (« Film A001 », « Film B001 »…).
- */
 export function chunkLetter(system: string): string {
   const angle = /Angle : (.*)\.$/.exec(system)?.[1] ?? '';
   if (angle.startsWith('titres très proches')) return 'A';
@@ -64,7 +54,6 @@ export function chunkLetter(system: string): string {
   return 'E';
 }
 
-/** Nombre de titres demandés au modèle dans un prompt système (« Donne exactement N titres »). */
 export function askedCount(system: string): number {
   return Number(/Donne exactement (\d+) titres/.exec(system)?.[1] ?? 0);
 }

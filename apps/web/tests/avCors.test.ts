@@ -1,4 +1,3 @@
-// AVPlayer lit par fetch() (CORS) ; une source qui refuse la lecture par la page repasse par <video>.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { corsReadable, isFetchRefusal, resetCorsMemo } from '../src/player/avSupport';
 

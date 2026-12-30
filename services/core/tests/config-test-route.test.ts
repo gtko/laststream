@@ -3,13 +3,11 @@ import { encodeConfig } from '../src/config/codec.js';
 import type { ConfigInput } from '../src/config/schema.js';
 import { fakeLookup, json, KEYS, mockUpstream, type MockUpstream, postJson, type RunningApp, SECRET, startApp } from './lt-harness.js';
 
-/** Configuration de test : un service TMDB, un service OpenRouter et une source upstream (manifeste simulé). */
 const CONFIG: ConfigInput = {
   services: { tmdbToken: KEYS.tmdbToken, openrouterApiKey: KEYS.openrouterApiKey },
   sources: [{ type: 'upstream', name: 'Source test', url: 'https://up.example.com/' }],
 };
 
-/** Résultat attendu pour CONFIG : chaque clé et chaque source testées, rien d'autre. */
 const EXPECTED = {
   sources: [{ name: 'Source test', type: 'upstream', ok: true, manifest: { types: [], hasStream: true } }],
   services: [
@@ -18,7 +16,6 @@ const EXPECTED = {
   ],
 };
 
-/** Configuration en JSON brut encodé en base64url (accepté seulement avec allowPlain). */
 const plainToken = (config: ConfigInput): string => Buffer.from(JSON.stringify(config), 'utf8').toString('base64url');
 
 let upstream: MockUpstream;

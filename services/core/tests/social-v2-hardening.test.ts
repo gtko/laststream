@@ -4,8 +4,6 @@ import { as, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS, personaOf } f
 import { bootstrapOwner, inviteAndRegister } from './social-harness.js';
 import { request } from './user-harness.js';
 
-/** Durcissement Social v2 par l'API : quota des demandes d'ami, bibliothèque legacy après retrait v2 (Node et Workers). */
-
 describe('API', () => {
   let app: RunningApp;
   let cast: Cast;
@@ -27,7 +25,6 @@ describe('API', () => {
     const res = await as<ErrorBodyV2>(app, cast.bob, 'POST', '/user/social/requests', { body: { handle: 'Inconnu#2222' } });
     expect(res.status).toBe(429);
     expect(res.body.error).toBe('rate_limited');
-    // Handle mal formé : refusé avant le limiteur.
     expect((await as<ErrorBodyV2>(app, cast.carol, 'POST', '/user/social/requests', { body: { handle: 'x' } })).status).toBe(400);
   });
 });

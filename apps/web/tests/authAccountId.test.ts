@@ -1,4 +1,3 @@
-// Identifiant de compte (supervision Sentry) : une réponse de GET /me arrivée après un changement de session est ignorée.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../src/data/userApi';
 import { auth, signIn, signOut } from '../src/data/auth';
@@ -16,7 +15,6 @@ afterEach(async () => {
   vi.mocked(api.login).mockReset();
 });
 
-/** GET /me en attente : la résolution est pilotée par le test. */
 function pendingMe(): (account: { id: string; username: string }) => void {
   let resolve!: (value: unknown) => void;
   vi.mocked(api.me).mockImplementation(() => new Promise((r) => { resolve = r; }) as never);

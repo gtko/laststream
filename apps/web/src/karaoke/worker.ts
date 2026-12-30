@@ -1,8 +1,3 @@
-/*
- * Travailleur du karaoké : rééchantillonnage, banc de filtres, modèle CTC (ONNX Runtime, WebAssembly, un seul fil) et
- * alignement des mots, hors du fil de l'interface. Le modèle est téléchargé par le fil de l'interface (seul à avoir le
- * réseau, branché par composition.ts) puis confié ici en octets par le message « prepare ».
- */
 import * as ort from 'onnxruntime-web/wasm';
 import wasmUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 import glueUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url';
@@ -11,18 +6,15 @@ import { fbank, FBANK_BINS } from './fbank';
 import { resample } from './audio';
 import { val as v } from './num';
 
-/** Portée du travailleur, typée au minimum (le projet est compilé avec les types du DOM). */
 const scope = self as unknown as {
   postMessage(message: WorkerReply, transfer?: Transferable[]): void;
   onmessage: ((e: MessageEvent<WorkerRequest>) => void) | null;
 };
 
 export type WorkerRequest =
-  /** Fichiers du modèle lus par le fil de l'interface, ou l'erreur de téléchargement. */
   | { type: 'prepare'; model: Uint8Array; tokens: string }
   | { type: 'prepare'; error: string }
   | { type: 'align'; id: number; pcm: Float32Array; rate: number; words: string[] }
-  /** Probabilité de parole par trame (1 − p(blanc)) : détection de voix du modèle, pour caler les sous-titres. */
   | { type: 'speech'; id: number; pcm: Float32Array; rate: number };
 
 export type WorkerReply =
@@ -32,7 +24,6 @@ export type WorkerReply =
 
 type Loaded = { session: ort.InferenceSession; tokens: Map<string, number> };
 
-/** Modèle prêt : attend le message « prepare » (les demandes peuvent arriver avant lui, elles patientent). */
 let deliver: (files: { model: Uint8Array; tokens: string } | { error: string }) => void = () => undefined;
 const model: Promise<Loaded> = new Promise<{ model: Uint8Array; tokens: string } | { error: string }>((resolve) => { deliver = resolve; })
   .then(async (files) => {
@@ -48,12 +39,10 @@ model.catch(() => undefined);
 
 const prepare = (): Promise<Loaded> => model;
 
-/** Sortie du modèle (log-probabilités [trames, classes]) pour un extrait à 16 kHz ; null si trop court. */
 async function logits(pcm: Float32Array): Promise<{ data: Float32Array; T: number; C: number; dispose(): void } | null> {
   const { session } = await prepare();
   const { data, frames } = fbank(pcm);
   if (frames < 4) return null;
-  // Le modèle attend [1, 80, trames].
   const x = new Float32Array(FBANK_BINS * frames);
   for (let f = 0; f < frames; f++) for (let b = 0; b < FBANK_BINS; b++) x[b * frames + f] = v(data, f * FBANK_BINS + b);
   const [inName, lenName] = session.inputNames;
@@ -87,7 +76,6 @@ async function speech(req: Extract<WorkerRequest, { type: 'speech' }>): Promise<
   if (!lp) return new Float32Array(0);
   const out = new Float32Array(lp.T);
   const blank = lp.C - 1;
-  // Softmax recalculé sur la ligne : juste que la sortie soit des log-probabilités ou des scores bruts.
   for (let t = 0; t < lp.T; t++) {
     const row = t * lp.C;
     let m = -Infinity;
@@ -100,7 +88,6 @@ async function speech(req: Extract<WorkerRequest, { type: 'speech' }>): Promise<
   return out;
 }
 
-/** Une inférence à la fois (karaoké et synchro partagent la session). */
 let chain: Promise<unknown> = Promise.resolve();
 
 scope.onmessage = (e: MessageEvent<WorkerRequest>) => {

@@ -1,11 +1,5 @@
 name: Monorepo Misc CI
 
-# Vérifie les sous-projets hors apps/web, services/core et services/edge, ainsi que les garde-fous transverses :
-# - packages/protocol : typecheck, tests, build et fraîcheur de dist/
-# - apps/site : tests et cohérence i18n (y compris quand apps/web/src/i18n/locales.ts change)
-# - scripts/release : tests des scripts de versionnement et changelog
-# - scripts/arch + .oxlintrc.json : garde-fous d'architecture exécutables et oxlint racine
-
 on:
   push:
     branches: [main]
@@ -137,7 +131,6 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          # fetch-depth 0 : la comparaison des exceptions lit scripts/arch/baselines.json sur la branche cible.
           fetch-depth: 0
           persist-credentials: false
 
@@ -153,11 +146,9 @@ jobs:
 
       - run: bun run check:arch
 
-      # Tableau de bord des 10 concepts (résumé du job) : règles vérifiées et dette restante.
       - name: Tableau de bord des 10 concepts
         run: bun run check:concepts
 
-      # Les exceptions de scripts/arch/baselines.json ne peuvent que rétrécir : une PR ne peut pas « autoriser » une nouvelle dette.
       - name: Exceptions d'architecture en baisse seulement
         if: github.event_name == 'pull_request'
         env:

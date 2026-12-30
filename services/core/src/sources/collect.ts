@@ -5,12 +5,9 @@ import { createHash } from 'node:crypto';
 import { fetchUpstream } from './upstream.js';
 import { deviceFetchEntry, type DeviceFetchEntry } from './device-fetch.js';
 
-/** Budget dur de la collecte (ms) : au-delà, la source n'est plus attendue. */
 export const COLLECT_BUDGET_MS = 25_000;
-/** Échéance douce de la collecte (ms) : au-delà, la réponse part avec les sources arrivées, les autres en attente. */
 export const COLLECT_SOFT_MS = 4_000;
 
-/** Erreur isolée d'une source : son nom et un message sûr (sans URL ni clé). */
 export interface SourceErrorEntry {
   source: string;
   error: string;
@@ -19,24 +16,17 @@ export interface SourceErrorEntry {
 export interface CollectResult {
   streams: RawStream[];
   errors: SourceErrorEntry[];
-  /** Indexeurs sans première réponse à l'échéance douce : leurs résultats arriveront plus tard. Vide : réponse complète. */
   pending?: string[];
-  /** Addons amont bloqués pour l'IP du serveur : l'appareil les interroge lui-même (voir device-fetch.ts). */
   deviceFetch?: DeviceFetchEntry[];
-  /** Se résout quand les recherches encore actives (retardataires, compléments) sont terminées. Présent seulement alors. */
   settled?: Promise<void>;
 }
 
-/** Options de collecte : fetch injectable, budget dur et échéance douce (ms). */
 export interface CollectOptions extends HttpOptions {
   budgetMs?: number;
-  /** Échéance douce (ms) : réponse partielle, addons lents en arrière-plan. Absent : on attend tout. */
   softMs?: number;
-  /** Reprendre les recherches échouées récemment au lieu de les relancer (recalcul en arrière-plan). */
   reuseFailed?: boolean;
 }
 
-/** Résultat d'une source : ses flux et, si elle a une échéance douce, les indexeurs encore en cours. */
 interface SourceOutcome {
   streams: RawStream[];
   pending: string[];
@@ -45,10 +35,8 @@ interface SourceOutcome {
 
 type SourceConfig = Config['sources'][number];
 
-/** Marge entre le budget interne d'une source et la limite externe de la collecte, en millisecondes. */
 const SOURCE_MARGIN_MS = 500;
 
-/** Recherche d'un addon amont, en cours ou terminée : partagée entre les appels (dédoublonnage, cache de 5 minutes). */
 interface UpstreamTask {
   settled: boolean;
   expiresAt: number;
@@ -57,23 +45,16 @@ interface UpstreamTask {
   done: Promise<void>;
 }
 
-/** Échéance douce minimale d'un addon amont : ils répondent souvent en 3 à 10 s. */
 const UPSTREAM_SOFT_MS = 6_000;
 const UPSTREAM_TASK_TTL_MS = 5 * 60 * 1_000;
 const UPSTREAM_FAILED_TTL_MS = 60 * 1_000;
-/** Réponse vide d'un addon : gardée 60 s seulement (il peut répondre vide avant la sortie d'un épisode). */
 const UPSTREAM_EMPTY_TTL_MS = 60 * 1_000;
 const upstreamTasks = new Map<string, UpstreamTask>();
 
-/** Vide les recherches d'addons gardées en mémoire (tests). */
 export function clearUpstreamTasks(): void {
   upstreamTasks.clear();
 }
 
-/**
- * Addon amont avec échéance douce : au-delà de `softMs`, l'addon (souvent lent : 3 à 10 s) continue en arrière-plan,
- * il est listé en attente et son résultat est repris par le recalcul. Son échec ne retire rien aux autres sources.
- */
 async function searchUpstreamSoft(
   source: Extract<SourceConfig, { type: 'upstream' }>,
   ref: ContentRef,
@@ -118,15 +99,9 @@ async function searchUpstreamSoft(
   return { streams: current.streams ?? [], pending: [] };
 }
 
-/** Clé d'un flux pour repérer la même copie rendue par deux identifiants d'un même addon. */
 const streamKey = (stream: RawStream): string | undefined =>
   stream.infoHash !== undefined ? `${stream.infoHash.toLowerCase()}:${stream.fileIdx ?? ''}` : stream.url;
 
-/**
- * Addon amont interrogé avec l'identifiant IMDb puis, pour un anime, avec ses identifiants MAL et Kitsu (`ref.altIds`),
- * en parallèle. Les flux trouvés seulement par un identifiant d'anime portent `altEpisode` (numéro dans la fiche).
- * Un addon qui ne connaît pas ces identifiants répond vide ou en erreur : seul l'échec de la recherche IMDb compte.
- */
 async function searchWithAltIds(
   source: Extract<SourceConfig, { type: 'upstream' }>,
   ref: ContentRef,
@@ -162,11 +137,6 @@ async function searchWithAltIds(
   return merged;
 }
 
-/**
- * Fusionne les copies d'un même infoHash venues de plusieurs indexeurs (flux portant `indexers`).
- * Garde la première occurrence, à sa place ; `indexers` reçoit l'union des noms, dans l'ordre d'arrivée.
- * Les flux sans indexers ou sans infoHash ne sont pas touchés.
- */
 export function mergeIndexerCopies(streams: RawStream[]): RawStream[] {
   const firstByHash = new Map<string, RawStream>();
   const merged: RawStream[] = [];
@@ -184,7 +154,6 @@ export function mergeIndexerCopies(streams: RawStream[]): RawStream[] {
       continue;
     }
     first.indexers = [...new Set([...(first.indexers ?? []), ...stream.indexers])];
-    // La copie fusionnée garde la meilleure priorité de source parmi ses occurrences.
     if (stream.sourcePriority !== undefined) {
       first.sourcePriority = Math.min(first.sourcePriority ?? Number.MAX_SAFE_INTEGER, stream.sourcePriority);
     }
@@ -192,10 +161,6 @@ export function mergeIndexerCopies(streams: RawStream[]): RawStream[] {
   return merged;
 }
 
-/**
- * Résultat d'une source au plus tard après `budgetMs` : au-delà, erreur sûre « délai dépassé » (sans URL). Sans budget,
- * le résultat est renvoyé tel quel. La source n'est pas annulée : son résultat tardif est ignoré.
- */
 function bounded(work: Promise<SourceOutcome>, name: string, budgetMs: number | undefined): Promise<SourceOutcome> {
   if (budgetMs === undefined) return work;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -205,19 +170,10 @@ function bounded(work: Promise<SourceOutcome>, name: string, budgetMs: number | 
   return Promise.race([work, expired]).finally(() => clearTimeout(timer));
 }
 
-/**
- * Interroge en parallèle les addons amont activés de la configuration (les désactivés sont ignorés, et les autres types
- * de sources, anciens indexeurs, ne sont jamais interrogés).
- * Une source en échec n'empêche pas les autres : son erreur est listée dans `errors`.
- * Les streams sont renvoyés dans l'ordre des sources de la configuration, copies d'indexeurs fusionnées par infoHash.
- */
 export async function collectStreams(config: Config, ref: ContentRef, opts: CollectOptions = {}): Promise<CollectResult> {
-  // Sources désactivées ignorées. L'index d'une source dans la configuration (son ordre = sa priorité) est conservé.
   const active = config.sources.flatMap((source, priority) =>
     source.type === 'upstream' && source.enabled !== false ? [{ source, priority }] : [],
   );
-  // Chaque source borne sa propre recherche un peu avant le budget de la collecte : elle rend ses résultats partiels
-  // à temps, au lieu d'être coupée par la limite externe (qui ne garde rien de la source).
   const inner: CollectOptions =
     opts.budgetMs === undefined ? opts : { ...opts, budgetMs: Math.max(0, opts.budgetMs - SOURCE_MARGIN_MS) };
   const runs = active.map(({ source }) => bounded(searchWithAltIds(source, ref, inner), source.name, opts.budgetMs));

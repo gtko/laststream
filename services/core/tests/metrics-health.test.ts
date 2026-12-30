@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LATENCY_BOUNDS_MS, MemoryMetricsStore, MetricsAccumulator, latencyIndex, noopSink, type MetricsService } from '../src/metrics/core.js';
 import { buildProviderHealth, DOWN_MIN_CALLS, HEALTH_WINDOW_HOURS, providerStatus } from '../src/metrics/health.js';
@@ -9,7 +9,6 @@ import { createRemoteMetrics } from '../src/platform/workers/metrics.js';
 import { fetchBytes, type FetchFn, SourceError } from '../src/sources/http.js';
 import { type AdminRig, startAdmin } from './admin-harness.js';
 
-/** 18 octobre 2026, 12 h 30 UTC : heure H = 12 h. */
 const T0 = Date.UTC(2026, 9, 18, 12, 30, 0);
 const H = hourOf(T0);
 
@@ -17,7 +16,6 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-/** Accumulateur et stockage pilotés par une horloge fixe ; `health()` versé au stockage puis calculé. */
 function harness(start: number) {
   let now = start;
   const acc = new MetricsAccumulator(() => now);
@@ -63,14 +61,14 @@ describe('statut : seuils et minimum d appels pour « down »', () => {
   it.each([
     [0, 0, 'unknown'],
     [50, 0, 'ok'],
-    [49, 1, 'ok'], // 98 % pile
-    [48, 2, 'degraded'], // 96 %
-    [90, 10, 'degraded'], // 90 % pile
-    [89, 11, 'down'], // 89 % avec 100 appels
-    [0, DOWN_MIN_CALLS, 'down'], // 0 % avec 5 appels
-    [0, 4, 'degraded'], // moins de 5 appels : jamais « down »
-    [1, 3, 'degraded'], // 4 appels, 25 % : pas assez d'appels pour « down »
-    [1, 4, 'down'], // 5 appels, 20 %
+    [49, 1, 'ok'],
+    [48, 2, 'degraded'],
+    [90, 10, 'degraded'],
+    [89, 11, 'down'],
+    [0, DOWN_MIN_CALLS, 'down'],
+    [0, 4, 'degraded'],
+    [1, 3, 'degraded'],
+    [1, 4, 'down'],
   ] as const)('%i réussis, %i échecs -> %s', (ok, fail, status) => {
     expect(providerStatus(ok, fail)).toBe(status);
   });
@@ -138,7 +136,6 @@ describe('santé : taux sur 24 h, p95, sparkline, dernier échec', () => {
     expect(health.tmdb).toMatchObject({ successRate: 0.8, status: 'down' });
     expect(health.cinemeta).toMatchObject({ successRate: 0.97, status: 'degraded' });
     expect(health.openrouter).toEqual({ successRate: null, p95: null, spark: Array(HEALTH_WINDOW_HOURS).fill(null), lastFailureAt: null, status: 'unknown' });
-    // Le registre ne compte jamais « rows » : fournisseur toujours sans donnée.
     expect(health.rows.status).toBe('unknown');
   });
 
@@ -161,10 +158,10 @@ describe('santé : taux sur 24 h, p95, sparkline, dernier échec', () => {
 
   it('sparkline : 24 points, du plus ancien (H - 23 h) à l heure courante ; null là où il n y a pas d appel', () => {
     const h = harness(T0 - 23 * HOUR_MS);
-    h.sink.outbound('openrouter', 'ok', 10); // H - 23 h : premier point
+    h.sink.outbound('openrouter', 'ok', 10);
     h.at(T0 - 2 * HOUR_MS);
     h.sink.outbound('openrouter', 'ok', 10);
-    h.sink.outbound('openrouter', 'fail', 10); // H - 2 h : 1 réussi sur 2 -> 0.5 (point 21)
+    h.sink.outbound('openrouter', 'fail', 10);
     h.at(T0);
     const spark = h.health().openrouter.spark;
     expect(spark).toHaveLength(24);
@@ -189,7 +186,6 @@ describe('appels réels : fetchBytes mesure les fournisseurs (sans clé, sans bl
     if (found === undefined) throw new Error('métriques absentes');
     return found;
   };
-  /** Compteurs cumulés (succès, échecs) d'un fournisseur sur la rétention, dans le service de la plateforme de test. */
   async function countsOf(provider: ProviderName): Promise<{ ok: number; fail: number }> {
     const rows = (await service().providerHours?.()) ?? [];
     return rows.filter((row) => row.provider === provider).reduce((sum, row) => ({ ok: sum.ok + row.ok, fail: sum.fail + row.fail }), { ok: 0, fail: 0 });

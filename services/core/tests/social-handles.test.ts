@@ -11,7 +11,6 @@ import {
   type RandomBytes,
 } from '../src/user/social-handles.js';
 
-/** Générateur scripté : un octet par appel, dans l'ordre. Épuisé, il échoue au lieu de boucler. */
 function scripted(values: number[]): RandomBytes {
   const queue = [...values];
   return (bytes) => {
@@ -31,7 +30,6 @@ describe('alphabets et tirages', () => {
   });
 
   it('tag : quatre symboles de l’alphabet ; les octets hors plage sont rejetés (pas de biais)', () => {
-    // 248 à 255 ne sont pas des multiples de 31 : rejetés. 0 1 2 3 donnent « 2345 ».
     expect(generateHandleTag(scripted([248, 250, 255, 0, 1, 2, 3]))).toBe('2345');
   });
 
@@ -58,7 +56,6 @@ describe('lecture d’un handle « Nom#TAG »', () => {
     for (const forbidden of ['0', '1', 'O', 'I', 'L', 'o', 'i', 'l']) {
       expect(parseHandle(`Greg#A7K${forbidden}`)).toBeNull();
     }
-    // Caractère non ASCII qui se mettrait en majuscule dans l'alphabet : rejeté avant la mise en majuscules.
     expect(parseHandle('Greg#A7Kſ')).toBeNull();
   });
 

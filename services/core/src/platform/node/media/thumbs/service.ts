@@ -13,20 +13,13 @@ import { ffmpegArgs, generationOrder, sliceCount, sliceTime, SLICE_SECONDS } fro
 export type Runner = (command: string, args: readonly string[], options: { timeoutMs: number; maxStdout: number }) => Promise<RunResult>;
 
 export interface ThumbOptions {
-  /** Chemin de ffmpeg. Absent : LASTADDON_FFMPEG. `null` : fonctionnalité désactivée. */
   ffmpeg?: string | null;
-  /** Dossier du cache. Absent : <LASTADDON_DATA_DIR>/thumbs. */
   cacheDir?: string;
   maxCacheBytes?: number;
-  /** Registre des URL émises par lastAddon (play/issued.ts). Obligatoire à la construction : fourni par l'appelant. */
   issued?: IssuedUrls;
-  /** Origines locales supplémentaires (tests) ; la règle par défaut (serveur de streaming local) reste en vigueur. */
   allowLocal?: LocalUrlPolicy;
-  /** Processus ffmpeg simultanés au total (1 à 2). */
   concurrency?: number;
-  /** Délai par image (ms). */
   timeoutMs?: number;
-  /** Inactivité après laquelle une source est abandonnée (ms). */
   idleMs?: number;
   now?: () => number;
   run?: Runner;
@@ -35,7 +28,6 @@ export interface ThumbOptions {
 const DEFAULT_TIMEOUT_MS = 8000;
 const DEFAULT_IDLE_MS = 2 * 60e3;
 const MAX_SOURCES = 8;
-/** Octets maximaux lus en amont pour une source (toutes images confondues). */
 const SOURCE_BYTE_BUDGET = 2 * 1024 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 256 * 1024;
 const MAX_ATTEMPTS = 2;
@@ -71,7 +63,6 @@ export interface Registration {
   count: number;
 }
 
-/** Fichier WebP : « RIFF » .... « WEBP ». */
 export function isWebp(data: Buffer): boolean {
   return data.length > 12 && data.toString('latin1', 0, 4) === 'RIFF' && data.toString('latin1', 8, 12) === 'WEBP';
 }
@@ -81,11 +72,6 @@ export function ffmpegFromEnv(env: EnvLike = runtimeEnv().all()): string | null 
   return path !== undefined && path !== '' && existsSync(path) ? path : null;
 }
 
-/**
- * Miniatures de la barre de progression : une image WebP toutes les 30 s, générée par ffmpeg en arrière-plan (1 à 2
- * processus au total), mise en cache sur disque. ffmpeg ne lit jamais une URL distante directement : il lit un relais
- * local (redirections et adresses contrôlées, octets comptés) alimenté par une source préalablement autorisée.
- */
 export class ThumbService {
   readonly ffmpeg: string | null;
   private readonly cache: ThumbCache;
@@ -120,7 +106,6 @@ export class ThumbService {
     return this.ffmpeg !== null;
   }
 
-  /** Enregistre une source (si autorisée) et renvoie sa clé ; null si elle est refusée. */
   async register(rawUrl: unknown, rawDuration?: unknown, start?: unknown): Promise<Registration | null> {
     if (this.ffmpeg === null || this.closed) return null;
     const resolved = await resolveThumbSource(rawUrl, this.issued, this.extraLocal);
@@ -148,7 +133,6 @@ export class ThumbService {
       };
       this.sources.set(key, source);
     } else {
-      // Le lien de lecture a pu changer (nouvelle résolution) : on lit toujours la cible la plus récente.
       source.target = resolved.target;
       if (duration !== undefined && source.duration === undefined) {
         source.duration = duration;
@@ -161,10 +145,6 @@ export class ThumbService {
     return { key, interval: SLICE_SECONDS, count: source.count };
   }
 
-  /**
-   * Image d'une tranche. Prête : renvoyée. Sinon elle passe en tête de file et on l'attend au plus `waitMs`.
-   * `unknown` : source inconnue (redémarrage, inactivité) ; `missing` : n'existera pas ; `pending` : pas encore prête.
-   */
   async frame(key: string, index: number, waitMs = 0): Promise<FrameResult> {
     const source = this.sources.get(key);
     if (source === undefined || this.ffmpeg === null) return { status: 'unknown' };
@@ -201,7 +181,6 @@ export class ThumbService {
     source.wanted.length = Math.min(source.wanted.length, WANTED_MAX);
   }
 
-  /** Prochaine tranche à produire pour une source : demandes explicites, puis ordre autour du centre. */
   private nextIndex(source: Source): number | undefined {
     const free = (i: number): boolean => i < source.count && !source.done.has(i) && !source.failed.has(i) && !source.inflight.has(i);
     const at = this.now();
@@ -267,7 +246,6 @@ export class ThumbService {
     }
     source.inflight.delete(index);
     if (outcome === 'end') {
-      // Au-delà de la fin du média : cette tranche et les suivantes n'existent pas.
       source.count = Math.min(source.count, index);
       for (const slot of Array.from(this.waiters.keys())) if (slot.startsWith(`${source.key}:`)) this.notifySlot(slot);
     } else if (outcome === 'fail') {
@@ -298,7 +276,6 @@ export class ThumbService {
     await this.releaseProxy(source);
   }
 
-  /** Abandonne les sources que plus personne ne demande (inactivité). */
   async sweep(): Promise<void> {
     const at = this.now();
     for (const source of Array.from(this.sources.values())) {
@@ -306,7 +283,6 @@ export class ThumbService {
     }
   }
 
-  /** Nombre de sources suivies (tests, diagnostic). */
   get sourceCount(): number {
     return this.sources.size;
   }

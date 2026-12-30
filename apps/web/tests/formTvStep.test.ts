@@ -1,4 +1,3 @@
-// Formulaires à la télécommande : boutons « ◀ valeur ▶ » pour date, heure et liste ; OK coche une case.
 import { describe, expect, it, vi } from 'vitest';
 import { bindFormSteps, dateLabel, shiftDate, shiftTime, stepField } from '../src/ui/formTvStep';
 import { toDateInput } from '../src/data/eveningForm';

@@ -1,5 +1,3 @@
-// Palette de commandes de la console d'administration : score flou, groupes, navigation clavier, confirmation des actions sensibles,
-// recherche de comptes débouncée, raccourcis globaux.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildPaletteGroups, foldText, fuzzyScore, isPaletteShortcut, moveActive, PALETTE_SEARCH_DEBOUNCE_MS, rankEntries, type PaletteEntry,

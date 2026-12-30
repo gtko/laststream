@@ -1,7 +1,3 @@
-/* Invitation au foyer (#/foyer/<jeton>), page sans compte (contrat invitations v3, partie A). Parcours : arrivée (mur de fanart,
- * hôte et profil), formulaire (nom du profil, identifiant, mot de passe, conditions), bienvenue. Les liens expirés, déjà utilisés,
- * révoqués ou inconnus ont leur écran. Toute chaîne venant du serveur passe par esc() ; une image n'est affichée que si son adresse
- * est en https. `root` : conteneur de la vue détail, remplacé à chaque écran. Le mot de passe n'est jamais journalisé ni stocké. */
 import '../styles/foyer.css';
 import { adoptSession } from '../data/auth';
 import { checkHouseholdInvite, householdErrorCode, redeemHouseholdInvite } from '../data/householdApi';
@@ -11,43 +7,33 @@ import { esc } from './util';
 import { t } from '../i18n';
 import type { Json } from '../data/lt';
 
-/** Personne du lien (profil ou hôte) : nom et avatar. */
 type Person = { name?: string; avatar?: string | null } | null | undefined;
-/** Réponse de la vérification du lien, gardée pour les écrans. */
 type Check = { inviter?: Person; profile?: Person; expiresAt?: string; backdrops?: unknown };
 type Ctx = { root: HTMLElement; token: string; check: Check | null; busy: boolean };
 type FormValues = { name: string; login: string; pwd: string; cgu: boolean };
 type Field = 'name' | 'login' | 'pwd' | 'cgu';
 const q = <T extends HTMLElement = HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
 
-/** Couleur de repli des avatars (le contrat ne transmet pas la couleur du profil). */
 const AVATAR_COLOR = '#ff5a36';
-/** Mot de passe : mêmes règles minimales que `register`. */
 const PWD_MIN = 8;
 const NAME_MAX = 32;
-/** Champs du formulaire : identifiant de saisie `fj-<champ>`, message d'erreur `fj-<champ>-err`. */
 const FIELD_OF_ID: Record<string, Field> = { 'fj-name': 'name', 'fj-login': 'login', 'fj-pwd': 'pwd', 'fj-cgu': 'cgu' };
-/** États d'un lien qui ont leur écran d'erreur (réponse de la vérification, ou code d'erreur du `redeem`). */
 const LINK_STATES = ['expired', 'used', 'revoked', 'unknown'];
 const BACKDROP_MAX = 12;
 const CONFETTI = 14;
 const CONFETTI_COLORS = ['#ff5a36', '#7b5bf5', '#19c3a6', '#f5b700', '#ff9a80'];
-/** Jauge du mot de passe (indicative) : libellé selon le score de 0 à 4. Les couleurs sont dans foyer.css (`data-level`). */
 const STRENGTH_LABELS = [t('Choisis un mot de passe'), t('Faible'), t('Correct'), t('Solide'), t('Excellent')];
-/** Numéro d'écran courant : un résultat d'API qui arrive après un changement d'écran est ignoré. */
 let currentScreen = 0;
 let screenSeq = 0;
 const nextScreen = () => {
   currentScreen = ++screenSeq;
   return currentScreen;
 };
-/** Trois arguments du foyer affichés à l'arrivée. */
 const PILLS = [
   { label: t('Ton propre mot de passe'), body: '<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>' },
   { label: t('Ta bibliothèque à toi'), body: '<path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM8 7h6"></path>' },
   { label: t('Extensions du foyer incluses'), body: '<path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z"></path>' },
 ];
-/** Icônes d'écran d'erreur : couleur et classe d'animation. */
 const ERROR_ICONS: Record<string, { cls: string; color: string; body: string }> = {
   sand: { cls: 'fj-sand', color: '#f5b700', body: '<path d="M6 2h12M6 22h12M7 2c0 5 10 5 10 10S7 17 7 22M17 2c0 5-10 5-10 10s10 5 10 10"></path>' },
   used: { cls: '', color: '#19c3a6', body: '<circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2 20 3M16 7l3 3"></path><path d="M14 18l2 2 4-4"></path>' },
@@ -65,7 +51,6 @@ const CLOCK = icon(14, '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l
 const EYE = icon(20, '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle>');
 const LOGO = '<svg class="fj-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#ff5a36"></rect><path d="M11 8.5 L24 16 L11 23.5Z" fill="#0b0b0c"></path><rect x="8" y="12.2" width="18" height="1.6" fill="#ff5a36"></rect><rect x="8" y="15.2" width="18" height="1.6" fill="#ff5a36"></rect><rect x="8" y="18.2" width="18" height="1.6" fill="#ff5a36"></rect></svg>';
 
-/** Score du mot de passe (0 à 4), même grille que la maquette : longueur, mélange de types, signes. */
 function passwordScore(p: string) {
   if (!p) return 0;
   let score = 0;
@@ -76,7 +61,6 @@ function passwordScore(p: string) {
   return score;
 }
 
-/** Temps restant avant `expiresAt` (« 2 j 23 h », « 5 h 12 min », « 40 min »), ou '' si la date est absente ou passée. */
 function remainingText(expiresAt: string | undefined, now = Date.now()) {
   const end = Date.parse(expiresAt as string);
   if (!Number.isFinite(end)) return '';
@@ -90,16 +74,12 @@ function remainingText(expiresAt: string | undefined, now = Date.now()) {
   return t('{m} min', { m });
 }
 
-/** Fonds acceptés : même règle que les billets (https, hôte autorisé, voir data/imageUrl.ts), les autres sont écartés. */
 const backdropUrls = (list: unknown) => (Array.isArray(list) ? list : []).map((u) => safeImageUrl(u)).filter(Boolean).slice(0, BACKDROP_MAX);
-/** Premier caractère (point de code entier, pas une unité de code UTF-16), en majuscule. */
 const initialOf = (name: unknown) => (Array.from(String(name || '').trim())[0] || '?').toUpperCase();
-/** Texte limité à `n` caractères (points de code entiers) : un nom prérempli ne dépasse jamais la longueur acceptée. */
 const clip = (s: unknown, n: number) => Array.from(String(s || '')).slice(0, n).join('');
 const hostName = (c: Check | null) => (c && c.inviter && c.inviter.name) || '';
 const profileName = (c: Check | null) => (c && c.profile && c.profile.name) || '';
 
-/** Mur de fanart : quatre rangées défilantes (sens alternés), ou un fond de repli sans image. */
 function wallHTML(list: unknown) {
   const urls = backdropUrls(list);
   if (!urls.length) return '<div class="fj-wall fj-wall--plain" aria-hidden="true"></div>';
@@ -111,7 +91,6 @@ function wallHTML(list: unknown) {
   return '<div class="fj-wall" aria-hidden="true"><div class="fj-rows">' + rows.join('') + '</div></div>';
 }
 
-/** Bandeau d'image (formulaire, bienvenue, erreurs) : la première image valide, ou le fond de repli. */
 function bannerHTML(list: unknown, cls: string) {
   const [url] = backdropUrls(list);
   return '<div class="fj-banner ' + cls + (url ? '' : ' fj-banner--plain') + '" aria-hidden="true">' +
@@ -119,7 +98,6 @@ function bannerHTML(list: unknown, cls: string) {
     '<div class="fj-banner-fade"></div></div>';
 }
 
-/** Avatar du profil ou de l'hôte : même rendu que les profils (avatar-art), initiale sur la couleur de repli. */
 function avatarHTML(person: Person, cls: string) {
   const p = person || {};
   return '<span class="fj-av ' + cls + '"' + avatarAttrs(p.avatar || null, AVATAR_COLOR) + ' aria-hidden="true">' + esc(initialOf(p.name)) + '</span>';
@@ -127,7 +105,6 @@ function avatarHTML(person: Person, cls: string) {
 
 const wordmarkHTML = () => '<span class="fj-wordmark">' + LOGO + '<span>last<span class="fj-accent">stream</span></span></span>';
 
-/** Copie des écrans d'erreur (états du lien, ou erreur de vérification). `host` : nom de l'hôte, s'il est connu. */
 function errorCopy(state: string, host: string): { title: string; body: string; cta: string; icon: string; retry?: boolean } {
   const who = host || t('la personne qui t’invite');
   switch (state) {
@@ -146,23 +123,20 @@ function errorCopy(state: string, host: string): { title: string; body: string; 
   }
 }
 
-/** Retour à l'accueil : sans session, l'app affiche l'écran de connexion ; avec la session de l'invité, elle ouvre son profil. */
 function goHome() {
-  try { location.hash = '#/'; } catch (_) { /* adresse inchangée */ }
+  try { location.hash = '#/'; } catch (_) {}
   location.reload();
 }
 
-/** Remplace le contenu de la vue, pose le focus sur le titre et branche les actions de l'écran. */
 function paint(ctx: Ctx, html: string, bind?: (root: HTMLElement) => void) {
   nextScreen();
-  ctx.root.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- textes du serveur échappés par esc()
+  ctx.root.innerHTML = html; // eslint-disable-line laststream/no-html-sink
   if (bind) bind(ctx.root);
   const title = ctx.root.querySelector<HTMLElement>('#fj-title');
   if (title) title.focus({ preventScroll: true });
   hydrateAvatars(ctx.root).catch(() => undefined);
 }
 
-/** Vérifie le lien (sans le consommer) puis affiche l'arrivée, ou l'écran d'erreur de son état. */
 function start(ctx: Ctx) {
   nextScreen();
   ctx.root.innerHTML ='<section class="fj-page fj-page--state" aria-busy="true"><div class="fj-center"><p class="fj-loading" role="status">' + t('Vérification du lien…') + '</p></div></section>';
@@ -184,7 +158,6 @@ function start(ctx: Ctx) {
   );
 }
 
-/** Écran d'arrivée : mur de fanart, arche avec le profil, hôte en bas à gauche, clé qui tourne, puis « Créer mon accès ». */
 function showArrival(ctx: Ctx) {
   const c = ctx.check as Check;
   const host = hostName(c);
@@ -213,7 +186,6 @@ function showArrival(ctx: Ctx) {
   });
 }
 
-/** Écran d'erreur : lien expiré, déjà utilisé, révoqué, inconnu, ou serveur injoignable. */
 function showError(ctx: Ctx, state: string) {
   const c: Check = ctx.check || {};
   const host = hostName(c);
@@ -237,7 +209,6 @@ function showError(ctx: Ctx, state: string) {
   });
 }
 
-/** Formulaire « Crée ton accès » : nom du profil prérempli, identifiant, mot de passe avec jauge, conditions. */
 function showForm(ctx: Ctx) {
   const c = ctx.check as Check;
   const host = hostName(c);
@@ -284,7 +255,6 @@ function readForm(root: HTMLElement): FormValues {
   };
 }
 
-/** Erreurs de saisie par champ (vide = valide). Les règles reprennent celles de `register` (8 caractères minimum). */
 function validateForm(v: FormValues) {
   const e: Partial<Record<Field, string>> = {};
   if (!v.name) e.name = t('Donne un nom au profil.');
@@ -312,7 +282,6 @@ function setMsg(root: HTMLElement, text: string) {
   msg.hidden = !text;
 }
 
-/** Envoi en cours : le bouton et Retour sont figés (un retour d'écran pendant l'envoi relâcherait le lien). */
 function setBusy(root: HTMLElement, busy: boolean) {
   const btn = root.querySelector<HTMLButtonElement>('[data-fj-submit]');
   const back = root.querySelector<HTMLButtonElement>('[data-fj-back]');
@@ -323,10 +292,6 @@ function setBusy(root: HTMLElement, busy: boolean) {
   q(btn, '.fj-cta-label').textContent = busy ? t('Création de l’accès…') : t('Entrer dans le foyer');
 }
 
-/**
- * Accès créé mais session non ouverte : le lien est consommé, donc « Entrer dans le foyer » ne doit plus renvoyer le formulaire.
- * Le bouton est remplacé par « Aller à la connexion ».
- */
 function showLoginOnly(root: HTMLElement, text: string) {
   const btn = root.querySelector<HTMLButtonElement>('[data-fj-submit]');
   if (btn) {
@@ -359,7 +324,6 @@ function bindForm(ctx: Ctx, root: HTMLElement) {
     const score = passwordScore(v.pwd);
     segs.forEach((s, i) => s.classList.toggle('is-on', i < score));
     form.dataset.level = String(score);
-    // Le libellé n'est réécrit qu'au changement de palier : le lecteur d'écran n'annonce pas chaque frappe.
     if (label.dataset.level !== String(score)) {
       label.dataset.level = String(score);
       label.textContent = STRENGTH_LABELS[score] as string;
@@ -398,7 +362,6 @@ async function submitForm(ctx: Ctx, root: HTMLElement) {
     root.querySelector<HTMLElement>('#fj-' + first)?.focus();
     return;
   }
-  // Écran de l'envoi : si la page a changé pendant l'attente, la réponse n'est plus affichée ni appliquée.
   const screen = currentScreen;
   ctx.busy = true;
   setBusy(root, true);
@@ -418,7 +381,6 @@ async function submitForm(ctx: Ctx, root: HTMLElement) {
   } catch (_) {
     ctx.busy = false;
     if (screen !== currentScreen) return;
-    // L'accès est créé et le lien consommé : pas de nouvel envoi, seulement un passage par la connexion.
     showLoginOnly(root, t('Ton accès est créé, connecte-toi avec ton identifiant.'));
     return;
   }
@@ -427,7 +389,6 @@ async function submitForm(ctx: Ctx, root: HTMLElement) {
   showWelcome(ctx, v.name || profileName(ctx.check));
 }
 
-/** Refus de `redeem` : erreur sous le champ concerné, ou message du formulaire, ou écran d'erreur si le lien a changé d'état. */
 function redeemFailed(ctx: Ctx, root: HTMLElement, code: string) {
   const focusSubmit = () => root.querySelector<HTMLElement>('[data-fj-submit]')?.focus();
   switch (code) {
@@ -467,7 +428,6 @@ function redeemFailed(ctx: Ctx, root: HTMLElement, code: string) {
   }
 }
 
-/** Confettis du cercle : même répartition que la maquette (rayon et taille en alternance). */
 function confettiHTML() {
   let out = '';
   for (let i = 0; i < CONFETTI; i++) {
@@ -482,7 +442,6 @@ function confettiHTML() {
   return out;
 }
 
-/** Écran de bienvenue : anneau conique, confettis, « Bienvenue chez toi, <nom> ». */
 function showWelcome(ctx: Ctx, name: string) {
   const c = ctx.check as Check;
   const shown = name || 'toi';
@@ -503,7 +462,6 @@ function showWelcome(ctx: Ctx, name: string) {
   });
 }
 
-/** Affiche la page d'invitation dans `root` (remplace son contenu) et vérifie le lien. */
 export function mountFoyerJoin(root: HTMLElement, token: string) {
   start({ root, token, check: null, busy: false });
 }

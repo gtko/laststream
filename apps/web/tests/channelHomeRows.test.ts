@@ -1,5 +1,3 @@
-// Accueil, rangées des chaînes YouTube et Twitch : invitation sans chaîne suivie, « En direct maintenant » et « Nouvelles
-// vidéos », bandeau quand un streamer suivi démarre (pas à la première lecture), relecture périodique, panne du flux.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

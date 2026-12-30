@@ -29,7 +29,6 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 
 let root: HTMLElement;
 
-/** Aperçu gardé par une rangée d'accueil ou un catalogue, comme `rememberMetaPreview`. */
 function seedPreview(type: string, id: string, preview: Record<string, unknown>) {
   sessionStorage.setItem(addonPreviewKey(addonSlug(KEY), type, id), JSON.stringify(preview));
 }

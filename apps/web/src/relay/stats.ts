@@ -1,6 +1,3 @@
-/* Compteur de débit (octets par seconde sur une fenêtre glissante) pour les statistiques d'envoi (hôte) et de réception
- * (invité). Les callbacks `onStats` sont limités à une émission par seconde, sauf émission forcée (fin de requête). */
-
 export const STATS_EVERY_MS = 1000;
 
 export class RateMeter {
@@ -19,7 +16,6 @@ export class RateMeter {
     this.prune(at);
   }
 
-  /** Débit moyen sur la fenêtre, en octets par seconde. */
   rate(): number {
     const at = this.now();
     this.prune(at);

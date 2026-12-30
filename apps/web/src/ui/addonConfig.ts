@@ -1,6 +1,3 @@
-// Configuration d'un addon sans quitter l'app : fenêtre d'avertissement (clé du débrideur), puis la page /configure de
-// l'addon dans une fenêtre, avec collage (ou détection) du lien d'installation. Aucune adresse n'est jamais écrite dans
-// l'interface, les journaux ni les messages : elles contiennent souvent la clé du débrideur ; seuls l'hôte et le nom s'affichent.
 import { modal, modalBody, toast } from './dom';
 import { closeModal, openModal } from './modal';
 import { esc } from './util';
@@ -13,10 +10,6 @@ interface AddonConfigOpts { name?: string; page: string; openOutside: (url: stri
 const body = () => modalBody as HTMLElement;
 const q = <T extends HTMLElement = HTMLElement>(sel: string): T => body().querySelector(sel) as T;
 
-/**
- * Adresse https d'un lien d'installation Stremio (`stremio://…` ou `http(s)://…` finissant par /manifest.json, query ignorée)
- * si `text` en est un (une seule ligne, 2048 caractères au plus) ; sinon ''.
- */
 export function extractInstallLink(text: unknown): string {
   const raw = String(text || '').trim();
   if (!raw || raw.length > MAX_LINK || /[\r\n]/.test(raw) || !/^(stremio|https?):\/\//i.test(raw)) return '';
@@ -27,7 +20,6 @@ export function extractInstallLink(text: unknown): string {
   } catch (_) { return ''; }
 }
 
-/** Faux si la page n'est pas http(s), ou si elle est en http alors que l'app est servie en https (contenu mixte bloqué). */
 export function canEmbed(pageUrl: unknown, pageProtocol: string = location.protocol): boolean {
   try {
     const u = new URL(String(pageUrl || ''));
@@ -40,10 +32,6 @@ function hostOf(link: string): string {
   try { return new URL(link).hostname; } catch (_) { return ''; }
 }
 
-/**
- * Fenêtre d'avertissement. Rien de tiers n'est chargé avant « J’ai compris, continuer ».
- * `opts` : { name, page, openOutside(url), onApply(link) }.
- */
 export function openAddonConfig(opts: AddonConfigOpts, opener?: Element | null): void {
   const name = opts.name || t('l’addon');
   openModal(
@@ -84,7 +72,7 @@ function showConfigWindow({ name: rawName, page, openOutside, onApply }: AddonCo
   const input = q<HTMLInputElement>('#acw-link');
   const status = q('.addon-cfg-status');
   const say = (msg: string) => { status.textContent = msg; };
-  let lastDetected = ''; // lien mémorisé (collé ou détecté) : jamais écrit dans le champ
+  let lastDetected = '';
   const ac = new AbortController();
 
   q('[data-acw-out]').addEventListener('click', () => { void openOutside(page); });
@@ -97,7 +85,6 @@ function showConfigWindow({ name: rawName, page, openOutside, onApply }: AddonCo
     try { r = await onApply(link); } catch (_) { r = { status: 'ko' }; }
     const st = (r && r.status) || 'ok';
     if (st === 'ko') {
-      // Sans adresse : un message d'erreur ne doit jamais contenir la clé du débrideur.
       const why = String((r && r.error) || t('vérifie le lien.')).replace(/(?:https?|stremio):\/\/\S+/gi, '').trim();
       say(t('Lien lu, mais l’addon ne répond pas :') + ' ' + (why || t('vérifie le lien.')));
       return;
@@ -127,7 +114,6 @@ function showConfigWindow({ name: rawName, page, openOutside, onApply }: AddonCo
   q('[data-acw-use]').addEventListener('click', () => { void useField(); });
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void useField(); } });
 
-  // Détection au retour au premier plan (après une copie), seulement si la lecture est déjà autorisée : aucune invite surprise.
   const onBack = async () => {
     if ((modal as HTMLElement).hidden || !input.isConnected) { ac.abort(); return; }
     if (document.visibilityState === 'hidden') return;

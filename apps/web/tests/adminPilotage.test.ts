@@ -1,5 +1,3 @@
-// Centre de contrôle (Pilotage) : tuiles de santé, « À traiter » (groupes, « Marquer vu », actions), « En direct » (rafraîchissement
-// toutes les 30 s), pastille d'état dégradée, câblage de la palette (Ctrl+K), fonctions pures de adminModel.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,7 +11,6 @@ let sections: any;
 
 const NOW = Date.parse('2026-10-19T12:00:00.000Z');
 const ago = (min: number) => new Date(NOW - min * 60_000).toISOString();
-/** Laisse aboutir les réponses fetch (les minuteries factices ne sont pas touchées). */
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise<void>((resolve) => setImmediate(resolve)); };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T | null;
@@ -32,7 +29,6 @@ const ACC = { id: 'a1', username: 'marine', isOwner: false, createdAt: ago(9000)
 const ACCOUNTS = { accounts: [ACC], nextCursor: null, total: 42, counts: { all: 42, online: 1, inactive30: 0, suspended: 0, noInvites: 0 } };
 const LIVE = { online: 12, watching: 7, parties: 2, feed: [{ at: ago(10), kind: 'party', label: 'a lancé une watch party (4 personnes)', target: 'marine' }, { at: ago(20), kind: 'audit', label: 'a purgé le préfixe cache meta:', target: 'Toi' }] };
 
-/** Réponses par défaut de la console ; `over` remplace une route (chemin → valeur, fabrique ou Response). */
 const DEFAULTS: Record<string, () => unknown> = {
   '/admin/status': () => ({ status: 'ok', services: [] }),
   '/admin/accounts': () => ACCOUNTS,
@@ -63,7 +59,6 @@ function stub(over: Record<string, () => unknown> = {}) {
 
 const callsTo = (p: string) => calls.filter((c) => c.path === p);
 
-/** Propriétaire sur un profil adulte : la console est accessible. */
 function asOwner() {
   auth.status = 'ready';
   auth.isOwner = true;
@@ -71,7 +66,6 @@ function asOwner() {
   location.hash = '#/admin';
 }
 
-/** Ouvre la console sur une section, puis attend les réponses. */
 async function openSection(sec: string, over: Record<string, () => unknown> = {}) {
   stub(over);
   asOwner();
@@ -97,7 +91,6 @@ beforeAll(async () => {
   shell = await import('../src/ui/admin/shell');
   sections = await import('../src/ui/admin/sections');
   ({ auth } = await import('../src/data/auth'));
-  // Minuteries factices (intervalles de la coquille et de « En direct ») : une seule horloge pour tout le fichier.
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
   vi.setSystemTime(NOW);
 });
@@ -111,7 +104,6 @@ afterEach(() => {
   adm.__admin.stopTick();
 });
 
-// ---------- Santé des services ----------
 describe('tuiles de santé', () => {
   it('cinq tuiles dans l’ordre de la maquette, valeur et détail du serveur, ton selon l’état', async () => {
     await openSection('overview', {
@@ -164,7 +156,6 @@ describe('tuiles de santé', () => {
   });
 });
 
-// ---------- « À traiter » ----------
 describe('À traiter', () => {
   const twoItems = {
     '/admin/inbox': () => ({
@@ -196,7 +187,7 @@ describe('À traiter', () => {
     await openSection('inbox', { ...twoItems, '/admin/inbox/e1/dismiss': () => ({ ok: true }) });
     expect($('[data-adm-badge="todo"]')!.textContent).toBe('2');
     ($('[data-adm-inbox-seen="e1"]') as HTMLElement).click();
-    expect($('[data-adm-inbox-act="e1"]')).toBeNull(); // retrait optimiste, avant la réponse du serveur
+    expect($('[data-adm-inbox-act="e1"]')).toBeNull();
     expect($('[data-adm-badge="todo"]')!.textContent).toBe('1');
     await settle();
     expect(callsTo('/admin/inbox/e1/dismiss')).toEqual([{ path: '/admin/inbox/e1/dismiss', method: 'POST' }]);
@@ -244,7 +235,6 @@ describe('À traiter', () => {
   });
 });
 
-// ---------- « En direct » ----------
 describe('En direct', () => {
   it('en ligne, en lecture, watch parties et flux des derniers événements', async () => {
     await openSection('overview');
@@ -292,18 +282,15 @@ describe('En direct', () => {
     await openSection('overview');
     const live = () => callsTo('/admin/live').length;
 
-    // Section affichée, onglet visible : la coquille interroge /admin/live une fois par cycle.
     vi.advanceTimersByTime(30_000);
     await settle();
     expect(live()).toBe(1);
 
-    // Onglet masqué : plus aucune actualisation.
     hiddenTab = true;
     vi.advanceTimersByTime(30_000);
     await settle();
     expect(live()).toBe(1);
 
-    // Onglet visible, autre section : la coquille continue, un appel par cycle.
     hiddenTab = false;
     adm.__admin.setSection('accounts');
     await settle();
@@ -316,7 +303,7 @@ describe('En direct', () => {
   it('une saisie en cours n’est pas repeinte par le rafraîchissement automatique ; sinon la valeur est reprise', async () => {
     await openSection('accounts');
     const detail = document.getElementById('detail') as HTMLElement;
-    detail.hidden = false; // le focus ne va pas sur un élément caché (attribut hidden de index.html)
+    detail.hidden = false;
     try {
       const input = $('[data-adm-focus="acc:q"]') as HTMLInputElement;
       input.value = 'ali';
@@ -335,7 +322,6 @@ describe('En direct', () => {
   });
 });
 
-// ---------- Palette de commandes (câblage Ctrl+K) ----------
 describe('palette de commandes dans la console', () => {
   const ctrlK = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
 
@@ -367,7 +353,7 @@ describe('palette de commandes dans la console', () => {
     const input = $('.adm-pal-input') as HTMLInputElement;
     input.value = 'marine';
     input.dispatchEvent(new Event('input'));
-    await new Promise((resolve) => setTimeout(resolve, 260)); // débounce de la recherche (minuterie réelle)
+    await new Promise((resolve) => setTimeout(resolve, 260));
     await settle();
     expect($('.adm-pal-item.is-active .adm-pal-label')!.textContent).toBe('marine');
     ($('.adm-pal-layer [role=dialog]') as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
@@ -409,7 +395,6 @@ describe('palette de commandes dans la console', () => {
   });
 });
 
-// ---------- Fonctions pures ----------
 describe('fonctions pures du centre de contrôle', () => {
   it('variations : signe typographique, zéro, indisponible ; ton selon le sens de l’indicateur', () => {
     expect(M.fmtDelta(12.34)).toBe('+12 %');

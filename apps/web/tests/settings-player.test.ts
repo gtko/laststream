@@ -1,5 +1,3 @@
-// Réglage « Lecteur » par appareil (Réglages > Lecture) : options selon la plateforme, écriture du choix,
-// lecteur externe préféré (iPhone et iPad, lecteur « auto »).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -63,7 +61,6 @@ beforeEach(() => {
 
 afterEach(() => { vi.unstubAllGlobals(); });
 
-/** Rend la page Réglages avec la plateforme simulée par les globaux déjà stubés. */
 async function open() {
   await openSettings();
   await settle();
@@ -132,7 +129,7 @@ describe('select « Lecteur » par appareil', () => {
   it('ignore une valeur qui n’est pas une option de cette plateforme', async () => {
     vi.stubGlobal('navigator', NAV.windowsChrome);
     await open();
-    pick(player(), 'vlc'); // « vlc » n’existe pas sur le web : le champ n’a plus de valeur
+    pick(player(), 'vlc');
     expect(localStorage.getItem('laststream.externalPlayer')).toBeNull();
   });
 
@@ -181,7 +178,7 @@ describe('lecteur externe préféré (iPhone et iPad, « auto »)', () => {
     pick(preferred()!, 'infuse');
     expect(localStorage.getItem('laststream.preferredExternal')).toBe('infuse');
     expect(getPreferredExternal()).toBe('infuse');
-    pick(preferred()!, 'builtin'); // « intégré » n’est pas un lecteur externe
+    pick(preferred()!, 'builtin');
     expect(localStorage.getItem('laststream.preferredExternal')).toBe('infuse');
   });
 });

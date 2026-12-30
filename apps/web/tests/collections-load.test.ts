@@ -1,4 +1,3 @@
-// Catalogue de collections : le JSON Focale est servi comme asset (fetch de l'URL émise par Vite), hors des chunks JS.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';

@@ -1,5 +1,3 @@
-// Feuille « Avec qui ? » (et toute feuille de ui/sheet) : posée hors des zones observées par avatar-art, ses avatars d'amis
-// doivent quand même recevoir leur illustration, y compris ceux peints après l'ouverture.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 
@@ -10,7 +8,6 @@ const COL = 'col:pokemon:pikachu';
 const frame = () => new Promise((r) => setTimeout(r, 30));
 
 beforeAll(async () => {
-  // Zones observées en place AVANT le chargement d'avatar-art, comme dans l'app : <body> lui-même n'est alors pas surveillé.
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div>';
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'https://srv.example', config: '' }));
   reloadSettings();

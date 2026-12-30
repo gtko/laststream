@@ -3,7 +3,7 @@ import { discoverParams, isoWeek, recipeOf } from '../src/lt/editorial.js';
 import { fakeLookup, fullToken, json, mockUpstream, type MockUpstream, startApp, type RunningApp, tokenFor, KEYS } from './lt-harness.js';
 
 const OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
-const NOW = Date.UTC(2026, 11, 1, 12); // mardi 1er décembre 2026
+const NOW = Date.UTC(2026, 11, 1, 12);
 
 describe('lt/editorial : recettes', () => {
   it('calcule la semaine ISO', () => {
@@ -61,7 +61,6 @@ beforeAll(async () => {
     'https://api.themoviedb.org/3/search/keyword': (call) =>
       json({ results: call.url.searchParams.get('query') === 'heist' ? [{ id: 10051, name: 'heist' }] : [] }),
     'https://api.themoviedb.org/3/discover/movie': (call) =>
-      // Comédies (35) : trop peu de titres, la recette est écartée.
       json({ total_results: call.url.searchParams.get('with_genres') === '35' ? 5 : 500, results: [] }),
     'https://api.themoviedb.org/3/discover/tv': () => json({ total_results: 120, results: [] }),
   });
@@ -97,7 +96,6 @@ describe('lt/editorial : route', () => {
     expect(body.collections[0].params.with_keywords).toBe('10051');
     expect(body.collections[1].type).toBe('tv');
     expect(body.collections[0].id).toMatch(/^ed-[0-9a-f]{10}$/);
-    // Le prompt ne contient aucune donnée de compte, et demande la langue voulue.
     const prompt = upstream.callsTo(OPENROUTER).at(-1)!.body;
     expect(prompt).toContain('fr-FR');
     const again = await get('?lang=fr-FR');

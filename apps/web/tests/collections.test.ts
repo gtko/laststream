@@ -1,5 +1,3 @@
-// Collections : mapping des filtres vers TMDB, sources ignorées, fusion / dédoublonnage / filtres, rotation « En vedette »,
-// hub (recherche, pastilles) et GIF chargé seulement au survol. Aucun réseau : tmdb() est simulé.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -83,7 +81,7 @@ describe('buildRequest : une requête par type de source', () => {
     expect(c.path).toBe('discover/movie');
     expect(c.params).toMatchObject({ with_companies: '127928', 'vote_count.gte': '10' });
     expect(buildRequest({ kind: 'COLLECTION', media: 'movie', id: 14890 }, 1)).toMatchObject({ path: 'collection/14890' });
-    expect(buildRequest({ kind: 'COLLECTION', media: 'movie', id: 14890 }, 2)).toBeNull(); // une seule page
+    expect(buildRequest({ kind: 'COLLECTION', media: 'movie', id: 14890 }, 2)).toBeNull();
     expect(buildRequest({ kind: 'LIST', media: 'movie', id: 8679739 }, 2)).toMatchObject({ path: 'list/8679739', params: { page: '2' } });
   });
 
@@ -102,7 +100,7 @@ describe('buildRequest : une requête par type de source', () => {
       { id: 'f1', title: 'Que Trakt', sources: [{ kind: 'TRAKT', media: 'tv', id: 1 }, { provider: 'trakt', kind: 'DISCOVER', media: 'tv' }, { kind: 'ADDON', media: 'movie' }] },
       { id: 'f2', title: 'Mixte', sources: [{ kind: 'TRAKT', media: 'tv', id: 1 }, { kind: 'DISCOVER', media: 'movie' }] },
     ] }] });
-    expect(cat.byId.has('f1')).toBe(false); // dossier sans source TMDB : masqué
+    expect(cat.byId.has('f1')).toBe(false);
     expect(cat.byId.get('f2')!.sources).toHaveLength(1);
   });
 });
@@ -126,7 +124,7 @@ describe('resolveFolder : fusion, dédoublonnage et filtres', () => {
   it('fusionne en alternant les sources, dédoublonne et garde l’ordre', async () => {
     respond();
     const r = await resolveFolder(folder, 1, newCtx(), { region: 'FR', today: TODAY });
-    expect(r.items.map((t) => t.id)).toEqual([1, 2, 9, 3]); // film 1 présent dans les 3 sources : une seule fois
+    expect(r.items.map((t) => t.id)).toEqual([1, 2, 9, 3]);
     expect(r.items.every((t) => t.media_type === 'movie')).toBe(true);
     expect(r.done).toBe(true);
   });
@@ -139,9 +137,9 @@ describe('resolveFolder : fusion, dédoublonnage et filtres', () => {
     expect(calls).toHaveLength(3);
     expect(p1.done).toBe(false);
     await resolveFolder(many, 3, ctx, { region: 'FR', today: TODAY });
-    expect(calls).toHaveLength(4); // 3 lots par tour : le 3e lot n’a qu’une source
+    expect(calls).toHaveLength(4);
     expect(calls[3]!.params.with_genres).toBe('6');
-    await resolveFolder(many, 4, ctx, { region: 'FR', today: TODAY }); // tour suivant : page 2 de TMDB
+    await resolveFolder(many, 4, ctx, { region: 'FR', today: TODAY });
     expect(calls[4]!.params.page).toBe('2');
   });
 
@@ -167,7 +165,7 @@ describe('resolveFolder : fusion, dédoublonnage et filtres', () => {
     const ctx = newCtx({ sort: 'popularity' });
     const a = await resolveFolder(f, 1, ctx, { region: 'FR', today: TODAY });
     const b = await resolveFolder(f, 2, ctx, { region: 'FR', today: TODAY });
-    expect(a.items.map((t) => t.id)).toEqual([2, 1]); // popularité décroissante
+    expect(a.items.map((t) => t.id)).toEqual([2, 1]);
     expect(b.items.map((t) => t.id)).toEqual([4, 3]);
     expect(b.done).toBe(true);
   });
@@ -191,7 +189,7 @@ describe('resolveFolder : fusion, dédoublonnage et filtres', () => {
     expect(calls.map((c) => c.path)).toEqual(['list/8687275', 'discover/movie']);
     calls.length = 0;
     await resolveFolder(lst, 1, newCtx(), { region: 'FR', today: TODAY });
-    expect(calls.map((c) => c.path)).toEqual(['discover/movie']); // on ne retente plus la route fermée
+    expect(calls.map((c) => c.path)).toEqual(['discover/movie']);
   });
 
   it('LIST : lit `items` (v3) et ne garde que le type demandé ; les autres sources suffisent si la route est fermée', async () => {
@@ -219,8 +217,6 @@ describe('Découvrir : filtres libres', () => {
     expect(buildDiscoverFolder({ media: 'movie', decade: 'before' }).sources[0]!.filters!.releaseDateLte).toBe('1969-12-31');
   });
 });
-
-// ---- Catalogue : hub, rotation ----
 
 const FIXTURE = {
   categories: [
@@ -252,14 +248,14 @@ describe('catalogue et rotations', () => {
     expect(cat.byId.has('folder-25429024')).toBe(false);
     expect(discoverFolders(cat).map((f) => f.id)).toEqual(['folder-25429024', 'folder-9D1C5A0D', 'folder-XUX2DKEX']);
     expect(folderById(cat, 'folder-XUX2DKEX')!.sources[0]).toMatchObject({ kind: 'DISCOVER', media: 'tv', sort: 'vote_average.desc' });
-    expect(folderById(cat, 'folder-25429024')).toBeNull(); // « Pour vous » : recommandations IA
+    expect(folderById(cat, 'folder-25429024')).toBeNull();
   });
 
   it('hub : recherche instantanée (accents, nom de source) et pastille de catégorie', () => {
     expect(normalizeText('Réalisateurs')).toBe('realisateurs');
     expect(searchCatalog(cat, { query: 'realisateur' }).map((g) => g.folders.map((f) => f.title))).toEqual([['Réalisateurs']]);
     expect(searchCatalog(cat, { query: 'films de omar' })[0]!.folders.map((f) => f.title)).toEqual(['Omar Sy']);
-    expect(searchCatalog(cat, { query: 'acteurs' })[0]!.folders).toHaveLength(4); // la catégorie correspond : tous ses dossiers
+    expect(searchCatalog(cat, { query: 'acteurs' })[0]!.folders).toHaveLength(4);
     expect(searchCatalog(cat, { category: 'cat-studios' }).map((g) => g.category.id)).toEqual(['cat-studios']);
     expect(searchCatalog(cat, { category: 'cat-studios', query: 'pix' })[0]!.folders.map((f) => f.title)).toEqual(['Pixar']);
     expect(searchCatalog(cat, { query: 'zzz' })).toEqual([]);
@@ -269,19 +265,19 @@ describe('catalogue et rotations', () => {
     expect(spotlightArtVersion(new Date(Date.UTC(2026, 9, 3)))).toBe('0');
     expect(spotlightArtVersion(new Date(Date.UTC(2026, 9, 16, 12)))).toBe('1');
     expect(spotlightArtVersion(new Date(Date.UTC(2026, 9, 30, 12)))).toBe('2');
-    expect(spotlightArtVersion(new Date(Date.UTC(2026, 8, 1)))).toBe('0'); // avant la première rotation
+    expect(spotlightArtVersion(new Date(Date.UTC(2026, 8, 1)))).toBe('0');
     const v = versionArt(cat.byId.get('sp-A')!, '3');
     expect(v.cover).toBe('https://raw.githubusercontent.com/x/y/main/art/spotlights/A/cover.png?v=3');
-    expect(v.gif).toBe('https://raw.githubusercontent.com/x/y/main/art/spotlights/A/hover.png?v=3'); // l’ancienne version est remplacée
-    expect(versionArt(cat.byId.get('svc-netflix')!, '3').cover).toBe('https://img.example/n.webp'); // hors spotlights : inchangé
+    expect(v.gif).toBe('https://raw.githubusercontent.com/x/y/main/art/spotlights/A/hover.png?v=3');
+    expect(versionArt(cat.byId.get('svc-netflix')!, '3').cover).toBe('https://img.example/n.webp');
     const ids = (d: Date) => featuredFolders(cat, d).map((f) => f.id);
     expect(featuredDayIndex(new Date(2026, 9, 2))).toBe(0);
-    expect(featuredDayIndex(new Date(2026, 8, 1))).toBe(0); // avant l'ancre
+    expect(featuredDayIndex(new Date(2026, 8, 1))).toBe(0);
     expect(ids(new Date(2026, 9, 3, 8))).toEqual(['sp-B', 'sp-C', 'sp-A']);
-    expect(ids(new Date(2026, 9, 3, 23, 59))).toEqual(ids(new Date(2026, 9, 3, 0, 1))); // stable toute la journée
-    expect(ids(new Date(2026, 9, 4))).toEqual(['sp-C', 'sp-A', 'sp-B']); // l'ordre tourne chaque jour
-    expect(ids(new Date(2026, 9, 5))).toEqual(['sp-A', 'sp-B', 'sp-C']); // et boucle après 3 dossiers (8 en réel)
-    expect(featuredFolders(cat, new Date(2026, 9, 4))[0]!.cover).toMatch(/\?v=0$/); // visuels : même version dans le cycle
+    expect(ids(new Date(2026, 9, 3, 23, 59))).toEqual(ids(new Date(2026, 9, 3, 0, 1)));
+    expect(ids(new Date(2026, 9, 4))).toEqual(['sp-C', 'sp-A', 'sp-B']);
+    expect(ids(new Date(2026, 9, 5))).toEqual(['sp-A', 'sp-B', 'sp-C']);
+    expect(featuredFolders(cat, new Date(2026, 9, 4))[0]!.cover).toMatch(/\?v=0$/);
     expect(featuredFolders(cat, new Date(2026, 9, 17, 12))[0]!.cover).toMatch(/\?v=1$/);
   });
 
@@ -296,10 +292,7 @@ describe('catalogue et rotations', () => {
   });
 });
 
-// ---- UI : hub et GIF ----
-
 function mountDom() {
-  // Coque de l'application (index.html) : les modules d'interface y cherchent leurs conteneurs à l'import.
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const body = /<body>([\s\S]*)<\/body>/.exec(html)![1]!.replace(/<script[\s\S]*?<\/script>/g, '');
   document.body.innerHTML = body + '<div id="host"></div>';
@@ -313,8 +306,8 @@ describe('hub (UI)', () => {
     renderHub(root, buildCatalog(FIXTURE), '');
     const pills = () => Array.from(root.querySelectorAll('.pills button')).map((b) => [b.textContent, b.getAttribute('aria-pressed')]);
     expect(pills()[0]).toEqual(['Toutes', 'true']);
-    expect(root.querySelectorAll('.pills button')).toHaveLength(7); // Toutes + 6 catégories
-    expect(root.querySelectorAll('.ct').length).toBe(2 + 3 + 1 + 4 + 5 + 4); // « Découvrir » : 1 dossier visible, 2 « art seul » masqués
+    expect(root.querySelectorAll('.pills button')).toHaveLength(7);
+    expect(root.querySelectorAll('.ct').length).toBe(2 + 3 + 1 + 4 + 5 + 4);
     (root.querySelector('[data-hubcat="cat-studios"]') as HTMLButtonElement).click();
     expect(pills().find((p) => p[1] === 'true')![0]).toBe('Studios');
     expect(Array.from(root.querySelectorAll('.ct')).map((t) => t.querySelector('.gt-title, .ct-name')!.textContent)).toEqual(['A24', 'Pixar', 'Ghibli', 'Marvel']);
@@ -341,27 +334,26 @@ describe('tuile et GIF au survol', () => {
     const { folderTile, stopGif } = await import('../src/ui/collections');
     const host = document.getElementById('host')!;
     host.innerHTML = folderTile(folder) + folderTile(other);
-    expect(host.querySelector('img[src$="n.gif"]')).toBeNull(); // seule l’adresse est notée (data-gif) : rien n’est chargé avant le survol
+    expect(host.querySelector('img[src$="n.gif"]')).toBeNull();
     expect(host.querySelectorAll('img.ct-gif')).toHaveLength(0);
     const [a, b] = Array.from(host.querySelectorAll('.ct')) as HTMLElement[];
     expect(a!.querySelector('.ct-img')!.getAttribute('src')).toBe('https://img.example/n.webp');
-    expect(a!.querySelector(".ct-logo")).toBeNull(); // la couverture porte déjà le logo : pas de doublon
-    expect(a!.dataset.logo).toBe("https://img.example/n-logo.png"); // gardé pour le repli si la couverture casse
-    expect(folderTile({ ...folder, cover: "" })).toContain("ct-logo"); // sans couverture : logo en surimpression
-    expect(b!.querySelector('.ct-logo')).toBeNull(); // sinon le nom
+    expect(a!.querySelector(".ct-logo")).toBeNull();
+    expect(a!.dataset.logo).toBe("https://img.example/n-logo.png");
+    expect(folderTile({ ...folder, cover: "" })).toContain("ct-logo");
+    expect(b!.querySelector('.ct-logo')).toBeNull();
     expect(b!.querySelector('.ct-name')!.textContent).toBe('Mubi');
 
     a!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    expect(host.querySelectorAll('img.ct-gif')).toHaveLength(0); // légère intention avant de charger
+    expect(host.querySelectorAll('img.ct-gif')).toHaveLength(0);
     await wait(220);
     expect(a!.querySelector('img.ct-gif')!.getAttribute('src')).toBe('https://img.example/n.gif');
     b!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     await wait(220);
-    expect(host.querySelectorAll('img.ct-gif')).toHaveLength(1); // jamais deux GIF en même temps
+    expect(host.querySelectorAll('img.ct-gif')).toHaveLength(1);
     expect(b!.querySelector('img.ct-gif')).not.toBeNull();
     b!.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }));
     expect(host.querySelectorAll('img.ct-gif')).toHaveLength(0);
-    // Focus clavier
     a!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     await wait(220);
     expect(a!.querySelector('img.ct-gif')).not.toBeNull();
@@ -400,7 +392,7 @@ describe('tuile et GIF au survol', () => {
     const host = document.getElementById('host')!;
     host.innerHTML = folderTile({ ...other, gif: undefined });
     const img = host.querySelector('.ct-img') as HTMLImageElement;
-    img.dispatchEvent(new Event('error')); // catalogue pas encore chargé : pas de repli possible
+    img.dispatchEvent(new Event('error'));
     await wait(10);
     expect(host.querySelector('.ct-img')).toBeNull();
     expect(host.querySelector('.ct')!.classList.contains('no-img')).toBe(true);
@@ -427,7 +419,7 @@ describe('corrections de relecture', () => {
     const out = await Promise.all(['a', 'b', 'c', 'd', 'a'].map((id) => folderBackdrop(mk(id), { region: 'FR', today: TODAY })));
     expect(out[0]).toBe('https://image.tmdb.org/t/p/w780/b1.jpg');
     expect(peak).toBeLessThanOrEqual(3);
-    expect(calls).toHaveLength(4); // « a » demandé deux fois, une seule requête
+    expect(calls).toHaveLength(4);
   });
 
   it('resolveUntil s’arrête quand la grille est relancée (annulation)', async () => {
@@ -440,7 +432,7 @@ describe('corrections de relecture', () => {
     const r = await p;
     expect(r.items).toEqual([]);
     expect(r.done).toBe(true);
-    expect(n).toBeLessThanOrEqual(3); // pas de pages suivantes après l’annulation
+    expect(n).toBeLessThanOrEqual(3);
   });
 
   it('[data-go] : ctrl, méta, maj et clic milieu ne sont pas interceptés', async () => {
@@ -496,7 +488,7 @@ describe('Services : dernières sorties et pays du catalogue', () => {
     expect(calls.filter((c) => c.path.startsWith('discover/') && c.params.with_watch_providers).every((c) => c.params.watch_region !== undefined)).toBe(true);
     const n = calls.length;
     expect(await catalogRegion(starz, 'FR', TODAY)).toBe('US');
-    expect(calls.length).toBe(n); // mémorisé
+    expect(calls.length).toBe(n);
   });
 
   it('garde le pays de l’utilisateur quand le service y a des titres, ou si TMDB ne répond pas', async () => {
@@ -545,7 +537,7 @@ describe('Réalisateurs : filmographie complète depuis TMDB', () => {
     expect(r.items.map((t) => t.title)).toEqual(['Le Parrain', 'Dracula', 'Dementia 13']);
     expect(r.done).toBe(true);
     expect(calls.map((c) => c.path)).toEqual(['search/person', 'person/1776/movie_credits']);
-    expect(calls[1]?.params).toEqual({}); // la langue du profil est ajoutée par tmdb() : titres traduits
+    expect(calls[1]?.params).toEqual({});
   });
 
   it('personne introuvable : les listes de secours prennent le relais', async () => {

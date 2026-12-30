@@ -1,21 +1,14 @@
-/* Chaînes de codec WebCodecs dérivées de l'extradata du conteneur (avcC, hvcC, av1C), sans rien décoder. */
-
 import { val as v } from './num';
 
 export type VideoCodec = 'h264' | 'hevc' | 'av1';
 
 const hex2 = (n: number): string => n.toString(16).toUpperCase().padStart(2, '0');
 
-/** AVCDecoderConfigurationRecord : octets 1 à 3 = profil, compatibilité, niveau → « avc1.PPCCLL ». */
 export function avcCodecString(avcC: Uint8Array): string | null {
   if (avcC.length < 4 || v(avcC, 0) !== 1) return null;
   return `avc1.${hex2(v(avcC, 1))}${hex2(v(avcC, 2))}${hex2(v(avcC, 3))}`;
 }
 
-/**
- * HEVCDecoderConfigurationRecord → « hvc1.<espace><profil>.<compat inversé>.<L|H><niveau>.<contraintes> » (ISO 14496-15 annexe E).
- * L'espace de profil est A/B/C pour 1 à 3, rien pour 0 ; les octets de contrainte nuls de queue sont omis.
- */
 export function hevcCodecString(hvcC: Uint8Array, sampleEntry: 'hvc1' | 'hev1' = 'hvc1'): string | null {
   if (hvcC.length < 13 || v(hvcC, 0) !== 1) return null;
   const space = (v(hvcC, 1) >> 6) & 3;
@@ -31,7 +24,6 @@ export function hevcCodecString(hvcC: Uint8Array, sampleEntry: 'hvc1' | 'hev1' =
   return parts.join('.');
 }
 
-/** AV1CodecConfigurationRecord → « av01.<profil>.<niveau><M|H>.<profondeur> » (AV1-ISOBMFF §5). */
 export function av1CodecString(av1C: Uint8Array): string | null {
   if (av1C.length < 4 || (v(av1C, 0) & 0x80) === 0) return null;
   const profile = v(av1C, 1) >> 5;

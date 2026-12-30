@@ -1,11 +1,9 @@
-/* Calques du costume : buste, armure, cape / col, emblème de poitrine, casques et couvre-chefs. */
 import type { ArmorId, Ctx, EmblemId } from './types';
 import { circ, f, ln, p, both } from './svg';
 import { darken, lighten, n2 } from './util';
 
 export const TORSO_PATH = 'M6 128C6 106 24 94 46 91C52 96 58 99 64 99C70 99 76 96 82 91C104 94 122 106 122 128Z';
 
-/** Buste en costume : ombre plate, reflet d'épaule, liseré de col. */
 export function torsoSvg(c: Ctx): string {
   return p(c, TORSO_PATH, c.main, 1.5) +
     `<g clip-path="url(#${c.id}t)">` +
@@ -39,7 +37,6 @@ const ARMOR: Record<ArmorId, (c: Ctx) => string> = {
 
 export const armorSvg = (c: Ctx): string => ARMOR[c.armor](c);
 
-/** Cape ou col derrière le buste. */
 export function capeBackSvg(c: Ctx): string {
   switch (c.cape) {
     case 'cape':
@@ -55,7 +52,6 @@ export function capeBackSvg(c: Ctx): string {
   }
 }
 
-/** Col / écharpe / fourrure par-dessus le buste. */
 export function capeFrontSvg(c: Ctx): string {
   switch (c.cape) {
     case 'scarf':
@@ -83,8 +79,6 @@ export function capeFrontSvg(c: Ctx): string {
       return '';
   }
 }
-
-// ---------------------------------------------------------------- Emblèmes de poitrine (abstraits, originaux)
 
 const star = (r1: number, r2: number): string => {
   let d = '';
@@ -127,9 +121,6 @@ export function emblemSvg(c: Ctx): string {
   return `<g transform="translate(64 114) scale(${k})">${back}<g transform="scale(${c.backing ? 0.78 : 1})">${EMBLEM[c.emblem](c)}</g></g>`;
 }
 
-// ---------------------------------------------------------------- Couvre-chefs
-
-/** Éléments derrière la tête (capuche). */
 export function headgearBackSvg(c: Ctx): string {
   if (c.headgear === 'hood' || c.headgear === 'archerhood') {
     const col = c.headgear === 'hood' ? c.main : c.sec;

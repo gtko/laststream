@@ -1,7 +1,3 @@
-// « Regarder avec lui » : playBest reçoit le relevé d'un ami (opts.startAt = relevé) et estime la reprise au démarrage,
-// le temps de chargement compté. Lecture réelle (playBest de session.js), serveur et addon simulés au niveau fetch.
-// Fichier à part de playBestSeek.test.ts : une seule session par fichier (une minuterie de session.js, onReady, lit la
-// session globale et peut tomber sur la suivante).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -57,7 +53,6 @@ describe('playBest : relevé d’ami (Regarder avec lui)', () => {
       expect(v).toBeDefined();
       return v as HTMLVideoElement;
     }, { timeout: 15_000 });
-    // Le moteur HTML applique sa position de départ à loadedmetadata.
     video.dispatchEvent(new Event('loadedmetadata'));
     expect(video.currentTime).toBeGreaterThanOrEqual(140);
     expect(video.currentTime).toBeLessThan(150);

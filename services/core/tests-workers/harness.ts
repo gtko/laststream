@@ -10,11 +10,6 @@ import { DEFAULT_USER_RATE_LIMITS, SECRET, type RunningApp } from '../tests/harn
 
 export * from '../tests/harness-core.js';
 
-/**
- * Harnais Workers : même interface que tests/lt-harness.ts, mais l'application est câblée sur un Durable Object SQLite
- * (un objet neuf par application, donc une base vide) et appelée sans réseau. Les requêtes `fetch` vers l'adresse
- * factice d'une application sont routées vers elle ; les autres passent au `fetch` réel.
- */
 const apps = new Map<string, { app: App; pending: Promise<unknown>[] }>();
 const realFetch = globalThis.fetch.bind(globalThis);
 let counter = 0;
@@ -28,14 +23,12 @@ globalThis.fetch = ((input: Parameters<typeof fetch>[0], init?: RequestInit): Pr
       entry.pending.push(Promise.resolve(promise).catch(() => undefined));
     },
     passThroughOnException(): void {
-      // no-op en tests
     },
     props: {},
   };
   return runInRequest(ctx, () => Promise.resolve(entry.app.fetch(request, { clientIp: '203.0.113.7' }, ctx)));
 }) as typeof fetch;
 
-/** Démarre l'application (options de tests Node reprises ; celles propres à l'hôte local sont sans objet). */
 export function startApp(options: {
   fetch?: typeof fetch;
   lookupHost?: (h: string) => Promise<readonly string[]>;
@@ -44,7 +37,6 @@ export function startApp(options: {
   userRateLimits?: Partial<{ read: number; write: number; sensitive: number; loginPerUsername: number; authPerIp: number }>;
   skipDetect?: AppDeps['skipDetect'];
   thumbs?: AppDeps['thumbs'];
-  /** Dépendances supplémentaires (administration : métriques, caches, TV, salons, limites). */
   extra?: Partial<AppDeps>;
 }): Promise<RunningApp> {
   const baseUrl = `http://app-${++counter}.test`;

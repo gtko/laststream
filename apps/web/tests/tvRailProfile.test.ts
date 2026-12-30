@@ -1,4 +1,3 @@
-// Menu du profil du rail latéral (bureau et TV) : actions selon le compte, bascule liste ↔ menu.
 import { describe, expect, it } from 'vitest';
 import { inProfileMode, profileMenuHTML, setProfileMode } from '../src/ui/tvRailProfile';
 

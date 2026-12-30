@@ -1,45 +1,23 @@
-/* Mouvement de l'interface (LAST animations) : retour immédiat au clic et au toucher, apparition des blocs, transitions
- * d'écran et barre de progression de navigation. Tout passe par transform et opacity (composées par le GPU, 60 i/s) et
- * par les propriétés individuelles `scale` / `translate`, qui se cumulent avec les `transform` existants (zoom des
- * affiches, centrage des menus) sans les écraser.
- *
- *  - Appui : léger enfoncement (scale) de tout élément cliquable, proportionné à sa taille, et onde « Material » partant
- *    du point touché. Au toucher, l'onde attend 70 ms : un doigt qui fait défiler une rangée ne déclenche rien.
- *  - Apparition : les blocs (rangées, sections de fiche, grilles) montent en fondu à leur entrée dans l'écran, une fois,
- *    en cascade ; les affiches d'une rangée suivent en décalé (styles/motion.css).
- *  - Images : les affiches apparaissent en fondu une fois chargées, au lieu de « tomber » d'un coup.
- *  - Écran : fondu court du nouvel écran (router.js), barre fine en haut quand une page met du temps à venir.
- *
- * Coupé sous prefers-reduced-motion et sur TV (data-device="tv" : webOS et Android TV, processeurs modestes), où seuls
- * restent les zooms de focus en CSS. */
-
-import '../styles/motion.css'; // après les feuilles du démarrage : elle les complète
+import '../styles/motion.css';
 import { motionHooks } from './motionHooks';
 import { initViewMorph } from './viewMorph';
-import './prefetch'; // zéro écran blanc : fiches et pages préchargées au survol (actif aussi sur TV)
-import './tint'; // couleurs qui suivent le film (actif aussi sur TV)
+import './prefetch';
+import './tint';
 
 const root = document.documentElement;
 const reduceMq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 const hasIndividualTransforms = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('scale', '1');
 
-/** Animations riches permises : ni mouvement réduit, ni TV, ni mode économie (ui/perf.ts), ni navigateur trop ancien. */
 export function motionOn() {
   return !(reduceMq && reduceMq.matches) && root.dataset.device !== 'tv' && !root.dataset.lite && hasIndividualTransforms && typeof Element.prototype.animate === 'function';
 }
 
-/* Courbes Material 3 : « emphasized decelerate » pour ce qui arrive, « standard » pour le reste. */
 export const EASE_OUT = 'cubic-bezier(0.05, 0.7, 0.1, 1)';
 const EASE_STD = 'cubic-bezier(0.2, 0, 0, 1)';
-/** Retour d'appui avec un très léger rebond. */
 const EASE_SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 
-/* ---------------------------------------------------------------- Appui ---------------------------------------------------------------- */
-
 const PRESSABLE = 'button, a[href], [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="switch"], summary, label.set-switch, .card';
-/** Pas d'appui animé : champs, curseurs, zones de lecture du lecteur, opt-out explicite. */
 const NO_PRESS = '[data-no-press], input, textarea, select, [contenteditable="true"], .lp-seek, .lp-vol, [role="slider"]';
-/** Pas d'onde (l'enfoncement reste) : liens dans le texte, opt-out explicite. */
 const NO_RIPPLE = '[data-no-ripple]';
 
 function pressTarget(t: EventTarget | null) {
@@ -49,19 +27,16 @@ function pressTarget(t: EventTarget | null) {
   return el as HTMLElement;
 }
 
-/** Enfoncement proportionné : ~6 px sur le plus grand côté, entre 0,92 (petite icône) et 0,985 (grand bloc). */
 function pressScale(r: DOMRect) {
   const s = 1 - 6 / Math.max(r.width, r.height, 1);
   return Math.min(0.985, Math.max(0.92, s));
 }
 
-/** Hôte de l'onde : la jaquette pour une affiche, sinon l'élément lui-même. */
 function rippleHost(el: HTMLElement) {
   if (el.classList.contains('card')) return el.querySelector<HTMLElement>('.card-media');
   return el;
 }
 
-/** L'hôte peut-il recevoir une onde positionnée en absolu ? Un élément statique sans enfant positionné passe en relatif. */
 function canHostRipple(host: HTMLElement) {
   const cs = getComputedStyle(host);
   if (cs.display === 'inline' || cs.display === 'contents' || cs.display === 'none') return false;
@@ -74,7 +49,6 @@ function canHostRipple(host: HTMLElement) {
   return true;
 }
 
-/** Onde Material : cercle qui grandit depuis (x, y) ; renvoie la fonction qui l'efface au relâchement. */
 function ripple(host: HTMLElement, x: number, y: number) {
   const r = host.getBoundingClientRect();
   if (r.width < 8 || r.height < 8 || r.width * r.height > 900 * 700) return () => {};
@@ -102,7 +76,6 @@ function ripple(host: HTMLElement, x: number, y: number) {
   return () => {
     if (done) return;
     done = true;
-    // L'onde finit sa course (au moins 40 %) avant de s'effacer : un tap très bref reste visible.
     const wait = Math.max(0, grow * 0.4 - (performance.now() - born));
     setTimeout(() => {
       const fade = dot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'linear', fill: 'forwards' });
@@ -111,7 +84,6 @@ function ripple(host: HTMLElement, x: number, y: number) {
   };
 }
 
-/** Appui en cours : élément, pointeur, animation d'enfoncement, effacement de l'onde. */
 interface Press { el: HTMLElement; id: number; scale: Animation | null; release: () => void; timer: number; x: number; y: number; rippled: boolean }
 let press: Press | null = null;
 
@@ -150,7 +122,6 @@ document.addEventListener('pointerdown', (e) => {
     p.scale = pressIn(el);
     startRipple(p);
   } else {
-    // Toucher : on attend de savoir si c'est un tap ou le début d'un défilement (pointercancel annule tout).
     p.timer = window.setTimeout(() => { p.timer = 0; if (press === p) { p.scale = pressIn(el); startRipple(p); } }, 70);
   }
 }, { capture: true, passive: true });
@@ -159,13 +130,11 @@ function endPress(e: PointerEvent, tapped: boolean) {
   const p = press;
   if (!p || e.pointerId !== p.id) return;
   press = null;
-  // Tap plus court que l'attente : l'onde part quand même, pour confirmer le geste.
   if (tapped && !p.rippled) { if (p.timer) clearTimeout(p.timer); p.timer = 0; p.scale = pressIn(p.el); startRipple(p); }
   pressOut(p);
 }
 document.addEventListener('pointerup', (e) => endPress(e, true), { capture: true, passive: true });
 document.addEventListener('pointercancel', (e) => endPress(e, false), { capture: true, passive: true });
-// Le doigt ou la souris sort franchement de l'élément : on relâche sans attendre.
 document.addEventListener('pointermove', (e) => {
   const p = press;
   if (!p || e.pointerId !== p.id) return;
@@ -174,7 +143,6 @@ document.addEventListener('pointermove', (e) => {
   }
 }, { capture: true, passive: true });
 
-// Clavier (Entrée / Espace sur un bouton) : onde partie du centre.
 document.addEventListener('keydown', (e) => {
   if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat || !motionOn()) return;
   const el = pressTarget(e.target);
@@ -186,21 +154,15 @@ document.addEventListener('keydown', (e) => {
   setTimeout(release, 120);
 }, true);
 
-/* ------------------------------------------------------------- Apparition ------------------------------------------------------------- */
-
-/** Blocs qui montent en fondu à leur entrée dans l'écran. */
 const REVEAL = [
   '.row-section',
   '.f-sec', '.svc-head', '.hub-title', '.lib-grid > *', '.dl-card', '.set-sec', '.set-card', '.stats-card',
   '.fo-topic', '.fo-cat', '.fo-card', '.ens-card', '.pp-head', '.search-results > *',
 ].join(', ');
-/** Images qui apparaissent en fondu une fois chargées. */
 const FADE_IMG = '.card-media > img, .f-bg > img, .pp-photo img, .cast img, .ep img, .up-card img, .sv-tile-media > img';
 
-/** Jusqu'à cet instant, les blocs ajoutés s'affichent tout de suite (retour à l'accueil : rien ne doit « remonter »). */
 let quietUntil = 0;
 let io: IntersectionObserver | null = null;
-/** Blocs entrés dans le même lot : décalés de 45 ms chacun. */
 let batch = 0;
 let batchReset = 0;
 
@@ -213,7 +175,6 @@ function revealNow(el: HTMLElement, delay: number) {
     el.classList.remove('m-pre', 'm-in');
     el.style.removeProperty('--m-delay');
   });
-  // Filet de sécurité : jamais de bloc resté invisible (onglet en arrière-plan, animation coupée).
   setTimeout(() => { el.classList.remove('m-pre', 'm-in'); }, 1400 + delay);
 }
 
@@ -238,7 +199,6 @@ function track(el: HTMLElement) {
   if (el.classList.contains('m-pre') || el.dataset.mSeen) return;
   el.dataset.mSeen = '1';
   if (performance.now() < quietUntil) return;
-  // Déjà entièrement au-dessus de l'écran (page restaurée plus bas) : pas d'animation.
   el.classList.add('m-pre');
   observer().observe(el);
 }
@@ -246,7 +206,7 @@ function track(el: HTMLElement) {
 function trackImg(img: HTMLImageElement) {
   if (img.dataset.mImg) return;
   img.dataset.mImg = '1';
-  if (img.complete && img.naturalWidth > 0) return; // déjà là (cache) : affichée telle quelle
+  if (img.complete && img.naturalWidth > 0) return;
   img.classList.add('m-img');
   const done = () => { img.classList.add('m-loaded'); img.removeEventListener('load', done); img.removeEventListener('error', fail); };
   const fail = () => { img.classList.remove('m-img'); img.removeEventListener('load', done); img.removeEventListener('error', fail); };
@@ -258,7 +218,6 @@ const SCAN = REVEAL + ', ' + FADE_IMG;
 function scan(node: Node) {
   if (!(node instanceof HTMLElement)) return;
   visit(node);
-  // Une seule recherche par nœud ajouté (rangée, page entière...) : blocs et images ensemble.
   if (node.firstElementChild) node.querySelectorAll<HTMLElement>(SCAN).forEach(visit);
 }
 function visit(el: HTMLElement) {
@@ -277,7 +236,6 @@ function startObserving() {
 }
 if (document.body) startObserving(); else document.addEventListener('DOMContentLoaded', startObserving, { once: true });
 
-/** Affiche tout de suite les blocs encore en attente sous `scope` (retour à un écran déjà vu). */
 function settle(scope: HTMLElement) {
   scope.querySelectorAll('.m-pre').forEach((el) => {
     io?.unobserve(el);
@@ -285,9 +243,6 @@ function settle(scope: HTMLElement) {
   });
 }
 
-/* ---------------------------------------------------------- Transitions d'écran ---------------------------------------------------------- */
-
-/** Ce qui change d'un écran à l'autre : tout, sauf la barre du haut commune (elle clignotait à chaque page). */
 function contentOf(el: HTMLElement): Element[] {
   const bar = el.querySelector('.topbar');
   if (!bar) return [el];
@@ -296,21 +251,17 @@ function contentOf(el: HTMLElement): Element[] {
   return out;
 }
 
-/** Écran qui s'ouvre : fondu court (opacité seule : un `transform` déplacerait les barres fixes de la page). */
 export function enterView(el: HTMLElement | null | undefined) {
-  if (!motionOn() || !el || root.classList.contains('is-morphing')) return; // transition partagée en cours (viewMorph.js)
+  if (!motionOn() || !el || root.classList.contains('is-morphing')) return;
   for (const part of contentOf(el)) part.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: EASE_STD });
 }
 
-/** Retour à l'accueil : rien ne remonte, fondu de l'écran seulement. */
 export function returnView(el: HTMLElement | null | undefined) {
   if (!el) return;
   quietUntil = performance.now() + 600;
   settle(el);
   if (motionOn() && !root.classList.contains('is-morphing')) contentOf(el).forEach((part) => part.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 200, easing: EASE_STD }));
 }
-
-/* ------------------------------------------------------- Barre de progression ------------------------------------------------------- */
 
 let bar: HTMLElement | null = null;
 let pending = 0;
@@ -326,7 +277,6 @@ function barEl() {
   return bar;
 }
 
-/** Navigation qui attend un chargement : barre fine en haut après 120 ms. Renvoie la fonction qui la termine. */
 export function navProgress() {
   if (!motionOn()) return () => {};
   pending++;

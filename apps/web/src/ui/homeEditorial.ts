@@ -1,9 +1,3 @@
-/* Accueil éditorialisé (LAST-1694), chargé à la demande après le premier affichage de l'accueil (hors profil enfant) :
- *  - « La sélection de la semaine » : collections à accroche écrites par l'IA chaque semaine (lt/editorial côté serveur),
- *    chacune étant une recette de recherche TMDB complétée ici par la région et filtrée comme le reste de l'accueil
- *    (déjà vus, masqués, genres bannis, films seulement en salle retirés) ;
- *  - « Sorties de la semaine » : une rangée d'affiches du lundi au dimanche (cinéma, numérique, nouvelles séries), groupées par jour.
- * Rien n'est chargé tant que l'emplacement n'approche pas de l'écran. Toute erreur laisse simplement l'emplacement vide. */
 import './homeEditorial.css';
 import { ltUrl } from '../data/config';
 import { type Json, tmdb } from '../data/lt';
@@ -20,27 +14,19 @@ import { state } from './state';
 import { esc } from './util';
 import { getLocale, intlLocale, t } from '../i18n';
 
-/** Titres par collection : au moins EDITO_MIN pour l'afficher, au plus EDITO_MAX, sur EDITO_PAGES pages TMDB au plus. */
 const EDITO_MIN = 8;
 const EDITO_MAX = 20;
 const EDITO_PAGES = 3;
-/** La génération de la semaine peut prendre une vingtaine de secondes (premier appel de la semaine pour la langue). */
 const EDITO_TIMEOUT_MS = 60_000;
-/** Titres par voie de la frise (cinéma, numérique, séries) dont on lit les dates de sortie dans la région. */
 const LANE_MAX = 12;
-/** Affiches montrées par jour avant la tuile « +N » qui déplie le jour. */
 const DAY_MAX = 4;
-const AHEAD = '0px 0px 1400px 0px'; // rangée prête bien avant d'arriver à l'écran
+const AHEAD = '0px 0px 1400px 0px';
 const AVAIL_TYPES = 'flatrate|free|ads|rent|buy';
 
-/** Collection de la semaine écrite par l'IA (lt/editorial). */
 interface EditoCollection { id: string; title: string; pitch?: string; type: 'movie' | 'tv'; params: Record<string, string | number> }
 type LaneId = 'cinema' | 'digital' | 'series';
-/** Sortie de la frise : jour, voie, titre du catalogue. */
 interface WeekEvent { date: string; lane: LaneId; item: Json }
 interface WeekData { monday: string; events: WeekEvent[] }
-
-/* ---------- Chargement à l'approche de l'écran ---------- */
 
 function whenNear(el: Element, run: () => void) {
   if (!('IntersectionObserver' in window)) { run(); return; }
@@ -52,11 +38,9 @@ function whenNear(el: Element, run: () => void) {
   io.observe(el);
 }
 
-/** Pose les deux blocs dans leurs emplacements (#ed-slot, #wk-slot) de l'accueil affiché. */
 export function mountHomeEditorial() {
   void renderUpcoming();
   if (isKidProfile()) return;
-  // Emplacements posés ici plutôt que dans home.js (budget de démarrage) : après l'encart, avant « Prochainement ».
   const slot = (id: string, anchor: string, where: 'after' | 'before') => {
     let el = document.getElementById(id);
     const ref = document.getElementById(anchor);
@@ -69,11 +53,9 @@ export function mountHomeEditorial() {
   if (wk) whenNear(wk, () => { void renderWeek(wk); });
 }
 
-/* ---------- La sélection de la semaine ---------- */
-
-let editoJson: Promise<{ collections?: EditoCollection[] }> | null = null; // promesse de la réponse lt/editorial (une par session et par langue)
+let editoJson: Promise<{ collections?: EditoCollection[] }> | null = null;
 let editoLang = '';
-const editoRows = new Map<string, Promise<Json[]>>(); // id de collection -> promesse des titres (avant keepVisible)
+const editoRows = new Map<string, Promise<Json[]>>();
 
 function loadEditorial() {
   const lang = getLocale();
@@ -85,7 +67,6 @@ function loadEditorial() {
   return editoJson;
 }
 
-/** Titres d'une collection, région et sortie appliquées, films seulement en salle retirés. */
 function collectionItems(col: EditoCollection): Promise<Json[]> {
   if (!editoRows.has(col.id)) {
     const p = (async () => {
@@ -122,7 +103,7 @@ function editoSection(col: EditoCollection, items: Json[], first: boolean) {
 async function renderEditorial(slot: Element) {
   const json = await loadEditorial();
   const cols = Array.isArray(json && json.collections) ? (json.collections as EditoCollection[]) : [];
-  const used = new Set<string>(); // un titre n'apparaît que dans une collection
+  const used = new Set<string>();
   let shown = 0;
   for (const col of cols) {
     if (!slot.isConnected) return;
@@ -133,7 +114,7 @@ async function renderEditorial(slot: Element) {
     if (items.length < EDITO_MIN || !slot.isConnected) continue;
     items.forEach((it) => used.add(it.key));
     const holder = document.createElement('div');
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes du serveur et de TMDB échappés par esc
+    // eslint-disable-next-line laststream/no-html-sink
     holder.innerHTML = editoSection(col, items, shown === 0);
     const el = holder.firstElementChild as Element;
     slot.append(el);
@@ -142,28 +123,17 @@ async function renderEditorial(slot: Element) {
   }
 }
 
-/* ---------- Frise « Cette semaine » ---------- */
-
-/** Lundi (AAAA-MM-JJ) de la semaine d'une date locale. */
 export function mondayOf(iso: string) {
   const d = new Date(iso + 'T12:00:00');
   return addDays(iso, -((d.getDay() + 6) % 7));
 }
 
-/** Voies de la frise : clé, libellé du filtre, libellé de la carte. */
 const LANES: ReadonlyArray<{ id: LaneId; label: () => string; badge: () => string }> = [
   { id: 'cinema', label: () => t('Au cinéma'), badge: () => t('Au cinéma') },
   { id: 'digital', label: () => t('En numérique'), badge: () => t('En numérique') },
   { id: 'series', label: () => t('Séries'), badge: () => t('Nouvelle série') },
 ];
 
-/**
- * Date de sortie d'un film dans la région pour des types TMDB donnés (2-3 salle, 4 numérique), comprise dans [from, to].
- * Null si le film n'en a pas : il ne sort pas cette semaine dans la région.
- * Seule une première sortie compte : un film déjà sorti avant dans la région (même type, ou en numérique, DVD ou télé
- * pour une sortie en salle) n'est pas une nouveauté. TMDB contient des « sorties en salle » qui sont en fait des
- * diffusions télé (ex. un film de 2023 noté « Au cinéma » le jour de son passage sur W9).
- */
 export function regionalRelease(...[detail, region, types, from, to]: [detail: Json, region: string, types: readonly number[], from: string, to: string]): string | null {
   const all = (detail && detail.release_dates && detail.release_dates.results) || [];
   const own = all.find((r: Json) => r.iso_3166_1 === region);
@@ -175,12 +145,8 @@ export function regionalRelease(...[detail, region, types, from, to]: [detail: J
   return rows.some((r) => blocking.includes(r.type) && r.date < first) ? null : first;
 }
 
-let weekData: WeekData | null = null; // { monday, events } de la session
+let weekData: WeekData | null = null;
 
-/**
- * Titre lisible pour la personne : traduit par TMDB, ou déjà dans sa langue ou en anglais.
- * Écarte les sorties dont TMDB ne connaît que le titre original dans une autre langue (ex. un titre en tamoul).
- */
 export function hasReadableTitle(raw: Json, lang = getLocale()) {
   const name = raw.title || raw.name || '';
   const orig = raw.original_title || raw.original_name || '';
@@ -188,7 +154,6 @@ export function hasReadableTitle(raw: Json, lang = getLocale()) {
   const ui = String(lang || '').split('-')[0];
   return Boolean(name) && (name !== orig || ol === ui || ol === 'en');
 }
-/** Résultats TMDB bruts gardés : avec une image et un titre lisible. */
 const readable = (json: Json): Json[] => ((json && Array.isArray(json.results)) ? json.results : []).filter((r: Json) => (r.poster_path || r.backdrop_path) && hasReadableTitle(r));
 
 async function movieLane(...[lane, types, from, to, region]: [lane: LaneId, types: number[], from: string, to: string, region: string]): Promise<WeekEvent[]> {
@@ -196,7 +161,6 @@ async function movieLane(...[lane, types, from, to, region]: [lane: LaneId, type
     'release_date.gte': from, 'release_date.lte': to, with_release_type: types.join('|'), sort_by: 'popularity.desc', include_adult: 'false',
   }).catch(() => null);
   const raw = (listOf({ results: readable(json) }, 'movie') || []).slice(0, LANE_MAX);
-  // Même requête que le contrôle de disponibilité (avail.js) : réponse partagée par le cache client.
   const details = await Promise.all(raw.map((it: Json) => tmdb('movie/' + it.id, { append_to_response: 'release_dates,watch/providers' }).catch(() => null)));
   const out: WeekEvent[] = [];
   raw.forEach((it: Json, i: number) => {
@@ -233,7 +197,7 @@ async function loadWeek(): Promise<WeekData> {
     return true;
   });
   const data = { monday, events };
-  if (events.length) weekData = data; // une semaine vide (panne, réseau) sera redemandée
+  if (events.length) weekData = data;
   return data;
 }
 
@@ -250,10 +214,6 @@ function weekCard(e: WeekEvent) {
     '<span class="wk-name" aria-hidden="true">' + esc(it.name) + '</span></button>';
 }
 
-/**
- * Une seule rangée d'affiches, groupées par jour : les jours sans sortie sont omis, chaque jour montre DAY_MAX affiches
- * au plus puis une tuile « +N » qui le déplie (jours dépliés dans `open`).
- */
 function weekTrack(data: WeekData, filter: string, open: Set<string>) {
   const today = todayStr();
   const visible = new Set(keepVisible(data.events.map((e) => e.item)).map((it) => it.key));
@@ -287,22 +247,21 @@ async function renderWeek(slot: Element) {
   const lanes = LANES.filter((l) => data.events.some((e) => e.lane === l.id));
   const pills = [{ id: 'all', label: () => t('Tout') }, ...lanes]
     .map((l) => '<button type="button" class="pill" data-wk="' + l.id + '" aria-pressed="' + (l.id === filter) + '">' + esc(l.label()) + '</button>').join('');
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes du serveur et de TMDB échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   slot.innerHTML = '<section class="row-section wk-section" id="semaine" aria-labelledby="h-semaine">' +
     '<div class="wk-top"><h2 class="row-title" id="h-semaine">' + t('Sorties de la semaine') + '</h2>' +
     '<div class="pills wk-pills" role="group" aria-label="' + esc(t('Filtrer les sorties')) + '">' + pills + '</div></div>' +
     '<ol class="wk-track"></ol></section>';
   const track = slot.querySelector('.wk-track') as HTMLElement;
   const paint = () => {
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes du serveur et de TMDB échappés par esc
+    // eslint-disable-next-line laststream/no-html-sink
     track.innerHTML = weekTrack(data, filter, open).html;
     observeTiles(track);
   };
   const toToday = () => {
-    // Aujourd'hui (ou le prochain jour de sortie) au début de la rangée, sans bouger la page.
     const days = [...track.querySelectorAll<HTMLElement>('.wk-day')];
     const cur = days.find((d) => !d.classList.contains('is-past'));
-    track.scrollLeft = cur && cur !== days[0] ? Math.max(0, cur.offsetLeft - track.offsetLeft + 1) : 0; // +1 : le filet de séparation reste hors champ
+    track.scrollLeft = cur && cur !== days[0] ? Math.max(0, cur.offsetLeft - track.offsetLeft + 1) : 0;
   };
   paint();
   toToday();
@@ -314,12 +273,9 @@ async function renderWeek(slot: Element) {
     open.add(day);
     paint();
     track.scrollLeft = x;
-    // Télécommande, clavier : le focus passe à la première affiche dépliée au lieu de retomber en haut de la page.
     const first = track.querySelectorAll('[data-day="' + day + '"] .wk-card')[DAY_MAX];
     if (first instanceof HTMLElement) first.focus({ preventScroll: true });
   });
-  // Télécommande et clavier : gauche/droite parcourent la rangée affiche par affiche et s'arrêtent aux bouts (sans sauter
-  // vers une autre partie de l'accueil) ; bas depuis les filtres arrive sur le jour courant.
   const cards = () => [...track.querySelectorAll('.wk-card, .wk-more')];
   const go = (el: Element | null | undefined) => {
     if (!(el instanceof HTMLElement)) return;
@@ -327,7 +283,6 @@ async function renderWeek(slot: Element) {
     el.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
   };
   track.addEventListener('keydown', (e) => {
-    // Mode TV : la navigation commune (ui/tvNav.ts) parcourt la rangée et centre l'affiche choisie.
     if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || document.documentElement.dataset.device === 'tv') return;
     const list = cards();
     const i = list.indexOf(document.activeElement as Element);
@@ -352,10 +307,8 @@ async function renderWeek(slot: Element) {
   });
 }
 
-/* ---------- Rangée « Prochainement » (déplacée de home.js : hors du démarrage) ---------- */
 async function loadUpcoming() {
   if (state.upcoming) return state.upcoming;
-  // Commence après la semaine en cours : ce qui sort d'ici dimanche est déjà dans « Sorties de la semaine ».
   const from = addDays(mondayOf(todayStr()), 7);
   const [mu, md, td, ota] = await Promise.allSettled([
     tmdb('movie/upcoming'),
@@ -375,7 +328,6 @@ async function loadUpcoming() {
   };
   val(mu).concat(val(md)).forEach((r: Json) => add(r, 'movie', r.release_date));
   val(td).forEach((r: Json) => add(r, 'tv', r.first_air_date));
-  // Nouvelles saisons : séries en cours dont le prochain épisode est le 1er d'une saison à venir.
   const airing = val(ota).filter((r: Json) => r.poster_path).slice(0, 12);
   const details = await Promise.allSettled(airing.map((r: Json) => tmdb('tv/' + r.id)));
   details.forEach((d, i) => {
@@ -392,9 +344,9 @@ async function renderUpcoming() {
     const list = keepVisible(await loadUpcoming());
     const slot = document.getElementById('up-slot');
     if (!slot || !list.length || state.status !== 'ready') return;
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit local, titres échappés dans upCard
+    // eslint-disable-next-line laststream/no-html-sink
     slot.innerHTML = '<section class="row-section" id="prochainement" aria-labelledby="h-prochainement"><h2 class="row-title" id="h-prochainement">' + t('Prochainement') + '</h2>' +
       row(list.map(upCard).join('')) + '</section>';
     observeTiles(slot);
-  } catch (_) { /* rangée absente */ }
+  } catch (_) {}
 }

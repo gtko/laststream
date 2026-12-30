@@ -6,11 +6,6 @@ import { defaultPlayState } from '../src/play/state.js';
 import { fetchTorrent, TorrentCache, type FetchedTorrent } from '../src/torrent/fetch-torrent.js';
 
 
-/**
- * Caches persistants partagés entre instances (Workers : KV). Deux « instances » = deux objets distincts qui ne
- * partagent que le KvCache (ici en mémoire, même contrat que le KV).
- */
-
 const HASH = 'a'.repeat(40);
 
 describe('URL émises partagées entre instances', () => {

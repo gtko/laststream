@@ -1,5 +1,3 @@
-// Lot 18 de la migration TypeScript de ui/ : menu des Réglages au clavier et sélecteur mobile, « Où regarder », boutons
-// Lecture (épisode d'une fiche, épisode bientôt diffusé, reprise d'une carte).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -65,11 +63,9 @@ describe('menu des Réglages', () => {
     key(items[2]!, 'x');
     expect(active()).toBe(items[2]);
 
-    // → : première cible du panneau affiché (ni le panneau masqué, ni le bouton de retour du téléphone).
     expect(nav.firstPanelTarget(root)!.id).toBe('a');
     key(items[2]!, 'ArrowRight');
     expect(active().id).toBe('a');
-    // ← : seulement depuis la première cible d'une ligne, jamais depuis un champ.
     root.querySelector<HTMLElement>('#b')!.focus();
     key(active(), 'ArrowLeft');
     expect(active().id).toBe('b');
@@ -78,18 +74,16 @@ describe('menu des Réglages', () => {
     expect(active().id).toBe('i');
     root.querySelector<HTMLElement>('#a')!.focus();
     key(active(), 'ArrowLeft');
-    expect(active()).toBe(items[1]); // la catégorie active
+    expect(active()).toBe(items[1]);
     root.querySelector<HTMLElement>('#solo')!.focus();
     key(active(), 'ArrowLeft');
     expect(active()).toBe(items[1]);
-    // Retour : rend le focus au menu à la télécommande seulement.
     root.querySelector<HTMLElement>('#b')!.focus();
     key(active(), 'Escape');
     expect(active().id).toBe('b');
     tv = true;
     key(active(), 'Escape');
     expect(active()).toBe(items[1]);
-    // Hors de la page des Réglages : rien.
     const out = document.createElement('button');
     root.append(out);
     out.focus();

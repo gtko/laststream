@@ -1,12 +1,8 @@
 import { codecLabel, langName, normalizeLang, type AudioTrack, type SubtitleTrack } from './tracks';
 import { t as tr } from '../i18n';
 
-/* Présentation des pistes : regroupement par langue (langue préférée d'abord), libellés lisibles, pastilles.
- * Fonctions pures, testées. */
-
 const strip = (t: string): string => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-/** Variante annoncée dans le titre de la piste : VFF, VFQ, VFI, VO, VOSTFR, SDH… */
 export function variantOf(title: string | undefined | null): string {
   const t = strip(title ?? '');
   const m = /\b(vff|vfq|vfi|vf|truefrench|vo|vostfr)\b/.exec(t);
@@ -15,9 +11,7 @@ export function variantOf(title: string | undefined | null): string {
 
 interface AudioItem {
   track: AudioTrack;
-  /** Ligne principale : « Français (VFF) », « Japonais (VO) »… */
   label: string;
-  /** Ligne secondaire : « E-AC3 5.1 », « AAC 2.0 »… */
   detail: string;
   badges: string[];
 }
@@ -31,7 +25,6 @@ export interface AudioGroup {
 const isCommentary = (t: string): boolean => /commentar|commentaire|director/.test(strip(t));
 const isDescriptive = (t: string): boolean => /audio.?description|audiodescription|descriptive|\bad\b|malvoyant/.test(strip(t));
 
-/** Débit des canaux : 2 → « 2.0 », 6 → « 5.1 », 8 → « 7.1 ». */
 export function channelLayout(n: number): string {
   return ({ 1: '1.0', 2: '2.0', 3: '2.1', 6: '5.1', 7: '6.1', 8: '7.1' } as Record<number, string>)[n] ?? (n > 0 ? String(n) : '');
 }
@@ -42,7 +35,6 @@ export function audioDetail(t: Pick<AudioTrack, 'codec' | 'channels'>, title = '
   return [codec + atmos, channelLayout(t.channels)].filter(Boolean).join(' ');
 }
 
-/** Pistes audio regroupées par langue ; langues préférées en premier, puis ordre d'apparition. `titles` : titres bruts par id. */
 export function groupAudioTracks(tracks: readonly AudioTrack[], preferred: readonly string[], titles: Readonly<Record<string, string>> = {}, defaultId?: string): AudioGroup[] {
   const prefs = preferred.map(normalizeLang).filter(Boolean);
   const groups = new Map<string, AudioGroup>();
@@ -64,13 +56,10 @@ export function groupAudioTracks(tracks: readonly AudioTrack[], preferred: reado
   return [...groups.values()].map((g, i) => ({ g, i })).sort((a, b) => rank(a.g) - rank(b.g) || a.i - b.i).map(({ g }) => g);
 }
 
-// ---------- Sous-titres ----------
-
 interface SubtitleItem {
   track: SubtitleTrack;
   label: string;
   chips: string[];
-  /** Raison de non-prise en charge (sous-titres image). */
   unsupported: string;
 }
 
@@ -115,7 +104,6 @@ function groupSubs(tracks: readonly SubtitleTrack[], prefs: readonly string[], t
   return [...groups.values()].map((g, i) => ({ g, i })).sort((a, b) => rank(a.g) - rank(b.g) || a.i - b.i).map(({ g }) => g);
 }
 
-/** Sections « Intégrés au fichier » puis « Externes » (vides omises), chacune groupée par langue. */
 export function sectionSubtitleTracks(tracks: readonly SubtitleTrack[], preferred: readonly string[], titles: Readonly<Record<string, string>> = {}): SubtitleSection[] {
   const prefs = preferred.map(normalizeLang).filter(Boolean);
   const out: SubtitleSection[] = [];
@@ -125,4 +113,3 @@ export function sectionSubtitleTracks(tracks: readonly SubtitleTrack[], preferre
   if (ext.length) out.push({ id: 'external', title: tr('Externes'), groups: groupSubs(ext, prefs, titles) });
   return out;
 }
-

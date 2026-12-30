@@ -1,4 +1,3 @@
-// « À regarder plus tard » (LAST-1696) : table à part de la bibliothèque, et oubli de l'instantané Trakt / Simkl à la migration.
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { migrate, MIGRATIONS } from '../src/user/migrations.js';

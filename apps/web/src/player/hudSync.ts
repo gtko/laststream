@@ -61,11 +61,6 @@ function syncControls(els: HudElements, st: UiPlayState, ctx: HudContext): void 
   if (ctx.marks) setMarks(ctx.marks);
 }
 
-/**
- * Synchronise la barre de lecture, le temps, les attributs ARIA et les icônes dans le DOM.
- * Appelé seulement lorsque l'interface est visible (`root.classList.contains('is-ui')`) afin d'éviter
- * 4 repeints/s de la WebView transparente au-dessus de mpv sur Android TV.
- */
 export function syncVisibleHud(els: HudElements, st: UiPlayState, ctx: HudContext): void {
   syncSeekBar(els, st, ctx);
   syncControls(els, st, ctx);

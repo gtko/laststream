@@ -1,8 +1,3 @@
-/* Discussion avec un ami (Social v2, lot 3a) : contenu de la vue « conversation » de la barre latérale, branché par
- * setConversationRenderer (socialSidebar.ts). Bulles (miennes à droite, les leurs à gauche, heure, « Lu »), messages
- * précédents par pages (loadMessages avant le plus ancien), saisie (Entrée envoie, 1 à 1000 caractères, compteur), lu à
- * l’ouverture et à la réception tant que la discussion est visible, défilement en bas sur un nouveau message, contexte
- * cliquable « à 12:34 dans Dune » qui ouvre le média à cette position. Tout texte passe par textContent. */
 import * as store from '../data/socialStore';
 import { playAt } from '../data/watchWith';
 import { state } from './state';
@@ -11,23 +6,19 @@ import type { PlaybackDeps } from '../data/watchWith';
 import type { SocialState } from '../data/socialStore';
 import type { FriendView, Message, MessageContext } from '../data/socialV2Api';
 
-/** Erreur d'API telle que lue ici (statut HTTP, code, pids refusés). */
 type ApiErr = { status?: number; code?: string; issues?: unknown } | null | undefined;
 const asErr = (err: unknown) => err as ApiErr;
 
 const PAGE = 50;
-/** Distance (px) sous laquelle la liste est considérée comme « en bas ». */
 const NEAR_BOTTOM_PX = 48;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Heure locale « 09:05 ». */
 export const hhmm = (ms: number) => {
   const d = new Date(ms);
   return pad(d.getHours()) + ':' + pad(d.getMinutes());
 };
 
-/** Position d’un passage : « 12:34 », ou « 1:02:03 » à partir d’une heure. */
 export function posLabel(sec: unknown) {
   const s = Math.max(0, Math.floor(Number(sec) || 0));
   const h = Math.floor(s / 3600);
@@ -36,7 +27,6 @@ export function posLabel(sec: unknown) {
   return h ? h + ':' + pad(m) + ':' + pad(r) : m + ':' + pad(r);
 }
 
-/** Message lisible d’une erreur d’envoi (403 : ni amis ni foyer ; 429 : trop de messages). */
 export function sendErrorMessage(e: unknown) {
   const err = asErr(e);
   const status = err ? err.status : undefined;
@@ -48,10 +38,6 @@ export function sendErrorMessage(e: unknown) {
 
 const unreachable = (err: ApiErr) => err && (err.status === 0 || err.code === 'network');
 
-/**
- * Message d’une création ou d’une modification de groupe. 403 `not_allowed` : `issues` liste les pids qui n’acceptent pas
- * les messages de groupe (`nameOf(pid)` donne leur nom) ; 403 `owner_only` : seul le propriétaire modifie ; 429 : trop de demandes.
- */
 export function groupErrorMessage(e: unknown, nameOf: (pid: string) => unknown = (pid) => pid) {
   const err = asErr(e);
   const status = err ? err.status : undefined;
@@ -70,7 +56,6 @@ export function groupErrorMessage(e: unknown, nameOf: (pid: string) => unknown =
   return t('Le groupe n’a pas pu être modifié. Réessaie.');
 }
 
-/** Message d’une réaction refusée (409 : 6 emojis différents au plus ; 429 : trop vite ; 403 / 404 : plus possible ici). */
 export function reactionErrorMessage(e: unknown) {
   const err = asErr(e);
   const status = err ? err.status : undefined;
@@ -81,7 +66,6 @@ export function reactionErrorMessage(e: unknown) {
   return t('Réaction non envoyée.');
 }
 
-/** Message d’une demande de rejoindre refusée (429 : trop de demandes). */
 export function joinErrorMessage(e: unknown) {
   const err = asErr(e);
   if (err && err.status === 429) return t('Trop de demandes d’un coup : réessaie dans quelques minutes.');
@@ -90,7 +74,6 @@ export function joinErrorMessage(e: unknown) {
   return t('Demande non envoyée. Réessaie.');
 }
 
-/** Message d’un signalement refusé (429 : trop de signalements). */
 export function reportErrorMessage(e: unknown) {
   const err = asErr(e);
   if (err && err.status === 429) return t('Trop de signalements d’un coup : réessaie plus tard.');
@@ -98,7 +81,6 @@ export function reportErrorMessage(e: unknown) {
   return t('Signalement non envoyé. Réessaie.');
 }
 
-/** Titre d’un passage : catalogue, puis relevé de l’ami s’il regarde ce titre ; sinon chaîne vide. */
 function titleOfContext(ctx: MessageContext, friend: FriendView | null | undefined) {
   const it = state.byKey.get((ctx.type === 'series' ? 'tv' : 'movie') + ':' + ctx.tmdbId);
   if (it && it.name) return it.name;
@@ -107,7 +89,6 @@ function titleOfContext(ctx: MessageContext, friend: FriendView | null | undefin
   return '';
 }
 
-/** Libellé du contexte : « à 12:34 dans Dune » ; « dans un titre » si le titre est inconnu. */
 function contextLabel(ctx: MessageContext, title: string) {
   const at = typeof ctx.pos === 'number' && ctx.pos >= 0 ? 'à ' + posLabel(ctx.pos) + ' ' : '';
   return at + 'dans ' + (title || t('un titre'));
@@ -121,11 +102,6 @@ const button = (cls: string, text: string) => {
   return b;
 };
 
-/**
- * Fabrique du contenu de la discussion. `launch` lance la lecture normale (playBest) ; `toast` affiche un message.
- * Renvoie la fonction passée à setConversationRenderer : `({ el, pid, friend })`. Un nouvel appel remplace le précédent
- * (son abonnement au store est levé).
- */
 export function createConversationRenderer({ launch, toast }: PlaybackDeps) {
   let teardown: (() => void) | null = null;
 
@@ -164,7 +140,6 @@ export function createConversationRenderer({ launch, toast }: PlaybackDeps) {
 
     let alive = true;
     let hasMore = false;
-    // Chargement initial lancé tout de suite : pas de « Aucun message » provisoire.
     let loading = true;
     let loadFailed = false;
     let sending = false;
@@ -175,7 +150,6 @@ export function createConversationRenderer({ launch, toast }: PlaybackDeps) {
     let lastNewest: string | null = null;
     let lastOldest: string | null = null;
 
-    /** Visible = connectée et sans ancêtre masqué (barre fermée ou autre vue). */
     const visible = () => alive && el.isConnected && !el.closest('[hidden]');
     const myPid = () => {
       const s = store.getState();
@@ -224,7 +198,6 @@ export function createConversationRenderer({ launch, toast }: PlaybackDeps) {
       return row;
     }
 
-    /** Reconstruit la liste si son contenu a changé. Nouveau message en bas : défilement si on y était ou si c’est le mien ; page précédente : la position reste au même endroit. */
     function paintLog(list: Message[]) {
       const sig = list.map((m) => m.id + (m.readAt ? '+' : '')).join('|');
       if (painted && sig === lastSig) return;
@@ -271,7 +244,6 @@ export function createConversationRenderer({ launch, toast }: PlaybackDeps) {
       send.disabled = sending || n === 0 || over;
     }
 
-    /** Premier chargement : les plus récents. `hasMore` reste vrai si la page est pleine. */
     async function loadFirst() {
       loading = true;
       loadFailed = false;
@@ -293,10 +265,6 @@ export function createConversationRenderer({ launch, toast }: PlaybackDeps) {
       paintMore();
     }
 
-    /**
-     * Page précédente : avant le plus ancien message chargé. Le compteur réel de l’API n’est pas exposé par le store :
-     * « d’autres messages » = la fusion a grandi. Une page sans rien de nouveau masque le bouton.
-     */
     async function loadOlder() {
       const list = listOf();
       if (loading || !list.length) return;
@@ -316,7 +284,6 @@ export function createConversationRenderer({ launch, toast }: PlaybackDeps) {
       paintMore();
     }
 
-    /** Marque tout lu avec ce correspondant. Un échec coupe les essais pour cette discussion (pas de boucle sur les notifications du store). */
     function markNow() {
       if (marking || markOff) return;
       marking = true;
@@ -349,7 +316,6 @@ export function createConversationRenderer({ launch, toast }: PlaybackDeps) {
       }
     }
 
-    /** Réaction au store : nouveau message ou changement de lecture ; lu tout de suite si la discussion est visible et qu’un message non lu arrive. */
     function onState(s: SocialState) {
       if (!visible()) return;
       paintLog(listOf(s));

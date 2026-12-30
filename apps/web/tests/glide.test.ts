@@ -1,8 +1,6 @@
-// Défilement doux de la télécommande : rattrape une cible qui change sans repartir de l'arrêt.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { glideTo, springStep } from '../src/remote/glide';
 
-/** Boîte qui défile, sans mise en page (jsdom) : la position est celle qu'on écrit, bornée à [0, max]. */
 function box(max = 5000): Element {
   let top = 0;
   let left = 0;
@@ -12,7 +10,6 @@ function box(max = 5000): Element {
   return el;
 }
 
-/** requestAnimationFrame à la main : une image toutes les 16 ms. */
 function frames(): { run: (n: number) => void } {
   let queue: FrameRequestCallback[] = [];
   let now = performance.now();
@@ -40,7 +37,6 @@ describe('glissement doux', () => {
     expect(max).toBeLessThanOrEqual(500.5);
     expect(st.pos).toBeGreaterThan(499);
     expect(springStep({ pos: 0, v: 0 }, 500, -10)).toEqual({ pos: 0, v: 0 });
-    // Pas énorme (image perdue) : borné, pas d'emballement.
     expect(Math.abs(springStep({ pos: 0, v: 0 }, 500, 5000).pos)).toBeLessThan(500);
   });
 
@@ -76,7 +72,7 @@ describe('glissement doux', () => {
     f.run(4);
     const before = el.scrollLeft;
     glideTo(el, 'left', 900);
-    expect(window.requestAnimationFrame).toHaveBeenCalledTimes(5); // pas de seconde boucle
+    expect(window.requestAnimationFrame).toHaveBeenCalledTimes(5);
     f.run(1);
     expect(el.scrollLeft).toBeGreaterThan(before);
     f.run(200);

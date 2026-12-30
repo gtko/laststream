@@ -1,19 +1,3 @@
-//! Téléchargements de la coque (ODY-201) : E/S fichier du pont `download-*`, dans le dossier choisi par l'utilisateur
-//! (par défaut `<Vidéos>\Laststream`). Aucune requête réseau ici : la page télécharge (débrideurs, côté appareil) et envoie
-//! les octets par morceaux base64 ; la coque écrit, tronque, finalise, indique la taille, localise, supprime et mesure.
-//!
-//! Protocole : requête `{id, args: [méthode, params]}`, réponse `["méthode", payload]` où le payload vaut `{ok: true, ...}`
-//! ou `{ok: false, code, message}`. Codes : `bad_id`, `bad_range`, `too_large`, `not_found`, `store_full`, `io`, `no_folder`,
-//! et `bad_data` (base64 illisible, hors liste de la spec).
-//!
-//! - `id` : préfixe `dl-`, puis au moins un caractère de `[A-Za-z0-9._-]`, 128 caractères au plus au total. `dl-` seul, `.`,
-//!   `..` et les noms de périphériques Windows sont refusés. Seuls les fichiers `dl-*` du dossier sont désignés (et comptés
-//!   par `usage`) : les chemins sont toujours `dossier + id + suffixe`, aucun ne vient de la page.
-//! - Les méthodes passent une à une, dans l'ordre d'arrivée, sur un seul fil de travail : pas de course entre `write` et `finalize`.
-//! - `download-folder-pick` n'est pas ici : le sélecteur tourne sur le fil de l'interface (app.rs) et `finish_pick` persiste le choix.
-//!
-//! Rien n'est journalisé (ni identifiant, ni contenu, ni chemin).
-
 use base64::Engine;
 use serde_json::{json, Value};
 use std::{
@@ -32,20 +16,14 @@ use crate::laststream_app::{
     shell_config,
 };
 
-/// Taille maximale des données d'une écriture, une fois décodées.
 pub const MAX_WRITE_BYTES: usize = 16 * 1024 * 1024;
-/// Longueur maximale de la chaîne base64 d'une écriture : le codage de 16 Mio.
 const MAX_WRITE_BASE64: usize = MAX_WRITE_BYTES.div_ceil(3) * 4;
 const MAX_ID_LEN: usize = 128;
-/// Préfixe de tout identifiant : la page ne désigne que des fichiers `dl-*` du dossier.
 const ID_PREFIX: &str = "dl-";
-/// Fichier témoin créé puis supprimé pour vérifier qu'un dossier accepte une écriture (sans préfixe `dl-`, donc hors `usage`).
 const WRITE_TEST_NAME: &str = ".dl-write-test";
 const PART_SUFFIX: &str = "part";
-/// Extensions des fichiers finaux, dans l'ordre de recherche.
 const FINAL_EXTENSIONS: [&str; 3] = ["mkv", "mp4", "bin"];
 const FOLDER_NAME: &str = "Laststream";
-/// Méthodes exécutées sur le fil de travail (`download-folder-pick` a son propre chemin, sur le fil de l'interface).
 const WORKER_METHODS: [&str; 10] = [
     "download-folder-get",
     "download-folder-reveal",
@@ -58,11 +36,9 @@ const WORKER_METHODS: [&str; 10] = [
     "download-remove",
     "download-usage",
 ];
-/// Codes Windows d'un disque plein (`ERROR_HANDLE_DISK_FULL`, `ERROR_DISK_FULL`).
 const ERROR_HANDLE_DISK_FULL: i32 = 39;
 const ERROR_DISK_FULL: i32 = 112;
 
-/// Échec d'une méthode : code de la spec et message court (anglais, pour le journal de la page).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DlError {
     pub code: &'static str,
@@ -106,8 +82,6 @@ const NO_FOLDER: DlError = DlError {
     message: "downloads folder unavailable",
 };
 
-/// Validation stricte de l'identifiant : seul chemin par lequel la page désigne un fichier. Le préfixe `dl-` et au moins
-/// un caractère après lui sont obligatoires ; le reste suit le jeu `[A-Za-z0-9._-]`, 128 caractères au plus.
 pub fn validate_id(id: &str) -> Result<&str, DlError> {
     let charset = id
         .bytes()
@@ -125,8 +99,6 @@ pub fn validate_id(id: &str) -> Result<&str, DlError> {
     }
 }
 
-/// Noms de périphériques réservés de Windows (`COM0`-`COM9`, `LPT0`-`LPT9`, `CON`, `PRN`, `AUX`, `NUL`) : `CON.part`
-/// désigne la console, même avec une extension. Sans effet sur un identifiant `dl-*`, gardé par défense en profondeur.
 fn is_device_name(id: &str) -> bool {
     let stem = id.split('.').next().unwrap_or_default();
     let fixed = ["CON", "PRN", "AUX", "NUL"]
@@ -147,7 +119,6 @@ fn final_path(dir: &Path, id: &str, ext: &str) -> PathBuf {
     dir.join(format!("{id}.{ext}"))
 }
 
-/// Fichier final de `id`, quelle que soit son extension.
 fn find_final(dir: &Path, id: &str) -> Option<PathBuf> {
     FINAL_EXTENSIONS
         .iter()
@@ -155,7 +126,6 @@ fn find_final(dir: &Path, id: &str) -> Option<PathBuf> {
         .find(|path| path.is_file())
 }
 
-/// Extension d'après les premiers octets : EBML (Matroska) → `mkv`, `ftyp` en position 4 (MP4/MOV) → `mp4`, sinon `bin`.
 pub fn detect_extension(head: &[u8]) -> &'static str {
     if head.starts_with(&[0x1A, 0x45, 0xDF, 0xA3]) {
         "mkv"
@@ -166,15 +136,12 @@ pub fn detect_extension(head: &[u8]) -> &'static str {
     }
 }
 
-/// Dossier par défaut : `<Vidéos>\Laststream`, repli sur `<Profil>\Videos\Laststream`.
 pub fn default_download_dir(videos: Option<PathBuf>, home: Option<PathBuf>) -> Option<PathBuf> {
     videos
         .or_else(|| home.map(|home| home.join("Videos")))
         .map(|dir| dir.join(FOLDER_NAME))
 }
 
-/// Dossier à utiliser : le dossier configuré s'il est absolu, sinon le dossier par défaut. Créé au besoin ;
-/// `no_folder` s'il est impossible à créer. Renvoie aussi `isDefault`.
 pub fn resolve_folder(
     configured: Option<&str>,
     default: Option<PathBuf>,
@@ -198,7 +165,6 @@ fn path_text(path: &Path) -> Result<String, DlError> {
     path.to_str().map(str::to_owned).ok_or(IO)
 }
 
-/// Traduit une erreur d'E/S : disque plein → `store_full`, fichier absent → `not_found`, sinon `io`.
 fn map_io(error: io::Error) -> DlError {
     match error.raw_os_error() {
         Some(ERROR_DISK_FULL) | Some(ERROR_HANDLE_DISK_FULL) => STORE_FULL,
@@ -215,7 +181,6 @@ fn remove_if_exists(path: &Path) -> Result<(), DlError> {
     }
 }
 
-/// Taille courante : celle du `.part`, sinon celle du fichier final, sinon 0.
 fn current_size(dir: &Path, id: &str) -> Result<u64, DlError> {
     let part = part_path(dir, id);
     let path = if part.is_file() {
@@ -229,7 +194,6 @@ fn current_size(dir: &Path, id: &str) -> Result<u64, DlError> {
     Ok(fs::metadata(&path).map_err(map_io)?.len())
 }
 
-/// Ouvre (ou reprend) un téléchargement : crée le `.part` vide au besoin. Si le fichier final existe déjà, le dit.
 pub fn open(dir: &Path, id: &str) -> Result<Value, DlError> {
     validate_id(id)?;
     if let Some(path) = find_final(dir, id) {
@@ -246,8 +210,6 @@ pub fn open(dir: &Path, id: &str) -> Result<Value, DlError> {
     Ok(json!({ "ok": true, "size": size }))
 }
 
-/// Écrit `data_base64` à `offset` dans le `.part`. `offset` ne peut pas dépasser la taille courante ; les données
-/// décodées tiennent dans 16 Mio. La page n'a jamais le fichier entier en mémoire : une écriture = un morceau.
 pub fn write_chunk(dir: &Path, id: &str, offset: u64, data_base64: &str) -> Result<Value, DlError> {
     validate_id(id)?;
     if data_base64.len() > MAX_WRITE_BASE64 {
@@ -278,7 +240,6 @@ pub fn write_chunk(dir: &Path, id: &str, offset: u64, data_base64: &str) -> Resu
     Ok(json!({ "ok": true, "size": size }))
 }
 
-/// Tronque le `.part` à `len` octets ; `len` ne peut pas dépasser la taille courante.
 pub fn truncate(dir: &Path, id: &str, len: u64) -> Result<Value, DlError> {
     validate_id(id)?;
     let part = part_path(dir, id);
@@ -286,7 +247,6 @@ pub fn truncate(dir: &Path, id: &str, len: u64) -> Result<Value, DlError> {
         if find_final(dir, id).is_some() {
             return Err(ALREADY_FINAL);
         }
-        // Aucun fichier : la taille est 0, seule une troncature à 0 a un sens.
         return if len == 0 {
             Ok(json!({ "ok": true, "size": 0 }))
         } else {
@@ -302,14 +262,11 @@ pub fn truncate(dir: &Path, id: &str, len: u64) -> Result<Value, DlError> {
     Ok(json!({ "ok": true, "size": len }))
 }
 
-/// Taille du téléchargement (`.part`, sinon fichier final, sinon 0).
 pub fn size(dir: &Path, id: &str) -> Result<Value, DlError> {
     validate_id(id)?;
     Ok(json!({ "ok": true, "size": current_size(dir, id)? }))
 }
 
-/// Finalise : sync des données, puis renomme `<id>.part` en `<id>.<ext>` (ext devinée par signature). Un appel répété
-/// renvoie le fichier final déjà en place.
 pub fn finalize(dir: &Path, id: &str) -> Result<Value, DlError> {
     validate_id(id)?;
     let part = part_path(dir, id);
@@ -330,9 +287,6 @@ pub fn finalize(dir: &Path, id: &str) -> Result<Value, DlError> {
     file.sync_data().map_err(map_io)?;
     drop(file);
     let ext = detect_extension(&head[..head_len]);
-    // Une version finale d'une autre extension ne doit pas rester à côté du nouveau fichier. Elle part avant le
-    // renommage : si celui-ci échoue, il ne reste que le `.part`, référence pour reprendre (une finale périmée ne doit
-    // jamais passer devant la nouvelle dans `find_final`).
     for other in FINAL_EXTENSIONS.iter().filter(|other| **other != ext) {
         remove_if_exists(&final_path(dir, id, other))?;
     }
@@ -341,14 +295,12 @@ pub fn finalize(dir: &Path, id: &str) -> Result<Value, DlError> {
     Ok(json!({ "ok": true, "path": path_text(&target)?, "size": size }))
 }
 
-/// Chemin du fichier final (pour `loadfile` de mpv), ou `not_found`.
 pub fn locate(dir: &Path, id: &str) -> Result<Value, DlError> {
     validate_id(id)?;
     let path = find_final(dir, id).ok_or(NOT_FOUND)?;
     Ok(json!({ "ok": true, "path": path_text(&path)? }))
 }
 
-/// Supprime le `.part` et le fichier final. Idempotent.
 pub fn remove(dir: &Path, id: &str) -> Result<Value, DlError> {
     validate_id(id)?;
     remove_if_exists(&part_path(dir, id))?;
@@ -358,7 +310,6 @@ pub fn remove(dir: &Path, id: &str) -> Result<Value, DlError> {
     Ok(json!({ "ok": true }))
 }
 
-/// `used` : somme des fichiers `dl-*` du dossier (les autres ne sont pas comptés) ; `available` : espace libre du volume.
 pub fn usage(dir: &Path) -> Result<Value, DlError> {
     let mut used = 0u64;
     for entry in fs::read_dir(dir).map_err(map_io)? {
@@ -376,7 +327,6 @@ pub fn usage(dir: &Path) -> Result<Value, DlError> {
     Ok(json!({ "ok": true, "used": used, "available": available_space(dir)? }))
 }
 
-/// Espace libre du volume qui contient `dir`, en octets.
 #[cfg(windows)]
 fn available_space(dir: &Path) -> Result<u64, DlError> {
     use std::os::windows::ffi::OsStrExt;
@@ -385,10 +335,7 @@ fn available_space(dir: &Path) -> Result<u64, DlError> {
         .encode_wide()
         .chain(std::iter::once(0))
         .collect();
-    // SAFETY: un ULARGE_INTEGER est un entier de 64 bits sans invariant ; tout motif binaire est valide.
     let mut available: ULARGE_INTEGER = unsafe { std::mem::zeroed() };
-    // SAFETY: `wide` est une chaîne UTF-16 terminée par zéro, vivante pendant l'appel ; `available` est un emplacement
-    // valide ; les deux autres sorties sont facultatives (pointeurs nuls).
     let ok = unsafe {
         GetDiskFreeSpaceExW(
             wide.as_ptr(),
@@ -400,20 +347,15 @@ fn available_space(dir: &Path) -> Result<u64, DlError> {
     if ok == 0 {
         return Err(map_io(io::Error::last_os_error()));
     }
-    // SAFETY: GetDiskFreeSpaceExW vient d'écrire la variante `QuadPart`.
     Ok(unsafe { *available.QuadPart() })
 }
 
-/// Espace libre du volume qui contient `dir`, en octets (coque Tauri macOS/Linux : `statvfs`, blocs disponibles
-/// pour un utilisateur non privilégié, comme GetDiskFreeSpaceExW sous Windows).
 #[cfg(unix)]
 fn available_space(dir: &Path) -> Result<u64, DlError> {
     use std::os::unix::ffi::OsStrExt;
     let path = std::ffi::CString::new(dir.as_os_str().as_bytes())
         .map_err(|_| map_io(io::Error::from(io::ErrorKind::InvalidInput)))?;
-    // SAFETY: statvfs est une structure C simple ; tout motif binaire à zéro est valide.
     let mut stat: libc::statvfs = unsafe { std::mem::zeroed() };
-    // SAFETY: `path` est une chaîne C terminée par zéro, vivante pendant l'appel ; `stat` est un emplacement valide.
     if unsafe { libc::statvfs(path.as_ptr(), &mut stat) } != 0 {
         return Err(map_io(io::Error::last_os_error()));
     }
@@ -421,7 +363,6 @@ fn available_space(dir: &Path) -> Result<u64, DlError> {
     Ok((stat.f_bavail as u64).saturating_mul(stat.f_frsize as u64))
 }
 
-/// Charge `{ok, ...}` ou `{ok: false, code, message}`.
 fn envelope(outcome: Result<Value, DlError>) -> Value {
     match outcome {
         Ok(value) => value,
@@ -429,14 +370,11 @@ fn envelope(outcome: Result<Value, DlError>) -> Value {
     }
 }
 
-/// Dossier courant et `isDefault`, pour `download-folder-get`.
 fn folder_get() -> Result<Value, DlError> {
     let (dir, is_default) = current_folder()?;
     Ok(json!({ "ok": true, "path": path_text(&dir)?, "isDefault": is_default }))
 }
 
-/// Ouvre le dossier courant dans l'explorateur de fichiers, pour `download-folder-reveal` (écran Téléchargements).
-/// Aucun chemin ne vient de la page : seul le dossier réglé (ou celui par défaut) peut être ouvert. Créé s'il manque.
 fn folder_reveal() -> Result<Value, DlError> {
     let (dir, _) = current_folder()?;
     fs::create_dir_all(&dir).map_err(map_io)?;
@@ -444,8 +382,6 @@ fn folder_reveal() -> Result<Value, DlError> {
     Ok(json!({ "ok": true, "path": path_text(&dir)? }))
 }
 
-/// Vérifie qu'un dossier accepte une écriture : crée puis supprime `.dl-write-test`. Sinon `no_folder`. Un fichier de ce
-/// nom déjà présent n'est ni tronqué ni supprimé : on vérifie seulement qu'il s'ouvre en écriture.
 fn check_writable(dir: &Path) -> Result<(), DlError> {
     let probe = dir.join(WRITE_TEST_NAME);
     match OpenOptions::new().write(true).create_new(true).open(&probe) {
@@ -459,9 +395,6 @@ fn check_writable(dir: &Path) -> Result<(), DlError> {
     }
 }
 
-/// Suite du sélecteur de dossier (fil de l'interface) : `selected` vaut le dossier choisi, `None` si annulé, ou une erreur
-/// si le chemin n'est pas lisible. Le dossier choisi doit accepter une écriture, sinon `no_folder` et rien n'est sauvegardé.
-/// Le choix est écrit dans `shell.json` (`downloads_dir`), les autres clés sont conservées.
 pub fn finish_pick(selected: Result<Option<String>, String>) -> Value {
     let outcome = match selected {
         Ok(Some(path)) => check_writable(Path::new(&path))
@@ -473,12 +406,10 @@ pub fn finish_pick(selected: Result<Option<String>, String>) -> Value {
     envelope(outcome)
 }
 
-/// Méthode `download-*` traitée par le fil de travail.
 pub fn is_worker_method(method: &str) -> bool {
     WORKER_METHODS.contains(&method)
 }
 
-/// Une méthode en attente, et le canal de la page pour sa réponse.
 struct Job {
     method: String,
     params: Value,
@@ -487,8 +418,6 @@ struct Job {
 
 static WORKER: OnceLock<flume::Sender<Job>> = OnceLock::new();
 
-/// Met une méthode `download-*` en file ; sa réponse part sur `reply` une fois exécutée. Une seule file, dans l'ordre.
-/// `params` est déplacé, sans copie : une écriture peut peser 16 Mio.
 pub fn submit(method: &str, params: Value, reply: flume::Sender<String>) {
     let worker = WORKER.get_or_init(|| {
         let (tx, rx) = flume::unbounded::<Job>();
@@ -506,8 +435,6 @@ pub fn submit(method: &str, params: Value, reply: flume::Sender<String>) {
         .ok();
 }
 
-/// Boucle du fil de travail : une panique pendant une méthode est attrapée et journalisée (lieu et fil seulement, jamais
-/// de donnée de l'utilisateur), la page reçoit l'erreur `io` pour cette méthode, puis le fil passe à la suivante.
 fn run_worker(mut next: impl FnMut() -> Option<Job>, exec: impl Fn(&str, &Value) -> Value) {
     while let Some(job) = next() {
         let payload = catch_unwind(AssertUnwindSafe(|| exec(&job.method, &job.params)))
@@ -521,7 +448,6 @@ fn run_worker(mut next: impl FnMut() -> Option<Job>, exec: impl Fn(&str, &Value)
     }
 }
 
-/// Exécute une méthode et renvoie sa charge. Le dossier est résolu à chaque appel (le réglage peut changer).
 pub fn execute(method: &str, params: &Value) -> Value {
     let outcome = match method {
         "download-folder-get" => folder_get(),
@@ -531,7 +457,6 @@ pub fn execute(method: &str, params: &Value) -> Value {
     envelope(outcome)
 }
 
-/// Dispatch des méthodes sur un dossier donné : les tests passent un dossier temporaire.
 fn run_in(dir: &Path, method: &str, params: &Value) -> Result<Value, DlError> {
     let id = params.get("id").and_then(Value::as_str).unwrap_or("");
     match method {
@@ -562,7 +487,6 @@ mod tests {
     use super::*;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    /// Dossier temporaire unique, supprimé à la fin du test.
     struct TempDir(PathBuf);
 
     impl TempDir {
@@ -603,7 +527,6 @@ mod tests {
 
     #[test]
     fn ids_are_strictly_validated() {
-        // 128 caractères préfixe compris, puis 129.
         let long = format!("dl-{}", "a".repeat(125));
         let too_long = format!("dl-{}", "a".repeat(126));
         for ok in [
@@ -615,7 +538,6 @@ mod tests {
             "dl-.hidden",
             "dl-COM10",
             "dl-con-x",
-            // Le préfixe neutralise les noms de périphériques : `dl-CON` est un nom ordinaire.
             "dl-CON",
             "dl-nul.part",
             long.as_str(),
@@ -624,7 +546,6 @@ mod tests {
         }
         for ko in [
             "",
-            // Sans préfixe `dl-`, ou sans rien après lui.
             "dl-",
             "dl",
             "DL-a",
@@ -698,7 +619,6 @@ mod tests {
             write_chunk(dir, "dl-film", 0, &b64(b"hello")).unwrap()["size"],
             5
         );
-        // Reprise : une nouvelle ouverture repart de la taille du .part, sans le tronquer.
         assert_eq!(open(dir, "dl-film").unwrap()["size"], 5);
         assert_eq!(
             write_chunk(dir, "dl-film", 5, &b64(b" world")).unwrap()["size"],
@@ -706,7 +626,6 @@ mod tests {
         );
         assert_eq!(fs::read(dir.join("dl-film.part")).unwrap(), b"hello world");
         assert_eq!(size(dir, "dl-film").unwrap()["size"], 11);
-        // Écriture au milieu : elle remplace les octets sans changer la taille.
         assert_eq!(
             write_chunk(dir, "dl-film", 0, &b64(b"J")).unwrap()["size"],
             11
@@ -721,7 +640,6 @@ mod tests {
         write_chunk(dir, "dl-film", 0, &b64(b"hello world")).unwrap();
         assert_eq!(write_chunk(dir, "dl-film", 12, &b64(b"x")), Err(BAD_RANGE));
         assert_eq!(size(dir, "dl-film").unwrap()["size"], 11);
-        // Fichier neuf : seul l'offset 0 est accepté.
         assert_eq!(write_chunk(dir, "dl-neuf", 1, &b64(b"x")), Err(BAD_RANGE));
         assert!(!dir.join("dl-neuf.part").exists());
     }
@@ -737,7 +655,6 @@ mod tests {
             Err(BAD_DATA)
         );
         assert!(!dir.join("dl-film.part").exists());
-        // Exactement 16 Mio passent.
         let max = b64(&vec![7u8; MAX_WRITE_BYTES]);
         assert_eq!(
             write_chunk(dir, "dl-film", 0, &max).unwrap()["size"],
@@ -779,12 +696,10 @@ mod tests {
             dir.join("dl-c.bin").to_str().unwrap()
         );
 
-        // Appel répété : même fichier, pas d'erreur.
         assert_eq!(
             finalize(dir, "dl-a").unwrap()["path"],
             dir.join("dl-a.mkv").to_str().unwrap()
         );
-        // Un fichier fini ne se réécrit pas, et `open` le signale.
         assert_eq!(write_chunk(dir, "dl-a", 0, &b64(b"x")), Err(ALREADY_FINAL));
         let reopened = open(dir, "dl-a").unwrap();
         assert_eq!(reopened["finalized"], true);
@@ -819,10 +734,8 @@ mod tests {
         let dir = tmp.path();
         fs::write(dir.join("dl-v.part"), EBML).unwrap();
         fs::write(dir.join("dl-v.bin"), b"ancienne version").unwrap();
-        // Un dossier à la place de la cible : le renommage échoue.
         fs::create_dir(dir.join("dl-v.mkv")).unwrap();
         assert_eq!(finalize(dir, "dl-v"), Err(IO));
-        // Les finales d'autres extensions partent avant le renommage : il ne reste que le `.part`, référence pour reprendre.
         assert!(!dir.join("dl-v.bin").exists());
         assert!(dir.join("dl-v.part").is_file());
         assert_eq!(size(dir, "dl-v").unwrap()["size"], EBML.len() as u64);
@@ -833,13 +746,10 @@ mod tests {
         let tmp = TempDir::new("writable");
         let dir = tmp.path();
         assert_eq!(check_writable(dir), Ok(()));
-        // Le témoin est supprimé : le dossier reste vide.
         assert_eq!(fs::read_dir(dir).unwrap().count(), 0);
-        // Un fichier du même nom n'est ni tronqué ni supprimé.
         fs::write(dir.join(WRITE_TEST_NAME), b"garde").unwrap();
         assert_eq!(check_writable(dir), Ok(()));
         assert_eq!(fs::read(dir.join(WRITE_TEST_NAME)).unwrap(), b"garde");
-        // Dossier absent, ou chemin passant sous un fichier : no_folder.
         let blocker = dir.join("fichier");
         fs::write(&blocker, b"x").unwrap();
         assert_eq!(check_writable(&blocker.join("x")), Err(NO_FOLDER));
@@ -868,7 +778,6 @@ mod tests {
         let dir = tmp.path();
         fs::write(dir.join("dl-a.part"), vec![0u8; 10]).unwrap();
         fs::write(dir.join("dl-b.bin"), vec![0u8; 5]).unwrap();
-        // Un fichier étranger au téléchargement n'est pas compté.
         fs::write(dir.join("rapport.txt"), vec![0u8; 100]).unwrap();
         let report = usage(dir).unwrap();
         assert_eq!(report["ok"], true);
@@ -916,14 +825,11 @@ mod tests {
         assert!(dir.is_dir());
         assert!(!is_default);
         assert_eq!(dir, wanted);
-        // Chemin relatif : ignoré, le dossier par défaut prend le relais.
         let (dir, is_default) =
             resolve_folder(Some("relatif"), Some(tmp.path().join("def"))).unwrap();
         assert!(is_default);
         assert!(dir.ends_with("def") && dir.is_dir());
-        // Rien à utiliser : no_folder.
         assert_eq!(resolve_folder(None, None).err(), Some(NO_FOLDER));
-        // Impossible à créer (un fichier barre le chemin) : no_folder.
         let blocker = tmp.path().join("fichier");
         fs::write(&blocker, b"x").unwrap();
         let under_file = blocker.join("x");

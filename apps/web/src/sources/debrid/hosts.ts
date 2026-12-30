@@ -1,6 +1,3 @@
-/* Domaines des débrideurs que l'appareil peut contacter (mêmes que la liste de la coque Windows) : API et fichiers des débrideurs.
- * Module sans effet de bord, pour que l'affichage des sources puisse reconnaître un lien débridé sans charger le transport. */
-
 const EXACT_HOSTS = ['api.alldebrid.com', 'api.torbox.app'];
 const SUFFIXES = ['.debrid.it', '.alldebrid.com', '.torbox.app', '.real-debrid.com'];
 
@@ -10,7 +7,6 @@ export function debridHostAllowed(hostname: string): boolean {
   return EXACT_HOSTS.includes(host) || SUFFIXES.some((s) => host.endsWith(s) && host.length > s.length);
 }
 
-/** URL https d'un domaine de débrideur, sans identifiants ni port atypique ; sinon null. */
 export function parseDebridUrl(raw: string): URL | null {
   let url: URL;
   try { url = new URL(raw); } catch { return null; }

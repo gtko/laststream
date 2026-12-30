@@ -1,5 +1,3 @@
-// Transitions partagées (ui/viewMorph) : affiche → fiche et retour par l'API View Transitions (simulée : jsdom ne l'a pas),
-// changement d'écran direct sans affiche cliquée, et fiche → lecteur (fond assombri, texte du chargement en fondu).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -26,7 +24,6 @@ function tile() {
   return t;
 }
 
-/** Fiche affichée par la route : fond (image pas encore chargée), voile, texte et barre du haut. */
 function renderFiche(loaded: boolean) {
   detail().innerHTML = '<div class="f-top"></div><article class="fiche"><div class="f-bg"><img alt=""></div><div class="f-scrim"></div><div class="f-first"></div></article>';
   art(detail().querySelector('.f-bg img') as HTMLImageElement, loaded);

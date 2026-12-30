@@ -1,4 +1,3 @@
-// Interface du lecteur (ui.ts) : chargeur, erreur, panneaux et navigation au clavier, marques, notes, cartes de fin, toast.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MiniState } from '../src/player/mini';
 import { createPlayerUI } from '../src/player/ui';

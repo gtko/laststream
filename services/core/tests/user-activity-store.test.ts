@@ -5,11 +5,6 @@ import type { UserBackend } from '../src/user/repo.js';
 import { recordActivity } from '../src/user/social-v2-activity-routes.js';
 import { SocialV2Store } from '../src/user/social-v2-store.js';
 
-/**
- * Store d'activité (S5) directement : écriture publique `recordActivity` (favoris, listes, notes sur 5 — appelée par
- * d'autres lots), règles de note et flux. Base SQLite en mémoire, deux comptes avec un profil principal chacun, amis.
- */
-
 const ALICE = 'ALICEPID000AAAA';
 const BOB = 'BOBPID0000000BBB';
 const NOW = Date.parse('2026-05-01T10:00:00.000Z');
@@ -40,7 +35,6 @@ describe('écriture publique d’activité (recordActivity)', () => {
     expect(favorite).toMatchObject({ kind: 'favorited', pid: ALICE, handle: { full: 'Alice#A7K2' }, media: { type: 'movie', tmdbId: 603, title: 'Matrix', poster: '/m.jpg' } });
     expect(favorite?.media).not.toHaveProperty('season');
 
-    // Même genre, même titre, même jour : dédoublonné. Autre genre ou autre jour : nouvel événement.
     expect(store.recordActivity(ALICE, 'favorited', MATRIX, { title: 'Matrix' }, NOW + 1000)).toBeUndefined();
     expect(store.recordActivity(ALICE, 'listed', MATRIX, { title: 'Matrix' }, NOW)).toBeDefined();
     expect(store.recordActivity(ALICE, 'favorited', MATRIX, { title: 'Matrix' }, NOW + DAY)).toBeDefined();

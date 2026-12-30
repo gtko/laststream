@@ -1,14 +1,5 @@
 name: Modèles
 
-# Modèles téléchargés à la demande par l'app (LAST-1736), publiés en pièces jointes d'une release dédiée et servis par
-# laststream-edge sous /models/. Lancé tout seul à chaque fusion sur main qui touche ce fichier (et à la main si besoin) :
-# si la release a déjà le fichier, rien n'est refait. La release n'est jamais « latest ».
-# Sans cette release, le floutage ne démarre nulle part (l'edge répond 404) : le lancement manuel avait été oublié.
-#
-# models-sensitive-v1 : encodeur d'image de TinyCLIP-ViT-40M-32 (Microsoft, licence MIT, poids LAION-400M), extrait du
-# modèle ONNX d'onnx-community (révision épinglée), MatMul quantifiés en int8 (la convolution reste en float : ConvInteger
-# n'existe pas dans onnxruntime-web), compressé en gzip. Source et résultat vérifiés par leur empreinte.
-
 on:
   workflow_dispatch:
   push:

@@ -1,15 +1,5 @@
 name: Films libres de la démo
 
-# Films libres du mode démo (LAST-1751), publiés en pièces jointes de la release `demo-media-v1` : le serveur les relaie
-# sous /demo/media/<fichier> quand le bucket R2 ne les a pas (services/core/src/platform/workers/demo-media.ts). Le dépôt
-# dans R2 se faisait à la main et avait été oublié : la démo publique n'avait alors aucun film lisible.
-# Lancé tout seul à chaque fusion sur main qui touche ce fichier (et à la main si besoin). Un fichier déjà publié n'est
-# pas refait. La release n'est jamais « latest ».
-#
-# Tous les films sont des courts métrages du projet Blender sous licence Creative Commons Attribution (CC BY), pris à leur
-# adresse officielle (download.blender.org) ou sur leur fiche Internet Archive. Chaque vidéo est ramenée au même format
-# lisible partout : MP4 H.264 1080p + AAC stéréo, index en tête (+faststart). Les sous-titres sont ceux des projets.
-
 on:
   workflow_dispatch:
   push:
@@ -65,8 +55,6 @@ jobs:
             url: https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_1080p_h264.mov.zip
             sha256: 402d6625f614631627d518b931865c9c4aefbbf3b75ed0494672e77ff510666d
             zip: true
-            # download.blender.org refuse /peach/ aux machines de GitHub Actions (403) : même film (2008, 596 s, 1080p)
-            # sur sa fiche Internet Archive, vérifié par l'empreinte sha1 que la fiche annonce.
             alt_url: https://archive.org/download/big_buck_bunny_1080p_stereo/big_buck_bunny_1080p_stereo.mp4
             alt_sha1: 6ab20290bbfb467498aeee8e7f5b59775675c0bb
             seconds: 596
@@ -113,8 +101,6 @@ jobs:
       - name: Téléchargement de la source
         if: steps.done.outputs.skip != 'true'
         run: |
-          # Adresse officielle d'abord ; si elle refuse et qu'une adresse de secours existe, on prend celle-ci (fichier
-          # vidéo direct, jamais un zip), toujours avec vérification d'empreinte.
           if curl -fL --retry 3 --retry-delay 10 --retry-all-errors -o source.bin "$URL"; then
             if [ -n "$SHA256" ]; then echo "$SHA256  source.bin" | sha256sum -c; fi
           elif [ -n "$ALT_URL" ]; then
@@ -156,7 +142,6 @@ jobs:
           done
           for f in "$NAME"-*.srt; do
             [ -e "$f" ] || continue
-            # UTF-8 strict, sans marque d'ordre d'octets, et au moins une réplique horodatée.
             sed -i '1s/^\xEF\xBB\xBF//' "$f"
             iconv -f UTF-8 -t UTF-8 "$f" >/dev/null
             grep -q -- '-->' "$f"

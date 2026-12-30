@@ -1,10 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-/** Notifications push (LAST-1701) : abonnement de l'appareil pour un profil, côté navigateur (Web Push). */
-
 const calls: Array<{ path: string; method: string; body?: unknown }> = [];
 let server: { web: { publicKey: string } | null; fcm: { projectId: string; appId: string; apiKey: string; senderId: string } | null } = { web: { publicKey: 'BAAA' }, fcm: null };
-/** Réponses du serveur à varier par test : chemin (fin) en échec, résultat de l'essai, sujets retrouvés. */
 const reply = { failing: null as string | null, test: 'ok' as string, topics: ['recap'] as string[] | null };
 
 vi.mock('../src/data/userApi', () => ({

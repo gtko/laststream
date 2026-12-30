@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Lot anime : collections d'avatars (AniList + API fan), tous les personnages.
 
 Usage : python -I scripts/avatars/lot_anime.py --manifest <dossier>/lots/anime/manifest.json
@@ -38,12 +37,12 @@ CACHE = os.path.join(OUT, "_cache")
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
 ANILIST = "https://graphql.anilist.co"
-ANILIST_GAP = 1.2       # secondes entre deux requetes AniList
-ANILIST_WAIT = 60       # attente apres un 429
-CAP = 400               # personnages max par collection
-PER_PAGE = 25           # maximum AniList par page de characters
+ANILIST_GAP = 1.2
+ANILIST_WAIT = 60
+CAP = 400
+PER_PAGE = 25
 PREVIEWS = 8
-MIN_CHARS = 5           # en dessous, collection ecartee
+MIN_CHARS = 5
 ALIAS_MAX = 12
 SIZE = 128
 QUALITY = 78
@@ -67,7 +66,6 @@ def log(msg):
     print(time.strftime("%H:%M:%S"), msg, flush=True)
 
 
-# ---------- HTTP (repris de scripts/fetch.py : UA navigateur, reessais) ----------
 def safe_url(url):
     return urllib.parse.quote(url, safe=":/?&=%#+,;@!$'()*~[]")
 
@@ -122,7 +120,6 @@ def anilist(query, variables):
     raise RuntimeError("AniList : 429 persistant")
 
 
-# ---------- Cache JSON ----------
 def cached(name, produce):
     path = os.path.join(CACHE, name + ".json")
     if os.path.exists(path):
@@ -136,7 +133,6 @@ def cached(name, produce):
     return value
 
 
-# ---------- Textes et identifiants ----------
 def slug(text, maxlen=ID_MAX):
     t = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii").lower()
     t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:maxlen].rstrip("-")
@@ -181,7 +177,6 @@ def unique_names(items, limit=ALIAS_MAX):
     return out[:limit]
 
 
-# ---------- AniList : medias ----------
 def titles(m):
     t = m.get("title") or {}
     return [x for x in (t.get("english"), t.get("romaji")) if x]
@@ -247,7 +242,6 @@ def anilist_chars(media_id):
     return out[:CAP]
 
 
-# ---------- API fan (pagination complete, plafond CAP) ----------
 def src_naruto():
     out, seen = [], set()
     for page in range(1, 40):
@@ -318,21 +312,18 @@ def src_ds():
     return out[:CAP]
 
 
-# Collections API fan du manifest : id -> (source, nom de base, groupe, style)
 FAN = {
     "naruto-api-fan": (src_naruto, "Naruto", "naruto", "Wiki fan"),
     "attack-on-titan": (src_aot, "Attack on Titan", None, None),
     "dragon-ball": (src_dbz, "Dragon Ball", None, None),
     "demon-slayer-api-fan": (src_ds, "Demon Slayer", "demon-slayer", "Wiki fan"),
 }
-# Collections AniList appartenant a un groupe (meme univers que la version API fan)
 ANILIST_GROUPS = {
     "naruto": ("naruto", "AniList"),
     "demon-slayer-kimetsu-no-yaiba": ("demon-slayer", "AniList"),
 }
 
 
-# ---------- Images ----------
 def make_thumb(data):
     """Carre pris en haut (zone tete), 128x128, WebP q78 ; alpha conserve si utile."""
     im = Image.open(io.BytesIO(data))
@@ -366,7 +357,6 @@ def fetch_thumb(cid, c):
     return None
 
 
-# ---------- Assemblage d'une collection ----------
 def process(entry, medias, pool):
     cid, nom, source = entry["id"], entry["nom"], entry["source"]
     if not ID_RE.match(cid):

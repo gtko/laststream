@@ -1,5 +1,3 @@
-/* Accueil « long » : rangées définies dans src/data/rows.ts, chargées à la demande (2 rangées d'avance),
- * sans doublon excessif, avec « Tout voir » paginé (#/browse/:rowId). */
 import { infiniteList } from './infinite';
 import { applyRestore } from './router';
 import { closeHover } from './hover';
@@ -26,22 +24,18 @@ import { t as tr } from '../i18n';
 import type { Json } from '../data/lt';
 import type { RowCtx } from '../data/rows';
 
-/** Définition de rangée : celles de data/rows.ts et celles des catalogues d'addon (fetch.k « addon »). */
 type Def = Json;
-/** Titre du catalogue (forme de catalog.ts, enregistré dans state.byKey). */
 type Item = Json;
 type Source = { key: string; type: string; id: string | number; title: string };
 type RowRes = { title: string; raw?: number; items: Item[] };
 
-const AHEAD_PX = 1400; // environ quatre rangées d'avance : prêtes avant d'arriver à l'écran
+const AHEAD_PX = 1400;
 
-// ---------- Paramètres pris en charge par le serveur ----------
 const probes = new Map<string, Promise<boolean>>();
 
-/** Vérifie une fois (avec une valeur impossible) que lastAddon applique bien le paramètre ; sinon la rangée est masquée. */
 export function supports(param: string): Promise<boolean> {
   const spec = PROBES[param];
-  if (!spec) return Promise.resolve(true); // paramètre historique de la liste blanche
+  if (!spec) return Promise.resolve(true);
   if (!probes.has(param)) {
     probes.set(param, tmdb('discover/' + spec.type, { include_adult: 'false', ...spec.params })
       .then((j) => (spec.mode === 'lowTop' ? !j.results.length || (j.results[0].vote_count || 0) <= 5 : !(j.results && j.results.length)))
@@ -55,9 +49,7 @@ async function rowAvailable(def: { needs?: string[] }) {
   return (await Promise.all(def.needs.map(supports))).every(Boolean);
 }
 
-// ---------- Sources personnalisées ----------
-// Une graine ne pilote qu'une seule rangée personnalisée (« Parce que tu as regardé / aimé X »).
-const seeds = new Map<string, Source>(); // identifiant de rangée -> graine
+const seeds = new Map<string, Source>();
 const usedSeeds = new Set<string>();
 
 function seedFor(def: Def, candidates: Source[]) {
@@ -85,13 +77,10 @@ function ratedSources() {
 
 const followedPeople = () => (userStore.getFollows ? userStore.getFollows('person').map((p) => ({ id: p.id, name: p.title })) : []);
 
-// ---------- Récupération ----------
-// Seuls les titres déjà sortis (hors rangées « Bientôt » : def.upcoming).
 const toItems = (json: Json, forced?: string, upcoming?: boolean): Item[] => {
   const l = listOf(json, forced);
   return l ? l.filter((it: Item) => (it.poster || it.backdropPath) && (upcoming || (isReleasedItem(it) && passesQuality(it)))).map(register) : [];
 };
-// Top 10 : la disponibilité et la sortie sont décidées par le serveur (lt/top10.ts) ; restent le visuel et la qualité.
 const toTopItems = (json: Json, forced?: string): Item[] => {
   const l = listOf(json, forced);
   return l ? l.filter((it: Item) => (it.poster || it.backdropPath) && passesQuality(it)).map(register) : [];
@@ -114,14 +103,11 @@ const tvParams = (p: Record<string, unknown>) => {
   return out;
 };
 
-/** Titre et titres d'une rangée (page 1 par défaut). Null si la rangée n'a pas de source (rien regardé, rien noté…). */
 export async function resolveRow(def: Def, page = 1, ctx: RowCtx = makeCtx(getRegion().code, kidMaxAge())): Promise<RowRes | null> {
   const f = def.fetch;
   const pg = page > 1 ? { page } : {};
   if (f.k === 'discover') return { title: def.title, items: toItems(await tmdb('discover/' + f.type, { ...releasedParams(f.type), ...f.params(ctx), ...pg }), f.type) };
   if (f.k === 'top10') {
-    // Top 10 : une page des tendances de la semaine, filtrée côté serveur (titres disponibles dans la région). `raw` = titres
-    // reçus de la source avant filtre (0 : fin de la source), pour que la rangée complète sa page suivante.
     const json = await top10(f.type, page);
     return { title: def.title, raw: typeof json?.raw === 'number' ? json.raw : 0, items: toTopItems(json, f.type) };
   }
@@ -133,14 +119,12 @@ export async function resolveRow(def: Def, page = 1, ctx: RowCtx = makeCtx(getRe
     res.forEach((r) => {
       if (r.status !== 'fulfilled') return;
       const parts = (r.value.parts || []).filter((p: Json) => p.poster_path).sort((a: Json, b: Json) => String(a.release_date || '9999').localeCompare(String(b.release_date || '9999')));
-      const first = parts.find((p: Json) => p.release_date && p.release_date <= todayStr()); // la première partie déjà sortie
+      const first = parts.find((p: Json) => p.release_date && p.release_date <= todayStr());
       if (first) items.push(register(listOf({ results: [first] }, 'movie')[0]));
     });
     return { title: def.title, items };
   }
   if (f.k === 'libres') {
-    // Classiques libres : identifiants servis par lastAddon, fiches lues chez TMDB (une par film, en cache). `raw` = films
-    // reçus (0 : fin de la liste), pour que la rangée s'arrête au lieu de demander des pages vides.
     const json = await libres(page);
     const ids = (Array.isArray(json?.results) ? json.results : []).map((r: Json) => r && r.tmdb).filter((id: unknown) => Number.isInteger(id));
     const res = await Promise.allSettled(ids.map((id: number) => tmdb('movie/' + id)));
@@ -174,10 +158,8 @@ export async function resolveRow(def: Def, page = 1, ctx: RowCtx = makeCtx(getRe
     if (!src) return null;
     let items: Item[];
     if (f.source === 'watched') {
-      // Recommandations de TMDB pour ce que tu as regardé.
       items = toItems(await tmdb(src.type + '/' + src.id + '/recommendations', pg), src.type);
     } else {
-      // Titres aimés : « similaires » mêlés à une découverte par genres, pour ne pas répéter la rangée précédente.
       const detail = await tmdb(src.type + '/' + src.id).catch(() => null);
       const genres = ((detail && detail.genres) || []).slice(0, 2).map((g: Json) => g.id).join(',');
       const [sim, disc] = await Promise.allSettled([
@@ -202,17 +184,12 @@ export async function resolveRow(def: Def, page = 1, ctx: RowCtx = makeCtx(getRe
   return null;
 }
 
-/**
- * Rangée telle qu'affichée sur l'accueil et dans « Tout voir » : titres déjà vus, masqués ou aux genres bannis retirés
- * (keepVisible). `raw` compte les titres de la page avant ce retrait : 0 signale la fin de la source.
- */
 export async function resolveHomeRow(def: Def, page = 1, ctx?: RowCtx) {
   const res = await resolveRow(def, page, ctx);
   if (!res) return null;
   return { title: res.title, raw: res.raw ?? res.items.length, items: keepVisible(res.items) };
 }
 
-// ---------- Accueil : chargement progressif ----------
 const reg = {
   token: 0,
   queue: [] as Def[],
@@ -241,7 +218,6 @@ export function stopRegistry() {
 
 const near = () => {
   if (!reg.sentinel) return true;
-  // Sans mise en page (page masquée, environnement de test) les rangées n'ont aucune hauteur : on s'arrête après 6 rangées.
   if (reg.lastRow && reg.lastRow.getBoundingClientRect().height === 0 && reg.loaded >= 6) return false;
   return reg.sentinel.getBoundingClientRect().top < window.innerHeight + AHEAD_PX;
 };
@@ -260,24 +236,17 @@ function renderDef(def: Def, title: string, items: Item[]) {
   return section(def.id, title, items, () => html).replace('</h2>', link + '</h2>');
 }
 
-/** Titres d'une rangée à afficher : Top 10 complet, documentaires limités (chacun est vérifié auprès des extensions). */
 const rowWant = (def: { kind: string; docs?: boolean }): number => (def.kind === 'top10' ? TOP_COUNT : def.docs ? DOCS_ROW_MAX : ROW_MAX);
 
-/**
- * Titres jouables d'un lot : contrôle TMDB (films récents), puis, pour les documentaires, seulement ceux qu'une extension
- * propose (au plus `need`).
- */
 async function playable(def: { docs?: boolean; cinema?: boolean }, items: Item[], need: number): Promise<Item[]> {
   const ok = await filterAvailable(items, { cinema: def.cinema });
   return def.docs ? filterDocsAvailable(ok, need, undefined, { onAbsent: dropDocTile }) : ok;
 }
 
-/** Documentaire affiché avant la fin de sa vérification puis trouvé absent : sa tuile quitte les rangées de documentaires. */
 function dropDocTile(key: string) {
   document.querySelectorAll('[data-docs] [data-tile="' + CSS.escape(key) + '"]').forEach((tile) => tile.remove());
 }
 
-/** Marque une rangée (ou une grille) de documentaires : ses tuiles peuvent être retirées après coup (dropDocTile). */
 const markDocs = (def: { docs?: boolean }, el: Element | null) => { if (def.docs && el) el.setAttribute('data-docs', ''); };
 
 async function loadNext() {
@@ -286,13 +255,11 @@ async function loadNext() {
   if (!def) return;
   try {
     if (!(await rowAvailable(def))) return;
-    // Les titres retirés par le filtre (déjà vus, masqués, genres bannis) sont remplacés par ceux des pages suivantes.
     const res = await fillRow<Item>(
       async (page) => (token === reg.token ? resolveHomeRow(def, page, reg.ctx) : null),
       rowWant(def),
       async (fresh, need) => {
         const open = fresh.filter((it) => reg.appear.canShow(it.key) && !reg.prevKeys.has(it.key));
-        // Top 10 et catalogues d'addon : pas de contrôle de disponibilité TMDB (déjà filtré côté serveur, ou identifiants propres à l'addon).
         return def.fetch.k === 'top10' || def.fetch.k === 'addon' ? open : playable(def, open, need);
       },
     );
@@ -302,15 +269,15 @@ async function loadNext() {
     items.forEach((it: Item) => reg.appear.commit(it.key));
     reg.prevKeys = new Set(items.map((it: Item) => it.key));
     const holder = document.createElement('div');
-    holder.innerHTML = renderDef(def, res.title, items); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, titres passés par esc()
+    holder.innerHTML = renderDef(def, res.title, items); // eslint-disable-line laststream/no-html-sink
     const el = holder.firstElementChild as HTMLElement;
     markDocs(def, el);
     reg.sentinel!.parentNode!.insertBefore(el, reg.sentinel);
     observeTiles(el);
     reg.loaded += 1;
     reg.lastRow = el;
-    closeHover(); // une aperçu ouvert ne doit pas rester figé au-dessus d'une mise en page qui bouge
-  } catch (_) { /* rangée absente */ }
+    closeHover();
+  } catch (_) {}
 }
 
 async function pump() {
@@ -329,7 +296,6 @@ async function pump() {
   }
 }
 
-/** Démarre le chargement des rangées dans #reg-slot. `onDone` est appelé quand toutes ont été traitées (Services, Ma bibliothèque). */
 export function startRegistry(opts: { onDone?: () => void; seen?: string[] } = {}) {
   stopRegistry();
   const slot = document.getElementById('reg-slot');
@@ -337,7 +303,6 @@ export function startRegistry(opts: { onDone?: () => void; seen?: string[] } = {
   const kid = isKidProfile();
   reg.ctx = makeCtx(getRegion().code, kidMaxAge());
   reg.queue = activeRows(reg.ctx, kid, kidSection).slice();
-  // Catalogues d'addon activés pour l'accueil : après les rangées existantes ; jamais sur un profil enfant.
   if (!kid) reg.queue.push(...addonHomeRows());
   reg.prevKeys = new Set();
   reg.loaded = 0;
@@ -360,14 +325,8 @@ export function startRegistry(opts: { onDone?: () => void; seen?: string[] } = {
   pump();
 }
 
-/** Rangées d'une page du menu préparées en même temps (requêtes et vérifications), affichées ensuite dans l'ordre. */
 const HUB_PARALLEL = 4;
 
-/**
- * Pages du menu principal (Films, Séries, Documentaires) : prépare les rangées `ids` en parallèle (HUB_PARALLEL à la fois) et les
- * affiche dans l'ordre dans `slot`, chacune dès qu'elle et celles d'avant sont prêtes, sans toucher au chargement progressif de
- * l'accueil. S'arrête dès que `alive()` est faux (page quittée). Renvoie le nombre de rangées affichées.
- */
 export async function loadHubRows(ids: string[], slot: HTMLElement, alive: () => boolean): Promise<number> {
   const ctx = makeCtx(getRegion().code, kidMaxAge());
   const defs = ids.map((id) => rowById(id)).filter((def) => def && (!def.when || def.when(ctx)));
@@ -379,7 +338,6 @@ export async function loadHubRows(ids: string[], slot: HTMLElement, alive: () =>
       async (fresh, need) => (def.fetch.k === 'top10' ? fresh : playable(def, fresh, need)),
     );
   };
-  // File bornée : la rangée i ne démarre que quand une place se libère, dans l'ordre de la page.
   const jobs: Promise<{ title: string; items: Item[] } | null>[] = [];
   let next = 0;
   const launch = () => {
@@ -402,13 +360,12 @@ export async function loadHubRows(ids: string[], slot: HTMLElement, alive: () =>
     if (!alive()) return shown;
     const def = defs[i];
     if (!def || !res) continue;
-    // Un titre n'apparaît pas deux fois de suite ni plus de deux fois sur la page.
     const items = res.items.filter((it: Item) => appear.canShow(it.key) && !prev.has(it.key));
     if (items.length < (def.minItems || MIN_ITEMS)) continue;
     items.forEach((it: Item) => appear.commit(it.key));
     prev = new Set(items.map((it: Item) => it.key));
     const holder = document.createElement('div');
-    holder.innerHTML = renderDef(def, res.title, items); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, titres passés par esc()
+    holder.innerHTML = renderDef(def, res.title, items); // eslint-disable-line laststream/no-html-sink
     const el = holder.firstElementChild as HTMLElement;
     markDocs(def, el);
     slot.append(el);
@@ -417,8 +374,6 @@ export async function loadHubRows(ids: string[], slot: HTMLElement, alive: () =>
   }
   return shown;
 }
-
-// ---------- « Tout voir » ----------
 
 export const browseAllowed = (id: string) => {
   const def = rowById(id);
@@ -432,7 +387,7 @@ export async function showBrowse(id: string) {
   const def = browseAllowed(id) ? rowById(id) : null;
   const title = def ? def.title || tr('Catalogue') : tr('Catalogue');
   document.title = tr('{title} · Laststream', { title });
-  detailEl.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- gabarits locaux, titres passés par esc()
+  detailEl.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink
     '<article class="svc-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t">' +
     '<h1 class="svc-title" id="svc-title" tabindex="-1">' + esc(title) + '</h1></div></header>' +
     '<div class="lib-grid" id="browse-grid" data-nav></div></article>';
@@ -449,7 +404,6 @@ export async function showBrowse(id: string) {
     key: location.hash,
     restore: state.restoreY != null,
     load: async (page: number) => {
-      // Une page entièrement filtrée (déjà vue, indisponible) ne doit pas arrêter la liste : on enchaîne jusqu'à 4 pages.
       const have = new Set(Array.from(box.querySelectorAll<HTMLElement>('[data-tile]')).map((e) => e.dataset.tile));
       for (let p = page, tries = 0; tries < 4; p += 1, tries += 1) {
         const res = await resolveHomeRow(def, p, ctx);

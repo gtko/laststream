@@ -1,4 +1,3 @@
-// Personnages dessinés ou numériques (LAST-1719) : calculs purs (têtes, empreintes, verdict).
 import { describe, expect, it } from 'vitest';
 import { charLikeness, EMB_DIM, headSquare, parseHeads, pooled, rankChars, rgbaToChw, unit, verdict } from '../src/faces/charModel';
 
@@ -24,7 +23,6 @@ describe('charModel', () => {
 
   it('sortie du détecteur : seuil, coordonnées de l’image d’origine, doublons retirés', () => {
     const n = 3;
-    // [cx…][cy…][w…][h…][score…]
     const out = [100, 102, 300, 100, 100, 300, 40, 40, 40, 40, 40, 40, 0.9, 0.8, 0.1];
     const boxes = parseHeads(out, n, 0.5);
     expect(boxes).toHaveLength(1);

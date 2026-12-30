@@ -1,12 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type AdminRig, startAdmin } from './admin-harness.js';
-
-/*
- * Synchro Simkl par profil (LAST-1684), de bout en bout contre un faux Simkl : application sans secret (type « TV,
- * devices & command line »), connexion par code PIN, « Plan to Watch » ↔ « À regarder plus tard », titres rangés ailleurs laissés en
- * place, retrait prudent, scrobble, déliaison.
- */
 
 const CLIENT_ID = 'simkl-client-id-0123456789';
 
@@ -121,7 +115,6 @@ describe('synchro Simkl', () => {
     expect(run.status).toBe(200);
     expect(run.body.counts).toMatchObject({ watchedIn: 3, watchedOut: 1, listIn: 1, listOut: 1, listRemovedIn: 0 });
     expect(simkl.calls.find((c) => c.path === '/sync/history')?.body).toEqual({ movies: [{ ids: { tmdb: 603 }, watched_at: expect.any(String) }] });
-    // Breaking Bad est « en cours » sur Simkl : il n'est pas renvoyé en « Plan to Watch ».
     expect(simkl.calls.find((c) => c.path === '/sync/add-to-list')?.body).toEqual({ movies: [{ to: 'plantowatch', ids: { tmdb: 550 } }], shows: [] });
     const library = await rig.call<any>('GET', `${base}/watchlater`);
     expect(library.body.items.map((i: any) => i.tmdbId).sort((a: number, b: number) => a - b)).toEqual([550, 1396, 95396]);
@@ -136,7 +129,6 @@ describe('synchro Simkl', () => {
     const run = await user('POST', '/sync/simkl/run');
     expect(run.status).toBe(200);
     const removes = simkl.calls.filter((c) => c.path === '/sync/history/remove');
-    // Severance seulement : Breaking Bad n'est pas en « Plan to Watch » et a des épisodes vus.
     expect(removes.map((c) => c.body)).toEqual([{ movies: [], shows: [{ ids: { tmdb: 95396 } }] }]);
   });
 

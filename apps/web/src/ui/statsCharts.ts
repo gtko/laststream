@@ -1,9 +1,6 @@
-/* Graphiques SVG maison de la page Statistiques (#/stats, ui/stats.js) : barres verticales et horizontales, sans dépendance.
- * Fonctions pures qui renvoient du HTML : couleurs, polices et tailles sont dans styles/stats.css (classes .bar, .axis, .val). */
 import { esc } from './util';
 
 const W = 360;
-/** Barre : valeur, libellé de l'axe, titre au survol (libellé par défaut). */
 interface ChartItem { value: number; label: string; title?: string }
 interface ChartOpts { ariaLabel?: string; fmt?: (v: number) => string; height?: number }
 const r = (n: number) => Math.round(n * 10) / 10;
@@ -11,10 +8,6 @@ const r = (n: number) => Math.round(n * 10) / 10;
 const svg = (height: number, label: string, inner: string, cls: string) =>
   '<svg class="stats-svg' + (cls ? ' ' + cls : '') + '" viewBox="0 0 ' + W + ' ' + height + '" role="img" aria-label="' + esc(label) + '" focusable="false">' + inner + '</svg>';
 
-/**
- * Barres verticales. `items` : { label, value, title? } ; `fmt` formate le nombre au-dessus d'une barre non nulle (chaîne vide : rien).
- * La hauteur est proportionnelle au maximum ; une valeur nulle n'a pas de barre.
- */
 export function columnsSvg(items: ChartItem[], { ariaLabel = '', fmt = (v: number) => String(Math.round(v)), height = 150 }: ChartOpts = {}) {
   const n = Math.max(1, items.length);
   const max = Math.max(0, ...items.map((i) => i.value)) || 1;
@@ -38,7 +31,6 @@ export function columnsSvg(items: ChartItem[], { ariaLabel = '', fmt = (v: numbe
 
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
-/** Barres horizontales : libellé à gauche, barre, valeur. `items` : { label, value }. */
 export function rowsSvg(items: ChartItem[], { ariaLabel = '', fmt = (v: number) => String(Math.round(v)) }: ChartOpts = {}) {
   const ROW = 26;
   const BAR_X = 124;

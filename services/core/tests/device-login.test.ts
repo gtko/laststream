@@ -73,7 +73,6 @@ describe('connexion d’un appareil par QR code', () => {
     expect(me.status).toBe(200);
     expect(me.body.account.username).toBe('alice');
     expect(me.body.lockedProfileId).toBeNull();
-    // La session du téléphone reste valable, et la demande est consommée.
     expect((await request(app, 'GET', '/user/me', { token: alice.token })).status).toBe(200);
     expect((await poll(started.body.poll)).body).toEqual({ error: 'code_invalid' });
   });

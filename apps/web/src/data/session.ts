@@ -1,6 +1,4 @@
-/** Session de compte lastAddon (API /user) : jeton de session, profil actif et jetons de profil (PIN). */
 export const SESSION_KEY = 'laststream.session';
-/** Ancien choix « continuer sans compte » (versions précédentes) : plus utilisé, effacé au démarrage. */
 export const LEGACY_LOCAL_MODE_KEY = 'laststream.localmode';
 
 export interface ProfileToken {
@@ -39,7 +37,6 @@ function write(s: StoredSession | null): void {
     if (s) globalThis.localStorage?.setItem(SESSION_KEY, JSON.stringify(s));
     else globalThis.localStorage?.removeItem(SESSION_KEY);
   } catch {
-    // Stockage indisponible : la session ne survit pas au rechargement.
   }
 }
 
@@ -83,23 +80,19 @@ export function dropProfileToken(profileId: string): void {
   write(memory);
 }
 
-/** Jeton de profil encore valable (avec une marge d'une minute), sinon undefined. */
 export function validProfileToken(profileId: string, now = Date.now()): string | undefined {
   const t = memory?.profileTokens[profileId];
   if (!t) return undefined;
   return Date.parse(t.expiresAt) - 60_000 > now ? t.token : undefined;
 }
 
-/** Efface l'ancien choix « continuer sans compte » : les installations existantes tombent sur l'écran de connexion. */
 export function clearLegacyLocalMode(): void {
   try {
     globalThis.localStorage?.removeItem(LEGACY_LOCAL_MODE_KEY);
   } catch {
-    // Stockage indisponible.
   }
 }
 
-/** Relit le stockage (tests). */
 export function reloadSession(): StoredSession | null {
   memory = read();
   return memory;

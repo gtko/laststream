@@ -11,7 +11,6 @@ function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
-/** Faux fetch : le typage est forcé car seul l'usage (url, init) compte ici. */
 function mockFetch(impl: () => Promise<Response>) {
   return vi.fn(impl);
 }

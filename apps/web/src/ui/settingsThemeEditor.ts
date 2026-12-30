@@ -1,7 +1,3 @@
-/* Réglages > Apparence : « Mes ambiances ». Créer ou modifier une ambiance (4 couleurs + police des titres, aperçu en
- * direct sur toute l'application), l'exporter en fichier .lstheme, copier un lien de partage, et importer un fichier
- * .lstheme, un code, ou la palette d'un thème CSS Jellyfin/Emby ou d'un skin Kodi (data/themeImport.ts, sur l'appareil).
- * Rendu dans le panneau Apparence (settings-appearance.js) ; styles : styles/settings-appearance.css. */
 import { applyTheme, readPalette, readTheme, removeCustomPalette, savePalette, upsertCustomPalette } from '../data/theme';
 import { contrastRatio, decodeTheme, encodeTheme, sanitizePalette, themeFile, TITLE_FONTS, type PaletteDef } from '../data/palettes';
 import { guessFromFile } from '../data/themeImport';
@@ -16,13 +12,11 @@ const MAX_FILE_BYTES = 512 * 1024;
 
 const q = <T extends HTMLElement = HTMLElement>(sel: string): T | null => (detailEl ? detailEl.querySelector<T>(sel) : null);
 
-/** Lien qui ouvre Laststream et ajoute l'ambiance (ui/themeLink.ts). */
 export const shareLink = (p: PaletteDef): string => location.origin + location.pathname + '?theme=' + encodeTheme(p);
 
 const btn = (attr: string, label: string, cls = ''): string =>
   '<button type="button" class="btn btn-ghost btn-sm' + cls + '" ' + attr + '>' + esc(label) + '</button>';
 
-/** Barre « Mes ambiances » : actions générales, puis actions sur l'ambiance personnelle choisie. */
 export function customBar(): string {
   const mine = readPalette().origin === 'perso';
   return '<div class="set-ap-mine" data-nav>' + btn('data-ap-new', tr('Créer une ambiance')) + btn('data-ap-import', tr('Importer')) +
@@ -33,7 +27,6 @@ export function customBar(): string {
     '</div><div class="set-ap-editor" data-ap-editor hidden></div><div class="set-ap-import" data-ap-importer hidden></div>';
 }
 
-/** Formulaire de l'éditeur, prérempli. */
 function editorHTML(p: PaletteDef, note?: string): string {
   const font = p.fontTitle || 'Host Grotesk';
   const colors = FIELDS.map(([k, label]) =>
@@ -51,14 +44,12 @@ function editorHTML(p: PaletteDef, note?: string): string {
       btn('data-ap-cancel', tr('Annuler')) + '</div></form>';
 }
 
-/** Ambiance décrite par le formulaire (validée comme une ambiance importée). */
 function draftOf(form: HTMLFormElement): PaletteDef | null {
   const f = new FormData(form);
   const colors = Object.fromEntries(FIELDS.map(([k]) => [k, String(f.get(k) ?? '')]));
   return sanitizePalette({ name: String(f.get('name') ?? ''), colors, fontTitle: String(f.get('fontTitle') ?? '') });
 }
 
-/** Aperçu en direct + message de lisibilité (les textes sont de toute façon ajustés pour rester lisibles). */
 function preview(): void {
   const form = q<HTMLFormElement>('[data-ap-form]');
   const p = form ? draftOf(form) : null;
@@ -70,19 +61,17 @@ function preview(): void {
   if (check) check.textContent = r >= 4.5 ? tr('Texte bien lisible, contraste {r} sur 1.', { r: v }) : tr('Texte peu contrasté ({r} sur 1) : il sera ajusté pour rester lisible.', { r: v });
 }
 
-/** Montre un des deux tiroirs (éditeur ou import) avec ce contenu, et cache l'autre. */
 function openDrawer(which: 'editor' | 'importer', html: string): HTMLElement | null {
   const box = q(which === 'editor' ? '[data-ap-editor]' : '[data-ap-importer]');
   const other = q(which === 'editor' ? '[data-ap-importer]' : '[data-ap-editor]');
   if (!box) return null;
   if (other) other.hidden = true;
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, valeurs échappées par esc
+  // eslint-disable-next-line laststream/no-html-sink
   box.innerHTML = html;
   box.hidden = false;
   return box;
 }
 
-/** Ouvre l'éditeur sur une ambiance (l'actuelle, ou une palette importée). */
 function openEditor(p: PaletteDef, note?: string): void {
   const box = openDrawer('editor', editorHTML(p, note));
   if (!box) return;
@@ -108,10 +97,8 @@ function importerHTML(): string {
 }
 
 let rerender: (() => void) | null = null;
-/** Le panneau Apparence fournit sa fonction de rendu (galerie à jour après ajout ou suppression). */
 export function onPalettesChanged(fn: () => void): void { rerender = fn; }
 
-/** Ajoute (ou remplace) une ambiance personnelle, la choisit et l'applique. */
 function addPalette(p: PaletteDef): void {
   upsertCustomPalette(p);
   savePalette(p.id);
@@ -120,10 +107,6 @@ function addPalette(p: PaletteDef): void {
   rerender?.();
 }
 
-/**
- * Texte importé → ambiance : un .lstheme ou un code s'ajoute tel quel ; un CSS ou un XML de Kodi ouvre l'éditeur avec
- * la palette devinée, à ajuster et nommer. Rien d'exploitable : false.
- */
 function importText(text: string): boolean {
   const theme = decodeTheme(text);
   if (theme) {
@@ -158,7 +141,6 @@ async function copyLink(p: PaletteDef): Promise<void> {
     await navigator.clipboard.writeText(link);
     toast(tr('Lien copié : il ajoute « {name} » à qui l’ouvre.', { name: p.name }));
   } catch {
-    // Presse-papiers refusé : le lien s'affiche, sélectionné, à copier à la main.
     const box = openDrawer('importer', '<label class="set-ap-lbl" for="ap-share">' + esc(tr('Lien de partage')) + '</label><input class="set-input" id="ap-share" readonly value="' + esc(link) + '">');
     box?.querySelector<HTMLInputElement>('#ap-share')?.select();
   }
@@ -173,7 +155,6 @@ function deleteCurrent(p: PaletteDef): void {
   rerender?.();
 }
 
-/** Boutons de « Mes ambiances » : attribut → action sur l'ambiance choisie. */
 const ACTIONS: Record<string, (cur: PaletteDef) => void> = {
   'data-ap-new': (cur) => openEditor(cur),
   'data-ap-edit': (cur) => openEditor(cur),

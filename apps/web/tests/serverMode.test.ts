@@ -41,7 +41,6 @@ beforeEach(() => {
   setServedOrigin(null);
   relaunch.mockClear();
   setRelaunch(relaunch);
-  // Sonde du lastAddon local désactivée par défaut : elle n'existe qu'en développement (vitest y est en DEV).
   setDevLocalProbe(false);
 });
 afterEach(() => {

@@ -1,4 +1,3 @@
-// Lien de l'hôte : délai d'inactivité, coupure après 20 erreurs consécutives, plafond de débit montant partagé, codes d'erreur.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RangeClient } from './guest';
 import { DEFAULT_UPLOAD_MBPS, RangeServer, UploadBudget, mbpsToBytesPerSec, type RangeSource } from './host';
@@ -13,7 +12,6 @@ const src: RangeSource = {
 };
 
 describe('lien hôte : délai d’inactivité', () => {
-  // Minuteries simulées (LAST-170) : le délai et les messages avancent de millisecondes exactes, sans course avec le temps réel.
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-10-25T23:30:00+01:00'));
@@ -47,10 +45,10 @@ describe('lien hôte : erreurs consécutives', () => {
     const [hostCh, guestCh] = memoryChannelPair(0);
     let abuse = 0;
     const server = new RangeServer(src, hostCh, { maxConsecutiveErrors: 20, onAbuse: () => (abuse += 1) });
-    for (let i = 0; i < 19; i += 1) guestCh.send(encodeReq(i + 1, 10, 5)); // plage inversée : erreur
+    for (let i = 0; i < 19; i += 1) guestCh.send(encodeReq(i + 1, 10, 5));
     await wait(10);
     expect(abuse).toBe(0);
-    guestCh.send(encodeReq(100, 0, 10)); // requête valide servie : remise à zéro
+    guestCh.send(encodeReq(100, 0, 10));
     await wait(20);
     for (let i = 0; i < 19; i += 1) guestCh.send(encodeReq(200 + i, 10, 5));
     await wait(10);

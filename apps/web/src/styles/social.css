@@ -1,11 +1,7 @@
-/* Fonctions sociales : parrainage, amis, bibliothèque partagée, watch parties (liste, page d'un salon, panneau du lecteur). */
-
-/* ---------- Inscription par invitation ---------- */
 .auth-invite-ok { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line-2); color: var(--soft); font-size: 14px; line-height: 1.45; }
 .auth-invite-ok strong { color: var(--accent); }
 .auth-invite { max-width: 440px; }
 
-/* ---------- Tableau « Mes invitations » ---------- */
 .inv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .inv-row { display: grid; grid-template-columns: minmax(110px, auto) minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
 .inv-state { font-size: 13px; font-weight: 700; color: var(--muted); }
@@ -23,7 +19,6 @@
   .inv-btns { justify-content: flex-start; }
 }
 
-/* ---------- Pages Amis / Watch parties ---------- */
 .soc-body { padding: 8px var(--gutter) 96px; display: flex; flex-direction: column; gap: 28px; max-width: 980px; }
 .soc-tools { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
 .soc-add-f { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
@@ -48,7 +43,6 @@ a.soc-name:hover { color: var(--accent); }
   .soc-acts { width: 100%; justify-content: flex-start; }
 }
 
-/* Bibliothèque d'un ami et partage de la sienne */
 .soc-grid { padding-top: 8px; }
 .soc-tile, .lib-cell { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .soc-tile .card, .lib-cell .card { width: 100%; }
@@ -58,11 +52,9 @@ a.soc-name:hover { color: var(--accent); }
 .lib-vis svg { width: 18px; height: 18px; }
 .lib-vis.is-on { background: var(--accent); color: var(--on-accent); }
 .lib-vis:hover, .lib-vis:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
-/* L'œil occupe le coin haut droit : le ruban « TOP 10 » passe à gauche (le badge de nouveauté n'y est jamais en même temps). */
 .lib-cell .rib-top { right: auto; left: 8px; }
 .lib-share-note { margin: 0; font-size: 13px; color: var(--dim); }
 
-/* ---------- Salons ---------- */
 .wp-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
 .wp-card { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
 .wp-poster { flex: none; width: 62px; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: var(--line-2); }
@@ -71,7 +63,6 @@ a.soc-name:hover { color: var(--accent); }
 .wp-t { font-family: var(--ff-title); font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wp-m { font-size: 13px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wp-more { margin-top: 14px; }
-/* Page « Watch parties » : en-tête, filtres, cartes, état vide */
 .wp-head { align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
 .wp-intro { margin: 0; max-width: 560px; font-size: 15px; line-height: 1.5; color: var(--soft); }
 .wp-head-acts { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -125,11 +116,9 @@ a.soc-name:hover { color: var(--accent); }
 .wp-opt b { display: block; color: var(--text); }
 .wp-dlg-t { margin: 0 0 8px; font-family: var(--ff-title); }
 
-/* ---------- Panneau du lecteur ---------- */
 .lp-party { position: absolute; top: 0; right: 0; bottom: 0; z-index: 7; width: min(360px, 100%); display: flex; flex-direction: column; gap: 10px; padding: 18px 16px 14px; overflow-y: auto; background: rgba(var(--bg-rgb), 0.94); border-inline-start: 1px solid var(--line-2); color: var(--text); backdrop-filter: blur(10px); }
 .lp-party[hidden] { display: none; }
 .lp.is-mini .lp-party, .lp.is-mini .lp-party-floats { display: none; }
-/* Panneau sorti sur la page (lecteur natif Android en vignette, partypanel.setPartyPanelDocked) : colonne à droite, feuille en portrait. */
 .lp-party.lp-party.is-docked { position: fixed; top: 0; right: 0; bottom: 0; left: auto; width: min(360px, 100%); height: auto; z-index: 640; border-top: 0; border-inline-start: 1px solid var(--line-2); }
 .lp-party.lp-party.is-docked[hidden] { display: none; }
 .lp-party.is-docked .wp-close { display: inline-flex; }
@@ -149,7 +138,6 @@ a.soc-name:hover { color: var(--accent); }
 .wp-status { margin: 0; padding: 6px 10px; border-radius: 8px; background: #3a2a10; color: var(--gold); font-size: 13px; }
 .wp-msg { margin: 0; font-size: 13px; color: var(--gold); }
 .wp-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-/* Bandeau d’attente de tampon (« En attente de Léa… ») : masqué hors attente. */
 .wp-wait { display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); color: var(--soft); font-size: 13px; line-height: 1.4; }
 .wp-wait[hidden] { display: none; }
 .wp-wait-txt { flex: 1; min-width: 0; }
@@ -188,7 +176,6 @@ a.soc-name:hover { color: var(--accent); }
 .wp-line.is-mine b { color: var(--soft); }
 .wp-flag { border: 0; background: transparent; color: var(--dim); cursor: pointer; font-size: 12px; opacity: 0; }
 .wp-line:hover .wp-flag, .wp-flag:focus-visible { opacity: 1; }
-/* Écran tactile : pas de survol, le bouton de signalement reste visible (invisible, il se déclenchait au toucher par erreur). */
 @media (hover: none) { .wp-flag { opacity: 0.7; } }
 .wp-empty { margin: 0; font-size: 13px; color: var(--dim); }
 .wp-chatsec { display: flex; flex-direction: column; gap: 8px; }
@@ -214,7 +201,6 @@ a.soc-name:hover { color: var(--accent); }
 }
 @media (prefers-reduced-motion: reduce) { .wp-float { animation-duration: 1.2s; } }
 
-/* ---------- Barre latérale des amis (socialSidebar.ts, socialCard.ts) : Social v3 ---------- */
 .ss { position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: 380px; max-width: 100%; display: flex; flex-direction: column;
   background: var(--surface); border-inline-start: 1px solid var(--line); color: var(--text); font-size: 14px;
   box-shadow: -18px 0 40px rgba(var(--shade-rgb), 0.45); animation: ss-in 0.22s ease-out; }
@@ -222,8 +208,6 @@ a.soc-name:hover { color: var(--accent); }
 .ss [hidden] { display: none !important; }
 @keyframes ss-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ss { animation: none; } }
-/* Lecteur ouvert (.lp, z-index 600) : la barre passe au-dessus pour rester lisible. Sous la vignette (650), le menu contextuel
-   (700), les modales (800) et les toasts (900). */
 body.lp-open .ss { z-index: 620; }
 .ss :focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .ss button { font: inherit; color: inherit; }
@@ -232,7 +216,6 @@ body.lp-open .ss { z-index: 620; }
 .ss-m-only { display: none !important; }
 .ss-tag { color: var(--dim); font-weight: 500; }
 
-/* Barre des sous-vues (fiche, discussion) */
 .ss-bar { flex: none; height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--line); }
 .ss-title { flex: 1; min-width: 0; margin: 0; font-family: var(--ff-title); font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ss-title:focus { outline: none; }
@@ -246,7 +229,6 @@ body.lp-open .ss { z-index: 620; }
 .ss-req .ss-ico svg { width: 16px; height: 16px; }
 .ss-ico-add { width: 40px; height: 40px; background: var(--line); color: var(--text); }
 
-/* Page d'accueil de la barre */
 #ss-home { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
 .ss-me { flex: none; display: flex; align-items: center; gap: 12px; padding: 18px 18px 14px; border-bottom: 1px solid var(--line); position: relative; }
 .ss-me-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; position: relative; }
@@ -262,7 +244,6 @@ body.lp-open .ss { z-index: 620; }
 .ss-pdot-i.is-dnd { background: #ff4d5e; }
 .ss-pdot-i.is-offline { background: #6f6a7d; }
 
-/* Avatars : lettre colorée, remplacée par l'illustration de la collection quand elle est posée */
 .ss-av { flex: none; position: relative; width: 38px; height: 38px; border-radius: 28%; display: grid; place-items: center; font-family: var(--ff-title); font-weight: 600; font-size: 16px; color: var(--text-hi); background-size: cover; background-position: center; }
 .ss-av-m { width: 38px; height: 38px; }
 .ss-av-l { width: 46px; height: 46px; font-size: 20px; }
@@ -275,7 +256,6 @@ body.lp-open .ss { z-index: 620; }
 .ss-pdot.is-offline { background: #6f6a7d; }
 .ss-wcard .ss-pdot { border-color: var(--line); }
 
-/* Menus (statut, ⋯) */
 .ss-menu { position: absolute; z-index: 5; width: 250px; padding: 6px; background: var(--line); border: 1px solid var(--raise); border-radius: 12px; box-shadow: 0 18px 40px rgba(var(--shade-rgb), 0.5); }
 .ss-stat-menu { left: 0; top: 52px; width: 220px; }
 .ss-mi { display: flex; align-items: center; gap: 10px; width: 100%; height: 38px; padding: 0 12px; border: 0; border-radius: 8px; background: none; text-align: start; font-size: 13px; cursor: pointer; }
@@ -284,14 +264,12 @@ body.lp-open .ss { z-index: 620; }
 .ss-mi.is-danger { color: #ff8a95; }
 .ss-mi-sep { height: 1px; margin: 4px 6px; background: var(--raise); }
 
-/* Onglets */
 .ss-tabs { flex: none; display: flex; gap: 4px; padding: 10px 14px 0; }
 .ss-tab { flex: 1; height: 38px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
 .ss-tab:hover { color: var(--text); }
 .ss-tab[aria-selected="true"] { background: var(--line); color: var(--text); }
 .ss-pill { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 11px; display: grid; place-items: center; }
 
-/* Panneaux */
 .ss-panels { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ss-panel { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px 14px; display: flex; flex-direction: column; gap: 4px; }
 .ss-panel[hidden] { display: none; }
@@ -308,7 +286,6 @@ body.lp-open .ss { z-index: 620; }
 .ss-link { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .ss-hint { margin: 0; font-size: 13px; color: var(--dim); line-height: 1.45; }
 
-/* Groupes et lignes */
 .ss-group { display: flex; flex-direction: column; }
 .ss-hd { margin: 0; font-family: var(--ff-title); font-weight: 700; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
 .ss-fold { width: 100%; display: flex; align-items: center; gap: 8px; padding: 12px 10px 4px; border: 0; background: none; color: var(--dim); font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: start; cursor: pointer; }
@@ -335,7 +312,6 @@ body.lp-open .ss { z-index: 620; }
 .ss-poster-m { width: 34px; height: 50px; }
 .ss-poster-f { width: 100%; height: 96px; font-size: 11px; }
 
-/* Carte « en train de regarder » */
 .ss-wcard { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 14px; background: var(--line); }
 .ss-wcard-top { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 0; border: 0; background: none; text-align: start; cursor: pointer; color: inherit; }
 .ss-whead { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -371,7 +347,6 @@ body.lp-open .ss { z-index: 620; }
 .ss-sec:hover { background: var(--raise); }
 .ss-danger { background: #ff4d5e; color: var(--on-accent); }
 
-/* Pied : inviter */
 .ss-foot { flex: none; padding: 14px; border-top: 1px solid var(--line); }
 .ss-foot.is-off { display: none; }
 .ss-inv { display: flex; align-items: center; gap: 12px; }
@@ -379,10 +354,8 @@ body.lp-open .ss { z-index: 620; }
 .ss-inv-t b { font-size: 14px; color: var(--text); }
 .ss-fab { position: absolute; right: 16px; bottom: 16px; z-index: 4; height: 52px; padding: 0 18px; border: 0; border-radius: 16px; background: var(--text); color: var(--bg); font-weight: 700; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(var(--shade-rgb), 0.5); cursor: pointer; }
 .ss-fab svg { width: 18px; height: 18px; }
-/* `.ss button` (plus haut) impose `color: inherit` à tous les boutons : ce sélecteur plus précis garde le libellé sombre sur le fond clair. */
 .ss .ss-fab { color: var(--bg); }
 
-/* Fiche ami */
 #ss-friend { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px; position: relative; }
 .ss-c-banner { height: 96px; position: relative; background: var(--raise) center / cover no-repeat; }
 .ss-c-banner-t { position: absolute; right: 16px; bottom: 10px; font-size: 11px; color: var(--muted); text-shadow: 0 1px 3px rgba(var(--shade-rgb), 0.7); }
@@ -410,13 +383,12 @@ body.lp-open .ss { z-index: 620; }
 .ss-c-actions .ss-menu { right: 14px; top: 56px; }
 .ss-c-hd { padding: 16px 18px 8px; }
 .ss-c-favs { list-style: none; margin: 0; padding: 0 18px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.ss-c-tabs { display: flex; gap: 16px; padding: 16px 18px 0; border-bottom: 1px solid var(--line); overflow-x: auto;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(16px, var(--ring-room)) var(--ring-room); margin-block: calc(16px - max(16px, var(--ring-room))) calc(-1 * var(--ring-room)); padding-inline: max(18px, var(--ring-room)) max(18px, var(--ring-room)); margin-inline: calc(18px - max(18px, var(--ring-room))) calc(18px - max(18px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
+.ss-c-tabs { display: flex; gap: 16px; padding: 16px 18px 0; border-bottom: 1px solid var(--line); overflow-x: auto; padding-block: max(16px, var(--ring-room)) var(--ring-room); margin-block: calc(16px - max(16px, var(--ring-room))) calc(-1 * var(--ring-room)); padding-inline: max(18px, var(--ring-room)) max(18px, var(--ring-room)); margin-inline: calc(18px - max(18px, var(--ring-room))) calc(18px - max(18px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .ss-c-tab { padding: 0 0 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--dim); font-weight: 700; white-space: nowrap; cursor: pointer; }
 .ss-c-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
 .ss-c-panel { padding: 8px 10px; }
 .ss-hist { gap: 2px; }
 .ss-hrow { display: flex; gap: 12px; align-items: center; padding: 6px 8px; }
-/* Notes d'un ami (ODY-221) */
 .ss-notes { display: flex; flex-direction: column; gap: 8px; }
 .ss-nlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .ss-note { display: flex; flex-direction: column; border-radius: 14px; background: var(--line); }
@@ -449,13 +421,11 @@ body.lp-open .ss { z-index: 620; }
 #ss-conv { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 14px; overflow-y: auto; }
 .ss-placeholder { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: var(--bg); }
 
-/* Dialogues (surnom, retrait, blocage) */
 .ss-dlg-bk { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 18px; background: rgba(var(--bg-rgb), 0.72); }
 .ss-dlg { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 16px; background: var(--line); border: 1px solid var(--raise); box-shadow: 0 18px 40px rgba(var(--shade-rgb), 0.5); }
 .ss-dlg-t { margin: 0; font-family: var(--ff-title); font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
 .ss-dlg-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .ss-input { width: 100%; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); font: inherit; font-size: 14px; resize: vertical; }
-/* Éditeur du statut personnalisé (ODY-174) */
 .ss-se { max-width: 380px; }
 .ss-se-field { display: flex; flex-direction: column; gap: 8px; }
 .ss-se-lb { font-size: 12px; font-weight: 700; color: var(--muted); }
@@ -480,14 +450,11 @@ body.lp-open .ss { z-index: 620; }
 .ss-fs { border: 0; margin: 0; padding: 0; display: flex; gap: 14px; flex-wrap: wrap; }
 .ss-radio { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
 
-/* Bureau : la barre réserve sa largeur, le contenu (pages et fiches) n'est pas masqué ; le lecteur plein écran reste en superposition. */
 @media (min-width: 768px) {
   body.ss-open #app, body.ss-open #detail { padding-inline-end: 380px; }
   body.ss-open .topbar { right: 380px; }
 }
-/* Barre des amis ouverte : la barre du haut perd 380 px ; topnavFit replie alors les liens qui ne tiennent plus. */
 
-/* Mobile < 768 px : page « Amis » de la barre de navigation du bas */
 @media (max-width: 767px) {
   .ss { left: 0; width: auto; border-inline-start: 0; box-shadow: none; background: var(--bg); }
   .ss.ss-tabbed { bottom: 72px; }
@@ -526,7 +493,6 @@ body.lp-open .ss { z-index: 620; }
   .ss-fab.is-off { display: none !important; }
   .ss-fab[hidden] { display: none !important; }
   .ss-menu { max-width: calc(100vw - 32px); }
-  /* Rangées glissantes : « Écrire » et « Inviter » apparaissent sous la ligne tirée vers la gauche */
   .ss-sw { position: relative; overflow: hidden; }
   .ss-sw-in { position: relative; z-index: 1; background: var(--bg); transition: transform 0.2s ease; }
   .ss-sw.is-open .ss-sw-in { transform: translateX(calc(-1 * var(--ss-sw, 144px))); }
@@ -540,17 +506,14 @@ body.lp-open .ss { z-index: 620; }
 @media (min-width: 768px) { .ss-sw-acts { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ss-sw-in { transition: none; } }
 
-/* Bouton « Amis » de la barre du haut (toutes les vues) */
 .soc-open { position: relative; }
 .soc-badge { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; box-sizing: border-box; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; pointer-events: none; }
 .soc-badge[hidden] { display: none; }
 
-/* Onglet « Amis » de la barre du bas */
 .tab { position: relative; }
 button.tab { background: none; border: 0; }
 .tab-badge { top: 0; right: 6px; }
 
-/* ---------- Page Ensemble (#/ensemble) ---------- */
 .ens-root { min-height: 100vh; }
 .ens-page { padding: var(--page-top) var(--gutter) 110px; }
 .ens-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 20px; margin-bottom: 24px; }
@@ -558,7 +521,7 @@ button.tab { background: none; border: 0; }
 .ens-title { margin: 0; font-family: var(--ff-title); font-size: clamp(28px, 3.4vw, 44px); font-weight: 600; letter-spacing: -0.02em; outline: none; }
 .ens-sub { margin: 8px 0 0; max-width: 560px; font-size: 15px; line-height: 1.5; color: var(--dim); }
 .ens-acts { display: flex; flex-wrap: wrap; gap: 16px; }
-.ens-acts .btn { min-height: 44px; position: relative; } /* position : ancre de la pastille « Amis » */
+.ens-acts .btn { min-height: 44px; position: relative; }
 .ens-join { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 24px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .ens-join[hidden] { display: none; }
 .ens-join-input { flex: 1 1 260px; min-width: 0; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line-3); border-radius: 999px; background: var(--bg); color: var(--text); font: inherit; }
@@ -575,6 +538,6 @@ button.tab { background: none; border: 0; }
 @media (max-width: 640px) {
   .ens-acts { width: 100%; }
   .ens-acts .btn { flex: 1 1 auto; justify-content: center; }
-  .ens-tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: max(var(--gutter), var(--ring-room)) max(var(--gutter), var(--ring-room)); margin-inline: calc(var(--gutter) + -1 * var(--gutter) - max(var(--gutter), var(--ring-room))) calc(var(--gutter) + -1 * var(--gutter) - max(var(--gutter), var(--ring-room))); scroll-padding-inline: var(--ring-room); }
+  .ens-tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: max(var(--gutter), var(--ring-room)) max(var(--gutter), var(--ring-room)); margin-inline: calc(var(--gutter) + -1 * var(--gutter) - max(var(--gutter), var(--ring-room))) calc(var(--gutter) + -1 * var(--gutter) - max(var(--gutter), var(--ring-room))); scroll-padding-inline: var(--ring-room); }
   .ens-tabs::-webkit-scrollbar { display: none; }
 }

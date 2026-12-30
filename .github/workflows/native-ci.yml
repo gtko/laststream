@@ -1,9 +1,5 @@
 name: native-ci
 
-# App native Kotlin (apps/native) : tests, APK Android / Android TV, app de bureau.
-# ARCHIVÉE le 30/12/2026 : ne tourne plus toute seule, ni sur les PR ni sur main. Le code reste dans le dépôt ; pour vérifier
-# qu'il compile encore : gh workflow run native-ci.yml --repo gtko/laststream --ref main
-# Reprise : voir apps/native/README.md (déclencheurs pull_request / push à remettre).
 on:
   workflow_dispatch:
 
@@ -55,10 +51,6 @@ jobs:
         name: native-apk
         path: apps/native/androidApp/build/outputs/apk/debug/*.apk
 
-  # Les 10 concepts « code IA clean » de l'app native, vérifiés par du code (jamais par des règles écrites) :
-  # gardes Konsist + detekt (module :arch, concepts 1 à 10), tests avec couverture Kover (7), contrats et dérive des DTO (3),
-  # tests de propriétés (9), test de conformité @spec (10). Puis, sur PR : cliquets en baisse seulement, 90 % des lignes
-  # modifiées couvertes, mutation Pitest des fichiers du cœur modifiés ; et TLC explore la spec TLA+ de la télécommande.
   concepts:
     name: Les 10 concepts (app native)
     runs-on: ubuntu-24.04
@@ -72,7 +64,6 @@ jobs:
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
-        # fetch-depth 0 : cliquets, couverture et mutation comparent la PR à la branche cible.
         fetch-depth: 0
         persist-credentials: false
     - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
@@ -153,7 +144,6 @@ jobs:
       with:
         fetch-depth: 1
         persist-credentials: false
-        # libmpv-2.dll (apps/tauri/mpv) est stockée en LFS.
         lfs: true
     - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
       with:
@@ -163,8 +153,6 @@ jobs:
       with:
         packages: 'platforms;android-37.1'
     - name: Installeur Windows (.exe) avec libmpv
-      # Release : démarrage accéléré par l'archive AppCDS (docs/performance.md). Version 2.0.<n° de run> : chaque
-      # installeur est plus récent que le précédent, Windows accepte la mise à jour (sinon erreur 1638).
       env:
         ORG_GRADLE_PROJECT_lsDesktopVersion: 2.0.${{ github.run_number }}
       run: ./gradlew --no-daemon :desktopApp:packageReleaseExe
@@ -173,8 +161,6 @@ jobs:
         name: native-windows
         path: apps/native/desktopApp/build/compose/binaries/main-release/exe/*.exe
 
-  # Performances (apps/native/docs/performance.md) : tailles, démarrage du bureau, fluidité de l'interface, lecteur.
-  # Seuils en cliquet dans apps/native/config/perf-budget.json ; tableau valeur / seuil / écart à main dans le résumé.
   perf:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -184,7 +170,6 @@ jobs:
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
-        # fetch-depth 0 : le cliquet lit config/perf-budget.json sur la branche cible.
         fetch-depth: 0
         persist-credentials: false
     - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0

@@ -1,4 +1,3 @@
-// Lancement anticipé : sources, choix et lien préparés avant le clic, une préparation à la fois, valable 10 min.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PRELAUNCH_TTL_MS, awaitPrepared, forgetPrepared, prelaunch, preparedFor, setPrelaunchDeps, type Prepared, type PrelaunchDeps } from '../src/player/prelaunch';
 import type { SourceView } from '../src/sources/info';
@@ -145,7 +144,7 @@ describe('forgetPrepared', () => {
     forgetPrepared(req());
     expect(preparedFor(req())).toBeNull();
     expect(events.at(-1)?.status).toBe('failed');
-    forgetPrepared(req(3)); // inconnue : sans effet
+    forgetPrepared(req(3));
     expect(events.at(-1)?.key).toBe('tv:42:1:1');
   });
 });

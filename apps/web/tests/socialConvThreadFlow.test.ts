@@ -1,5 +1,3 @@
-// Fil d'une discussion (createThread) : menu du plein écran mobile au clavier, sondage, regarder avec, groupe
-// (renommer, membres), cartes titre et moment, appui long, messages précédents, emojis.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({ st: {} as any, watch: vi.fn(), playAt: vi.fn() }));

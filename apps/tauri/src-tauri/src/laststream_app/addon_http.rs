@@ -1,10 +1,3 @@
-//! Pont HTTP natif « addon stream » : interroge depuis l'appareil des addons de flux que Cloudflare bloque côté serveur.
-//! Catégorie strictement bornée : GET https:443 uniquement, chemin `.../stream/<type>/<id>.json` ou `.../manifest.json`,
-//! hôte nominatif (pas d'IP littérale) qui ne résout que vers des adresses publiques (vérifié après résolution DNS,
-//! puis connexion épinglée sur ces adresses), sans identifiants, réponse <= 5 Mo, 10 s au total, seul `Accept` est
-//! transmis, redirections (3 max) suivies seulement si la cible respecte les mêmes règles.
-//! Aucune journalisation : l'URL peut contenir une clé d'addon (seul l'hôte pourrait être cité, jamais le chemin).
-
 use base64::Engine;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -16,7 +9,6 @@ const TOTAL_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_REDIRECTS: usize = 3;
 const MAX_URL_LEN: usize = 2048;
 const STREAM_TYPES: &[&str] = &["movie", "series", "anime", "tv", "channel"];
-/// Suffixes de noms locaux, refusés sans résolution (miroir de `LOCAL_SUFFIXES` dans linkHosts.ts).
 const LOCAL_SUFFIXES: &[&str] = &[".local", ".internal", ".localhost"];
 
 #[derive(Deserialize, Clone)]
@@ -26,7 +18,6 @@ pub struct AddonHttpRequest {
     pub url: String,
     #[serde(default)]
     pub method: Option<String>,
-    /// Seul `Accept` est retenu ; le reste est ignoré.
     #[serde(default)]
     pub headers: Option<std::collections::HashMap<String, String>>,
 }
@@ -39,7 +30,6 @@ fn id_char_ok(c: char) -> bool {
     c.is_ascii_alphanumeric() || matches!(c, ':' | '.' | '_' | '%' | '-')
 }
 
-/// Chemin se terminant par `/stream/<type>/<id>.json` ou par `/manifest.json`.
 pub fn path_allowed(path: &str) -> bool {
     if path.ends_with("/manifest.json") {
         return true;
@@ -58,7 +48,6 @@ pub fn path_allowed(path: &str) -> bool {
         && id.chars().all(id_char_ok)
 }
 
-/// Adresse IP routable publiquement (refuse privé, loopback, link-local, CGNAT, réservé, documentation, multicast).
 pub fn ip_is_public(ip: IpAddr) -> bool {
     match ip {
         IpAddr::V4(v4) => ipv4_is_public(v4),
@@ -75,13 +64,13 @@ fn ipv4_is_public(ip: Ipv4Addr) -> bool {
         || ip.is_broadcast()
         || ip.is_multicast()
         || o[0] == 0
-        || (o[0] == 100 && (64..=127).contains(&o[1])) // CGNAT 100.64/10
-        || (o[0] == 192 && o[1] == 0 && o[2] == 0) // 192.0.0.0/24
-        || (o[0] == 192 && o[1] == 0 && o[2] == 2) // TEST-NET-1
-        || (o[0] == 198 && (o[1] == 18 || o[1] == 19)) // benchmark
-        || (o[0] == 198 && o[1] == 51 && o[2] == 100) // TEST-NET-2
-        || (o[0] == 203 && o[1] == 0 && o[2] == 113) // TEST-NET-3
-        || o[0] >= 240) // réservé
+        || (o[0] == 100 && (64..=127).contains(&o[1]))
+        || (o[0] == 192 && o[1] == 0 && o[2] == 0)
+        || (o[0] == 192 && o[1] == 0 && o[2] == 2)
+        || (o[0] == 198 && (o[1] == 18 || o[1] == 19))
+        || (o[0] == 198 && o[1] == 51 && o[2] == 100)
+        || (o[0] == 203 && o[1] == 0 && o[2] == 113)
+        || o[0] >= 240)
 }
 
 fn ipv6_is_public(ip: Ipv6Addr) -> bool {
@@ -89,7 +78,6 @@ fn ipv6_is_public(ip: Ipv6Addr) -> bool {
         return false;
     }
     let s = ip.segments();
-    // IPv4 encapsulé : ::ffff:a.b.c.d, ::a.b.c.d (compatible), 64:ff9b::/96 (NAT64), 2002::/16 (6to4).
     let embedded =
         |hi: u16, lo: u16| Ipv4Addr::new((hi >> 8) as u8, hi as u8, (lo >> 8) as u8, lo as u8);
     if s[..5] == [0, 0, 0, 0, 0] && (s[5] == 0xffff || s[5] == 0) {
@@ -101,16 +89,14 @@ fn ipv6_is_public(ip: Ipv6Addr) -> bool {
     if s[0] == 0x2002 {
         return ipv4_is_public(embedded(s[1], s[2]));
     }
-    !((s[0] & 0xfe00) == 0xfc00 // unique local fc00::/7
-        || (s[0] & 0xffc0) == 0xfe80 // link-local fe80::/10
-        || (s[0] & 0xffc0) == 0xfec0 // site-local obsolète
-        || (s[0] == 0x2001 && s[1] == 0x0db8) // documentation
-        || (s[0] == 0x2001 && s[1] == 0) // Teredo
-        || (s[0] == 0x0100 && s[1..4] == [0, 0, 0])) // discard 100::/64
+    !((s[0] & 0xfe00) == 0xfc00
+        || (s[0] & 0xffc0) == 0xfe80
+        || (s[0] & 0xffc0) == 0xfec0
+        || (s[0] == 0x2001 && s[1] == 0x0db8)
+        || (s[0] == 0x2001 && s[1] == 0)
+        || (s[0] == 0x0100 && s[1..4] == [0, 0, 0]))
 }
 
-/// Hôte nominatif, https:443 sans identifiants (la forme d'URL commune aux ponts natifs vers un hôte public arbitraire).
-/// Pas de contrôle du chemin ni de la requête ; la résolution DNS publique reste à faire (`resolve_public`).
 pub fn public_named_url(raw: &str, max_len: usize) -> Option<url::Url> {
     if raw.len() > max_len {
         return None;
@@ -118,16 +104,14 @@ pub fn public_named_url(raw: &str, max_len: usize) -> Option<url::Url> {
     let url = url::Url::parse(raw).ok()?;
     let domain = match url.host()? {
         url::Host::Domain(d) => d.to_ascii_lowercase(),
-        _ => return None, // IP littérale (v4 ou v6)
+        _ => return None,
     };
     let host_ok = domain.len() <= 253
         && domain.contains('.')
-        // Noms locaux (mDNS, DNS interne, boucle locale) : refusés avant toute résolution, comme `isAddonLinkUrl` côté page.
         && !LOCAL_SUFFIXES.iter().any(|s| domain.ends_with(s))
         && !domain.starts_with('.')
         && !domain.ends_with('.')
         && domain.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
-        // Une IPv4 en décimal/octal/hex est normalisée en Host::Ipv4 par `url` ; on refuse aussi un dernier label numérique.
         && !domain.rsplit('.').next().is_none_or(|l| l.chars().all(|c| c.is_ascii_digit()));
     let ok = host_ok
         && url.scheme() == "https"
@@ -137,20 +121,17 @@ pub fn public_named_url(raw: &str, max_len: usize) -> Option<url::Url> {
     ok.then_some(url)
 }
 
-/// Valide l'URL sans réseau : https, port 443, pas d'identifiants, hôte nominatif, chemin borné.
 pub fn parse_addon_url(raw: &str) -> Option<url::Url> {
     let url = public_named_url(raw, MAX_URL_LEN)?;
     let ok = url.query().is_none() && url.fragment().is_none() && path_allowed(url.path());
     ok.then_some(url)
 }
 
-/// Cible d'une redirection : doit respecter exactement les mêmes règles que la requête initiale.
 pub fn redirect_target(base: &url::Url, location: &str) -> Option<url::Url> {
     let next = base.join(location).ok()?;
     parse_addon_url(next.as_str())
 }
 
-/// Résout l'hôte et refuse si UNE adresse n'est pas publique. Renvoie les adresses à épingler.
 pub fn resolve_public(
     host: &str,
     resolver: &dyn Fn(&str) -> Vec<IpAddr>,
@@ -158,8 +139,6 @@ pub fn resolve_public(
     resolve_public_checked(host, resolver).ok()
 }
 
-/// Comme `resolve_public`, mais distingue un échec de résolution (`network` : aucune adresse, DNS indisponible) d'un refus
-/// (`host_not_allowed` : au moins une adresse non publique).
 pub fn resolve_public_checked(
     host: &str,
     resolver: &dyn Fn(&str) -> Vec<IpAddr>,
@@ -174,7 +153,6 @@ pub fn resolve_public_checked(
     Ok(ips.into_iter().map(|ip| SocketAddr::new(ip, 443)).collect())
 }
 
-/// Résolution système ; un échec (liste vide) est retenté une fois avant d'abandonner.
 pub fn system_resolver(host: &str) -> Vec<IpAddr> {
     for _ in 0..2 {
         let ips: Vec<IpAddr> = (host, 443u16)
@@ -188,7 +166,6 @@ pub fn system_resolver(host: &str) -> Vec<IpAddr> {
     Vec::new()
 }
 
-/// Lit au plus `max` octets ; `Err(true)` si la source en contient davantage, `Err(false)` en cas d'erreur de lecture.
 fn read_limited<R: std::io::Read>(reader: R, max: usize) -> Result<Vec<u8>, bool> {
     use std::io::Read;
     let mut bytes = Vec::new();
@@ -202,7 +179,6 @@ fn read_limited<R: std::io::Read>(reader: R, max: usize) -> Result<Vec<u8>, bool
     Ok(bytes)
 }
 
-/// Exécute la requête (bloquant : à lancer dans un fil). Renvoie la charge du signal `native-http-response`.
 pub fn run(req: &AddonHttpRequest) -> Value {
     run_with(req, &system_resolver)
 }
@@ -241,7 +217,6 @@ fn run_with(req: &AddonHttpRequest, resolver: &dyn Fn(&str) -> Vec<IpAddr>) -> V
             Some(a) => a,
             None => return error_reply(req.request_id, "host_not_allowed"),
         };
-        // Connexion épinglée sur les adresses vérifiées (pas de second DNS exploitable), sans suivi automatique.
         let client = match reqwest::blocking::Client::builder()
             .timeout(remaining)
             .redirect(reqwest::redirect::Policy::none())
@@ -410,7 +385,6 @@ mod tests {
             assert!(parse_addon_url(ko).is_none(), "{}", ko);
             assert!(public_named_url(ko, 2048).is_none(), "{}", ko);
         }
-        // Un nom qui ne fait que contenir « local » reste un hôte public.
         assert!(public_named_url("https://localhost-cdn.example.com/f", 2048).is_some());
         assert!(public_named_url("https://notlocal.example.com/f", 2048).is_some());
     }

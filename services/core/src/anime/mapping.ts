@@ -1,6 +1,5 @@
 import { fetchBytes, type FetchFn, isRecord, SourceError } from '../sources/http.js';
 
-/** Liste Fribb (anime-lists, version mini) : correspondances anime ↔ IMDb / TVDB / TMDB et saison. */
 export const FRIBB_ANIME_LIST_URL = 'https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-mini.json';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -10,20 +9,12 @@ const DEFAULT_TIMEOUT_MS = 10_000;
 const LIST_MAX_BYTES = 20 * 1024 * 1024;
 const IMDB_ID = /^tt\d+$/;
 
-/** Épisode absolu (numérotation continue d'un anime) relié à une saison et un numéro d'épisode. */
 export interface EpisodeMapping {
   absolute: number;
   season: number;
   episode: number;
 }
 
-/**
- * Entrée de la table de remappage pour une série (identifiant IMDb).
- * - season : saison de la série à laquelle l'entrée correspond (TVDB, à défaut TMDB) ;
- * - episodeOffset : nombre d'épisodes absolus qui précèdent cette saison (la saison 1 vaut 0 par défaut) ;
- * - episodeCount : nombre d'épisodes de la saison, s'il est connu ;
- * - episodes : correspondances explicites (ex. groupe TMDB « absolu »), prioritaires sur le décalage.
- */
 export interface AnimeEntry {
   imdbId: string;
   type?: string;
@@ -33,7 +24,6 @@ export interface AnimeEntry {
   episodes?: readonly EpisodeMapping[];
 }
 
-/** Saison et numéro d'épisode d'une série. */
 export interface SeasonEpisode {
   season: number;
   episode: number;
@@ -46,13 +36,11 @@ const EMPTY_INDEX: Index = new Map();
 const isNonNegativeInteger = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 const isPositiveInteger = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 1;
 
-/** Identifiant IMDb normalisé (tt suivi de chiffres, minuscules) ou undefined. */
 function normalizeImdbId(value: string): string | undefined {
   const id = value.trim().toLowerCase();
   return IMDB_ID.test(id) ? id : undefined;
 }
 
-/** Numéro de saison d'après un objet { tvdb, tmdb } : TVDB d'abord, puis TMDB. */
 function seasonFromIds(value: unknown): number | undefined {
   if (!isRecord(value)) return undefined;
   if (isNonNegativeInteger(value.tvdb)) return value.tvdb;
@@ -60,10 +48,6 @@ function seasonFromIds(value: unknown): number | undefined {
   return undefined;
 }
 
-/**
- * Analyse la liste Fribb (tableau JSON). Les entrées sans identifiant IMDb valide et les films sont ignorées.
- * Lève SourceError si la racine n'est pas un tableau.
- */
 export function parseFribbList(json: unknown): AnimeEntry[] {
   if (!Array.isArray(json)) throw new SourceError('liste anime au format inattendu');
   const entries: AnimeEntry[] = [];
@@ -80,12 +64,6 @@ export function parseFribbList(json: unknown): AnimeEntry[] {
   return entries;
 }
 
-/**
- * Construit des correspondances explicites à partir des groupes d'épisodes TMDB (episode_groups).
- * Attendu : les groupes de type absolu, où episodes[].order est l'index 0-based dans la série continue
- * (absolu = order + 1), avec season_number et episode_number. Les entrées invalides sont ignorées ; si un
- * même absolu apparaît plusieurs fois, la première occurrence gagne. Résultat trié par absolu.
- */
 export function fromTmdbEpisodeGroups(groups: unknown): EpisodeMapping[] {
   if (!Array.isArray(groups)) return [];
   const byAbsolute = new Map<number, EpisodeMapping>();
@@ -102,7 +80,6 @@ export function fromTmdbEpisodeGroups(groups: unknown): EpisodeMapping[] {
   return [...byAbsolute.values()].sort((a, b) => a.absolute - b.absolute);
 }
 
-/** Décalage utilisable d'une entrée : fourni (valide) ou 0 pour la saison 1. Undefined si inconnu. */
 function seasonOffset(entry: AnimeEntry): number | undefined {
   if (entry.episodeOffset !== undefined) return isNonNegativeInteger(entry.episodeOffset) ? entry.episodeOffset : undefined;
   return entry.season === 1 ? 0 : undefined;
@@ -127,10 +104,6 @@ export interface FribbListOptions {
   timeoutMs?: number;
 }
 
-/**
- * Télécharge la liste Fribb (corps borné, redirections revalidées). La garder en mémoire revient à AnimeMapper (ttlMs).
- * Lève SourceError si elle est indisponible. Les URL et messages d'erreur ne sont jamais exposés.
- */
 export async function fetchFribbList(opts: FribbListOptions = {}): Promise<AnimeEntry[]> {
   try {
     const result = await fetchBytes(
@@ -149,21 +122,12 @@ export async function fetchFribbList(opts: FribbListOptions = {}): Promise<Anime
 }
 
 export interface AnimeMapperOptions {
-  /** Source de la table de remappage (ex. fetchFribbList). Peut être remplacée par une fixture en test. */
   loadMap: () => Promise<readonly AnimeEntry[]>;
-  /** Durée de vie de la table en mémoire (24 h par défaut). */
   ttlMs?: number;
-  /** Délai avant nouvelle tentative après un échec sans table en mémoire (10 min par défaut). */
   retryAfterMs?: number;
   now?: () => number;
 }
 
-/**
- * Remappage anime : numérotation absolue ↔ saison/épisode, pour une série identifiée par IMDb.
- * La table est chargée une fois, gardée en mémoire ttlMs, et partagée entre appels simultanés.
- * En cas d'échec du chargement, la table précédente (même périmée) reste utilisée. Sans table, les méthodes
- * renvoient undefined : elles ne lèvent jamais.
- */
 export class AnimeMapper {
   private readonly loadMap: () => Promise<readonly AnimeEntry[]>;
   private readonly ttlMs: number;
@@ -181,11 +145,6 @@ export class AnimeMapper {
     this.now = opts.now ?? Date.now;
   }
 
-  /**
-   * Numéro absolu d'un épisode (saison, épisode) d'une série. Une table explicite (groupes TMDB) prime sur le
-   * décalage ; sans table explicite, le décalage de l'entrée de la saison est utilisé (saison 1 : décalage 0).
-   * Undefined si l'identifiant est invalide, la série inconnue ou la saison sans décalage connu.
-   */
   async toAbsolute(imdbId: string, season: number, episode: number): Promise<number | undefined> {
     const id = normalizeImdbId(imdbId);
     if (id === undefined || !isNonNegativeInteger(season) || !isPositiveInteger(episode)) return undefined;
@@ -212,11 +171,6 @@ export class AnimeMapper {
     return undefined;
   }
 
-  /**
-   * Saison et épisode d'un numéro absolu. Même logique que toAbsolute, dans l'autre sens : pour le décalage,
-   * on prend la saison la plus proche qui commence avant ce numéro et qui le contient (si son nombre
-   * d'épisodes est connu).
-   */
   async toSeasonEpisode(imdbId: string, absolute: number): Promise<SeasonEpisode | undefined> {
     const id = normalizeImdbId(imdbId);
     if (id === undefined || !isPositiveInteger(absolute)) return undefined;
@@ -248,7 +202,6 @@ export class AnimeMapper {
     return undefined;
   }
 
-  /** Table en mémoire, rechargée après ttlMs. Les échecs ne lèvent pas : on garde la table précédente. */
   private async table(): Promise<Index> {
     const now = this.now();
     if (this.index !== undefined && now - this.loadedAt < this.ttlMs) return this.index;

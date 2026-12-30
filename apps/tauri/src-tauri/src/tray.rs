@@ -1,6 +1,3 @@
-//! Icône de la barre système (zone de notification Windows, barre des menus macOS) : clic gauche = montrer la fenêtre ;
-//! menu « Afficher la fenêtre » (case), « Toujours au premier plan » (case, grisée en plein écran ou PiP), « Quitter ».
-
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Runtime};
@@ -82,7 +79,6 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     Ok(())
 }
 
-/// Recoche les cases selon l'état réel de la fenêtre.
 pub fn refresh<R: Runtime>(app: &AppHandle<R>) {
     let Some(items) = app.try_state::<TrayItems<R>>() else {
         return;

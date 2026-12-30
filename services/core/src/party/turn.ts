@@ -1,12 +1,5 @@
 import type { TurnCredentials } from './protocol.js';
 
-/**
- * Relais TURN (Cloudflare Realtime TURN) de la watch party : identifiants éphémères (24 h) remis à chaque participant dans le
- * message `welcome` (champ `turn`), pour les liaisons WebRTC derrière un NAT strict. Les secrets TURN_KEY_ID et
- * TURN_KEY_API_TOKEN restent sur le Worker. Sans secrets, ou en cas d'échec, le salon reste en STUN seul : rien ne remonte.
- */
-
-/** Liaisons lues par le Worker (voir WorkerEnv) : absentes ou vides, pas de TURN. */
 export interface TurnEnv {
   TURN_KEY_ID?: unknown;
   TURN_KEY_API_TOKEN?: unknown;
@@ -15,14 +8,10 @@ export interface TurnEnv {
 export type TurnFetch = typeof fetch;
 
 const TURN_API = 'https://rtc.live.cloudflare.com/v1/turn/keys';
-/** Durée de vie demandée à l'API (secondes) : 8 h, assez pour une séance ; courte car les invités sans compte les reçoivent aussi. */
 const TTL_SEC = 28_800;
-/** Délai maximal de l'appel à l'API (ms). */
 const TIMEOUT_MS = 5_000;
-/** Durée du cache en mémoire (ms) : nettement sous les 8 h de validité des identifiants. */
 const CACHE_MS = 4 * 3_600_000;
 
-/** Cache du module (un isolat) : identifiants valides, par identifiant de clé. Les échecs ne sont jamais mis en cache. */
 let cached: { keyId: string; value: TurnCredentials; expires: number } | undefined;
 
 function secret(value: unknown): string | undefined {
@@ -31,7 +20,6 @@ function secret(value: unknown): string | undefined {
   return trimmed === '' ? undefined : trimmed;
 }
 
-/** Seules les URL TURN sans le port 53 (bloqué par les navigateurs) sont conservées. */
 function usableUrl(url: string): boolean {
   if (!/^turns?:/i.test(url)) return false;
   const hostPort = url.split('?')[0] ?? '';
@@ -42,7 +30,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Première entrée de `iceServers` (tableau, ou objet d'anciennes réponses) qui porte des identifiants et une URL TURN exploitable. */
 function pickCredentials(body: unknown): TurnCredentials | null {
   if (!isRecord(body)) return null;
   const servers: unknown[] = Array.isArray(body.iceServers) ? body.iceServers : [body.iceServers];
@@ -57,10 +44,6 @@ function pickCredentials(body: unknown): TurnCredentials | null {
   return null;
 }
 
-/**
- * Identifiants TURN pour un salon, ou null (secrets absents, erreur HTTP, réponse inexploitable, délai dépassé). Ne journalise
- * jamais le jeton ni le corps de la réponse : seulement le statut ou le nom de l'erreur.
- */
 export async function fetchTurnIce(env: TurnEnv, fetchImpl: TurnFetch = fetch): Promise<TurnCredentials | null> {
   const keyId = secret(env.TURN_KEY_ID);
   const token = secret(env.TURN_KEY_API_TOKEN);

@@ -5,9 +5,7 @@ export interface OpenedMedia {
   info: MediaInfo;
   videoSink: EncodedPacketSink | null;
   audioSink: EncodedPacketSink | null;
-  /** Piste audio, pour le décodage par mediabunny (AC-3 / E-AC-3, que WebCodecs refuse). */
   audioTrack: InputAudioTrack | null;
-  /** Configuration WebCodecs prête à l'emploi (null si mediabunny ne sait pas la produire). */
   videoConfig: VideoDecoderConfig | null;
   audioConfig: AudioDecoderConfig | null;
   close(): void;
@@ -20,10 +18,6 @@ function toBytes(data: AllowSharedBufferSource | undefined): Uint8Array | undefi
     : new Uint8Array(data);
 }
 
-/**
- * Ouvre un MP4 ou un MKV/WebM à partir d'un RangeReader. Les octets ne sont lus qu'à la demande
- * (mediabunny appelle `read` pour les seules plages dont il a besoin, pas de téléchargement complet).
- */
 export async function openMedia(reader: RangeReader): Promise<OpenedMedia> {
   const source = new CustomSource({
     getSize: () => reader.size(),

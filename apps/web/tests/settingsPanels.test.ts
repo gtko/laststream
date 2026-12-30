@@ -1,4 +1,3 @@
-// Panneaux des Réglages en HTML pur : Lecture, Langues, Cet appareil, scènes sensibles.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';

@@ -1,7 +1,3 @@
-/* Rangée « Avec tes amis, maintenant » de l'accueil (concept 1 de la maquette amis, 2026-12-11) : ce que regardent les amis
- * en ce moment (présence en direct du store social, aucune requête en plus), leurs salons ouverts, puis une carte des amis en
- * ligne qui propose une soirée. Seule vue des amis en mode TV (le rail d'avatars y est masqué). Tout texte venant du serveur
- * passe par esc(). Les actions sont branchées par homeSocialRows (Rejoindre = demande de watch party synchronisée). */
 import { circleOf, friendName } from '../data/homeSocial';
 import { avatarHTML, episodeCode, progressPct } from './socialFmt';
 import { safeTmdbImage } from './safeImg';
@@ -11,7 +7,6 @@ import type { SocialState } from '../data/socialStore';
 import type { FriendV3 } from '../data/socialV3Api';
 import '../styles/homeSocial.css';
 
-/** Salon ouvert d'un ami (listParties, déjà filtré par friendRooms). */
 export interface NowRoom {
   id: string;
   host: string;
@@ -21,20 +16,16 @@ export interface NowRoom {
   maxParticipants?: number;
 }
 
-/** Cartes « regarde » au plus (les salons passent avant). */
 const NOW_MAX = 8;
-/** Visages de la carte « en ligne ». */
 const ONLINE_FACES = 3;
 
 const norm = (s: unknown) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
 
-/** Ami qui héberge le salon (même rapprochement par nom que friendRooms). */
 export function roomHost(r: NowRoom, friends: readonly FriendV3[]): FriendV3 | undefined {
   const h = norm(r.host);
   return h ? friends.find((f) => norm(f.handle.name) === h || norm(f.handle.full) === h) : undefined;
 }
 
-/** Modèle de la rangée : salons, amis qui regardent seuls (pas déjà hôtes d'un salon), amis en ligne sans lecture. */
 export function nowModel(s: Pick<SocialState, 'friends' | 'household'>, rooms: readonly NowRoom[]) {
   const circle = circleOf(s).filter((f) => !f.muted);
   const hosts = new Set(rooms.map((r) => roomHost(r, circle)?.pid).filter(Boolean));
@@ -43,7 +34,6 @@ export function nowModel(s: Pick<SocialState, 'friends' | 'household'>, rooms: r
   return { rooms: rooms.slice(0, NOW_MAX), watching, online, watchers: watching.length + hosts.size };
 }
 
-/** Image de fond d'une carte : l'affiche recadrée, ou un aplat si aucune image TMDB valide. */
 function artHTML(poster: unknown) {
   const url = safeTmdbImage(poster, 'w500');
   return '<span class="hsn-art' + (url ? '' : ' no-img') + '" aria-hidden="true">' + (url ? '<img src="' + esc(url) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>';
@@ -51,7 +41,6 @@ function artHTML(poster: unknown) {
 
 const fiche = (w: { type: string; tmdbId: number }) => (Number.isInteger(w.tmdbId) && w.tmdbId > 0 ? '#/' + (w.type === 'series' ? 'tv' : 'movie') + '/' + w.tmdbId : '');
 
-/** Carte 16:9 d'un ami qui regarde seul : Rejoindre (demande de watch party) et Regarder seul. Partagée avec la page Ensemble. */
 export function watchCard(f: FriendV3) {
   const w = f.watching!;
   const name = friendName(f);
@@ -66,7 +55,6 @@ export function watchCard(f: FriendV3) {
     (href ? '<a class="btn btn-ghost hsn-btn" href="' + href + '" data-go aria-label="' + esc(t('Regarder seul : {title}', { title: w.title })) + '">' + t('Regarder seul') + '</a>' : '') + '</div></article>';
 }
 
-/** Carte 16:9 d'un salon ouvert ; `label` : pastille (« Salon ouvert » par défaut, « Salon public » sur la page Ensemble). */
 export function roomCard(r: NowRoom, friends: readonly FriendV3[], label = t('Salon ouvert')) {
   const host = roomHost(r, friends);
   const nb = Number(r.participants) || 0;
@@ -80,7 +68,6 @@ export function roomCard(r: NowRoom, friends: readonly FriendV3[], label = t('Sa
     esc(t('Rejoindre le salon de {host} : {title}', { host: r.host, title: r.title })) + '">' + t('Rejoindre le salon') + '</a></div></article>';
 }
 
-/** « Inès, Sam et Malo » (au-delà de trois : « Inès, Sam et 4 autres »). */
 export function namesList(list: readonly FriendV3[]) {
   const names = list.map(friendName);
   if (names.length <= 1) return names[0] || '';
@@ -96,7 +83,6 @@ function onlineCard(online: readonly FriendV3[], nobody: boolean) {
     '<div class="hsn-acts"><button type="button" class="btn btn-ghost hsn-btn" data-evening-new>' + t('Lancer une soirée') + '</button></div></article>';
 }
 
-/** HTML de la rangée ; chaîne vide quand aucun ami ne regarde, n'héberge de salon ni n'est en ligne. */
 export function nowHTML(s: Pick<SocialState, 'friends' | 'household'>, rooms: readonly NowRoom[]) {
   const m = nowModel(s, rooms);
   if (!m.rooms.length && !m.watching.length && !m.online.length) return '';

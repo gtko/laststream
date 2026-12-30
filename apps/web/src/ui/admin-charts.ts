@@ -1,6 +1,3 @@
-/* Graphiques SVG maison de la console d'administration (aucune bibliothèque). Fonctions pures : données -> chaîne HTML.
- * Couleurs : variables CSS --adm-* (admin.css), donc thème et contraste suivent la page. Chaque graphique est un role="img"
- * avec une description FR ; les mêmes chiffres sont toujours donnés en tableau à côté. */
 import { esc } from './util';
 import { t as tr } from '../i18n';
 
@@ -8,14 +5,11 @@ const W = 480;
 const H = 190;
 const PAD = { l: 46, r: 10, t: 10, b: 24 };
 
-/** Une courbe de lineChart. */
 interface Series { name: string; values: number[]; cls: string; area?: boolean }
-/** Une part de stackedBar. */
 interface BarPart { value: number; cls: string; label: string }
 
 const num = (n: number) => Math.round(n * 10) / 10;
 
-/** Valeur « ronde » au-dessus du max, pour une échelle lisible. */
 function niceMax(max: number) {
   if (!(max > 0)) return 1;
   const p = Math.pow(10, Math.floor(Math.log10(max)));
@@ -23,7 +17,6 @@ function niceMax(max: number) {
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
 }
 
-/** Mini-courbe sans axes (cartes de la vue d'ensemble). */
 export function sparkline(values: number[], label: string, cls?: string) {
   const v = values.filter((x) => Number.isFinite(x));
   if (v.length < 2) return '<svg class="adm-spark" viewBox="0 0 120 36" role="img" aria-label="' + esc(tr('{label} : pas assez de données', { label })) + '"><path class="adm-spark-base" d="M0 34H120"/></svg>';
@@ -34,10 +27,6 @@ export function sparkline(values: number[], label: string, cls?: string) {
     '<path class="adm-spark-area" d="' + line + 'L120 36L0 36Z"/><path class="adm-spark-line" d="' + line + '"/></svg>';
 }
 
-/**
- * Courbes sur une même échelle. series : [{ name, values, cls }] ; labels : étiquettes de l'axe X (même longueur) ;
- * yFmt : formateur de l'axe Y ; description : texte alternatif.
- */
 export function lineChart({ series, labels, yFmt, description }: { series: Series[]; labels: string[]; yFmt: (v: number) => string; description: string }) {
   const n = Math.max(0, ...series.map((s) => s.values.length));
   if (n < 2) return '<p class="adm-empty" role="status">' + tr('Pas encore assez de données sur cette période.') + '</p>';
@@ -60,7 +49,6 @@ export function lineChart({ series, labels, yFmt, description }: { series: Serie
   return '<figure class="adm-fig"><svg class="adm-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(description) + '">' + grid + paths + ticks + '</svg>' + legend + '</figure>';
 }
 
-/** Barre empilée d'une ligne (statuts) : parts : [{ value, cls, label }]. */
 export function stackedBar(parts: BarPart[], description: string) {
   const total = parts.reduce((s, p) => s + p.value, 0);
   if (total <= 0) return '<svg class="adm-bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="' + esc(description) + '"><rect class="adm-bar-bg" width="100" height="10" rx="2"/></svg>';
@@ -74,7 +62,6 @@ export function stackedBar(parts: BarPart[], description: string) {
   return '<svg class="adm-bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="' + esc(description) + '"><rect class="adm-bar-bg" width="100" height="10" rx="2"/>' + rects + '</svg>';
 }
 
-/** Barre simple, `ratio` entre 0 et 1. */
 export function simpleBar(ratio: number, cls: string, description: string) {
   return stackedBar([{ value: Math.max(0, Math.min(1, ratio)), cls, label: description }, { value: 1 - Math.max(0, Math.min(1, ratio)), cls: 'adm-seg-none', label: '' }], description);
 }

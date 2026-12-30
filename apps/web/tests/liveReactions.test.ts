@@ -1,5 +1,3 @@
-// LAST-1614 : une réaction d'ami arrivée en direct s'affiche tout de suite (sans attendre que la lecture franchisse sa
-// position), en grand, avec une file pour ne pas empiler les emojis.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Note } from '../src/data/socialV2Api';
 
@@ -72,7 +70,7 @@ describe('startNotes : réaction reçue en direct', () => {
     h.live.cb!(MEDIA, note('a', 98));
     expect(flash).toHaveBeenCalledTimes(1);
     expect(flash.mock.calls[0]![0].id).toBe('a');
-    h.live.cb!(MEDIA, note('a', 98)); // édition ou doublon : pas de second flash
+    h.live.cb!(MEDIA, note('a', 98));
     expect(flash).toHaveBeenCalledTimes(1);
   });
 
@@ -93,7 +91,7 @@ describe('createReactionQueue', () => {
     vi.advanceTimersByTime(100);
     expect(shown).toEqual(['0', '1']);
     vi.advanceTimersByTime(500);
-    expect(shown).toEqual(['0', '1']); // plein : '2' attend
+    expect(shown).toEqual(['0', '1']);
     vi.advanceTimersByTime(600);
     expect(shown).toEqual(['0', '1', '2', '3']);
   });

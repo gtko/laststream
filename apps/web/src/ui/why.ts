@@ -1,6 +1,3 @@
-/* Cartes « En deux mots » : texte limité à 2 lignes, déployé vers le haut au survol,
- * au focus clavier (Entrée / Espace) ou au toucher, sans décaler les boutons situés dessous. */
-
 import { t } from '../i18n';
 export function setupWhy(card: HTMLElement | null) {
   if (!card || card.dataset.why) return;
@@ -38,7 +35,7 @@ export function setupWhy(card: HTMLElement | null) {
     inner.style.maxHeight = 'none';
     const full = inner.offsetHeight;
     inner.style.maxHeight = collapsed + 'px';
-    void inner.offsetHeight; // fixe le point de départ de la transition
+    void inner.offsetHeight;
     inner.style.maxHeight = full + 'px';
   };
   const close = () => {

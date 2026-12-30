@@ -1,10 +1,9 @@
-// Filtre de confidentialité Sentry : URL, texte, fils d'Ariane et événements. Toutes les adresses sont factices.
 import type { Breadcrumb, ErrorEvent } from '@sentry/browser';
 import { describe, expect, it } from 'vitest';
 import { isNoise, scrubBreadcrumb, scrubEvent, scrubText, scrubUrl } from '../src/observability/scrub';
 
 const APP = 'https://app.example';
-const CFG = 'eyJ' + 'a'.repeat(120); // configuration d'addon encodée en base64 (ici factice)
+const CFG = 'eyJ' + 'a'.repeat(120);
 
 const ev = (e: Record<string, unknown>): ErrorEvent => e as unknown as ErrorEvent;
 const crumb = (c: Record<string, unknown>): Breadcrumb => c as unknown as Breadcrumb;

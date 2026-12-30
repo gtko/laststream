@@ -1,5 +1,3 @@
-// Recherche qui sert aussi à explorer (ex-pages Découvrir et Collections du menu) : rangée « Collections » des résultats,
-// sections du champ vide (Sélections, Collections, filtres libres), profil enfant exclu. Aucun réseau : tmdb() simulé.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -60,7 +58,6 @@ describe('rangée « Collections » des résultats', () => {
     expect(host.querySelector('#srch-cols')!.innerHTML).toBe('');
     await flush();
     expect(names(host)).toEqual(['Ghibli']);
-    // Déjà chargé : rendu tout de suite.
     expect(mod.colsSlotHTML('pixar', 'all', host)).toContain('Pixar');
   });
 
@@ -87,7 +84,7 @@ describe('champ vide : Sélections et Collections', () => {
     expect(titles.slice(0, 2)).toEqual(['Sélections', 'Collections']);
     expect(host.querySelector('#hub-q')).toBeNull();
     expect(host.querySelectorAll('#srch-hub .pills button').length).toBeGreaterThan(1);
-    expect(host.querySelector('#srch-hub [aria-pressed="true"]')!.textContent).toBe('Découvrir'); // une catégorie à la fois
+    expect(host.querySelector('#srch-hub [aria-pressed="true"]')!.textContent).toBe('Découvrir');
     expect(host.querySelector('#dc-free, #srch-free')).toBeNull();
   });
 

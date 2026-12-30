@@ -1,5 +1,3 @@
-// Port réseau de l'application (data/network.ts) et ports des domaines qui n'appellent pas le réseau eux-mêmes
-// (ml/net.ts, faces/net.ts) : chaque requête passe par l'adaptateur branché par la racine de composition.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { wireNetwork } from '../src/composition';

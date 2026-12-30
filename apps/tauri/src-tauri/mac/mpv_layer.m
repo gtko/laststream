@@ -1,11 +1,3 @@
-// Vidéo mpv sous la page (macOS) : API de rendu de libmpv (OpenGL) dans un CAOpenGLLayer, porté par une vue placée au
-// fond du contentView de la fenêtre, sous la WKWebView transparente. Même principe que la coque Windows (mpv dessine
-// sous une WebView2 transparente) : la vidéo apparaît là où la page ne dessine rien, et `video-margin-ratio-*` cale
-// l'image dans la vignette du mini-lecteur.
-//
-// Fils : mpv appelle `on_update` depuis ses propres fils ; on redemande un dessin sur le fil principal. Le dessin et la
-// création / libération du contexte de rendu se font toujours sur le fil principal, contexte OpenGL du calque courant.
-
 #import <Cocoa/Cocoa.h>
 #import <QuartzCore/QuartzCore.h>
 #import <OpenGL/OpenGL.h>
@@ -73,7 +65,6 @@ static void on_update(void *ctx) {
     return YES;
 }
 
-// Contexte de rendu créé au premier dessin qui suit `ls_mpv_view_attach` (le contexte OpenGL du calque est alors courant).
 - (void)ensureRender {
     if (render || !mpv) return;
     mpv_opengl_init_params gl = { .get_proc_address = get_proc_address, .get_proc_address_ctx = NULL };
@@ -114,7 +105,6 @@ static void on_update(void *ctx) {
     if (render) mpv_render_context_report_swap(render);
 }
 
-// Libère le contexte de rendu (avant la destruction de mpv), contexte OpenGL courant.
 - (void)detachMpv {
     if (render) {
         if (cgl) CGLSetCurrentContext(cgl);
@@ -133,7 +123,6 @@ static void on_main_sync(void (^block)(void)) {
     else dispatch_sync(dispatch_get_main_queue(), block);
 }
 
-// Crée la vue vidéo au fond du contentView de `ns_window` (fil principal). Renvoie la vue (retenue).
 void *ls_mpv_view_create(void *ns_window) {
     __block void *result = NULL;
     on_main_sync(^{
@@ -144,7 +133,7 @@ void *ls_mpv_view_create(void *ns_window) {
         view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
         LSMpvLayer *layer = [LSMpvLayer layer];
         layer.contentsScale = window.backingScaleFactor;
-        view.layer = layer;   // vue « hôte » du calque : le calque d'abord, puis wantsLayer
+        view.layer = layer;
         view.wantsLayer = YES;
         [content addSubview:view positioned:NSWindowBelow relativeTo:nil];
         window.backgroundColor = [NSColor blackColor];
@@ -153,7 +142,6 @@ void *ls_mpv_view_create(void *ns_window) {
     return result;
 }
 
-// Branche le rendu sur `mpv` (mpv_handle*) ; le contexte est créé au prochain dessin.
 void ls_mpv_view_attach(void *view_ptr, void *mpv) {
     on_main_sync(^{
         NSView *view = (__bridge NSView *)view_ptr;
@@ -164,7 +152,6 @@ void ls_mpv_view_attach(void *view_ptr, void *mpv) {
     });
 }
 
-// Débranche le rendu (synchrone) : à appeler avant de détruire mpv.
 void ls_mpv_view_detach(void *view_ptr) {
     on_main_sync(^{
         NSView *view = (__bridge NSView *)view_ptr;
@@ -172,7 +159,6 @@ void ls_mpv_view_detach(void *view_ptr) {
     });
 }
 
-// Écran de densité différente (fenêtre déplacée sur un autre écran) : le calque suit l'échelle.
 void ls_mpv_view_set_scale(void *view_ptr, double scale) {
     on_main_sync(^{
         NSView *view = (__bridge NSView *)view_ptr;

@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 
-/** Notification push touchée sur Android (LAST-1701) : l'app s'ouvre sur la route interne du message, rien d'autre. */
-
 const listeners: Record<string, (e: unknown) => void> = {};
 vi.mock('@capacitor/core', () => ({
   Capacitor: { isNativePlatform: () => true, isPluginAvailable: (name: string) => name === 'LaststreamPush' },

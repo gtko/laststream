@@ -1,5 +1,3 @@
-/* Panneaux des Réglages qui ne dépendent que des préférences (HTML pur) : Lecture, Langues, Cet appareil, et la carte des
- * scènes sensibles. La page (ui/settings.ts) les assemble et traite leurs événements. */
 import { isKidProfile, isServerMode } from '../data/auth';
 import { updateSupported } from '../data/appUpdate';
 import { getLangPrefs, LANG_CHOICES, LANG_MAIN, LANG_NONE, LANG_VO } from '../data/langPrefs';
@@ -29,7 +27,6 @@ type Platform = ReturnType<typeof detectPlatform>;
 
 export const msgP = (id: string, text?: string): string => '<p class="set-msg" id="' + id + '" role="status">' + esc(text || '') + '</p>';
 
-/** Données gardées sur cet appareil : bibliothèque locale du profil et cache du catalogue. */
 function dataCard(): string {
   const p = userStore.currentProfile();
   const lib = userStore.getLibrary().length;
@@ -37,7 +34,6 @@ function dataCard(): string {
     rowHTML(tr('Vider le cache'), tr('Supprime les réponses mémorisées du catalogue ; rien d’autre n’est effacé.'), () => '<button type="button" class="btn btn-ghost btn-sm" data-set-clear>' + tr('Vider le cache') + '</button>'));
 }
 
-/** Langue de l'interface : « Automatique » (langue du navigateur) ou une des langues disponibles, nommée dans sa propre langue. */
 function uiLangRow(): string {
   const cur = getLocaleSetting();
   const opts = availableLocales().map((l): [string, string] => [l.code, l.name]).sort((a, b) => a[1].localeCompare(b[1]));
@@ -46,14 +42,12 @@ function uiLangRow(): string {
     opts.map(([c, n]) => '<option value="' + esc(c) + '" lang="' + esc(c) + '"' + (cur === c ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select>');
 }
 
-/** Pays (disponibilités, classification, sorties). */
 function regionRow(): string {
   const r = getRegion();
   return fieldRow(tr('Pays'), tr('Disponibilités en streaming, classification par âge et sorties selon le pays.'), (id) =>
     '<select class="set-input" id="' + id + '" data-set-pref="region">' + REGIONS.map((x) => '<option value="' + x.code + '"' + (x.code === r.code ? ' selected' : '') + '>' + esc(x.label) + '</option>').join('') + '</select>');
 }
 
-/** Langue des bandes-annonces et des synopsis. */
 function videoLangCard(): string {
   const vl = getVideoLangSetting();
   return card(tr('Bandes-annonces et synopsis'), fieldRow(tr('Langue'), tr('Les vidéos dans cette langue passent en premier, puis l’anglais.'), (id) =>
@@ -62,9 +56,7 @@ function videoLangCard(): string {
     switchRow(tr('Titres originaux'), tr('Titre et logo en version originale (alphabet latin) au lieu du titre utilisé dans ton pays. Le titre traduit reste dans les infos de la fiche.'), getOriginalTitles(), 'data-set-pref="original-titles"'));
 }
 
-/** Libellés du plafond de résolution (ODY-236). */
 const CAP_LABELS: Record<ResolutionCap, string> = { auto: tr('Automatique (selon l’écran)'), '720p': '720p', '1080p': tr('1080p · Full HD'), '1440p': '1440p · 2K', '2160p': '2160p · 4K' };
-/** Ligne d'état sous le réglage : plafond en vigueur (écran détecté en automatique). */
 export function capStatus(cap: ResolutionCap): string {
   const h = capHeightOf(cap, screenShortSide());
   if (h === null) return tr('Écran non détecté : aucun plafond.');
@@ -72,7 +64,6 @@ export function capStatus(cap: ResolutionCap): string {
   return tr('Écran détecté : {screenShortSide} px de hauteur → plafond {h}.', { screenShortSide: screenShortSide(), h: capLabel(h) });
 }
 
-/** Mises à jour de l'interface (Windows et web) : réglages locaux à l'appareil. Absents sur Android, qui a sa propre bannière. */
 function uiUpdateCard(): string {
   if (updateSupported()) return '';
   return card(tr('Mises à jour de l’interface'),
@@ -80,9 +71,7 @@ function uiUpdateCard(): string {
     switchRow(tr('Mettre à jour automatiquement quand l’app est inactive'), tr('Recharge l’interface après 5 minutes sans interaction, hors lecture et plein écran.'), getUiUpdateAuto(), 'data-set-pref="uiupdate-auto"'));
 }
 
-// ---- Lecteur par appareil (hors synchronisation du compte) ----
 const WEB_PLAYER_DESC = tr('Le lecteur intégré lit la plupart des formats ; la playlist .m3u s’ouvre dans ton lecteur habituel.');
-/** Description de la ligne « Lecteur » selon la plateforme où tourne l'app. */
 const PLAYER_DESC: Record<string, string> = {
   ios: tr('Les liens débridés en MKV ne se lisent pas dans Safari : ouvre-les dans une app comme VLC ou Infuse.'),
   shell: tr('Le lecteur intégré lit tout ; VLC ou ton lecteur par défaut s’ouvrent à côté de Laststream.'),
@@ -91,7 +80,6 @@ const PLAYER_DESC: Record<string, string> = {
   'web-android': WEB_PLAYER_DESC,
 };
 
-/** Carte « Lecteur sur cet appareil » : les options de la plateforme. Une option grisée affiche son motif entre parenthèses. */
 function playerCardHTML(platform: Platform): string {
   const cur = currentPlayer(platform);
   const opts = playerOptions(platform).map((o) => '<option value="' + o.id + '"' + (o.disabled ? ' disabled' : '') + (o.id === cur ? ' selected' : '') + '>' +
@@ -100,18 +88,12 @@ function playerCardHTML(platform: Platform): string {
     '<select class="set-input" id="' + id + '" data-set-pref="external-player">' + opts + '</select>'), { attrs: 'data-player-card' });
 }
 
-/** Moteurs de lecture de la coque Windows et de l'app Android : libellés des choix (réglage « laststream.desktopEngine »). */
 export const ENGINE_CHOICES: ReadonlyArray<readonly [string, string]> = [['auto', tr('Automatique')], ['mpv', 'mpv'], ['libvlc', tr('VLC intégré')]];
 
-/** APK avec mpv (LAST-1755) : test sans charger Capacitor dans ce module. */
 const androidHasMpv = (): boolean => {
   try { return !!(globalThis as { Capacitor?: { isPluginAvailable?: (name: string) => boolean } }).Capacitor?.isPluginAvailable?.('LaststreamMpv'); } catch (_) { return false; }
 };
 
-/**
- * Carte « Moteur de lecture » : dans la coque Windows qui annonce libVLC (ancienne coque : mpv seul), et dans l'app Android avec mpv
- * (VLC y est l'ancien lecteur natif).
- */
 function engineCardHTML(platform: Platform): string {
   const android = platform === 'android-app' && androidHasMpv();
   if (!android && (platform !== 'shell' || !shellHasLibvlc())) return '';
@@ -124,7 +106,6 @@ function engineCardHTML(platform: Platform): string {
     ENGINE_CHOICES.map(([c, l]) => '<option value="' + c + '"' + (c === cur ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>'), { attrs: 'data-engine-card' });
 }
 
-/** Lecteur externe préféré, proposé sur iPhone et iPad quand le lecteur est « auto » : les schémas d'applis, sans « intégré ». */
 export function preferredCardHTML(): string {
   const pref = getPreferredExternal();
   const opts = playerOptions('ios').filter((o) => isExternalChoice(o.id))
@@ -135,7 +116,6 @@ export function preferredCardHTML(): string {
 
 export const showPreferredPlayer = (platform: Platform): boolean => platform === 'ios' && currentPlayer(platform) === 'auto';
 
-/** Téléphone télécommande (LAST-1690) : comptes du serveur seulement (l'appairage passe par le compte de l'écran). */
 function remoteCardHTML(): string {
   if (!isServerMode()) return '';
   return card(tr('Télécommande'), rowHTML(tr('Piloter avec mon téléphone'), tr('Un QR code à scanner : ton téléphone devient la télécommande de cet écran, sans compte à saisir.'),
@@ -143,12 +123,10 @@ function remoteCardHTML(): string {
     rowHTML(tr('Connecter un appareil'), tr('Une TV ou un ordinateur affiche un QR code sur sa page de connexion : scanne-le, ou saisis son code.'), () => '<a class="btn btn-ghost btn-sm" href="#/appareil">' + tr('Saisir un code') + '</a>'));
 }
 
-/** Choix du préréglage de qualité : écrit le plafond de résolution de l'appareil (réglage fin sous « Plus de réglages »). */
 const QUALITY_CHOICES: ReadonlyArray<readonly [string, string]> = [['eco', tr('Économie')], ['balanced', tr('Équilibrée')], ['best', tr('Meilleure')]];
 const START_CHOICES: ReadonlyArray<readonly [string, string]> = [['1', tr('Démarrer')], ['0', tr('Choisir la source')]];
 export const startDesc = (on: boolean): string => (on ? tr('Avec la meilleure source, sans passer par la liste.') : tr('La liste des sources s’ouvre d’abord.'));
 
-/** Lecture : l'essentiel (séries, lancement, qualité) puis les réglages fins repliés. */
 export function playbackPanel(): string {
   const bw = getBandwidthSetting();
   const stored = readStoredBandwidth();
@@ -166,7 +144,6 @@ export function playbackPanel(): string {
       card(tr('Lancement'),
         switchRow(tr('Lancer automatiquement après la bande-annonce'), tr('Sur la fiche d’un titre, la bande-annonce se lance puis enchaîne sur la lecture.'),
           getTrailerAutoplay(isKidProfile()), 'data-set-pref="trailer-autoplay"') +
-        // Propre à l'appareil (données mobiles, TV modeste) : jamais envoyé au compte.
         switchRow(tr('Bandes-annonces en fond'), tr('Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Coupés d’office en mode économie et en économie de données.'),
           ambientOn(), 'data-set-pref="ambient"')) +
       card(tr('Séries et épisodes'),
@@ -188,14 +165,12 @@ export function playbackPanel(): string {
 }
 
 const PERF_CHOICES: ReadonlyArray<readonly [string, string]> = [['auto', tr('Automatique')], ['lite', tr('Activé')], ['full', tr('Désactivé')]];
-/** Légende du mode économie : ce qu'il fait et, en automatique, s'il est actif ici. */
 export function perfDesc(): string {
   const what = tr('Images plus légères, sans flous, animations ni vidéos en fond : plus fluide sur un petit appareil ou une connexion lente.');
   if (perfMode() !== 'auto') return what;
   return what + ' ' + (deviceIsModest() ? tr('Actif sur cet appareil.') : tr('Inactif sur cet appareil.'));
 }
 
-/** Interface TV : navigation aux flèches de la télécommande, à essayer aussi au clavier d'un ordinateur. Mode économie (ui/perf.ts). */
 function tvUiCardHTML(): string {
   return card(tr('Affichage'), segRow(tr('Mode économie'), perfDesc(), { pref: 'perf', choices: PERF_CHOICES, value: perfMode() }) +
     switchRow(tr('Interface TV'), tr('Navigation aux flèches, comme avec une télécommande : sur un ordinateur, essaie-la au clavier (flèches, Entrée, Retour arrière). Raccourci : Ctrl+Alt+T. La page se recharge.'),
@@ -206,17 +181,14 @@ function tvUiCardHTML(): string {
       : ''));
 }
 
-/** Taille de l'interface sur une box Android TV : largeur de mise en page (ui/device.ts). */
 const tvWidthChoices = (): ReadonlyArray<readonly [TvWidth, string]> => [['1280', tr('Grande')], ['1600', tr('Moyenne')], ['1920', tr('Petite')]];
 
-/** Cet appareil : lecteur, télécommande, interface TV, téléchargements, puis les données et mises à jour repliées. */
 export function devicePanel(): string {
   const platform = detectPlatform();
   return playerCardHTML(platform) + (showPreferredPlayer(platform) ? preferredCardHTML() : '') + remoteCardHTML() + tvUiCardHTML() + downloadsStorageCard() +
     moreHTML(engineCardHTML(platform) + uiUpdateCard() + dataCard());
 }
 
-/** Floutage des scènes sensibles (LAST-1736) : désactivé par défaut, une catégorie à la fois, propre au profil. */
 const SENSITIVE_ROWS: Record<SensitiveCategory, () => [string, string]> = {
   nudity: () => [tr('Nudité'), tr('Corps nus, scènes de sexe.')],
   suggestive: () => [tr('Scènes suggestives'), tr('Sous-vêtements, maillots, scènes de lit sans nudité.')],
@@ -240,11 +212,8 @@ export function sensitiveCard(): string {
 const langOptions = (value: string, extra: Choices): string => extra.concat(LANG_CHOICES).map(([c, l]) => '<option value="' + c + '"' + (c === value ? ' selected' : '') + '>' + esc(l) + '</option>').join('');
 const langSelect = (pref: string, value: string, extra: Choices, disabled = false) => (id: string): string => '<select class="set-input" id="' + id + '" data-set-pref="' + pref + '"' + (disabled ? ' disabled' : '') + '>' + langOptions(value, extra) + '</select>';
 
-/** Niveaux de la mémoire tampon : valeurs du contrat partagé (voir player/bufferLevel.ts). */
 const BUFFER_CHOICES: Choices = [['standard', tr('Standard')], ['large', tr('Grand')], ['max', tr('Maximum')]];
 
-/** Langues : audio et sous-titres du profil (appliqués au démarrage de chaque lecture, voir player/langPolicy.ts), langue
- * de l'application et pays ; l'apprentissage et les règles par genre sont repliés. */
 export function audioPanel(): string {
   const lp = getLangPrefs();
   return langPreviewHTML() +
@@ -263,4 +232,3 @@ export function audioPanel(): string {
         '<div class="set-row"><a class="btn btn-ghost" href="#/mots">' + tr('Mon carnet de mots et révisions') + '</a></div>') +
       videoLangCard());
 }
-

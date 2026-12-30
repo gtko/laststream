@@ -3,11 +3,6 @@ import { openUserDb } from '../src/platform/node/user-db.js';
 import { purgeSocialData } from '../src/user/social-handles.js';
 import { SocialV2Store } from '../src/user/social-v2-store.js';
 
-/**
- * Règles de l'accueil au niveau du store (LAST-191) : foyer inclus comme un ami (enfants du foyer exclus), ami enfant exclu, progression terminée sans durée ignorée,
- * purge des coups de cœur. Les profils et amitiés sont insérés en SQL : les routes HTTP ne passent pas par ces branches.
- */
-
 const NOW = Date.parse('2026-05-01T10:00:00.000Z');
 const ALICE = 'ALICEPID000AAAA';
 const HOME = 'HOMEPIDAAAAAAAAA';
@@ -57,7 +52,6 @@ describe('accueil : foyer inclus comme un ami', () => {
     expect(pids(s.store.homeWatching(ALICE, 50, NOW))).toEqual([BOB, HOME].sort());
     expect(pids(s.store.friendsProgressFor(ALICE, REFS, NOW))).toEqual([BOB, HOME].sort());
     expect(pids(s.store.homeRecommendations(ALICE, undefined, 50, NOW))).toEqual([BOB, HOME].sort());
-    // Une amitié acceptée en plus entre profils du même compte ne crée pas de doublon.
     s.accept(HOME);
     expect(pids(s.store.homeWatching(ALICE, 50, NOW))).toEqual([BOB, HOME].sort());
   });

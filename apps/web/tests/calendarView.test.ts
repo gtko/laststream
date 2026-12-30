@@ -1,4 +1,3 @@
-// Page Calendrier (ODY-212) : logique pure (types, statuts, sélection, clavier) et rendu du mois, du panneau du jour et de l'agenda.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -33,11 +32,11 @@ describe('logique pure du calendrier', () => {
     expect(moveSelection('2026-10-21', 'ArrowLeft', 2026, 10)).toBe('2026-10-20');
     expect(moveSelection('2026-10-21', 'ArrowDown', 2026, 10)).toBe('2026-10-28');
     expect(moveSelection('2026-10-21', 'ArrowUp', 2026, 10)).toBe('2026-10-14');
-    expect(moveSelection('2026-10-28', 'ArrowDown', 2026, 10)).toBe('2026-10-28'); // 4 novembre : hors mois
+    expect(moveSelection('2026-10-28', 'ArrowDown', 2026, 10)).toBe('2026-10-28');
     expect(moveSelection('2026-10-01', 'ArrowLeft', 2026, 10)).toBe('2026-10-01');
-    expect(moveSelection('2026-10-21', 'Home', 2026, 10)).toBe('2026-10-19'); // lundi
-    expect(moveSelection('2026-10-21', 'End', 2026, 10)).toBe('2026-10-25'); // dimanche
-    expect(moveSelection('2026-10-30', 'End', 2026, 10)).toBe('2026-10-31'); // fin de semaine hors mois : borné
+    expect(moveSelection('2026-10-21', 'Home', 2026, 10)).toBe('2026-10-19');
+    expect(moveSelection('2026-10-21', 'End', 2026, 10)).toBe('2026-10-25');
+    expect(moveSelection('2026-10-30', 'End', 2026, 10)).toBe('2026-10-31');
     expect(moveSelection('2026-10-02', 'Home', 2026, 10)).toBe('2026-10-01');
     expect(moveSelection('2026-10-21', 'a', 2026, 10)).toBe('2026-10-21');
   });
@@ -91,7 +90,6 @@ describe('logique pure du calendrier', () => {
   });
 });
 
-// ---------- Rendu de la page ----------
 const BASE = 'http://localhost:7000';
 const CFG = 'CFG_calview-test';
 let fetchCalls = 0;
@@ -117,7 +115,7 @@ describe('page Calendrier : rendu et interactions', () => {
     vi.setSystemTime(new Date(2026, 9, 21, 12, 0, 0));
     const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
     document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-    $('#detail').hidden = false; // jsdom ne donne pas le focus à un élément d'un conteneur masqué
+    $('#detail').hidden = false;
     localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: BASE, config: CFG }));
     localStorage.setItem('laststream.follows', JSON.stringify([{ type: 'tv', id: 1, title: 'Horizon 9', poster: '/h.jpg', addedAt: 1 }]));
     vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
@@ -194,12 +192,12 @@ describe('page Calendrier : rendu et interactions', () => {
     expect(go.textContent).toBe('Ouvrir l’épisode');
     expect([go.dataset.open, go.dataset.openSeason, go.dataset.openEpisode]).toEqual(['tv:1', '1', '50']);
     expect(ep!.querySelector('img')!.getAttribute('src')).toBe('https://image.tmdb.org/t/p/w185/h.jpg');
-    expect(cards[1]!.querySelector('.cal-go')!.textContent).toBe('Ouvrir la fiche'); // tri par titre : film
+    expect(cards[1]!.querySelector('.cal-go')!.textContent).toBe('Ouvrir la fiche');
     expect(cards[1]!.querySelector('.cal-st')!.textContent).toBe('Aujourd’hui');
-    expect(cards[2]!.querySelector('.cal-evs')!.textContent).toBe('S2 É8'); // titre générique : pas répété
+    expect(cards[2]!.querySelector('.cal-evs')!.textContent).toBe('S2 É8');
     expect(cards[2]!.querySelector('img')).toBeNull();
     expect(cards[2]!.querySelector('.cal-th b')!.textContent).toBe('MR');
-    expect($$('.cal-panel [data-remindkey]')).toHaveLength(0); // pas de cloche pour aujourd’hui
+    expect($$('.cal-panel [data-remindkey]')).toHaveLength(0);
   });
 
   it('clic sur un jour : panneau mis à jour sans recharger, cloche pour une sortie future', async () => {
@@ -216,7 +214,7 @@ describe('page Calendrier : rendu et interactions', () => {
     expect(bell.getAttribute('aria-pressed')).toBe('false');
     expect(bell.getAttribute('aria-label')).toBe('Me rappeler : Horizon 9');
     const panel = $('.cal-panel').innerHTML;
-    $('[data-caldate="2026-10-22"]').click(); // déjà sélectionné : rien de plus
+    $('[data-caldate="2026-10-22"]').click();
     expect($('.cal-panel').innerHTML).toBe(panel);
     $('[data-caldate="2026-10-05"]').click();
     expect($('.cal-panel .cal-empty').textContent).toBe('Rien de prévu ce jour-là…');
@@ -232,7 +230,7 @@ describe('page Calendrier : rendu et interactions', () => {
     expect($('.cal-panel h2').textContent).toBe('jeudi 22 octobre');
     press('ArrowDown');
     expect(document.activeElement).toBe($('[data-caldate="2026-10-29"]'));
-    press('ArrowDown'); // 5 novembre : hors du mois, on ne bouge pas
+    press('ArrowDown');
     expect(document.activeElement).toBe($('[data-caldate="2026-10-29"]'));
     press('ArrowUp');
     expect(document.activeElement).toBe($('[data-caldate="2026-10-22"]'));
@@ -248,10 +246,10 @@ describe('page Calendrier : rendu et interactions', () => {
     $('[data-calkind="tv"]').click();
     expect($('[data-calkind="tv"]').getAttribute('aria-pressed')).toBe('false');
     expect($('[data-caldate="2026-10-21"]').getAttribute('aria-label')).toBe('21 octobre, 2 sorties');
-    expect($('[data-calkind="tv"] .cal-n').dataset.n).toBe('3'); // compté avant filtrage
-    expect($('[data-caldate="2026-10-21"]').getAttribute('aria-pressed')).toBe('true'); // sélection conservée
+    expect($('[data-calkind="tv"] .cal-n').dataset.n).toBe('3');
+    expect($('[data-caldate="2026-10-21"]').getAttribute('aria-pressed')).toBe('true');
     ['movie', 'airing'].forEach((k) => $('[data-calkind="' + k + '"]').click());
-    $('[data-calkind="person"]').click(); // dernier type : refusé
+    $('[data-calkind="person"]').click();
     expect($('[data-calkind="person"]').getAttribute('aria-pressed')).toBe('true');
     ['movie', 'tv', 'airing'].forEach((k) => $('[data-calkind="' + k + '"]').click());
     expect($$('[data-calkind]').every((b) => b.getAttribute('aria-pressed') === 'true')).toBe(true);
@@ -261,7 +259,7 @@ describe('page Calendrier : rendu et interactions', () => {
     $('[data-calmode="agenda"]').click();
     expect($('[data-calmode="agenda"]').getAttribute('aria-pressed')).toBe('true');
     const days = $$('.cal-ag-day');
-    expect(days).toHaveLength(3); // 19, 21, 22
+    expect(days).toHaveLength(3);
     expect(days[0]!.classList.contains('is-past')).toBe(true);
     expect(days[1]!.classList.contains('is-today')).toBe(true);
     expect(days[1]!.querySelector('.cal-dn')!.textContent).toBe('21');
@@ -286,7 +284,7 @@ describe('page Calendrier : rendu et interactions', () => {
     expect($('#cal-title').textContent).toBe('novembre 2026');
     expect($('#cal-body').getAttribute('aria-busy')).toBe('false');
     expect($$('.cal-cell')).toHaveLength(30);
-    expect($('.cal-cell.is-sel').dataset.caldate).toBe('2026-11-01'); // aucune sortie ce mois-là
+    expect($('.cal-cell.is-sel').dataset.caldate).toBe('2026-11-01');
     $('[data-caltoday]').click();
     await settle();
     expect($('#cal-title').textContent).toBe('octobre 2026');

@@ -1,5 +1,3 @@
-// « Qui est à l'écran ? » en mode TV : un flux d'une autre origine est demandé en CORS pour en lire l'image, repli sans CORS,
-// et un hôte qui a refusé n'est plus essayé pendant la session.
 import { describe, expect, it } from 'vitest';
 import { HtmlEngine } from '../src/player/engines';
 import { corsRefused, refuseCors } from '../src/player/nightPref';

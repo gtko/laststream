@@ -1,4 +1,3 @@
-/* Niveau sonore dans la bande de la voix (synchro auto des sous-titres) : graphe WebAudio branché à la demande. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createLevelProbe, levelProbeSupported } from '../src/player/audiolevel';
 
@@ -50,7 +49,6 @@ describe('analyse du niveau sonore', () => {
     vi.advanceTimersByTime(300);
     expect(probe.samples).toHaveLength(2);
     probe.stop();
-    // Un second relevé réutilise le graphe déjà branché sur la vidéo.
     const again = createLevelProbe(v);
     expect(again.ok).toBe(true);
   });

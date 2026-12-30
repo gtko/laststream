@@ -1,4 +1,3 @@
-// Rechargement sur échec de chargement à la demande : une fois par fenêtre de 5 minutes, jamais hors ligne.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CSS_RELOAD_GUARD_MS, CSS_RETRY_DELAYS_MS, failedStylesheet, installPreloadReload, RELOAD_GUARD_MS } from '../src/ui/preloadReload';
 
@@ -75,7 +74,6 @@ describe('installPreloadReload', () => {
   });
 });
 
-// LAST-1750 : en démo, sessionStorage est en mémoire et repart vide après chaque rechargement ; la garde horodatée ne tient pas.
 describe('installPreloadReload, stockage éphémère (mode démo)', () => {
   function demoWin(navType: string) {
     const w = Object.assign(new EventTarget(), {
@@ -102,8 +100,6 @@ describe('installPreloadReload, stockage éphémère (mode démo)', () => {
   });
 });
 
-// 2026-12-08 : une feuille de style en échec une seule fois laissait l'écran sans style pour tout l'onglet (Vite garde l'échec
-// en mémoire) quand le rechargement des 5 minutes était déjà consommé. L'écran s'ouvre, la feuille est redemandée.
 describe('installPreloadReload, feuille de style en échec', () => {
   const HREF = 'https://app.laststream.app/assets/settings-BvMJpTZh.css';
   const cssError = () => new Error(`Unable to preload CSS for ${HREF}`);
@@ -144,7 +140,6 @@ describe('installPreloadReload, feuille de style en échec', () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
-  /** Fait échouer la feuille à chaque essai, jusqu'au dernier. */
   const failAll = () => {
     for (let i = 0; i < CSS_RETRY_DELAYS_MS.length; i++) {
       if (i > 0) vi.advanceTimersByTime(CSS_RETRY_DELAYS_MS[i] ?? 0);

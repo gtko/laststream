@@ -1,7 +1,3 @@
-// Page invité du test à deux pages. Rejoint le faux salon, ouvre la liaison WebRTC avec l'hôte (DataChannel « ranges »), lit les
-// plages par ce canal et les décode via GuestPlayer (WebCodecs) sur le canvas. Les boutons passent par GuestRelaySession
-// (même chemin que l'interface : la pause ou le saut partent vers le salon).
-// Instrumentation : chaque message reçu sur le DataChannel est compté, et on vérifie qu'aucun ne contient l'URL factice.
 import { GuestPlayer, type PlayerStats } from '../../../src/relay/player/index.ts';
 import { GuestRelaySession } from '../../../src/relay/session';
 import type { PlayerCallbacks } from '../../../src/relay/player/types';
@@ -13,7 +9,6 @@ const roomId = params.get('room') ?? 'ROOM';
 const canvas = document.getElementById('screen') as HTMLCanvasElement;
 const statusEl = document.getElementById('status') as HTMLElement;
 
-/** Fragments qui ne doivent jamais atteindre l'invité (URL factice de l'hôte). */
 const MARKERS = ['relay-e2e.invalid', 'lien-factice'].map((m) => new TextEncoder().encode(m));
 
 function indexOf(hay: Uint8Array, needle: Uint8Array): number {
@@ -27,7 +22,6 @@ function indexOf(hay: Uint8Array, needle: Uint8Array): number {
 
 const containsMarker = (bytes: Uint8Array): boolean => MARKERS.some((needle) => indexOf(bytes, needle) >= 0);
 
-/** Messages du DataChannel reçus par la page (instrumentation du RTCPeerConnection de l'application). */
 const dc = { label: null as string | null, channel: null as RTCDataChannel | null, messages: 0, bytes: 0, leaks: 0 };
 const NativePeerConnection = window.RTCPeerConnection;
 class TracedPeerConnection extends NativePeerConnection {
@@ -49,7 +43,6 @@ class TracedPeerConnection extends NativePeerConnection {
 }
 window.RTCPeerConnection = TracedPeerConnection as unknown as typeof RTCPeerConnection;
 
-/** Empreinte des pixels du canvas : taux de pixels allumés, nombre de couleurs, hachage. */
 function sample() {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas 2D indisponible');
@@ -77,13 +70,11 @@ const session = new GuestRelaySession({
     return player;
   },
   canvas,
-  // Pas de STUN en loopback : candidats hôte seulement.
   peer: { iceServers: [] },
 });
 
 (window as unknown as { __guest: unknown }).__guest = {
   ready: true,
-  /** Vue de la session (phase, octets reçus, position) ; `tick` recale aussi le lecteur comme l'interface. */
   view: () => session.tick(),
   stats: (): PlayerStats | null => player?.getStats() ?? null,
   sample,

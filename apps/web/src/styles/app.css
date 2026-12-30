@@ -1,7 +1,3 @@
-/* Ajouts à la feuille du prototype : réglages, tiroir Sources, lecteur vidéo basique.
- * Uniquement des jetons du prototype (--bg, --surface, --line, --accent…). */
-
-/* ---------- Réglages (#/settings) : alignés à gauche, façon media center ---------- */
 .set-hint { font-size: 13px; line-height: 1.5; color: var(--dim); font-weight: 500; }
 .set-hint strong { color: var(--text); }
 .set-check { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; color: var(--soft); cursor: pointer; }
@@ -19,7 +15,6 @@
 .set-test.is-ko strong, .set-test.is-ko { color: #ff8a73; }
 .set-test em { color: var(--dim); font-style: normal; }
 
-/* ---------- Tiroir Sources ---------- */
 .src-group { font-family: var(--ff-title); font-size: 15px; font-weight: 700; color: var(--soft); margin-top: 8px; display: flex; align-items: center; gap: 8px; }
 .src-group span { font-size: 12px; font-weight: 700; color: var(--dim); border: 1px solid var(--line-2); border-radius: 999px; padding: 1px 8px; }
 .src-list { display: grid; gap: 8px; }
@@ -28,7 +23,6 @@
 .src:disabled { opacity: 0.55; }
 .badge { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; }
 
-/* ---------- TV en direct : barre de filtres ---------- */
 .tv-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; padding: 0 var(--gutter) 18px; }
 .tv-filters .tv-field { min-width: 150px; }
 .tv-filters .tvf-search { flex: 1 1 200px; max-width: 320px; }
@@ -37,7 +31,6 @@
 @media (max-width: 640px) { .tv-filters { padding: 0 16px 14px; } .tv-filters .tv-field { flex: 1 1 160px; min-width: min(160px, 100%); } .tv-filters select { width: 100%; max-width: none; } }
 .tv-filters select { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 
-/* ---------- Comptes : connexion, profils, clavier PIN ---------- */
 .auth { position: fixed; inset: 0; z-index: 700; overflow-y: auto; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
 .auth[hidden] { display: none; }
 .auth-card { width: min(440px, 100%); display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
@@ -45,7 +38,6 @@
 .auth-brand .wordmark { font-size: 24px; }
 .auth-title { font-family: var(--ff-title); font-size: 34px; font-weight: 600; }
 .auth-form { width: 100%; max-width: none; }
-/* Écrans Connexion / Rejoindre : carte centrée (maquette ODY-140). */
 .auth:has(.auth-panel) { background: var(--bg) radial-gradient(420px 260px at 50% 12%, rgba(var(--accent-rgb), 0.12), transparent 70%) no-repeat; }
 .auth-panel { padding: 36px 32px 32px; gap: 20px; align-items: stretch; background: var(--surface); border: 1px solid var(--line-2); border-radius: 20px; box-shadow: 0 24px 60px rgba(var(--shade-rgb), 0.45); }
 .auth-panel .auth-title { margin: 0; font-size: 30px; line-height: 1.15; }
@@ -86,7 +78,6 @@
   .auth-panel { padding: 8px 0 24px; background: none; border: 0; box-shadow: none; border-radius: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .auth-spin { animation: none; } }
-/* Abonnement de soutien : écran « Activer ton accès ». */
 .sub-danger { color: var(--danger-text); border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
 .sub-tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sub-tier { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: start; padding: 14px; border-radius: 14px; border: 1px solid var(--input-border); background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
@@ -120,7 +111,6 @@
 .auth-actions { align-items: stretch; }
 .auth-actions .btn { min-height: 44px; box-sizing: border-box; line-height: 1.2; }
 .pf-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 32px; margin: 12px 0; }
-/* Beaucoup de profils (ui/auth-ui.js gridOpen) : lignes de même longueur, tuiles plus petites, carte plus large. */
 .auth-card.auth-wide:has(.pf-grid.is-many) { width: min(1180px, 100%); }
 .pf-grid.is-many { display: grid; grid-template-columns: repeat(var(--pf-cols, 6), auto); justify-content: center; gap: 26px 22px; }
 .pf-grid.is-many .pf { width: 116px; }
@@ -130,7 +120,6 @@
 .pf-av { position: relative; width: 112px; height: 112px; border-radius: 22px; display: grid; place-items: center; font-family: var(--ff-title); font-size: 46px; font-weight: 600; color: var(--text-hi); text-shadow: 0 1px 6px rgba(var(--shade-rgb), 0.35); border: 3px solid transparent; transition: transform 0.15s, border-color 0.15s; }
 .pf:hover .pf-av, .pf:focus-visible .pf-av { transform: scale(1.06); border-color: var(--text); }
 .pf:hover, .pf:focus-visible { color: var(--text); }
-/* Anneau autour de l'avatar (même rayon, écart 3px), pas autour de toute la tuile. */
 .pf:focus-visible { outline: none; }
 .pf:focus-visible .pf-av { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .pf-add .pf-av { background: var(--surface); color: var(--muted); border: 2px dashed var(--line-2); font-size: 40px; }
@@ -154,11 +143,9 @@
 .pin-choices { justify-content: center; }
 @media (max-width: 640px) { .pf { width: 104px; } .pf-av { width: 92px; height: 92px; font-size: 38px; } .pf-grid { gap: 22px 18px; } }
 
-/* ---------- Profil enfant ---------- */
 body.kid-mode:not(.kid-tv) .nav a[data-tvlive], body.kid-mode:not(.kid-tv) #direct, body.kid-mode .pp-film, body.kid-mode [data-tvsettings] { display: none; }
 body.kid-mode [data-tile]:not([data-kid="ok"]) { opacity: 0; pointer-events: none; }
 
-/* Accueil enfant : même univers, plus rond et plus coloré */
 body.kid-mode .card-media, body.kid-mode .top-item .card-media { border-radius: 22px; }
 body.kid-mode .hero { overflow: hidden; }
 body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
@@ -173,11 +160,9 @@ body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
 .pf-sections { border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .pf-sections legend { padding: 0 6px; font-size: 13px; font-weight: 700; color: var(--dim); }
 
-/* ---------- Carrousel de la mise en avant ---------- */
 .hero-carousel { outline: none; }
 .hero-carousel:focus-visible { outline: none; }
 .hero-carousel:focus-visible .hero-dot.is-current { box-shadow: 0 0 0 3px var(--text); }
-/* Traits fins au milieu du bord bas ; la zone cliquable garde 28 px de haut, le numéro reste pour les lecteurs d'écran. */
 .hero-dots { position: absolute; left: 50%; bottom: 8px; z-index: 3; display: flex; transform: translateX(-50%); }
 .hero-dot { position: relative; width: 28px; height: 28px; padding: 0; font-size: 0; }
 .hero-dot::before { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 3px; background: rgba(var(--ink-rgb), 0.35); transition: background-color 0.2s; }
@@ -191,7 +176,6 @@ body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
 @media (hover: none) { .hero-arrow { display: none; } }
 @media (max-width: 1023px) { .hero-arrow { display: none; } }
 
-/* ---------- Cartes « En deux mots » : déploiement vers le haut ---------- */
 .f-why.is-live { position: relative; padding: 0; gap: 0; cursor: default; }
 .f-why.is-live:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .f-why-inner { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 12px 16px; border-radius: 14px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; transition: max-height 0.32s ease, background-color 0.2s; }
@@ -200,7 +184,6 @@ body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
 .f-why-hint { align-self: flex-start; font-size: 12px; font-weight: 700; color: var(--accent); }
 .f-why:not([data-clamped="true"]) .f-why-hint, .f-why.is-open .f-why-hint { display: none; }
 
-/* ---------- « Vu » : épisodes, saison, série, films ---------- */
 .btn-sm { min-height: 38px; padding: 8px 16px; font-size: 14px; }
 .ep-menu-wrap { position: relative; }
 .ep-more { min-width: 44px; padding: 8px 12px; letter-spacing: 0.12em; }
@@ -212,7 +195,6 @@ body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
 .ep:hover .ep-upto, .ep:focus-within .ep-upto { opacity: 1; }
 @media (hover: none) { .ep-upto { opacity: 1; } }
 .ep.is-seen .ep-still img { opacity: 0.45; filter: saturate(0.7); }
-/* Zéro spoiler (LAST-1735) : épisode non vu, résumé et vignette floutés jusqu'à « Révéler » (ui/ficheSections.js). */
 .ep.is-spoil:not(.is-seen) .ep-still img { filter: blur(18px) brightness(0.6); transform: scale(1.15); }
 .ep.is-spoil:not(.is-seen) .ep-ov { filter: blur(5px); user-select: none; cursor: pointer; }
 .ep-reveal { position: absolute; top: 158px; left: 10px; z-index: 2; padding: 6px 12px; border-radius: 999px; background: rgba(var(--bg-rgb), 0.78); border: 1px solid rgba(var(--ink-rgb), 0.3); font-size: 12px; font-weight: 700; }
@@ -223,18 +205,15 @@ body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
 .t-watched { position: absolute; top: 8px; right: 8px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 8px rgba(var(--shade-rgb), 0.4); }
 .t-watched svg { width: 15px; height: 15px; }
 
-/* ---------- Menu contextuel ---------- */
 .ctxmenu { min-width: 280px; max-width: min(360px, calc(100vw - 16px)); }
 .ctxmenu button { min-height: 44px; }
 .ctxmenu button svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
 .ctxmenu .ctx-hint { margin: 4px 8px 6px; padding-top: 8px; border-top: 1px solid var(--line-2); font-size: 12px; line-height: 1.4; color: var(--dim); }
-/* Mode TV (OK maintenu) : nom de l'élément en tête, « Retour pour fermer » au pied, entrées plus grandes. */
 .ctxmenu .ctx-tvhead { margin: 4px 8px 6px; padding: 4px 6px 10px; border-bottom: 1px solid var(--line-2); font-family: var(--ff-title); font-size: 18px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ctxmenu .ctx-tvfoot { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .ctxmenu .ctx-tvfoot kbd, .key-legend kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(var(--ink-rgb), 0.22); background: rgba(var(--ink-rgb), 0.12); font: 700 13px/1.1 var(--ff-title); color: var(--text); white-space: nowrap; box-sizing: border-box; }
 [data-device="tv"] .ctxmenu { min-width: 320px; padding: 10px; border-radius: 18px; }
 [data-device="tv"] .ctxmenu button { min-height: 48px; font-size: 17px; }
-/* Menu en sections (ui/ctxSections.ts) : action principale en bouton plein, petits titres, coche sur ce qui est déjà fait. */
 .ctxmenu .ctx-primary { margin: 2px 2px 6px; justify-content: center; background: var(--accent); color: var(--on-accent); font-size: 15px; }
 .ctxmenu .ctx-primary svg { color: currentColor; }
 .ctxmenu .ctx-primary:hover, .ctxmenu .ctx-primary:focus-visible { background: var(--accent-hover); box-shadow: 0 0 0 2px var(--text); }
@@ -252,7 +231,6 @@ body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
 [data-device="tv"] .ctxmenu .ctx-sec { font-size: 12px; margin-top: 10px; }
 [data-device="tv"] .ctxmenu.is-cols { min-width: 600px; }
 [data-device="tv"] .ctxmenu.is-cols button { min-height: 44px; font-size: 16px; padding-block: 8px; }
-/* LAST-162 : ••• et ✕ sont de vrais <button> à zone cliquable de 44 px ; le disque visible (28 px) et la pastille (34 x 24 px) sont dessinés par ::before, la mise en page ne bouge pas. */
 .card[role="button"] { cursor: pointer; color: inherit; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .t-more, .t-remove { position: absolute; z-index: 3; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; display: grid; place-items: center; color: var(--text); opacity: 0; transition: opacity 0.15s; cursor: pointer; }
 .t-more { top: 0; right: 3px; }
@@ -264,15 +242,13 @@ body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
 .t-remove svg { width: 14px; height: 14px; }
 .t-remove:hover::before { background: var(--accent); }
 .t-remove:hover { color: var(--on-accent); }
-/* Visibles à la souris au survol de la carte, au focus de la carte ou d'un de ses boutons ; toujours visibles au toucher. */
 .card:hover .t-more, .card:focus-visible .t-more, .card:focus-within .t-more, .top-item:hover .t-more, .t-more:focus-visible, .t-more.is-open,
 .card:hover .t-remove, .card:focus-visible .t-remove, .card:focus-within .t-remove, .t-remove:focus-visible { opacity: 1; }
 .t-more:focus-visible, .t-remove:focus-visible { outline: none; }
 .t-more:focus-visible::before, .t-remove:focus-visible::before { outline: 3px solid var(--accent); outline-offset: 2px; }
 .f-more.is-open { background: rgba(var(--surface-rgb), 0.75); border-color: var(--accent); }
 @media (hover: none) and (pointer: coarse) { .t-more, .t-remove { opacity: 1; } }
-.cont-card .cont-new { left: 44px; } /* à droite du bouton fermer, en haut à gauche */
-/* ODY-177 : la souris sur ✕ ou ••• ne déclenche pas le survol de la carte (zoom, liseré, ▶ central, classe posée par hover.js) ; les icônes restent visibles et cliquables. */
+.cont-card .cont-new { left: 44px; }
 .card.is-icon-hover:not(:focus-visible) { transform: none; }
 .card.is-icon-hover:not(:focus-visible) .card-media { outline: none; }
 .cont-card.is-icon-hover:not(:focus-visible) .cont-play { opacity: 0; }
@@ -281,22 +257,18 @@ body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
 .toast-action:hover { text-decoration: underline; }
 .toast.has-action:not(.is-on) { pointer-events: none; }
 
-/* ---------- Page des recommandations IA ---------- */
 .ai-grid { align-items: start; }
 
 .hc-reason { margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: var(--dim); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* ---------- Accueil long : rangées chargées au fil du défilement ---------- */
 .reg-sentinel { height: 1px; margin-top: -40px; }
 #reg-slot { display: contents; }
 
-/* Mise en avant pleine largeur : aucune marge ni contour sur le fond, le texte reste sur la gouttière. */
 .s-a .hero-slide { width: 100%; max-width: none; margin: 0; border: 0; border-radius: 0; outline: 0; }
 .s-a .hero { border: 0; outline: 0; }
 .s-a .hero-bg, .s-a .scrim { left: 0; right: 0; width: 100%; border: 0; }
 .s-a .hero-bg > img { display: block; min-width: 100%; border: 0; }
 
-/* ---------- Badges « +N », suivis, notes ---------- */
 .t-new { position: absolute; top: 8px; left: 8px; z-index: 2; min-width: 34px; height: 28px; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); font-family: var(--ff-title); font-weight: 600; font-size: 15px; line-height: 1; letter-spacing: 0.01em; box-shadow: 0 2px 10px rgba(var(--shade-rgb), 0.45); }
 .card-media:has(.t-new) .t-badge { top: 44px; }
 .card:hover .t-watched { opacity: 0; }
@@ -304,20 +276,17 @@ body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
 .f-newcount[hidden] { display: none; }
 .pp-follow { margin: 4px 0 6px; }
 .hc-btn.is-on[data-follow], .btn-round.is-on[data-follow] { color: var(--accent); }
-/* « Suivi » se voit d'un coup d'œil (bouton à libellé : page d'une personne, série). */
 .btn-ghost.is-on[data-follow] { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .f-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 4px; }
 .f-rate-l { display: inline-flex; flex-direction: column; gap: 2px; }
 .stars.is-locked { opacity: 0.4; }
-/* Reprise sous l'action principale : barre et temps restant (LAST-500). */
 .f-resume { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
 .f-resume-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
 .f-resume-bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
 .f-resume-t { font-size: 12px; color: var(--dim); white-space: nowrap; }
-/* Menu « … » : groupes séparés ; sur téléphone, feuille basse sur un voile (LAST-500). */
 .ctx-sep { height: 1px; margin: 4px 10px; background: var(--line-2); flex: none; }
 .ctx-scrim { position: fixed; inset: 0; z-index: 399; background: rgba(var(--bg-rgb), 0.7); }
-body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du mini-lecteur (player-mini.css) */
+body.lp-open .ctx-scrim { z-index: 699; }
 .ctxmenu.is-sheet { left: 0; right: 0; bottom: 0; top: auto; width: auto; min-width: 0; max-width: none; max-height: 82vh; overflow-y: auto;
   border-radius: 22px 22px 0 0; padding: 8px 8px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--surface); box-shadow: 0 -1px 0 var(--line-2); }
 .ctxmenu.is-sheet button { min-height: 52px; font-size: 15px; }
@@ -327,14 +296,11 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .f-eps-head [data-season-watch] { gap: 8px; }
 .f-eps-head [data-season-watch] svg { width: 18px; height: 18px; flex: none; }
 .f-eps-head .sw-s { display: none; }
-/* Mode TV seulement : le menu des épisodes s'ouvre en maintenant OK (ui/tvHold.ts). */
 .f-sec-title .f-newcount { margin-inline-start: 10px; vertical-align: middle; }
 @media (max-width: 640px) {
-  /* Note sur une ligne : libellé à gauche, étoiles à droite, cibles de 44 px de haut ; les étoiles passent dessous si la place manque. */
   .f-rate { align-self: stretch; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--line); }
   .f-rate .star { width: 36px; height: 44px; }
   .f-rate .star svg { width: 28px; height: 28px; margin: 8px 4px; }
-  /* Épisodes : saisons sur une ligne, puis une barre d'outils compacte. */
   .f-eps-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .f-eps-head > .pills { flex: 1 1 100%; }
   .f-eps-head .dl-season, .f-eps-head [data-season-watch] { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 12px; font-size: 13px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -362,11 +328,10 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .rate-q { font-weight: 700; font-size: 15px; }
 .t-rating { position: absolute; left: 8px; bottom: 34px; z-index: 2; padding: 3px 9px; border-radius: 999px; background: rgba(var(--bg-rgb), 0.82); font-size: 12px; font-weight: 800; color: var(--accent); }
 
-/* ---------- Carte « Bientôt » d'un épisode à venir ---------- */
 .soon { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; color: var(--text-hi); text-align: start; background: linear-gradient(150deg, #3a2130, var(--surface) 70%); isolation: isolate; }
 .soon-bg, .soon-bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .soon-bg img { object-fit: cover; filter: brightness(0.75); }
-.soon.is-blur .soon-bg img { transform: scale(1.12); filter: blur(8px) brightness(0.55); } /* dernier repli : affiche seule */
+.soon.is-blur .soon-bg img { transform: scale(1.12); filter: blur(8px) brightness(0.55); }
 .soon-grad { position: absolute; inset: 0; z-index: 1; background: linear-gradient(135deg, var(--accent), transparent 70%); opacity: 0.18; pointer-events: none; }
 .soon::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(var(--bg-rgb), 0.95) 0%, rgba(var(--bg-rgb), 0.8) 42%, rgba(var(--bg-rgb), 0.2) 100%), linear-gradient(0deg, rgba(var(--bg-rgb), 0.5), rgba(var(--bg-rgb), 0) 45%); pointer-events: none; }
 .soon-poster { position: absolute; right: 12px; bottom: 12px; z-index: 2; height: 64%; aspect-ratio: 2 / 3; width: auto; border-radius: 10px; object-fit: cover; box-shadow: 0 8px 22px rgba(var(--shade-rgb), 0.55); }
@@ -388,7 +353,6 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .ep.is-soon { position: relative; }
 .ep.is-soon .ep-main { cursor: default; display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .ep.is-soon .ep-main:hover { transform: none; }
-/* TV : la carte « Bientôt » est l'arrêt de la télécommande (OK = suivre), la cloche n'est qu'une étiquette. */
 [data-device="tv"] .ep.is-soon > .soon-bell { pointer-events: none; }
 [data-device="tv"] .ep.is-soon .ep-main:focus-visible { transform: scale(1.03); }
 .ep.is-soon .ep-title { color: var(--soft); }
@@ -405,7 +369,6 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 @media (max-width: 640px) { .soon-item { flex-basis: 260px; width: 260px; } .soon-code { font-size: 22px; } }
 @media (prefers-reduced-motion: reduce) { .soon-bell, .soon-card { transition: none; transform: none; } }
 
-/* ---------- Reprendre la lecture : cartes paysage ---------- */
 .cont-card .card-media { aspect-ratio: 16 / 9; }
 .cont-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cont-shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(var(--bg-rgb), 0.92) 0%, rgba(var(--bg-rgb), 0.5) 38%, rgba(var(--bg-rgb), 0) 66%); pointer-events: none; }
@@ -435,13 +398,10 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 @media (hover: none) { .cont-play { display: none; } }
 @media (prefers-reduced-motion: reduce) { .cont-play { transition: none; } }
 
-/* ---------- Mise en avant : note de série, boutons ---------- */
 .hero-note { margin: -4px 0 0; font-size: 14px; font-weight: 700; color: var(--accent); }
 
-/* ---------- Films uniquement au cinéma ---------- */
 .t-cinema { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 4px 10px; border-radius: 999px; background: rgba(var(--bg-rgb), 0.85); border: 1px solid var(--accent); color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: 0.03em; }
 
-/* ---------- Affiche typographique (aucune image TMDB) ---------- */
 .card-fallback.tp { padding: 0; display: none; flex-direction: column; justify-content: flex-end; gap: 4px; overflow: hidden; isolation: isolate; background: linear-gradient(160deg, var(--tp1), var(--tp2)); color: var(--text-hi); }
 .no-img > .card-fallback.tp { display: flex; }
 .tp > * { position: relative; z-index: 1; }
@@ -455,7 +415,6 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .tile-land .tp-mono, .cont-card .tp-mono { font-size: 120px; top: -10%; }
 .top-item .tp-mono { font-size: 110px; }
 
-/* ---------- Réglages : cartes de sources ---------- */
 .src-list { display: flex; flex-direction: column; gap: 8px; }
 .src-card { border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg); transition: border-color 0.15s, opacity 0.15s; }
 .src-card.is-off { opacity: 0.6; }
@@ -478,7 +437,6 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .src-dot.is-ko { background: #ff6b6b; }
 .src-dot.is-load { background: var(--accent); animation: srcPulse 1s ease-in-out infinite; }
 @keyframes srcPulse { 50% { opacity: 0.35; } }
-/* Action en cours (busy.js) : retour immédiat, le bouton reste focusable et ne se relance pas. */
 .is-busy { cursor: progress; animation: srcPulse 1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .is-busy { animation: none; opacity: 0.6; } }
 .src-toggle { flex: none; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
@@ -490,7 +448,6 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .src-edit { padding: 4px 14px 14px 52px; display: flex; flex-direction: column; gap: 10px; }
 .src-edit[hidden] { display: none; }
 .src-order-hint { margin-top: 2px; }
-/* Liste unique des Sources (médiathèque + extensions) : barre du haut, lignes de serveurs, section TV. */
 .src-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
 .src-summary { flex: 1 1 200px; margin: 0; font-size: 14px; color: var(--muted); }
 .src-card-media { display: flex; align-items: flex-start; gap: 10px; padding-inline-start: 8px; }
@@ -522,7 +479,6 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
   .src-safety { margin-inline-start: 14px; margin-inline-end: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .src-dot.is-load { animation: none; } }
-/* Sources à la télécommande (ui/sourcesTv.ts) : une ligne = un arrêt, OK ouvre ses actions ; la ligne prise se soulève. */
 [data-device="tv"] .src-card :is(.src-handle, .src-cfg, .ep-menu-wrap, .ms-ctrl > .btn) { display: none; }
 [data-device="tv"] .src-card .set-switch { pointer-events: none; }
 [data-src-row] { border-radius: 13px; cursor: pointer; }
@@ -533,12 +489,10 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .src-card.is-grabbed .src-pos { color: var(--accent); }
 .src-card.is-grabbed .src-pos::before { content: '▲▼'; display: block; font-size: 10px; letter-spacing: -0.1em; line-height: 1; }
 .src-tvmenu { position: fixed; z-index: 60; }
-/* « TV et chaînes » en TV : les box et les listes se lisent sans les viser ; pas d'import de fichier sans souris. */
 [data-device="tv"] .src-tv .set-row-d { display: block; }
 [data-device="tv"] .src-tv label.btn:has(> input[type="file"]) { display: none; }
 
 
-/* ---------- Configuration d'un addon dans l'app ---------- */
 .modal.addon-cfg-warn { width: min(480px, 100%); }
 .addon-cfg-pane { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
 .addon-cfg-pane h2, .addon-cfg-head h2 { margin: 0; font-size: 18px; padding-inline-end: 48px; }
@@ -562,7 +516,6 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
   .modal.addon-cfg { width: 100%; height: 100dvh; max-height: none; border-radius: 0; border: 0; }
 }
 
-/* ---------- Défilement infini ---------- */
 .inf { padding: 8px var(--gutter) 40px; text-align: center; min-height: 24px; }
 .inf-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .inf-more:focus { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: inline-block; padding: 10px 22px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 800; }
@@ -572,28 +525,22 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .epg-sk { height: 64px; display: flex; align-items: center; padding: 0 12px; }
 .epg-sk .sk-line { width: 260px; margin: 0; }
 
-/* Actions de la fiche : la rangée peut dépasser la colonne d'informations avant de passer à la ligne */
 .f-actions { width: max-content; max-width: min(88vw, 780px); }
 .f-actions .btn-pill { flex: 0 1 auto; min-width: 0; }
 .fiche .f-actions .btn-pill.is-cinema { padding: 0 26px; font-size: 16px; }
 @media (max-width: 640px) { .f-actions { width: 100%; max-width: 100%; } }
 
-/* ---------- TV : numéro de chaîne, émissions, « Ce soir à la TV » ---------- */
 .ch-num { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 5px; margin-inline-end: 6px; border-radius: 5px; background: var(--surface); border: 1px solid var(--line); color: var(--soft); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; vertical-align: 1px; }
 .show-card { cursor: pointer; }
 .show-card .t-badge.show-live { background: var(--accent); color: var(--on-accent); border-color: transparent; }
-/* Rangées d'émissions : la piste laisse la place au zoom du survol et du focus, la 1re carte n'est plus rognée à gauche ni en haut. */
 #emissions .row, #ce-soir .row { margin-top: -8px; margin-bottom: -8px; margin-inline-start: -12px; padding-top: 12px; padding-bottom: 20px; padding-inline-start: 12px; }
-/* « Ce soir à la TV » : cartes paysage 16:9, image au ratio fixe et texte dans un bloc uni dessous (rien sur l'image sauf « En direct » et la progression) */
-.tonight-card .tp-sub { display: none; } /* repli typographique : le genre est dans le bloc texte */
+.tonight-card .tp-sub { display: none; }
 .tonight-card .t-badge.show-live { top: 10px; left: auto; right: 10px; }
-/* Visuel du guide de ratio inconnu : affiché entier (contain) sur une copie floutée de lui-même */
 .tonight-card .card-media { background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); }
 .tonight-card .card-media > img.tn-blur { object-fit: cover; filter: blur(22px) saturate(1.2); transform: scale(1.2); opacity: 0.65; }
 [data-tv-lite] .tonight-card .card-media > img.tn-blur { filter: none; opacity: 0.42; }
 .tonight-card .card-media > img.tn-fit { object-fit: contain; }
-/* Pas d'image : logo de la chaîne sur plaque blanche, au centre */
-.tonight-card .card-media:has(> .tn-plate:not(.no-img)) > .card-fallback { display: none; } /* plaque chargée : pas de repli typographique */
+.tonight-card .card-media:has(> .tn-plate:not(.no-img)) > .card-fallback { display: none; }
 .tn-plate { position: absolute; inset: 0; display: grid; place-items: center; }
 .tn-plate img { display: block; max-width: 56%; max-height: 42%; padding: 10px 18px; border-radius: 12px; background: var(--text-hi); object-fit: contain; box-sizing: content-box; }
 .row-hint { margin: -4px 0 10px; font-size: 13px; color: var(--dim); }
@@ -611,7 +558,6 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .shows-h { padding: 8px var(--gutter) 0; }
 .show-past { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-width: 820px; }
 
-/* ---------- Mise à jour de l'application Android ---------- */
 .upd-banner {
   position: fixed; z-index: 400; left: 50%; transform: translateX(-50%);
   top: calc(env(safe-area-inset-top, 0px) + 10px); width: min(560px, calc(100vw - 24px));
@@ -625,7 +571,6 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .upd-go:disabled { opacity: 0.6; }
 .upd-x { width: 36px; height: 36px; border-radius: 50%; font-size: 22px; line-height: 1; color: var(--muted); }
 .upd-x:hover { color: var(--text); }
-/* Mise à jour de l'interface (Windows et web) : même bloc, en bas de l'écran. */
 .uiupd-banner {
   position: fixed; z-index: 400; left: 50%; transform: translateX(-50%);
   bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); width: min(560px, calc(100vw - 24px));
@@ -635,12 +580,9 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .uiupd-banner[hidden] { display: none; }
 .upd-later { min-height: 40px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .upd-later:hover { color: var(--text); }
-/* Sous 760 px la barre basse (72 px) est affichée : le bandeau se place au-dessus. */
 .has-tabbar .uiupd-banner { bottom: calc(var(--tabbar-space) + 10px); }
 
-/* Avatars illustrés (DiceBear) : l'illustration entière (contain) remplace l'initiale ; la couleur du profil reste le repli. */
 [data-avatar][data-art] { background-size: contain; background-position: center; background-repeat: no-repeat; font-size: 0; color: transparent; text-shadow: none; }
-/* Sélecteur d'avatars (colonne de droite de l'éditeur) : grille dense de vignettes 72 px (6 à 8 colonnes), outils sur une ligne. */
 .pf-picker-avatars { display: flex; flex-direction: column; gap: 14px; width: 100%; min-width: 0; margin: 0; }
 .av-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .av-subs { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -657,14 +599,11 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .av-credits { font-size: 12px; color: var(--muted); line-height: 1.5; }
 .av-credits li { margin: 2px 0; }
 
-/* Page qui n'a pas pu être chargée (chargement à la demande en échec) : message et bouton « Réessayer » (LAST-129). */
 .load-error { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 72px 20px; text-align: center; }
 .load-error p { margin: 0; color: var(--muted, inherit); }
 .load-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
-/* Badge « Prêt » sur « Lecture » (ui/prelaunchBadge.ts) : la lecture est préparée d'avance, le clic lance l'image. Fiche seulement. */
 .play-ready { display: none; }
-/* pastille posée sur le coin du bouton, hors du flux : la largeur du bouton ne change jamais (tests/prelaunchBadgeCss.test.ts) */
 :is(#f-actions, #f-sticky) .is-prepared { position: relative; }
 :is(#f-actions, #f-sticky) .play-ready {
   position: absolute; top: 0; inset-inline-end: 14px; transform: translateY(-50%); pointer-events: none;

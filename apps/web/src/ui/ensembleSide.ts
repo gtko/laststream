@@ -1,6 +1,3 @@
-/* Colonne latérale de la page Ensemble (à droite sur grand écran, sous la page sur mobile) : amis disponibles (présence du store,
- * bouton Inviter), activité récente (fil des amis) et rappel des billets de parrainage restants. Une requête chacune à l'ouverture
- * (activité, billets), aucun polling : la présence vient du store en direct. Tout texte venant du serveur passe par esc(). */
 import { getInvites } from '../data/socialApi';
 import { getState, loadActivity, subscribe } from '../data/socialStore';
 import { userStore } from '../data/userStore';
@@ -16,19 +13,14 @@ import { t } from '../i18n';
 const FRIENDS_MAX = 5;
 const ACTIVITY_MAX = 4;
 
-/** Montage courant : compteur (une réponse d'un montage périmé n'écrit rien), profil, élément, état des chargements. */
 let gen = 0;
 let host: HTMLElement | null = null;
 let owner = '';
 let activityStatus = 'loading';
-/** Billets libres restants, ou null tant qu'inconnu / en échec (la carte n'apparaît alors pas). */
 let freeTickets: number | null = null;
 let subscribed = false;
-/** Faux : la carte des amis est omise (vue « Maintenant », qui a sa rangée « Tes amis »). */
 let withFriends = true;
-/** Faux : l'activité est omise (vue « Maintenant », qui a sa rangée d'affiches). */
 let withActivity = true;
-/** Dernier HTML écrit par élément. */
 const written = new WeakMap();
 
 const plural = (n: number, word: string) => n + ' ' + word + (n > 1 ? 's' : '');
@@ -70,7 +62,6 @@ function paint() {
   rewriteKeepingFocus(host, html);
 }
 
-/** Remplit `el` (colonne latérale) et lance les deux chargements ; sans effet sur un autre montage ou un autre profil. `friends` / `activity` : faux pour omettre la carte des amis / de l'activité. */
 export function mountEnsembleSide(el: Element, friends = true, activity = true) {
   const mine = ++gen;
   withFriends = friends;
@@ -95,7 +86,7 @@ export function mountEnsembleSide(el: Element, friends = true, activity = true) 
       freeTickets = (Array.isArray(d && d.invites) ? d.invites : []).filter((i) => i.state === 'free' && !i.revokedAt).length;
       paint();
     },
-    () => { /* pas de rappel de billets : la carte reste absente */ },
+    () => {},
   );
 }
 

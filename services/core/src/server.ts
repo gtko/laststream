@@ -23,19 +23,13 @@ export function resolvePort(raw: string | undefined): number {
   return port;
 }
 
-/** Reporte les options de ligne de commande dans l'environnement (prioritaires sur .env et sur l'environnement hérité). */
 function applyCliOptions(options: CliOptions, env: RuntimeEnv): void {
   if (options.port !== undefined) env.set?.('PORT', options.port);
   if (options.uiDir !== undefined) env.set?.('LASTADDON_UI_DIR', options.uiDir);
   if (options.dataDir !== undefined) env.set?.('LASTADDON_DATA_DIR', options.dataDir);
 }
 
-/**
- * Démarre le serveur. Options : --port, --ui, --data (voir README, « Distribution »). Une fois à l'écoute, imprime
- * `LASTADDON_READY port=<n>` : les applications packagées attendent cette ligne.
- */
 export function start(argv: readonly string[] = process.argv.slice(2)): void {
-  // Aucun appel serveur vers AllDebrid ni un hôte de débridage : le débridage se fait sur l'appareil.
   installEgressGuard();
   const nodePlatform = createNodePlatform();
   setPlatform(nodePlatform);
@@ -58,11 +52,9 @@ export function start(argv: readonly string[] = process.argv.slice(2)): void {
       streamingServer = configuredStreamingServer();
     }
   } catch (err) {
-    // Refus de démarrer : message explicite, sans valeur de configuration ni secret.
     console.error(err instanceof Error ? err.message : 'configuration invalide');
     process.exit(1);
   }
-  // Dépôts partagés par l'application et les notifications push (même base, une seule ouverture).
   const userBackend = nodePlatform.createUserBackend();
   const app = createApp({
     secret,
@@ -83,7 +75,6 @@ export function start(argv: readonly string[] = process.argv.slice(2)): void {
     if (uiDir !== undefined) console.log(`Interface web servie depuis ${uiDir}`);
     console.log(`LASTADDON_READY port=${port}`);
   });
-  // Notifications push (LAST-1701) : passage horaire des jobs, seulement si une voie est configurée (clés VAPID ou FCM).
   if (pushEnabled(pushConfig())) nodePlatform.scheduler.every(60 * 60_000, () => runPushJobs(userBackend.push()));
   server.on('error', (err: NodeJS.ErrnoException) => {
     console.error(`Impossible de démarrer sur le port ${port} : ${err.code ?? err.name}`);

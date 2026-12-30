@@ -1,6 +1,3 @@
-// Départ d'un salon d'attente (LAST-1615, lot L4) : l'hôte ne ramène pas le salon en arrière (l'alignement sur son lecteur ne
-// se fait qu'à la création du salon et au changement d'épisode), et chaque participant avec compte retient la lecture jusqu'à
-// ce que sa source soit prête (plafond de 45 s, aucune attente si le réglage « attendre les retardataires » est désactivé).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PartyController } from '../src/party/controller';
 
@@ -9,7 +6,6 @@ vi.mock('../src/data/socialApi', async (importOriginal) => ({
   createParty: vi.fn(async () => ({ room: { id: 'r1' } })),
 }));
 
-// Profil courant fixe : le proxy du magasin ne se laisse pas espionner, on remplace seulement `currentProfile`.
 vi.mock('../src/data/userStore', async (importOriginal) => {
   const m = await importOriginal<typeof import('../src/data/userStore')>();
   const store = new Proxy(m.userStore, { get: (target, key) => (key === 'currentProfile' ? () => ({ id: 'p1' }) : Reflect.get(target, key)) });
@@ -19,7 +15,6 @@ vi.mock('../src/data/userStore', async (importOriginal) => {
 let clock = 1000;
 const room = { id: 'r1', title: 'Film', poster: null, media: { type: 'movie', tmdbId: 42, season: null, episode: null }, fingerprint: null };
 
-/** Client de salon minimal : seules les méthodes lues ou appelées par le pont et le contrôleur sont simulées. */
 function fakeClient(over: Record<string, unknown> = {}) {
   return {
     isHost: true,
@@ -43,7 +38,6 @@ function fakeClient(over: Record<string, unknown> = {}) {
   };
 }
 
-/** Lecteur simulé : position et pause mesurables, commandes qui les modifient. */
 function player(time: number, paused: boolean) {
   const st = { time, paused };
   return {
@@ -90,7 +84,6 @@ describe('départ du salon d’attente (LAST-1615, L4)', () => {
   });
 
   it('hôte en retard : son lecteur prêt après les autres ne ramène pas le salon en arrière', async () => {
-    // Le salon a démarré à 5 s ; le lecteur de l'hôte n'est prêt qu'à 0 s, en pause.
     const client = fakeClient({ state: { playing: true, pos: 5, at: 0, rev: 3 } });
     const pb = await install(client);
     const host = adapterOf(player(0, true));

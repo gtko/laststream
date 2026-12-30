@@ -1,4 +1,3 @@
-// Canal temps réel du Social v2 : URL, ping, pong, reconnexion avec backoff, repli polling, arrêt.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   backoffDelay, createSocialLive, LIVE_REPLACED_CODE, parseLiveEvent, PING_EVERY_MS, PONG_TIMEOUT_MS, POLL_EVERY_MS, socketUrl, ticketRetryDelay,
@@ -18,7 +17,6 @@ class FakeSocket implements LiveSocket {
   open(): void { this.onopen?.(); }
   emit(data: unknown): void { this.onmessage?.({ data: typeof data === 'string' ? data : JSON.stringify(data) }); }
   drop(): void { this.onclose?.({ code: 1006 }); }
-  /** Fermeture par le serveur : connexion remplacée par une autre du même profil. */
   replace(): void { this.onclose?.({ code: LIVE_REPLACED_CODE }); }
 }
 
@@ -28,12 +26,10 @@ let polls: number;
 let events: LiveEvent[];
 let statuses: LiveStatus[];
 let ticketResult: () => Promise<{ wsPath: string }>;
-/** Retour au premier plan simulé : la dernière fonction abonnée (null une fois désinscrite). */
 let foreground: (() => void) | null;
 
 const flush = () => vi.advanceTimersByTimeAsync(0);
 
-/** Canal avec gigue neutralisée (aléa à 1 : délai = plafond) pour garder des délais exacts. */
 function make(extra: { random?: () => number } = {}) {
   return createSocialLive({
     createTicket: () => { tickets += 1; return ticketResult(); },
@@ -229,7 +225,6 @@ describe('reconnexion et repli polling', () => {
     sockets[0]!.open();
     expect(live.status).toBe('open');
     const pollsAtOpen = polls;
-    // Avant le premier ping (25 s), le polling de 20 s ne doit plus tourner.
     await vi.advanceTimersByTimeAsync(PING_EVERY_MS - 1);
     expect(polls).toBe(pollsAtOpen);
     live.stop();
@@ -342,13 +337,11 @@ describe('connexion remplacée (4000) et ticket refusé (429)', () => {
     expect(tickets).toBe(1);
     expect(live.status).toBe('polling');
 
-    // Retry-After de 5 s : le minimum de 30 s prime.
     await vi.advanceTimersByTimeAsync(29_999);
     expect(tickets).toBe(1);
     retryAfterSec = 90;
     await vi.advanceTimersByTimeAsync(1);
     expect(tickets).toBe(2);
-    // Le refus suivant annonce 90 s : plus long que le minimum, il prime.
     await vi.advanceTimersByTimeAsync(89_999);
     expect(tickets).toBe(2);
     await vi.advanceTimersByTimeAsync(1);
@@ -368,7 +361,6 @@ describe('connexion remplacée (4000) et ticket refusé (429)', () => {
     });
     live.start();
     await flush();
-    // Première tentative suivante : entre 500 ms (moitié de 1 s) et 1 s.
     await vi.advanceTimersByTimeAsync(499);
     expect(tickets).toBe(1);
     await vi.advanceTimersByTimeAsync(501);

@@ -1,7 +1,3 @@
-/* Page « Ce que Laststream sait faire » (#/fonctions), façon succès Steam : une carte par fonction, groupées, avec un badge
- * débloqué la première fois que le profil s'en sert (data/features.ts). Les fonctions pas encore essayées disent comment
- * s'en servir et, quand une page s'y prête, proposent « Essayer ». Ouverture et essais relayés à PostHog.
- * Profil enfant : page absente. */
 import '../styles/features.css';
 import { isKidProfile } from '../data/auth';
 import { onFeatureUnlocked, trackFeature } from '../data/features';
@@ -18,19 +14,16 @@ import { ICON } from './icons';
 import { state } from './state';
 import { esc } from './util';
 
-/** Filtre de la page. */
 export type FeatureFilter = 'all' | 'todo' | 'done';
 let filter: FeatureFilter = 'all';
 let unsubscribe: (() => void) | null = null;
 
 const fmtDay = (day: string): string => new Date(day + 'T12:00:00Z').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
 
-/** Fonctions proposées sur cet appareil et ce compte, par groupe. */
 function offered(): Array<{ group: (typeof FEATURE_GROUPS)[number]; ids: FeatureId[] }> {
   return FEATURE_GROUPS.map((group) => ({ group, ids: (FEATURES[group] as readonly FeatureId[]).filter(featureAvailable) }));
 }
 
-/** Carte d'une fonction : badge, titre, ce qu'elle fait, puis le jour du déblocage ou comment s'en servir. */
 export function cardHTML(id: FeatureId, day: string | undefined): string {
   const f = featureInfo(id);
   const on = !!day;
@@ -44,7 +37,6 @@ export function cardHTML(id: FeatureId, day: string | undefined): string {
     '<p class="feat-desc">' + esc(f.desc) + '</p>' + tail + '</div></li>';
 }
 
-/** Résumé en tête : compteur, barre d'avancement et derniers badges. */
 export function summaryHTML(b: Badges, ids: readonly FeatureId[]): string {
   const p = progressOf(b, ids);
   const recent = recentBadges(Object.fromEntries(ids.filter((id) => b[id]).map((id) => [id, b[id]])), 3);
@@ -58,7 +50,6 @@ export function summaryHTML(b: Badges, ids: readonly FeatureId[]): string {
 
 const keep = (on: boolean): boolean => filter === 'all' || (filter === 'done') === on;
 
-/** Groupes de cartes, selon le filtre. */
 export function groupsHTML(b: Badges): string {
   const html = offered().map(({ group, ids }) => {
     const shown = ids.filter((id) => keep(!!b[id]));
@@ -75,13 +66,12 @@ function filtersHTML(): string {
   return '<div class="feat-filters" role="group" aria-label="' + esc(tr('Afficher')) + '">' + btn('all', tr('Toutes')) + btn('todo', tr('À découvrir')) + btn('done', tr('Débloquées')) + '</div>';
 }
 
-/** Redessine le résumé, les filtres et les groupes (déblocage pendant que la page est ouverte, changement de filtre). */
 export function renderFeatures(): void {
   const body = (detailEl as HTMLElement).querySelector('#feat-body');
   if (!body) return;
   const b = readBadges();
   const ids = offered().flatMap((g) => g.ids);
-  // eslint-disable-next-line laststream/no-html-sink -- gabarits fixes, textes échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   body.innerHTML = summaryHTML(b, ids) + filtersHTML() + groupsHTML(b);
 }
 
@@ -98,7 +88,6 @@ function onClick(e: Event): void {
   if (isFeatureId(id)) void trackFeature('fonction_essayee', id);
 }
 
-/** Ouvre la page (#/fonctions) pour le profil actif. */
 export function showFeatures(): void {
   if (isKidProfile()) return;
   teardownFiche();
@@ -108,7 +97,7 @@ export function showFeatures(): void {
   runFeatureChecks();
   const who = userStore.currentProfile().name || '';
   const root = detailEl as HTMLElement;
-  // eslint-disable-next-line laststream/no-html-sink -- gabarits fixes, textes échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   root.innerHTML = topBar(false) +
     '<article class="svc-page feat-page" aria-labelledby="feat-title">' +
     '<header class="feat-head"><p class="svc-eyebrow">' + esc(who ? tr('Profil · {who}', { who }) : tr('Profil')) + '</p>' +
@@ -122,13 +111,11 @@ export function showFeatures(): void {
   void trackFeature('fonctions_ouvert');
 }
 
-/** Page quittée : plus de mise à jour aux déblocages. */
 export function teardownFeatures(): void {
   if (unsubscribe) unsubscribe();
   unsubscribe = null;
 }
 
-/** Tests : filtre de départ. */
 export function resetFeaturesPage(): void {
   filter = 'all';
   teardownFeatures();

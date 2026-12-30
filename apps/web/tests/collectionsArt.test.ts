@@ -1,4 +1,3 @@
-// Tuiles dynamiques des collections : fonds TMDB mis en cache 3 jours, tirage du jour, catalogue (surtitre / marque).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -29,7 +28,7 @@ describe('folderArt', () => {
     resetBackdrops();
     const n = calls;
     expect(await folderArt(folder('f1'), now + DAY)).toEqual(paths);
-    expect(calls).toBe(n); // aucune requête : cache
+    expect(calls).toBe(n);
   });
 
   it('cache expiré après 3 jours, rien gardé quand le dossier est vide', async () => {
@@ -95,15 +94,15 @@ describe('tuile dynamique (UI)', () => {
     renderHub(host, cat, '', false);
     const tile = host.querySelector<HTMLElement>('.ct[data-folder="jeux"]')!;
     expect(tile.classList.contains('ct-dyn')).toBe(true);
-    expect(tile.querySelector('.ct-img')).toBeNull(); // plus de couverture au titre anglais incrusté
+    expect(tile.querySelector('.ct-img')).toBeNull();
     expect(tile.dataset.gif).toBeUndefined();
     expect(tile.querySelector('.gt-kicker')!.textContent).toBe('Télé-réalité');
     expect(tile.querySelector('.gt-title')!.textContent).toBe('Jeux télévisés, talents et quiz');
-    expect(tile.textContent).toBe('Télé-réalitéJeux télévisés, talents et quiz'); // nom accessible = texte visible
+    expect(tile.textContent).toBe('Télé-réalitéJeux télévisés, talents et quiz');
     const brand = host.querySelector<HTMLElement>('.ct[data-folder="nf"]')!;
     expect(brand.classList.contains('is-brand')).toBe(true);
     expect(brand.querySelector('.ct-img')).not.toBeNull();
-    brand.querySelector('.ct-img')!.dispatchEvent(new Event('error')); // couverture cassée : le fond de repli n'a pas le logo
+    brand.querySelector('.ct-img')!.dispatchEvent(new Event('error'));
     expect(brand.classList.contains('is-brand')).toBe(false);
     await vi.waitFor(() => expect(tile.querySelectorAll('.gt-cell')).toHaveLength(3), { timeout: 2000 });
     expect(tile.querySelector('.gt-mosaic')!.className).toBe('gt-mosaic gt-n3');
@@ -145,10 +144,10 @@ describe('cache et observation', () => {
     host.insertAdjacentHTML('beforeend', folderTile({ id: 'perdu', title: 'Perdu', kicker: 'Genre', sources: [] }));
     await vi.waitFor(() => expect(seen.length).toBeGreaterThanOrEqual(2));
     const tile = host.querySelector<HTMLElement>('.ct[data-folder="g1"]')!;
-    expect(tile.querySelector('.gt-cell')).toBeNull(); // pas encore visible
+    expect(tile.querySelector('.gt-cell')).toBeNull();
     cb!([{ isIntersecting: false, target: tile }, { isIntersecting: true, target: tile }, { isIntersecting: true, target: host.querySelector('.ct[data-folder="perdu"]')! }]);
     await vi.waitFor(() => expect(tile.querySelectorAll('.gt-cell')).toHaveLength(2));
-    expect(host.querySelector('.ct[data-folder="perdu"] .gt-cell')).toBeNull(); // dossier inconnu : dégradé et nom seuls
+    expect(host.querySelector('.ct[data-folder="perdu"] .gt-cell')).toBeNull();
     vi.unstubAllGlobals();
   });
 });

@@ -1,12 +1,7 @@
-// Accessoires des vidéos des « Premiers pas » (record.mjs) : curseur visible, faux serveur Jellyfin, film de démonstration.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-/**
- * Curseur dessiné dans la page (la vidéo de Playwright n'en montre aucun) : flèche blanche qui suit la souris, onde au clic.
- * Script d'initialisation, sérialisé tel quel dans chaque page.
- */
 export const CURSOR_SCRIPT = `(() => {
   const install = () => {
     if (document.getElementById('__onb_cursor')) return;
@@ -40,7 +35,6 @@ const MOVIES = [
 
 const json = (route, body) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(body) });
 
-/** Faux serveur Jellyfin sur http://jellyfin.maison:8096 : informations publiques, connexion, quelques films. */
 export function jellyfinMock(route, url) {
   if (url.hostname !== 'jellyfin.maison') return false;
   if (route.request().method() === 'OPTIONS') {
@@ -61,10 +55,6 @@ export function jellyfinMock(route, url) {
   return true;
 }
 
-/**
- * Film de démonstration (lecture en mode démo) : 40 s de dégradés colorés en mouvement, avec un titre, en VP9/Opus
- * (lisible par le Chromium de Playwright). Généré une fois par ffmpeg ; null sans ffmpeg.
- */
 export function makeFilmClip(dir) {
   const out = join(dir, 'film.webm');
   if (existsSync(out)) return out;
@@ -75,7 +65,6 @@ export function makeFilmClip(dir) {
   return r.status === 0 ? out : null;
 }
 
-/** Sous-titres du film de démonstration, dans la langue de la vidéo. */
 export function subtitleMock(lang) {
   const text = lang === 'fr' ? 'Bon film sur Laststream !' : 'Enjoy the movie on Laststream!';
   return (route, url) => {

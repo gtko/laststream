@@ -1,5 +1,3 @@
-// Ma box TV (Freebox) et playlists M3U de l'utilisateur : analyse, regroupement des qualités, fusion avec le catalogue,
-// états web / hors du réseau local, masquage des adresses, synchronisation des définitions, guide XMLTV.
 import { gzipSync } from 'node:zlib';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -9,7 +7,6 @@ import {
 import { decodeXml, guideFromBytes, matchGuide, parseXmltv, parseXmltvTime as parseXmltime } from '../src/data/tvXmltv';
 import { reconcileTvSources, setLists } from '../src/data/tvSources';
 
-// Format réel de la Freebox, hôte et identifiants de service fictifs.
 const FREEBOX = [
   '#EXTM3U',
   '#EXTINF:0,2 - France 2 (auto)', 'rtsp://box.test/fbxtv_pub/stream?namespace=1&service=2&flavour=ld',

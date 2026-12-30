@@ -1,5 +1,3 @@
-// Scènes cultes (LAST-1728) : tirage des 10 du jour, scènes vues, fenêtre de lecture, résolution TMDB et moment exact.
-// Aucun réseau : tmdb() et postLt() sont simulés.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 let tmdbHandler: (path: string, params: Record<string, unknown>) => unknown = () => ({});
@@ -147,7 +145,6 @@ describe('résolution TMDB', () => {
     expect(calls).toEqual(['find/tt9999999', 'search/movie?Alien&1979']);
     expect(filmOfSearch(def2, null)).toBeNull();
     expect(filmOfSearch(def2, { results: [{ id: 1, release_date: '1990-01-01' }] })).toBeNull();
-    // Sans titre de secours : null.
     resetSceneCaches();
     expect(await resolveScene({ ...def2, t: undefined })).toBeNull();
   });

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { type AdminRig, inviteAndRegister, type Member, PASSWORD, request, startAdmin } from './admin-harness.js';
 
@@ -21,7 +21,6 @@ describe('/admin : chronologie d’un compte', () => {
     await inviteAndRegister(rig.app, bob, 'carol');
     await inviteAndRegister(rig.app, rig.owner, 'dave');
     const bobId = await idOf(rig, 'bob');
-    // Une seconde connexion de bob, un salon hébergé par bob, un signalement contre bob (envoyé par carol).
     await request(rig.app, 'POST', '/user/login', { body: { username: 'bob', password: PASSWORD } });
     await rig.backend.social().addPartyRoom({
       id: 'salon-bob-1',
@@ -43,8 +42,6 @@ describe('/admin : chronologie d’un compte', () => {
       reason: 'harcèlement',
       at: Date.now(),
     });
-    // Actions de l'administrateur : sur bob (quota, lien de réinitialisation : sans toucher aux sessions) et sur dave
-    // (suspension, qui ne doit pas apparaître chez bob).
     await rig.call('PUT', `/admin/accounts/${bobId}/invite-quota`, { body: { quota: 3 } });
     await rig.call('POST', `/admin/accounts/${bobId}/reset-link`, { elevation: await rig.elevate() });
     await rig.call('POST', `/admin/accounts/${await idOf(rig, 'dave')}/suspend`, { elevation: await rig.elevate() });
@@ -73,7 +70,6 @@ describe('/admin : chronologie d’un compte', () => {
     expect(JSON.stringify(events)).not.toContain('texte du message signalé');
     expect(JSON.stringify(res.body)).not.toMatch(SENSITIVE);
 
-    // Un événement de session par session ouverte, comme dans le détail du compte.
     const detail = await rig.call<any>('GET', `/admin/accounts/${bobId}`);
     expect(events.filter((event) => event.kind === 'session')).toHaveLength(detail.body.sessions.length);
     expect(events.filter((event) => event.kind === 'session').every((event) => event.label === 'Connexion')).toBe(true);
@@ -82,12 +78,10 @@ describe('/admin : chronologie d’un compte', () => {
   it('ne contient que les événements du compte (ni ceux des autres comptes, ni ceux de dave)', async () => {
     const bobId = await idOf(rig, 'bob');
     const events = (await rig.call<{ events: any[] }>('GET', `/admin/accounts/${bobId}/timeline`)).body.events;
-    // La suspension de dave (même administrateur, même journal) n'apparaît pas chez bob.
     expect(events.some((event) => event.label === 'Compte suspendu')).toBe(false);
     expect(events.some((event) => event.detail === 'dave')).toBe(false);
     const daveEvents = (await rig.call<{ events: any[] }>('GET', `/admin/accounts/${await idOf(rig, 'dave')}/timeline`)).body.events;
     expect(daveEvents).toContainEqual(expect.objectContaining({ kind: 'audit', label: 'Compte suspendu', detail: 'par alice' }));
-    // Le signalement envoyé par carol contre bob apparaît chez carol, pas chez bob.
     expect(events.some((event) => event.label === 'Signalement envoyé')).toBe(false);
     const carolEvents = (await rig.call<{ events: any[] }>('GET', `/admin/accounts/${await idOf(rig, 'carol')}/timeline`)).body.events;
     expect(carolEvents).toContainEqual(expect.objectContaining({ kind: 'party', label: 'Signalement envoyé', detail: 'contre bob' }));
@@ -101,7 +95,6 @@ describe('/admin : chronologie d’un compte', () => {
     const events = (await rig.call<{ events: any[] }>('GET', `/admin/accounts/${aliceId}/timeline`)).body.events;
     expect(events).toContainEqual(expect.objectContaining({ kind: 'audit', label: 'Échec de ré-authentification' }));
     expect(events).toContainEqual(expect.objectContaining({ kind: 'audit', label: 'Ré-authentification' }));
-    // Les actions faites par alice n'ont pas de « par » : c'est elle qui agit.
     expect(events.find((event) => event.label === 'Compte suspendu')).not.toHaveProperty('detail');
     expect(events.filter((event) => event.kind === 'signup')).toEqual([expect.objectContaining({ detail: 'sans parrain' })]);
   });

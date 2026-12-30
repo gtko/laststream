@@ -9,11 +9,9 @@ export interface InviteBody {
 export interface Member {
   username: string;
   token: string;
-  /** Profil par défaut créé pour les tests. */
   profile: string;
 }
 
-/** Premier compte (propriétaire), sans lien, et un profil adulte. */
 export async function bootstrapOwner(app: RunningApp, username = 'alice'): Promise<Member> {
   const res = await request<AccountBody>(app, 'POST', '/user/register', { body: { username, password: PASSWORD } });
   if (res.status !== 201) throw new Error(`premier compte refusé (${res.status})`);
@@ -26,7 +24,6 @@ async function withProfile(app: RunningApp, username: string): Promise<Member> {
   return { username, token, profile: profile.body.id };
 }
 
-/** Prend un lien libre du parrain et inscrit `username` avec. */
 export async function inviteAndRegister(app: RunningApp, inviter: Member, username: string): Promise<Member> {
   const list = await request<InviteBody>(app, 'GET', '/user/invites', { token: inviter.token });
   const free = list.body.invites.find((invite) => invite.state !== 'used');
@@ -36,7 +33,6 @@ export async function inviteAndRegister(app: RunningApp, inviter: Member, userna
   return await withProfile(app, username);
 }
 
-/** Crée un profil enfant pour le membre. */
 export async function addKidProfile(app: RunningApp, member: Member, name = 'petit'): Promise<string> {
   const res = await createProfileVia(app, member.token, { name, isKid: true });
   return res.body.id;

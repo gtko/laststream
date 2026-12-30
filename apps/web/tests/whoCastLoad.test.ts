@@ -89,11 +89,9 @@ describe('préchargement des modèles pendant la lecture', () => {
     expect(prepare).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(8000);
     vi.useRealTimers();
-    // Import dynamique du moteur : sa durée dépend de la machine (lent en CI), on attend qu'il ait servi.
     await vi.waitFor(() => expect(prepare).toHaveBeenCalled(), { timeout: 5000 });
     await flush();
     expect(prepare).toHaveBeenCalledTimes(1);
-    // Tout le casting, puis les premiers rôles avec leurs autres images (portraits, images du titre) : prêts pour la pause.
     await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(2), { timeout: 5000 });
     expect(warm.mock.calls[0]![0]).toEqual(CAST);
     expect(warm.mock.calls[1]![0]).toEqual([expect.objectContaining({ id: 1, photos: expect.any(Array), stills: expect.any(Array) })]);
@@ -103,7 +101,6 @@ describe('préchargement des modèles pendant la lecture', () => {
 
 describe('saut dans la barre pendant la pause', () => {
   const opened: { close: ReturnType<typeof vi.fn> }[] = [];
-  /** Image sans visage : le calque ouvert automatiquement se referme aussitôt, sans rien montrer. */
   const noFace = { on: false };
   const setup = (kind: string) => {
     vi.doMock('../src/player/whoView', () => ({
@@ -124,10 +121,6 @@ describe('saut dans la barre pendant la pause', () => {
     const emit = () => { who.whoOnState(engine as never); listeners.forEach((fn) => fn()); };
     return { st, emit };
   };
-  /**
-   * Laisse passer le délai, puis les imports dynamiques de l'ouverture (hors minuteurs simulés). Leur durée dépend de la
-   * machine (lente en CI) : quand on attend des ouvertures, on attend qu'elles arrivent plutôt qu'un nombre fixe de tours.
-   */
   const after = async (ms: number, expected?: number) => {
     await vi.advanceTimersByTimeAsync(ms);
     vi.useRealTimers();
@@ -140,12 +133,11 @@ describe('saut dans la barre pendant la pause', () => {
     vi.useFakeTimers();
     const { st, emit } = setup('html');
     emit();
-    // Moins que le délai de pause (300 ms) : la barre est glissée avant que l'analyse parte.
     await vi.advanceTimersByTimeAsync(200);
-    st.time = 50; // barre glissée
+    st.time = 50;
     emit();
     await vi.advanceTimersByTimeAsync(200);
-    expect(opened).toHaveLength(0); // pas d'analyse au milieu du geste
+    expect(opened).toHaveLength(0);
     await after(600, 1);
     expect(opened).toHaveLength(1);
     vi.useRealTimers();
@@ -184,7 +176,6 @@ describe('isAnimated (LAST-1719)', () => {
     expect(who.isAnimated({ model: { genreIds: [10765, 16], cast: [] } } as never)).toBe(true);
     expect(who.isAnimated({ model: null, whoGenres: [16] } as never)).toBe(true);
     expect(who.isAnimated({ model: { genreIds: [28, 878], cast: CAST } } as never)).toBe(false);
-    // Tears of Steel : rangé en Animation par TMDB, mais tourné avec de vrais acteurs (film libre de la démo).
     expect(who.isAnimated({ req: { type: 'movie', id: 133701 }, model: { genreIds: [878, 16], cast: CAST } } as never)).toBe(false);
     expect(who.isAnimated({ req: { type: 'tv', id: 133701 }, model: { genreIds: [16], cast: [] } } as never)).toBe(true);
   });

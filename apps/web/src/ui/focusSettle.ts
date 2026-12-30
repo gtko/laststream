@@ -1,10 +1,4 @@
-/* Bus d'arrêt du focus (télécommande TV) : retarde les effets lourds (aperçu, préchargement, détail EPG) jusqu'à ce que
- * le focus reste immobile un court instant, et signale les défilements rapides (touche maintenue ou appuis rapprochés)
- * pour couper le travail réseau/DOM superflu pendant le parcours d'une rangée. */
-
-/** Cadence entre deux touches sous laquelle la navigation est tenue pour rapide. */
 const FAST_GAP_MS = 220;
-/** Durée après la dernière touche rapide pendant laquelle le mode « défilement rapide » reste actif. */
 const FAST_HOLD_MS = 260;
 
 interface Sub { cb: (el: HTMLElement) => void; delay: number; timer: ReturnType<typeof setTimeout> | null }
@@ -18,7 +12,6 @@ function armSub(sub: Sub, el: HTMLElement): void {
   if (sub.timer !== null) clearTimeout(sub.timer);
   sub.timer = setTimeout(() => {
     sub.timer = null;
-    // Minuterie qui survit à l'environnement DOM (fin d'un test jsdom) : rien à faire.
     if (typeof document === 'undefined') return;
     if (document.activeElement === el && el.isConnected) sub.cb(el);
   }, sub.delay);
@@ -39,7 +32,6 @@ function ensureWired(): void {
   document.addEventListener('focusin', onFocusIn);
 }
 
-/** Signale une touche de navigation de l'utilisateur : active le mode rapide si rapprochée et repousse les abonnés. */
 export function markUserKeyActivity(): void {
   const now = performance.now();
   if (now - lastKeyAt < FAST_GAP_MS) fastUntil = now + FAST_HOLD_MS;
@@ -53,12 +45,10 @@ export function markUserKeyActivity(): void {
   }
 }
 
-/** Vrai pendant un parcours rapide à la télécommande (touche maintenue ou appuis en rafale). */
 export function isFastScrolling(): boolean {
   return performance.now() < fastUntil;
 }
 
-/** Appelle `cb(el)` une fois le focus immobile pendant `delayMs` sur `el`. Renvoie la fonction de désabonnement. */
 export function onFocusSettle(cb: (el: HTMLElement) => void, delayMs = 220): () => void {
   ensureWired();
   const sub: Sub = { cb, delay: delayMs, timer: null };

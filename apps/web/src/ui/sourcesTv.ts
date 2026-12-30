@@ -1,8 +1,3 @@
-/* Réglages > Sources à la télécommande. Une ligne de source = un seul arrêt : les petites commandes « souris » (poignée,
- * roue, « … », interrupteur) sont sautées en TV (REMOTE_SKIP), l'interrupteur et la pastille restent visibles comme état.
- * OK sur la ligne ouvre ses actions, à côté d'elle (Activer, Déplacer, Configurer, Modifier, Retirer…) ; chaque action
- * rejoue le bouton d'origine de la ligne (une seule logique avec la souris). « Déplacer » prend la ligne : ▲ ▼ la font
- * monter ou descendre, OK ou Retour la posent (comme « Personnaliser l'accueil »). Sur ordinateur, rien ne change. */
 import { t as tr } from '../i18n';
 import { pushLayer } from './backStack';
 import { tvFrame } from './ctxTv';
@@ -11,19 +6,15 @@ import { esc } from './util';
 
 const detailEl = detailNode as HTMLElement;
 const isTv = (): boolean => document.documentElement.dataset.device === 'tv';
-/** Retour au clavier (Échap, Retour arrière, touche Retour des télécommandes qui l'envoient comme une touche). */
 const isBack = (e: KeyboardEvent): boolean => e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack';
-/** Ferme une couche ouverte ici : par l'historique si elle y est (le retour du système la fermerait de même). */
 const back = (release: (() => void) | null, close: () => void): void => { if (release) history.back(); else close(); };
 
-/** Attributs de la tête d'une ligne en TV (vide ailleurs) : un seul arrêt, nommé avec son état. */
 export function rowAttrs(name: string, on: boolean): string {
   if (!isTv()) return '';
   const label = name + ', ' + (on ? tr('activée') : tr('désactivée'));
   return ' tabindex="0" role="button" data-src-row aria-haspopup="menu" aria-label="' + esc(label) + '"';
 }
 
-/** Entrées du menu « … » d'origine reprises ailleurs (Monter / Descendre : « Déplacer » ; état : en tête). */
 const SKIPPED = '[data-src-up], [data-src-down], [data-src-copy], [data-src-toggle]';
 
 export interface RowAction { id: string; label: string; run: () => void }
@@ -32,7 +23,6 @@ const keyOf = (card: HTMLElement): string => card.dataset.srckey ?? '';
 const cardByKey = (key: string): HTMLElement | null => detailEl.querySelector<HTMLElement>('.src-card[data-srckey="' + CSS.escape(key) + '"]');
 const rowOf = (key: string): HTMLElement | null => cardByKey(key)?.querySelector<HTMLElement>('[data-src-row]') ?? null;
 
-/** Actions d'une ligne, dans l'ordre du menu. Exportée pour les tests. */
 export function rowActions(card: HTMLElement): RowAction[] {
   const out: RowAction[] = [];
   const sw = card.querySelector<HTMLElement>('.set-switch[role="switch"]');
@@ -50,14 +40,8 @@ export function rowActions(card: HTMLElement): RowAction[] {
   return out;
 }
 
-// ---------- Menu des actions ----------
-/** Place gardée en bas de l'écran pour la légende des touches. */
 const LEGEND_ROOM = 72;
 
-/**
- * Sous la ligne, calé sur son bord droit (là où sont l'interrupteur et la pastille) ; au-dessus s'il n'y a pas la place.
- * Exportée pour les tests.
- */
 export function placeUnder(m: HTMLElement, r: DOMRect): void {
   const w = m.offsetWidth;
   const h = m.offsetHeight;
@@ -80,14 +64,12 @@ export function closeRowMenu(focusKey?: string): void {
   if (focusKey) rowOf(focusKey)?.focus({ preventScroll: true });
 }
 
-/** Nom lu de la ligne remis à jour d'après son interrupteur (activer / désactiver ne redessine que l'intérieur). */
 function relabel(own: HTMLElement | null, card: HTMLElement | null): void {
   const sw = card?.querySelector('.set-switch[role="switch"]');
   const name = own?.getAttribute('aria-label')?.replace(/, [^,]*$/, '');
   if (own && sw && name) own.setAttribute('aria-label', name + ', ' + (sw.getAttribute('aria-checked') === 'true' ? tr('activée') : tr('désactivée')));
 }
 
-/** Après une action : le focus revient sur la ligne (redessinée), sauf si l'action l'a posé dans un champ (« Modifier »). */
 function settle(key: string): void {
   setTimeout(() => {
     const a = document.activeElement;
@@ -134,7 +116,6 @@ export function openRowMenu(row: HTMLElement): void {
     if (!act) return;
     e.preventDefault();
     e.stopPropagation();
-    // Le focus passe d'abord sur la ligne : la télécommande ne le perd jamais quand le menu disparaît.
     closeRowMenu(key);
     act.run();
     if (act.id !== 'move') settle(key);
@@ -143,7 +124,7 @@ export function openRowMenu(row: HTMLElement): void {
     const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (e.key === 'ArrowDown') buttons[(i + 1) % buttons.length]?.focus();
     else if (e.key === 'ArrowUp') buttons[(i - 1 + buttons.length) % buttons.length]?.focus();
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { /* menu en une colonne : rien à côté */ }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {}
     else if (isBack(e)) back(release, () => closeRowMenu(key));
     else return;
     e.preventDefault();
@@ -152,7 +133,6 @@ export function openRowMenu(row: HTMLElement): void {
   buttons[0]?.focus();
 }
 
-// ---------- Déplacer ----------
 let grabbed: string | null = null;
 let dropRelease: (() => void) | null = null;
 
@@ -182,7 +162,6 @@ export function drop(): void {
 
 export const grabbedKey = (): string | null => grabbed;
 
-/** Ligne prise : ▲ ▼ la déplacent (boutons Monter / Descendre d'origine), la liste est redessinée puis reprise. */
 function step(key: string, up: boolean): void {
   const btn = cardByKey(key)?.querySelector<HTMLButtonElement>(up ? '[data-src-up]' : '[data-src-down]');
   btn?.click();
@@ -217,5 +196,4 @@ detailEl.addEventListener('click', (e) => {
   e.preventDefault();
   openRowMenu(row);
 });
-/* Retour vers une autre page : rien ne doit rester ouvert. */
 window.addEventListener('hashchange', () => { closeRowMenu(); grabbed = null; });

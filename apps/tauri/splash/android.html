@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Laststream</title>
-<!-- App Android : page de démarrage locale. Elle sonde le serveur Laststream puis s'y rend ; hors ligne, elle reste ici
-     et propose de réessayer (même page que offline.html de l'app Capacitor). -->
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -32,14 +30,13 @@
   <p class="status" id="status" role="status">Connexion…</p>
 </main>
 <script>
-  // Adresse du serveur Laststream : la même que APP_HOST (src/mobile.rs) et PUBLIC_BASE (apps/web/src/data/config.ts).
   var SERVER = 'https://app.laststream.app/';
   var offline = document.getElementById('offline');
   var btn = document.getElementById('retry');
   var status = document.getElementById('status');
   var SEEN = 'ls.appLoaded';
   function seen() { try { return localStorage.getItem(SEEN) === '1'; } catch (e) { return false; } }
-  function remember() { try { localStorage.setItem(SEEN, '1'); } catch (e) { /* stockage indisponible */ } }
+  function remember() { try { localStorage.setItem(SEEN, '1'); } catch (e) {} }
   function probe() {
     btn.disabled = true;
     status.textContent = 'Connexion…';
@@ -48,7 +45,6 @@
     fetch(SERVER + 'health', { mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
       .then(function () { remember(); location.replace(SERVER); })
       .catch(function () {
-        // Déjà ouverte une fois : l'app est gardée par son service worker et démarre sur son accueil hors connexion.
         if (seen()) { location.replace(SERVER); return; }
         offline.hidden = false;
         status.textContent = btn.dataset.tried ? 'Toujours hors ligne.' : '';
@@ -58,7 +54,6 @@
       })
       .then(function () { clearTimeout(timer); });
   }
-  // Déjà ouverte une fois : le service worker sert immédiatement la copie locale (stale-while-revalidate), sans bloquer sur /health.
   if (seen()) {
     location.replace(SERVER);
   } else {

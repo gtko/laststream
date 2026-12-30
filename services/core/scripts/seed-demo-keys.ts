@@ -1,8 +1,3 @@
-// Option --with-keys de scripts/seed-demo.ts : applique au compte démo LOCAL les clés de services lues dans 1Password.
-// Garanties : aucune valeur n'est affichée, journalisée ni reprise dans un message d'erreur ; seuls des noms de services
-// et de champs sortent. La configuration est chiffrée par encodeConfig (même clé et même format que le serveur) puis
-// enregistrée par setAccountConfig, la méthode qu'utilise PUT /account/config. Le test de configuration passe par le
-// serveur local avec la configuration chiffrée : aucune clé en clair dans la requête.
 import { execFile } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
@@ -11,10 +6,8 @@ import { z } from 'zod';
 import { decodeConfig, encodeConfig } from '../src/config/codec.js';
 import { type Config, ConfigValidationError } from '../src/config/schema.js';
 
-/** Fichier de correspondance versionné : clé de config serveur -> référence 1Password (jamais de valeur). */
 export const DEMO_KEYS_MAP_PATH = join(dirname(fileURLToPath(import.meta.url)), 'demo-keys.map.json');
 
-/** Champs secrets de `services`, dans l'ordre de traitement. Même liste que les masques du serveur (secrets.ts). */
 export const SECRET_SERVICE_FIELDS = [
   'tmdbToken',
   'tmdbApiKey',
@@ -30,20 +23,16 @@ export const SECRET_SERVICE_FIELDS = [
 
 type SecretServiceField = (typeof SECRET_SERVICE_FIELDS)[number];
 
-// Garde-fou à la compilation : tout champ de `services` doit être listé ci-dessus, sauf openrouterModel (non secret).
 type UnlistedServiceField = Exclude<keyof Config['services'], SecretServiceField | 'openrouterModel'>;
 const _secretFieldsCoverServices: [UnlistedServiceField] extends [never] ? true : never = true;
 
-/** Longueur maximale d'une valeur de service (même borne que le schéma de configuration). */
 const MAX_VALUE_LENGTH = 500;
 const REF_PATTERN = /^op:\/\/[^/]+\/[^/]+\/[^/]+$/;
 const LOCAL_HOSTNAMES: readonly string[] = ['localhost', '127.0.0.1', '[::1]'];
-// 60 s : le premier déverrouillage biométrique de 1Password peut prendre plusieurs dizaines de secondes.
 const OP_TIMEOUT_MS = 60_000;
 const OP_BINARY_NAME = process.platform === 'win32' ? 'op.exe' : 'op';
 const TEST_TIMEOUT_MS = 120_000;
 
-/** Erreur attendue du script. Le message ne contient jamais de valeur de clé : seulement une cause ou un nom. */
 export class DemoKeysError extends Error {
   constructor(message: string) {
     super(message);
@@ -59,7 +48,6 @@ function isServiceField(key: string): key is SecretServiceField {
   return (SECRET_SERVICE_FIELDS as readonly string[]).includes(key);
 }
 
-/** Lit le fichier de correspondance. Refuse toute valeur à la place d'une référence, et tout champ hors services secrets. */
 export function loadDemoKeyMap(path: string): Partial<Record<SecretServiceField, string>> {
   let raw: unknown;
   try {
@@ -84,7 +72,6 @@ export function loadDemoKeyMap(path: string): Partial<Record<SecretServiceField,
 
 const REFUSED_SERVER = 'serveur refusé : seul un serveur local (localhost, 127.0.0.1 ou [::1]) est accepté, sans identifiants dans l’URL';
 
-/** Origine du serveur visé : http(s) sur localhost, 127.0.0.1 ou [::1] uniquement. Le message ne reprend jamais l'URL. */
 export function localServerOrigin(raw: string): string {
   let url: URL;
   try {
@@ -101,11 +88,6 @@ export function localServerOrigin(raw: string): string {
   return url.origin;
 }
 
-/**
- * Contrôle de cohérence, pas une barrière de sécurité : userDbPath() place déjà la base sous LASTADDON_DATA_DIR (ou
- * data/), donc ce test ne peut échouer que si userDbPath() change. Il refuse en plus :memory: et les URL. Une
- * protection réelle contre un chemin hostile reposerait sur la configuration de l'environnement, pas sur ce test.
- */
 export function assertLocalDbTarget(dbPath: string, dataDirRaw: string | undefined, root: string): void {
   const trimmed = dataDirRaw?.trim();
   const dataDir = resolve(root, trimmed ? trimmed : 'data');
@@ -116,13 +98,8 @@ export function assertLocalDbTarget(dbPath: string, dataDirRaw: string | undefin
   }
 }
 
-/** Lecture d'une référence : renvoie la valeur brute. Injectable (tests) ; la valeur ne doit jamais être journalisée. */
 export type OpRunner = (reference: string) => Promise<string>;
 
-/**
- * Chemin absolu de la CLI op, cherché dans PATH. Les entrées relatives sont ignorées : sous Windows, libuv cherche
- * d'abord dans le dossier courant, donc un op.exe déposé dans le dépôt pourrait sinon être exécuté à la place de la CLI.
- */
 export function findOpBinary(pathEnv: string | undefined = process.env.PATH): string | undefined {
   for (const dir of (pathEnv ?? '').split(delimiter)) {
     if (dir === '' || !isAbsolute(dir)) continue;
@@ -132,7 +109,6 @@ export function findOpBinary(pathEnv: string | undefined = process.env.PATH): st
   return undefined;
 }
 
-/** Lance `op read <référence>` sans shell, avec le binaire résolu par findOpBinary. stdout reste en mémoire ; stderr n'est jamais repris. */
 export function defaultOpRunner(binary: string | undefined): OpRunner {
   return (reference) =>
     new Promise((resolvePromise, reject) => {
@@ -151,7 +127,6 @@ function hasErrorCode(error: unknown, code: string): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === code;
 }
 
-/** Coffre de la référence : LASTADDON_OP_VAULT remplace le coffre écrit dans le fichier de correspondance. */
 function withVault(ref: string, vault: string | undefined): string {
   if (vault === undefined) return ref;
   const path = ref.slice('op://'.length);
@@ -164,17 +139,13 @@ function isUsableValue(value: string): boolean {
 
 export interface PrepareInput {
   readonly mapPath: string;
-  /** Coffre 1Password (LASTADDON_OP_VAULT). Absent : celui du fichier de correspondance. */
   readonly vault: string | undefined;
-  /** URL du serveur local (LASTADDON_SEED_URL ou port local par défaut). Vérifiée avant toute lecture. */
   readonly serverUrl: string;
-  /** Clé de chiffrement du serveur (LASTADDON_SECRET), sans génération. */
   readonly secret: string | undefined;
   readonly runOp: OpRunner;
 }
 
 export interface DemoKeysPlan {
-  /** Valeurs lues : ne jamais journaliser ce plan entier. */
   readonly services: Partial<Record<SecretServiceField, string>>;
   readonly secret: string;
   readonly serverOrigin: string;
@@ -182,10 +153,6 @@ export interface DemoKeysPlan {
   readonly ignored: readonly { readonly service: SecretServiceField; readonly field: string; readonly reason: string }[];
 }
 
-/**
- * Lit les clés via la commande op, sans rien écrire. Tous les refus (serveur, secret, coffre, CLI absente, aucune
- * valeur) interviennent avant l'écriture de la base. Un champ absent est ignoré avec un avertissement.
- */
 export async function prepareDemoKeys(input: PrepareInput): Promise<DemoKeysPlan> {
   const serverOrigin = localServerOrigin(input.serverUrl);
   if (input.secret === undefined) {
@@ -223,16 +190,11 @@ export async function prepareDemoKeys(input: PrepareInput): Promise<DemoKeysPlan
   return { services, secret: input.secret, serverOrigin, configured, ignored };
 }
 
-/** Sous-ensemble de UserStore utilisé pour lire et écrire la configuration chiffrée du compte. */
 export interface AccountConfigStore {
   getAccountConfig(accountId: string): string | null;
   setAccountConfig(accountId: string, value: string | null): void;
 }
 
-/**
- * Remplace les clés de services du compte par celles du plan, puis enregistre la configuration chiffrée. Les autres
- * réglages existants sont conservés ; AllDebrid (debrid) est retiré ; un service absent du plan n'a plus de clé.
- */
 export function applyDemoKeys(store: AccountConfigStore, accountId: string, plan: DemoKeysPlan): { encoded: string; warnings: string[] } {
   const warnings: string[] = [];
   let base: Record<string, unknown> = {};
@@ -269,11 +231,9 @@ export type DemoServiceTest =
   | { readonly status: 'done'; readonly lines: readonly { readonly name: string; readonly ok: boolean }[] }
   | { readonly status: 'skipped' | 'failed'; readonly reason: string };
 
-/** POST /config/test du serveur local avec la configuration chiffrée. Seuls les noms et l'état OK/échec sont retenus. */
 export async function runDemoServiceTest(serverOrigin: string, encoded: string, fetchImpl: typeof fetch = fetch): Promise<DemoServiceTest> {
   let response: Response;
   try {
-    // redirect: 'error' : une redirection (307/308) vers un autre hôte enverrait la configuration chiffrée hors de la machine.
     response = await fetchImpl(`${serverOrigin}/config/test`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -300,7 +260,6 @@ export async function runDemoServiceTest(serverOrigin: string, encoded: string, 
   return { status: 'done', lines };
 }
 
-/** Compte rendu lisible : noms de services, champs ignorés, résultat du test. Aucune valeur. */
 export function describeDemoKeys(plan: DemoKeysPlan, test: DemoServiceTest): string[] {
   const lines: string[] = [];
   for (const item of plan.ignored) lines.push(`Avertissement : champ 1Password « ${item.field} » ${item.reason}, ignoré.`);

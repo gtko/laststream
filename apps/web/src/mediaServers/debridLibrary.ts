@@ -1,10 +1,3 @@
-/* Bibliothèque d'un débrideur (LAST-1677) : les torrents terminés du compte Real-Debrid, AllDebrid ou TorBox de l'utilisateur
- * deviennent une source de « Ma médiathèque », comme un dossier :
- *  - liste : les torrents prêts du compte et leurs fichiers vidéo (chemin « torrent/fichier ») ;
- *  - fiches : mêmes règles que les dossiers (nom du fichier, recherche TMDB) via `indexFolder` ;
- *  - lecture : le lien du fichier est débloqué à l'ouverture de la fiche (un appel par fichier, gardé 3 h en mémoire).
- * Rien n'est ajouté ni retiré du compte. La clé reste sur l'appareil, dans la liste des serveurs : elle n'active pas le
- * débrideur pour les extensions (réglage à part). Appels depuis l'appareil, jamais depuis un serveur Laststream. */
 import { createHttp, jsonOf, nativeKind, type HttpFn, type HttpResponse } from '../sources/debrid/http';
 import { createAllDebrid } from '../sources/debrid/alldebrid';
 import { createRealDebrid } from '../sources/debrid/realdebrid';
@@ -19,13 +12,10 @@ export type DebridLib = ProviderId;
 export const DEBRID_LIBS: readonly DebridLib[] = ['realdebrid', 'alldebrid', 'torbox'];
 export const debridLabel = (p: DebridLib | undefined): string => PROVIDER_LABEL[p ?? 'realdebrid'];
 
-/** Real-Debrid et TorBox refusent les appels d'une page web (CORS) : app ordinateur ou Android. AllDebrid répond partout. */
 const debridNeedsApp = (p: DebridLib): boolean => p !== 'alldebrid';
 
-/** Limites d'une lecture : un compte énorme ne bloque pas l'app. */
 const MAX_TORRENTS = 500;
 const RD_PAGE = 100;
-/** Real-Debrid : 250 appels par minute au plus. */
 const RD_GAP_MS = 300;
 const AD_BATCH = 50;
 const LINK_TTL_MS = 3 * 3600_000;
@@ -34,17 +24,14 @@ type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown): string => (typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : '');
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0);
-/** Segment de chemin sans séparateur ni nom caché. */
 const seg = (v: string): string => v.replace(/[\\/]+/g, ' ').replace(/^\.+/, '').trim();
 
 let override: { http?: HttpFn; sleep?: (ms: number) => Promise<void> } = {};
-/** Tests : remplace le transport et l'attente entre deux appels. */
 export function setDebridLibDeps(deps: { http?: HttpFn; sleep?: (ms: number) => Promise<void> } | null): void { override = deps ?? {}; }
 
 const httpOf = (p: DebridLib): HttpFn => override.http ?? createHttp(p === 'alldebrid' ? 'fetch-first' : 'native-first');
 const sleep = (ms: number): Promise<void> => (override.sleep ?? ((x: number) => new Promise<void>((r) => setTimeout(r, x))))(ms);
 
-/** Fichier trouvé dans le compte : chemin lisible (pour reconnaître le titre) et ce qu'il faut pour obtenir son lien. */
 export interface DebridFile extends ScannedFile { ref: string }
 
 const API: Record<DebridLib, string> = {
@@ -60,7 +47,6 @@ function failed(code: string): MediaServerError {
   return new MediaServerError('network', t('Débrideur injoignable pour l’instant. Réessaie dans un moment.'));
 }
 
-/** Appel JSON authentifié. Lève `MediaServerError` (clé refusée, réseau). */
 async function call(p: DebridLib, key: string, method: 'GET' | 'POST', path: string, form?: URLSearchParams): Promise<unknown> {
   let res: HttpResponse;
   const url = API[p] + path + (p === 'alldebrid' ? (path.includes('?') ? '&' : '?') + 'agent=laststream' : '');
@@ -94,7 +80,6 @@ async function call(p: DebridLib, key: string, method: 'GET' | 'POST', path: str
   return body;
 }
 
-/** Vérifie la clé (un appel à l'état du compte) ; lève `MediaServerError` sinon. */
 export async function checkDebridKey(p: DebridLib, key: string): Promise<void> {
   if (debridNeedsApp(p) && !override.http && nativeKind() === null) throw failed('unsupported');
   const http = httpOf(p);
@@ -104,7 +89,6 @@ export async function checkDebridKey(p: DebridLib, key: string): Promise<void> {
   throw failed(st.state === 'invalid_key' || st.state === 'suspended' ? 'denied' : st.state === 'not_premium' ? 'premium' : st.state === 'unsupported' ? 'unsupported' : 'network');
 }
 
-/** Chemin d'un fichier : « torrent/fichier », ou le fichier seul quand le torrent n'en contient qu'un. */
 function pathOf(torrent: string, file: string, single: boolean): string {
   const parts = file.split(/[\\/]+/).map(seg).filter(Boolean);
   const name = seg(torrent);
@@ -126,7 +110,6 @@ async function scanRealDebrid(key: string, onProgress?: (n: number) => void): Pr
     await sleep(RD_GAP_MS);
     const info = await call('realdebrid', key, 'GET', '/torrents/info/' + encodeURIComponent(id)).catch((e) => { if (e instanceof MediaServerError && e.code === 'denied') throw e; return null; });
     if (!isRec(info)) continue;
-    // `links` : un lien par fichier choisi, dans l'ordre des fichiers.
     const links = Array.isArray(info.links) ? info.links.map(str) : [];
     const chosen = (Array.isArray(info.files) ? info.files.filter(isRec) : []).filter((f) => f.selected === 1);
     if (links.length !== chosen.length) continue;
@@ -154,7 +137,6 @@ async function scanTorbox(key: string): Promise<DebridFile[]> {
   return out;
 }
 
-/** Arbre de fichiers d'AllDebrid (`n` nom, `e` contenu d'un dossier, `l` lien, `s` taille) → fichiers à plat. */
 function walkAd(nodes: unknown[], dir: string, out: { path: string; link: string; size: number }[]): void {
   for (const n of nodes) {
     if (!isRec(n)) continue;
@@ -185,7 +167,6 @@ async function scanAllDebrid(key: string): Promise<DebridFile[]> {
   return out;
 }
 
-/** Fichiers vidéo des torrents terminés du compte. Un même chemin vu deux fois n'est gardé qu'une fois. */
 export async function scanDebrid(server: Pick<MediaServer, 'debrid' | 'token'>, onProgress?: (done: number) => void): Promise<DebridFile[]> {
   const p = server.debrid ?? 'realdebrid';
   const files = p === 'torbox' ? await scanTorbox(server.token) : p === 'alldebrid' ? await scanAllDebrid(server.token) : await scanRealDebrid(server.token, onProgress);
@@ -195,7 +176,6 @@ export async function scanDebrid(server: Pick<MediaServer, 'debrid' | 'token'>, 
   return out;
 }
 
-/** Après `indexFolder` (qui range par chemin) : chaque fichier reçoit la référence du débrideur (lien ou identifiants). */
 export function withDebridRefs(titles: IndexedTitle[], files: readonly DebridFile[]): IndexedTitle[] {
   const refOf = new Map(files.map((f) => [f.p, f.ref]));
   const fix = (list: MediaFile[]): MediaFile[] => list.flatMap((m) => (refOf.has(m.ref) ? [{ ...m, ref: refOf.get(m.ref)! }] : []));
@@ -209,7 +189,6 @@ export function withDebridRefs(titles: IndexedTitle[], files: readonly DebridFil
 async function unlock(p: DebridLib, key: string, ref: string): Promise<string> {
   if (p === 'torbox') {
     const [tid = '', fid = ''] = ref.split(':');
-    // `token` en paramètre : exigé par requestdl (comme dans le client TorBox). L'adresse n'est ni gardée ni journalisée.
     const url = await call('torbox', key, 'GET', '/torrents/requestdl?token=' + encodeURIComponent(key) + '&torrent_id=' + encodeURIComponent(tid) + '&file_id=' + encodeURIComponent(fid) + '&zip_link=false');
     return typeof url === 'string' ? url : '';
   }
@@ -223,7 +202,6 @@ async function unlock(p: DebridLib, key: string, ref: string): Promise<string> {
 
 const links = new Map<string, { at: number; work: Promise<string> }>();
 
-/** Lien de lecture HTTPS d'un fichier du compte (débloqué à la demande, gardé 3 h) ; vide si le débrideur refuse. */
 export function debridLink(server: MediaServer, file: MediaFile, now = Date.now()): Promise<string> {
   const key = server.id + '\n' + file.ref;
   const hit = links.get(key);
@@ -236,5 +214,4 @@ export function debridLink(server: MediaServer, file: MediaFile, now = Date.now(
   return work;
 }
 
-/** Tests et retrait d'un compte : oublie les liens débloqués. */
 export function clearDebridLinks(): void { links.clear(); }

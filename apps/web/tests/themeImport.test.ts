@@ -1,4 +1,3 @@
-// Ambiances personnelles : validation, fichier .lstheme, code de partage, import de palette Jellyfin/Emby et Kodi.
 import { describe, expect, it } from 'vitest';
 import { decodeTheme, encodeTheme, sanitizePalette, themeFile } from '../src/data/palettes';
 import { colorsFromCss, colorsFromKodi, guessFromFile, parseCssColor } from '../src/data/themeImport';
@@ -83,4 +82,3 @@ describe('import de palette', () => {
     expect(guessFromFile('<colors></colors>')).toBeNull();
   });
 });
-

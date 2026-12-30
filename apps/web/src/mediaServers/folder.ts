@@ -1,7 +1,3 @@
-/* Dossiers de l'ordinateur ou du NAS (app ordinateur seulement) : l'utilisateur choisit un dossier (disque local, partage réseau
- * monté ou chemin \\NAS\partage), l'app en liste les vidéos et leurs .nfo, puis chaque fichier est associé à sa fiche TMDB :
- * identifiant du .nfo d'abord, sinon nom du fichier (titre, année, épisode) et recherche TMDB. Les fichiers sont servis à mpv
- * par un petit serveur local de l'app (127.0.0.1, jeton aléatoire), jamais envoyés ailleurs. */
 import { shellCall, type FolderReply } from './shellCall';
 import { tmdb } from '../data/lt';
 import { epKey, MediaServerError, pos, type IndexedTitle, type MediaFile, type MediaServer, type UnmatchedFile } from './types';
@@ -18,7 +14,6 @@ async function call(method: string, params: Record<string, unknown> = {}, timeou
 const failure = (r: FolderReply): MediaServerError => new MediaServerError(r.code === 'not_found' ? 'invalid' : 'other',
   r.code === 'not_found' ? t('Dossier introuvable : branche le disque ou reconnecte le partage réseau.') : r.code === 'cancelled' ? t('Aucun dossier choisi.') : t('Lecture du dossier impossible.'));
 
-/** Sélecteur de dossier natif ; null si l'utilisateur annule. */
 export async function pickFolder(): Promise<{ id: string; path: string; name: string } | null> {
   const r = await call('media-folder-pick', {}, 15 * 60_000);
   if (r.code === 'cancelled') return null;
@@ -32,7 +27,6 @@ export async function forgetFolder(id: string): Promise<void> {
 
 export interface ScannedFile { p: string; s?: number; nfo?: string }
 
-/** Vidéos du dossier (chemins relatifs, séparateur `/`) et contenu de leurs .nfo. */
 export async function scanFolder(id: string): Promise<{ files: ScannedFile[]; base: string; nfos: Record<string, string> }> {
   const r = await call('media-folder-scan', { id }, 10 * 60_000);
   if (!r.ok || !Array.isArray(r.files)) throw failure(r);
@@ -41,7 +35,6 @@ export async function scanFolder(id: string): Promise<{ files: ScannedFile[]; ba
 }
 
 let baseMemo: Promise<string> | null = null;
-/** Adresse du serveur local de l'app pour les dossiers (change à chaque lancement de l'app). */
 export function folderBase(): Promise<string> {
   if (!baseMemo) {
     baseMemo = call('media-folder-base', {}, 10_000).then((r) => (r.ok && typeof r.base === 'string' ? r.base : '')).catch(() => '');
@@ -54,13 +47,10 @@ export function folderStreamUrl(base: string, server: MediaServer, file: MediaFi
   return base.replace(/\/+$/, '') + '/' + encodeURIComponent(server.userId ?? '') + '/' + file.ref.split('/').map(encodeURIComponent).join('/');
 }
 
-// ---------- Association aux fiches ----------
-
 type TmdbFn = (path: string, params?: Record<string, string>) => Promise<any>;
 
 interface Match { type: 'movie' | 'tv'; tmdb: number; imdb?: string; title: string; year?: number }
 
-/** Fiche TMDB d'un titre deviné : premier résultat assez ressemblant (année à ±1 quand elle est connue). */
 export async function searchTmdb(guess: Pick<NameGuess, 'type' | 'title' | 'year'>, fn: TmdbFn = tmdb): Promise<Match | null> {
   if (!guess.title) return null;
   const path = guess.type === 'movie' ? 'search/movie' : 'search/tv';
@@ -68,7 +58,7 @@ export async function searchTmdb(guess: Pick<NameGuess, 'type' | 'title' | 'year
   if (guess.year) params[guess.type === 'movie' ? 'year' : 'first_air_date_year'] = String(guess.year);
   let res = await fn(path, params);
   let list: any[] = Array.isArray(res?.results) ? res.results : [];
-  if (!list.length && guess.year) { // année fausse dans le nom (date de sortie DVD) : sans l'année
+  if (!list.length && guess.year) {
     res = await fn(path, { query: guess.title, include_adult: 'false' });
     list = Array.isArray(res?.results) ? res.results : [];
   }
@@ -86,7 +76,6 @@ export async function searchTmdb(guess: Pick<NameGuess, 'type' | 'title' | 'year
   return { type: guess.type, tmdb: best.r.id, title: String(best.r.title ?? best.r.name ?? guess.title), ...(y ? { year: y } : {}) };
 }
 
-/** Identifiants .nfo → fiche TMDB (le .nfo peut ne donner qu'IMDb ou TVDB). */
 async function fromNfo(ids: NfoIds, type: 'movie' | 'tv', title: string, fn: TmdbFn): Promise<Match | null> {
   if (ids.tmdb) return { type, tmdb: ids.tmdb, ...(ids.imdb ? { imdb: ids.imdb } : {}), title };
   for (const [id, source] of [[ids.imdb, 'imdb_id'], [ids.tvdb ? String(ids.tvdb) : undefined, 'tvdb_id']] as const) {
@@ -101,15 +90,10 @@ async function fromNfo(ids: NfoIds, type: 'movie' | 'tv', title: string, fn: Tmd
 const dirOf = (p: string): string => p.split('/').slice(0, -1).join('/');
 const stem = (p: string): string => p.replace(/\.[^./]+$/, '');
 
-/** Associations faites à la main (`chemin relatif` → `movie:123` / `tv:456`), gardées avec le serveur. */
 export type Overrides = Record<string, string>;
 
 export interface FolderIndex { titles: IndexedTitle[]; unmatched: UnmatchedFile[] }
 
-/**
- * Index d'un dossier : regroupe les fichiers par fiche. Les recherches TMDB sont mémorisées par (type, titre, année) : une
- * série de 200 épisodes ne coûte qu'une recherche. `nfos` : contenu des .nfo par chemin relatif.
- */
 export async function indexFolder(files: readonly ScannedFile[], nfos: Record<string, string>, overrides: Overrides = {}, fn: TmdbFn = tmdb, onProgress?: (done: number, total: number) => void): Promise<FolderIndex> {
   const memo = new Map<string, Promise<Match | null>>();
   const once = (key: string, work: () => Promise<Match | null>): Promise<Match | null> => {
@@ -125,7 +109,6 @@ export async function indexFolder(files: readonly ScannedFile[], nfos: Record<st
     const nfo = nfos[stem(f.p) + '.nfo'] ?? (guess.type === 'movie' ? nfos[dirOf(f.p) ? dirOf(f.p) + '/movie.nfo' : 'movie.nfo'] : undefined);
     const ids = nfo ? parseNfo(nfo) : {};
     if (ids.season !== undefined && ids.episode !== undefined) Object.assign(guess, { type: 'tv', season: ids.season, episode: ids.episode });
-    // Série : fiche de la série (tvshow.nfo) dans le dossier du fichier ou au-dessus.
     let showIds: NfoIds = {};
     if (guess.type === 'tv') {
       const parts = f.p.split('/').slice(0, -1);
@@ -165,14 +148,12 @@ export async function indexFolder(files: readonly ScannedFile[], nfos: Record<st
       for (let e = guess.episode!; e <= last; e += 1) (eps[epKey(guess.season!, e)] ??= []).push(file);
     }
   };
-  // 4 fichiers à la fois : les recherches TMDB passent par lastAddon, qui a ses propres limites.
   let next = 0;
   const sorted = [...files].sort((a, b) => a.p.localeCompare(b.p));
   await Promise.all(Array.from({ length: 4 }, async () => { for (let f = sorted[next++]; f; f = sorted[next++]) await one(f); }));
   return { titles: [...byKey.values()], unmatched };
 }
 
-/** Lien ou numéro TMDB collé par l'utilisateur → `movie:123` / `tv:456` ; vide si illisible. `type` : type deviné pour un simple numéro. */
 export function tmdbRefOf(raw: unknown, type: 'movie' | 'tv' = 'movie'): string {
   const v = String(raw ?? '').trim();
   const m = /themoviedb\.org\/(movie|tv)\/(\d+)/i.exec(v);

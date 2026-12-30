@@ -1,8 +1,3 @@
-/* Recherche (#/search) : champ dans la barre du haut (barre de navigation conservée), meilleur résultat en bandeau,
- * filtres, puis grilles de jaquettes Films / Séries et rangée Personnalités (searchRank.js).
- * Les deux premières pages sont classées ensemble ; chaque section n'affiche d'abord que ses premiers résultats (searchPaging.js),
- * un bouton « Charger plus » par section affiche le lot suivant et va chercher les pages suivantes au besoin.
- * Profil enfant : genres jeunesse uniquement, pas de personnalités. */
 import { stopInfinite } from './infinite';
 import { applyRestore } from './router';
 import { filterAvailable } from './avail';
@@ -33,19 +28,17 @@ import { colsSlotHTML, describeHtml, paintExplore } from './searchExplore';
 import { isTvSearch, paintSuggest, sideLayout, tvInputAttrs, tvSearchHTML, wireTvSearch } from './searchTv';
 const DEBOUNCE_MS = 300;
 const RECENT_MAX = 8;
-const BEST_MIN_SCORE = 60; // correspondance exacte ou préfixe du titre
+const BEST_MIN_SCORE = 60;
 const RECENT_BASE = 'laststream.search.recent';
 const PILLS = [['all', tr('Tout')], ['movie', tr('Films')], ['tv', tr('Séries')], ['people', tr('Personnalités')]];
-const KINDS = ['movie', 'tv']; // ordre des groupes : Films, puis Séries, puis Personnalités
+const KINDS = ['movie', 'tv'];
 const GROUP_TITLE: Record<string, string> = { movie: tr('Films'), tv: tr('Séries') };
-/** Suffixe des ids des menus de la barre de recherche : la barre de l'accueil (masquée) garde les siens. */
 const BAR_ID = '-search';
 
 let timer: Json = null;
-let seq = 0; // jeton de la dernière recherche lancée : une réponse plus ancienne est ignorée
-let session: Json = null; // { q, token, media, held, people, raw, seen, next, total, done, best, filter, shown, lots, gen, loading, failed, ai }
+let seq = 0;
+let session: Json = null;
 
-/** Champ de recherche de la barre du haut (remplace la loupe). */
 const searchFieldHTML = (q: string, tv = false) =>
   '<form id="search-form" class="search-form" role="search">' +
   '<div class="search-bar"><label class="sr-only" for="search-input">' + tr('Rechercher un film, une série ou une personnalité') + '</label>' +
@@ -54,7 +47,6 @@ const searchFieldHTML = (q: string, tv = false) =>
   '<button type="button" class="search-clear" data-search-clear aria-label="' + tr('Effacer la recherche') + '"' + (q ? '' : ' hidden') + '>' + ICON.close + '</button>' +
   '</div></form>';
 
-/** Barre du haut de la page Recherche : logo, liens de l'app, champ, puis profil (même menu que l'accueil). */
 function topbarHTML(q: string, field = true) {
   const kid = isKidProfile();
   const server = isServerMode();
@@ -75,9 +67,9 @@ export function showSearch() {
   state.kind = 'search';
   document.title = tr('Recherche · Laststream');
   const q = state.searchQ || '';
-  const side = sideLayout(); const tv = side === 'tv'; // colonne de gauche (searchTv.ts) : clavier en TV, récentes au bureau
+  const side = sideLayout(); const tv = side === 'tv';
   const body = '<div class="search-body" id="search-body"></div>';
-  detailEl.innerHTML = '<div class="s-a search-root' + (side ? ' is-side' : '') + (tv ? ' is-tvs' : '') + '">' + (tv && !isKidProfile() ? '' : topbarHTML(q, !side)) + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  detailEl.innerHTML = '<div class="s-a search-root' + (side ? ' is-side' : '') + (tv ? ' is-tvs' : '') + '">' + (tv && !isKidProfile() ? '' : topbarHTML(q, !side)) + // eslint-disable-line laststream/no-html-sink
     '<article class="svc-page search-page" aria-labelledby="search-title">' +
     '<h1 class="sr-only" id="search-title" tabindex="-1">' + tr('Recherche') + '</h1>' + (side ? tvSearchHTML(searchFieldHTML(q, tv), body, tv) : body) +
     '<p class="sr-only" id="search-status" role="status" aria-live="polite"></p>' +
@@ -86,7 +78,6 @@ export function showSearch() {
   const key = inp && inp.closest('.search-root')?.querySelector('[data-tvs-key]'); if (inp) { (key instanceof HTMLElement ? key : inp).focus(); run(inp.value); }
 }
 
-/** Résultats utilisables : jamais de personne ni de titre sans affiche ; pour un enfant, genres jeunesse uniquement. */
 export function filterResults(results: Json[], kid: boolean) {
   return (results || []).filter((r: Json) => (r.media_type === 'movie' || r.media_type === 'tv') && r.poster_path &&
     (r.release_date || r.first_air_date || '9999').slice(0, 10) <= todayStr() && (!kid || kidGenreOk(r.genre_ids)));
@@ -98,9 +89,7 @@ const groupsEl = () => detailEl.querySelector('#srch-groups');
 const isLive = (s: Json) => s.token === seq && state.kind === 'search';
 const fetchPage = (q: string, page: number) => tmdb('search/multi', { query: q, include_adult: 'false', ...(page > 1 ? { page } : {}) });
 
-/** Lance une recherche ; une requête identique à la requête affichée ne refait rien. */
 async function run(raw: Json) {
-  // Débounce arrivé après avoir quitté la page : ne touche pas à la page courante.
   if (state.kind !== 'search') return;
   const q = String(raw || '').trim();
   if (session && session.q === q && q.length >= 2) return;
@@ -130,7 +119,6 @@ async function run(raw: Json) {
   releaseBanned(s);
   s.best = pickBest(s);
   saveRecent(q);
-  // Réplique citée : la recherche par description (déjà là) propose les films, la réplique est ensuite vérifiée dans leurs sous-titres.
   if (wantsDescribe(s) || s.quote === 'loading') s.ai = 'loading';
   if (s.done && !s.media.length && !s.people.length && !s.ai && !s.quote) { paintNone(s); return; }
   paintSession(s);
@@ -139,12 +127,8 @@ async function run(raw: Json) {
   if (s.quote === 'loading') void described.then((items) => loadQuote(s, items));
 }
 
-// ---------- Films d'un studio (« disney », « pixar », « ghibli »…) ----------
-
-/** Pages TMDB lues au départ pour la section studio (20 films par page). */
 const STUDIO_FIRST_PAGES = 2;
 
-/** Ajoute la page suivante des films du studio (disponibles, sans genre banni, sans doublon). */
 async function studioNext(st: Json) {
   const page = st.page + 1;
   const json = await tmdb('discover/movie', studioParams(st.ids, page));
@@ -155,10 +139,6 @@ async function studioNext(st: Json) {
   st.items.push(...items.filter((it) => !isBannedGenre(it)));
 }
 
-/**
- * Cherche si la requête est un studio et, si oui, ajoute la section « Films {studio} » au-dessus des groupes.
- * Silencieux en cas d'échec : la recherche classique reste affichée telle quelle.
- */
 async function loadStudio(s: Json) {
   let st = null;
   try {
@@ -173,15 +153,13 @@ async function loadStudio(s: Json) {
   if (!isLive(s) || st.items.length < STUDIO_MIN_FILMS) return;
   s.studio = st;
   const slot = detailEl.querySelector('#srch-studio');
-  // Page « aucun résultat » déjà affichée : elle est redessinée avec la section studio.
   if (!slot) { if (s.ai !== 'loading') paintSession(s); return; }
-  slot.innerHTML = studioHtml(s); // eslint-disable-line laststream/no-html-sink -- titres TMDB échappés par posterCard/esc
+  slot.innerHTML = studioHtml(s); // eslint-disable-line laststream/no-html-sink
   observeTiles(slot);
 }
 
 const studioLimit = (s: Json) => sectionLimit('movie', s.filter, s.studio.lots);
 
-/** Section « Films {studio} » : grille des films produits, avec son propre « Charger plus ». Vue Tout et Films seulement. */
 function studioHtml(s: Json) {
   const st = s.studio;
   if (!st || (s.filter !== 'all' && s.filter !== 'movie')) return '';
@@ -198,7 +176,6 @@ function studioHtml(s: Json) {
     '<div class="srch-grid" id="srch-grid-studio" data-nav>' + st.items.slice(0, limit).map((it: Json) => posterCard(it)).join('') + '</div>' + more + '</section>';
 }
 
-/** « Charger plus » de la section studio : lot suivant, après avoir chargé les pages manquantes. */
 async function showMoreStudio(keyboard: boolean) {
   const s = session;
   const st = s && s.studio;
@@ -209,7 +186,7 @@ async function showMoreStudio(keyboard: boolean) {
   const slot = () => detailEl.querySelector<HTMLElement>('#srch-studio')!;
   if (needsMore(st.items.length, next, st.done)) {
     st.loading = true;
-    if (slot()) slot().innerHTML = studioHtml(s); // eslint-disable-line laststream/no-html-sink -- titres échappés
+    if (slot()) slot().innerHTML = studioHtml(s); // eslint-disable-line laststream/no-html-sink
     try {
       for (let i = 0; i < MAX_PAGES_PER_CLICK && needsMore(st.items.length, next, st.done); i += 1) await studioNext(st);
     } catch (_) {
@@ -221,21 +198,16 @@ async function showMoreStudio(keyboard: boolean) {
   if (!st.failed) st.lots += 1;
   const el = slot();
   if (!el) return;
-  el.innerHTML = studioHtml(s); // eslint-disable-line laststream/no-html-sink -- titres échappés
+  el.innerHTML = studioHtml(s); // eslint-disable-line laststream/no-html-sink
   observeTiles(el);
   const fresh = el.querySelector('#srch-grid-studio') && el.querySelector('#srch-grid-studio')!.children[prev];
   const target = (fresh && (fresh.matches('[tabindex], button, a[href]') ? fresh : fresh.querySelector('[tabindex], button, a[href]'))) || el.querySelector('[data-studio-more]');
   if (target) (target as HTMLElement).focus({ preventScroll: !keyboard });
 }
 
-// ---------- Recherche en langage naturel (LAST-1689) ----------
-
-/** Correspondance de titre à partir de laquelle la requête est un titre (préfixe) : pas d'appel à l'IA. */
 const TITLE_HIT_SCORE = 60;
-/** Mots à partir desquels une recherche sans aucun résultat est confiée à l'IA, même sans indice de phrase. */
 const DESCRIBE_FALLBACK_WORDS = 3;
 
-/** L'IA est sollicitée si la requête ressemble à une phrase (ou n'a rien donné), et qu'aucun des premiers titres ne correspond déjà. */
 function wantsDescribe(s: Json) {
   if (s.forceAi) return true;
   const none = s.done && !s.media.length && !s.people.length;
@@ -245,7 +217,6 @@ function wantsDescribe(s: Json) {
 
 const aiSlot = () => detailEl.querySelector<HTMLElement>('#srch-ai')!;
 
-/** Squelette de la section IA, le temps de la réponse (quelques secondes). */
 function aiLoadingHtml() {
   return '<section class="srch-ai" aria-busy="true" aria-labelledby="srch-ai-h">' +
     '<div class="srch-ai-head"><span class="srch-ai-badge" aria-hidden="true">✦ ' + tr('IA') + '</span>' +
@@ -254,10 +225,6 @@ function aiLoadingHtml() {
     '<div class="srch-grid">' + Array.from({ length: 6 }, () => '<span class="sk sk-card"></span>').join('') + '</div></section>';
 }
 
-/**
- * Échec de la recherche par description : dit pourquoi et propose de réessayer, au lieu d'un « Aucun résultat » trompeur
- * (LAST-1731 : une erreur du modèle était avalée et la page affichait « Aucun résultat »).
- */
 function aiErrorHtml(code: Json) {
   const quota = code === 'ai_quota';
   return '<section class="srch-ai srch-ai-fail" role="alert" aria-labelledby="srch-ai-h">' +
@@ -268,27 +235,20 @@ function aiErrorHtml(code: Json) {
     '</section>';
 }
 
-/** Proposition de recherche par description, quand la requête n'a pas été reconnue comme une phrase (3 mots et plus). */
 function aiOfferHtml() {
   return '<div class="srch-ai-offer" data-nav><button type="button" class="btn btn-ghost srch-ai-offer-btn" data-ai-force>' +
     '<span class="srch-ai-badge" aria-hidden="true">✦ ' + tr('IA') + '</span>' + tr('Chercher d’après cette description') + '</button></div>';
 }
 
-/** Mots à partir desquels on propose la recherche par description quand elle n'a pas été lancée d'elle-même. */
 const DESCRIBE_OFFER_WORDS = 3;
 const offersDescribe = (s: Json) => !s.ai && s.q.split(/\s+/).length >= DESCRIBE_OFFER_WORDS;
 
-/** Code de la section IA selon son état : en cours, liste trouvée, échec, proposition, ou rien. */
 const aiHtml = (s: Json) =>
   s.ai === 'loading' ? aiLoadingHtml()
     : s.ai === 'error' ? aiErrorHtml(s.aiError)
       : Array.isArray(s.ai) && s.ai.length ? s.aiHtml
         : offersDescribe(s) ? aiOfferHtml() : '';
 
-/**
- * Interroge le serveur, puis remplit la section : titres trouvés, échec avec « Réessayer », ou rien. Renvoie les titres
- * trouvés (vide en cas d'échec).
- */
 async function loadDescribe(s: Json) {
   let items = [];
   let failed: Json = null;
@@ -297,15 +257,14 @@ async function loadDescribe(s: Json) {
     if (isLive(s)) s.aiHtml = items.length ? describeHtml(items) : '';
   } catch (e) {
     items = [];
-    failed = (e && (e as Json).code) || 'error'; // IA indisponible ou quota du jour atteint : on le dit, sans masquer les résultats classiques
+    failed = (e && (e as Json).code) || 'error';
   }
   if (!isLive(s)) return items;
   s.ai = failed ? 'error' : items;
   s.aiError = failed;
   if (!failed && !items.length && s.done && !s.media.length && !s.people.length && !s.quote && !s.studio) { paintNone(s); return items; }
-  // Seule la section IA était affichée (aucun résultat classique) : la page entière est redessinée.
   if (!aiSlot()) { paintSession(s); return items; }
-  // eslint-disable-next-line laststream/no-html-sink -- textes de l'IA et de TMDB échappés par esc() (describeHtml)
+  // eslint-disable-next-line laststream/no-html-sink
   aiSlot().innerHTML = aiHtml(s);
   observeTiles(aiSlot());
   if (items.length) setStatus(tn(items.length, '{n} titre trouvé d’après ta description', '{n} titres trouvés d’après ta description'));
@@ -313,17 +272,15 @@ async function loadDescribe(s: Json) {
   return items;
 }
 
-/** Lance (ou relance) la recherche par description sur la recherche affichée. */
 function startDescribe(s: Json) {
   s.ai = 'loading';
   s.aiError = null;
   const slot = aiSlot();
-  if (slot) slot.innerHTML = aiLoadingHtml(); // eslint-disable-line laststream/no-html-sink -- squelette sans texte externe
+  if (slot) slot.innerHTML = aiLoadingHtml(); // eslint-disable-line laststream/no-html-sink
   else paintSession(s);
   return loadDescribe(s);
 }
 
-/** Ajoute un lot de résultats bruts : dédoublonnage, classement, filtres, disponibilité. Renvoie les titres, classés. */
 async function ingest(s: Json, raws: Json[]) {
   const kid = isKidProfile();
   const fresh = [];
@@ -339,11 +296,10 @@ async function ingest(s: Json, raws: Json[]) {
   if (!kid) s.people.push(...ranked.filter((r) => kindOf(r) === 'person'));
   const media = filterResults(ranked, kid);
   const { keep, banned } = splitBanned(await filterAvailable(media.map((r: Json) => register(toItem(r, r.media_type)))), (it) => isBannedGenre(it));
-  s.held.push(...banned); // genres bannis : en fin de liste, ajoutés quand la dernière page est reçue
+  s.held.push(...banned);
   return keep;
 }
 
-/** Ajoute en fin de liste les résultats de genre banni, une fois la liste complète. Renvoie ceux ajoutés. */
 function releaseBanned(s: Json) {
   if (!s.done || !s.held.length) return [];
   const tail = s.held;
@@ -352,15 +308,13 @@ function releaseBanned(s: Json) {
   return tail;
 }
 
-/** Meilleur résultat : premier titre classé, avec affiche large, si son titre commence exactement par la requête. */
 function pickBest(s: Json) {
   const first = s.media[0];
-  if (!first || !first.backdropPath || isBannedGenre(first)) return null; // jamais un genre banni
+  if (!first || !first.backdropPath || isBannedGenre(first)) return null;
   const raw = s.raw.get(first.key);
   return raw && titleMatch(raw, s.q) >= BEST_MIN_SCORE ? first : null;
 }
 
-/** Charge la page suivante et l'ajoute aux résultats chargés (rien n'est dessiné ici). Renvoie false s'il n'y a plus rien à charger ; les pages en échec sont rejouées. */
 async function fetchNext(s: Json) {
   if (s.done || !isLive(s)) return false;
   const page = s.next;
@@ -384,14 +338,11 @@ async function fetchNext(s: Json) {
 }
 
 const inFilter = (it: Json, f: string) => f === 'all' || (f === 'movie' && it.type === 'movie') || (f === 'tv' && it.type === 'tv');
-/** Le meilleur résultat a sa propre carte dans la vue « Tout » : il n'est pas répété dans les groupes. */
 const visibleInGrid = (s: Json, it: Json) => inFilter(it, s.filter) && !(s.filter === 'all' && s.best && it.key === s.best.key);
 const gridItems = (s: Json) => s.media.filter((it: Json) => visibleInGrid(s, it));
 const freshLots = () => ({ movie: 0, tv: 0, people: 0 });
-/** Résultats chargés d'une section (Films, Séries ou Personnalités), tous les lots confondus. */
 const sectionItems = (s: Json, kind: string) => (kind === 'people' ? s.people : gridItems(s).filter((it: Json) => it.type === kind));
 const limitOf = (s: Json, kind: string) => sectionLimit(kind, s.filter, s.lots[kind]);
-/** Nombre affiché à côté d'un filtre : suivi de « + » tant que d'autres pages peuvent encore compléter la liste. */
 const countText = (s: Json, n: number) => String(n) + (s.done ? '' : '+');
 
 function counts(s: Json): Record<string, Json> {
@@ -409,40 +360,24 @@ function setStatus(text: string) {
   if (el) el.textContent = text;
 }
 
-/** Délai côté client : le serveur coupe l'appel au modèle à 15 s, plus la résolution TMDB. */
 const DESCRIBE_TIMEOUT_MS = 25_000;
 const LANGUAGE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
 
-/** Langue envoyée au serveur pour les raisons et les titres : celle de l'interface, sinon l'anglais. */
 const languageOf = () => {
   const code = getLocale();
   return LANGUAGE.test(code) ? code : 'en';
 };
 
-/**
- * Recherche par description (/lt/describe, LAST-1689) : résultats TMDB bruts passés à `prepare` (filtres, disponibilité,
- * enregistrement). Code gardé dans ce module (déjà chargé à la demande) : un module séparé faisait découper les chunks
- * du démarrage et dépasser le budget. Échec du serveur : l'erreur remonte (`ai_quota` compris).
- */
 async function describeItems(query: string, prepare: Json) {
   const json = await postLt('describe', { query, language: languageOf() }, { timeoutMs: DESCRIBE_TIMEOUT_MS });
   return prepare(Array.isArray(json && json.items) ? json.items : []);
 }
 
-// ---------- Réplique citée (LAST-1723) ----------
-
-/** Délai côté client : le serveur coupe le modèle à 12 s, puis TMDB et les sous-titres. */
 const QUOTE_TIMEOUT_MS = 30_000;
-/** Recul avant la réplique : on arrive juste avant qu'elle soit dite. */
 const QUOTE_LEAD_SEC = 3;
 
-/** Films proposés par la recherche par description, envoyés pour vérification dans leurs sous-titres (au plus 4). */
 const QUOTE_CANDIDATES = 4;
 
-/**
- * « la scène où il dit "je suis ton père" » : film et moment retrouvé dans les sous-titres (/lt/quote). Les films viennent
- * de la recherche par description déjà faite (`described`, aucun appel IA de plus), puis de Wikiquote côté serveur.
- */
 async function loadQuote(s: Json, described: Json[] = []) {
   let found = null;
   try {
@@ -454,13 +389,13 @@ async function loadQuote(s: Json, described: Json[] = []) {
       if (it && !isBannedGenre(it)) found = { it, imdb: json.imdb || '', season: json.season ?? null, episode: json.episode ?? null, at: typeof json.at === 'number' ? json.at : null, line: json.line || '', character: json.character || '' };
     }
   } catch (_) {
-    found = null; // IA indisponible ou budget épuisé : les autres résultats suffisent
+    found = null;
   }
   if (!isLive(s)) return;
   s.quote = found;
   if (!found && s.shown && s.done && !s.media.length && !s.people.length && !(Array.isArray(s.ai) && s.ai.length) && s.ai !== 'loading' && !s.studio) { paintNone(s); return; }
   const slot = detailEl.querySelector('#srch-quote');
-  // eslint-disable-next-line laststream/no-html-sink -- textes de l'IA, des sous-titres et de TMDB échappés par esc() (quoteHtml)
+  // eslint-disable-next-line laststream/no-html-sink
   if (slot) slot.innerHTML = quoteHtml(s);
 }
 
@@ -471,7 +406,6 @@ function quoteLoadingHtml() {
     '<ul class="srch-ai-list"><li><span class="sk srch-ai-sk"></span></li></ul></section>';
 }
 
-/** Section « La réplique » : affiche, titre, épisode et moment, la réplique, puis « Lire à ce moment » et la fiche. */
 function quoteHtml(s: Json) {
   if (s.quote === 'loading') return quoteLoadingHtml();
   const qd = s.quote;
@@ -504,23 +438,18 @@ function playQuote(opener: HTMLElement | null) {
   playAt({ launch, toast }, { type: it.type === 'tv' ? 'series' : 'movie', tmdbId, title: it.name, imdbId: qd.imdb || undefined, season: qd.season ?? undefined, episode: qd.episode ?? undefined }, start, opener);
 }
 
-// ---------- Rendu ----------
-
-/** Message d'un groupe vide ; marqué data-empty pour être retiré quand des résultats arrivent. */
 function emptyMsg(s: Json) {
   if (!s.done || (s.filter === 'all' && s.best)) return '';
   const what = s.filter === 'movie' ? 'film' : s.filter === 'tv' ? tr('série') : tr('film ni série');
   return '<p class="row-msg" data-empty>' + tr('Aucun {what} pour cette recherche.', { what }) + '</p>';
 }
 
-/** Groupe « Films » ou « Séries » : titre, puis grille dense de jaquettes. */
 function groupHtml(kind: string, inner: string, s: Json) {
   return '<section class="srch-group" id="srch-sec-' + kind + '" aria-labelledby="srch-h-' + kind + '">' +
     '<h2 class="row-title" id="srch-h-' + kind + '">' + GROUP_TITLE[kind] + '</h2>' +
     '<div class="srch-grid" id="srch-grid-' + kind + '" data-nav>' + inner + '</div>' + moreHtml(s, kind) + '</section>';
 }
 
-/** Bouton « Charger plus » d'une section : absent quand tout est affiché et que la liste est finie. */
 function moreHtml(s: Json, kind: string) {
   const loaded = sectionItems(s, kind).length;
   const limit = limitOf(s, kind);
@@ -538,7 +467,6 @@ function filtersHtml(s: Json) {
     ' <span class="srch-n" data-count="' + f + '">' + countText(s, c[f]) + '</span></button>').join('');
 }
 
-/** Meilleur résultat en bandeau compact : vignette, titre, méta, synopsis court, bouton. */
 function bestHtml(it: Json) {
   const meta = [it.type === 'tv' ? tr('Série') : tr('Film'), it.year, it.vote ? '★ ' + it.vote : ''].filter(Boolean);
   return '<section class="srch-best" data-nav aria-label="' + tr('Meilleur résultat') + '">' +
@@ -564,7 +492,6 @@ function personHtml(p: Json) {
     (known.length ? '<span class="cast-role">' + tr('Connu pour {v}', { v: esc(known.join(', ')) }) + '</span>' : '') + '</a></li>';
 }
 
-/** Rangée « Personnalités » (dernier groupe), seulement s'il y en a ; hors profil enfant. */
 function peopleHtml(s: Json) {
   if (isKidProfile() || (s.filter !== 'all' && s.filter !== 'people')) return '';
   if (!s.people.length && (s.filter === 'all' || s.done)) return s.filter === 'people' ? '<p class="row-msg" data-empty>' + tr('Aucune personnalité pour cette recherche.') + '</p>' : '';
@@ -572,19 +499,16 @@ function peopleHtml(s: Json) {
     '<ul class="cast-row srch-cast" data-nav>' + s.people.slice(0, limitOf(s, 'people')).map(personHtml).join('') + '</ul>' + moreHtml(s, 'people') + '</section>';
 }
 
-/** Haut de page : meilleur résultat (vue « Tout ») et filtres. */
 function topHtml(s: Json) {
   return (s.best && s.filter === 'all' ? bestHtml(s.best) : '') +
     '<div class="pills srch-filters" role="group" aria-label="' + tr('Filtrer les résultats') + '" data-nav>' + filtersHtml(s) + '</div>';
 }
 
-/** Groupes visibles selon le filtre : Films, Séries (grilles), puis Personnalités. */
 function groupsHtml(s: Json) {
   const kinds = s.filter === 'all' ? KINDS : KINDS.filter((k) => k === s.filter);
   let h = '';
   for (const k of kinds) {
     const list = sectionItems(s, k);
-    // Vue « Tout » : une section sans résultat chargé n'apparaît que si d'autres pages peuvent encore en apporter.
     if (list.length) h += groupHtml(k, list.slice(0, limitOf(s, k)).map((it: Json) => posterCard(it)).join(''), s);
     else if (s.filter !== 'all' || !s.done) h += groupHtml(k, emptyMsg(s), s);
   }
@@ -594,7 +518,6 @@ function groupsHtml(s: Json) {
 
 function bodyHtml(s: Json) {
   const slot = '<div class="srch-ai-slot" id="srch-quote">' + quoteHtml(s) + '</div><div class="srch-ai-slot" id="srch-ai">' + aiHtml(s) + '</div>';
-  // Aucun résultat classique : seules les sections IA s'affichent (sans filtres à zéro ni groupes vides).
   if ((s.ai || s.quote || s.studio) && s.done && !s.media.length && !s.people.length) return slot + '<div id="srch-studio">' + studioHtml(s) + '</div>';
   return slot + '<div class="srch-top" id="srch-top">' + topHtml(s) + '</div>' +
     '<div class="srch-groups" id="srch-groups">' + groupsHtml(s) + '</div>';
@@ -604,7 +527,7 @@ function paintSession(s: Json) {
   const body = bodyEl();
   if (!body) return;
   s.shown = true;
-  body.innerHTML = bodyHtml(s); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  body.innerHTML = bodyHtml(s); // eslint-disable-line laststream/no-html-sink
   observeTiles(body);
   setStatus(statusText(s)); paintSuggest(body.closest('.search-root'), s.q, [...s.media, ...s.people]);
   applyRestore();
@@ -613,7 +536,7 @@ function paintSession(s: Json) {
 function paintLoading() {
   const body = bodyEl();
   if (!body) return;
-  body.innerHTML = '<div class="srch-skel" aria-hidden="true"><span class="sk srch-skel-best"></span><span class="sk srch-skel-pill"></span>' + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  body.innerHTML = '<div class="srch-skel" aria-hidden="true"><span class="sk srch-skel-best"></span><span class="sk srch-skel-pill"></span>' + // eslint-disable-line laststream/no-html-sink
     '<div class="srch-grid">' + Array.from({ length: 12 }, () => '<span class="sk sk-card"></span>').join('') + '</div></div>';
   setStatus(tr('Recherche en cours'));
 }
@@ -621,7 +544,7 @@ function paintLoading() {
 function paintNone(s: Json) {
   const body = bodyEl();
   if (!body) return;
-  body.innerHTML = '<div class="srch-none">' + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  body.innerHTML = '<div class="srch-none">' + // eslint-disable-line laststream/no-html-sink
     '<span class="srch-none-ico" aria-hidden="true">' + ICON.search + '</span>' +
     '<h2 class="srch-none-title">' + tr('Aucun résultat pour « {q} »', { q: esc(s.q) }) + '</h2>' +
     '<p class="srch-none-hint">' + (s.ai ? tr('Essaie de décrire autrement : l’histoire, un personnage, l’époque, le genre.') : tr('Vérifie l’orthographe ou essaie le titre original.')) + '</p>' +
@@ -637,17 +560,16 @@ function paintError() {
   setStatus(tr('Recherche indisponible'));
 }
 
-/** État vide : recherches récentes, tendances, puis Sélections, Collections et filtres libres (searchExplore.ts). */
 function paintEmpty(my: number) {
   const body = bodyEl();
   if (!body) return;
   const recent = loadRecent();
-  const aside = body.closest('.search-root')?.querySelector('#srch-side-recent'); if (aside) aside.innerHTML = recent.length ? recentHtml(recent) : ''; // eslint-disable-line laststream/no-html-sink -- requêtes échappées par esc()
-  body.innerHTML = (recent.length && !aside ? recentHtml(recent) : '') + // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  const aside = body.closest('.search-root')?.querySelector('#srch-side-recent'); if (aside) aside.innerHTML = recent.length ? recentHtml(recent) : ''; // eslint-disable-line laststream/no-html-sink
+  body.innerHTML = (recent.length && !aside ? recentHtml(recent) : '') + // eslint-disable-line laststream/no-html-sink
     '<section class="row-section srch-trend" aria-labelledby="srch-trend-h"><h2 class="row-title" id="srch-trend-h">' + tr('Tendances de la semaine') + '</h2>' +
     '<div class="row srch-row" id="srch-trend" data-nav>' + Array.from({ length: 6 }, () => '<span class="sk sk-card"></span>').join('') + '</div></section><div id="srch-explore"></div>';
   setStatus(''); paintSuggest(body.closest('.search-root'), '', []);
-  loadTrending(my); // TV : tendances seulement, page légère à la télécommande
+  loadTrending(my);
   if (!isTvSearch()) void paintExplore(body.querySelector('#srch-explore'), () => my === seq && state.kind === 'search');
 }
 
@@ -657,10 +579,9 @@ async function loadTrending(my: number) {
   try {
     const json = await tmdb('trending/all/week');
     if (my !== seq || state.kind !== 'search' || !row.isConnected) return;
-    // Tendances : les genres bannis sont retirés (et non rangés en fin de liste).
     const items = await filterAvailable(filterResults(json.results, isKidProfile()).filter((r: Json) => !isBannedGenre(homeFacts(r))).map((r: Json) => register(toItem(r, r.media_type))));
     if (my !== seq || state.kind !== 'search' || !row.isConnected) return;
-    row.innerHTML = items.length ? items.map((it) => posterCard(it)).join('') : '<p class="row-msg">' + tr('Rien à afficher pour le moment.') + '</p>'; // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+    row.innerHTML = items.length ? items.map((it) => posterCard(it)).join('') : '<p class="row-msg">' + tr('Rien à afficher pour le moment.') + '</p>'; // eslint-disable-line laststream/no-html-sink
     observeTiles(row);
   } catch (_) {
     const sec = row.closest<HTMLElement>('.srch-trend');
@@ -675,7 +596,6 @@ function recentHtml(list: Json[]) {
     '<div class="pills" data-nav>' + list.map((q: string) => '<button type="button" class="pill" data-recent="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div></section>';
 }
 
-/** Changement de filtre : aucune requête, le haut et les groupes sont redessinés depuis les résultats déjà chargés. */
 function setFilter(f: string) {
   const s = session;
   if (!s || !s.shown || f === s.filter) return;
@@ -686,10 +606,10 @@ function setFilter(f: string) {
   const top = detailEl.querySelector('#srch-top');
   const wrap = groupsEl();
   if (!top || !wrap) return;
-  top.innerHTML = topHtml(s); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  top.innerHTML = topHtml(s); // eslint-disable-line laststream/no-html-sink
   const pressed = top.querySelector<HTMLElement>('[data-filter="' + f + '"]');
   if (pressed) pressed.focus({ preventScroll: true });
-  wrap.innerHTML = groupsHtml(s); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  wrap.innerHTML = groupsHtml(s); // eslint-disable-line laststream/no-html-sink
   observeTiles(wrap);
   updateCounts(s);
 }
@@ -699,20 +619,18 @@ function updateCounts(s: Json) {
   detailEl.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => { el.textContent = countText(s, c[el.dataset.count as string] ?? ''); });
 }
 
-/** Redessine les sections après un clic sur « Charger plus » ; le focus passe au premier résultat ajouté (ou reste sur le bouton s'il n'y en a pas). */
 function repaintGroups(s: Json, kind: string, prevCount: number, keyboard: boolean) {
   const wrap = groupsEl();
   if (!wrap || !isLive(s)) return;
-  wrap.innerHTML = groupsHtml(s); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  wrap.innerHTML = groupsHtml(s); // eslint-disable-line laststream/no-html-sink
   observeTiles(wrap);
   updateCounts(s);
-  if (prevCount == null) return; // le filtre a changé pendant le chargement : rien à annoncer ni à focaliser
+  if (prevCount == null) return;
   const shown = Math.min(sectionItems(s, kind).length, limitOf(s, kind));
   setStatus(s.failed === kind ? tr('Chargement impossible, réessaie') : (GROUP_TITLE[kind] || tr('Personnalités')) + ' : ' + tn(shown, '{n} résultat affiché', '{n} résultats affichés'));
   const list = wrap.querySelector(kind === 'people' ? '#srch-people .srch-cast' : '#srch-grid-' + kind);
   const fresh = list && list.children[prevCount];
   const inside = (el: Element | null) => (el && (el.matches('button, a[href]') ? el : el.querySelector('button, a[href]'))) || null;
-  // Premier résultat ajouté, sinon le bouton ; sans bouton (liste finie), dernier résultat de la section, son titre, puis le filtre actif.
   const heading = wrap.querySelector(kind === 'people' ? '#srch-people-h' : '#srch-h-' + kind);
   if (heading && !heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
   const target = inside(fresh) || wrap.querySelector('[data-more="' + kind + '"]') || inside(list && list.lastElementChild) || heading ||
@@ -720,7 +638,6 @@ function repaintGroups(s: Json, kind: string, prevCount: number, keyboard: boole
   if (target) (target as HTMLElement).focus({ preventScroll: !keyboard });
 }
 
-/** « Charger plus » d'une section : affiche le lot suivant, après avoir chargé les pages manquantes si besoin. */
 async function showMore(kind: string, keyboard: boolean) {
   const s = session;
   if (!s || !s.shown || s.loading || !isLive(s)) return;
@@ -748,8 +665,6 @@ async function showMore(kind: string, keyboard: boolean) {
   repaintGroups(s, kind, prevCount, keyboard);
 }
 
-// ---------- Recherches récentes (par profil, en local) ----------
-
 function recentKey() {
   const id = auth.profile && auth.profile.id;
   return id ? RECENT_BASE + ':' + id : RECENT_BASE;
@@ -769,14 +684,12 @@ function saveRecent(q: string) {
     const list = loadRecent().filter((x) => x.toLowerCase() !== q.toLowerCase());
     list.unshift(q);
     localStorage.setItem(recentKey(), JSON.stringify(list.slice(0, RECENT_MAX)));
-  } catch (_) { /* stockage indisponible : pas de récentes */ }
+  } catch (_) {}
 }
 
 function clearRecent() {
-  try { localStorage.removeItem(recentKey()); } catch (_) { /* stockage indisponible */ }
+  try { localStorage.removeItem(recentKey()); } catch (_) {}
 }
-
-// ---------- Interactions ----------
 
 const syncClear = (el: Json) => {
   const btn = el.closest('.search-bar') && el.closest('.search-bar').querySelector('[data-search-clear]');
@@ -800,13 +713,12 @@ detailEl.addEventListener('input', (e) => {
 
 detailEl.addEventListener('keydown', (e) => {
   const t = e.target;
-  // Barre : bas rejoint le premier résultat au clavier ; en TV, bas descend au clavier à l'écran (navigation commune).
   if (!(t instanceof HTMLInputElement) || t.name !== 'q' || e.key !== 'ArrowDown' || isTvSearch()) return;
   const first = Array.from(detailEl.querySelectorAll<HTMLElement>('#search-body [data-nav] :is(button, a[href])')).find((el) => el.getClientRects().length > 0);
   if (first) { e.preventDefault(); first.focus(); }
 });
 
-wireTvSearch(detailEl, () => state.kind === 'search'); // touches du clavier TV : rejouées comme une frappe dans le champ
+wireTvSearch(detailEl, () => state.kind === 'search');
 
 detailEl.addEventListener('submit', (e) => {
   if (e.target && (e.target as HTMLElement).id === 'search-form') { e.preventDefault(); clearTimeout(timer); run((e.target as Json).elements.q.value); }
@@ -840,7 +752,6 @@ detailEl.addEventListener('click', (e) => {
   if (session && (t.closest('[data-ai-retry]') || t.closest('[data-ai-force]'))) { session.forceAi = true; startDescribe(session); }
 });
 
-// Raccourci « / » : place le curseur dans la barre de recherche quand on est sur la page.
 document.addEventListener('keydown', (e) => {
   if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || state.kind !== 'search' || !modal.hidden) return;
   const t = e.target;

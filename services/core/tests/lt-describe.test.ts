@@ -3,13 +3,9 @@ import { fakeLookup, json, mockUpstream, type MockUpstream, postJson, startApp, 
 
 const OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
 
-/** Réponse simulée du modèle, pilotée par test. */
 let reply: (payload: { messages: { role: string; content: string }[]; reasoning?: unknown }) => unknown = () => ({ items: [] });
-/** Réponse simulée complète (statut, forme), prioritaire sur `reply` quand elle est définie. */
 let raw: ((payload: Record<string, unknown>) => Response) | null = null;
-/** Garde de budget simulée : true = appel au modèle permis. */
 let quotaOpen = true;
-/** Limite du compte simulée : true = le compte peut encore chercher aujourd'hui. */
 let accountOpen = true;
 const quotaTakes: { provider: string; budget: number }[] = [];
 
@@ -26,7 +22,6 @@ beforeAll(async () => {
     'https://api.themoviedb.org/3/search/movie': (call) => {
       const query = call.url.searchParams.get('query');
       const year = call.url.searchParams.get('year');
-      // Année décalée d'un an par le modèle : rien avec l'année, trouvé sans.
       if (query === 'Electric Dreams') return json({ results: year === null ? [{ id: 26_517, title: 'Electric Dreams', release_date: '1984-07-20', poster_path: '/ed.jpg' }] : [] });
       if (query === 'Short Circuit') return json({ results: [{ id: 2605, title: 'Short Circuit', release_date: '1986-05-09', poster_path: '/sc.jpg' }] });
       return json({ results: [] });
@@ -79,7 +74,7 @@ describe('lt/describe', () => {
     ]);
     const payload = JSON.parse(upstream.callsTo(OPENROUTER).at(-1)?.body ?? '{}') as { messages: { content: string }[]; max_tokens: number };
     expect(payload.messages[1]?.content).toContain('Description : le film avec le robot qui tombe amoureux, années 80');
-    expect(payload.max_tokens).toBeLessThanOrEqual(720); // 24 titres sans raison : sortie toujours courte
+    expect(payload.max_tokens).toBeLessThanOrEqual(720);
     expect(quotaTakes).toEqual([
       { provider: expect.stringMatching(/^openrouter-describe:[0-9a-f]{24}$/) as unknown as string, budget: 100 },
       { provider: 'openrouter-describe', budget: 3000 },
@@ -94,7 +89,7 @@ describe('lt/describe', () => {
     expect(res.status).toBe(200);
     expect(((await res.json()) as { items: unknown[] }).items).toHaveLength(1);
     expect(upstream.callsTo(OPENROUTER).length).toBe(calls);
-    expect(quotaTakes).toHaveLength(2); // compte + global, une seule fois : le cache ne compte pas
+    expect(quotaTakes).toHaveLength(2);
   });
 
   it('budget du jour épuisé : 429 ai_quota, sans appel au modèle', async () => {
@@ -131,7 +126,6 @@ describe('lt/describe', () => {
   });
 
   it('coupe la réflexion du modèle : sinon un modèle qui réfléchit par défaut renvoie un contenu vide (LAST-1731)', async () => {
-    // Modèle qui réfléchit tant qu'on ne le lui interdit pas : contenu vide, toute la réponse part en réflexion.
     raw = (payload) =>
       json({
         choices: [

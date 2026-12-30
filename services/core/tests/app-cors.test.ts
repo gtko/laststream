@@ -107,7 +107,6 @@ describe('limite de débit sur /config/*', () => {
     expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0);
     expect(await blocked.json()).toEqual({ error: 'rate_limited' });
 
-    // Les routes hors /config ne sont pas limitées.
     expect((await fetch(`${limited}/manifest.json`)).status).toBe(200);
   });
 });

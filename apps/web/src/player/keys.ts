@@ -1,5 +1,3 @@
-/* Raccourcis clavier du lecteur (et télécommande : flèches, Entrée, Retour). Fonction pure, testée. */
-
 export type KeyAction =
   | { type: 'toggle-play' }
   | { type: 'play' }
@@ -20,9 +18,7 @@ export type KeyAction =
   | { type: 'wake' };
 
 export interface KeyContext {
-  /** Un panneau latéral est ouvert : les flèches haut/bas le parcourent au lieu de régler le volume. */
   panelOpen: boolean;
-  /** Le focus est sur un champ de saisie ou un curseur : on ne détourne pas ses touches. */
   typing: boolean;
 }
 
@@ -43,7 +39,6 @@ export function keyToAction(key: string, ctx: KeyContext, mods: { ctrl?: boolean
     }
   }
   switch (key) {
-    // Espace met toujours en pause ou relance, même si un bouton du lecteur a le focus (Entrée, elle, active le bouton).
     case ' ': case 'k': case 'K': case 'MediaPlayPause':
       return { type: 'toggle-play' };
     case 'ArrowLeft': return { type: 'seek', by: -(mods.shift ? 3 : 1) * SEEK_STEP };
@@ -58,13 +53,10 @@ export function keyToAction(key: string, ctx: KeyContext, mods: { ctrl?: boolean
     case 'a': case 'A': return { type: 'panel', name: 'audio' };
     case 'e': case 'E': return { type: 'panel', name: 'episodes' };
     case 'i': case 'I': return { type: 'mini' };
-    // Recherche dans les dialogues (LAST-1723).
     case 'd': case 'D': return { type: 'dialog' };
     case 'n': case 'N': case 'MediaTrackNext': return { type: 'next' };
-    // Scène suivante / précédente (chapitres automatiques, LAST-1737) : PageSuiv / PagePréc, CH+ / CH− des télécommandes.
     case 'PageDown': case 'ChannelDown': return { type: 'chapter', dir: 1 };
     case 'PageUp': case 'ChannelUp': return { type: 'chapter', dir: -1 };
-    // Touches média des télécommandes (TV LG : ui/webosKeys.js) : lecture et pause séparées, avance et retour rapides, stop.
     case 'MediaPlay': return { type: 'play' };
     case 'MediaPause': return { type: 'pause' };
     case 'MediaFastForward': return { type: 'seek', by: 3 * SEEK_STEP };
@@ -75,7 +67,6 @@ export function keyToAction(key: string, ctx: KeyContext, mods: { ctrl?: boolean
   }
 }
 
-/** Volume borné à [0, 1] et arrondi au pas de 5 %. */
 export function stepVolume(current: number, by: number): number {
   return Math.min(1, Math.max(0, Math.round((current + by) * 20) / 20));
 }

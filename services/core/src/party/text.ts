@@ -1,4 +1,3 @@
-/** Contrôles C0/C1 (hors tabulation et retour ligne), séparateurs Unicode, zéro-largeur et contrôles bidirectionnels. */
 function isInvisible(code: number): boolean {
   return (
     code <= 0x08 ||
@@ -13,7 +12,6 @@ function isInvisible(code: number): boolean {
   );
 }
 
-/** Texte sans caractères invisibles ni de contrôle (les espaces sont conservés). */
 export function stripInvisible(text: string): string {
   let out = '';
   for (const ch of text) {

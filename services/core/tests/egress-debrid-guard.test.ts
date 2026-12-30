@@ -33,7 +33,6 @@ const BLOCKED = [
 ];
 const ALLOWED = ['https://example.com/a', 'https://cdn.example.org/b.mkv', 'https://notalldebrid.com/', 'https://debrid.item.example/', 'https://my-alldebrid.example.com/'];
 
-/** Récepteur d'événements : une entrée par appel bloqué. */
 function captureReports(): DebridEgressBlockedError[] {
   const reports: DebridEgressBlockedError[] = [];
   setDebridBlockReporter((error) => reports.push(error));
@@ -65,7 +64,6 @@ describe('isDebridResolverUrl', () => {
       'https://streamfusion.example/playback/CONFIG/abc',
       'https://x.example/streaming_provider/abc',
       'https://real-debrid.example/f',
-      // Lumio : lien débridé à l'ouverture (`/play/<jeton>`), sondé depuis le serveur il se bloquait sur l'appareil.
       'https://mylumio.tv/play/74VfC3vsyYDRAaJp7XnWxr3RPzAK2ydtahnzMAY95v5PMvcvnvcE8rqNuQUKnuZ7ejdlZ',
       'https://addon.example/abc/play/token',
     ]) expect(isDebridResolverUrl(url)).toBe(true);
@@ -136,7 +134,6 @@ describe('guardedFetch', () => {
     await expect(guarded(new URL('https://api.alldebrid.com/x'), { redirect: 'manual' })).rejects.toBeInstanceOf(DebridEgressBlockedError);
 
     expect(inner).not.toHaveBeenCalled();
-    // Remontée étouffée : un événement par hôte (et déclencheur), même si chaque appel est refusé.
     const hosts = new Set([...BLOCKED, 'https://api.alldebrid.com/x'].map((url) => new URL(url).hostname.toLowerCase().replace(/\.$/, '')));
     expect(reports).toHaveLength(hosts.size);
   });
@@ -344,7 +341,6 @@ describe('cron des chaînes TV', () => {
 
     expect(seen.filter((url) => /debrid/i.test(url))).toEqual([]);
     expect(seen).toContain('https://tv.example/ok.m3u8');
-    // Deux tentatives (flux direct et redirection), un seul événement par hôte et déclencheur.
     expect(reports.map((r) => r.host)).toEqual(['api.alldebrid.com']);
   });
 });

@@ -1,4 +1,3 @@
-// Lecture directe d'un titre du catalogue : un film tel quel, une série à l'épisode en cours ou au premier.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 const cw = vi.hoisted(() => ({ list: [] as unknown[] }));
 vi.mock('../src/data/userStore', () => ({ userStore: { continueWatching: () => cw.list } }));

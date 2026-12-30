@@ -1,10 +1,3 @@
-/*
- * Karaoké d'une lecture : découpe les sous-titres en passages (répliques proches, 20 s au plus), décode le son de chaque
- * passage en avance, le fait aligner par le travailleur et garde l'instant de chaque mot. Toujours un passage à la fois,
- * celui de l'instant lu d'abord, puis les suivants jusqu'à 90 s devant : l'interface ne bloque jamais, et le téléphone ne
- * travaille que pour ce qui va être vu. Résultats gardés sur l'appareil par fichier et par sous-titre (IndexedDB).
- * Sans son exploitable (codec non géré, source fermée) : chaque réplique est répartie selon les syllabes (approximatif).
- */
 import type { Cue } from '../player/subs';
 import type { AudioReader } from './audio';
 import { loadModelFiles, MODEL_SOURCE } from './model';
@@ -12,32 +5,23 @@ import { cueWords } from './words';
 import type { WorkerReply, WorkerRequest } from './worker';
 import { val as v } from './num';
 
-/** Instants d'une réplique : [début, fin] de chaque mot, en secondes de lecture. */
 export type CueTimes = Float32Array;
 
 export interface KaraokeOptions {
   cues: readonly Cue[];
-  /** Ouvre le son du fichier lu ; rejet = pas de son exploitable. */
   openAudio: () => Promise<AudioReader>;
-  /** Heure de lecture d'un instant du fichier de sous-titres (décalage et vitesse en cours). */
   toVideo: (cueTime: number) => number;
-  /** Appelé quand de nouveaux mots sont calés (pour redessiner). */
   onChange?: () => void;
-  /** Téléchargement du modèle (octets reçus / total, 0 si inconnu). */
   onProgress?: (loaded: number, total: number) => void;
 }
 
 type KaraokeState = 'idle' | 'model' | 'working' | 'ready' | 'approx';
 
 export interface Karaoke {
-  /** À appeler régulièrement avec l'heure de lecture : planifie les passages à venir. */
   update(time: number): void;
-  /** Mots calés de la réplique `index` (null : pas encore). */
   times(index: number): CueTimes | null;
-  /** Vrai si les mots de la réplique `index` sont calés sur la voix (faux : répartition approchée ou rien encore). */
   precise(index: number): boolean;
   state(): KaraokeState;
-  /** Statistiques : passages faits, temps de calcul, durée de son traitée. */
   stats(): { chunks: number; ms: number; audio: number };
   dispose(): void;
 }
@@ -53,7 +37,6 @@ const MAX_GAP = 3;
 const PAD = 0.4;
 const AHEAD = 90;
 
-/** Passages : répliques consécutives à moins de 3 s d'écart, 20 s au plus. Pur. */
 export function chunksOf(cues: readonly Pick<Cue, 'start' | 'end'>[]): Array<{ first: number; last: number }> {
   const out: Array<{ first: number; last: number }> = [];
   let cur: { first: number; last: number } | null = null;
@@ -66,7 +49,6 @@ export function chunksOf(cues: readonly Pick<Cue, 'start' | 'end'>[]): Array<{ f
   return out;
 }
 
-/** Empreinte courte (FNV-1a) des sous-titres : même texte et mêmes heures = mêmes résultats. */
 export function cuesHash(cues: readonly Cue[]): string {
   let h = 0x811c9dc5;
   for (const c of cues) {
@@ -76,12 +58,10 @@ export function cuesHash(cues: readonly Cue[]): string {
   return (h >>> 0).toString(36) + '-' + cues.length;
 }
 
-/** Répartition sans son : mots étalés sur la réplique selon leurs syllabes. Pur. */
 export function syllableTimes(words: readonly string[], start: number, end: number): CueTimes {
   const syl = (w: string): number => Math.max(1, (w.toLowerCase().match(/[aeiouyàâäéèêëîïôöûùüœ]+/g) ?? []).length) + 0.5;
   const weights = words.map(syl);
   const total = weights.reduce((a, b) => a + b, 0) || 1;
-  // La parole commence un peu après l'apparition et finit un peu avant la disparition.
   const a = start + Math.min(0.25, (end - start) * 0.1);
   const b = end - Math.min(0.35, (end - start) * 0.12);
   const out = new Float32Array(words.length * 2);
@@ -94,7 +74,6 @@ export function syllableTimes(words: readonly string[], start: number, end: numb
   return out;
 }
 
-// ---------- Cache sur l'appareil ----------
 const DB = 'laststream-karaoke';
 const STORE = 'times';
 
@@ -125,7 +104,6 @@ async function save(key: string, value: Record<number, number[]>): Promise<void>
   d.transaction(STORE, 'readwrite').objectStore(STORE).put(value, key);
 }
 
-// ---------- Travailleur partagé ----------
 let worker: Worker | null = null;
 let seq = 0;
 const pending = new Map<number, { resolve: (t: { times: Float32Array; ms: number }) => void; reject: (e: Error) => void }>();
@@ -144,8 +122,6 @@ function getWorker(): Worker {
       if (m.type === 'done') p.resolve({ times: m.times, ms: m.ms });
       else p.reject(new Error(m.error));
     };
-    // Le modèle est téléchargé ici (le travailleur n'a pas le réseau) puis confié au travailleur, sans copie.
-    // Échec : le travailleur rejette les demandes en cours, et le prochain appel en crée un neuf qui retente.
     loadModelFiles(MODEL_SOURCE, (loaded, total) => { for (const l of progressListeners) l(loaded, total); }).then(
       ({ model, tokens }) => w.postMessage({ type: 'prepare', model, tokens } satisfies WorkerRequest, [model.buffer]),
       (err: unknown) => {
@@ -157,7 +133,6 @@ function getWorker(): Worker {
   return worker;
 }
 
-/** Aligne `words` sur `pcm` (mono, fréquence `rate`) : instants relatifs au début de l'extrait. */
 function alignInWorker(pcm: Float32Array, rate: number, words: string[]): Promise<{ times: Float32Array; ms: number }> {
   const id = ++seq;
   return new Promise((resolve, reject) => {
@@ -166,10 +141,6 @@ function alignInWorker(pcm: Float32Array, rate: number, words: string[]): Promis
   });
 }
 
-/**
- * Détection de voix par le modèle : probabilité de parole de chaque trame de `pcm` (mono, fréquence `rate`), bien plus sûre que
- * l'énergie dans les scènes bruyantes (musique, explosions). Charge le modèle s'il ne l'est pas (gardé ensuite en cache).
- */
 export function speechInWorker(pcm: Float32Array, rate: number): Promise<Float32Array> {
   const id = ++seq;
   return new Promise<{ times: Float32Array; ms: number }>((resolve, reject) => {
@@ -262,7 +233,6 @@ export function createKaraoke(opts: KaraokeOptions): Karaoke {
     opts.onChange?.();
   }
 
-  /** Prochain passage à traiter : celui de l'instant lu, puis les suivants (90 s devant). */
   function next(): Chunk | null {
     let best: Chunk | null = null;
     for (const ch of chunks) {
@@ -283,7 +253,7 @@ export function createKaraoke(opts: KaraokeOptions): Karaoke {
     try {
       await runChunk(ch);
     } catch {
-      ch.done = true; // passage illisible : il restera en répartition approchée
+      ch.done = true;
     } finally {
       busy = false;
     }
@@ -299,7 +269,6 @@ export function createKaraoke(opts: KaraokeOptions): Karaoke {
       if (i < 0 || i >= cues.length) return null;
       const t = result.get(i);
       if (t) return t;
-      // Pas de son, ou passage illisible : répartition approchée plutôt que rien.
       return state === 'approx' || chunks[chunkOf[i] ?? -1]?.done ? approx(i) : null;
     },
     precise: (i) => result.has(i),

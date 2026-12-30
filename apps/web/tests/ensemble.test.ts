@@ -1,10 +1,8 @@
-// Page Ensemble (LAST-196) : route et sous-onglets, redirection de #/parties, barre du bas mobile, coque de la page.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { auth } from '../src/data/auth';
 
-// Les onglets de soirées lisent le client REST (voir evenings.test.ts) : ici, aucune soirée.
 vi.mock('../src/data/socialV3Api', async (orig) => ({ ...(await orig<typeof import('../src/data/socialV3Api')>()), listEvenings: vi.fn(async () => ({ items: [], nextCursor: null })) }));
 
 let parseRoute: () => any;
@@ -17,7 +15,6 @@ let paintSocialBadges: (s?: any) => void;
 const ADULT = { id: 'p1', name: 'Greg', avatarColor: '', isKid: false, kidMaxAge: null, hasPin: false, allowedCatalogs: [], isAdminProfile: true, createdAt: '2026-01-01T00:00:00Z' };
 const KID = { id: 'k1', name: 'Léo', avatarColor: '#19c3a6', isKid: true, kidMaxAge: 10, hasPin: false, allowedCatalogs: [], createdAt: '2026-01-01T00:00:00Z' };
 
-/** Session simulée : profil actif ; sans profil, mode local. */
 function setAccount(profile: typeof ADULT | typeof KID | null): void {
   auth.status = profile ? 'ready' : 'local';
   auth.profile = profile as unknown as typeof auth.profile;
@@ -28,7 +25,6 @@ const $$ = (sel: string) => Array.from(document.querySelectorAll<HTMLElement>(se
 const labels = (sel: string) => $$(sel).map((el) => (el.textContent ?? '').trim());
 const hash = (h: string) => { location.hash = h; return parseRoute(); };
 const detail = () => document.getElementById('detail')!;
-/** Fragment hors de #detail (la page Ensemble s'y affiche). */
 function scratch(html: string): void {
   document.getElementById('scratch')?.remove();
   document.body.insertAdjacentHTML('beforeend', '<div id="scratch">' + html + '</div>');
@@ -166,7 +162,7 @@ describe('page Ensemble', () => {
     expect(Array.from(d.querySelectorAll('.ens-tabs a')).map((a) => a.textContent)).toEqual(['Maintenant', 'Ce soir', 'À venir', 'Salons publics', 'Passées']);
     expect(Array.from(d.querySelectorAll('.ens-tabs a[aria-current="page"]')).map((a) => a.textContent)).toEqual(['Maintenant']);
     expect(d.querySelector('.ens-tabs a[href="#/ensemble/ce-soir"]')).not.toBeNull();
-    expect(d.querySelector('.tabbar')).toBeNull(); // une seule barre d'onglets, posée dans <body> (ui/shell.ts)
+    expect(d.querySelector('.tabbar')).toBeNull();
     expect(d.querySelector('.topbar .nav-ens.is-current')).not.toBeNull();
   });
 
@@ -211,7 +207,7 @@ describe('page Ensemble', () => {
   });
 
   it('code non reconnu : champ invalide, décrit par le message, focus rendu ; saisie corrigée, la marque tombe', async () => {
-    detail().hidden = false; // zone de détail affichée, comme le fait route() (index.html la masque au départ)
+    detail().hidden = false;
     await mountPage();
     const d = detail();
     const form = d.querySelector<HTMLFormElement>('[data-ens-join-form]')!;

@@ -1,5 +1,3 @@
-// ODY-244 : la carte d'un titre ou d'un extrait partagé montre toujours une image (message, sinon résolue par l'identifiant),
-// et un repli en dégradé avec le titre quand aucune image n'existe (jamais un fond uni).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({ tmdb: vi.fn() }));

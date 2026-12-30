@@ -37,7 +37,6 @@ const MINUTE = 60_000;
 const DAY = 86_400_000;
 const SMILE = '\u{1F600}';
 
-/** Événements émis pendant le test (gestionnaire injecté dans l'application). */
 const emitted: Emitted[] = [];
 
 let app: RunningApp;
@@ -64,7 +63,6 @@ afterEach(async () => {
   await app.close();
 });
 
-/** Place l'horloge à `ms` après le début du scénario. */
 const at = (ms: number): void => {
   vi.setSystemTime(new Date(START + ms));
 };
@@ -108,7 +106,6 @@ describe('débuts et fins de lecture (PUT /user/profiles/:id/progress)', () => {
     const items = (await feed(cast.bob)).body.items;
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ pid: cast.alice.pid, kind: 'started', media: { type: 'movie', tmdbId: 603 } });
-    // Friends-only diffusion : rien en temps réel tant que les préférences S2 (friendStarts) ne sont pas branchées.
     expect(emitted.some((event) => event.event.t === 'activity')).toBe(false);
   });
 
@@ -172,10 +169,8 @@ describe('flux d’activité (GET /user/social/activity)', () => {
     at(0);
     await movieProgress(cast.alice, 603, 100);
     await movieProgress(cast.bob, 680, 100);
-    // Alice (amie de Bob) voit Bob, jamais elle-même. Carol (aucun lien) ne voit rien.
     expect((await feed(cast.alice)).body.items).toEqual([expect.objectContaining({ pid: cast.bob.pid })]);
     expect((await feed(cast.carol)).body.items).toEqual([]);
-    // Bob voit Alice, pas lui-même. Alice Deux (foyer d'Alice) voit Alice, pas Bob (qui n'est pas du foyer).
     expect((await feed(cast.bob)).body.items).toEqual([expect.objectContaining({ pid: cast.alice.pid })]);
     expect((await feed(cast.alice2)).body.items).toEqual([expect.objectContaining({ pid: cast.alice.pid })]);
   });
@@ -211,7 +206,6 @@ describe('carte de chaleur (GET /user/social/notes/heatmap)', () => {
     expect(mine.status).toBe(200);
     expect(mine.body.buckets).toEqual([1, 0, 0, 0, 0, 1, 0, 1, 0, 2]);
 
-    // Bob n'a pas de progression : la durée vient de la plus grande position visible (1000), sans la note du foyer d'Alice.
     const theirs = await heatmap(cast.bob, '?type=movie&tmdbId=603&buckets=10');
     expect(theirs.body.buckets).toEqual([1, 0, 0, 0, 0, 1, 0, 0, 0, 2]);
   });
@@ -248,13 +242,11 @@ describe('résumé manqué (GET /user/social/missed)', () => {
     expect(bob.body.byFriend).toEqual([{ pid: cast.alice.pid, handle: expect.objectContaining({ full: cast.alice.full }), count: 1 }]);
     expect(bob.body.notes.map((n) => n.body)).toEqual(['apres']);
 
-    // Exclusif : un message ou une note à l'instant « since » n'est pas compté.
     const edge = await missed(cast.bob, since(2000));
     expect(edge.body.messages).toBe(0);
     expect(edge.body.byFriend).toEqual([]);
     expect(edge.body.notes).toEqual([]);
 
-    // Alice voit les notes de son ami et de son foyer, pas les siennes.
     const alice = await missed(cast.alice, since(1500));
     expect(alice.body.notes.map((n) => n.body)).toEqual(['bob', 'foyer']);
   });

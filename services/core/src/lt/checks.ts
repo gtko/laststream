@@ -2,13 +2,8 @@ import type { Config } from '../config/schema.js';
 import { getJson, type LtContext } from './context.js';
 import { mdblistRatings, tvdbApiVersion } from './providers.js';
 
-/** Clé de service testable, telle qu'elle apparaît dans la configuration. */
 export type ServiceField = 'tmdbToken' | 'tmdbApiKey' | 'mdblistApiKey' | 'tvdbApiKey' | 'openrouterApiKey' | 'fanartApiKey';
 
-/**
- * Sonde d'un service configuré : `probe` lève en cas d'échec (message sans clé ni URL). Elle renvoie une note
- * non sensible (ex. version d'API TheTVDB) ou undefined.
- */
 export interface ServiceProbe {
   name: string;
   type: ServiceField;
@@ -16,10 +11,8 @@ export interface ServiceProbe {
 }
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
-/** Note de la sonde TheTVDB quand la clé est une clé legacy acceptée par l'API v3. */
 const TVDB_LEGACY_NOTE = 'clé legacy (API v3)';
 
-/** Sondes des clés configurées uniquement. Chaque sonde appelle un point léger de chaque service. */
 export function serviceProbes(ctx: LtContext, config: Config): ServiceProbe[] {
   const { services } = config;
   const probes: ServiceProbe[] = [];
@@ -49,7 +42,6 @@ export function serviceProbes(ctx: LtContext, config: Config): ServiceProbe[] {
     const key = services.tvdbApiKey;
     const pin = services.tvdbPin;
     add('TheTVDB', 'tvdbApiKey', async () => {
-      // Même repli que les routes lt : v4 d'abord, v3 pour une clé legacy.
       const version = await tvdbApiVersion(ctx, key, pin);
       return version === 'v3' ? TVDB_LEGACY_NOTE : undefined;
     });

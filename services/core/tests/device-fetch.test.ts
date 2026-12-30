@@ -10,11 +10,6 @@ import { clearUpstreamManifestCache, looksLikeChallenge, testUpstream, warmUpstr
 import type { ContentRef } from '../src/types.js';
 import { serveApp } from './serve.js';
 
-/*
- * Repli « via l'appareil » : un addon amont qui refuse l'IP du serveur est renvoyé dans `deviceFetch` (URL /stream sans clé de
- * débrideur), ou marqué `unsafe` sans URL quand son adresse peut porter une clé.
- */
-
 const MOVIE: ContentRef = { type: 'movie', id: 'tt7654321', imdbId: 'tt7654321' };
 const HTML_CHALLENGE = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body>cf-chl</body></html>';
 const KEY = 'RD-SECRET-KEY-DO-NOT-LEAK-123';
@@ -103,11 +98,9 @@ describe('collectStreams : deviceFetch', () => {
     const entry = [{ addonId: 'Bloque', url: 'https://blocked-a.example.test/stream/movie/tt7654321.json' }];
     const withBody = (body: string): FetchFn => vi.fn(async () => new Response(body, { status: 404 })) as unknown as FetchFn;
 
-    // Erreur Cloudflare 1042 (Worker vers Worker) : manifest ET /stream en 404 texte, manifest jamais chargé.
     expect((await collectStreams(single, MOVIE, { fetch: withBody('error code: 1042') })).deviceFetch).toEqual(entry);
     expect((await collectStreams(single, MOVIE, { fetch: withBody('Not Found') })).deviceFetch).toEqual(entry);
     expect((await collectStreams(single, MOVIE, { fetch: withBody(HTML_CHALLENGE) })).deviceFetch).toEqual(entry);
-    // 404 avec un JSON valide : l'addon répond, il n'a rien pour ce titre.
     expect((await collectStreams(single, MOVIE, { fetch: withBody('{"streams":[]}') })).deviceFetch).toBeUndefined();
   });
 

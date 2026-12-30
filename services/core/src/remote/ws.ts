@@ -7,15 +7,8 @@ import { REMOTE_CLOSE, REMOTE_WS_PATH, TOKEN } from './protocol.js';
 const json = (status: number, body: unknown): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
-/** Mises à niveau par minute et par IP, avant toute vérification ; au-delà : 429. */
 const ipUpgrades = sharedLimiterFor('remoteUpgrade', 60, 60_000);
 
-/**
- * Connexion WebSocket d'un appairage de télécommande : GET /remote/<id>/ws?t=<jeton de l'écran ou du téléphone>. Traitée
- * avant l'application Hono (une réponse 101 ne traverse aucun middleware). Vérifie l'origine et la forme du jeton, puis
- * transmet la mise à niveau au Durable Object, le jeton dans un en-tête interne (retiré de l'URL) : c'est le DO qui le
- * compare aux empreintes qu'il garde.
- */
 export async function handleRemoteWs(
   request: Request,
   options: { remote: RemoteBackend | undefined; ip: string | undefined; shared?: SharedLimits },

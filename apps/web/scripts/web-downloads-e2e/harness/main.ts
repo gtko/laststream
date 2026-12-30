@@ -1,6 +1,3 @@
-// Page de test des téléchargements web (ODY-199) : le vrai DownloadManager, le vrai magasin OPFS / IndexedDB et le vrai transport
-// `fetch`, sans le reste de l'app. Expose window.__d pour que web-downloads.mjs la pilote avec Playwright (headless uniquement).
-// Le média est un flux d'octets déterministe (voir `byteAt`) servi par le script : aucun fichier réel, 500 Mo possibles.
 import { DownloadManager } from '../../../src/downloads/manager';
 import { createDownloadIndex } from '../../../src/downloads/index';
 import { createWebDownloadStore, type WebDownloadStore } from '../../../src/downloads/webStore';
@@ -8,7 +5,6 @@ import { createWebDownloadHttp } from '../../../src/downloads/webHttp';
 import { webDownloadErrorMessage } from '../../../src/downloads/webMessages';
 import type { DownloadItem } from '../../../src/downloads/types';
 
-/** Même formule que le serveur de web-downloads.mjs. */
 const byteAt = (i: number): number => (Math.imul(i, 2654435761) >>> 24) & 255;
 
 const params = new URLSearchParams(location.search);
@@ -20,7 +16,6 @@ const store: WebDownloadStore = createWebDownloadStore({ prefer: backend });
 const index = createDownloadIndex();
 const events: string[] = [];
 
-/** Les attentes entre tentatives sont raccourcies : le test vérifie la reprise, pas le délai. */
 const fastSleep = (ms: number, signal: AbortSignal): Promise<void> =>
   new Promise((resolve) => {
     const timer = setTimeout(resolve, Math.min(ms, 300));
@@ -45,7 +40,6 @@ function build(file: string, size: number, limit: number | null): DownloadManage
   });
 }
 
-/** Compare le fichier stocké au flux attendu, par tranches (jamais le fichier entier en mémoire). Renvoie la taille lue. */
 async function verify(id: string, expectedSize?: number): Promise<{ size: number; ok: boolean; firstBad: number }> {
   const blob = await store.file(id);
   if (!blob) return { size: 0, ok: expectedSize === 0, firstBad: -1 };
@@ -61,14 +55,12 @@ const view = (it: DownloadItem | undefined) =>
   it && { state: it.state, bytesDone: it.bytesDone, bytesTotal: it.bytesTotal ?? null, error: it.error?.code ?? null, attempts: it.attempts };
 
 const api = {
-  /** Démarre un téléchargement (`file` : nom de route du serveur ; `size` : octets). */
   async start(file: string, size: number, limit: number | null = null) {
     manager = build(file, size, limit);
     await manager.init();
     await manager.enqueue({ metaId: 'tt0000001', title: 'Film de test', source: { copies: [{ infoHash: 'a'.repeat(40) }] } });
     return api.item();
   },
-  /** Après un rechargement : recharge l'index, la reprise part toute seule. */
   async resume(file: string, size: number, limit: number | null = null) {
     manager = build(file, size, limit);
     await manager.init();
@@ -81,7 +73,6 @@ const api = {
   resumeItem: () => manager?.resume('tt0000001'),
   pause: () => manager?.pause('tt0000001'),
   verify: (size?: number) => verify('tt0000001', size),
-  /** Octets que le magasin dit avoir, sans ouvrir de fichier. */
   storedSize: () => store.size('tt0000001'),
   info: () => store.info(),
   usage: () => store.usage(),

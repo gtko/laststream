@@ -1,4 +1,3 @@
-// Profilage local d'un parcours télécommande (pas en CI) : node scripts/tvnav/profile.mjs [--throttle=6] [--hash=#/...]
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { resolve } from 'node:path';
@@ -47,18 +46,17 @@ await page.addInitScript(() => {
 await page.goto(`${base}/?demo=1&clean=1&whoauto=0&profile=alex${HASH}`, { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(6000);
 const DROP = arg('drop', '');
-if (DROP) console.log('dropped', await page.evaluate((subs) => { let n = 0; const walk = (list) => { for (let i = list.length - 1; i >= 0; i--) { const r = list[i]; if (r.cssRules && !r.selectorText) walk(r.cssRules); else if (r.selectorText && subs.some((x) => r.selectorText.includes(x))) { list === r.parentRule?.cssRules ? r.parentRule.deleteRule(i) : r.parentStyleSheet.deleteRule(i); n++; } } }; for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (_) { /* */ } } return n; }, DROP.split('|')));
+if (DROP) console.log('dropped', await page.evaluate((subs) => { let n = 0; const walk = (list) => { for (let i = list.length - 1; i >= 0; i--) { const r = list[i]; if (r.cssRules && !r.selectorText) walk(r.cssRules); else if (r.selectorText && subs.some((x) => r.selectorText.includes(x))) { list === r.parentRule?.cssRules ? r.parentRule.deleteRule(i) : r.parentStyleSheet.deleteRule(i); n++; } } }; for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (_) {} } return n; }, DROP.split('|')));
 if (INJECT) await page.addStyleTag({ content: INJECT });
 for (const k of arg('pre', '').split(',').filter(Boolean)) { await page.keyboard.press(k); await page.waitForTimeout(700); }
 const cdp = await context.newCDPSession(page);
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
 await page.waitForTimeout(1500);
-// Durée des images vues par la page : rAF + Long Animation Frames.
 await page.evaluate(() => {
   window.__frames = []; let last = performance.now();
   const tick = (t) => { window.__frames.push(t - last); last = t; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   window.__loaf = [];
-  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__loaf.push({ d: e.duration, block: e.blockingDuration, render: e.renderStart ? e.duration - (e.renderStart - e.startTime) : 0, style: e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0, scripts: (e.scripts || []).map((s) => ({ d: s.duration, src: (s.sourceFunctionName || '') + ' ' + (s.invoker || ''), fl: s.forcedStyleAndLayoutDuration })) }); }).observe({ type: 'long-animation-frame', buffered: false }); } catch (_) { /* */ }
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__loaf.push({ d: e.duration, block: e.blockingDuration, render: e.renderStart ? e.duration - (e.renderStart - e.startTime) : 0, style: e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0, scripts: (e.scripts || []).map((s) => ({ d: s.duration, src: (s.sourceFunctionName || '') + ' ' + (s.invoker || ''), fl: s.forcedStyleAndLayoutDuration })) }); }).observe({ type: 'long-animation-frame', buffered: false }); } catch (_) {}
 });
 await page.evaluate(() => { window.__rec = true; window.__mut = {};
   new MutationObserver((ms) => { for (const m of ms) { const el = m.target; const id = el.nodeType === 1 ? el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') : 'text'; const k = m.type + ' ' + (m.attributeName || '') + ' ' + id.slice(0, 60) + (m.attributeName === 'class' && el === document.documentElement ? ' OLD=' + m.oldValue + ' NEW=' + el.className : ''); window.__mut[k] = (window.__mut[k] || 0) + 1; } }).observe(document.documentElement, { subtree: true, attributes: true, attributeOldValue: true, childList: true, characterData: true });

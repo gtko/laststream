@@ -3,30 +3,19 @@ import { hashSessionToken } from './crypto.js';
 import { deviceLabel } from './session-device.js';
 import type { SqlDb, SqlParam, SqlRow } from './sql.js';
 
-/**
- * Données de l'administration : comptes (vue d'ensemble, parrainage, suspension), réglages globaux, journal d'audit,
- * liens de réinitialisation, file des signalements. Même base et mêmes migrations que UserStore. Chaque vue est une
- * liste explicite de champs : ni hash de mot de passe ou de PIN, ni jeton, ni configuration chiffrée n'en sort.
- */
-
 const MAX_AUDIT_ROWS = 10_000;
 const MAX_TREE_ACCOUNTS = 5_000;
 const MAX_REPORT_ROWS = 2_000;
 export const RESET_TTL_MS = 24 * 3600_000;
-/** Un compte est « en ligne » si sa dernière présence date de moins de deux minutes. */
 const ONLINE_WINDOW_MS = 2 * 60_000;
-/** Un compte est « inactif » si sa dernière activité date de plus de trente jours, ou s'il n'en a jamais eu. */
 const INACTIVE_AFTER_MS = 30 * 24 * 3600_000;
 
 type AccountStatus = 'active' | 'suspended';
 
-/** Filtre de la liste des comptes (`all` : sans filtre). */
 export type AccountFilter = 'all' | 'online' | 'inactive30' | 'suspended' | 'noInvites';
 
-/** Effectifs par filtre, sur l'ensemble des comptes (indépendants de la pagination, de la recherche et du filtre choisi). */
 export type AccountCounts = Record<AccountFilter, number>;
 
-/** Compte présent (présence de moins de deux minutes) et titre en cours de lecture, s'il existe. */
 export interface OnlineAccount {
   id: string;
   username: string;
@@ -41,13 +30,9 @@ export interface AdminAccount {
   createdAt: string;
   status: AccountStatus;
   suspendedAt: string | null;
-  /** Pseudo du parrain (null : premier compte ou lien « système »). */
   referrer: string | null;
-  /** Dernière trace d'activité (présence, connexion, progression), ou null. */
   lastActivityAt: string | null;
-  /** Présence (battement de cœur) de moins de deux minutes. */
   online: boolean;
-  /** Sessions ouvertes et non expirées. */
   sessionCount: number;
   profileCount: number;
   libraryCount: number;
@@ -55,42 +40,32 @@ export interface AdminAccount {
   invitesUsed: number;
 }
 
-/** Session ouverte d'un compte. Ni empreinte ni jeton : `id` est un identifiant public dérivé (voir `sessionRef`). */
 interface AdminSession {
   id: string;
-  /** Libellé court de l'appareil (« Android · Chrome ») dérivé du user-agent de la connexion ; null si non reconnu. */
   device: string | null;
   createdAt: string;
-  /** Dernière activité écrite au plus toutes les 5 min ; la date de connexion tant qu'elle n'a pas été écrite. */
   lastSeenAt: string;
   expiresAt: string;
 }
 
-/** Statut d'une invitation. `expired` est réservé : aucun lien n'a d'échéance aujourd'hui. */
 export type InviteStatus = 'active' | 'used' | 'expired' | 'revoked';
 
-/** Lien d'invitation, vue d'administration : identifiant et état, jamais le code. */
 export interface AdminBetaKey {
-  /** Adresse ramenée à sa boîte réelle : identifiant de la clé. */
   emailKey: string;
   email: string;
   createdAt: string;
   usedAt: string | null;
   status: 'active' | 'used' | 'expired' | 'revoked';
-  /** Traces « une clé par personne » encore gardées (IP, appareil, empreinte). */
   guards: number;
 }
 
 export interface AdminInvite {
   id: string;
-  /** Nul pour une invitation « système » (créée par l'administration, sans parrain). */
   ownerId: string | null;
   ownerUsername: string | null;
   createdAt: string;
-  /** Toujours nul : les liens n'ont pas d'échéance. */
   expiresAt: string | null;
   usedAt: string | null;
-  /** Compte inscrit avec le lien ; nul si ce compte a été supprimé depuis. */
   usedBy: string | null;
   usedByUsername: string | null;
   status: InviteStatus;
@@ -98,7 +73,6 @@ export interface AdminInvite {
 
 type TimelineKind = 'audit' | 'signup' | 'invite' | 'session' | 'party';
 
-/** Événement de la chronologie d'un compte. `detail` : complément lisible, jamais de secret ni de texte de message. */
 export interface TimelineEvent {
   at: string;
   kind: TimelineKind;
@@ -107,11 +81,9 @@ export interface TimelineEvent {
 }
 
 export interface AccountListQuery {
-  /** Fragment du pseudo (insensible à la casse). */
   q?: string;
   status?: AccountStatus;
   filter?: AccountFilter;
-  /** Pseudo exact du parrain. */
   referrer?: string;
   createdFrom?: string;
   createdTo?: string;
@@ -126,7 +98,6 @@ export interface AdminAccountDetail {
   libraryCount: number;
   invitees: { id: string; username: string; usedAt: string | null }[];
   sessions: AdminSession[];
-  /** Liens d'invitation du compte (ceux qu'il a créés), récents d'abord. */
   invites: AdminInvite[];
 }
 
@@ -178,14 +149,12 @@ export interface RegisteredRoom {
 
 const LIKE_ESCAPE = /[\\%_]/g;
 
-/** Dernière activité d'un compte (ISO, chaîne vide si jamais) : présence, connexion, progression. Alias de table `a`. */
 const LAST_ACTIVITY_SQL = `MAX(
     COALESCE((SELECT seen_at FROM presence WHERE account_id = a.id), ''),
     COALESCE((SELECT MAX(created_at) FROM sessions WHERE account_id = a.id), ''),
     COALESCE((SELECT MAX(pr.updated_at) FROM progress pr JOIN profiles p ON p.id = pr.profile_id WHERE p.account_id = a.id), '')
   )`;
 
-/** Colonnes d'un compte. Premier paramètre lié : l'instant courant (ISO), pour ne compter que les sessions non expirées. */
 const ACCOUNT_COLUMNS = `
   a.id, a.username, a.is_owner, a.created_at, a.suspended_at, a.invite_quota,
   (SELECT ia.username FROM invites i JOIN accounts ia ON ia.id = i.inviter_id WHERE i.used_by = a.id LIMIT 1) AS referrer,
@@ -196,10 +165,6 @@ const ACCOUNT_COLUMNS = `
   (SELECT COUNT(*) FROM sessions s WHERE s.account_id = a.id AND s.expires_at > ?) AS session_count,
   ${LAST_ACTIVITY_SQL} AS last_activity`;
 
-/**
- * Condition SQL d'un filtre de liste (alias de table `a`) et ses paramètres liés, dans l'ordre ; `null` pour « tous ».
- * Les effectifs et la liste s'appuient sur les mêmes conditions : un compteur égale le total du filtre correspondant.
- */
 function accountFilterCondition(filter: AccountFilter, nowMs: number): { sql: string; params: SqlParam[] } | null {
   switch (filter) {
     case 'all':
@@ -207,7 +172,6 @@ function accountFilterCondition(filter: AccountFilter, nowMs: number): { sql: st
     case 'online':
       return { sql: 'EXISTS (SELECT 1 FROM presence pr WHERE pr.account_id = a.id AND pr.seen_at > ?)', params: [new Date(nowMs - ONLINE_WINDOW_MS).toISOString()] };
     case 'inactive30':
-      // Une chaîne vide (jamais d'activité) est inférieure à toute date : « jamais » est compté comme inactif.
       return { sql: `(${LAST_ACTIVITY_SQL}) < ?`, params: [new Date(nowMs - INACTIVE_AFTER_MS).toISOString()] };
     case 'suspended':
       return { sql: 'a.suspended_at IS NOT NULL', params: [] };
@@ -216,7 +180,6 @@ function accountFilterCondition(filter: AccountFilter, nowMs: number): { sql: st
   }
 }
 
-/** Titre en cours d'un compte (présence, JSON du battement de cœur) réduit à son titre et à son type ; null si absent ou illisible. */
 function adminWatching(raw: unknown): OnlineAccount['watching'] {
   if (typeof raw !== 'string') return null;
   try {
@@ -228,12 +191,10 @@ function adminWatching(raw: unknown): OnlineAccount['watching'] {
   }
 }
 
-/** Identifiant public d'une session, dérivé de son empreinte stockée : il ne révèle ni l'empreinte ni le jeton. */
 function sessionRef(tokenHash: string): string {
   return hashSessionToken(tokenHash).slice(0, 24);
 }
 
-/** Empreinte stockée de la session désignée par son identifiant public, parmi celles du compte (hors prototype : pas exposée au RPC). */
 function sessionHashOf(db: SqlDb, accountId: string, sessionId: string): string | undefined {
   const rows = db.prepare('SELECT token_hash FROM sessions WHERE account_id = ?').all(accountId);
   const row = rows.find((candidate) => sessionRef(String(candidate.token_hash)) === sessionId);
@@ -278,10 +239,8 @@ function toReport(row: SqlRow): PartyReportRecord {
   };
 }
 
-/** Niveau d'une annonce : information ou alerte. */
 type AnnouncementLevel = 'info' | 'warning';
 
-/** Annonce publiée par le propriétaire (bandeau). Dates ISO 8601 UTC ; null = sans borne. */
 export interface Announcement {
   id: string;
   title: string;
@@ -310,7 +269,6 @@ function toAnnouncement(row: SqlRow): Announcement {
   };
 }
 
-/** Conditions de la liste (recherche, statut, parrain, dates, filtre) et leurs paramètres liés, dans l'ordre du SQL. */
 function accountConditions(
   query: Partial<Pick<AccountListQuery, 'q' | 'status' | 'referrer' | 'createdFrom' | 'createdTo' | 'filter'>>,
   nowMs: number,
@@ -343,7 +301,6 @@ function accountConditions(
   return { where, params };
 }
 
-/** Effectifs de chaque filtre sur l'ensemble des comptes (une requête COUNT par filtre, mêmes conditions que la liste). */
 function accountCounts(db: SqlDb, nowMs: number): AccountCounts {
   const countOf = (filter: AccountFilter): number => {
     const condition = accountFilterCondition(filter, nowMs);
@@ -353,7 +310,6 @@ function accountCounts(db: SqlDb, nowMs: number): AccountCounts {
   return { all: countOf('all'), online: countOf('online'), inactive30: countOf('inactive30'), suspended: countOf('suspended'), noInvites: countOf('noInvites') };
 }
 
-/** Libellés des actions du journal d'audit dans la chronologie d'un compte. Action absente de la liste : affichée telle quelle. */
 const AUDIT_LABELS: Readonly<Partial<Record<string, string>>> = {
   'account.suspend': 'Compte suspendu',
   'account.reactivate': 'Compte réactivé',
@@ -376,11 +332,9 @@ const AUDIT_LABELS: Readonly<Partial<Record<string, string>>> = {
   'tv.rerun': 'Relance de la TV',
 };
 
-/** Colonnes d'un lien d'invitation, avec le pseudo du parrain et celui du filleul (jointures facultatives). */
 const INVITE_SELECT = `SELECT i.id, i.inviter_id, o.username AS owner_username, i.created_at, i.used_at, i.used_by, u.username AS used_by_username, i.revoked_at
   FROM invites i LEFT JOIN accounts o ON o.id = i.inviter_id LEFT JOIN accounts u ON u.id = i.used_by`;
 
-/** Clause WHERE de chaque statut d'invitation. `expired` ne correspond à rien : aucun lien n'a d'échéance. */
 const INVITE_STATUS_SQL: Readonly<Record<InviteStatus, string>> = {
   active: 'i.used_at IS NULL AND i.revoked_at IS NULL',
   used: 'i.used_at IS NOT NULL',
@@ -418,13 +372,6 @@ function timelineEvent(at: string, kind: TimelineKind, label: string, detail?: s
 export class AdminStore {
   constructor(private readonly db: SqlDb) {}
 
-  // Comptes
-
-  /**
-   * Liste paginée (filtre, recherche, statut, parrain, dates) avec le total du filtre et les effectifs de tous les filtres
-   * (`counts`, sur l'ensemble des comptes : cinq requêtes de comptage). `withCounts: false` les saute, pour les lectures
-   * d'exploitation qui n'affichent pas les effectifs (`counts` vaut alors undefined).
-   */
   listAccounts(query: AccountListQuery, options: { withCounts?: boolean } = {}): { accounts: AdminAccount[]; nextCursor: string | null; total: number; counts?: AccountCounts } {
     const nowMs = Date.now();
     const { where, params } = accountConditions(query, nowMs);
@@ -454,7 +401,6 @@ export class AdminStore {
     };
   }
 
-  /** Derniers comptes créés, les plus récents d'abord : identifiant, pseudo et date de création seulement (fil d'activité). */
   recentAccounts(limit: number): Pick<AdminAccount, 'id' | 'username' | 'createdAt'>[] {
     return this.db
       .prepare('SELECT a.id, a.username, a.created_at FROM accounts a ORDER BY a.created_at DESC, a.id DESC LIMIT ?')
@@ -462,10 +408,6 @@ export class AdminStore {
       .map((row) => ({ id: String(row.id), username: String(row.username), createdAt: String(row.created_at) }));
   }
 
-  /**
-   * Export des comptes (même recherche et même filtre que la liste, les plus récents d'abord) : au plus `max` comptes ;
-   * `truncated` si d'autres correspondent.
-   */
   exportAccounts(query: { q?: string; filter: AccountFilter }, max: number): { accounts: AdminAccount[]; truncated: boolean } {
     const nowMs = Date.now();
     const { where, params } = accountConditions(query, nowMs);
@@ -476,7 +418,6 @@ export class AdminStore {
     return { accounts: rows.slice(0, max).map((row) => toAdminAccount(row, nowMs)), truncated: rows.length > max };
   }
 
-  /** Comptes présents (présence de moins de deux minutes), le plus récemment vu d'abord, avec le titre en cours s'il existe. */
   onlineAccounts(): OnlineAccount[] {
     const since = new Date(Date.now() - ONLINE_WINDOW_MS).toISOString();
     return this.db
@@ -529,12 +470,10 @@ export class AdminStore {
     return { account, profiles, libraryCount: account.libraryCount, invitees, sessions, invites };
   }
 
-  /** Vrai si la session (identifiant public) appartient au compte, expirée ou non. */
   hasSession(accountId: string, sessionId: string): boolean {
     return sessionHashOf(this.db, accountId, sessionId) !== undefined;
   }
 
-  /** Révoque une session du compte. `false` si elle ne lui appartient pas. */
   revokeSession(accountId: string, sessionId: string): boolean {
     const tokenHash = sessionHashOf(this.db, accountId, sessionId);
     if (tokenHash === undefined) return false;
@@ -542,7 +481,6 @@ export class AdminStore {
     return true;
   }
 
-  /** Forêt de parrainage : racines = comptes sans parrain (premier compte, liens « système »). */
   referralTree(): { roots: ReferralNode[]; total: number; truncated: boolean } {
     const accounts = this.db
       .prepare('SELECT id, username, created_at, suspended_at FROM accounts ORDER BY created_at, id LIMIT ?')
@@ -574,7 +512,6 @@ export class AdminStore {
     return this.db.prepare('UPDATE accounts SET invite_quota = ? WHERE id = ?').run(quota, id).changes !== 0;
   }
 
-  /** Suspend ou réactive un compte ; la suspension révoque ses sessions. `false` si le compte n'existe pas. */
   setSuspended(id: string, suspended: boolean, now: string): boolean {
     return this.db.transaction(() => {
       const changed = this.db.prepare('UPDATE accounts SET suspended_at = ? WHERE id = ?').run(suspended ? now : null, id).changes !== 0;
@@ -582,8 +519,6 @@ export class AdminStore {
       return changed;
     });
   }
-
-  // Réglages globaux
 
   getSettings(): AppSettings {
     return readAppSettings(this.db);
@@ -593,11 +528,6 @@ export class AdminStore {
     return writeAppSettings(this.db, patch);
   }
 
-  /**
-   * Profil administrateur : le seul profil du compte propriétaire qui accède à l'administration. Valeur enregistrée
-   * (clé admin_profile_id), sinon (migration) le plus ancien profil du propriétaire, enregistré à la première lecture.
-   * Null s'il n'existe aucun profil propriétaire.
-   */
   adminProfileId(): string | null {
     const owner = this.db.prepare('SELECT id FROM accounts WHERE is_owner = 1 LIMIT 1').get() as SqlRow | undefined;
     if (owner === undefined) return null;
@@ -607,7 +537,6 @@ export class AdminStore {
         const id = JSON.parse(String(stored.value)) as unknown;
         if (typeof id === 'string' && this.db.prepare('SELECT 1 AS ok FROM profiles WHERE id = ? AND account_id = ?').get(id, String(owner.id)) !== undefined) return id;
       } catch {
-        // Valeur illisible : repli sur le plus ancien profil.
       }
     }
     const oldest = this.db.prepare('SELECT id FROM profiles WHERE account_id = ? ORDER BY created_at, id LIMIT 1').get(String(owner.id)) as SqlRow | undefined;
@@ -616,10 +545,6 @@ export class AdminStore {
     return String(oldest.id);
   }
 
-  /**
-   * Profil principal d'un compte : seul à gérer la configuration (sources, extensions, clés). Compte propriétaire : le
-   * profil administrateur ; autre compte : son plus ancien profil. Null s'il n'a aucun profil.
-   */
   mainProfileId(accountId: string): string | null {
     const owner = this.db.prepare('SELECT is_owner FROM accounts WHERE id = ?').get(accountId) as SqlRow | undefined;
     if (owner === undefined) return null;
@@ -628,7 +553,6 @@ export class AdminStore {
     return oldest === undefined ? null : String(oldest.id);
   }
 
-  /** Désigne le profil administrateur (doit appartenir au propriétaire). `false` sinon. */
   setAdminProfileId(profileId: string): boolean {
     const ok = this.db.prepare('SELECT 1 AS ok FROM profiles p JOIN accounts a ON a.id = p.account_id WHERE p.id = ? AND a.is_owner = 1').get(profileId);
     if (ok === undefined) return false;
@@ -638,9 +562,6 @@ export class AdminStore {
     return true;
   }
 
-  // Clés bêta (page laststream.app/beta)
-
-  /** Clés bêta distribuées, récentes d'abord, avec l'état du lien et le nombre de traces « une clé par personne ». Jamais la clé. */
   listBetaKeys(now: number): AdminBetaKey[] {
     return this.db
       .prepare(
@@ -657,16 +578,10 @@ export class AdminStore {
       });
   }
 
-  /** Adresses en liste d'attente de la page bêta. */
   betaWaitlistCount(): number {
     return Number(this.db.prepare('SELECT COUNT(*) AS n FROM beta_waitlist').get()?.n ?? 0);
   }
 
-  /**
-   * Efface une clé bêta et toutes ses traces (lien non utilisé, garde-fous IP/appareil/empreinte, liste d'attente) : sa place
-   * retourne dans le stock et l'adresse peut redemander une clé. Un lien déjà utilisé est gardé (le compte créé reste valide).
-   * Faux si l'adresse n'a ni clé ni place en liste d'attente.
-   */
   deleteBetaKey(emailKey: string): boolean {
     return this.db.transaction(() => {
       const row = this.db.prepare('SELECT invite_code FROM beta_keys WHERE email_key = ?').get(emailKey);
@@ -678,9 +593,6 @@ export class AdminStore {
     });
   }
 
-  // Invitations
-
-  /** Invitations (toutes, ou d'un statut), récentes d'abord. Jamais le code. */
   listInvites(query: { status?: InviteStatus; limit: number }): AdminInvite[] {
     const where = query.status === undefined ? '' : ` WHERE ${INVITE_STATUS_SQL[query.status]}`;
     return this.db
@@ -694,18 +606,10 @@ export class AdminStore {
     return row === undefined ? undefined : toAdminInvite(row);
   }
 
-  /** Révoque une invitation ni utilisée ni déjà révoquée : son lien n'est plus accepté à l'inscription. `false` sinon. */
   revokeInvite(id: string, now: string): boolean {
     return this.db.prepare('UPDATE invites SET revoked_at = ? WHERE id = ? AND used_at IS NULL AND revoked_at IS NULL').run(now, id).changes !== 0;
   }
 
-  // Chronologie
-
-  /**
-   * Chronologie d'un compte, récent d'abord, au plus `limit` événements : journal d'audit où il est acteur, cible ou
-   * « accountId » ; inscription ; invitations créées et utilisées ; connexions ouvertes ; salons créés ; signalements.
-   * Aucun texte de message ni secret. Undefined si le compte n'existe pas.
-   */
   accountTimeline(accountId: string, limit: number): TimelineEvent[] | undefined {
     const account = this.accountById(accountId);
     if (account === undefined) return undefined;
@@ -740,7 +644,6 @@ export class AdminStore {
       .prepare('SELECT title, created_at FROM party_rooms WHERE host_id = ? ORDER BY created_at DESC LIMIT ?')
       .all(accountId, limit)
       .map((row) => timelineEvent(String(row.created_at), 'party', 'Salon créé', String(row.title)));
-    // Signalements : `at` est en millisecondes (epoch), comme dans la file des signalements.
     const reports = this.db
       .prepare('SELECT at, by_name, against_id, against_name, reason FROM party_reports WHERE against_id = ? OR by_name = ? ORDER BY id DESC LIMIT ?')
       .all(accountId, account.username, limit)
@@ -753,8 +656,6 @@ export class AdminStore {
     return [signup, ...audit, ...created, ...used, ...sessions, ...rooms, ...reports].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, limit);
   }
 
-  // Journal d'audit
-
   addAudit(entry: { at: string; actorId: string | null; actor: string; action: string; target: string | null; detail: Record<string, unknown> | null }): void {
     this.db
       .prepare('INSERT INTO admin_audit (at, actor_id, actor_name, action, target, detail) VALUES (?, ?, ?, ?, ?, ?)')
@@ -762,7 +663,6 @@ export class AdminStore {
     this.db.prepare('DELETE FROM admin_audit WHERE id <= (SELECT MAX(id) FROM admin_audit) - ?').run(MAX_AUDIT_ROWS);
   }
 
-  /** Entrées récentes d'abord ; `before` : identifiant de la dernière entrée vue. */
   listAudit(options: { limit: number; before?: number; action?: string }): { entries: AuditEntry[]; nextBefore: number | null } {
     const where: string[] = [];
     const params: SqlParam[] = [];
@@ -800,9 +700,6 @@ export class AdminStore {
     return { entries, nextBefore: rows.length > options.limit && last !== undefined ? last.id : null };
   }
 
-  // Réinitialisation de mot de passe
-
-  /** Enregistre l'empreinte d'un jeton (un seul lien valide par compte : les précédents sont supprimés). */
   createPasswordReset(accountId: string, tokenHash: string, now: string, expiresAt: string): void {
     this.db.transaction(() => {
       this.db.prepare('DELETE FROM password_resets WHERE account_id = ?').run(accountId);
@@ -811,10 +708,6 @@ export class AdminStore {
     });
   }
 
-  /**
-   * Consomme un lien (usage unique, non expiré) : nouveau mot de passe et révocation de toutes les sessions, dans la même
-   * transaction. Renvoie le pseudo du compte, ou undefined si le lien est invalide, expiré ou déjà utilisé.
-   */
   redeemPasswordReset(tokenHash: string, now: string, passwordHash: string): { accountId: string; username: string } | undefined {
     return this.db.transaction(() => {
       const row = this.db
@@ -832,8 +725,6 @@ export class AdminStore {
       return { accountId, username: String(row.username) };
     });
   }
-
-  // Signalements de salons
 
   addReport(report: NewPartyReport): void {
     this.db
@@ -858,8 +749,6 @@ export class AdminStore {
     return this.db.prepare("UPDATE party_reports SET status = ?, resolved_at = ? WHERE id = ? AND status = 'open'").run(status, now, id).changes !== 0;
   }
 
-  // Annuaire des salons (tous, privés compris)
-
   listRegisteredRooms(limit: number): RegisteredRoom[] {
     return this.db
       .prepare(
@@ -882,12 +771,9 @@ export class AdminStore {
     this.db.prepare('DELETE FROM party_rooms WHERE id = ?').run(id);
   }
 
-  /** Salons dont l'hôte est ce compte (à fermer avant la suppression du compte). */
   roomIdsOfHost(hostId: string): string[] {
     return this.db.prepare('SELECT id FROM party_rooms WHERE host_id = ?').all(hostId).map((row) => String(row.id));
   }
-
-  // Annonces (bandeau d'information)
 
   listAnnouncements(): Announcement[] {
     return this.db.prepare(`SELECT ${ANNOUNCEMENT_COLUMNS} FROM announcements ORDER BY created_at DESC, id DESC`).all().map(toAnnouncement);
@@ -898,7 +784,6 @@ export class AdminStore {
     return row === undefined ? undefined : toAnnouncement(row);
   }
 
-  /** Annonces actives dont la fenêtre contient `now` (bornes incluses ; une borne NULL n'est pas testée). */
   listActiveAnnouncements(now: string): Announcement[] {
     return this.db
       .prepare(
@@ -916,7 +801,6 @@ export class AdminStore {
       .run(record.id, record.title, record.message, record.level, record.startsAt, record.endsAt, record.active ? 1 : 0, record.createdAt, record.updatedAt);
   }
 
-  /** Réécrit les champs modifiables d'une annonce (identifiant et date de création inchangés). `false` si elle n'existe pas. */
   updateAnnouncement(record: Announcement): boolean {
     return this.db
       .prepare('UPDATE announcements SET title = ?, message = ?, level = ?, starts_at = ?, ends_at = ?, active = ?, updated_at = ? WHERE id = ?')
@@ -927,9 +811,6 @@ export class AdminStore {
     return this.db.prepare('DELETE FROM announcements WHERE id = ?').run(id).changes !== 0;
   }
 
-  // Boîte de contrôle : éléments écartés
-
-  /** Écarte un élément de la boîte (idempotent : la première date d'écartement est conservée). */
   dismissInbox(key: string, now: string): void {
     this.db.prepare('INSERT INTO inbox_dismissed (key, dismissed_at) VALUES (?, ?) ON CONFLICT (key) DO NOTHING').run(key, now);
   }

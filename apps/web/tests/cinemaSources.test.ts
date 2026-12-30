@@ -3,7 +3,6 @@ import { hasCopy, showCinemaPlay } from '../src/ui/cinemaSources';
 import { setMediaStorage } from '../src/mediaServers/store';
 import type { LoadedSources } from '../src/sources/load';
 
-/* Fiche « Au cinéma » : « Lecture » apparaît si une source a déjà une copie du film. */
 const M = { type: 'movie' as const, id: 1001, name: 'L’île des souvenirs', key: 'movie:1001' };
 const loaded = (n: number, extra: Partial<LoadedSources> = {}): LoadedSources =>
   ({ imdb: 'tt1', views: Array.from({ length: n }, () => ({})) as LoadedSources['views'], pending: [], ...extra });

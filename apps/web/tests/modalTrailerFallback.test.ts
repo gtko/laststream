@@ -6,11 +6,10 @@ import { isTrailerFailed } from '../src/data/trailerHealth';
 let modalMod: typeof import('../src/ui/modal');
 
 beforeAll(async () => {
-  // Squelette réel : modal.js lit la fenêtre à l'import.
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   if (!('ResizeObserver' in globalThis)) {
-    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
+    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() {} disconnect() {} };
   }
   modalMod = await import('../src/ui/modal');
 });

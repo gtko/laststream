@@ -1,4 +1,3 @@
-// Actions rejouables (ODY-237) : un double ou triple clic rapide ne déclenche qu'une seule action.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const setFollow = vi.fn();

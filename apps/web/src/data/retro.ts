@@ -1,38 +1,24 @@
-/*
- * Rétrospective de l'année (#/retro, LAST-1691) et récap mensuel (#/retro/2026-11, LAST-1699) : agrégations pures, sans
- * DOM ni réseau.
- * Source : les lectures de l'année renvoyées par le serveur (une ligne par film ou épisode, date de dernière lecture et
- * temps regardé ; jamais les marquages « vu » manuels) et, pour les titres les plus regardés, les fiches TMDB (`TitleMeta`
- * de stats.ts : genres, crédits, affiche, année). Les dates sont recoupées dans le fuseau de l'appareil.
- */
 import { pad2 } from './format';
 import { daypartOf, localDayKey, type TitleMeta } from './stats';
 import type { YearPlayDto } from './userApi';
 import { t as tr, intlLocale } from '../i18n';
 import { addAt, countAt } from './arrays';
 
-/** Fiches TMDB chargées au plus pour une rétrospective (les titres les plus regardés d'abord). */
 const RETRO_DETAIL_LIMIT = 80;
 const DEFAULT_MOVIE_MIN = 110;
 const DEFAULT_EPISODE_MIN = 45;
 
-/** Une lecture de l'année, en heure locale. `key` : `movie:550` ou `tv:1399`. */
 export interface RetroPlay {
   key: string;
   type: 'movie' | 'tv';
   id: number;
   season: number;
   episode: number;
-  /** Minutes regardées (0 : durée inconnue, estimée au calcul). */
   minutes: number;
   finished: boolean;
   at: number;
 }
 
-/**
- * Lectures du serveur → lectures de l'année `year` à l'heure locale (le serveur renvoie un jour de marge). `month`
- * (1 à 12) : seulement ce mois-là (récap mensuel, LAST-1699).
- */
 export function playsOfYear(items: readonly YearPlayDto[], year: number, month?: number): RetroPlay[] {
   const out: RetroPlay[] = [];
   for (const it of items) {
@@ -55,16 +41,9 @@ export function playsOfYear(items: readonly YearPlayDto[], year: number, month?:
   return dropBulkWrites(out.sort((a, b) => a.at - b.at));
 }
 
-/** Écart maximal entre deux écritures d'une même rafale d'import, en millisecondes. */
 const BULK_GAP_MS = 120_000;
-/** Taille à partir de laquelle une rafale est un import, pas une suite de vraies lectures. */
 const BULK_MIN_RUN = 3;
 
-/**
- * Écarte les rafales d'écritures : au moins trois lectures « finies » à moins de deux minutes d'intervalle ne peuvent
- * pas avoir été regardées (chacune dure au moins 5 minutes). Ce sont des progressions reprises d'un autre service,
- * enregistrées avant que le serveur ne les distingue (LAST-1698). `plays` doit être trié par date.
- */
 export function dropBulkWrites(plays: readonly RetroPlay[]): RetroPlay[] {
   const out: RetroPlay[] = [];
   let run: RetroPlay[] = [];
@@ -81,36 +60,27 @@ export function dropBulkWrites(plays: readonly RetroPlay[]): RetroPlay[] {
   return out;
 }
 
-/**
- * Année proposée à `now` : décembre et janvier montrent l'année qui se termine (ou vient de finir) ; le reste de
- * l'année, la précédente, complète.
- */
 export function retroYearFor(now: number): number {
   const d = new Date(now);
   return d.getMonth() === 11 ? d.getFullYear() : d.getFullYear() - 1;
 }
 
-/** Mois du récap mensuel proposé à `now` : le mois précédent, complet (`month` de 1 à 12). */
 export function recapMonthFor(now: number): { year: number; month: number } {
   const d = new Date(now);
   return d.getMonth() === 0 ? { year: d.getFullYear() - 1, month: 12 } : { year: d.getFullYear(), month: d.getMonth() };
 }
 
-/** Jours du mois où le récap du mois précédent est mis en avant (carte de l'accueil, notification). */
 const RECAP_WINDOW_DAYS = 7;
 
-/** Vrai pendant les premiers jours du mois : le récap du mois précédent est mis en avant. */
 export function isRecapWindow(now: number): boolean {
   return new Date(now).getDate() <= RECAP_WINDOW_DAYS;
 }
 
-/** Vrai en décembre et en janvier : la rétrospective est mise en avant (menu du profil, page Statistiques). */
 export function isRetroSeason(now: number): boolean {
   const m = new Date(now).getMonth();
   return m === 11 || m === 0;
 }
 
-/** Titres à détailler : les plus regardés (minutes) d'abord, au plus `limit`. */
 export function retroDetailTargets(plays: readonly RetroPlay[], limit: number = RETRO_DETAIL_LIMIT): Array<{ key: string; type: 'movie' | 'tv'; id: number }> {
   const byKey = new Map<string, { key: string; type: 'movie' | 'tv'; id: number; minutes: number; n: number }>();
   for (const p of plays) {
@@ -130,12 +100,10 @@ type PersonaId = 'night' | 'marathon' | 'series' | 'cinephile' | 'nostalgic' | '
 interface RetroTitle {
   key: string;
   type: 'movie' | 'tv';
-  /** Nom TMDB, ou null si la fiche n'a pas pu être chargée. */
   name: string | null;
   poster: string;
   year: number;
   minutes: number;
-  /** Épisodes terminés (séries) ; 1 pour un film terminé. */
   count: number;
 }
 
@@ -148,42 +116,27 @@ export interface RetroResult {
     episodes: number;
     series: number;
     titles: number;
-    /** Jours avec au moins une lecture. */
     days: number;
-    /** Part des minutes estimées (durée inconnue), de 0 à 1. */
     estimatedShare: number;
   };
-  /** Minutes par mois (janvier en premier). */
   months: number[];
-  /** Minutes par jour de la semaine (lundi en premier). */
   weekday: number[];
-  /** Minutes par tranche de la journée (voir DAYPARTS de stats.ts). */
   dayparts: number[];
   topMovies: RetroTitle[];
   topSeries: RetroTitle[];
   genres: Array<{ name: string; minutes: number; share: number }>;
   people: Array<{ id: number; name: string; minutes: number; titles: number }>;
-  /** Le plus d'épisodes d'une même série en un jour. */
   binge: { key: string; name: string | null; poster: string; episodes: number; day: string; list: Array<{ season: number; episode: number }> } | null;
-  /** Le jour le plus regardé. */
   recordDay: { day: string; minutes: number; titles: number } | null;
-  /** La lecture finie le plus tard dans la nuit (entre minuit et 5 h). */
   lateNight: { at: number; name: string | null } | null;
   firstPlay: { at: number; name: string | null; key: string } | null;
-  /** Décennie de sortie la plus regardée (titres détaillés). */
   decade: number | null;
   persona: { id: PersonaId; genre?: string };
-  /** Récap mensuel : le mois (1 à 12) ; `null` pour la rétrospective de l'année. */
   month: number | null;
 }
 
-/** En dessous, un film a seulement été ouvert (vérifier une scène, montrer un passage) : il ne compte pas (LAST-1702). */
 const MOVIE_MIN_MINUTES = 10;
 
-/**
- * Films à ignorer : moins de MOVIE_MIN_MINUTES regardées au total sur la période, toutes lectures confondues. Une lecture
- * sans durée connue (minutes à 0) mais terminée garde le film. Les épisodes ne sont pas concernés.
- */
 export function glancedMovies(plays: readonly RetroPlay[]): Set<string> {
   const total = new Map<string, number>();
   const keep = new Set<string>();
@@ -197,7 +150,6 @@ export function glancedMovies(plays: readonly RetroPlay[]): Set<string> {
   return out;
 }
 
-/** Minutes d'une lecture : temps regardé, sinon durée TMDB d'un titre terminé, sinon une estimation. */
 function playMinutes(p: RetroPlay, meta: TitleMeta | undefined): { minutes: number; estimated: boolean } {
   if (p.minutes > 0) return { minutes: p.minutes, estimated: false };
   if (!p.finished) return { minutes: 0, estimated: false };
@@ -208,9 +160,7 @@ function playMinutes(p: RetroPlay, meta: TitleMeta | undefined): { minutes: numb
 const argmax = (a: readonly number[]): number => a.indexOf(Math.max(...a));
 const sum = (a: readonly number[]): number => a.reduce((s, v) => s + v, 0);
 
-/** Profil cinéphile : la première règle remplie gagne (ordre du plus marquant au plus général). */
 function pickPersona(r: Omit<RetroResult, 'persona'>, seriesMinutes: number, distinctGenres: number): { id: PersonaId; genre?: string } {
-  // Seuils en nombre de titres : un mois en demande moins qu'une année.
   const monthly = r.month !== null;
   const total = r.totals.minutes;
   if (total <= 0) return { id: 'curious' };
@@ -225,7 +175,6 @@ function pickPersona(r: Omit<RetroResult, 'persona'>, seriesMinutes: number, dis
   return { id: 'curious' };
 }
 
-/** Agrège les lectures de l'année et les fiches TMDB disponibles. Ne fait aucun appel. */
 export function computeRetro({ plays, metas, year, month = null }: { plays: readonly RetroPlay[]; metas: ReadonlyMap<string, TitleMeta>; year: number; month?: number | null }): RetroResult {
   const months = new Array<number>(12).fill(0);
   const weekday = new Array<number>(7).fill(0);
@@ -234,7 +183,7 @@ export function computeRetro({ plays, metas, year, month = null }: { plays: read
   const genres = new Map<string, number>();
   const people = new Map<number, { id: number; name: string; minutes: number; titles: Set<string> }>();
   const days = new Map<string, { minutes: number; titles: Set<string> }>();
-  const bingeEps = new Map<string, Array<{ season: number; episode: number }>>(); // « jour|clé » → épisodes terminés
+  const bingeEps = new Map<string, Array<{ season: number; episode: number }>>();
   const decadeMinutes = new Map<number, number>();
   let minutes = 0;
   let estimated = 0;
@@ -350,20 +299,15 @@ export function computeRetro({ plays, metas, year, month = null }: { plays: read
   return { ...base, persona: pickPersona(base, seriesMinutes, genres.size) };
 }
 
-/** Mois le plus regardé (0 = janvier), ou -1 si aucun. */
 export const bestMonth = (r: Pick<RetroResult, 'months'>): number => (sum(r.months) > 0 ? argmax(r.months) : -1);
-/** Jour de la semaine préféré (0 = lundi), ou -1. */
 export const bestWeekday = (r: Pick<RetroResult, 'weekday'>): number => (sum(r.weekday) > 0 ? argmax(r.weekday) : -1);
-/** Tranche de la journée préférée (voir DAYPARTS), ou -1. */
 export const bestDaypart = (r: Pick<RetroResult, 'dayparts'>): number => (sum(r.dayparts) > 0 ? argmax(r.dayparts) : -1);
 
-/** Heure locale « 2 h 47 » d'un instant. */
 export function clockLabel(ts: number): string {
   const d = new Date(ts);
   return tr('{h} h {m}', { h: d.getHours(), m: pad2(d.getMinutes()) });
 }
 
-/** Textes des profils cinéphiles : emoji, nom, phrase. */
 export function personaText(p: RetroResult['persona']): { emoji: string; name: string; line: string } {
   switch (p.id) {
     case 'night': return { emoji: '🦉', name: tr('Oiseau de nuit'), line: tr('Tes meilleures séances commencent quand tout le monde dort.') };

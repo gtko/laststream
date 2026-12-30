@@ -4,11 +4,6 @@ import { buildCatalogMetas, CATALOGS } from '../src/lt/catalog.js';
 import { createLtContext } from '../src/lt/context.js';
 import { fakeLookup, type Handler, json, KEYS, mockUpstream, SECRET } from './lt-harness.js';
 
-/**
- * LAST-138 (Sentry SERVER-3, « N+1 API Call ») : une page de catalogue résout l'id IMDb de ses 20 titres par 20 appels
- * `/external_ids` chez TMDB. L'identifiant ne change plus : une page reconstruite ne doit plus les rappeler.
- */
-
 const TMDB = 'https://api.themoviedb.org/3';
 const POPULAR = CATALOGS[1];
 const COUNT = 20;

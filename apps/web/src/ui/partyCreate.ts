@@ -1,7 +1,3 @@
-/* « Proposer une watch party » (Social v3, ODY-173) : fenêtre de création quand aucun titre n'est en lecture. On cherche un film ou
- * une série (TMDB), on règle saison / épisode d'une série et la visibilité, puis le salon d'attente est créé et l'ami de la
- * conversation (ou les amis cochés dans un partage) est invité. La watch party synchronise des comptes : chacun lit avec sa propre source. */
-// Fenêtres de conversation : styles chargés avec elles (hors démarrage).
 import '../styles/convwin.css';
 import '../styles/convwin.css';
 import { isKidProfile } from '../data/auth';
@@ -19,14 +15,12 @@ const SEARCH_MIN = 2;
 const SEARCH_MAX = 8;
 const SEARCH_DELAY_MS = 250;
 
-/** Film ou série proposé dans la recherche. */
 export interface TitleRow { type: 'movie' | 'tv'; id: number; name: string; year: string; poster: string | null }
 type SeasonChoice = { n: number; episodes: number };
 type RawTitle = { media_type?: string; id?: unknown; title?: string; name?: string; release_date?: string; first_air_date?: string; poster_path?: string };
 type RawSeason = { season_number?: unknown; episode_count?: unknown };
 type CreateLobby = (...args: [req: ReturnType<typeof requestOfPick>, poster: string | null, visibility: PartyVisibility, from: HTMLElement | null, invite: string[]]) => unknown;
 
-/** Résultats TMDB (search/multi) -> films et séries affichables : { type: 'movie'|'tv', id, name, year, poster }. */
 export function titleRows(results: unknown): TitleRow[] {
   const rows: RawTitle[] = Array.isArray(results) ? results : [];
   return rows
@@ -38,7 +32,6 @@ export function titleRows(results: unknown): TitleRow[] {
     }));
 }
 
-/** Saisons réelles d'une série (hors épisodes spéciaux, saison 0) : [{ n, episodes }] ; vide si la fiche n'en donne pas. */
 export function seasonChoices(details: { seasons?: unknown } | null | undefined): SeasonChoice[] {
   const list: RawSeason[] = details && Array.isArray(details.seasons) ? details.seasons : [];
   return list
@@ -47,13 +40,11 @@ export function seasonChoices(details: { seasons?: unknown } | null | undefined)
     .sort((a, b) => a.n - b.n);
 }
 
-/** Cible de lecture attendue par `createLobbyFor` ; une série démarre à la saison et à l'épisode choisis (1 et 1 par défaut). */
 export function requestOfPick(pick: Pick<TitleRow, 'type' | 'id' | 'name'>, season = 1, episode = 1) {
   const tv = pick.type === 'tv';
   return { type: pick.type, id: String(pick.id), name: pick.name, season: tv ? season : null, episode: tv ? episode : null, key: pick.type + ':' + pick.id };
 }
 
-/** Phrase sous le choix : qui sera invité. */
 export function inviteNote(names: readonly string[]): string {
   if (!names.length) return tr('Aucun ami invité : tu pourras partager le lien depuis le salon.');
   if (names.length === 1) return tr('{v} sera invité(e) dans le salon d’attente.', { v: names[0] });
@@ -76,10 +67,6 @@ function numberOptions(select: HTMLElement, count: number, label: string, value:
   }
 }
 
-/**
- * Ouvre la fenêtre pour inviter `pid`. Déjà ouverte (partage à plusieurs amis) : l'ami est ajouté à la liste des invités.
- * `create(req, poster, visibility, from, invite)` : `createLobbyFor` du salon d'attente.
- */
 export function openPartyCreate(pid: string, create: CreateLobby): void {
   if (current && current.box.isConnected) {
     current.pids.add(pid);
@@ -126,7 +113,6 @@ export function openPartyCreate(pid: string, create: CreateLobby): void {
       }
       const note = h('p', 'cvd-hint');
       chosen.append(card, epRow, vis);
-      // Un seul des deux blocs est dans le DOM à la fois : le piège de focus d'openDialog ne voit pas un bloc masqué.
       const slot = h('div', 'wpc-slot');
       slot.append(search);
       body.append(intro, slot, note);
@@ -168,7 +154,7 @@ export function openPartyCreate(pid: string, create: CreateLobby): void {
           const first = st.seasons[0] as SeasonChoice;
           st.season = first.n;
           numberOptions(episodeSel, first.episodes, tr('Épisode'), 1);
-        }, () => { /* sans détail : saison 1, épisode 1 */ });
+        }, () => {});
         change.focus();
       };
       change.addEventListener('click', showSearch);

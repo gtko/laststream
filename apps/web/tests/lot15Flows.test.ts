@@ -1,4 +1,3 @@
-// Fiche (collection, saison en échec, épisode visé) et aperçus de l'accueil (observateur de visibilité).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

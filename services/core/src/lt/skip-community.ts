@@ -17,15 +17,10 @@ import {
 import { inferCredits, inferIntro, type Span } from './skip-infer.js';
 import { tmdbGet } from './providers.js';
 
-/** Recherches de voisins par requête (épisodes de la même saison, les plus proches d'abord). */
 const SIBLING_LOOKUPS = 6;
-/** Confiance d'un segment déduit (ni vérifié ni voté). */
 const INFERRED_CONFIDENCE = 0.5;
-/** Longueur maximale d'un segment proposé, par type (secondes). */
 const MAX_SEGMENT_SECONDS: Record<CommunityKind, number> = { intro: 300, recap: 300, credits: 600, postcredits: 600 };
-/** Durée maximale d'un épisode ou d'un film proposé (24 h). */
 const MAX_DURATION_SECONDS = 86_400;
-/** Type de segment côté IntroDB (les films utilisent « outro » et « post-credits »). */
 const INTRODB_TYPE: Record<CommunityKind, string> = {
   intro: 'intro',
   recap: 'recap',
@@ -33,12 +28,10 @@ const INTRODB_TYPE: Record<CommunityKind, string> = {
   postcredits: 'post-credits',
 };
 
-/** Type de segment côté SkipDB. Pas de post-générique chez SkipDB : ce type n'est pas envoyé. */
 const SKIPDB_TYPE: Partial<Record<CommunityKind, string>> = { intro: 'intro', recap: 'recap', credits: 'outro' };
 
 type Services = Config['services'];
 
-/** Proposition (ou vote négatif) validée. */
 interface Submission {
   target: SkipTarget;
   kind: CommunityKind;
@@ -48,13 +41,11 @@ interface Submission {
   negative: boolean;
 }
 
-/** Résultat de la déduction d'une saison. `complete` faux si un voisin ou TMDB a échoué : rien n'est alors mis en cache. */
 interface Inferred {
   segments: SkipSegment[];
   complete: boolean;
 }
 
-/** Épisode voisin, avec ses segments (externes, ou communautaires à défaut) et sa durée si elle est connue. */
 interface Neighbour {
   episode: number;
   segments: SkipSegment[];
@@ -62,30 +53,22 @@ interface Neighbour {
 }
 
 export interface SkipCommunity {
-  /** Segments d'une cible : services externes, puis communauté, puis déduction de saison (série uniquement). */
   resolve(services: Services, target: SkipTarget): Promise<SkipResponse>;
-  /** Enregistre une proposition, ou un vote négatif sur les propositions qu'il vise. */
   submit(services: Services, body: Record<string, unknown>): Promise<{ applied: number }>;
 }
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 
-/** Saison et épisode d'un épisode dans la numérotation de flux (`<imdb>:<saison>:<épisode>`), sinon ceux de la structure. */
 function streamCoords(episode: SeriesEpisode, imdbId: string): { season: number; episode: number } {
   const match = episode.streamId === undefined ? null : /^(tt\d+):(\d+):(\d+)$/.exec(episode.streamId);
   if (match !== null && match[1] === imdbId) return { season: Number(match[2]), episode: Number(match[3]) };
   return { season: episode.season, episode: episode.episode };
 }
 
-/** Durée en secondes à partir d'une durée TMDB/TVDB en minutes, ou undefined si inconnue. */
 function secondsOf(runtimeMinutes: number | null | undefined): number | undefined {
   return runtimeMinutes !== null && runtimeMinutes !== undefined && runtimeMinutes > 0 ? runtimeMinutes * 60 : undefined;
 }
 
-/**
- * Corps de POST /skip/submit validé. Toute anomalie : 400 invalid_submission, sans écho de la valeur saisie.
- * Un segment va de 0 à la durée (début < fin ≤ durée) et ne dépasse pas sa limite par type.
- */
 function parseSubmission(body: Record<string, unknown>): Submission {
   const invalid = (): never => {
     throw new LtError(400, 'invalid_submission');
@@ -115,20 +98,14 @@ function parseSubmission(body: Record<string, unknown>): Submission {
   return { target, kind: segmentKind, start, end, duration, negative: negative === true };
 }
 
-/** Segment communautaire mis au format de réponse. */
 function communityToSegment(segment: CommunitySegment): SkipSegment {
   return { kind: segment.kind, start: segment.start, end: segment.end, source: 'community', confidence: segment.confidence };
 }
 
-/** Segment détecté localement mis au format de réponse. */
 function autoToSegment(segment: AutoSegment): SkipSegment {
   return { kind: segment.kind, start: segment.start, end: segment.end, source: 'auto', confidence: segment.confidence, method: segment.method };
 }
 
-/**
- * Segments des couches dans l'ordre de priorité : une couche n'apporte que les types absents des précédentes, et
- * jamais un segment qui en chevauche un déjà retenu.
- */
 function layered(layers: readonly SkipSegment[][]): SkipSegment[] {
   const chosen: SkipSegment[] = [];
   for (const layer of layers) {
@@ -146,7 +123,6 @@ function inferredSegment(kind: 'intro' | 'credits', span: { start: number; end: 
   return { kind, start: span.start, end: span.end, source: 'inferred', inferred: true, confidence: INFERRED_CONFIDENCE };
 }
 
-/** Identifiant TMDB d'une série à partir de son identifiant IMDb, ou undefined. */
 async function tmdbIdOf(ctx: LtContext, token: string, imdbId: string): Promise<string | undefined> {
   const json = await tmdbGet(ctx, token, `find/${imdbId}`, { external_source: 'imdb_id' });
   const results = isRecord(json) && Array.isArray(json.tv_results) ? json.tv_results.filter(isRecord) : [];
@@ -155,10 +131,6 @@ async function tmdbIdOf(ctx: LtContext, token: string, imdbId: string): Promise<
   return typeof id === 'number' && Number.isInteger(id) && id > 0 ? String(id) : undefined;
 }
 
-/**
- * Segments communautaires et déduits. `store` fournit les segments de la base utilisateur (ouverte au premier besoin).
- * Les propositions incrémentent un compteur par saison : la déduction (cache 7 j) est recalculée après tout ajout.
- */
 export function createSkipCommunity(ctx: LtContext, store: () => SkipRepo, detector?: AutoDetector): SkipCommunity {
   const db = store;
   const seasonKey = (imdbId: string, season: number): string => `${imdbId}:${season}`;
@@ -174,7 +146,6 @@ export function createSkipCommunity(ctx: LtContext, store: () => SkipRepo, detec
       start_sec: sub.start,
       end_sec: sub.end,
     };
-    // Best-effort : jamais bloquant, jamais de clé dans les journaux.
     ltRequest(ctx, `${INTRODB_BASE}/submit`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json', 'X-API-Key': apiKey },
@@ -188,7 +159,6 @@ export function createSkipCommunity(ctx: LtContext, store: () => SkipRepo, detec
       });
   }
 
-  /** Envoi à SkipDB (POST /api/segments, durées en millisecondes). Best-effort, comme IntroDB : jamais de clé dans les journaux. */
   function forwardToSkipDb(apiKey: string, sub: Submission): void {
     const { target } = sub;
     const segmentType = SKIPDB_TYPE[sub.kind];
@@ -214,10 +184,6 @@ export function createSkipCommunity(ctx: LtContext, store: () => SkipRepo, detec
       });
   }
 
-  /**
-   * Déduction pour une série : voisins de la saison (au plus SIBLING_LOOKUPS, les plus proches d'abord), puis intro et
-   * générique communs. Le générique se reporte sur la durée de la cible, connue par la structure ou à défaut.
-   */
   async function computeInference(services: Services, token: string, target: SkipTarget, externalLength: number | undefined): Promise<Inferred> {
     const { imdbId } = target;
     let episodes: SeriesEpisode[];
@@ -236,8 +202,6 @@ export function createSkipCommunity(ctx: LtContext, store: () => SkipRepo, detec
       console.warn(`[lt][skip] déduction de saison indisponible (statut amont : ${err.code})`);
       return { segments: [], complete: false };
     }
-    // La cible est en numérotation de flux (IMDb) : pour un anime renuméroté (MAL), la structure est relue par ses
-    // identifiants de flux.
     const season = episodes.flatMap((episode): SeriesEpisode[] => {
       const coords = streamCoords(episode, imdbId);
       return coords.season === target.season ? [{ ...episode, season: coords.season, episode: coords.episode }] : [];
@@ -317,7 +281,6 @@ export function createSkipCommunity(ctx: LtContext, store: () => SkipRepo, detec
     const lacks = (layers: SkipSegment[][]): boolean =>
       target.type === 'series' &&
       (['intro', 'credits'] as const).some((kind) => !layers.some((layer) => layer.some((segment) => segment.kind === kind)));
-    // Priorité : services externes > communauté > détection locale (chapitres 0,95, empreinte 0,8) > déduction de saison (0,5).
     const layers = [external.segments, community, auto];
     const inferred = lacks(layers) ? await inferSeason(services, target, external.episodeLength) : [];
     const response: SkipResponse = { segments: layered([...layers, inferred]) };

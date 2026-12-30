@@ -1,5 +1,3 @@
-// Réglages › Sources à la télécommande (ui/sourcesTv.ts) : une ligne = un arrêt, OK ouvre ses actions, « Déplacer » prend
-// la ligne (▲ ▼ la déplacent, OK ou Retour la posent). Sur ordinateur, rien ne change.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({ detail: null as unknown as HTMLElement, layers: [] as Array<() => void> }));
@@ -28,7 +26,6 @@ const menu = () => document.querySelector<HTMLElement>('.src-tvmenu');
 const labels = () => Array.from(menu()?.querySelectorAll('[data-src-act]') ?? []).map((b) => b.textContent);
 const row = (k: string) => h.detail.querySelector<HTMLElement>('[data-srckey="' + k + '"] [data-src-row]') as HTMLElement;
 
-/** Ligne d'extension comme la dessine settings-sources.ts : interrupteur, menu « … » d'origine. */
 function card(k: string, name: string, on: boolean, cfg = true): string {
   return '<div class="src-card" data-srcid="s' + k + '" data-srckey="' + k + '"><div class="src-head"' + rowAttrs(name, on) + '>' +
     '<strong class="src-name">' + name + '</strong>' +
@@ -42,7 +39,6 @@ function card(k: string, name: string, on: boolean, cfg = true): string {
     '<button type="button" role="menuitem" data-src-remove>Retirer</button></span></span></div></div>';
 }
 
-/** Monter / Descendre d'origine : réordonnent la liste puis la redessinent (comme applyOrder). */
 let order: string[] = [];
 function paint(): void {
   const box = h.detail.querySelector('#set-sources') as HTMLElement;
@@ -117,10 +113,10 @@ describe('ligne de source en TV', () => {
     key(first, 'ArrowUp');
     expect(document.activeElement?.textContent).toBe('Retirer');
     key(document.activeElement as HTMLElement, 'ArrowDown');
-    key(document.activeElement as HTMLElement, 'ArrowLeft'); // une seule colonne : rien
+    key(document.activeElement as HTMLElement, 'ArrowLeft');
     expect(document.activeElement?.textContent).toBe('Désactiver');
     key(document.activeElement as HTMLElement, 'ArrowDown');
-    (document.activeElement as HTMLElement).click(); // Configurer
+    (document.activeElement as HTMLElement).click();
     expect(menu()).toBeNull();
     expect(clicked).toEqual(['a:srcOpenConfig']);
     await flush();

@@ -1,5 +1,3 @@
-// Mode cinéma du héros : son de l'aperçu activé → seule la vidéo reste, le carrousel est suspendu, le cadre garde le bas
-// de l'image (sous-titres). Les minuteries sont fictives ; les données TMDB sont simulées.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,7 +13,6 @@ vi.mock('../src/sources/load', async (importOriginal) => ({
 let catalog: typeof import('../src/ui/catalog');
 let hero: typeof import('../src/ui/hero');
 let preview: typeof import('../src/ui/preview');
-/** Aperçu en cours (sous-ensemble de l'état lu par preview.js). */
 interface Preview { iframe: HTMLIFrameElement; media: HTMLElement; wrap: HTMLElement; btn: HTMLElement; muted: boolean; vo: boolean }
 let state: { inDetail: boolean; preview: Preview | null; byKey: Map<string, unknown> };
 
@@ -31,10 +28,8 @@ function mountCarousel(ids: number[]) {
   return items;
 }
 
-/** Clé du titre affiché par le carrousel. */
 const shownKey = () => (hero.currentHeroItem() as unknown as { key: string }).key;
 
-/** Lance l'aperçu de la diapositive affichée ; renvoie son état (iframe, bouton son). */
 async function startPreviewOnCurrent() {
   const media = document.querySelector('.hero-slide.is-current [data-media]') as HTMLElement;
   await preview.startPreview(media);
@@ -46,11 +41,10 @@ async function startPreviewOnCurrent() {
 const heroEl = () => document.querySelector('#app .hero') as HTMLElement;
 
 beforeAll(async () => {
-  // Squelette réel : les modules de lecture lisent le lecteur à l'import.
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   if (!('ResizeObserver' in globalThis)) {
-    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
+    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() {} disconnect() {} };
   }
   catalog = await import('../src/ui/catalog');
   hero = await import('../src/ui/hero');
@@ -114,10 +108,8 @@ describe('héros de l’accueil : mode cinéma avec le son', () => {
     Object.defineProperty(p.media, 'offsetWidth', { value: 800, configurable: true });
     Object.defineProperty(p.media, 'offsetHeight', { value: 450, configurable: true });
     preview.fitPreview(p);
-    // Cadre 1,12 × la fenêtre (504 px de haut) : muet, le débordement se partage entre le haut et le bas.
     expect(parseFloat(p.iframe.style.top)).toBeCloseTo(-27, 6);
     preview.setPreviewSound(p.iframe, true, false);
-    // Son activé : le bord bas coïncide avec le bas de la fenêtre.
     expect(parseFloat(p.iframe.style.top)).toBeCloseTo(-54, 6);
     expect(parseFloat(p.iframe.style.top) + parseFloat(p.iframe.style.height)).toBeCloseTo(450, 6);
   });
@@ -183,4 +175,3 @@ describe('héros de l’accueil sous l’aperçu des vignettes (ui/tvPeek.ts)', 
     expect(state.preview).not.toBeNull();
   });
 });
-

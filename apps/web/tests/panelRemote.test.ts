@@ -12,7 +12,7 @@ const data = (season = 2) => ({
 function mount(): HTMLElement {
   const panel = document.createElement('div');
   panel.className = 'lp-panel is-eps';
-  panel.innerHTML = episodesHtml(data() as never); // eslint-disable-line laststream/no-html-sink -- HTML de test
+  panel.innerHTML = episodesHtml(data() as never); // eslint-disable-line laststream/no-html-sink
   document.body.appendChild(panel);
   return panel;
 }
@@ -25,7 +25,7 @@ describe('panneau Épisodes en mode TV : rien que des cibles OK', () => {
     const html = episodesHtml(data() as never);
     expect(html).not.toContain('<select');
     expect(html).toContain('lp-eps-seasons');
-    expect(html).toContain('class="lp-chip is-on" data-act="season" data-season="2"'); // saison affichée en pastille active
+    expect(html).toContain('class="lp-chip is-on" data-act="season" data-season="2"');
     expect(html).not.toContain('data-act="ep-search"');
     expect(html).not.toContain('lp-ep-more');
     expect(html).not.toContain('data-act="ep-seen"');
@@ -59,7 +59,7 @@ describe('navigation en rangées (comme Netflix)', () => {
     expect(pill.dataset.season).toBe('2');
     expect(nextEpisodeTarget(rows, pill, 'ArrowLeft')?.dataset.season).toBe('1');
     expect(nextEpisodeTarget(rows, at(1, 2), 'ArrowRight')).toBeNull();
-    expect(nextEpisodeTarget(rows, at(3), 'ArrowLeft')).toBeNull(); // épisode : pas de déplacement latéral
+    expect(nextEpisodeTarget(rows, at(3), 'ArrowLeft')).toBeNull();
     expect(nextEpisodeTarget(rows, pill, 'ArrowDown')?.dataset.episode).toBe('1');
     expect(nextEpisodeTarget(rows, at(0), 'ArrowUp')).toBeNull();
   });
@@ -70,7 +70,7 @@ describe('navigation en rangées (comme Netflix)', () => {
     expect((document.activeElement as HTMLElement).dataset.episode).toBe('2');
     tvEpisodesKey(panel, 'ArrowDown');
     expect((document.activeElement as HTMLElement).dataset.episode).toBe('3');
-    tvEpisodesKey(panel, 'ArrowDown'); // dernière rangée : reste
+    tvEpisodesKey(panel, 'ArrowDown');
     expect((document.activeElement as HTMLElement).dataset.episode).toBe('3');
     expect(tvEpisodesKey(panel, 'Enter')).toBe(false);
   });

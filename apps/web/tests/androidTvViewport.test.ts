@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-/* Box Android TV : la WebView compte en dp (960×540 sur une TV 1080p), la page fixe sa largeur de mise en page (balise
- * viewport), allège son rendu (data-tv-lite) et coupe les bandes-annonces en fond tant qu'on ne les a pas réactivées. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

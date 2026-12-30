@@ -5,7 +5,6 @@ import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { upcomingCardHTML, upcomingGridHTML, upcomingRowHTML, whenLabel, withoutUpcoming } from '../src/ui/channels/upcoming';
 
 const CH = 'UCsXVk37bltHxD1rDPwtNM8Q';
-// Mercredi 9 décembre 2026, 18:00 heure locale.
 const NOW = new Date(2026, 11, 9, 18, 0).getTime();
 const at = (d: number, h: number, m = 0) => new Date(2026, 11, 9 + d, h, m).toISOString();
 

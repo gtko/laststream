@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { KEY_ENV, signBytes, signFile } from './sign-update.mjs';
 
-// Paire generee a la volee : aucune cle n'est stockee dans le depot.
 function newPair() {
   const { publicKey, privateKey } = generateKeyPairSync('ed25519');
   return { publicKey, pem: privateKey.export({ type: 'pkcs8', format: 'pem' }) };

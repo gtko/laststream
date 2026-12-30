@@ -1,4 +1,3 @@
-// Page Recherche en mode TV dans jsdom : clavier à l'écran, vrai clavier, clavier système de la TV.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -76,7 +75,6 @@ describe('recherche en mode TV', () => {
     expect(input().value).toBe('nu i');
     expect(press(a, 'Backspace').defaultPrevented).toBe(true);
     expect(input().value).toBe('nu ');
-    // Espace sur une touche : c'est son clic, pas une frappe.
     expect(press(a, ' ').defaultPrevented).toBe(false);
     expect(press(a, 'ArrowRight').defaultPrevented).toBe(false);
   });

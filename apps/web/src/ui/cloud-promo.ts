@@ -1,13 +1,6 @@
-/* Encart « Laststream en ligne » sur l'accueil d'un serveur auto-hébergé (LAST-1657). De temps en temps seulement, toujours
- * fermable, jamais sur le service en ligne (abonnés compris), jamais sur un profil enfant ni en démo.
- *
- * Rythme (localStorage, par appareil) : rien les 3 premiers jours, puis l'encart s'affiche une journée, et revient au plus tôt
- * 10 jours plus tard avec un autre visuel. La croix l'écarte 30 jours ; « Ne plus afficher » l'arrête pour de bon. Aucun compteur
- * n'est envoyé : tout reste sur l'appareil. */
 import { auth, isKidProfile, isServerMode } from '../data/auth';
 import { getBase, isAndroidApp, isOfficialBase } from '../data/config';
 import { isStoreBuild } from '../data/distribution';
-// Tarifs masqués tant que le flag PostHog « tarifs » est coupé ou que « beta » est actif (LAST-1710, LAST-1711) : « Bientôt ».
 import { showPrices } from '../data/flags';
 import { demoState } from '../demoBoot';
 import { connectShell, isShellEnvironment, openExternal } from '../player/shell';
@@ -43,8 +36,6 @@ export const VARIANTS = [
   },
 ];
 
-/** Jour local « AAAA-MM-JJ » : l'encart reste le même toute la journée où il apparaît. */
-/** État mémorisé de l'encart sur l'appareil. */
 export interface PromoState { first: number; next: number; day: string | null; idx: number; off: boolean }
 type Variant = (typeof VARIANTS)[number];
 
@@ -53,10 +44,6 @@ const dayOf = (now: number) => {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 };
 
-/**
- * Décide l'affichage (fonction pure). `st` : état mémorisé ou null. Renvoie le nouvel état et la variante à montrer (ou null).
- * Une journée d'affichage terminée repousse le prochain passage de GAP et fait tourner le visuel.
- */
 export function decide(st: Partial<PromoState> | null, now: number): { st: PromoState; variant: Variant | null } {
   const s: PromoState = st && typeof st === 'object' && Number.isFinite(st.next)
     ? { first: st.first as number, next: st.next as number, day: typeof st.day === 'string' ? st.day : null, idx: Number(st.idx) || 0, off: st.off === true }
@@ -69,9 +56,7 @@ export function decide(st: Partial<PromoState> | null, now: number): { st: Promo
   return { st: s, variant: VARIANTS[s.idx % VARIANTS.length] };
 }
 
-/** Croix : l'encart s'écarte 30 jours, le visuel suivant viendra ensuite. */
 export const snooze = (st: PromoState, now: number): PromoState => ({ ...st, next: now + SNOOZE, day: null, idx: (Number(st.idx) || 0) + 1 });
-/** « Ne plus afficher » : définitif sur cet appareil. */
 export const stop = (st: PromoState): PromoState => ({ ...st, off: true, day: null });
 
 function read(storage: Storage | null): Partial<PromoState> | null {
@@ -83,15 +68,13 @@ function read(storage: Storage | null): Partial<PromoState> | null {
   }
 }
 function write(storage: Storage | null, st: PromoState) {
-  try { (storage as Storage).setItem(PROMO_KEY, JSON.stringify(st)); } catch (_) { /* stockage indisponible : rien n'est retenu */ }
+  try { (storage as Storage).setItem(PROMO_KEY, JSON.stringify(st)); } catch (_) {}
 }
 
-/** Serveur auto-hébergé, compte connecté, profil adulte, hors démo et hors version Google Play. Le service en ligne (abonnés compris) n'a jamais l'encart. */
 function promoEligible() {
-  // Version Google Play : aucune offre payante hors de la facturation Google.
   if (isStoreBuild()) return false;
   if (demoState.flags.on || !isServerMode() || isKidProfile()) return false;
-  if (auth.community) return false; // abonnement actif sur ce serveur : c'est le service en ligne
+  if (auth.community) return false;
   return !isOfficialBase(getBase());
 }
 
@@ -114,7 +97,6 @@ function promoHTML(v: Variant) {
     '</button></aside>';
 }
 
-/** Ouvre l'offre hors de l'app : navigateur du système dans les apps (Android, Tauri, coque), nouvel onglet sinon. */
 function openOffer(e: Event) {
   if (isAndroidApp()) { e.preventDefault(); window.open(OFFER_URL, '_system'); return; }
   if (!('__TAURI_INTERNALS__' in window) && isShellEnvironment()) {
@@ -123,10 +105,6 @@ function openOffer(e: Event) {
   }
 }
 
-/**
- * Remplit `#promo-slot` de l'accueil si c'est le moment. `deps` : horloge, stockage et éligibilité substituables en test.
- * Sans emplacement, sans éligibilité ou hors période : le slot reste vide.
- */
 export function renderCloudPromo(deps: { document?: Document; storage?: Storage | null; now?: () => number; eligible?: () => boolean } = {}) {
   const slot = (deps.document || document).getElementById('promo-slot');
   if (!slot) return;
@@ -137,7 +115,7 @@ export function renderCloudPromo(deps: { document?: Document; storage?: Storage 
   const { st, variant } = decide(read(storage), now);
   write(storage, st);
   if (!variant) { slot.innerHTML = ''; return; }
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes traduits échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   slot.innerHTML = promoHTML(variant);
   const close = (next: PromoState) => { write(storage, next); slot.innerHTML = ''; };
   (slot.querySelector('[data-cpromo-close]') as HTMLElement).addEventListener('click', () => close(snooze(st, deps.now ? deps.now() : Date.now())));

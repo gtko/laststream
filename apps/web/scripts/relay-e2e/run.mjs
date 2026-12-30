@@ -1,11 +1,3 @@
-// Test d'intégration headless du lecteur invité (src/relay/player/GuestPlayer).
-//
-// Génère un MP4 H.264 + AAC avec ffmpeg, lance Vite sur le harnais harness/ (publicDir = dossier de sortie),
-// puis pilote Chromium en headless via Playwright. Le fichier est servi à l'octet près depuis un RangeReader en mémoire.
-//
-// Usage : node scripts/relay-e2e/run.mjs
-//   RELAY_E2E_OUT=<dossier>   sortie hors dépôt (fixtures + capture d'écran). Défaut : scripts/relay-e2e/.out
-//   RELAY_E2E_CODEC=vp9       force le WebM VP9/Opus (chemin de repli)
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -77,7 +69,6 @@ async function probeCodecs(browser) {
   }
 }
 
-// Navigateur : Chromium de Playwright d'abord, puis Chrome installé si H.264/AAC manquent.
 let browser = null;
 let caps = null;
 let browserLabel = '';

@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { bonusLast, canonFromFiche, canonSummary, seedCanon } from '../data/series';
 import { canonical } from './seasons';
 import { fetchServerMeta, tmdb, type Json } from '../data/lt';
@@ -64,7 +63,6 @@ export function buildModel(type: string, id: string | number, raw: Json, en: Jso
     ...trailerFields(raw.videos && raw.videos.results),
     videos,
     genres: (raw.genres || []).map((g: Json) => g.name) as string[],
-    // Identifiants et origine TMDB : reconnaissance d'un anime (data/anime.ts) pour les réglages de langue.
     genreIds: (raw.genres || []).map((g: Json) => g.id) as number[],
     origLangCode: origLang,
     originCountry: (raw.origin_country || (raw.production_countries || []).map((c: Json) => c.iso_3166_1)) as string[],
@@ -72,7 +70,6 @@ export function buildModel(type: string, id: string | number, raw: Json, en: Jso
     certRaw: certification(raw, type),
     cinemaSince: type === 'movie' ? availOf(raw).cinemaSince : null,
     cert: certLabel(certification(raw, type)),
-    // Numérotation canonique de lastAddon quand elle existe ; sinon saisons TMDB.
     canon: canon || null,
     seasons: bonusLast(sum ? sum.seasons : raw.seasons || []),
     nSeasons: sum ? sum.nSeasons : raw.number_of_seasons || 0,
@@ -106,13 +103,8 @@ export function buildModel(type: string, id: string | number, raw: Json, en: Jso
   };
 }
 
-/** Langue des épisodes de la fiche serveur (route /meta, sans paramètre de langue : défaut fr-FR côté lastAddon). */
 const SERVER_META_LANG = 'fr-FR';
 
-/**
- * Modèle complet d'un titre (TMDB). `opts.server` : demande aussi la fiche serveur, lancée en parallèle de TMDB ; ses
- * notes, son membre TVDB et ses épisodes remplacent alors les appels séparés (`model.serverMeta`, null si indisponible).
- */
 export function fetchFull(type: string, id: string | number, opts: { server?: boolean } = {}): Promise<FicheModel> {
   const key = type + ':' + id;
   if (!fullCache.has(key)) {
@@ -122,7 +114,6 @@ export function fetchFull(type: string, id: string | number, opts: { server?: bo
       const raw = await tmdb(type + '/' + id, { append_to_response: append, include_image_language: IMAGE_LANGS, include_video_language: videoLanguages() });
       raw.videos = { results: await videosOf(raw, type, id) };
       const serverMeta = serverP ? await serverP : null;
-      // Épisodes de la fiche : seulement dans la langue du serveur, pour que la numérotation et les textes restent ceux demandés.
       if (type === 'tv' && serverMeta && getVideoLang().tag === SERVER_META_LANG) {
         const seeded = canonFromFiche(serverMeta.episodes);
         if (seeded) seedCanon(id, SERVER_META_LANG, seeded);
@@ -130,7 +121,7 @@ export function fetchFull(type: string, id: string | number, opts: { server?: bo
       const canon = type === 'tv' ? await canonical(id) : null;
       let en = null;
       if (!raw.overview || !raw.tagline) {
-        try { en = await tmdb(type + '/' + id, { language: 'en-US' }); } catch (_) { /* repli silencieux */ }
+        try { en = await tmdb(type + '/' + id, { language: 'en-US' }); } catch (_) {}
       }
       const model: FicheModel = buildModel(type, id, raw, en, canon);
       model.serverMeta = serverMeta;

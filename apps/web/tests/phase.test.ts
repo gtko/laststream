@@ -18,16 +18,15 @@ describe('états du lecteur : chargement → prêt', () => {
 
   it('prêt seulement quand la durée est connue et que le tampon est rempli', () => {
     expect(shouldBeReady({ duration: 0, buffering: true })).toBe(false);
-    expect(shouldBeReady({ duration: 1440, buffering: true })).toBe(false); // métadonnées lues, première image pas encore
+    expect(shouldBeReady({ duration: 1440, buffering: true })).toBe(false);
     expect(shouldBeReady({ duration: 1440, buffering: false })).toBe(true);
-    expect(shouldBeReady({ duration: 1440, buffering: false, paused: true })).toBe(true); // lecture automatique bloquée par le navigateur
-    expect(shouldBeReady({ duration: 1440, buffering: false, waitingFrame: true })).toBe(false); // mpv : première image pas encore dessinée
+    expect(shouldBeReady({ duration: 1440, buffering: false, paused: true })).toBe(true);
+    expect(shouldBeReady({ duration: 1440, buffering: false, waitingFrame: true })).toBe(false);
     expect(shouldBeReady({ duration: 0, buffering: false })).toBe(false);
   });
 
   it('chargement : ni barre, ni boutons centraux, ni transport ; seulement la carte', () => {
     expect(chromeFor('loading', { duration: 0, buffering: true })).toEqual({ controls: false, centerButtons: false, spinner: 'card' });
-    // Même si le moteur annonce déjà une durée, tant que la phase n'est pas « prête » rien d'autre ne s'affiche.
     expect(chromeFor('loading', { duration: 1440, buffering: false })).toEqual({ controls: false, centerButtons: false, spinner: 'card' });
   });
 
@@ -53,7 +52,6 @@ describe('états du lecteur : chargement → prêt', () => {
 
 describe('fin du chargement après un changement de source (LAST-1669)', () => {
   const gate = { phase: 'loading' as const, reloading: false, resumePrompt: false, panelOpen: false, failing: false };
-  // mpv, libVLC et le lecteur natif gardent la position et la durée de la source d'avant pendant la préparation de la suivante.
   const oldEngine = { duration: 1432, buffering: false, paused: false };
 
   it('jamais pendant la préparation : l’état de l’ancien moteur ne compte pas', () => {
@@ -72,4 +70,3 @@ describe('fin du chargement après un changement de source (LAST-1669)', () => {
     expect(canLeaveLoading({ ...gate, phase: 'ready' }, oldEngine)).toBe(false);
   });
 });
-

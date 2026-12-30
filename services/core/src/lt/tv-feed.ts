@@ -1,10 +1,5 @@
 import type { FastEntry, M3uEntry } from './tv-catalog.js';
 
-/**
- * Lecture incrémentale des sources TV (M3U, XMLTV, FAST) : chaque analyseur reçoit le texte par morceaux et ne garde
- * que ce qui est demandé. Sert à la fois au serveur Node (texte entier d'un coup) et aux Workers (flux, mémoire bornée).
- */
-
 export interface Programme {
   start: number;
   stop: number;
@@ -16,7 +11,6 @@ export interface Programme {
 
 const stripBom = (text: string): string => (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
 
-/** Analyse d'une playlist M3U ligne à ligne. `accept` écarte une entrée avant qu'elle ne soit gardée. */
 export class M3uAccumulator {
   readonly entries: M3uEntry[] = [];
   private current: { attrs: Record<string, string>; name: string } | null = null;
@@ -49,7 +43,6 @@ export class M3uAccumulator {
   }
 }
 
-/** Décodage des entités XML et des sections CDATA. */
 const xmlDecode = (value: string | undefined): string =>
   String(value ?? '')
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
@@ -61,7 +54,6 @@ const xmlDecode = (value: string | undefined): string =>
     .replace(/&amp;/g, '&')
     .trim();
 
-/** Horodatage XMLTV (AAAAMMJJHHMMSS +HHMM) en secondes Unix ; 0 si invalide. */
 function xmltvTime(value: string | undefined): number {
   const match = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-]\d{4})?/.exec(String(value ?? ''));
   if (!match) return 0;
@@ -70,16 +62,10 @@ function xmltvTime(value: string | undefined): number {
   return Number.isFinite(time) ? Math.floor(time / 1000) : 0;
 }
 
-/** Taille maximale d'un bloc <programme> gardé en attente de sa fin (au-delà : ignoré). */
 const MAX_PROGRAMME_CHARS = 64 * 1024;
 const OPEN = '<programme';
 const CLOSE = '</programme>';
 
-/**
- * Ajoute au magasin les programmes d'un XMLTV de la fenêtre [lo, hi], reçu par morceaux. `wanted` (facultatif) limite
- * aux chaînes demandées : un programme d'une autre chaîne n'est même pas analysé. Une source antérieure fait foi pour
- * une chaîne (une instance par source).
- */
 export class XmltvIngest {
   count = 0;
   private buf = '';
@@ -98,7 +84,6 @@ export class XmltvIngest {
     for (;;) {
       const open = text.indexOf(OPEN, at);
       if (open === -1) {
-        // Garde la fin au cas où « <programme » serait coupé entre deux morceaux.
         this.buf = text.slice(Math.max(at, text.length - OPEN.length));
         return;
       }
@@ -153,7 +138,6 @@ export class XmltvIngest {
   }
 }
 
-/** Chaînes FAST (format i.mjh.nz, région française). `slug` contient {id} pour l'URL de lecture. */
 export function fastEntry(id: string, info: Record<string, unknown>, source: 'pluto' | 'samsung', prefix: string, slug: string): FastEntry {
   return {
     key: prefix + ':' + id,

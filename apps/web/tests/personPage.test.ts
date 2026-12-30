@@ -1,5 +1,3 @@
-// Fiche d'une personnalité (#/person/<id>) ouverte par le routeur : en-tête (rôles, âge, liens), rangées, photos, « En deux
-// mots », filmographie complète (filtres et tris), biographie anglaise en secours, erreur de chargement, préchargement au toucher.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -26,7 +24,6 @@ const PERSON = {
     ],
   },
 };
-// Filmographie fournie : rangées « Les plus récents » et « Les mieux notés » en plus.
 const MANY = Array.from({ length: 10 }, (_, i) => ({
   id: 100 + i, media_type: i % 3 ? 'movie' : 'tv', ...(i % 3 ? { title: 'Film ' + i, release_date: (2000 + i) + '-01-01' } : { name: 'Série ' + i, first_air_date: (2000 + i) + '-01-01' }),
   character: 'Rôle', popularity: 100 - i * 7, vote_count: 500, vote_average: 5 + (i % 4), poster_path: '/x.jpg', genre_ids: [18],
@@ -58,7 +55,6 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })));
   window.scrollTo = () => undefined;
   router = await import('../src/ui/router');
-  // Page chargée à la demande par le routeur (plus au démarrage) : déjà en mémoire, elle s'ouvre dans le même tour.
   await import('../src/ui/person');
 });
 
@@ -90,7 +86,7 @@ describe('fiche personnalité', () => {
 
   it('rangées : populaires, plus récents, films, séries par popularité, mieux notés', async () => {
     await open('#/person/7');
-    expect(detail().querySelector('#pp-recent')).toBeNull(); // trop peu de crédits
+    expect(detail().querySelector('#pp-recent')).toBeNull();
     expect(detail().querySelector('#pp-top')).toBeNull();
     await open('#/person/8');
     const names = (id: string) => Array.from(detail().querySelectorAll('#' + id + ' [data-tile] .t-name, #' + id + ' .card-title, #' + id + ' [aria-label]'))

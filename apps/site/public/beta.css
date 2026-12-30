@@ -1,14 +1,9 @@
-/* Page des clés bêta (LAST-1712) : /beta/ (FR), /en/beta/ (EN) et langues générées. S'appuie sur /home.css (jetons,
-   boutons, en-tête, pied de page, révélations). Tout ce qui bouge s'arrête sous prefers-reduced-motion (règle de home.css). */
-
 .bk-page { --bk-edge: rgba(255, 255, 255, .09); --bk-mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
 
-/* ---------- Héros ---------- */
 .bk-hero { position: relative; isolation: isolate; overflow: clip; padding: clamp(48px, 7vw, 104px) 0 clamp(72px, 9vw, 136px); }
 .bk-hero-in { display: grid; gap: clamp(40px, 6vw, 72px); align-items: center; }
 @media (min-width: 1020px) { .bk-hero-in { grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); } }
 
-/* Décor : trame fine, halo qui respire, faisceau qui balaie lentement */
 .bk-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .bk-bg i { position: absolute; display: block; }
 .bk-grid {
@@ -33,7 +28,6 @@
 @keyframes bk-breathe { from { opacity: .65; transform: scale(1); } to { opacity: 1; transform: scale(1.09); } }
 @keyframes bk-sweep { 0%, 12% { transform: translateX(-160%) rotate(18deg); } 60%, 100% { transform: translateX(120%) rotate(18deg); } }
 
-/* Texte */
 .bk-live { padding: 7px 14px 7px 12px; border-radius: 999px; background: var(--badge-bg); box-shadow: 0 0 0 1px var(--line) inset; font-variant-numeric: tabular-nums; }
 .bk-live .dot { animation: bk-pulse 2.2s ease-out infinite; }
 .bk-live.is-off .dot { background: var(--muted); box-shadow: none; animation: none; }
@@ -43,7 +37,6 @@
 .bk-title { font-size: clamp(52px, 8.2vw, 116px); line-height: .96; letter-spacing: -.06em; margin-bottom: 26px; }
 .bk-copy .lead { max-width: 34ch; }
 
-/* Panneau du formulaire */
 .bk-panel {
   position: relative; margin-top: 36px; max-width: 560px; padding: 22px;
   border-radius: 24px; background: color-mix(in srgb, var(--surface) 82%, transparent);
@@ -93,7 +86,6 @@
 .bk-check svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: bk-draw .6s .25s var(--ease-out) forwards; }
 @keyframes bk-draw { to { stroke-dashoffset: 0; } }
 
-/* ---------- La clé ---------- */
 .bk-stage { perspective: 1400px; display: grid; gap: clamp(28px, 4vw, 44px); justify-items: center; }
 .bk-card {
   --rx: 0deg; --ry: 0deg; --gx: 30%; --gy: 20%;
@@ -105,7 +97,6 @@
 }
 .bk-card.is-held { transition-duration: .08s; animation-play-state: paused; }
 @keyframes bk-float { from { translate: 0 -6px; } to { translate: 0 8px; } }
-/* Liseré lumineux qui tourne autour de la carte */
 .bk-card::before {
   content: ""; position: absolute; inset: -1.5px; border-radius: inherit; z-index: 0;
   background: conic-gradient(from var(--bk-a, 0deg), transparent 0 18%, var(--accent) 30%, #ffb199 38%, transparent 52% 68%, rgba(255, 255, 255, .5) 78%, transparent 90%);
@@ -124,7 +115,6 @@
     linear-gradient(160deg, #1c1c1e, #0f0f10 70%);
   box-shadow: 0 1px 0 rgba(255, 255, 255, .12) inset, 0 0 0 1px rgba(255, 255, 255, .05) inset;
 }
-/* Trame de sécurité, comme sur un titre d'accès */
 .bk-card-in::before {
   content: ""; position: absolute; inset: 0; opacity: .5;
   background-image: repeating-linear-gradient(115deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 9px);
@@ -162,7 +152,6 @@
 .bk-card.is-empty::after { opacity: .12; }
 @keyframes bk-stamp { 60% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(.94); } 100% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(1); } }
 
-/* ---------- Compteur ---------- */
 .bk-meter { width: min(100%, 520px); }
 .bk-count { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; }
 .bk-odo { display: inline-flex; overflow: hidden; height: 1em; font-size: clamp(56px, 7vw, 88px); line-height: 1; font-weight: 600; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
@@ -186,7 +175,6 @@
 .bk-cells.is-bar { display: block; height: 10px; border-radius: 99px; background: var(--bg-alt-2); overflow: hidden; }
 .bk-cells.is-bar i { width: var(--pct, 100%); height: 100%; aspect-ratio: auto; border-radius: inherit; opacity: 1; transform: none; transition: width 1.2s var(--ease-out); }
 
-/* ---------- Sections ---------- */
 .bk-steps, .bk-feats { display: grid; gap: var(--gap); }
 @media (min-width: 860px) { .bk-steps, .bk-feats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 560px) and (max-width: 859px) { .bk-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -1,5 +1,3 @@
-// Page de test du son de repli web : le vrai HtmlEngine + le vrai contrôleur, sans le reste de l'app.
-// Expose window.__w pour que web-audio.mjs la pilote avec Playwright (headless uniquement).
 import { HtmlEngine } from '../../../src/player/engines.js';
 import { browserCaps } from '../../../src/player/caps';
 import { startWebAudio, type WebAudioHandle } from '../../../src/player/webaudio/controller';
@@ -11,7 +9,6 @@ const html = new HtmlEngine(video) as HtmlEngine & { audio: WebAudioFallback | n
 const toasts: Array<{ message: string; action?: string }> = [];
 const state: { handle: WebAudioHandle | null; mode: string | null; played: string[]; actions: Array<() => void> } = { handle: null, mode: null, played: [], actions: [] };
 
-// Prise de son : un analyseur est branché en parallèle sur tout ce qui va vers la sortie.
 const w = window as unknown as Record<string, unknown> & { __tap: { analyser: AnalyserNode | null; ctx: AudioContext | null } };
 
 function rms(): number {
@@ -24,7 +21,6 @@ function rms(): number {
   return Math.sqrt(s / b.length);
 }
 
-/** Relevé des attaques de bip (un bip de 100 ms au début de chaque seconde de média) : position vidéo au front montant. */
 const edges: Array<{ videoTime: number; offset: number }> = [];
 let armed = true;
 setInterval(() => {
@@ -32,7 +28,6 @@ setInterval(() => {
   if (level > 0.06 && armed) {
     armed = false;
     const t = video.currentTime;
-    // Écart au début de seconde le plus proche : positif = le bip arrive quand la vidéo a déjà dépassé la seconde.
     let off = t - Math.round(t);
     if (Math.abs(off) > 0.5) off = 0;
     edges.push({ videoTime: t, offset: off });

@@ -5,8 +5,6 @@ import { CATALOGS } from '../src/lt/catalog.js';
 import { metricsService } from '../src/metrics/index.js';
 import { fakeLookup, type Handler, json, KEYS, mockUpstream, type MockUpstream, type RunningApp, SECRET, startApp, tokenFor } from './lt-harness.js';
 
-/** Rangées d'accueil communes (lt/rows.ts) : cron qui remplit le stockage, route qui sert sans appel TMDB, 304, repli. */
-
 const TMDB = 'https://api.themoviedb.org/3';
 const TRENDING = CATALOGS[0];
 const POPULAR_MOVIES = CATALOGS[1];
@@ -29,10 +27,8 @@ class MemoryRows implements RowBlobStore {
 
 const MATRIX = { id: 'tt0133093', type: 'movie', name: 'Matrix', poster: 'https://image.tmdb.org/t/p/w500/m.jpg', description: 'Simulation', releaseInfo: '1999' };
 const GOT = { id: 'tt0944947', type: 'series', name: 'Game of Thrones', releaseInfo: '2011' };
-/** Série populaire : la réponse TMDB de ce test ne porte pas de date de sortie. */
 const GOT_POPULAR = { id: 'tt0944947', type: 'series', name: 'Game of Thrones' };
 
-/** Simulation de TMDB ; `trendingStatus` permet de simuler une panne amont. */
 function tmdb(state: { trendingStatus: number; seriesResults: unknown[] }): MockUpstream {
   const trending: Handler = () =>
     state.trendingStatus === 200
@@ -59,7 +55,6 @@ const freshState = (): { trendingStatus: number; seriesResults: unknown[] } => (
   seriesResults: [{ id: 1399, name: 'Game of Thrones' }],
 });
 
-/** Métas servies pour une rangée, lues dans le stockage (corps tel que servi). */
 function metasOf(body: string): unknown {
   return (JSON.parse(body) as { metas: unknown }).metas;
 }

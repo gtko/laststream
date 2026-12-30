@@ -1,10 +1,8 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { certLabel } from './catalog';
 import { esc, fmtNum } from './util';
 import { summarize, type SourceRatings } from '../data/ratingSummary';
 import { t } from '../i18n';
 
-// ---------- Notes : puces avec icône et couleur de chaque source (SVG/CSS en ligne) ----------
 const NB = ' ';
 const pct = (v: number) => Math.round(v) + NB + '%';
 const SVG = (inner: string, cls?: string) => '<svg class="ri ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + inner + '</svg>';
@@ -43,7 +41,6 @@ export function ratingList(ratings: SourceRatings | null | undefined, fallbackTm
   return out.join('');
 }
 
-/** Lignes « Notes » de la description détaillée (bas de la fiche) : nom complet du site, icône, note et échelle. */
 export function ratingRows(ratings: SourceRatings | null | undefined, fallbackTmdb?: number): Array<[string, string]> {
   const r: SourceRatings = ratings || {};
   const rows: Array<[string, string]> = [];
@@ -59,14 +56,12 @@ export function ratingRows(ratings: SourceRatings | null | undefined, fallbackTm
   return rows;
 }
 
-/** Score d'ensemble sur 10 au format de la langue (« 8,1 »), ou chaîne vide sans aucune note. */
 export function scoreText(r: SourceRatings | null | undefined, fallbackTmdb?: number) {
   const s = summarize(r, fallbackTmdb);
   return s ? fmtNum(s.score, 1) : '';
 }
 
 
-/** Une seule puce : score sur 10 coloré et appréciation (héros, aperçu au survol). Vide sans aucune note. */
 export function summaryChip(r: SourceRatings | null | undefined, fallbackTmdb?: number) {
   const s = summarize(r, fallbackTmdb);
   if (!s) return '';

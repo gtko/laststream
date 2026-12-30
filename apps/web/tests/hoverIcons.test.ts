@@ -1,4 +1,3 @@
-// ODY-177 : survoler ✕ (retirer) ou ••• (menu) d'une carte « Reprendre la lecture » ne déclenche pas le survol de la carte.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -41,7 +40,6 @@ describe('survol de ✕ / ••• (trackIconHover)', () => {
     rm.getBoundingClientRect = () => rect(100, 100, 28, 28);
     trackIconHover(110, 110, rm);
     expect(c.classList.contains('is-icon-hover')).toBe(true);
-    // Sans zoom l'icône s'est décalée : la souris est sur la carte mais encore dans l'ancienne zone de l'icône.
     trackIconHover(105, 105, c.querySelector('.card-media'));
     expect(c.classList.contains('is-icon-hover')).toBe(true);
     trackIconHover(200, 200, c.querySelector('.card-media'));
@@ -57,10 +55,10 @@ describe('aperçu dans la zone gardée', () => {
     c.classList.add('is-icon-hover');
     scheduleHover(c, 900);
     vi.advanceTimersByTime(900);
-    expect(hv.openTimer).not.toBeNull(); // délai réarmé, rien d’ouvert
+    expect(hv.openTimer).not.toBeNull();
     c.classList.remove('is-icon-hover');
     vi.advanceTimersByTime(900);
-    expect(hv.openTimer).toBeNull(); // l’ouverture a été tentée
+    expect(hv.openTimer).toBeNull();
   });
 });
 

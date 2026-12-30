@@ -1,4 +1,3 @@
-// Repli IndexedDB des téléchargements (ODY-199) : jsdom n'a ni indexedDB ni IDBKeyRange, d'où le faux minimal ci-dessous.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IdbBackend, openDownloadsDb } from '../../src/downloads/idbBackend';
 import { SegmentedStore } from '../../src/downloads/segmented';
@@ -7,19 +6,13 @@ import { DownloadError } from '../../src/downloads/types';
 const DB_NAME = 'laststream-downloads-data';
 
 interface FakeOptions {
-  /** L'ouverture signale une erreur (IndexedDB refusée). */
   failOpen?: boolean;
-  /** L'ouverture est bloquée par une autre connexion. */
   blockOpen?: boolean;
-  /** `indexedDB.open` lève une exception. */
   throwOpen?: boolean;
-  /** Les lectures (get, getAllKeys) échouent : la transaction avorte. Modifiable pendant le test. */
   failRead?: boolean;
-  /** Toute transaction contenant une écriture avorte à la validation avec cette erreur, sans effet. Modifiable pendant le test. */
   quotaError?: DOMException;
 }
 
-/** Intervalle de clés : bornes incluses, comparaison de chaînes (ordre des unités de code, comme IndexedDB). */
 class FakeKeyRange {
   constructor(readonly lower: string, readonly upper: string) {}
 
@@ -41,11 +34,6 @@ interface FakeRequest<T> {
   onerror: (() => void) | null;
 }
 
-/**
- * IndexedDB minimale : une base, des stores sans keyPath, requêtes asynchrones (microtâches), validation des transactions
- * par une tâche différée. Une écriture ne prend effet qu'à la validation : une transaction avortée ne laisse rien en base.
- * Les valeurs sont clonées au `put`, comme en IndexedDB.
- */
 function fakeIndexedDb(opts: FakeOptions = {}) {
   const data = new Map<string, unknown>();
   const stores = new Set<string>();
@@ -82,7 +70,6 @@ function fakeIndexedDb(opts: FakeOptions = {}) {
       tx.oncomplete?.();
     };
 
-    /** Requête : le résultat arrive en microtâche, comme un événement IndexedDB. */
     const request = <T>(run: () => T, isRead: boolean): FakeRequest<T> => {
       const req: FakeRequest<T> = { result: undefined, error: null, onsuccess: null, onerror: null };
       queueMicrotask(() => {
@@ -103,7 +90,6 @@ function fakeIndexedDb(opts: FakeOptions = {}) {
       getAllKeys: (range?: FakeKeyRange) => request(() => matchingKeys(range), true),
       get: (key: string) => request(() => structuredClone(data.get(key)), true),
       put: (value: unknown, key: string) => {
-        // Clonage au put : modifier ensuite le tampon d'origine ne change pas ce qui est stocké.
         const copy = structuredClone(value);
         return request(() => {
           ops.push({ kind: 'put', key, value: copy });
@@ -125,12 +111,10 @@ function fakeIndexedDb(opts: FakeOptions = {}) {
       objectStore: () => store,
       abort: () => abortWith(new DOMException('Transaction annulée', 'AbortError'), false),
     };
-    // Validation après les requêtes (microtâches) : une tâche différée, comme l'auto-validation d'IndexedDB.
     setTimeout(commit, 0);
     return tx;
   };
 
-  /** Une connexion ouverte sur la base (chaque ouverture en donne une nouvelle). */
   const connection = () => {
     let closed = false;
     return {
@@ -187,10 +171,8 @@ afterEach(() => {
   Reflect.deleteProperty(globalThis, 'indexedDB');
 });
 
-/** Octets d'une suite d'entiers. */
 const bytes = (...values: number[]): Uint8Array => new Uint8Array(values);
 
-/** Contenu d'un Blob, octet par octet. */
 function content(blob: Blob): Promise<number[]> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -200,7 +182,6 @@ function content(blob: Blob): Promise<number[]> {
   });
 }
 
-/** Installe la fausse IndexedDB et ouvre une connexion comme le fait l'application. */
 async function openBackend(): Promise<IdbBackend> {
   const db = await openDownloadsDb();
   if (db === null) throw new Error('base non ouverte');
@@ -214,7 +195,6 @@ async function setup(opts: FakeOptions = {}) {
   return { idb, backend: await openBackend() };
 }
 
-/** Contenu du fichier d'un magasin, ou null s'il est vide. */
 async function fileContent(store: SegmentedStore, id: string): Promise<number[] | null> {
   const blob = await store.file(id);
   return blob === null ? null : content(blob);
@@ -358,7 +338,6 @@ describe('IdbBackend', () => {
 
     const quota = new DOMException('Quota dépassé', 'QuotaExceededError');
     idb.opts.quotaError = quota;
-    // Réécriture au même start : la suppression de l'ancien segment doit être annulée avec l'écriture.
     await expect(backend.write('tt1', 0, bytes(9, 9))).rejects.toBe(quota);
     await expect(backend.write('tt1', 3, bytes(9))).rejects.toMatchObject({ name: 'QuotaExceededError' });
 

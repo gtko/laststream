@@ -1,4 +1,3 @@
-// Masquage unique des surcouches du lecteur après UI_IDLE_MS d'inactivité (LAST-1613) : minuterie, réveil, exceptions.
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MiniState } from '../src/player/mini';

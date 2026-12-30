@@ -1,24 +1,14 @@
-/* Lecture des shaders utilisateur au format mpv (`//!HOOK`, `//!BIND`, `//!SAVE`, `//!WIDTH`, `//!WHEN`…), pour les
- * exécuter en WebGL2 dans le navigateur (`glPicture.ts`) avec les mêmes fichiers que la coque donne à mpv.
- * Référence du format : https://mpv.io/manual/stable/#options-glsl-shader (section « user shaders »). */
-
 export interface HookPass {
   desc: string;
-  /** Point d'accroche (`MAIN`, `PREKERNEL`…) ; le navigateur n'a qu'une chaîne, tous sont traités comme `MAIN`. */
   hook: string;
-  /** Textures lues : `HOOKED`, `MAIN`, `NATIVE` ou une texture enregistrée par une passe précédente. */
   binds: string[];
-  /** Nom sous lequel la sortie est gardée ; vide : elle remplace l'image accrochée. */
   save: string;
-  /** Taille de sortie en notation polonaise inverse (`MAIN.w 2 *`) ; vide : taille de l'image accrochée. */
   width: string;
   height: string;
-  /** Condition d'exécution (notation polonaise inverse) ; vide : toujours. */
   when: string;
   body: string;
 }
 
-/** Directive `//!KEY valeur` appliquée à la passe en cours. */
 function applyDirective(cur: HookPass, key: string, val: string): void {
   switch (key.toUpperCase()) {
     case 'DESC': cur.desc = val; break;
@@ -28,11 +18,10 @@ function applyDirective(cur: HookPass, key: string, val: string): void {
     case 'WIDTH': cur.width = val; break;
     case 'HEIGHT': cur.height = val; break;
     case 'WHEN': cur.when = val; break;
-    default: break; // COMPONENTS, OFFSET… : sans effet ici (textures toujours RGBA flottantes)
+    default: break;
   }
 }
 
-/** Découpe un fichier en passes : chaque bloc de directives `//!` qui suit du code ouvre une nouvelle passe. */
 export function parseHooks(src: string): HookPass[] {
   const passes: HookPass[] = [];
   let cur: HookPass | null = null;
@@ -49,7 +38,7 @@ export function parseHooks(src: string): HookPass[] {
       applyDirective(cur, key, val);
       continue;
     }
-    if (!cur) continue; // en-tête de licence avant la première passe
+    if (!cur) continue;
     if (line.trim()) code = true;
     cur.body += line + '\n';
   }
@@ -58,7 +47,6 @@ export function parseHooks(src: string): HookPass[] {
 
 export type SizeOf = (name: string) => { w: number; h: number } | null;
 
-/** Évalue une expression en notation polonaise inverse (`OUTPUT.w MAIN.w / 1.200 >`). Lève sur une expression invalide. */
 export function evalRpn(expr: string, size: SizeOf): number {
   const st: number[] = [];
   const pop = (): number => {
@@ -91,7 +79,6 @@ export function evalRpn(expr: string, size: SizeOf): number {
   return result;
 }
 
-/** Uniformes et macros GLSL d'une texture liée, comme mpv les fournit (`NAME_tex`, `NAME_pos`, `NAME_size`, `NAME_pt`, `NAME_texOff`). */
 function bindDefs(name: string, sampler: string): string {
   return 'uniform sampler2D ' + sampler + ';\nuniform vec2 ' + name + '_size;\n' +
     '#define ' + name + '_raw ' + sampler + '\n' +
@@ -102,10 +89,8 @@ function bindDefs(name: string, sampler: string): string {
     '#define ' + name + '_mul 1.0\n';
 }
 
-/** Nom d'échantillonneur GLSL d'une texture liée (`HOOKED` → `ls_HOOKED`). */
 export const samplerOf = (name: string): string => 'ls_' + name;
 
-/** Fragment shader GLSL ES 3.0 d'une passe. Toutes les textures couvrent la même image : `NAME_pos` vaut la position courante. */
 export function fragmentSource(pass: HookPass): string {
   const binds = [...new Set(pass.binds)];
   return '#version 300 es\nprecision highp float;\nprecision highp int;\nin vec2 v_pos;\nout vec4 ls_out;\n' +

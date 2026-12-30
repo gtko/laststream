@@ -18,22 +18,12 @@ import {
   type Vec,
 } from './taste-core.js';
 
-/**
- * Recommandations : signaux récoltés par l'app (reco_events) et goût de chaque profil (reco_taste), mis à jour à chaque
- * signal. Lectures pour le classement (collaboratif, popularité, lassitude, vus, rejetés) et pour l'administration.
- */
-
 const DAY_MS = 86_400_000;
-/** Durée de conservation des signaux. */
 export const RETENTION_DAYS = 180;
-/** Fenêtre de la lassitude et de la popularité. */
 const RECENT_MS = 14 * DAY_MS;
-/** Un épisode fini dans les 24 h d'un autre de la même série compte moins (une série ne doit pas tout emporter). */
 const BINGE_FACTOR = 0.3;
-/** Titres aimés du profil retenus pour le collaboratif. */
 const CF_SEEDS = 30;
 
-/** Signal reçu de l'app (validé par la route). */
 export interface RecoEventInput {
   kind: RecoKind;
   item: string;
@@ -45,7 +35,6 @@ export interface RecoEventInput {
   features?: TitleFeatures | undefined;
 }
 
-/** Goût enregistré d'un profil. */
 export interface RecoTaste {
   vector: Vec;
   signals: number;
@@ -69,7 +58,6 @@ function parseVec(raw: unknown): Vec {
 const countMap = (rows: SqlRow[], key = 'n'): Record<string, number> =>
   Object.fromEntries(rows.map((r) => [String(r.item), Number(r[key])]));
 
-/** Vue d'un signal pour l'administration. */
 export interface RecoEventView {
   at: number;
   profileId: string;
@@ -94,25 +82,19 @@ const toEventView = (r: SqlRow): RecoEventView => ({
   explore: Number(r.explore) === 1,
 });
 
-/** Tableau de bord de l'administration. */
 export interface RecoOverview {
-  /** Signaux par jour (UTC, AAAA-MM-JJ) et par type, 14 derniers jours. */
   byDay: { day: string; kind: string; n: number }[];
-  /** Totaux par type sur 7 jours. */
   kinds7d: Record<string, number>;
-  /** Exploitation (0) contre exploration (1) sur 7 jours : affichages, fiches ouvertes, lectures. */
   arms: { explore: boolean; impressions: number; opens: number; plays: number }[];
   bySurface: Record<string, number>;
   byDevice: Record<string, number>;
   profiles: { withTaste: number; active7d: number; avgSignals: number };
-  /** Abandons (arrêt avant ABANDON_RATIO) et arrêts sur 7 jours. */
   stops: { total: number; abandons: number };
   topLiked: TopFeature[];
   topDisliked: TopFeature[];
   total: number;
 }
 
-/** Profil vu par l'administration. */
 export interface RecoProfileRow {
   profileId: string;
   name: string;
@@ -128,7 +110,6 @@ export class RecoStore {
 
   constructor(private readonly db: SqlDb) {}
 
-  /** Enregistre des signaux et met à jour le goût du profil dans la même transaction. Renvoie le nombre de signaux. */
   recordRecoEvents(profileId: string, events: readonly RecoEventInput[], now: number): number {
     return this.db.transaction(() => {
       this.purgeOld(now);
@@ -155,7 +136,6 @@ export class RecoStore {
     });
   }
 
-  /** Poids d'un signal : un épisode fini peu après un autre de la même série pèse moins (lu avant l'insertion). */
   private effectiveWeight(profileId: string, e: RecoEventInput, now: number): number {
     const weight = signalWeight(e.kind, e.value ?? null);
     if (e.kind !== 'finish' || !e.item.startsWith('tv:')) return weight;
@@ -165,7 +145,6 @@ export class RecoStore {
     return recent === undefined ? weight : weight * BINGE_FACTOR;
   }
 
-  /** Efface les signaux au-delà de la durée de conservation (une fois par jour UTC et par instance). */
   private purgeOld(now: number): void {
     const day = Math.floor(now / DAY_MS);
     if (day === this.purgedOn) return;
@@ -173,17 +152,12 @@ export class RecoStore {
     this.purgedOn = day;
   }
 
-  /** Goût d'un profil, ou undefined s'il n'a encore aucun signal. */
   getRecoTaste(profileId: string): RecoTaste | undefined {
     const row = this.db.prepare('SELECT vector, signals, updated_at FROM reco_taste WHERE profile_id = ?').get(profileId);
     if (row === undefined) return undefined;
     return { vector: parseVec(row.vector), signals: Number(row.signals), updatedAt: Number(row.updated_at) };
   }
 
-  /**
-   * Entrées du classement pour un profil, ou un groupe de profils (soirée à plusieurs : goûts mélangés, vus et rejetés de
-   * chacun). Le contexte (heure, appareil) est ajouté par la route.
-   */
   getRankingInputs(profileIds: readonly string[], items: readonly string[], now: number): Omit<RankSignals, 'ctx'> {
     const tastes = profileIds.map((id) => this.getRecoTaste(id));
     const known = tastes.filter((t): t is RecoTaste => t !== undefined);
@@ -201,7 +175,6 @@ export class RecoStore {
     };
   }
 
-  /** « Les gens comme toi » : profils qui ont aimé les mêmes titres que toi, et ce qu'ils ont aimé parmi les candidats. */
   private getCollaborative(profileIds: readonly string[], items: readonly string[], now: number): Record<string, number> {
     const seeds = this.db
       .prepare(
@@ -226,7 +199,6 @@ export class RecoStore {
     return max === 0 ? {} : Object.fromEntries(Object.entries(counts).map(([k, n]) => [k, n / max]));
   }
 
-  /** Profils qui ont aimé chaque candidat ces 14 derniers jours (tous profils). */
   private getPopularity(items: readonly string[], now: number): Record<string, number> {
     const rows = this.db
       .prepare(
@@ -237,7 +209,6 @@ export class RecoStore {
     return countMap(rows);
   }
 
-  /** Affichages sans aucun clic ni lecture ces 14 derniers jours, par candidat. */
   private getFatigue(profileIds: readonly string[], items: readonly string[], now: number): Record<string, number> {
     const rows = this.db
       .prepare(
@@ -258,7 +229,6 @@ export class RecoStore {
     return new Set(rows.map((r) => String(r.item)));
   }
 
-  /** Titres dont le dernier avis explicite est un rejet (« Pas pour moi », mauvaise note), pour l'un des profils. */
   private getRejected(profileIds: readonly string[], items: readonly string[]): Set<string> {
     const kinds = [...REJECT_KINDS, 'like', 'list', 'rewatch'];
     const rows = this.db
@@ -271,9 +241,6 @@ export class RecoStore {
     return new Set(rows.filter((r) => (REJECT_KINDS as readonly string[]).includes(String(r.kind))).map((r) => String(r.item)));
   }
 
-  // Administration
-
-  /** Tableau de bord : volumes, entonnoir, exploration, profils et traits les plus aimés. */
   getRecoOverview(now: number): RecoOverview {
     const since14 = now - 14 * DAY_MS;
     const since7 = now - 7 * DAY_MS;
@@ -320,7 +287,6 @@ export class RecoStore {
     return { withTaste: Number(taste.n), active7d: Number(active.n), avgSignals: Math.round(Number(taste.avg)) };
   }
 
-  /** Somme des goûts normés de tous les profils (chacun compte autant). */
   private getGlobalTaste(): Vec {
     const out: Vec = {};
     for (const row of this.db.prepare('SELECT vector FROM reco_taste ORDER BY updated_at DESC LIMIT 2000').all()) {
@@ -332,7 +298,6 @@ export class RecoStore {
     return out;
   }
 
-  /** Profils qui ont un goût, du plus récemment mis à jour au plus ancien. */
   listRecoProfiles(now: number, limit: number): RecoProfileRow[] {
     return this.db
       .prepare(
@@ -353,7 +318,6 @@ export class RecoStore {
       }));
   }
 
-  /** Derniers signaux, de tous les profils ou d'un seul. */
   listRecoEvents(limit: number, profileId?: string): RecoEventView[] {
     const where = profileId === undefined ? '' : 'WHERE e.profile_id = ?';
     const params = profileId === undefined ? [limit] : [profileId, limit];

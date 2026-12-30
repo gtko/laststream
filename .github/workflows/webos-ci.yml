@@ -1,7 +1,5 @@
 name: webOS CI
 
-# App LG webOS (apps/webos) : tests du paquet .ipk et build à blanc.
-
 on:
   push:
     branches: [main]

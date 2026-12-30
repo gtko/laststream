@@ -4,7 +4,6 @@ import { episodesHtml } from '../src/player/panels';
 import { toNativeEpisodes } from '../src/player/native';
 
 const TODAY = '2026-10-18';
-/** Ajoute n jours à une date AAAA-MM-JJ (UTC, sans décalage horaire). */
 const plus = (n: number): string => new Date(Date.parse(TODAY) + n * 86_400_000).toISOString().slice(0, 10);
 
 describe('playableSoon : fenêtre des 14 prochains jours', () => {
@@ -117,7 +116,6 @@ const mountPanel = (): HTMLElement => {
 };
 
 describe('panneau Épisodes : rangée cliquable', () => {
-  // La pastille compare à la date du jour : on fige l'horloge sur TODAY (sinon l'épisode « dans 5 jours » devient « Aujourd’hui » le 23).
   beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(TODAY + 'T12:00:00')); });
   afterAll(() => { vi.useRealTimers(); });
 

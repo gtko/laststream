@@ -1,4 +1,3 @@
-/* Note d'ensemble de la fiche (ui/ficheScore.js, chargé à la demande) : anneau du score, appréciation, avis en 3 mots, détail replié. */
 .f-score:empty { display: none; }
 .score-sum { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .ss-ring {

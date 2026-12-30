@@ -1,5 +1,3 @@
-// Moteur de lecture de la coque Windows (LAST-504) : capacités annoncées par la coque (player-capabilities),
-// choix mpv / libVLC / automatique, envoi de player-set-backend et bascule automatique unique vers libVLC.
 import { afterEach, describe, expect, it } from 'vitest';
 import { MpvEngine } from '../src/player/engines';
 import { chooseEngine, detectCaps, pickShellBackend, shouldRetryOnLibvlc, type EngineInput } from '../src/player/engine';
@@ -115,7 +113,6 @@ describe('player-set-backend (MpvEngine)', () => {
     const handlers = new Map<string, (a: unknown) => void>();
     const ipc = { send: (e: string, a?: unknown) => sent.push([e, a]), on: (e: string, fn: (a: unknown) => void) => { handlers.set(e, fn); } };
     const engine = new MpvEngine(ipc, document.createElement('div'));
-    // Version connue : pas d'attente de 400 ms avant loadfile.
     handlers.get('mpv-prop-change')!({ name: 'mpv-version', data: 'mpv 0.39.0' });
     return { sent, engine };
   }

@@ -1,5 +1,3 @@
-// Interface des téléchargements (ODY-204) : bouton de la fiche (chaque état), pastille d'épisode, écran #/downloads
-// (liste, vide, erreur, hors ligne, indisponible), gestes branchés sur le service, abonnement libéré. Service mocké.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,7 +41,7 @@ const item = (id: string, state: string, extra: Partial<Item> = {}): Item => ({ 
 beforeAll(() => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  document.getElementById('detail')!.hidden = false; // jsdom ne donne pas le focus à un élément d'un conteneur masqué
+  document.getElementById('detail')!.hidden = false;
 });
 
 beforeEach(() => {
@@ -126,7 +124,7 @@ describe('bouton large de la fiche', () => {
     expect(b.querySelector('.dl-sub')!.textContent).toBe('62 %');
     expect((b.querySelector('.dl-fill') as HTMLElement).style.width).toBe('62%');
     ui.paintControls([item('movie:1', 'running', { bytesDone: 800 })]);
-    expect(detail().querySelector('[data-dl-ctl]')).toBe(b); // même nœud
+    expect(detail().querySelector('[data-dl-ctl]')).toBe(b);
     expect((b.querySelector('.dl-fill') as HTMLElement).style.width).toBe('80%');
   });
 
@@ -242,7 +240,7 @@ describe('pastille ronde d’un épisode', () => {
     const cancel = Array.from(sheet.querySelectorAll('button')).find((b) => b.textContent === 'Annuler')!;
     cancel.click();
     expect(document.querySelector('.dl-layer')).toBeNull();
-    release([] as never); // résultat tardif après annulation : rien ne se dessine
+    release([] as never);
     await flush();
     expect(document.querySelector('.dl-sheet')).toBeNull();
     expect(svc.requestDownload).not.toHaveBeenCalled();
@@ -348,7 +346,6 @@ describe('pastille ronde d’un épisode', () => {
     await vi.waitFor(() => expect(svc.requestDownload).toHaveBeenCalledTimes(1));
   });
 
-  /** Feuille progressive : `got.update` joue les réponses des addons, `finish` la fin de la recherche. */
   const openProgressive = async (pump: () => Promise<unknown> = flush, space: unknown = { used: 0, limit: null, ratio: 0, warn: false, full: false }) => {
     const svc = await import('../src/downloads/service');
     h.s.space = space;
@@ -380,13 +377,13 @@ describe('pastille ronde d’un épisode', () => {
     expect((sheet.querySelector('[data-dl-go]') as HTMLButtonElement).disabled).toBe(false);
     got.update!([c0, c1], true);
     await flush();
-    expect(sheet.querySelector('[data-dl-src="0"]')).toBe(row0); // même ligne : rien n’est redessiné
+    expect(sheet.querySelector('[data-dl-src="0"]')).toBe(row0);
     expect(sheet.querySelector('[data-dl-src="1"]')).not.toBeNull();
     got.update!([c4k, c0, c1], true);
     await flush();
     expect(Array.from(sheet.querySelectorAll('.dl-sheet-h')).map((n) => n.textContent)).toEqual(['4K', '1080p', '720p']);
     expect(sheet.querySelector('[data-dl-src="0"]')).toBe(row0);
-    expect(sheet.querySelector('[data-dl-src="2"]')!.getAttribute('aria-checked')).toBe('true'); // la meilleure reste présélectionnée
+    expect(sheet.querySelector('[data-dl-src="2"]')!.getAttribute('aria-checked')).toBe('true');
     finish([c4k, c0, c1]);
     await flush();
     expect(sheet.querySelector('[role="status"]')!.textContent).toContain('à toi de choisir');
@@ -402,9 +399,9 @@ describe('pastille ronde d’un épisode', () => {
     got.update!([c0, c1], true);
     await flush();
     const sheet = document.querySelector('.dl-sheet') as HTMLElement;
-    (sheet.querySelector('[data-dl-src="1"]') as HTMLElement).click(); // choix explicite de la ligne 720p
+    (sheet.querySelector('[data-dl-src="1"]') as HTMLElement).click();
     expect(sheet.querySelector('[data-dl-src="1"]')!.getAttribute('aria-checked')).toBe('true');
-    got.update!([c0], false); // la liste finale n'a plus cette ligne
+    got.update!([c0], false);
     await flush();
     expect(sheet.querySelector('[data-dl-src="1"]')).toBeNull();
     expect(sheet.querySelector('[data-dl-src="0"]')!.getAttribute('aria-checked')).toBe('true');
@@ -418,21 +415,20 @@ describe('pastille ronde d’un épisode', () => {
   it('feuille progressive : une ligne déjà affichée reprend son libellé et son état « trop grand » sur le même élément (ODY-260)', async () => {
     const { got, finish, done } = await openProgressive(flush, { used: 0, limit: 2 * GB, ratio: 0, warn: false, full: false });
     const c1 = choice('1', '720p', '720p', GB);
-    got.update!([choice('0', '1080p', '1080p', 0), c1], true); // taille encore inconnue : la source 0 est présélectionnée
+    got.update!([choice('0', '1080p', '1080p', 0), c1], true);
     await flush();
     const sheet = document.querySelector('.dl-sheet') as HTMLElement;
     const row0 = sheet.querySelector('[data-dl-src="0"]') as HTMLButtonElement;
     expect(row0.getAttribute('aria-checked')).toBe('true');
-    // Nouvelle réponse du même addon : même clé, mais libellé changé et taille (4 Go) au-dessus de l'espace libre (2 Go).
     got.update!([choice('0', '1080p', '1080p', 4 * GB, { sourceType: 'REMUX' }), c1], true);
     await flush();
-    expect(sheet.querySelector('[data-dl-src="0"]')).toBe(row0); // même élément : rien n’est redessiné
+    expect(sheet.querySelector('[data-dl-src="0"]')).toBe(row0);
     expect(row0.querySelector('.dl-opt-l')!.textContent).toContain('REMUX');
     expect(row0.classList.contains('is-off')).toBe(true);
     expect(row0.disabled).toBe(true);
     expect(row0.querySelector('.dl-opt-s')!.textContent).toContain('Trop grand');
     expect(row0.querySelector('.dl-opt-v')!.textContent).toBe('4 Go');
-    expect(sheet.querySelector('[data-dl-src="1"]')!.getAttribute('aria-checked')).toBe('true'); // la recommandation passe à la source qui tient
+    expect(sheet.querySelector('[data-dl-src="1"]')!.getAttribute('aria-checked')).toBe('true');
     finish([choice('0', '1080p', '1080p', 4 * GB, { sourceType: 'REMUX' }), c1]);
     await flush();
     escape();
@@ -448,13 +444,13 @@ describe('pastille ronde d’un épisode', () => {
     const sheet = document.querySelector('.dl-sheet') as HTMLElement;
     const notice = sheet.querySelector('[data-dl-notice]') as HTMLElement;
     expect(notice.hidden).toBe(true);
-    (sheet.querySelector('[data-dl-src="1"]') as HTMLElement).click(); // choix explicite de la 720p
-    got.update!([c0], false); // la liste finale n'a plus la 720p
+    (sheet.querySelector('[data-dl-src="1"]') as HTMLElement).click();
+    got.update!([c0], false);
     await flush();
     expect(sheet.querySelector('[data-dl-src="0"]')!.getAttribute('aria-checked')).toBe('true');
     expect(notice.hidden).toBe(false);
     expect(notice.textContent).toContain('présélectionnée');
-    (sheet.querySelector('[data-dl-src="0"]') as HTMLElement).click(); // un nouveau choix explicite efface le mot
+    (sheet.querySelector('[data-dl-src="0"]') as HTMLElement).click();
     expect(notice.hidden).toBe(true);
     finish([c0]);
     await flush();
@@ -464,17 +460,16 @@ describe('pastille ronde d’un épisode', () => {
 
   it('feuille progressive : un choix explicite devenu trop grand (taille connue après fusion) est abandonné, la recommandée reprend la main (ODY-260)', async () => {
     const { got, finish, done } = await openProgressive(flush, { used: 0, limit: 2 * GB, ratio: 0, warn: false, full: false });
-    const c0 = choice('0', '1080p', '1080p', 0); // taille inconnue : recommandée présélectionnée
+    const c0 = choice('0', '1080p', '1080p', 0);
     got.update!([c0, choice('1', '720p', '720p', GB)], true);
     await flush();
     const sheet = document.querySelector('.dl-sheet') as HTMLElement;
     const row1 = sheet.querySelector('[data-dl-src="1"]') as HTMLButtonElement;
     const go = sheet.querySelector('[data-dl-go]') as HTMLButtonElement;
     const notice = sheet.querySelector('[data-dl-notice]') as HTMLElement;
-    row1.click(); // choix explicite de la 720p, qui tient dans l'espace libre
+    row1.click();
     row1.focus({ preventScroll: true });
     expect(row1.getAttribute('aria-checked')).toBe('true');
-    // Nouvelle réponse : la 720p annonce 3 Go, au-dessus de l'espace libre (2 Go).
     got.update!([c0, choice('1', '720p', '720p', 3 * GB)], true);
     await flush();
     expect(row1.disabled).toBe(true);
@@ -496,9 +491,9 @@ describe('pastille ronde d’un épisode', () => {
     const sheet = document.querySelector('.dl-sheet') as HTMLElement;
     const row0 = sheet.querySelector('[data-dl-src="0"]') as HTMLButtonElement;
     const go = sheet.querySelector('[data-dl-go]') as HTMLButtonElement;
-    row0.click(); // choix explicite de la seule source
+    row0.click();
     row0.focus({ preventScroll: true });
-    got.update!([choice('0', '1080p', '1080p', 3 * GB)], true); // elle annonce 3 Go : plus rien ne tient
+    got.update!([choice('0', '1080p', '1080p', 3 * GB)], true);
     await flush();
     expect(row0.disabled).toBe(true);
     expect(row0.getAttribute('aria-checked')).toBe('false');
@@ -592,7 +587,7 @@ describe('écran #/downloads', () => {
     expect(bar.getAttribute('aria-valuemax')).toBe('100');
     const row = detail().querySelector('[data-dl-row="movie:1"]');
     h.s.listener!([item('movie:1', 'running', { bytesDone: 900 }), item('movie:2', 'done'), item('tv:3:1:2', 'pending', { season: 1, episode: 2 })]);
-    expect(detail().querySelector('[data-dl-row="movie:1"]')).toBe(row); // pas de redessin
+    expect(detail().querySelector('[data-dl-row="movie:1"]')).toBe(row);
     expect(bar.getAttribute('aria-valuenow')).toBe('90');
     expect((bar.firstElementChild as HTMLElement).style.width).toBe('90%');
     const space = detail().querySelector('[data-dl-space-bar]') as HTMLElement;
@@ -625,7 +620,7 @@ describe('écran #/downloads', () => {
     expect(document.querySelector('.dl-sheet')!.textContent).toContain('Supprimer « Titre movie:1 » ?');
     (document.querySelector('[data-dl-yes]') as HTMLElement).click();
     await vi.advanceTimersByTimeAsync(0);
-    expect(h.mgr.remove).not.toHaveBeenCalled(); // jamais en un geste
+    expect(h.mgr.remove).not.toHaveBeenCalled();
     expect(detail().querySelector('[data-dl-row="movie:1"]')).toBeNull();
     await vi.advanceTimersByTimeAsync(6000);
     expect(h.mgr.remove).toHaveBeenCalledWith('movie:1');
@@ -696,14 +691,12 @@ describe('route', () => {
 });
 
 describe('retour immédiat au clic (ODY-238)', () => {
-  // Les valeurs « une fois » laissées par un autre test ne doivent pas fuir ici.
   beforeEach(async () => {
     const svc = await import('../src/downloads/service');
-    (await import('../src/ui/busy')).resetBusy(); // verrous runOnce laissés par un test précédent
+    (await import('../src/ui/busy')).resetBusy();
     vi.mocked(svc.getSpace).mockReset().mockImplementation(() => Promise.resolve(h.s.space) as never);
     vi.mocked(svc.listSourceChoices).mockReset().mockImplementation(() => Promise.resolve([]) as never);
     vi.mocked(svc.requestDownload).mockReset().mockImplementation(() => Promise.resolve({}) as never);
-    // Un « hashchange » laissé par un test précédent (lien « Gérer l’espace ») fermerait la feuille ouverte ici.
     await new Promise((r) => setTimeout(r, 20));
   });
   const movie = { key: 'movie:1', type: 'movie', id: 1, name: 'Le Phare' };
@@ -727,7 +720,6 @@ describe('retour immédiat au clic (ODY-238)', () => {
     release({ used: 0, limit: null, ratio: 0, warn: false, full: false });
     await flush();
     await flush();
-    // La feuille « Recherche des sources… » a pris le relais : le bouton redevient normal derrière elle.
     expect(document.querySelector('.dl-sheet [role="status"]')!.textContent).toContain('Recherche des sources…');
     expect(btn.dataset.dlBusy).toBeUndefined();
     expect(btn.textContent).toContain('Télécharger');

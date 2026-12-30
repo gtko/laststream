@@ -1,5 +1,3 @@
-// Sources des rangées de l'accueil (ui/registry resolveRow) : service de streaming films + séries entremêlés,
-// collections (première partie sortie), classiques libres et personnalité suivie.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

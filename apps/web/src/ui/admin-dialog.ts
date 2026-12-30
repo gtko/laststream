@@ -1,6 +1,3 @@
-/* Calques de la console d'administration : modale (confirmation, mot de passe), panneau latéral (détail d'un compte).
- * Piège le focus, se ferme avec Échap ou le fond, rend le focus à l'élément d'origine. Plusieurs calques peuvent s'empiler
- * (confirmation par-dessus le panneau). Hors de #detail : les événements du contenu sont gérés par l'appelant. */
 import { esc } from './util';
 import { ICON } from './icons';
 import { t } from '../i18n';
@@ -20,7 +17,7 @@ export function openLayer({ title, html, variant = 'modal', onClose }: { title: 
   const id = 'adm-l' + (++uid);
   const el = document.createElement('div');
   el.className = 'adm-layer adm-layer--' + variant;
-  el.innerHTML = '<div class="adm-scrim" data-adm-close></div>' + // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+  el.innerHTML = '<div class="adm-scrim" data-adm-close></div>' + // eslint-disable-line laststream/no-html-sink
     '<section class="adm-sheet" role="dialog" aria-modal="true" aria-labelledby="' + id + '-t" tabindex="-1">' +
     '<header class="adm-sheet-h"><h2 id="' + id + '-t">' + esc(title) + '</h2>' +
     '<button type="button" class="set-icon-btn" data-adm-close aria-label="' + t('Fermer') + '">' + ICON.close + '</button></header>' +
@@ -33,7 +30,7 @@ export function openLayer({ title, html, variant = 'modal', onClose }: { title: 
   const layer: AdminLayer = {
     el,
     body: el.querySelector('.adm-sheet-b') as HTMLElement,
-    setBody(h: string) { layer.body.innerHTML = h; }, // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+    setBody(h: string) { layer.body.innerHTML = h; }, // eslint-disable-line laststream/no-html-sink
     close(result?: unknown) {
       if (closed) return;
       closed = true;
@@ -67,10 +64,6 @@ export function openLayer({ title, html, variant = 'modal', onClose }: { title: 
 export const closeAllLayers = () => { [...stack].reverse().forEach((l) => l.close()); };
 export const topLayer = () => stack[stack.length - 1] || null;
 
-/**
- * Confirmation explicite. `expect` : texte à recopier pour valider (suppression d'un compte).
- * Se résout par true (confirmé) ou false (annulé, Échap, fond).
- */
 export function confirmDialog({ title, message, confirmLabel = t('Confirmer'), danger = false, expect = '' }: { title: string; message: string; confirmLabel?: string; danger?: boolean; expect?: string }): Promise<boolean> {
   return new Promise((resolve) => {
     let ok = false;
@@ -95,10 +88,6 @@ export function confirmDialog({ title, message, confirmLabel = t('Confirmer'), d
   });
 }
 
-/**
- * Ré-authentification : « Confirme avec ton mot de passe ». Se résout par le mot de passe saisi, ou null si annulé.
- * Le mot de passe n'est jamais gardé : il part vers /admin/elevate et le champ est vidé.
- */
 export function passwordDialog({ error }: { error?: string | null } = {}): Promise<string | null> {
   return new Promise((resolve) => {
     let value: string | null = null;

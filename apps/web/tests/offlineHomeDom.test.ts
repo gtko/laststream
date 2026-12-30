@@ -1,5 +1,3 @@
-// Accueil hors connexion rendu dans le DOM : téléchargements terminés puis titres du NAS / serveur de la maison, clic = lecture
-// directe, et message d'aide quand rien n'est lisible. Téléchargements, index des serveurs et lecteur simulés.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

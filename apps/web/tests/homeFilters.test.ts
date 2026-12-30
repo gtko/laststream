@@ -10,7 +10,6 @@ import type { SeenStore } from '../src/data/seen';
 
 const DEFAULT_KEY = HOME_FILTERS_KEY_PREFIX + 'default';
 
-/** Titre japonais de 60 caractères (180 octets UTF-8) : le cas qui fait déborder un découpage en caractères. */
 const JP_TITLE = '日'.repeat(60);
 const jp = (i: number): HiddenEntry => ({ key: `movie:${100000 + i}`, title: JP_TITLE, poster: '/' + 'p'.repeat(39), addedAt: 1700000000000 + i });
 
@@ -161,7 +160,6 @@ describe('filtres du profil (stockage, actions, filtre central)', () => {
     expect(isHiddenKey('movie:70')).toBe(true);
     expect(bannedGenreIds()).toEqual(new Set([27, 35]));
     expect(currentStored().completed).toEqual(['tv:9']);
-    // L'union part au compte : seules les clés qui diffèrent de son état (titres et genres) sont envoyées.
     expect(pusher).toHaveBeenCalledTimes(1);
     const sent = pusher.mock.calls[0]![1] as Record<string, unknown>;
     expect(Object.keys(sent)).not.toContain('homeCompleted');
@@ -186,7 +184,6 @@ describe('filtres du profil (stockage, actions, filtre central)', () => {
   });
 });
 
-/** Filtres actuellement stockés pour le profil par défaut. */
 function currentStored(): HomeFilters {
   return normalizeFilters(JSON.parse(localStorage.getItem(DEFAULT_KEY) ?? 'null'));
 }

@@ -1,5 +1,4 @@
 // @vitest-environment node
-// Gestionnaire des téléchargements (ODY-198) : magasin, index, serveur et résolveur sont simulés en mémoire ; le sleep est instantané.
 import { getEventListeners } from 'node:events';
 import { describe, expect, it, vi } from 'vitest';
 import { DownloadManager, type DownloadManagerOptions } from '../../src/downloads/manager';
@@ -28,7 +27,6 @@ const SIZE = 5000;
 const SOURCE: DownloadSource = { copies: [{ infoHash: 'a'.repeat(40) }] };
 const REQ = { metaId: 'tt0001', title: 'Film' };
 
-/** Attend que la condition soit vraie (les sessions tournent en microtâches ; le délai reste court). */
 const until = (fn: () => void | Promise<void>) => vi.waitFor(fn, { timeout: 5000, interval: 5 });
 
 const content = (n: number): Uint8Array => Uint8Array.from({ length: n }, (_, i) => (i * 31 + 7) % 251);
@@ -36,7 +34,6 @@ const content = (n: number): Uint8Array => Uint8Array.from({ length: n }, (_, i)
 const headerOf = (req: Req, name: string): string | undefined =>
   Object.entries(req.headers ?? {}).find(([k]) => k.toLowerCase() === name)?.[1];
 
-/** Hébergeur simulé : sert un fichier en plages (206 + Content-Range). Un lien n'est valide que tant qu'il n'a pas été `expire()`. */
 function fakeHost(size: number) {
   const file = content(size);
   const live = new Set<string>();
@@ -47,7 +44,6 @@ function fakeHost(size: number) {
     file,
     urls,
     starts,
-    /** Incident injecté avant la réponse : une erreur la remplace, une réponse aussi ; undefined = service normal. */
     incident: undefined as ((req: Req) => Res | Error | undefined) | undefined,
     issue(): string {
       issued += 1;
@@ -81,7 +77,6 @@ function fakeHost(size: number) {
 
 type Host = ReturnType<typeof fakeHost>;
 
-/** Résolveur simulé : chaque appel délivre un nouveau lien ; `failures` sont lancées dans l'ordre avant tout succès. */
 function fakeResolver(host: Host, failures: Error[] = []) {
   let calls = 0;
   const resolver: LinkResolver & { readonly calls: number } = {
@@ -98,7 +93,6 @@ function fakeResolver(host: Host, failures: Error[] = []) {
   return resolver;
 }
 
-/** Magasin en mémoire : un fichier par identifiant, capacité optionnelle. Compte les sinks ouverts et non fermés, et les relevés d'espace. */
 function memoryStore(capacity?: number) {
   const files = new Map<string, number[]>();
   const finalized: string[] = [];
@@ -161,9 +155,7 @@ function memoryStore(capacity?: number) {
     removed,
     opened,
     bytes: (id: string): Uint8Array => Uint8Array.from(files.get(id) ?? []),
-    /** Sinks ouverts et pas encore fermés. */
     openSinks: (): number => openSinks,
-    /** Nombre de relevés d'espace (`usage()`). */
     usageCalls: (): number => usageCalls,
   };
 }
@@ -222,7 +214,6 @@ describe('DownloadManager : cycle nominal', () => {
     expect(t.resolver.calls).toBe(1);
     await until(async () => expect((await t.index.all()).find((i) => i.id === item.id)?.state).toBe('done'));
 
-    // Un terminé ne bouge plus.
     t.manager.pause(item.id);
     t.manager.resume(item.id);
     expect(t.manager.get(item.id)?.state).toBe('done');
@@ -280,7 +271,6 @@ describe('DownloadManager : pause, reprise et redémarrage', () => {
     const host = fakeHost(SIZE);
     const t = setup(host);
     const id = idOf(REQ.metaId);
-    // Taille du fichier au moment où chaque requête arrive : la plage demandée doit toujours la commencer.
     const sizeAtRequest: number[] = [];
     let paused = false;
     host.incident = () => {
@@ -309,7 +299,6 @@ describe('DownloadManager : pause, reprise et redémarrage', () => {
     const id = idOf(REQ.metaId);
     const index = new MemoryDownloadIndex();
     const st = memoryStore();
-    // Session précédente interrompue : 2000 octets écrits, item encore « running » dans l'index.
     const partial = await st.store.open(id);
     await partial.write(0, host.file.slice(0, 2000));
     await partial.close();
@@ -364,7 +353,6 @@ describe('DownloadManager : lien périmé et erreurs de résolution', () => {
   it('lien périmé en cours : une re-résolution, puis reprise au même offset avec la nouvelle URL', async () => {
     const host = fakeHost(SIZE);
     host.incident = () => {
-      // Le lien du deuxième morceau expire juste avant sa requête.
       if (host.urls.length === 2) host.expire();
       return undefined;
     };
@@ -375,7 +363,6 @@ describe('DownloadManager : lien périmé et erreurs de résolution', () => {
     await until(() => expect(t.manager.get(id)?.state).toBe('done'));
 
     expect(t.resolver.calls).toBe(2);
-    // Requêtes : 0 (ok), 1000 (403), 1000 (nouvelle URL, ok), puis 2000, 3000, 4000.
     expect(host.starts).toEqual([0, CHUNK, CHUNK, 2 * CHUNK, 3 * CHUNK, 4 * CHUNK]);
     expect(host.urls[2]).not.toBe(host.urls[0]);
     expect(t.store.bytes(id)).toEqual(host.file);
@@ -395,7 +382,6 @@ describe('DownloadManager : lien périmé et erreurs de résolution', () => {
     await until(() => expect(t.manager.get(id)?.state).toBe('error'));
 
     expect(t.manager.get(id)?.error?.code).toBe('link_expired');
-    // Résolution initiale plus deux re-résolutions.
     expect(t.resolver.calls).toBe(3);
   });
 
@@ -431,7 +417,6 @@ describe('DownloadManager : lien périmé et erreurs de résolution', () => {
     const host = fakeHost(SIZE);
     const logs: Array<[string, Record<string, string | number> | undefined]> = [];
     const t = setup(host);
-    // Le journal complet (données comprises) est lu sur le gestionnaire réel.
     const manager = new DownloadManager({
       resolver: t.resolver,
       http: host.http,
@@ -469,7 +454,6 @@ describe('DownloadManager : lien périmé et erreurs de résolution', () => {
     manager.retry(id);
     await until(() => expect(manager.get(id)?.state).toBe('done'));
     expect(manager.get(id)?.error).toBeUndefined();
-    // Reprise au premier octet manquant, jamais depuis zéro.
     expect(host.starts[0]).toBe(2 * CHUNK);
     expect([...t.store.bytes(id)]).toEqual([...host.file]);
     expect(manager.get(id)?.attempts).toBe(0);
@@ -623,14 +607,12 @@ describe('DownloadManager : réseau, quota, concurrence, suppression', () => {
 describe('DownloadManager : validateurs, suppression, cache d’espace et fermeture', () => {
   it('re-résolution : l’ETag de l’ancien lien ne sert pas, l’offset est conservé', async () => {
     const host = fakeHost(SIZE);
-    // Le premier lien annonce "v1" ; le lien délivré après l'expiration annonce "v2".
     const http: HttpFn = async (req) => {
       const res = await host.http(req);
       if (res.status === 206 && !req.url.endsWith('n=1')) return { ...res, headers: { ...res.headers, etag: '"v2"' } };
       return res;
     };
     host.incident = () => {
-      // Le lien du deuxième morceau expire juste avant sa requête.
       if (host.urls.length === 2) host.expire();
       return undefined;
     };
@@ -641,7 +623,6 @@ describe('DownloadManager : validateurs, suppression, cache d’espace et fermet
     await until(() => expect(t.manager.get(id)?.state).toBe('done'));
 
     expect(t.resolver.calls).toBe(2);
-    // Pas de retour à zéro : le morceau à 1000 est repris au même offset, avec le nouveau lien.
     expect(host.starts).toEqual([0, CHUNK, CHUNK, 2 * CHUNK, 3 * CHUNK, 4 * CHUNK]);
     expect(t.store.bytes(id)).toEqual(host.file);
     expect(t.manager.get(id)).toMatchObject({ state: 'done', etag: '"v2"' });
@@ -658,7 +639,6 @@ describe('DownloadManager : validateurs, suppression, cache d’espace et fermet
         req.signal?.addEventListener('abort', () => reject(new Error('annulé')));
       });
     };
-    // Nettoyage lent de l'ancien item : le nouvel enqueue arrive pendant qu'il tourne.
     const slowStore: DownloadStore = {
       ...st.store,
       async remove(id: string) {
@@ -723,7 +703,6 @@ describe('DownloadManager : validateurs, suppression, cache d’espace et fermet
     await m.enqueue({ ...REQ, source: SOURCE });
     await until(() => expect(m.get(id)?.state).toBe('running'));
 
-    // Le second remove arrive après l'enqueue, mais avant la fin du premier nettoyage.
     const first = m.remove(id);
     const fresh = m.enqueue({ ...REQ, source: SOURCE });
     const second = m.remove(id);
@@ -743,7 +722,6 @@ describe('DownloadManager : validateurs, suppression, cache d’espace et fermet
     const http: HttpFn = async (req) => {
       n += 1;
       const res = await host.http(req);
-      // 2e requête : le fichier a changé sous le même lien. Après le redémarrage, le serveur n'envoie plus d'ETag.
       if (n === 2 && res.status === 206) return { ...res, headers: { ...res.headers, etag: '"v2"' } };
       if (n > 2 && res.status === 206) {
         const headers = { ...res.headers };
@@ -820,7 +798,6 @@ describe('DownloadManager : validateurs, suppression, cache d’espace et fermet
 
   it('re-résolutions espacées par des morceaux réussis : le compteur repart de zéro, pas de link_expired', async () => {
     const host = fakeHost(SIZE);
-    // Le lien expire juste avant les 2e, 4e et 6e requêtes : une seule re-résolution autorisée à la fois.
     host.incident = () => {
       if ([2, 4, 6].includes(host.urls.length)) host.expire();
       return undefined;
@@ -843,7 +820,6 @@ describe('DownloadManager : validateurs, suppression, cache d’espace et fermet
     await t.manager.enqueue({ ...REQ, source: SOURCE, estimatedSize: 100 });
     await until(() => expect(t.manager.get(id)?.state).toBe('done'));
 
-    // Cinq morceaux : un relevé à l'ajout et un au démarrage de la session, pas un par morceau.
     expect(t.store.usageCalls()).toBeLessThan(SIZE / CHUNK);
     expect(t.store.bytes(id)).toEqual(host.file);
   });
@@ -888,7 +864,6 @@ describe('DownloadManager : file réordonnable, début et espace libre (LAST-169
 
   it('moveInQueue monte, descend et met en tête ; l’ordre est persisté et les extrémités ne bougent pas', async () => {
     const index = new MemoryDownloadIndex();
-    // Deux éléments créés dans la même milliseconde : la renumérotation les départage.
     for (const it of [paused('a', 5), paused('b', 5), paused('c', 9)]) await index.put(it);
     const t = setup(fakeHost(SIZE), { index });
     await t.manager.init();

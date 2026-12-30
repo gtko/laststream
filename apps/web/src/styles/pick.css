@@ -1,6 +1,3 @@
-/* Choisir pour moi (LAST-1693) : réglages (humeur, durée), swipe, match à plusieurs, duel. Chargé avec ui/pick.js. */
-
-/* ---------- Réglages ---------- */
 .pk-page { padding-bottom: 64px; }
 .pk-page #pk-form, .pk-page #pk-live { padding: 0 var(--gutter); }
 .pk-sec { margin-top: 30px; }
@@ -25,7 +22,6 @@
 .pk-live-t span { color: var(--muted); font-size: 14px; }
 @keyframes pk-pulse { 50% { opacity: 0.35; } }
 
-/* ---------- Swipe ---------- */
 .pk-sw, .pk-duel-page { padding: 100px var(--gutter) 64px; max-width: calc(1180px + 2 * var(--gutter)); margin: 0 auto; }
 .pk-sw-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
 .pk-sw-title { font-family: var(--ff-title); font-size: 28px; font-weight: 600; }
@@ -53,7 +49,6 @@
 .pk-media img { width: 100%; height: 100%; object-fit: cover; }
 .pk-vid { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
 .pk-vid.is-on { opacity: 1; }
-/* Débordement léger : les barres de YouTube restent hors cadre. */
 .pk-vid iframe { position: absolute; width: 112%; height: 112%; left: -6%; top: -6%; border: 0; }
 .pk-info {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 80px 28px 24px;
@@ -81,11 +76,10 @@
 .pk-act-keep { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .pk-act-keep:hover { background: var(--accent-hover); }
 .pk-keys { text-align: center; color: var(--dim); font-size: 14px; margin-top: 12px; }
-/* Raccourcis montrés au clavier et à la télécommande seulement. */
 html:not([data-input="kbd"]) .pk-keys { display: none; }
 
 .pk-kept { margin-top: 30px; }
-.pk-minis { display: flex; gap: 12px; overflow-x: auto; padding: 4px; scrollbar-width: thin;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-inline: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
+.pk-minis { display: flex; gap: 12px; overflow-x: auto; padding: 4px; scrollbar-width: thin; padding-block: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-inline: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .pk-mini { flex: none; width: 110px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--soft); }
 .pk-mini img { width: 110px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; background: var(--surface); }
 .pk-mini span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -106,7 +100,6 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
 .pk-match-in .f-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 @keyframes pk-pop { from { transform: scale(0.85); opacity: 0; } }
 
-/* ---------- Duel ---------- */
 .pk-dots { display: flex; gap: 6px; }
 .pk-dot { width: 26px; height: 6px; border-radius: 3px; background: var(--line-2); }
 .pk-dot.is-done { background: var(--accent); }
@@ -133,11 +126,9 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
 .pk-res-why { color: var(--soft); margin-top: 8px; }
 .pk-res-in .f-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 
-/* ---------- Téléphone ---------- */
 @media (max-width: 640px) {
   .pk-sw, .pk-duel-page { padding: 84px 16px 48px; }
   .pk-sw-title { font-size: 22px; }
-  /* La carte prend la hauteur de l'écran : image en haut, texte dessous. */
   .pk-info { position: static; padding: 16px 18px 18px; background: none; }
   .pk-card-o { -webkit-line-clamp: 4; }
   .pk-acts { gap: 12px; margin-top: 16px; }
@@ -154,10 +145,8 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
   .pk-live-dot, .pk-card-sk, .pk-match-in { animation: none; }
 }
 
-/* ---------- « Ce soir ? » : le titre proposé en affiche plein écran, réglages en pastilles dessous ---------- */
 .pk-page #pk-modes { padding: 0 var(--gutter); }
 .pk-tn-host { position: relative; }
-/* Bureau et TV : la page tient tout l'écran, l'affiche prend la hauteur qui reste sous les filtres et les modes. */
 @media (min-width: 901px) {
   .pk-page { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
   .pk-tn-host { flex: 1 0 auto; display: flex; flex-direction: column; }
@@ -207,11 +196,11 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
   .pk-tn { background: var(--bg); }
   .pk-tn-body { margin-top: -40px; }
   .pk-tn-next { align-items: stretch; }
-  .pk-tn-next-l { overflow-x: auto; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
+  .pk-tn-next-l { overflow-x: auto; scrollbar-width: none; padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
   .pk-tn-alt { flex: 0 0 140px; }
   .pk-flabel { flex-basis: 100%; }
   .pk-fsep { display: none; }
-  .pk-frow .pills { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-inline: calc(4px + -4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
+  .pk-frow .pills { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; padding-block: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-inline: calc(4px + -4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pk-tn-media img, .pk-tn-body { animation: none; }

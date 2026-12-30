@@ -1,4 +1,3 @@
-// Page Recherche sur ordinateur large : même mise en page que la TV (champ et récentes à gauche, résultats à droite), sans clavier à l'écran.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

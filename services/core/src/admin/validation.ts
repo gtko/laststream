@@ -2,10 +2,7 @@ import { z } from 'zod';
 import { MAX_INVITE_QUOTA } from '../user/social-store.js';
 import { MAX_BETA_KEY_STOCK, MAX_MAINTENANCE_MESSAGE } from '../user/app-settings.js';
 
-/** Nombre maximal de comptes par action groupée (POST /admin/accounts/bulk). */
 const MAX_BULK_ACCOUNTS = 100;
-
-/** Schémas de l'API d'administration. */
 
 const intParam = (min: number, max: number, fallback: number) =>
   z
@@ -21,25 +18,19 @@ const ISO_DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:
 
 export const accountIdParam = z.string().uuid();
 
-/** Identifiant d'un lien d'invitation (UUID). */
 export const inviteIdParam = z.string().uuid();
 
-/** Adresse normalisée d'une clé bêta (identifiant de la clé dans /admin/beta/keys/:emailKey). */
 export const betaEmailKeyParam = z.string().min(3).max(320).regex(/^[^@\s]+@[^@\s]+$/);
 
-/** Liste des invitations : statut facultatif (toutes par défaut), 100 par page au plus 500. */
 export const inviteListQuery = z.object({
   status: z.enum(['active', 'used', 'expired', 'revoked']).optional(),
   limit: intParam(1, 500, 100),
 });
 
-/** Chronologie d'un compte : 50 événements par défaut, 200 au plus. */
 export const timelineQuery = z.object({ limit: intParam(1, 200, 50) });
 
-/** Identifiant public d'une session (24 caractères hexadécimaux, voir `sessionRef`). */
 export const sessionIdParam = z.string().regex(/^[0-9a-f]{24}$/);
 
-/** Filtre de la liste des comptes : tous, en ligne, inactifs depuis 30 jours (ou jamais), suspendus, sans invitation disponible. */
 const accountFilter = z.enum(['all', 'online', 'inactive30', 'suspended', 'noInvites']);
 
 export const accountListQuery = z.object({
@@ -59,7 +50,6 @@ export const accountExportQuery = z.object({
   filter: accountFilter.default('all'),
 });
 
-/** Action groupée : quota (absolu ou delta, exactement un des deux), révocation des sessions ou suspension. */
 export const bulkAccountsBody = z
   .object({
     ids: z.array(accountIdParam).min(1).max(MAX_BULK_ACCOUNTS),
@@ -105,7 +95,6 @@ export const reportActionBody = z.object({ action: z.enum(['delete', 'suspend', 
 
 export const purgeIdParam = z.string().uuid();
 
-/** Fiche partagée (R2) : type `movie` ou `series`, identifiant TMDB (entier positif). */
 export const fichePathParams = z.object({
   type: z.enum(['movie', 'series']),
   id: z.string().regex(/^[1-9]\d{0,8}$/).transform(Number),

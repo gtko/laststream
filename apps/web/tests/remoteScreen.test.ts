@@ -1,4 +1,3 @@
-// Télécommande, côté écran : les commandes du téléphone (faux serveur WebSocket) déplacent un focus qui reste visible.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/data/userApi', () => ({
@@ -31,7 +30,7 @@ class FakeSocket {
   constructor(public url: string) { FakeSocket.last = this; }
   send(raw: string): void { this.sent.push(JSON.parse(raw)); }
   push(m: object): void { this.onmessage?.({ data: JSON.stringify(m) }); }
-  close(): void { /* rien */ }
+  close(): void {}
 }
 
 beforeEach(() => { localStorage.clear(); vi.stubGlobal('WebSocket', FakeSocket); FakeSocket.last = null; });
@@ -49,7 +48,6 @@ describe('télécommande : écran piloté', () => {
     const [a, b] = ['a', 'b'].map((txt) => { const el = document.createElement('button'); el.textContent = txt; return el; }) as [HTMLButtonElement, HTMLButtonElement];
     document.body.append(a, b);
     a.focus();
-    // La vue gère la flèche elle-même (comme les rangées de l'accueil) : focus() est alors celui de withVisibleFocus.
     let patched = false;
     const native = HTMLElement.prototype.focus;
     a.addEventListener('keydown', (e) => {

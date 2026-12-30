@@ -1,12 +1,6 @@
 import { exports as workerExports } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 
-/**
- * Salons (/party) depuis une session verrouillée sur un profil invité, contre le vrai Worker : toute action au nom d'un autre
- * profil du compte est refusée (403 profile_locked), et le profil verrouillé agit sans PIN. Les comptes sont créés par
- * invitations « système » (route /__admin/invite), comme dans party.test.ts.
- */
-
 const worker = (workerExports as unknown as { default: { fetch(input: string, init?: RequestInit): Promise<Response> } }).default;
 const ADMIN = 'admin-test-secret-with-more-than-32-chars';
 const PASSWORD = 'mot-de-passe-test-1';
@@ -14,7 +8,7 @@ const PASSWORD = 'mot-de-passe-test-1';
 let counter = 0;
 const nextIp = (): string => `10.${Math.floor(counter / 65_000) % 250}.${Math.floor(counter / 250) % 250}.${(counter += 1) % 250}`;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- corps JSON dynamiques des routes testées
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Body = Record<string, any>;
 
 async function api(method: string, path: string, options: { token?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<{ status: number; body: Body }> {
@@ -28,16 +22,12 @@ async function api(method: string, path: string, options: { token?: string; body
 
 interface Owner {
   token: string;
-  /** Profil principal (adulte) du compte. */
   profile: string;
-  /** Profil adulte non principal, cible de l'invitation du foyer. */
   marie: string;
-  /** Session verrouillée sur Marie (inscription via le lien du foyer). */
   locked: string;
 }
 
 let seq = 0;
-/** Compte neuf avec un profil principal, un profil « Marie » et une session verrouillée sur Marie. */
 async function owner(): Promise<Owner> {
   const name = `lock${++seq}${Math.floor(Math.random() * 1e6)}`;
   const invite = await api('POST', '/__admin/invite', { headers: { 'x-admin-secret': ADMIN } });

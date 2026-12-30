@@ -4,9 +4,6 @@ import type { SourceView } from '../sources/info';
 import { appOffer, type Os } from './appDownload';
 import { t } from '../i18n';
 
-/* Lecture d'un titre téléchargé (ODY-203) : « source » synthétique pour la session du lecteur et messages d'échec. Fonctions pures, testées. */
-
-/** Source du lecteur pour un fichier local : même forme qu'une source du sélecteur, sans lien ni réseau. */
 export type OfflineView = SourceView & { local: true; container: string };
 
 export const isOfflineView = (v: object | null | undefined): v is OfflineView => (v as { local?: unknown } | null | undefined)?.local === true;
@@ -65,10 +62,6 @@ export interface OfflineFailureView {
   actions: Array<{ act: string; label: string }>;
 }
 
-/**
- * Message affiché quand un fichier téléchargé ne se lit pas. Sur le web, les formats que le navigateur ne lit pas (MKV, HEVC…)
- * renvoient vers l'app (Windows, Android) ; le streaming n'est proposé que s'il y a du réseau.
- */
 export function offlineFailureView(i: { kind: OfflineFailure; reason?: string; platform: 'web' | 'android' | 'shell'; os: Os; online: boolean }): OfflineFailureView {
   const actions: OfflineFailureView['actions'] = [];
   let text: string;

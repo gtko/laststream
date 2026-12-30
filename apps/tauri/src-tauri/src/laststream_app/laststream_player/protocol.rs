@@ -1,26 +1,7 @@
-//! Messages du lecteur, côté coque. La page (`apps/web/src/player/shell.ts`) envoie des appels `mpv-*` sous la forme
-//! `[méthode, paramètre]` ; le lecteur répond par des signaux `[nom, charge]`, enveloppés par `ipc::RPCResponse`.
-//!
-//! Appels reçus :
-//! - `["mpv-observe-prop", nom]` : suivre une propriété (le format de lecture dépend de la propriété, voir
-//!   [`PROPERTIES`]) ;
-//! - `["mpv-set-prop", [nom, valeur]]` : valeur booléenne, numérique ou texte ; `["picture", profil]` choisit un profil
-//!   d'image (LAST-1726, voir [`picture`](super::picture)) ;
-//! - `["mpv-command", [commande, arguments…]]` : `stop`, `loadfile`, `sub-add`, `sub-remove` (voir [`MediaCommand`]) ;
-//! - `["mpv-set-gpu-video-processing", booléen]` : accepté et ignoré (traitement NVIDIA non proposé) ;
-//! - `["mpv-frame", {id, maxWidth}]` : copie de l'image affichée, pour « Qui est à l'écran ? » (LAST-1692).
-//!
-//! Signaux émis : `mpv-prop-change {name, data}`, `mpv-event-ended {reason, error?}`,
-//! `mpv-event-video-ready {loadId, ready}`, `mpv-frame {id, width, height, data}` (RGBA en base64) ou `{id, error}`,
-//! `player-capabilities {backends, frame}`, `player-backend {backend}`.
-
 use base64::Engine as _;
 use libmpv2::{events::PropertyData, mpv_end_file_reason, EndFileReason, Format};
 use serde_json::{json, Number, Value};
 
-// --- Propriétés ------------------------------------------------------------------------------------------------
-
-/// Comment mpv doit lire une propriété suivie.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PropKind {
     Flag,
@@ -40,9 +21,7 @@ impl PropKind {
     }
 }
 
-/// Seules propriétés que la page peut lire ou régler, avec leur format de lecture.
 pub const PROPERTIES: &[(&str, PropKind)] = &[
-    // Lecture en cours
     ("pause", PropKind::Flag),
     ("paused-for-cache", PropKind::Flag),
     ("seeking", PropKind::Flag),
@@ -52,17 +31,14 @@ pub const PROPERTIES: &[(&str, PropKind)] = &[
     ("speed", PropKind::Double),
     ("cache-buffering-state", PropKind::Double),
     ("demuxer-cache-time", PropKind::Double),
-    // Son (`af` : seulement les préréglages de [`audio_filter`], jamais un filtre écrit par la page)
     ("volume", PropKind::Double),
     ("mute", PropKind::Double),
     ("af", PropKind::Text),
-    // Pistes (`secondary-sid` : second sous-titre du mode apprentissage de langue)
     ("aid", PropKind::Int),
     ("vid", PropKind::Int),
     ("sid", PropKind::Int),
     ("secondary-sid", PropKind::Int),
     ("track-list", PropKind::Text),
-    // Sous-titres
     ("sub-delay", PropKind::Double),
     ("sub-scale", PropKind::Double),
     ("sub-pos", PropKind::Double),
@@ -70,13 +46,10 @@ pub const PROPERTIES: &[(&str, PropKind)] = &[
     ("sub-color", PropKind::Text),
     ("sub-back-color", PropKind::Text),
     ("sub-border-color", PropKind::Text),
-    // Mode apprentissage : texte des deux sous-titres, dessinés par la page en un seul bloc sous l'image (mpv ne les affiche
-    // plus lui-même, le second irait en haut de l'image dans une autre police).
     ("sub-text", PropKind::Text),
     ("secondary-sub-text", PropKind::Text),
     ("sub-visibility", PropKind::Flag),
     ("secondary-sub-visibility", PropKind::Flag),
-    // Image (marges : mini-lecteur calé dans une vignette de la page)
     ("keepaspect", PropKind::Flag),
     ("panscan", PropKind::Double),
     ("video-margin-ratio-left", PropKind::Double),
@@ -87,7 +60,6 @@ pub const PROPERTIES: &[(&str, PropKind)] = &[
     ("vf", PropKind::Text),
     ("vo", PropKind::Text),
     ("hwdec", PropKind::Text),
-    // Divers
     ("metadata", PropKind::Text),
     ("path", PropKind::Text),
     ("osc", PropKind::Text),
@@ -97,15 +69,10 @@ pub const PROPERTIES: &[(&str, PropKind)] = &[
     ("ffmpeg-version", PropKind::Text),
 ];
 
-/// Propriétés texte dont mpv renvoie du JSON : la page les reçoit déjà décodées.
 const JSON_PROPERTIES: &[&str] = &["track-list", "video-params", "metadata"];
 
-/// Mode nuit (LAST-1683) : un compresseur tasse les pics (explosions, musique) au-dessus d'environ -30 dB, puis une
-/// normalisation dynamique lente remonte les passages calmes (dialogues) sans pomper.
 pub const NIGHT_AUDIO_FILTER: &str = "lavfi=[acompressor=threshold=0.03:ratio=8:attack=5:release=300:makeup=4,dynaudnorm=f=250:g=15:p=0.9:m=8]";
 
-/// Filtre audio d'un préréglage envoyé par la page : `night` ou `""` (aucun). Tout autre texte est refusé (un filtre lavfi
-/// libre pourrait lire ou écrire des fichiers).
 fn audio_filter(value: &Setting) -> Option<Setting> {
     match value {
         Setting::Text(preset) if preset == "night" => {
@@ -116,11 +83,8 @@ fn audio_filter(value: &Setting) -> Option<Setting> {
     }
 }
 
-/// Réglage `picture` (LAST-1726) : profil d'image, jamais une liste de shaders venue de la page. Le nom est réservé à la
-/// coque (ce n'est pas une propriété de mpv) ; la coque le traduit en `glsl-shaders` et `deband`.
 pub const PICTURE: &str = "picture";
 
-/// Profil d'image envoyé par la page : `anime`, `film` ou `""` (image d'origine). Tout autre texte est refusé.
 fn picture_profile(value: &Value) -> Option<Setting> {
     match value.as_str()? {
         profile @ ("anime" | "film" | "") => Some(Setting::Text(profile.to_owned())),
@@ -128,7 +92,6 @@ fn picture_profile(value: &Value) -> Option<Setting> {
     }
 }
 
-/// Valeur envoyée par `mpv-set-prop`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Setting {
     Flag(bool),
@@ -147,30 +110,23 @@ impl Setting {
     }
 }
 
-// --- Commandes -------------------------------------------------------------------------------------------------
-
-/// Commandes `mpv-command` acceptées ; toute autre forme est refusée.
 #[derive(Clone, Debug, PartialEq)]
 pub enum MediaCommand {
     Stop,
-    /// `loadfile <url>`, ou `loadfile <url> replace [-1] start=+<secondes>`.
     Load {
         url: String,
         start: Option<f64>,
     },
-    /// `sub-add <url> auto <titre> <langue>`.
     AddSubtitle {
         url: String,
         title: String,
         language: String,
     },
-    /// `sub-remove <piste>` (numéro de piste strictement positif).
     RemoveSubtitle {
         track: u64,
     },
 }
 
-/// Position de départ `start=+<secondes>` (seule option de `loadfile` acceptée).
 fn start_seconds(option: &str) -> Option<f64> {
     let seconds: f64 = option.strip_prefix("start=+")?.parse().ok()?;
     (seconds.is_finite() && seconds >= 0.0).then_some(seconds)
@@ -207,7 +163,6 @@ impl MediaCommand {
         Some(command)
     }
 
-    /// Arguments à passer à mpv, nom de la commande en tête.
     pub fn to_mpv_args(&self) -> Vec<String> {
         match self {
             MediaCommand::Stop => vec!["stop".into()],
@@ -244,7 +199,6 @@ impl MediaCommand {
         )
     }
 
-    /// Le média change-t-il, et si oui un fichier est-il chargé ? (`None` pour les sous-titres.)
     pub fn loads_media(&self) -> Option<bool> {
         match self {
             MediaCommand::Stop => Some(false),
@@ -254,22 +208,18 @@ impl MediaCommand {
     }
 }
 
-// --- Appels reçus ----------------------------------------------------------------------------------------------
-
 #[derive(Clone, Debug, PartialEq)]
 pub enum PlayerCall {
     Observe(&'static str, PropKind),
     Set(&'static str, Setting),
     Command(MediaCommand),
     GpuProcessing(bool),
-    /// Image affichée demandée par la page (numéro de demande, largeur maximale en pixels).
     Frame {
         id: u64,
         max_width: u32,
     },
 }
 
-/// Nom connu, renvoyé sous sa forme statique (la table fait foi).
 fn known_property(value: &Value) -> Result<(&'static str, PropKind), String> {
     let name = value.as_str().ok_or("nom de propriété attendu")?;
     PROPERTIES
@@ -280,7 +230,6 @@ fn known_property(value: &Value) -> Result<(&'static str, PropKind), String> {
 }
 
 impl PlayerCall {
-    /// Décode `[méthode, paramètre]` tel que transmis par la coque.
     pub fn parse(raw: &str) -> Result<Self, String> {
         let message: Value = serde_json::from_str(raw).map_err(|e| e.to_string())?;
         let (method, param) = match message.as_array().map(Vec::as_slice) {
@@ -340,13 +289,10 @@ impl PlayerCall {
     }
 }
 
-// --- Signaux émis ----------------------------------------------------------------------------------------------
-
 fn signal(name: &str, payload: Value) -> Value {
     json!([name, payload])
 }
 
-/// `mpv-prop-change` ; `Err` si mpv renvoie un nombre non fini ou un JSON illisible.
 pub fn property_changed(name: &str, data: PropertyData) -> Result<Value, String> {
     let number = |n: f64| {
         Number::from_f64(n)
@@ -369,7 +315,6 @@ pub fn property_changed(name: &str, data: PropertyData) -> Result<Value, String>
     ))
 }
 
-/// `mpv-event-ended` : la fin en erreur porte une erreur non critique.
 pub fn playback_ended(reason: EndFileReason) -> Value {
     let label = match reason {
         mpv_end_file_reason::Eof => "eof",
@@ -386,7 +331,6 @@ pub fn playback_ended(reason: EndFileReason) -> Value {
     signal("mpv-event-ended", payload)
 }
 
-/// `mpv-event-video-ready` : `ready=false` au début d'un chargement, `true` à la première image.
 pub fn video_ready(load_id: u64, ready: bool) -> Value {
     signal(
         "mpv-event-video-ready",
@@ -394,8 +338,6 @@ pub fn video_ready(load_id: u64, ready: bool) -> Value {
     )
 }
 
-/// `player-capabilities` : cette coque n'a que mpv, sait rendre l'image affichée (`mpv-frame`) et appliquer les profils
-/// d'image (`picture`).
 pub fn capabilities() -> Value {
     signal(
         "player-capabilities",
@@ -403,12 +345,8 @@ pub fn capabilities() -> Value {
     )
 }
 
-// --- Image affichée (« Qui est à l'écran ? », LAST-1692) ----------------------------------------------------------
-
-/// Largeur maximale de l'image rendue à la page : assez pour des visages, sans faire transiter une image 4K.
 pub const FRAME_MAX_WIDTH: u32 = 1920;
 
-/// Image brute de `screenshot-raw` : pixels de 4 octets, lignes de `stride` octets.
 pub struct RawFrame<'a> {
     pub width: usize,
     pub height: usize,
@@ -417,8 +355,6 @@ pub struct RawFrame<'a> {
     pub data: &'a [u8],
 }
 
-/// Image réduite (moyenne de blocs entiers) et convertie en RGBA opaque, prête pour un `ImageData`.
-/// `None` si le format n'est pas un des formats 4 octets de mpv ou si les dimensions ne tiennent pas dans les données.
 pub fn frame_to_rgba(raw: &RawFrame, max_width: u32) -> Option<(usize, usize, Vec<u8>)> {
     let (r, g, b) = match raw.format {
         "bgr0" | "bgra" => (2, 1, 0),
@@ -462,7 +398,6 @@ pub fn frame_to_rgba(raw: &RawFrame, max_width: u32) -> Option<(usize, usize, Ve
     Some((w, h, out))
 }
 
-/// `mpv-frame` : l'image (RGBA en base64), ou `error` quand mpv n'a rien à montrer. Rien n'est gardé côté coque.
 pub fn frame_grabbed(id: u64, frame: Option<(usize, usize, Vec<u8>)>) -> Value {
     match frame {
         Some((width, height, rgba)) => signal(
@@ -478,7 +413,6 @@ pub fn frame_grabbed(id: u64, frame: Option<(usize, usize, Vec<u8>)>) -> Value {
     }
 }
 
-/// `player-backend` : moteur réellement actif.
 pub fn active_backend() -> Value {
     signal("player-backend", json!({ "backend": "mpv" }))
 }
@@ -671,7 +605,6 @@ mod tests {
 
     #[test]
     fn frames_are_reduced_and_converted_to_rgba() {
-        // 4×2 en bgr0, lignes de 20 octets (4 octets de bourrage) : réduit de moitié, chaque bloc 2×2 moyenné.
         let mut data = Vec::new();
         for y in 0..2u8 {
             for x in 0..4u8 {
@@ -689,11 +622,9 @@ mod tests {
         let (w, h, rgba) = frame_to_rgba(&raw, 2).unwrap();
         assert_eq!((w, h), (2, 1));
         assert_eq!(rgba, vec![200, 100, 5, 255, 200, 100, 25, 255]);
-        // Pleine taille : pas de réduction, ordre RGBA.
         let (w, _, rgba) = frame_to_rgba(&raw, 1920).unwrap();
         assert_eq!(w, 4);
         assert_eq!(&rgba[..4], &[200, 100, 0, 255]);
-        // Format inconnu ou données trop courtes : rien.
         assert!(frame_to_rgba(
             &RawFrame {
                 format: "yuv420p",

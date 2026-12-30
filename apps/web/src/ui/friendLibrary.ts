@@ -1,7 +1,3 @@
-/* Bibliothèque d'un ami (#/friend/<pid>, ODY-222) : tous ses titres partagés en grille, avec recherche, filtres Films / Séries,
- * tri, vues « en commun » et « pas encore vus par moi », badges, « Ajouter à ma bibliothèque » et « Envoyer ». Ouverte depuis le
- * menu ⋯ de la fiche de l'ami et son onglet Bibliothèque. Le serveur ne renvoie que les titres que l'ami rend visibles
- * (réglage « Ma bibliothèque ») ; recherche, tri et filtres se font ici sur la liste chargée. */
 import '../styles/friendLibrary.css';
 import { isKidProfile, isServerMode } from '../data/auth';
 import { applyView, countsOf, DEFAULT_VIEW, usable } from '../data/friendLibraryView';
@@ -29,7 +25,7 @@ type Lib = { status: 'loading' | 'ok' | 'error' | 'gone'; items: LibraryItem[] }
 const root = detailEl as HTMLElement;
 const q = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector(sel) as T | null;
 
-const PAGE = 100; // maximum accepté par le serveur
+const PAGE = 100;
 const MAX_ITEMS = 1000;
 const CHUNK = 60;
 
@@ -44,7 +40,6 @@ const itemOf = (x: LibraryItem) => {
   return register(toItem(raw, type));
 };
 
-/** Nom affiché d'un ami, d'après le store social (le pid seul n'est pas lisible). */
 function nameOfPid(pid: string) {
   const s = store.getState();
   const f = s.friends.find((x) => x.pid === pid) || s.household.find((x) => x.pid === pid);
@@ -109,7 +104,7 @@ function gridHTML() {
 function paintGrid() {
   const grid = q('#fl-grid');
   if (!grid) return;
-  grid.innerHTML = gridHTML(); // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
+  grid.innerHTML = gridHTML(); // eslint-disable-line laststream/no-html-sink
   observeTiles(grid);
 }
 
@@ -117,7 +112,7 @@ function paintBody() {
   const body = q('#fl-body');
   const head = q('#fl-head');
   if (!body || !head) return;
-  head.innerHTML = headHTML(); // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
+  head.innerHTML = headHTML(); // eslint-disable-line laststream/no-html-sink
   const l = fl.lib;
   if (l.status === 'loading') { body.innerHTML = '<p class="row-msg" role="status">' + tr('Chargement…') + '</p>'; return; }
   if (l.status === 'error') {
@@ -125,12 +120,11 @@ function paintBody() {
     return;
   }
   if (l.status === 'gone') { body.innerHTML = '<p class="row-msg">' + tr('Cette bibliothèque n’est pas partagée avec toi.') + '</p>'; return; }
-  if (!usable(l.items).length) { body.innerHTML = '<p class="row-msg">' + tr('{name} n’a rien partagé avec toi pour l’instant.', { name: esc(fl.name) }) + '</p>'; return; } // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
-  body.innerHTML = controlsHTML() + '<div class="lib-grid soc-grid" id="fl-grid" data-nav></div>'; // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
+  if (!usable(l.items).length) { body.innerHTML = '<p class="row-msg">' + tr('{name} n’a rien partagé avec toi pour l’instant.', { name: esc(fl.name) }) + '</p>'; return; } // eslint-disable-line laststream/no-html-sink
+  body.innerHTML = controlsHTML() + '<div class="lib-grid soc-grid" id="fl-grid" data-nav></div>'; // eslint-disable-line laststream/no-html-sink
   paintGrid();
 }
 
-/** Charge toutes les pages (100 titres par appel, 1000 au plus) : la recherche et le tri travaillent sur la liste entière. */
 async function load(pid: string) {
   const seq = ++fl.seq;
   const items: LibraryItem[] = [];
@@ -158,9 +152,9 @@ export function showFriendLibrary(pid: string) {
   state.kind = 'friend';
   const name = nameOfPid(pid);
   document.title = tr('Bibliothèque de {name} · Laststream', { name });
-  if (!isServerMode() || isKidProfile()) { root.innerHTML = unavailable(name); return; } // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
+  if (!isServerMode() || isKidProfile()) { root.innerHTML = unavailable(name); return; } // eslint-disable-line laststream/no-html-sink
   fl = { pid, name, lib: { status: 'loading', items: [] }, view: { ...DEFAULT_VIEW }, shown: CHUNK, seq: fl.seq };
-  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink
     '<article class="svc-page soc-page fl-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t" id="fl-head"></div>' +
     '<button type="button" class="btn btn-ghost fl-send" data-fl-send-friend>' + tr('Envoyer un titre à {name}', { name: esc(name) }) + '</button></header>' +
     '<div class="soc-body fl-body" id="fl-body"></div></article>';
@@ -178,7 +172,6 @@ function setView(patch: Partial<FriendLibView>) {
   root.querySelectorAll<HTMLElement>('[data-fl-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.flMode === fl.view.mode)));
 }
 
-// ---------- Événements ----------
 root.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   if (!t || state.kind !== 'friend') return;
@@ -240,7 +233,7 @@ root.addEventListener('click', (e) => {
     const media = tile && tile.querySelector('.fl-media');
     if (media) {
       media.querySelectorAll('.fl-badge').forEach((b) => b.remove());
-      media.insertAdjacentHTML('beforeend', '<span class="fl-badge is-common">' + tr('En commun') + '</span>'); // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
+      media.insertAdjacentHTML('beforeend', '<span class="fl-badge is-common">' + tr('En commun') + '</span>'); // eslint-disable-line laststream/no-html-sink
     }
     const commonPill = q('[data-fl-mode="common"]');
     if (commonPill) commonPill.textContent = tr('En commun avec moi · {common}', { common: countsOf(fl.lib.items, ctx()).common });

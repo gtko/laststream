@@ -1,13 +1,9 @@
-/* Décodage d'une image clé avec WebCodecs puis réduction en WebP (JPEG si le navigateur ne sait pas encoder en WebP).
- * Les globales sont injectables : les tests simulent WebCodecs. Toute impossibilité renvoie false/null, sans exception. */
-
 import type { VideoInfo } from './types';
 
 const THUMB_WIDTH = 160;
 export const THUMB_QUALITY = 0.6;
 const DECODE_TIMEOUT_MS = 8000;
 
-/* Les types WebCodecs de TypeScript varient selon la version : on décrit uniquement ce qui sert. */
 interface FrameLike { displayWidth: number; displayHeight: number; close(): void }
 interface DecoderLike {
   configure(config: Record<string, unknown>): void;
@@ -31,7 +27,6 @@ export interface CodecEnv {
 
 const globalEnv = (): CodecEnv => globalThis as unknown as CodecEnv;
 
-/** WebCodecs + OffscreenCanvas disponibles (WebView2, WebView Chromium Android, Chrome/Edge) ? */
 export function webCodecsAvailable(env: CodecEnv = globalEnv()): boolean {
   return typeof env.VideoDecoder === 'function' && typeof env.EncodedVideoChunk === 'function' && typeof env.OffscreenCanvas === 'function';
 }
@@ -44,7 +39,6 @@ const configOf = (info: VideoInfo): Record<string, unknown> => ({
   optimizeForLatency: true,
 });
 
-/** Ce codec/profil/niveau est-il décodable ici ? Sinon pas de miniature (silencieux). */
 export async function canDecode(info: VideoInfo, env: CodecEnv = globalEnv()): Promise<boolean> {
   if (!webCodecsAvailable(env)) return false;
   try {
@@ -55,7 +49,6 @@ export async function canDecode(info: VideoInfo, env: CodecEnv = globalEnv()): P
   }
 }
 
-/** Décode un échantillon clé et le réduit à `width` pixels de large. null au moindre échec. */
 export async function decodeKeyframe(
   sample: Uint8Array,
   info: VideoInfo,
@@ -77,7 +70,6 @@ export async function decodeKeyframe(
       timer = setTimeout(() => reject(new Error('decode_timeout')), options.timeoutMs ?? DECODE_TIMEOUT_MS);
       decoder.configure(configOf(info));
       decoder.decode(new env.EncodedVideoChunk!({ type: 'key', timestamp: 0, data: sample }));
-      // flush() fait sortir l'image même avec des B-frames en attente ; son rejet est repris par `error`.
       decoder.flush().catch(reject);
     });
     const f = await decoded;
@@ -95,7 +87,7 @@ export async function decodeKeyframe(
     return null;
   } finally {
     if (timer !== undefined) clearTimeout(timer);
-    try { (frame as FrameLike | null)?.close(); } catch { /* déjà fermée */ }
-    try { (decoder as DecoderLike | null)?.close(); } catch { /* déjà fermé */ }
+    try { (frame as FrameLike | null)?.close(); } catch {}
+    try { (decoder as DecoderLike | null)?.close(); } catch {}
   }
 }

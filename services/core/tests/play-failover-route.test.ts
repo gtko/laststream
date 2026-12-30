@@ -8,8 +8,6 @@ import { type EncodeCopiesOptions, type PlayCopy, encodeCopiesToken } from '../s
 import { registerPlayRoutes } from '../src/routes/play.js';
 import { serveApp } from './serve.js';
 
-// Lecture directe uniquement : le serveur ne débride jamais. Les copies torrent et hébergeur ne sont pas jouées ici.
-
 const SECRET = 'play-failover-route-secret';
 const HASH_A = 'a'.repeat(40);
 const DIRECT = 'https://direct.example.org/film.mkv';
@@ -19,7 +17,6 @@ const PAST = '2000-01-01';
 
 const depsWith = (): AppDeps => ({ secret: SECRET, allowPlain: false });
 
-/** Lance l'application minimale (la seule route /play) le temps de `run`, puis la ferme. */
 async function withServer<T>(deps: AppDeps, run: (baseUrl: string) => Promise<T>): Promise<T> {
   const app = newApp();
   registerPlayRoutes(app, deps);
@@ -41,7 +38,6 @@ const get = (base: string, path: string, accept?: string): Promise<Response> =>
 
 const configToken = (input: Record<string, unknown> = {}): string => encodeConfig(input, SECRET);
 
-/** Chemin de lecture pour une liste ordonnée de copies, avec des champs de jeton optionnels (date, âge, saison). */
 const tokenPath = (copies: PlayCopy[], config: string = configToken(), extra: Omit<EncodeCopiesOptions, 'secret'> = {}): string =>
   `/${config}/play/c/${encodeCopiesToken(copies, { secret: SECRET, ...extra })}`;
 

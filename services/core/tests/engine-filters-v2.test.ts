@@ -4,7 +4,6 @@ import type { ContentMeta } from '../src/engine/types.js';
 import { cand, cfg, GB, titles } from './engine-fixtures.js';
 
 const HOUR_SECONDS = 3600;
-/** Taille correspondant à 2 Mbit/s sur une heure. */
 const TWO_MBPS_BYTES = 900_000_000;
 const DIRECT_URL = 'https://up.example.com/v.mkv';
 

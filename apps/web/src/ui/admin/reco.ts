@@ -1,6 +1,3 @@
-/* Espace Pilotage › Recommandations : suivi de l'algorithme de recommandation (calcul sur le serveur, un goût par profil).
- * Volumes de signaux par jour, entonnoir affichage → fiche → lecture → fin, exploration contre exploitation, endroits et
- * appareils, traits les plus aimés et rejetés, profils (goût et derniers signaux de chacun) et flux des derniers signaux. */
 import '../../styles/admin-reco.css';
 import * as api from '../../data/adminApi';
 import { fmtAgo, fmtInt, fmtPct } from '../../data/adminModel';
@@ -14,25 +11,20 @@ import { t as tr } from '../../i18n';
 import type { RecoEventRow, RecoFeature, RecoOverview, RecoProfileDetail, RecoProfileRow } from '../../data/adminApi';
 
 type Slot<T> = { status: string; error?: unknown; value?: T | null } | undefined;
-/** Données de la section. */
 interface RecoData { overview: RecoOverview; profiles: RecoProfileRow[]; events: RecoEventRow[] }
-/** État de la console lu par cette section. */
 interface RecoState { reco?: Slot<RecoData>; recoProfile?: Slot<RecoProfileDetail>; recoSel?: string }
-/** Contexte de section de la console. */
 interface RecoCtx { S: RecoState; paint(): void; isCurrent(): boolean }
 
 const DAYS = 14;
 const label = (key: string) => featureLabel(key, GENRE_FR);
 const kindLabel = (kind: string) => KIND_LABEL[kind] || kind;
 
-/** Puces des traits (aimés ou rejetés), poids en infobulle. */
 export function featureChips(list: readonly RecoFeature[], tone: 'ok' | 'warn'): string {
   if (!list.length) return empty(tr('Rien pour le moment.'));
   return '<ul class="adm-reco-chips">' + list.map((f) =>
     '<li class="adm-reco-chip is-' + tone + '" title="' + esc(f.key + ' · ' + f.weight.toFixed(2)) + '">' + esc(label(f.key)) + '</li>').join('') + '</ul>';
 }
 
-/** Lien vers la fiche d'un titre (`movie:550` → #/movie/550). */
 const titleLink = (item: string) => {
   const [type, id] = item.split(':');
   return '<a href="#/' + esc(type) + '/' + esc(id) + '" data-go>' + esc(item) + '</a>';
@@ -121,7 +113,6 @@ export function recoHTML(S: RecoState): string {
 
 const asLoadCtx = (ctx: RecoCtx) => ctx as unknown as Parameters<typeof loadInto>[0];
 
-/** Charge le tableau de bord, les profils et les derniers signaux. */
 export function loadReco(ctx: RecoCtx, quiet: boolean) {
   return loadInto(asLoadCtx(ctx), 'reco', async () => {
     const [overview, profiles, events] = await Promise.all([api.getRecoOverview(), api.listRecoProfiles(), api.listRecoEvents()]);
@@ -129,7 +120,6 @@ export function loadReco(ctx: RecoCtx, quiet: boolean) {
   }, quiet);
 }
 
-/** Ouvre le goût d'un profil (re-clic : referme). */
 function selectProfile(ctx: RecoCtx, profileId: string) {
   if (ctx.S.recoSel === profileId) {
     ctx.S.recoSel = undefined;

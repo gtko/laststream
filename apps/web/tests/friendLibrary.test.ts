@@ -1,4 +1,3 @@
-// Bibliothèque d'un ami (ODY-222) : modèle (recherche, filtres, tri, badges) et écran #/friend/<pid>.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -119,7 +118,7 @@ describe('écran #/friend/<pid>', () => {
     const pages = calls.filter((c) => c.includes('/library'));
     expect(pages).toHaveLength(2);
     expect(pages[1]).toContain('offset=100');
-    expect(detail().querySelectorAll('[data-fr-key]')).toHaveLength(60); // premier lot affiché
+    expect(detail().querySelectorAll('[data-fr-key]')).toHaveLength(60);
     (detail().querySelector('[data-fl-more]') as HTMLElement).click();
     expect(detail().querySelectorAll('[data-fr-key]')).toHaveLength(120);
   });
@@ -149,7 +148,7 @@ describe('écran #/friend/<pid>', () => {
     await tick(120);
     expect(userStore.inLibrary('movie:693134')).toBe(false);
     const media = detail().querySelector('[data-fr-key="movie:693134"] .fl-media')!;
-    media.insertAdjacentHTML('beforeend', '<span class="fl-badge">Déjà vu</span>'); // titre déjà vu par moi
+    media.insertAdjacentHTML('beforeend', '<span class="fl-badge">Déjà vu</span>');
     const before = detail().querySelector('[data-fl-mode="common"]')!.textContent;
     (detail().querySelector('[data-fr-save="movie:693134"]') as HTMLElement).click();
     expect(userStore.inLibrary('movie:693134')).toBe(true);
@@ -176,7 +175,7 @@ describe('écran #/friend/<pid>', () => {
   });
 
   it('lien refusé (404) : « pas partagée avec toi » ; erreur réseau : bouton Réessayer', async () => {
-    routes = () => undefined; // 404 par défaut
+    routes = () => undefined;
     show('GHOSTPID');
     await tick(120);
     expect(detail().querySelector('#fl-body')!.textContent).toContain('n’est pas partagée avec toi');

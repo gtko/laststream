@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { filterAvailable } from './avail';
 import { isReleasedItem } from './dates';
 import { continueCardHTML, continueSig, hydrateContinue, isSeriesEnded } from './continue';
@@ -47,19 +46,12 @@ import { channelsOn, onFlags } from '../data/flags';
 import { arrangeHome, initHomeVirtualizer } from './homeBlocks';
 import type { HistoryEntry, Json } from '../data/lt';
 
-/** Titre du catalogue (forme de catalog.ts). */
 type Item = Json;
-/** Données de l'accueil (loadHome) ou de l'accueil enfant (loadKidsHome). */
 type HomeData = Json;
 
-// Flag « youtube-twitch » lu après le premier affichage : les rangées des chaînes apparaissent ou disparaissent sans recharger.
 const mountChan = () => void import('./channels/homeRows').then((m) => m.mountChannelRows(), () => {});
 onFlags((f) => { if (!f.chaines) document.getElementById('chan-slot')?.replaceChildren(); else mountChan(); });
 
-/**
- * Complète une liste visible (`first`) avec les pages suivantes de `path` jusqu'à `want` titres retenus par `ok`.
- * Au plus ROW_PAGES_MAX pages : une liste dont les titres sont déjà vus reste courte plutôt que de charger sans fin.
- */
 async function visibleMore(first: Item[], path: string, want: number, ok: (it: Item) => boolean = () => true) {
   const out = [...first];
   const have = new Set(out.map((it: Item) => it.key));
@@ -72,26 +64,23 @@ async function visibleMore(first: Item[], path: string, want: number, ok: (it: I
   return out.slice(0, want);
 }
 
-/** Données de l'accueil filtrées au moment du rendu (un titre vu ou masqué depuis le chargement disparaît). */
 function visibleHome(d: HomeData) {
   if (d.kids) return { ...d, heroes: keepVisible(d.heroes || []) };
-  const rowOf = (list: Item[] | null) => (list == null ? list : keepVisible(list)); // null = rangée non chargée : on le garde
+  const rowOf = (list: Item[] | null) => (list == null ? list : keepVisible(list));
   return { ...d, heroes: keepVisible(d.heroes), rows: { ...d.rows, start: rowOf(d.rows.start), top: rowOf(d.rows.top) } };
 }
 
 export async function loadHome(): Promise<HomeData> {
   const settled = await Promise.allSettled([
-    top10('all', 1, 'day'), // Top 10 aujourd'hui : films et séries disponibles, filtrés par lastAddon
+    top10('all', 1, 'day'),
     tmdb('trending/all/week'),
     tmdb('trending/movie/week'),
     tmdb('trending/tv/week'),
-    top10('movie'), // Top 10 de la semaine (films, séries) : rangs des tuiles
+    top10('movie'),
     top10('tv'),
   ]);
-  // Rien n'a répondu (internet coupé derrière la box, serveur injoignable) : l'accueil passe en mode hors connexion.
   if (settled.every((r) => r.status === 'rejected')) throw new Error('catalogue injoignable');
   const val = (i: number): Json => (settled[i].status === 'fulfilled' ? settled[i].value : null);
-  // Top 10 aujourd'hui : titres vus ou masqués retirés (keepVisible), puis pages suivantes du serveur pour rester à 10.
   const dayRow = await fillRow<Item>(
     async (page) => {
       const json = page === 1 ? val(0) : await top10('all', page, 'day').catch(() => null);
@@ -101,11 +90,9 @@ export async function loadHome(): Promise<HomeData> {
     async (fresh: Item[]) => keepVisible(fresh),
   );
   const day: Item[] = dayRow ? dayRow.items : [];
-  // « Pour bien commencer » : tendances de la semaine, filtrées comme avant (disponibilité des films récents).
   const week: Item[] = keepVisible(await filterAvailable((listOf(val(1)) || []).filter(isReleasedItem)));
   if ([0, 1, 2, 3].every((i) => settled[i].status === 'rejected')) throw new Error(t('catalogue indisponible'));
 
-  // Mise en avant : les tendances de la semaine ayant un fond (rang d'origine conservé pour le badge).
   const films: Item[] = keepVisible((await filterAvailable((listOf(val(2), 'movie') || []).filter(isReleasedItem))).map((it: Item, i: number) => Object.assign(it, { heroRank: i + 1, heroKind: t('Film') })));
   const series: Item[] = keepVisible((listOf(val(3), 'tv') || []).filter(isReleasedItem).map((it: Item, i: number) => Object.assign(it, { heroRank: i + 1, heroKind: t('Série') })));
   const heroes: Item[] = [];
@@ -116,11 +103,9 @@ export async function loadHome(): Promise<HomeData> {
     });
   }
   if (!heroes.length) (week || []).map((it: Item, i: number) => Object.assign(it, { heroRank: i + 1 })).filter((it: Item) => it.backdropPath).slice(0, HERO_MAX).forEach((it) => heroes.push(it));
-  await Promise.all(heroes.slice(0, 2).map((it) => getDetail(it))); // le reste arrive pendant l'affichage (initHero)
+  await Promise.all(heroes.slice(0, 2).map((it) => getDetail(it)));
   const hero = heroes[0] || null;
 
-  // Rangs des listes serveur : le Top 10 du jour sert à l'accueil (state.top10) ; les badges des tuiles (state.topBadge)
-  // reprennent d'abord la semaine (films, puis séries), puis le jour pour les autres titres.
   const ranked = (items: Item[] | null): [string, number][] => (items || []).slice(0, TOP_COUNT).map((it: Item, i: number): [string, number] => [it.key, i + 1]);
   state.top10 = new Map(ranked(day));
   state.topBadge = new Map();
@@ -133,15 +118,12 @@ export async function loadHome(): Promise<HomeData> {
     hero,
     heroes,
     rows: {
-      // « Pour bien commencer » : tendances, sans IA, dans l'ordre du goût du profil (algorithme du serveur).
       start: week ? await rankItems(await visibleMore(week.filter((it: Item) => it.poster), 'trending/all/week', 20, (it: Item) => !!it.poster)) : null,
       top: cut(day, 10),
     },
   };
 }
 
-/** Remplit state.ai depuis une liste compacte (tous les titres ; la rangée d'accueil en montre une partie). */
-/** Raison de l'IA (« Parce que tu as aimé Dune, même réalisateur ») avec tes étoiles après le titre cité quand tu l'as noté. */
 function ratedReason(text: string, because?: string) {
   const hit = because && userStore.getRatings().find((r) => r.title === because);
   return hit ? text.replace(because, because + ' (' + starsText(hit.rating) + ')') : text;
@@ -151,21 +133,16 @@ function useRecs(recs: { date: string; items: Json[] }) {
   const year = new Date().getFullYear();
   const items = recs.items.filter((r: Json) => !r.y || Number(r.y) <= year).map((r: Json) => {
     const c = register(toItem(rawOf(r)));
-    c.reason = ratedReason(r.r, r.b); // sous la carte (« Pourquoi ce titre ? ») et dans l'aperçu au survol
+    c.reason = ratedReason(r.r, r.b);
     return c;
   });
   state.ai = { status: 'ready', items, date: recs.date };
-  // Ordre du goût du profil (algorithme du serveur) : la rangée est redessinée une fois classée.
   void rankItems(items).then((ranked) => { if (ranked !== items && state.ai.items === items) { state.ai.items = ranked; renderAI(); } });
 }
 
-/**
- * Recommandations : une seule liste par jour. Réutilisée tant que la date n'a pas changé (aucun appel IA,
- * même si la bibliothèque ou les notes bougent) ; sinon un seul appel à /lt/recommend avec 50 titres.
- */
 export async function loadAI() {
   if (state.ai.status === 'loading' || state.ai.status === 'ready') return;
-  if (isKidProfile()) { state.ai = { status: 'none', items: [] }; renderAI(); return; } // pas d'IA sur un profil enfant
+  if (isKidProfile()) { state.ai = { status: 'none', items: [] }; renderAI(); return; }
   state.ai = { status: 'loading', items: [] };
   renderAI();
   let stored = null;
@@ -178,7 +155,6 @@ export async function loadAI() {
     }
     const seed = recoSeed();
     if (!seed) {
-      // Aucun signal (ni bibliothèque ni progression) : pas d'appel IA.
       state.ai = { status: 'none', items: [] };
       renderAI();
       return;
@@ -189,7 +165,6 @@ export async function loadAI() {
     await saveRecs(fresh);
     useRecs(fresh);
   } catch (_) {
-    // Échec : la dernière liste connue (même ancienne) vaut mieux qu'une rangée vide.
     if (stored && stored.items.length) useRecs(stored);
     else state.ai = { status: 'error', items: [] };
   }
@@ -210,11 +185,7 @@ export async function load() {
   if (state.status === 'ready') loadAI();
 }
 
-// Réglages enregistrés (adresse et configuration) : un accueil resté en erreur « non configuré » recharge le catalogue
-// tout de suite, sans attendre un rechargement de la page.
 subscribe(() => { if (state.status === 'error' && isConfigured()) void load(); });
-// ---------- Recommandations IA ----------
-/** Titres au moins dans la rangée IA de l'accueil (complétée par les tendances). */
 const AI_MIN = 8;
 export function aiSkeleton() {
   return '<section class="row-section" aria-busy="true"><h2 class="row-title">' + t('Recommandé pour toi par l’IA') + '</h2>' +
@@ -227,7 +198,7 @@ export function renderAI() {
   const ai = state.ai;
   if (ai.status === 'none') {
     const start = state.data && keepVisible(state.data.rows.start);
-    slot.innerHTML = start && start.length // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+    slot.innerHTML = start && start.length // eslint-disable-line laststream/no-html-sink
       ? section('commencer', t('Pour bien commencer'), start, (l) => row(l.map((it) => posterCard(it)).join('')))
       : '';
     observeTiles(slot);
@@ -239,26 +210,21 @@ export function renderAI() {
     return;
   }
   if (ai.status !== 'ready') {
-    slot.innerHTML = aiSkeleton(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+    slot.innerHTML = aiSkeleton(); // eslint-disable-line laststream/no-html-sink
     return;
   }
-  // Peu de recommandations encore visibles (déjà vues, masquées) : la rangée est complétée par les tendances pour ne pas
-  // laisser une affiche seule sur toute la largeur.
   const shown = items.slice(0, HOME_ROW_COUNT);
   if (shown.length < AI_MIN && state.data && state.data.rows.start) {
     const have = new Set(shown.map((it) => it.key));
     shown.push(...keepVisible(state.data.rows.start).filter((it) => !have.has(it.key)).slice(0, AI_MIN - shown.length));
   }
-  slot.innerHTML = '<section class="row-section" id="ai" aria-labelledby="h-ai"><h2 class="row-title" id="h-ai">' + t('Recommandé pour toi par l’IA') + ' ' + // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+  slot.innerHTML = '<section class="row-section" id="ai" aria-labelledby="h-ai"><h2 class="row-title" id="h-ai">' + t('Recommandé pour toi par l’IA') + ' ' + // eslint-disable-line laststream/no-html-sink
     '<a class="row-link" href="#/browse/ai" data-browse="ai">' + t('Tout voir') + '</a></h2>' +
     row(shown.map((it) => posterCard(it, it.reason ? { why: it.reason } : undefined)).join('')) + '</section>';
 }
 
-/** Amis et Ensemble : compte connecté seulement, jamais sur un profil enfant (voir socialButton.js). */
 export const socialEnabled = socialAvailable;
 
-// ---------- Accueil (style A · Cinéma) ----------
-/** Barre du haut : logo (accueil), Séries, Films, Direct, Émissions TV, Documentaires, menu Explorer ; Ensemble (compte connecté) ; à droite recherche, Amis, profil. */
 export function headerA() {
   return '<header class="topbar">' + brand() +
     '<nav class="nav" aria-label="' + t('Principale') + '">' + mainNavHTML({ social: socialEnabled() }) + '</nav>' +
@@ -267,7 +233,6 @@ export function headerA() {
 
 export function viewA(d: HomeData) {
   const r = d.rows;
-  // Le rail (fixe à droite) est posé juste après l'en-tête : la tabulation l'atteint avant les rangées.
   return '<main id="main" class="page-a' + (socialEnabled() ? ' has-rail' : '') + '">' + headerA() + railSlotHTML() + stripSlotHTML() + homeSocialMobileSlotHTML() + heroCarousel(d.heroes) +
     '<div class="rows">' + arrangeHome({
     cont: '<div id="cont-slot">' + continueSection() + '</div>' + homeSocialNowSlotHTML(),
@@ -293,13 +258,6 @@ export function viewA(d: HomeData) {
     '</div></main>';
 }
 
-/**
- * Barre du bas (mobile). `current` : onglet de la page affichée ('home' par défaut, 'ensemble' sur la page Ensemble ; 'hub' ou
- * 'search' : aucun onglet courant, Accueil reste un lien vers #/ (LAST-488)).
- * Compte connecté (hors profil enfant) : Accueil, Rechercher, Ensemble, Ma liste, Téléchargés. L'onglet Ensemble porte la pastille
- * des notifications sociales du store (demandes d'amis reçues + messages non lus, invitations de watch party comprises) ; l'accès aux Amis
- * passe par le bouton « Amis » de la page Ensemble. Sans compte connecté : onglets d'origine.
- */
 export function tabbar(current = 'home') {
   if (socialEnabled()) {
     const n = socialState().badge;
@@ -310,21 +268,18 @@ export function tabbar(current = 'home') {
     const here = (id: string) => (current === id ? ' is-current' : '');
     const curAttr = (id: string) => (current === id ? ' aria-current="page"' : '');
     return '<nav class="tabbar" aria-label="' + t('Navigation principale') + '">' +
-      // Accueil : inerte sur l'accueil, lien ordinaire (data-go) depuis les autres pages (Ensemble...).
       tab(here('home'), { href: true, html: ' href="#/"' + (current === 'home' ? ' data-noop' : ' data-go') + curAttr('home') }, 'home', t('Accueil')) +
       tab(here('search'), { html: ' data-search aria-label="' + t('Rechercher') + '"' + curAttr('search') }, 'search', t('Rechercher')) +
       tab(here('ensemble'), { href: true, html: ' href="#/ensemble" data-go' + curAttr('ensemble') }, 'users', t('Ensemble'), badge) +
       tab(here('library'), { href: true, html: ' href="#/library" data-libnav' + curAttr('library') }, 'list', t('Ma liste')) +
       tab(here('downloads'), { href: true, html: ' href="#/downloads" data-go data-dl-nav' + curAttr('downloads') }, 'download', t('Téléchargés'), downloadsTabBadgeHTML()) + '</nav>';
   }
-  // Profil enfant : ni Stats ni Réglages (ces adresses lui sont fermées, l'onglet ramenait à l'accueil sans rien dire).
   const items = TABS.filter(([label]) => !isKidProfile() || (label !== 'Stats' && label !== 'Profil')).map(([label, icon, isHome]) => {
-    // Accueil : inerte sur l'accueil seulement, lien ordinaire (data-go) depuis les autres pages (LAST-488).
     const on = '#/' + (current === 'home' ? '' : current) === tabHref(label);
     const nav = isHome ? (on ? ' data-noop' : ' data-go') : tabData(label);
     return '<a href="' + tabHref(label) + '"' + nav + ' class="tab' + (on ? ' is-current' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' +
       (icon ? ICON[icon as keyof typeof ICON] : '<span class="avatar avatar-tab" aria-hidden="true">' + esc(initialOf()) + '</span>') +
-      '<span class="tab-label">' + t(label) /* i18n: N_ (TABS) */ + '</span></a>';
+      '<span class="tab-label">' + t(label) + '</span></a>';
   }).join('');
   return '<nav class="tabbar" aria-label="' + t('Navigation principale') + '">' + items + '</nav>';
 }
@@ -348,10 +303,8 @@ export function errorView() {
     '<button type="button" class="btn btn-ghost" data-settings>' + t('Réglages') + '</button></div></main>';
 }
 
-/** Le navigateur ou la WebView se dit hors ligne (aucun réseau). */
 const deviceOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 const offlineMod = () => import('./offlineHome');
-// Préchargé tant que le réseau est là : une fois coupé, le morceau de l'accueil hors connexion ne pourrait plus se télécharger.
 let offlinePrefetched = false;
 function prefetchOffline() {
   if (offlinePrefetched || deviceOffline()) return;
@@ -364,7 +317,7 @@ function showOffline() {
   offlineShown = true;
   syncTopbar();
   void offlineMod().then((m) => m.renderOfflineHome(headerA(), deviceOffline(), () => { syncTopbar(); motionHooks.shell(); observeTiles(app); }), () => {
-    app.innerHTML = errorView(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+    app.innerHTML = errorView(); // eslint-disable-line laststream/no-html-sink
   });
 }
 function stopOffline() {
@@ -372,7 +325,6 @@ function stopOffline() {
   offlineShown = false;
   void offlineMod().then((m) => m.stopOfflineHome(), () => {});
 }
-// Réseau perdu sur l'accueil : il bascule sur ce qui se lit hors connexion ; réseau revenu : le catalogue se recharge.
 window.addEventListener('offline', () => { if (homeOnScreen() || (offlineShown && !state.inDetail)) renderHome(); });
 window.addEventListener('online', () => { if (offlineShown && !state.inDetail && !app.hidden) void load(); });
 
@@ -386,26 +338,25 @@ export function renderHome() {
   stopOffline();
   prefetchOffline();
   if (state.status === 'loading') {
-    app.innerHTML = skeletonView(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+    app.innerHTML = skeletonView(); // eslint-disable-line laststream/no-html-sink
     return;
   }
-  // Hors connexion, ou catalogue injoignable : seulement ce qui se lit sans internet (téléchargements, médiathèque de la maison).
   if (state.status === 'error' && isConfigured()) {
     showOffline();
     return;
   }
   if (state.status === 'error') {
-    app.innerHTML = errorView(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+    app.innerHTML = errorView(); // eslint-disable-line laststream/no-html-sink
     return;
   }
   const d = visibleHome(state.data);
   homeStale = false;
   startHomeLive();
-  app.innerHTML = (d.kids ? viewKids(d) : viewA(d)) + footer(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+  app.innerHTML = (d.kids ? viewKids(d) : viewA(d)) + footer(); // eslint-disable-line laststream/no-html-sink
   syncTopbar();
   motionHooks.shell();
   hydrateContinue(document.getElementById('cont-slot'));
-  void refreshHome(true); // ouverture de l'accueil : la rangée reflète le compte sans attendre le prochain tour (60 s)
+  void refreshHome(true);
   renderAI();
   if (!state.data.kids) renderFeatured();
   renderLive();
@@ -413,15 +364,14 @@ export function renderHome() {
   observeTiles(app);
   initHomeVirtualizer(app);
   setupPreviews();
-  if (!state.data.kids) { mountRail(); mountHomeSocial(); syncContinueSocial(true); watchHeroSocial(() => (state.data && state.data.heroes) || []); } // social : rail d'amis et ligne du héros
+  if (!state.data.kids) { mountRail(); mountHomeSocial(); syncContinueSocial(true); watchHeroSocial(() => (state.data && state.data.heroes) || []); }
   if (state.data.kids) {
-    initHero(d.heroes, kidHeroLabel()); // carrousel des titres choisis pour l'enfant (un seul titre : mise en avant simple)
+    initHero(d.heroes, kidHeroLabel());
     renderLibrary();
     renderLater();
     startRegistry({ seen: d.heroes.map((x: Item) => x.key) });
   } else {
     initHero(d.heroes);
-    // Services de streaming puis Ma bibliothèque terminent la page, une fois les rangées chargées.
     startRegistry({ seen: d.heroes.map((x: Item) => x.key), onDone: () => { renderHomeCollections().then((ok) => { if (!ok && state.status === 'ready') renderServices(); }); renderLibrary(); renderLater(); } });
   }
 }
@@ -430,10 +380,6 @@ const statsTab = (label: string) => label === 'Stats' && !isKidProfile();
 export const tabHref = (label: string) => (label === 'Bibliothèque' ? '#/library' : label === 'Amis' ? '#/friends' : label === 'Profil' ? '#/settings' : label === 'Rechercher' ? '#/search' : statsTab(label) ? '#/stats' : '#/');
 export const tabData = (label: string) => (label === 'Bibliothèque' ? ' data-libnav' : label === 'Amis' ? ' data-go' : label === 'Profil' ? ' data-settings' : label === 'Rechercher' ? ' data-go' : statsTab(label) ? ' data-go' : ' data-noop');
 
-/**
- * Signaux envoyés à /recommend : bibliothèque et titres entamés, du plus récent au plus ancien.
- * Null s'il n'y en a aucun : la rangée « Pour bien commencer » remplace alors l'IA.
- */
 export function recoSeed() {
   const seen = new Set<string>();
   const history: HistoryEntry[] = [];
@@ -451,14 +397,9 @@ export function recoSeed() {
   return { history: history.slice(0, 10), liked: history.slice(0, 3), ratings };
 }
 
-/**
- * « Reprendre la lecture » : la progression réelle, sans les titres vus, masqués ou aux genres bannis (même filtre que
- * le reste de l'accueil) ni les séries dont la carte a été retirée. Rien tant qu'il n'y en a pas.
- */
 function continueList() {
   const real = keepVisible(userStore.continueWatching()).filter((p) => !isSeriesEnded(p));
   if (!channelsOn() || isKidProfile()) return real;
-  // Vidéos YouTube commencées (espace Streaming) : mêmes cartes, rangées par date de lecture avec le reste.
   const yt = videoResumeList().map((v) => ({ kind: 'yt', key: 'yt:' + v.id, id: v.id, title: v.t, channel: v.c, position: v.pos, duration: v.dur, updatedAt: v.at }));
   return yt.length ? [...real, ...yt].sort((a, b) => b.updatedAt - a.updatedAt) : real;
 }
@@ -471,15 +412,10 @@ export function continueSection() {
 
 const cardOf = (html: string) => {
   const tpl = document.createElement('template');
-  tpl.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+  tpl.innerHTML = html; // eslint-disable-line laststream/no-html-sink
   return tpl.content.firstElementChild as Element;
 };
 
-/**
- * Rafraîchit « Reprendre la lecture » sans rechargement : les cartes inchangées sont gardées (image, logo, focus), les
- * autres sont refaites, et l'ordre (récent d'abord) suit la progression. Sans effet si rien n'a changé.
- */
-/** Avance des amis sur les cartes de « Reprendre » : module chargé à la demande, un appel groupé au plus, échec silencieux. */
 function syncContinueSocial(fresh: boolean) {
   if (!socialAvailable()) return;
   void import('./continueSocial').then((m) => (fresh ? m.mountContinueSocial() : m.loadContinueSocial())).catch(() => undefined);
@@ -492,7 +428,7 @@ export function renderContinue() {
   if (!list.length) { slot.innerHTML = ''; return; }
   const rowEl = slot.querySelector('.row');
   if (!rowEl) {
-    slot.innerHTML = continueSection(); // eslint-disable-line laststream/no-html-sink -- gabarits locaux, textes passés par esc() ou t()
+    slot.innerHTML = continueSection(); // eslint-disable-line laststream/no-html-sink
     observeTiles(slot);
     hydrateContinue(slot);
     syncContinueSocial(false);
@@ -511,13 +447,9 @@ export function renderContinue() {
   syncContinueSocial(false);
 }
 
-// ---------- Mise à jour à chaud (sans rechargement) ----------
-/** Vrai quand l'accueil est affiché : ni fiche ni page de compte par-dessus. */
 const homeOnScreen = () => !!document.getElementById('cont-slot') && !app.hidden && !state.inDetail;
-/** Des changements attendent la fermeture du lecteur : il recouvre l'accueil et rend le focus à sa carte d'origine. */
 let homeStale = false;
 
-/** Redessine les rangées qui dépendent des données de l'utilisateur ; sans effet si rien n'a changé. */
 function syncHomeData() {
   if (!homeOnScreen()) return;
   if (isPlayerOpen()) { homeStale = true; return; }
@@ -530,22 +462,16 @@ function syncHomeData() {
 window.addEventListener(RESUME_EVENT, () => syncHomeData());
 
 onDataEvent((e) => {
-  // Lecteur fermé : la progression vient d'être écrite, l'accueil la relit aussitôt (sans attendre le prochain tour).
   if (e.kind === 'player') { if (homeStale) syncHomeData(); void refreshHome(true); return; }
   syncHomeData();
 });
 onHomeChange(syncHomeData);
 
-/** Intervalle de resynchronisation avec le compte quand l'accueil est visible. */
 const REMOTE_EVERY_MS = 60_000;
 let remoteAt = 0;
 let remoteBusy = false;
 let remoteAgain = false;
 
-/**
- * Relit le compte (changements faits sur un autre appareil ou profil, progression du lecteur natif). Une relecture à la fois ;
- * sans `force`, 5 s au moins entre deux. Une demande forcée pendant une relecture en lance une seule de plus, à la suite.
- */
 async function refreshHome(force = false) {
   if (document.hidden || !homeOnScreen()) return;
   if (remoteBusy) { if (force) remoteAgain = true; return; }
@@ -555,7 +481,6 @@ async function refreshHome(force = false) {
   try {
     await refreshRemote();
   } catch (_) {
-    // Hors ligne : l'accueil garde ce qu'il affiche.
   } finally {
     remoteBusy = false;
     if (remoteAgain) { remoteAgain = false; void refreshHome(true); }
@@ -563,27 +488,22 @@ async function refreshHome(force = false) {
 }
 
 let liveTimer = 0;
-/** Écouteurs de retour dans l'app, groupés sous un AbortController : défaits en quittant l'accueil (stopHomeLive). */
 let liveAc: AbortController | null = null;
 
 function attachLive() {
   liveAc = new AbortController();
   const { signal } = liveAc;
-  // Retour dans l'app : l'accueil relit le compte aussitôt. Capacitor émet « resume » sur le document quand la WebView reprend
-  // (p. ex. après le lecteur natif Android) ; « visibilitychange » et « focus » couvrent le navigateur et la coque Windows.
   document.addEventListener('resume', () => { void refreshHome(true); }, { signal });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshHome(); }, { signal });
   window.addEventListener('focus', () => { void refreshHome(); }, { signal });
 }
 attachLive();
 
-/** Accueil affiché : resynchronisation toutes les ~60 s et retour dans l'app. Idempotent (renderHome, retour de la fiche). */
 export function startHomeLive() {
   if (!liveAc) attachLive();
   if (!liveTimer) liveTimer = window.setInterval(() => { void refreshHome(); }, REMOTE_EVERY_MS);
 }
 
-/** Accueil quitté (fiche, page de compte, lecteur) : arrête la resynchronisation et retire les écouteurs. */
 export function stopHomeLive() {
   clearInterval(liveTimer);
   liveTimer = 0;

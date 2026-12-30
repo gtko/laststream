@@ -1,7 +1,3 @@
-// Laststream : netteté adaptative et couleurs ravivées pour les vieux films. Licence AGPL-3.0, comme le dépôt.
-// Netteté dans l'esprit de « Contrast Adaptive Sharpening » : forte sur les zones douces, faible sur les bords déjà
-// contrastés (pas de halo). Puis un peu de saturation et de contraste pour les copies délavées.
-
 //!DESC Laststream-Film-Sharpen-Color
 //!HOOK MAIN
 //!BIND HOOKED

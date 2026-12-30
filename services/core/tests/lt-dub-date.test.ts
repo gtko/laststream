@@ -1,4 +1,3 @@
-// Date prévue d'un doublage : modèle avec recherche web, réponse vérifiée, cache partagé et limites par compte.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { dubAnswerOf } from '../src/lt/dub-date.js';
 import { fakeLookup, json, mockUpstream, type MockUpstream, postJson, startApp, type RunningApp, fullToken } from './lt-harness.js';

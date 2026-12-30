@@ -1,4 +1,3 @@
-// Protocole binaire des plages : aller-retour, découpage en morceaux, erreurs, trames malformées.
 import { describe, expect, it } from 'vitest';
 import {
   CHUNK_BYTES, FLAG_FIN, RelayError, decodeFrame, encodeCancel, encodeData, encodeErr, encodeInfo, encodeInfoReq, encodeReq,
@@ -54,7 +53,6 @@ describe('trames hôte -> invité', () => {
       expect(decodeFrame(encodeErr(4, code))).toEqual({ t: 'err', reqId: 4, code });
     }
     expect(() => encodeErr(4, 'nope' as never)).toThrow();
-    // Index sur le fil : les codes existants ne bougent pas, « unshareable » arrive en fin de liste.
     expect(RANGE_ERROR_CODES.slice(0, 5)).toEqual(['bad_request', 'too_large', 'out_of_range', 'busy', 'source']);
     expect(new Uint8Array(encodeErr(4, 'unshareable'))[5]).toBe(5);
   });
