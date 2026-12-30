@@ -113,6 +113,29 @@ describe('héros de l’accueil : mode cinéma avec le son', () => {
     expect(parseFloat(p.iframe.style.top)).toBeCloseTo(-54, 6);
     expect(parseFloat(p.iframe.style.top) + parseFloat(p.iframe.style.height)).toBeCloseTo(450, 6);
   });
+
+  it('téléphone : la vidéo est cadrée sur son bandeau, pas sur toute l’affiche', async () => {
+    mountCarousel([1, 2, 3]);
+    const p = await startPreviewOnCurrent();
+    Object.defineProperty(p.media, 'offsetWidth', { value: 374, configurable: true });
+    Object.defineProperty(p.media, 'offsetHeight', { value: 557, configurable: true });
+    Object.defineProperty(p.wrap, 'offsetHeight', { value: 219, configurable: true });
+    preview.fitPreview(p);
+    expect(parseFloat(p.iframe.style.height)).toBeCloseTo(245.28, 6);
+  });
+
+  it('bandes noires dans la vidéo : l’image remplit la hauteur, centrée, avec ou sans le son', async () => {
+    mountCarousel([1, 2, 3]);
+    const p = await startPreviewOnCurrent();
+    Object.defineProperty(p.media, 'offsetWidth', { value: 800, configurable: true });
+    Object.defineProperty(p.media, 'offsetHeight', { value: 450, configurable: true });
+    p.iframe.dataset.fill = '1.36';
+    preview.fitPreview(p);
+    expect(parseFloat(p.iframe.style.height)).toBeCloseTo(612, 6);
+    expect(parseFloat(p.iframe.style.top)).toBeCloseTo(-81, 6);
+    preview.setPreviewSound(p.iframe, true, false);
+    expect(parseFloat(p.iframe.style.top)).toBeCloseTo(-81, 6);
+  });
 });
 
 describe('héros de l’accueil : fin de la bande-annonce', () => {

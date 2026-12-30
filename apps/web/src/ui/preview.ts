@@ -22,6 +22,7 @@ export interface Preview {
   ro: ResizeObserver | null;
   unfade: (() => void) | null;
   unglide: (() => void) | null;
+  unpair?: () => void;
   unend: (() => void) | null;
   unguard: (() => void) | null;
 }
@@ -232,20 +233,21 @@ export function noCaptions(iframe: HTMLIFrameElement, once = false) {
 export function fitPreview(p: { media: Element; iframe: HTMLIFrameElement }) {
   const media = p.media as HTMLElement;
   const w0 = media.offsetWidth;
-  const h0 = media.offsetHeight;
+  const h0 = p.iframe.parentElement?.offsetHeight || media.offsetHeight;
   if (!w0 || !h0) return;
   const k = 1.12;
+  const fill = Number(p.iframe.dataset.fill) || 0;
   let w = w0 * k;
   let h = (w * 9) / 16;
-  if (h < h0 * k) {
-    h = h0 * k;
+  if (h < h0 * Math.max(k, fill)) {
+    h = h0 * Math.max(k, fill);
     w = (h * 16) / 9;
   }
   const s = p.iframe.style;
   s.width = w + 'px';
   s.height = h + 'px';
   s.left = (w0 - w) / 2 + 'px';
-  const center = media.classList.contains('hero-bg') && !media.closest('.is-cinema');
+  const center = fill > 1 || media.classList.contains('hero-bg') && !media.closest('.is-cinema');
   s.top = (center ? (h0 - h) / 2 : h0 - h) + 'px';
 }
 
@@ -258,6 +260,7 @@ export function stopPreview() {
   if (p.ro) p.ro.disconnect();
   if (p.unfade) p.unfade();
   if (p.unglide) p.unglide();
+  p.unpair?.();
   if (p.unend) p.unend();
   if (p.unguard) p.unguard();
   p.wrap.remove();
@@ -265,6 +268,11 @@ export function stopPreview() {
 }
 
 const previewBlocked = () => state.inDetail || !trailersAllowed() || document.documentElement.classList.contains('tv-peek-on');
+
+function pairHero(p: Preview, key: string) {
+  const slide = p.media.closest('.hero-slide');
+  if (slide) import('./heroPair').then((m) => { if (state.preview === p) p.unpair = m.heroStage(slide, p.iframe, key, () => fitPreview(p)); }, () => {});
+}
 
 export async function startPreview(media: MediaEl) {
   if (REDUCE || STILL || !media.isConnected || !ambientOn() || (isTvLite() && !peekVideoOn()) || previewBlocked()) return;
@@ -306,6 +314,7 @@ export async function startPreview(media: MediaEl) {
   p.iframe = iframe;
   noCaptions(iframe);
   state.preview = p;
+  pairHero(p, d.trailer);
   const ro = new ResizeObserver(() => fitPreview(p));
   p.ro = ro;
   ro.observe(media);

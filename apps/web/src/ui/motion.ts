@@ -1,5 +1,6 @@
 import '../styles/motion.css';
 import { motionHooks } from './motionHooks';
+import { initFicheZoom } from './ficheZoom';
 import { initViewMorph } from './viewMorph';
 import './prefetch';
 import './tint';
@@ -311,4 +312,5 @@ export function navProgress() {
 motionHooks.enterView = enterView;
 motionHooks.returnView = returnView;
 motionHooks.navProgress = navProgress;
+initFicheZoom(motionOn);
 initViewMorph(motionOn);

@@ -148,19 +148,12 @@ img.m-img.m-loaded { opacity: 1; }
   .f-bg > img.m-img { scale: 1; }
 }
 
-::view-transition-group(ls-art) { animation-duration: 0.46s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
-::view-transition-image-pair(ls-art) { isolation: auto; }
-::view-transition-old(ls-art), ::view-transition-new(ls-art) {
-  width: 100%; height: 100%; object-fit: cover; animation-duration: 0.46s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-}
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
-::view-transition-new(ls-scrim) { animation: m-vt-in 0.4s 0.08s cubic-bezier(0.2, 0, 0, 1) both; }
-::view-transition-new(ls-info), ::view-transition-new(ls-top) { animation: m-vt-rise 0.38s 0.16s cubic-bezier(0.05, 0.7, 0.1, 1) both; }
-::view-transition-old(ls-scrim), ::view-transition-old(ls-info), ::view-transition-old(ls-top) { animation: m-vt-out 0.18s ease-out both; }
-@keyframes m-vt-in { from { opacity: 0; } }
-@keyframes m-vt-rise { from { opacity: 0; translate: 0 14px; } }
-@keyframes m-vt-out { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+.fz { position: fixed; inset: 0; z-index: 500; overflow: hidden; contain: strict; cursor: default; }
+.fz-veil { position: absolute; inset: 0; background: rgba(var(--shade-rgb), 0.72); will-change: opacity; }
+.fz-veil.is-solid { background: var(--bg); }
+.fz-box { position: absolute; overflow: hidden; background: var(--shade); transform-origin: 0 0; will-change: transform; }
+.fz-art { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; will-change: transform, opacity; }
+.fz-box > .f-scrim { position: absolute; inset: 0; height: auto; }
 
 [data-device="tv"] .hub-tabs { left: var(--gutter); transform: none; gap: 8px; padding: 6px 4px; overflow: visible; }
 [data-device="tv"] .hub-tab { padding: 8px 14px; font-size: 22px; transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), color 160ms; }

@@ -1,0 +1,22 @@
+.s-a .hero-cinema .topbar { opacity: 0.25; }
+.s-a .hero-cinema .topbar:hover, .s-a .hero-cinema .topbar:focus-within { opacity: 1; }
+.s-a .hero.is-cinema .hero-slide.is-current .hero-actions .btn-primary { flex: none; }
+.s-a .hero.is-cinema .hero-slide.is-current .hero-content { z-index: 3; }
+.s-a .hero.is-cinema .hero-dots, .s-a .hero.is-cinema .hero-arrow { opacity: 0; visibility: hidden; pointer-events: none; }
+.s-a .hero.is-cinema .scrim { z-index: 2; background: linear-gradient(0deg, rgba(var(--bg-rgb), 0.45) 0%, rgba(var(--bg-rgb), 0) 26%); }
+.s-a .hero-cinema .rows { opacity: 0; visibility: hidden; pointer-events: none; }
+@media (min-width: 1024px) {
+  .s-a .hero-slide.is-quiet .hero-title, .s-a .hero.is-cinema .hero-slide.is-current .hero-title { transform: scale(0.5); }
+  .s-a .hero .hero-slide .hero-actions > .btn-primary { transition: opacity 0.6s ease, translate 0.6s ease, background-color 0.3s, color 0.3s, transform 0.15s; }
+  .s-a .hero .hero-slide.is-quiet .hero-actions > .btn-primary, .s-a .hero.is-cinema .hero-slide.is-current .hero-actions > .btn-primary { translate: var(--f-bx, 0px) var(--f-by, 0px); opacity: 1; }
+  .s-a .hero .hero-slide.is-quiet .hero-actions > .btn-primary:not(:hover, :focus-visible), .s-a .hero.is-cinema .hero-slide.is-current .hero-actions > .btn-primary:not(:hover, :focus-visible) { background: rgba(var(--surface-rgb), 0.55); color: var(--text); }
+  .s-a .hero .preview-sound { top: calc(var(--gutter) - var(--frame)); right: auto; inset-inline-end: calc(var(--gutter) - var(--frame)); }
+  .s-a .hero .hero-content { z-index: 3; }
+  .s-a .hero .scrim::after { content: ''; position: absolute; inset: 0; z-index: 2; background: linear-gradient(0deg, rgba(var(--bg-rgb), 0.6) 0%, rgba(var(--bg-rgb), 0) 34%); opacity: 0; transition: opacity 0.6s ease; }
+  .s-a .hero .hero-slide.is-quiet .scrim::after { opacity: 1; }
+  .s-a .hero.is-cinema .hero-slide .scrim::after { opacity: 0; }
+  [dir="rtl"] .s-a .hero-slide .hero-title { transform-origin: right bottom; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-a .hero .hero-slide .hero-actions > .btn-primary, .s-a .hero .scrim::after { transition: none; }
+}
