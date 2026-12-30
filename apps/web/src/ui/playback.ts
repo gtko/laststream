@@ -25,6 +25,21 @@ export function watchPlayback(iframe: HTMLIFrameElement | null, onInfo: (info: {
   return () => { off = true; window.removeEventListener('message', onMsg); };
 }
 
+export function watchTime(iframe: HTMLIFrameElement, onTime: (time: number, duration: number) => void) {
+  let duration = 0;
+  const onMsg = (e: MessageEvent) => {
+    if (e.origin !== YT_ORIGIN || !iframe.contentWindow || e.source !== iframe.contentWindow || typeof e.data !== 'string') return;
+    let d;
+    try { d = JSON.parse(e.data); } catch (_) { return; }
+    const info = d && d.info;
+    if (!info || typeof info !== 'object') return;
+    if (typeof info.duration === 'number') duration = info.duration;
+    if (typeof info.currentTime === 'number') onTime(info.currentTime, duration);
+  };
+  window.addEventListener('message', onMsg);
+  return () => window.removeEventListener('message', onMsg);
+}
+
 /**
  * Fondu des textes de `zone` pendant la lecture effective de la bande-annonce de `iframe` : après FADE_AFTER_MS de lecture
  * (état 1), la classe `is-quiet` s'applique. Toute activité dans la zone (souris, clavier, toucher) la retire et relance le

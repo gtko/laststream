@@ -1322,20 +1322,30 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 
 /* ---------- Aperçu au survol ---------- */
 .hc {
-  position: fixed; z-index: 350; background: var(--surface); border-radius: 14px; overflow: visible;
-  box-shadow: 0 24px 70px rgba(var(--shade-rgb), 0.7); border: 1px solid rgba(var(--ink-rgb), 0.12);
-  opacity: 0; transform: scale(0.9); transform-origin: center; transition: opacity 0.2s, transform 0.2s;
+  position: fixed; z-index: 350; background: var(--surface); border-radius: 20px; overflow: visible; cursor: pointer;
+  box-shadow: 0 30px 90px rgba(var(--shade-rgb), 0.8), 0 0 0 1px rgba(var(--ink-rgb), 0.12), 0 0 0 200vmax rgba(var(--bg-rgb), 0.5);
+  opacity: 0; transform: scale(0.9); transform-origin: center; transition: opacity 0.2s, transform 0.3s var(--m-ease-out, ease);
 }
 .hc.is-on { opacity: 1; transform: scale(1); }
-.hc-media { position: relative; aspect-ratio: 16 / 9; background: var(--shade); overflow: hidden; border-radius: 14px 14px 0 0; }
+.hc-stage { position: relative; }
+.hc-media { position: relative; aspect-ratio: 16 / 9; background: var(--shade); overflow: hidden; border-radius: 20px 20px 0 0; }
 .hc-media > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hc-video { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; background: var(--shade); pointer-events: none; }
 .hc-video.is-on { opacity: 1; }
 /* Recadrage large : bandeau titre en haut et logo YouTube en bas hors champ. */
 .hc-video iframe { position: absolute; border: 0; left: -20%; top: -20%; width: 140%; height: 140%; pointer-events: none; }
-.hc-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
-.hc-name { font-family: var(--ff-title); font-weight: 600; font-size: 18px; line-height: 1.15; }
-.hc-logo { height: auto; width: auto; max-width: 70%; max-height: 44px; object-fit: contain; object-position: left center; }
+.hc-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(var(--shade-rgb), 0.85), rgba(var(--shade-rgb), 0) 46%); pointer-events: none; }
+.hc-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(var(--ink-rgb), 0.18); }
+.hc-bar[hidden] { display: none; }
+.hc-bar i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.3s linear; }
+.hc-title { position: absolute; left: 26px; right: 90px; bottom: 24px; pointer-events: none; }
+.hc-name { font-family: var(--ff-title); font-weight: 600; font-size: clamp(28px, 2.4vw, 56px); letter-spacing: -0.04em; line-height: 1; color: var(--text-hi); text-wrap: balance; }
+.hc-logo { display: block; height: auto; width: auto; max-width: 62%; max-height: clamp(64px, 11vh, 130px); object-fit: contain; object-position: left bottom; }
+.hc-body { padding: 18px 26px 22px; display: flex; flex-direction: column; gap: 12px; }
+.hc-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.hc-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.hc-ov { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hc-ov[hidden] { display: none; }
 .hc-rates .rate { height: 26px; padding: 0 9px 0 6px; gap: 6px; }
 .hc-rates .rate strong { font-size: 13px; }
 .hc-rates .ri { width: 17px; height: 17px; }
@@ -1350,20 +1360,18 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .hc-btn:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .hc-btn svg { width: 18px; height: 18px; }
 .hc-play { background: var(--text); color: var(--bg); border-color: var(--text); }
+#hovercard .hc-play { width: auto; padding: 0 20px 0 16px; gap: 8px; border-radius: 999px; font-weight: 600; }
+#hovercard .hc-btn { height: 44px; }
+#hovercard .hc-btn:not(.hc-play) { width: 44px; }
+#hovercard .hc-sound { position: absolute; right: 20px; bottom: 20px; color: var(--text-hi); background: rgba(var(--shade-rgb), 0.55); }
+#hovercard .hc-btn[hidden] { display: none; }
 .hc-play:hover { background: var(--text-hi); }
 .hc-btn.is-on { background: color-mix(in srgb, var(--accent) 25%, transparent); border-color: var(--accent); color: var(--accent); }
-.hc-more { margin-inline-start: auto; }
 .hc-more svg { transform: rotate(90deg); }
 .hc-btn[data-tip]:hover::after { bottom: calc(100% + 8px); }
 @media (hover: none), (pointer: coarse) { .hc { display: none; } }
-/* Fondu des textes pendant la bande-annonce de la carte au survol (playback.js) : Lecture et Son restent atténués. */
-#hovercard .hc-body > :not(.hc-title):not(.hc-actions) { transition: opacity 0.6s ease; }
-#hovercard.is-quiet .hc-body > :not(.hc-title):not(.hc-actions) { opacity: 0; }
-#hovercard .hc-title { transform-origin: left center; transition: transform 0.6s ease; }
+#hovercard .hc-title { transform-origin: left bottom; transition: transform 0.6s ease; }
 #hovercard.is-quiet .hc-title { transform: scale(0.8); }
-#hovercard .hc-actions > .hc-btn { transition: opacity 0.6s ease, background-color 0.2s, transform 0.15s; }
-#hovercard.is-quiet .hc-actions > :not(.hc-play):not(.hc-sound) { opacity: 0; }
-#hovercard.is-quiet .hc-actions > .hc-play, #hovercard.is-quiet .hc-actions > .hc-sound { opacity: 0.6; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
