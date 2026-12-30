@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { Config } from '../config/schema.js';
 import type { MetaBlobStore } from './meta.js';
 
-const KEY = /^(?:movie|tv|show):[1-9]\d{0,9}$/;
+const KEY = /^(?:(?:movie|tv|show):[1-9]\d{0,9}|dub-(?:fr|en|es|de|it):[1-9]\d{0,9}:\d{1,4}:\d{1,5})$/;
 const MAX_KEYS = 60;
 const MAX_ENTRIES = 20_000;
 const MAX_AGE_S = 92 * 24 * 3600;

@@ -22,14 +22,17 @@ export const DWELL_MS = 4000;
 export const FICHE_IDLE_MS = 3000;
 export const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 export const STILL = new URLSearchParams(location.search).has('still');
+export const dataSaver = (): boolean => {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !!(c && (c.saveData || /2g/.test(c.effectiveType || '')));
+};
 export const ambientOn = () => {
   try {
     const v = localStorage.getItem('laststream.ambient');
     if (v === '0') return false;
     if (v === null && isLite() && !document.documentElement.dataset.tvLite) return false;
   } catch (_) {}
-  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  return !(c && (c.saveData || /2g/.test(c.effectiveType || '')));
+  return !dataSaver();
 };
 export const TABS: [string, string, boolean][] = [
   [N_('Accueil'), 'home', true],

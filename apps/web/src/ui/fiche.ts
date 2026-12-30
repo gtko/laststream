@@ -19,6 +19,7 @@ import { heroVideoSetup, heroVideoStop } from './heroVideo';
 import { startFichePoolPreview, stopFichePoolPreview } from './preview';
 import { ICON } from './icons';
 import { syncReadyBadges } from './prelaunchBadge';
+import { armFichePrelaunch, stopFichePrelaunch } from './fichePrelaunch';
 import { laterButtonHTML } from './library';
 import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downloadBtn';
 import { autoPlayOn, createTrailerPlay } from './trailerPlay';
@@ -145,6 +146,7 @@ function refreshPrimaryBtn(m: PrimaryModel | null) {
   swap('#f-actions > [data-play], #f-actions > [data-ftrailer]', primaryBtn(m));
   swap('#f-sticky > [data-play], #f-sticky > [data-ftrailer]', stickyBtn(m));
   syncReadyBadges(root);
+  preparePlay(state.model as M);
 }
 
 function resumeBarHTML(m: M) {
@@ -345,6 +347,7 @@ export function teardownFiche() {
   state.model = null;
   state.token++;
   heroVideoStop();
+  stopFichePrelaunch();
   stopFichePoolPreview();
   ficheQuietStop();
   window.dispatchEvent(new CustomEvent('ls-tint-sync', { detail: { key: '' } }));
@@ -375,6 +378,10 @@ function ficheRequest(m: M) {
     episode = n ? n.e : 1;
   }
   return { type: m.type as 'movie' | 'tv', id: String(m.id), name: m.name, season, episode, key: m.key };
+}
+
+function preparePlay(m: M) {
+  armFichePrelaunch(() => (state.model === m && detailEl.querySelector('#f-actions > [data-play]') ? { ...ficheRequest(m), model: m } : null));
 }
 
 function trailerPlayFor(m: M, token: number) {
@@ -429,7 +436,11 @@ export async function showFiche(type: string, id: string | number, target: { s: 
   if (isTvLite()) startFichePoolPreview(m, trailerPlayFor(m, token));
   else heroVideoSetup(m, trailerPlayFor(m, token));
   window.dispatchEvent(new CustomEvent('ls-tint-sync', { detail: { key: m.key } }));
-  if (m.cinemaSince) void checkCinemaSources(m as Parameters<typeof checkCinemaSources>[0], detailEl, () => state.token === token && state.model === m);
+  if (m.cinemaSince) {
+    void checkCinemaSources(m as Parameters<typeof checkCinemaSources>[0], detailEl, () => state.token === token && state.model === m)
+      .then(() => { if (state.token === token) preparePlay(m); });
+  }
+  preparePlay(m);
   ficheQuietSetup(detailEl);
   fillRatings(m, token);
   fillProviders(m, token);

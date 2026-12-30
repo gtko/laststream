@@ -244,6 +244,7 @@ export async function loadSeason(m: Fiche, n: number, token: number, wantEp?: nu
   refreshWatchedUI();
   markNext(m);
   preloadNextEpisode(m, n, eps, today);
+  void import('./ficheDubs').then((d) => d.fillDubs(m, n, eps, token)).catch(() => undefined);
   const at = inProgressRef(m.key) || nextToWatch(m);
   const target = at && at.s === n ? focusEpisode(eps, { today, isSeen: (ep) => userStore.isWatched(m.key, n, ep), inProgress: (ep) => hasResume(m.key, n, ep) }) : null;
   const wanted = wantEp != null ? list.querySelector('.ep[data-ep="' + n + ':' + wantEp + '"]') : null;
