@@ -1321,7 +1321,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 }
 
 /* ---------- Aperçu au survol ---------- */
-/* Grande carte ouverte sous le curseur (maquette « A · Grande carte ») ; l'ombre étendue assombrit la page autour. */
 .hc {
   position: fixed; z-index: 350; background: var(--surface); border-radius: 20px; overflow: visible; cursor: pointer;
   box-shadow: 0 30px 90px rgba(var(--shade-rgb), 0.8), 0 0 0 1px rgba(var(--ink-rgb), 0.12), 0 0 0 200vmax rgba(var(--bg-rgb), 0.5);
@@ -1371,7 +1370,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .hc-more svg { transform: rotate(90deg); }
 .hc-btn[data-tip]:hover::after { bottom: calc(100% + 8px); }
 @media (hover: none), (pointer: coarse) { .hc { display: none; } }
-/* Pendant la bande-annonce (playback.js), le titre se fait plus petit sur l'image ; les textes et boutons dessous restent. */
 #hovercard .hc-title { transform-origin: left bottom; transition: transform 0.6s ease; }
 #hovercard.is-quiet .hc-title { transform: scale(0.8); }
 

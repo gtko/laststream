@@ -318,9 +318,9 @@ describe('souris en mode TV (survol)', () => {
     const hk = h.hook;
     const { a } = page(600, 650);
     delete document.documentElement.dataset.device;
-    expect(hk.open(a)).toBe(false); // ordinateur : la grande carte s'ouvre à la place
+    expect(hk.open(a)).toBe(false);
     expect(pk.el).toBeNull();
-    document.documentElement.dataset.device = 'tv'; // souris en interface TV
+    document.documentElement.dataset.device = 'tv';
     expect(hk.open(a)).toBe(true);
     expect(h.glides).toEqual([]);
     const el = pk.el as HTMLElement;

@@ -25,10 +25,6 @@ export function watchPlayback(iframe: HTMLIFrameElement | null, onInfo: (info: {
   return () => { off = true; window.removeEventListener('message', onMsg); };
 }
 
-/**
- * Appelle `onTime(seconde, durée)` à chaque avancement de la vidéo : YouTube l'envoie sans `playerState`, que
- * watchPlayback exige. L'abonnement « listening » est déjà fait par watchPlayback ou whenPlaying. Renvoie la fonction d'arrêt.
- */
 export function watchTime(iframe: HTMLIFrameElement, onTime: (time: number, duration: number) => void) {
   let duration = 0;
   const onMsg = (e: MessageEvent) => {

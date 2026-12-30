@@ -1,4 +1,3 @@
-// Ordinateur : la grande carte au survol (maquette « A · Grande carte ») : taille, contenu, son sur place, avancement.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -86,7 +85,7 @@ describe('grande carte', () => {
     const btn = $('[data-hcsound]');
     $('iframe').dispatchEvent(new Event('load'));
     expect(btn.hidden).toBe(false);
-    btn.click(); // vidéo encore cachée : seulement retenu
+    btn.click();
     expect(h.posted).toEqual([]);
     expect(btn.getAttribute('aria-pressed')).toBe('true');
     h.playing?.();
@@ -95,7 +94,7 @@ describe('grande carte', () => {
     expect(h.posted).toEqual(['unMute', 'mute']);
     expect(localStorage.getItem('laststream.peek.sound')).toBe('0');
     expect(clicked).not.toHaveBeenCalled();
-    expect($('.hc-play')).not.toBeNull(); // la carte reste ouverte
+    expect($('.hc-play')).not.toBeNull();
   });
 
   it('aperçus vidéo désactivés : pas de vidéo, le bouton ouvre la bande-annonce', async () => {

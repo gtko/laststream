@@ -1,9 +1,7 @@
 /* Aperçu façon Netflix (maquette « B · Le fond devient l'aperçu ») : le haut de l'écran devient la bande-annonce du titre
  * (logo ou titre, note, durée, résumé, raison de l'IA).
  * Mode TV (startTvPeek, chargé par ui/tvNav.ts) : focus arrêté sur une vignette ; la rangée descend en bas de l'écran.
- * Gauche / droite et haut / bas : l'aperçu suit le titre ; focus hors des vignettes, Retour, OK : il se ferme.
- * Souris en mode TV (startMousePeek) : survol d'une affiche, par la carte de survol de ui/hover.ts qui passe la main ;
- * rien ne défile, l'aperçu prend la place au-dessus de la rangée, avec ses boutons. Hors mode TV : la carte seule. */
+ * Gauche / droite et haut / bas : l'aperçu suit le titre ; focus hors des vignettes, Retour, OK : il se ferme. */
 import { getDetail } from './catalog';
 import { tmdbVoteFallback } from '../data/ratingSummary';
 import { REDUCE, STILL, ambientOn } from './constants';
@@ -388,10 +386,6 @@ export function showPeek(tile: HTMLElement, mouse = false): boolean {
   return true;
 }
 
-/**
- * Survol à la souris en mode TV (souris d'un PC en interface TV, pointeur de la télécommande LG) : le même aperçu que la
- * télécommande. Sur ordinateur, non : la grande carte de ui/hover.ts s'ouvre sous le curseur.
- */
 const mouseOpen = (tile: HTMLElement): boolean => isTv() && showPeek(tile, true);
 
 /** Pendant le temps d'arrêt : détail (logo, bande-annonce) et image de fond demandés d'avance, l'aperçu s'ouvre complet. */
@@ -451,7 +445,6 @@ function onSoundClick(e: MouseEvent): void {
   togglePeekSound();
 }
 
-/** Souris en mode TV : la carte de survol (ui/hover.ts) passe la main à l'aperçu. */
 export function startMousePeek(): void {
   if (mouseStarted) return;
   mouseStarted = true;
@@ -466,7 +459,7 @@ export function startMousePeek(): void {
 export function startTvPeek(): void {
   if (started) return;
   started = true;
-  startMousePeek(); // souris ou pointeur en mode TV : l'aperçu au survol, jamais la carte de survol du bureau
+  startMousePeek();
   document.addEventListener('focusin', onPeekFocus);
   window.addEventListener('keydown', onPeekKey, true);
   window.addEventListener('hashchange', closePeek);

@@ -95,7 +95,6 @@
 #tv-peek.is-short .tp-info { bottom: 9vh; }
 @media (max-height: 600px) { .tp-ov { -webkit-line-clamp: 2; } }
 
-/* Souris en mode TV (survol) : l'aperçu reçoit la souris, ses boutons sont cliquables et un clic ailleurs ouvre la fiche. */
 #tv-peek.is-mouse { pointer-events: auto; cursor: pointer; }
 .tp-actions { margin-top: 0.4vh; }
 .tp-actions .hc-btn { width: 44px; height: 44px; }
