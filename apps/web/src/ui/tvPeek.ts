@@ -1,10 +1,7 @@
 /* Aperçu façon Netflix (maquette « B · Le fond devient l'aperçu ») : le haut de l'écran devient la bande-annonce du titre
  * (logo ou titre, note, durée, résumé, raison de l'IA).
  * Mode TV (startTvPeek, chargé par ui/tvNav.ts) : focus arrêté sur une vignette ; la rangée descend en bas de l'écran.
- * Gauche / droite et haut / bas : l'aperçu suit le titre ; focus hors des vignettes, Retour, OK : il se ferme.
- * Ordinateur avec le menu en rail (startDeskPeek, chargé par main.ts) : survol d'une affiche, par la carte de survol de
- * ui/hover.ts qui passe la main ; rien ne défile, l'aperçu prend la place au-dessus de la rangée, avec ses boutons. */
-import { isKidProfile } from '../data/auth';
+ * Gauche / droite et haut / bas : l'aperçu suit le titre ; focus hors des vignettes, Retour, OK : il se ferme. */
 import { getDetail } from './catalog';
 import { tmdbVoteFallback } from '../data/ratingSummary';
 import { REDUCE, STILL, ambientOn } from './constants';
@@ -15,6 +12,8 @@ import { ICON } from './icons';
 import { inLib, libButton } from './library';
 import * as previewMod from './preview';
 import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound, stopPreview, whenEnded, whenPlaying } from './preview';
+import { flipPeekSound, peekSound } from './peekSound';
+import { hdUrl } from './hdImage';
 import { summaryChip } from './ratings';
 import { guardAmbient } from './trailerFallback';
 import { state } from './state';
@@ -42,8 +41,6 @@ export const MIN_STAGE = 220;
 /** Extrait rejoué : de 20 à 50 s, après les logos des studios. */
 const CLIP_START = 20;
 const clipSrc = (k: string) => ambientSrc(k, false) + '&start=' + CLIP_START + '&end=50';
-/** Son de la bande-annonce de l'aperçu : choix gardé d'un aperçu à l'autre (comme Netflix), coupé par défaut. */
-const SOUND_KEY = 'laststream.peek.sound';
 /** Grille : écart entre le bas de l'aperçu et la ligne de la vignette ; tolérance pour dire « même ligne ». */
 const GRID_GAP = 16;
 const LINE_SLACK = 8;
@@ -54,9 +51,6 @@ const SWAP_FADE_MS = 600;
 
 type Timer = ReturnType<typeof setTimeout>;
 
-export function peekSound(): boolean {
-  try { return localStorage.getItem(SOUND_KEY) === '1'; } catch (_) { return false; }
-}
 interface Peek {
   el: HTMLElement | null;
   tile: HTMLElement | null;
@@ -131,16 +125,6 @@ export function rowLabel(row: Element | null): string {
   return s.trim();
 }
 
-/** Taille TMDB de l'image de fond : jamais l'originale (w780 sur box Android TV, w1280 ailleurs). */
-export function hdSize(): string {
-  return document.documentElement.dataset.tvLite ? 'w780' : 'w1280';
-}
-
-/** Même image TMDB en grande taille (les vignettes donnent du w780, flou en plein écran). */
-export function hdUrl(src: string): string {
-  return src.replace(/\/t\/p\/w\d+\//, '/t/p/' + hdSize() + '/');
-}
-
 /** Fond : la petite image (déjà en cache, affichée tout de suite) puis la grande par-dessus, révélée une fois chargée. */
 export function bgImages(src: string | undefined): string {
   if (!src) return '';
@@ -209,8 +193,7 @@ function paintPeekSound(el: HTMLElement): void {
 
 /** Coupe ou remet le son de l'aperçu (gardé pour les suivants). */
 export function togglePeekSound(): void {
-  const on = !peekSound();
-  try { localStorage.setItem(SOUND_KEY, on ? '1' : '0'); } catch (_) { /* stockage plein ou bloqué */ }
+  const on = flipPeekSound();
   if (!pk.el) return;
   // Vidéo encore cachée : le choix sera appliqué quand l'image apparaîtra.
   if (pk.el.querySelector('.tp-video.is-on')) setPreviewSound(pk.el.querySelector('.tp-video iframe'), on);
@@ -403,11 +386,7 @@ export function showPeek(tile: HTMLElement, mouse = false): boolean {
   return true;
 }
 
-/**
- * Survol à la souris : sur ordinateur, seulement sur un écran large et hors profil enfant ; en mode TV
- * (souris d'un PC en interface TV, pointeur de la télécommande LG), toujours : c'est le même aperçu que la télécommande.
- */
-const deskOpen = (tile: HTMLElement): boolean => (isTv() || (!isKidProfile() && matchMedia('(min-width: 1024px)').matches)) && showPeek(tile, true);
+const mouseOpen = (tile: HTMLElement): boolean => isTv() && showPeek(tile, true);
 
 /** Pendant le temps d'arrêt : détail (logo, bande-annonce) et image de fond demandés d'avance, l'aperçu s'ouvre complet. */
 function prefetch(tile: HTMLElement): void {
@@ -454,7 +433,7 @@ export function onPeekKey(e: KeyboardEvent): void {
 }
 
 let started = false;
-let deskStarted = false;
+let mouseStarted = false;
 
 /** Aperçu ouvert au survol de la souris (et non au focus de la télécommande). */
 const byMouse = (): boolean => !!pk.el && pk.el.classList.contains('is-mouse');
@@ -466,13 +445,12 @@ function onSoundClick(e: MouseEvent): void {
   togglePeekSound();
 }
 
-/** Ordinateur : la carte de survol (ui/hover.ts) passe la main à l'aperçu sur les rangées. */
-export function startDeskPeek(): void {
-  if (deskStarted) return;
-  deskStarted = true;
+export function startMousePeek(): void {
+  if (mouseStarted) return;
+  mouseStarted = true;
   // La carte de survol ne pilote que l'aperçu ouvert à la souris : en mode TV, celui de la télécommande glisse la page
   // (défilement) et hover.ts ferme tout au défilement, il se refermait donc aussitôt ouvert.
-  setPeekHook({ open: deskOpen, close: () => { if (byMouse()) closePeek(); }, owns: (t) => byMouse() && t instanceof Node && !!pk.el?.contains(t), isOpen: byMouse, follows: followsRow });
+  setPeekHook({ open: mouseOpen, close: () => { if (byMouse()) closePeek(); }, owns: (t) => byMouse() && t instanceof Node && !!pk.el?.contains(t), isOpen: byMouse, follows: followsRow });
   window.addEventListener('hashchange', closePeek);
   // Bouton son de l'aperçu : avant les clics de la page (ouverture de la fiche au clic sur l'aperçu).
   document.addEventListener('click', onSoundClick, true);
@@ -481,7 +459,7 @@ export function startDeskPeek(): void {
 export function startTvPeek(): void {
   if (started) return;
   started = true;
-  startDeskPeek(); // souris ou pointeur en mode TV : l'aperçu au survol, jamais la carte de survol du bureau
+  startMousePeek();
   document.addEventListener('focusin', onPeekFocus);
   window.addEventListener('keydown', onPeekKey, true);
   window.addEventListener('hashchange', closePeek);
