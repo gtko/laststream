@@ -60,6 +60,17 @@ describe('écran #/downloads : parcours', () => {
     expect(bg.querySelector('img')!.getAttribute('src')).toContain('/fond.jpg');
   });
 
+  it('un épisode terminé affiche son image et son numéro ; une seule demande par titre', async () => {
+    h.tmdb.mockResolvedValue({ backdrop_path: '/serie.jpg' });
+    h.items = [1, 2].map((episode) => ({ ...item('tv:77:1:' + episode, 'done'), metaId: 'tv:77', season: 1, episode }));
+    await open();
+    expect(h.tmdb).toHaveBeenCalledTimes(1);
+    expect(h.tmdb).toHaveBeenCalledWith('tv/77');
+    const rows = Array.from(detail().querySelectorAll('.dl-row.is-done'));
+    expect(rows.map((row) => row.querySelector('.dl-ttl span')!.textContent)).toEqual(['S1 É1', 'S1 É2']);
+    expect(rows.every((row) => row.querySelector('.dl-thumb img')!.getAttribute('src')!.includes('/serie.jpg'))).toBe(true);
+  });
+
   it('deux téléchargements en cours : le second, dans la file, a sa place pour le débit', async () => {
     h.items = [item('movie:1', 'running'), item('movie:2', 'running')];
     await open();

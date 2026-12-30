@@ -79,6 +79,19 @@ function posterHTML(item: Item) {
   return '<span class="dl-poster" aria-hidden="true">' + (it && it.poster ? '<img src="' + esc(it.poster) + '" alt="" loading="lazy" decoding="async">' : '<span>' + esc(name.slice(0, 1).toUpperCase()) + '</span>') + '</span>';
 }
 
+function thumbHTML(item: Item) {
+  const it = state.byKey && state.byKey.get(item.metaId);
+  const url = backdropOf(item) || (it && it.poster) || '';
+  return '<span class="dl-thumb" aria-hidden="true">' + (url ? '<img src="' + esc(url) + '" alt="" loading="lazy" decoding="async">' : '<span>' + esc(itemName(item).slice(0, 1).toUpperCase()) + '</span>') + '</span>';
+}
+
+const episodeCode = (item: Item) => (item.season != null && item.episode != null ? 'S' + item.season + ' É' + item.episode : '');
+
+function rowTitle(item: Item) {
+  const code = item.state === 'done' ? episodeCode(item) : '';
+  return esc(itemName(item)) + (code ? ' <span>' + esc(code) + '</span>' : '');
+}
+
 function barHTML(item: Item, lg = false) {
   const p = itemPercent(item);
   return '<div class="dl-bar' + (lg ? ' dl-bar-lg' : '') + (item.state === 'paused' ? ' is-paused' : '') + '" role="progressbar" aria-label="' + esc(tr('Progression de {item}', { item: itemLabel(item) })) + '" aria-valuemin="0" aria-valuemax="100"' +
@@ -142,29 +155,40 @@ const locationHTML = () => esc(locationLabel()).replace(/[\\/]/g, '$&<wbr>');
 const revealBtn = () => (isShellEnvironment() && v.reveal !== false
   ? '<button type="button" class="btn btn-ghost dl-reveal" data-dl-act="reveal">' + IC.folder + '<span>' + tr('Ouvrir le dossier') + '</span></button>' : '');
 
-/** Fanart du titre : celui du catalogue s'il est connu, sinon demandé une fois à TMDB (en ligne) puis posé sans redessin. */
-function heroBackdrop(item: Item) {
-  const key = item.metaId;
-  if (backdrops.has(key)) return backdrops.get(key);
+const TMDB_KEY = /^(movie|tv):(\d+)$/;
+const imageNode = (url: string) => {
+  const img = document.createElement('img');
+  img.alt = '';
+  img.decoding = 'async';
+  img.src = url;
+  return img;
+};
+
+function paintBackdrop(key: string, url: string) {
+  const ids = new Set(visibleItems(v.items).filter((it: Item) => it.metaId === key).map((it: Item) => it.id));
+  detailEl.querySelectorAll<HTMLElement>('[data-dl-row]').forEach((row) => {
+    if (!ids.has(row.dataset.dlRow || '')) return;
+    const bg = row.querySelector('.dl-hero-bg, .dl-thumb');
+    if (!bg) return;
+    bg.replaceChildren(imageNode(url));
+    bg.classList.remove('no-img');
+  });
+}
+
+function backdropOf(item: Item): string {
+  const key = String(item.metaId || '');
+  const known = backdrops.get(key);
+  if (known !== undefined) return known;
   const it = state.byKey && state.byKey.get(key);
   if (it && it.backdrop) { backdrops.set(key, it.backdrop); return it.backdrop; }
-  const m = /^(movie|tv):(\d+)$/.exec(String(key || ''));
+  const m = TMDB_KEY.exec(key);
   if (!m || !online()) return '';
   backdrops.set(key, '');
   const token = v.token;
   Promise.resolve().then(() => tmdb(m[1] + '/' + m[2])).then((raw) => {
     const url = raw && raw.backdrop_path ? IMG('w1280', raw.backdrop_path) : '';
     backdrops.set(key, url);
-    if (!url || token !== v.token) return;
-    const bg = detailEl.querySelector('[data-dl-hero] .dl-hero-bg');
-    const hero = bg && bg.closest<HTMLElement>('[data-dl-hero]');
-    if (!hero || hero.dataset.dlRow !== item.id) return;
-    const img = document.createElement('img');
-    img.alt = '';
-    img.decoding = 'async';
-    img.src = url;
-    bg.replaceChildren(img);
-    bg.classList.remove('no-img');
+    if (url && token === v.token) paintBackdrop(key, url);
   }).catch(() => undefined);
   return '';
 }
@@ -193,13 +217,13 @@ function heroHTML(item: Item, off: boolean) {
   const info = copyInfo(item);
   const s = item.state;
   const p = itemPercent(item);
-  const ep = item.season != null && item.episode != null ? 'S' + item.season + ' É' + item.episode : '';
+  const ep = episodeCode(item);
   const acts = (s === 'running' ? '<button type="button" class="btn btn-primary" data-dl-act="pause">' + DL_ICON.pause + '<span>' + tr('Mettre en pause') + '</span></button>'
     : s === 'paused' ? '<button type="button" class="btn btn-primary" data-dl-act="resume">' + DL_ICON.play + '<span>' + tr('Reprendre') + '</span></button>' : '') +
     '<button type="button" class="btn btn-ghost" data-dl-act="remove" aria-label="' + esc(tr('Annuler le téléchargement de {label}', { label })) + '">' + tr('Annuler') + '</button>';
   const facts = [info.quality, item.bytesTotal || !info.size ? '' : formatBytes(info.size), info.langs, info.source].filter(Boolean);
   const since = (item.startedAt ? tr('Commencé') : tr('Ajouté')) + ' ' + whenLabel(item.startedAt || item.createdAt);
-  const bg = heroBackdrop(item);
+  const bg = backdropOf(item);
   return '<section class="dl-hero is-' + s + (off ? ' is-na' : '') + '" aria-labelledby="dl-hero-t" data-dl-row="' + esc(item.id) + '" data-dl-hero data-nav>' +
     '<div class="dl-hero-bg' + (bg ? '' : ' no-img') + '" aria-hidden="true">' + (bg ? '<img src="' + esc(bg) + '" alt="" decoding="async">' : '') + '</div>' +
     '<div class="dl-hero-main">' +
@@ -234,8 +258,8 @@ function rowHTML(item: Item, off: boolean, pos?: { first: boolean; last: boolean
     iconBtn('up', tr('Monter {label} dans la file', { label }), 'up', pos.first) + iconBtn('down', tr('Descendre {label} dans la file', { label }), 'down', pos.last) + '</div>' : '';
   const sub = rowSub(item);
   const speed = s === 'running' ? '<span class="dl-speed" data-dl-speed></span>' : '';
-  return '<li class="dl-row is-' + s + (off && s !== 'done' ? ' is-na' : '') + '" data-dl-row="' + esc(item.id) + '" data-nav>' + order + posterHTML(item) +
-    '<div class="dl-meta"><p class="dl-ttl">' + esc(itemName(item)) + '</p>' +
+  return '<li class="dl-row is-' + s + (off && s !== 'done' ? ' is-na' : '') + '" data-dl-row="' + esc(item.id) + '" data-nav>' + order + (s === 'done' ? thumbHTML(item) : posterHTML(item)) +
+    '<div class="dl-meta"><p class="dl-ttl">' + rowTitle(item) + '</p>' +
     '<p class="dl-sub"><span data-dl-sub>' + esc(sub) + '</span>' + speed + '</p>' + extra + '</div>' +
     '<div class="dl-acts">' + acts + '</div></li>';
 }
@@ -300,10 +324,10 @@ function webCardsHTML() {
 
 function spaceCardHTML() {
   return '<section class="dl-card dl-space" aria-label="' + tr('Espace de stockage') + '" data-dl-space>' +
-    '<div class="dl-space-h"' + tvNav() + '><p class="dl-space-l" data-dl-space-l>' + tr('Espace utilisé…') + '</p>' +
+    '<div class="dl-space-h"' + tvNav() + '><p class="dl-space-free" data-dl-space-free hidden></p><p class="dl-space-l" data-dl-space-l>' + tr('Espace utilisé…') + '</p>' +
       '<a class="dl-ibtn" href="#/settings" data-dl-act="storage-settings" aria-label="' + tr('Réglages de stockage') + '" title="' + tr('Réglages de stockage') + '">' + ICON.gear + '</a></div>' +
     '<div class="dl-bar dl-bar-lg" role="progressbar" aria-label="' + tr('Espace utilisé') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-dl-space-bar><i style="width:0%"></i></div>' +
-    '<p class="dl-space-free" data-dl-space-free hidden></p><p class="dl-space-n" data-dl-space-n hidden></p>' +
+    '<p class="dl-space-n" data-dl-space-n hidden></p>' +
     '<div class="dl-space-f"' + tvNav() + '><p class="dl-space-where" data-dl-where>' + IC.folder + '<span>' + locationHTML() + '</span></p>' + revealBtn() + '</div></section>';
 }
 
@@ -454,6 +478,21 @@ function paintLive() {
   });
 }
 
+function paintFree(free: HTMLElement | null, available: unknown) {
+  if (!free) return;
+  free.hidden = typeof available !== 'number';
+  if (typeof available !== 'number') return;
+  const [before = '', after = ''] = tr('{free} libres sur le disque', { free: '\n' }).split('\n');
+  const amount = document.createElement('b');
+  amount.textContent = formatBytes(available);
+  free.replaceChildren(before, amount, after);
+}
+
+function diskShare(s: Json, fallback: number) {
+  const disk = s.limit === null && typeof s.available === 'number' ? s.used + s.available : 0;
+  return disk > 0 ? (s.used / disk) * 100 : fallback;
+}
+
 function paintSpace() {
   const card = detailEl.querySelector<HTMLElement>('[data-dl-space]');
   if (!card) return;
@@ -465,13 +504,8 @@ function paintSpace() {
   const bar = card.querySelector('[data-dl-space-bar]')!;
   const note = card.querySelector<HTMLElement>('[data-dl-space-n]')!;
   l.textContent = g.usedLabel;
-  const free = card.querySelector<HTMLElement>('[data-dl-space-free]');
-  if (free) {
-    free.hidden = typeof s.available !== 'number';
-    if (!free.hidden) free.textContent = tr('{free} libres sur le disque', { free: formatBytes(s.available) });
-  }
-  const disk = s.limit === null && typeof s.available === 'number' ? s.used + s.available : 0;
-  const share = disk > 0 ? (s.used / disk) * 100 : g.percent;
+  paintFree(card.querySelector<HTMLElement>('[data-dl-space-free]'), s.available);
+  const share = diskShare(s, g.percent);
   bar.setAttribute('aria-valuenow', String(Math.round(share)));
   (bar.firstElementChild as HTMLElement).style.width = share.toFixed(1) + '%';
   bar.classList.toggle('has-use', s.used > 0);
