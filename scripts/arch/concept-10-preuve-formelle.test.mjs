@@ -1,6 +1,3 @@
-// Concept 10 — Formal verification : chaque modèle TLA+ de services/core/spec/ a sa configuration TLC (vérifiée en CI
-// par formal-check.mjs) et un test de conformité du code (commentaire « @spec <Nom> ») qui rejoue ses actions et ses
-// invariants sur l'implémentation réelle. Le nombre de modèles et d'invariants prouvés ne peut pas baisser.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

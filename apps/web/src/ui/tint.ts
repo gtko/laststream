@@ -1,28 +1,12 @@
-/* Couleurs qui suivent le film : le fond de l'interface prend la teinte dominante du fanart du titre affiché (fiche ouverte,
- * diapositive courante de l'accueil), comme sur Apple TV.
- *
- * La teinte est tirée d'une miniature de 92 px de large (quelques Ko, TMDB l'envoie avec CORS), réduite à 24 × 14 points
- * sur un canevas : la moyenne pondérée par la saturation donne la couleur « vive » de l'image, pas le gris moyen. On en
- * tire deux couleurs :
- *  - --bg : fond de page très sombre légèrement teinté (8 % de luminosité), qui remplace le noir violacé par défaut ;
- *  - --ls-glow : halo coloré translucide, posé sur les dégradés de la fiche et du haut de l'accueil.
- * Les variables sont déclarées comme couleurs (@property, styles/tint.css) : le passage d'une teinte à l'autre est une
- * transition douce de 0,9 s. Image hors TMDB (serveur Plex, Jellyfin…) ou sans CORS : rien ne change.
- *
- * Chargé avec ui/motion.js, hors du premier chargement. Le calcul se fait au survol (ui/prefetch.js) : à l'ouverture de
- * la fiche, la couleur est souvent déjà là. */
-
 import '../styles/tint.css';
 import { isTvLite } from './constants';
 import { app, detailEl } from './dom';
 import { state } from './state';
 
 const root = document.documentElement;
-/** clé du titre → teinte calculée (null : pas de teinte possible), ou promesse en cours. */
 type Tone = [number, number, number];
 const cache = new Map<string, Tone | null | Promise<Tone | null>>();
 
-/** Miniature TMDB de 92 px de la même image (n'importe quelle taille d'origine). Autre hôte : null. */
 export function thumbOf(url: string | null | undefined): string | null {
   if (!url || !/^https:\/\/image\.tmdb\.org\/t\/p\/[^/]+\//.test(url)) return null;
   return url.replace(/(\/t\/p\/)[^/]+\//, '$1w92/');
@@ -40,10 +24,6 @@ function rgbToHsl(r: number, g: number, b: number): Tone {
   return [h * 60, s, l];
 }
 
-/**
- * Teinte dominante d'une image en pixels RGBA : moyenne pondérée par la saturation (couleurs vives) et par l'éloignement
- * du noir et du blanc (les bandes sombres et les ciels brûlés ne comptent presque pas). Renvoie [h, s, l] ou null.
- */
 export function dominant(data: ArrayLike<number>): Tone | null {
   let r = 0; let g = 0; let b = 0; let w = 0; let sTot = 0; let n = 0;
   for (let i = 0; i < data.length; i += 4) {
@@ -55,13 +35,11 @@ export function dominant(data: ArrayLike<number>): Tone | null {
   }
   if (!n || !w) return null;
   const [h, s, l] = rgbToHsl(r / w, g / w, b / w);
-  // Image presque sans couleur : saturation ramenée à celle de l'image entière (pas de teinte inventée).
   return [h, Math.min(s, (sTot / n) * 1.6), l];
 }
 
 const hsl = (h: number, s: number, l: number, a = 1): string => 'hsl(' + Math.round(h) + ' ' + Math.round(s * 100) + '% ' + Math.round(l * 100) + '%' + (a < 1 ? ' / ' + a : '') + ')';
 
-/** Couleurs de l'interface pour une teinte [h, s, l]. */
 export function paletteOf(tone: readonly number[]): { bg: string; glow: string } {
   const [h, s] = tone;
   return {
@@ -83,14 +61,13 @@ function load(url: string): Promise<Tone | null> {
         if (!ctx) { resolve(null); return; }
         ctx.drawImage(img, 0, 0, 24, 14);
         resolve(dominant(ctx.getImageData(0, 0, 24, 14).data));
-      } catch (_) { resolve(null); } // canevas « sali » (pas de CORS) : pas de teinte
+      } catch (_) { resolve(null); }
     };
     img.onerror = () => resolve(null);
     img.src = url;
   });
 }
 
-/** Teinte d'un titre (mise en cache) ; `url` : image de fond si on la connaît mieux que le catalogue. */
 export function toneOf(key: string, url?: string): Promise<Tone | null> {
   if (cache.has(key)) return Promise.resolve(cache.get(key) as Tone | null);
   const it = state.byKey.get(key);
@@ -101,13 +78,11 @@ export function toneOf(key: string, url?: string): Promise<Tone | null> {
   return p;
 }
 
-/** Calcul anticipé (survol d'une affiche) : la fiche trouvera la couleur prête. */
 export function warmTint(key: string): void {
   if (isTvLite()) return;
   void toneOf(key);
 }
 
-/** Teinte déterministe sans décodage <canvas> pour la box Android TV (compositing pur GPU). */
 function liteGlowFor(key: string): string {
   let h = 2166136261;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
@@ -133,7 +108,6 @@ function ensureTintLayers(): [HTMLElement, HTMLElement] | null {
   return [tintHost.children[0] as HTMLElement, tintHost.children[1] as HTMLElement];
 }
 
-/** Crossfade GPU (opacity 0 → 1 sur 2 calques alternés) sans animer @property --bg / --ls-glow sur :root. */
 export function applyLiteTint(key: string): void {
   const layers = ensureTintLayers();
   if (!layers) return;
@@ -152,13 +126,10 @@ export function applyLiteTint(key: string): void {
 }
 
 let shown = '';
-/** Applique la teinte d'un titre (ou retire toute teinte avec ''). La dernière demande gagne. */
 function show(key: string, url?: string) {
   if (key === shown) return;
   shown = key;
-  // Box Android TV : 2 calques alternés en pure opacité, zéro canvas getImageData ni recalcul :root.
   if (isTvLite()) { applyLiteTint(key); return; }
-  // Ambiance claire : la teinte (fond sombre teinté) n'a pas de sens, on garde le fond du thème.
   if (!key || root.dataset.themeBase === 'light') { clear(); return; }
   toneOf(key, url).then((tone) => {
     if (shown !== key) return;
@@ -175,7 +146,6 @@ function clear() {
   root.classList.remove('is-tinted');
 }
 
-/** Titre à l'écran : fiche ouverte, sinon diapositive courante de l'accueil, sinon aucun. */
 function sync() {
   if (state.inDetail) {
     const fiche = (detailEl as HTMLElement).querySelector('.fiche:not(.f-error)');
@@ -184,8 +154,6 @@ function sync() {
     show(state.ficheKey, img ? img.currentSrc || img.src : '');
     return;
   }
-  // Box Android TV : pas de teinte qui suit la une. Chaque changement de teinte recalcule le style de toute la page
-  // (variables sur la racine), soit ~60 ms par diapositive sur la box ; la fiche garde la sienne (un seul calcul).
   if (root.dataset.tvLite) { show(''); return; }
   const slide = (app as HTMLElement).querySelector<HTMLElement>('.hero-slide.is-current[data-slide-key]');
   show(slide ? slide.dataset.slideKey || '' : '');
@@ -208,7 +176,6 @@ if (typeof window !== 'undefined') {
 
 const supported = typeof MutationObserver === 'function' && typeof document.createElement('canvas').getContext === 'function';
 if (supported && detailEl && app && !isTvLite()) {
-  // Fiche : contenu remplacé (squelette, puis fiche complète). Accueil : diapositive courante qui change.
   new MutationObserver(later).observe(detailEl, { childList: true });
   new MutationObserver((records) => {
     for (const r of records) {
@@ -216,7 +183,6 @@ if (supported && detailEl && app && !isTvLite()) {
       if (r.type === 'childList' || (t.classList && t.classList.contains('hero-slide'))) { later(); return; }
     }
   }).observe(app, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
-  // Accueil ↔ autre écran : #app et #detail changent de visibilité.
   new MutationObserver(later).observe(detailEl, { attributes: true, attributeFilter: ['hidden'] });
   later();
 }

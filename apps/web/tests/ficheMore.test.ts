@@ -1,4 +1,3 @@
-// Fiche titre : « Ne plus proposer sur l'accueil » est rangé derrière le menu « … » (ODY-182).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -25,13 +24,12 @@ beforeAll(async () => {
 
 afterEach(() => {
   ctx.closeCtx(false);
-  busy.resetBusy(); // le verrou des actions du menu (ODY-257) ne doit pas passer d'un test à l'autre
+  busy.resetBusy();
   document.getElementById('fiche-test')?.remove();
   homeFilters.unhideTitles(['movie:77']);
   (stateMod.state as any).model = null;
 });
 
-/** Bouton « … » tel que la fiche le rend : data-fiche-more, replié. */
 function moreButton(): HTMLButtonElement {
   document.getElementById('fiche-test')?.remove();
   document.body.insertAdjacentHTML('beforeend', '<div id="fiche-test" class="f-actions"><button type="button" class="btn-round f-more" data-fiche-more aria-haspopup="menu" aria-expanded="false">…</button></div>');

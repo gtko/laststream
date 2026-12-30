@@ -6,12 +6,6 @@ import { decodeConfig } from '../src/config/codec.js';
 import type { AppDeps } from '../src/deps.js';
 import { serveApp } from './serve.js';
 
-/*
- * Parcours complet : configuration (plain ou chiffrée), agrégation, filtre, tri et formatage. Toutes les sources
- * externes (addon amont, Cinemeta, AllDebrid) passent par un fetch simulé injecté dans les dépendances : aucun appel
- * réseau, aucune vraie clé. Le serveur n'appelle jamais AllDebrid : le fetch simulé doit donc ne jamais le voir.
- */
-
 const GB = 1024 ** 3;
 const SECRET = 'e2e-test-secret';
 const AD_KEY = 'AD-E2E-KEY-9999-SECRET';
@@ -104,7 +98,6 @@ function route(url: URL): Response {
   }
 }
 
-/** fetch simulé : journalise chaque appel sortant et répond selon l'hôte. */
 const fakeFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
   const url = new URL(String(input instanceof Request ? input.url : input));
   const form = init?.body instanceof URLSearchParams ? init.body : undefined;
@@ -131,12 +124,10 @@ async function start(deps: AppDeps): Promise<Running> {
   };
 }
 
-/** Configuration en JSON brut encodé en base64url (accepté seulement avec allowPlain). */
 const plain = (config: Record<string, unknown>): string =>
   Buffer.from(JSON.stringify(config), 'utf8').toString('base64url');
 
 const UPSTREAM_SOURCE = { type: 'upstream', name: 'Upstream', url: UPSTREAM_URL };
-/** Ancien type de source (indexeur Torznab) : accepté par la configuration, jamais interrogé. */
 const TZ_SOURCE = { type: 'torznab', name: 'Indexeur', baseUrl: INDEXER_URL, apiKey: TZ_KEY };
 const PLAIN_CONFIG = { sources: [UPSTREAM_SOURCE] };
 const DEBRID = { service: 'alldebrid', apiKey: AD_KEY };
@@ -162,10 +153,7 @@ async function streamsFor(config: string, id: string, query = '', type = 'movie'
   return (await res.json()) as StreamsBody;
 }
 
-/** Aucun appel sortant vers AllDebrid pendant la requête : le serveur ne débride jamais. */
 const callsAllDebrid = (): boolean => requests.some((r) => r.url.includes('alldebrid'));
-
-/* ---------- Tests ---------- */
 
 describe('agrégation : mode client (seul mode)', () => {
   it('sans ?torrents=1 : seul le lien HTTP direct est livré, aucun infoHash, mode client annoncé', async () => {

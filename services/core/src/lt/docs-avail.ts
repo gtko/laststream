@@ -2,30 +2,16 @@ import { createHash } from 'node:crypto';
 import type { Config } from '../config/schema.js';
 import type { MetaBlobStore } from './meta.js';
 
-/*
- * Mémoire partagée des vérifications « ce documentaire est-il disponible ? » (apps/web/src/data/docsAvail.ts).
- * Les verdicts sont rangés par « profil de sources » : l'empreinte des types et origines des sources activées de la
- * configuration, sans chemin, clé ni identité. Deux comptes qui ont les mêmes extensions partagent donc leurs vérifications :
- * le premier qui ouvre la page vérifie, les suivants lisent. Un objet par profil dans le store de blobs (R2 sous Workers),
- * relu au plus une fois par minute par isolat ; mémoire seule sans store (Node).
- */
-
-/** Clé d'un titre : `movie:<id TMDB>`, `tv:<id TMDB>` (documentaire, S1E1) ou `show:<id TMDB>` (émission, 3 premiers ou 3 derniers épisodes). */
 const KEY = /^(?:(?:movie|tv|show):[1-9]\d{0,9}|dub-(?:fr|en|es|de|it):[1-9]\d{0,9}:\d{1,4}:\d{1,5})$/;
-/** Titres par requête, au plus. */
 const MAX_KEYS = 60;
-/** Titres gardés par profil (les plus anciens verdicts partent d'abord). */
 const MAX_ENTRIES = 20_000;
-/** Verdicts plus vieux que 3 mois : jamais rendus (la règle la plus longue côté app). */
 const MAX_AGE_S = 92 * 24 * 3600;
 const MEMORY_MS = 60_000;
 const BLOB_TTL_MS = 365 * 24 * 3_600_000;
 
-/** Verdict gardé : 1 disponible, 0 absent, et sa date (secondes epoch). */
 type Entry = [0 | 1, number];
 type Table = Record<string, Entry>;
 
-/** Empreinte des sources activées (type + origine), ou null sans source. */
 export function sourceProfile(config: Pick<Config, 'sources'>): string | null {
   const parts = new Set<string>();
   for (const s of config.sources) {
@@ -33,19 +19,17 @@ export function sourceProfile(config: Pick<Config, 'sources'>): string | null {
     const raw = s.type === 'upstream' ? s.url : s.baseUrl;
     try {
       parts.add(`${s.type}:${new URL(raw).origin.toLowerCase()}`);
-    } catch { /* adresse invalide : ignorée */ }
+    } catch {}
   }
   if (parts.size === 0) return null;
   return createHash('sha256').update([...parts].sort().join('\n')).digest('hex').slice(0, 32);
 }
 
-/** Clés valides et distinctes d'une liste (`a,b,c` ou tableau), au plus MAX_KEYS. */
 export function parseKeys(raw: unknown): string[] {
   const list = typeof raw === 'string' ? raw.split(',') : Array.isArray(raw) ? raw : [];
   return [...new Set(list.filter((k): k is string => typeof k === 'string' && KEY.test(k)))].slice(0, MAX_KEYS);
 }
 
-/** Verdicts valides d'un corps POST `{ verdicts: [{ key, ok }] }`, au plus MAX_KEYS. */
 export function parseVerdicts(body: Record<string, unknown>): Array<{ key: string; ok: boolean }> {
   const raw = Array.isArray(body.verdicts) ? body.verdicts : [];
   const out = new Map<string, boolean>();
@@ -59,7 +43,6 @@ export function parseVerdicts(body: Record<string, unknown>): Array<{ key: strin
 
 const isEntry = (v: unknown): v is Entry => Array.isArray(v) && v.length === 2 && (v[0] === 0 || v[0] === 1) && typeof v[1] === 'number';
 
-/** Entrées valides d'un objet JSON lu dans le store. */
 function tableOf(parsed: unknown): Table {
   const table: Table = {};
   if (!parsed || typeof parsed !== 'object') return table;
@@ -67,7 +50,6 @@ function tableOf(parsed: unknown): Table {
   return table;
 }
 
-/** Table d'un profil lue dans le store ; absente ou store en panne : undefined (jamais de levée). */
 async function readTable(blobs: MetaBlobStore, key: string): Promise<Table | undefined> {
   try {
     const blob = await blobs.get(key);
@@ -78,9 +60,7 @@ async function readTable(blobs: MetaBlobStore, key: string): Promise<Table | und
 }
 
 export interface DocsAvailStore {
-  /** Verdicts connus des clés demandées : `{ clé: [1|0, date en s] }` (clés inconnues absentes). */
   read(profile: string, keys: readonly string[]): Promise<Table>;
-  /** Ajoute des verdicts (le plus récent gagne). */
   write(profile: string, verdicts: ReadonlyArray<{ key: string; ok: boolean }>): Promise<void>;
 }
 
@@ -123,7 +103,7 @@ export function createDocsAvailStore(blobs: MetaBlobStore | undefined, now: () =
       const body = JSON.stringify(next);
       try {
         await blobs.put(blobKey(profile), { body, etag: createHash('sha256').update(body).digest('hex').slice(0, 16), expiresAt: now() + BLOB_TTL_MS, ttl: BLOB_TTL_MS });
-      } catch { /* store en panne : la mémoire garde les verdicts */ }
+      } catch {}
     },
   };
 }

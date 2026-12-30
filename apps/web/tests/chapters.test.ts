@@ -4,7 +4,6 @@ import { addRange, coveredIn, CutDetector, decodeCuts, encodeCuts, frameSignatur
 import type { Cue } from '../src/player/subs';
 import { keyToAction } from '../src/player/keys';
 
-/** Image unie w × h de couleur (r, g, b), avec un carré clair optionnel. */
 function frame(w: number, h: number, rgb: [number, number, number], square = false): Uint8Array {
   const out = new Uint8Array(w * h * 4);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -18,7 +17,6 @@ function frame(w: number, h: number, rgb: [number, number, number], square = fal
   return out;
 }
 
-/** Conversation continue de `from` à `to` : une réplique toutes les 3 s. */
 function talk(from: number, to: number, text = 'Une phrase assez banale ici'): Cue[] {
   const out: Cue[] = [];
   for (let t = from; t + 2 <= to; t += 3) out.push({ start: t, end: t + 2, text });
@@ -43,7 +41,6 @@ describe('sceneCuts', () => {
     const cut = det.push(5, orange);
     expect(cut).not.toBeNull();
     expect(cut!.t).toBe(4.5);
-    // Saut de 60 s : la paire n'est pas comparée.
     expect(det.push(65, blue)).toBeNull();
     det.reset();
     expect(det.push(70, black)).toBeNull();
@@ -96,7 +93,6 @@ describe('buildChapters', () => {
     expect(starts).toEqual(expect.arrayContaining([1037, 2027, 3697]));
     expect(ch.filter((c) => c.kind === 'scene').map((c) => c.n)).toEqual(starts.map((_, i) => i + 1));
     expect(ch.find((c) => c.n === 1)!.quote).toBe('Une phrase assez banale ici');
-    // Chapitres contigus de 0 à la fin.
     ch.forEach((c, i) => { if (i) expect(c.start).toBe(ch[i - 1]!.end); });
   });
 

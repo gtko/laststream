@@ -1,10 +1,5 @@
-/* Lecteur plein écran (#lsplayer) et sélecteur de sources détaillé. Jetons du prototype uniquement. */
-
-/* ---------- Lecteur ---------- */
 .lp { position: fixed; inset: 0; z-index: 600; background: var(--shade); color: var(--text); overflow: hidden; font-family: var(--ff-body); user-select: none; -webkit-user-select: none; }
 .lp[hidden] { display: none; }
-/* Ouverture / fermeture plein écran : fondu + léger zoom. Les classes sont retirées en fin d'animation (un transform résiduel fausserait
-   holeClipFor et les rectangles de la miniature) ; jamais en miniature. */
 .lp.is-entering:not(.is-mini) { animation: lp-in 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .lp.is-closing:not(.is-mini) { animation: lp-out 0.2s ease-in both; pointer-events: none; }
 @keyframes lp-in { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: none; } }
@@ -16,7 +11,6 @@
 .lp:not(.is-ui) { cursor: none; }
 .lp svg { width: 24px; height: 24px; display: block; }
 
-/* Dégradés de lisibilité sous les contrôles. */
 .lp::before, .lp::after { content: ""; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
 .lp::before { top: 0; height: 160px; background: linear-gradient(180deg, rgba(var(--shade-rgb), 0.7), transparent); }
 .lp::after { bottom: 0; height: 240px; background: linear-gradient(0deg, rgba(var(--shade-rgb), 0.82), transparent); }
@@ -32,7 +26,6 @@
   position: relative; flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center;
   color: var(--text); background: transparent; border: 0; cursor: pointer; transition: background-color 0.18s, transform 0.15s;
 }
-/* Icône toujours centrée, même hors de #lsplayer (infos de la TV en direct) : taille par défaut à faible spécificité. */
 :where(.lp-btn) > svg { width: 24px; height: 24px; display: block; flex: none; }
 .lp-btn:hover { background: rgba(var(--on-media-rgb), 0.16); }
 .lp-btn:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); background: rgba(var(--on-media-rgb), 0.16); }
@@ -46,7 +39,6 @@
 }
 .lp-top .lp-btn[data-tip]:hover::after, .lp-top .lp-btn[data-tip]:focus-visible::after { bottom: auto; top: calc(100% + 10px); }
 
-/* Barre du bas */
 .lp-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 0 clamp(20px, 4vw, 64px) 20px; transition: opacity 0.3s, transform 0.3s, visibility 0s; }
 .lp-seek { position: relative; height: 28px; display: flex; align-items: center; cursor: pointer; touch-action: none; outline: none; }
 .lp-track { position: relative; width: 100%; height: 5px; border-radius: 3px; background: rgba(var(--on-media-rgb), 0.24); transition: height 0.12s; }
@@ -71,10 +63,8 @@
 .lp-vslider { width: 0; opacity: 0; transition: width 0.2s, opacity 0.2s; accent-color: var(--accent); height: 4px; cursor: pointer; }
 .lp-vol:hover .lp-vslider, .lp-vol:focus-within .lp-vslider { width: 96px; opacity: 1; margin: 0 8px 0 4px; }
 
-/* Masquage automatique des contrôles : visibility: hidden évite les repaints WebView pendant la lecture. */
 .lp:not(.is-ui) .lp-top, .lp:not(.is-ui) .lp-bottom { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.3s, transform 0.3s, visibility 0s 0.3s; }
 .lp:not(.is-ui) .lp-bottom { transform: translateY(8px); }
-/* Surcouches sociales : même horloge (LAST-1613), fondu puis retrait du focus ; visibility attend la fin du fondu. */
 .lp-watchchip, .lp-bubble, .ps-band, .ps-event { transition: top 0.25s ease, opacity 0.3s ease, visibility 0s; }
 .lp:not(.is-ui) .lp-watchchip, .lp:not(.is-ui) .lp-bubble, .lp:not(.is-ui) .ps-band, .lp:not(.is-ui) .ps-event {
   opacity: 0; visibility: hidden; pointer-events: none; transition: top 0.25s ease, opacity 0.3s ease, visibility 0s 0.3s;
@@ -83,7 +73,6 @@
   .lp-watchchip, .lp-bubble, .ps-band, .ps-event, .lp:not(.is-ui) .lp-watchchip, .lp:not(.is-ui) .lp-bubble, .lp:not(.is-ui) .ps-band, .lp:not(.is-ui) .ps-event { transition: none; }
 }
 
-/* Chargement, erreurs */
 .lp-loading { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; background: rgba(var(--shade-rgb), 0.62); padding: 24px; pointer-events: none; }
 .lp-loading[hidden] { display: none; }
 .lp-spin { width: 54px; height: 54px; border-radius: 50%; border: 4px solid rgba(var(--on-media-rgb), 0.2); border-top-color: var(--accent); animation: lp-rot 0.9s linear infinite; }
@@ -97,7 +86,6 @@
 .lp-err-msg { margin: 0; max-width: 560px; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .lp-err-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 8px; }
 
-/* Chromecast (LAST-347) : écran « Lecture sur … » pendant la diffusion ; les commandes locales s'effacent, la barre haute reste. */
 .lp-cast { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; background: var(--shade) center / cover no-repeat; }
 .lp-cast[hidden] { display: none; }
 .lp-cast-in > svg { width: 56px; height: 56px; color: var(--accent); }
@@ -108,9 +96,7 @@
 .lp.is-casting .lp-video, .lp.is-casting .lp-subs, .lp.is-casting .lp-center, .lp.is-casting .lp-bottom, .lp.is-casting .lp-pause, .lp.is-casting .lp-bspin,
 .lp.is-casting .lp-skip, .lp.is-casting .lp-skipno, .lp.is-casting .lp-next, .lp.is-casting .lp-endrow { display: none !important; }
 
-/* Sous-titres : calque propre (taille, position, fond réglables) */
 .lp-subs { position: absolute; left: 6%; right: 6%; bottom: var(--subs-pos, 8%); z-index: 3; text-align: center; pointer-events: none; font-family: var(--ff-body); font-weight: 600; line-height: 1.3; font-size: calc(clamp(18px, 2.6vw, 40px) * var(--subsize, 1)); transition: bottom 0.2s; }
-/* Commandes affichées : le sous-titre remonte au-dessus de la barre du bas (voir aussi player-who.css). */
 .lp.is-ui .lp-subs { bottom: max(var(--subs-pos, 8%), calc(var(--lp-bar-h, 96px) + 10px)); }
 .lp-subs > span { display: inline-block; max-width: 100%; padding: 2px 10px; border-radius: 6px; white-space: pre-wrap; }
 .lp-subs.c-white { color: var(--on-media); }
@@ -118,12 +104,10 @@
 .lp-subs.bg-shadow > span { text-shadow: 0 0 4px var(--shade), 0 0 8px var(--shade), 0 2px 3px var(--shade); }
 .lp-subs.bg-box > span { background: rgba(var(--shade-rgb), 0.72); }
 .lp-subs.bg-none > span { text-shadow: 0 1px 2px rgba(var(--shade-rgb), 0.9); }
-/* Double sous-titres (mode apprentissage) : langue apprise en haut, plus petite et en italique ; langue principale dessous. */
 .lp-subs.is-dual > span { display: block; width: fit-content; max-width: 100%; margin-inline: auto; }
 .lp-subs.is-dual > .lp-sub-top { font-size: 0.78em; font-style: italic; font-weight: 500; margin-bottom: 2px; }
 .lp-subs.is-dual.c-white > .lp-sub-top { color: #bcdcff; }
 .lp-subs.is-dual.c-yellow > .lp-sub-top { color: #ffd27a; }
-/* Boutons de saut, carte épisode suivant, reprise */
 .lp-skip {
   position: absolute; right: clamp(20px, 4vw, 64px); bottom: 132px; z-index: 5; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px;
   border-radius: 12px; border: 1px solid rgba(var(--on-media-rgb), 0.4); background: rgba(var(--bg-rgb), 0.82); color: var(--text); font-weight: 800; font-size: 16px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -149,8 +133,6 @@
 .lp-toast { position: absolute; left: 50%; bottom: 120px; z-index: 8; transform: translate(-50%, 12px); max-width: min(560px, calc(100% - 40px)); padding: 10px 18px; border-radius: 12px; background: rgba(var(--surface-rgb), 0.96); border: 1px solid var(--line-2); font-size: 14px; font-weight: 700; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
 .lp-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
-/* Panneaux latéraux */
-/* Le panneau s’arrête au-dessus de la barre de contrôles (hauteur mesurée dans ui.js : --lp-bar-h). */
 .lp-panel { position: absolute; top: 0; right: 0; bottom: var(--lp-bar-h, 0px); z-index: 6; width: min(400px, 100%); display: flex; flex-direction: column; background: rgba(var(--surface-rgb), 0.96); border-inline-start: 1px solid var(--line-2); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: -20px 0 60px rgba(var(--shade-rgb), 0.5); animation: lp-slide 0.2s ease-out; }
 .lp-panel[hidden] { display: none; }
 @keyframes lp-slide { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -180,7 +162,6 @@
 
 @media (max-width: 700px) {
   .lp-time { width: 100%; margin: 0 0 0 6px; order: 5; }
-  /* Heure de fin (LAST-1703) : sur la ligne du temps, à sa suite ; le saut de ligne passe avant le temps. */
   .lp-grp:not(.lp-grp-r):has(.lp-ends:not([hidden]))::before { content: ''; order: 4; flex-basis: 100%; height: 0; }
   .lp-grp:not(.lp-grp-r):has(.lp-ends:not([hidden])) .lp-time { width: auto; }
   .lp-ends { order: 6; }
@@ -190,15 +171,11 @@
 }
 @media (prefers-reduced-motion: reduce) { .lp-spin { animation-duration: 3s; } .lp-panel { animation: none; } .lp-track, .lp-thumb, .lp-bottom, .lp-top { transition: none; } }
 
-/* Au-dessus du lecteur : sélecteur de sources et notes ouverts pendant la lecture. */
 body.lp-open .modal-backdrop { z-index: 800; }
 body.lp-open .toast { z-index: 900; }
 
-/* Lecteur plein écran : tout le reste de la page est masqué (le backdrop le rend aussi inerte, voir player/backdrop.ts). Jamais sur
-   lp-open seul : en miniature la page reste visible et interactive. lp-covered arrive une fois le lecteur opaque. */
 body.lp-covered > :not(#lsplayer, #modal, #toast, .toast, .ss, .cvw-root, .cvd-veil, .ctxmenu, .shd-veil, .sh-veil, [data-over-player]) { content-visibility: hidden !important; visibility: hidden !important; }
 
-/* ---------- Sélecteur de sources ---------- */
 @media (min-width: 641px) { .modal.is-sources { width: min(640px, 100%); } }
 .s-drawer { gap: 12px; }
 .s-bar { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
@@ -250,7 +227,6 @@ body.lp-covered > :not(#lsplayer, #modal, #toast, .toast, .ss, .cvw-root, .cvd-v
 .s-web-direct { color: var(--success); border-color: rgba(74, 222, 128, 0.45); }
 .s-web-convert { color: var(--warning); border-color: rgba(251, 191, 36, 0.45); }
 
-/* Recherche encore en cours dans le sélecteur de sources */
 .s-pending { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(var(--on-media-rgb), 0.06); font-size: 13px; font-weight: 700; color: var(--soft); }
 .s-pending.is-done { color: var(--success); background: rgba(74, 222, 128, 0.1); }
 .s-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--accent); animation: lp-rot 0.9s linear infinite; flex: none; }
@@ -269,7 +245,6 @@ body.lp-covered > :not(#lsplayer, #modal, #toast, .toast, .ss, .cvw-root, .cvd-v
 .s-nocompat b { color: var(--text); }
 .s-nocompat-link { color: var(--accent); font-weight: 800; text-decoration: underline; }
 
-/* Origines des sources (addon Stremio) */
 .s-orig { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .s-o { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 5px; border-radius: 999px; background: rgba(var(--on-media-rgb), 0.08); font-size: 12px; font-weight: 700; color: var(--soft); }
 .s-o-more { padding-inline-start: 8px; }
@@ -278,7 +253,6 @@ body.lp-covered > :not(#lsplayer, #modal, #toast, .toast, .ss, .cvw-root, .cvd-v
 .s-oic { width: 13px; height: 13px; flex: none; color: var(--dim); }
 .s-chip .s-olg, .s-chip .s-oic { margin-inline-end: 2px; }
 
-/* Lien « Signaler ce problème » sous l'erreur du lecteur. */
 .lp-err-report { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 4px; }
 .lp-err-report[hidden] { display: none; }
 .lp-err-report button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 0; border-radius: 10px; background: none; color: var(--soft); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -286,4 +260,3 @@ body.lp-covered > :not(#lsplayer, #modal, #toast, .toast, .ss, .cvw-root, .cvd-v
 .lp-err-report button:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .lp-err-report svg { width: 18px; height: 18px; color: var(--accent); }
 .lp-err-report p { margin: 0; font-size: 12.5px; color: var(--dim); }
-

@@ -1,5 +1,3 @@
-// Lancement d'une source dans chaque moteur (lecteur natif Android, mpv de la coque, AVPlayer), fichier téléchargé, film libre de la démo,
-// course perdue et moteur qui refuse le chargement. Lecture réelle (playBest de session.ts) ; moteurs, choix du moteur et réseau simulés.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,7 +15,6 @@ const h = vi.hoisted(() => ({
   demo: { on: false },
 }));
 
-/** Moteur simulé : toute méthode existe et ne fait rien ; `load` et `closeNow` sont suivis. */
 function fakeEngine(kind: string) {
   h.created.push(kind);
   const base: Record<string, unknown> = { kind, load: h.load, closeNow: h.closeNow, state: () => ({ paused: false, time: 0, duration: 0, buffered: [], volume: 1, muted: false, buffering: false }), supportsPip: () => false };

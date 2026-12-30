@@ -14,7 +14,6 @@ import { SocialV3Store } from '../../user/social-v3-store.js';
 import { UserStore } from '../../user/store.js';
 import { openUserDb, userDbPath } from './user-db.js';
 
-/** Stores ouverts sur la base Node. */
 interface NodeStores {
   users: UserStore;
   skips: SkipSegmentStore;
@@ -31,10 +30,6 @@ interface NodeStores {
   close(): void;
 }
 
-/**
- * Dépôts Node : une seule base node:sqlite (fichier LASTADDON_DATA_DIR/laststream.db, ou `path`), ouverte au premier
- * appel — une application sans routes /user ni segments de saut n'écrit jamais de fichier.
- */
 export function createNodeUserBackend(options: { path?: string } = {}): UserBackend {
   let stores: NodeStores | undefined;
   const open = () => {

@@ -1,5 +1,3 @@
-// Fiche sur box Android TV : bande-annonce montée dans l'unique iframe YouTube réutilisable, arrêtée proprement,
-// et retirée de la page dès que la lecture d'un film démarre (elle décodait en logiciel sous le lecteur).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -10,12 +8,12 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   if (!('ResizeObserver' in globalThis)) {
-    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
+    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() {} disconnect() {} };
   }
   (globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver = class {
     constructor(private cb: (e: { isIntersecting: boolean }[]) => void) {}
     observe() { this.cb([{ isIntersecting: true }]); }
-    disconnect() { /* sans effet */ }
+    disconnect() {}
   };
   localStorage.setItem('laststream.ambient', '1');
   preview = await import('../src/ui/preview');
@@ -29,7 +27,7 @@ afterEach(() => {
 
 function mountFiche(): HTMLElement {
   const root = document.getElementById('detail') as HTMLElement;
-  root.innerHTML = '<div class="f-bg"></div><div class="f-first"></div>'; // eslint-disable-line laststream/no-html-sink -- gabarit de test statique
+  root.innerHTML = '<div class="f-bg"></div><div class="f-first"></div>'; // eslint-disable-line laststream/no-html-sink
   return root;
 }
 

@@ -1,4 +1,3 @@
-// Feedback de l'app (LAST-1654) : empreinte des erreurs, contexte joint, envoi vers Sentry et vers le forum.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { scrubText } from '../src/observability/scrub';
 
@@ -110,7 +109,7 @@ describe('envoi', () => {
       message: 'Coupures. Ça coupe au début',
       sentryEventId: 'f'.repeat(32),
     });
-    expect(fb.recentError()).toBeNull(); // erreur signalée : plus jointe par défaut
+    expect(fb.recentError()).toBeNull();
   });
 
   it('idée : pas d’exception, forum sans empreinte ; « Autre » ne va jamais sur le forum', async () => {

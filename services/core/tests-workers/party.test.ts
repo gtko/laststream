@@ -1,13 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- messages JSON dynamiques du protocole des salons */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { exports as workerExports } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { driftAction, estimateOffset, expectedPosition } from '../src/party/sync.js';
-
-/**
- * Salons de visionnage contre le vrai Worker (src/worker.ts) : REST, tickets, WebSocket avec l'API d'hibernation,
- * Durable Objects PartyRoom et UserStoreDO de Miniflare. Les comptes sont créés avec des invitations « système »
- * (route /__admin/invite), donc sans dépendre de l'état de la base.
- */
 
 const worker = (workerExports as unknown as { default: { fetch(input: string, init?: RequestInit): Promise<Response> } }).default;
 const ADMIN = 'admin-test-secret-with-more-than-32-chars';
@@ -37,13 +31,11 @@ interface Account {
 }
 
 let accountSeq = 0;
-/** Compte neuf (invitation système), avec un profil adulte ; `kid` ajoute un profil enfant. */
 async function account(prefix: string, options: { kid?: boolean } = {}): Promise<Account & { kidProfile?: string }> {
   const name = `${prefix}${++accountSeq}x${Math.floor(Math.random() * 1e6)}`.toLowerCase().slice(0, 30);
   const invite = await api<{ code: string }>('POST', '/__admin/invite', { headers: { 'x-admin-secret': ADMIN } });
   expect(invite.status).toBe(200);
   const reg = await api('POST', '/user/register', { body: { username: name, password: PASSWORD, invite: invite.body.code } });
-  // Le tout premier compte du Durable Object s'inscrit sans lien (invitation alors inutilisée).
   expect(reg.status).toBe(201);
   const login = await api<{ token: string }>('POST', '/user/login', { body: { username: name, password: PASSWORD } });
   const token = login.body.token;
@@ -71,7 +63,6 @@ async function ticketFor(member: Account, roomId: string, profileId = member.pro
   return await api<{ ticket: string; wsPath: string; room: any } & Record<string, any>>('POST', `/party/${roomId}/join`, { token: member.token, body: { profileId } });
 }
 
-/** Socket de test : file des messages reçus et attente d'un message précis. */
 class Peer {
   readonly messages: any[] = [];
   closed: { code: number; reason: string } | undefined;
@@ -99,7 +90,6 @@ class Peer {
     this.ws.send(JSON.stringify(message));
   }
 
-  /** Premier message (déjà reçu non consommé ou futur) vérifiant `match`. */
   next(match: (m: any) => boolean, timeoutMs = 4000): Promise<any> {
     const index = this.messages.findIndex(match);
     if (index >= 0) return Promise.resolve(this.messages.splice(index, 1)[0]);
@@ -136,7 +126,6 @@ class Peer {
     try {
       this.ws.close(1000, 'test');
     } catch {
-      // déjà fermée
     }
   }
 }
@@ -145,7 +134,6 @@ async function upgrade(path: string, headers: Record<string, string> = {}): Prom
   return await worker.fetch(`https://worker.test${path}`, { headers: { upgrade: 'websocket', 'cf-connecting-ip': nextIp(), ...headers } });
 }
 
-/** Rejoint un salon : ticket REST puis WebSocket ; renvoie le pair et son message d'accueil. */
 async function join(member: Account, roomId: string, profileId = member.profile): Promise<{ peer: Peer; welcome: any }> {
   const ticket = await ticketFor(member, roomId, profileId);
   expect(ticket.status).toBe(200);
@@ -182,16 +170,12 @@ describe('watch party sur Workers', () => {
     expect(list.body.rooms.some((r) => r.id === priv.body.room.id)).toBe(false);
     expect(JSON.stringify(list.body)).not.toContain(host.token);
 
-    // Un salon privé se retrouve par son identifiant (le lien).
     const detail = await api<{ room: any }>('GET', `/party/${priv.body.room.id}`, { token: viewer.token });
     expect(detail.status).toBe(200);
     expect(detail.body.room.title).toBe('Salon privé secret');
     expect((await api('GET', '/party/inexistant0123456789', { token: viewer.token })).status).toBe(404);
-    // Filtre de langue.
     const en = await api<{ rooms: any[] }>('GET', '/party?language=en', { token: viewer.token });
     expect(en.body.rooms.some((r) => r.id === pub.body.room.id)).toBe(false);
-    // Premier test du fichier : deux inscriptions (scrypt) et connexions à froid ; sous charge (suite complète, 47 workers
-    // sur 12 cœurs) il a dépassé les 5 s par défaut alors qu'il passe seul. Délai propre à ce test seulement.
   }, 60_000);
 
   it('comptes Laststream seulement : aucune route sans session', async () => {
@@ -219,7 +203,6 @@ describe('watch party sur Workers', () => {
     expect(join403.body.error).toBe('kid_profile');
     expect((await api('GET', `/party/${pub.body.room.id}?profileId=${kid}`, { token: parent.token })).status).toBe(403);
 
-    // Salon privé : le profil enfant peut le créer et le rejoindre par lien.
     const own = await createRoom({ ...parent, profile: kid }, { visibility: 'private' });
     expect(own.status).toBe(201);
     const priv = await createRoom(host, { visibility: 'private' });
@@ -254,18 +237,15 @@ describe('watch party sur Workers', () => {
     const h = await join(host, room.id);
     const g = await join(guest, room.id);
 
-    // L'invité met la lecture en marche : l'hôte et l'invité reçoivent le même état, daté par l'invité.
     g.peer.send({ t: 'ctl', action: 'play', pos: 10 });
     const onHost = await h.peer.type('state');
     const onGuest = await g.peer.type('state');
     expect(onGuest).toMatchObject({ state: { playing: true, pos: 10, rev: 1 }, by: guest.name });
     expect(onHost.state).toEqual(onGuest.state);
 
-    // Le rapport de position périodique reste réservé à l'hôte.
     g.peer.send({ t: 'ctl', action: 'sync', pos: 11 });
     expect((await g.peer.type('error')).code).toBe('not_host');
 
-    // Horloge : ping / pong, décalage estimé, position attendue après un délai.
     const t0 = Date.now();
     g.peer.send({ t: 'ping', c: t0 });
     const pong = await g.peer.type('pong');
@@ -279,7 +259,6 @@ describe('watch party sur Workers', () => {
     const expected = expectedPosition(resync.state, Date.now() + offset);
     expect(expected).toBeGreaterThan(10.3);
     expect(expected).toBeLessThan(12.5);
-    // Un lecteur qui aurait 3 s d'avance saute ; 1 s de retard accélère légèrement ; 0,1 s d'écart est ignoré.
     expect(driftAction(expected + 3, expected, true).kind).toBe('seek');
     expect(driftAction(expected - 1, expected, true)).toEqual({ kind: 'rate', rate: 1.05 });
     expect(driftAction(expected + 0.1, expected, true).kind).toBe('none');
@@ -289,11 +268,9 @@ describe('watch party sur Workers', () => {
     h.peer.send({ t: 'ctl', action: 'pause', pos: 305 });
     expect((await g.peer.type('state')).state).toMatchObject({ pos: 305, playing: false, rev: 3 });
 
-    // Une reprise par l'invité arrive à l'hôte (l'autre sens).
     g.peer.send({ t: 'ctl', action: 'play', pos: 305 });
     expect(await h.peer.next((m) => m.t === 'state' && m.state.rev === 4)).toMatchObject({ state: { playing: true, pos: 305, rev: 4 }, by: guest.name });
 
-    // Un arrivant tardif récupère l'état courant.
     const late = await account('late');
     const l = await join(late, room.id);
     expect(l.welcome.state).toMatchObject({ pos: 305, playing: true, rev: 4 });
@@ -338,7 +315,6 @@ describe('watch party sur Workers', () => {
 
     for (let i = 0; i < 8; i += 1) g.peer.send({ t: 'chat', text: `spam ${i}` });
     expect((await g.peer.next((m) => m.t === 'error' && m.code === 'rate_limited')).code).toBe('rate_limited');
-    // L'hôte, lui, écrit toujours.
     h.peer.send({ t: 'chat', text: 'moi je peux' });
     expect((await g.peer.next((m) => m.t === 'chat' && m.line.text === 'moi je peux')).line.from).toBe(host.name);
     h.peer.close();
@@ -354,17 +330,14 @@ describe('watch party sur Workers', () => {
     const g = await join(guest, room.id);
     const o = await join(other, room.id);
 
-    // Seul l'hôte modère.
     g.peer.send({ t: 'kick', user: other.name });
     expect((await g.peer.type('error')).code).toBe('not_host');
 
-    // Rendre muet.
     h.peer.send({ t: 'mute', user: guest.name, muted: true });
     expect(await g.peer.type('muted')).toEqual({ t: 'muted', user: guest.name, muted: true });
     g.peer.send({ t: 'chat', text: 'bonjour ?' });
     expect((await g.peer.type('error')).code).toBe('muted');
 
-    // Signalement : le message d'un autre est retrouvé par son identifiant, l'hôte est prévenu et la liste est lisible par lui.
     o.peer.send({ t: 'chat', text: 'un message à signaler' });
     const said = (await g.peer.next((m) => m.t === 'chat')).line;
     g.peer.send({ t: 'report', messageId: said.id, reason: 'spam' });
@@ -375,7 +348,6 @@ describe('watch party sur Workers', () => {
     expect(reports.body.reports).toEqual([expect.objectContaining({ by: guest.name, against: other.name, reason: 'spam' })]);
     expect((await api('GET', `/party/${room.id}/reports`, { token: guest.token })).status).toBe(403);
 
-    // Exclusion : fermeture 4003, impossible de revenir (REST et WebSocket).
     const staleTicket = await ticketFor(other, room.id);
     h.peer.send({ t: 'kick', user: other.name });
     expect(await o.peer.whenClosed()).toMatchObject({ code: 4003 });
@@ -396,12 +368,10 @@ describe('watch party sur Workers', () => {
     expect(room.maxParticipants).toBe(2);
     const h = await join(host, room.id);
     const first = await join(a, room.id);
-    // b obtient son ticket avant que le salon soit plein pour tester aussi le refus côté socket.
     const early = await ticketFor(b, room.id);
     expect(early.status).toBe(409);
     expect(early.body.error).toBe('room_full');
 
-    // Reconnexion de a : l'ancienne connexion est remplacée (4009), le salon reste à 2.
     const second = await join(a, room.id);
     expect(await first.peer.whenClosed()).toMatchObject({ code: 4009 });
     const info = await api<{ room: any }>('GET', `/party/${room.id}`, { token: a.token });
@@ -421,7 +391,6 @@ describe('watch party sur Workers', () => {
     expect((await upgrade(`/party/${other.id}/ws?ticket=${t.body.ticket}`)).status).toBe(401);
     expect((await worker.fetch(`https://worker.test/party/${room.id}/ws?ticket=${t.body.ticket}`, { headers: { 'cf-connecting-ip': nextIp() } })).status).toBe(426);
     expect((await upgrade(`/party/${room.id}/ws?ticket=${t.body.ticket}`, { origin: 'https://evil.example' })).status).toBe(403);
-    // Le ticket bon est toujours utilisable (jusqu'à expiration).
     const ok = await upgrade(`/party/${room.id}/ws?ticket=${t.body.ticket}`);
     expect(ok.status).toBe(101);
     new Peer((ok as unknown as { webSocket: any }).webSocket).close();
@@ -449,13 +418,11 @@ describe('watch party sur Workers', () => {
     const g = await join(guest, room.id);
     h.peer.send({ t: 'transfer', user: guest.name });
     expect(await g.peer.type('host')).toEqual({ t: 'host', user: guest.name });
-    // L'ancien hôte garde la lecture partagée (pause), mais plus le rapport de position.
     h.peer.send({ t: 'ctl', action: 'pause', pos: 1 });
     expect((await g.peer.type('state')).by).toBe(host.name);
     expect((await h.peer.type('state')).by).toBe(host.name);
     h.peer.send({ t: 'ctl', action: 'sync', pos: 1 });
     expect((await h.peer.type('error')).code).toBe('not_host');
-    // Le nouvel hôte reprend la lecture : l'ancien hôte la reçoit.
     g.peer.send({ t: 'ctl', action: 'play', pos: 1 });
     expect((await h.peer.type('state')).by).toBe(guest.name);
     g.peer.send({ t: 'end' });
@@ -470,7 +437,6 @@ describe('watch party sur Workers', () => {
     const g = await join(guest, first.id);
     h.peer.send({ t: 'transfer', user: guest.name });
     expect(await g.peer.type('host')).toEqual({ t: 'host', user: guest.name });
-    // Trois salons de plus : le salon cédé n'est plus compté, le quatrième à son nom est refusé.
     for (let i = 0; i < 3; i += 1) expect((await createRoom(host)).status).toBe(201);
     expect((await createRoom(host)).status).toBe(429);
   });
@@ -511,7 +477,6 @@ describe('watch party sur Workers', () => {
   });
 });
 
-/** Connexion WebSocket d'un invité sans compte : jeton de POST /party/:id/invite et pseudo. */
 async function guestSocket(roomId: string, token: string, name: string): Promise<{ res: Response; peer?: Peer; welcome?: any }> {
   const res = await upgrade(`/party/${roomId}/ws?t=${encodeURIComponent(token)}&name=${encodeURIComponent(name)}`);
   if (res.status !== 101) return { res };
@@ -519,7 +484,6 @@ async function guestSocket(roomId: string, token: string, name: string): Promise
   return { res, peer, welcome: await peer.type('welcome') };
 }
 
-/** Refus d'un invité : la mise à niveau réussit, puis le salon ferme avec un code 4xxx et son motif (rien de HTTP). */
 async function refusedGuest(roomId: string, token: string, name: string): Promise<{ status: number; close?: { code: number; reason: string } }> {
   const res = await upgrade(`/party/${roomId}/ws?t=${encodeURIComponent(token)}&name=${encodeURIComponent(name)}`);
   if (res.status !== 101) return { status: res.status };
@@ -531,7 +495,6 @@ async function inviteFrom(member: Account, roomId: string) {
   return await api<{ token: string; expiresAt: string }>('POST', `/party/${roomId}/invite`, { token: member.token, body: { profileId: member.profile } });
 }
 
-/** Attend que le nombre de participants du salon atteigne `expected` (fermetures de sockets traitées par le Durable Object). */
 async function waitForParticipants(roomId: string, token: string, expected: number): Promise<void> {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const info = await api<{ room: { participants: number } }>('GET', `/party/${roomId}`, { token });
@@ -541,9 +504,7 @@ async function waitForParticipants(roomId: string, token: string, expected: numb
   throw new Error(`participants attendus : ${expected}`);
 }
 
-/** Ajoute un profil adulte au compte et renvoie son identifiant. */
 async function extraProfile(member: Account, name: string): Promise<string> {
-  // Le profil principal est le plus ancien (created_at à la milliseconde) : un délai garde l'ordre de création déterministe.
   await new Promise((resolve) => setTimeout(resolve, 5));
   const res = await api<{ id: string }>('POST', '/user/profiles', { token: member.token, headers: { 'x-profile-id': member.profile }, body: { name, avatarColor: '#0055aa' } });
   expect(res.status).toBe(201);
@@ -561,10 +522,8 @@ describe('profils d’un même compte dans un salon (LAST-183)', () => {
     expect(s.welcome.you).toMatchObject({ username: `${host.name} · petit`, host: false });
     expect(s.welcome.participants.map((p: any) => p.username).sort()).toEqual([host.name, `${host.name} · petit`].sort());
     expect((await h.peer.type('join')).participant.username).toBe(`${host.name} · petit`);
-    // Aucune des deux connexions n'a été remplacée.
     expect(h.peer.closed).toBeUndefined();
     expect(s.peer.closed).toBeUndefined();
-    // Le même profil sur un second appareil : la première connexion reçoit 4009.
     const s2 = await join(host, room.id, small);
     expect(await s.peer.whenClosed()).toMatchObject({ code: 4009, reason: 'replaced' });
     expect(h.peer.closed).toBeUndefined();
@@ -584,13 +543,11 @@ describe('profils d’un même compte dans un salon (LAST-183)', () => {
     const os = await join(other, room.id, otherSmall);
     const hs = await join(host, room.id, hostSmall);
 
-    // Son propre sous-profil : connexion fermée, aucun bannissement.
     h.peer.send({ t: 'kick', user: `${host.name} · petit` });
     expect(await hs.peer.whenClosed()).toMatchObject({ code: 4003 });
     expect((await ticketFor(host, room.id, hostSmall)).status).toBe(200);
     expect((await ticketFor(host, room.id)).status).toBe(200);
 
-    // Sous-profil d'un autre compte : tout le compte est exclu, quel que soit le profil.
     h.peer.send({ t: 'kick', user: `${other.name} · ado` });
     expect(await os.peer.whenClosed()).toMatchObject({ code: 4003 });
     expect(await o.peer.whenClosed()).toMatchObject({ code: 4003 });
@@ -629,7 +586,6 @@ describe('invités sans compte sur Workers', () => {
     expect(invite.body.token).toMatch(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
     expect(Date.parse(invite.body.expiresAt) - Date.now()).toBeGreaterThan(11 * 3600_000);
     const notMember = await api('POST', `/party/${room.id}/invite`, { token: outsider.token, body: { profileId: outsider.profile } });
-    // Émission réservée à l'hôte : un autre compte (même connecté au salon ou non) reçoit 403 host_only.
     expect(notMember.status).toBe(403);
     expect(notMember.body.error).toBe('host_only');
     expect((await api('POST', '/party/inexistant0123456789/invite', { token: host.token, body: { profileId: host.profile } })).status).toBe(404);
@@ -643,7 +599,6 @@ describe('invités sans compte sur Workers', () => {
     const { token } = (await inviteFrom(host, room.id)).body;
     const g = await guestSocket(room.id, token, '  Léa​   Dupont-Martin-de-la-Rochefoucauld  ');
     expect(g.res.status).toBe(101);
-    // 24 caractères au plus : « Léa Dupont-Martin-de-la- ». L'affiche du salon n'est pas envoyée à l'invité.
     const shown = 'Léa Dupont-Martin-de-la-';
     expect(g.welcome.room.poster).toBeNull();
     expect(h.welcome.room.poster).toBe('/matrix.jpg');
@@ -671,7 +626,6 @@ describe('invités sans compte sur Workers', () => {
     const hostPeerId: string = h.welcome.you.peerId;
     const guestPeerId: string = g.welcome.you.peerId;
 
-    // L'invité charge son tampon avant de lancer la lecture (sans cela, la lecture attend son tampon).
     guestPeer.send({ t: 'buf', ready: true, ahead: 12 });
     guestPeer.send({ t: 'ctl', action: 'play', pos: 12 });
     expect(await h.peer.next((m) => m.t === 'state' && m.state.playing === true)).toMatchObject({ state: { pos: 12 }, by: 'Léa' });
@@ -681,16 +635,13 @@ describe('invités sans compte sur Workers', () => {
     guestPeer.send({ t: 'end' });
     expect((await guestPeer.type('error')).code).toBe('not_host');
 
-    // Signalisation : l'invité envoie une offre à l'hôte, l'hôte reçoit exactement le relais, sans diffusion.
     const offer = { sdp: 'v=0 o=- 1 2 IN IP4 127.0.0.1', type: 'offer' };
     guestPeer.send({ type: 'rtc', to: hostPeerId, data: offer });
     expect(await h.peer.next((m) => m.type === 'rtc')).toEqual({ type: 'rtc', from: guestPeerId, data: offer });
 
-    // Réponse de l'hôte vers l'invité.
     h.peer.send({ type: 'rtc', to: guestPeerId, data: { type: 'answer', sdp: 'v=0' } });
     expect(await guestPeer.next((m) => m.type === 'rtc')).toEqual({ type: 'rtc', from: hostPeerId, data: { type: 'answer', sdp: 'v=0' } });
 
-    // Refus : pair inconnu, soi-même, donnée au-delà de 16 Ko.
     guestPeer.send({ type: 'rtc', to: 'inconnu-0123456789', data: {} });
     expect((await guestPeer.type('error')).code).toBe('peer_not_found');
     guestPeer.send({ type: 'rtc', to: guestPeerId, data: {} });
@@ -706,7 +657,6 @@ describe('invités sans compte sur Workers', () => {
     const host = await account('host');
     const room = (await createRoom(host)).body.room;
     const h = await join(host, room.id);
-    // Jetons émis avant l'arrivée des invités : le salon n'en émet plus dès quatre invités connectés.
     const tokens: string[] = [];
     for (let i = 0; i < 6; i += 1) tokens.push((await inviteFrom(host, room.id)).body.token);
     const peers: Peer[] = [];
@@ -721,7 +671,6 @@ describe('invités sans compte sur Workers', () => {
     const fifth = tokens[4] ?? '';
     expect(await refusedGuest(room.id, fifth, 'Invité 5')).toEqual({ status: 101, close: { code: 4010, reason: 'guest_limit' } });
 
-    // Une place libérée : pseudo d'un membre (casse ignorée) refusé, puis le 5e invité entre.
     peers[0]?.close();
     await h.peer.next((m) => m.t === 'leave' && m.user === 'Invité 1');
     expect(await refusedGuest(room.id, tokens[5] ?? '', host.name.toUpperCase())).toMatchObject({ close: { code: 4011, reason: 'name_taken' } });
@@ -736,27 +685,23 @@ describe('invités sans compte sur Workers', () => {
     const host = await account('host');
     const room = (await createRoom(host)).body.room;
     const other = (await createRoom(host)).body.room;
-    // L'invitation exige un membre connecté : l'hôte rejoint chaque salon avant d'inviter.
     const h = await join(host, room.id);
     const otherHost = await join(host, other.id);
     const { token } = (await inviteFrom(host, room.id)).body;
     const otherToken = (await inviteFrom(host, other.id)).body.token;
     const [body, signature] = token.split('.') as [string, string];
     const forged = `${body}.${signature.startsWith('A') ? `B${signature.slice(1)}` : `A${signature.slice(1)}`}`;
-    // Jeton falsifié, d'un autre salon ou invalide : mise à niveau puis fermeture 4001 (jeton expiré ou invalide).
     expect(await refusedGuest(room.id, forged, 'Léa')).toEqual({ status: 101, close: { code: 4001, reason: 'expired' } });
     expect(await refusedGuest(room.id, otherToken, 'Léa')).toEqual({ status: 101, close: { code: 4001, reason: 'expired' } });
     expect((await upgrade(`/party/${room.id}/ws?t=${token}&name=%20%20`)).status).toBe(400);
     expect((await upgrade(`/party/${room.id}/ws?t=${token}`)).status).toBe(400);
     expect(await refusedGuest(room.id, 'bidon', 'Léa')).toEqual({ status: 101, close: { code: 4001, reason: 'expired' } });
     expect((await upgrade(`/party/${room.id}/ws?name=Léa`)).status).toBe(401);
-    // Le jeton valide, lui, ouvre la connexion.
     const ok = await guestSocket(room.id, token, 'Léa');
     expect(ok.res.status).toBe(101);
     ok.peer?.close();
     h.peer.close();
     otherHost.peer.close();
-    // Attendre que le Durable Object ait traité les fermetures (sinon le test se termine avant).
     await waitForParticipants(room.id, host.token, 0);
     await waitForParticipants(other.id, host.token, 0);
   });
@@ -775,25 +720,20 @@ describe('lien d’invitation partagé sur Workers', () => {
     const a = await enterWith(room.id, link, 'Léa');
     const b = await enterWith(room.id, link, 'Léa');
     expect([a.status, b.status, a.body.name, b.body.name]).toEqual([201, 201, 'Léa', 'Léa 2']);
-    // Le jeton du lien n'ouvre pas la WebSocket ; le jeton de séance, oui.
     expect(await refusedGuest(room.id, link, 'Léa')).toEqual({ status: 101, close: { code: 4001, reason: 'expired' } });
     const ga = await guestSocket(room.id, a.body.sessionToken, a.body.name);
     const gb = await guestSocket(room.id, b.body.sessionToken, b.body.name);
     expect([ga.res.status, gb.res.status]).toEqual([101, 101]);
-    // Reconnexion de la première : sa connexion est remplacée, même identifiant ; autre pseudo refusé (4012).
     expect(await refusedGuest(room.id, a.body.sessionToken, 'Autre')).toEqual({ status: 101, close: { code: 4012, reason: 'name_changed' } });
-    // Kick : le jeton de séance ne revient pas (4004) ; le lien partagé donne un nouvel identifiant.
     h.peer.send({ t: 'kick', user: 'Léa' });
     await ga.peer?.whenClosed();
     expect(await refusedGuest(room.id, a.body.sessionToken, a.body.name)).toEqual({ status: 101, close: { code: 4004, reason: 'banned' } });
-    // L'exclusion d'un invité du lien partagé renouvelle le lien (l'hôte en est prévenu) et bannit son pseudo.
     expect(await h.peer.type('link_renewed')).toEqual({ t: 'link_renewed' });
     expect((await enterWith(room.id, link, 'Tom')).body.error).toBe('invite_revoked');
     const renewed = (await linkFrom(host, room.id)).body.token;
     expect(renewed).not.toBe(link);
     expect((await enterWith(room.id, renewed, 'Léa')).body.error).toBe('banned');
     expect((await enterWith(room.id, renewed, 'Tom')).status).toBe(201);
-    // Nouveau lien manuel : le précédent est révoqué.
     const fresh = (await linkFrom(host, room.id, true)).body.token;
     expect(fresh).not.toBe(renewed);
     expect((await enterWith(room.id, renewed, 'Zoé')).status).toBe(403);

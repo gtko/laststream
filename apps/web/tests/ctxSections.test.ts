@@ -1,4 +1,3 @@
-// Menu d'actions en sections (2026-12-12) : action principale en tête, entrées rangées sous des titres, coche sur l'état actif.
 import { describe, expect, it } from 'vitest';
 import { fitColumns, groupItems, hideLabels, nearestInMenu, sectionOf, sectionsHTML } from '../src/ui/ctxSections';
 

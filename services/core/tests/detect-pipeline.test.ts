@@ -19,7 +19,6 @@ const TOKEN = 'SECRETTOKEN123';
 let dir: string;
 let server: FileServer;
 
-/** Fichiers : trois épisodes de 400 s partageant un thème de 40 s (à 20, 35 et 10 s), chapitres, noir de fin. */
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), 'lastaddon-detect-'));
   const episode = (name: string, themeAt: number, seed: number, gain: number): void => {
@@ -30,7 +29,6 @@ beforeAll(() => {
   episode('ep1', 20, 1, 1);
   episode('ep2', 35, 2, 0.7);
   episode('ep3', 10, 3, 0.85);
-  // Chapitres : prologue, ouverture, épisode, générique de fin.
   const chapterWav = join(dir, 'chapters.wav');
   writeWav(chapterWav, episodeAudio([{ content: 40, seconds: 130 }], RATE), RATE);
   writeChapters(join(dir, 'chapters.txt'), [
@@ -40,7 +38,6 @@ beforeAll(() => {
     { title: 'Générique de fin', start: 100, end: 130 },
   ]);
   ffmpegSync(tools.ffmpeg, ['-i', chapterWav, '-i', join(dir, 'chapters.txt'), '-map_metadata', '1', '-map_chapters', '1', '-c:a', 'aac', join(dir, 'chapters.mkv')]);
-  // Fichier unique : 100 s d'image puis 50 s de noir, avec musique.
   const creditsWav = join(dir, 'credits.wav');
   writeWav(creditsWav, episodeAudio([{ content: 41, seconds: 150 }], RATE), RATE);
   ffmpegSync(tools.ffmpeg, [
@@ -63,7 +60,6 @@ function detectorFor(store: SkipRepo, media: MediaTools, extra: { byteBudget?: n
   const detector = createAutoDetector(() => store, { tools: media, allowLocal: local, now: () => new Date(clock), ...extra });
   return {
     detector,
-    /** Fait avancer l'horloge (débit : 2 jobs par minute). */
     tick: () => {
       clock += 61_000;
     },
@@ -91,7 +87,6 @@ describe('détection locale (ffmpeg réel, serveur HTTP local)', () => {
       { kind: 'intro', start: 20, end: 50, confidence: 0.95, method: 'chapters' },
       { kind: 'credits', start: 100, end: 130, confidence: 0.95, method: 'chapters' },
     ]);
-    // Déjà connu : pas de nouveau job.
     expect(await detector.report({ target: target('tt1000001', 1), url: mediaUrl('chapters.mkv'), duration: 130 })).toEqual({ queued: false, reason: 'known' });
     const written = spies.flatMap((spy) => spy.mock.calls.flat().map(String)).join('\n');
     expect(written).not.toContain(TOKEN);
@@ -106,11 +101,9 @@ describe('détection locale (ffmpeg réel, serveur HTTP local)', () => {
     it('appariement de deux épisodes puis propagation à un troisième', async () => {
       const store = asyncRepo(new SkipSegmentStore(openUserDb(':memory:')));
       const { detector, tick } = detectorFor(store, media);
-      // Un seul épisode connu : rien à comparer, on attend.
       await detector.report({ target: target(imdb, 1), url: mediaUrl('ep1.mka'), duration: 400 });
       await detector.idle();
       expect(await store.autoSegmentsFor(imdb, 1, 1)).toEqual([]);
-      // Un deuxième épisode : appariement, résultats pour les deux.
       tick();
       expect(await detector.report({ target: target(imdb, 2), url: mediaUrl('ep2.mka'), duration: 400 })).toEqual({ queued: true });
       await detector.idle();
@@ -126,7 +119,6 @@ describe('détection locale (ffmpeg réel, serveur HTTP local)', () => {
       expect(intro(1)?.confidence).toBe(0.8);
       expect(intro(1)?.method).toBe('fingerprint');
       expect((await store.fingerprintsFor(imdb, 1, media!.chromaprint ? 'chromaprint' : 'spectral')).map((fp) => fp.kind)).toEqual(['intro']);
-      // Troisième épisode : reconnu avec la seule empreinte de la saison.
       tick();
       await detector.report({ target: target(imdb, 3), url: mediaUrl('ep3.mka'), duration: 400 });
       await detector.idle();

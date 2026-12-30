@@ -1,4 +1,3 @@
-// Fiche série : mode « zéro spoiler » (LAST-1735), résumé et vignette des épisodes non vus floutés jusqu'à « Révéler ».
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -67,7 +66,6 @@ describe('fiche série : zéro spoiler', () => {
     const played = vi.fn();
     document.addEventListener('click', played);
     li(2).querySelector<HTMLElement>('[data-reveal]')!.click();
-    // Appui sur le résumé flouté : révèle aussi, sans atteindre le gestionnaire de lecture.
     li(3).querySelector<HTMLElement>('.ep-ov')!.click();
     document.removeEventListener('click', played);
     expect(played).not.toHaveBeenCalled();

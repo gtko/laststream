@@ -1,6 +1,3 @@
-/* Le duel (LAST-1693) : deux titres côte à côte, on choisit ; le gagnant reste et affronte un challenger proche de ce qui
- * a plu. 5 tours, puis le titre retenu et trois autres « dans la même veine ». Pile : la sélection (humeur, durée) ou les
- * titres gardés pendant un swipe. Télécommande : ◀ ▶ pour aller d'une carte à l'autre, OK pour choisir. */
 import { buildDeck, chooseDuel, duelResult, startDuel } from '../data/pick';
 import { GENRE_FR, IMG } from './constants';
 import { detailEl } from './dom';
@@ -19,9 +16,7 @@ const genreName = (g: number) => (GENRE_FR as Record<number, string>)[g];
 const ROUNDS = 5;
 const OUT_MS = 220;
 
-/** Titres gardés pendant un swipe : prochaine pile du duel (une seule fois). */
 let nextPool: PickTitle[] | null = null;
-/** Duel en cours ou terminé : gardé au retour d'une fiche. */
 let duel: Duel | null = null;
 let live = 0;
 
@@ -36,7 +31,7 @@ export async function showDuel() {
     const fromKept = nextPool && nextPool.length >= 2 ? nextPool : null;
     nextPool = null;
     if (!fromKept) {
-      // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+      // eslint-disable-next-line laststream/no-html-sink
       root.innerHTML = topBar(false) + '<article class="pk-duel-page is-loading" aria-busy="true"><p class="pk-wait" role="status">' + t('On prépare le duel…') + '</p></article>';
     }
     let pool: PickTitle[] | null = fromKept;
@@ -46,7 +41,7 @@ export async function showDuel() {
     }
     const s = pool ? startDuel(pool, ROUNDS) : null;
     if (!s) {
-      // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+      // eslint-disable-next-line laststream/no-html-sink
       root.innerHTML = topBar(false) + '<article class="pk-duel-page"><div class="state" role="alert"><p>' + t('Pas assez de titres pour un duel avec cette sélection.') + '</p>' +
         '<div class="f-actions"><a href="#/choisir" data-go class="btn btn-primary">' + t('Changer de sélection') + '</a></div></div></article>';
       return;
@@ -68,7 +63,7 @@ function paint() {
   if (duel.result) { paintResult(); return; }
   const s = duel.s;
   const dots = Array.from({ length: s.rounds }, (_, i) => '<span class="pk-dot' + (i < s.round - 1 ? ' is-done' : i === s.round - 1 ? ' is-cur' : '') + '"></span>').join('');
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+  // eslint-disable-next-line laststream/no-html-sink
   root.innerHTML = topBar(false) +
     '<article class="pk-duel-page" aria-labelledby="pk-duel-title"><header class="pk-sw-head"><div>' +
     '<h1 class="pk-sw-title" id="pk-duel-title" tabindex="-1">' + t('Le duel') + '</h1>' +
@@ -85,7 +80,7 @@ function paintResult() {
   const { winner, also, genres } = duel!.result!;
   const why = genres.map(genreName).filter(Boolean);
   const bg = IMG('w1280', winner.backdropPath) || IMG('w780', winner.posterPath);
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+  // eslint-disable-next-line laststream/no-html-sink
   root.innerHTML = topBar(false) +
     '<article class="pk-duel-page pk-result" aria-labelledby="pk-res-title">' +
     '<div class="pk-res-hero">' + (bg ? '<img src="' + esc(bg) + '" alt="">' : '') + '<div class="pk-res-in">' +

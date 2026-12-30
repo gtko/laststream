@@ -1,5 +1,3 @@
-// Cache des fiches avec ETag : corps et ETag gardés ; `If-None-Match` envoyé ; une réponse 304 réutilise le corps gardé.
-// IndexedDB est simulée (jsdom n'en a pas) ; sans elle, le repli mémoire doit suffire.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const URL_FICHE = 'http://localhost:7000/CFG_etag-test/lt/tmdb/movie/42?region=FR';
@@ -7,7 +5,6 @@ const FICHE = { id: 42, title: 'Film 42', overview: 'Un synopsis.', runtime: 100
 
 interface Seen { url: string; ifNoneMatch: string | null }
 let seen: Seen[] = [];
-/** Réponse du faux serveur : 200 avec l'ETag v1, ou 304 si la requête porte v1. `etag: null` : pas d'ETag. */
 let etag: string | null = 'W/"v1"';
 let body: unknown = FICHE;
 
@@ -18,10 +15,8 @@ function serve(req: Seen): Response {
   return new Response(JSON.stringify(body), { status: 200, headers });
 }
 
-/** Attend que les écritures asynchrones (IndexedDB simulée, repli mémoire) soient terminées. */
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
-/** IndexedDB minimale : open / transaction / objectStore / get / put / clear, réponses asynchrones. */
 function fakeIndexedDb(failOpen = false) {
   const data = new Map<string, unknown>();
   const request = (run: () => unknown) => {
@@ -84,7 +79,6 @@ describe('cache des fiches (ETag)', () => {
     expect(first).toEqual(FICHE);
     expect(seen[0]!.ifNoneMatch).toBeNull();
 
-    // Le serveur répondrait 304 : le corps doit venir du cache, pas d'un nouveau corps.
     body = { changed: true };
     const second = await t.requestFiche<typeof FICHE>(URL_FICHE);
     expect(seen).toHaveLength(2);
@@ -100,7 +94,6 @@ describe('cache des fiches (ETag)', () => {
     await settle();
     expect(idb.data.get(URL_FICHE)).toEqual({ etag: 'W/"v1"', body: FICHE });
 
-    // Nouveau chargement de l'application : mémoire vide, IndexedDB encore là.
     vi.resetModules();
     const t2 = await import('../src/data/transport');
     const again = await t2.requestFiche<typeof FICHE>(URL_FICHE);

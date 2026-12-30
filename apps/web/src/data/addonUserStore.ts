@@ -1,14 +1,8 @@
-/* Bibliothèque et progression des titres d'addons Stremio (ODY-252), stockées à part de `userStore`.
- * Pourquoi : la clé de bibliothèque `LibraryEntry.id` est numérique (TMDB) et `ui/continue.js` découpe les clés de progression
- * sur `:` ; un id d'addon (`fk:123`) casserait les deux. Local à l'appareil, sans synchronisation avec le serveur. */
-
 export const ADDON_LIBRARY_KEY = 'laststream.addonLibrary';
 export const ADDON_PROGRESS_KEY = 'laststream.addonProgress';
 
 export interface AddonLibraryEntry {
-  /** `addon:<type>:<id>` (voir `addonTitleKey`). */
   key: string;
-  /** Clé de l'addon dans le registre (`addonKeyOf`). */
   addonKey: string;
   type: string;
   id: string;
@@ -19,10 +13,8 @@ export interface AddonLibraryEntry {
 }
 
 export interface AddonProgress {
-  /** Position et durée (secondes). */
   t: number;
   d: number;
-  /** Moment de l'enregistrement (ms). */
   at: number;
   episode?: { season: number; episode: number };
 }
@@ -45,7 +37,6 @@ function writeJson(key: string, value: unknown): void {
   try {
     globalThis.localStorage?.setItem(key, JSON.stringify(value));
   } catch {
-    // Stockage indisponible ou plein : rien n'est conservé, l'app reste utilisable.
   }
 }
 
@@ -53,7 +44,6 @@ const isLibraryEntry = (v: unknown): v is AddonLibraryEntry =>
   isObject(v) && typeof v.key === 'string' && typeof v.addonKey === 'string' && typeof v.type === 'string'
   && typeof v.id === 'string' && typeof v.title === 'string' && isNum(v.addedAt);
 
-/** Bibliothèque des titres d'addons, la plus récente d'abord. Illisible ou mal formée : liste vide, sans exception. */
 export function readAddonLibrary(): AddonLibraryEntry[] {
   const data = readJson(ADDON_LIBRARY_KEY);
   if (!Array.isArray(data)) return [];
@@ -64,7 +54,6 @@ export function isInAddonLibrary(key: string): boolean {
   return readAddonLibrary().some((e) => e.key === key);
 }
 
-/** Ajoute ou retire le titre ; renvoie vrai s'il est dans la bibliothèque après l'appel. */
 export function toggleAddonLibrary(entry: Omit<AddonLibraryEntry, 'addedAt'> & { addedAt?: number }): boolean {
   const list = readAddonLibrary();
   if (list.some((e) => e.key === entry.key)) {
@@ -80,7 +69,6 @@ function readProgressMap(): Record<string, AddonProgress> {
   return isObject(data) ? (data as Record<string, AddonProgress>) : {};
 }
 
-/** Progression d'un titre (le dernier épisode lu pour une série) ; null si absente ou illisible. */
 export function getAddonProgress(key: string): AddonProgress | null {
   const p = readProgressMap()[key];
   if (!isObject(p) || !isNum(p.t) || !isNum(p.d) || !isNum(p.at)) return null;

@@ -1,18 +1,13 @@
-/* Morceaux du maillage : le fichier est découpé en morceaux de taille fixe (1 Mio) identifiés par leur index. Outils purs :
- * bornes d'un morceau, hachage SHA-256 (crypto.subtle), intervalles d'index (annonces HAVE) et cache LRU borné en octets. */
-
 import type { PieceInterval } from '../protocol';
 
 export const PIECE_SHIFT = 20;
 export const PIECE_BYTES = 1 << PIECE_SHIFT;
-/** Cache de morceaux d'un invité (octets). */
 export const DEFAULT_CACHE_BYTES = 256 * 1024 * 1024;
 
 export function pieceCount(size: number, pieceBytes = PIECE_BYTES): number {
   return Math.ceil(size / pieceBytes);
 }
 
-/** Octets [start, end) du morceau `index` (le dernier est plus court), ou null s'il est hors du fichier. */
 export function pieceBounds(index: number, size: number, pieceBytes = PIECE_BYTES): { start: number; end: number } | null {
   if (!Number.isInteger(index) || index < 0 || index >= pieceCount(size, pieceBytes)) return null;
   return { start: index * pieceBytes, end: Math.min(size, (index + 1) * pieceBytes) };
@@ -30,7 +25,6 @@ export function sameHash(a: Uint8Array, b: Uint8Array): boolean {
   return diff === 0;
 }
 
-/** Index triés → intervalles contigus. */
 export function toIntervals(indexes: Iterable<number>): PieceInterval[] {
   const sorted = [...indexes].sort((a, b) => a - b);
   const out: PieceInterval[] = [];
@@ -42,7 +36,6 @@ export function toIntervals(indexes: Iterable<number>): PieceInterval[] {
   return out;
 }
 
-/** Ensemble d'index d'intervalles (plafonné pour qu'une annonce hostile ne coûte pas de mémoire). */
 export function fromIntervals(ranges: readonly PieceInterval[], maxIndex: number): Set<number> {
   const out = new Set<number>();
   for (const r of ranges) {
@@ -51,7 +44,6 @@ export function fromIntervals(ranges: readonly PieceInterval[], maxIndex: number
   return out;
 }
 
-/** Cache LRU de morceaux, borné en octets. `onChange` est appelé quand l'ensemble détenu change. */
 export class PieceCache {
   private readonly items = new Map<number, Uint8Array>();
   private total = 0;
@@ -65,7 +57,6 @@ export class PieceCache {
     return this.items.has(index);
   }
 
-  /** Octets du morceau (le plus récemment utilisé passe en tête), ou null. */
   get(index: number): Uint8Array | null {
     const bytes = this.items.get(index);
     if (!bytes) return null;

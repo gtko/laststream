@@ -174,7 +174,6 @@ describe('score : invariant de superposition des niveaux', () => {
   const SOURCES = Object.keys(SOURCE_RANK) as SourceKind[];
   const RESOLUTIONS = Object.keys(RESOLUTION_RANK) as ParsedRelease['resolution'][];
 
-  /** Tuple de référence : (résolution, source, HDR, cached), comparé lexicographiquement. */
   function tupleOf(c: Candidate): number[] {
     const hdr = c.parsed.hdr.some((format) => format === 'DV') ? 1 : 0;
     return [RESOLUTION_RANK[c.parsed.resolution], SOURCE_RANK[c.parsed.source], hdr, c.cached === true ? 1 : 0];

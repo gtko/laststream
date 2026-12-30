@@ -1,17 +1,12 @@
-/* Recherche dans les Réglages : le champ du menu filtre toutes les lignes de réglage de la page (libellé et description),
- * quel que soit le panneau, et un résultat ouvre son panneau puis met la ligne en évidence.
- * L'index est lu dans la page elle-même : un réglage ajouté à un panneau est trouvable sans rien déclarer. */
 import { esc } from './util';
 import { t as tr } from '../i18n';
 
-/** Minuscules sans accents : « Générique » se trouve en tapant « generique ». */
 const fold = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 interface Hit { row: HTMLElement; cat: string; label: string; where: string }
 
 const MAX_HITS = 8;
 
-/** Lignes dont le libellé ou la description contient tous les mots de `query` (libellé d'abord). */
 function findSettings(root: ParentNode, query: string): Hit[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
@@ -31,10 +26,6 @@ function findSettings(root: ParentNode, query: string): Hit[] {
   return inLabel.concat(inDesc).slice(0, MAX_HITS);
 }
 
-/**
- * Branche le champ de recherche de `root` (délégué : survit aux rendus). `open(cat, row)` affiche le panneau du résultat
- * choisi et amène la ligne à l'écran.
- */
 export function bindSettingsSearch(root: HTMLElement, open: (cat: string, row: HTMLElement) => void): void {
   let hits: Hit[] = [];
   const box = () => root.querySelector<HTMLElement>('[data-set-results]');
@@ -46,7 +37,7 @@ export function bindSettingsSearch(root: HTMLElement, open: (cat: string, row: H
     const searching = !!query.trim();
     out.hidden = !searching;
     list.hidden = searching;
-    // eslint-disable-next-line laststream/no-html-sink -- chaque texte passe par esc()
+    // eslint-disable-next-line laststream/no-html-sink
     out.innerHTML = hits.length
       ? hits.map((h, i) => '<div data-nav><button type="button" class="set-find-o" data-set-hit="' + i + '"><span class="set-nav-t">' + esc(h.label) + '</span><span class="set-nav-s">' + esc(h.where) + '</span></button></div>').join('')
       : searching ? '<p class="set-find-0">' + esc(tr('Aucun réglage ne correspond.')) + '</p>' : '';

@@ -15,7 +15,6 @@ describe('expectedPosition', () => {
   });
 
   it('extrapole la position quand le salon lit', () => {
-    // 10 s au moment de `at`, 2,5 s plus tard.
     expect(expectedPosition({ playing: true, position: 10, at: 1000 }, 3500)).toBeCloseTo(12.5, 6);
   });
 
@@ -46,13 +45,10 @@ describe('needsResync (dérive)', () => {
   });
 
   it('détecte la dérive d’un invité qui prend du retard pendant une lecture', () => {
-    // Le salon lit depuis la seconde 10 à l'instant 1000 ms. L'invité avance de 1 s entre deux contrôles,
-    // sans que le salon bouge : seul le contrôle à 3000 ms voit un écart de plus de 0,5 s.
     const room = { playing: true, position: 10, at: 1000 };
     const local = [10.9, 11.9, 12.9];
     const verdicts = local.map((pos, i) => needsResync(pos, expectedPosition(room, 1000 + i * 1000)));
     expect(verdicts).toEqual([true, true, true]);
-    // Après recalage sur la cible, l'invité suit de nouveau sans correction.
     expect(needsResync(expectedPosition(room, 2000) + 0.2, expectedPosition(room, 2000))).toBe(false);
   });
 });
@@ -103,12 +99,10 @@ describe('canFeed (buffering borné)', () => {
 
 describe('audioSchedule', () => {
   it('programme un segment futur à sa place sur l’horloge audio', () => {
-    // Ancre : média 10 s == horloge audio 50 s. Segment à 10,5 s -> 50,5 s.
     expect(audioSchedule(10.5, 10, 50, 50.2)).toEqual({ when: 50.5, offset: 0 });
   });
 
   it('démarre un segment déjà passé au présent, décalé dans le segment', () => {
-    // Segment à 9,8 s (ancre 10 s, horloge 50 s) : il devait commencer à 49,8 s, on est à 50,1 s.
     const { when, offset } = audioSchedule(9.8, 10, 50, 50.1);
     expect(when).toBeCloseTo(50.1, 9);
     expect(offset).toBeCloseTo(0.3, 9);

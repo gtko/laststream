@@ -1,4 +1,3 @@
-// Suppression du compte par son titulaire : mot de passe exigé, erreur affichée, déconnexion locale après succès.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const del = vi.fn();

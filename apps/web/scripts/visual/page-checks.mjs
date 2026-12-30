@@ -1,10 +1,3 @@
-// Contrôles exécutés dans la page (page.evaluate) : ils détectent une page « sans style » ou à la mise en page cassée
-// sans dépendre d'une capture de référence.
-
-/**
- * Feuilles de style : chaque <link rel="stylesheet"> de l'app est chargé et contient des règles.
- * Renvoie la liste des feuilles en défaut.
- */
 export function brokenStylesheets() {
   const out = [];
   for (const link of document.querySelectorAll('link[rel="stylesheet"]')) {
@@ -17,11 +10,6 @@ export function brokenStylesheets() {
   return out;
 }
 
-/**
- * Classes CSS portées par un élément visible de `scope` et citées par AUCUNE règle des feuilles chargées. Une carte ou
- * un bloc dont le CSS n'est pas chargé (ou dont les classes ont été renommées) apparaît ici, même si la page « tient ».
- * Les classes purement fonctionnelles (crochets JS) sont gelées dans baselines.json (visual-unstyled-classes).
- */
 export function unstyledClasses(scopeSelector) {
   const known = new Set();
   const visit = (rules) => {
@@ -31,7 +19,7 @@ export function unstyledClasses(scopeSelector) {
     }
   };
   for (const sheet of document.styleSheets) {
-    try { visit(sheet.cssRules); } catch { /* feuille d'une autre origine */ }
+    try { visit(sheet.cssRules); } catch {}
   }
   const scope = document.querySelector(scopeSelector) || document.body;
   const out = new Set();
@@ -44,12 +32,10 @@ export function unstyledClasses(scopeSelector) {
   return [...out].sort();
 }
 
-/** Débordement horizontal de la page (mise en page cassée sur mobile, bloc trop large). */
 export function horizontalOverflow() {
   const doc = document.documentElement;
   const over = doc.scrollWidth - doc.clientWidth;
   if (over <= 1) return null;
-  // Élément le plus large responsable, pour le message.
   let worst = null;
   for (const el of document.body.querySelectorAll('*')) {
     const r = el.getBoundingClientRect();
@@ -60,7 +46,6 @@ export function horizontalOverflow() {
   return { over, worst };
 }
 
-/** Attend que les images visibles, les polices et deux images d'animation soient prêtes. */
 export async function settle() {
   const imgs = [...document.images].filter((i) => i.getBoundingClientRect().top < innerHeight * 2);
   const all = Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))));
@@ -69,14 +54,6 @@ export async function settle() {
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 }
 
-/**
- * Défauts de mise en page mesurés sur les boîtes affichées (dans `scopeSelector`, partie visible seulement) :
- *  - `chevauchement` : deux éléments cliquables distincts (ni l'un dans l'autre) qui se recouvrent ;
- *  - `boutons collés` : deux éléments cliquables voisins à moins de 4 px l'un de l'autre (marge perdue) ;
- *  - `textes collés` : deux libellés frères sur la même ligne sans aucun espace (« LaststreamMaison ») ;
- *  - `texte coupé` : texte qui déborde de sa boîte masquée sans points de suspension.
- * Chaque défaut est nommé par les classes des éléments, pour être gelé (baselines.json) puis corrigé.
- */
 export function layoutIssues(scopeSelector) {
   const scope = document.querySelector(scopeSelector) || document.body;
   const vw = innerWidth;
@@ -87,7 +64,6 @@ export function layoutIssues(scopeSelector) {
     if (r.width < 2 || r.height < 2 || r.bottom <= 0 || r.right <= 0 || r.top >= vh || r.left >= vw) return null;
     const s = getComputedStyle(el);
     if (s.visibility === 'hidden' || s.opacity === '0' || el.closest('[inert],[aria-hidden="true"]')) return null;
-    // Réellement au premier plan à son centre (pas masqué par un défilement horizontal ou une couche du dessus).
     const x = Math.min(Math.max(r.left + r.width / 2, 0), vw - 1);
     const y = Math.min(Math.max(r.top + r.height / 2, 0), vh - 1);
     const top = document.elementFromPoint(x, y);
@@ -95,7 +71,6 @@ export function layoutIssues(scopeSelector) {
   };
   const out = new Set();
   const CLICKABLE = 'a[href],button,input:not([type="hidden"]),select,textarea,[role="button"],[role="tab"],[role="link"]';
-  // Élément choisi (focus) : agrandi exprès en TV (scale) et posé au-dessus de ses voisins, jamais « collé ».
   const chosen = document.activeElement;
   const isChosen = (el) => chosen && chosen !== document.body && (el === chosen || el.contains(chosen) || chosen.contains(el));
   const items = [...scope.querySelectorAll(CLICKABLE)].filter((el) => !isChosen(el)).map((el) => ({ el, r: shown(el) })).filter((x) => x.r);
@@ -103,13 +78,11 @@ export function layoutIssues(scopeSelector) {
     for (let j = i + 1; j < items.length; j++) {
       const a = items[i]; const b = items[j];
       if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
-      // Barre d'onglets flottante : le contenu défile dessous, c'est voulu.
       if (Boolean(a.el.closest('.tabbar')) !== Boolean(b.el.closest('.tabbar'))) continue;
       const ix = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
       const iy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
       const pair = [name(a.el), name(b.el)].sort().join(' / ');
       if (ix > 2 && iy > 2) { out.add(`chevauchement : ${pair}`); continue; }
-      // Même rangée (recouvrement vertical franc) et écart horizontal sous 4 px, ou même colonne et écart vertical sous 4 px.
       const sameRow = iy > Math.min(a.r.height, b.r.height) * 0.5 && ix > -4 && ix <= 2;
       const sameCol = ix > Math.min(a.r.width, b.r.width) * 0.5 && iy > -4 && iy <= 2;
       const grouped = a.el.closest('[role="tablist"],[role="radiogroup"],[role="toolbar"],[role="group"]') && a.el.parentElement === b.el.parentElement;
@@ -121,7 +94,6 @@ export function layoutIssues(scopeSelector) {
     for (let k = 1; k < kids.length; k++) {
       const p = kids[k - 1]; const n = kids[k];
       if (p.nodeType !== 1 || n.nodeType !== 1 || !p.textContent.trim() || !n.textContent.trim()) continue;
-      // Signature de la panne : libellés en ligne (inline), sans séparateur dessiné par ::before / ::after.
       if (!/^inline/.test(getComputedStyle(p).display) || !/^inline/.test(getComputedStyle(n).display)) continue;
       const deco = (el, pseudo) => !/^(none|normal|""|)$/.test(getComputedStyle(el, pseudo).content);
       if (deco(p, '::after') || deco(n, '::before')) continue;
@@ -141,20 +113,6 @@ export function layoutIssues(scopeSelector) {
   return [...out].sort();
 }
 
-/**
- * Focus rogné ou collé (règle de gregoire, 2026-12-12 : « le focus qui crop », « le bouton focalisé collé à l'image »).
- * L'anneau de l'élément choisi (contour `outline`, ou ombre pleine `0 0 0 Npx`, sur lui ou sur un enfant comme l'affiche
- * d'une carte), avec l'agrandissement du focus (`scale`), doit :
- *  - être ENTIER dès que l'élément l'est : un ancêtre qui coupe (overflow autre que visible : rangée qui défile, panneau,
- *    boîte qui se déplie…) doit lui laisser la place (jeton CSS --ring-room) ;
- *  - ne toucher aucun voisin (texte, image, autre commande) qu'il ne touchait pas au repos : au moins MIN_GAP px d'air.
- * Un élément à moitié sorti de sa rangée n'est pas jugé (le défilement le ramènera) ; c'est pourquoi chaque zone qui
- * défile est contrôlée deux fois : au début, puis poussée au bout.
- *
- * Fonction autonome (sérialisée par page.evaluate) : `{ scope }` donne le focus à chaque élément focalisable de `scope`
- * (sans défiler, transitions coupées) ; `{ active: true }` juge seulement l'élément qui a le focus (parcours
- * télécommande, après le glissement). Le mode clavier doit être actif (une vraie touche avant l'appel).
- */
 export function focusRingIssues(opts = {}) {
   const TOL = 0.75;
   const MIN_GAP = 2;
@@ -163,7 +121,6 @@ export function focusRingIssues(opts = {}) {
   const inflate = (r, g) => ({ left: r.left - g, right: r.right + g, top: r.top - g, bottom: r.bottom + g });
   const union = (a, b) => ({ left: Math.min(a.left, b.left), right: Math.max(a.right, b.right), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom) });
   const gap = (a, b) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom);
-  // Débord de l'anneau autour de la boîte de `el` (px, avant agrandissement) ; null s'il n'y a pas d'anneau.
   const ringOf = (el) => {
     const s = getComputedStyle(el);
     let out = null;
@@ -175,7 +132,6 @@ export function focusRingIssues(opts = {}) {
     }
     return out;
   };
-  // Ancêtres qui coupent : boîte intérieure (sans barre de défilement), par axe.
   const clippers = (el) => {
     const out = [];
     for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
@@ -188,7 +144,6 @@ export function focusRingIssues(opts = {}) {
         const sy = r.height / (p.offsetHeight || r.height || 1);
         const left = r.left + p.clientLeft * sx;
         const top = r.top + p.clientTop * sy;
-        // Côté vers lequel la zone peut encore défiler : le focus y fera défiler (scroll-padding), l'anneau n'y est pas jugé.
         const more = { left: p.scrollLeft > 0.5, right: p.scrollLeft + p.clientWidth < p.scrollWidth - 0.5, top: p.scrollTop > 0.5, bottom: p.scrollTop + p.clientHeight < p.scrollHeight - 0.5 };
         out.push({ el: p, cx, cy, more, left, top, right: left + p.clientWidth * sx, bottom: top + p.clientHeight * sy });
       }
@@ -196,7 +151,6 @@ export function focusRingIssues(opts = {}) {
     }
     return out;
   };
-  // Boîte au repos : sans le transform de l'élément (retiré le temps de la mesure), pour dire « visible » et « voisin ».
   const baseBox = (el) => {
     const prev = el.style.getPropertyValue('transform');
     const prio = el.style.getPropertyPriority('transform');
@@ -213,7 +167,6 @@ export function focusRingIssues(opts = {}) {
     const s = getComputedStyle(el);
     return s.visibility !== 'hidden' && s.opacity !== '0';
   };
-  // Couche fixe (barre, menu, fenêtre) qui contient l'élément, ou null pour la page.
   const pinnedLayer = (el) => {
     for (let p = el; p && p !== document.body; p = p.parentElement) {
       const pos = getComputedStyle(p).position;
@@ -221,7 +174,6 @@ export function focusRingIssues(opts = {}) {
     }
     return null;
   };
-  // Voisins possibles : images, commandes et blocs de texte affichés.
   const NEIGHBOR = 'img, svg, video, a[href], button, input, select, textarea, [role="button"], [tabindex]';
   const neighbors = () => {
     const out = [];
@@ -249,7 +201,6 @@ export function focusRingIssues(opts = {}) {
     if (!rings.length) return;
     const base = baseBox(el);
     const clip = clippers(el);
-    // L'élément est-il entier dans chaque ancêtre qui coupe ? Sinon, le défilement le ramènera : pas de verdict.
     for (const c of clip) {
       if (c.cx && (base.left < c.left - TOL || base.right > c.right + TOL)) return;
       if (c.cy && (base.top < c.top - TOL || base.bottom > c.bottom + TOL)) return;
@@ -264,19 +215,16 @@ export function focusRingIssues(opts = {}) {
         if (cut.length) { issues.add(`anneau de focus rogné : ${name(el)} coupé par ${name(c.el)} (${cut.join(', ')})`); return; }
       }
     }
-    // Collé : l'élément choisi, agrandi, touche un voisin qu'il laissait respirer au repos ; ou son anneau recouvre un voisin.
     const now = el.getBoundingClientRect();
     const grows = now.width > base.width + 1 || now.height > base.height + 1 || now.top < base.top - 1;
     const shape = rings.reduce(union, now);
     const layer = pinnedLayer(el);
     for (const n of near ?? neighbors()) {
       if (n.el === el || n.el.contains(el) || el.contains(n.el)) continue;
-      if (n.layer !== layer) continue; // barre ou menu fixe : sa place à l'écran dépend du défilement, pas de la mise en page
+      if (n.layer !== layer) continue;
       if (gap(base, n.r) < MIN_GAP + TOL) continue;
-      // Hors de la zone qui défile de l'élément (voisin masqué par la rangée) : sans objet.
       if (clip.some((c) => !c.el.contains(n.el) && c.el.contains(el) && (gap(c, n.r) > 0))) continue;
       let d = gap(shape, n.r);
-      // Voisin écarté par le focus (rangée qui s'ouvre, styles.css --grow) : on juge sa place actuelle, pas celle au repos.
       if (d < MIN_GAP) d = gap(shape, n.el.getBoundingClientRect());
       if (grows ? d < MIN_GAP : d < -TOL) issues.add(`focus collé à un voisin : ${name(el)} touche ${name(n.el)} (${d < 0 ? 'chevauche de ' + Math.round(-d) : 'à ' + Math.round(d)} px)`);
     }
@@ -301,7 +249,6 @@ export function focusRingIssues(opts = {}) {
       for (const el of items) { el.focus({ preventScroll: true }); if (document.activeElement === el) check(el); }
     };
     pass();
-    // Deuxième passage : chaque zone qui défile poussée au bout (dernière affiche d'une rangée, bas d'un panneau).
     for (const el of scope.querySelectorAll('*')) {
       if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) {
         const s = getComputedStyle(el);

@@ -4,8 +4,6 @@ import { DEVICE_LOGIN_MIGRATION } from '../src/user/device-login/migration.js';
 import { registerDeviceLoginRoutes } from '../src/user/device-login/routes.js';
 import { DeviceLoginStore } from '../src/user/device-login/store.js';
 
-/** Store des demandes de connexion par QR code : purge, validation unique, récupération unique, refus, cascade du compte. */
-
 const NOW = Date.UTC(2026, 11, 10, 20);
 const MIN = 60_000;
 

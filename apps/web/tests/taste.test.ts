@@ -27,7 +27,7 @@ describe('carte du goût', () => {
     expect(map.liked.reduce((n, e) => n + e.share, 0)).toBeCloseTo(1);
     expect(map.avoided.map((e) => e.key)).toEqual(['romance']);
     const near = map.nearby.map((n) => n.key);
-    expect(near[0]).toBe('fantasy'); // premier voisin de la science-fiction
+    expect(near[0]).toBe('fantasy');
     expect(near).not.toContain('romance');
     expect(near).not.toContain('scifi');
     expect(map.nearby.every((n) => ['scifi', 'adventure', 'thriller'].includes(n.from))).toBe(true);

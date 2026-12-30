@@ -3,7 +3,6 @@ import type { AppEnv, Ctx } from '../http/app-env.js';
 import type { MaintenanceSetting } from '../user/app-settings.js';
 import type { MaintenanceGate } from './maintenance.js';
 
-/** Adaptateur HTTP du mode maintenance : réponse 503 et middleware. L'état (cache, lecture) vit dans maintenance.ts. */
 export type { MaintenanceGate } from './maintenance.js';
 
 const escapeHtml = (text: string): string =>
@@ -11,7 +10,6 @@ const escapeHtml = (text: string): string =>
 
 const DEFAULT_MESSAGE = 'Le service est en maintenance. Merci de réessayer dans quelques instants.';
 
-/** Réponse 503 de maintenance : page HTML pour un navigateur, JSON sinon. */
 export function maintenanceResponse(c: Ctx, state: MaintenanceSetting): Response {
   const message = state.message === '' ? DEFAULT_MESSAGE : state.message;
   const headers = { 'Retry-After': '300', 'Cache-Control': 'no-store' };
@@ -27,19 +25,15 @@ export function maintenanceResponse(c: Ctx, state: MaintenanceSetting): Response
   return c.body(page, 503, { ...headers, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'" });
 }
 
-/** Chemins qui répondent même en maintenance : administration, sonde de santé, connexion (le propriétaire doit pouvoir entrer). */
 function exempt(c: Ctx): boolean {
   const path = c.req.path;
   if (path === '/admin' || path.startsWith('/admin/')) return true;
   if (path === '/health') return true;
-  // Webhook Stripe : un paiement reçu pendant la maintenance doit quand même être enregistré.
   if (c.req.method === 'POST' && path === '/billing/stripe/webhook') return true;
-  // Écran d'inscription : doit pouvoir annoncer la maintenance au lieu d'échouer.
   if (c.req.method === 'GET' && (path === '/user/signup-info' || path === '/user/signup-info/')) return true;
   return c.req.method === 'POST' && (path === '/user/login' || path === '/user/login/');
 }
 
-/** Mode maintenance : tout répond 503 (JSON ou page) sauf /admin, /health et la connexion (refusée ensuite aux non-propriétaires). */
 export function maintenanceMiddleware(gate: MaintenanceGate): MiddlewareHandler<AppEnv> {
   return async (c, next): Promise<Response | undefined> => {
     const state = exempt(c) ? undefined : await gate.current();

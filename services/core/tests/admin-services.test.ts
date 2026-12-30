@@ -1,11 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { importableKeys } from '../src/admin/ops-services.js';
 import { encodeConfig } from '../src/config/codec.js';
 import { SECRET } from './harness-core.js';
 import { inviteAndRegister, request, startAdmin, type AdminRig } from './admin-harness.js';
-
-/* Clés des services gérées dans l'administration : lecture masquée, écriture et import depuis le compte, sous élévation. */
 
 let rig: AdminRig | undefined;
 afterEach(async () => {
@@ -17,7 +15,6 @@ afterEach(async () => {
 const TMDB = 'tmdb-jeton-admin-0123456789abcdef';
 const OPENROUTER = 'sk-or-admin-0123456789abcdef';
 
-/** Enregistre la configuration du compte propriétaire (profil principal), comme le fait l'app. */
 async function putAccountConfig(r: AdminRig, services: Record<string, string>): Promise<void> {
   const config = encodeConfig({ services }, SECRET);
   const res = await request(r.app, 'PUT', '/user/account/config', { token: r.owner.token, headers: { 'x-profile-id': r.owner.profile }, body: { config } });

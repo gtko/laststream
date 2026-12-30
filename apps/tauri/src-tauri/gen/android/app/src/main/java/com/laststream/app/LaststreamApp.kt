@@ -6,10 +6,6 @@ import com.laststream.app.bridge.CapacitorBridgePlugin
 import com.laststream.app.bridge.MemoryTrim
 import com.laststream.app.push.PushSetup
 
-/**
- * Application : initialise Firebase (notifications push, LAST-1701) dès le démarrage du processus, y compris quand FCM le
- * réveille pour un message alors que l'app est fermée. Relaye aussi la pression mémoire (`onTrimMemory` / `onLowMemory`).
- */
 class LaststreamApp : Application() {
     override fun onCreate() {
         super.onCreate()

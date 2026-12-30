@@ -6,7 +6,6 @@ import { isWebp } from '../src/platform/node/media/thumbs/service.js';
 import { ffmpegSync, type FileServer, requiredMediaTools, serveDir } from './detect-fixtures.js';
 import { fullToken, startApp, type RunningApp } from './lt-harness.js';
 
-/** Intégration : vrai ffmpeg, petit fichier servi par un serveur HTTP de test sur 127.0.0.1 (ajouté par injection). */
 const tools = await requiredMediaTools();
 
 let dir: string;
@@ -15,7 +14,6 @@ let app: RunningApp;
 
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), 'lastaddon-thumbs-it-'));
-  // 75 s d'image mouvante : tranches 0 (2 s), 1 (30 s) et 2 (60 s).
   ffmpegSync(tools.ffmpeg, ['-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=5:d=75', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', join(dir, 'film.mp4')]);
   files = await serveDir(dir);
   const port = new URL(files.base).port;
@@ -66,9 +64,8 @@ describe('miniatures : génération réelle avec ffmpeg', () => {
       expect(size).toBeGreaterThan(300);
       expect(size).toBeLessThan(12_000);
     }
-    expect(bodies[0]!.equals(bodies[1]!)).toBe(false); // deux instants différents
+    expect(bodies[0]!.equals(bodies[1]!)).toBe(false);
 
-    // Une source refusée (hors liste) ne génère rien.
     const refused = await fetch(`${app.baseUrl}/${token}/lt/thumbs`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -76,7 +73,6 @@ describe('miniatures : génération réelle avec ffmpeg', () => {
     });
     expect(refused.status).toBe(400);
 
-    // Au-delà de la dernière tranche : introuvable.
     expect((await fetch(`${app.baseUrl}/${token}/lt/thumbs/${key}/3.webp`)).status).toBe(404);
   }, 60_000);
 });

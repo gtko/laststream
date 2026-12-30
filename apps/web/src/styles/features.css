@@ -1,5 +1,3 @@
-/* Page « Ce que Laststream sait faire » (#/fonctions, ui/featuresPage.ts) : badges façon succès Steam.
- * Couleurs : jetons du thème seulement (or pour les badges obtenus, accent pour l'avancement). */
 .feat-page { padding: 0 var(--gutter) 96px; outline: none; }
 .feat-head { display: flex; flex-direction: column; gap: 10px; max-width: 760px; padding: var(--page-top) 0 20px; }
 .feat-title { margin: 0; font-family: var(--ff-title); font-weight: 600; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }

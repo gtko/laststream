@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
 import { IMG } from './constants';
@@ -8,13 +7,10 @@ import { esc } from './util';
 import { t } from '../i18n';
 import type { Json } from '../data/lt';
 
-/** Fournisseur affiché (nom et logo). */
 type Provider = { name: string; logo: string };
-/** Où regarder un titre : lien JustWatch et fournisseurs par mode d'accès. */
 export type Providers = { link: string; flatrate: Provider[]; free: Provider[]; rent: Provider[]; buy: Provider[] };
 type ProviderGroup = 'flatrate' | 'free' | 'rent' | 'buy';
 
-// ---------- Où regarder (TMDB / JustWatch, France) ----------
 const providerPromises = new Map<string, Promise<Providers>>();
 export function fetchProviders(type: string, id: unknown): Promise<Providers> {
   const key = type + ':' + String(id);
@@ -61,6 +57,6 @@ export async function fillProviders(m: { type: string; id: unknown }, token: unk
   try {
     const pr = await fetchProviders(m.type, m.id);
     if (token !== state.token) return;
-    slot.innerHTML = providersHTML(pr); // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
-  } catch (_) { /* section masquée */ }
+    slot.innerHTML = providersHTML(pr); // eslint-disable-line laststream/no-html-sink
+  } catch (_) {}
 }

@@ -1,4 +1,3 @@
-// Réglages > Apparence : cartes de thème (radiogroup), panneau « Personnalisé », contraste et correction.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +19,6 @@ const radio = (id: string) => page().querySelector('.set-ap-th[data-set-theme="'
 const radios = () => Array.from(page().querySelectorAll('.set-ap-th')) as HTMLElement[];
 const panel = () => page().querySelector('[data-set-ap-custom]') as HTMLElement;
 const hexInput = () => page().querySelector('[data-set-ap-hex]') as HTMLInputElement;
-/** Accent posé par le thème : feuille <style id="ls-theme"> (absente pour le thème par défaut). */
 const accentVar = () => /--accent:([^;}]+)/.exec(document.getElementById('ls-theme')?.textContent ?? '')?.[1] ?? '';
 const palette = (id: string) => page().querySelector('.set-ap-pal[data-set-palette="' + id + '"]') as HTMLElement;
 const key = (el: Element, k: string) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
@@ -44,7 +42,6 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  // Point de départ commun : ambiance et thème Laststream.
   if (palette('laststream').getAttribute('aria-checked') !== 'true') palette('laststream').click();
   if (radio('laststream').getAttribute('aria-checked') !== 'true') radio('laststream').click();
 });
@@ -58,14 +55,13 @@ describe('couleurs : calculs', () => {
 
   it('contraste du texte réellement posé (onAccent) : toutes les palettes passent AA', () => {
     for (const p of PRESETS) expect(textContrast(p.accent)).toBeGreaterThanOrEqual(4.5);
-    // Stremio : le texte sombre échoue (4,35), l'application passe au blanc (4,51).
     expect(contrastRatio('#7B5BF5', '#0b0b0c')).toBeLessThan(4.5);
     expect(onAccent('#7B5BF5')).toBe('#ffffff');
     expect(formatRatio(textContrast('#7B5BF5'))).toBe('4,5');
   });
 
   it('éclaircir garde la teinte et atteint 4,5', () => {
-    const base = '#d04a3a'; // ton moyen : ni le sombre (4,41) ni le blanc (4,45) n'atteignent 4,5
+    const base = '#d04a3a';
     expect(textContrast(base)).toBeLessThan(4.5);
     const fixed = brightenForText(base);
     expect(textContrast(fixed)).toBeGreaterThanOrEqual(4.5);
@@ -124,7 +120,7 @@ describe('cartes de thème', () => {
 describe('panneau Personnalisé', () => {
   it('part de la couleur affichée et affiche le contraste', () => {
     radio('custom').click();
-    (page().querySelector('[data-set-ap-reset]') as HTMLElement).click(); // oublie la couleur personnalisée de la session
+    (page().querySelector('[data-set-ap-reset]') as HTMLElement).click();
     radio('amber').click();
     radio('custom').click();
     expect(readTheme()).toEqual({ id: 'custom', accent: '#f5b700' });
@@ -216,7 +212,6 @@ describe('panneau Personnalisé', () => {
 });
 
 describe('télécommande dans le panneau Personnalisé', () => {
-  // jsdom ne calcule pas de mise en page : chaque élément reçoit une boîte pour la navigation spatiale.
   const rects = () => vi.spyOn(Element.prototype, 'getClientRects').mockImplementation(function stub(this: Element) {
     return (this.closest('[hidden]') ? [] : [{}]) as unknown as DOMRectList;
   });
@@ -250,7 +245,6 @@ describe('télécommande dans le panneau Personnalisé', () => {
       hexInput().focus();
       key(hexInput(), 'ArrowUp');
       expect(document.activeElement).toBe(radio('custom'));
-      // Gauche et Droite restent au champ (rôle natif).
       hue.focus();
       const lr = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
       hue.dispatchEvent(lr);
@@ -280,7 +274,6 @@ describe('ambiances', () => {
     expect(document.documentElement.dataset.theme).toBe('nord');
     expect(palette('nord').getAttribute('aria-checked')).toBe('true');
     expect(palette('laststream').tabIndex).toBe(-1);
-    // « Du thème » montre l'accent de l'ambiance.
     expect(radio('laststream').style.getPropertyValue('--a')).toBe('#88c0d0');
     expect(page().querySelector('[data-set-ap-credit]')!.textContent).toContain('MIT');
   });
@@ -323,7 +316,6 @@ describe('mes ambiances : éditeur et import', () => {
     (page().querySelector('[data-ap-form]') as HTMLFormElement).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     expect(localStorage.getItem('laststream.palette')).toBe('perso-foret');
     expect(palette('perso-foret').getAttribute('aria-checked')).toBe('true');
-    // Ambiance personnelle choisie : modifier, exporter, partager, supprimer.
     expect(page().querySelector('[data-ap-export]')).not.toBeNull();
     click('[data-ap-delete]');
     expect(palette('perso-foret')).toBeNull();

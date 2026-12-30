@@ -1,4 +1,3 @@
-/* Carte Trakt des réglages (LAST-1684) : code de connexion lisible de loin (TV), QR code à côté. */
 .sync-device { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; padding: 6px 0; }
 .sync-device-t { flex: 1 1 260px; min-width: 0; }
 .sync-code { font-size: clamp(28px, 6vw, 44px); font-weight: 800; letter-spacing: 0.18em; color: var(--text, var(--text-hi)); margin: 6px 0 10px; font-variant-numeric: tabular-nums; }

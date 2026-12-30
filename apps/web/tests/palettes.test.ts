@@ -1,4 +1,3 @@
-// Ambiances : tous les textes restent lisibles (AA), quels que soient la palette et l'accent.
 import { describe, expect, it } from 'vitest';
 import { contrastRatio, ensureContrast, mix, paletteById, paletteTokens, PALETTES } from '../src/data/palettes';
 import { PRESETS } from '../src/data/theme';

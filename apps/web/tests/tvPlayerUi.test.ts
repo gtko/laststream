@@ -1,5 +1,3 @@
-// Lecteur TV : panneau « Infos » (bouton, touche I, Échap, croix), badge DIRECT (lecture OK seulement), barre et cartouche
-// qui se masquent après 3 s sans activité. Charge le vrai balisage de index.html ; la vidéo est simulée (pas de navigateur).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -19,7 +17,6 @@ const playerEl = () => $('#player');
 const isIdle = () => playerEl().classList.contains('is-idle');
 const key = (k: string) => player.playerKey(new KeyboardEvent('keydown', { key: k }));
 
-// État simulé de la balise vidéo : pause et présence d'image (l'heure avance alors avec le temps réel).
 const vs = { paused: false, live: false };
 
 const NOW = () => Math.floor(Date.now() / 1000);
@@ -55,7 +52,6 @@ beforeAll(async () => {
   for (const name of ['play', 'pause', 'load'] as const) {
     Object.defineProperty(HTMLMediaElement.prototype, name, { configurable: true, value: () => (name === 'play' ? Promise.resolve() : undefined) });
   }
-  // player.js d'abord : tv.js importe (par shows.js) player.js ; dans l'autre sens, playerEl n'est pas encore défini.
   player = await import('../src/ui/player');
   tvMod = await import('../src/ui/tv');
   stubVideo();
@@ -82,7 +78,7 @@ describe('panneau « Infos »', () => {
     expect(info.textContent).toContain('Journal');
     expect(info.textContent).toContain('Les infos du jour');
     ['Série', 'Film', 'Météo', 'Débat'].forEach((t) => expect(info.textContent).toContain(t));
-    expect(info.textContent).not.toContain('Tard'); // quatre programmes suivants au plus
+    expect(info.textContent).not.toContain('Tard');
     expect(info.textContent).toContain('Source');
     expect($('[data-pinfo]').getAttribute('aria-pressed')).toBe('true');
 
@@ -107,7 +103,7 @@ describe('panneau « Infos »', () => {
     key('i');
     expect(key('Escape')).toBe(true);
     expect($('#player-info').hidden).toBe(true);
-    expect(playerEl().hidden).toBe(false); // le lecteur reste ouvert
+    expect(playerEl().hidden).toBe(false);
     key('Escape');
     expect(playerEl().hidden).toBe(true);
   });
@@ -191,7 +187,7 @@ describe('télécommande (mode TV)', () => {
     expect(isIdle()).toBe(true);
     const ok = new KeyboardEvent('keydown', { key: 'Enter' });
     Object.defineProperty(ok, 'target', { value: document.activeElement });
-    expect(player.playerKey(ok)).toBe(true); // traitée : events.js empêche le clic du bouton
+    expect(player.playerKey(ok)).toBe(true);
     expect(isIdle()).toBe(false);
     expect(playerEl().hidden).toBe(false);
   });

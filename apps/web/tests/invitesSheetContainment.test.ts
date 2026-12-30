@@ -2,11 +2,6 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-/**
- * La feuille du bas (mobile) est en position: fixed dans la carte des billets. Un ancêtre avec `container-type`
- * deviendrait son bloc de référence : elle se collerait au bas de la carte et non de l'écran. Seule la rangée
- * de billets est donc un conteneur de requête (jsdom ne calcule pas la mise en page : on vérifie la source).
- */
 describe('billets : containment de la feuille du bas', () => {
   const css = readFileSync(resolve(process.cwd(), 'src/styles/tickets.css'), 'utf8');
   const rule = (selector: string): string => {

@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AudioReader } from '../src/karaoke/audio';
 import { createNativeKaraoke } from '../src/karaoke/nativeBridge';
 
-// Pas de téléchargement du modèle dans ces tests : le travailleur est factice.
 vi.mock('../src/karaoke/model', async (orig) => ({ ...(await orig<object>()), loadModelFiles: () => new Promise(() => undefined) }));
 
 class FakeWorker {

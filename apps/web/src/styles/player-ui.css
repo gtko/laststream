@@ -1,4 +1,3 @@
-/* Lecteur : habillage façon Netflix / Nuvio (boutons centraux, pause, carte épisode suivant, panneaux à colonnes). */
 .lp-close { background: transparent; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .lp-top-r { display: flex; gap: 4px; }
 .lp-center { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: clamp(28px, 8vw, 96px); transition: opacity 0.3s; pointer-events: none; }
@@ -7,7 +6,6 @@
 .lp-big svg { width: 30px; height: 30px; }
 .lp-huge { width: 92px; height: 92px; }
 .lp-huge svg { width: 42px; height: 42px; }
-/* Visibles quand les contrôles le sont et que la vidéo est en pause ; pendant la lecture, au survol ou au focus seulement. */
 .lp:not(.is-ui) .lp-center { opacity: 0; }
 .lp:not(.is-paused) .lp-center { opacity: 0; }
 .lp.is-ui:not(.is-paused) .lp-center:hover, .lp.is-ui:not(.is-paused) .lp-center:focus-within { opacity: 1; }
@@ -16,7 +14,6 @@
 .lp-ripple { position: absolute; top: 50%; z-index: 5; transform: translateY(-50%); width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--on-media-rgb), 0.18); font-weight: 800; pointer-events: none; opacity: 0; }
 .lp-ripple[hidden] { display: none; }
 .lp-ripple-l { left: 8%; }
-/* Gestes tactiles (LAST-1755) : l'image ne défile ni ne zoome, le doigt règle le volume ou la luminosité. */
 .lp:not(.is-mini) > video, .lp:not(.is-mini) .lp-center { touch-action: none; }
 .lp-level { position: absolute; top: 18%; left: 50%; z-index: 6; transform: translateX(-50%); display: grid; gap: 8px; min-width: 180px; padding: 10px 14px; border-radius: 14px; background: rgba(var(--shade-rgb), 0.62); color: var(--on-media); font-weight: 700; font-size: 14px; text-align: center; pointer-events: none; }
 .lp-level[hidden] { display: none; }
@@ -27,7 +24,6 @@
 @keyframes lp-pop { 0% { opacity: 0.9; transform: translateY(-50%) scale(0.6); } 100% { opacity: 0; transform: translateY(-50%) scale(1.2); } }
 .lp-time { background: transparent; border: 0; color: var(--soft); cursor: pointer; padding: 6px 8px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .lp-time:hover, .lp-time:focus-visible { background: rgba(var(--on-media-rgb), 0.12); outline: none; color: var(--text); }
-/* Heure de fin (LAST-1703) : discrète, à côté du temps, jamais sur deux lignes. */
 .lp-ends { padding: 6px 2px; font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lp-ends[hidden] { display: none; }
 @media (max-width: 520px) { .lp-ends { font-size: 12px; } }
@@ -35,7 +31,6 @@
 .lp-tbtn[hidden] { display: none; }
 .lp-tbtn:hover, .lp-tbtn:focus-visible { background: rgba(var(--on-media-rgb), 0.14); outline: none; }
 .lp-tbtn:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-/* Bouton d'ouverture dont le panneau est ouvert (ODY-217) : un second appui le referme. */
 .lp-btn[aria-expanded="true"] { color: var(--accent); }
 .lp-tbtn[aria-expanded="true"]:not([data-role="react"]) { background: rgba(var(--on-media-rgb), 0.14); color: var(--accent); }
 @media (max-width: 900px) { .lp-tbtn span { display: none; } }
@@ -91,8 +86,6 @@
 .lp-select { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); font: inherit; font-weight: 700; }
 .lp-select:focus-visible { outline: var(--focus-ring-field); outline-offset: var(--focus-ring-offset); }
 
-/* Barre de position : lu = corail, tampon = blanc 30 %, reste = blanc 15 % ; les segments (intro, récap, générique)
- * sont de fins repères AU-DESSUS de la barre, jamais des blocs dans la progression. */
 .lp-track { background: rgba(var(--on-media-rgb), 0.15); overflow: visible; }
 .lp-buf { background: rgba(var(--on-media-rgb), 0.3); }
 .lp-played { background: var(--accent); }
@@ -101,7 +94,6 @@
 .lp-mark-intro, .lp-mark-recap, .lp-mark-preview { background: rgba(var(--on-media-rgb), 0.7); }
 .lp-mark-credits, .lp-mark-postcredits { background: rgba(var(--on-media-rgb), 0.4); }
 
-/* Image dans l'image de la coque Windows : petite fenêtre, contrôles réduits au strict nécessaire. */
 .lp.is-pip .lp-heading,
 .lp.is-pip .lp-top-r > :not([data-role="pip"]),
 .lp.is-pip .lp-center,
@@ -118,8 +110,6 @@
 .lp.is-pip .lp-panel { display: none !important; }
 .lp.is-pip { cursor: move; }
 .lp.is-pip button, .lp.is-pip .lp-seek { cursor: pointer; }
-/* Téléphone en portrait (recette LAST-1755) : tout tient en deux lignes en haut et trois bandes fines en bas.
-   Haut : retour + icônes sur une ligne (40 px), titre en entier dessous. */
 @media (max-width: 560px) {
   .lp-top { flex-wrap: wrap; gap: 0 2px; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)); }
   .lp-top .lp-btn { width: 40px; height: 40px; }
@@ -130,8 +120,6 @@
   .lp-sub { font-size: 13px; }
   .lp::before { height: 120px; }
 }
-/* Bas, au doigt : lecture et ±10 s sont déjà au centre de l'image ; la barre garde une seule ligne
-   (temps, heure de fin, son, partage, sous-titres, pistes, plein écran). */
 @media (max-width: 700px) and (pointer: coarse) {
   .lp.is-ui .lp-center { opacity: 1; }
   .lp.is-ui .lp-center .lp-btn { pointer-events: auto; }
@@ -149,13 +137,8 @@
   .lp::after { height: 170px; }
 }
 
-/* Mode TV (télécommande) : seulement ce qui sert de loin. Le volume est celui de la TV ; image dans l'image, réduction,
- * marquage de segment, partage et cast n'ont pas de sens sur une TV. Les boutons du lecteur sont plus grands et la sélection
- * se voit de loin (anneau + léger agrandissement). */
 html[data-device="tv"] .lp :is([data-role="pip"], [data-role="mini"], [data-role="mark"], [data-role="share"], [data-role="cast"], [data-role="full"], .lp-vslider) { display: none !important; }
 html[data-device="tv"] .lp .lp-center { display: none; }
-/* Lecteur TV en direct : le curseur du volume se traverse aux flèches ; OK le met en réglage (← → changent le son),
- * signalé par un anneau de la couleur d'accent et un curseur plus épais (voir ui/tvPlayerRemote.ts). */
 html[data-device="tv"] #player .lp-vslider[data-tv-edit] { outline: 3px solid var(--accent); outline-offset: 6px; height: 8px; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent); }
 html[data-device="tv"] .lp :is(.lp-btn, .lp-tbtn, .lp-time):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; transform: scale(1.08); }
 html[data-device="tv"] .lp .lp-seek:focus-visible { outline: none; }

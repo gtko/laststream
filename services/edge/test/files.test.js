@@ -16,7 +16,6 @@ const fakeR2 = (seen) => ({
     };
   },
 });
-/** Requête au Worker avec R2 simulé ; `github` simule GitHub (absent : 404, donc tout vient de R2). `calls` reçoit les adresses appelées. */
 const get = async (path, init = {}, seen = [], github = () => new Response('Not Found', { status: 404 }), calls = []) => {
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, o) => { calls.push(String(url)); return github(String(url), o); };

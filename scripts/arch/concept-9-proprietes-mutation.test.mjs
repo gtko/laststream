@@ -1,7 +1,3 @@
-// Concept 9 — Property-based & mutation : des tests qui attrapent vraiment les bugs.
-// - chaque fichier du cœur pur (voir concept 5) avec de la logique a un test de propriétés (fast-check) qui l'importe ;
-// - le nombre de propriétés (fc.property / fc.asyncProperty) ne peut pas baisser ;
-// - tests de mutation : scripts/arch/mutation-pr.mjs (Stryker, CI core sur PR), planchers par fichier dans baselines.json.
 import test from 'node:test';
 
 import { extractTestTargets, hasRuntimeLogic, resolveRelativeImport, walkFiles } from './helpers.mjs';

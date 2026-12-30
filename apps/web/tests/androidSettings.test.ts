@@ -1,4 +1,3 @@
-// Réglages sur Android : choix du serveur (Serveur Laststream par défaut, ou mon propre serveur).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -29,8 +28,6 @@ const page = () => document.querySelector('#detail .set-page') as HTMLElement;
 const pressed = (mode: string) => page().querySelector(`[data-set-srvmode="${mode}"]`)?.getAttribute('aria-pressed');
 
 beforeAll(async () => {
-  // Le runtime Capacitor expose aussi `window.Capacitor` (lu par servedByLastAddon) : on le simule, en empêchant
-  // le module @capacitor/core de le remplacer par son objet web à son initialisation.
   const nativeCapacitor = { isNativePlatform: () => true };
   Object.defineProperty(globalThis, 'Capacitor', { configurable: true, get: () => nativeCapacitor, set() {} });
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
@@ -38,7 +35,7 @@ beforeAll(async () => {
   localStorage.setItem('laststream.lastaddon', JSON.stringify({ mode: 'public', base: PUBLIC_BASE, config: 'CFG' }));
   vi.stubGlobal('fetch', vi.fn(async (url: string) => mockFetch(String(url))));
   window.scrollTo = () => undefined;
-  Element.prototype.scrollIntoView = function scroll() { /* défilement sans effet en test */ };
+  Element.prototype.scrollIntoView = function scroll() {};
   setRelaunch(relaunch);
   location.hash = '#/settings';
   await import('../src/main');

@@ -1,5 +1,3 @@
-// Accueil personnalisé dans la page : rangées posées dans l'ordre du profil (ui/homeBlocks.ts), rangées ajoutées remplies
-// à l'approche (ui/homeCustom.ts) et menu « ⋯ » d'une rangée (ui/homeRowMenu.ts).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sources = vi.hoisted(() => ({ fetchRowTitles: vi.fn(async () => [] as unknown[]) }));
@@ -74,7 +72,7 @@ describe('rangées ajoutées', () => {
     mountHomeCustom({ rerender, onScreen: () => true });
     await vi.waitFor(() => expect(document.querySelectorAll('#hc-u1 [data-tile]')).toHaveLength(4));
     await vi.waitFor(() => expect(document.querySelector('[data-hb="u1"] .hb-more')).not.toBeNull());
-    mountHomeCustom({ rerender, onScreen: () => true }); // second montage : sans effet de bord
+    mountHomeCustom({ rerender, onScreen: () => true });
     document.body.innerHTML = '';
     mountHomeCustom({ rerender, onScreen: () => true });
   });

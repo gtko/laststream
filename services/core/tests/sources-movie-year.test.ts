@@ -4,15 +4,12 @@ import type { FetchFn } from '../src/sources/http.js';
 import { filterByYear, getTitleVariants, movieNotYetDigital, movieReleaseFits, type TitleVariants } from '../src/sources/query-titles.js';
 import type { ContentRef, RawStream } from '../src/types.js';
 
-/** Année des films de ce fichier : 19 octobre 2026. Dates fixes, sans horloge réelle. */
 const NOW = Date.UTC(2026, 9, 19, 12);
 const API = 'https://api.themoviedb.org/3';
 const TOKEN = 'tmdb-read-token-TEST';
 
-/** « L'Odyssée » (2026, Nolan) : pas encore sortie en numérique. Homonymes : « The Odyssey » (1997, STV), ancien film. */
 const ODYSSEY_IN_CINEMAS: TitleVariants = { titles: ["L'Odyssée", 'The Odyssey'], year: 2026, digitalKnown: true };
 const ODYSSEY_DIGITAL: TitleVariants = { ...ODYSSEY_IN_CINEMAS, digitalDate: '2026-02-10' };
-/** Film ancien (1995), sortie numérique passée. */
 const HEAT: TitleVariants = { titles: ['Heat'], year: 1995, digitalKnown: true, digitalDate: '1996-04-01' };
 
 const movie = (title: string): RawStream => ({ sourceName: 'test', sourceKind: 'torznab', title });
@@ -71,7 +68,6 @@ describe('films : filterByYear', () => {
   });
 });
 
-/** TMDB simulé : une réponse par URL exacte. */
 function tmdb(table: Record<string, unknown>): FetchFn {
   return vi.fn(async (input: Parameters<typeof fetch>[0]) => {
     const body = table[String(input)];
@@ -130,8 +126,8 @@ describe('getTitleVariants : dates de sortie des films', () => {
     const releases = { results: [{ iso_3166_1: 'FR', release_dates: [{ type: 3, release_date: '2026-07-17T00:00:00.000Z' }] }] };
     const variants = await getTitleVariants(FILM, { tmdbToken: TOKEN, fetch: tmdb(filmTable(releases)), cache: new TtlCache() });
     expect(variants.released).toBe('2026-07-17');
-    expect(movieNotYetDigital(variants, Date.UTC(2026, 10, 13, 12))).toBe(true); // 119 jours après
-    expect(movieNotYetDigital(variants, Date.UTC(2026, 10, 16, 12))).toBe(false); // 122 jours après
+    expect(movieNotYetDigital(variants, Date.UTC(2026, 10, 13, 12))).toBe(true);
+    expect(movieNotYetDigital(variants, Date.UTC(2026, 10, 16, 12))).toBe(false);
     expect(movieReleaseFits('L.Odyssee.2026.MULTI.VFQ.1080p.BluRay.HDLight.x265', variants, Date.UTC(2026, 10, 16, 12))).toBe(true);
   });
 

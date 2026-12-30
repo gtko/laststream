@@ -1,4 +1,3 @@
-// Page Ensemble (LAST-197) : vue « Maintenant » en rangées (concept A), salons publics et colonne latérale.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

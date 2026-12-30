@@ -4,25 +4,10 @@ import { generateInviteCode } from './social-store.js';
 import { handleOf, type FriendView, type Handle, SocialV2Store } from './social-v2-store.js';
 import type { SqlDb } from './sql.js';
 
-/**
- * Partage (S3b) : liens publics et listes partagées (le partage à des amis ou des groupes passe par SocialV2Store.shareConv). Même base que les autres stores
- * (SQLite Node ou Durable Object), requêtes paramétrées, identifiants publics seulement (pid).
- *
- * Règles : un lien public
- * ne révèle ni le pid de son auteur, ni sa bibliothèque, ni sa position sauf pour un moment. Une invitation jointe à un
- * lien est réservée (état « envoyé ») à sa création et consommée seulement à l'inscription (redeemInvite).
- * Une liste a un propriétaire (membre comme les autres, retiré seulement avec la liste) et des membres, amis du
- * propriétaire : un membre qui n'est plus ami est écarté de la liste à la lecture suivante.
- */
-
-/** Membres d'une liste, propriétaire compris. */
 const MAX_LIST_MEMBERS = 50;
-/** Listes possédées par un profil, éléments par liste. */
 const MAX_OWNED_LISTS = 50;
 const MAX_LIST_ITEMS = 1000;
-/** Durée de vie d'un lien public (ms) : au-delà, `GET` répond 410 et l'invitation réservée est libérée. */
 const SHARE_LINK_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-/** Liens publics créés par profil et par heure, listes créées par profil et par heure, lectures publiques par IP et par minute. */
 const SHARE_LINKS_PER_HOUR = 30;
 const LISTS_PER_HOUR = 10;
 const PUBLIC_READS_PER_MINUTE = 60;
@@ -40,7 +25,6 @@ export interface ShareLinkInput {
   withInvite: boolean;
 }
 
-/** Vue publique d'un lien : aucun pid, aucune bibliothèque. `pos` seulement pour un moment, `inviteCode` seulement si libre. */
 export interface ShareLinkView {
   type: 'movie' | 'series';
   tmdbId: number;
@@ -58,7 +42,6 @@ export type ShareLinkOutcome =
   | { result: 'rate_limited'; retryAfterSec: number }
   | { result: 'ok'; code: string; inviteCode?: string };
 
-/** Lien public vu par son auteur (`GET /share-links`). `inviteCode` : invitation réservée, tant qu'elle n'est pas consommée. */
 export interface OwnShareLinkView {
   code: string;
   type: 'movie' | 'series';
@@ -104,7 +87,6 @@ export interface ListItemInput {
   poster?: string;
 }
 
-/** Résultat d'une écriture sur une liste. `audience` : profils à prévenir (membres avant et après la modification). */
 export type ListWrite<T extends object = object> =
   | ({ result: 'ok'; audience: string[] } & T)
   | { result: 'not_found' | 'owner_only' | 'unknown' | 'not_friend' | 'too_many_members' | 'list_limit_reached' | 'list_full' | 'item_exists' | 'item_not_found' }
@@ -141,23 +123,13 @@ export class SocialV3Store {
     this.views = new SocialV2Store(db);
   }
 
-  // Partage multiple
-
-  /** Titre d'un média de l'index des fiches (sans donnée personnelle) ; `undefined` si le média n'y est pas. */
   titleOfMedia(type: 'movie' | 'series', tmdbId: number): string | undefined {
     const row = this.db.prepare('SELECT title FROM meta_index WHERE type = ? AND tmdb_id = ?').get(type, tmdbId) as unknown as { title: string } | undefined;
     return row?.title;
   }
 
-  // Liens publics
-
-  /**
-   * Crée un lien public. Avec `withInvite`, réserve un emplacement d'invitation libre du compte (état « envoyé ») : le
-   * lien en porte le code. Plus d'emplacement libre (quota atteint) : rien n'est créé.
-   */
   createShareLink(accountId: string, authorPid: string, input: ShareLinkInput, now: number): ShareLinkOutcome {
     return this.db.transaction((): ShareLinkOutcome => {
-      // 30 liens par heure et par profil (compté en SQL). Les liens expirés rendent d'abord leur invitation.
       const retryAfterSec = rateRetryAfter(this.db, 'share_link', authorPid, SHARE_LINKS_PER_HOUR, HOUR_MS, now);
       if (retryAfterSec !== undefined) return { result: 'rate_limited', retryAfterSec };
       this.releaseExpiredInvites(now);
@@ -169,7 +141,6 @@ export class SocialV3Store {
         inviteId = slot.id;
         inviteCode = slot.code;
       }
-      // 16 octets aléatoires : code non devinable (22 caractères base64url).
       const code = randomBytes(16).toString('base64url');
       this.db
         .prepare(
@@ -193,16 +164,11 @@ export class SocialV3Store {
     });
   }
 
-  /**
-   * Limite de lecture publique par adresse IP (60 par minute, persistante). Seul un condensat de l'adresse est gardé.
-   * Renvoie les secondes d'attente si la limite est atteinte, sinon `undefined` (la lecture est comptée).
-   */
   consumePublicRead(ip: string, now: number): number | undefined {
     const key = createHash('sha256').update(ip).digest('hex').slice(0, 32);
     return consumeRate(this.db, 'share_read', key, PUBLIC_READS_PER_MINUTE, MINUTE_MS, now);
   }
 
-  /** Rend leur invitation (état « envoyé » levé si non consommée) aux liens expirés qui en réservaient une. */
   private releaseExpiredInvites(now: number): void {
     const limit = now - SHARE_LINK_TTL_MS;
     this.db
@@ -213,7 +179,6 @@ export class SocialV3Store {
     this.db.prepare('UPDATE share_links SET invite_id = NULL WHERE invite_id IS NOT NULL AND created_at <= ?').run(limit);
   }
 
-  /** Mes liens publics (le profil `authorPid`), les plus récents d'abord, expirés compris (marqués `expired`). */
   ownShareLinks(authorPid: string, now: number): OwnShareLinkView[] {
     return this.db.transaction((): OwnShareLinkView[] => {
       this.releaseExpiredInvites(now);
@@ -257,7 +222,6 @@ export class SocialV3Store {
     });
   }
 
-  /** Supprime un lien public de son auteur et libère son invitation réservée (si non consommée). `false` si le lien n'existe pas ou n'est pas à lui. */
   deleteShareLink(authorPid: string, code: string): boolean {
     return this.db.transaction((): boolean => {
       const row = this.db.prepare('SELECT invite_id FROM share_links WHERE code = ? AND author_pid = ?').get(code, authorPid) as unknown as
@@ -270,11 +234,6 @@ export class SocialV3Store {
     });
   }
 
-  /**
-   * Lien public par son code, sans session. `undefined` si inconnu, `'expired'` au-delà de 30 jours (l'invitation réservée est
-   * alors libérée). L'invitation n'est donnée que si elle n'a pas encore été consommée (inscription faite) ; son code
-   * reste celui de l'emplacement, à jour après une révocation.
-   */
   shareLinkByCode(code: string, now: number): ShareLinkView | 'expired' | undefined {
     const row = this.db
       .prepare(
@@ -321,10 +280,6 @@ export class SocialV3Store {
     return view;
   }
 
-  /**
-   * Emplacement d'invitation libre du compte, réservé pour un lien. Les emplacements sont créés à la demande, dans la limite
-   * du quota : libres (ni envoyés, ni utilisés, ni réservés par un lien) ou nouveaux tant que le total reste sous le quota.
-   */
   private reserveInvite(accountId: string, now: number): { id: string; code: string } | undefined {
     const quotaRow = this.db.prepare('SELECT invite_quota FROM accounts WHERE id = ?').get(accountId) as unknown as { invite_quota: number } | undefined;
     if (quotaRow === undefined) return undefined;
@@ -348,9 +303,6 @@ export class SocialV3Store {
     return { id, code };
   }
 
-  // Listes partagées
-
-  /** Listes où `pid` est membre (propriétaire ou ami du propriétaire), les plus récentes d'abord. */
   listsOf(pid: string, now: number): SharedListSummary[] {
     const ids = this.db.prepare('SELECT list_id FROM shared_list_members WHERE pid = ?').all(pid) as unknown as { list_id: string }[];
     const lists: { row: ListRow; summary: SharedListSummary }[] = [];
@@ -363,14 +315,12 @@ export class SocialV3Store {
     return lists.sort((a, b) => b.row.created_at - a.row.created_at).map((entry) => entry.summary);
   }
 
-  /** Une liste (contenu et membres) si `pid` y a accès ; `undefined` sinon (même réponse qu'une liste inexistante). */
   listDetail(pid: string, listId: string, now: number): SharedListDetail | undefined {
     const row = this.accessible(listId, pid);
     if (row === undefined) return undefined;
     return { id: listId, name: row.name, members: this.memberViews(listId, row.owner_pid, pid, now), items: this.itemsOf(listId) };
   }
 
-  /** Crée une liste dont `ownerPid` est propriétaire, avec des amis membres. Refus (rien écrit) si un membre n'est pas ami. */
   createList(ownerPid: string, name: string, memberPids: readonly string[], now: number): ListWrite<{ list: SharedListDetail }> {
     return this.db.transaction((): ListWrite<{ list: SharedListDetail }> => {
       const owned = this.db.prepare('SELECT COUNT(*) AS n FROM shared_lists WHERE owner_pid = ?').get(ownerPid) as unknown as { n: number };
@@ -391,10 +341,6 @@ export class SocialV3Store {
     });
   }
 
-  /**
-   * Renomme et modifie les membres (propriétaire seulement). Un membre ajouté doit être ami du propriétaire ; le propriétaire
-   * ne peut pas être retiré. Tout est vérifié avant la première écriture.
-   */
   updateList(pid: string, listId: string, patch: { name?: string; add?: string[]; remove?: string[] }, now: number): ListWrite<{ list: SharedListDetail }> {
     return this.db.transaction((): ListWrite<{ list: SharedListDetail }> => {
       const row = this.accessible(listId, pid);
@@ -419,7 +365,6 @@ export class SocialV3Store {
     });
   }
 
-  /** Supprime une liste (propriétaire seulement) avec ses membres et ses éléments. */
   deleteList(pid: string, listId: string): ListWrite {
     return this.db.transaction((): ListWrite => {
       const row = this.accessible(listId, pid);
@@ -433,7 +378,6 @@ export class SocialV3Store {
     });
   }
 
-  /** Ajoute un titre à la liste (tout membre). Un titre déjà présent est refusé. */
   addItem(pid: string, listId: string, item: ListItemInput, now: number): ListWrite<{ item: SharedItemView }> {
     return this.db.transaction((): ListWrite<{ item: SharedItemView }> => {
       const row = this.accessible(listId, pid);
@@ -450,7 +394,6 @@ export class SocialV3Store {
     });
   }
 
-  /** Retire un titre de la liste (tout membre). */
   removeItem(pid: string, listId: string, type: 'movie' | 'series', tmdbId: number): ListWrite {
     return this.db.transaction((): ListWrite => {
       const row = this.accessible(listId, pid);
@@ -461,9 +404,6 @@ export class SocialV3Store {
     });
   }
 
-  // Outils internes
-
-  /** Vrai si `a` et `b` sont amis acceptés, ou deux profils adultes du même foyer (même compte) : le foyer compte comme ami. */
   private isFriend(a: string, b: string): boolean {
     const household = this.db
       .prepare('SELECT 1 AS x FROM profiles pa JOIN profiles pb ON pb.account_id = pa.account_id WHERE pa.pid = ? AND pb.pid = ? AND pb.is_kid = 0')
@@ -473,7 +413,6 @@ export class SocialV3Store {
     return this.db.prepare("SELECT 1 AS x FROM profile_friendships WHERE low_pid = ? AND high_pid = ? AND status = 'accepted'").get(low, high) !== undefined;
   }
 
-  /** Premier refus parmi des membres proposés : inconnu, ou pas ami du propriétaire. `undefined` si tous sont amis. */
   private checkFriends(ownerPid: string, pids: readonly string[]): 'unknown' | 'not_friend' | undefined {
     for (const pid of pids) {
       if (this.views.card(pid) === undefined) return 'unknown';
@@ -482,24 +421,20 @@ export class SocialV3Store {
     return undefined;
   }
 
-  /** Lignes de membres brutes (propriétaire compris, sans contrôle d'amitié), dans l'ordre d'ajout. */
   private memberRows(listId: string): string[] {
     return (this.db.prepare('SELECT pid FROM shared_list_members WHERE list_id = ? ORDER BY rowid').all(listId) as unknown as { pid: string }[]).map((row) => row.pid);
   }
 
-  /** Membres effectifs : le propriétaire, et les membres qui sont encore amis du propriétaire. */
   private liveMembers(listId: string, ownerPid: string): string[] {
     return this.memberRows(listId).filter((pid) => pid === ownerPid || this.isFriend(ownerPid, pid));
   }
 
-  /** La liste si `pid` en est membre effectif, sinon `undefined`. */
   private accessible(listId: string, pid: string): ListRow | undefined {
     const row = this.db.prepare('SELECT id, owner_pid, name, created_at FROM shared_lists WHERE id = ?').get(listId) as unknown as ListRow | undefined;
     if (row === undefined) return undefined;
     return this.liveMembers(listId, row.owner_pid).includes(pid) ? row : undefined;
   }
 
-  /** Vues des membres pour `viewerPid` : profil public, et drapeau « foyer » si même compte. Membres inconnus ignorés. */
   private memberViews(listId: string, ownerPid: string, viewerPid: string, now: number): FriendView[] {
     const views: FriendView[] = [];
     for (const pid of this.liveMembers(listId, ownerPid)) {

@@ -1,8 +1,3 @@
-// Concept 8 — Pyramide de tests : beaucoup d'unitaires, des tests d'intégration, quelques parcours e2e.
-// - forme : unitaires > intégration > étapes e2e ;
-// - planchers (baselines.json « floors ») : aucun des trois étages ne peut perdre de tests.
-// Intégration : services/core/tests-workers (runtime Workers réel). E2e : étapes check() de apps/web/scripts/smoke-e2e
-// (journeys.mjs lance le vrai serveur et parcourt inscription, profil, déconnexion, reconnexion).
 import assert from 'node:assert/strict';
 import test from 'node:test';
 

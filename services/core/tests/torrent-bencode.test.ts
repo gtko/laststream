@@ -8,14 +8,11 @@ import {
 } from '../src/torrent/bencode.js';
 import { bdict, bint, blist, bstr, monoTorrent, packTorrent } from './torrent-fixtures.js';
 
-// Vecteurs calculés hors du code testé (sha1sum) :
-//   sha1("abc") : FIPS 180-1 ; info « d6:lengthi3e4:name3:abce » ; info non trié « d4:name3:abc6:lengthi3ee ».
 const SHA1_ABC = 'a9993e364706816aba3e25717850c26c9cd0d89d';
 const INFO_MONO_HASH = '9657bd8853fb7dbe97ee66bd828aa7ec85f26231';
 const INFO_UNSORTED_HASH = 'e84fd22dac533d23bebf912d51c21c2291798312';
 const SECRET = 'PASSKEY-SECRET-7731';
 
-/** Texte latin1 vers octets : pour les entrées malformées écrites à la main. */
 function raw(text: string): Buffer {
   return Buffer.from(text, 'latin1');
 }

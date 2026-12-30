@@ -1,6 +1,3 @@
-/* Image améliorée (LAST-1726) côté session : profil du titre en cours, application au moteur, données du panneau.
- * Le rendu lui-même est dans les moteurs (engines.ts) : WebGL2 chargé à la demande dans le navigateur, shaders de la coque
- * avec mpv. */
 import '../styles/player-picture.css';
 import { state as appState } from '../ui/state';
 import { isTvDevice } from '../ui/device';
@@ -14,7 +11,6 @@ import type { PictureChoice, PictureProfile } from './picture';
 import type { PlayerSession, PlayerUI } from './sessionTypes';
 import { unlockFeature } from '../data/features';
 
-/** Moteur vu par l'image améliorée (HtmlEngine ou MpvEngine d'engines.ts) : seulement l'état du traitement. */
 interface PicEngine {
   kind: string;
   picture?: PictureProfile | null;
@@ -26,11 +22,9 @@ interface PicEngine {
 }
 type PictureState = 'on' | 'off' | 'unavailable' | string;
 type GlHost = Parameters<typeof import('./picture/glPicture').syncHtmlPicture>[0];
-/** Données de la section Image du panneau. */
 export interface PicturePanel { available: boolean; choice: PictureChoice; profile: PictureProfile; state: PictureState; hint: string; canCompare: boolean }
 const engineOf = (p: PlayerSession | null): PicEngine | null => (p && p.engine ? (p.engine as unknown as PicEngine) : null);
 
-/** Genre et année du titre : fiche complète (TMDB) si elle est là, sinon l'élément de catalogue d'où la lecture part. */
 function pictureFacts(p: PlayerSession | null): { genreIds: number[]; year: string | number } {
   const m = p && p.model;
   const it = p && appState.byKey.get(p.req.key);
@@ -40,7 +34,6 @@ function pictureFacts(p: PlayerSession | null): { genreIds: number[]; year: stri
   };
 }
 
-/** Le moteur en cours sait traiter l'image : navigateur avec WebGL2 (hors TV), ou coque qui connaît les profils. */
 function pictureAvailable(p: PlayerSession | null): boolean {
   const e = engineOf(p);
   if (!e) return false;
@@ -49,33 +42,24 @@ function pictureAvailable(p: PlayerSession | null): boolean {
   return false;
 }
 
-/** Profil à appliquer au titre en cours (null : moteur sans traitement d'image). */
 function pictureFor(p: PlayerSession | null): PictureProfile | null {
   return pictureAvailable(p) ? effectivePicture(pictureChoice(), pictureFacts(p)) : null;
 }
 
-// ---------- Moteurs ----------
-// Le traitement vit ici (chargé avec la session) et non dans engines.ts, pour garder le démarrage léger : les moteurs ne
-// portent que l'état (`picture`, `pictureNow`, `pic`, `pictureSync`, `backend`).
-
-/** Envoie le profil à la coque (une coque qui ne connaît pas les profils refuserait la propriété : rien n'est envoyé). */
 function sendMpv(e: PicEngine, show = true): void {
   if (shellHasPictures()) (e.ipc as NonNullable<PicEngine['ipc']>).send('mpv-set-prop', ['picture', show ? mpvPicture(e.picture as PictureProfile | null) : '']);
 }
 
-/** Navigateur : le rendu WebGL2 (./picture/glPicture) n'est chargé que s'il y a une image à traiter. */
 function syncHtml(e: PicEngine): Promise<string> {
   if (!e.picture && !e.pic) { e.pictureNow = 'off'; return Promise.resolve('off'); }
   return import('./picture/glPicture').then((m) => m.syncHtmlPicture(e as unknown as GlHost), () => (e.pictureNow = 'unavailable'));
 }
 
-/** Profil voulu par le moteur ('modern' ou null : image d'origine) ; le navigateur le réapplique à chaque nouvelle source. */
 function setProfile(e: PicEngine, profile: PictureProfile | null): void {
   e.picture = (mpvPicture(profile) || null) as PictureProfile | null;
   if (e.kind === 'html') e.pictureSync = () => void syncHtml(e);
 }
 
-/** Image améliorée (LAST-1726) : applique le profil au moteur et renvoie son état ('on', 'off', 'unavailable'). */
 export function setEnginePicture(e: PicEngine, profile: PictureProfile | null): Promise<string> {
   setProfile(e, profile);
   if (e.kind !== 'mpv') return syncHtml(e);
@@ -83,21 +67,17 @@ export function setEnginePicture(e: PicEngine, profile: PictureProfile | null): 
   return Promise.resolve(enginePictureState(e));
 }
 
-/** État réel : avec mpv, le moteur libVLC intégré et les coques anciennes n'ont pas de shaders. */
 export function enginePictureState(e: PicEngine): PictureState {
   if (e.kind !== 'mpv') return e.pictureNow || 'off';
   if (!e.picture) return 'off';
   return e.backend === 'libvlc' || !shellHasPictures() ? 'unavailable' : 'on';
 }
 
-/** Comparer : part de la largeur (0..1) montrée sans traitement, null pour quitter. mpv ne sait pas couper l'image : on
- * bascule l'image entière (1 : avant, 0 : après). */
 export function setEngineSplit(e: PicEngine, split: number | null): void {
   if (e.kind === 'mpv') sendMpv(e, split == null || split < 0.5);
   else if (e.pic) e.pic.setSplit(split);
 }
 
-/** Applique le profil au moteur en cours ; l'autre moteur (navigateur après mpv, ou l'inverse) repasse à l'image d'origine. */
 export function applyPicture(p: PlayerSession | null): Promise<string> {
   const e = engineOf(p);
   if (!e) return Promise.resolve('off');
@@ -107,8 +87,6 @@ export function applyPicture(p: PlayerSession | null): Promise<string> {
   return setEnginePicture(e, pictureFor(p));
 }
 
-/** Avant le chargement : dans le navigateur, le profil décide si la source est demandée en CORS (lecture des pixels) ; avec
- * mpv, il part avant le loadfile (les shaders sont en place dès la première image). */
 export function preparePicture(p: PlayerSession | null, engine: PicEngine | null, backend?: string): void {
   if (!engine) return;
   if (engine.kind === 'mpv') {
@@ -120,7 +98,6 @@ export function preparePicture(p: PlayerSession | null, engine: PicEngine | null
   }
 }
 
-/** Données de la section Image du panneau Réglages. */
 export function picturePanel(p: PlayerSession | null): PicturePanel {
   const available = pictureAvailable(p);
   const choice = pictureChoice();
@@ -138,10 +115,8 @@ export function picturePanel(p: PlayerSession | null): PicturePanel {
   return { available, choice, profile, state, hint, canCompare: available && state === 'on' };
 }
 
-/** Icône Comparer : image coupée en deux par un curseur. */
 const COMPARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 3v18"/><path d="M12 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7Z" fill="currentColor" opacity=".35"/></svg>';
 
-/** Bloc « Améliorer l’image » de la section Image (vide si le moteur ne sait pas traiter l'image). */
 export function pictureHtml(pic: PicturePanel | null): string {
   if (!pic || !pic.available) return '';
   return '<div class="lp-pic-set">' + field(t('Améliorer l’image'), seg('picture', 'val', [['auto', t('Auto')], ['anime', t('Anime ancien')], ['film', t('Film ancien')], ['modern', t('Moderne')]], pic.choice)) +
@@ -149,23 +124,16 @@ export function pictureHtml(pic: PicturePanel | null): string {
     (pic.canCompare ? '<button type="button" class="lp-more" data-act="picture-compare">' + COMPARE_ICON + t('Comparer avant / après') + '</button>' : '') + '</div>';
 }
 
-/** Choix de la personne (« auto » ou un profil), mémorisé sur l'appareil puis appliqué. */
 export function choosePicture(choice: PictureChoice): Promise<string> {
   storePictureChoice(choice);
   unlockFeature('image');
   return applyPicture(S.P);
 }
 
-// ---------- Comparer avant / après ----------
-
 let compare: { el: HTMLElement; engine: PicEngine } | null = null;
 
 export const isComparing = () => !!compare;
 
-/**
- * Comparer : dans le navigateur, un curseur coupe l'image (avant à gauche, après à droite) ; avec mpv, qui ne sait pas
- * couper l'image, deux boutons basculent l'image entière.
- */
 export function openCompare(): void {
   const p = S.P;
   const engine = engineOf(p);
@@ -177,7 +145,7 @@ export function openCompare(): void {
   el.setAttribute('role', 'group');
   el.setAttribute('aria-label', t('Comparer avant / après'));
   const label = esc(pictureLabel(effectivePicture(pictureChoice(), pictureFacts(p))));
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit fixe, libellé du profil échappé par esc
+  // eslint-disable-next-line laststream/no-html-sink
   el.innerHTML = (split
     ? '<div class="lp-cmp-line" role="slider" tabindex="0" aria-label="' + t('Position du curseur avant / après') + '" aria-valuemin="0" aria-valuemax="100"><span class="lp-cmp-knob" aria-hidden="true">‹ ›</span></div>' +
       '<span class="lp-cmp-tag is-l">' + t('Avant') + '</span><span class="lp-cmp-tag is-r">' + t('Après') + ' · ' + label + '</span>'
@@ -230,7 +198,7 @@ export function closeCompare(): void {
   if (!compare) return;
   const { el, engine } = compare;
   compare = null;
-  try { setEngineSplit(engine, null); } catch (_) { /* moteur déjà fermé */ }
+  try { setEngineSplit(engine, null); } catch (_) {}
   el.remove();
   if (S.ui) S.ui.root.classList.remove('is-comparing');
 }

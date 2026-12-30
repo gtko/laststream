@@ -33,7 +33,7 @@ describe('clavier PIN', () => {
     expect(ok).toHaveBeenCalledTimes(1);
     expect(calls.at(-1)!.url).toBe('http://localhost:7000/user/profiles/p1/unlock');
     const { validProfileToken } = await import('../src/data/session');
-    void validProfileToken; // le jeton n'est gardé que dans une session ouverte
+    void validProfileToken;
   });
 
   it('plusieurs adultes : on choisit le profil avant de taper son code', async () => {
@@ -65,9 +65,9 @@ describe('« Qui regarde ? » avec beaucoup de profils', () => {
   it('jusqu’à 6 tuiles : la grille habituelle ; au-delà, des lignes de même longueur', async () => {
     const { gridOpen } = await import('../src/ui/auth-ui');
     expect(gridOpen(6)).not.toContain('is-many');
-    expect(gridOpen(12)).toContain('--pf-cols:6'); // 2 lignes de 6, pas 5 + 5 + 2
+    expect(gridOpen(12)).toContain('--pf-cols:6');
     expect(gridOpen(13)).toContain('--pf-cols:7');
-    expect(gridOpen(18)).toContain('--pf-cols:6'); // 3 lignes
-    expect(gridOpen(40)).toContain('--pf-cols:8'); // plafond
+    expect(gridOpen(18)).toContain('--pf-cols:6');
+    expect(gridOpen(40)).toContain('--pf-cols:8');
   });
 });

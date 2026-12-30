@@ -1,6 +1,3 @@
-/* Espace « Streaming » (barre du haut, flag « youtube-twitch ») : les chaînes YouTube et Twitch suivies, présentées comme
- * une télé. Onglets : Pour toi (#/streaming), En direct (/live), Vidéos (/videos), Mes chaînes (#/chaines, page.js),
- * À regarder plus tard (/plus-tard). Tout se lit dans les lecteurs officiels (page.js) : aucun relais serveur. */
 import { avatarHTML, laterCardHTML, liveCardHTML, paintAvatars, videoCardHTML } from './cards';
 import { browseChannels, followChannel, getChannels, getLaterVideos, loadAvatars, loadChannels, loadFeed, loadUpcoming, MAX_CHANNELS, onChannelsChange } from '../../data/channels';
 import { upcomingGridHTML, upcomingRowHTML, withoutUpcoming } from './upcoming';
@@ -15,29 +12,21 @@ import { esc } from '../util';
 import type { ChannelHit, Feed, FeedVideo, UpcomingItem } from '../../data/channels';
 
 type FeedLive = Feed['lives'][number];
-/** Chaîne thématique du mode TV (page.js). */
 type TvTheme = { name: string; items: unknown[] };
-/** Lives populaires : null pendant le chargement, false si indisponibles. */
 type Popular = ChannelHit[] | null | false;
 
-/** Le serveur n'a pas Twitch (secrets absents) : l'onglet En direct se tait. Retenu pour la session. */
 let twitchOff = false;
 
 const TITLES: Record<string, () => string> = { 'pour-toi': () => tr('Streaming'), live: () => tr('En direct'), videos: () => tr('Vidéos'), 'plus-tard': () => tr('À regarder plus tard') };
-/** Titre d'un onglet (onglet inconnu : « Streaming »). */
 const title = (tab: string) => (TITLES[tab] || TITLES['pour-toi']!)();
 const fmtCount = (n: number) => new Intl.NumberFormat(intlLocale(), { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
 
-/**
- * Depuis combien de temps un live a démarré : « depuis 2 h 14 ».
- */
 function since(iso: string) {
   const min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60e3));
   if (!Number.isFinite(min)) return '';
   return min < 60 ? tr('depuis {m} min', { m: min }) : tr('depuis {h} h {m}', { h: Math.floor(min / 60), m: String(min % 60).padStart(2, '0') });
 }
 
-/** Live mis en avant : le plus regardé de tes streamers. */
 function heroHTML(l: FeedLive) {
   const meta = [l.game, tr('{n} spectateurs', { n: fmtCount(l.viewers) }), l.startedAt ? since(l.startedAt) : ''].filter(Boolean).join(' · ');
   return '<section class="st-hero" aria-labelledby="st-h1"><a class="st-hero-media" href="#/live/tw/' + esc(l.login) + '" data-go tabindex="-1" aria-hidden="true">' +
@@ -52,10 +41,6 @@ function heroHTML(l: FeedLive) {
 
 const headHTML = (title: string, lead?: string) => '<header class="st-head"><h1 class="st-h1" id="st-h1" tabindex="-1">' + esc(title) + '</h1>' + (lead ? '<p class="st-lead">' + esc(lead) + '</p>' : '') + '</header>';
 
-/**
- * Tes chaînes : une pastille par chaîne, anneau rouge et lien vers le live quand elle est en direct ; sinon un bouton qui
- * filtre « Nouvelles vidéos » sur cette chaîne (`pick`, id de la chaîne ; même bouton pour revenir à toutes).
- */
 function avatarsHTML(feed: Feed, pick: string) {
   const list = getChannels();
   if (!list.length) return '';
@@ -76,7 +61,6 @@ const rowHTML = (id: string, title: string, body: string, extra = '') => '<secti
   '<div class="ch-row" data-nav>' + body + '</div></section>';
 const gridHTML = (id: string, title: string, body: string) => '<section class="st-sec" aria-labelledby="' + id + '"><h2 class="row-title" id="' + id + '">' + title + '</h2><div class="st-grid" data-nav>' + body + '</div></section>';
 
-/** Mode TV : les chaînes thématiques qui s'enchaînent (voir tvChannels dans page.js). */
 function tvBlockHTML(themes: TvTheme[]) {
   if (!themes.length) return '';
   return '<section class="st-tv" aria-labelledby="st-tv-h"><div class="st-tv-top"><div><h2 id="st-tv-h">' + tr('Mode TV : zappe entre tes créateurs') + '</h2>' +
@@ -87,10 +71,6 @@ function tvBlockHTML(themes: TvTheme[]) {
 }
 
 
-/**
- * État vide illustré : trois cartes vidéo fantômes en éventail, un picto en pastille, un titre, une phrase et des boutons.
- * `compact` : sans illustration, en bandeau, quand du contenu suit (lives populaires).
- */
 const voidHTML = ({ icon, title, text, actions = '', compact = false }: { icon: string; title: string; text: string; actions?: string; compact?: boolean }) => '<section class="st-void st-pad' + (compact ? ' is-compact' : '') + '" aria-labelledby="st-void-h">' +
   '<div class="st-void-art" aria-hidden="true"><span class="st-void-card"></span><span class="st-void-card"></span>' +
   '<span class="st-void-card"><i></i><i></i></span><span class="st-void-pin">' + icon + '</span></div>' +
@@ -105,10 +85,6 @@ function laterEmptyHTML() {
     : voidHTML({ icon: ICON.clock, title: tr('Rien de côté pour l’instant'), text: tr('Suis des chaînes YouTube, puis touche l’horloge d’une vidéo : elle se range ici pour la regarder quand tu as le temps.'), actions: voidBtn('#/chaines', tr('Ajouter des chaînes'), true) });
 }
 
-/**
- * Lives Twitch en français du moment (lt/channels/browse) : regarder d'un clic, suivre d'un autre.
- * `list` null : chargement ; false : indisponible.
- */
 function popularHTML(list: Popular) {
   if (list === false || (Array.isArray(list) && !list.length)) return '';
   const followed = new Set(getChannels().filter((c) => c.p === 'tw').map((c) => c.id));
@@ -127,9 +103,6 @@ function popularHTML(list: Popular) {
 
 const noTwitchFollowedHTML = () => voidHTML({ icon: ICON.tv, title: tr('Suis tes streamers préférés'), text: tr('Tu ne suis encore aucune chaîne Twitch. Choisis-en parmi celles en direct en ce moment, ou cherche un streamer par son nom.'), actions: voidBtn('#/chaines', tr('Chercher un streamer'), true), compact: true });
 
-/**
- * Onglet En direct : les lives de tes chaînes, sinon un mot et les lives populaires à suivre.
- */
 function liveBodyHTML(feed: Feed, popular: Popular) {
   if (!feed.twitch) {
     return headHTML(title('live')) + voidHTML({ icon: ICON.tv, title: tr('Les lives arrivent bientôt'), text: tr('Les lives Twitch ne sont pas encore ouverts sur ce serveur. En attendant, les vidéos de tes chaînes t’attendent.'), actions: voidBtn('#/streaming/videos', tr('Voir les nouvelles vidéos'), true) });
@@ -143,15 +116,11 @@ function liveBodyHTML(feed: Feed, popular: Popular) {
     popularHTML(popular);
 }
 
-/**
- * Onglet Vidéos : la grille, puis la ligne du bas où arrivent les vidéos plus anciennes (moreVideos.ts).
- */
 const videosHTML = (list: FeedVideo[]) => headHTML(title('videos')) +
   (list.length ? '<div class="st-grid st-pad st-grid-videos" data-nav>' + list.map((v) => videoCardHTML(v)).join('') + '</div>'
     : voidHTML({ icon: ICON.play, title: tr('Pas de nouvelle vidéo pour le moment.'), text: tr('Les prochaines vidéos de tes chaînes arriveront ici.'), actions: voidBtn('#/chaines', tr('Ajouter des chaînes'), true) })) +
   '<p class="row-msg st-pad st-more" role="status" aria-live="polite"></p>';
 
-/** Nouvelles vidéos (toutes les chaînes, ou celle choisie dans « Tes chaînes ») : rangée en TV, grille ailleurs. */
 function freshHTML(fresh: FeedVideo[], pick: string) {
   const name = pick ? getChannels().find((c) => c.id === pick)?.n ?? '' : '';
   const head = name ? tr('Nouvelles vidéos de {name}', { name }) : tr('Nouvelles vidéos de tes chaînes');
@@ -160,10 +129,6 @@ function freshHTML(fresh: FeedVideo[], pick: string) {
   return document.documentElement.dataset.device === 'tv' ? rowHTML('st-new-h', esc(head), cards) : gridHTML('st-new-h', esc(head), cards);
 }
 
-/**
- * Onglet « Pour toi » : live à la une, tes chaînes, lives, prochaines diffusions, nouvelles vidéos, mode TV, plus tard.
- * `up` : prochaines diffusions (null tant qu'elles n'ont pas répondu).
- */
 function pourToiHTML(feed: Feed, themes: TvTheme[], up: UpcomingItem[] | null, pick: string) {
   const later = getLaterVideos();
   const fresh = withoutUpcoming(feed.videos, up).filter((v) => !pick || v.channelId === pick);
@@ -179,9 +144,6 @@ function pourToiHTML(feed: Feed, themes: TvTheme[], up: UpcomingItem[] | null, p
     (later.length ? rowHTML('st-later-h', tr('À regarder plus tard'), later.map(laterCardHTML).join(''), '<a class="row-link" href="#/streaming/plus-tard" data-hubtab>' + tr('Tout voir') + '</a>') : '');
 }
 
-/**
- * `extra` : lives populaires (En direct) ; vidéos de l'onglet Vidéos (défilement infini) ; prochaines diffusions (Pour toi, En direct).
- */
 function bodyHTML(tab: string, feed: Feed | null, themes: TvTheme[], { popular, videos, up, pick }: { popular: Popular; videos: FeedVideo[] | null; up: UpcomingItem[] | null; pick: string }) {
   const later = getLaterVideos();
   if (tab === 'plus-tard') {
@@ -198,12 +160,6 @@ function bodyHTML(tab: string, feed: Feed | null, themes: TvTheme[], { popular, 
   return pourToiHTML(feed, themes, up, pick);
 }
 
-/**
- * Affiche un onglet de l'espace Streaming. `tvChannels` vient de page.js (chaînes du mode TV) ; renvoie la fonction de nettoyage.
- */
-/**
- * Bouton Suivre des lives populaires : suit la chaîne (la page se repeint via onChannelsChange).
- */
 function followClick(list: () => Popular): (e: Event) => void {
   return (e) => {
     const b = e.target instanceof Element ? e.target.closest('[data-st-follow]') : null;
@@ -230,12 +186,11 @@ export function showStreaming(tab: string, tvChannels: (feed: Feed) => TvTheme[]
   let up: UpcomingItem[] | null = null;
   let token = 0;
   let more: MoreVideos | null = null;
-  let pick = ''; // chaîne choisie dans « Tes chaînes » (Pour toi)
+  let pick = '';
   const setMore = (f: Feed) => {
     more?.stop();
     more = id === 'videos' ? new MoreVideos(new VideoPager(f.videos), { root, card: (v) => videoCardHTML(v), repaint: () => paint(false) }) : null;
   };
-  /** Onglet En direct sans live : les lives populaires, demandés une fois. */
   const askPopular = () => {
     const none = !getChannels().length;
     if (popAsked || id !== 'live' || (!none && (!feed || !feed.twitch || feed.lives.length))) return;
@@ -244,7 +199,7 @@ export function showStreaming(tab: string, tvChannels: (feed: Feed) => TvTheme[]
       .then(() => { if (root.querySelector('.st-page')) paint(false); });
   };
   const paint = (focus: boolean) => {
-    // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, ce fichier)
+    // eslint-disable-next-line laststream/no-html-sink
     root.innerHTML = topBar(false, streamingTabsHTML(id, twitchOff ? ['live'] : [])) + '<article class="st-page" aria-labelledby="st-h1">' + bodyHTML(id, feed, feed ? tvChannels(feed) : [], { popular, videos: more ? more.videos : null, up, pick }) + '</article>';
     if (focus) root.querySelector<HTMLElement>('#st-h1')?.focus({ preventScroll: true });
     more?.attach();
@@ -252,7 +207,6 @@ export function showStreaming(tab: string, tvChannels: (feed: Feed) => TvTheme[]
   const refresh = (force: boolean) => {
     const mine = ++token;
     if (!getChannels().length) { feed = null; up = null; more?.stop(); more = null; paint(false); askPopular(); return; }
-    // Prochaines diffusions : à part, pour ne pas retarder les vidéos et les lives (pages vidéo et plannings plus lents).
     if (id === 'pour-toi' || id === 'live') {
       loadUpcoming().then((items) => { if (mine === token && root.querySelector('.st-page')) { up = items; if (feed) paint(false); } }, () => undefined);
     }
@@ -263,7 +217,6 @@ export function showStreaming(tab: string, tvChannels: (feed: Feed) => TvTheme[]
   paint(true);
   void loadChannels().then(() => {
     refresh(false);
-    // Images des chaînes : demandées une fois, ajoutées aux pastilles déjà affichées.
     void loadAvatars().then((got) => { if (got && root.querySelector('.st-page')) paintAvatars(root); });
   });
   const unsub = onChannelsChange(() => refresh(true));

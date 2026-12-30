@@ -1,48 +1,28 @@
 import { contextVector, cosine, type RecoContext, type Vec } from './taste-core.js';
 
-/**
- * Classement des propositions (cœur pur). Score d'un titre :
- *   confiance × 0,55 × proximité de goût + 0,35 × collaboratif + 0,1 × popularité + ordre d'origine − lassitude − déjà vu.
- * La confiance monte avec le nombre de signaux du profil (démarrage à froid : l'ordre d'origine domine). Une part des places
- * (EXPLORE_RATE) est donnée à des titres éloignés du goût, tirés au sort par une graine : la boucle ne s'enferme pas.
- */
-
-/** Part des places réservée à l'exploration. */
 const EXPLORE_RATE = 0.15;
-/** Signaux à partir desquels le goût pèse à plein. */
 const FULL_CONFIDENCE_SIGNALS = 30;
-/** Pénalité par affichage ignoré, et plafond. */
 const FATIGUE_STEP = 0.08;
 const FATIGUE_MAX = 0.4;
-/** Pénalité d'un titre déjà fini. */
 const SEEN_PENALTY = 0.6;
-/** Places de tête jamais données à l'exploration. */
 const PROTECTED_HEAD = 2;
 
 export interface RankCandidate {
   item: string;
-  /** Traits normés du titre (featureVector). */
   features: Vec;
 }
 
 export interface RankSignals {
   taste: Vec;
-  /** Nombre de signaux qui ont formé le goût. */
   signals: number;
   ctx: RecoContext;
-  /** Score collaboratif par titre, de 0 à 1. */
   cf: Readonly<Record<string, number>>;
-  /** Signaux positifs récents de tous les profils, par titre. */
   pop: Readonly<Record<string, number>>;
-  /** Affichages sans clic ni lecture, par titre (14 derniers jours). */
   fatigue: Readonly<Record<string, number>>;
-  /** Titres finis par le profil. */
   seen: ReadonlySet<string>;
-  /** Titres rejetés (« Pas pour moi », mauvaise note) : retirés. */
   rejected: ReadonlySet<string>;
 }
 
-/** Raison d'une proposition : trait de goût qui a le plus compté, profils proches, popularité, ou exploration. */
 type RankWhy = { kind: 'feature'; key: string } | { kind: 'cf' } | { kind: 'popular' } | { kind: 'explore' } | null;
 
 export interface Ranked {
@@ -52,7 +32,6 @@ export interface Ranked {
   why: RankWhy;
 }
 
-/** Générateur pseudo-aléatoire déterministe (mulberry32). */
 export function prng(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -64,12 +43,10 @@ export function prng(seed: number): () => number {
   };
 }
 
-/** Confiance du goût : 0 sans signal, 1 à FULL_CONFIDENCE_SIGNALS signaux et plus. */
 export function confidence(signals: number): number {
   return Math.max(0, Math.min(1, signals / FULL_CONFIDENCE_SIGNALS));
 }
 
-/** Trait du goût qui contribue le plus (produit positif le plus grand), ou null. */
 export function strongestMatch(taste: Vec, features: Vec): string | null {
   let best: string | null = null;
   let bestValue = 0;
@@ -97,13 +74,11 @@ function whyOf(parts: Parts, taste: Vec, features: Vec): RankWhy {
   return parts.pop >= 0.5 ? { kind: 'popular' } : null;
 }
 
-/** Place d'un candidat dans la liste d'origine : rang et nombre de candidats. */
 interface Place {
   index: number;
   count: number;
 }
 
-/** Score et raison d'un candidat à sa place d'origine. */
 function scoreOne(c: RankCandidate, { index, count }: Place, s: RankSignals, maxPop: number): Ranked {
   const conf = confidence(s.signals);
   const full: Vec = { ...c.features, ...contextVector(c.item, s.ctx) };
@@ -124,7 +99,6 @@ function scoreOne(c: RankCandidate, { index, count }: Place, s: RankSignals, max
   return { item: c.item, score, explore: false, why: whyOf(parts, s.taste, full) };
 }
 
-/** Places d'exploration : réparties dans la liste, jamais dans les PROTECTED_HEAD premières. */
 export function explorePositions(count: number, rate: number = EXPLORE_RATE): number[] {
   const slots = Math.floor(count * rate);
   const out: number[] = [];
@@ -135,10 +109,6 @@ export function explorePositions(count: number, rate: number = EXPLORE_RATE): nu
   return out;
 }
 
-/**
- * Classe les candidats (doublons ignorés, rejetés retirés). `seed` tire les titres d'exploration parmi la moitié basse du
- * classement (hors titres déjà finis) ; ils prennent les places d'explorePositions.
- */
 export function rankCandidates(candidates: readonly RankCandidate[], s: RankSignals, seed: number, rate: number = EXPLORE_RATE): Ranked[] {
   const unique = [...new Map(candidates.map((c) => [c.item, c])).values()].filter((c) => !s.rejected.has(c.item));
   const maxPop = Math.max(0, ...unique.map((c) => s.pop[c.item] ?? 0));

@@ -5,11 +5,6 @@ import { reloadSession } from '../src/data/session';
 import type { Profile } from '../src/data/userStore';
 import { closeAvatarStudio, openAvatarStudio } from '../src/ui/avatar-studio';
 
-/*
- * Studio d'avatars et éditeur de profil revu : catalogue mocké (fetch), sélection, variante enfant, recherche, collection,
- * erreur réseau, et les points d'entrée depuis l'éditeur (« Changer d'avatar », « Récemment utilisés », avertissement enfant).
- */
-
 const BASE = 'http://srv.test';
 const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const studio = () => document.querySelector('.as-overlay') as HTMLElement;
@@ -41,7 +36,6 @@ const CHARACTERS: Record<string, { id: string; name: string }[]> = {
   'mario-amiibo': [{ id: 'mario', name: 'Mario' }, { id: 'luigi', name: 'Luigi' }],
 };
 
-/** Serveur simulé : catalogue (ou panne) et fichiers des collections. */
 function serve({ down = false } = {}) {
   return vi.fn(async (url: string, _init?: RequestInit) => {
     const u = String(url).replace(BASE, '');
@@ -122,7 +116,7 @@ describe('studio d’avatars', () => {
     input.value = 'p';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     await tick(320);
-    expect(studio().querySelector('.as-cards')).not.toBeNull(); // un caractère : pas de recherche, on reste à l'accueil
+    expect(studio().querySelector('.as-cards')).not.toBeNull();
     input.value = 'pi';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     await tick(320);

@@ -1,4 +1,3 @@
-/** Objet `laststream` joint à chaque stream par lastAddon (voir lastaddon/src/engine/format.ts). */
 export type Resolution = '2160p' | '1440p' | '1080p' | '720p' | '480p' | 'SD' | 'unknown';
 export type Lang = 'fr' | 'en' | 'es' | 'de' | 'it' | 'multi' | 'original';
 
@@ -16,18 +15,15 @@ export interface LastStreamInfo {
   score: number;
   estBitrateKbps: number | null;
   languageFallback?: boolean;
-  // Champs facultatifs (versions récentes de lastAddon) : absents des anciennes réponses.
   audio?: string[];
   channels?: string;
   bitrateMbps?: number;
   copies?: number;
-  /** D'où vient la source : l'addon Stremio qui l'a renvoyée. */
   origins?: Array<{ kind: 'addon'; name: string; logo?: string }>;
   peers?: number;
   filename?: string;
   releaseGroup?: string;
   provider?: string;
-  /** Langues dont la piste audio a été vérifiée (`true` : toutes celles annoncées). */
   verifiedLanguages?: Lang[] | true;
 }
 
@@ -38,7 +34,7 @@ export interface Stream {
   url?: string;
   infoHash?: string;
   fileIdx?: number;
-  behaviorHints?: { filename?: string; videoSize?: number; bingeGroup?: string; notWebReady?: boolean; /** `client` : torrent sans lien, débridé sur l'appareil (lastAddon n'appelle jamais le débrideur). */ lastDebrid?: string };
+  behaviorHints?: { filename?: string; videoSize?: number; bingeGroup?: string; notWebReady?: boolean; lastDebrid?: string };
   laststream?: unknown;
   [key: string]: unknown;
 }
@@ -51,7 +47,6 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 const isStr = (v: unknown): v is string => typeof v === 'string';
 const strList = (v: unknown): v is string[] => Array.isArray(v) && v.every(isStr);
 
-/** Lit l'objet `laststream` d'un stream. Null si absent ou mal formé ; le résultat ne contient que les champs connus. */
 export function getLaststream(stream: unknown): LastStreamInfo | null {
   if (!isRecord(stream) || !isRecord(stream.laststream)) return null;
   const i = stream.laststream;

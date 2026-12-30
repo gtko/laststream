@@ -1,5 +1,3 @@
-// Application des langues du profil aux moteurs : mpv (aid / sid / secondary-sid), natif Android, double sous-titres HTML5,
-// réglages (sérialisation, synchronisation avec le compte) et classement des sources en mode apprentissage.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_LANG_PREFS, getLangPrefs, hasStoredLangPrefs, legacyLangPrefs, normalizeLangPrefs, setLangPrefs, wantedSubLang, LANG_PREFS_KEY, type LangPrefs } from '../src/data/langPrefs';
 import { setVideoLang } from '../src/data/prefs';
@@ -17,8 +15,6 @@ import type { Stream } from '../src/data/stream';
 const prefs = (over: Partial<LangPrefs> = {}): LangPrefs => ({ ...DEFAULT_LANG_PREFS, ...over });
 
 beforeEach(() => { localStorage.clear(); });
-
-// ---------- mpv ----------
 
 function mpvSetup() {
   const sent: Array<[string, unknown]> = [];
@@ -58,7 +54,6 @@ describe('mpv : application des langues', () => {
     expect(props('aid')).toEqual([2]);
     expect(props('sid')).toEqual([1]);
     expect(props('secondary-sid')).toEqual([2]);
-    // Annonces suivantes : rien de plus.
     emit('track-list', TRACKS);
     expect(applier.apply(engine.audioTracks(), engine.subtitleTracks(), learn, ctx, sink)).toBeNull();
     expect(applier.late(engine.audioTracks(), engine.subtitleTracks(), learn, ctx, sink)).toBeNull();
@@ -90,7 +85,7 @@ describe('mpv : application des langues', () => {
   it('un choix manuel après l’application bloque les sous-titres arrivés ensuite', () => {
     const { engine, emit, sink, props } = mpvSetup();
     const applier = new TrackApplier();
-    emit('track-list', [TRACKS[0], TRACKS[1]]); // aucun sous-titre dans le fichier
+    emit('track-list', [TRACKS[0], TRACKS[1]]);
     applier.apply(engine.audioTracks(), engine.subtitleTracks(), prefs(), {}, sink);
     applier.markManual();
     emit('track-list', TRACKS);
@@ -106,15 +101,14 @@ describe('mpv : application des langues', () => {
       { id: 2, type: 'audio', lang: 'fre', selected: false, 'audio-channels': 6 },
     ];
     const SUBS = [{ id: 1, type: 'sub', lang: 'fre', selected: false, codec: 'subrip' }];
-    emit('track-list', SUBS); // le moteur annonce d'abord les sous-titres seuls
+    emit('track-list', SUBS);
     applier.apply(engine.audioTracks(), engine.subtitleTracks(), prefs(), {}, sink, true);
-    expect(props('sid')).toEqual([1]); // audio inconnu : sous-titres français posés
+    expect(props('sid')).toEqual([1]);
     expect(props('aid')).toEqual([]);
     emit('track-list', [...VF, ...SUBS]);
     expect(applier.late(engine.audioTracks(), engine.subtitleTracks(), prefs(), {}, sink)).toMatchObject({ audioId: '2', audioLang: 'fr', subId: null });
     expect(props('aid')).toEqual([2]);
     expect(props('sid')).toEqual([1, 'no']);
-    // Une seule fois : la liste ré-annoncée (VF désormais en lecture) ne rejoue rien.
     emit('track-list', [{ ...VF[0], selected: false }, { ...VF[1], selected: true }, ...SUBS]);
     expect(applier.late(engine.audioTracks(), engine.subtitleTracks(), prefs(), {}, sink)).toBeNull();
     expect(props('aid')).toEqual([2]);
@@ -159,7 +153,7 @@ describe('mpv : application des langues', () => {
   it('apprentissage : le second sous-titre externe arrive après coup', () => {
     const { engine, emit, sink } = mpvSetup();
     const applier = new TrackApplier();
-    emit('track-list', [TRACKS[0], TRACKS[1], TRACKS[2]]); // seulement l’anglais interne
+    emit('track-list', [TRACKS[0], TRACKS[1], TRACKS[2]]);
     const learn = prefs({ learn: true });
     const sec: string[] = [];
     const sink2: TrackSink = { ...sink, setSecondary: (id) => { sec.push(String(id)); } };
@@ -180,8 +174,6 @@ describe('mpv : application des langues', () => {
     expect(sent.filter(([, a]) => (a as unknown[])?.[0] === 'secondary-sid').pop()).toEqual(['mpv-set-prop', ['secondary-sid', 'no']]);
   });
 });
-
-// ---------- Android natif ----------
 
 describe('Android natif : audio + un seul sous-titre', () => {
   const nativeAudio = nativeAudioTracks([{ id: 10, label: 'Japonais', lang: 'jpn', selected: true }, { id: 11, label: 'Anglais', lang: 'eng', selected: false }]);
@@ -207,8 +199,6 @@ describe('Android natif : audio + un seul sous-titre', () => {
     expect(e.supportsSecondary()).toBe(false);
   });
 });
-
-// ---------- HTML5 : double sous-titres ----------
 
 describe('HTML5 / HLS : rendu des double sous-titres', () => {
   function ui(): PlayerUI {
@@ -236,7 +226,6 @@ describe('HTML5 / HLS : rendu des double sous-titres', () => {
     expect(subs().classList.contains('is-dual')).toBe(true);
     expect(lines.map((l) => l.className)).toEqual(['lp-sub-top', 'lp-sub-bot']);
     expect(lines.map((l) => l.textContent)).toEqual(['Hello there', 'Bonjour']);
-    // Le style des sous-titres (couleur, fond) s’applique aux deux lignes.
     p.setCue('Hello there', { ...DEFAULT_SUB_STYLE, color: 'yellow', background: 'box' }, 'Bonjour');
     expect(subs().className).toContain('c-yellow');
     expect(subs().className).toContain('bg-box');
@@ -257,8 +246,6 @@ describe('HTML5 / HLS : rendu des double sous-titres', () => {
     expect(subs().querySelector('.lp-sub-top i')).not.toBeNull();
   });
 });
-
-// ---------- Réglages ----------
 
 describe('réglages de langue du profil', () => {
   it('valeurs par défaut : audio français, VO en secours, sous-titres activés, apprentissage coupé', () => {
@@ -291,7 +278,6 @@ describe('réglages de langue du profil', () => {
     writeSubStyle({ ...DEFAULT_SUB_STYLE, mode: 'off' });
     expect(legacyLangPrefs()).toMatchObject({ audio: 'en', subsOn: false });
     expect(getLangPrefs()).toMatchObject({ audio: 'en', subsOn: false });
-    // Dès qu’un réglage est enregistré, il devient la source de vérité.
     setLangPrefs({ audio: 'fr' });
     expect(getLangPrefs()).toMatchObject({ audio: 'fr', subsOn: false });
   });
@@ -304,7 +290,6 @@ describe('réglages de langue du profil', () => {
     localStorage.clear();
     expect(applyPrefs({ langPrefs: snap.langPrefs })).toBe(true);
     expect(getLangPrefs()).toEqual(snap.langPrefs);
-    // Une valeur corrompue côté compte ne casse rien.
     applyPrefs({ langPrefs: { audio: 'xx', learn: 'oui' } });
     expect(getLangPrefs()).toEqual(DEFAULT_LANG_PREFS);
     expect(applyPrefs({ langPrefs: 'texte' })).toBe(false);
@@ -316,8 +301,6 @@ describe('réglages de langue du profil', () => {
     expect(wantedSubLang(prefs({ learn: true, learnLang: 'ja' }))).toBe('ja');
   });
 });
-
-// ---------- Classement des sources ----------
 
 describe('classement des sources selon les langues', () => {
   const mk = (languages: string[], score: number, over: Record<string, unknown> = {}): Stream => ({
@@ -384,7 +367,7 @@ describe('apprentissage : traduction posée dès qu’elle arrive', () => {
     const applier = new TrackApplier();
     applier.apply([], [en1], learn, ctx, sink, true);
     applier.manualSub('e1', false, true);
-    expect(applier.late([], [en1, fr], learn, ctx, sink)).toBeNull(); // pas d'annonce automatique
+    expect(applier.late([], [en1, fr], learn, ctx, sink)).toBeNull();
     expect(calls).toEqual(['sub:e1', '2nd:f']);
     applier.late([], [en1, fr], learn, ctx, sink);
     expect(calls).toEqual(['sub:e1', '2nd:f']);

@@ -1,11 +1,3 @@
-/*
- * Second avis pour « Qui est à l'écran ? » : SFace (OpenCV Zoo, licence Apache-2.0, ~10 Mo en int8), exécuté sur l'appareil
- * par ONNX Runtime (WebAssembly). Chargé avec le moteur de visages, seulement au premier usage.
- *
- * Mesuré sur un jeu de 7 personnes (portrait de référence, deux autres photos en requête, telles quelles, réduites, floues,
- * assombries) : il sépare la bonne personne des autres 20 à 40 % mieux que l'empreinte dlib seule, et l'aide encore quand
- * ils sont combinés (voir match.ts, distance). Mêmes règles RGPD que recognize.ts : rien n'est gardé ni envoyé.
- */
 import * as ort from 'onnxruntime-web/wasm';
 import wasmUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 import glueUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url';
@@ -13,7 +5,6 @@ import modelUrl from './models/sface_2021dec_int8.onnx?url';
 
 interface Point { x: number; y: number }
 
-/** Taille d'entrée du modèle et repères du visage aligné (yeux, nez, coins de la bouche), ceux d'ArcFace / SFace. */
 const SIZE = 112;
 const TEMPLATE: Point[] = [
   { x: 38.2946, y: 51.6963 }, { x: 73.5318, y: 51.5014 }, { x: 56.0252, y: 71.7366 }, { x: 41.5493, y: 92.3655 }, { x: 70.7299, y: 92.2041 },
@@ -21,10 +12,9 @@ const TEMPLATE: Point[] = [
 
 let session: Promise<ort.InferenceSession> | null = null;
 
-/** Charge le modèle une fois ; rejet si WebAssembly ou le modèle manquent (l'empreinte dlib reste seule). */
 export function prepareSface(): Promise<ort.InferenceSession> {
   if (!session) {
-    ort.env.wasm.numThreads = 1; // sans isolation cross-origin, pas de threads
+    ort.env.wasm.numThreads = 1;
     ort.env.wasm.wasmPaths = { wasm: wasmUrl, mjs: glueUrl };
     session = ort.InferenceSession.create(modelUrl, { executionProviders: ['wasm'] });
     session.catch(() => { session = null; });
@@ -34,15 +24,10 @@ export function prepareSface(): Promise<ort.InferenceSession> {
 
 const mean = (pts: Point[]): Point => ({ x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length });
 
-/** Cinq repères tirés des 68 de face-api : centres des yeux, bout du nez, coins de la bouche. */
 export function fivePoints(p: Point[]): Point[] {
   return [mean(p.slice(36, 42)), mean(p.slice(42, 48)), p[30], p[48], p[54]];
 }
 
-/**
- * Similitude (rotation, échelle, translation) qui envoie au mieux `src` sur `dst`, au sens des moindres carrés :
- * x' = a·x − b·y + tx, y' = b·x + a·y + ty.
- */
 export function similarity(src: Point[], dst: Point[]): { a: number; b: number; tx: number; ty: number } {
   const ms = mean(src);
   const md = mean(dst);
@@ -74,7 +59,6 @@ function aligned(input: CanvasImageSource, landmarks: Point[], mirror: boolean):
   ctx.transform(t.a, t.b, -t.b, t.a, t.tx, t.ty);
   ctx.drawImage(input, 0, 0);
   const px = ctx.getImageData(0, 0, SIZE, SIZE).data;
-  // Entrée du modèle : BGR, 0 à 255, plans séparés (comme cv.dnn.blobFromImage d'OpenCV).
   const n = SIZE * SIZE;
   const out = new Float32Array(3 * n);
   for (let i = 0; i < n; i++) {
@@ -92,7 +76,6 @@ function unit(v: Float32Array): Float32Array {
   return v.map((x) => x * k);
 }
 
-/** Empreinte SFace (128 valeurs, norme 1) du visage repéré, moyenne avec celle de son reflet. */
 export async function sfacePrint(input: CanvasImageSource, landmarks: Point[]): Promise<Float32Array> {
   const s = await prepareSface();
   const run = async (mirror: boolean) => {

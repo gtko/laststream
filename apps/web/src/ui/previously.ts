@@ -1,6 +1,3 @@
-/* « Précédemment » sur mesure (LAST-1724), chargé à la demande : quand on reprend une série après une pause, un rappel
- * sans spoiler de ce qui s'est passé jusqu'à l'épisode où l'on en est, fait des synopsis TMDB des épisodes précédents
- * (aucune IA, aucun coût par requête). Proposé sur la fiche de la série et avant de lancer l'épisode ; on peut le passer. */
 import './previously.css';
 import { tmdb } from '../data/lt';
 import { buildRecap } from '../data/previously';
@@ -15,19 +12,14 @@ import type { Recap, RecapSeason } from '../data/previously';
 import { unlockFeature } from '../data/features';
 
 type RecapEp = Recap['last'];
-/** Ouverture de la fenêtre : série, épisode à reprendre, bouton d'origine et mode « avant la lecture ». */
 interface PrevOpts { key: string; id: string | number; name: string; backdrop?: string | null; s: number; e: number; opener: Element | null; gate: boolean }
-/** Demande de lecture d'un épisode (forme commune à la session). */
 type EpRequest = { key: string; id: string | number; name?: string; season?: number | null; episode?: number | null };
-/** Série de la fiche : clé, identifiant TMDB, nom et fond. */
 type PrevSeries = { key: string; id: string | number; name: string; backdropPath?: string | null };
 
-/** Saisons lues avant celle de l'épisode : assez pour les épisodes d'avant et le « en bref ». */
 const PREV_SEASONS = 2;
 
 const epTag = (s: number, e: number) => tr('S{s} É{e}', { s, e });
 
-/** « 3 semaines », « 4 mois », « plus d'un an » : durée de la pause. */
 export function pauseText(days: number) {
   if (days >= 365) return tr('plus d’un an');
   if (days >= 60) return tn(Math.floor(days / 30), '{n} mois', '{n} mois');
@@ -35,7 +27,6 @@ export function pauseText(days: number) {
   return tn(Math.max(1, days), '{n} jour', '{n} jours');
 }
 
-/** Saison au format attendu par buildRecap ; synopsis manquants complétés en anglais (numérotation TMDB seulement). */
 async function seasonFor(id: string | number, n: number, stopAt: number | null): Promise<RecapSeason> {
   const d = await seasonEpisodes(id, n);
   const episodes = (d.episodes || []).map((e) => ({ episode_number: e.episode_number, name: e.name, overview: e.overview }));
@@ -47,12 +38,11 @@ async function seasonFor(id: string | number, n: number, stopAt: number | null):
       const byN = new Map<number, { overview?: string }>((en.episodes || []).map((e: { episode_number: number }) => [e.episode_number, e]));
       for (const e of episodes) if (!String(e.overview || '').trim()) e.overview = byN.get(e.episode_number)?.overview || '';
       if (!overview.trim()) overview = String(en.overview || '');
-    } catch (_) { /* sans version anglaise : on garde ce qu'on a */ }
+    } catch (_) {}
   }
   return { season: n, overview, episodes };
 }
 
-/** Résumé jusqu'à S`s` É`e` exclu, ou null (rien avant, aucun synopsis, réseau). */
 export async function loadRecap(id: string | number, s: number, e: number) {
   const numbers: number[] = [];
   for (let n = s; n >= Math.max(1, s - PREV_SEASONS); n--) numbers.push(n);
@@ -92,11 +82,6 @@ function shellHTML({ name, backdrop, s, e, days, gate }: Omit<PrevOpts, 'key' | 
     '</footer></div>';
 }
 
-/**
- * Fenêtre « Précédemment ». `gate` : avant la lecture, « Lancer » et « Passer le résumé » lancent tous deux l'épisode ;
- * fermer la fenêtre (croix, retour) annule. Sur la fiche, « Lancer » lance l'épisode depuis le bouton Lecture.
- * Résout vrai s'il faut lancer l'épisode.
- */
 export function openPreviously({ key, id, name, backdrop, s, e, opener, gate }: PrevOpts): Promise<boolean> {
   markPrevSeen(key, s, e);
   unlockFeature('precedemment');
@@ -108,7 +93,7 @@ export function openPreviously({ key, id, name, backdrop, s, e, opener, gate }: 
   void loadRecap(id, s, e).catch(() => null).then((recap) => {
     if (!root.isConnected) return;
     const body = root.querySelector('.pv-body') as HTMLElement;
-    // eslint-disable-next-line laststream/no-html-sink -- recapBodyHTML : tous les textes TMDB passent par esc()
+    // eslint-disable-next-line laststream/no-html-sink
     body.innerHTML = recapBodyHTML(recap);
   });
   return new Promise((resolve) => {
@@ -132,24 +117,22 @@ export function openPreviously({ key, id, name, backdrop, s, e, opener, gate }: 
   });
 }
 
-/** Avant de lancer un épisode (session.ts) : vrai pour lancer, faux si la fenêtre a été fermée. */
 export async function previouslyGate(request: EpRequest, opener: Element | null) {
   let show = null;
-  try { show = await tmdb('tv/' + request.id); } catch (_) { /* le nom de la demande suffit */ }
+  try { show = await tmdb('tv/' + request.id); } catch (_) {}
   return openPreviously({
     key: request.key, id: request.id, name: (show && show.name) || request.name || '', backdrop: show && show.backdrop_path,
     s: request.season as number, e: request.episode as number, opener, gate: true,
   });
 }
 
-/** Fiche série : encart après une longue pause, sinon simple lien pour relire le résumé. `n` : épisode à reprendre. */
 export function renderFichePrev(m: PrevSeries, n: { s: number; e: number }) {
   const page = detailEl as HTMLElement;
   const slot = page.querySelector<HTMLElement>('#f-prev');
   if (!slot) return;
   const due = prevDue(m.key, n.s, n.e);
   const days = pauseDays(lastActivity(m.key));
-  // eslint-disable-next-line laststream/no-html-sink -- textes fixes traduits, durée et numéros passés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   slot.innerHTML = due
     ? '<p class="f-prev-k">' + esc(tr('Précédemment')) + '</p>' +
       '<p class="f-prev-t">' + esc(tr('Ça fait {duree} : un petit rappel sans spoiler avant {ep} ?', { duree: pauseText(days ?? PREV_PAUSE_DAYS), ep: epTag(n.s, n.e) })) + '</p>' +

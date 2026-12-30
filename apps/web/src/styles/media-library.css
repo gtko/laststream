@@ -1,5 +1,3 @@
-/* Chargé avec la carte (settings-media.js, chargement différé) : hors du CSS de démarrage. */
-/* Réglages > Sources > « Ma médiathèque » (LAST-1667, refonte LAST-1675) : tuiles d'ajout, connexion guidée, lignes des serveurs. */
 :is(#ms-dyn, #set-sources) { display: flex; flex-direction: column; }
 :is(#ms-dyn, #set-sources) .ms-lead { margin: 4px 0 12px; font-size: 14px; line-height: 1.5; color: var(--soft); }
 :is(#ms-dyn, #set-sources) .ms-choose { padding: 4px 0 8px; }
@@ -29,7 +27,6 @@
 :is(#ms-dyn, #set-sources) .ms-peek p + p { margin-top: 4px; }
 :is(#ms-dyn, #set-sources) .ms-peek strong { color: var(--text); }
 :is(#ms-dyn, #set-sources) .ms-none { padding-top: 12px; }
-/* Pastille du logo : fond clair pour que les vraies couleurs des marques restent lisibles en thème sombre comme clair. */
 :is(#ms-dyn, #set-sources) .ms-ic { flex: none; width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; color: var(--ms-c, var(--accent)); background: var(--text-hi); box-shadow: inset 0 0 0 1px rgba(var(--shade-rgb), .08); }
 :is(#ms-dyn, #set-sources) .ms-ic svg { width: 24px; height: 24px; }
 :is(#ms-dyn, #set-sources) .ms-ic img { width: 26px; height: auto; }
@@ -91,7 +88,6 @@
   :is(#ms-dyn, #set-sources) .ms-note, :is(#ms-dyn, #set-sources) .ms-confirm, :is(#ms-dyn, #set-sources) .ms-unmatched { margin-inline-start: 12px; padding-inline-start: 12px; }
   :is(#ms-dyn, #set-sources) .ms-unmatched { padding-inline-start: 0; }
 }
-/* Partage réseau : choix du protocole (WebDAV, FTP, SMB). */
 :is(#ms-dyn, #set-sources) .ms-proto { display: inline-flex; align-self: flex-start; width: fit-content; gap: 4px; margin: 4px 0 10px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
 :is(#ms-dyn, #set-sources) .ms-proto button { padding: 6px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--soft); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 :is(#ms-dyn, #set-sources) .ms-proto button[aria-selected="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(var(--shade-rgb), .2); }

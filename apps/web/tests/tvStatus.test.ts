@@ -1,5 +1,3 @@
-// Signal d'état du lecteur TV (« Connexion… », « En direct », « Son seul », « Chaîne indisponible ») et transparence de la
-// page pendant la lecture mpv. Logique pure dans src/ui/tvStatus.js ; transparence dans src/ui/tvExternal.js (DOM simulé).
 import { afterEach, describe, expect, it } from 'vitest';
 import { AUDIO_ONLY_MS, LABELS, reasonOfExternal, reasonOfHls, reduceTvStatus, renderTvStatus, initialStatus, statusView } from '../src/ui/tvStatus';
 import { externalSample, setTvTransparent, stopExternal } from '../src/ui/tvExternal';
@@ -13,7 +11,7 @@ describe('état du lecteur TV (fonction pure)', () => {
     let s = reduceTvStatus(initialStatus(), { type: 'connect' });
     expect(statusView(s)).toEqual({ tone: 'loading', text: 'Connexion à la chaîne…', reason: '' });
     s = sample(s, T0, 0, true);
-    s = sample(s, T0 + 1000, 0, true); // position immobile : pas de « En direct »
+    s = sample(s, T0 + 1000, 0, true);
     expect(statusView(s).text).toBe('Connexion à la chaîne…');
   });
 
@@ -28,7 +26,7 @@ describe('état du lecteur TV (fonction pure)', () => {
   it('annonce « Son seul — pas d’image » seulement après 5 s de son qui avance sans image', () => {
     let s = reduceTvStatus(initialStatus(), { type: 'connect' });
     s = sample(s, T0, 10, false);
-    s = sample(s, T0 + 1000, 11, false); // début : une image peut encore arriver
+    s = sample(s, T0 + 1000, 11, false);
     expect(s.phase).toBe('connecting');
     s = sample(s, T0 + 1000 + AUDIO_ONLY_MS - 1000, 15, false);
     expect(s.phase).toBe('connecting');
@@ -45,7 +43,7 @@ describe('état du lecteur TV (fonction pure)', () => {
     expect(s.phase).toBe('audio');
     s = sample(s, T0 + 7000, 4, true);
     expect(s.phase).toBe('live');
-    s = sample(s, T0 + 8000, 5, false); // le délai repart de cet instant
+    s = sample(s, T0 + 8000, 5, false);
     expect(s.phase).toBe('connecting');
   });
 
@@ -150,7 +148,6 @@ describe('rendu du signal', () => {
 });
 
 describe('transparence de la page pendant la lecture mpv', () => {
-  // Structure proche de index.html : la page (#app), le lecteur TV (#player) avec sa <video> et sa bannière, et un toast.
   let app: HTMLElement;
   let toast: HTMLElement;
   let player: HTMLElement;
@@ -187,16 +184,16 @@ describe('transparence de la page pendant la lecture mpv', () => {
     expect(app.style.visibility).toBe('hidden');
     expect(toast.style.visibility).toBe('hidden');
     expect(video.style.visibility).toBe('hidden');
-    expect(banner.style.visibility).toBe(''); // la bannière du lecteur reste visible
+    expect(banner.style.visibility).toBe('');
     expect(player.style.visibility).toBe('');
   });
 
   it('restaure exactement les styles d’origine à l’arrêt', () => {
     build();
-    app.style.visibility = 'collapse'; // un style déjà posé avant la lecture doit revenir tel quel
+    app.style.visibility = 'collapse';
     setTvTransparent(true, player);
     setTvTransparent(false);
-    expect(player.style.background).toBe('rgb(0, 0, 0)'); // jsdom normalise #000
+    expect(player.style.background).toBe('rgb(0, 0, 0)');
     expect(document.body.style.background).toBe('rgb(1, 2, 3)');
     expect(document.documentElement.style.background).toBe('');
     expect(app.style.visibility).toBe('collapse');
@@ -209,7 +206,7 @@ describe('transparence de la page pendant la lecture mpv', () => {
     setTvTransparent(true, player);
     setTvTransparent(true, player);
     setTvTransparent(false);
-    expect(player.style.background).toBe('rgb(0, 0, 0)'); // jsdom normalise #000
+    expect(player.style.background).toBe('rgb(0, 0, 0)');
     expect(app.style.visibility).toBe('');
     expect(video.style.visibility).toBe('');
   });
@@ -218,7 +215,7 @@ describe('transparence de la page pendant la lecture mpv', () => {
     build();
     setTvTransparent(true, player);
     stopExternal();
-    expect(player.style.background).toBe('rgb(0, 0, 0)'); // jsdom normalise #000
+    expect(player.style.background).toBe('rgb(0, 0, 0)');
     expect(app.style.visibility).toBe('');
     expect(externalSample()).toBeNull();
   });

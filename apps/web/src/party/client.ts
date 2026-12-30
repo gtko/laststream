@@ -8,12 +8,7 @@ import { ClockEstimator, type PlaybackState } from './sync';
 import type { TurnConfig } from '../relay/peer';
 import { setRelayTurn } from '../relay/turnConfig';
 
-/* Constantes d'attente de tampon, miroirs du serveur (réexportées pour les écrans et les tests). */
 export { PARTY_RESUME_AHEAD_SEC, PARTY_WAIT_MAX_MS } from './protocol';
-
-/* Client du protocole d'un salon : connexion WebSocket, horloge serveur (ping/pong), état, reconnexion automatique avec
- * reprise (le `welcome` renvoie l'état, les participants et le chat), envoi des commandes. Aucune dépendance au
- * navigateur : le socket, l'horloge et les minuteurs sont injectés (testé avec un faux socket). */
 
 export interface SocketLike {
   send(data: string): void;
@@ -25,7 +20,6 @@ export interface SocketLike {
 }
 
 export type ClientStatus = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'closed';
-/** Motif de fin pour un refus définitif de `connect` (erreur portant le code du serveur), ou null si l'échec est passager. */
 function refusalReason(err: unknown): EndReason | null {
   const code = typeof err === 'object' && err !== null ? (err as { code?: unknown }).code : undefined;
   if (code === 'room_not_found') return 'ended';
@@ -38,14 +32,12 @@ function refusalReason(err: unknown): EndReason | null {
 export type EndReason = 'ended' | 'expired' | 'kicked' | 'banned' | 'replaced' | 'full' | 'name_taken' | 'name_changed' | 'closed' | 'failed';
 
 export interface ClientDeps {
-  /** Ouvre une connexion neuve (nouveau ticket à chaque appel : il ne vaut que 60 s). */
   connect(): Promise<SocketLike>;
   now?: () => number;
   setTimer?: (fn: () => void, ms: number) => unknown;
   clearTimer?: (id: unknown) => void;
 }
 
-/** Attente de tampon en cours : retardataires (pseudos), début (ms serveur), délai maximal et avance de reprise (s). */
 export interface PartyWait {
   who: string[];
   since: number;
@@ -57,29 +49,20 @@ export interface ClientEvents {
   welcome: ServerMsg & { t: 'welcome' };
   state: PlaybackState;
   media: { media: PartyMedia; fingerprint: Fingerprint | null; state: PlaybackState };
-  /** Source choisie par l'hôte : empreinte (null si inconnue), langue et auteur. Ni lecture ni relance côté invité. */
   source: { fingerprint: Fingerprint | null; language: string; by: string };
   participants: PartyParticipant[];
-  /** Ligne de chat : une ligne de l'historique reçue à la (re)connexion, ou une nouvelle ligne. */
   chat: ChatLine;
-  /** Attente de tampon ouverte ou mise à jour (`PartyWait`), ou fermée (`null`). */
   wait: PartyWait | null;
-  /** Réaction : `by` = auteur (identique à `user` sur un serveur antérieur), `pos` = position du film si connue. */
   react: { user: string; by: string; emoji: string; at: number; pos: number | null };
   settings: PartySettings;
-  /** Compte à rebours de départ : instant serveur (ms) de reprise, ou null (annulé / terminé). */
   countdown: number | null;
-  /** Vote du titre : options avec leurs voix, ou null à la fermeture. */
   vote: VoteView[] | null;
-  /** Événement lisible (pause, reprise, saut, arrivée, départ). */
   event: { kind: EventKind; by: string; pos: number; delta?: number };
   host: string;
   muted: { user: string; muted: boolean };
   reported: { by?: string; against?: string; text?: string };
   removed: { messageId: string };
-  /** Le lien d'invitation a été renouvelé par le salon (exclusion d'un invité du lien partagé) : hôte seulement. */
   linkRenewed: Record<string, never>;
-  /** Signalisation WebRTC relayée par le salon (partage de lecture), `from` = identifiant de pair de l'émetteur. */
   rtc: { from: string; data: unknown };
   error: string;
   status: ClientStatus;
@@ -94,15 +77,12 @@ const PING_EVERY_MS = 25_000;
 export const PONG_TIMEOUT_MS = 10_000;
 export const BACKOFF_MS = [500, 1000, 2000, 4000, 8000, 15_000] as const;
 const MAX_BACKOFF_MS = 15_000;
-/** Lignes de chat gardées en mémoire (l'historique reçu à la connexion compris). */
 export const CHAT_MEMORY_LINES = 200;
 
-/** Relais TURN du `welcome` : URL `turn:`/`turns:` (au moins une), identifiant et mot de passe de 1 à 512 caractères. */
 const MAX_TURN_CREDENTIAL = 512;
 const isTurnUrl = (u: unknown): u is string => typeof u === 'string' && /^turns?:/.test(u);
 const isTurnCredential = (v: unknown): v is string => typeof v === 'string' && v.length >= 1 && v.length <= MAX_TURN_CREDENTIAL;
 
-/** TURN valide du `welcome`, ou undefined (absent ou mal formé : ignoré sans bruit, sans effacer le précédent). */
 function parseWelcomeTurn(raw: unknown): TurnConfig | undefined {
   if (typeof raw !== 'object' || raw === null) return undefined;
   const { urls, username, credential } = raw as Record<string, unknown>;
@@ -111,7 +91,6 @@ function parseWelcomeTurn(raw: unknown): TurnConfig | undefined {
   return { urls, username, credential };
 }
 
-/** Champ `pos` d'un message de chat ou de réaction : présent seulement pour une position valide. */
 const posField = (pos: number | null | undefined): { pos?: number } =>
   typeof pos === 'number' && Number.isFinite(pos) && pos >= 0 ? { pos: Math.round(pos * 10) / 10 } : {};
 
@@ -122,18 +101,12 @@ export class PartyClient {
   state: PlaybackState | null = null;
   participants: PartyParticipant[] = [];
   chat: ChatLine[] = [];
-  /** Attente de tampon en cours (null hors attente). */
   waiting: PartyWait | null = null;
-  /** Réglages du salon (défauts d'un serveur antérieur). */
   settings: PartySettings = { ...DEFAULT_SETTINGS };
-  /** Le serveur annonce les capacités v3 (le welcome porte `settings`). */
   v3 = false;
-  /** Départ programmé (instant serveur, ms), null hors compte à rebours. */
   countdownAt: number | null = null;
-  /** Vote du titre ouvert (options et voix), null hors vote. */
   vote: VoteView[] | null = null;
   readonly clock = new ClockEstimator();
-  /** Nombre de reconnexions réussies (reprise après coupure). */
   resumes = 0;
 
   private socket: SocketLike | null = null;
@@ -161,7 +134,7 @@ export class PartyClient {
 
   private emit<K extends keyof ClientEvents>(event: K, payload: ClientEvents[K]): void {
     for (const fn of [...((this.handlers[event] ?? []) as Array<Handler<K>>)]) {
-      try { fn(payload); } catch { /* un écouteur ne casse pas le client */ }
+      try { fn(payload); } catch {}
     }
   }
 
@@ -171,7 +144,6 @@ export class PartyClient {
     this.emit('status', s);
   }
 
-  /** Instant serveur estimé (ms). */
   serverNow(): number {
     return this.now() + this.clock.offset;
   }
@@ -180,7 +152,6 @@ export class PartyClient {
     return !!this.you?.host;
   }
 
-  // ---- Connexion ----
   start(): void {
     if (this.status !== 'idle') return;
     this.closedByUs = false;
@@ -190,11 +161,9 @@ export class PartyClient {
   private open(): void {
     this.setStatus(this.everOpen ? 'reconnecting' : 'connecting');
     this.deps.connect().then((socket) => {
-      if (this.closedByUs) { try { socket.close(1000); } catch { /* ignoré */ } return; }
+      if (this.closedByUs) { try { socket.close(1000); } catch {} return; }
       this.bind(socket);
     }, (err: unknown) => {
-      // Refus définitif du serveur à la reconnexion (salon terminé pendant la coupure, exclusion, salon plein) : réessayer
-      // sans fin laisserait le lecteur accroché à un salon qui n'existe plus.
       const final = refusalReason(err);
       if (final !== null && !this.closedByUs) this.finish(final);
       else this.scheduleReconnect();
@@ -211,9 +180,8 @@ export class PartyClient {
       this.pingBurst();
     };
     socket.onmessage = (ev) => this.onFrame(ev.data);
-    socket.onerror = () => { /* la fermeture suit */ };
+    socket.onerror = () => {};
     socket.onclose = (ev) => this.onClose(socket, ev.code ?? 1006);
-    // Un socket déjà ouvert à la livraison (faux sockets, connexion rapide) : onopen ne viendra pas.
     if ((socket as { readyState?: number }).readyState === 1) socket.onopen?.();
   }
 
@@ -244,18 +212,16 @@ export class PartyClient {
     this.emit('end', reason);
   }
 
-  /** Quitte le salon (fermeture normale, sans reconnexion). */
   close(): void {
     this.closedByUs = true;
     this.stopTimers();
     const s = this.socket;
     this.socket = null;
-    if (s) { try { s.close(1000); } catch { /* ignoré */ } }
+    if (s) { try { s.close(1000); } catch {} }
     this.setStatus('closed');
     this.setWaiting(null);
   }
 
-  /** Met à jour l'attente de tampon et l'annonce ; sans effet si elle reste absente. */
   private setWaiting(next: PartyWait | null): void {
     if (next === null && this.waiting === null) return;
     this.waiting = next;
@@ -268,7 +234,6 @@ export class PartyClient {
     if (this.pongTimer !== null) { this.clearTimer(this.pongTimer); this.pongTimer = null; }
   }
 
-  // ---- Horloge ----
   private pingBurst(): void {
     for (let i = 0; i < PING_BURST; i++) {
       const id = this.setTimer(() => { this.timers.delete(id); this.sendPing(); }, i * PING_BURST_MS);
@@ -286,13 +251,12 @@ export class PartyClient {
     if (this.status !== 'open') return;
     this.raw({ t: 'ping', c: this.now() });
     if (this.pongTimer === null) {
-      // Pas de réponse : la connexion est morte sans fermeture visible, on la relance.
       const socket = this.socket;
       this.pongTimer = this.setTimer(() => {
         this.pongTimer = null;
         if (socket && this.socket === socket) {
           this.socket = null;
-          try { socket.close(); } catch { /* ignoré */ }
+          try { socket.close(); } catch {}
           this.stopTimers();
           this.scheduleReconnect();
         }
@@ -300,7 +264,6 @@ export class PartyClient {
     }
   }
 
-  // ---- Réception ----
   private onFrame(data: unknown): void {
     const msg = parseServerMessage(data);
     if (!msg) {
@@ -310,7 +273,6 @@ export class PartyClient {
     }
     switch (msg.t) {
       case 'welcome': {
-        // Historique : les lignes déjà connues ne sont pas réémises. Une attente en cours, si elle existe, est renvoyée par le serveur.
         const known = new Set(this.chat.map((l) => l.id));
         this.room = msg.room;
         this.you = msg.you;
@@ -322,7 +284,6 @@ export class PartyClient {
         this.countdownAt = typeof msg.countdownAt === 'number' ? msg.countdownAt : null;
         this.vote = Array.isArray(msg.vote) ? msg.vote : null;
         this.setWaiting(null);
-        // Relais TURN (serveur récent) : retenu seulement s'il est valide ; un welcome sans TURN ne retire pas celui déjà reçu.
         const turn = parseWelcomeTurn('turn' in msg ? msg.turn : undefined);
         if (turn !== undefined) setRelayTurn(turn);
         this.emit('welcome', msg);
@@ -347,7 +308,6 @@ export class PartyClient {
         this.emit('state', msg.state);
         break;
       case 'source':
-        // Source de l'hôte : le salon et sa langue suivent, sans toucher à l'état de lecture ni relancer la source.
         if (this.room) this.room = { ...this.room, fingerprint: msg.fingerprint ?? null, language: msg.language };
         this.emit('source', { fingerprint: msg.fingerprint ?? null, language: msg.language, by: msg.by });
         break;
@@ -414,7 +374,6 @@ export class PartyClient {
         this.emit('reported', { by: msg.by, against: msg.against, text: msg.text });
         break;
       case 'removed':
-        // Message retiré par la modération : il disparaît du chat.
         this.chat = this.chat.filter((l) => l.id !== msg.messageId);
         this.emit('removed', { messageId: msg.messageId });
         break;
@@ -432,7 +391,6 @@ export class PartyClient {
     }
   }
 
-  // ---- Envoi ----
   private raw(msg: ClientMsg): boolean {
     const s = this.socket;
     if (!s || this.status !== 'open') return false;
@@ -443,10 +401,6 @@ export class PartyClient {
   }
 
   requestSync(): boolean { return this.raw({ t: 'sync' }); }
-  /**
-   * Commande de lecture : `play`, `pause`, `seek` (lecture partagée, tout participant) ou `sync` (rapport de position de
-   * l'hôte, horloge de référence).
-   */
   control(action: 'play' | 'pause' | 'seek' | 'sync', pos: number): boolean {
     if (action === 'sync' && !this.isHost) return false;
     return this.raw({ t: 'ctl', action, pos: Math.max(0, Math.round(pos * 1000) / 1000) });
@@ -454,25 +408,17 @@ export class PartyClient {
   changeEpisode(season: number, episode: number, fingerprint?: Fingerprint): boolean {
     return this.isHost && this.raw({ t: 'episode', season, episode, ...(fingerprint ? { fingerprint } : {}) });
   }
-  /** Source du salon (hôte seul) : empreinte de la version lue (null si inconnue) et langue de la source, facultative. Jamais de lien. */
   sendSource(fingerprint: Fingerprint | null, language?: string): boolean {
     return this.isHost && this.raw({ t: 'source', fingerprint, ...(language ? { language } : {}) });
   }
-  /**
-   * Message du chat : espaces retirés, CHAT_MAX_CHARS caractères au plus ; vide = rien n'est envoyé. `pos` : position du film (s),
-   * jointe seulement si elle est connue (un serveur antérieur ne la lit pas).
-   */
   sendChat(text: string, pos?: number | null): boolean {
     const t = text.trim().slice(0, CHAT_MAX_CHARS);
     return t ? this.raw({ t: 'chat', text: t, ...posField(pos) }) : false;
   }
-  /** Réaction : emoji de la liste du salon uniquement ; false sinon ou hors ligne. */
   sendReact(emoji: string, pos?: number | null): boolean {
     return (REACTIONS as readonly string[]).includes(emoji) && this.raw({ t: 'react', emoji, ...posField(pos) });
   }
-  /** Alias de `sendReact` (appels existants). */
   react(emoji: string, pos?: number | null): boolean { return this.sendReact(emoji, pos); }
-  /** Réglages du salon (hôte seul) : seuls les champs donnés changent. */
   sendSettings(patch: Partial<PartySettings>): boolean {
     if (!this.isHost) return false;
     const msg: ClientMsg = { t: 'settings' };
@@ -481,22 +427,14 @@ export class PartyClient {
     if (patch.reactions) msg.reactions = patch.reactions;
     return Object.keys(msg).length > 1 && this.raw(msg);
   }
-  /** Préparation : prêt à lire (et qualité de la source choisie, ou null). */
   sendReady(ready: boolean, quality: string | null = null): boolean { return this.v3 && this.raw({ t: 'ready', ready, quality }); }
-  /** État de recherche de source : cherche, prêt ou en tampon. */
   sendStatus(status: PrepStatus): boolean { return this.v3 && this.raw({ t: 'status', status }); }
-  /** Départ (hôte seul) : la lecture reprend après `countdown` secondes (1 à 10). */
   startPlayback(countdown: number = COUNTDOWN_DEFAULT_SEC): boolean {
     return this.isHost && this.raw({ t: 'start', countdown: Math.min(10, Math.max(1, Math.round(countdown))) });
   }
-  /** Vote du titre : l'hôte l'ouvre (2 à 6 options) et le ferme ; chacun choisit une option. */
   openVote(options: readonly VoteInput[]): boolean { return this.isHost && this.raw({ t: 'vote_open', options: [...options] }); }
   castVote(optionId: string): boolean { return this.raw({ t: 'vote', optionId }); }
   closeVote(): boolean { return this.isHost && this.raw({ t: 'vote_close' }); }
-  /**
-   * Tampon local, envoyé au salon : `ready` = assez d'avance pour lire, `ahead` = secondes de tampon devant la position
-   * (ramenées à 0..PARTY_BUF_AHEAD_MAX_SEC). Le salon retient la lecture tant qu'un participant n'est pas prêt.
-   */
   sendBuffering(ready: boolean, ahead: number): boolean {
     const a = Number.isFinite(ahead) ? Math.min(PARTY_BUF_AHEAD_MAX_SEC, Math.max(0, ahead)) : 0;
     return this.raw({ t: 'buf', ready: !!ready, ahead: a });
@@ -507,7 +445,6 @@ export class PartyClient {
   transfer(user: string): boolean { return this.isHost && this.raw({ t: 'transfer', user }); }
   endRoom(): boolean { return this.isHost && this.raw({ t: 'end' }); }
 
-  /** Signalisation WebRTC vers un pair du salon (relayée par le serveur). False si hors ligne ou trame trop grande. */
   sendRtc(to: string, data: unknown): boolean {
     const s = this.socket;
     if (!s || this.status !== 'open') return false;

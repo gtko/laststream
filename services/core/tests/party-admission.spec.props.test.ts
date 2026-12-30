@@ -1,7 +1,3 @@
-// Concept 10 — conformité du code au modèle formel spec/party-admission/PartyAdmission.tla.
-// Le modèle TLA+ est vérifié exhaustivement par TLC en CI ; ce test rejoue les MÊMES actions (compte qui rejoint,
-// réservation par le lien, connexion d'invité, départ, expiration) sur la vraie RoomCore, en séquences aléatoires
-// fast-check, et vérifie après chaque pas les MÊMES invariants (NeverOverfull, GuestLimit, ReservationsBounded).
 // @spec PartyAdmission
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
@@ -90,11 +86,10 @@ function run(actions: Action[], maxParticipants: number): void {
         clock.now += a.ms;
         break;
     }
-    // Invariants du modèle TLA+.
-    expect(core.members.size).toBeLessThanOrEqual(maxParticipants); // NeverOverfull
-    expect(core.guestCount()).toBeLessThanOrEqual(MAX_GUESTS); // GuestLimit
+    expect(core.members.size).toBeLessThanOrEqual(maxParticipants);
+    expect(core.guestCount()).toBeLessThanOrEqual(MAX_GUESTS);
     const reserved = Object.entries(core.data.guestReserved ?? {}).filter(([k, at]) => clock.now - at < RESERVATION_MS && !core.members.has(k));
-    expect(reserved.length).toBeLessThanOrEqual(MAX_GUESTS); // ReservationsBounded
+    expect(reserved.length).toBeLessThanOrEqual(MAX_GUESTS);
   }
 }
 
@@ -106,6 +101,5 @@ describe('salon de watch-party : conformité au modèle PartyAdmission.tla', () 
       }),
       { numRuns: 2000, seed: 20261208 },
     );
-    // 2 000 séquences à graine fixe : quelques secondes, davantage sous couverture en CI.
   }, 120_000);
 });

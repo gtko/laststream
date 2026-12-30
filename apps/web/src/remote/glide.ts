@@ -1,18 +1,8 @@
-/* Défilement doux qui se laisse rattraper :
- * - Sur TV (data-device="tv"), les rangées horizontales (.row, .cast-row, .vid-row, .f-posters, .wk-track) glissent par
- *   transform: translate3d(-Xpx, 0, 0) sur le compositeur GPU (ancrage fixe à gauche façon Netflix, zéro scrollLeft ni
- *   évènement scroll).
- * - Pour la page (vertical) et les autres zones : ressort amorti (amortissement critique) dans rAF, borne `max` calculée
- *   une seule fois au départ (pas de lecture de layout juste après écriture à 60 Hz). Mouvements réduits : saut direct. */
-
 type Axis = 'left' | 'top';
 interface Run { target: number; pos: number; v: number; raf: number; last: number; bounded: boolean }
 
-/** Raideur du ressort (rad/s) : la cible est atteinte en ~0,4 s, sans la dépasser. */
 const OMEGA = 13;
-/** Sans image depuis ce délai, une animation est tenue pour arrêtée. */
 const STALE_MS = 250;
-/** Rangées horizontales animées par translate3d sur TV. */
 const TV_RAIL_SEL = '.row, .cast-row, .vid-row, .f-posters, .wk-track';
 const RAIL_TRANSITION = 'transform 220ms cubic-bezier(0.2, 0, 0, 1)';
 const runs = new WeakMap<Element, Partial<Record<Axis, Run>>>();
@@ -43,25 +33,14 @@ function maxScrollOf(el: Element, axis: Axis): number {
   return axis === 'top' ? Math.max(0, el.scrollHeight - el.clientHeight) : Math.max(0, el.scrollWidth - el.clientWidth);
 }
 
-/** Prépare une rangée TV pour le glissement GPU translate3d (parent rogné sur X sans couper l'anneau de focus sur Y). */
 function prepareTvRail(el: HTMLElement): void {
   if (el.dataset.tvRailPrep === '1') return;
   el.dataset.tvRailPrep = '1';
-  // Les deux axes : overflow-y: hidden (feuille de style) faisait calculer « visible » en « auto » sur X, la rangée restait
-  // une boîte de défilement qui partait avec le translate3d et rognait les cartes.
-  // Marge intérieure de fin lue avant : une boîte en overflow: visible ne la compte plus dans scrollWidth, la dernière
-  // carte finissait collée au bord et son anneau était coupé.
   el.dataset.railPadEnd = String(parseFloat(getComputedStyle(el).paddingInlineEnd) || 0);
   el.style.overflow = 'visible';
-  // Pas de « contain: paint » sur une rangée glissée : il rogne sur la boîte de la rangée, qui part avec le translate3d.
-  // Les cartes au-delà de sa largeur d'origine disparaissaient (rangée vide ou coupée net sur grand écran).
   el.style.contain = 'layout style';
   const parent = el.parentElement;
   if (parent && parent !== document.body && parent !== document.documentElement) {
-    // Rognage sur la boîte de la rangée, pas sur celle du parent : la rangée déborde du parent de sa réserve d'anneau
-    // (--ring-room, marge négative), où l'anneau de focus de la carte du bord doit rester visible. Un overflow-x: clip
-    // sur le parent coupait cet anneau (règle tvnav « anneau rogné »). La page ne défile pas de côté pour autant : le
-    // conteneur de page (.s-a) est déjà en overflow-x: clip. Une seule lecture de géométrie par rangée.
     const pr = parent.getBoundingClientRect();
     const rr = el.getBoundingClientRect();
     const left = Math.min(0, Math.round(rr.left - pr.left));
@@ -71,7 +50,6 @@ function prepareTvRail(el: HTMLElement): void {
   }
 }
 
-/** Glisse une rangée TV par transform: translate3d sur le compositeur GPU (zéro scrollLeft). */
 export function setTvRailX(el: HTMLElement, value: number, instant = false): number {
   prepareTvRail(el);
   const viewW = Math.min(el.clientWidth || innerWidth, el.parentElement?.clientWidth || innerWidth);
@@ -85,14 +63,12 @@ export function setTvRailX(el: HTMLElement, value: number, instant = false): num
   return clamped;
 }
 
-/** Un pas du ressort amorti (Euler semi-implicite, pas borné à 32 ms). Fonction pure, testée. */
 export function springStep(s: { pos: number; v: number }, target: number, dtMs: number): { pos: number; v: number } {
   const dt = Math.min(Math.max(dtMs, 0), 32) / 1000;
   const v = s.v + (OMEGA * OMEGA * (target - s.pos) - 2 * OMEGA * s.v) * dt;
   return { pos: s.pos + v * dt, v };
 }
 
-/** Fait glisser le défilement de `el` (la page : document.scrollingElement) vers `value` sur un axe. */
 export function glideTo(el: Element, axis: Axis, value: number): void {
   if (axis === 'left' && isTvGpuRail(el)) {
     setTvRailX(el, value, false);
@@ -110,15 +86,13 @@ export function glideTo(el: Element, axis: Axis, value: number): void {
     write(el, axis, target);
     return;
   }
-  // Déjà en route : seule la cible change, la vitesse reste. Animation figée (onglet caché, images suspendues) : relancée.
   if (run && performance.now() - run.last < STALE_MS) { run.target = target; run.bounded = bounded; return; }
   if (run) cancelAnimationFrame(run.raf);
   const r: Run = { target, pos: read(el, axis), v: 0, raf: 0, last: performance.now(), bounded };
   all[axis] = r;
   const stop = (): void => { delete all[axis]; };
   const frame = (now: number): void => {
-    if (all[axis] !== r) return; // remplacée par une animation relancée
-    // Défilement venu d'ailleurs (molette, doigt) : on repart de là où est la page.
+    if (all[axis] !== r) return;
     const cur = read(el, axis);
     if (Math.abs(cur - r.pos) > 2) { r.pos = cur; r.v = 0; }
     const next = springStep(r, r.target, now - r.last);
@@ -127,7 +101,6 @@ export function glideTo(el: Element, axis: Axis, value: number): void {
     r.v = next.v;
     if (Math.abs(r.target - r.pos) < 0.5 && Math.abs(r.v) < 5) { write(el, axis, r.target); stop(); return; }
     write(el, axis, r.pos);
-    // Borne inconnue (boîte simulée en test sans scrollHeight) : contrôle du bord atteint ; sinon zéro lecture post-écriture.
     if (!r.bounded && Math.abs(read(el, axis) - r.pos) > 2) { stop(); return; }
     r.raf = requestAnimationFrame(frame);
   };

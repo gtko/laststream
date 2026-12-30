@@ -1,4 +1,3 @@
-// Accueil mobile social (LAST-195) : rangée d'avatars en haut, carte « regarde en ce moment », absence sans données / enfant.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -35,14 +34,14 @@ async function mountHome(): Promise<void> {
   mountRail();
   mountHomeSocial();
   await flush();
-  if (h.st.friends.length && auth.profile && !auth.profile.isKid) { // modules chargés à la demande : attendre leur premier dessin
+  if (h.st.friends.length && auth.profile && !auth.profile.isKid) {
     await vi.waitFor(() => expect(document.getElementById('friend-strip')!.innerHTML).not.toBe(''));
     await vi.waitFor(() => expect(api.listParties).toHaveBeenCalled());
     await flush();
   }
 }
 
-beforeAll(async () => { // dom.js lit des éléments de la page au chargement : modules chargés avant de vider la page
+beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   await import('../src/ui/homeSocialRows');

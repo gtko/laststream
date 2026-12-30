@@ -21,14 +21,14 @@ afterEach(() => {
 
 describe('miniatures : tranches de 30 s', () => {
   it('nombre de tranches, instants et plafond', () => {
-    expect(sliceCount(100)).toBe(4); // 0, 30, 60, 90
+    expect(sliceCount(100)).toBe(4);
     expect(sliceCount(90)).toBe(4);
     expect(sliceCount(undefined)).toBe(MAX_SLICES);
     expect(sliceCount(10 * 3600)).toBe(MAX_SLICES);
     expect(sliceTime(0)).toBe(2);
     expect(sliceTime(3)).toBe(90);
     expect(sliceTime(3, 91)).toBe(90);
-    expect(sliceTime(3, 90.5)).toBe(89.5); // jamais au-delà de la fin
+    expect(sliceTime(3, 90.5)).toBe(89.5);
   });
 
   it('ordre de génération : position courante, puis avant/arrière alternés', () => {
@@ -79,10 +79,10 @@ describe('miniatures : sources autorisées', () => {
       'http://127.0.0.1:8080/a.mkv',
       'http://localhost:7000/a.mkv',
       'http://127.0.0.1:11471/a',
-      'https://10.0.0.5/private.mkv', // émise mais privée
-      'https://cdn.example.com/inconnu.mkv', // publique mais jamais émise
+      'https://10.0.0.5/private.mkv',
+      'https://cdn.example.com/inconnu.mkv',
       'https://user:pass@cdn.example.com/video.mkv?token=abc',
-      'http://192.168.1.20:7000/CFG/play/c/AUTRE', // /play jamais résolu
+      'http://192.168.1.20:7000/CFG/play/c/AUTRE',
       '',
       42,
       null,
@@ -117,8 +117,8 @@ describe('miniatures : cache disque LRU', () => {
     await cache.put('k', 1, ten);
     await cache.put('k', 2, ten);
     await cache.put('k', 3, ten);
-    expect(await cache.get('k', 1)).toBeDefined(); // 1 devient le plus récent
-    await cache.put('k', 4, ten); // 40 > 35 : purge jusqu'à 90 % (31) -> la plus ancienne (2) part
+    expect(await cache.get('k', 1)).toBeDefined();
+    await cache.put('k', 4, ten);
     expect(await cache.get('k', 2)).toBeUndefined();
     expect((await cache.indexes('k')).sort()).toEqual([1, 3, 4]);
     expect(cache.totalBytes).toBe(30);
@@ -186,9 +186,9 @@ describe('miniatures : service', () => {
       run,
       allowLocal: (u) => u.port === '45678',
     });
-    const key = (await service.register('http://127.0.0.1:45678/film.mp4'))?.key as string; // durée inconnue
-    expect((await service.frame(key, 4, 5000)).status).toBe('missing'); // 120 s : ffmpeg ne produit rien = fin du média
-    expect((await service.frame(key, 9, 100)).status).toBe('missing'); // la fin est mémorisée
+    const key = (await service.register('http://127.0.0.1:45678/film.mp4'))?.key as string;
+    expect((await service.frame(key, 4, 5000)).status).toBe('missing');
+    expect((await service.frame(key, 9, 100)).status).toBe('missing');
     expect((await service.frame(key, 1, 5000)).status).toBe('ok');
     await service.close();
   });

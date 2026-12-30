@@ -9,10 +9,6 @@ import com.google.firebase.messaging.RemoteMessage
 import com.laststream.app.MainActivity
 import com.laststream.app.R
 
-/**
- * Messages FCM « data » du serveur Laststream (title, body, url, tag) : l'app affiche elle-même la notification, qu'elle
- * soit ouverte, en arrière-plan ou fermée. Un toucher ouvre l'app sur `url` (route interne, voir PushPlugin).
- */
 class LaststreamMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         val data = message.data
@@ -37,10 +33,8 @@ class LaststreamMessagingService : FirebaseMessagingService() {
         try {
             NotificationManagerCompat.from(this).notify(id, notification)
         } catch (e: SecurityException) {
-            // Permission de notifier retirée : rien à afficher.
         }
     }
 
-    /** Nouveau jeton : l'app le renvoie au serveur à sa prochaine ouverture (PushPlugin.token, comparé côté JS). */
     override fun onNewToken(token: String) {}
 }

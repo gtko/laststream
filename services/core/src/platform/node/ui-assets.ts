@@ -3,10 +3,8 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
 import type { UiAssets } from '../types.js';
 
-/** Fichier d'entrée de l'interface. */
 const INDEX_FILE = 'index.html';
 
-/** Erreur de démarrage si le dossier d'interface ne contient pas index.html. Le message ne montre aucun contenu. */
 export function assertUiDir(dir: string): void {
   const index = join(dir, INDEX_FILE);
   if (!existsSync(index) || !statSync(index).isFile()) {
@@ -44,7 +42,6 @@ const MIME_TYPES: Readonly<Record<string, string>> = {
   '.webm': 'video/webm',
 };
 
-/** Chemin demandé → chemin absolu sous `root`, ou undefined (hors racine, fichier caché, octet nul). */
 function resolveInside(root: string, pathname: string): string | undefined {
   let decoded: string;
   try {
@@ -54,13 +51,11 @@ function resolveInside(root: string, pathname: string): string | undefined {
   }
   if (decoded.includes('\0')) return undefined;
   const segments = decoded.split(/[\\/]+/).filter((segment) => segment !== '');
-  // Fichiers et dossiers cachés ignorés (comme dotfiles: 'ignore'), et aucun segment « .. » toléré.
   if (segments.some((segment) => segment.startsWith('.'))) return undefined;
   const target = resolve(root, ...segments);
   return target === root || target.startsWith(root + sep) ? target : undefined;
 }
 
-/** ETag faible dérivé de la taille et de la date de modification. */
 function etagOf(info: Stats): string {
   return `W/"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
 }
@@ -71,7 +66,6 @@ function etagMatches(header: string, etag: string): boolean {
   return header.split(',').some((candidate) => weak(candidate) === weak(etag));
 }
 
-/** Plage `bytes=a-b`, `bytes=a-` ou `bytes=-n` sur un fichier de `size` octets. null : plage non satisfaisable ; undefined : ignorée. */
 function parseRange(header: string, size: number): { start: number; end: number } | null | undefined {
   const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
   if (!match) return undefined;
@@ -90,7 +84,6 @@ function parseRange(header: string, size: number): { start: number; end: number 
   return start > end || start >= size ? null : { start, end };
 }
 
-/** Interface web lue dans un dossier : types MIME, ETag, Last-Modified, requêtes conditionnelles et plages. */
 export function createFsUiAssets(dir: string): UiAssets {
   const root = resolve(dir);
   return {

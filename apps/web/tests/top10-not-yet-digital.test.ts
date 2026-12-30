@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { notYetDigitalOf, notYetDigitalText } from '../src/data/sources';
 import { ADULT_ROWS, rowById } from '../src/data/rows';
 
-/** Top 10 (rangées serveur) et film pas encore disponible en numérique : champs de réponse et message affiché. */
-
 describe('film pas encore disponible en numérique : réponse lastAddon', () => {
   it('notYetDigital vrai avec la date de sortie numérique annoncée', () => {
     expect(notYetDigitalOf({ notYetDigital: true, digitalDate: '2026-11-18' })).toEqual({ notYetDigital: true, digitalDate: '2026-11-18' });

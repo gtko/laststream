@@ -1,7 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-/** Réglages > Profil et compte : carte « Notifications » de cet appareil (LAST-1701, ui/settings-push.ts). */
-
 const push = {
   available: true,
   on: false,

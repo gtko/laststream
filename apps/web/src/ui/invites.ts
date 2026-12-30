@@ -1,6 +1,3 @@
-/* Billets de parrainage (Réglages > Profil et compte) : chaque compte a ses billets (quatre par défaut). Un billet libre reçoit
- * un mot et trois coups de cœur tirés de la bibliothèque ; copié ou partagé, il est envoyé (valable 14 jours) ; validé, il affiche
- * le nom du filleul. Un billet révoqué par l'administrateur n'offre aucune action. Le propriétaire du serveur règle le quota d'un compte. */
 import '../styles/tickets.css';
 import { auth } from '../data/auth';
 import { runOnce } from './busy';
@@ -19,50 +16,34 @@ import { esc } from './util';
 import { t as tr } from '../i18n';
 import type { Json } from '../data/lt';
 
-/** Mot du parrain : 280 caractères au plus (unités UTF-16, comme le serveur). */
 export const MESSAGE_MAX = 280;
-/** Coups de cœur par billet. */
 export const PICKS_MAX = 3;
-/** Affiches proposées dans le composeur : les plus récentes de la bibliothèque, plus les coups de cœur déjà choisis. */
 const PICK_GRID_MAX = 12;
-/** Validité d'un billet après l'envoi (le serveur pose `expires_at` = envoi + 14 jours). */
 const VALID_DAYS = 14;
 const DAY_MS = 86_400_000;
 
-/** État affiché : `null` avant le premier chargement, `'error'` si le serveur ne répond pas. */
 let data: Json = null;
 let busy = false;
-/** Billet ouvert dans le panneau du bas. */
 let selectedId: string | null = null;
-/** Mot tapé et pas encore enregistré, par billet. */
 const drafts = new Map();
-/** Enregistrements (PUT) mis en file : ils partent l'un après l'autre. */
 let chain = Promise.resolve(true);
-/** Révision locale par billet : elle monte à chaque modification (mot, coup de cœur). Une réponse de PUT ne s'applique que si elle n'a pas bougé. */
 const revs = new Map();
-/** Enregistrement en file par billet : révision visée et promesse. Un état déjà en file (même révision) n'est pas renvoyé. */
 const queued = new Map();
-/** Serveur sans personnalisation (PUT 404 ou 405) : composeur en lecture seule, copie et partage restent possibles. */
 let personalisationOff = false;
-/** Vrai entre l'ouverture de la carte et l'arrivée des données : les billets se distribuent alors, pas à chaque redessin. */
 let dealPending = false;
 
 const revOf = (id: string) => revs.get(id) || 0;
 const bump = (id: string) => revs.set(id, revOf(id) + 1);
 
-/** Adresse des liens (voir data/shareBase.ts), réexportée pour les écrans qui importent les invitations. */
 export { shareBase };
 
 export const linkOf = (inv: Json) => inviteLink(shareBase(), inv.code);
 
-/** Révoqué par l'administrateur (état `revoked`, ou date `revokedAt` renseignée). */
 const isRevoked = (inv: Json) => inv.state === 'revoked' || !!inv.revokedAt;
-/** Adresse d'image acceptée (https, hôte autorisé : voir data/imageUrl.ts), sinon null. */
 const httpsUrl = (u: Json) => safeImageUrl(u) || null;
 const pickKey = (p: Json) => p.type + ':' + p.id;
 const initialOf = (name: Json) => (Array.from(String(name || '').trim())[0] || '?').toUpperCase();
 const shortDate = (iso: Json) => (iso ? fmtShort(iso) : '');
-/** Numéro affiché : 4 chiffres. Sans numéro serveur (serveur antérieur), la position dans la liste. */
 const ticketNumber = (inv: Json, index: number) => {
   const n = inv.number;
   return String(n == null || n === '' ? index + 1 : n).padStart(4, '0');
@@ -70,31 +51,23 @@ const ticketNumber = (inv: Json, index: number) => {
 const messageOf = (inv: Json) => (drafts.has(inv.id) ? drafts.get(inv.id) : typeof inv.message === 'string' ? inv.message : '');
 const dirty = (inv: Json) => drafts.has(inv.id) && drafts.get(inv.id) !== (typeof inv.message === 'string' ? inv.message : '');
 
-/** « expire dans 9 j » / « expire dans 5 h », « expiré » si la date est passée, '' si elle est absente. */
 export function expiryText(expiresAt: string, now = Date.now()) {
   const end = Date.parse(expiresAt);
   if (!Number.isFinite(end)) return '';
   const ms = end - now;
   if (ms <= 0) return tr('expiré');
-  // Arrondi au supérieur : 8 j 23 h restantes s'affichent « 9 j », comme la maquette.
   if (ms >= DAY_MS) return tr('expire dans {v} j', { v: Math.ceil(ms / DAY_MS) });
   if (ms >= 3600000) return tr('expire dans {v} h', { v: Math.ceil(ms / 3600000) });
   return tr('expire dans {v} min', { v: Math.max(1, Math.ceil(ms / 60000)) });
 }
 
-/**
- * Coup de cœur normalisé pour l'API : identifiant en chaîne (le serveur refuse un nombre), type tel quel, nom, affiche et fond
- * en https ou chaîne vide (le serveur refuse null).
- */
 const toPick = (p: Json) => ({ id: String(p.id), type: p.type, name: String(p.name), poster: httpsUrl(p.poster) || '', background: httpsUrl(p.background) || '' });
-/** Coups de cœur du billet, limités à 3. Un type inconnu du client est gardé tel quel (16 caractères au plus). */
 const picksOf = (inv: Json) =>
   (Array.isArray(inv.picks) ? inv.picks : [])
     .filter((p: Json) => p && p.id != null && typeof p.type === 'string' && p.type.length > 0 && p.type.length <= 16 && typeof p.name === 'string')
     .slice(0, PICKS_MAX)
     .map(toPick);
 
-/** Affiche d'un titre de la bibliothèque du profil actif (même source que « Ma bibliothèque »). */
 function libraryPick(entry: Json) {
   const type = entry.type === 'tv' ? 'series' : 'movie';
   const poster = httpsUrl(IMG('w342', entry.poster));
@@ -102,10 +75,6 @@ function libraryPick(entry: Json) {
   return { key: type + ':' + entry.id, id: entry.id, type, name: entry.title || tr('Sans titre'), poster, background: httpsUrl(known && known.backdrop) || poster };
 }
 
-/**
- * Affiches du composeur : les plus récentes de la bibliothèque dont l'affiche est une adresse acceptée par le serveur (sinon le
- * PUT serait refusé), puis les coups de cœur déjà choisis qui n'y figurent pas.
- */
 function pickOptions(picks: Json[]) {
   const lib = userStore.getLibrary()
     .slice()
@@ -117,7 +86,6 @@ function pickOptions(picks: Json[]) {
   return lib.concat(picks.filter((p: Json) => !shown.has(pickKey(p))).map((p: Json) => ({ ...p, key: pickKey(p) })));
 }
 
-/** Icônes d'état (le texte dit toujours l'état : la couleur et l'icône ne sont qu'un renfort). */
 const icon = (d: string) => '<svg class="tk-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
 const ICONS: Record<string, string> = {
   free: icon('<path d="M12 5v14M5 12h14"></path>'),
@@ -127,7 +95,6 @@ const ICONS: Record<string, string> = {
 };
 const CHEVRON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg>';
 const CLOSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"></path></svg>';
-/** Légende sous la rangée : un libellé par état. */
 const LEGEND = [
   ['free', tr('Disponible')],
   ['sent', tr('Envoyé, en attente')],
@@ -135,21 +102,16 @@ const LEGEND = [
   ['revoked', tr('Révoqué')],
 ];
 
-/** Carte repliée par défaut ; ouverte ou repliée, l'état est mémorisé sur l'appareil. */
 const OPEN_KEY = 'ls_tickets_open';
 const readOpen = () => { try { return globalThis.localStorage?.getItem(OPEN_KEY) === '1'; } catch { return false; } };
-const writeOpen = (on: boolean) => { try { globalThis.localStorage?.setItem(OPEN_KEY, on ? '1' : '0'); } catch { /* stockage indisponible : l'état n'est pas gardé */ } };
+const writeOpen = (on: boolean) => { try { globalThis.localStorage?.setItem(OPEN_KEY, on ? '1' : '0'); } catch {} };
 let cardOpen = false;
-/** Écran étroit (≤ 640 px) : billets en carrousel, personnalisation en feuille du bas. */
 const SHEET_MQ = '(max-width: 640px)';
 const media = (q: string) => (typeof window.matchMedia === 'function' ? window.matchMedia(q).matches : false);
 const isSheet = () => media(SHEET_MQ);
-/** Au-delà, les points de position laissent la place au seul texte « Billet n sur N ». */
 const DOTS_MAX = 8;
-/** Miniatures de l'en-tête replié. */
 const MINIS_MAX = 8;
 
-/** État visuel d'un billet : libellés, classe de couleur et libellé lu par les lecteurs d'écran. */
 function ticketView(inv: Json, index: number) {
   const num = ticketNumber(inv, index);
   if (isRevoked(inv)) return { kind: 'revoked', num, head: tr('Révoqué'), sub: tr('Par l’administrateur'), stub: tr('Révoqué'), aria: tr('Révoqué par l’administrateur, ne peut plus être envoyé') };
@@ -165,7 +127,6 @@ function ticketView(inv: Json, index: number) {
   return { kind: 'free', num, head: tr('Offrir ce billet'), sub: tr('Une place pour un ami'), stub: tr('Admis'), aria: tr('Disponible, à offrir') };
 }
 
-/** Billet (design d'origine : dégradé, encoches, talon). Un billet révoqué reste lisible au clavier mais ne s'ouvre pas. */
 function ticketHTML(inv: Json, index: number, selected: boolean, deal: boolean) {
   const v = ticketView(inv, index);
   const id = esc(inv.id);
@@ -192,14 +153,9 @@ function pickHTML(o: Json, picks: Json[], off: boolean) {
     '<span class="tk-check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></button>';
 }
 
-/**
- * Composeur d'un billet libre : mot (à gauche), coups de cœur (à droite), copier ou partager. `sheet` : feuille du bas (mobile),
- * fenêtre modale dont Copier et Partager restent collés en bas.
- */
 function composerHTML(inv: Json, index: number, sheet: boolean) {
   const id = esc(inv.id);
   const off = personalisationOff;
-  // Serveur sans personnalisation : on affiche ce qu'il a, pas le brouillon qui ne peut pas être enregistré.
   const msg = off ? (typeof inv.message === 'string' ? inv.message : '') : messageOf(inv);
   const picks = picksOf(inv);
   const options = pickOptions(picks);
@@ -230,7 +186,6 @@ function composerHTML(inv: Json, index: number, sheet: boolean) {
     '</div></section>';
 }
 
-/** Panneau du billet ouvert : composeur (libre), nom du filleul (validé), relance ou annulation (envoyé), rien (révoqué). */
 function panelHTML(inv: Json, index: number, sheet: boolean) {
   const id = esc(inv.id);
   if (isRevoked(inv)) {
@@ -259,7 +214,6 @@ function panelHTML(inv: Json, index: number, sheet: boolean) {
   return '';
 }
 
-/** Billet ouvert : seulement celui que l'on a choisi (aucun n'est présélectionné). Oublie un choix qui n'existe plus. */
 function currentSelection(list: Json[]) {
   const sel = selectedId == null ? null : list.find((i: Json) => i.id === selectedId) || null;
   if (!sel) selectedId = null;
@@ -268,7 +222,6 @@ function currentSelection(list: Json[]) {
 
 const plural = (n: number, word: string) => n + ' ' + word + (n > 1 ? 's' : '');
 
-/** Résumé de l'en-tête : « 4 billets disponibles · 0 validé » (les envoyés s'ajoutent s'il y en a). */
 function summaryText(list: Json[]) {
   if (!list.length) return tr('Aucun billet pour le moment');
   const free = list.filter((i: Json) => i.state === 'free' && !isRevoked(i)).length;
@@ -280,7 +233,6 @@ function summaryText(list: Json[]) {
   return parts.join(' · ');
 }
 
-/** Miniatures de l'en-tête replié : le design des billets en petit, coloré par état (décoratif, le résumé dit tout). */
 function minisHTML(list: Json[]) {
   if (!list.length) return '';
   const minis = list.slice(0, MINIS_MAX).map((inv: Json, n: number) => '<span class="tk-mini tk-is-' + ticketView(inv, n).kind + '"></span>').join('');
@@ -288,7 +240,6 @@ function minisHTML(list: Json[]) {
   return '<span class="tk-minis" aria-hidden="true">' + minis + more + '</span>';
 }
 
-/** En-tête de la carte : bouton d'accordéon (titre, résumé, miniatures, chevron). */
 function foldHeadHTML(d: Json) {
   const list = d && d !== 'error' ? d.invites : null;
   const sub = d === null ? tr('Chargement des billets…') : list ? summaryText(list) : tr('Billets indisponibles pour le moment');
@@ -297,7 +248,6 @@ function foldHeadHTML(d: Json) {
     (list ? minisHTML(list) : '') + '<span class="tk-fold-c">' + CHEVRON + '</span></button></h3>';
 }
 
-/** Rangée de billets (grille ; carrousel sur mobile), points de position, légende, puis le panneau du billet choisi. */
 function inviteTicketsHTML(list: Json[]) {
   const deal = dealPending;
   dealPending = false;
@@ -311,13 +261,11 @@ function inviteTicketsHTML(list: Json[]) {
     : '';
   const legend = '<ul class="tk-legend" aria-label="' + tr('États des billets') + '">' +
     LEGEND.map(([k, t]) => '<li><span class="tk-mini tk-is-' + k + '" aria-hidden="true"></span>' + ICONS[k] + '<span>' + t + '</span></li>').join('') + '</ul>';
-  // Seule la rangée est un conteneur de requête : un conteneur englobant ferait de la carte le bloc de référence de la feuille du bas (position: fixed).
   return '<div class="tk-row-wrap"><div class="tk-row" role="group" aria-label="' + tr('Billets de parrainage') + '" data-tk-row>' +
     list.map((inv: Json, i: number) => ticketHTML(inv, i, i === at, deal)).join('') + '</div></div>' + dots + legend +
     (sel ? '<div class="tk-pane' + (sheet ? ' is-sheet-host' : '') + '" data-tk-pane data-tk-at="' + at + '">' + panelHTML(sel, at, sheet) + '</div>' : '');
 }
 
-/** Corps de la carte : en-tête repliable et région (chargement, erreur, ou billets). */
 export function invitesBodyHTML(d: Json) {
   return foldHeadHTML(d) + '<div class="tk-fold-r" id="tk-fold-r" role="region" aria-labelledby="tk-fold-b"' + (cardOpen ? '' : ' hidden') + '>' +
     '<div class="tk-fold-in">' + regionHTML(d) + '</div></div>';
@@ -339,21 +287,17 @@ function regionHTML(d: Json) {
   return help + (list.length ? inviteTicketsHTML(list) : '') + owner;
 }
 
-/** Carte du panneau « Profil et compte » ; le contenu se met à jour sans redessiner la page. Repliée par défaut, aucun billet choisi. */
 export function invitesCard() {
   dealPending = true;
-  // Un redessin de la page ne déclenche pas le `change` d'un champ remplacé : on enregistre les mots en cours avant de fermer le composeur.
   if (data && data !== 'error' && Array.isArray(data.invites)) {
     for (const inv of data.invites) if (dirty(inv)) saveDraft(inv.id).catch(() => {});
   }
-  // Chaque ouverture des réglages retente la personnalisation (le serveur a pu être mis à jour).
   personalisationOff = false;
   selectedId = null;
   cardOpen = readOpen();
   return card('', '<div id="inv-slot">' + invitesBodyHTML(data) + '</div>', { attrs: 'data-tk-card' });
 }
 
-/** Pointe du panneau (bureau) sous le billet choisi, mesurée sur la mise en page réelle. */
 function placePointer(slot: HTMLElement) {
   const pane = slot.querySelector<HTMLElement>('[data-tk-pane]');
   const ticket = pane && slot.querySelector('.tk-ticket[aria-pressed="true"]');
@@ -365,7 +309,6 @@ function placePointer(slot: HTMLElement) {
   pane.style.setProperty('--tk-ptr', Math.round(x) + 'px');
 }
 
-/** Points de position du carrousel (mobile) : billet le plus proche du bord gauche, ou le dernier en fin de défilement. */
 function syncDots(slot: HTMLElement, row: HTMLElement) {
   const items = Array.from(row.querySelectorAll<HTMLElement>('[data-tk-ticket]'));
   if (!items.length) return;
@@ -386,17 +329,13 @@ function syncDots(slot: HTMLElement, row: HTMLElement) {
   if (pos && pos.textContent !== text) pos.textContent = text;
 }
 
-/**
- * Redessine le panneau. `focus` (valeur de `data-tk-focus`) rend le focus à cet élément ; sans valeur, le focus déjà dans le panneau est gardé.
- * La position du carrousel est conservée ; une feuille du bas ouverte reçoit le focus (fenêtre modale).
- */
 function paint(focus?: string | null) {
   const slot = detailEl.querySelector<HTMLElement>('#inv-slot');
   if (!slot) return;
   const active = slot.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.tkFocus : undefined;
   const oldRow = slot.querySelector('[data-tk-row]');
   const x = oldRow ? oldRow.scrollLeft : 0;
-  slot.innerHTML = invitesBodyHTML(data); // eslint-disable-line laststream/no-html-sink -- gabarit local échappé par esc()
+  slot.innerHTML = invitesBodyHTML(data); // eslint-disable-line laststream/no-html-sink
   const row = slot.querySelector<HTMLElement>('[data-tk-row]');
   if (row) {
     if (x) row.scrollLeft = x;
@@ -415,7 +354,6 @@ function paint(focus?: string | null) {
   }
 }
 
-/** Ouvre ou replie la carte (accordéon) sans redessiner : le focus reste sur l'en-tête. */
 let foldAnim: Animation | null = null;
 function toggleCard() {
   const slot = detailEl.querySelector<HTMLElement>('#inv-slot');
@@ -453,7 +391,6 @@ function toggleCard() {
   };
 }
 
-/** Charge les invitations du compte (à l'ouverture des réglages). */
 export async function refreshInvites() {
   try {
     data = await getInvites();
@@ -466,13 +403,12 @@ export async function refreshInvites() {
 
 const find = (id: string | null) => (data && data !== 'error' ? data.invites.find((i: Json) => i.id === id) : undefined);
 
-/** Premier lien encore utilisable (libre ou envoyé) : bloc « Inviter quelqu’un » de la barre latérale des amis. */
 export const usableInvite = () => (data && data !== 'error' ? data.invites.find((i: Json) => i.state !== 'used' && !isRevoked(i)) ?? null : null);
 const patch = (inv: Json) => { data.invites = data.invites.map((i: Json) => (i.id === inv.id ? { ...i, ...inv } : i)); };
 
 async function copyText(text: string) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    try { await navigator.clipboard.writeText(text); return true; } catch { /* repli ci-dessous */ }
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
   }
   const field = document.createElement('textarea');
   field.value = text;
@@ -492,7 +428,7 @@ async function markSent(inv: Json) {
     patch({ id: inv.id, state: 'sent', sentAt: new Date(now).toISOString(), expiresAt: new Date(now + VALID_DAYS * DAY_MS).toISOString() });
     const slot = detailEl.querySelector('#inv-slot');
     paint(slot && slot.contains(document.activeElement) ? 'copy' : null);
-  } catch { /* indicatif : l'état « envoyé » n'est pas essentiel */ }
+  } catch {}
 }
 
 export async function copyInvite(id: string) {
@@ -514,7 +450,7 @@ export async function shareInvite(id: string) {
       await markSent(inv);
       return true;
     } catch (err) {
-      if (err && (err as Error).name === 'AbortError') return false; // partage annulé
+      if (err && (err as Error).name === 'AbortError') return false;
     }
   }
   return copyInvite(id);
@@ -551,17 +487,12 @@ export async function applyQuota(user: string, quota: number) {
   }
 }
 
-/**
- * Enregistre mot et coups de cœur d'un billet libre (PUT /user/invites/:id), à la suite des enregistrements en cours.
- * Un état déjà en file (même révision) n'est pas renvoyé : un seul PUT en vol ou en attente par état et par billet.
- */
 function saveDraft(id: string) {
   const rev = revOf(id);
   const pending = queued.get(id);
   if (pending && pending.rev === rev) return pending.promise;
   const entry: { rev: number; promise: Promise<boolean> | null } = { rev, promise: null };
   entry.promise = chain.then(() => doSave(id)).then((ok) => {
-    // Échec : l'état n'est plus en file, un nouveau copier ou un nouveau blur peut réessayer.
     if (!ok && queued.get(id) === entry) queued.delete(id);
     return ok;
   });
@@ -570,10 +501,6 @@ function saveDraft(id: string) {
   return entry.promise;
 }
 
-/**
- * Envoie l'état courant du billet. La réponse du serveur ne s'applique que si le billet n'a pas été modifié entre-temps :
- * sinon la modification locale est plus récente, et le PUT suivant (déjà en file) l'enverra.
- */
 async function doSave(id: string) {
   const inv = find(id);
   if (!inv || inv.state !== 'free' || isRevoked(inv) || personalisationOff) return true;
@@ -590,7 +517,6 @@ async function doSave(id: string) {
     }
     return true;
   } catch (err) {
-    // Serveur ancien : pas de personnalisation, le billet reste copiable tel quel.
     if (err instanceof UserApiError && (err.status === 404 || err.status === 405)) {
       personalisationOff = true;
       paint();
@@ -602,7 +528,6 @@ async function doSave(id: string) {
   }
 }
 
-/** Après un échec, le billet reprend l'état du serveur (pas d'ancien tableau de coups de cœur rétabli). Une modification plus récente l'emporte. */
 async function reloadTicket(id: string) {
   const rev = revOf(id);
   let fresh;
@@ -618,7 +543,6 @@ async function reloadTicket(id: string) {
   paint();
 }
 
-/** Avant de copier ou partager : le mot tapé est enregistré, pour que le filleul voie ce qu'on a écrit. */
 async function flush(id: string) {
   if (personalisationOff) return true;
   const inv = find(id);
@@ -637,7 +561,6 @@ async function shareTicket(id: string) {
   return shareInvite(id);
 }
 
-/** Choisit un billet (son panneau s'ouvre) ; choisi à nouveau, il se referme. Un billet révoqué ne s'ouvre pas. */
 function selectTicket(id: string) {
   const inv = find(id);
   if (!inv || isRevoked(inv)) return;
@@ -646,7 +569,6 @@ function selectTicket(id: string) {
   paint('ticket:' + id);
 }
 
-/** Ferme le panneau ou la feuille du bas ; le mot tapé est enregistré et le focus revient au billet. */
 function closePanel() {
   const id = selectedId;
   if (id == null) return;
@@ -656,7 +578,6 @@ function closePanel() {
   paint('ticket:' + id);
 }
 
-/** Tab reste dans la feuille du bas (fenêtre modale). */
 function trapTab(e: KeyboardEvent, sheet: Element) {
   const items = Array.from(sheet.querySelectorAll<HTMLElement>('button:not([disabled]), textarea, input, [href]'));
   if (!items.length) return;
@@ -671,7 +592,6 @@ function setPickStatus(text: string) {
   if (el) el.textContent = text;
 }
 
-/** Ajoute ou retire un coup de cœur du billet ouvert ; au-delà de 3, le choix est refusé sans appel réseau. */
 async function togglePick(key: string) {
   const inv = find(selectedId);
   if (!inv || inv.state !== 'free' || isRevoked(inv) || personalisationOff) return;
@@ -692,7 +612,6 @@ async function togglePick(key: string) {
   bump(id);
   patch({ id, picks: next });
   paint('pick:' + key);
-  // Échec : doSave recharge l'état du serveur ; l'ancien tableau n'est pas rétabli ici.
   await saveDraft(id);
 }
 
@@ -740,13 +659,11 @@ detailEl.addEventListener('change', (e) => {
 
 const ROW_KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
 
-/** Clavier : Échap ferme le panneau ou la feuille, Tab reste dans la feuille, flèches (Début, Fin) dans la rangée de billets. */
 detailEl.addEventListener('keydown', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   const slot = t && t.closest<HTMLElement>('#inv-slot');
   if (!slot) return;
   if (e.key === 'Escape' && cardOpen && selectedId != null) {
-    // Avant la navigation globale (events.js), qui reviendrait à la page précédente.
     e.preventDefault();
     e.stopPropagation();
     closePanel();
@@ -764,7 +681,6 @@ detailEl.addEventListener('keydown', (e) => {
   if (next && next !== t) next.focus();
 });
 
-/** Défilement du carrousel : points de position et pointe du panneau suivent (une fois par image). */
 let scrollFrame = 0;
 detailEl.addEventListener('scroll', (e) => {
   const row = e.target instanceof HTMLElement && e.target.matches('[data-tk-row]') ? e.target : null;
@@ -780,7 +696,6 @@ detailEl.addEventListener('scroll', (e) => {
   else run();
 }, { capture: true, passive: true });
 
-/** Redimensionnement : la pointe se recale ; en passant le seuil mobile, le composeur bascule entre panneau et feuille du bas. */
 if (typeof window.matchMedia === 'function') {
   const mq = window.matchMedia(SHEET_MQ);
   const onChange = () => { if (selectedId != null) paint(); };

@@ -1,4 +1,3 @@
-// Diagnostic « torrents seulement » : classification de la réponse de test, empreinte et horodatage quotidien.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { checkKey, classifyStreams, isDue, readCheck, writeCheck } from '../src/data/addonSafety';
 
@@ -51,7 +50,7 @@ describe('diagnostic quotidien', () => {
     expect(readCheck(key)).toBeNull();
     writeCheck(key, { at: 123, verdict: 'torrents' });
     expect(JSON.parse(localStorage.getItem('laststream.srcCheck.' + key)!)).toEqual({ at: 123, verdict: 'torrents' });
-    vi.resetModules(); // nouvelle page : la mémoire est vide, seul le stockage local reste
+    vi.resetModules();
     const fresh = await import('../src/data/addonSafety');
     expect(fresh.readCheck(key)).toEqual({ at: 123, verdict: 'torrents' });
   });

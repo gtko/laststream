@@ -1,7 +1,3 @@
-// Barre latérale des amis (Social v3, lot F1) : en-tête, statut, onglets (Amis / Messages / Activité), groupes, carte riche
-// « en train de regarder », demandes (amitié et rejoindre), ajout par Nom#TAG, pied « Inviter », fiche ami (profil, onglets,
-// menu ⋯, dialogues), échappement, profil enfant, clavier, #/friends. Le store est remplacé par un faux : seul l'affichage
-// et les actions sont testés.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -107,7 +103,6 @@ const BASE = {
   joinRequests: [], activity: [], profile: null,
 };
 
-/** Remplace l'état du faux store et prévient les abonnés (comme le vrai store). */
 function setSocial(patch: Record<string, unknown>) {
   Object.assign(h.st, structuredClone({ ...BASE, ...patch }));
   h.emit();

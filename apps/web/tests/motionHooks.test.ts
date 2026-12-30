@@ -1,4 +1,3 @@
-// Points d'accroche du mouvement : sans ui/motion.js, ils ne font rien et la navigation passe directement.
 import { describe, expect, it, vi } from 'vitest';
 import { motionHooks } from '../src/ui/motionHooks';
 

@@ -1,4 +1,3 @@
-// Client REST du Social v2 : validation des handles, URL, méthode, corps et en-têtes de chaque endpoint.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { auth } from '../src/data/auth';

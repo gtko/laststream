@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-/* Barre révélée pendant le défilement (ui/scrollbars.ts) : classe posée une fois, jamais sur la page en mode TV. */
 import { describe, expect, it } from 'vitest';
 import { marksScrolling } from '../src/ui/scrollbars';
 

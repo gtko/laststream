@@ -5,8 +5,6 @@ import { DebridManager, MemoryStatusStore, type KeyValueStore } from '../src/sou
 import type { DebridProvider, ProviderId } from '../src/sources/debrid/types';
 import { forgetSharedLink, getSharedLink, publishSharedLink, sourceKeyFor } from '../src/sources/sharedLinks';
 
-/* Liens débridés partagés : serveur simulé (fetch), débrideur simulé. Aucun appel réseau réel, aucune clé réelle. */
-
 const H1 = 'a1'.repeat(20);
 const URL_DEV = 'https://dl.alldebrid.test/f.mkv';
 const URL_SRV = 'https://shared.test/f.mkv';
@@ -16,7 +14,6 @@ const KEY_RE = /^[A-Za-z0-9:._-]{8,256}$/;
 interface Sent { method: string; url: string; headers: Record<string, string>; body: unknown }
 type Reply = { status: number; body?: unknown };
 
-/** Route chaque appel fetch ; 'throw' simule une coupure réseau. Renvoie la liste des appels reçus. */
 function stubApi(route: (s: Sent) => Reply | 'throw'): Sent[] {
   const sent: Sent[] = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
@@ -259,8 +256,6 @@ describe('résolution sur l’appareil et partage', () => {
     spies.forEach((s) => s.mockRestore());
   });
 
-  // Régression : un pack dont l'addon donne le même fileIdx pour plusieurs épisodes (ou un fileIdx faux). Le lien de
-  // l'épisode 2 publié sous `hash:0` était servi plus tard pour l'épisode 1 : mauvais épisode à l'écran.
   it('épisode dans la clé : le lien partagé d’un épisode n’est jamais demandé ni publié pour un autre', async () => {
     const store = new Map<string, string>();
     const sent = stubApi((s) => {

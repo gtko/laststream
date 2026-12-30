@@ -2,12 +2,6 @@ import { isRecord } from '../sources/http.js';
 import { parseSafeUrl } from './guard.js';
 import { isOfficialStreamUrl } from './tv-licensing.js';
 
-/**
- * Catalogue TV : fusion des sources (Free-TV, iptv-org, FAST Pluto TV et Samsung TV Plus) en chaînes uniques,
- * classées par pays, langue et catégorie. Fonctions pures, sans E/S : tv.ts lit les sources et met le résultat en
- * cache.
- */
-
 type Reliability = 'high' | 'low';
 export type StreamSource = 'freetv' | 'iptvorg' | 'pluto' | 'samsung';
 
@@ -26,7 +20,6 @@ export interface TvAlternative {
   source: string;
   quality: string;
   reliability: Reliability;
-  /** Lisible sans relais depuis une page web (https et CORS). Absent : inconnu (catalogue des Workers seulement). */
   direct?: boolean;
 }
 
@@ -47,7 +40,6 @@ export interface TvChannel {
   categories: TvCategory[];
   quality: string;
   reliability: Reliability;
-  /** Flux principal lisible sans relais depuis une page web. Absent : inconnu (le relais HLS existe, ou rien n'a été sondé). */
   direct?: boolean;
   alternatives: TvAlternative[];
 }
@@ -68,12 +60,10 @@ export interface TvFacets {
 
 export interface TvCatalog {
   channels: TvChannel[];
-  /** Clé de recherche de chaque chaîne (même index que `channels`). */
   search: string[];
   counts: Record<StreamSource, number>;
   reliability: Record<Reliability, number>;
   facets: TvFacets;
-  /** Une source au moins a échoué : le catalogue est gardé moins longtemps. */
   partial: boolean;
 }
 
@@ -83,20 +73,17 @@ export interface TvQuery {
   category?: string;
   source?: string;
   q?: string;
-  /** Écarte les chaînes dont aucun flux n'est lisible sans relais (page web sans proxy HLS). */
   direct?: boolean;
   page?: number;
   limit?: number;
 }
 
-/** Entrée d'une playlist M3U (Free-TV) : attributs en minuscules, nom affiché, URL. */
 export interface M3uEntry {
   attrs: Record<string, string>;
   name: string;
   url: string;
 }
 
-/** Chaîne FAST (Pluto TV, Samsung TV Plus) : une entrée par chaîne et par source. */
 export interface FastEntry {
   key: string;
   epgId: string;
@@ -109,7 +96,6 @@ export interface FastEntry {
   languages: string[];
 }
 
-/** Fichiers JSON de l'API iptv-org, déjà parsés. Une liste inexploitable reste vide. */
 export interface IptvOrgRaw {
   channels: unknown;
   streams: unknown;
@@ -127,11 +113,9 @@ export interface CatalogInput {
   partial: boolean;
 }
 
-/** Nombre de chaînes renvoyées par page quand la pagination est demandée sans `limit`. */
 export const DEFAULT_LIMIT = 100;
 export const MAX_LIMIT = 500;
 
-/** Catégories affichées (ids et libellés français). */
 const CATEGORIES: readonly TvCategory[] = [
   { id: 'actualites', label: 'Actualités' },
   { id: 'sport', label: 'Sport' },
@@ -159,7 +143,6 @@ export const SOURCE_IDS: readonly StreamSource[] = ['freetv', 'iptvorg', 'pluto'
 
 export const CATEGORY_BY_ID = new Map(CATEGORIES.map((category) => [category.id, category]));
 
-/** Catégories iptv-org vers catégories affichées. `xxx` n'apparaît pas : ces chaînes sont exclues. */
 const IPTV_CATEGORY: Record<string, string> = {
   news: 'actualites',
   legislative: 'actualites',
@@ -192,7 +175,6 @@ const IPTV_CATEGORY: Record<string, string> = {
   shop: 'shopping',
 };
 
-/** Mots-clés (texte sans accents) pour classer une chaîne sans catégorie iptv-org. Premier motif trouvé gagne. */
 const KEYWORDS: [RegExp, string][] = [
   [/sport/, 'sport'],
   [/news|actualit|info/, 'actualites'],
@@ -213,7 +195,6 @@ const KEYWORDS: [RegExp, string][] = [
   [/educat/, 'education'],
 ];
 
-/** Libellés iptv-org « Geo-blocked » et « Not 24/7 » ; Free-TV : marqueur Ⓖ (GeoIP) et libellés entre crochets. */
 const LOW_LABEL = /geo-blocked|not 24\/7/i;
 const LOW_MARK = /\[(geo-blocked|not 24\/7)\]|Ⓖ/i;
 const XXX = /xxx|adult/i;
@@ -229,7 +210,6 @@ const COLLATOR = new Intl.Collator('fr', { sensitivity: 'base', numeric: true })
 
 const stripAccents = (value: string): string => value.normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-/** Clé de dédoublonnage des noms de chaînes (ASCII alphanumérique, marqueurs de qualité retirés). */
 export const normName = (name: string): string =>
   stripAccents(name.toLowerCase())
     .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
@@ -237,13 +217,10 @@ export const normName = (name: string): string =>
     .replace(/\+/g, 'plus')
     .replace(/[^a-z0-9]/g, '');
 
-/** Clé de recherche : lettres et chiffres de toutes écritures, sans accents ni espaces. */
 const searchKey = (value: string): string => stripAccents(value.toLowerCase()).replace(/[^\p{L}\p{N}]+/gu, '');
 
-/** Identifiant EPG d'un attribut `tvg-id` (retire le suffixe « @… »). */
 export const tvgEpgId = (id: string | undefined): string => String(id ?? '').replace(/@.*$/, '');
 
-/** Nom affiché d'une entrée Free-TV : marqueurs Ⓢ/Ⓖ/Ⓨ et libellés entre crochets retirés. */
 const cleanName = (raw: string): string =>
   raw
     .replace(/\[[^\]]*\]/g, '')
@@ -251,7 +228,6 @@ const cleanName = (raw: string): string =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Qualité indiquée par Ⓢ (non HD) ou par une résolution dans le nom ; vide sinon. */
 const qualityOf = (raw: string): string => {
   if (raw.includes('Ⓢ')) return 'SD';
   return /\b(\d{3,4}[pi])\b/.exec(raw)?.[1] ?? '';
@@ -272,7 +248,6 @@ function displayName(names: Intl.DisplayNames, code: string): string | undefined
   }
 }
 
-/** Noms français (Intl) avec repli sur les noms anglais de iptv-org, puis sur le code. */
 interface Names {
   language(code: string): TvLanguage;
   country(code: string): string;
@@ -301,7 +276,6 @@ function namesFrom(raw: IptvOrgRaw | null): Names {
   };
 }
 
-/** Catégories affichées pour des identifiants (sans doublon ni identifiant inconnu). */
 function categoryObjects(ids: string[]): TvCategory[] {
   return unique(ids)
     .map((id) => CATEGORY_BY_ID.get(id))
@@ -314,7 +288,6 @@ function categoriesFromKeywords(text: string, fallback: string): TvCategory[] {
   return categoryObjects([hit?.[1] ?? fallback]);
 }
 
-/** Flux candidat d'une chaîne. `order` départage les égalités (ordre d'arrivée). */
 interface Stream {
   url: string;
   source: StreamSource;
@@ -323,7 +296,6 @@ interface Stream {
   order: number;
 }
 
-/** Chaîne en cours d'assemblage : métadonnées retenues et flux candidats. */
 interface Draft {
   id: string;
   name: string;
@@ -342,7 +314,6 @@ interface Sequence {
   value: number;
 }
 
-/** Ordre des flux : fiables d'abord, puis Free-TV, iptv-org, FAST ; à source égale, meilleure qualité d'abord. */
 function compareStreams(a: Stream, b: Stream): number {
   return (
     RELIABILITY_RANK[a.reliability] - RELIABILITY_RANK[b.reliability] ||
@@ -352,7 +323,6 @@ function compareStreams(a: Stream, b: Stream): number {
   );
 }
 
-/** Flux triés, sans URL en double, limités au flux principal et aux solutions de repli. */
 function rankedStreams(streams: Stream[]): Stream[] {
   const seen = new Set<string>();
   const out: Stream[] = [];
@@ -365,7 +335,6 @@ function rankedStreams(streams: Stream[]): Stream[] {
   return out;
 }
 
-/** iptv-org : chaînes ouvertes et licites (ni fermées, ni adultes, ni sur la liste de blocage), avec un flux. */
 function addIptvOrg(raw: IptvOrgRaw, names: Names, drafts: Map<string, Draft>, excluded: Set<string>, seq: Sequence): void {
   const blocked = new Set(records(raw.blocklist).map((entry) => str(entry.channel)));
   const candidates = new Map<string, Record<string, unknown>>();
@@ -390,7 +359,6 @@ function addIptvOrg(raw: IptvOrgRaw, names: Names, drafts: Map<string, Draft>, e
     streamed.set(channel, list);
   }
 
-  // Langues : feeds (jointure streams → feeds) ; à défaut, tous les feeds ; à défaut, langue du pays.
   const feedLanguages = new Map<string, Map<string, string[]>>();
   for (const feed of records(raw.feeds)) {
     const channel = str(feed.channel);
@@ -443,7 +411,6 @@ function addIptvOrg(raw: IptvOrgRaw, names: Names, drafts: Map<string, Draft>, e
   }
 }
 
-/** Free-TV : une chaîne iptv-org de même identifiant EPG reçoit ce flux ; sinon, une chaîne propre à Free-TV. */
 function addFreeTv(entries: M3uEntry[], names: Names, drafts: Map<string, Draft>, excluded: Set<string>, seq: Sequence): void {
   for (const entry of entries) {
     const group = entry.attrs['group-title'] ?? '';
@@ -490,10 +457,6 @@ function addFreeTv(entries: M3uEntry[], names: Names, drafts: Map<string, Draft>
   }
 }
 
-/**
- * Pluto TV et Samsung TV Plus (FAST) : une chaîne au même nom normalisé qu'une chaîne française existante devient un
- * flux de repli de celle-ci ; les doublons entre les deux FAST se fondent de la même façon.
- */
 function addFast(entries: FastEntry[], names: Names, drafts: Map<string, Draft>, frIndex: Map<string, Draft>, seq: Sequence): void {
   for (const entry of entries) {
     const stream: Stream = { url: entry.url, source: entry.source, quality: '', reliability: 'high', order: seq.value++ };
@@ -554,7 +517,6 @@ function facetsOf(channels: TvChannel[]): TvFacets {
   };
 }
 
-/** Assemble le catalogue : une chaîne par identifiant, flux classés, tri (France d'abord, puis nom), facettes. */
 export function buildCatalog(input: CatalogInput): TvCatalog {
   const names = namesFrom(input.iptv);
   const drafts = new Map<string, Draft>();
@@ -624,11 +586,6 @@ export function buildCatalog(input: CatalogInput): TvCatalog {
   };
 }
 
-/**
- * Retire du catalogue les flux dont l'URL est dans `dead` (test de santé, tv-health.ts) : un flux principal mort cède
- * la place au premier repli vivant ; une chaîne sans flux vivant disparaît. Compteurs et facettes sont recalculés.
- * Modifie `catalog` en place ; rend le nombre de chaînes retirées.
- */
 export function pruneStreams(catalog: TvCatalog, dead: ReadonlySet<string>): number {
   if (dead.size === 0) return 0;
   const channels: TvChannel[] = [];
@@ -670,10 +627,6 @@ export function pruneStreams(catalog: TvCatalog, dead: ReadonlySet<string>): num
   return removed;
 }
 
-/**
- * Chaînes filtrées (pays ISO2, langue ISO 639-3, catégorie, source, recherche). Sans `page` ni `limit` : tout le
- * catalogue. Sinon : la page demandée (100 par défaut).
- */
 export function selectChannels(catalog: TvCatalog, query: TvQuery): { total: number; items: TvChannel[] } {
   const needle = query.q !== undefined && query.q !== '' ? searchKey(query.q) : '';
   const matches: TvChannel[] = [];

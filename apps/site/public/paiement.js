@@ -1,11 +1,3 @@
-/*
- * Page de paiement du site (LAST-1670). Le visiteur paie sur laststream.app, sans compte : l'app (app.laststream.app)
- * ouvre une session Stripe Checkout en ui_mode « custom » et renvoie son secret client ; le Payment Element de Stripe.js
- * (iframe Stripe, aux couleurs du site) encaisse. Après le paiement, Stripe renvoie sur
- * app.laststream.app/user/billing/paid, qui affiche le lien d'inscription (envoyé aussi par e-mail).
- * Les textes affichés par ce script sont dans #pay-msg (traduits avec la page par scripts/i18n-site.mjs).
- * Sans clé publiable côté serveur, ou si Stripe.js ne se charge pas : repli sur la page Stripe Checkout hébergée.
- */
 (function () {
   'use strict';
   var APP = 'https://app.laststream.app';
@@ -13,7 +5,6 @@
   var HOSTED = APP + '/user/billing/subscribe';
   var MIN_EUROS = 24;
   var MAX_EUROS = 999999;
-  /** Langues de Stripe Elements (les autres : « auto », langue du navigateur). */
   var STRIPE_LOCALES = ['ar', 'bg', 'cs', 'da', 'de', 'el', 'en', 'en-GB', 'es', 'es-419', 'et', 'fi', 'fil', 'fr', 'fr-CA', 'he', 'hr', 'hu', 'id', 'it', 'ja', 'ko', 'lt', 'lv', 'ms', 'mt', 'nb', 'nl', 'pl', 'pt', 'pt-BR', 'ro', 'ru', 'sk', 'sl', 'sv', 'th', 'tr', 'vi', 'zh', 'zh-HK', 'zh-TW'];
 
   var lang = document.documentElement.lang || 'en';
@@ -40,7 +31,6 @@
   var loadingHtml = mount.innerHTML;
   var applyLabel = codeBtn.textContent;
 
-  /** Montants affichés avant la réponse du serveur (centimes) : essai 0,50 € pendant 48 h, puis 24 € par an. */
   var DEFAULTS = { today: 50, yearly: MIN_EUROS * 100, currency: 'eur', trialDays: 2 };
   var state = { seq: 0, stripe: null, pk: null, checkout: null, actions: null, payment: null, address: null, express: null, cardOpen: false, hosted: null, summary: null, base: DEFAULTS.yearly, code: null, busy: false };
 
@@ -74,7 +64,6 @@
     return checked ? checked.value : 'standard';
   }
 
-  /** Montant annuel choisi en euros entiers, ou null s'il est invalide. Tarif de base : undefined. */
   function chosenEuros() {
     if (plan() !== 'jadore') return undefined;
     var raw = String(euros.value).trim();
@@ -105,7 +94,6 @@
     errorBox.textContent = '';
   }
 
-  /** Montants et date de fin d'essai : étapes, total, bouton, mention légale. */
   function render(today, yearly) {
     var s = state.summary || DEFAULTS;
     setAll('[data-today]', money(today, s.currency));
@@ -126,10 +114,6 @@
     }
   }
 
-  /**
-   * Affiche tout de suite le montant choisi (sans attendre Stripe) : « Soutenir, J'adore » = le montant saisi, sinon le
-   * prix de base. Montant invalide : rien ne change, le message d'erreur s'en charge.
-   */
   function preview() {
     var n = chosenEuros();
     if (n === null) return;
@@ -137,7 +121,6 @@
     render(s.today, typeof n === 'number' ? n * 100 : state.base);
   }
 
-  /** Totaux relus sur la session Stripe (code promo appliqué ou retiré). */
   function fromSession(session) {
     var s = state.summary;
     if (!s || !session) return;
@@ -180,9 +163,9 @@
   }
 
   function teardown() {
-    try { if (state.payment) state.payment.destroy(); } catch (_) { /* déjà détruit */ }
-    try { if (state.address) state.address.destroy(); } catch (_) { /* déjà détruit */ }
-    try { if (state.express) state.express.destroy(); } catch (_) { /* déjà détruit */ }
+    try { if (state.payment) state.payment.destroy(); } catch (_) {}
+    try { if (state.address) state.address.destroy(); } catch (_) {}
+    try { if (state.express) state.express.destroy(); } catch (_) {}
     state.payment = state.address = state.express = state.checkout = state.actions = state.hosted = null;
     expressBox.hidden = true;
     state.code = null;
@@ -192,7 +175,6 @@
     codeInput.disabled = false;
   }
 
-  /** (Re)crée la session Stripe pour la formule choisie et monte le formulaire de paiement. */
   function load() {
     var n = chosenEuros();
     euros.setAttribute('aria-invalid', n === null ? 'true' : 'false');
@@ -219,7 +201,6 @@
       .then(function (j) {
         if (seq !== state.seq) return;
         if (typeof j.url === 'string' && j.url.startsWith('https://checkout.stripe.com/')) {
-          // Page de paiement pas encore activée côté serveur : le bouton mène à la page Stripe hébergée.
           state.hosted = j.url;
           preview();
           email.closest('.pay-field').hidden = true;
@@ -238,8 +219,6 @@
         var checkout = state.stripe.initCheckout({ clientSecret: j.clientSecret, elementsOptions: appearance() });
         state.checkout = checkout;
         mount.innerHTML = '';
-        // Apple Pay, Google Pay, PayPal… : boutons en haut de la carte (Express Checkout Element). Le formulaire « Carte
-        // bancaire » ne les répète pas.
         state.payment = checkout.createPaymentElement({ layout: { type: 'tabs' }, wallets: { applePay: 'never', googlePay: 'never' } });
         state.payment.mount(mount);
         try {
@@ -255,7 +234,6 @@
           express.on('confirm', function (ev) {
             if (!state.actions) return;
             clearError();
-            // E-mail : celui du portefeuille (Apple Pay, Google Pay…), repris par Stripe.
             state.actions.confirm({ expressCheckoutConfirmEvent: ev }).then(function (r) {
               if (r && r.type === 'error') showError((r.error && r.error.message) || msg('fail'));
             }, function () { showError(msg('fail')); });
@@ -274,7 +252,7 @@
           if (seq !== state.seq) return;
           if (!res || res.type !== 'success') throw new Error('load');
           state.actions = res.actions;
-          try { fromSession(res.actions.getSession()); } catch (_) { /* totaux du serveur */ }
+          try { fromSession(res.actions.getSession()); } catch (_) {}
           submit.disabled = false;
         });
       })
@@ -285,7 +263,6 @@
       });
   }
 
-  /** « Carte bancaire » : déplie le formulaire de carte sur place, la case à cocher et le bouton Payer. */
   function openCard() {
     state.cardOpen = true;
     cardBtn.hidden = true;
@@ -308,7 +285,7 @@
     clearError();
     if (state.hosted) { location.assign(state.hosted); return; }
     openCard();
-    try { if (state.payment) state.payment.focus(); } catch (_) { /* pas encore prêt */ }
+    try { if (state.payment) state.payment.focus(); } catch (_) {}
   });
 
   consent.addEventListener('change', function () {
@@ -318,7 +295,6 @@
   var timer = null;
   function reloadSoon(delay) {
     clearTimeout(timer);
-    // Une réponse encore en route pour l'ancien montant ne doit plus rien afficher.
     state.seq++;
     state.hosted = null;
     timer = setTimeout(load, delay);
@@ -413,17 +389,12 @@
         done(msg('email'));
         return;
       }
-      // Paiement accepté : Stripe redirige vers /user/billing/paid (lien d'inscription). Sinon, message d'erreur.
       return state.actions.confirm().then(function (r) {
         if (r && r.type === 'error') done((r.error && r.error.message) || msg('fail'));
       });
     }).catch(function () { done(msg('fail')); });
   });
 
-  /*
-   * Saisie de l'e-mail : après le « @ », propose les domaines courants (gmail.com, outlook.com, orange.fr…).
-   * Liste déroulante aux couleurs du site (combobox ARIA) : flèches, Entrée ou Tab pour choisir, Échap pour fermer.
-   */
   var DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com', 'live.com', 'outlook.fr', 'hotmail.fr', 'yahoo.fr', 'live.fr', 'orange.fr', 'free.fr', 'sfr.fr', 'laposte.net', 'wanadoo.fr', 'bbox.fr', 'proton.me', 'protonmail.com', 'me.com', 'msn.com', 'aol.com', 'gmx.com', 'gmx.de', 'gmx.net', 'web.de', 't-online.de', 'bluewin.ch', 'yandex.ru', 'mail.ru', 'qq.com', '163.com', 'naver.com'];
   var suggest = document.createElement('ul');
   suggest.id = 'pay-email-list';
@@ -484,7 +455,6 @@
       dom.textContent = d;
       li.appendChild(who);
       li.appendChild(dom);
-      // mousedown : avant la perte du focus du champ (blur ferme la liste).
       li.addEventListener('mousedown', function (e) {
         e.preventDefault();
         pick(local + '@' + d);
@@ -510,7 +480,6 @@
     }
   });
 
-  // Lien du site : ?euros=N choisit « Soutenir, J'adore » avec ce montant.
   var params = new URLSearchParams(location.search);
   var preset = params.get('euros');
   if (preset && /^\d{1,7}$/.test(preset)) {

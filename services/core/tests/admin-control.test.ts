@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AdminAccount, PartyReportRecord, AuditEntry, RegisteredRoom } from '../src/user/admin-store.js';
 import type { PurgeJob, TvCronState } from '../src/admin/cache-types.js';
@@ -12,7 +12,6 @@ const NOW = Date.parse('2026-10-20T12:00:00.000Z');
 const SENSITIVE = /password|hash|scrypt|token|secret|apikey|detail/i;
 const ROUTES = ['/admin/status', '/admin/inbox', '/admin/live', '/admin/overview-series'];
 
-/** Rapport d'une heure construit avec les vrais compteurs (même chemin que le service de métriques). */
 function reportOf(counters: [string, number][], now = NOW): MetricsReport {
   const bucket = bucketOf(now - 10 * 60_000);
   return buildReport(
@@ -122,7 +121,6 @@ describe('centre de contrôle : agrégation (fonctions pures)', () => {
     };
     const { items, total } = inboxOf(input);
     expect(total).toBe(items.length);
-    // Critique d'abord, puis avertissements les plus récents d'abord (sans date : en dernier), puis infos.
     expect(items.map((item) => item.key)).toEqual(['provider:tmdb', 'report:7', '5xx:2026-10-20T12', 'purge:p1', 'cron:tv', 'provider:fanart', 'quota:bob-id']);
     expect(items.map((item) => item.kind)).toEqual(['provider', 'report', 'errors5xx', 'purge', 'cron', 'provider', 'quota']);
     expect(items[0]).toMatchObject({ severity: 'critical', title: 'TMDB en panne', action: { route: '#/admin/sources' } });
@@ -131,7 +129,6 @@ describe('centre de contrôle : agrégation (fonctions pures)', () => {
     expect(items.find((item) => item.kind === 'quota')).toMatchObject({ severity: 'info', action: { route: '#/admin/accounts/bob-id' } });
     expect(items.find((item) => item.kind === 'report')?.detail).toBe('Signalé par carol contre bob');
 
-    // Écarter une clé la retire ; les autres restent.
     const dismissed = inboxOf({ ...input, dismissed: ['report:7', 'provider:tmdb'] });
     expect(dismissed.items.map((item) => item.key)).not.toContain('report:7');
     expect(dismissed.items.map((item) => item.key)).not.toContain('provider:tmdb');
@@ -169,7 +166,6 @@ describe('centre de contrôle : agrégation (fonctions pures)', () => {
     expect(feed[0]).toEqual({ at: new Date(NOW).toISOString(), kind: 'audit', label: 'Compte suspendu', target: 'bob' });
     expect(feed[1]).toEqual({ at: new Date(NOW - 30_000).toISOString(), kind: 'signup', label: 'Nouvelle inscription', target: 'carol' });
     expect(feed[2]).toEqual({ at: new Date(NOW - 45_000).toISOString(), kind: 'party', label: 'Salon créé', target: 'bob' });
-    // Entrée d'audit sans cible : pas de champ target ; le code d'une action inconnue reste le libellé.
     expect(feed[3]).toEqual({ at: new Date(NOW - 60_000).toISOString(), kind: 'audit', label: 'unknown.action' });
     expect(feed.find((event) => event.label === 'unknown.action' && event.target === 'bob')).toBeDefined();
     expect(JSON.stringify(feed)).not.toMatch(SENSITIVE);
@@ -340,7 +336,6 @@ describe('/admin : centre de contrôle (accès)', () => {
     let shift = 0;
     const metrics = createMemoryMetrics(() => Date.now() + shift);
     rig = await startAdmin({ metrics });
-    // Période précédente (il y a 90 min) : 5 requêtes dont une en 5xx. Période courante (il y a 10 min) : 10 requêtes.
     shift = -90 * 60_000;
     for (let index = 0; index < 4; index += 1) metrics.sink.request('other', 200, 10);
     metrics.sink.request('other', 500, 10);
@@ -354,7 +349,6 @@ describe('/admin : centre de contrôle (accès)', () => {
     expect(res.body.points[0]).toEqual(expect.objectContaining({ t: expect.any(String), requests: expect.any(Number), errors5xx: expect.any(Number) }));
     const currentRequests = res.body.points.reduce((sum: number, point: any) => sum + point.requests, 0);
     const currentErrors = res.body.points.reduce((sum: number, point: any) => sum + point.errors5xx, 0);
-    // Base : 5 requêtes et 1 erreur 5xx dans la période précédente.
     expect(res.body.deltas.requests).toBe(Math.round(((currentRequests - 5) / 5) * 1000) / 10);
     expect(res.body.deltas.errors5xx).toBe(Math.round(((currentErrors - 1) / 1) * 1000) / 10);
     expect(currentRequests).toBeGreaterThanOrEqual(10);
@@ -371,7 +365,6 @@ describe('/admin : centre de contrôle (accès)', () => {
   });
 });
 
-/** Salon simulé (métadonnées minimales) pour l'annuaire vivant. */
 function roomMeta(id: string, hostId: string, hostName: string): RoomMeta {
   return {
     id,

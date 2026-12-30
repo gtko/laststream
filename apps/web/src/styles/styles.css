@@ -1,7 +1,3 @@
-/* Laststream · prototype d'accueil (style A Cinéma) et fiche détail.
- * Breakpoints : bureau >= 1024px, tablette 641-1023px, mobile <= 640px. */
-
-/* ---------- Jetons ---------- */
 :root {
   --bg: #0b0b0c;
   --surface: #161617;
@@ -15,35 +11,28 @@
   --accent: #ff5a36;
   --accent-hover: #ff6d4d;
   --on-accent: #0b0b0c;
-  /* Anneau de focus : fin, accent (contraste > 5:1 sur --bg), écarté de l'élément ; le fond visible dans l'écart fait office de double anneau. */
   --focus-ring: 2px solid var(--accent);
   --focus-ring-offset: 3px;
-  /* Place laissée à l'anneau dans toute zone qui défile (rangées, pastilles…) : épaisseur + écart + 1 px. Une zone qui défile
-     coupe tout ce qui dépasse ; sans cette marge, l'anneau de l'élément au bord est rogné (règle CI focus-ring-room). */
   --ring-room: 12px;
-  /* Boutons, tuiles, cases : anneau au clavier seulement (data-input="kbd", ui/focusRing.js). Champs de texte : toujours. */
   --focus-ring-key: none;
   --focus-ring-field: var(--focus-ring);
-  --input-border: #6e6c69; /* contour des champs : contraste >= 3:1 sur --bg */
+  --input-border: #6e6c69;
   --danger: #ff8f80;
   --danger-text: #ffc2b8;
   --danger-bg: rgba(255, 90, 54, 0.12);
-  /* Thèmes : toute couleur passe par un jeton (règle CI « web-css-raw-colors », scripts/arch).
-   * Les *-rgb servent aux transparences : rgba(var(--ink-rgb), 0.08). */
   --surface-low: #111112;
   --surface-3: #29292c;
   --raise: #2e2e32;
   --line-3: #3d3d42;
-  --text-hi: #fff; /* texte le plus fort sur les fonds de l'app */
-  --ink-rgb: 255, 255, 255; /* voiles et contours clairs sur les fonds de l'app */
+  --text-hi: #fff;
+  --ink-rgb: 255, 255, 255;
   --shade: #000;
-  --shade-rgb: 0, 0, 0; /* ombres, voiles sombres */
+  --shade-rgb: 0, 0, 0;
   --bg-rgb: 11, 11, 12;
   --surface-rgb: 22, 22, 23;
   --line-rgb: 37, 37, 40;
   --text-rgb: 243, 241, 236;
   --accent-rgb: 255, 90, 54;
-  /* Sur image ou vidéo (lecteur, karaoké, bandeaux) : reste clair quel que soit le thème. */
   --on-media: #fff;
   --on-media-rgb: 255, 255, 255;
   --success: #4ade80;
@@ -53,17 +42,12 @@
   --gold: #f5b700;
   --ff-title: 'Host Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ff-body: 'Host Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* Mesures fluides : une seule échelle du téléphone au grand écran, sans palier (fenêtre de l'app redimensionnée, tablette
-     tournée). Accueil et pages partagent la même marge : la barre du haut, les titres et les rangées s'alignent partout. */
   --gutter: clamp(16px, 4.4vw - 1px, 128px);
   --card-w: clamp(132px, 96px + 9.2vw, 320px);
   --land-w: clamp(250px, 180px + 16.6vw, 600px);
   --topbar-h: 68px;
-  /* Haut du contenu d'une page, sous la barre fixe. */
   --page-top: calc(var(--topbar-h) + 20px);
-  /* Place prise en bas par les onglets flottants (0 quand ils sont masqués). */
   --tabbar-space: 0px;
-  /* Refonte « Plein cadre » : l'image vit dans un cadre arrondi, posé à --frame du bord de l'écran. */
   --frame: 14px;
   --r-frame: 26px;
   --r-card: 14px;
@@ -73,10 +57,8 @@
 
 [data-device="tv"] { --gutter: 64px; --page-top: 88px; }
 [data-input="kbd"] { --focus-ring-key: var(--focus-ring); }
-/* Télécommande du téléphone : l'élément choisi garde son anneau même sans :focus-visible (remote/visibleFocus.ts). */
 [data-input="kbd"] [data-remote-focus]:focus { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 
-/* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 body {
@@ -98,7 +80,6 @@ ul { padding: 0; list-style: none; }
 svg { flex: none; width: 22px; height: 22px; }
 :focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline: var(--focus-ring-field); }
-/* Un seul anneau par champ (ODY-210). Champ composé = conteneur visible + input nu : le focus se dessine sur le conteneur (bordure accent), jamais sur l'input interne. */
 :is(.search-bar, .shd-search, .ss-addbox, .auth-input, .as-search) :is(input, textarea):focus-visible { outline: none; }
 :is(.search-bar, .shd-search, .ss-addbox, .auth-input, .as-search):focus-within { border-color: var(--accent); }
 .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0; }
@@ -109,7 +90,6 @@ body.modal-open { overflow: hidden; }
 #ai-slot:empty, #svc-slot:empty, #up-slot:empty { display: none; }
 .clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* ---------- Marque, icônes, avatar ---------- */
 .brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
 .logo-mark { width: 32px; height: 32px; }
 .lm-bg, .lm-bar { fill: var(--accent); }
@@ -128,7 +108,6 @@ body.modal-open { overflow: hidden; }
 }
 .avatar-tab { width: 24px; height: 24px; border-radius: 12px; font-size: 12px; }
 
-/* ---------- Boutons, méta, puces ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 48px; padding: 13px 24px; border-radius: 999px;
@@ -136,7 +115,6 @@ body.modal-open { overflow: hidden; }
   transition: background-color 0.2s, transform 0.15s, opacity 0.2s;
 }
 .btn:hover { transform: translateY(-1px); }
-/* Téléphone : un libellé trop long (petit écran, police système agrandie) passe à la ligne au lieu de sortir de son bloc. */
 @media (max-width: 640px) { .btn { white-space: normal; max-width: 100%; text-align: center; } }
 .btn svg { width: 18px; height: 18px; }
 .btn-primary { background: var(--text); color: var(--bg); }
@@ -145,11 +123,9 @@ body.modal-open { overflow: hidden; }
 .btn-ghost:hover { background: rgba(var(--ink-rgb), 0.22); }
 .btn:disabled { opacity: 0.45; transform: none; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-/* Fondu des textes pendant la bande-annonce de la mise en avant (playback.js) : Lecture reste atténué, le titre se réduit. */
 .hero-slide .hero-content > :not(.hero-title):not(.hero-actions) { transition: opacity 0.6s ease; }
 .hero-slide.is-quiet .hero-content > :not(.hero-title):not(.hero-actions) { opacity: 0; }
 .hero-slide .hero-title { transform-origin: left bottom; transition: transform 0.6s ease; }
-/* Le titre rejoint Lecture : décalage FLIP (--f-qx, --f-qy) calculé par ficheQuiet.js (quietGlide), comme sur la fiche. */
 .hero-slide.is-quiet .hero-title { transform: translate(var(--f-qx, 0px), var(--f-qy, 0px)) scale(0.72); }
 .hero-slide .hero-actions > * { transition: opacity 0.6s ease, background-color 0.2s, transform 0.15s; }
 .hero-slide.is-quiet .hero-actions > :not(.btn-primary) { opacity: 0; }
@@ -164,7 +140,6 @@ body.modal-open { overflow: hidden; }
 }
 .cert { font-weight: 600; }
 
-/* ---------- Titre et logo du hero ---------- */
 .hero-title {
   margin: 0; width: 100%; font-family: var(--ff-title); font-weight: 600;
   font-size: var(--title-size); line-height: 0.88; letter-spacing: -0.05em; text-wrap: balance;
@@ -176,9 +151,6 @@ body.modal-open { overflow: hidden; }
 .hero-desc { font-size: 17px; line-height: 1.55; color: var(--soft); }
 .scrim { position: absolute; inset: 0; pointer-events: none; }
 
-/* ---------- Médias, cartes, rangées ---------- */
-/* contain: layout style seulement, jamais paint : paint rogne sur la boîte (anneau de focus, survol agrandi, réserve
-   d'anneau des rangées, rangées glissées en translate3d). */
 .card-media {
   position: relative; display: block; overflow: hidden; border-radius: var(--r-card);
   background: linear-gradient(160deg, var(--surface-3), var(--surface-low));
@@ -200,7 +172,6 @@ body.modal-open { overflow: hidden; }
   display: block; margin-top: 2px; font-size: 13px; color: var(--dim);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-/* « Pourquoi ce titre ? » sous les cartes des recommandations (deux lignes au plus). */
 .card-why { display: -webkit-box; margin-top: 4px; font-size: 12px; color: var(--dim); -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .badge {
   position: absolute; top: 10px; left: 10px; z-index: 1; padding: 4px 8px; border-radius: 8px;
@@ -208,7 +179,6 @@ body.modal-open { overflow: hidden; }
 }
 
 .rows { --rows-gap: 40px; display: flex; flex-direction: column; gap: var(--rows-gap); min-width: 0; }
-/* Bloc d'accueil encore vide : il reste en place (les observateurs le surveillent) mais ne laisse pas d'espace. */
 .rows > .hb:not(:has(> [id$="-slot"] > *, > :not([id$="-slot"]))) { margin-bottom: calc(-1 * var(--rows-gap)); }
 .row-section { display: flex; flex-direction: column; gap: 14px; min-width: 0; contain: layout style; }
 .row-title { font-family: var(--ff-title); font-size: 22px; font-weight: 600; letter-spacing: -0.025em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -217,12 +187,11 @@ body.modal-open { overflow: hidden; }
   scroll-snap-type: x mandatory; padding: 4px 0 12px;
   margin-inline-end: calc(-1 * var(--gutter)); padding-inline-end: var(--gutter);
   scrollbar-width: thin; contain: layout style;
-  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(12px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(12px - max(12px, var(--ring-room))); padding-inline: var(--ring-room) max(var(--gutter), var(--ring-room)); margin-inline: calc(-1 * var(--ring-room)) calc(var(--gutter) + -1 * var(--gutter) - max(var(--gutter), var(--ring-room))); scroll-padding-inline: var(--ring-room);
+  padding-block: max(4px, var(--ring-room)) max(12px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(12px - max(12px, var(--ring-room))); padding-inline: var(--ring-room) max(var(--gutter), var(--ring-room)); margin-inline: calc(-1 * var(--ring-room)) calc(var(--gutter) + -1 * var(--gutter) - max(var(--gutter), var(--ring-room))); scroll-padding-inline: var(--ring-room);
 }
 .row > * { flex: 0 0 auto; scroll-snap-align: start; }
 .row-msg { padding: 24px; border-radius: 12px; background: var(--surface); color: var(--dim); font-size: 15px; }
 
-/* Continuer la lecture (démo) */
 .cont { position: relative; display: block; flex: 0 0 320px; height: 180px; border-radius: 16px; overflow: hidden; text-align: start; scroll-snap-align: start; }
 .cont-info {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
@@ -233,33 +202,27 @@ body.modal-open { overflow: hidden; }
 .cont > .progress { left: 16px; right: 16px; bottom: 12px; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(var(--on-media-rgb), 0.28); }
 .progress > span { display: block; height: 100%; background: var(--accent); }
 
-/* Top 10 (A : grands chiffres) */
 .top-item { position: relative; flex: 0 0 250px; height: 220px; display: flex; align-items: flex-end; text-align: start; scroll-snap-align: start; }
 .rank {
   position: relative; z-index: 0; margin-inline-end: -22px; font-family: var(--ff-title); font-weight: 700;
-  font-size: 190px; letter-spacing: -0.06em; line-height: 0.8; color: var(--bg); -webkit-text-stroke: 5px var(--line-3); paint-order: stroke fill; /* le remplissage recouvre les contours internes de la police (plus de lignes qui se croisent) */ user-select: none;
+  font-size: 190px; letter-spacing: -0.06em; line-height: 0.8; color: var(--bg); -webkit-text-stroke: 5px var(--line-3); paint-order: stroke fill; user-select: none;
 }
 .top-item .card-media { position: relative; z-index: 1; width: 146px; height: 218px; border-radius: 8px; }
 
-/* Aperçu vidéo muet */
 .preview {
   position: absolute; inset: 0; z-index: 1; overflow: hidden; opacity: 0;
   transition: opacity 0.8s ease; pointer-events: none; background: var(--shade);
 }
 .preview.is-on { opacity: 1; }
 .preview iframe { position: absolute; border: 0; pointer-events: none; }
-/* Son de l'aperçu : même bouton rond que sur la fiche (.f-round), en haut à droite sous la barre de navigation. */
 .f-round.preview-sound { position: absolute; right: var(--gutter, 24px); top: 96px; z-index: 3; }
-/* Pastille « VO » à côté du bouton son : bande-annonce non doublée dans la langue audio principale. */
 .f-round[data-vo]::before, .btn-round[data-vo]::before, .hc-btn[data-vo]::before {
   content: 'VO'; position: absolute; right: -8px; bottom: -4px; padding: 1px 5px; border-radius: 999px;
   font: 800 9px/14px system-ui, sans-serif; letter-spacing: 0.04em; color: var(--on-accent); background: var(--accent); pointer-events: none;
 }
 
-/* Pied de page (attribution TMDb) */
 .foot { padding: 0 var(--gutter) 40px; color: var(--dim); font-size: 12px; line-height: 1.5; max-width: 900px; }
 
-/* ---------- Squelettes et états ---------- */
 .sk {
   position: relative; overflow: hidden; display: block; border-radius: 12px;
   background: var(--surface);
@@ -270,9 +233,6 @@ body.modal-open { overflow: hidden; }
   transform: translate3d(-100%, 0, 0); animation: shimmer 1.4s ease-in-out infinite;
 }
 @keyframes shimmer { from { transform: translate3d(-100%, 0, 0); } to { transform: translate3d(100%, 0, 0); } }
-/* Mode économie (ui/perf.ts, petits appareils) : ce qui force le processeur graphique à redessiner à chaque image disparaît.
-   Le reflet des squelettes (background-position animé, redessin plein écran), les flous d'arrière-plan (recalculés à chaque
-   image sous un panneau) et les fondus de bord flous. Les panneaux gardent leur fond semi-opaque, les squelettes leur couleur. */
 [data-lite] .sk, [data-lite] .sk::after, [data-lite] .pk-card-sk, [data-lite] .wp-skel .wp-card, [data-lite] .mcb-sk i { animation: none; }
 [data-lite] *, [data-lite] ::before, [data-lite] ::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .sk-hero { height: var(--hero-h, 600px); margin: calc(var(--topbar-h, 76px) + var(--frame)) var(--frame) 0; border-radius: var(--r-frame); }
@@ -287,7 +247,7 @@ body.modal-open { overflow: hidden; }
 .sk-view { display: grid; gap: 14px; padding: var(--page-top) var(--gutter) 0; }
 .state { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px; border-radius: 16px; background: var(--surface); color: var(--muted); max-width: 560px; margin: 24px 0; }
 .state-page { padding: 24px var(--gutter); }
-.state-hero { margin: calc(var(--topbar-h, 60px) + 16px) var(--gutter) 0; } /* le bandeau passe sous la barre du haut : le message ne doit pas la chevaucher */
+.state-hero { margin: calc(var(--topbar-h, 60px) + 16px) var(--gutter) 0; }
 
 .s-a { --title-size: clamp(64px, 7.4vw, 124px); --logo-h: 170px; }
 .s-a { --hero-h: clamp(460px, 100svh - var(--topbar-h) - 190px, 56.25vw); }
@@ -320,13 +280,10 @@ body.modal-open { overflow: hidden; }
 .nav-pop-who { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 10px; margin-bottom: 6px; border-bottom: 1px solid var(--line-2); color: var(--text); font-weight: 700; }
 .nav-pop-sub { font-size: 12px; font-weight: 500; color: var(--dim); }
 .nav-avatar { border: 0; cursor: pointer; }
-/* Entrée « Ensemble » : point d'accent à gauche du libellé (comptes connectés). */
 .nav-dot { display: inline-block; width: 8px; height: 8px; margin-inline-end: 8px; vertical-align: 1px; border-radius: 50%; background: var(--accent); }
-/* Hauteur au format 16:9 de la bande-annonce : la vidéo n'est presque pas recadrée (fitPreview la centre). */
 .s-a .hero { position: relative; display: grid; min-height: var(--hero-h); margin: calc(var(--topbar-h) + var(--ann-h, 0px)) var(--frame) 0; border-radius: var(--r-frame); overflow: hidden; background: var(--surface-2); }
 .s-a .hero-slide { grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; padding: 32px calc(var(--gutter) - var(--frame)) 48px; transition: opacity 0.9s ease, visibility 0.9s; }
 .s-a .hero-slide:not(.is-current) { opacity: 0; visibility: hidden; pointer-events: none; }
-/* La diapositive qui arrive est visible (donc focusable à la télécommande) tout de suite ; seule celle qui part s'efface. */
 .s-a .hero-slide.is-current { transition: opacity 0.9s ease, visibility 0s; }
 .s-a .hero-bg { position: absolute; inset: 0; background: var(--surface-2); }
 .s-a .hero-bg > img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
@@ -336,23 +293,18 @@ body.modal-open { overflow: hidden; }
     linear-gradient(0deg, rgba(var(--bg-rgb), 0.92) 0%, rgba(var(--bg-rgb), 0.72) 22%, rgba(var(--bg-rgb), 0.3) 48%, rgba(var(--bg-rgb), 0) 72%);
 }
 .s-a .hero-content { position: relative; display: flex; flex-direction: column; gap: 12px; z-index: 1; }
-/* Titre géant en bas à gauche, infos et boutons en bas à droite. La colonne de droite empile ses blocs vers le bas. */
 @media (min-width: 1024px) {
   .s-a .hero-content { width: 400px; margin-inline-start: auto; }
   .s-a .hero-content > .hero-title { position: absolute; bottom: 0; inset-inline-end: calc(100% + 48px); width: calc(100vw - 2 * var(--gutter) - 448px - var(--side, 0px)); }
   .s-a .hero-content .hero-desc { font-size: 16px; }
   .s-a .hero-actions { gap: 8px; }
   .s-a .hero-actions .btn { padding-inline: 20px; font-size: 15px; }
-  /* « Plus d'infos » réduit à son icône : les trois boutons tiennent sur une ligne. */
   .s-a .hero-actions [data-info] { flex: none; width: 48px; padding: 0; }
   .s-a .hero-actions [data-info] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .s-a .hero-content .meta { color: var(--soft); }
-  /* Bande-annonce : le titre se réduit sur place, il ne traverse pas l'image pour rejoindre Lecture. */
   .s-a .hero-slide.is-quiet .hero-title, .s-a .hero.is-cinema .hero-slide.is-current .hero-title { transform: scale(0.5); }
 }
 .s-a .hero-desc { max-width: 560px; }
-/* Mode cinéma (son de l'aperçu activé) : la vidéo seule, avec le logo réduit et Lecture en bas à gauche. Le bas de l'image
-   reste dégagé pour les sous-titres ; le bouton son (hors du texte) reste visible pour couper le son. */
 .s-a .hero-dots, .s-a .hero-arrow, .s-a .rows { transition: opacity 0.6s ease, visibility 0.6s; }
 .s-a .hero-slide .hero-content > :not(.hero-title):not(.hero-actions) { transition: opacity 0.6s ease, visibility 0.6s; }
 .s-a .hero-slide .hero-actions > :not(.btn-primary) { transition: opacity 0.6s ease, visibility 0.6s, background-color 0.2s, transform 0.15s; }
@@ -373,13 +325,10 @@ body.modal-open { overflow: hidden; }
 .s-a .card-meta { display: none; }
 .s-a .card-title { font-size: 14px; }
 
-/* Mouvement réduit : toutes les animations et transitions deviennent quasi instantanées. 0.01 ms (pas 0) pour que
- * animationend / transitionend se déclenchent encore. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-/* ---------- Navigation mobile ---------- */
 .tabbar {
   position: fixed; z-index: 55; display: none; align-items: center; gap: 4px;
   left: 12px; right: 12px; max-width: 520px; margin-inline: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); height: 64px; padding: 0 6px; border-radius: 24px;
@@ -394,25 +343,21 @@ body.modal-open { overflow: hidden; }
 .tab:focus-visible { outline: var(--focus-ring-key); outline-offset: -3px; }
 .tab:hover, .tab.is-current { color: var(--text); }
 .tab-label { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Pastille de l'onglet courant : une seule pour la barre, elle glisse d'un onglet à l'autre (--tab-i, posé par ui/shell.ts). */
 .tabbar::before {
   content: ''; position: absolute; top: 5px; bottom: 5px; left: 6px; width: calc((100% - 8px) / var(--tab-n, 5) - 4px); border-radius: 18px;
   background: rgba(var(--ink-rgb), 0.12); opacity: 0; transform: translateX(calc(var(--tab-i, 0) * (100% + 4px)));
 }
 .tabbar.has-current::before { opacity: 1; }
 [dir="rtl"] .tabbar::before { left: auto; right: 6px; transform: translateX(calc(var(--tab-i, 0) * (-100% - 4px))); }
-/* Téléphone (et fenêtre étroite), puis tablette tenue à la main : les rubriques sont sous le pouce. */
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1023px) and (min-height: 560px) {
   .has-tabbar { --tabbar-space: calc(88px + env(safe-area-inset-bottom, 0px)); }
   .has-tabbar .tabbar { display: flex; }
   .has-tabbar .toast { bottom: calc(var(--tabbar-space) + 8px); }
   .has-tabbar :is(#app, #detail) { padding-bottom: 24px; }
 }
-/* Page plein cadre : les onglets s'effacent. */
 .tabbar[inert] { display: none; }
 .row { position: relative; }
 
-/* ---------- Tablette 641-1023 ---------- */
 @media (max-width: 1023px) {
   .s-a { --title-size: 72px; --logo-h: 110px; --hero-h: clamp(420px, 62vw, 78svh); }
   .s-a .hero-slide { padding: 32px 28px 56px; }
@@ -421,15 +366,11 @@ body.modal-open { overflow: hidden; }
   .s-a .rows { margin-top: 40px; }
 }
 
-/* Navigation : les liens qui ne tiennent pas passent dans Explorer (mesuré par topnavFit, classe is-folded) ; si même
-   Explorer seul ne tient pas, « Ce soir ? » garde seulement son icône (nav-tight). */
 .topbar.nav-tight .nav-tonight { width: 40px; padding: 0; justify-content: center; }
 .topbar.nav-tight .nav-tonight span { display: none; }
 
-/* ---------- Tabbar jusqu'à 760 px : la barre du haut ne garde que logo, recherche et profil ---------- */
 @media (max-width: 760px) {
   .s-a .nav > a { display: none; }
-  /* Le menu Explorer reste dans la barre et s’ouvre sur toute la largeur, sous la barre. */
   .s-a .nav .nav-drop { position: static; }
   .s-a .nav-pop-explore { left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
   .s-a .topbar { gap: 12px; }
@@ -437,17 +378,12 @@ body.modal-open { overflow: hidden; }
   .s-a .rows { padding-bottom: 110px; }
 }
 
-/* ---------- Mobile <= 640 ---------- */
 @media (max-width: 640px) {
   :root { --topbar-h: 60px; --frame: 8px; --page-top: calc(var(--topbar-h) + 16px); }
   .s-a { --title-size: clamp(38px, 12.5vw, 56px); --logo-h: 84px; }
   .s-a .topbar { padding: 8px var(--gutter); }
-  /* Sous-page : Retour prend la place du logo (l'accueil est dans les onglets). */
   .topbar.has-back > .brand { display: none; }
-  /* Le logo seul suffit : le mot « laststream » poussait Explorer sous la recherche. */
   .topbar .brand .wordmark { display: none; }
-  /* Mise en avant mobile : une grande affiche arrondie, titre et boutons posés en bas de l'image. La bande-annonce (16:9)
-     se lit en bandeau en haut du cadre, jamais recadrée en hauteur. */
   .s-a { --hero-h: clamp(420px, 66svh, 600px); }
   .s-a .hero { border-radius: 24px; background: var(--surface); }
   .s-a .hero-slide { justify-content: flex-end; padding: 56.25vw 16px 16px; }
@@ -466,10 +402,8 @@ body.modal-open { overflow: hidden; }
   .s-a .hero-actions { width: 100%; flex-wrap: nowrap; gap: 8px; margin-top: 4px; }
   .s-a .hero-actions .btn { flex: 1 1 auto; padding: 10px 12px; min-height: 46px; font-size: 14px; white-space: nowrap; }
   .s-a .hero-actions .btn svg { width: 16px; height: 16px; }
-  /* « Plus d'infos » réduit à son icône : trois boutons pleins ne tiennent pas sur un téléphone. */
   .s-a .hero-actions [data-info] { flex: none; width: 46px; padding: 0; }
   .s-a .hero-actions [data-info] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  /* La vidéo est au-dessus du texte : rien à estomper pendant la bande-annonce (sinon un trou noir apparaît). */
   .s-a .hero-slide.is-quiet .hero-content > :not(.hero-title):not(.hero-actions),
   .s-a .hero-slide.is-quiet .hero-actions > *,
   .s-a .hero.is-cinema .hero-slide.is-current .hero-content > :not(.hero-title):not(.hero-actions),
@@ -477,7 +411,6 @@ body.modal-open { overflow: hidden; }
   .s-a .hero-slide.is-quiet .hero-title, .s-a .hero.is-cinema .hero-slide.is-current .hero-title { transform: none; }
   .s-a .hero.is-cinema .hero-slide.is-current { padding-bottom: 16px; }
   .s-a .hero-dots { display: none; }
-  /* Seule la diapositive affichée donne sa hauteur : une autre plus haute (titre sur deux lignes) laissait un grand vide sous les boutons. */
   .s-a .hero-slide:not(.is-current) { position: absolute; inset: 0 0 auto; }
   .s-a .hero .preview-sound { top: 10px; right: 10px; }
   .s-a .rows { --rows-gap: 32px; margin-top: 24px; padding: 0 16px 110px; }
@@ -487,7 +420,6 @@ body.modal-open { overflow: hidden; }
   .s-a .top-item .card-media { width: 118px; height: 176px; }
 }
 
-/* ---------- Modale (bande-annonce, vidéos, sources) ---------- */
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
   padding: 16px; background: rgba(var(--bg-rgb), 0.78); backdrop-filter: blur(6px);
@@ -504,14 +436,11 @@ body.modal-open { overflow: hidden; }
 .modal-close svg { display: block; width: 20px; height: 20px; }
 .video { position: relative; aspect-ratio: 16 / 9; background: var(--shade); border-radius: 20px 20px 0 0; overflow: hidden; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-/* ======================= Fiche détail (écran média-center) ======================= */
-/* Même garde-fou que #app : rien ne doit élargir la page (défilement horizontal sur Android, police système agrandie). */
 #detail { --tabs-h: 64px; position: relative; min-height: 100vh; background: var(--bg); overflow-x: hidden; overflow-x: clip; }
 #detail .row { margin-inline-end: calc(-1 * var(--ring-room)); padding-inline-end: var(--ring-room); scroll-snap-type: none; }
 #detail .card-meta { display: block; }
 .fiche { position: relative; outline: none; }
 
-/* Fond plein écran fixe : image puis bande-annonce */
 .f-bg { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); overflow: hidden; }
 .f-bg > img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .f-bg.no-img > img { display: none; }
@@ -525,7 +454,6 @@ body.modal-open { overflow: hidden; }
     linear-gradient(0deg, rgba(var(--bg-rgb), 0.92) 0%, rgba(var(--bg-rgb), 0.35) 28%, rgba(var(--bg-rgb), 0) 52%);
 }
 
-/* Barre supérieure : Retour à gauche, actions à droite */
 .f-top { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 22px var(--gutter); pointer-events: none; transition: opacity 0.5s ease; }
 .f-top-r { display: flex; gap: 12px; }
 .f-top-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -539,7 +467,6 @@ body.modal-open { overflow: hidden; }
 .f-round:focus-visible, .btn-round:focus-visible, .btn-pill:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .f-round svg, .btn-round svg { width: 22px; height: 22px; }
 .btn-round { width: 56px; height: 56px; }
-/* Accueil de la barre du haut (LAST-1200) : logo et mot dans une pastille de la même hauteur que les boutons ronds. */
 .f-home {
   position: relative; pointer-events: auto; flex: none; box-sizing: border-box; height: 48px; padding: 0 18px 0 10px; border-radius: 999px;
   color: var(--text); background: rgba(var(--surface-rgb), 0.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -554,13 +481,8 @@ body.modal-open { overflow: hidden; }
 }
 .f-round[data-tip]:hover::after, .f-round[data-tip]:focus-visible::after { top: calc(100% + 8px); }
 .btn-round[data-tip]:hover::after, .btn-round[data-tip]:focus-visible::after { bottom: calc(100% + 8px); }
-/* Premier écran : bloc d'infos en bas à gauche */
 .f-first { position: relative; z-index: 2; height: calc(100vh - var(--tabs-h)); height: calc(100svh - var(--tabs-h)); min-height: 520px; display: flex; align-items: flex-end; padding: 0 var(--gutter) 8vh; }
 .f-info { width: min(44vw, 640px); display: flex; flex-direction: column; align-items: flex-start; gap: 14px; transition: opacity 0.9s ease; }
-/* Bande-annonce en grand (`is-quiet`, posée par playback.js) : synopsis, métadonnées et boutons secondaires s'estompent
-   (400 ms) ; le logo (ou le titre texte) se réduit à 60 % et descend au-dessus de Lecture, qui reste pleinement lisible.
-   Le décalage (--f-qx, --f-qy) est calculé en FLIP par ficheQuiet.js : seul `transform` s'anime. Sur téléphone, la fiche
-   ne s'estompe pas. */
 @media (min-width: 641px) {
   #detail .f-info > :not(.f-title):not(.f-actions) { transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
   #detail.is-quiet .f-info > :not(.f-title):not(.f-actions) { opacity: 0; }
@@ -575,7 +497,6 @@ body.modal-open { overflow: hidden; }
 @media (min-width: 641px) and (prefers-reduced-motion: reduce) {
   #detail .f-title, #detail .f-info > *, #detail .f-actions > *, #detail .f-top .f-round, #detail .f-top .f-home { transition: none !important; }
 }
-/* Enchaînement bande-annonce → lecture (trailerPlay.js) : compte à rebours discret, fondu vers le lecteur. */
 .f-next-up {
   position: absolute; right: var(--gutter); bottom: 8vh; z-index: 5; display: flex; align-items: center; gap: 12px;
   padding: 6px 6px 6px 18px; border-radius: 999px; background: rgba(var(--surface-rgb), 0.8); border: 1px solid rgba(var(--ink-rgb), 0.14);
@@ -609,10 +530,8 @@ body.modal-open { overflow: hidden; }
 .mc-y { background: #FFCC33; color: var(--shade); }
 .mc-r { background: #FF0000; }
 .rates-hero { margin-top: 2px; }
-/* Place de l'anneau du bloc détaillé (ficheScore.css) réservée dès la puce : rien ne saute quand il arrive. */
 .rates-hero:not(:empty) { display: flex; align-items: center; min-height: 56px; }
 .rates-hero .score-sum { gap: 12px; }
-/* Note d'ensemble (LAST-1695) : un seul score sur 10, coloré selon l'appréciation. */
 .tone-hi { --tone: #46d369; }
 .tone-mid { --tone: #f5c518; }
 .tone-lo { --tone: #ff6b5a; }
@@ -621,7 +540,6 @@ body.modal-open { overflow: hidden; }
 .rs-label { font-size: 12px; color: var(--soft); }
 
 
-/* Où regarder */
 .f-prov:empty { display: none; }
 .prov { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; border-radius: 12px; }
 a.prov:hover .prov-logos img, a.prov:focus-visible .prov-logos img { border-color: rgba(var(--ink-rgb), 0.6); }
@@ -650,64 +568,50 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .btn-pill { min-height: 56px; padding: 0 34px; border-radius: 999px; font-size: 18px; }
 .btn-pill svg { width: 22px; height: 22px; }
 
-/* Panneaux sur calque sombre */
 .f-panels { position: relative; z-index: 2; min-height: calc(100vh - var(--tabs-h)); padding: 28px var(--gutter) 96px; background: rgba(var(--bg-rgb), 0.85); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
 .f-sec-title { font-family: var(--ff-title); font-size: 24px; font-weight: 600; letter-spacing: -0.025em; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.f-posters { display: flex; gap: 20px; overflow-x: auto; padding: 14px 8px 24px; margin-inline-start: -8px; scrollbar-width: thin;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(14px, var(--ring-room)) max(24px, var(--ring-room)); margin-block: calc(14px - max(14px, var(--ring-room))) calc(24px - max(24px, var(--ring-room))); padding-inline: max(8px, var(--ring-room)) max(8px, var(--ring-room)); margin-inline: calc(8px + -8px - max(8px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
+.f-posters { display: flex; gap: 20px; overflow-x: auto; padding: 14px 8px 24px; margin-inline-start: -8px; scrollbar-width: thin; padding-block: max(14px, var(--ring-room)) max(24px, var(--ring-room)); margin-block: calc(14px - max(14px, var(--ring-room))) calc(24px - max(24px, var(--ring-room))); padding-inline: max(8px, var(--ring-room)) max(8px, var(--ring-room)); margin-inline: calc(8px + -8px - max(8px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .f-posters .card { width: 200px; flex: 0 0 200px; transition: transform 0.2s; }
 .card:hover, .card:focus-visible { transform: scale(1.05); }
-/* Vignettes larges : grossir de 5 % les ferait déborder sur la voisine (écart de 16 px) ; 3 % suffit (règle « focus collé »). */
 :root:not([data-device="tv"]) :is(.card.tile-land, .live-tile):is(:hover, :focus-visible) { transform: scale(1.03); }
-/* Bords de rangée : le zoom part du bord intérieur, la carte n'est plus rognée par la marge ni collée au bord. */
 .row > .card:first-child, .row > :first-child > .card { transform-origin: left center; }
 .row > .card:last-child, .row > :last-child > .card { transform-origin: right center; }
-.row > .card:only-child, .row > :only-child > .card { transform-origin: left center; } /* seule carte : grossit vers la droite, jamais hors de la rangée */
-/* Carte agrandie au focus : ses voisines de rangée s'écartent de la largeur gagnée (façon Netflix) au lieu d'être
-   recouvertes. --grow = agrandissement au focus (scale 1.05 → 0.05, TV 1.08 dans motion.css) ; le décalage est en % de
-   la largeur de la voisine, même gabarit que la carte choisie. Carte du bord (zoom depuis le bord intérieur) : tout
-   l'agrandissement part d'un seul côté. `translate` se cumule au `transform` de la voisine (survol, origine du zoom).
-   Contrôle : focusRingIssues (« focus collé »). */
+.row > .card:only-child, .row > :only-child > .card { transform-origin: left center; }
 :is(.row, .f-posters, .wk-track) { --grow: 0.05; --push-dir: 1; }
 [dir="rtl"] :is(.row, .f-posters, .wk-track) { --push-dir: -1; }
 :root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track) > :is(*, .card, .wk-card) { transition: translate var(--m-med, 280ms) var(--m-ease, ease), transform var(--m-med, 280ms) var(--m-ease, ease); }
-/* Classes posées par ui/rowFocus.ts (pas de :has, qui recalculait le style de toute la page à chaque pas). */
 :root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track).kf-push > .is-kf ~ * { translate: calc(var(--push-dir) * var(--grow) * 50%) 0; }
 :root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track).kf-push > :not(.is-kf, .is-kf ~ *) { translate: calc(var(--push-dir) * var(--grow) * -50%) 0; }
 :root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track).kf-push > .is-kf:first-child ~ * { translate: calc(var(--push-dir) * var(--grow) * 100%) 0; }
 :root:not([data-device="tv"]) :is(.row, .f-posters, .wk-track).kf-push.kf-last > :not(.is-kf, .is-kf ~ *) { translate: calc(var(--push-dir) * var(--grow) * -100%) 0; }
-/* TV : écartement limité aux voisines visibles (±4, classes posées par la navigation TV) — 100 % GPU sans :has(~). */
 [data-device="tv"] :is(.row, .f-posters, .wk-track) > .is-shift-l { transform: translate3d(calc(var(--push-dir) * -1 * var(--card-shift, 14px)), 0, 0); }
 [data-device="tv"] :is(.row, .f-posters, .wk-track) > .is-shift-r { transform: translate3d(calc(var(--push-dir) * var(--card-shift, 14px)), 0, 0); }
 @media (prefers-reduced-motion: reduce) { :is(.row, .f-posters, .wk-track) > :is(*, .card, .wk-card) { transition: none; } }
 .card:focus-visible, .card:focus-within { z-index: 2; }
 .card:focus-visible { outline: none; }
-/* Survol souris : liseré léger, sans orange. Focus clavier : anneau des jetons, en dedans (la rangée rogne l'extérieur). */
 .card:hover .card-media { outline: 2px solid var(--dim); outline-offset: -2px; }
 .card:focus-visible .card-media { outline: var(--focus-ring-key); outline-offset: -2px; }
 .card.is-current:not(:focus-visible) .card-media { outline: 3px solid color-mix(in srgb, var(--accent) 65%, transparent); outline-offset: -3px; }
 
-/* Épisodes */
 .f-eps-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-bottom: 4px; }
-.pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding: 4px; margin-inline-start: -4px;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-inline: calc(4px + -4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
+.pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding: 4px; margin-inline-start: -4px; padding-block: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-block: calc(4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); padding-inline: max(4px, var(--ring-room)) max(4px, var(--ring-room)); margin-inline: calc(4px + -4px - max(4px, var(--ring-room))) calc(4px - max(4px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .pill { flex: none; min-height: 42px; padding: 0 18px; border-radius: 999px; font-weight: 700; font-size: 15px; color: var(--muted); border: 1.5px solid var(--line-3); transition: background-color 0.2s, color 0.2s; }
 .pill:hover { border-color: var(--muted); color: var(--text-hi); }
 .pill[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .pill:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .f-next { font-size: 14px; color: var(--muted); }
 .f-next:empty { display: none; }
-/* Heure de fin (LAST-1703) */
 .f-meta li.f-ends { color: var(--muted); }
 .f-meta li[hidden], .f-endsat[hidden] { display: none; }
 .f-endsat { margin: 0; font-size: 14px; color: var(--muted); }
 .f-next strong { color: var(--text); font-weight: 700; }
-.eps { display: flex; gap: 20px; overflow-x: auto; padding: 14px 8px 24px; margin-inline-start: -8px; list-style: none; position: relative; scrollbar-width: thin;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(14px, var(--ring-room)) max(24px, var(--ring-room)); margin-block: calc(14px - max(14px, var(--ring-room))) calc(24px - max(24px, var(--ring-room))); padding-inline: max(8px, var(--ring-room)) max(8px, var(--ring-room)); margin-inline: calc(8px + -8px - max(8px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
+.eps { display: flex; gap: 20px; overflow-x: auto; padding: 14px 8px 24px; margin-inline-start: -8px; list-style: none; position: relative; scrollbar-width: thin; padding-block: max(14px, var(--ring-room)) max(24px, var(--ring-room)); margin-block: calc(14px - max(14px, var(--ring-room))) calc(24px - max(24px, var(--ring-room))); padding-inline: max(8px, var(--ring-room)) max(8px, var(--ring-room)); margin-inline: calc(8px + -8px - max(8px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .ep { position: relative; flex: 0 0 360px; width: 360px; }
 .ep-main { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: start; border-radius: 12px; transition: transform 0.2s; }
 .ep-main:hover, .ep-main:focus-visible { transform: scale(1.03); }
 .ep-main:focus-visible { outline: none; }
 .ep-still { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); margin-bottom: 4px; }
 .ep-still > img { width: 100%; height: 100%; object-fit: cover; }
-/* Carte sans image d’épisode : fond de la série flouté et assombri, numéro en surimpression (dégradé si pas de fond). */
 .ep-still.is-fb > img { filter: brightness(0.42) saturate(0.7) blur(3px); transform: scale(1.08); }
 .ep-still:not(.is-fb) .ep-num { display: none; }
 .ep-num { position: absolute; z-index: 1; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; letter-spacing: 0.02em; color: rgba(var(--ink-rgb), 0.92); text-shadow: 0 2px 12px rgba(var(--shade-rgb), 0.6); pointer-events: none; }
@@ -718,26 +622,23 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .ep.is-next .ep-title::after { content: 'À suivre'; margin-inline-start: 8px; padding: 2px 7px; border-radius: 5px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 2px; }
 .ep-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(var(--ink-rgb), 0.22); }
 .ep-bar > span { display: block; height: 100%; background: var(--accent); }
-/* Reprise de lecture (src/ui/resume.js) : pastille de timecode sur épisodes et films entamés ; masquée quand le titre est vu. */
 .resume-pill { position: absolute; left: 8px; bottom: 12px; z-index: 3; padding: 3px 8px; border-radius: 6px; background: rgba(var(--shade-rgb), 0.7); color: var(--text-hi); font-size: 12px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; transition: opacity 0.2s; }
 .ep.is-seen .resume-pill, .card-media:has(.t-watched) .resume-pill, .card-media:has(.t-watched) .resume-progress { display: none; }
-.tile:hover .resume-pill, .tile:focus-visible .resume-pill { opacity: 0; } /* le détail (t-meta) prend la place au survol */
+.tile:hover .resume-pill, .tile:focus-visible .resume-pill { opacity: 0; }
 .ep-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
 .ep-meta { font-size: 13px; color: var(--dim); }
-/* Épisode filler ou récap d'anime : même pastille en retrait que dans le lecteur (.lp-ep-filler). */
 .ep-filler { font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; }
 .ep-dub { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 5px; background: var(--text); color: var(--bg); font-size: 11px; font-weight: 800; line-height: 1.4; white-space: nowrap; }
 .ep-ov { font-size: 14px; line-height: 1.5; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ep.is-seen .ep-title { color: var(--dim); }
-.ep-seen { position: absolute; top: 10px; right: 10px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(var(--bg-rgb), 0.72); border: 1.5px solid rgba(var(--ink-rgb), 0.5); color: rgba(var(--ink-rgb), 0.55); /* coche visible en gris : le bouton n'est plus un cercle vide */ transition: background-color 0.2s, color 0.2s; }
+.ep-seen { position: absolute; top: 10px; right: 10px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(var(--bg-rgb), 0.72); border: 1.5px solid rgba(var(--ink-rgb), 0.5); color: rgba(var(--ink-rgb), 0.55); transition: background-color 0.2s, color 0.2s; }
 .ep-seen:hover { color: var(--text); }
 .ep-seen[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .ep-seen:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .ep-seen svg { width: 18px; height: 18px; }
 .sk-ep { flex: 0 0 360px; height: 280px; border-radius: 12px; list-style: none; }
 
-/* Casting */
-.cast-row, .vid-row { display: flex; gap: 22px; overflow-x: auto; padding: 14px 8px 24px; margin-inline-start: -8px; list-style: none; scrollbar-width: thin;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: max(14px, var(--ring-room)) max(24px, var(--ring-room)); margin-block: calc(14px - max(14px, var(--ring-room))) calc(24px - max(24px, var(--ring-room))); padding-inline: max(8px, var(--ring-room)) max(8px, var(--ring-room)); margin-inline: calc(8px + -8px - max(8px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
+.cast-row, .vid-row { display: flex; gap: 22px; overflow-x: auto; padding: 14px 8px 24px; margin-inline-start: -8px; list-style: none; scrollbar-width: thin; padding-block: max(14px, var(--ring-room)) max(24px, var(--ring-room)); margin-block: calc(14px - max(14px, var(--ring-room))) calc(24px - max(24px, var(--ring-room))); padding-inline: max(8px, var(--ring-room)) max(8px, var(--ring-room)); margin-inline: calc(8px + -8px - max(8px, var(--ring-room))) calc(8px - max(8px, var(--ring-room))); scroll-padding-inline: var(--ring-room); }
 .cast-row > li, .vid-row > li { flex: 0 0 auto; }
 .cast { display: flex; flex-direction: column; align-items: center; width: 140px; text-align: center; gap: 4px; border-radius: 14px; transition: transform 0.2s; }
 .cast:hover, .cast:focus-visible { transform: scale(1.05); }
@@ -752,7 +653,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .cast-name { font-size: 15px; font-weight: 700; line-height: 1.25; }
 .cast-role { font-size: 13px; color: var(--dim); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* Bonus */
 .vid { width: 300px; text-align: start; display: flex; flex-direction: column; gap: 4px; transition: transform 0.2s; }
 .vid:hover, .vid:focus-visible { transform: scale(1.04); }
 .vid:focus-visible { outline: none; }
@@ -765,9 +665,7 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .vid-type { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .vid-name { font-size: 14px; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* Infos : deux colonnes alignées à gauche */
 .f-infos-wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px 72px; justify-items: start; text-align: start; }
-/* TV : le focus agrandi des boutons de la fiche (centré par la télécommande) ne touche pas les titres « Synopsis » / « Détails ». */
 :root[data-device="tv"] .f-infos-wrap { padding-top: 8px; }
 .f-tagline { font-size: 17px; font-style: italic; color: var(--soft); margin-bottom: 10px; }
 .f-ov-full { font-size: 17px; line-height: 1.7; color: var(--muted); max-width: 68ch; }
@@ -784,7 +682,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .f-note { display: inline-flex; align-items: center; gap: 8px; }
 .f-note strong { font-family: var(--ff-title); font-weight: 700; color: var(--text); }
 
-/* Squelettes */
 .fiche.is-loading .f-info { gap: 14px; }
 .sk-title { width: min(420px, 80%); height: 64px; border-radius: 10px; }
 .sk-btn { width: 200px; height: 56px; border-radius: 999px; }
@@ -794,17 +691,14 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .f-error { padding: 120px var(--gutter) 40px; position: relative; z-index: 2; }
 .sk-src { height: 64px; list-style: none; }
 
-/* Barre Lecture collante (mobile) */
 .f-sticky { display: none; }
 
-/* Tiroir « Sources » */
 .drawer { padding: 28px; display: flex; flex-direction: column; gap: 14px; }
 .drawer-title { font-family: var(--ff-title); font-size: 26px; font-weight: 600; padding-inline-end: 48px; }
 .drawer-text { font-size: 16px; line-height: 1.6; color: var(--muted); }
 .drawer-text strong { color: var(--text); }
 .drawer-list { display: grid; gap: 10px; margin-top: 6px; }
 
-/* Toast */
 .toast {
   position: fixed; left: 50%; bottom: 28px; z-index: 300; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
   padding: 12px 20px; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 700; font-size: 14px;
@@ -812,25 +706,21 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
-/* Écrans bas (portables) : bloc d'infos plus compact */
 @media (min-width: 641px) and (max-height: 760px) {
   .f-title .logo-img { max-height: 110px; }
   .f-ov { -webkit-line-clamp: 2; }
   .f-info { gap: 10px; }
 }
 
-/* Tablette */
 @media (max-width: 1023px) {
   .f-info { width: 70vw; }
   .f-infos-wrap { grid-template-columns: 1fr; }
 }
 
-/* Mobile : fond en haut (58vh), non fixe */
 @media (max-width: 640px) {
   .f-bg { position: absolute; top: 0; left: 0; right: 0; bottom: auto; width: 100%; height: 58vh; }
   .f-scrim { position: absolute; top: 0; left: 0; right: 0; bottom: auto; height: 58vh; background: linear-gradient(0deg, var(--bg) 0%, rgba(var(--bg-rgb), 0.55) 38%, rgba(var(--bg-rgb), 0) 75%), linear-gradient(180deg, rgba(var(--bg-rgb), 0.55) 0%, rgba(var(--bg-rgb), 0) 22%); }
   .f-top { padding: 12px var(--gutter); position: absolute; }
-  /* Sur téléphone, l'Accueil de la barre du haut est une icône ronde, comme Retour (le mot « laststream » est masqué). */
   .f-home { width: 48px; padding: 0; justify-content: center; border-radius: 50%; }
   .f-home .wordmark { display: none; }
   .f-first { height: auto; min-height: 0; align-items: flex-end; padding: calc(58vh - 170px) var(--gutter) 20px; }
@@ -838,7 +728,7 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
   .prov-l { display: none; }
   .f-title { font-size: clamp(40px, 12.5vw, 56px); }
   .f-title .logo-img { max-height: 110px; max-width: 80%; }
-  .rates { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; margin-inline-end: calc(-1 * var(--gutter)); padding-inline-end: var(--gutter); scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) max(var(--gutter), var(--ring-room)); margin-inline: calc(-1 * var(--ring-room)) calc(var(--gutter) + -1 * var(--gutter) - max(var(--gutter), var(--ring-room))); scroll-padding-inline: var(--ring-room); }
+  .rates { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; margin-inline-end: calc(-1 * var(--gutter)); padding-inline-end: var(--gutter); scrollbar-width: none; padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) max(var(--gutter), var(--ring-room)); margin-inline: calc(-1 * var(--ring-room)) calc(var(--gutter) + -1 * var(--gutter) - max(var(--gutter), var(--ring-room))); scroll-padding-inline: var(--ring-room); }
   .rate { flex: none; }
   .f-actions { width: 100%; gap: 12px; }
   .btn-pill { flex: 1 1 100%; justify-content: center; }
@@ -864,7 +754,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
   .modal.is-drawer { width: min(460px, 100%); margin-inline-start: auto; align-self: stretch; max-height: none; border-radius: 20px; }
 }
 
-/* ---------- Services de streaming ---------- */
 .svc {
   position: relative; flex: 0 0 260px; width: 260px; height: 146px; border-radius: 14px; overflow: hidden;
   display: flex; align-items: center; justify-content: center; background-color: var(--svc, var(--surface));
@@ -900,7 +789,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
   .services-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
   .services-grid .svc { height: 90px; }
   .svc-head { min-height: 34vh; padding: 84px var(--gutter) 24px; gap: 16px; }
-  /* Bibliothèque : en-tête compact, filtres plus petits, grille à deux colonnes. */
   .svc-head-plain { min-height: 0; padding: var(--page-top) var(--gutter) 12px; }
   .lib-controls { gap: 4px 12px; }
   .lib-controls .pill { min-height: 34px; padding: 0 13px; font-size: 13px; }
@@ -908,7 +796,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
   .svc-logo { width: 72px; height: 72px; border-radius: 16px; }
 }
 
-/* ---------- Tuiles enrichies (Prochainement, Top 10, nouveautés, cartes à logo) ---------- */
 .tile .card-media { overflow: hidden; }
 .rib-up { position: absolute; top: 0; left: 0; width: 112px; height: 112px; overflow: hidden; z-index: 4; pointer-events: none; }
 .rib-up > span {
@@ -963,20 +850,16 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
   .t-title { font-size: 15px; }
 }
 
-/* ---------- Rangées : sans barre, glisser, flèches ---------- */
 .row, .cast-row, .vid-row, .eps, .f-posters, .pills { scrollbar-width: none; }
 .row::-webkit-scrollbar, .cast-row::-webkit-scrollbar, .vid-row::-webkit-scrollbar, .eps::-webkit-scrollbar, .f-posters::-webkit-scrollbar, .pills::-webkit-scrollbar { display: none; }
 .row, .cast-row, .vid-row { scroll-snap-type: none; cursor: grab; }
 .row.is-dragging, .cast-row.is-dragging, .vid-row.is-dragging { cursor: grabbing; user-select: none; }
 .row img, .cast-row img, .vid-row img { -webkit-user-drag: none; user-select: none; }
-/* Affiches, bannières et visuels des cibles du menu contextuel : pas de glisser ni d'aperçu natif, le menu de l'app prend le relais (ODY-180).
- * Avatars et images du chat ne sont pas concernés. */
 [data-tile] img, [data-open^="movie:"] img, [data-open^="tv:"] img, [data-play-key] img, [data-showopen] img, [data-slide-key] img, [data-media] img,
 [data-tvplay] img, [data-person] img, .epg-row img, .ep[data-ep] img, .card img, .tile img, .hero-slide img, .f-bg img, .f-title img, #hovercard img, .svc img,
 .ep-still img, .vid-th img, .cast-ph img, .pp-photo img, .pp-th img {
   -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none;
 }
-/* Image dans un parent glissable (réglages des sources, favoris du profil) : seul le glisser du parent reste actif. */
 [draggable="true"] img { -webkit-user-drag: none; }
 .row-wrap { position: relative; min-width: 0; }
 .row-arrow {
@@ -998,7 +881,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .row-link { margin-inline-start: 10px; font-family: var(--ff-body); font-size: 13px; font-weight: 700; color: var(--accent); }
 .row-link:hover { text-decoration: underline; }
 
-/* ---------- Fiche : sections empilées ---------- */
 .f-first { height: calc(100vh - 72px); height: calc(100svh - 72px); }
 .f-panels { display: flex; flex-direction: column; gap: 52px; padding-top: 36px; }
 .f-sec { display: flex; flex-direction: column; gap: 14px; min-width: 0; scroll-margin-top: 16px; }
@@ -1010,7 +892,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
   .f-panels { gap: 40px; padding-top: 24px; }
 }
 
-/* ---------- Prochainement : cartes paysage nettes ---------- */
 .up-item { position: relative; flex: 0 0 340px; width: 340px; }
 .up-card { display: block; width: 100%; text-align: start; border-radius: 14px; transition: transform 0.2s; }
 .up-card:hover, .up-card:focus-visible { transform: scale(1.03); }
@@ -1044,24 +925,19 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 @media (hover: none) { .up-bell { opacity: 1; } }
 @media (max-width: 640px) { .up-item { flex-basis: 260px; width: 260px; } .up-date { width: 48px; height: 56px; } .up-date b { font-size: 22px; } }
 
-/* ---------- Services : logo canonique agrandi ---------- */
 .svc img { width: 88px; height: 88px; border-radius: 18px; }
 @media (max-width: 640px) { .svc img { width: 60px; height: 60px; border-radius: 14px; } }
 
-/* ---------- Bibliothèque ---------- */
 .lib-controls { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 6px; }
-/* Toujours au moins deux colonnes, même sur un petit téléphone. */
 .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, calc(50% - 9px)), 1fr)); gap: 24px 18px; padding: 24px var(--gutter) 96px; }
 .lib-grid .card { width: 100%; flex: none; }
 .lib-grid .row-msg { grid-column: 1 / -1; }
 
-/* ---------- Menu contextuel ---------- */
 .ctxmenu { position: fixed; z-index: 400; min-width: 260px; padding: 6px; border-radius: 14px; display: flex; flex-direction: column; background: rgba(var(--surface-rgb), 0.94); box-shadow: 0 16px 50px rgba(var(--shade-rgb), 0.6); }
 .ctxmenu button { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 9px; font-size: 14px; font-weight: 600; text-align: start; color: var(--text); }
 .ctxmenu button:hover, .ctxmenu button:focus-visible { background: rgba(var(--ink-rgb), 0.1); outline: none; }
 .ctxmenu svg { width: 20px; height: 20px; }
 
-/* ---------- TV en direct : rangée d'accueil ---------- */
 #live-slot:empty, #lib-slot:empty, #cont-slot:empty, #follow-slot:empty { display: none; }
 .live-tile {
   position: relative; flex: 0 0 320px; width: 320px; min-height: 176px; padding: 14px 16px 18px; border-radius: 14px; text-align: start; overflow: hidden;
@@ -1077,7 +953,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .lt-title { font-family: var(--ff-title); font-weight: 700; font-size: 17px; line-height: 1.2; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lt-next { font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: auto; }
 
-/* ---------- TV en direct : page ---------- */
 .tv-page { position: relative; padding-bottom: 80px; outline: none; }
 .tv-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; padding: var(--page-top) var(--gutter) 24px; }
 .tv-head-actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -1145,7 +1020,7 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .epg-more { padding: 16px 0; }
 @media (max-width: 900px) {
   .tv-body { grid-template-columns: 1fr; }
-  .tv-cats { position: static; flex-direction: row; overflow-x: auto; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
+  .tv-cats { position: static; flex-direction: row; overflow-x: auto; scrollbar-width: none; padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
   .tv-cats > div { flex: none; }
   .tv-cat { white-space: nowrap; }
   .tv-detail { flex-direction: column; }
@@ -1157,13 +1032,11 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
   .epg-logo { width: 30px; height: 30px; }
 }
 
-/* ---------- Lecteur TV ---------- */
 .player { position: fixed; inset: 0; z-index: 500; background: var(--shade); color: var(--text); }
 .player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--shade); }
 .player-top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 22px clamp(24px, 4vw, 72px); background: linear-gradient(180deg, rgba(var(--shade-rgb), 0.6), transparent); }
 .player-zap { display: flex; gap: 12px; }
 .player .f-round { font-size: 28px; line-height: 1; }
-/* Interface du lecteur : en-tête, cartouche et barre se masquent ensemble après 3 s sans activité (classe is-idle). */
 .player-top, .player-foot { transition: opacity 0.3s; }
 .player.is-idle { cursor: none; }
 .player.is-idle .player-top, .player.is-idle .player-foot { opacity: 0; pointer-events: none; }
@@ -1216,7 +1089,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .player-error p { font-family: var(--ff-title); font-size: 24px; font-weight: 700; }
 .player-error div { display: flex; gap: 12px; }
 .player-reason { font-size: 16px; color: var(--muted); }
-/* Signal d'état : pastille discrète en haut du lecteur (sous la barre sur téléphone). */
 .player-status { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 10px; max-width: min(560px, calc(100% - 440px)); padding: 8px 16px; border-radius: 999px; background: rgba(var(--surface-rgb), 0.78); border: 1px solid rgba(var(--ink-rgb), 0.14); font-size: 14px; font-weight: 700; color: var(--text); pointer-events: none; }
 .player-status[hidden] { display: none; }
 .ps-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1242,7 +1114,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
   .player-info { top: 84px; }
 }
 
-/* ---------- Page personne ---------- */
 .pp-page { position: relative; outline: none; }
 .pp-head { position: relative; overflow: hidden; isolation: isolate; min-height: 56vh; display: flex; align-items: flex-end; }
 .pp-bg { position: absolute; inset: -40px; z-index: -2; background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); }
@@ -1300,7 +1171,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
   .pp-stats { gap: 10px 26px; }
 }
 
-/* ---------- Tuiles plus grandes, rangées jamais défilantes en vertical ---------- */
 .row, .cast-row, .vid-row, .eps, .f-posters { overflow-y: hidden; }
 .s-a .row { padding-block: 18px 22px; margin-block: -14px -10px; gap: 16px; }
 .card, .s-a .card, .f-posters .card, .s-a .ai-card { width: var(--card-w); flex: 0 0 var(--card-w); }
@@ -1325,7 +1195,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
   .s-a .top-item .card-media { width: 140px; height: 210px; }
 }
 
-/* ---------- Aperçu au survol ---------- */
 .hc {
   position: fixed; z-index: 350; background: var(--surface); border-radius: 20px; overflow: visible; cursor: pointer;
   box-shadow: 0 30px 90px rgba(var(--shade-rgb), 0.8), 0 0 0 1px rgba(var(--ink-rgb), 0.12), 0 0 0 200vmax rgba(var(--bg-rgb), 0.5);
@@ -1337,7 +1206,6 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .hc-media > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hc-video { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; background: var(--shade); pointer-events: none; }
 .hc-video.is-on { opacity: 1; }
-/* Recadrage large : bandeau titre en haut et logo YouTube en bas hors champ. */
 .hc-video iframe { position: absolute; border: 0; left: -20%; top: -20%; width: 140%; height: 140%; pointer-events: none; }
 .hc-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(var(--shade-rgb), 0.85), rgba(var(--shade-rgb), 0) 46%); pointer-events: none; }
 .hc-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(var(--ink-rgb), 0.18); }
@@ -1382,13 +1250,8 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* Langues de droite à gauche (ar, fa, he, ur ; LAST-1658) : marges, retraits et bordures sont en propriétés logiques et
- * suivent le sens de la page. Les frises positionnées en pourcentage ou en pixels depuis la gauche (barre de lecture,
- * repères, guide TV, découpe d'extrait) restent de gauche à droite, comme le temps qu'elles représentent. */
 [dir="rtl"] .lp-seek, [dir="rtl"] .lp-marks, [dir="rtl"] .epg-scroll, [dir="rtl"] .shd-clip-bar, [dir="rtl"] .shd-clip-scale { direction: ltr; }
 
-/* Logos de titre trop sombres pour le fond sombre (classes posées par ui/logoContrast.ts) : quasi noir → inversé, teinte
- * gardée ; sombre coloré → halo clair. Ambiances claires : le logo sombre y est lisible, on n'y touche pas. */
 html:not([data-theme-base="light"]) :is(img.logo-img, .lp-load-logo img, img.cf-logo, img.ct-logo).logo-dark {
   filter: invert(1) hue-rotate(180deg) drop-shadow(0 4px 24px rgba(var(--shade-rgb), 0.55));
 }
@@ -1396,15 +1259,10 @@ html:not([data-theme-base="light"]) :is(img.logo-img, .lp-load-logo img, img.cf-
   filter: drop-shadow(0 0 1px rgba(var(--ink-rgb), 0.6)) drop-shadow(0 0 16px rgba(var(--ink-rgb), 0.35));
 }
 
-/* ---------- Ambiances claires (data-theme-base="light", posé par data/theme.ts) ---------- */
-/* Titres sombres sur fond clair : l'ombre portée faite pour un texte blanc les brouille. */
 [data-theme-base="light"] :is(.f-title, .f-title .title-text) { text-shadow: none; }
-/* Boutons ronds posés sur l'image du bandeau : un fond clair garde l'icône lisible. */
 [data-theme-base="light"] .icon-btn { background: rgba(var(--bg-rgb), 0.72); }
-/* Bouton « Ce soir ? » de la barre du haut (#/choisir). */
 .nav-tonight { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; background: rgba(var(--ink-rgb), 0.1); color: var(--text); font-weight: 600; font-size: 14px; white-space: nowrap; transition: background-color 0.2s, transform 0.15s; }
 .nav-tonight:hover, .nav-tonight:focus-visible { background: rgba(var(--ink-rgb), 0.18); transform: translateY(-1px); }
 .nav-tonight svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
 @media (max-width: 720px) { .nav-tonight { width: 40px; padding: 0; justify-content: center; } .nav-tonight span { display: none; } }
-/* Image TMDB en deux temps (ui/imgProgressive.ts) : miniature en fond, recouverte par la grande une fois décodée. */
 img.lqip { background-size: cover; background-position: center; background-repeat: no-repeat; }

@@ -7,14 +7,12 @@ import { buildMkv, buildMp4, moovOffsetOf, rangeServer } from './media-fixtures.
 const MKV_URL = 'https://cdn.example.com/media/film.mkv';
 const MP4_URL = 'https://cdn.example.com/media/film.mp4';
 
-/** Fetch qui ne répond jamais et se rejette seulement lorsque le signal est annulé. */
 function hangingFetch(_url: string, init?: RequestInit): Promise<Response> {
   return new Promise<Response>((_resolve, reject) => {
     init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
   });
 }
 
-/** Fetch qui renvoie une suite de réponses, dans l'ordre (une par appel). */
 function scripted(responses: Array<() => Response>): { fetch: FetchFn; urls: string[] } {
   const urls: string[] = [];
   const fetch = (async (input: string | URL | Request) => {
@@ -136,7 +134,6 @@ describe('probeMedia : MP4', () => {
     const file = buildMp4({ layout: 'moov-last', mdatBytes: 5_000_000 });
     const moov = moovOffsetOf(file);
     const moovSize = file.readUInt32BE(moov);
-    // Lecture de moov coupée juste après le stsd de la première piste : sa piste reste lisible.
     const tailBytes = file.indexOf('stsd', 0, 'latin1') + 40 - moov;
     expect(tailBytes).toBeLessThan(moovSize);
     const server = rangeServer(file);

@@ -1,7 +1,3 @@
-/* Espace « Scènes cultes » (#/scenes, LAST-1728) : carrousel des 10 scènes du jour, rangées par humeur, fenêtre d'une
- * scène. Une scène se lit dans le lecteur depuis les sources de l'utilisateur, de 25 s avant la réplique à 35 s après,
- * puis se met en pause : Lecture continue le film (« reprendre après la scène »). Page chargée à la demande, absente du
- * profil enfant. Navigation à la télécommande : groupes [data-nav] (events.js), flèches du carrousel, Retour ferme. */
 import '../styles/scenes.css';
 import {
   DAILY_COUNT, SCENES, dailyPick, dayKey, locateScene, markSceneSeen, officialClips, resolveScene, sceneLine, sceneSpan, sceneWindow, scenesOfMood, seenScenes,
@@ -28,7 +24,6 @@ import { getLocale, t } from '../i18n';
 const detailEl = detailNode as HTMLElement;
 const state = appState as { kind?: string };
 
-/** Lancement de la lecture (remplaçable dans les tests, où le lecteur ne s'ouvre pas). */
 export const sceneDeps: {
   play: (request: NonNullable<ReturnType<typeof playRequestOf>>, opener: HTMLElement | null, opts: Record<string, unknown>) => unknown;
   preview: typeof startScenePreview;
@@ -37,7 +32,6 @@ export const sceneDeps: {
   preview: startScenePreview,
 };
 
-/** Durée d'affichage d'une scène du carrousel. */
 const SLIDE_MS = 8000;
 
 interface MoodRow { mood: SceneMood | 'fr'; title: string; hint: string }
@@ -55,9 +49,7 @@ interface Carousel { films: SceneFilm[]; index: number; timer: number; paused: b
 let token = 0;
 let mood = '';
 let car: Carousel | null = null;
-/** État de la lecture dans la fenêtre : attente du moment ou de la source, lecture, fin de la scène, impossible ici. */
 type InlinePhase = 'wait' | 'playing' | 'ended' | 'failed';
-/** Fenêtre de scène ouverte : la scène, son moment (undefined tant qu'on le cherche), l'élément qui l'a ouverte, la lecture intégrée. */
 interface OpenScene {
   film: SceneFilm;
   at: number | null | undefined;
@@ -66,7 +58,6 @@ interface OpenScene {
   preview: PreviewHandle | null;
   phase: InlinePhase;
   note: string;
-  /** Moment retrouvé dans la copie de la fenêtre (calé sur elle seule) : le plein écran le revérifie dans la sienne. */
   copyAt?: boolean;
 }
 let open: OpenScene | null = null;
@@ -87,13 +78,12 @@ export function teardownScenes(): void {
   closeScene(false);
 }
 
-/** Point d'entrée du routeur. `id` (#/scenes/<id>, rangée de l'accueil) : la fenêtre de cette scène s'ouvre d'emblée. */
 export function showScenes(id = ''): void {
   teardownScenes();
   teardownFiche();
   state.kind = 'scenes';
   document.title = t('Scènes cultes · Laststream');
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes traduits, rien de dynamique
+  // eslint-disable-next-line laststream/no-html-sink
   detailEl.innerHTML = topBar(false) +
     '<article class="sc-page" aria-labelledby="sc-title"><h1 class="sr-only" id="sc-title" tabindex="-1">' + t('Scènes cultes') + '</h1>' +
     '<section class="sc-car" id="sc-car" aria-roledescription="' + t('carrousel') + '" aria-label="' + t('Les 10 scènes du jour') + '"><div class="sc-slide sk" aria-busy="true"></div></section>' +
@@ -106,7 +96,6 @@ export function showScenes(id = ''): void {
   if (id) void openById(id, my);
 }
 
-/** Ouvre la fenêtre d'une scène du catalogue désignée par l'adresse (identifiant inconnu ou fiche introuvable : la page seule). */
 async function openById(id: string, my: number): Promise<void> {
   const def = SCENES.find((s) => s.id === id);
   const film = def ? await resolveAll([def]) : [];
@@ -118,7 +107,6 @@ function moodPills(): string {
     MOOD_PILLS.map(([v, l]) => '<button type="button" class="pill" data-scmood="' + esc(v) + '" aria-pressed="' + String(v === mood) + '">' + esc(l) + '</button>').join('') + '</div>';
 }
 
-/** Fiches TMDB des scènes, dans l'ordre ; les scènes non résolues sont écartées. */
 async function resolveAll(defs: readonly SceneDef[]): Promise<SceneFilm[]> {
   const list = await Promise.all(defs.map((d) => resolveScene(d).catch(() => null)));
   const out = list.filter((f): f is SceneFilm => !!f);
@@ -129,14 +117,12 @@ async function resolveAll(defs: readonly SceneDef[]): Promise<SceneFilm[]> {
   return out;
 }
 
-// ---------- Carrousel des 10 du jour ----------
-
 async function loadCarousel(my: number): Promise<void> {
   const films = await resolveAll(dailyPick(SCENES, seed(), seenScenes(now()), DAILY_COUNT));
   const host = detailEl.querySelector('#sc-car');
   if (my !== token || !host) return;
   if (!films.length) {
-    // eslint-disable-next-line laststream/no-html-sink -- texte traduit
+    // eslint-disable-next-line laststream/no-html-sink
     host.innerHTML = '<p class="sc-empty">' + t('Les scènes du jour n’ont pas pu être chargées. Vérifie ta connexion, puis rouvre la page.') + '</p>';
     return;
   }
@@ -146,20 +132,18 @@ async function loadCarousel(my: number): Promise<void> {
   host.addEventListener('pointerleave', () => hold(false));
   host.addEventListener('focusin', (e) => {
     hold(true);
-    // Clavier / télécommande : la vignette qui prend le focus montre sa scène (la souris, elle, clique).
     const th = e.target instanceof HTMLElement ? e.target.closest<HTMLElement>('[data-scslide]') : null;
     if (th && car && document.documentElement.dataset.input === 'kbd' && Number(th.dataset.scslide) !== car.index) step(0, Number(th.dataset.scslide));
   });
   host.addEventListener('focusout', (e) => { if (!host.contains((e as FocusEvent).relatedTarget as Node | null)) hold(false); });
   const first = films[0];
-  if (first) void locateScene(first).catch(() => null); // le moment de la première scène se cherche déjà
+  if (first) void locateScene(first).catch(() => null);
 }
 
 function slideHTML(c: Carousel): string {
   const f = c.films[c.index];
   if (!f) return '';
   const bg = IMG('w1280', f.backdropPath);
-  // Vignettes numérotées des 10 scènes (vraies cibles à la télécommande : la vignette focalisée montre sa scène).
   const thumbs = c.films.map((g, i) => {
     const th = IMG('w300', g.backdropPath);
     return '<button type="button" class="sc-th' + (i === c.index ? ' is-now' : '') + '" data-scslide="' + i + '" aria-label="' +
@@ -185,13 +169,12 @@ function paintSlide(): void {
   if (!car || !host) return;
   const focusIn = host.contains(document.activeElement);
   const sel = focusIn && document.activeElement instanceof HTMLElement ? focusSelector(document.activeElement) : '';
-  // eslint-disable-next-line laststream/no-html-sink -- textes TMDB et du catalogue échappés par esc (slideHTML)
+  // eslint-disable-next-line laststream/no-html-sink
   host.innerHTML = slideHTML(car);
   if (sel) host.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true });
   arm();
 }
 
-/** Sélecteur du bouton qui a le focus, pour le retrouver après le redessin d'une scène. */
 function focusSelector(el: HTMLElement): string {
   if (el.dataset.scnav) return '[data-scnav="' + el.dataset.scnav + '"]';
   if (el.dataset.scslide) return '[data-scslide="' + el.dataset.scslide + '"]';
@@ -231,8 +214,6 @@ function stopCarousel(): void {
   car = null;
 }
 
-// ---------- Rangées ----------
-
 function rowDefs(row: MoodRow): SceneDef[] {
   if (row.mood === 'fr') return SCENES.filter((s) => !!s.en);
   return scenesOfMood(SCENES, row.mood, seed());
@@ -253,21 +234,18 @@ async function paintRows(my: number): Promise<void> {
   if (!host) return;
   stopPeek();
   const rows = ROWS.filter((r) => !mood || r.mood === mood);
-  // eslint-disable-next-line laststream/no-html-sink -- textes traduits, identifiants fixes
+  // eslint-disable-next-line laststream/no-html-sink
   host.innerHTML = rows.map((r) => '<section class="sc-row' + (mood ? ' is-grid' : '') + '" aria-labelledby="sc-h-' + r.mood + '"><h2 class="row-title" id="sc-h-' + r.mood + '">' + esc(r.title) +
     ' <small>' + esc(r.hint) + '</small><button type="button" class="sc-all" data-screel="' + r.mood + '">' + ICON.play + t('Tout enchaîner') + '</button></h2><div class="sc-track" id="sc-tr-' + r.mood + '" data-nav>' + '<span class="sk sc-card-sk"></span>'.repeat(4) + '</div></section>').join('');
   await Promise.all(rows.map(async (r) => {
     const films = await resolveAll(rowDefs(r));
     const track = host.querySelector('#sc-tr-' + r.mood);
     if (my !== token || !track) return;
-    // eslint-disable-next-line laststream/no-html-sink -- textes TMDB et du catalogue échappés par esc (cardHTML)
+    // eslint-disable-next-line laststream/no-html-sink
     track.innerHTML = films.length ? films.map(cardHTML).join('') : '<p class="sc-empty">' + t('Aucune scène pour le moment.') + '</p>';
-    // Rien à enchaîner dans une rangée vide (ou faite seulement de révélations) : pas de bouton « Tout enchaîner ».
     if (!films.some((f) => !f.def.spoiler || watched(f))) track.closest('.sc-row')?.querySelector('.sc-all')?.remove();
   }));
 }
-
-// ---------- Fenêtre d'une scène ----------
 
 function statusText(at: number | null | undefined): string {
   if (at === undefined) return t('Je cherche le moment exact dans les sous-titres…');
@@ -292,7 +270,6 @@ function mediaHTML(f: SceneFilm, clip: string): string {
     '<div class="sc-ov-live" id="sc-ov-live"></div>';
 }
 
-/** Couche de la zone image selon la lecture intégrée : attente, commandes pendant la lecture, fin de la scène, message d'échec. */
 function liveHTML(o: OpenScene): string {
   const id = esc(o.film.def.id);
   if (o.phase === 'wait') return '<p class="sc-live-wait" role="status"><span class="sc-spin" aria-hidden="true"></span>' + esc(o.note || t('Je prépare la scène…')) + '</p>';
@@ -313,7 +290,6 @@ function liveHTML(o: OpenScene): string {
 
 function actionsHTML(o: OpenScene): string {
   const id = esc(o.film.def.id);
-  // Moment encore cherché : boutons inactifs. Introuvable en ligne (null) : le lecteur complet le cherche dans sa copie.
   const dis = o.at === undefined ? ' disabled aria-disabled="true"' : '';
   return '<div class="sc-ov-acts sc-ov-main" data-nav>' +
     '<button type="button" class="btn btn-primary" data-scplay="scene" data-scid="' + id + '"' + dis + '>' + ICON.expand + t('Voir en plein écran') + '</button></div>' +
@@ -349,13 +325,12 @@ function openScene(id: string, opener: HTMLElement | null): void {
   stopPeek();
   open?.preview?.stop();
   open = { film, at: undefined, clips: [], opener: open ? open.opener : opener, preview: null, phase: 'wait', note: t('Je cherche le moment de la réplique…') };
-  // eslint-disable-next-line laststream/no-html-sink -- textes TMDB et du catalogue échappés par esc (sceneHTML)
+  // eslint-disable-next-line laststream/no-html-sink
   ov.innerHTML = sceneHTML(open);
   ov.hidden = false;
   document.documentElement.classList.add('sc-ov-open');
   if (car) clearTimeout(car.timer);
   paintLive();
-  // Focus sur la fenêtre elle-même, jamais sur un bouton : un second appui sur Entrée ne doit pas lancer le film complet.
   ov.querySelector<HTMLElement>('.sc-box')?.focus({ preventScroll: true });
   const o = open;
   void locateScene(film).catch(() => null).then((at) => {
@@ -367,10 +342,6 @@ function openScene(id: string, opener: HTMLElement | null): void {
   void officialClips(film, getLocale().slice(0, 2)).then((clips) => { if (open === o && clips.length) { o.clips = clips; paintActions(); } });
 }
 
-// ---------- Lecture dans la fenêtre ----------
-
-/** Lance la scène dans la zone image. Moment introuvable en ligne : la réplique est cherchée dans la copie choisie. Jamais
- * de lecteur complet ouvert d'office : un échec laisse un message et les boutons. */
 function startInline(o: OpenScene): void {
   o.preview?.stop();
   o.preview = null;
@@ -390,7 +361,6 @@ function startInline(o: OpenScene): void {
       if (open !== o) return;
       markSceneSeen(o.film.def.id, now());
       setPhase(o, 'playing', '');
-      // Entrée met en pause / relance la scène ; le focus restait sur la fenêtre pendant l'attente.
       if (document.activeElement === detailEl.querySelector('.sc-box')) detailEl.querySelector<HTMLElement>('[data-sctoggle]')?.focus({ preventScroll: true });
     },
     onEnd: () => { if (open === o) setPhase(o, 'ended', ''); },
@@ -403,7 +373,6 @@ function startInline(o: OpenScene): void {
   });
 }
 
-/** Réplique à chercher dans une copie (original + traduction) et durée de la scène autour. */
 function sceneFindOf(f: SceneFilm): SceneFind {
   return { imdb: f.def.imdb, lines: [f.def.q, f.def.fr ?? f.def.en ?? ''].filter(Boolean), ...sceneSpan(f.def) };
 }
@@ -421,7 +390,7 @@ function paintLive(): void {
   if (!o || !live || !media) return;
   media.classList.toggle('is-live', o.phase === 'playing' || o.phase === 'ended');
   const had = document.activeElement instanceof HTMLElement && live.contains(document.activeElement) ? focusSelector(document.activeElement) : '';
-  // eslint-disable-next-line laststream/no-html-sink -- textes traduits, identifiant échappé par esc (liveHTML)
+  // eslint-disable-next-line laststream/no-html-sink
   live.innerHTML = liveHTML(o);
   if (had) live.querySelector<HTMLElement>(had)?.focus({ preventScroll: true });
 }
@@ -451,11 +420,10 @@ function paintActions(): void {
   if (!o || !host) return;
   const act = document.activeElement instanceof HTMLElement && host.contains(document.activeElement) ? document.activeElement : null;
   const had = act ? (act.dataset.scplay ? '[data-scplay="' + act.dataset.scplay + '"]' : focusSelector(act)) : '';
-  // eslint-disable-next-line laststream/no-html-sink -- textes traduits, identifiants échappés par esc (actionsHTML)
+  // eslint-disable-next-line laststream/no-html-sink
   host.innerHTML = actionsHTML(o);
   const status = detailEl.querySelector('#sc-ov-status');
   if (status) status.textContent = statusText(o.at);
-  // Le focus reste où il était (jamais déplacé d'office sur « Voir en plein écran ») : Entrée ne lance rien par surprise.
   if (had) host.querySelector<HTMLElement>(had)?.focus({ preventScroll: true });
 }
 
@@ -481,13 +449,10 @@ function playClip(): void {
   open.preview = null;
   open.phase = 'failed';
   open.note = '';
-  // eslint-disable-next-line laststream/no-html-sink -- adresse YouTube construite depuis une clé vérifiée (11 caractères), échappée
+  // eslint-disable-next-line laststream/no-html-sink
   media.innerHTML = mediaHTML(open.film, clip);
 }
 
-// ---------- Lecture ----------
-
-/** `given` : position et moment fournis par l'enchaînement plein écran (sinon pris dans la fenêtre ouverte). */
 function launch(id: string, mode: string, opener: HTMLElement | null, given?: { pos: number | null; at: number | null }): void {
   const film = filmsById.get(id);
   if (!film) return;
@@ -495,7 +460,6 @@ function launch(id: string, mode: string, opener: HTMLElement | null, given?: { 
   if (!request) return;
   const same = !!open && open.film === film;
   const pos = given ? given.pos : same ? open?.preview?.position() ?? null : null;
-  // Moment retrouvé par la fenêtre dans sa copie (introuvable en ligne) : il sert d'estimation au lecteur complet.
   const known = given ? given.at : same && typeof open?.at === 'number' ? open.at : null;
   void (known !== null ? Promise.resolve(known) : locateScene(film).catch(() => null)).then((at) => {
     const opts = playOpts(film, mode, at, pos);
@@ -506,8 +470,6 @@ function launch(id: string, mode: string, opener: HTMLElement | null, given?: { 
   });
 }
 
-/** Options du lecteur complet. `pos` : position de la lecture dans la fenêtre (le plein écran reprend là où elle en est).
- * Moment inconnu : le film part du début et le lecteur cherche la réplique dans toute sa copie (player/sceneRefine.ts). */
 function playOpts(film: SceneFilm, mode: string, at: number | null, pos: number | null = null): Record<string, unknown> | null {
   if (mode === 'start') return { resume: 'ask' };
   const lines = [film.def.q, film.def.fr ?? film.def.en ?? ''].filter(Boolean);
@@ -517,12 +479,10 @@ function playOpts(film: SceneFilm, mode: string, at: number | null, pos: number 
   if (mode === 'here') return { resume: 'none', startAt: w.start };
   if (mode === 'continue') return { resume: 'none', startAt: Math.max(pos ?? w.stop, w.start) };
   const from = pos !== null && pos >= w.start && pos < w.stop - 2 ? pos : w.start;
-  // `scene` : le lecteur recale la scène sur les sous-titres de la copie lue (moment estimé sur une autre copie).
   const scene = pos === null ? { lines, at, before: at - w.start, after: w.stop - at } : undefined;
   return { resume: 'none', startAt: from, stopAt: w.stop, stopLabel, ...(scene ? { scene } : {}) };
 }
 
-/** Moment inconnu : le film part du début (arrêt provisoire jamais atteint) et le lecteur cherche la réplique dans sa copie. */
 function blindOpts(film: SceneFilm, mode: string, pos: number | null): Record<string, unknown> {
   if (mode === 'continue') return { resume: 'none', startAt: pos ?? 0 };
   const here = mode === 'here';
@@ -530,9 +490,6 @@ function blindOpts(film: SceneFilm, mode: string, pos: number | null): Record<st
   return { resume: 'none', startAt: 0, stopAt: SCENE_SEARCH_STOP, ...(here ? {} : { stopLabel: t('Fin de la scène. Appuie sur Lecture pour continuer le film.') }), scene };
 }
 
-// ---------- Aperçu sur une carte ----------
-
-/** Carte survolée (souris) ou choisie (clavier, télécommande) assez longtemps : la scène s'y lit, muette, comme un short. */
 const PEEK_DELAY_MS = 1500;
 let peek: { card: HTMLElement; timer: number; handle: PreviewHandle | null } | null = null;
 
@@ -541,7 +498,7 @@ function armPeek(card: HTMLElement): void {
   stopPeek();
   const film = filmsById.get(card.dataset.scopen ?? '');
   if (!film || open || reelOpen() || card.classList.contains('is-spoil') || reduceMotion()) return;
-  void locateScene(film).catch(() => null); // le moment se cherche déjà : l'aperçu, puis Entrée, partent plus vite
+  void locateScene(film).catch(() => null);
   const my = token;
   peek = { card, timer: window.setTimeout(() => { if (my === token) void startPeek(card, film); }, PEEK_DELAY_MS), handle: null };
 }
@@ -591,9 +548,6 @@ function onFocusIn(e: FocusEvent): void {
   else if (peek && !(e.target instanceof Node && peek.card.contains(e.target))) stopPeek();
 }
 
-// ---------- Événements ----------
-
-/** Actions des boutons de la page, par attribut `data-*` (dans l'ordre de priorité). */
 const CLICKS: ReadonlyArray<readonly [string, (el: HTMLElement) => void]> = [
   ['screel', (el) => reelFrom(el)],
   ['scopen', (el) => (el.matches('.sc-card:not(.is-spoil)') ? reelFrom(el) : openScene(el.dataset.scopen ?? '', el))],
@@ -620,12 +574,6 @@ function onClick(e: MouseEvent): void {
   if (hit) hit[1](el);
 }
 
-// ---------- Enchaînement plein écran ----------
-
-/**
- * Scènes à la suite, façon stories (sceneReel.ts) : depuis le carrousel, les 10 du jour à partir de celle affichée ; depuis
- * une carte ou « Tout enchaîner », les scènes de la rangée (révélations exclues) à partir de celle choisie.
- */
 function reelFrom(el: HTMLElement): void {
   const which = el.dataset.screel ?? '';
   let films: SceneFilm[] = [];
@@ -663,7 +611,7 @@ function togglePause(): void {
 function setMood(m: string): void {
   mood = m;
   const pills = detailEl.querySelector('.sc-moods');
-  // eslint-disable-next-line laststream/no-html-sink -- libellés traduits, valeurs fixes échappées
+  // eslint-disable-next-line laststream/no-html-sink
   if (pills) pills.innerHTML = moodPills();
   pills?.querySelector<HTMLElement>('[data-scmood="' + m + '"]')?.focus({ preventScroll: true });
   void paintRows(token);

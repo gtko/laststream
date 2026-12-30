@@ -1,5 +1,3 @@
-// Console d'administration, Plateforme > Clés des services : rendu de l'état masqué (origine, quatre derniers caractères,
-// jamais de valeur), modification envoyée (champs saisis, modèle changé seulement), effacement et import sous élévation.
 import { describe, expect, it, vi } from 'vitest';
 import { keyPlaceholder, servicesHTML, servicesPatch, testable, testNoteHTML, testService } from '../src/ui/admin/services';
 import { UserApiError } from '../src/data/userApi';
@@ -40,7 +38,6 @@ describe('clés des services : affichage', () => {
     expect([...document.querySelectorAll<HTMLElement>('[data-adm-svc-clear]')].map((b) => b.dataset.admSvcClear)).toEqual(['tmdbToken']);
     expect(document.body.textContent).toContain('Variable du serveur');
     expect(document.querySelector('[data-adm-svc-import]')).not.toBeNull();
-    // Les quinze champs du serveur sont proposés (le modèle par son sélecteur).
     expect(document.querySelectorAll('[name^="svc."]')).toHaveLength(15);
     expect(document.querySelector<HTMLInputElement>('[name="svc.openrouterModel"]')!.value).toBe('anthropic/claude-test');
   });
@@ -53,7 +50,6 @@ describe('clés des services : modification envoyée', () => {
 
   it('rien de saisi et modèle inchangé : rien à enregistrer', () => {
     expect(servicesPatch(formOf(KEYS, {}), KEYS)).toEqual({});
-    // Sans modèle en place, le modèle par défaut affiché n'est pas envoyé.
     expect(servicesPatch(formOf({}, {}), {})).toEqual({});
   });
 

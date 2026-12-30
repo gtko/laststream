@@ -1,28 +1,9 @@
 name: Release
 
-# Release quotidienne a 9 h (heure de Paris), seulement s'il y a eu des commits sur main depuis la derniere release :
-# bump de version (labels release:minor / release:major sur une des PR du jour, sinon patch), CHANGELOG.md (une ligne par
-# PR fusionnee depuis la derniere release), commit "release: vX.Y.Z" + tag annote vX.Y.Z, app Tauri (apps/tauri) pour
-# toutes les plateformes, puis release GitHub publiee (banniere, changelog, assets).
-#  - Windows, Linux : tauri-release.yml (fichiers et flux signes tauri-<plateforme>-latest.json, lus par
-#    laststream-edge sous app.laststream.app/app/tauri/<plateforme>/ : site et mises a jour de l'app) ;
-#  - Android : APK Tauri (job android), meme identifiant, cle et versionCode que l'ancien APK Capacitor, qu'il remplace par
-#    la mise a jour en un tap ; android-latest.json reste le flux lu par le site et l'app via laststream-edge ;
-#  - Google Play : AAB Tauri sans mise a jour integree (job android-play, facultatif : secrets PLAY_UPLOAD_*) ;
-#  - TV et projecteurs LG : paquet webOS Laststream-X.Y.Z-webos.ipk (job webos, apps/webos), installe en mode developpeur.
-# L'ancienne app Windows (retiree du depot) recoit encore latest.json (installeur NSIS Tauri) pour passer a l'app Tauri.
-# Label release:skip sur une PR : elle ne compte pas (ni changelog, ni declenchement a elle seule).
-# Les crons GitHub sont en UTC : deux crons (9 h l'ete, 9 h l'hiver), scripts/release/daily.mjs ne garde que celui qui
-# tombe a 9 h a Paris ce jour-la.
-# Release a la main (workflow_dispatch) :
-#  - sans tag : nouvelle release tout de suite, meme regle (rien a publier = rien), bump auto|patch|minor|major ;
-#    gh workflow run release.yml --repo gtko/laststream --ref main
-#  - tag vX.Y.Z existant : relance les builds et la publication de ce tag, sans nouveau bump.
-# Prerequis du depot : voir docs/releases.md, section "Releases automatiques" (secrets, permissions d'ecriture, protection de main).
 on:
   schedule:
-  - cron: '0 7 * * *' # 9 h a Paris a l'heure d'ete (UTC+2)
-  - cron: '0 8 * * *' # 9 h a Paris a l'heure d'hiver (UTC+1)
+  - cron: '0 7 * * *'
+  - cron: '0 8 * * *'
   workflow_dispatch:
     inputs:
       tag:
@@ -37,11 +18,9 @@ on:
         type: choice
         options: [auto, patch, minor, major]
 
-# Lecture seule par defaut ; chaque job declare ce dont il a besoin.
 permissions:
   contents: read
 
-# Une seule release a la fois sur main ; une release en cours n'est jamais annulee (les suivantes attendent).
 concurrency:
   group: release-main
   cancel-in-progress: false
@@ -63,7 +42,6 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TZ: UTC
     steps:
-    # main : les releases precedentes y sont deja, et le push doit etre un fast-forward.
     - name: checkout main
       uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
@@ -77,10 +55,8 @@ jobs:
       uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       with:
         bun-version: 1.4.4
-    # resvg-js livre son binaire precompile par optionalDependencies : aucun script d'installation a executer.
     - name: Install the release scripts
       run: bun install --frozen-lockfile --ignore-scripts
-    # Mode du run : redo (tag existant a rebuilder), new (nouvelle release) ou skip (mauvais cron du jour, rien a publier).
     - name: Decide what to release
       id: guard
       env:
@@ -99,7 +75,6 @@ jobs:
         last_tag="$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n 1)"
         echo "last_tag=$last_tag" >> "$GITHUB_OUTPUT"
         echo "Dernier tag : ${last_tag:-aucun}"
-        # Une ligne par commit de main (premier parent) depuis le dernier tag et par PR associee (pr = null sans PR).
         : > raw.jsonl
         for sha in $(git rev-list --first-parent "${last_tag:+$last_tag..}HEAD"); do
           subject="$(git log -1 --format=%s "$sha")"
@@ -119,7 +94,6 @@ jobs:
           echo "labels=$(jq -r '.labels' plan.json)"
         } >> "$GITHUB_OUTPUT"
 
-    # --- Nouvelle release : bump, changelog, banniere, commit, tag, release brouillon -------------------------------
     - name: Bump version, changelog and banner
       id: bump
       if: ${{ steps.guard.outputs.mode == 'new' }}
@@ -133,7 +107,6 @@ jobs:
         if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::Version inattendue : $version"; exit 1; fi
         node scripts/release/changelog.mjs --version "$version" --date "$date_utc" --prs prs.json --out CHANGELOG.md --section-out section.md
         node scripts/release/banner.mjs --version "$version" --date "$date_utc" --highlights highlights.json --out banner.png
-        # Tags v* deja crees aujourd'hui (UTC), avant celui-ci : suffixe du versionCode Android.
         tags_today="$(git for-each-ref --format='%(creatordate:short)' 'refs/tags/v[0-9]*' | grep -c "^${date_utc}$" || true)"
         version_code="$(node scripts/release/android-version.mjs --date "$date_utc" --tags-today "$tags_today")"
         {
@@ -161,7 +134,6 @@ jobs:
           echo "::error::Push sur main impossible apres 3 essais (main protegee ? voir docs/releases.md, Releases automatiques)."
           exit 1
         fi
-        # Le tag est pose apres le push : un rebase aurait change le sha du commit.
         git tag -a "v${VERSION}" -m "Laststream v${VERSION}"
         git push origin "v${VERSION}"
     - name: Create the draft release
@@ -179,7 +151,6 @@ jobs:
         } > body.md
         gh release create "v${VERSION}" banner.png --draft --verify-tag --title "Laststream v${VERSION}" --notes-file body.md
 
-    # --- Relance a la main d'un tag existant, aucun bump ----------------------------------------------------------
     - name: Reuse an existing tag
       id: redo
       if: ${{ steps.guard.outputs.mode == 'redo' }}
@@ -193,7 +164,6 @@ jobs:
         fi
         version="${BASH_REMATCH[1]}"
         git rev-parse -q --verify "refs/tags/${INPUT_TAG}" > /dev/null || { echo "::error::Le tag $INPUT_TAG n'existe pas"; exit 1; }
-        # versionCode recalcule comme a la creation du tag : date du tag et rang du tag parmi ceux du meme jour.
         date_utc="$(git for-each-ref --format='%(creatordate:short)' "refs/tags/${INPUT_TAG}")"
         tags_before="$(git for-each-ref --sort=creatordate --format='%(creatordate:short) %(refname:short)' 'refs/tags/v[0-9]*' \
           | awk -v d="$date_utc" -v t="$INPUT_TAG" '$2 == t { print n + 0; found = 1; exit } $1 == d { n++ } END { if (!found) print n + 0 }')"
@@ -220,7 +190,6 @@ jobs:
           echo "version_code=$VERSION_CODE"
         } >> "$GITHUB_OUTPUT"
 
-  # App Tauri (Windows, Linux) : fichiers et flux signés en artefacts.
   tauri:
     needs: prepare
     if: ${{ needs.prepare.outputs.skip != 'true' }}
@@ -264,8 +233,6 @@ jobs:
       uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       with:
         packages: 'platform-tools platforms;android-36 build-tools;35.0.0 ndk;27.2.12479018'
-    # Cache Gradle (distribution du wrapper, plugins et dépendances) : le portail de plugins Gradle n'est interrogé
-    # qu'au premier build après un changement des fichiers Gradle (il refusait parfois kotlin-dsl aux runners).
     - name: Gradle cache
       uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
@@ -279,7 +246,6 @@ jobs:
     - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       with:
         workspaces: apps/tauri/src-tauri
-    # Cle de signature stable (signingConfigs.publish, -PlsKeystore) : la meme a chaque release, sinon Android refuse la mise a jour.
     - name: Restore the signing keystore
       env:
         ANDROID_DEBUG_KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
@@ -292,7 +258,6 @@ jobs:
         printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/ls-signing.keystore"
         test -s "$RUNNER_TEMP/ls-signing.keystore"
         keytool -list -keystore "$RUNNER_TEMP/ls-signing.keystore" -storepass android -alias androiddebugkey >/dev/null
-    # App Tauri (apps/tauri) : APK arm64 + armv7, plugins natifs Kotlin, signé avec la clé de publication.
     - name: Build the signed release APK (Tauri)
       working-directory: apps/tauri
       env:
@@ -302,22 +267,17 @@ jobs:
         ORG_GRADLE_PROJECT_lsKeystore: ${{ runner.temp }}/ls-signing.keystore
       run: |
         bun install --frozen-lockfile --ignore-scripts
-        # Modèle de floutage (LAST-1736) plus dans l'APK (choix de gregoire, 2026-12-14) : téléchargé une fois à l'activation.
         bash scripts/retry-network.sh bunx tauri android build --target aarch64 --target armv7 --apk
-    # Garde-fou : libmpv doit pouvoir se charger (libc++_shared.so commune avec libVLC), sinon l'app retombe sur l'ancien
-    # lecteur natif, à l'interface différente du web et de Windows.
     - name: Check the APK native libraries
       run: |
         set -euo pipefail
         apk="$(find apps/tauri/src-tauri/gen/android/app/build/outputs/apk/universal/release -name '*.apk' | head -n 1)"
         bash apps/tauri/scripts/check-apk-natives.sh "$apk"
         bash apps/tauri/scripts/check-16k-pages.sh "$apk"
-    # Garde-fou : l'APK doit porter le certificat du keystore, sinon les téléphones refusent la mise à jour.
     - name: Check the APK signing certificate
       run: |
         set -euo pipefail
         apk="$(find apps/tauri/src-tauri/gen/android/app/build/outputs/apk/universal/release -name '*.apk' | head -n 1)"
-        # Lecture du bloc de signature v3/v2 (scripts/apk-cert-sha256.py) : la sortie d'apksigner variait selon les build-tools.
         got="$(python3 scripts/apk-cert-sha256.py "$apk")"
         want="$(keytool -list -v -keystore "$RUNNER_TEMP/ls-signing.keystore" -storepass android -alias androiddebugkey | sed -n 's/^[[:space:]]*SHA256: //p' | tr -d ':' | tr 'A-F' 'a-f')"
         echo "APK : $got"
@@ -330,8 +290,6 @@ jobs:
         count="$(find apps/tauri/src-tauri/gen/android/app/build/outputs/apk/universal/release -name '*.apk' | wc -l)"
         if [ "$count" -ne 1 ]; then echo "::error::Un seul APK attendu, $count trouve(s)"; exit 1; fi
         cp "$(find apps/tauri/src-tauri/gen/android/app/build/outputs/apk/universal/release -name '*.apk')" "dist/Laststream-${VERSION}.apk"
-    # Flux de version Android, joint a la release : le Worker laststream-edge le relit sur releases/latest/download et le sert
-    # sur app.laststream.app/app/android/latest.json (bouton du site, mise a jour en un tap de l'app).
     - name: Build android-latest.json
       run: |
         set -euo pipefail
@@ -355,12 +313,6 @@ jobs:
           dist/android-latest.json
         if-no-files-found: error
 
-  # Google Play : AAB (arm64 + armv7) signé avec la clé d'importation Play, sans mise à jour intégrée (-PlsStore=play, voir
-  # apps/tauri/README.md « Google Play »). Google re-signe avec la clé de l'app. N'empêche jamais la release : sans les secrets
-  # PLAY_UPLOAD_*, le job s'arrête avec un avertissement. Avec PLAY_SERVICE_ACCOUNT_JSON, l'AAB est envoyé à Google Play
-  # (piste de la variable PLAY_TRACK, production par défaut) et part en examen : les appareils installés depuis le Play Store
-  # reçoivent la mise à jour, que l'app propose (PlayUpdatePlugin). Sans ce secret, il reste en artefact (android-play-aab)
-  # et la version Play ne bouge plus (à importer à la main dans la Play Console).
   android-play:
     needs: prepare
     if: ${{ needs.prepare.outputs.skip != 'true' }}
@@ -404,8 +356,6 @@ jobs:
       uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       with:
         packages: 'platform-tools platforms;android-36 build-tools;35.0.0 ndk;27.2.12479018'
-    # Cache Gradle (distribution du wrapper, plugins et dépendances) : le portail de plugins Gradle n'est interrogé
-    # qu'au premier build après un changement des fichiers Gradle (il refusait parfois kotlin-dsl aux runners).
     - name: Gradle cache
       if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
       uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
@@ -447,7 +397,6 @@ jobs:
       run: |
         bun install --frozen-lockfile --ignore-scripts
         bash scripts/retry-network.sh bunx tauri android build --target aarch64 --target armv7 --aab
-    # Garde-fous : un seul AAB, signé (jarsigner), sans la permission d'installation de paquets.
     - name: Check and rename the AAB
       if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
       run: |
@@ -459,7 +408,6 @@ jobs:
         if unzip -p "${aabs[0]}" base/manifest/AndroidManifest.xml | grep -a -q 'REQUEST_INSTALL_PACKAGES'; then
           echo "::error::La version Play ne doit pas demander REQUEST_INSTALL_PACKAGES"; exit 1
         fi
-        # Pages mémoire de 16 Ko : Google Play refuse la mise à jour sinon.
         bash apps/tauri/scripts/check-16k-pages.sh "${aabs[0]}"
         cp "${aabs[0]}" "dist/Laststream-${VERSION}-play.aab"
     - name: Upload the AAB artifact
@@ -485,7 +433,6 @@ jobs:
         track: ${{ vars.PLAY_TRACK || 'production' }}
         status: completed
 
-  # TV et projecteurs LG (webOS) : paquet .ipk sans signature (installation en mode developpeur, apps/webos/README.md).
   webos:
     needs: prepare
     if: ${{ needs.prepare.outputs.skip != 'true' }}
@@ -519,11 +466,6 @@ jobs:
         path: dist/Laststream-*-webos.ipk
         if-no-files-found: error
 
-  # App native Kotlin (apps/native), « Laststream Natif » : APK et installeur Windows joints à la release, à côté des apps
-  # Tauri qui restent celles du site et de Google Play. native-latest.json est le flux de sa mise à jour intégrée
-  # (core/data/RealAppUpdates.kt). N'empêche jamais la release : en échec, elle sort sans l'app native.
-  # ARCHIVÉE le 30/12/2026 : ces deux jobs sont sautés, sauf si la variable de dépôt NATIVE_APP_RELEASE vaut « true »
-  # (apps/native/README.md).
   native-android:
     needs: prepare
     if: ${{ vars.NATIVE_APP_RELEASE == 'true' && needs.prepare.outputs.skip != 'true' }}
@@ -546,7 +488,6 @@ jobs:
     - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       with:
         packages: 'platform-tools platforms;android-37.1 build-tools;36.0.0'
-    # Même clé que l'app actuelle : l'APK natif s'installe par-dessus.
     - name: Restore the signing keystore
       env:
         ANDROID_DEBUG_KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
@@ -595,7 +536,6 @@ jobs:
       with:
         ref: ${{ format('refs/tags/{0}', needs.prepare.outputs.tag) }}
         persist-credentials: false
-        # libmpv-2.dll (apps/tauri/mpv) est stockée en LFS.
         lfs: true
     - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
       with:
@@ -654,13 +594,9 @@ jobs:
       run: |
         set -euo pipefail
         shopt -s nullglob
-        # Windows : installeur, flux, signature ;
-        # Linux : AppImage, .deb, flux, signature ; ancienne coque Windows : installeur Laststream-Setup-X.Y.Z.exe,
-        # latest.json et sa signature (flux que laststream-edge relit pour la faire passer à l'app Tauri).
         files=(dl/tauri/Laststream-*-windows-x86_64.setup.exe dl/tauri/Laststream-*-linux-x86_64.AppImage dl/tauri/Laststream-*-linux-x86_64.deb dl/tauri/tauri-*-latest.json dl/tauri/tauri-*-latest.json.sig dl/tauri/Laststream-Setup-*.exe dl/tauri/latest.json dl/tauri/latest.json.sig)
         [ "${#files[@]}" -eq 10 ] || { echo "::error::10 fichiers Tauri attendus, ${#files[@]} trouvés"; exit 1; }
         gh release upload "$TAG" "${files[@]}" --clobber
-    # App native : seulement si ses deux paquets sont là, le flux annonce les deux.
     - name: Checkout the release scripts
       if: ${{ needs.native-android.result == 'success' && needs.native-windows.result == 'success' }}
       uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -699,9 +635,6 @@ jobs:
         [ "${#ipks[@]}" -eq 1 ] || { echo "::error::Un paquet webOS attendu, ${#ipks[@]} trouvé(s)"; exit 1; }
         gh release upload "$TAG" "${apks[0]}" dl/android/android-latest.json "${ipks[0]}" --clobber
         gh release edit "$TAG" --draft=false --latest
-    # Brouillons orphelins : une release annulée (fusion suivante arrivée pendant le build) laisse son brouillon, sans
-    # fichiers et avec une bannière cassée (les fichiers d'un brouillon ne sont pas publics). La release publiée ici contient
-    # leurs changements : on retire les brouillons des versions plus anciennes (les tags restent).
     - name: Delete older draft releases
       continue-on-error: true
       run: |

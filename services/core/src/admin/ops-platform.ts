@@ -12,41 +12,26 @@ import { UserApiError } from '../user/validation.js';
 import type { CacheAdmin, CacheStat, PurgeJob, TvCronState } from './cache-types.js';
 import { type R2BucketName, R2_BUCKET_NAMES, type R2Usage, nextTvRun, r2UsageOf, tvOverdue } from './ops-stats.js';
 
-/**
- * Sources, stockage et tâches de l'administration (/admin/providers, /admin/storage, /admin/tasks). Ces routes sont
- * enregistrées par registerAdminRoutes (api.ts) avec ses gardes (propriétaire, journal d'audit). Aucun appel de
- * débridage ne part du serveur : tout service de débridage est refusé d'office par le test fournisseur.
- */
-
-/** Délai unique d'une requête de test fournisseur (ms). */
 const PROVIDER_TEST_TIMEOUT_MS = 4000;
-/** Tests fournisseur par minute et par IP (limiteur dédié, en plus des limites générales de /admin). */
 const PROVIDER_TEST_PER_MIN = 10;
-/** Durée de vie des statistiques de stockage (ms), par instance. */
 const STORAGE_TTL_MS = 5 * 60_000;
-/** Services de débridage refusés d'office : jamais d'appel depuis le serveur (comptes suspendus pour appels depuis Cloudflare). */
 const DEBRID_SERVICE = /debrid/i;
 
-/** Erreur d'un test : délai, réseau, clé refusée (401/403), autre statut HTTP en échec. */
 type ProviderTestError = 'timeout' | 'network' | 'rejected' | 'http';
 
-/** Résultat d'un test fournisseur. Jamais la clé, jamais le corps de la réponse. */
 interface ProviderTest {
   id: ProviderName;
   ok: boolean;
-  /** Statut HTTP de la dernière réponse, ou null sans réponse (délai, réseau). */
   status: number | null;
   latencyMs: number;
   error?: ProviderTestError;
 }
 
 type Send = (url: string, init?: RequestInit) => Promise<Response>;
-/** Requête légère d'un fournisseur (clé du serveur) : renvoie la réponse finale. */
 type ProviderProbe = (send: Send) => Promise<Response>;
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 const TVDB_V4_BASE = 'https://api4.thetvdb.com/v4';
-/** API v3 : seule à accepter les clés legacy. */
 const TVDB_V3_BASE = 'https://api.thetvdb.com';
 const JSON_HEADERS = { accept: 'application/json' } as const;
 
@@ -60,7 +45,6 @@ const LABELS: Record<ProviderName, string> = {
   rows: 'Rangées d’accueil (R2)',
 };
 
-/** Clé du serveur (base de l'administration, sinon variable d'exécution ; non vide), ou undefined. */
 function serverKey(keys: ServerServices, name: keyof ServerServices): string | undefined {
   const value = keys[name]?.trim();
   return value === undefined || value === '' ? undefined : value;
@@ -72,10 +56,6 @@ const loginRequest = (payload: Record<string, string>): RequestInit => ({
   body: JSON.stringify(payload),
 });
 
-/**
- * Requête légère par fournisseur, avec la clé du serveur. undefined : non testable (aucune clé, ou aucun appel amont
- * pour R2). TheTVDB n'a pas de lecture sans jeton : la connexion (POST /login) valide la clé, v4 puis v3 si v4 refuse.
- */
 const PROBES: Record<ProviderName, (keys: ServerServices) => ProviderProbe | undefined> = {
   tmdb: (keys) => {
     const token = serverKey(keys, 'tmdbToken');
@@ -112,24 +92,17 @@ const PROBES: Record<ProviderName, (keys: ServerServices) => ProviderProbe | und
     if (key === undefined) return undefined;
     return (send) => send(`https://webservice.fanart.tv/v3/movies/603?api_key=${encodeURIComponent(key)}`, { headers: JSON_HEADERS });
   },
-  // Cinemeta est public : aucune clé à tester.
   cinemeta: () => (send) => send('https://v3-cinemeta.strem.io/meta/movie/tt0133093.json', { headers: JSON_HEADERS }),
   rows: () => undefined,
 };
 
-/** Vide le corps d'une réponse non lue (libère la connexion). */
 async function discard(response: Response): Promise<void> {
   try {
     await response.body?.cancel();
   } catch {
-    // corps déjà consommé ou fermé
   }
 }
 
-/**
- * Exécute la requête légère d'un fournisseur sous un délai unique (4 s, y compris une éventuelle seconde requête).
- * Ne lève jamais : toute erreur devient un résultat. Ni la clé ni le corps de réponse ne sortent de cette fonction.
- */
 async function runProviderTest(id: ProviderName, probe: ProviderProbe, fetchFn: typeof fetch): Promise<ProviderTest> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PROVIDER_TEST_TIMEOUT_MS);
@@ -149,10 +122,6 @@ async function runProviderTest(id: ProviderName, probe: ProviderProbe, fetchFn: 
   }
 }
 
-/**
- * Fournisseur de la liste : taux de succès, latence p95, sparkline, dernier échec et statut viennent de la santé mesurée
- * sur les appels sortants (metrics/health.ts). Sans donnée, les champs sont null et le statut unknown.
- */
 function providerEntry(id: ProviderName, keys: ServerServices, health: ProviderHealth) {
   return {
     id,
@@ -166,15 +135,10 @@ function providerEntry(id: ProviderName, keys: ServerServices, health: ProviderH
   };
 }
 
-/**
- * Liste des fournisseurs (GET /admin/providers), partagée avec le centre de contrôle : une seule construction, à partir de
- * la santé mesurée (buildProviderHealth). Les mêmes entrées servent aux statuts et aux éléments de la boîte.
- */
 export function providerEntries(keys: ServerServices, health: Record<ProviderName, ProviderHealth>) {
   return PROVIDERS.map((id) => providerEntry(id, keys, health[id]));
 }
 
-/** Statistiques de stockage : caches KV, buckets R2 (TV, META, AVATARS) et base SQLite du Durable Object. */
 interface StorageReport {
   kv: { prefixes: { prefix: string; keys: number; exact: boolean; hitRate: number | null }[] };
   r2: ({ bucket: R2BucketName } & R2Usage)[];
@@ -182,7 +146,6 @@ interface StorageReport {
   cachedAt: string;
 }
 
-/** Valeur d'une lecture, ou undefined si elle échoue (indisponible). */
 async function settle<T>(read: () => Promise<T> | T | undefined): Promise<T | undefined> {
   try {
     return await read();
@@ -191,7 +154,6 @@ async function settle<T>(read: () => Promise<T> | T | undefined): Promise<T | un
   }
 }
 
-/** Dépendances fournies par api.ts : gardes d'accès et journal d'audit du module d'administration. */
 export interface OpsRouteContext {
   deps: AppDeps;
   owner(c: Ctx): Promise<Session>;
@@ -199,11 +161,9 @@ export interface OpsRouteContext {
   audit(session: Session, action: string, target: string | null, detail?: Record<string, unknown> | null): Promise<void>;
   metrics(): MetricsService | undefined;
   caches(): CacheAdmin | undefined;
-  /** Clés serveur effectives (base de l'administration, puis variables d'exécution). */
   serverKeys(): Promise<ServerServices>;
 }
 
-/** Routes /admin/providers, /admin/storage et /admin/tasks, toutes réservées au propriétaire (gardes de api.ts). */
 export function registerOpsRoutes(router: App, ctx: OpsRouteContext): void {
   const { deps, owner, elevated, audit } = ctx;
   const testLimiter = createRateLimiter(PROVIDER_TEST_PER_MIN, 60_000);
@@ -239,7 +199,6 @@ export function registerOpsRoutes(router: App, ctx: OpsRouteContext): void {
     return sendJson(c, { providers: providerEntries(keys, health) });
   });
 
-  /** Requête légère vers le fournisseur (clé du serveur) : élévation, audité, 10 par minute et par IP, délai de 4 s. */
   router.post('/providers/:id/test', async (c) => {
     const session = await owner(c);
     elevated(c, session);
@@ -254,7 +213,6 @@ export function registerOpsRoutes(router: App, ctx: OpsRouteContext): void {
     return sendJson(c, await runProviderTest(id, probe, deps.fetch ?? platform().http.fetch));
   });
 
-  /** Statistiques de stockage, gardées 5 minutes par instance (cachedAt donne l'âge). */
   router.get('/storage', async (c) => {
     await owner(c);
     const now = Date.now();
@@ -262,7 +220,6 @@ export function registerOpsRoutes(router: App, ctx: OpsRouteContext): void {
     return sendJson(c, storage.report);
   });
 
-  /** Dernier passage du cron TV, prochain passage, et purges de cache (progress : 1 quand terminée, sinon null). */
   router.get('/tasks', async (c) => {
     await owner(c);
     const now = Date.now();

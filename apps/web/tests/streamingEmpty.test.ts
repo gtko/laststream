@@ -1,4 +1,3 @@
-// Espace Streaming : pages vides illustrées, lives populaires dans En direct, onglet En direct masqué sans Twitch.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({

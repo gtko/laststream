@@ -1,7 +1,6 @@
 import { mkdir, readdir, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-/** Plafond par défaut du cache disque : 300 Mo. */
 export const DEFAULT_CACHE_BYTES = 300 * 1024 * 1024;
 
 interface CachedFile {
@@ -10,7 +9,6 @@ interface CachedFile {
   at: number;
 }
 
-/** Cache disque d'images <dossier>/<clé>/<index>.webp, purge LRU (date de modification rafraîchie à chaque lecture). */
 export class ThumbCache {
   private bytes = 0;
   private scanned: Promise<void> | undefined;
@@ -47,7 +45,6 @@ export class ThumbCache {
           const s = await stat(path);
           if (s.isFile()) found.push({ path, size: s.size, at: s.mtimeMs });
         } catch {
-          // fichier disparu entre-temps
         }
       }
     }
@@ -61,7 +58,6 @@ export class ThumbCache {
     return this.scanned;
   }
 
-  /** Indices déjà présents pour une clé. */
   async indexes(key: string): Promise<number[]> {
     try {
       return (await readdir(join(this.dir, key)))
@@ -96,7 +92,6 @@ export class ThumbCache {
     if (this.bytes > this.maxBytes) await this.purge();
   }
 
-  /** Supprime les fichiers les moins récemment utilisés jusqu'à 90 % du plafond. */
   purge(): Promise<void> {
     this.purging = this.purging.then(async () => {
       const all = (await this.files()).sort((a, b) => a.at - b.at);

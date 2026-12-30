@@ -1,10 +1,3 @@
-/*
- * Recherche dans les dialogues (LAST-1723) : sous-titres SRT / WebVTT / ASS lus en répliques, puis recherche floue et
- * multilingue d'une phrase (« la scène où il dit "je suis ton père" ») dans ces répliques. Partagé entre le serveur
- * (réplique retrouvée depuis la recherche globale) et l'application (recherche dans le lecteur). Fonctions pures.
- */
-// ---------- Lecture des sous-titres ----------
-/** « 00:01:02,500 » ou « 1:02.5 » → secondes ; NaN si illisible. */
 function parseTimestamp(raw) {
     const m = /^\s*(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[.,](\d{1,3}))?\s*$/.exec(raw);
     if (!m)
@@ -13,7 +6,6 @@ function parseTimestamp(raw) {
     return Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3]) + frac;
 }
 const TIME_LINE = /([\d:.,]+)\s*-->\s*([\d:.,]+)/;
-/** SRT et WebVTT partagent le découpage en blocs « minutage / texte ». */
 export function parseCues(source) {
     const text = source.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
     const cues = [];
@@ -33,7 +25,6 @@ export function parseCues(source) {
     }
     return cues.sort((a, b) => a.start - b.start);
 }
-/** ASS / SSA : lignes `Dialogue:` ; les balises de style sont retirées, `\N` devient un retour à la ligne. */
 export function parseAss(source) {
     const lines = source.replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n');
     let format = [];
@@ -60,8 +51,6 @@ export function parseSubtitles(source, hint = '') {
         return parseAss(source);
     return parseCues(source);
 }
-// ---------- Texte ----------
-/** Texte affichable d'une réplique : balises retirées, tirets de dialogue et retours à la ligne ramenés à des espaces. */
 export function dialogText(raw) {
     return raw
         .replace(/<[^>]*>/g, '')
@@ -71,7 +60,6 @@ export function dialogText(raw) {
         .replace(/\s+/g, ' ')
         .trim();
 }
-/** Forme de comparaison : minuscules, sans accents ni ponctuation (é → e, œ → oe, ß → ss), lettres de toutes écritures gardées. */
 export function normalizeDialog(raw) {
     return dialogText(raw)
         .toLowerCase()
@@ -83,9 +71,7 @@ export function normalizeDialog(raw) {
         .replace(/[^\p{L}\p{N}]+/gu, ' ')
         .trim();
 }
-/** Écritures sans espaces entre les mots : découpées en paires de caractères. */
 const NO_SPACE_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
-/** Mots d'un texte normalisé ; une suite de caractères chinois, japonais ou thaïs devient des bigrammes. */
 export function dialogTokens(norm) {
     const out = [];
     for (const word of norm.split(' ')) {
@@ -103,7 +89,6 @@ export function dialogTokens(norm) {
     }
     return out;
 }
-/** Mots-outils courants (fr, en, es, de, it, pt) : comptent peu dans le score, sans être ignorés. */
 const STOPWORDS = new Set(('a au aux avec ce ces c ca d de des du elle en et il ils j je l la le les lui m ma me mes moi mon n ne nous on ou par pas pour qu que qui s sa se ses si son sur t ta te tes toi ton tu un une vous y ' +
     'the a an and are be but do for he her him his i in is it me my no not of on or she so that the their them they this to was we what with you your yes ' +
     'el la los las un una y o de del que en es por para con no lo le se su mi tu yo te me ' +
@@ -111,7 +96,6 @@ const STOPWORDS = new Set(('a au aux avec ce ces c ca d de des du elle en et il 
     'il lo gli un una e di da che non mi ti si per con ' +
     'o os as um uma e do da que nao eu voce').split(' '));
 const tokenWeight = (tok) => (STOPWORDS.has(tok) ? 0.35 : Math.min(1.6, 0.6 + tok.length * 0.12));
-/** Distance d'édition bornée (inversion de deux lettres comprise) : `max + 1` dès qu'elle dépasse `max`. */
 function boundedLevenshtein(a, b, max) {
     if (Math.abs(a.length - b.length) > max)
         return max + 1;
@@ -135,10 +119,6 @@ function boundedLevenshtein(a, b, max) {
     }
     return prev[b.length];
 }
-/**
- * Ressemblance (0 à 1) d'un mot de la phrase cherchée `q` avec un mot d'une réplique `w` : identique, début de mot
- * (saisie en cours, pluriel, conjugaison), puis une faute de frappe (deux au-delà de 8 lettres).
- */
 export function wordSimilarity(q, w, last = false) {
     if (q === w)
         return 1;
@@ -158,15 +138,10 @@ export function wordSimilarity(q, w, last = false) {
     }
     return 0;
 }
-// ---------- Phrase cherchée ----------
 const QUOTED = /[«“„"]\s*([^«»“”„"]{2,}?)\s*[»”“"]/;
-/** Début de phrase qui annonce une scène : « la scène où », « the scene where », « la escena donde »… */
 const SCENE_INTRO = /^(?:(?:la|le|une?|ce|cette|the|a|that|la|el|die|der|das|una?|questa)\s+)?(?:sc[eè]ne|passage|moment|r[eé]plique|dialogue|scene|part|bit|line|escena|parte|szene|stelle|scena|cena)(?![\p{L}\p{N}])[\s,]*(?:du film\s+|de l[’']?[eé]pisode\s+|of the (?:movie|film|episode)\s+)?(?:o[uù]|quand|dans laquelle|lorsque|where|when|in which|donde|en la que|cuando|wo|in der|als|in cui|dove|quando|em que|onde)(?![\p{L}\p{N}])\s*/iu;
-/** Sujet suivi d'un verbe de parole : « il dit », « elle lui répond que », « Vader says », « dice que »… */
 const SPEECH = /^(?:\S+\s+){0,3}?(?:(?:lui|leur|me|te|nous|vous|à \S+)\s+)?(?:dit|disent|r[eé]pond|r[eé]pondent|crie|hurle|demande|annonce|avoue|explique|lance|murmure|chuchote|d[eé]clare|r[eé]v[eè]le|says?|said|tells?\s+\S+|told\s+\S+|shouts?|yells?|asks?|whispers?|screams?|answers?|replies|dice|dijo|grita|pregunta|responde|sagt|ruft|fragt|antwortet|grida|chiede|risponde|diz)(?![\p{L}\p{N}])(?:\s+(?:que|qu[’']|that|à \S+|to \S+|a \S+|dass|che)(?![\p{L}\p{N}]))?[\s:,]*/iu;
-/** Mots qui signalent une réplique citée plutôt qu'une description de film. */
 const QUOTE_HINT = /(?<![\p{L}\p{N}])(?:r[eé]plique|dit|dis|disent|says?|said|quote|line|dice|dijo|sagt|citation|r[eé]plica|zitat|battuta)(?![\p{L}\p{N}])/iu;
-/** Sépare la citation du préambule : « la scène où il dit "je suis ton père" » → « je suis ton père ». */
 export function dialogQuery(raw) {
     const text = raw.replace(/\s+/g, ' ').trim();
     const q = QUOTED.exec(text);
@@ -181,7 +156,6 @@ export function dialogQuery(raw) {
     }
     return { quote: rest || text, quoted: false };
 }
-/** Recherche globale : la phrase ressemble-t-elle à une réplique citée (guillemets, « qui dit », « says ») ? */
 export function looksLikeQuote(raw) {
     const text = raw.trim();
     if (QUOTED.test(text) && text.split(/\s+/).length >= 2)
@@ -189,7 +163,6 @@ export function looksLikeQuote(raw) {
     return QUOTE_HINT.test(text) && text.split(/\s+/).length >= 4;
 }
 const prepared = new WeakMap();
-/** Index des répliques (gardé tant que la liste ne change pas : la saisie relance la recherche à chaque lettre). */
 function prepare(cues) {
     const hit = prepared.get(cues);
     if (hit)
@@ -210,14 +183,8 @@ function prepare(cues) {
     prepared.set(cues, out);
     return out;
 }
-/** Écart maximal (secondes) entre deux sous-titres d'une même phrase. */
 const JOIN_GAP = 1.5;
-/** Répliques réunies au plus dans une correspondance. */
 const MAX_SPAN = 3;
-/**
- * Répliques les plus proches de `query` (préambule retiré, voir `dialogQuery`), de la meilleure à la moins bonne,
- * sans chevauchement. Tolère fautes de frappe, accents, ponctuation, mots manquants et phrases coupées en deux sous-titres.
- */
 export function searchDialog(cues, query, opts = {}) {
     const limit = opts.limit ?? 8;
     const qNorm = normalizeDialog(dialogQuery(query).quote);
@@ -227,7 +194,6 @@ export function searchDialog(cues, query, opts = {}) {
     const idx = prepare(cues);
     const solo = qToks.length === 1;
     const minScore = opts.minScore ?? (solo ? 0.8 : 0.55);
-    // Ressemblance de chaque mot cherché avec le vocabulaire des sous-titres.
     const sims = qToks.map((qt, qi) => {
         const m = new Map();
         const last = qi === qToks.length - 1;
@@ -240,7 +206,6 @@ export function searchDialog(cues, query, opts = {}) {
     });
     const weights = qToks.map(tokenWeight);
     const total = weights.reduce((a, b) => a + b, 0);
-    // Répliques candidates : celles qui contiennent au moins un mot significatif.
     const seeds = new Set();
     sims.forEach((m, qi) => {
         if (STOPWORDS.has(qToks[qi]) && qToks.length > 1)
@@ -311,7 +276,6 @@ function scoreWindow(idx, cues, first, last, qToks, qNorm, sims, weights, total)
     if (!positions.length)
         return null;
     let coverage = covered / total;
-    // Ordre des mots : part des paires de mots trouvés dans le même ordre que la phrase cherchée.
     let inOrder = 0;
     for (let i = 1; i < positions.length; i++)
         if (positions[i] > positions[i - 1])
@@ -322,14 +286,11 @@ function scoreWindow(idx, cues, first, last, qToks, qNorm, sims, weights, total)
         coverage = 1;
     let score = coverage === 1 && order === 1 ? 1 : coverage * (0.85 + 0.15 * order);
     score -= 0.02 * (last - first);
-    // Réplique beaucoup plus longue que la phrase cherchée : la correspondance est plus diffuse.
     if (wToks.length > qToks.length * 4 && qToks.length < 4)
         score -= 0.05;
     const text = cues.slice(first, last + 1).map((c) => dialogText(c.text)).join(' ');
     return { first, last, start: cues[first].start, end: cues[last].end, text, score: Math.max(0, Math.min(1, score)), matched: [...matched] };
 }
-// ---------- Aide ----------
-/** Position lisible : « 42:10 » ou « 1:42:10 ». */
 export function dialogClock(sec) {
     const s = Math.max(0, Math.floor(sec));
     const h = Math.floor(s / 3600);

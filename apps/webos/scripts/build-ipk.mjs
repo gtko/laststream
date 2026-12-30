@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// Construit l'app LG webOS : dist/Laststream-<version>-webos.ipk (LAST-1643).
-//   node scripts/build-ipk.mjs [--version X.Y.Z] [--out dist]
-// Sans --version : variable VERSION, sinon version de l'app Tauri (apps/tauri/src-tauri/Cargo.toml, montée à chaque release).
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,7 +33,6 @@ const files = walk(appDir).map((p) => {
   const path = relative(appDir, p).split('\\').join('/');
   return { path, data: path === 'appinfo.json' ? Buffer.from(JSON.stringify(appinfo, null, 2) + '\n') : readFileSync(p) };
 });
-// Date fixe (celle du commit en CI, sinon maintenant) : deux builds du même commit donnent le même fichier.
 const mtime = Number(process.env.SOURCE_DATE_EPOCH) || Math.floor(Date.now() / 1000);
 const ipk = buildIpk({ appinfo, files, mtime });
 mkdirSync(outDir, { recursive: true });

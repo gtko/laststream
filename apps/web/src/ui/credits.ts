@@ -1,8 +1,3 @@
-/*
- * Crédits des avatars (licences à attribution : CC BY 4.0 et assimilées) : liste unique, rendue dans le repli du
- * sélecteur d'avatars et dans la modale « Crédits » ouverte depuis le pied de page. Les données viennent toutes de
- * avatarCredits() (data/avatars.ts) : aucune liste dupliquée.
- */
 import { avatarCredits, LICENSE_LABEL, LICENSE_URL } from '../data/avatars';
 import { esc } from './util';
 import { ICON } from './icons';
@@ -11,7 +6,6 @@ import { t } from '../i18n';
 const EXT = 'target="_blank" rel="noopener noreferrer"';
 const FOCUSABLE = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
-/** Crédits des illustrations : liste des illustrateurs et licences, puis les mentions finales (Héros, DiceBear). */
 export function creditsHTML() {
   return '<ul class="av-credits">' + avatarCredits().map((c) =>
     '<li><strong>' + esc(c.creator) + '</strong> : ' + c.styles.map((st) => '<a href="' + esc(st.source) + '" ' + EXT + '>' + esc(st.label) + '</a>').join(', ') +
@@ -19,21 +13,18 @@ export function creditsHTML() {
     '</ul><p class="av-credits">' + t('Avatars « Héros » : dessins originaux laststream, générés en local.') + '</p><p class="av-credits">' + t('Avatars générés avec') + ' <a href="https://www.dicebear.com" ' + EXT + '>DiceBear</a> ' + t('(MIT), en local sur ton appareil.') + '</p>';
 }
 
-/** Sources de métadonnées de repli (ODY-248) : TVmaze impose l'attribution (CC BY-SA 4.0). */
 const METADATA_CREDITS = '<p class="av-credits">' + t('Identifiants et fiches d’émissions :') + ' <a href="https://www.tvmaze.com" ' + EXT + '>TVmaze</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" ' + EXT + '>' + t('CC BY-SA 4.0') + '</a>) et <a href="https://www.wikidata.org" ' + EXT + '>' + t('Wikidata') + '</a> (CC0).</p>';
 
-/** Lien discret « Crédits » des pieds de page ; le clic est géré globalement (data-credits). */
 export const creditsLinkHTML = () => '<button type="button" class="cr-link" data-credits>' + t('Crédits') + '</button>';
 
 let current: { close(): void } | null = null;
 
-/** Ouvre la modale « Crédits » ; le focus revient à `opener` (ou à l'élément actif) à la fermeture. */
 function openCredits(opener: Element | null) {
   if (current) { current.close(); return; }
   const back = (opener || document.activeElement) as HTMLElement | null;
   const el = document.createElement('div');
   el.className = 'cr-layer';
-  el.innerHTML = '<div class="cr-scrim" data-cr-close></div>' + // eslint-disable-line laststream/no-html-sink -- gabarit fixe, crédits passés par esc()
+  el.innerHTML = '<div class="cr-scrim" data-cr-close></div>' + // eslint-disable-line laststream/no-html-sink
     '<section class="cr-sheet" role="dialog" aria-modal="true" aria-labelledby="cr-title" tabindex="-1">' +
     '<header class="cr-head"><h2 id="cr-title">' + t('Crédits') + '</h2><button type="button" class="cr-x" data-cr-close aria-label="' + t('Fermer') + '">' + ICON.close + '</button></header>' +
     '<div class="cr-body"><p class="cr-lead">' + t('Les avatars illustrés sont l’œuvre de leurs auteurs, utilisés selon leurs licences.') + '</p>' + METADATA_CREDITS + creditsHTML() + '</div></section>';

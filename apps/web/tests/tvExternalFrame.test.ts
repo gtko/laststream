@@ -1,5 +1,3 @@
-// TV en direct dans la coque Windows : la page (et donc la fenêtre) ne devient transparente qu'à la première image de mpv.
-// Avant, elle l'était dès « Connexion à la chaîne… » et l'on voyait le bureau derrière l'application.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const handlers = new Map<string, (a: unknown) => void>();
@@ -12,7 +10,6 @@ vi.mock('../src/player/shell', async (orig) => ({
 }));
 
 const { startExternal, stopExternal } = await import('../src/ui/tvExternal');
-// Moteur mpv chargé à la demande par tvExternal (hors démarrage) : déjà en mémoire ici, il arrive dans le même tour.
 await import('../src/player/engines');
 
 afterEach(() => { stopExternal(); document.body.innerHTML = ''; });
@@ -30,13 +27,12 @@ describe('TV en direct via mpv : pas de transparence avant la première image', 
   it('reste opaque pendant la connexion, s’efface à l’image, puis restaure tout à l’arrêt', async () => {
     const { app, player, video } = build();
     const starting = startExternal('mpv', 'http://127.0.0.1/lt/tv/hls?x', { title: 'M6', container: player });
-    await tick(); // le moteur mpv est créé une fois la coque jointe
+    await tick();
     prop('mpv-version', 'mpv 0.39.0');
     await starting;
     ready(1, false);
     ready(2, false);
     prop('video-params', { w: 1920, h: 1080 });
-    // Connexion à la chaîne : rien n'est transparent, rien n'est masqué.
     expect(player.style.background).toBe('rgb(0, 0, 0)');
     expect(document.body.style.background).toBe('');
     expect(document.documentElement.style.background).toBe('');
@@ -76,12 +72,9 @@ describe('garde-fou : un seul endroit rend la page transparente', () => {
     const files: string[] = [];
     const walk = (d: string) => readdirSync(d).forEach((n) => { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|js)$/.test(n)) files.push(p); });
     walk(root);
-    // Tout code qui met `background` à 'transparent' (style inline ou save(..., 'background', 'transparent')) rend la fenêtre
-    // de l'application transparente dans la coque : le bureau apparaît tant que mpv n'a rien dessiné.
     const offenders = files.filter((f) => /background['"]?\s*[,=:]\s*(on \? )?'transparent'/.test(readFileSync(f, 'utf8')))
       .map((f) => f.slice(root.length + 1).replace(/\\/g, '/'));
     expect(offenders.sort()).toEqual(['player/engines.ts', 'ui/tvExternal.ts']);
-    // Et tvExternal n'applique sa transparence que depuis onClear, jamais directement avant mpv.load.
     const tv = readFileSync(join(root, 'ui/tvExternal.ts'), 'utf8');
     expect(tv.match(/setTvTransparent\(true/g)).toBeNull();
   });

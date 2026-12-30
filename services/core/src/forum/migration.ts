@@ -1,6 +1,5 @@
 import type { Migration } from '../user/migrations.js';
 
-/** Catégorie « Bêta-testeurs » du forum (campagne des 100 clés bêta), ajoutée à MIGRATIONS (migrations-later.ts). */
 export const FORUM_BETA_MIGRATION: Migration = {
   version: 49,
   name: 'forum : catégorie des bêta-testeurs, juste après les annonces',

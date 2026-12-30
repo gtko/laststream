@@ -1,4 +1,3 @@
-// « Qui est à l'écran ? » : correction de luminosité avant la détection (scènes sombres).
 import { describe, expect, it, vi } from 'vitest';
 import { autoLevels } from '../src/faces/levels';
 import { peopleToRefine } from '../src/faces/identify';
@@ -64,7 +63,7 @@ describe('identify : mémoire de la lecture', () => {
     const b = { id: 2, name: 'B', role: '' };
     facesIn.mockResolvedValue([
       { box: { x: 0, y: 0, width: 50, height: 50 }, descriptor: v(0, 0, 0) },
-      { box: { x: 100, y: 0, width: 50, height: 50 }, descriptor: v(0.55959, 0.36186, 0) }, // B probable (0,57 contre 0,625)
+      { box: { x: 100, y: 0, width: 50, height: 50 }, descriptor: v(0.55959, 0.36186, 0) },
     ]);
     castPrints.mockResolvedValue([{ person: a, descriptors: [v(0.05, 0, 0)] }, { person: b, descriptors: [v(1, 0, 0)] }]);
     learn.mockReset();
@@ -79,7 +78,6 @@ describe('identify : mémoire de la lecture', () => {
 describe('identify : premiers rôles d’abord (LAST-1709)', () => {
   const v = (...xs: number[]) => Float32Array.from(xs);
   const cast = Array.from({ length: 20 }, (_, i) => ({ id: i, name: 'P' + i, role: '' }));
-  // Chaque acteur a une empreinte bien à lui : l'acteur i est en (i, 0, 0).
   const refsOf = (people: typeof cast) => people.map((person) => ({ person, descriptors: [v(person.id, 0, 0)] }));
   const face = (x: number) => [{ box: { x: 0, y: 0, width: 50, height: 50 }, descriptor: v(x, 0, 0) }];
 

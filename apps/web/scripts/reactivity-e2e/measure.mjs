@@ -1,16 +1,4 @@
 #!/usr/bin/env node
-// Mesure de réactivité en web (mode démo) : délai entre un clic et la première réaction visible de l'interface.
-//
-// Pour chaque action, un clic réel (Playwright) puis :
-//   - délai          = première mutation du DOM après le clic (aria-*, class, hidden, data-*, ajout ou retrait de nœuds) ;
-//   - clic → image   = première image peinte après cette mutation (requestAnimationFrame × 2) ;
-//   - traitement     = durée de traitement de l'événement « click » (PerformanceObserver type 'event', durationThreshold 16).
-//
-// Usage : node scripts/reactivity-e2e/measure.mjs [--url http://localhost:PORT] [--json]
-//   --url   mesure une app déjà lancée ; sinon Vite démarre sur un port libre et est arrêté à la fin, même en cas d'erreur.
-//   --json  ajoute le résultat complet (JSON) sur stdout, après le tableau.
-// Mode démo : ?demo=1&clean=1 (src/demoBoot.ts, src/data/demo.ts). Chromium headless uniquement.
-// Code de sortie 0 même au-delà de 100 ms : c'est une mesure, pas un test (1 seulement si la mesure est impossible).
 import { existsSync } from 'node:fs';
 import { createServer as createNetServer } from 'node:net';
 import { dirname, resolve } from 'node:path';
@@ -22,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..', '..');
 const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const REPS = 10;
-const SETTLE_MS = 600; // au-delà des cooldowns de l'app (350 et 400 ms) et des toasts courts
+const SETTLE_MS = 600;
 const VIEWPORT = { width: 1280, height: 800 };
 const DEMO_PATH = '/?demo=1&clean=1';
 const MAX_CONSECUTIVE_ERRORS = 2;
@@ -37,7 +25,6 @@ const valueOf = (args, name) => {
   return hit ? hit.slice(name.length + 1) : null;
 };
 
-/** Code exécuté dans la page avant chaque document : écouteurs permanents, actifs seulement quand window.__rx est armé. */
 function initInPage() {
   window.__rxEvents = [];
   window.__rx = null;
@@ -69,7 +56,6 @@ function initInPage() {
       }
     }).observe({ type: 'event', durationThreshold: 16 });
   } catch {
-    // Event Timing indisponible : la colonne « traitement » reste vide.
   }
 }
 
@@ -126,10 +112,7 @@ async function openHome(page, base) {
   }
 }
 
-/** Un clic réel, puis la première réaction : délai, clic → image, traitement. */
 async function measureClick(page, target) {
-  // Le bandeau d'état (#toast) retombe 2,4 s après son affichage : on attend qu'il soit retombé, sinon son retrait
-  // compterait comme une réaction du clic suivant.
   await page.waitForFunction(() => !document.getElementById('toast')?.classList.contains('is-on'), null, { timeout: 6000, polling: 100 }).catch(() => {});
   await page.evaluate(armInPage);
   await target.click({ timeout: 10000 });
@@ -274,7 +257,6 @@ async function main() {
       await runAction(page, actions, 'bibliothèque : ajouter / retirer', { step: () => page.locator('#detail [data-lib]').first() });
       await runAction(page, actions, '« vu » (film)', { step: () => ficheReady().first() });
       await runAction(page, actions, 'suivre', { step: () => page.locator('#detail [data-follow]').first() });
-      // Démo : la lecture est refusée par un bandeau (« lecture désactivée ») ; Échap, lui, ramènerait à l'accueil.
       await runAction(page, actions, 'lecture (bouton Lecture)', { step: () => page.locator('#detail [data-play]').first() });
       await backToHome();
     });

@@ -1,12 +1,9 @@
-// Billet de parrainage (invitations v3, partie B) : « Ta place est réservée », création du compte, bienvenue, et les billets
-// qui ne valent plus (expiré, utilisé, annulé, inconnu).
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { clearSession } from '../src/data/session';
 import { expiryText } from '../src/ui/referral-join';
 
 const tick = (ms = 10) => new Promise((r) => setTimeout(r, ms));
-/** Attend une condition : l'inscription enchaîne plusieurs appels réseau. */
 async function until(cond: () => boolean, ms = 3000): Promise<void> {
   const end = Date.now() + ms;
   while (!cond()) {
@@ -22,7 +19,6 @@ type Route = (c: Call) => Response | undefined;
 const calls: Call[] = [];
 let routes: Route = () => undefined;
 
-/** Billet v3 valide : parrain (nom, identifiant, avatar), mot, trois coups de cœur (une seule affiche https). */
 const TICKET = {
   valid: true,
   inviter: { name: 'Grégoire', handle: 'Grégoire#X8MV', avatar: null },
@@ -36,7 +32,6 @@ const TICKET = {
   number: 1041,
 };
 
-/** Serveur d'une inscription réussie. `handle` : identifiant attribué, renvoyé par /user/me si fourni. */
 function signupRoutes(handle?: string): Route {
   return (c) => {
     if (c.path.startsWith('/user/invites/check')) return json(TICKET);
@@ -69,7 +64,6 @@ beforeEach(async () => {
 
 afterEach(() => { vi.unstubAllGlobals(); });
 
-/** Ouvre l'adresse avec son invitation, comme au chargement de la page. Renvoie l'overlay de connexion. */
 async function openInvite(path: string): Promise<HTMLElement> {
   history.replaceState(null, '', path);
   const ui = await import('../src/ui/auth-ui');
@@ -78,14 +72,12 @@ async function openInvite(path: string): Promise<HTMLElement> {
   return $('#auth') as HTMLElement;
 }
 
-/** Ouvre le formulaire depuis l'arrivée. */
 async function openForm(overlay: HTMLElement): Promise<void> {
   await until(() => !!$('[data-rf-create]', overlay));
   ($('[data-rf-create]', overlay) as HTMLElement).click();
   await until(() => !!$('#rf-form', overlay));
 }
 
-/** Saisit le nom de profil et le mot de passe (événements « input », comme une frappe). */
 function fill(overlay: HTMLElement, name: string, pwd: string): void {
   const n = $<HTMLInputElement>('#rf-name', overlay)!;
   n.value = name;
@@ -108,7 +100,6 @@ describe('billet de parrainage : arrivée', () => {
     expect(overlay.textContent).toContain('Grégoire#X8MV');
     expect(overlay.textContent).toContain('Tu vas adorer la page d’accueil, crois-moi.');
     expect(overlay.querySelectorAll('.rf-poster')).toHaveLength(3);
-    // Une seule affiche a une adresse https ; l'adresse http et l'affiche absente tombent sur le dégradé de repli.
     expect(overlay.querySelectorAll('.rf-poster img[src^="https://"]')).toHaveLength(1);
     expect(overlay.querySelectorAll('img[src^="http://"]')).toHaveLength(0);
     expect(overlay.querySelectorAll('.rf-poster--plain')).toHaveLength(2);

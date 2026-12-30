@@ -1,5 +1,3 @@
-// Lecture d'un lien direct de « Ma médiathèque » : la source est mise en forme comme celles des extensions et lancée
-// comme un titre d'extension (clé link:…, progression à part).
 import { describe, expect, it, vi } from 'vitest';
 
 const calls = vi.hoisted(() => [] as unknown[][]);

@@ -1,8 +1,3 @@
-/* Formulaires à la télécommande (feuille « Planifier une soirée ») : les champs date / heure natifs et les listes déroulantes ne
- * s'utilisent pas aux flèches d'une TV. En mode TV, chacun est doublé d'un bouton « ◀ valeur ▶ » : ← et → passent à la valeur
- * voisine (jour suivant, quart d'heure suivant, option suivante), OK avance d'un cran. Le champ d'origine reste la source de vérité
- * et reçoit `input` puis `change`, comme si on l'avait utilisé. OK sur une case à cocher ou une option la coche (sur TV, OK = Entrée,
- * qui ne coche rien nativement). */
 import { toDateInput } from '../data/eveningForm';
 import { intlLocale, t } from '../i18n';
 import '../styles/evenings.css';
@@ -13,7 +8,6 @@ const DAY = 24 * 3600 * 1000;
 const STEP_MIN = 15;
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Date du champ (AAAA-MM-JJ) décalée de `dir` jours, bornée par `min` ; '' si la date est invalide. */
 export function shiftDate(value: string, dir: number, min = ''): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!m) return '';
@@ -21,7 +15,6 @@ export function shiftDate(value: string, dir: number, min = ''): string {
   return min && next < min ? min : next;
 }
 
-/** Heure du champ (HH:MM) décalée de `dir` quarts d'heure, calée sur le quart, en boucle sur 24 h. */
 export function shiftTime(value: string, dir: number): string {
   const m = /^(\d{2}):(\d{2})$/.exec(value);
   const mins = m ? Number(m[1]) * 60 + Number(m[2]) : 21 * 60;
@@ -30,7 +23,6 @@ export function shiftTime(value: string, dir: number): string {
   return pad(Math.floor(next / 60)) + ':' + pad(next % 60);
 }
 
-/** Libellé d'une date : « Aujourd'hui », « Demain », sinon « sam. 14 déc. ». */
 export function dateLabel(value: string, now = Date.now()): string {
   if (value === toDateInput(now)) return t('Aujourd’hui');
   if (value === toDateInput(now + DAY)) return t('Demain');
@@ -41,7 +33,6 @@ export function dateLabel(value: string, now = Date.now()): string {
 
 const labelOf = (f: Field) => (f instanceof HTMLSelectElement ? f.selectedOptions[0]?.textContent ?? '' : f.type === 'date' ? (f.value ? dateLabel(f.value) : t('Choisir')) : f.value);
 
-/** Passe le champ à la valeur voisine (`dir` : -1 ou +1) ; émet input + change si la valeur a bougé. */
 export function stepField(f: Field, dir: -1 | 1): boolean {
   let next = f.value;
   if (f instanceof HTMLSelectElement) {
@@ -62,7 +53,6 @@ const sourceOf = (btn: Element) => {
   return prev instanceof HTMLInputElement || prev instanceof HTMLSelectElement ? prev : null;
 };
 
-/** Pose (ou remet à jour) le bouton « ◀ valeur ▶ » de chaque champ date / heure / liste de `root`. */
 export function syncFormSteps(root: ParentNode): void {
   root.querySelectorAll<Field>('input[type="date"], input[type="time"], select').forEach((f) => {
     let btn = f.nextElementSibling;
@@ -84,7 +74,6 @@ export function syncFormSteps(root: ParentNode): void {
   });
 }
 
-/** Branche les boutons et les cases de `root` (délégué) ; à appeler une fois, en mode TV seulement. */
 export function bindFormSteps(root: HTMLElement): void {
   syncFormSteps(root);
   root.addEventListener('keydown', (e) => {
@@ -98,7 +87,7 @@ export function bindFormSteps(root: HTMLElement): void {
     const btn = t.closest('[data-tv-step]');
     if (!btn || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault();
-    e.stopPropagation(); // sinon la navigation spatiale quitte la ligne
+    e.stopPropagation();
     const f = sourceOf(btn);
     if (f && stepField(f, e.key === 'ArrowRight' ? 1 : -1)) syncFormSteps(root);
   });

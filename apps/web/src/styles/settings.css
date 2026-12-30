@@ -1,10 +1,5 @@
-/* Page Réglages (#/settings) : menu de catégories à gauche, un seul panneau à droite. Groupes sans cadre (petit titre puis
- * lignes séparées par un filet), aperçu en direct en tête de panneau, réglages fins repliés sous « Plus de réglages ».
- * Jetons de styles.css uniquement (--bg, --surface, --line, --accent, --ff-title, --ff-body…). Composants : ui/settings-ui.ts. */
-
 .set-page { --set-gap: 36px; --set-nav-w: 260px; }
 
-/* ---------- Mise en page à deux colonnes ---------- */
 .set-layout { display: grid; grid-template-columns: var(--set-nav-w) minmax(0, 680px); gap: 64px; padding: var(--page-top) var(--gutter) 110px; align-items: start; }
 .set-side { position: sticky; top: calc(var(--page-top) + var(--ann-h, 0px)); display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .set-title { margin: 0; padding: 0 14px; font-family: var(--ff-title); font-weight: 700; font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; outline: none; }
@@ -12,9 +7,6 @@
 #set-la { display: flex; flex-direction: column; gap: var(--set-gap); }
 .set-saved { margin: 0; font-size: 13.5px; color: var(--dim); }
 
-/* Menu : voir settings-nav.css */
-
-/* ---------- Panneaux ---------- */
 .set-panel { display: flex; flex-direction: column; gap: var(--set-gap); outline: none; }
 .set-panel[hidden] { display: none; }
 .set-panel-h { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
@@ -23,7 +15,6 @@
 .set-back svg { width: 22px; height: 22px; }
 .set-back:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: 10px; }
 
-/* ---------- Aperçu en direct ---------- */
 .set-preview { display: flex; flex-direction: column; gap: 14px; padding: 20px 22px 18px; border-radius: 18px; background: var(--surface-low); }
 .set-pv-bar { display: flex; gap: 4px; height: 10px; }
 .set-pv-bar i { border-radius: 5px; background: var(--text); transition: background-color 0.2s; }
@@ -36,7 +27,6 @@
 .set-pv-sub { align-self: center; max-width: 100%; padding: 6px 14px; border-radius: 8px; background: rgba(var(--shade-rgb), 0.6); color: var(--on-media); font-size: 16px; font-weight: 700; line-height: 1.35; text-align: center; }
 .set-pv-nosub { align-self: center; font-size: 13.5px; color: var(--muted); }
 
-/* ---------- Groupes de réglages (sans cadre) ---------- */
 .set-card { min-width: 0; }
 .set-card-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 0 0 4px; }
 .set-card-t { min-width: 0; }
@@ -55,7 +45,6 @@
 .set-tests:not(:empty) { padding: 4px 0 10px; }
 .set-val { font-size: 14px; font-weight: 600; color: var(--soft); overflow-wrap: anywhere; }
 
-/* ---------- Lignes de réglage ---------- */
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 60px; padding: 10px 0; }
 .set-row + .set-row, .set-row + .src-list { border-top: 1px solid var(--line); }
 .set-row-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -68,14 +57,12 @@
 .set-row.is-found { border-radius: 12px; box-shadow: 0 0 0 2px var(--accent), 0 0 0 10px color-mix(in srgb, var(--accent) 14%, transparent); }
 [data-sw-row] { cursor: pointer; }
 
-/* ---------- Choix segmenté ---------- */
 .set-seg { display: flex; gap: 3px; max-width: 100%; padding: 3px; border-radius: 11px; background: var(--surface); }
 .set-seg button { min-height: 34px; padding: 0 14px; border-radius: 8px; color: var(--muted); font-size: 13.5px; font-weight: 600; white-space: nowrap; transition: background-color 0.15s, color 0.15s; }
 .set-seg button:hover { color: var(--text); }
 .set-seg button[aria-checked="true"] { background: var(--raise); color: var(--text); }
 .set-seg button:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
 
-/* ---------- Plus de réglages ---------- */
 .set-more { display: flex; flex-direction: column; gap: var(--set-gap); }
 .set-more-h { display: flex; }
 .set-more-b { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--accent); font-size: 14.5px; font-weight: 600; }
@@ -87,7 +74,6 @@
 .set-more-c { display: flex; flex-direction: column; gap: var(--set-gap); }
 .set-more-c[hidden] { display: none; }
 
-/* ---------- Télécommande : liste remplacée par « ◀ valeur ▶ » ---------- */
 .set-step-src { display: none; }
 .set-step { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 10px; background: var(--surface); color: var(--text); font-size: 18px; font-weight: 600; }
 .set-step::before, .set-step::after { color: var(--dim); font-size: 13px; }
@@ -97,7 +83,6 @@
 .set-step:focus-visible::before, .set-step:focus-visible::after { color: var(--accent); }
 .set-step:disabled { opacity: 0.45; }
 
-/* ---------- Champs ---------- */
 .set-input { width: 100%; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); font: inherit; font-size: 15px; transition: border-color 0.15s; }
 .set-input:hover { border-color: var(--line-3); }
 .set-input:focus-visible { outline: var(--focus-ring-field); outline-offset: var(--focus-ring-offset); }
@@ -106,7 +91,6 @@ select.set-input { appearance: none; -webkit-appearance: none; padding-inline-en
 .set-row:not(.is-stack) .set-row-c .set-input { width: auto; min-width: 220px; }
 .set-row:not(.is-stack) .set-row-c .set-input-sm { width: 120px; min-width: 0; text-align: end; }
 
-/* ---------- Interrupteur ---------- */
 .set-switch { position: relative; flex: none; width: 48px; height: 28px; border-radius: 999px; background: var(--line-3); transition: background-color 0.18s; }
 .set-switch-k { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--text-hi); box-shadow: 0 1px 3px rgba(var(--shade-rgb), 0.4); transition: transform 0.18s ease; }
 .set-switch[aria-checked="true"] { background: var(--accent); }
@@ -114,7 +98,6 @@ select.set-input { appearance: none; -webkit-appearance: none; padding-inline-en
 .set-switch:disabled, .set-input:disabled { opacity: 0.45; cursor: not-allowed; }
 .set-switch:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); border-radius: 999px; }
 
-/* ---------- Puces à cocher (langues, résolutions, genres) ---------- */
 .set-chips { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
 .set-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 36px; padding: 0 14px 0 10px; border-radius: 999px; border: 1.5px solid var(--line-2); background: var(--bg); color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; transition: border-color 0.15s, background-color 0.15s, color 0.15s; }
 .set-chip-l { display: block; min-width: 0; line-height: 1; overflow: hidden; text-overflow: ellipsis; }
@@ -126,16 +109,12 @@ select.set-input { appearance: none; -webkit-appearance: none; padding-inline-en
 .set-chip[data-ban-genre][aria-checked="true"] .set-chip-l { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--accent); }
 .set-chip:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 
-/* Thèmes et couleur personnalisée : settings-appearance.css. */
-
-/* ---------- Divers ---------- */
 .set-badge { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(var(--ink-rgb), 0.07); color: var(--muted); font-size: 12.5px; font-weight: 700; line-height: 1; white-space: nowrap; }
 .set-badge.is-on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
 .set-icon-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line-2); color: var(--muted); transition: border-color 0.15s, color 0.15s; }
 .set-icon-btn svg { width: 20px; height: 20px; }
 .set-icon-btn:hover, .set-icon-btn:focus-visible { border-color: var(--accent); color: var(--text); }
 
-/* ---------- Écrans moyens ---------- */
 @media (max-width: 1023px) {
   .set-layout { gap: 40px; }
   .set-side { top: calc(84px + var(--ann-h, 0px)); }
@@ -152,7 +131,6 @@ select.set-input { appearance: none; -webkit-appearance: none; padding-inline-en
   .set-seg button { flex: 1; min-height: 44px; padding: 0 8px; }
 }
 
-/* ---------- Téléphone : le menu, puis un panneau à la fois ---------- */
 @media (max-width: 640px) {
   .set-layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: var(--page-top) var(--gutter) 110px; }
   .set-side { position: static; gap: 16px; }
@@ -162,7 +140,6 @@ select.set-input { appearance: none; -webkit-appearance: none; padding-inline-en
   .set-panel-h h2 { font-size: 32px; }
 }
 
-/* ---------- TV : gros caractères, la ligne visée ressort et montre son explication ---------- */
 [data-device="tv"] .set-layout { grid-template-columns: 250px minmax(0, 1fr); gap: 40px; padding-top: 96px; }
 [data-device="tv"] .set-main { max-width: 820px; }
 [data-device="tv"] .set-row { min-height: 64px; margin: 0 -18px; padding: 8px 18px; border-radius: 14px; }

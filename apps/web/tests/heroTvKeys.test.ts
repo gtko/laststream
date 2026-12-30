@@ -1,5 +1,3 @@
-// Bandeau de l'accueil à la télécommande (mode TV) : gauche / droite vont au bouton voisin, puis au titre voisin en gardant
-// le focus sur le bouton de même rang ; le focus survit au nouveau rendu d'une diapositive.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +18,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   if (!('ResizeObserver' in globalThis)) {
-    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
+    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() {} disconnect() {} };
   }
   catalog = await import('../src/ui/catalog');
   hero = await import('../src/ui/hero');
@@ -60,7 +58,6 @@ const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 describe('bandeau à la télécommande', () => {
   it('droite : le bouton voisin d’abord (la touche reste à la navigation de la page)', () => {
     mount([11, 12, 13]);
-    // Deux boutons au moins (Lecture et Plus d'infos quand une source existe) : on ajoute le second s'il manque.
     if (buttons().length < 2) document.querySelector('.hero-slide.is-current .hero-actions')!.insertAdjacentHTML('beforeend', '<button type="button" class="btn">x</button>');
     const list = buttons();
     const shown = shownKey();

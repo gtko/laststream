@@ -3,7 +3,6 @@ import { playBest } from '../src/player/sessionLoader';
 import { loadSources } from '../src/sources/load';
 import { prelaunch } from '../src/player/sessionLoader';
 
-// Le héros de l'accueil ne lance jamais la lecture ni la recherche de sources : seul le fondu des textes s'y applique.
 vi.mock('../src/player/sessionLoader', () => ({ playBest: vi.fn(() => Promise.resolve()), isPlayerOpen: vi.fn(() => false), prelaunch: vi.fn() }));
 vi.mock('../src/sources/load', () => ({ loadSources: vi.fn() }));
 vi.mock('../src/ui/catalog', () => ({ getDetail: vi.fn(async () => ({ trailer: 'abc', trailerVO: false })) }));
@@ -15,7 +14,7 @@ beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="toast"></div>'
     + '<div id="modal" hidden><div class="modal"><div id="modal-body"></div><button id="modal-close"></button></div></div>';
   if (!('ResizeObserver' in globalThis)) {
-    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
+    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() {} disconnect() {} };
   }
   ({ startPreview, stopPreview } = await import('../src/ui/preview'));
   ({ state } = await import('../src/ui/state') as unknown as { state: typeof state });

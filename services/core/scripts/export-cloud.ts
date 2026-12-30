@@ -1,10 +1,3 @@
-// Migration des données utilisateur d'une base SQLite locale vers le Durable Object du Worker lastaddon-core.
-// Usage : npx tsx scripts/export-cloud.ts [--db <fichier>] [--url <https://…>] [--force] [--dry-run] [--verify-only]
-//   --dry-run     lit la base locale et affiche les empreintes, sans rien envoyer
-//   --verify-only compare seulement les empreintes locales et distantes
-//   --force       vide d'abord les tables distantes si elles ne sont pas vides (refus sinon)
-// Secret : variable ADMIN_SECRET, sinon %APPDATA%\Laststream\admin.secret (jamais affiché). La base locale est ouverte en
-// lecture seule : arrêter le service local avant l'export final pour qu'aucune écriture ne se perde.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -38,7 +31,7 @@ function adminSecret(): string {
   return secret;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- script ad hoc, réponses JSON non typées
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function call(secret: string, method: 'GET' | 'POST', path: string, body?: unknown): Promise<{ status: number; data: any }> {
   const init: RequestInit = {
     method,

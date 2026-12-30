@@ -1,5 +1,3 @@
-// Téléphone télécommande, côté téléphone : pavé tactile (zones, glissés, appui maintenu) et page entière (appairage,
-// onglets Naviguer / Lecture, feuilles recherche et pistes, volume), avec un faux serveur (fetch + WebSocket).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { advance, attachTouchpad, OK_RADIUS, REPEAT_DELAY, REPEAT_EVERY, STEP, swipeDir, zoneAt, type PadAction } from '../src/remote/touchpad';
 import { fillList, fmt, pageHTML, stepVolume } from '../src/remote/phoneView';
@@ -21,7 +19,7 @@ describe('pavé tactile : décisions', () => {
     expect(swipeDir(-50, 10)).toBe('left');
     expect(swipeDir(10, 60)).toBe('down');
     expect(swipeDir(5, -40)).toBe('up');
-    expect(swipeDir(8, 0, 6)).toBe('right'); // seuil choisi
+    expect(swipeDir(8, 0, 6)).toBe('right');
   });
 
   it('chaque cran avance l’origine d’un pas et recale l’autre axe sur le doigt', () => {
@@ -54,7 +52,7 @@ describe('affichage du téléphone : petits calculs', () => {
 
 describe('Parcourir : réponses de l’écran', () => {
   it('une réponse d’un genre inconnu ou sans demande en cours est ignorée', () => {
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit fixe de la page
+    // eslint-disable-next-line laststream/no-html-sink
     document.body.innerHTML = pageHTML();
     const sent: unknown[] = [];
     const b = mountBrowse(document.body, (c) => sent.push(c), () => undefined, () => undefined);
@@ -68,7 +66,6 @@ describe('Parcourir : réponses de l’écran', () => {
   });
 });
 
-/** Pointeur simulé (jsdom n'a pas de vraie géométrie : le pavé fait 300 × 300 en haut à gauche). */
 function pointer(type: string, x: number, y: number, id = 1): Event {
   const e = new MouseEvent(type, { bubbles: true, clientX: x, clientY: y, button: 0 });
   Object.defineProperty(e, 'pointerId', { value: id });
@@ -82,7 +79,7 @@ describe('pavé tactile : gestes', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     pad = document.createElement('div');
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit de test
+    // eslint-disable-next-line laststream/no-html-sink
     pad.innerHTML = '<button data-pad-key="left">g</button>';
     document.body.append(pad);
     pad.getBoundingClientRect = () => ({ left: 0, top: 0, width: 300, height: 300, right: 300, bottom: 300, x: 0, y: 0, toJSON: () => ({}) });
@@ -102,9 +99,9 @@ describe('pavé tactile : gestes', () => {
 
   it('glisser déplace d’un cran par tranche, sans flèche au lâcher', () => {
     pad.dispatchEvent(pointer('pointerdown', 100, 150));
-    pad.dispatchEvent(pointer('pointermove', 105, 150)); // tremblement : rien
+    pad.dispatchEvent(pointer('pointermove', 105, 150));
     for (let x = 110; x <= 110 + STEP * 3; x += 10) pad.dispatchEvent(pointer('pointermove', x, 152));
-    pad.dispatchEvent(pointer('pointermove', 50, 152, 2)); // autre doigt : ignoré
+    pad.dispatchEvent(pointer('pointermove', 50, 152, 2));
     pad.dispatchEvent(pointer('pointerup', 100 + STEP * 3, 152));
     expect(got).toEqual([['right', false], ['right', false], ['right', false]]);
   });
@@ -131,14 +128,11 @@ describe('pavé tactile : gestes', () => {
     left.click();
     expect(got).toEqual([['left', false], ['left', false]]);
     pad.dispatchEvent(pointer('pointerdown', 5, 150, 3));
-    pad.dispatchEvent(pointer('pointerdown', 150, 150, 4)); // deuxième doigt pendant le premier : ignoré
+    pad.dispatchEvent(pointer('pointerdown', 150, 150, 4));
     pad.dispatchEvent(pointer('pointerup', 5, 150, 3));
     expect(got.length).toBe(3);
   });
 });
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Page entière, avec un faux serveur.
 
 class FakeSocket {
   static last: FakeSocket | null = null;
@@ -150,7 +144,7 @@ class FakeSocket {
   constructor(public url: string) { FakeSocket.last = this; }
   send(raw: string): void { this.sent.push(JSON.parse(raw).c); }
   push(m: object): void { this.onmessage?.({ data: JSON.stringify(m) }); }
-  close(): void { /* rien */ }
+  close(): void {}
 }
 
 const ID = 'A'.repeat(22);
@@ -230,7 +224,6 @@ describe('page du téléphone', () => {
     seek.dispatchEvent(new Event('change'));
     expect(ws.sent.at(-1)).toEqual({ a: 'seekTo', t: 300 });
 
-    // Retour au pavé pendant la lecture : la carte « en cours » garde la pause sous la main.
     $('[data-tab="pad"]').click();
     expect($('[data-panel="pad"]').hidden).toBe(false);
     expect($('[data-mini]').hidden).toBe(false);
@@ -253,7 +246,7 @@ describe('page du téléphone', () => {
       expect($('[data-panel="browse"]').hidden).toBe(false);
       expect(ws.sent).toEqual([{ a: 'browse', r: 1 }]);
       expect($('[data-bstatus]').textContent).toBe('Chargement…');
-      ws.push({ t: 'data', d: { kind: 'rows', r: 0, rows: [] } }); // réponse périmée : ignorée
+      ws.push({ t: 'data', d: { kind: 'rows', r: 0, rows: [] } });
       ws.push({ t: 'data', d: { kind: 'rows', r: 1, rows: [{ t: 'Top 10', items: [item('movie:1', 'Dune'), item('bad', 'x'), { k: 'tv:2', n: 'Arcane', p: 'javascript:1', y: 'x' }] }] } });
       expect([...document.querySelectorAll('.rp-row h2')].map((h) => h.textContent)).toEqual(['Top 10']);
       const posters = [...document.querySelectorAll<HTMLElement>('.rp-poster')];
@@ -261,7 +254,6 @@ describe('page du téléphone', () => {
       expect(posters[0]?.querySelector('img')?.getAttribute('src')).toBe('https://image.tmdb.org/t/p/w185/a.jpg');
       expect(posters[1]?.querySelector('img')).toBeNull();
 
-      // Recherche : envoyée après une courte pause, résultats en grille.
       const q = $('[data-fq]') as HTMLInputElement;
       q.value = 'arc';
       q.dispatchEvent(new Event('input'));
@@ -272,7 +264,6 @@ describe('page du téléphone', () => {
       ws.push({ t: 'data', d: { kind: 'find', r: 2, items: [item('tv:2', 'Arcane')] } });
       expect(document.querySelectorAll('.rp-grid .rp-poster').length).toBe(1);
 
-      // Fiche courte du titre touché, puis bande-annonce sur le téléphone.
       ($('.rp-grid .rp-poster')).click();
       expect($('[data-sheet="title"]').hidden).toBe(false);
       expect($('[data-t-name]').textContent).toBe('Arcane');
@@ -284,13 +275,11 @@ describe('page du téléphone', () => {
       $('[data-trailer]').click();
       expect($('[data-hero-video] iframe')?.getAttribute('src')).toContain('youtube-nocookie.com/embed/abcdefghijk');
 
-      // Lire sur l'écran : la fiche se ferme (et la vidéo avec), la commande part.
       $('[data-open="play"]').click();
       expect(ws.sent.at(-1)).toEqual({ a: 'open', key: 'tv:2', play: true });
       expect($('[data-sheet="title"]').hidden).toBe(true);
       expect($('[data-hero-video]').children.length).toBe(0);
 
-      // Fiche ouverte sur l'écran : retour au pavé pour s'y déplacer.
       $('[data-tab="browse"]').click();
       ($('.rp-grid .rp-poster')).click();
       ws.push({ t: 'data', d: { kind: 'detail', r: 4, title: null } });
@@ -299,7 +288,6 @@ describe('page du téléphone', () => {
       expect(ws.sent.at(-1)).toEqual({ a: 'open', key: 'tv:2', play: false });
       expect($('[data-panel="pad"]').hidden).toBe(false);
 
-      // Effacer la recherche : retour aux rangées ; erreur de l'écran affichée.
       $('[data-tab="browse"]').click();
       $('[data-fq-clear]').click();
       expect(document.querySelectorAll('.rp-row').length).toBe(1);

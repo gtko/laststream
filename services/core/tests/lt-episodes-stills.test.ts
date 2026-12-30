@@ -61,8 +61,6 @@ let app: RunningApp;
 
 beforeAll(async () => {
   upstream = mockUpstream({
-    // 3001 : TMDB seul + Cinemeta. Ep1 a une image TMDB, Ep2 est reliée par numéro (date identique), Ep3 par date (numérotation
-    // Cinemeta décalée), Ep4 a une date différente de l'Ep4 Cinemeta et aucune autre date commune : pas d'image.
     ...tv(3001, { external_ids: { imdb_id: 'tt0003001' } }, 4),
     ...season(3001, [ep(1, '2020-01-01', '/own.jpg'), ep(2, '2020-01-08', null), ep(3, '2020-01-15', null), ep(4, '2020-01-22', null)]),
     ...cinemeta('tt0003001', [
@@ -72,7 +70,6 @@ beforeAll(async () => {
       thumb(1, 4, '2020-03-30', 'https://img.example.com/c4-autre-date.jpg'),
       thumb(1, 9, '2020-02-02', null),
     ]),
-    // 3002 : TVDB v4. Ep1 et Ep2 ont une image TVDB (prioritaire sur TMDB), Ep3 Cinemeta, Ep4 rien.
     ...tv(3002, { external_ids: { tvdb_id: 7002, imdb_id: 'tt0003002' } }, 4),
     ...season(3002, [ep(1, '2020-01-01', '/t1.jpg'), ep(2, '2020-01-08', null), ep(3, '2020-01-15', null), ep(4, '2020-01-22', null)]),
     [`${TVDB4}/login`]: (call) =>
@@ -93,7 +90,6 @@ beforeAll(async () => {
         links: { next: null },
       }),
     ...cinemeta('tt0003002', [thumb(1, 3, '2020-01-15', 'https://img.example.com/s3.jpg')]),
-    // 3003 : TVDB v3 (clé legacy), le chemin relatif « filename » devient une URL TVDB complète.
     ...tv(3003, { external_ids: { tvdb_id: 7003 } }, 1),
     ...season(3003, [ep(1, '2020-01-01', null)]),
     [`${TVDB3}/login`]: () => json({ token: 'v3-session' }),
@@ -102,14 +98,11 @@ beforeAll(async () => {
         links: { first: 1, last: 1, next: null, prev: null },
         data: [{ airedSeason: 1, airedEpisodeNumber: 1, episodeName: 'P', overview: 'o', firstAired: '2020-01-01', filename: 'episodes/7003/1.jpg' }],
       }),
-    // 3004 : toutes les images viennent de TMDB, Cinemeta n'est jamais appelé.
     ...tv(3004, { external_ids: { imdb_id: 'tt0003004' } }, 1),
     ...season(3004, [ep(1, '2020-01-01', '/full.jpg')]),
-    // 3005 : Cinemeta en panne, résultat dégradé (rappelé plus tôt) sans image.
     ...tv(3005, { external_ids: { imdb_id: 'tt0003005' } }, 1),
     ...season(3005, [ep(1, '2020-01-01', null)]),
     [`${CINEMETA}/tt0003005.json`]: () => new Response('boom', { status: 500 }),
-    // 3006 : Cinemeta ne connaît pas la série (404) : aucune image, pas d'échec.
     ...tv(3006, { external_ids: { imdb_id: 'tt0003006' } }, 1),
     ...season(3006, [ep(1, '2020-01-01', null)]),
     [`${CINEMETA}/tt0003006.json`]: () => json({}, 404),
@@ -172,7 +165,6 @@ describe('vignettes d\'épisodes : TMDB, TVDB, Cinemeta', () => {
     expect(stills(await get(TMDB_ONLY, 3005))).toEqual([null]);
     expect(stills(await get(TMDB_ONLY, 3005))).toEqual([null]);
     expect(upstream.callsTo(`${CINEMETA}/tt0003005.json`).length).toBe(1);
-    // La structure dégradée est gardée 15 min côté serveur : un second passage ne rappelle ni TMDB ni Cinemeta.
     expect(upstream.callsTo(`${TMDB}/tv/3005`).length).toBe(1);
   });
 

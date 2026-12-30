@@ -13,7 +13,6 @@ const OTHER = `${MDB}/imdb/movie/tt0000002`;
 const body = (released: string | null) =>
   json({ ratings: [{ source: 'imdb', value: 8.7 }], score: 80, ...(released === null ? {} : { released }) });
 
-/** KV mémoire qui garde la durée de vie demandée à chaque écriture. */
 function recordingKv(): KvCache & { ttl: Map<string, number | undefined> } {
   const data = new Map<string, string>();
   const ttl = new Map<string, number | undefined>();
@@ -114,12 +113,10 @@ describe('MDBList : disjoncteur 429 et limite de débit', () => {
     expect(first).toMatchObject({ unavailable: true, retryAfter: 600, score: null });
     expect(first.ratings.imdb).toBeNull();
     expect(kv.ttl.get('breaker')).toBe(600);
-    // Un autre titre, depuis une autre instance (KV partagé) : coupé aussi, aucun appel.
     const other = await mdblistCached(context(upstream, kv), 'k', 'movie', 'tt0000002');
     expect(other.unavailable).toBe(true);
     expect(upstream.callsTo(OTHER).length).toBe(0);
     expect(upstream.callsTo(MATRIX).length).toBe(1);
-    // 11 min plus tard : le disjoncteur est retombé (le KV réel expire seul, simulé ici), nouvel essai.
     vi.setSystemTime(new Date('2026-10-18T12:11:00Z'));
     await kv.delete('breaker');
     quota = false;

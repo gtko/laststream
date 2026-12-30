@@ -1,5 +1,3 @@
-// Pistes et sous-titres de la session (sessionTracks.ts) : choix automatique, sous-titres externes, sous-titre choisi, second
-// sous-titre, passage en transcodage et synchro automatique. Session et moteurs simulés, réseau simulé au niveau fetch.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TrackApplier } from '../src/player/trackApply';
 import type { PlayerSession } from '../src/player/sessionTypes';
@@ -92,7 +90,7 @@ describe('choix automatique des pistes', () => {
     expect(tracks.trackContext().canSecondary?.(ext('x', 'en') as never)).toBe(true);
     expect(tracks.effectiveSubMode()).toBe('auto');
     await flush();
-    tracks.onTracks(); // pistes déjà choisies : complément seulement
+    tracks.onTracks();
     expect(p.audioLang).toBeDefined();
   });
 
@@ -206,7 +204,7 @@ describe('second sous-titre', () => {
     expect(e.setSecondarySubtitleTrack).toHaveBeenCalledWith('1');
     tracks.clearSecondary();
     expect(p.subs.secondaryId).toBeNull();
-    await tracks.selectSecondary('2'); // premier sous-titre externe : pas d'échange
+    await tracks.selectSecondary('2');
     await tracks.selectSecondary(null);
     expect(p.subs.secondaryId).toBeNull();
   });

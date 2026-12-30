@@ -1,4 +1,3 @@
-/* « Chercher une réplique » dans le lecteur : panneau, recherche dans la piste affichée et les pistes lues, saut au bon moment. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const tracks = vi.hoisted(() => ({
@@ -116,7 +115,6 @@ describe('scène culte : recalage sur la copie lue', () => {
     const p = withScene([{ start: 5879, end: 5881, text: 'No. I am your father.' }]);
     S.P = p;
     await refineScene(p);
-    // Piste affichée calée avec offset 1 : moment 5880.
     expect(p.stopFrom).toBe(5855);
     expect(p.stopAt).toBe(5915);
     expect(p.clipArmed).toBe(false);

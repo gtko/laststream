@@ -1,6 +1,3 @@
-// Billets de parrainage : enregistrement des mots et coups de cœur. Une réponse PUT tardive ne remplace pas l'état local plus récent
-// (révisions), un échec recharge l'état du serveur (sans ancien coup de cœur rétabli), un serveur sans personnalisation (404/405)
-// garde le billet copiable, un seul PUT part pour un même état, et un type de coup de cœur inconnu est gardé.
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { userStore } from '../src/data/userStore';
@@ -15,7 +12,6 @@ let routes: (c: Call) => Reply = () => undefined;
 let list: Array<Record<string, any>> = [];
 let mod: typeof import('../src/ui/invites');
 
-// Bibliothèque du profil actif : les titres proposés comme coups de cœur.
 const LIB: Array<{ id: number; type: 'movie' | 'tv'; title: string; poster: string }> = [
   { id: 550, type: 'movie', title: 'Fight Club', poster: '/fc.jpg' },
   { id: 1399, type: 'tv', title: 'Game of Thrones', poster: '/got.jpg' },
@@ -24,14 +20,12 @@ const LIB: Array<{ id: number; type: 'movie' | 'tv'; title: string; poster: stri
 
 const BASE = { createdAt: '2026-10-01T10:00:00.000Z', sentAt: null, usedAt: null, invitee: null, revokedAt: null, message: null, picks: [] as unknown[] };
 
-/** Réponse dont on décide le moment : elle n'arrive qu'à `resolve`. */
 function deferred(): { promise: Promise<Response>; resolve: (r: Response) => void } {
   let resolve!: (r: Response) => void;
   const promise = new Promise<Response>((r) => { resolve = r; });
   return { promise, resolve };
 }
 
-/** Serveur nominal : GET de la liste, PUT qui enregistre (l'état serveur change), envoi marqué. */
 function serverRoutes(c: Call): Reply {
   if (c.method === 'GET' && c.path === '/user/invites') return json({ quota: 4, invites: list });
   if (c.method === 'PUT' && c.path === '/user/invites/i1') {
@@ -60,7 +54,6 @@ const click = (el: Element | null) => {
   if (!el) throw new Error('élément introuvable');
   (el as HTMLElement).click();
 };
-// Aucun billet n'est présélectionné : on choisit le billet libre pour ouvrir son composeur.
 const openTicket = () => click($('[data-tk-sel="i1"]'));
 const typeInto = (el: HTMLTextAreaElement, text: string) => {
   el.value = text;
@@ -70,7 +63,6 @@ const typeInto = (el: HTMLTextAreaElement, text: string) => {
 beforeAll(async () => {
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'x' }));
   reloadSettings();
-  // dom.js attend ces éléments à l'import (détail, modale, toast).
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="modal"><div class="modal"></div></div>' +
     '<div id="modal-body"></div><button id="modal-close"></button><div id="toast"></div>';
   for (const e of LIB) userStore.addToLibrary({ ...e });
@@ -97,9 +89,7 @@ describe('enregistrement : réponse tardive, révisions', () => {
     await tick();
     click($('[data-tk-pick="series:1399"]'));
     await tick();
-    // Le second état attend derrière le premier PUT : un seul PUT est parti.
     expect(puts()).toHaveLength(1);
-    // Réponse tardive du premier PUT, qui ne contient que 550 : elle ne doit pas écraser 550 + 1399.
     first.resolve(json({ invite: { ...BASE, id: 'i1', code: 'FreeCode1', state: 'free', number: 1039, picks: [{ id: '550', type: 'movie', name: 'Fight Club', poster: '', background: '' }] } }));
     await tick(60);
     expect(puts()).toHaveLength(2);
@@ -170,7 +160,6 @@ describe('enregistrement : échec et serveur ancien', () => {
     expect(copies()).toBe(1);
     expect(toastText()).toContain('Lien copié');
     expect($('[data-tk-copy]')!.textContent).toBe('Copier à nouveau');
-    // Une nouvelle copie ne renvoie rien au serveur qui ne sait pas l'enregistrer.
     click($('[data-tk-copy]'));
     await tick(80);
     expect(puts()).toHaveLength(1);

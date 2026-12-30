@@ -1,4 +1,3 @@
-// Hôtes des liens d'addon autorisés au transport web (ODY-204) : https public uniquement.
 import { describe, expect, it } from 'vitest';
 import { isAddonLinkUrl, isNativeLinkUrl } from '../src/downloads/linkHosts';
 

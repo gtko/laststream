@@ -1,12 +1,10 @@
-/* Accueil Laststream (FR et EN) : menu, télé à zapper, révélations, compteurs, démo vidéo.
-   Les téléchargements dynamiques (/api/<plateforme>) restent dans /app.js. */
 (function () {
   'use strict';
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var supportsSDA = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'));
   var header = document.querySelector('.site-header');
-  var MENU_MAX = 1080; // aligné sur la media query du menu dans home.css
+  var MENU_MAX = 1080;
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -15,7 +13,6 @@
     else if (mq.addListener) mq.addListener(fn);
   }
 
-  /* ---------- Menu mobile ---------- */
   var toggle = document.querySelector('.menu-toggle');
   var nav = document.getElementById('nav');
   function setMenu(open) {
@@ -37,7 +34,6 @@
     onMQ(window.matchMedia('(min-width: ' + (MENU_MAX + 1) + 'px)'), function (m) { if (m.matches) setMenu(false); });
   }
 
-  /* ---------- Télé du héro : la télécommande change l'écran affiché ---------- */
   (function () {
     var root = document.querySelector('[data-zap]');
     if (!root) return;
@@ -50,7 +46,6 @@
     if (!keys.length || !num || !name) return;
     var current = 0, auto = null, osdTimer = null, zapTimer = null, visible = false;
 
-    // Un libellé trop long pour sa touche (selon la langue) rétrécit au lieu d'être coupé.
     function fitKeys() {
       keys.forEach(function (k) {
         var s = k.querySelector('span');
@@ -75,7 +70,7 @@
       i = (i + keys.length) % keys.length;
       if (byUser) {
         root.classList.add('is-touched');
-        if (capBox) capBox.setAttribute('aria-live', 'polite'); // annoncé seulement quand c'est la personne qui zappe
+        if (capBox) capBox.setAttribute('aria-live', 'polite');
         stop();
       }
       if (i === current) { osd(2600); return; }
@@ -88,7 +83,7 @@
       keys.forEach(function (b, n) { b.setAttribute('aria-pressed', String(n === i)); });
       if (!reduce.matches) {
         root.classList.remove('is-zap');
-        void root.offsetWidth; // relance l'animation de neige
+        void root.offsetWidth;
         root.classList.add('is-zap');
         clearTimeout(zapTimer);
         zapTimer = setTimeout(function () { root.classList.remove('is-zap'); }, 320);
@@ -121,7 +116,6 @@
     osd(3200);
   })();
 
-  /* ---------- Titres qui se remplissent ---------- */
   var fills = Array.prototype.slice.call(document.querySelectorAll('.fill'));
   fills.forEach(function (el) {
     var top = document.createElement('span');
@@ -132,7 +126,6 @@
     el.classList.add('fill-ready');
   });
 
-  /* ---------- Révélations + remplissage (repli IntersectionObserver) ---------- */
   var revealEls = document.querySelectorAll('[data-reveal]');
   function showAll() {
     revealEls.forEach(function (el) { el.classList.add('is-in'); });
@@ -157,7 +150,6 @@
     showAll();
   }
 
-  /* ---------- Compteurs animés ---------- */
   var counters = document.querySelectorAll('.count');
   function runCounter(el) {
     var to = parseFloat(el.getAttribute('data-to')) || 0;
@@ -183,7 +175,6 @@
     counters.forEach(function (el) { ioCount.observe(el); });
   }
 
-  /* ---------- En-tête : filet dès que la page défile ---------- */
   var ticking = false;
   function frame() {
     ticking = false;
@@ -196,7 +187,6 @@
   onMQ(reduce, function () { if (reduce.matches) showAll(); });
   onScroll();
 
-  /* ---------- Démo vidéo : choix de la langue (FR / EN) ---------- */
   (function () {
     var video = document.querySelector('[data-demo-video]');
     if (!video) return;

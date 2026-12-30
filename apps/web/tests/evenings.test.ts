@@ -1,5 +1,3 @@
-// Soirées planifiées (LAST-199, lot A) : trames, magasin (pagination, génération périmée, trames), cartes, réponses, ouverture du
-// salon, onglets de la page Ensemble, accueil. Le client REST est simulé (voir eveningsApi.test.ts pour les routes).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -164,7 +162,6 @@ describe('cartes', () => {
 });
 
 describe('onglets de la page Ensemble', () => {
-  // Horloge figée à 19 h : « dans 10 minutes » doit rester « ce soir » (à 23 h 55, cela passait au lendemain).
   beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 25, 19, 0)); });
   afterEach(() => { vi.useRealTimers(); });
   const mount = async (tab: string) => { detail().innerHTML = ''; showEnsemble(tab); await tick(); };
@@ -226,7 +223,6 @@ describe('onglets de la page Ensemble', () => {
     await tick();
     expect(api.openEvening).toHaveBeenCalledWith('e1');
     expect(location.hash).toBe('#/party/pty9');
-    // ouverture en vol puis changement de page : la réponse tardive n’écrit plus rien
     location.hash = '';
     let done!: (v: any) => void;
     api.openEvening.mockReturnValueOnce(new Promise((r) => { done = r; }));

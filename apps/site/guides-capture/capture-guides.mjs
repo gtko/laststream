@@ -1,17 +1,3 @@
-// Captures annotées des guides du site, en français et en anglais.
-//
-// Pour chaque guide et chaque langue : API lastAddon locale neuve (services/core, stockage jetable), app Vite locale,
-// navigateur headless. Le catalogue est factice (mock-catalog.mjs : titres inventés, jaquettes générées par IA) : aucune
-// affiche réelle, aucun appel TMDB. Toute requête vers un autre hôte que localhost est bloquée (sauf Google Fonts).
-//
-// Chaque capture est prise sans annotation (la vidéo reste propre), puis annotée après coup : cadre jaune autour de
-// l'endroit où cliquer, pastille numérotée et bulle de texte dans la langue du guide. En anglais, l'interface de l'app
-// est traduite à l'affichage par i18n-en.mjs (l'app elle-même n'est qu'en français).
-//
-// Usage (app Vite lancée : `npx vite --port 8093 --strictPort` dans apps/web) :
-//   CAPTURE_APP_URL=http://localhost:8093 node capture-guides.mjs [guide ...] [--lang fr|en]
-// Produit out/guides/<lang>/<guide>/ : img/NN-nom.webp (2560x1600), img/NN-nom-1280.webp, img/poster.webp, img/og.jpg,
-// clip.mp4. Copie ensuite (après relecture) avec `node capture-guides.mjs --install`.
 import { createRequire } from 'node:module';
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
@@ -45,7 +31,6 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const isLocalHost = (h) => ['localhost', '127.0.0.1', '::1', '[::1]'].includes(h) || h.endsWith('.localhost');
 
-// ---------- Outils ----------
 function runFfmpeg(args) {
   const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`ffmpeg a échoué : ${(r.stderr || '').trim().slice(0, 400)}`);
@@ -70,10 +55,6 @@ async function up(url) {
   }
 }
 
-/**
- * API locale sur un stockage neuf. `node` : serveur Node de services/core (sans watch party) ; `worker` : le Worker
- * Cloudflare en local (`wrangler dev --local`, Durable Objects compris : salons, amis en direct).
- */
 async function startApi(dataDir, backend = 'node') {
   if (await up(`${API_URL}/user/me`)) throw new Error(`${API_URL} répond déjà : arrête l'API existante`);
   rmSync(dataDir, { recursive: true, force: true });
@@ -107,7 +88,6 @@ async function startApi(dataDir, backend = 'node') {
 async function stopApi(child) {
   if (!child || child.exitCode !== null) return;
   const exited = new Promise((r) => child.once('exit', r));
-  // wrangler lance workerd en sous-processus : on arrête tout le groupe.
   try { process.kill(-child.pid, 'SIGTERM'); } catch { child.kill('SIGTERM'); }
   await Promise.race([exited, sleep(5000)]);
 }
@@ -117,8 +97,6 @@ async function register(creds = CREDS) {
   if (res.status !== 201) throw new Error(`/user/register a répondu ${res.status}`);
 }
 
-// ---------- Traduction de l'interface (anglais) ----------
-// Injecté dans la page : remplace les textes et attributs connus, au chargement puis à chaque changement du DOM.
 function translatorScript({ text, patterns, contexts }) {
   const dict = new Map(Object.entries(text));
   const pats = patterns.map(([re, to]) => [new RegExp(re), to]);
@@ -135,7 +113,6 @@ function translatorScript({ text, patterns, contexts }) {
     if (el) for (const [sel, map] of ctx) if (map.has(key) && el.closest && el.closest(sel)) return map.get(key);
     const whole = one(key);
     if (whole !== null) return whole;
-    // « Drame · 2024 · ★ 8,1 », « 4 billets disponibles · 0 validé » : chaque morceau séparément.
     if (key.includes(' · ')) {
       const parts = key.split(' · ');
       const out = parts.map((p) => one(p) ?? p);
@@ -210,7 +187,6 @@ function translatorScript({ text, patterns, contexts }) {
   };
 }
 
-// ---------- Curseur factice (vidéo seulement) ----------
 const CURSOR_SCRIPT = `(() => {
   if (window.__capCursorInstalled) return;
   window.__capCursorInstalled = true;
@@ -239,7 +215,6 @@ const CURSOR_SCRIPT = `(() => {
   document.addEventListener('mousedown', (e) => { onMove(e); ripple(e.clientX, e.clientY); }, true);
 })();`;
 
-// ---------- Gestes lisibles (souris, frappe) ----------
 const now = (s) => (Date.now() - s.t0) / 1000;
 
 async function glideTo(s, x, y) {
@@ -293,11 +268,6 @@ async function parkCursor(s) {
   await glideTo(s, VIEWPORT.width - 30, VIEWPORT.height - 30);
 }
 
-// ---------- Captures ----------
-/**
- * Capture propre (curseur masqué) et relevé des zones à annoter. `marks` : [{ loc, label: { fr, en }, place?, pad? }].
- * Les rectangles sont relevés au moment de la capture, en pixels CSS de la fenêtre.
- */
 async function snap(s, name, marks = []) {
   await s.page.evaluate(() => { const l = document.getElementById('__cap_layer'); if (l) l.style.display = 'none'; });
   await sleep(150);
@@ -320,7 +290,6 @@ async function snap(s, name, marks = []) {
   s.shots.push({ name, png, rects });
 }
 
-/** Dessine les annotations sur une capture (page à part, même échelle) : cadre, pastille numérotée, bulle. */
 async function annotate(browser, shot, dest) {
   const page = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 2 });
   const { readFileSync } = await import('node:fs');
@@ -339,7 +308,6 @@ async function annotate(browser, shot, dest) {
   await page.evaluate(({ rects, W, H }) => {
     const root = document.getElementById('a');
     const add = (cls, css, txt) => { const d = document.createElement('div'); d.className = cls; Object.assign(d.style, css); if (txt) d.textContent = txt; root.appendChild(d); return d; };
-    // Assombrit le reste seulement quand il n'y a qu'une zone : l'œil va droit à l'endroit où cliquer.
     if (rects.length === 1) {
       const r = rects[0];
       add('dim', { left: r.x - r.pad + 'px', top: r.y - r.pad + 'px', width: r.w + 2 * r.pad + 'px', height: r.h + 2 * r.pad + 'px' });
@@ -367,7 +335,6 @@ async function annotate(browser, shot, dest) {
         above: [clampX(cx - bw / 2), T - gap - bh],
         right: [R + gap, clampY(cy - bh / 2)],
         left: [L - gap - bw, clampY(cy - bh / 2)],
-        // Dans le cadre, à droite : pour les champs larges, sans masquer le texte autour.
         inside: [R - bw - 12, cy - bh / 2],
       };
       const fits = ([x, y]) => x >= 4 && y >= 4 && x + bw <= W - 4 && y + bh <= H - 4;
@@ -386,13 +353,11 @@ async function annotate(browser, shot, dest) {
   await page.close();
 }
 
-// ---------- Préparation commune ----------
 async function homeReady(page) {
   await page.locator('.row-title').first().waitFor({ state: 'visible', timeout: 30_000 });
   await sleep(1200);
 }
 
-/** Connexion (compte créé par l'API), premier profil « Camille », accueil. Hors vidéo utile. */
 async function bootstrap(s, creds = CREDS, name = 'Camille') {
   const { page } = s;
   await page.goto(`${APP_URL}/`, { waitUntil: 'domcontentloaded' });
@@ -417,10 +382,8 @@ async function bootstrap(s, creds = CREDS, name = 'Camille') {
 
 const L = (fr, en) => ({ fr, en });
 
-// ---------- Scénarios ----------
 const SCENARIOS = {};
 
-/** Avatar en haut à droite, puis « Changer de profil » : écran « Qui regarde ? ». */
 async function openWhoWatches(s, shot) {
   const { page } = s;
   await click(s, page.locator('.nav-avatar'), 700);
@@ -503,7 +466,6 @@ SCENARIOS['profil-enfant'] = async (s) => {
   const lina = page.locator('.pf', { hasText: 'Lina' });
   await lina.first().waitFor({ state: 'visible', timeout: 15_000 });
   await sleep(700);
-  // Après l'enregistrement, l'écran est en mode « Gérer les profils » : « Terminé » revient à « Qui regarde ? ».
   const done = page.locator('[data-pf-manage]', { hasText: /^\s*(Terminé|Done)\s*$/ });
   if (await done.count()) await click(s, done, 700);
   const reloaded = page.waitForEvent('load', { timeout: 30_000 }).catch(() => {});
@@ -626,15 +588,12 @@ SCENARIOS['tv-en-direct'] = async (s) => {
   await snap(s, '05-guide', [{ loc: page.locator('#tv-detail'), label: L('Le programme en cours', 'What’s on now'), place: 'below' }]);
 };
 
-// ---------- Outils des guides sociaux et réglages ----------
-/** Va à une route de l'app et attend un élément. */
 async function goTo(s, hash, ready) {
   await s.page.evaluate((h) => { location.hash = h; }, hash);
   if (ready) await s.page.locator(ready).first().waitFor({ state: 'visible', timeout: 30_000 });
   await sleep(900);
 }
 
-/** Avatar > Réglages, page chargée. */
 async function openSettings(s) {
   const { page } = s;
   await click(s, page.locator('.nav-avatar'), 400);
@@ -644,14 +603,12 @@ async function openSettings(s) {
   await sleep(400);
 }
 
-/** Catégorie des réglages (menu de gauche), défilement terminé. */
 async function settingsCat(s, cat) {
   await click(s, s.page.locator(`[data-set-cat="${cat}"]`), 0);
   await waitScrollSettled(s.page);
   await sleep(300);
 }
 
-/** Ajoute des films à la bibliothèque depuis leur fiche (menu « … »), hors vidéo utile. */
 async function addToLibrary(s, ids) {
   const { page } = s;
   for (const id of ids) {
@@ -662,7 +619,6 @@ async function addToLibrary(s, ids) {
   }
 }
 
-/** Installe l'addon d'exemple (Réglages > Sources), hors vidéo utile : la watch party trouve alors une source. */
 async function installExampleAddon(s) {
   const { page } = s;
   await goTo(s, '#/settings', '.set-page');
@@ -676,16 +632,13 @@ async function installExampleAddon(s) {
   await page.locator('#set-la-msg', { hasText: /enregistrée|saved/ }).waitFor({ state: 'visible', timeout: 15_000 });
 }
 
-/** État de capture pour la page du second compte : mêmes captures, autre page. */
 const asLeo = (s, leo) => ({ ...s, page: leo.page, cursor: { x: 640, y: 400 } });
 
-/** Panneau Amis ouvert (bouton en haut à droite). */
 async function openSocial(s, pause = 900) {
   await click(s, s.page.locator('[data-soc-open]:visible'), pause);
   await s.page.locator('#ss-add').waitFor({ state: 'visible', timeout: 15_000 });
 }
 
-/** Camille et Léo deviennent amis (sans vidéo utile) : demande par Nom#TAG, acceptée par Léo. */
 async function befriend(s, leo) {
   const L2 = asLeo(s, leo);
   await openSocial(L2, 300);
@@ -714,7 +667,6 @@ SCENARIOS['ajouter-des-amis'] = async (s) => {
     await openSocial(L2, 300);
     const handle = (await leo.page.locator('#ss-me-handle').getAttribute('aria-label')).replace(/^.* /, '');
     await leo.page.keyboard.press('Escape');
-    // Page calme (en-tête simple) : le panneau Amis s'ouvre sur la droite.
     await goTo(s, '#/library', '[data-soc-open]:visible');
     s.clip.start = now(s);
     await parkCursor(s);
@@ -734,7 +686,6 @@ SCENARIOS['ajouter-des-amis'] = async (s) => {
     await click(s, page.locator('#ss-add [type=submit]'), 1500);
     await parkCursor(s);
     await snap(s, '04-demande-envoyee', [{ loc: page.locator('.ss-panel:visible .ss-row, .ss-panel:visible li').first(), label: L('Demande envoyée : en attente', 'Request sent: pending'), place: 'below' }]);
-    // Côté Léo : la demande arrive, il l'accepte.
     await leo.page.reload();
     await leo.page.locator('[data-soc-open]:visible').first().waitFor({ state: 'visible', timeout: 30_000 });
     await goTo(L2, '#/library', '[data-soc-open]:visible');
@@ -757,7 +708,7 @@ SCENARIOS['watch-party'] = async (s) => {
     await befriend(s, leo);
     await installExampleAddon(s);
     await goTo(s, '#/movie/1001', '[data-fiche-more]');
-    await sleep(3500); // le message « Configuration enregistrée » disparaît
+    await sleep(3500);
     s.clip.start = now(s);
     await parkCursor(s);
     await snap(s, '01-plus-actions', [{ loc: page.locator('[data-fiche-more]'), label: L('Plus d’actions', 'More actions'), place: 'right' }]);
@@ -898,13 +849,13 @@ SCENARIOS['partager-sa-bibliotheque'] = async (s) => {
     { loc: libLink, label: L('Ma liste', 'My list'), n: 2, place: 'right' },
   ]);
   await click(s, libLink, 0);
-  const eye = page.locator('[data-libvis="movie:1019"]'); // sans bandeau « Top 10 »
+  const eye = page.locator('[data-libvis="movie:1019"]');
   await eye.waitFor({ state: 'attached', timeout: 30_000 });
   await sleep(1000);
   await eye.waitFor({ state: 'visible', timeout: 10_000 });
   await parkCursor(s);
   await snap(s, '02-oeil', [{ loc: eye, label: L('L’œil barré : titre privé', 'Crossed-out eye: private title'), place: 'below' }]);
-  await click(s, eye, 0); // clic direct, avant l'aperçu au survol de l'affiche
+  await click(s, eye, 0);
   await parkCursor(s);
   await sleep(1200);
   await snap(s, '03-titre-partage', [{ loc: eye, label: L('Œil ouvert : visible par tes amis', 'Open eye: your friends can see it'), place: 'below' }]);
@@ -920,7 +871,6 @@ SCENARIOS['partager-sa-bibliotheque'] = async (s) => {
   await snap(s, '05-partagee', [{ loc: page.locator('[data-libshare-note]'), label: L('Visible par tes amis', 'Visible to your friends'), place: 'below' }]);
 };
 
-/** Ligne de réglage (libellé + contrôle) qui contient l'élément donné. */
 const rowOf = (loc) => loc.locator('xpath=ancestor::div[contains(concat(" ", @class, " "), " set-row ")][1]');
 
 SCENARIOS['sous-titres-et-langues'] = async (s) => {
@@ -1034,7 +984,6 @@ const GUIDES = {
   'nettoyer-recommandations': { en: 'clean-up-recommendations', poster: '01-ne-plus-proposer' },
 };
 
-/** Faux compte Stremio (guide d'import) : connexion acceptée, bibliothèque de titres du catalogue factice. Lecture seule. */
 const STREMIO_LIBRARY = [
   [1001, 'movie', 'Les Gardiens du phare', { timesWatched: 1, flaggedWatched: 1 }],
   [1003, 'movie', 'Le Dernier Cartographe', { timeOffset: 2_400_000, duration: 7_080_000 }],
@@ -1057,7 +1006,6 @@ function stremioResponse(pathname) {
   return { status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, OPTIONS' }, body: JSON.stringify({ result }) };
 }
 
-/** Catalogue factice, hôtes extérieurs bloqués, app pointée sur l'API locale, traduction anglaise. Renvoie les hôtes bloqués. */
 async function prepareContext(context, lang, { stremio = false } = {}) {
   const blocked = new Set();
   await context.route('**/*', (route) => {
@@ -1083,16 +1031,12 @@ async function prepareContext(context, lang, { stremio = false } = {}) {
     try {
       if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
       if (localStorage.getItem(ak) === null) localStorage.setItem(ak, '0');
-    } catch { /* stockage indisponible */ }
+    } catch {}
   }, { key: SETTINGS_KEY, value: JSON.stringify({ base: API_URL, mode: 'custom', custom: API_URL, config: '' }), ak: AUTOPLAY_KEY });
   if (lang === 'en') await context.addInitScript(translatorScript, { text: EN_TEXT, patterns: EN_PATTERNS, contexts: EN_CONTEXT });
   return blocked;
 }
 
-/**
- * Second compte (« Léo ») dans un autre contexte du même navigateur, sans vidéo : pour les guides à deux (amis, watch party).
- * Renvoie { page, handle (Nom#TAG), close() }.
- */
 async function secondAccount(s, name = 'Léo') {
   const creds = { username: 'leo', password: 'guides-' + Math.random().toString(36).slice(2, 12) };
   await register(creds);
@@ -1105,7 +1049,6 @@ async function secondAccount(s, name = 'Léo') {
   return { page, close: () => context.close() };
 }
 
-// ---------- Exécution d'un guide dans une langue ----------
 async function runGuide(chromium, id, lang) {
   const dir = join(OUT, lang, id);
   const tmp = join(WORK, `${lang}-${id}`);
@@ -1170,7 +1113,6 @@ async function runGuide(chromium, id, lang) {
   }
 }
 
-/** Copie les sorties relues dans public/ : FR dans guides/<id>/, EN dans en/guides/<slug anglais>/. */
 function install() {
   for (const lang of ['fr', 'en']) {
     const base = join(OUT, lang);
@@ -1196,7 +1138,6 @@ async function main() {
   if (!isLocalHost(new URL(APP_URL).hostname)) throw new Error('CAPTURE_APP_URL doit pointer sur localhost');
   if (!(await up(APP_URL))) throw new Error(`l'app ne répond pas sur ${APP_URL}`);
   mkdirSync(WORK, { recursive: true });
-  // CAPTURE_PLAYWRIGHT : chemin d'un autre paquet playwright (ex. celui préinstallé avec ses navigateurs et son ffmpeg).
   const { chromium } = createRequire(join(APP_DIR, 'package.json'))(process.env.CAPTURE_PLAYWRIGHT || 'playwright');
   const addon = await startExampleAddon();
   const tv = await startExampleTv();

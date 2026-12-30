@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { isValidTimeZone, nextOccurrences, zonedToUtc, type SeriesRule } from '../src/user/evening-recurrence.js';
 
-/** Heure murale `HH:MM` d'un instant dans `tz`, lue directement par Intl (sans passer par le module testé). */
 function heureMurale(tz: string, ms: number): string {
   return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ms);
 }
 
-/** Dimanche 3 janvier 2027 à 20:30 CET (19:30 UTC) : ancre commune aux tests. */
 const ANCRE = Date.UTC(2027, 0, 3, 19, 30);
 
-/** Chaque dimanche à 20:30 à Paris, depuis l'ancre. */
 const DIMANCHE_SOIR: SeriesRule = {
   tz: 'Europe/Paris',
   weekday: 0,
@@ -68,7 +65,6 @@ describe('nextOccurrences : intervalle et ancre', () => {
   });
 
   it('aucune occurrence avant l ancre, même si le jour de la règle précède l ancre dans sa semaine', () => {
-    // Mercredi, alors que l ancre est un dimanche : la première occurrence est le mercredi 6 janvier.
     const rule: SeriesRule = { ...DIMANCHE_SOIR, weekday: 3 };
     const out = nextOccurrences(rule, 0, 2);
     expect(out).toEqual([Date.UTC(2027, 0, 6, 19, 30), Date.UTC(2027, 0, 13, 19, 30)]);

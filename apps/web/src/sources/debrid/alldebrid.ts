@@ -1,8 +1,3 @@
-/* Fournisseur AllDebrid (API v4 / v4.1), appelé depuis l'appareil. Logique portée de l'ancien client serveur de lastAddon
- * (src/sources/alldebrid.ts) : contrôle « cache » par ajout du magnet (aucun endpoint de disponibilité instantanée), suppression
- * des seuls magnets créés par ce contrôle, choix du fichier, déblocage du lien.
- * La clé ne part que dans l'en-tête Authorization ; aucune erreur ne la contient. */
-
 import { pickFile, type FlatFile } from './files';
 import { jsonOf, type HttpFn, type HttpResponse } from './http';
 import { DebridError, normalizeHash, type AccountState, type DebridProvider, type FileHint, type ProviderStatus, type ResolvedLink } from './types';
@@ -12,14 +7,11 @@ const AGENT = 'laststream';
 const CHECK_BATCH_SIZE = 20;
 const POLL_ATTEMPTS = 8;
 const POLL_INTERVAL_MS = 1_500;
-/** Écart minimal entre deux appels : AllDebrid sanctionne les rafales. */
 const MIN_GAP_MS = 400;
 const STATUS_READY = 4;
 const STATUS_ERROR_FROM = 5;
-/** Ménage des magnets morts (en échec ou expirés) du compte : au plus une fois par période, et pas plus de N suppressions. */
 const CLEANUP_EVERY_MS = 6 * 3600_000;
 const CLEANUP_MAX = 60;
-/** Marge (s) sur l'horloge d'AllDebrid pour reconnaître un magnet ajouté par cette résolution. */
 const OWN_UPLOAD_SLACK_S = 120;
 
 type Rec = Record<string, unknown>;
@@ -33,7 +25,6 @@ const codeOf = (e: unknown): string => {
 
 const DAY = 24 * 3600_000;
 
-/** Heure de fin indiquée dans un message (« jusqu'au 19/10/2026 03:10 », date ISO), sinon undefined. */
 function untilFromMessage(message: unknown, now: number): number | undefined {
   if (typeof message !== 'string') return undefined;
   const iso = /(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/.exec(message);
@@ -46,7 +37,6 @@ function untilFromMessage(message: unknown, now: number): number | undefined {
   return undefined;
 }
 
-/** Code d'erreur AllDebrid → nature et état de compte. */
 function classifyError(code: string, message: unknown, now: number): DebridError {
   if (/^AUTH_(USER_BANNED|BLOCKED)$|SUSPEND|BANNED/.test(code)) {
     return new DebridError(code, 'account', { state: 'suspended', until: untilFromMessage(message, now) ?? now + 6 * 3600_000 });
@@ -119,12 +109,11 @@ export function createAllDebrid(o: AllDebridOptions): DebridProvider {
   }
 
   async function removeMagnet(id: string): Promise<void> {
-    try { await call('POST', '/v4/magnet/delete', new URLSearchParams([['id', id]])); } catch { /* best effort */ }
+    try { await call('POST', '/v4/magnet/delete', new URLSearchParams([['id', id]])); } catch {}
   }
 
   async function checkBatch(batch: readonly string[], signal?: AbortSignal): Promise<Map<string, boolean>> {
     const found = new Map<string, boolean>();
-    // Sans liste de référence des magnets du compte, rien n'est envoyé : un magnet déjà présent ne se distinguerait pas.
     const existing = await listMagnetIds(signal);
     const data = await call('POST', '/v4/magnet/upload', new URLSearchParams(batch.map((h): [string, string] => ['magnets[]', h])), signal);
     const entries = Array.isArray(data.magnets) ? data.magnets : [];
@@ -135,15 +124,12 @@ export function createAllDebrid(o: AllDebridOptions): DebridProvider {
       if (!batch.includes(hash) || typeof e.ready !== 'boolean') continue;
       found.set(hash, e.ready);
       const id = idOf(e.id);
-      // L'upload renvoie l'id existant si le magnet est déjà au compte : seul un id absent de la liste est à nous. Prêt ou non,
-      // il ne servait qu'au contrôle : retiré (la lecture le rajoute aussitôt s'il est en cache), sinon le compte se remplit.
       if (id !== null && !existing.has(id)) removable.push(id);
     }
     for (const id of removable) await removeMagnet(id);
     return found;
   }
 
-  /** Date d'ajout (s) d'un magnet du compte, null si inconnue. */
   async function uploadDateOf(id: string): Promise<number | null> {
     try {
       const data = await call('POST', '/v4.1/magnet/status', new URLSearchParams([['id', id]]));
@@ -152,13 +138,11 @@ export function createAllDebrid(o: AllDebridOptions): DebridProvider {
     } catch { return null; }
   }
 
-  /** Magnet ajouté par une résolution qui n'a pas abouti (pas en cache, torrent mort) : retiré, s'il est bien de nous. */
   async function dropIfOurs(id: string, since: number): Promise<void> {
     const at = await uploadDateOf(id);
     if (at !== null && at >= since - OWN_UPLOAD_SLACK_S) await removeMagnet(id);
   }
 
-  /** Ids des magnets du compte dans cet état (`error` ou `expired`). */
   async function idsWithStatus(status: 'error' | 'expired'): Promise<string[]> {
     try {
       const data = await call('POST', '/v4.1/magnet/status', new URLSearchParams([['status', status]]));
@@ -166,10 +150,6 @@ export function createAllDebrid(o: AllDebridOptions): DebridProvider {
     } catch { return []; }
   }
 
-  /**
-   * Magnets morts du compte (en échec ou expirés, inutilisables) supprimés en arrière-plan : ils s'accumulent à chaque copie
-   * pas en cache essayée (par Laststream ou par une extension) et AllDebrid refuse tout nouvel ajout une fois la limite atteinte.
-   */
   let cleanedAt = -Infinity;
   async function cleanupDead(): Promise<number> {
     if (now() - cleanedAt < CLEANUP_EVERY_MS) return 0;
@@ -192,12 +172,10 @@ export function createAllDebrid(o: AllDebridOptions): DebridProvider {
     throw new DebridError('not_ready', 'content');
   }
 
-  /** Attend qu'un magnet pas encore prêt le devienne ; sinon il est retiré du compte (s'il vient de nous) et le ménage passe. */
   async function waitOrDrop(id: string, since: number, signal?: AbortSignal): Promise<void> {
     try {
       await waitReady(id, signal);
     } catch (err) {
-      // Course perdue ou préparation abandonnée (`aborted`) : le magnet ajouté ne sert plus non plus.
       if (err instanceof DebridError && (err.kind === 'content' || err.code === 'aborted')) { void dropIfOurs(id, since); void cleanupDead(); }
       throw err;
     }
@@ -214,7 +192,6 @@ export function createAllDebrid(o: AllDebridOptions): DebridProvider {
         try {
           for (const [h, ready] of await checkBatch(unique.slice(i, i + CHECK_BATCH_SIZE), signal)) result.set(h, ready);
         } catch (err) {
-          // Une erreur de compte interrompt tout ; le reste (réseau, réponse) laisse les hashes inconnus.
           if (err instanceof DebridError && err.kind === 'account') throw err;
           if (err instanceof DebridError && err.code === 'aborted') throw err;
         }

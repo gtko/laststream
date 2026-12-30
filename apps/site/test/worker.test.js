@@ -1,5 +1,3 @@
-// Tests du Worker (src/worker.js) : redirection www vers la racine, relais /api/* vers l'app, assets pour le reste.
-// Lancer avec `npm test` (node:test, aucune dépendance).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { paymentRedirect, pricesVisible, resetFlagsCache, showPricesIn } from '../src/worker.js';
@@ -12,8 +10,6 @@ const LATEST = {
   extra: 'champ non relayé',
 };
 
-// Faux environnement : ASSETS et APP enregistrent leurs appels et répondent sans réseau.
-// APP renvoie un latest.json dont l'url pointe sur la plateforme demandée (android ou tauri/<plateforme>).
 function fakeEnv() {
   const seen = { assets: [], app: [] };
   return {
@@ -74,7 +70,6 @@ test('laststream.app/ : servi par ASSETS', async () => {
   assert.deepEqual(env.seen.app, []);
 });
 
-// Android : flux de l'APK ; Windows, Mac (Apple Silicon, Intel), Linux : flux de l'app Tauri.
 const ROUTES = {
   android: 'android',
   windows: 'tauri/windows-x86_64',
@@ -127,7 +122,6 @@ test('laststream.app/api/android : APK d\'une release GitHub du dépôt accepté
   for (const bad of ['https://evil.example/x.apk', 'https://github.com/autre/depot/releases/download/v1/x.apk']) {
     assert.equal((await get('https://laststream.app/api/android', envWith(bad))).status, 502, bad);
   }
-  // Windows : seulement app.laststream.app.
   const win = await get('https://laststream.app/api/windows', envWith(gh.replace('.apk', '.exe')));
   assert.equal(win.status, 502);
 });
@@ -155,7 +149,6 @@ test('tarifs « Bientôt » : la page de paiement renvoie vers la section tarif 
   assert.deepEqual(env.seen.assets, []);
 });
 
-// Flags du serveur (GET /flags via APP) : `flags` = réponse servie, ou une erreur.
 function flagsEnv(flags, html = '<!doctype html><html><body class="home" data-tarifs="bientot"><p>24 €</p></body></html>') {
   const seen = { assets: [], app: [] };
   return {
@@ -189,7 +182,6 @@ test('flags : prix visibles seulement avec « tarifs » actif et « beta » coup
     assert.equal(await pricesVisible(env), visible, JSON.stringify(flags));
     assert.deepEqual(env.seen.app, ['https://app.laststream.app/flags']);
   }
-  // Cache d'une minute : pas de nouvel appel.
   resetFlagsCache();
   await pricesVisible(flagsEnv({ beta: false, tarifs: true }));
   const env = flagsEnv({ beta: true, tarifs: false });

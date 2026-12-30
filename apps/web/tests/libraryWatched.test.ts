@@ -1,9 +1,6 @@
-// Onglet « Vus » : historique de films et séries du profil (serveur, repli local), tri, progression, marquer non vu.
-// Le faux serveur répond aux routes /user ; le store est le vrai ServerUserStore.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { compareWatched, isWatchedComplete, watchedProgressLabel, watchedTitleFromWire, watchedTitlesFromSeen } from '../src/data/watchedHistory';
 
-// Importé après le faux fetch (les couches réseau capturent fetch au chargement).
 let ServerUserStore: typeof import('../src/data/serverUserStore').ServerUserStore;
 beforeAll(async () => {
   localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: BASE, config: 'CFG' }));
@@ -14,7 +11,6 @@ beforeAll(async () => {
 const BASE = 'http://localhost:7000';
 const PROFILE = { id: 'p1', name: 'Greg', avatarColor: '#3b82f6', avatar: null, isKid: false, kidMaxAge: null, hasPin: false, allowedCatalogs: [] };
 
-/** État du faux serveur : historique listé, films vus, épisodes vus par série. */
 interface Fake {
   history: Array<{ type: 'movie' | 'series'; tmdbId: number; imdbId: null; watched: number; lastWatchedAt: string }>;
   historyApi: boolean;

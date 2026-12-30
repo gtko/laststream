@@ -1,11 +1,8 @@
-/* Accueil hors connexion : ce qui se lit sans internet (logique pure, testée sans DOM). Voir offlineHome.ts. */
-
 import type { DownloadItem } from '../downloads/types';
 import type { IndexedTitle } from '../mediaServers/types';
 import type { ProgressEntry } from '../data/userStore';
 import { t } from '../i18n';
 
-/** Ce qui se lit hors connexion, dans l'ordre d'affichage. */
 export interface OfflineEntry {
   key: string;
   type: 'movie' | 'tv';
@@ -13,13 +10,11 @@ export interface OfflineEntry {
   name: string;
   season?: number;
   episode?: number;
-  /** Légende sous l'affiche (« S1 · É5 », « Sur Plex du salon »…). */
   caption: string;
 }
 
 const epCaption = (s?: number, e?: number) => (s != null && e != null ? t('S{s} · É{e}', { s, e }) : '');
 
-/** Téléchargements terminés, les plus récents d'abord, un par fichier (épisode ou film). */
 export function downloadEntries(items: readonly DownloadItem[]): OfflineEntry[] {
   return items
     .filter((it) => it.state === 'done' && /^(movie|tv):\d+$/.test(it.metaId))
@@ -32,7 +27,6 @@ export function downloadEntries(items: readonly DownloadItem[]): OfflineEntry[] 
     });
 }
 
-/** Titres des serveurs locaux reconnus (identifiant TMDB connu), hors ceux déjà téléchargés ; séries : épisode à reprendre. */
 export function libraryEntries(titles: readonly IndexedTitle[], skip: ReadonlySet<string>, resume: (key: string) => ProgressEntry | null): OfflineEntry[] {
   const out: OfflineEntry[] = [];
   for (const ti of titles) {
@@ -47,8 +41,6 @@ export function libraryEntries(titles: readonly IndexedTitle[], skip: ReadonlySe
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Carte du catalogue (qui ouvre la fiche, `data-open`) changée en carte qui lance la lecture : la fiche a besoin d'internet. */
-/** Le ruban « Top 10 » du catalogue n'a pas de sens ici : retiré (et son annonce `rankLabel` dans l'étiquette). */
 export function toPlayCard(cardHTML: string, i: number, rankLabel = ''): string {
   let out = cardHTML.replace(/ data-open="[^"]*"/, ' data-offline-play="' + i + '"').replace(/<span class="rib-top"[^>]*>[\s\S]*?<\/span>/, '');
   if (rankLabel) out = out.split(', ' + rankLabel).join('');

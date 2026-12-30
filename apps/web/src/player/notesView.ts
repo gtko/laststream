@@ -4,10 +4,6 @@ import { NOTE_MAX, QUICK_EMOJIS, noteBody, noteLength, safeColor, type NoteClust
 import { initialOf, isFuture } from './playbackSocial';
 import { t as tr } from '../i18n';
 
-/* Rendu DOM des notes du lecteur : marqueurs sur la barre (couche distincte des chapitres), aperçu au survol ou au focus,
- * puce brève à la lecture d'une note, popover « Réagir ici » (éventail d'emojis en version tactile). Tout texte
- * utilisateur passe par textContent (jamais innerHTML). */
-
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -15,14 +11,12 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return node;
 };
 
-/** Pastille de couleur d'avatar (couleur validée avant d'entrer dans le style). */
 function dotOf(n: Note, cls: string): HTMLElement {
   const d = el('span', cls);
   d.style.background = safeColor(n.author.avatarColor);
   return d;
 }
 
-/** Avatar : la lettre colorée (couleur validée) en repli ; l'illustration (data-avatar) est posée par avatar-art.js. */
 export function avatarEl(name: string, color: string, cls: string, avatar?: string): HTMLElement {
   const a = el('span', cls, initialOf(name));
   a.style.background = safeColor(color);
@@ -31,7 +25,6 @@ export function avatarEl(name: string, color: string, cls: string, avatar?: stri
   return a;
 }
 
-/** Aperçu d'un groupe de notes : heure, puis auteur et texte (ou emoji) pour les trois premières, le reste en compte. */
 function cardOf(notes: readonly Note[], clock: string): HTMLElement {
   const box = el('span', 'lp-note-card');
   box.setAttribute('role', 'tooltip');
@@ -45,26 +38,18 @@ function cardOf(notes: readonly Note[], clock: string): HTMLElement {
   return box;
 }
 
-/** Libellé accessible d'un marqueur : heure et contenu de la première note du groupe. */
 function labelOf(first: Note, notes: readonly Note[], clock: string): string {
   if (notes.length === 1) return tr('Réaction de {name} à {clock} : {body}', { name: first.author.handle.name, clock, body: first.body });
   return tr('{length} réactions à {clock}, la première de {name}', { length: notes.length, clock, name: first.author.handle.name });
 }
 
-/** Gestion de ses propres notes : `mine` reconnaît les notes du profil actif ; `onMenu` ouvre le menu ancré au marqueur. */
 export interface OwnNotes {
   mine: (n: Note) => boolean;
   onMenu: (anchor: HTMLButtonElement, notes: Note[]) => void;
 }
 
-/** Notes du profil actif déjà enregistrées (les notes optimistes `tmp-` ne sont pas encore modifiables). */
 const editable = (own: OwnNotes, notes: readonly Note[]): Note[] => notes.filter((n) => own.mine(n) && !n.id.startsWith('tmp-'));
 
-/**
- * Marqueur rond d'un groupe, placé à sa position sur la barre ; un clic (ou Entrée au clavier) amène la lecture à la note.
- * Si le groupe contient des notes du profil actif, ce même clic ouvre aussi le menu Modifier / Supprimer ; les notes des
- * autres gardent l'aperçu seul.
- */
 function markerOf(first: Note, c: NoteCluster, onSeek: (pos: number) => void, own?: OwnNotes): HTMLButtonElement {
   const clock = formatClock(first.pos);
   const mine = own ? editable(own, c.notes) : [];
@@ -88,12 +73,10 @@ function markerOf(first: Note, c: NoteCluster, onSeek: (pos: number) => void, ow
     onSeek(first.pos);
     if (own && mine.length) own.onMenu(b, mine);
   });
-  // L'appui ne remonte pas à la barre [data-seek], qui capturerait le pointeur et lancerait un glissement de lecture.
   b.addEventListener('pointerdown', (e) => e.stopPropagation());
   return b;
 }
 
-/** Marqueur de position `pos` (valeur de `data-pos`), à défaut le plus proche en position ; null s'il n'y a aucun marqueur. */
 export function nearestMarker(markers: readonly HTMLElement[], pos: string): HTMLElement | null {
   const exact = markers.find((m) => m.dataset.pos === pos);
   if (exact) return exact;
@@ -108,15 +91,10 @@ export function nearestMarker(markers: readonly HTMLElement[], pos: string): HTM
   return best;
 }
 
-/** Remplace les marqueurs du conteneur (la couche `.lp-notes` de la piste) par ceux des groupes donnés. */
 export function renderNoteMarkers(container: HTMLElement, clusters: readonly NoteCluster[], onSeek: (pos: number) => void, own?: OwnNotes): void {
   container.replaceChildren(...clusters.flatMap((c) => (c.notes[0] ? [markerOf(c.notes[0], c, onSeek, own)] : [])));
 }
 
-/**
- * Anti-spoiler : les marqueurs situés au-delà de la position de lecture sont estompés, leur aperçu et leur libellé ne
- * révèlent plus rien. Ne touche le DOM que pour les marqueurs dont l'état change.
- */
 export function fadeFutureMarkers(container: HTMLElement, time: number, antiSpoiler: boolean): void {
   for (const m of Array.from(container.children) as HTMLElement[]) {
     const future = isFuture(Number(m.dataset.pos), time, antiSpoiler);
@@ -126,7 +104,6 @@ export function fadeFutureMarkers(container: HTMLElement, time: number, antiSpoi
   }
 }
 
-/** Note atteinte par la lecture : emoji flottant, ou puce « avatar · Auteur · texte ». */
 export function noteFlashEl(note: Note): HTMLElement {
   const box = el('div', 'lp-nf ' + (note.kind === 'emoji' ? 'is-emoji' : 'is-text'));
   if (note.kind === 'emoji') {
@@ -142,34 +119,24 @@ export function noteFlashEl(note: Note): HTMLElement {
   return box;
 }
 
-/** Emojis supplémentaires derrière le « + » (la rangée rapide reste QUICK_EMOJIS). */
 export const MORE_EMOJIS: readonly string[] = ['👍', '😮', '😢', '🥹', '😍', '🙌', '💀', '🍿'];
-/** Éventail tactile : les cinq premiers emojis rapides (maquette Android). */
 export const FAN_COUNT = 5;
 const EMOJI_LABEL: Record<string, string> = {
   '😂': 'rire', '🔥': 'feu', '😱': 'choc', '😭': 'larmes', '❤️': tr('cœur'), '👏': 'bravo', '🤯': tr('esprit soufflé'),
 };
 
 interface ReactOpenOptions {
-  /** Ami à qui proposer « Aussi envoyer à X en message » ; absent = la case n'existe pas. */
   friend?: { pid: string; name: string } | null;
-  /** Version tactile : éventail d'emojis, le champ texte s'ouvre avec « Note ». */
   touch?: boolean;
 }
 
 export interface ReactPanel {
   el: HTMLElement;
-  /** Ouvre le popover pour l'heure affichée (`clock`), focus sur la rangée d'emojis. */
   open(clock: string, opts?: ReactOpenOptions): void;
   close(): void;
   isOpen(): boolean;
 }
 
-/**
- * Popover « Réagir ici » : rangée d'emojis, champ texte (140 caractères au plus, compteur), « Aussi envoyer à X en
- * message ». `onPick` reçoit un corps valide (et, si la case est cochée, le pid de l'ami en 3e argument) ; `onCancel`
- * est appelé par Échap. La position est gérée par l'appelant.
- */
 export function createReactPanel(opts: { onPick: (kind: NoteKind, body: string, also?: string) => void; onCancel: () => void }): ReactPanel {
   const root = el('div', 'lp-react');
   root.setAttribute('role', 'dialog');
@@ -254,7 +221,6 @@ export function createReactPanel(opts: { onPick: (kind: NoteKind, body: string, 
     input.value = '';
     sync();
   });
-  // Échap ferme le popover sans atteindre les raccourcis du lecteur.
   root.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     e.preventDefault();
@@ -287,33 +253,22 @@ export function createReactPanel(opts: { onPick: (kind: NoteKind, body: string, 
 }
 
 export interface NoteMenuOptions {
-  /** Enregistre le nouveau contenu (corps déjà validé par `noteBody`) ; l'horodatage ne change jamais. */
   onEdit: (id: string, kind: NoteKind, body: string) => void;
-  /** Supprime la note, après confirmation dans le menu. */
   onDelete: (id: string) => void;
-  /** Le menu demande sa fermeture (Échap, clic ailleurs, action faite) ; `back` : rendre le focus au marqueur. */
   onClose: (back: boolean) => void;
 }
 
 export interface NoteMenu {
   el: HTMLElement;
-  /** Ouvre le menu des notes `notes` (les miennes du groupe), ancré au marqueur `anchor` dans l'hôte `host`. */
   open(anchor: HTMLElement, notes: readonly Note[], host?: HTMLElement): void;
-  /** Met à jour avec les notes à jour (édition ou suppression en direct) ; ferme le menu s'il ne reste rien à gérer. */
   refresh(all: readonly Note[]): void;
   close(): void;
   isOpen(): boolean;
-  /** Position (s) de la première note du groupe ouvert, pour retrouver le marqueur après un nouveau rendu. */
   anchorPos(): string;
 }
 
 type MenuView = { kind: 'list' } | { kind: 'edit'; id: string } | { kind: 'confirm'; id: string };
 
-/**
- * Menu d'un marqueur contenant mes réactions : liste (Modifier / Supprimer), édition (emojis rapides + champ texte, l'heure
- * ne change pas, Annuler / Enregistrer) et suppression en deux appuis (« Supprimer cette réaction ? » Annuler / Confirmer).
- * Un seul menu à la fois ; Échap ou un clic ailleurs le ferme. Tout texte utilisateur passe par textContent.
- */
 export function createNoteMenu(opts: NoteMenuOptions): NoteMenu {
   const root = el('div', 'lp-notemenu');
   root.setAttribute('role', 'dialog');
@@ -332,7 +287,6 @@ export function createNoteMenu(opts: NoteMenuOptions): NoteMenu {
   };
   const outside = (e: Event): void => {
     const t = e.target;
-    // Seul un clic sur mon propre repère est épargné (il rouvre ou bascule le menu) ; un clic sur celui d'un autre ferme.
     if (!(t instanceof Element) || root.contains(t) || t.closest('.lp-note.is-mine')) return;
     dismiss(false);
   };
@@ -419,7 +373,6 @@ export function createNoteMenu(opts: NoteMenuOptions): NoteMenu {
       opts.onEdit(n.id, kind, next);
       dismiss(true);
     });
-    // Annuler et Enregistrer sont dans le formulaire pour que Entrée enregistre depuis le champ.
     form.append(input, count, acts);
     sync();
     root.replaceChildren(title, emojis, form);
@@ -435,14 +388,12 @@ export function createNoteMenu(opts: NoteMenuOptions): NoteMenu {
     else renderList();
   }
 
-  // Échap ferme le menu sans atteindre les raccourcis du lecteur.
   root.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     e.preventDefault();
     e.stopPropagation();
     dismiss(true);
   });
-  // L'appui dans le menu ne lance pas un glissement de la barre.
   root.addEventListener('pointerdown', (e) => e.stopPropagation());
 
   return {
@@ -455,7 +406,6 @@ export function createNoteMenu(opts: NoteMenuOptions): NoteMenu {
       open = true;
       root.hidden = false;
       render();
-      // Ancré au marqueur (hors petit écran, où le CSS le met en pleine largeur).
       const h = host ? host.getBoundingClientRect() : null;
       if (host && h && h.width > 640) {
         const a = anchor.getBoundingClientRect();
@@ -475,7 +425,6 @@ export function createNoteMenu(opts: NoteMenuOptions): NoteMenu {
       const changed = next.length !== notes.length || next.some((n, i) => n !== notes[i]);
       if (!changed) return;
       notes = next;
-      // Une édition ou une confirmation en cours n'est pas écrasée par la mise à jour d'une autre note.
       if (view.kind === 'list' || !find(view.id)) { view = { kind: 'list' }; render(); }
     },
     close() {

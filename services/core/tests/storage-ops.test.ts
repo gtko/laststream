@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { WorkerEnv } from '../src/platform/workers/env.js';
 import { countedEnv, countedKv, countedR2, storageOpsLine, withStorageOps } from '../src/platform/workers/storage-ops.js';
 
-/** LAST-138 : compteur d'opérations KV / R2 par requête, journal JSON `storage_ops`. */
-
 function fakeKv() {
   return {
     get: async (key: string) => (key === 'present' ? 'v' : null),

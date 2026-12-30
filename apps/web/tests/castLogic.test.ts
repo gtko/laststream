@@ -1,4 +1,3 @@
-// Chromecast (LAST-347) : lien envoyable au récepteur, position de départ, cadence d'écriture de la progression pendant la diffusion.
 import { describe, expect, it, vi } from 'vitest';
 import {
   CAST_REFUSED, CAST_RISKY_NOTE, castContentType, castStartPosition, castTarget, castingLabel, createCastProgress, isLoopbackHost,
@@ -36,7 +35,6 @@ describe('castTarget : sources joignables par le Chromecast', () => {
   it('refuse une source proxifiée par le serveur de streaming, même joignable sur le réseau', () => {
     expect(castTarget({ url: 'https://cdn.exemple.test/x.mp4', proxied: true })).toEqual({ ok: false, reason: CAST_REFUSED.proxied });
     expect(castTarget({ url: 'http://192.168.1.10:11470/proxy/x', serverBase: 'http://192.168.1.10:11470/' })).toEqual({ ok: false, reason: CAST_REFUSED.proxied });
-    // Autre port sur la même machine : ce n'est pas le serveur de streaming.
     expect(castTarget({ url: 'http://192.168.1.10:8080/x.mp4', serverBase: 'http://192.168.1.10:11470' }).ok).toBe(true);
   });
 
@@ -135,7 +133,7 @@ describe('createCastProgress : écriture de la progression pendant la diffusion'
 
   it('flush écrit le dernier relevé sans attendre (« Reprendre ici », fermeture)', () => {
     const { pr, save, advance } = setup();
-    expect(pr.flush()).toBe(false); // aucun relevé encore
+    expect(pr.flush()).toBe(false);
     pr.update({ time: 100, duration: 3000, paused: false });
     advance(3000);
     pr.update({ time: 103, duration: 3000, paused: false });

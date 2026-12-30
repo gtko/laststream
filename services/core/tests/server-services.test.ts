@@ -17,17 +17,11 @@ import { migrate } from '../src/user/migrations.js';
 import { asyncRepo } from '../src/user/repo.js';
 import { UserStore } from '../src/user/store.js';
 
-/** Secret de test. Celui de FIXTURE_ACCOUNT_CONFIG : ne pas le changer sans regénérer la fixture. */
 const SECRET = 'secret-de-test-cles-serveur-0123456789abcdef';
 
-/**
- * Configuration de compte chiffrée avec l'ancien code (encodeConfig, avant les clés serveur). Elle doit toujours se
- * déchiffrer à l'identique : c'est le test de non-régression du format des configurations existantes.
- */
 const FIXTURE_ACCOUNT_CONFIG =
   '52Nw5iRXEcpjhNXTegqBI7ZzEwfNT1jDrfj74uQ1Q1p57Vc0RSaCLcci4IncCkFQK9PslGOsn0mLPqGOuVpmfyzfBaHdZW4K2GauptOUHmQziwYAWQyDCPj30_BBBSMs1na1M0Wxsx4BdYz-L-4xUWvJJuk0LAdp7Eqm1vPJlezomxFKaw74Dbs-R43zIM3_2TTbb9jfIrkuwQNn2FSxAE6b7WDPzxfhtLJyp-2WLcnp8VldKD699jFimks2C-XyiFg73hansZHCqA3O58g0foX1WfA-qHblTX_OmEeAQUOxOcSDVffkLjkrZvXwwo1n7FSADagi6I0DdzaxrMm8MZ-6L7cp7oLRzO7UdLJP5zZhEx9FlvjO1uPOLRv_Ll1fDH1dMlXMhYBH4RTODP9-QLPvrnZOlxYHQWlIGvZ_19ebud660jgYlDWsgdcW0tBZClm4nfSwmA45RaAbu6fZPUDRhcDVsIjBpqDdMOuwe60EhJREar2PT7trAVgZSUjJXWPDfgOty0bIiR8v54Gnyhge4BziPGLNgFmhiOQEw7axcRRzbxTz-v5c57rnEeFBDK_SEiLcWP8VsaXz3KUiKUgtUfkFCQc4VQ582iNZ77jDQnEjqH5TThe2tpUEmj45_09q00ddkqpb6vtILKzadpJL8dWSts87FbpVj8wU2pRBXsHKNCVHiGciNtqZoH-sQyM75WUWVq-2K6Hd7PBOkBLJuDqQ_1_2hxVHVnJ3vVI6FKbFlAcMgjUOvdy6A-K2F98v0WOz0PHDUH03q5xZ1L8D5SfUKKkcpFoYklPBYYVTBfjIyG14X8BXve_jxp4vH0EibR2CC7Oof4Aj1pFivf_-kZsuuWdKsMhDtLM4DGiamt7J2Tb53sZz-d5eoors2-dpv74b_9tsf6VA0fTo7xe4t8Lvjc2MvrPCglQGQu3ccDYnpDsvuZIpzTt0hFGSBybLM871LZYfeebmAOWrL2CSj5gtR2OPLktLem7fxjkm7ll5yPTi7H0fGRtnRyT5DugGREiBfyxDkwYmyzgz_FEpoCXBhlELSaORAwlS9mvigv5GnNIVDAFCTQ9zZCM-7nwrUvuPE4m46itJi34CA1r_7Wm5EtgcK4yfiaa624cH7hbXgnTQDNYruHjuqcNE41dTHf97Ios-pD-PG-nZsaBC-rF8LL42QmqNA134Tn9b7GX9XD0vyFWmkDXpw4fi90VSR2bN6fPLP2IbfVslNV29v4P4jDL2dpsIOgMZmB-A';
 
-/** Champs gérés par le propriétaire et variable d'exécution de chacun. */
 const OWNER_FIELDS = [
   ['tmdbToken', 'TMDB_TOKEN'],
   ['tmdbApiKey', 'TMDB_API_KEY'],
@@ -40,12 +34,10 @@ const OWNER_FIELDS = [
   ['animeskipClientId', 'ANIMESKIP_CLIENT_ID'],
 ] as const satisfies readonly (readonly [ServerServiceField, string])[];
 
-/** Comportement des lectures du dépôt : compteur, panne, blocage (jamais de réponse), retenue d'une lecture. */
 interface Reads {
   count: number;
   fail: boolean;
   hang: boolean;
-  /** Retient la prochaine lecture : elle renvoie le contenu observé au départ, une fois `hold` résolu. */
   hold?: Promise<void>;
 }
 
@@ -56,7 +48,6 @@ interface Harness {
   reads: Reads;
 }
 
-/** Environnement de test : base SQLite en mémoire migrée, variables d'exécution réglables, compteur de lectures. */
 function harness(vars: Record<string, string | undefined> = {}): Harness {
   const db = wrapSqlite(new DatabaseSync(':memory:'));
   migrate(db);
@@ -80,13 +71,10 @@ function harness(vars: Record<string, string | undefined> = {}): Harness {
   return { env: { users, secret: SECRET, runtime }, store, vars, reads };
 }
 
-/** Configuration de compte minimale portant les clés données. */
 const account = (services: Record<string, string>): Config => parseConfig({ services, sources: [] });
 
-/** Patch d'écriture pour un seul champ (les champs sont passés dynamiquement dans les tests paramétrés). */
 const patchOf = (field: string, value: string | null): ServerServicesPatch => ({ [field]: value }) as ServerServicesPatch;
 
-/** Clé TheTVDB serveur de test. Le PIN serveur ne s'applique qu'avec une clé serveur (la paire vient d'une seule source). */
 const CLE_TVDB_SERVEUR = 'tvdb-cle-serveur-0123456789';
 const cleTvdbSiPin = (field: string): ServerServicesPatch => (field === 'tvdbPin' ? { tvdbApiKey: CLE_TVDB_SERVEUR } : {});
 
@@ -348,12 +336,10 @@ describe('cache de 60 s par isolat et invalidation à l\'écriture', () => {
     h.reads.hold = new Promise<void>((resolve) => {
       release = resolve;
     });
-    // La lecture retenue a vu la base vide. L'écriture a lieu pendant qu'elle est en cours.
     const pending = getServerServices(h.env);
     const write = setServerServices(h.env, { tmdbToken: 'base-jeton-0123456789' });
     release();
     await write;
-    // L'ancienne lecture se termine sur l'ancienne valeur, sans repeupler le cache.
     expect(await pending).toEqual({});
     expect((await getServerServices(h.env)).tmdbToken).toBe('base-jeton-0123456789');
   });
@@ -434,7 +420,6 @@ describe('état masqué', () => {
 
   it('pas de quatre derniers caractères sous 12 caractères', async () => {
     const h = harness();
-    // Un PIN n'est effectif qu'avec une clé TheTVDB de la même source : la clé est posée avec lui.
     const state = await setServerServices(h.env, { ...cleTvdbSiPin('tvdbPin'), tvdbPin: 'pin-9876' });
     expect(state.tvdbPin).toEqual({ set: true, source: 'db' });
     expect(state.tvdbPin).not.toHaveProperty('last4');

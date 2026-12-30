@@ -15,19 +15,16 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** Erreur portant un code, comme celles des résolveurs réels. */
 function coded(code: string): Error & { code: string } {
   const error = new Error(code) as Error & { code: string };
   error.code = code;
   return error;
 }
 
-/** Clé d'une copie dans les tables de réponses : son URL, sinon son hash. */
 function keyOf(copy: PlayCopy): string {
   return copy.url ?? copy.infoHash ?? '';
 }
 
-/** Résolveur à table : une réponse (lien ou erreur) par clé. Les appels sont journalisés. */
 function resolverWith(table: Record<string, ResolvedLink | Error>): { resolve: ResolveFn; calls: string[] } {
   const calls: string[] = [];
   const resolve: ResolveFn = async (copy) => {

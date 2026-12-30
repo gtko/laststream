@@ -1,5 +1,3 @@
-// Lien relayé aux invités : seulement une source HTTP(S) que l'appareil de l'hôte lit directement (lien débridé ou lien direct
-// d'addon). Jamais un torrent, un magnet, un proxy ou le serveur de streaming local.
 import { describe, expect, it } from 'vitest';
 import { relayableUrl } from './sourceUrl';
 

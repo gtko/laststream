@@ -1,4 +1,3 @@
-// Salon (watch party) : source dans la langue du salon, attente de la langue, avis de repli et de changement de langue.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { clearCache } from '../src/data/transport';
@@ -16,7 +15,6 @@ const stream = (n: number, extra: Record<string, unknown> = {}) => ({
 const FR_1080 = stream(1);
 const FR_720 = stream(2, { resolution: '720p', height: 720 });
 const EN_1080 = stream(3, { languages: ['en'] });
-/** VF lourde (4K, 60 Mb/s) et VO légère (720p, 1,5 Mb/s) : la VF doit gagner même si le débit est faible. */
 const FR_HEAVY = stream(4, { resolution: '2160p', height: 2160, estBitrateKbps: 60000, cached: false, score: 90 });
 const EN_LIGHT = stream(5, { resolution: '720p', height: 720, estBitrateKbps: 1500, languages: ['en'], cached: false, score: 10 });
 
@@ -89,7 +87,6 @@ describe('langue du salon', () => {
     expect(roomLangOf('ja', 'ja')).toBe('original');
     expect(roomLangOf('ko', 'ja')).toBe('multi');
     expect(roomLangOf(undefined)).toBeNull();
-    // Source MULTI en salon : la piste de la langue du salon ; « vo » : la langue d'origine du titre ; rien sans langue.
     expect(roomAudioLang('fr', 'ja')).toBe('fr');
     expect(roomAudioLang('vo', 'ja')).toBe('ja');
     expect(roomAudioLang('vo', '')).toBeUndefined();
@@ -101,12 +98,10 @@ const REQ: SourceRequest = { type: 'movie', id: '1', name: 'Film', key: 'movie:1
 
 interface SimAddon {
   name: string;
-  /** Instant (ms depuis le début du test) où l'addon répond. */
   at: number;
   streams: unknown[];
 }
 
-/** Faux lastAddon à horloge simulée : un addon dont l'instant de réponse est passé apparaît dans la liste. */
 function simulatedAddons(addons: SimAddon[]) {
   const start = Date.now();
   const elapsed = () => Date.now() - start;
@@ -124,7 +119,6 @@ function simulatedAddons(addons: SimAddon[]) {
 
 const readable = (views: readonly SourceView[]) => views.some((v) => v.playable && !v.client);
 
-/** Recommandation salon : langue du salon « fr » d'abord, sinon la meilleure dans une autre langue, avec avis (comme searchAndPlay). */
 const roomRec = (views: readonly SourceView[]): Recommendation | null => {
   const c = chooseSource(views, { roomLanguage: 'fr' });
   if (c.view) return { view: c.view, languageFallback: false, reason: 'Source en français' };

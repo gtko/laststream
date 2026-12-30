@@ -1,4 +1,3 @@
-// Écran de connexion : « Se connecter avec mon téléphone » (QR code) ; sur une TV, c'est la première vue proposée.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 
@@ -16,7 +15,6 @@ let ui: typeof import('../src/ui/auth-ui');
 beforeAll(async () => {
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'x' }));
   reloadSettings();
-  // Mode TV forcé avant le chargement de l'écran de connexion.
   localStorage.setItem('laststream.ui.tv', '1');
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'not_found' }), { status: 404 })));
   const { auth } = await import('../src/data/auth');
@@ -47,7 +45,6 @@ describe('connexion avec un téléphone', () => {
     await tick();
     expect($('h1')!.textContent).toBe('Connexion avec ton téléphone');
     const onSignedIn = qr.mountQrLogin.mock.calls.at(-1)![1] as () => void;
-    // Toujours sans session : l'écran de connexion est réaffiché (route()).
     onSignedIn();
     expect($('h1')).not.toBeNull();
   });

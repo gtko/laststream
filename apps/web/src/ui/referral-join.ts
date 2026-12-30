@@ -1,7 +1,3 @@
-/* Billet de parrainage (contrat invitations v3, partie B) : « Ta place est réservée », création du compte, bienvenue.
- * Trois écrans remplacent le contenu de `root` (l'overlay de connexion, rendu par auth-ui.js). Toute chaîne venant du serveur
- * passe par esc() ; une image n'est affichée que si son adresse est en https (sinon un dégradé de repli, jamais d'image inventée).
- * Le mot de passe reste dans le formulaire : il n'est ni journalisé ni stocké ici. Animations CSS seulement (referral.css). */
 import '../styles/referral.css';
 import { safeImageUrl } from '../data/imageUrl';
 import { avatarAttrs, hydrateAvatars } from './avatar-art';
@@ -9,9 +5,7 @@ import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
 import type { Json } from '../data/lt';
 
-/** Saisie envoyée à la création du compte. */
 type AccountInput = { username: string; password: string; autoFriend: boolean };
-/** Options de mountReferral. */
 type ReferralOpts = {
   ticket: unknown;
   create: (v: AccountInput) => Promise<unknown>;
@@ -27,7 +21,6 @@ type Ctx = {
 };
 const q = <T extends HTMLElement = HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
 
-/** Couleur de repli des avatars (le billet ne transmet pas la couleur du parrain). */
 const AVATAR_COLOR = '#ff5a36';
 const NAME_MIN = 3;
 const NAME_MAX = 32;
@@ -36,12 +29,7 @@ const PWD_MIN = 8;
 const PICKS_MAX = 3;
 const MESSAGE_MAX = 280;
 const DUST = 14;
-/** Nom d'utilisateur : a-z, 0-9, _ . - uniquement (en minuscules, après normalisation). */
 const NAME_RE = /^[a-z0-9_.-]+$/;
-/**
- * Codes qui signifient « ce billet ne sert plus » : retour à la saisie du code, avec la raison affichée (raison '' = générique).
- * Les codes `invite_*` sont ceux du serveur ; les noms courts restent acceptés.
- */
 const GONE_REASON = new Map<unknown, string>([
   ['invite_expired', 'expired'], ['expired', 'expired'],
   ['invite_used', 'used'], ['used', 'used'],
@@ -58,11 +46,9 @@ const TICKET_BODY = '<path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 
 const LOGO = '<svg class="rf-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#ff5a36"></rect><path d="M11 8.5 L24 16 L11 23.5Z" fill="#0b0b0c"></path><rect x="8" y="12.2" width="18" height="1.6" fill="#ff5a36"></rect><rect x="8" y="15.2" width="18" height="1.6" fill="#ff5a36"></rect><rect x="8" y="18.2" width="18" height="1.6" fill="#ff5a36"></rect></svg>';
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
-/** Texte limité à `n` caractères (points de code entiers, pas d'unités UTF-16 coupées). */
 const clip = (s: unknown, n: number) => Array.from(str(s)).slice(0, n).join('');
 const initialOf = (name: unknown) => (Array.from(str(name).trim())[0] || '?').toUpperCase();
 
-/** Copie des raisons d'un billet qui ne vaut plus, affichée à l'écran de saisie du code. Vide si la raison est inconnue. */
 export function referralReasonText(reason: string) {
   switch (reason) {
     case 'expired': return tr('Ce billet a expiré. Demande à la personne qui t’invite un nouveau billet.');
@@ -73,7 +59,6 @@ export function referralReasonText(reason: string) {
   }
 }
 
-/** Identifiant public du parrain : `Nom#TAG` (le serveur l'envoie tel quel, ou null). Sans handle : aperçu `Nom#····`. */
 function inviterHandle(inv: Json) {
   const name = clip(inv && inv.name, NAME_TEXT_MAX);
   const h = inv && typeof inv.handle === 'string' ? inv.handle : '';
@@ -82,12 +67,10 @@ function inviterHandle(inv: Json) {
   return name + '#····';
 }
 
-/** Aperçu du handle pendant la saisie : `Nom#····` tant que le serveur n'a pas attribué le vrai tag. */
 function previewHandle(name: unknown) {
   return (clip(str(name).trim().replace(/\s+/g, ''), NAME_MAX) || tr('Toi')) + '#····';
 }
 
-/** Instant en millisecondes : chaîne ISO, ou nombre (chaîne numérique aussi ; moins de 1e11 = secondes). NaN si illisible. */
 function toEpochMs(v: unknown): number {
   if (v === null || v === undefined || v === '') return NaN;
   if (typeof v === 'number') return v < 1e11 ? v * 1000 : v;
@@ -95,14 +78,12 @@ function toEpochMs(v: unknown): number {
   return Date.parse(String(v));
 }
 
-/** Date d'échéance lisible (« 3 nov. »), ou '' si elle est absente ou illisible. */
 export function expiryText(v: unknown) {
   const ms = toEpochMs(v);
   if (!Number.isFinite(ms)) return '';
   return new Date(ms).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' });
 }
 
-/** Score du mot de passe (0 à 4) : longueur, mélange de types, signes. Indicatif, comme dans la maquette. */
 function strengthScore(p: string) {
   if (!p) return 0;
   let score = 0;
@@ -113,7 +94,6 @@ function strengthScore(p: string) {
   return score;
 }
 
-/** Données du billet telles que les écrans les lisent : tout passe ici, rien n'est lu brut ailleurs. */
 function normalizeTicket(t: unknown) {
   const c: Json = t && typeof t === 'object' ? t : {};
   const inv: Json = c.inviter && typeof c.inviter === 'object' ? c.inviter : {};
@@ -133,19 +113,16 @@ function normalizeTicket(t: unknown) {
 
 const wordmark = () => '<span class="rf-wordmark">' + LOGO + '<span>last<span class="rf-accent">stream</span></span></span>';
 
-/** Avatar du parrain (ou de l'utilisateur) : même rendu que les profils, initiale sur la couleur de repli. */
 function avatarHTML(name: string, avatar: string | null, cls: string) {
   return '<span class="rf-av ' + cls + '"' + avatarAttrs(avatar || null, AVATAR_COLOR) + ' aria-hidden="true">' + esc(initialOf(name)) + '</span>';
 }
 
-/** Fond de l'écran : la première image https du billet (fond, puis affiche), sinon le dégradé de la page. */
 function backdropHTML(picks: TicketPick[], cls: string) {
   const src = picks.find((p) => p.background)?.background || picks.find((p) => p.poster)?.poster || '';
   return '<div class="rf-backdrop ' + cls + '" aria-hidden="true">' +
     (src ? '<img class="rf-backdrop-img" src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-rf-img="backdrop">' : '') + '</div>';
 }
 
-/** Trois affiches en éventail. Sans adresse https, la carte affiche le titre sur un dégradé. */
 function fanHTML(picks: TicketPick[]) {
   const slots = ['rf-fan-a', 'rf-fan-b', 'rf-fan-c'];
   return picks.map((p, i) => '<figure class="rf-poster ' + slots[i] + (p.poster ? '' : ' rf-poster--plain') + '">' +
@@ -155,7 +132,6 @@ function fanHTML(picks: TicketPick[]) {
     '</figure>').join('');
 }
 
-/** Poussière qui monte (positions fixes, délais échelonnés). */
 function dustHTML() {
   let out = '';
   for (let i = 0; i < DUST; i++) {
@@ -165,7 +141,6 @@ function dustHTML() {
   return out;
 }
 
-/** Face du billet d'arrivée : admis, numéro, invité par, rang et séance. */
 function ticketFace(c: Ticket) {
   return '<div class="rf-ticket-top"><span>' + tr('ADMIS · UNE PLACE') + '</span><span>N° ' + esc(c.number) + '</span></div>' +
     '<div class="rf-ticket-mid"><span class="rf-logo-big">last<span>stream</span></span>' +
@@ -174,13 +149,11 @@ function ticketFace(c: Ticket) {
     '<span class="rf-stub" aria-hidden="true"></span><span class="rf-shine" aria-hidden="true"></span>';
 }
 
-/** Remplace le contenu de l'écran, pose le focus sur le titre et branche les actions. Un résultat d'API arrivé après coup est ignoré. */
 function paint(ctx: Ctx, html: string, bind?: (page: HTMLElement) => void) {
   ctx.seq += 1;
-  ctx.root.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- textes du serveur échappés par esc()
+  ctx.root.innerHTML = html; // eslint-disable-line laststream/no-html-sink
   const page = ctx.root.querySelector<HTMLElement>('.rf-page');
   if (page) {
-    // Image qui ne charge pas : affiche repli (dégradé + titre) ou retire le fond. Les erreurs d'image ne remontent pas, d'où la capture.
     page.addEventListener('error', onImgError, true);
     if (bind) bind(page);
   }
@@ -201,7 +174,6 @@ function onImgError(ev: Event) {
   } else if (img.dataset.rfImg === 'backdrop') img.remove();
 }
 
-/** Écran 1 « Ta place est réservée » : rideaux, billet 3D, mot du parrain, éventail d'affiches, « Créer mon compte ». */
 function showArrival(ctx: Ctx) {
   const c = ctx.ticket;
   const left = expiryText(c.expiresAt);
@@ -237,7 +209,6 @@ function showArrival(ctx: Ctx) {
   });
 }
 
-/** Écran 2 « Crée ton compte » : billet en miniature, nom de profil avec aperçu du handle, mot de passe avec jauge, case ami. */
 function showAccount(ctx: Ctx) {
   const c = ctx.ticket;
   const who = c.name || tr('ton parrain');
@@ -281,7 +252,6 @@ function bindAccount(ctx: Ctx, page: HTMLElement) {
   });
 }
 
-/** Jauge du mot de passe : segments, couleur du niveau (data-level sur le formulaire) et libellé qui ne change qu'au palier. */
 function paintStrength(page: HTMLElement, value: string) {
   const score = strengthScore(value);
   q(page, '#rf-form').dataset.level = String(score);
@@ -293,10 +263,8 @@ function paintStrength(page: HTMLElement, value: string) {
   }
 }
 
-/** Nom saisi, normalisé comme envoyé : sans espaces autour, en minuscules. */
 const normalizeName = (s: unknown) => str(s).trim().toLowerCase();
 
-/** Erreur de saisie locale (avant tout envoi) : champ à reprendre et message. Les règles du serveur (`register`) restent la référence. */
 function validate(v: AccountInput) {
   const len = Array.from(v.username).length;
   if (len < NAME_MIN || len > NAME_MAX || !NAME_RE.test(v.username)) {
@@ -313,7 +281,6 @@ function setMsg(page: HTMLElement, text: string) {
   m.hidden = !text;
 }
 
-/** Envoi en cours : bouton et retour figés (un retour d'écran pendant l'envoi laisserait un compte créé sans écran de suite). */
 function setBusy(page: HTMLElement, busy: boolean) {
   const btn = page.querySelector<HTMLButtonElement>('[data-rf-submit]');
   const back = page.querySelector<HTMLButtonElement>('[data-rf-back]');
@@ -324,7 +291,6 @@ function setBusy(page: HTMLElement, busy: boolean) {
   q(btn, '.rf-cta-label').textContent = busy ? tr('Création de ton compte…') : tr('Valider mon billet');
 }
 
-/** Envoi du formulaire : création du compte avec le billet (`create`), puis bienvenue, ou message / retour à la saisie du code. */
 async function submitAccount(ctx: Ctx, page: HTMLElement) {
   if (ctx.busy) return;
   const v = {
@@ -362,7 +328,6 @@ async function submitAccount(ctx: Ctx, page: HTMLElement) {
   showWelcome(ctx, { name: v.username, autoFriend: v.autoFriend, handle: typeof handle === 'string' ? handle : '' });
 }
 
-/** Écran 3 « Tu es dans la salle » : billet déchiré, identifiant ami, carte du parrain, teaser des 2 billets. */
 function showWelcome(ctx: Ctx, who: { name: string; autoFriend: boolean; handle: string }) {
   const c = ctx.ticket;
   const name = who.name || 'toi';
@@ -387,13 +352,6 @@ function showWelcome(ctx: Ctx, who: { name: string; autoFriend: boolean; handle:
   });
 }
 
-/**
- * Affiche « Ta place est réservée » dans `root` et enchaîne les écrans. Options :
- * - `ticket` : réponse de la vérification du billet (valide, avec `inviter` objet) ;
- * - `create({username, password, autoFriend})` : crée le compte, résout avec le handle connu (ou '') ;
- * - `message(err)` : texte d'une erreur de création ; `onGone(code)` : le billet ne vaut plus (code `expired`, `used`…, ou '') ;
- * - `onEnter()` : l'utilisateur quitte la bienvenue, l'app prend la main.
- */
 export function mountReferral(root: HTMLElement, opts: ReferralOpts) {
   const ctx: Ctx = {
     root,

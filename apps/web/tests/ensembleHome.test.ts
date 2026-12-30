@@ -1,4 +1,3 @@
-// Vue « Maintenant » de la page Ensemble (concept A) : ordre des amis, rangée « Tes amis », cartes de soirées et de salons.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -52,7 +51,6 @@ describe('rangée « Tes amis »', () => {
 });
 
 describe('rangée « Salons et soirées »', () => {
-  // Demain à 20 h 30 : une heure pile s'écrit « 0 h » sans minutes, le test échouait quand la CI tournait à xx:00.
   const tomorrow830 = (() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(20, 30, 0, 0); return d.getTime(); })();
   const evening = { id: 'e1', startsAt: tomorrow830, title: 'Dune <i>2</i>', poster: '/d.jpg', host: 'Léa', going: ['x', 'y'] };
 

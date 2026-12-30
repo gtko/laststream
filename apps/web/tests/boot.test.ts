@@ -1,5 +1,3 @@
-/* Entrée de l'interface (boot.ts) : langue chargée et textes figés traduits d'abord, puis l'application,
- * ou la page télécommande du téléphone. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loaded: string[] = [];

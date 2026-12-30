@@ -1,23 +1,15 @@
 import type { RangeReader } from '../../relay/player/types';
 import { t } from '../../i18n';
 
-/* Lecteur de plages avec préchargement borné : le moteur audio de repli lit la piste son d'un fichier entrelacé avec la vidéo
- * (mediabunny demande de petites plages éparses). Les octets sont rangés par blocs alignés dans un cache à mémoire bornée, et
- * les blocs qui suivent la position de lecture sont chargés d'avance (en tâche de fond, 2 requêtes au plus) jusqu'à `aheadBytes`.
- * Aucune URL ici : le lecteur interne la porte. */
-
 export interface PrefetchOptions {
   blockSize?: number;
-  /** Mémoire maximale du cache (octets). */
   maxBytes?: number;
-  /** Octets à tenir prêts en avant de la dernière lecture. */
   aheadBytes?: number;
   concurrency?: number;
 }
 
 export interface PrefetchStats {
   cachedBytes: number;
-  /** Octets contigus déjà en cache juste après la dernière lecture. */
   aheadBytes: number;
   inflight: number;
   requests: number;
@@ -47,7 +39,6 @@ export class PrefetchReader implements RangeReader {
     this.concurrency = opts.concurrency ?? 2;
   }
 
-  /** Règle l'avance à précharger (ex. 30 s de fichier d'après son débit moyen), bornée par la mémoire. */
   setAheadBytes(bytes: number): void {
     this.ahead = Math.max(0, Math.min(bytes, this.maxBytes - 8 * MIB));
   }
@@ -99,7 +90,6 @@ export class PrefetchReader implements RangeReader {
   private getBlock(index: number, total: number): Promise<Uint8Array> {
     const hit = this.blocks.get(index);
     if (hit) {
-      // Récemment utilisé : réinséré en fin de Map.
       this.blocks.delete(index);
       this.blocks.set(index, hit);
       return Promise.resolve(hit);
@@ -129,7 +119,6 @@ export class PrefetchReader implements RangeReader {
     if (prev) this.cached -= prev.byteLength;
     this.blocks.set(index, data);
     this.cached += data.byteLength;
-    // Mémoire bornée : d'abord les blocs derrière la position de lecture (les plus anciens), puis les plus éloignés devant.
     const cur = Math.floor(this.pos / this.block);
     while (this.cached > this.maxBytes) {
       let victim = -1;
@@ -144,7 +133,6 @@ export class PrefetchReader implements RangeReader {
     }
   }
 
-  /** Charge d'avance les blocs qui suivent la dernière lecture (tâche de fond, erreurs ignorées : la vraie lecture réessaiera). */
   private pump(total: number): void {
     if (this.pumping || this.closed || this.ahead <= 0) return;
     this.pumping = true;
@@ -160,7 +148,7 @@ export class PrefetchReader implements RangeReader {
           }
           if (!todo.length) return;
           await Promise.all(todo.map((b) => this.getBlock(b, total).catch(() => undefined)));
-          if (todo.every((b) => !this.blocks.has(b))) return; // échec réseau : on s'arrête, la lecture suivante relancera
+          if (todo.every((b) => !this.blocks.has(b))) return;
         }
       } finally {
         this.pumping = false;

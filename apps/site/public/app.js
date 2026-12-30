@@ -1,11 +1,8 @@
 (function () {
   'use strict';
-  // Versions et liens : lus dans latest.json (/api/<plateforme>, src/worker.js) ; le HTML garde des valeurs de secours
-  // (page de la dernière release GitHub)
   var APP = 'https://app.laststream.app/app/';
   var GITHUB = 'https://github.com/gtko/laststream/releases/download/';
 
-  // Textes dynamiques selon la langue de la page (<html lang>), fr par défaut
   var I18N = {
     fr: {
       mb: 'Mo',
@@ -33,7 +30,6 @@
     }
   };
   var lang = (document.documentElement.lang || 'fr').slice(0, 2).toLowerCase();
-  // Autres langues (pages générées par scripts/i18n-site.mjs) : textes traduits dans <script type="application/json" id="ls-i18n">
   var T = I18N[lang] || pageI18N() || I18N.en;
 
   function detectOS() {
@@ -49,7 +45,6 @@
   var LABEL = T.label;
   var os = detectOS();
 
-  // Carte mise en avant + bouton principal du héro
   var cards = document.querySelectorAll('.dl');
   var main = null;
   cards.forEach(function (c) {
@@ -62,13 +57,11 @@
     main.parentNode.insertBefore(main, main.parentNode.firstChild);
     main.appendChild(shot(os === 'android' || os === 'ios'));
   }
-  // Télécharger ouvre les consignes d'installation de la même carte : c'est là qu'on en a besoin.
   cards.forEach(function (c) {
     var how = c.querySelector('.howto');
     if (!how) return;
     c.querySelectorAll('.dl-actions a').forEach(function (a) { a.addEventListener('click', function () { how.open = true; }); });
   });
-  /** Capture décorative de l'app, sur l'écran de la plateforme détectée (téléphone ou fenêtre). */
   function shot(phone) {
     var box = document.createElement('div');
     box.className = 'dl-shot' + (phone ? ' is-phone' : '');
@@ -100,8 +93,6 @@
     });
   }
 
-  // Cartes : version, taille et liens à jour (routes même origine). `files` : [id du lien, fichier tiré de l'URL du flux].
-  // Le flux pointe sur le fichier de mise à jour (Mac : .app.tar.gz) ; l'installation se fait avec le .dmg voisin.
   function mb(n) { return Math.round(n / 1048576) + ' ' + T.mb; }
   var same = function (u) { return u; };
   var dmg = function (u) { return u.replace(/\.app\.tar\.gz$/, '.dmg'); };
@@ -121,7 +112,7 @@
         if (m && j.versionName) m.textContent = j.versionName + (withSize && j.size ? ' · ' + mb(j.size) : '');
         if (platform === 'tauri/windows-x86_64' && os === 'windows' && cta) cta.href = j.url;
       })
-      .catch(function () { /* valeurs par défaut conservées */ });
+      .catch(function () {});
   }
   latest('windows', 'tauri/windows-x86_64', [['win-link', same]], 'win-meta', true);
   latest('android', 'android', [['apk-link', same]], 'apk-meta', true);
@@ -130,7 +121,6 @@
   latest('linux', 'tauri/linux-x86_64', [['linux-appimage-link', same], ['linux-deb-link', deb]], 'linux-meta', false);
 })();
 
-// Apparition douce des sections au défilement (désactivée si l'utilisateur réduit les animations)
 (function () {
   'use strict';
   var els = document.querySelectorAll('.rv');
@@ -145,7 +135,6 @@
   els.forEach(function (el) { io.observe(el); });
 })();
 
-// Lightbox des captures (section Aperçu) : grande version, Échap ou clic pour fermer, focus géré, aria-modal
 (function () {
   'use strict';
   var links = document.querySelectorAll('a[data-lightbox]');
@@ -208,7 +197,6 @@
   });
 })();
 
-/** Textes de la page dans une langue générée (scripts/i18n-site.mjs), ou null. */
 function pageI18N() {
   var el = document.getElementById('ls-i18n');
   if (!el) return null;

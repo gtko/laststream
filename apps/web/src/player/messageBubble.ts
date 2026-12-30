@@ -5,20 +5,11 @@ import { FALLBACK_COLOR, safeColor } from './notesTimeline';
 import { advanceBubble, emptyQueue, initialOf, isTouchLayout, pushBubble, type BubbleQueue } from './playbackSocial';
 import { t as tr } from '../i18n';
 
-/* Bulle de message entrant, haut gauche du lecteur (Social v3) : transparente, texte à forte ombre, ombre de coin,
- * arrivée animée (ombre qui s'ouvre, avatar avec rebond, texte qui glisse du flou au net). Champ de réponse et emojis
- * UNIQUEMENT au survol (desktop) ou au toucher (mobile) ; la bulle reste tant que la souris est dessus. Touche R =
- * réponse rapide : Entrée envoie, Échap annule ; la saisie ne déclenche aucun raccourci du lecteur. Les messages
- * suivants s'empilent dessous. Rien en « Ne pas déranger », ni quand le mode cinéma masque les bulles. Tout texte
- * passe par textContent, jamais par innerHTML. */
-
 export const BUBBLE_MS = 6_000;
 export const BUBBLE_TEXT_MAX = 120;
-/** Un message plus ancien que ça, par rapport à l'ouverture du lecteur, n'est pas « nouveau » (horloges désalignées comprises). */
 export const RECENT_MS = 30_000;
 export const SEND_FAILED = tr('Message non envoyé, réessaie plus tard');
 export const SEND_LIMIT = tr('Trop de messages : réessaie dans une minute');
-/** Réponses par emoji de la maquette. */
 export const REPLY_EMOJIS: ReadonlyArray<{ e: string; label: string }> = [{ e: '😂', label: 'rire' }, { e: '❤️', label: tr('cœur') }];
 
 export interface BubbleDeps {
@@ -27,9 +18,7 @@ export interface BubbleDeps {
   send(pid: string, body: string): Promise<unknown>;
   openConversation(pid: string): void;
   now?(): number;
-  /** Faux quand le mode cinéma masque les bulles. */
   enabled?(): boolean;
-  /** Version tactile (toucher pour répondre) ; par défaut selon l'écran. */
   touch?(): boolean;
 }
 
@@ -37,19 +26,15 @@ export interface MessageBubble {
   readonly el: HTMLElement;
   start(): void;
   stop(): void;
-  /** Vrai pendant qu'une réponse est saisie. */
   isReplying(): boolean;
-  /** Ami du message affiché (ou du dernier reçu) : sert au « aussi envoyer en message » de « Réagir ici ». */
   lastPeer(): { pid: string; who: string } | null;
 }
 
-/** Décision : un message reçu par moi (pas envoyé par moi), et mon statut n'est pas « Ne pas déranger ». */
 export function shouldShowBubble(msg: Message | null | undefined, me: Pick<SocialMe, 'pid'> | null, status: Status): boolean {
   if (!msg || !me || status === 'dnd') return false;
   return msg.from !== me.pid && msg.to === me.pid;
 }
 
-/** Texte de la bulle : espaces repliés, au plus `max` caractères (« … » compris). Compte les caractères, pas les unités UTF-16. */
 export function truncateText(text: string, max = BUBBLE_TEXT_MAX): string {
   const t = String(text ?? '').replace(/\s+/g, ' ').trim();
   const chars = Array.from(t);
@@ -57,7 +42,6 @@ export function truncateText(text: string, max = BUBBLE_TEXT_MAX): string {
   return chars.slice(0, Math.max(0, max - 1)).join('').trimEnd() + '…';
 }
 
-/** Messages connus du store : dernier message de chaque conversation et messages chargés, sans doublon. */
 export function knownMessages(s: SocialState): Message[] {
   const byId = new Map<string, Message>();
   for (const c of s.conversations) if (c.last) byId.set(c.last.id, c.last);
@@ -67,7 +51,6 @@ export function knownMessages(s: SocialState): Message[] {
 
 const avatarOf = (a: unknown): string | undefined => (typeof a === 'string' && a !== '' && a.length <= 200 ? a : undefined);
 
-/** Nom et couleur d'un correspondant : amis et foyer, puis conversations ; repli si inconnu. Le nom est sans étiquette `#TAG`. */
 export function senderOf(s: SocialState, pid: string): { who: string; color: string; avatar?: string } {
   const f = [...s.friends, ...s.household].find((x) => x.pid === pid);
   if (f) return { who: f.handle.name, color: safeColor(f.avatarColor), avatar: avatarOf(f.avatar) };
@@ -83,17 +66,14 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return node;
 };
 
-/** Saisie en cours dans un champ : les touches appartiennent à ce champ. */
 function isTyping(t: EventTarget | null): boolean {
   return t instanceof Element && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]') !== null;
 }
 
-/** Fenêtre de l'application ouverte, ou popover de réaction : la touche R ne doit pas s'y glisser. */
 function otherUiOpen(): boolean {
   return document.querySelector('#modal:not([hidden]), .lp-react:not([hidden]), .lp-cinema-menu:not([hidden])') !== null;
 }
 
-/** Relance une animation CSS (retire puis remet la classe). */
 function replay(node: HTMLElement, cls: string): void {
   node.classList.remove(cls);
   void node.offsetWidth;
@@ -103,12 +83,10 @@ function replay(node: HTMLElement, cls: string): void {
 const CLOSE_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 const SEND_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
-/** Crée la bulle dans `host` (le lecteur), cachée. `start` s'abonne au store, `stop` se désabonne et la retire. */
 export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): MessageBubble {
   const now = deps.now ?? (() => Date.now());
   const touch = deps.touch ?? isTouchLayout;
 
-  // Ombre radiale du coin haut gauche (≤ rgba(0,0,0,.42)), derrière la bulle.
   const vig = el('div', 'lp-bubble-vig');
   vig.setAttribute('aria-hidden', 'true');
   vig.hidden = true;
@@ -143,7 +121,7 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
   send.type = 'submit';
   send.disabled = true;
   send.setAttribute('aria-label', tr('Envoyer'));
-  // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
+  // eslint-disable-next-line laststream/no-html-sink
   send.innerHTML = SEND_ICON;
   const emojiBtns = REPLY_EMOJIS.map(({ e, label }) => {
     const b = el('button', 'lp-bubble-emo', e);
@@ -154,7 +132,7 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
   const dismiss = el('button', 'lp-bubble-x');
   dismiss.type = 'button';
   dismiss.setAttribute('aria-label', tr('Masquer'));
-  // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
+  // eslint-disable-next-line laststream/no-html-sink
   dismiss.innerHTML = CLOSE_ICON;
   const open = el('button', 'lp-bubble-open', tr('Ouvrir la discussion'));
   open.type = 'button';
@@ -190,21 +168,15 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
     clearTimeout(hideTimer);
     hideTimer = undefined;
   };
-  /**
-   * Ce qui retient la bulle : le pointeur dessus, un envoi en cours, le focus dans la carte ou un brouillon écrit. Calculé
-   * sur l'état réel (pas sur un drapeau resté à vrai) : sans rien de cela, le délai court et la bulle se ferme.
-   */
   const locked = (): boolean => hovering || sending || root.contains(document.activeElement) || input.value.trim() !== '';
-  /** Vrai si la bulle peut apparaître : pas en mode cinéma (`enabled`), pas en « Ne pas déranger ». */
   const allowed = (s: SocialState): boolean => (!deps.enabled || deps.enabled()) && s.status !== 'dnd';
 
   function paintAvatar(node: HTMLElement, pid: string): string {
     const from = senderOf(deps.getState(), pid);
     node.style.backgroundImage = '';
     node.style.backgroundColor = from.color;
-    node.textContent = initialOf(from.who); // repli : lettre sur la couleur, tant que l'illustration n'est pas posée
+    node.textContent = initialOf(from.who);
     for (const k of ['art', 'artPending', 'artFailed']) delete node.dataset[k];
-    // L'illustration réelle (collection d'avatars) est posée par avatar-art.js sur tout élément [data-avatar].
     if (from.avatar) node.dataset.avatar = from.avatar; else delete node.dataset.avatar;
     return from.who;
   }
@@ -237,12 +209,10 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
     if (locked()) return;
     hideTimer = setTimeout(() => {
       hideTimer = undefined;
-      // Retenue entre-temps (survol, focus, brouillon) : la bulle reste, le délai repartira au relâchement.
       if (!locked()) hide();
     }, BUBBLE_MS);
   }
 
-  /** Plus rien ne retient la bulle : le champ se referme et le délai repart. */
   function relax(): void {
     if (locked()) return;
     replying = false;
@@ -265,7 +235,6 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
     armTimer();
   }
 
-  /** Ferme la bulle courante ; la suivante en attente prend la place. */
   function hide(): void {
     clearTimer();
     endReply();
@@ -278,7 +247,6 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
     conceal();
   }
 
-  /** Retire la bulle et sa file sans attendre (mode cinéma, « Ne pas déranger », arrêt) : délai, survol et réponse sont levés. */
   function conceal(): void {
     clearTimer();
     endReply();
@@ -289,7 +257,6 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
     stackEl.hidden = true;
   }
 
-  /** Affiche `m` si la décision le permet ; sinon (bulle occupée ou réponse en cours) il s'empile. */
   function offer(m: Message): void {
     if (deps.enabled && !deps.enabled()) return;
     const s = deps.getState();
@@ -316,7 +283,6 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
     if (root.hidden || isTyping(e.target) || otherUiOpen()) return;
     if (replying) {
-      // Brouillon laissé puis Tab hors de la carte : `replying` reste vrai, R ramène le focus dans le champ.
       if (root.contains(document.activeElement)) return;
       e.preventDefault();
       input.focus({ preventScroll: true });
@@ -326,7 +292,6 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
     openReply();
   }
 
-  /** Nouveaux messages dans l'état : chacun n'est considéré qu'une fois ; ceux d'un même lot s'empilent par ordre d'arrivée. */
   function onState(s: SocialState): void {
     const fresh: Message[] = [];
     for (const m of knownMessages(s)) {
@@ -335,14 +300,12 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
       if (m.createdAt < since - RECENT_MS || !shouldShowBubble(m, s.me, s.status)) continue;
       fresh.push(m);
     }
-    // Mode cinéma ou « Ne pas déranger » : une bulle déjà affichée s'efface tout de suite, sans attendre son délai.
     if (!allowed(s)) {
       if (q.current) conceal();
       return;
     }
     if (!fresh.length) return;
     fresh.sort((a, b) => a.createdAt - b.createdAt);
-    // Un lot : seul le plus récent compte (une seule place), les anciens du lot ne s'empilent pas.
     const latest = fresh.at(-1);
     if (latest) offer(latest);
   }
@@ -365,7 +328,6 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
     });
   }
 
-  // Survol / focus : la bulle prend un fond léger, le champ et les emojis apparaissent, le délai est suspendu.
   card.addEventListener('mouseenter', () => {
     hovering = true;
     clearTimer();
@@ -389,7 +351,6 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
     const m = q.current;
     if (!m) return;
     if (touch()) {
-      // Mobile : toucher la bulle ouvre la réponse (éventail d'emojis compris).
       if (!replying) { replying = true; clearTimer(); showForm(true); input.focus({ preventScroll: true }); }
       return;
     }
@@ -412,7 +373,7 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
     send.disabled = input.value.trim() === '';
   });
   input.addEventListener('keydown', (e) => {
-    e.stopPropagation(); // le lecteur ne reçoit pas la saisie
+    e.stopPropagation();
     if (e.key === 'Escape') {
       e.preventDefault();
       hide();

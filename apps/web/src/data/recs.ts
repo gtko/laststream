@@ -4,18 +4,11 @@ import { pad2 } from './format';
 import { getSettings, putSettings } from './userApi';
 import { userStore } from './userStore';
 
-/*
- * Recommandations IA : une seule liste par jour et par profil (au moins 50 titres).
- * Stockage : réglages du profil sur lastAddon (clés aiRecs, aiRecs0…) pour que tous les appareils voient la même liste ;
- * repli localStorage hors compte. Les réglages sont limités à 4 Ko par valeur : la liste est découpée en morceaux.
- */
-
 export const RECS_COUNT = 50;
 export const HOME_ROW_COUNT = 20;
 const CHUNK_BYTES = 3300;
 const MAX_CHUNKS = 12;
 
-/** Titre recommandé, sous forme compacte (id TMDB, type, titre, affiche, année, raison). */
 export interface RecItem {
   i: number;
   t: 'm' | 't';
@@ -23,14 +16,11 @@ export interface RecItem {
   p: string;
   y: string;
   r: string;
-  /** Genres TMDB (absent sur les listes enregistrées avant cette version). */
   g?: number[];
-  /** Titre aimé qui explique la recommandation (« Parce que tu as aimé … »), absent sinon. */
   b?: string;
 }
 
 export interface DailyRecs {
-  /** Jour local au format AAAA-MM-JJ. */
   date: string;
   items: RecItem[];
 }
@@ -39,7 +29,6 @@ export function todayLocal(d = new Date()): string {
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 }
 
-/** Réponse de /lt/recommend → liste compacte (sans doublon, avec affiche). */
 export function compactItems(items: unknown[]): RecItem[] {
   const seen = new Set<string>();
   const out: RecItem[] = [];
@@ -63,7 +52,6 @@ export function compactItems(items: unknown[]): RecItem[] {
   return out;
 }
 
-/** Forme attendue par toItem() de l'interface. */
 export function rawOf(it: RecItem): Record<string, unknown> {
   const tv = it.t === 't';
   return {
@@ -73,12 +61,10 @@ export function rawOf(it: RecItem): Record<string, unknown> {
   };
 }
 
-/** Identifiants de genres entiers, sans doublon. */
 function genres(v: unknown): number[] {
   return Array.isArray(v) ? [...new Set(v.filter((g): g is number => Number.isInteger(g)))] : [];
 }
 
-/** Découpe en valeurs de réglages de moins de 4 Ko. */
 export function packRecs(recs: DailyRecs): Record<string, unknown> {
   const chunks: RecItem[][] = [[]];
   for (const it of recs.items) {
@@ -89,7 +75,7 @@ export function packRecs(recs: DailyRecs): Record<string, unknown> {
   }
   const out: Record<string, unknown> = { aiRecs: { date: recs.date, n: chunks.length } };
   chunks.slice(0, MAX_CHUNKS).forEach((c, k) => { out['aiRecs' + k] = c; });
-  for (let k = chunks.length; k < MAX_CHUNKS; k++) out['aiRecs' + k] = null; // supprime les anciens morceaux
+  for (let k = chunks.length; k < MAX_CHUNKS; k++) out['aiRecs' + k] = null;
   return out;
 }
 
@@ -121,11 +107,9 @@ function writeLocal(recs: DailyRecs): void {
   try {
     globalThis.localStorage?.setItem(localKey(), JSON.stringify(recs));
   } catch {
-    // Stockage indisponible : la liste sera recalculée au prochain chargement.
   }
 }
 
-/** Liste enregistrée (réglages du profil, sinon stockage local). */
 export async function readRecs(): Promise<DailyRecs | null> {
   if (isServerMode() && auth.profile) {
     try {
@@ -133,7 +117,6 @@ export async function readRecs(): Promise<DailyRecs | null> {
       const r = unpackRecs(settings);
       if (r) return r;
     } catch {
-      // Serveur injoignable : repli local.
     }
   }
   return readLocal();
@@ -145,12 +128,10 @@ export async function saveRecs(recs: DailyRecs): Promise<void> {
     try {
       await putSettings(auth.profile.id, packRecs(recs));
     } catch {
-      // La liste locale suffit pour aujourd'hui.
     }
   }
 }
 
-/** Titres à ne pas recommander : déjà vus, en bibliothèque ou notés (identifiants TMDB). */
 export function excludeList(): Array<{ type: 'movie' | 'tv'; tmdbId: number }> {
   const map = new Map<string, { type: 'movie' | 'tv'; tmdbId: number }>();
   const add = (type: string, id: number): void => {
@@ -161,6 +142,5 @@ export function excludeList(): Array<{ type: 'movie' | 'tv'; tmdbId: number }> {
   const rated = (userStore as unknown as { getRatings?: () => Array<{ type: string; id: number }> }).getRatings?.() ?? [];
   rated.forEach((r) => add(r.type, r.id));
   userStore.getSeen().forEach((k) => { const [t = '', id] = k.split(':'); add(t, Number(id)); });
-  // Le serveur ne lit que 500 entrées : un gros historique de titres vus passe en dernier.
   return [...map.values()].slice(0, 500);
 }

@@ -1,4 +1,3 @@
-// Films récents seulement en salle écartés (ou gardés pour « Au cinéma »), rapport d'import, graphiques des stats.
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/data/lt', () => ({ tmdb: vi.fn(async (path: string) => ({ path })) }));

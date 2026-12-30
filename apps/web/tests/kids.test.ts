@@ -1,4 +1,3 @@
-// Accueil enfant dans jsdom : session serveur simulée avec un profil enfant (10 ans), TMDB simulé.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -6,7 +5,6 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 const calls: string[] = [];
 const KID = { id: 'kid1', name: 'Léo', avatarColor: '#19c3a6', isKid: true, kidMaxAge: 10, hasPin: false, allowedCatalogs: [], createdAt: '2026-01-01T00:00:00Z' };
 
-// 100 : famille, classification 10, bande-annonce. 101 : animation mais classée 16. 102 : action classée 10 (genre refusé).
 const DETAILS: Record<string, { cert: string; genres: number[]; trailer?: boolean }> = {
   '100': { cert: '10', genres: [10751], trailer: true },
   '101': { cert: '16', genres: [16] },
@@ -17,7 +15,6 @@ const mk = (id: number) => {
   const d = detailOf(String(id));
   return { id, title: 'Titre ' + id, name: 'Titre ' + id, poster_path: '/p' + id + '.jpg', backdrop_path: '/b' + id + '.jpg', genre_ids: d.genres, vote_average: 7, release_date: '2025-01-01', first_air_date: '2025-01-01', overview: 'Un synopsis.' };
 };
-/** Chaque requête renvoie ses propres titres (pas de doublons entre rangées) ; « Films en famille » contient 100, 101 et 102. */
 function resultsFor(url: string) {
   const h = Array.from(url).reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 9973, 7);
   const base = 1000 + (h % 90) * 100;
@@ -47,7 +44,6 @@ function mockFetch(url: string, init?: RequestInit): Response {
     });
   }
   if (u.pathname.includes('/lt/tmdb/discover/')) {
-    // Un serveur qui applique le filtre : une valeur impossible ne renvoie rien.
     if (['999999999', 'ZZ', '11'].some((v) => Array.from(u.searchParams.values()).includes(v))) return json({ results: [] });
     return json({ results: resultsFor(url) });
   }
@@ -77,7 +73,7 @@ describe('accueil du profil enfant', () => {
     ['dessins', 'famille', 'jeunesse-series', 'nouveautes'].forEach((id) => expect(app.querySelector('#' + id)).not.toBeNull());
     expect(app.querySelector('#top10')).toBeNull();
     expect(app.querySelector('#ai')).toBeNull();
-    expect(app.querySelector('.nav [data-tvlive]')).toBeNull(); // TV jeunesse désactivée par défaut
+    expect(app.querySelector('.nav [data-tvlive]')).toBeNull();
   });
 
   it('demande à TMDB la certification du pays et les genres jeunesse', async () => {
@@ -86,7 +82,6 @@ describe('accueil du profil enfant', () => {
     expect(q.get('certification_country')).toBe('FR');
     expect(q.get('certification.lte')).toBe('10');
     expect(q.get('region')).toBe('FR');
-    // Rangées plus bas dans la page (chargées au défilement) : requête construite par le registre.
     const { resolveRow } = await import('../src/ui/registry');
     const { rowById, makeCtx } = await import('../src/data/rows');
     await resolveRow(rowById('disney')!, 1, makeCtx('FR', 10));
@@ -102,7 +97,7 @@ describe('accueil du profil enfant', () => {
     const app = document.getElementById('app')!;
     const keys = Array.from(app.querySelectorAll('#famille [data-tile]')).map((e) => (e as HTMLElement).dataset.tile);
     expect(keys.length).toBeGreaterThan(0);
-    expect(keys.some((k) => k!.endsWith(':101') || k!.endsWith(':102'))).toBe(false); // 101 (classé 16) et 102 (action) retirés
+    expect(keys.some((k) => k!.endsWith(':101') || k!.endsWith(':102'))).toBe(false);
     expect(keys.some((k) => k!.endsWith(':100'))).toBe(true);
     expect(app.querySelector('#famille [data-tile][data-kid="ok"]')).not.toBeNull();
     const hero = app.querySelector('.hero')!;

@@ -1,14 +1,10 @@
-// Page invitée sans compte : « Quitter » ferme la session et propose de rejoindre à nouveau ; « format non pris en charge » reste
-// joignable ; le diagnostic `window.__lsRelayStats` n'existe qu'avec `localStorage['ls.debug'] === '1'` ; aucun appel /user/me.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { auth, initAuth } from '../src/data/auth';
 import { socketUrl } from '../src/party/bridge';
 import { waitingHostText } from '../src/party/join';
 
-// Session de partage factice : la page n'a besoin que de sa phase, de son message et de ses actions.
 const shared = vi.hoisted(() => ({ session: null as any, deps: null as any, player: null as any }));
-// Séance individuelle rendue par `POST /party/R1/guest` (entrée par le lien partagé).
 const guest = vi.hoisted(() => ({ sessionToken: 'sess-abcdefgh-0001', name: 'Léa', expiresAt: '2099-01-01T00:00:00.000Z' }));
 
 vi.mock('../src/party/bridge', () => ({ socketUrl: vi.fn((base: string, path: string) => base + path) }));
@@ -76,7 +72,6 @@ const submit = (): void => {
 let showPartyJoin: (roomId: string, token: string) => void;
 let teardownPartyJoin: () => void;
 let fetchMock: ReturnType<typeof vi.fn>;
-/** Corps des entrées par le lien (`POST /party/R1/guest`), dans l'ordre. */
 const entryPosts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST').map(([, init]) => JSON.parse(String(init?.body)));
 
 beforeAll(async () => {
@@ -108,7 +103,6 @@ describe('page invitée (sans compte)', () => {
 
     submit();
     await vi.waitFor(() => expect(shared.session).not.toBeNull());
-    // Lien partagé : le jeton du lien ne sert qu'à l'entrée ; le WebSocket présente la séance, mémorisée dans l'onglet.
     expect(entryPosts()).toEqual([{ token: 'abcdefgh12', name: 'Léa', avatar: 'hero:heros:Aegis' }]);
     expect(socketUrl).toHaveBeenLastCalledWith('https://srv.example', '/party/R1/ws?t=sess-abcdefgh-0001&name=L%C3%A9a');
     expect(sessionStorage.getItem('ls.party.guest.R1')).not.toBeNull();
@@ -122,7 +116,6 @@ describe('page invitée (sans compte)', () => {
     expect($('[data-pj-join]').textContent).toBe('Rejoindre à nouveau');
     expect($('[data-pj-form]').hidden).toBe(false);
     expect($('[data-pj-leave]').hidden).toBe(true);
-    // Quitter efface la séance : « Rejoindre à nouveau » repasse par le lien partagé.
     expect(sessionStorage.getItem('ls.party.guest.R1')).toBeNull();
 
     const first = shared.session;
@@ -155,7 +148,6 @@ describe('page invitée (sans compte)', () => {
   });
 
   it('message d’état : en salon, une information s’efface après quelques secondes ; une alerte reste affichée', async () => {
-    // Minuteries factices installées AVANT le rendu : le sondage (250 ms) et la minuterie d’effacement (4 s) en dépendent.
     vi.useFakeTimers();
     try {
       shared.session = null;
@@ -167,7 +159,6 @@ describe('page invitée (sans compte)', () => {
         await vi.advanceTimersByTimeAsync(ms);
       };
 
-      // Le texte « normal » de l’attente de l’hôte est une information ; tout autre texte en cette phase est une alerte.
       shared.session.phase = 'waiting-host';
       shared.session.message = waitingHostText();
       await tick(300);

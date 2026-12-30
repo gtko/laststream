@@ -1,9 +1,7 @@
-// Configuration d'un addon dans l'app : fonctions pures et fenêtres (avertissement, puis page dans une iframe).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
-// Le DOM de l'app doit exister avant l'import des modules d'interface (dom.js lit #modal à l'import).
 const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
 const { canEmbed, extractInstallLink, openAddonConfig } = await import('../src/ui/addonConfig');
@@ -136,12 +134,12 @@ describe('fenêtres de configuration', () => {
     Object.defineProperty(navigator, 'permissions', { configurable: true, value: { query: vi.fn(async () => ({ state: 'granted' })) } });
     window.dispatchEvent(new Event('focus'));
     await settle();
-    expect(q<HTMLInputElement>('#acw-link').value).toBe(''); // le lien reste en mémoire, pas dans le champ
+    expect(q<HTMLInputElement>('#acw-link').value).toBe('');
     expect(q('#modal').innerHTML).not.toContain(LSECRET);
     expect(q('.addon-cfg-status').textContent).toContain('addon.example');
     expect(q('.addon-cfg-status').textContent).not.toContain(SECRET);
     expect(onApply).not.toHaveBeenCalled();
-    q<HTMLElement>('[data-acw-use]').click(); // champ vide : utilise le lien détecté
+    q<HTMLElement>('[data-acw-use]').click();
     await settle();
     expect(onApply).toHaveBeenCalledWith(LINK);
   });

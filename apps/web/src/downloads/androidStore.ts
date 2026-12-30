@@ -1,16 +1,11 @@
 import { NativeDownloads, nativeCode, type LaststreamDownloadsPlugin } from './androidPlugin';
 import { DownloadError, type DownloadSink, type DownloadStore } from './types';
 
-/* Magasin Android (ODY-200) : chaque fichier vit dans le stockage privé de l'application, géré par le plugin natif.
- * Toute erreur du plugin devient une `DownloadError` de stockage ; le message ne contient jamais d'URL. */
-
-/** Erreur du plugin → erreur de stockage du socle (`store_full` seulement si le natif le dit). */
 function storeError(err: unknown): DownloadError {
   const code = nativeCode(err);
   return new DownloadError(code === 'store_full' ? 'store_full' : 'store_failed', false, code);
 }
 
-/** Base64 d'un morceau, par tranches : un `String.fromCharCode(...)` sur 8 Mo dépasserait la pile. */
 function toBase64(bytes: Uint8Array): string {
   const step = 0x8000;
   let binary = '';
@@ -21,7 +16,6 @@ function toBase64(bytes: Uint8Array): string {
 }
 
 export function createAndroidStore(plugin: LaststreamDownloadsPlugin = NativeDownloads): DownloadStore {
-  /** Appel au plugin : toute erreur devient une erreur de stockage. */
   const call = async <T>(op: () => Promise<T>): Promise<T> => {
     try {
       return await op();
@@ -30,7 +24,6 @@ export function createAndroidStore(plugin: LaststreamDownloadsPlugin = NativeDow
     }
   };
 
-  /** Octets déjà écrits ; un fichier absent compte pour 0 (rien n'est créé). */
   const sizeOf = async (id: string): Promise<number> => {
     try {
       return (await plugin.size({ id })).size;
@@ -45,12 +38,10 @@ export function createAndroidStore(plugin: LaststreamDownloadsPlugin = NativeDow
     write: (offset, chunk) => call(() => plugin.write({ id, offset, data: toBase64(chunk) })),
     truncate: (len) => call(() => plugin.truncate({ id, len })),
     finalize: () => call(() => plugin.finalize({ id })),
-    // Rien à libérer côté JS : le natif garde ses propres handles.
     close: async () => undefined,
   });
 
   return {
-    // Pas d'appel natif à l'ouverture : le fichier est créé à la première écriture.
     async open(id) {
       return sinkFor(id);
     },
@@ -59,7 +50,6 @@ export function createAndroidStore(plugin: LaststreamDownloadsPlugin = NativeDow
       try {
         await plugin.remove({ id });
       } catch (err) {
-        // Supprimer un fichier absent n'est pas une erreur.
         if (nativeCode(err) !== 'not_found') throw storeError(err);
       }
     },
@@ -70,7 +60,6 @@ export function createAndroidStore(plugin: LaststreamDownloadsPlugin = NativeDow
   };
 }
 
-/** Chemin et URI du fichier finalisé (le lecteur libVLC l'ouvre ainsi) ; null tant qu'il n'est pas finalisé. */
 export async function androidLocalFile(id: string, plugin: LaststreamDownloadsPlugin = NativeDownloads): Promise<{ path: string; uri: string } | null> {
   try {
     const { path, uri } = await plugin.localPath({ id });

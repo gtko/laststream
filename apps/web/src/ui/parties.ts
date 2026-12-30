@@ -1,4 +1,3 @@
-/* Watch parties : liste des salons publics (onglet « Salons publics » de la page Ensemble, ensemble.ts ; la vue « Maintenant » est dans ensembleHome.ts) et page d'un salon (#/party/<id>, lien d'invitation) pour le rejoindre. */
 import { isKidProfile, isServerMode } from '../data/auth';
 import { getParty, listParties, type PartyListItem, type PartyRoom } from '../data/socialApi';
 import { socialErrorText } from '../data/socialText';
@@ -26,11 +25,8 @@ let filter = { language: '', kind: '' };
 let cursor: string | null = null;
 let rooms: PartyListItem[] = [];
 let loading = false;
-/** Dernier message d'erreur de chargement ('' = aucun) : relu par chaque redessin (présence des amis) pour ne pas l'effacer. */
 let paneErr = '';
-/** Compteur de montages : une réponse ou un clic dont le montage est périmé n'écrit plus rien. */
 let mountGen = 0;
-/** Dernier HTML écrit par élément (évite de réécrire le DOM quand rien ne change). */
 const written = new WeakMap<Element, string>();
 function setHtml(el: Element, html: string) {
   if (written.get(el) === html) return;
@@ -49,15 +45,11 @@ function shell(title: string, eyebrow: string, body: string) {
 
 const message = (text: string) => '<p class="row-msg" role="status">' + esc(text) + '</p>';
 
-/** Action « Créer une watch party » : point d'entrée unique (la fenêtre de proposition avec recherche la remplacera, ODY-173). */
 export function openCreateParty() {
-  try { location.hash = '#/search'; } catch (_) { /* adresse inchangée */ }
+  try { location.hash = '#/search'; } catch (_) {}
   toast(tr('Choisis un titre, puis clique sur Watch party sur sa fiche.'));
 }
 
-// ---------- Liste des salons publics ----------
-/** Ami hôte du salon `host` (même rapprochement par nom que friendRooms), ou null.
- * Limite : le salon n'expose que le nom libre de l'hôte (non unique), donc un homonyme non ami peut être classé chez les amis. */
 export const hostFriend = <F extends HostFriend>(host: string | undefined, friends: readonly F[]): F | null => friends.find((f) => !f.muted && (norm(f.handle.name) === norm(host) || norm(f.handle.full) === norm(host))) || null;
 
 const openedText = (r: PartyListItem) => {
@@ -67,7 +59,6 @@ const openedText = (r: PartyListItem) => {
 
 const posterHTML = (poster: string | null | undefined) => '<span class="wp-poster' + (poster ? '' : ' no-img') + '">' + (poster ? '<img src="' + esc(IMG('w185', poster)) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>';
 
-/** Carte d'un salon public : affiche, type, langue, hôte, jauge des participants, Entrer (ou Complet). */
 function roomCardHTML(r: PartyListItem) {
   const nb = Number(r.participants) || 0;
   const max = Number(r.maxParticipants) || 0;
@@ -141,10 +132,9 @@ async function loadRooms(more: boolean) {
   }
 }
 
-/** Remplit `host` (onglet « Salons publics » de la page Ensemble) : filtres, puis salons chargés depuis le serveur. Réservé aux comptes connectés hors profil enfant (ensemble.ts). */
 export function mountPartiesPane(host: Element) {
   mountGen++;
-  reqSeq++; // une réponse d'un montage précédent (autre onglet, autre profil) ne doit rien écrire
+  reqSeq++;
   paneErr = '';
   loading = false;
   rooms = [];
@@ -155,12 +145,11 @@ export function mountPartiesPane(host: Element) {
     '<div class="wp-seg" role="group" aria-label="' + tr('Type') + '">' + KINDS.map(([k, l]) => '<button type="button" class="wp-seg-btn" data-wp-kind="' + k + '" aria-pressed="' + (k === filter.kind) + '">' + esc(l) + '</button>').join('') + '</div>' +
     '<span class="wp-count" id="wp-count" aria-live="polite"></span>' +
     '<button type="button" class="wp-refresh" data-wp-reload aria-label="' + tr('Actualiser la liste') + '" title="' + tr('Actualiser la liste') + '">' + REFRESH + '</button></div>';
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit statique, libellés échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   host.innerHTML = '<div class="soc-body wp-pane">' + intro + bar + '<div id="wp-list">' + message(tr('Chargement…')) + '</div></div>';
   loadRooms(false);
 }
 
-// ---------- Page d'un salon (lien d'invitation) ----------
 function roomPageHTML(room: PartyRoom, note?: string) {
   const count = (Array.isArray(room.participants) ? room.participants.length : room.participants) as number;
   const kid = isKidProfile();
@@ -181,30 +170,28 @@ export async function showParty(id: string) {
   state.kind = 'party';
   document.title = tr('Watch party · Laststream');
   if (!isServerMode()) {
-    root.innerHTML = shell(tr('Watch party'), tr('Invitation'), message(tr('Ce lien est réservé aux comptes Laststream. Demande à l’hôte un lien d’invitation.')) + // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
+    root.innerHTML = shell(tr('Watch party'), tr('Invitation'), message(tr('Ce lien est réservé aux comptes Laststream. Demande à l’hôte un lien d’invitation.')) + // eslint-disable-line laststream/no-html-sink
       '<div class="tv-form-actions"><button type="button" class="btn btn-primary" data-wp-login>' + tr('Se connecter') + '</button></div>');
     return;
   }
-  root.innerHTML = shell(tr('Watch party'), tr('Invitation'), message(tr('Recherche du salon…'))); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
+  root.innerHTML = shell(tr('Watch party'), tr('Invitation'), message(tr('Recherche du salon…'))); // eslint-disable-line laststream/no-html-sink
   const token = state.token;
   try {
     const { room } = await getParty(id);
     if (state.kind !== 'party' || state.token !== token || !root.isConnected) return;
-    root.innerHTML = shell(tr('Watch party'), tr('Invitation'), roomPageHTML(room)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
+    root.innerHTML = shell(tr('Watch party'), tr('Invitation'), roomPageHTML(room)); // eslint-disable-line laststream/no-html-sink
   } catch (err) {
     if (state.kind !== 'party') return;
-    root.innerHTML = shell(tr('Watch party'), tr('Invitation'), message(socialErrorText(err)) + '<div class="tv-form-actions"><a class="btn btn-ghost" href="#/ensemble" data-go>' + tr('Salons ouverts') + '</a></div>'); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
+    root.innerHTML = shell(tr('Watch party'), tr('Invitation'), message(socialErrorText(err)) + '<div class="tv-form-actions"><a class="btn btn-ghost" href="#/ensemble" data-go>' + tr('Salons ouverts') + '</a></div>'); // eslint-disable-line laststream/no-html-sink
   }
 }
 
-/** Clic sur « Rejoindre » : connexion au salon puis lecture avec la source de l'utilisateur. */
 async function joinFromPage(id: string, btn: HTMLButtonElement) {
   const msg = root.querySelector('[data-wp-msg]');
   btn.disabled = true;
   if (msg) msg.textContent = tr('Connexion au salon…');
   try {
     await partyBridge.joinAndPlay(id, userStore.currentProfile().id);
-    // Lancement terminé ou annulé (retour arrière) : le bouton redevient utilisable pour le retour sur cette page.
     btn.disabled = false;
     if (msg) msg.textContent = '';
   } catch (err) {

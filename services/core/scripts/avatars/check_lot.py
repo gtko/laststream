@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Verifie un lot d'avatars genere dans .avatars-build/<lot>/ (contrat CONTRAT.md, sections 1, 2, 5).
 
 Controles :
@@ -113,7 +112,6 @@ def main():
         elif not set(previews) <= char_ids:
             err("%s : previews hors de characters (%s)" % (where, sorted(set(previews) - char_ids)))
 
-    # fichiers images : presence, format, taille
     missing, bad = [], []
     for path in sorted(expected_files):
         if not os.path.isfile(path):

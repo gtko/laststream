@@ -24,23 +24,15 @@ import { createSlidingWindow } from '../../ws-limits.js';
 import { USER_STORE_NAME } from './user-backend.js';
 import type { UserStoreDO } from './user-store-do.js';
 
-/** Constructeur de paires WebSocket de l'exécution Workers (non déclaré par les types retenus ici). */
 declare const WebSocketPair: new () => { 0: CfWebSocket; 1: CfWebSocket };
 
-/** `readyState` d'une socket ouverte. */
 const WS_OPEN = 1;
 
-/** Données attachées à chaque socket (survivent à l'hibernation du Durable Object). */
 interface Attachment extends Identity {
   connId: string;
   joinedAt: number;
 }
 
-/**
- * Trames reçues par connexion sur une fenêtre glissante de 10 s, tous types confondus (invalides comprises) : au-delà, la
- * connexion est fermée (4008). Filet large, au-dessus du total des plafonds par type de RoomCore (le maillage invité en
- * est le plus gros consommateur) ; ceux-ci restent la limite fine.
- */
 const FRAMES_PER_WINDOW = 500;
 const FRAME_WINDOW_MS = 10_000;
 
@@ -57,20 +49,12 @@ function decodeIdentity(header: string | null): Identity | undefined {
       return { accountId: value.accountId, username: value.username, avatarColor: value.avatarColor, ...avatar, ...guest };
     }
   } catch {
-    // en-tête illisible
   }
   return undefined;
 }
 
-/**
- * Salon de visionnage : un Durable Object par salon, WebSocket avec l'API d'hibernation (le DO dort quand personne ne
- * parle, sans couper les connexions). L'état persistant (lecture, muets, exclus, chat, signalements) est écrit dans le
- * stockage du DO ; la logique vit dans RoomCore (src/party/room-core.ts). Les méthodes publiques sont appelées en RPC
- * par le Worker (voir party-backend.ts) ; `fetch` reçoit la mise à niveau WebSocket après vérification du ticket.
- */
 export class PartyRoom extends DurableObject {
   private core: RoomCore | undefined;
-  /** Débit des trames par identifiant de connexion (en mémoire : remis à zéro par une hibernation, sans conséquence). */
   private readonly frames = createSlidingWindow(FRAMES_PER_WINDOW, FRAME_WINDOW_MS);
 
   constructor(ctx: DurableObjectState, env: unknown) {
@@ -84,9 +68,6 @@ export class PartyRoom extends DurableObject {
     const chat = (await this.ctx.storage.get<StoredChatLine[]>('chat')) ?? [];
     const reports = (await this.ctx.storage.get<ReportEntry[]>('reports')) ?? [];
     const core = new RoomCore(data, chat, reports, () => Date.now());
-    // Après une hibernation, les participants sont ceux dont la socket est encore ouverte.
-    // Une socket déjà fermée par le serveur (exclusion, remplacement) n'est plus un participant ; pour une même clé, la
-    // connexion la plus récente l'emporte.
     for (const ws of this.ctx.getWebSockets() as unknown as CfWebSocket[]) {
       if (ws.readyState !== WS_OPEN) continue;
       const attachment = ws.deserializeAttachment() as Attachment | null;
@@ -96,8 +77,6 @@ export class PartyRoom extends DurableObject {
     }
     this.core = core;
   }
-
-  // Appels RPC du Worker
 
   async init(meta: RoomMeta): Promise<'ok' | 'exists'> {
     if (this.core !== undefined) return 'exists';
@@ -124,27 +103,22 @@ export class PartyRoom extends DurableObject {
     return this.core === undefined ? 'closed' : this.core.canJoin(key, username);
   }
 
-  /** Mode d'identification des participants (voir RoomCore.keyMode) ; null : salon inexistant. */
   keyMode(): 'profile' | 'account' | null {
     return this.core?.keyMode() ?? null;
   }
 
-  /** Ce compte est-il encore l'hôte du salon (voir RoomCore.isHostAccount) ? null : salon inexistant. */
   hostedBy(accountId: string): boolean | null {
     return this.core === undefined ? null : this.core.isHostAccount(accountId);
   }
 
-  /** Droit d'émettre une invitation (voir RoomCore.inviteVerdict) ; compté dans le débit du salon si `ok`. */
   invite(requesterId: string): InviteVerdict {
     return this.core === undefined ? 'not_found' : this.core.inviteVerdict(requesterId);
   }
 
-  /** Vrai si ce compte (non invité) est connecté au salon par l'un de ses profils (voir RoomCore.isConnected). */
   connected(accountId: string): boolean {
     return this.core?.isConnected(accountId) ?? false;
   }
 
-  /** Lien d'invitation partagé (voir RoomCore.inviteLink). */
   async inviteLink(requesterId: string, rotate: boolean): Promise<LinkVerdict> {
     const core = this.core;
     if (core === undefined) return { ok: false, reason: 'not_found' };
@@ -153,7 +127,6 @@ export class PartyRoom extends DurableObject {
     return verdict;
   }
 
-  /** Entrée d'un invité par le lien partagé (voir RoomCore.enterGuest). */
   async enterGuest(guestId: string, name: string, epoch: number): Promise<EntryVerdict> {
     const core = this.core;
     if (core === undefined) return { ok: false, reason: 'not_found' };
@@ -186,13 +159,10 @@ export class PartyRoom extends DurableObject {
     return 'ok';
   }
 
-  // WebSocket
-
   async fetch(request: Request): Promise<Response> {
     const core = this.core;
     const identity = decodeIdentity(request.headers.get(IDENTITY_HEADER));
     if (identity?.guest === true) {
-      // Invité sans compte : un refus est une fermeture WebSocket 4xxx propre au motif (lue par l'application).
       if (core === undefined) return refusedSocket(CLOSE.ended, 'ended');
       return this.refusal(core, identity) ?? this.accept(core, identity);
     }
@@ -202,27 +172,21 @@ export class PartyRoom extends DurableObject {
     return this.refusal(core, identity) ?? this.accept(core, identity);
   }
 
-  /** Réponse de refus d'entrée (exclu, salon plein, pseudo pris…), ou undefined si l'entrée est permise à cet instant. */
   private refusal(core: RoomCore, identity: Identity): Response | undefined {
     if (identity.guest === true) {
       const refusal = guestRefusal(core.canJoinGuest(identity));
       return refusal === undefined ? undefined : refusedSocket(refusal.code, refusal.reason);
     }
-    const check = core.canJoin(identity.accountId, identity.username); // pseudo contrôlé seulement en mode profil (voir canJoin)
+    const check = core.canJoin(identity.accountId, identity.username);
     if (check === 'banned') return json(403, { error: 'banned' });
     return check === 'ok' ? undefined : json(409, { error: check });
   }
 
-  /** Mise à niveau acceptée : entre dans le salon, en remplaçant l'éventuelle connexion précédente de la même clé (même profil sur un autre appareil, pas les autres profils du compte). */
   private async accept(core: RoomCore, identity: Identity): Promise<Response> {
-    // Identifiants TURN (appel réseau borné, mis en cache) obtenus avant toute modification du salon.
     const turn = await fetchTurnIce(this.env as TurnEnv);
-    // Le salon a pu prendre fin pendant cet appel : pas de connexion vers un état effacé.
     if (this.core === undefined) return refusedSocket(CLOSE.ended, 'ended');
-    // D'autres entrées, une exclusion ou un salon devenu plein ont pu passer pendant l'appel : l'entrée est revérifiée.
     const refused = this.refusal(core, identity);
     if (refused !== undefined) return refused;
-    // Une nouvelle connexion remplace l'ancienne de la même clé de participant.
     for (const old of this.socketsOf(identity.accountId)) old.close(CLOSE.replaced, 'replaced');
 
     const pair = new WebSocketPair();
@@ -252,11 +216,9 @@ export class PartyRoom extends DurableObject {
       ws.close(1009, 'frame_too_large');
       return;
     }
-    // Message d'une connexion remplacée entre-temps : ignoré.
     if (core.members.get(attachment.accountId)?.connId !== attachment.connId) return;
     const parsed = parseClientMessage(message);
     if (parsed === undefined) {
-      // Hors signalisation, une trame de plus de MAX_FRAME_BYTES ferme la connexion (comme avant).
       if (message.length > MAX_FRAME_BYTES) {
         ws.close(1009, 'frame_too_large');
         return;
@@ -268,7 +230,6 @@ export class PartyRoom extends DurableObject {
     await this.forwardReports(core);
   }
 
-  /** Transmet les nouveaux signalements à la file de l'administration (Durable Object des utilisateurs) ; sans effet sur le salon en cas d'échec. */
   private async forwardReports(core: RoomCore): Promise<void> {
     if (core.fresh.length === 0) return;
     const fresh = core.fresh.splice(0, core.fresh.length);
@@ -281,7 +242,6 @@ export class PartyRoom extends DurableObject {
           { roomId: core.data.meta.id, messageId: entry.messageId, by: entry.by, againstId, against: entry.against, text: entry.text, reason: entry.reason, at: entry.at },
         ]);
       } catch {
-        // La file d'administration est facultative : le signalement reste dans le salon.
       }
     }
   }
@@ -290,7 +250,6 @@ export class PartyRoom extends DurableObject {
     try {
       ws.close(code === 1005 || code === 1006 ? 1000 : code, reason);
     } catch {
-      // déjà fermée
     }
     await this.disconnected(ws);
   }
@@ -306,15 +265,12 @@ export class PartyRoom extends DurableObject {
     await this.apply(core.leave(attachment.accountId, attachment.connId));
   }
 
-  /** Alarme : fin du salon vide ou trop ancien, promotion d'un hôte absent. */
   async alarm(): Promise<void> {
     const core = this.core;
     if (core === undefined) return;
     const { effects } = core.tick();
     await this.apply(effects);
   }
-
-  // Effets
 
   private socketsOf(accountId: string): CfWebSocket[] {
     return (this.ctx.getWebSockets() as unknown as CfWebSocket[]).filter(
@@ -326,7 +282,6 @@ export class PartyRoom extends DurableObject {
     try {
       ws.send(JSON.stringify(msg));
     } catch {
-      // socket en cours de fermeture
     }
   }
 
@@ -348,7 +303,6 @@ export class PartyRoom extends DurableObject {
           for (const ws of this.socketsOf(effect.to)) ws.close(effect.code, effect.reason);
           break;
         case 'peer':
-          // Signalisation : une seule connexion, celle du pair visé (identifiant de connexion).
           for (const ws of this.ctx.getWebSockets() as unknown as CfWebSocket[]) {
             if ((ws.deserializeAttachment() as Attachment | null)?.connId === effect.peerId) this.send(ws, effect.msg);
           }
@@ -363,7 +317,6 @@ export class PartyRoom extends DurableObject {
         try {
           ws.close(CLOSE.ended, 'ended');
         } catch {
-          // déjà fermée
         }
       }
       this.core = undefined;
@@ -374,7 +327,6 @@ export class PartyRoom extends DurableObject {
     if (core !== undefined) await this.settle();
   }
 
-  /** Écrit les parties modifiées et programme le prochain réveil. */
   private async settle(): Promise<void> {
     const core = this.core;
     if (core === undefined) return;

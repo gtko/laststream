@@ -1,7 +1,3 @@
-/* Scènes cultes à la suite, en plein écran façon stories (demande de gregoire, 2026-12-14, maquette C) : la scène affichée
- * se lit tout de suite, les 2 suivantes sont préparées en silence pendant ce temps (lien, moment, son vérifié) pour que le
- * passage soit immédiat ; à la fin de la dernière, on repart de la première. Segments en haut, ← → ou côtés de l'écran
- * pour changer, carte « Ensuite » en bas à droite. Jamais de film complet ouvert d'office : un bouton le propose. */
 import '../styles/sceneReel.css';
 import { locateScene, markSceneSeen, sceneSpan, sceneWindow, type SceneFilm } from '../data/scenes';
 import { IMG } from './constants';
@@ -11,26 +7,20 @@ import type { PreviewHandle, PreviewOptions } from './scenePreview';
 import { esc } from './util';
 import { t } from '../i18n';
 
-/** Ce que la page des scènes fournit à l'enchaînement. */
 export interface ReelContext {
   films: SceneFilm[];
   index: number;
-  /** Dans quoi on enchaîne (« Scènes du jour », « Pour rire »…). */
   label: string;
   opener: HTMLElement | null;
   host: HTMLElement;
   line(f: SceneFilm): string;
   preview(host: HTMLElement, o: PreviewOptions): PreviewHandle;
-  /** Film complet depuis la scène (`pos` : où en est la scène affichée, en secondes du film). */
   launch(f: SceneFilm, pos: number | null, at: number | null): void;
   onClose(): void;
 }
 
-/** Scènes préparées d'avance derrière celle qui joue. */
 const AHEAD = 2;
-/** Scène illisible : délai avant de passer à la suivante (le temps de lire le message). */
 const SKIP_AFTER_FAIL_MS = 3500;
-/** Glissé du doigt ou de la souris à partir duquel on change de scène (px). */
 const SWIPE_PX = 60;
 
 type SlotState = 'prep' | 'ready' | 'playing' | 'failed';
@@ -51,7 +41,6 @@ interface Reel {
   slots: Map<number, Slot>;
   paused: boolean;
   muted: boolean;
-  /** Échecs de suite : au tour complet sans rien de lisible, l'enchaînement s'arrête. */
   fails: number;
   skip: number;
   tick: number;
@@ -74,7 +63,7 @@ export function openReel(ctx: ReelContext): void {
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-label', t('Scènes cultes à la suite'));
   root.tabIndex = -1;
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit fixe, textes traduits ; le contenu des scènes passe par paint()
+  // eslint-disable-next-line laststream/no-html-sink
   root.innerHTML = '<div class="sc-rl-stage" id="sc-rl-stage"></div><div class="sc-rl-shade" aria-hidden="true"></div>' +
     '<div class="sc-rl-top"><div class="sc-rl-segs" aria-hidden="true"></div><div class="sc-rl-bar"><p class="sc-rl-kick"></p>' +
     '<div class="sc-rl-ctl" data-nav>' +
@@ -113,7 +102,6 @@ export function closeReel(restore = true): void {
   r.ctx.onClose();
 }
 
-/** Affiche la scène `r.index`, lance sa lecture et prépare les suivantes ; les autres scènes préparées sont libérées. */
 function show(r: Reel): void {
   clearTimeout(r.skip);
   const n = r.ctx.films.length;
@@ -184,12 +172,10 @@ function prepare(r: Reel, i: number): void {
         else paintNext(r);
       },
     });
-    // Devenue la scène affichée pendant la recherche du moment : elle part tout de suite.
     if (r.slots.get(r.index) === slot) slot.handle.release();
   });
 }
 
-/** Scène affichée illisible ici : message, puis la suivante (sauf pause, ou tour complet sans rien de lisible). */
 function failed(r: Reel, s: Slot): void {
   r.fails++;
   paint(r);
@@ -220,8 +206,6 @@ function setMsg(r: Reel, text: string): void {
   if (el) el.textContent = text;
 }
 
-// ---------- Dessin ----------
-
 function paint(r: Reel): void {
   paintText(r);
   paintActs(r);
@@ -241,7 +225,7 @@ function paintText(r: Reel): void {
   set('.sc-rl-kick', t('Scène {n} sur {total}', { n: r.index + 1, total: r.ctx.films.length }) + ' · ' + r.ctx.label);
   r.root.classList.toggle('is-wait', wait);
   const segs = r.root.querySelector<HTMLElement>('.sc-rl-segs');
-  // eslint-disable-next-line laststream/no-html-sink -- segments vides, aucun texte
+  // eslint-disable-next-line laststream/no-html-sink
   if (segs) segs.innerHTML = r.ctx.films.map((_, i) => '<i' + (i < r.index ? ' class="is-done"' : i === r.index ? ' class="is-now"' : '') + '><b></b></i>').join('');
 }
 
@@ -251,7 +235,7 @@ function paintActs(r: Reel): void {
   const f = r.ctx.films[r.index] as SceneFilm;
   const act = document.activeElement instanceof HTMLElement && acts.contains(document.activeElement) ? document.activeElement : null;
   const had = act ? ['data-rlfilm', 'data-later', 'data-open'].find((k) => act.hasAttribute(k)) ?? '' : '';
-  // eslint-disable-next-line laststream/no-html-sink -- textes traduits, clé du film échappée par esc
+  // eslint-disable-next-line laststream/no-html-sink
   acts.innerHTML = '<button type="button" class="btn btn-primary" data-rlfilm>' + ICON.play + t('Voir le film depuis ici') + '</button>' +
     laterButtonHTML(keyOf(f)) + '<button type="button" class="btn-round" data-open="' + esc(keyOf(f)) + '" aria-label="' + t('Plus d’infos') + '" data-tip="' + t('Plus d’infos') + '">' + ICON.info + '</button>';
   if (had) acts.querySelector<HTMLElement>('[' + had + ']')?.focus({ preventScroll: true });
@@ -260,14 +244,14 @@ function paintActs(r: Reel): void {
 function paintCtl(r: Reel): void {
   const mute = r.root.querySelector<HTMLElement>('[data-rlmute]');
   if (mute) {
-    // eslint-disable-next-line laststream/no-html-sink -- icône fixe
+    // eslint-disable-next-line laststream/no-html-sink
     mute.innerHTML = r.muted ? ICON.mute : ICON.sound;
     mute.setAttribute('aria-label', r.muted ? t('Activer le son') : t('Couper le son'));
     mute.setAttribute('aria-pressed', String(r.muted));
   }
   const pause = r.root.querySelector<HTMLElement>('[data-rlpause]');
   if (pause) {
-    // eslint-disable-next-line laststream/no-html-sink -- icône fixe
+    // eslint-disable-next-line laststream/no-html-sink
     pause.innerHTML = r.paused ? ICON.play : ICON.pause;
     pause.setAttribute('aria-label', r.paused ? t('Reprendre') : t('Pause'));
     pause.setAttribute('aria-pressed', String(r.paused));
@@ -283,13 +267,12 @@ function paintNext(r: Reel): void {
   const s = r.slots.get(i);
   const state = !s || s.state === 'prep' ? ['prep', t('En préparation')] : s.state === 'failed' ? ['fail', t('Indisponible ici')] : ['ok', t('Prête')];
   const img = IMG('w300', f.backdropPath);
-  // eslint-disable-next-line laststream/no-html-sink -- textes TMDB et du catalogue échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   host.innerHTML = '<button type="button" class="sc-rl-nx" data-rlnav="1" tabindex="-1" aria-label="' + esc(t('Ensuite : {title}', { title: f.title })) + '">' +
     '<span class="sc-rl-nx-i">' + (img ? '<img src="' + esc(img) + '" alt="" decoding="async">' : '') + '</span>' +
     '<span class="sc-rl-nx-t"><small class="is-' + state[0] + '">' + esc(t('Ensuite')) + ' · ' + esc(state[1] as string) + '</small><b>« ' + esc(r.ctx.line(f)) + ' »</b><span>' + esc(f.title) + (f.year ? ' · ' + esc(f.year) : '') + '</span></span></button>';
 }
 
-/** Remplissage du segment de la scène affichée, d'après la position de la lecture dans la fenêtre de la scène. */
 function paintProgress(r: Reel): void {
   const s = r.slots.get(r.index);
   const bar = r.root.querySelector<HTMLElement>('.sc-rl-segs .is-now b');
@@ -299,8 +282,6 @@ function paintProgress(r: Reel): void {
   const p = pos !== null && w && w.stop > w.start ? Math.min(1, Math.max(0, (pos - w.start) / (w.stop - w.start))) : 0;
   bar.style.width = (p * 100).toFixed(1) + '%';
 }
-
-// ---------- Commandes ----------
 
 function togglePause(r: Reel): void {
   r.paused = !r.paused;
@@ -339,15 +320,10 @@ function onClick(e: MouseEvent): void {
     closeReel(false);
     r.ctx.launch(f, pos, found);
   }
-  // Plus tard et Plus d'infos : gérés par l'application (data-later, data-open ; la fiche ferme la page, donc l'enchaînement).
 }
 
 const BACK_KEYS = new Set(['Escape', 'Backspace', 'GoBack', 'BrowserBack']);
 
-/**
- * Clavier et télécommande. Sur l'écran (focus sur l'enchaînement) : ← → changent de scène, OK/Espace met en pause, ↓ descend
- * aux boutons. Dans les boutons : ← → passent d'un bouton à l'autre (navigation de l'app), ↑ remonte à l'écran.
- */
 const focusIn = (sel: string) => (r: Reel): void => { r.root.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true }); };
 const STAGE_KEYS: Readonly<Record<string, (r: Reel) => void>> = {
   ArrowRight: (r) => step(r, 1),

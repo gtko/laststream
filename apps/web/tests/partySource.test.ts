@@ -1,6 +1,3 @@
-// Source de la watch party (LAST-1615, lot L5) : trame `source` reçue par le client (salon et langue à jour, sans lecture ni
-// relance), envoi par l'hôte une fois par version (jamais de lien), prêt déclaré avec le libellé de la source, langue « vo » à la
-// création, libellé de l'hôte transmis au lancement, avis de repli hors langue, et `invalid_message` d'un ancien serveur (aucun message).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { auth } from '../src/data/auth';
 import { createParty } from '../src/data/socialApi';
@@ -23,13 +20,11 @@ vi.mock('../src/data/config', async (importOriginal) => ({
   requireBase: () => 'https://api.test',
 }));
 
-// Préférence de langue fixée à la version originale : la création du salon doit envoyer « vo ».
 vi.mock('../src/data/langPrefs', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/data/langPrefs')>()),
   getLangPrefs: () => ({ audio: 'original' }),
 }));
 
-// Profil courant fixe : le proxy du magasin ne se laisse pas espionner, on remplace seulement `currentProfile`.
 vi.mock('../src/data/userStore', async (importOriginal) => {
   const m = await importOriginal<typeof import('../src/data/userStore')>();
   const store = new Proxy(m.userStore, { get: (target, key) => (key === 'currentProfile' ? () => ({ id: 'p1' }) : Reflect.get(target, key)) });
@@ -38,7 +33,6 @@ vi.mock('../src/data/userStore', async (importOriginal) => {
 
 const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-/** Faux socket : les trames envoyées sont gardées, les trames du serveur se livrent à la main. */
 class FakeSocket implements SocketLike {
   readyState = 1;
   sent: string[] = [];
@@ -47,18 +41,15 @@ class FakeSocket implements SocketLike {
   onclose: ((ev: { code?: number }) => void) | null = null;
   onerror: ((ev?: unknown) => void) | null = null;
   send(data: string): void { this.sent.push(data); }
-  close(): void { /* ignoré */ }
-  /** Trames envoyées de ce type `t`, décodées. */
+  close(): void {}
   frames(t: string): Array<Record<string, any>> {
     return this.sent.map((s) => JSON.parse(s)).filter((m) => m.t === t);
   }
-  /** Trame du serveur livrée au client. */
   deliver(msg: unknown): void { this.onmessage?.({ data: JSON.stringify(msg) }); }
 }
 
 let sock: FakeSocket;
 
-/** Bienvenue du salon : l'hôte « Greg » est prêt en « VF · 1080p ». `host` dit si c'est le participant de ce test. */
 function welcome(host: boolean, roomOver: Record<string, unknown> = {}) {
   return {
     t: 'welcome',
@@ -76,14 +67,12 @@ function welcome(host: boolean, roomOver: Record<string, unknown> = {}) {
   };
 }
 
-/** Source lue (vue de la liste) : VF 1080p par défaut. */
 function view(over: Record<string, unknown> = {}) {
   return {
     filename: 'Film.2020.1080p.VF.mkv', sizeBytes: 2_000_000_000, hasFrench: true, info: { languages: ['fr'] }, quality: '1080p', group: 'GRP', index: 1, playable: true, ...over,
   };
 }
 
-/** Adaptateur du lecteur, la source `v` (null avant le choix). */
 function adapter(v: Record<string, unknown> | null) {
   return {
     req: { type: 'movie', id: '42', name: 'Film', season: null, episode: null, key: 'movie:42' },
@@ -95,12 +84,10 @@ function adapter(v: Record<string, unknown> | null) {
   } as any;
 }
 
-/** Client de salon seul (sans pont) : pas de minuteurs, pour tester la réception des trames. */
 function newClient(connect: () => Promise<SocketLike> = async () => sock) {
   return new PartyClient({ connect, setTimer: () => null, clearTimer: () => undefined });
 }
 
-/** Rejoint le salon de test par le pont, avec la bienvenue de `host` (rôle de ce participant). */
 async function join(host: boolean, roomOver: Record<string, unknown> = {}) {
   const { partyBridge } = await import('../src/party/bridge');
   await partyBridge.connect('r1', 'p1');
@@ -199,11 +186,9 @@ describe('pont : source du salon, prêt et lancement', () => {
     expect(sock.frames('source')[0]).toEqual({
       t: 'source', fingerprint: { fileName: 'Film.2020.1080p.VF.mkv', size: 2_000_000_000, hash: null }, language: 'fr',
     });
-    // L'écho du salon : la version est connue, pas de nouvel envoi.
     sock.deliver({ t: 'source', fingerprint: sock.frames('source')[0]!.fingerprint, language: 'fr', by: 'Greg' });
     pb.viewReady(adapter(view()));
     expect(sock.frames('source')).toHaveLength(1);
-    // Changement de source par l'hôte : un seul nouvel envoi.
     const other = view({ filename: 'Autre.720p.mkv', sizeBytes: 900_000_000, quality: '720p' });
     pb.viewReady(adapter(other));
     pb.viewReady(adapter(other));

@@ -6,22 +6,17 @@ import { BLOCKED_STATUS } from '../../src/downloads/webHttp';
 import type { HttpFn, HttpRequest } from '../../src/sources/debrid/http';
 import { DebridError } from '../../src/sources/debrid/types';
 
-/** Hôte de débrideur (AllDebrid) : https, sans identifiants. */
 const DEBRID_LINK = 'https://s1.alldebrid.com/dl/SECRET/film.mkv';
-/** Lien d'addon : hôte public https, hors débrideurs. */
 const ADDON_LINK = 'https://addon.example.org/stream/film.mkv';
 const PART: Uint8Array<ArrayBuffer> = Uint8Array.from([1, 2, 3, 4]);
 
 const req = (url: string): HttpRequest => ({ url, method: 'GET', headers: { Range: 'bytes=0-3' } });
 
-/** `fetch` simulé : une plage valide, chaque appel est compté par `vi.fn`. */
 const fakeFetch = () =>
   vi.fn<typeof fetch>(async () => new Response(PART.slice(), { status: 206, headers: { 'Content-Range': 'bytes 0-3/4' } }));
 
-/** Pont natif simulé : une plage valide. */
 const fakeBridge = () => vi.fn<HttpFn>(async () => ({ status: 206, headers: { 'content-range': 'bytes 0-3/4' }, body: PART }));
 
-/** Magasin en mémoire, sans journal. */
 function memorySink(): DownloadSink {
   let data = new Uint8Array(0);
   return {
@@ -171,7 +166,6 @@ describe('createDownloadHttp : transport selon la plateforme (LAST-182)', () => 
     expect(String((err as Error).message)).not.toContain('SECRET');
   });
 
-  /** Erreur levée par un téléchargement de 8 octets (morceaux de 4) via ce transport ; undefined si le transfert réussit. */
   const failureOf = (http: HttpFn): Promise<unknown> =>
     fetchChunks({
       http,

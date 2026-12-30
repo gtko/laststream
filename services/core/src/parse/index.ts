@@ -6,7 +6,6 @@ import { parseVideo, type VideoInfo } from './video.js';
 
 const nonEmpty = (value: string | undefined): value is string => typeof value === 'string' && value.trim() !== '';
 
-/** Assemble le ParsedRelease : infos vidéo fournies, langues, taille, seeders et infoHash extraits de `text`. */
 function buildRelease(text: string, video: VideoInfo, title: string | undefined): ParsedRelease {
   const languages = parseLanguages(text);
   const release: ParsedRelease = {
@@ -34,23 +33,12 @@ function buildRelease(text: string, video: VideoInfo, title: string | undefined)
   return release;
 }
 
-/**
- * Parse un texte de release (nom, nom de fichier ou description) en ParsedRelease complet :
- * résolution, source, codec, HDR, audio, langues, variante FR, taille, seeders et infoHash.
- * `title` vaut le texte fourni.
- */
 export function parseRelease(text: string): ParsedRelease {
   return buildRelease(text, parseVideo(text), text);
 }
 
 const unique = <T>(values: readonly T[]): T[] => [...new Set(values)];
 
-/**
- * Lignes textuelles d'un stream, par ordre de priorité : filename, title, name, description, sans doublons.
- * Une ligne par partie : le groupe final d'un nom (« -GRP ») n'est reconnu qu'en fin de texte, or un titre
- * Torrentio est suivi de sa description. Le champ `name` est ignoré quand il reprend le nom de la source
- * configurée (indexeur Torznab) : ce libellé ne décrit pas la release et fausserait la détection des langues.
- */
 function streamParts(raw: RawStream): string[] {
   const name = raw.name === raw.sourceName ? undefined : raw.name;
   const lines = [raw.filename, raw.title, name, raw.description]
@@ -61,10 +49,6 @@ function streamParts(raw: RawStream): string[] {
   return unique(lines);
 }
 
-/**
- * Fusionne les infos vidéo de chaque partie, dans l'ordre de priorité : la première valeur connue l'emporte.
- * Chaque partie est analysée seule, car le groupe final (« -GRP ») n'est reconnu qu'en fin de texte.
- */
 function mergeVideo(infos: readonly VideoInfo[]): VideoInfo {
   const byResolution = infos.find((info) => info.resolution !== 'unknown');
   const bySource = infos.find((info) => info.source !== 'unknown');
@@ -85,11 +69,6 @@ function mergeVideo(infos: readonly VideoInfo[]): VideoInfo {
   return merged;
 }
 
-/**
- * Parse un stream amont. Les langues, la taille, les seeders et l'infoHash viennent du texte complet ;
- * les caractéristiques vidéo viennent de chaque partie, par ordre de priorité.
- * Les champs structurés fournis par la source (sizeBytes, seeders, infoHash, fileIdx) l'emportent sur le texte.
- */
 export function parseRawStream(raw: RawStream): ParsedRelease {
   const parts = streamParts(raw);
   const title = [raw.filename, raw.title, raw.name].find(nonEmpty);

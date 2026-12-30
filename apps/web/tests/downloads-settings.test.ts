@@ -1,5 +1,3 @@
-// Réglages des téléchargements (ODY-204) : défauts, persistance sous un préfixe, tolérance aux pannes de stockage,
-// limite poussée au gestionnaire lié, Wi-Fi seulement (connexion mobile).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LIMIT_CHOICES, bindDownloadLimit, getDownloadSettings, isCellular, setDownloadSettings } from '../src/downloads/settings';
 

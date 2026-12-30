@@ -1,5 +1,3 @@
-// Page Amis (#/friends) en mur de tuiles : tuiles, demandes, foyer à part, invitation (QR), ajout par Nom#TAG, clics
-// (fiche de l'ami, Rejoindre, onglets de la barre). Le store, la barre latérale et les invitations sont remplacés par des faux.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

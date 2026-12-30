@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { infiniteList } from './infinite';
 import { tvChannels, tvEpg, tvFacets, tvImport } from '../data/lt';
 import { boxAccess, boxCat, boxGroups, boxOnlyChannels, getBoxQuality, getBoxReach, mergeBox } from '../data/tvBox';
@@ -23,7 +22,6 @@ import { esc, names, store } from './util';
 import { N_, t as tr, intlLocale } from '../i18n';
 import type { Json } from '../data/lt';
 
-/** État de la page TV et du lecteur (partagé avec tvPlayer, tvHub, etc.) : chaînes et guide restent des données JSON libres. */
 interface TvState {
   user: Json[]; epg: Map<string, Json[]>; epgReq: Set<string>; epgPending: Map<string, Promise<unknown>>; w0: number;
   cat: string; list: Json[]; shown: number; homeList: Json[]; favHome: Json[]; play: Json;
@@ -38,17 +36,13 @@ export const tv: TvState = {
   user: [], epg: new Map(), epgReq: new Set(), epgPending: new Map(), w0: 0,
   cat: 'Toutes', list: [], shown: 0, homeList: [], favHome: [], play: null,
   hls: null, hlsPromise: null, bannerTimer: null, stallTimer: null, playToken: 0, attempt: 0, info: false, opener: null, io: null,
-  // Signal d'état du lecteur (tvStatus.js), son minuteur, et chaînes en échec pendant cette session (ids).
   status: initialStatus(), statusTimer: 0, failed: new Set(),
-  // Catalogue : chaînes déjà chargées (par id), page courante du filtre, facettes, filtres.
   byId: new Map(), pageList: [], page: 0, hasMore: false, fetching: false, total: null,
   facets: null, catFacets: null, filters: null, qTimer: null,
-  // Playlists de l'utilisateur (box, IPTV) : chaînes absentes du catalogue chargé, et leurs catégories.
   boxOnly: [], boxCats: [],
 };
-/** Catégories : identifiants en français (comparés aux catégories des chaînes), traduits à l'affichage (LAST-1658). */
 export const TV_CATS = [N_('Toutes'), N_('Favoris'), N_('Info'), N_('Sport'), N_('Cinéma'), N_('Jeunesse'), N_('Musique'), N_('Divertissement'), N_('Documentaires'), 'FAST', N_('Ma playlist')];
-export const PX_MIN = 160 / 30; // 30 min = 160 px
+export const PX_MIN = 160 / 30;
 export const EPG_H = 6;
 export const EPG_CH_W = 220;
 export const playerEl = document.getElementById('player') as HTMLElement;
@@ -56,16 +50,13 @@ export const videoEl = document.getElementById('player-video') as HTMLVideoEleme
 export const bannerEl = document.getElementById('player-banner') as HTMLElement;
 export const perrEl = document.getElementById('player-error') as HTMLElement;
 export const statusEl = document.getElementById('player-status') as HTMLElement;
-/** Favoris du profil actif ; sans liste propre au profil, ceux d'avant (stockage commun) servent de point de départ. */
 export const getFavs = () => {
   const key = favStorageKey(auth.profile && auth.profile.id);
   return store(key) || (key !== favStorageKey() ? store(favStorageKey()) : null) || [];
 };
 export const allChannels = () => Array.from(tv.byId.values()).concat(tv.user, tv.boxOnly);
 
-// ---------- Logos : celui de la chaîne, sinon celui du catalogue (nom, guide, numéro), sinon une pastille ----------
 const logoIdx: { n: number; map: ReturnType<typeof buildLogoIndex> | null } = { n: -1, map: null };
-/** Adresse du logo d'une chaîne (le sien ou celui du catalogue), ou chaîne vide : `logoHTML` dessine alors la pastille. */
 export function logoOf(c: Json) {
   if (!c) return '';
   if (c.logo) return c.logo;
@@ -76,7 +67,6 @@ export function logoOf(c: Json) {
   return findLogo(c, logoIdx.map);
 }
 const fbInner = (text: string, num: string) => '<span class="chlogo-t">' + esc(text) + '</span>' + (num ? '<i class="chlogo-n">' + esc(num) + '</i>' : '');
-/** Logo d'une chaîne, jamais vide : image si connue (pastille si elle ne charge pas), sinon initiales + numéro sur une couleur dérivée du nom. */
 export function logoHTML(c: Json, cls?: string) {
   const b = badgeOf(c || {});
   const url = logoOf(c);
@@ -86,31 +76,21 @@ export function logoHTML(c: Json, cls?: string) {
     ? '<img src="' + esc(url) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
     : fbInner(b.text, b.num)) + '</span>';
 }
-// Logo qui ne charge pas : la pastille prend le relais.
 document.addEventListener('error', (e) => {
   const img = e.target;
   const wrap = img instanceof HTMLImageElement ? img.parentElement : null;
   if (!wrap || !wrap.classList.contains('chlogo')) return;
   wrap.classList.remove('has-img');
   wrap.classList.add('is-fb');
-  wrap.innerHTML = fbInner(wrap.dataset.fb || '?', wrap.dataset.fbn || ''); // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
+  wrap.innerHTML = fbInner(wrap.dataset.fb || '?', wrap.dataset.fbn || ''); // eslint-disable-line laststream/no-html-sink
 }, true);
 
-/**
- * Chaînes à proposer pour zapper depuis le lecteur : tout le catalogue chargé qui passe les filtres (pays, langue, profil
- * jeunesse), dans l'ordre de pertinence, puis les chaînes des playlists.
- */
 export function playableChannels() {
   const f = initFilters();
   const cat = Array.from(tv.byId.values()).filter((c) => matchesFilters(c, f, 'Toutes'));
   return rankChannels(cat, f.country).concat(tv.boxOnly.filter((c) => matchesFilters(c, f, 'Toutes')), tv.user);
 }
 
-/**
- * Rapproche les playlists actives du catalogue chargé : les chaînes qui y figurent reçoivent la version box comme source
- * préférée (`c.box`), les autres deviennent des chaînes « Box » (`tv.boxOnly`). Appelé à chaque page de catalogue et à chaque
- * changement de playlist.
- */
 export function syncBox() {
   const box = activeBoxChannels();
   const q = getBoxQuality();
@@ -123,7 +103,6 @@ export function syncBox() {
   if (box.length) SPECIAL_CATS.push('Ma box', ...tv.boxCats);
 }
 
-/** Chaîne uniquement présente dans une playlist et illisible ici (navigateur, hors du réseau de la box) : { ok, note }. */
 export function boxStatus(c: Json) {
   if (!c || !c.boxOnly || !c.box) return { ok: true, note: '' };
   return boxAccess(!!externalKind(), getBoxReach(c.box.list), c.box);
@@ -131,29 +110,24 @@ export function boxStatus(c: Json) {
 export const boxLocked = (c: Json) => !boxStatus(c).ok;
 const FAV_SNAP_KEY = 'ls_tv_favch';
 const FILTERS_KEY = 'laststream.tvFilters';
-const PAGE_LIMIT = 500; // maximum accepté par le serveur : la liste est classée ici, il faut donc tout le catalogue du pays
+const PAGE_LIMIT = 500;
 const BASE_CATS = ['Toutes', 'Favoris', 'Ma playlist'];
-// Catégories locales : s'y ajoutent « Ma box » et les group-title des playlists de l'utilisateur (voir syncBox).
 const SPECIAL_CATS = BASE_CATS.slice();
 export const favSnaps = () => store(FAV_SNAP_KEY) || {};
 export { FAV_SNAP_KEY };
-/** Chaîne reconstruite depuis un instantané (favori, dernière chaîne) ; null s'il n'a ni URL, ni source de rechange, ni box. */
 export const snapChannel = (s: Json) => (isPlayableSnapshot(s) ? normChannel(s) : null);
 
-/** Filtres par défaut : pays de la région choisie, français, chaînes fiables. */
 export const defaultFilters = () => ({ country: getRegion().code, language: langCode3(getVideoLang().lang) || 'fra', source: '', q: '', reliable: true });
 
 export function initFilters() {
   if (!tv.filters) {
     tv.filters = Object.assign(defaultFilters(), store(FILTERS_KEY) || {});
-    // Le serveur filtre en ISO 639-3 (« fra ») : un ancien réglage « fr » provoquerait une erreur 400.
     tv.filters.language = langCode3(tv.filters.language);
   }
   return tv.filters;
 }
 export const saveFilters = () => store(FILTERS_KEY, tv.filters);
 
-/** Chaîne du catalogue étendu ou de l'ancien format : champs absents tolérés. */
 export function normChannel(c: Json) {
   const cats = Array.isArray(c.categories) ? c.categories : [];
   const low = c.reliability === 'low' || (c.reliability == null && !!c.flaky);
@@ -165,8 +139,6 @@ export function normChannel(c: Json) {
   });
 }
 
-/** Un filtre n'écarte une chaîne que si elle porte le champ concerné (ancien serveur : rien n'est écarté). */
-/** TV jeunesse : seulement les chaînes classées jeunesse ou animation. */
 export const isKidChannel = (c: Json) => (Array.isArray(c.categories) && c.categories.some((k: Json) => /^(kids?|animation|children|jeunesse|enfants?)$/i.test(k.id || k.label || '')))
   || /jeunesse|enfant|kids|anim|cartoon/i.test(c.cat || '');
 const isKidCat = (k: Json) => /^(kids?|animation|children|jeunesse|enfants?)$/i.test(k.id || k.label || '');
@@ -184,8 +156,6 @@ export function matchesFilters(c: Json, f: Json, cat?: string) {
   }
   return true;
 }
-// Chaîne de playlist : guide local (XMLTV de l'utilisateur, clé = id de la chaîne) sinon identifiant de guide du catalogue.
-// Chaîne du catalogue : guide du serveur, clé = id de la chaîne.
 export const epgKey = (c: Json): string => (c.source === 'box' ? (hasLocalGuide(c.id) ? c.id : c.epgId || '') : c.source === 'user' ? c.epgId || '' : c.id);
 export const fmtHM = (sec: number) => new Date(sec * 1000).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 
@@ -206,23 +176,19 @@ export function loadUserPlaylist() {
 }
 
 export async function loadTvChannels() {
-  // Rangée d'accueil : pays + langue de l'utilisateur, chaînes fiables seulement.
   const f = initFilters();
   const r = await fetchChannels({ country: f.country, language: langCode3(f.language), page: 1, limit: PAGE_LIMIT }, { country: f.country, language: f.language, reliable: true }, 'Toutes');
   return rankChannels(r.channels, f.country);
 }
 
-/** Une page de chaînes (serveur paginé) ou toute la liste (ancien serveur : filtrée ici, découpée à l'affichage). */
 export async function fetchChannels(params: Record<string, unknown>, filters: Json, cat: string) {
   const q: Json = {};
   Object.entries(params).forEach(([k, v]) => { if (v !== '' && v != null) q[k] = v; });
-  // Page web : les chaînes qui exigent le relais HLS (absent sur Workers) sont filtrées côté serveur ; mpv et libVLC les gardent.
   if (!externalKind()) q.direct = 1;
   let res: Json;
   try {
     res = await tvChannels(q);
   } catch (e) {
-    // Filtre de langue refusé par le serveur : on le retire (il reste appliqué ici, chaîne par chaîne).
     if (!(q.language && e && (e as Json).status === 400)) throw e;
     delete q.language;
     res = await tvChannels(q);
@@ -233,7 +199,7 @@ export async function fetchChannels(params: Record<string, unknown>, filters: Js
   all.forEach((c) => tv.byId.set(c.id, c));
   syncBox();
   const total = !Array.isArray(res) && res && typeof res.total === 'number' ? res.total : null;
-  const legacy = raw.length > limit; // le serveur a ignoré country, limit et page
+  const legacy = raw.length > limit;
   const channels = all.filter((c) => matchesFilters(c, filters, cat));
   const hasMore = !legacy && (total != null ? (Number(params.page) || 1) * limit < total : raw.length >= limit);
   return { channels, hasMore, total, legacy };
@@ -291,7 +257,6 @@ export async function ensureEpg(chs: Json[]) {
   const wanted: string[] = Array.from(new Set(chs.map(epgKey).filter(Boolean)));
   const all = wanted.filter((k) => !tv.epgReq.has(k));
   all.forEach((k) => tv.epgReq.add(k));
-  // Guide XMLTV de l'utilisateur : lu sur l'appareil, jamais demandé au serveur.
   const keys = all.filter((k) => {
     if (!hasLocalGuide(k)) return true;
     tv.epg.set(k, localProgs(k, w0, w0 + EPG_H * 3600));
@@ -309,7 +274,6 @@ export async function ensureEpg(chs: Json[]) {
     part.forEach((k) => tv.epgPending.set(k, job));
     jobs.push(job);
   }
-  // Les chaînes déjà demandées par un autre appel (accueil, grille) : on attend aussi leur réponse, sans la redemander.
   wanted.forEach((k) => { const p = tv.epgPending.get(k); if (p && !jobs.includes(p)) jobs.push(p); });
   await Promise.all(jobs);
 }
@@ -321,7 +285,6 @@ export function nowNext(c: Json, now: number) {
   return { cur, next };
 }
 
-// Rangée d'accueil « En direct maintenant »
 export const numHTML = (c: Json) => (channelNumber(c) ? '<b class="ch-num" aria-hidden="true">' + channelNumber(c) + '</b> ' : '');
 export function liveTile(c: Json, nn: Json, now: number) {
   const pct = Math.max(0, Math.min(100, Math.round(((now - nn.cur.start) / (nn.cur.stop - nn.cur.start)) * 100)));
@@ -336,20 +299,19 @@ export function liveTile(c: Json, nn: Json, now: number) {
 export async function renderLive() {
   try {
     if (state.status !== 'ready' || !document.getElementById('live-slot') || (isKidProfile() && !kidSection('tv'))) return;
-    refreshAll(); // actualisation quotidienne des playlists au lancement
+    refreshAll();
     const chs = await loadTvChannels();
     const pool = chs.filter((c) => !c.fast).slice(0, 24).concat(chs.filter((c) => c.fast).slice(0, 12));
     await ensureEpg(pool);
     const now = Math.floor(Date.now() / 1000);
-    // Seulement les chaînes dont le guide indique un programme en cours.
     const live = pool.map((c) => ({ c, nn: nowNext(c, now) })).filter((x) => x.nn.cur);
     const pick = live.filter((x) => !x.c.fast).slice(0, 8).concat(live.filter((x) => x.c.fast).slice(0, 4));
     const slot = document.getElementById('live-slot');
     if (!slot || !pick.length) return;
     tv.homeList = pick.map((x) => x.c);
-    slot.innerHTML = '<section class="row-section" id="direct" aria-labelledby="h-direct"><h2 class="row-title" id="h-direct">' + tr('En direct maintenant') + ' ' + // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
+    slot.innerHTML = '<section class="row-section" id="direct" aria-labelledby="h-direct"><h2 class="row-title" id="h-direct">' + tr('En direct maintenant') + ' ' + // eslint-disable-line laststream/no-html-sink
       '<a class="row-link" href="#/tv-live" data-tvlive>' + tr('Guide TV') + '</a></h2>' + row(pick.map((x) => liveTile(x.c, x.nn, now)).join('')) + '</section>';
-  } catch (_) { /* rangée absente */ }
+  } catch (_) {}
 }
 
 export function tvFilter() {
@@ -362,17 +324,14 @@ export function tvFilter() {
   } else if (cat === 'Ma playlist') {
     l = tv.user.slice();
   } else if (cat === 'Ma box' || tv.boxCats.includes(cat)) {
-    // Toutes les chaînes des playlists : celles rapprochées du catalogue (une seule fois par chaîne de la box), puis les autres.
     const seen = new Set<string>();
     const merged = Array.from(tv.byId.values()).filter((c) => c.box && !seen.has(c.box.id) && seen.add(c.box.id));
     l = merged.concat(tv.boxOnly).filter((c) => cat === 'Ma box' || (c.boxOnly ? c.cat === cat : false))
       .sort((a, b) => ((a.box.num || 1e9) - (b.box.num || 1e9)));
   } else {
     l = tv.pageList.filter((c) => matchesFilters(c, initFilters(), cat));
-    // Chaînes des playlists absentes du catalogue : après la dernière page du catalogue.
     if (cat === 'Toutes' && !tv.hasMore && !tv.fetching) l = l.concat(tv.boxOnly.filter((c) => matchesFilters(c, initFilters(), cat)));
   }
-  // Favoris d'abord, sans changer l'ordre du catalogue ensuite.
   return l.map((c, i) => ({ c, i })).sort((a, b) => (favs.includes(b.c.id) ? 1 : 0) - (favs.includes(a.c.id) ? 1 : 0) || a.i - b.i).map((x) => x.c);
 }
 
@@ -393,7 +352,6 @@ export function catCount(cat: string) {
 export function catsHTML() {
   const kid = isKidProfile();
   const server = tv.catFacets && tv.catFacets.categories.length ? tv.catFacets.categories.filter((k: Json) => !kid || isKidCat(k)).map((k: Json) => ({ id: k.id, label: k.label })) : null;
-  // i18n: N_ (TV_CATS) : les catégories restent des identifiants français, traduits à l'affichage.
   const list = ['Toutes', 'Favoris'].map((c) => ({ id: c, label: tr(c) }))
     .concat(server || TV_CATS.filter((c) => !SPECIAL_CATS.includes(c) && (!kid || /jeunesse/i.test(c))).map((c) => ({ id: c, label: c === 'FAST' ? c : tr(c) })))
     .concat(kid || !tv.boxOnly.length && !activeBoxChannels().length ? [] : [{ id: 'Ma box', label: tr('Ma box') }].concat(tv.boxCats.map((g) => ({ id: g, label: g }))))
@@ -408,7 +366,6 @@ export function catsHTML() {
 const optHTML = (list: Json[], cur: string, allLabel: string, same?: (a: string, b: string) => boolean) => '<option value="">' + esc(allLabel) + '</option>' + list.map((o) =>
   '<option value="' + esc(o.id) + '"' + ((same || ((a: string, b: string) => a.toLowerCase() === b.toLowerCase()))(o.id, String(cur || '')) ? ' selected' : '') + '>' + esc(o.label) + (o.count ? ' (' + o.count + ')' : '') + '</option>').join('');
 
-/** Barre de filtres : pays, langue, catégorie, source, recherche et « Fiable ». */
 export function filtersHTML() {
   const f = initFilters();
   const fx = tv.facets;
@@ -472,7 +429,6 @@ export function epgShell() {
     '<div class="epg-more" id="epg-more"></div>';
 }
 
-/** Chaîne en échec pendant cette session : grisée dans la liste (ses lignes déjà affichées sont mises à jour aussi). Redevient normale dès qu'elle repart. */
 export function setChannelDown(id: string, down: boolean) {
   if (!id) return;
   if (down) tv.failed.add(id); else tv.failed.delete(id);
@@ -506,7 +462,7 @@ export function fillEpgRow(c: Json) {
     return '<button type="button" class="epg-cell' + (isNow ? ' is-now' : '') + '"' + cellFlags(p.stop, width, now) + ' style="left:' + left + 'px;width:' + width + 'px" data-tvprog="' + esc(c.id) + '|' + p.start +
       '" aria-label="' + esc(p.title + ', ' + fmtHM(p.start) + ' à ' + fmtHM(p.stop) + (isNow ? tr(', en cours') : '')) + '"><span class="ec-t">' + esc(p.title) + '</span><span class="ec-h">' + fmtHM(p.start) + '</span></button>';
   });
-  line.innerHTML = cells.length ? cells.join('') : // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
+  line.innerHTML = cells.length ? cells.join('') : // eslint-disable-line laststream/no-html-sink
     '<button type="button" class="epg-cell epg-none" style="left:0;width:' + (EPG_H * 60 * PX_MIN - 3) + 'px" data-tvplay="' + esc(c.id) + '" data-tvctx="page"><span class="ec-t">' +
     tr('Programme indisponible') + '</span><span class="ec-h">' + tr('Regarder en direct') + '</span></button>';
 }
@@ -520,7 +476,7 @@ export function renderEpgGrid() {
     epg.innerHTML = '<p class="row-msg">' + (tv.cat === 'Favoris' ? tr('Aucun favori pour le moment : clique sur l’étoile d’une chaîne.') : tv.cat === 'Ma playlist' ? tr('Aucune chaîne : ajoute une playlist avec le bouton « Ma playlist ».') : tr('Aucune chaîne pour ces filtres : élargis le pays, la langue ou la recherche.')) + '</p>';
     return;
   }
-  epg.innerHTML = epgShell(); // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
+  epg.innerHTML = epgShell(); // eslint-disable-line laststream/no-html-sink
   const token = state.token;
   infiniteList({
     host: epg.querySelector<HTMLElement>('#epg-rows')!,
@@ -528,9 +484,8 @@ export function renderEpgGrid() {
     skeleton: '<div class="epg-row epg-sk" aria-hidden="true"><div class="sk sk-line"></div></div>',
     skeletons: 3,
     load: async () => {
-      // Liste locale d'abord ; quand elle est épuisée, page suivante du catalogue côté serveur.
       if (tv.shown >= tv.list.length && tv.hasMore) {
-        try { await loadChannelsPage(false); } catch (_) { /* la liste reste telle quelle */ }
+        try { await loadChannelsPage(false); } catch (_) {}
         if (token !== state.token) return { html: '', done: true };
         tv.list = tvFilter();
         refreshCats();
@@ -545,27 +500,26 @@ export function renderEpgGrid() {
 
 export function refreshCats() {
   const nav = detailEl.querySelector('#tv-cats');
-  if (nav) nav.innerHTML = catsHTML(); // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
+  if (nav) nav.innerHTML = catsHTML(); // eslint-disable-line laststream/no-html-sink
 }
 
-/** Guide TV (#/tv-live) ; `fav` : #/tele/chaines (lien « Gérer » des favoris), le guide ouvert sur les favoris. */
 export async function showTvLive({ fav = false } = {}) {
   teardownFiche();
   const token = state.token;
   state.kind = 'tvlive';
   if (fav) tv.cat = 'Favoris';
   document.title = tr('TV en direct · Laststream');
-  detailEl.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
+  detailEl.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink
   try {
     initFilters();
     await Promise.all([loadChannelsPage(true), loadFacets().catch(() => {}), loadUserPlaylist()]);
-    refreshAll(); // playlists de l'utilisateur : test de la box, actualisation du jour (évènement BOX_CHANGED ensuite)
+    refreshAll();
   } catch (_) {
-    if (token === state.token) detailEl.innerHTML = svcError(tr('La TV en direct n’a pas pu être chargée.')); // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
+    if (token === state.token) detailEl.innerHTML = svcError(tr('La TV en direct n’a pas pu être chargée.')); // eslint-disable-line laststream/no-html-sink
     return;
   }
   if (token !== state.token) return;
-  detailEl.innerHTML = tvPageHTML(); // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
+  detailEl.innerHTML = tvPageHTML(); // eslint-disable-line laststream/no-html-sink
   const h1 = detailEl.querySelector('#tv-title');
   if (h1) (h1 as HTMLElement).focus({ preventScroll: true });
   renderEpgGrid();
@@ -581,7 +535,7 @@ export function showProg(chId: Json, start?: string | number) {
   const cell = detailEl.querySelector('[data-tvprog="' + chId.replace(/"/g, '\\"') + '|' + start + '"]');
   if (cell) cell.classList.add('is-sel');
   const now = Math.floor(Date.now() / 1000);
-  box.innerHTML = (p.icon ? '<img class="tvd-img" src="' + esc(p.icon) + '" alt="" loading="lazy">' : '') + // eslint-disable-line laststream/no-html-sink -- HTML construit ici, données échappées par esc
+  box.innerHTML = (p.icon ? '<img class="tvd-img" src="' + esc(p.icon) + '" alt="" loading="lazy">' : '') + // eslint-disable-line laststream/no-html-sink
     '<div class="tvd-t"><p class="tvd-ch">' + esc(c.name) + '</p><h2 class="tvd-title">' + esc(p.title) + '</h2>' +
     '<p class="tvd-time">' + tr('{start} – {stop} · {v} min', { start: fmtHM(p.start), stop: fmtHM(p.stop), v: Math.round((p.stop - p.start) / 60) }) + (p.start <= now && now < p.stop ? ' ' + tr('· <strong>En cours</strong>') : '') + (p.category ? ' · ' + esc(p.category) : '') + '</p>' +
     (p.desc ? '<p class="tvd-desc">' + esc(p.desc) + '</p>' : '') +
@@ -612,7 +566,6 @@ export async function tvTest(save?: boolean) {
   }
 }
 
-/** Choix d'une catégorie (navigation latérale ou liste déroulante) : nouvelle requête au serveur. */
 export async function setCategory(cat?: string) {
   tv.cat = cat || 'Toutes';
   await reloadList();
@@ -620,7 +573,6 @@ export async function setCategory(cat?: string) {
   if (nb) nb.focus({ preventScroll: true });
 }
 
-/** Ajoute ou retire une chaîne des favoris ; garde un instantané pour l'afficher hors du filtre courant. */
 export function toggleFav(id: Json) {
   const { list, on } = toggleId(getFavs(), id);
   const snaps = favSnaps();
@@ -674,7 +626,6 @@ detailEl.addEventListener('submit', (e) => {
 });
 watchGuideFocus(detailEl, showProg);
 
-// Playlists de l'utilisateur modifiées ou actualisées (réglages, lancement, connexion) : on rapproche à nouveau du catalogue.
 window.addEventListener(BOX_CHANGED, () => {
   syncBox();
   if (state.kind !== 'tvlive') return;

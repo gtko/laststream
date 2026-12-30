@@ -1,6 +1,3 @@
-// Génère les pages des guides, en français (public/guides/<id>/) et en anglais (public/en/guides/<slug>/), ainsi que le
-// sommaire anglais (public/en/guides/). Le texte de chaque guide est dans guides-content.mjs ; les images viennent de
-// capture-guides.mjs (`node capture-guides.mjs --install`). Usage : node build-guides.mjs
 import { writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +8,6 @@ const PUBLIC = resolve(here, '..', 'public');
 const SITE = 'https://laststream.app';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// Texte riche des guides : déjà en HTML (code, liens, guillemets avec espaces insécables).
 const urlOf = (g, lang) => (lang === 'fr' ? `/guides/${g.id}/` : `/en/guides/${g.en.slug}/`);
 const indexUrl = (lang) => (lang === 'fr' ? '/guides/' : '/en/guides/');
 const homeUrl = (lang) => (lang === 'fr' ? '/' : '/en/');
@@ -266,7 +262,7 @@ ${indexSection('h-further', 'Going further', 'Friends, import and settings', 4, 
 for (const [i, g] of GUIDES.entries()) {
   for (const lang of ['fr', 'en']) {
     const dir = join(PUBLIC, urlOf(g, lang));
-    for (const st of g[lang].steps) if (st.shot) statSync(join(dir, 'img', `${st.shot}-1280.webp`)); // image manquante : erreur
+    for (const st of g[lang].steps) if (st.shot) statSync(join(dir, 'img', `${st.shot}-1280.webp`));
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'index.html'), guidePage(g, lang, i));
     console.log(`${urlOf(g, lang)}index.html`);

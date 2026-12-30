@@ -14,7 +14,6 @@ const T2 = `${MDB}/imdb/movie/tt0000002`;
 const T3 = `${MDB}/imdb/movie/tt0000003`;
 const ok = () => json({ ratings: [{ source: 'imdb', value: 8.7 }], score: 80, released: '1999-03-31' });
 
-/** KV mémoire neuf : chaque test part d'un cache persistant vide. */
 function memoryKv(): KvCache {
   const data = new Map<string, string>();
   return {
@@ -30,7 +29,6 @@ function memoryKv(): KvCache {
   };
 }
 
-/** Contexte lt avec un fetch simulé, un KV (partageable entre instances) et un budget ou un garde injectés. */
 function ctxFor(upstream: MockUpstream, options: { quota?: QuotaGate; budget?: number; kv?: KvCache } = {}): LtContext {
   const deps = {
     secret: SECRET,
@@ -85,7 +83,6 @@ describe('quota : compteur mémoire', () => {
     const gate = memoryQuotaGate(() => Date.parse('2026-10-18T10:00:00Z'));
     expect([await gate.take('mdblist', 2), await gate.take('mdblist', 2), await gate.take('mdblist', 2)]).toEqual([true, true, false]);
     expect(await gate.take('tmdb', 1)).toBe(true);
-    // Le refus n'a rien consommé : un budget de 3 laisse passer le troisième appel.
     expect(await gate.take('mdblist', 3)).toBe(true);
     expect(await gate.take('mdblist', 3)).toBe(false);
   });
@@ -108,7 +105,7 @@ describe('quota : compteur mémoire', () => {
     let clock = Date.parse('2026-10-30T12:00:00Z');
     const gate = memoryQuotaGate(() => clock);
     expect(await gate.take('ia', 2, 'month')).toBe(true);
-    expect(await gate.take('ia', 1)).toBe(true); // le jour a son propre compteur
+    expect(await gate.take('ia', 1)).toBe(true);
     clock = Date.parse('2026-10-31T12:00:00Z');
     expect(await gate.take('ia', 2, 'month')).toBe(true);
     expect(await gate.take('ia', 2, 'month')).toBe(false);
@@ -146,7 +143,6 @@ describe('quota MDBList : budget quotidien global', () => {
     const upstream = mockUpstream({ [T1]: ok, [T2]: ok, [T3]: ok });
     const ctx = ctxFor(upstream, { budget: 2 });
     expect((await mdblistCached(ctx, 'k', 'movie', 'tt0133093')).ratings.imdb).toBe(8.7);
-    // Deuxième lecture du même titre : cache mémoire, aucun budget consommé.
     expect((await mdblistCached(ctx, 'k', 'movie', 'tt0133093')).ratings.imdb).toBe(8.7);
     expect((await mdblistCached(ctx, 'k', 'movie', 'tt0000002')).ratings.imdb).toBe(8.7);
     const refused = await mdblistCached(ctx, 'k', 'movie', 'tt0000003');
@@ -168,7 +164,6 @@ describe('quota MDBList : budget quotidien global', () => {
     const upstream = mockUpstream({ [T1]: ok, [T2]: ok });
     const kv = memoryKv();
     await mdblistCached(ctxFor(upstream, { budget: 1, kv }), 'k', 'movie', 'tt0133093');
-    // Nouvelle instance, budget épuisé : T1 vient du KV, T2 est refusé.
     const cached = await mdblistCached(ctxFor(upstream, { budget: 0, kv }), 'k', 'movie', 'tt0133093');
     expect(cached.unavailable).toBeUndefined();
     expect(cached.ratings.imdb).toBe(8.7);
@@ -240,7 +235,6 @@ describe('quota MDBList : notes des fiches (mdblistRatings) soumises à la même
 
     expect(upstream.callsTo(T1)).toHaveLength(1);
     expect(ctx.state.mdbBreakerUntil).toBe(0);
-    // Budget intact : les 5 prises du jour restent disponibles.
     for (let i = 0; i < 5; i += 1) expect(await ctx.mdbQuota.take('mdblist', 5)).toBe(true);
   });
 });

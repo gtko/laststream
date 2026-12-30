@@ -1,7 +1,3 @@
-/* Perçage de la page pour le mini-lecteur mpv : la vidéo mpv est sous la fenêtre web, donc tout ce que la page dessine
- * au-dessus de la vignette la masquerait. Chaque conteneur plein de `body` reçoit un fond plein (var(--bg)) et un
- * `clip-path` evenodd qui laisse un trou arrondi à l'emplacement de la vignette. Le trou est exprimé dans le repère de
- * l'élément : on le recalcule au défilement, au redimensionnement, au changement de page et quand un conteneur apparaît. */
 import { holeClipFor, MINI_RADIUS, type Rect } from './mini';
 
 const IGNORED_TAGS = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE', 'NOSCRIPT']);
@@ -10,9 +6,7 @@ const IGNORED_IDS = new Set(['toast']);
 const intersects = (a: Rect, b: Rect): boolean => a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height;
 const isTransparent = (c: string): boolean => !c || c === 'transparent' || /^rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)$/.test(c);
 
-/** Styles d'origine d'un conteneur percé, rendus à la fermeture. */
 interface SavedStyle { clip: string; bg: string; minHeight: string }
-/** Observateur des conteneurs ; un leurre sans `observe` quand MutationObserver manque. */
 type Watcher = Pick<MutationObserver, 'disconnect'> & Partial<Pick<MutationObserver, 'observe'>>;
 
 export class PageHole {
@@ -24,13 +18,11 @@ export class PageHole {
   obs: Watcher | null = null;
   onEvent: () => void;
 
-  /** `keep` : éléments à ne pas toucher (le lecteur et ses ancêtres). */
   constructor(keep: Element[] = []) {
     this.keep = keep;
     this.onEvent = () => this.schedule();
   }
 
-  /** Perce la page à l'emplacement `rect` (px de la fenêtre) ; sans `rect`, rend la page telle qu'elle était. */
   apply(rect: Rect | null): void {
     this.rect = rect;
     if (!rect) { this.release(); return; }
@@ -50,7 +42,6 @@ export class PageHole {
       if (!intersects(mine, rect)) { this.restore(el); continue; }
       if (!this.saved.has(el)) {
         this.saved.set(el, { clip: el.style.clipPath, bg: el.style.background, minHeight: el.style.minHeight });
-        // Les éléments fixes (menus, bandeaux) ne sont que découpés ; seuls les conteneurs de page reçoivent un fond plein.
         const cs = getComputedStyle(el);
         if (cs.position !== 'fixed' && isTransparent(cs.backgroundColor)) {
           el.style.background = 'var(--bg)';
@@ -93,12 +84,10 @@ export class PageHole {
       const mo = new MutationObserver(this.onEvent);
       this.obs = mo;
       mo.observe(document.body, { childList: true });
-      // Les conteneurs de page changent de contenu sans changer de boîte : seul leur attribut `hidden` compte.
       this.observeChildren();
-    } else this.obs = { disconnect() { /* rien à débrancher */ } };
+    } else this.obs = { disconnect() {} };
   }
 
-  /** Surveille `hidden` de chaque enfant de `body`, y compris ceux ajoutés après watch() (ré-observer un nœud est sans effet). */
   observeChildren(): void {
     if (!this.obs || !this.obs.observe) return;
     for (const el of Array.from(document.body.children)) if (el instanceof HTMLElement) this.obs.observe(el, { attributes: true, attributeFilter: ['hidden'] });

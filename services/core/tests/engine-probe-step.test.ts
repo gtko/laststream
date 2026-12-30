@@ -10,7 +10,6 @@ import { buildMkv, rangeServer } from './media-fixtures.js';
 
 const HASH_A = 'a'.repeat(40);
 const DIRECT_URL = 'https://cdn.example.com/media/film.mkv';
-/** Liste blanche PROBE_HOSTS qui couvre l'hôte des liens de test. */
 const CDN_HOSTS: ReadonlySet<string> = new Set(['cdn.example.com']);
 
 const FR_EN: MediaProbe = {
@@ -24,22 +23,18 @@ const FR_EN: MediaProbe = {
 
 const VERIFIED_FR_EN = ['fr', 'en', 'multi'];
 
-/** Candidat sans lien direct, avec un infoHash : jamais sondé (le serveur ne résout aucun lien débridé). */
 function notDirect(hash: string): Ranked {
   return asRanked(cand({ cached: true, raw: { infoHash: hash, title: 'Film.2024.1080p.WEB-DL' } }));
 }
 
-/** Lien direct http(s). */
 function direct(url: string): Ranked {
   return asRanked(cand({ raw: { url, title: 'Film.2024.1080p.WEB-DL' } }));
 }
 
-/** Lien direct distinct par indice (une sonde par lien). */
 function directAt(index: number): Ranked {
   return direct(`https://cdn.example.com/media/${index}.mkv`);
 }
 
-/** Sonde factice qui renvoie toujours `result`. */
 function probeMock(result: MediaProbe | null = FR_EN) {
   return vi.fn(async (_url: string, _options?: ProbeOptions): Promise<MediaProbe | null> => result);
 }
@@ -172,7 +167,6 @@ describe('enrichWithProbe : cas limites', () => {
 const HOUR_MS = 60 * 60 * 1000;
 const OTHER_HOST_URL = 'https://autre.example.org/media/film.mkv';
 
-/** Fetch de sonde : chaque requête reçoit une redirection 302 vers `location`. */
 function redirectTo(location: string) {
   return vi.fn(async () => new Response(null, { status: 302, headers: { location } }));
 }
@@ -325,12 +319,10 @@ const ADDON_OPAQUE_URL = 'https://addon.example/eyJhbGciOiJIUzI1NiJ9abcdefghijkl
 const TOKEN_40 = 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0';
 const FILM_URL = 'https://cdn.example/films/Film.2020.1080p.mkv';
 
-/** Torrent résolu par un débrideur : lien direct avec infoHash. */
 function directWithHash(url: string, hash: string): Ranked {
   return asRanked(cand({ raw: { url, infoHash: hash, title: 'Film.2024.1080p.WEB-DL' } }));
 }
 
-/** Candidat direct écarté : aucun appel réseau de sonde, candidat rendu tel quel. Sans `probeHosts`, liste vide. */
 async function expectNeverProbed(input: Ranked, probeHosts?: ReadonlySet<string>): Promise<void> {
   const server = rangeServer(buildMkv());
   const out = await enrichWithProbe([input], {

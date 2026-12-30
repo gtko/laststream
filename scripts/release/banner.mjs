@@ -1,6 +1,3 @@
-// Bannière PNG de release (LAST-1617) : SVG 1280x640 au style Laststream, rendu en PNG par @resvg/resvg-js.
-// Usage : node scripts/release/banner.mjs --version 1.0.33 --date 2026-11-07 --highlights highlights.json --out banner.png
-// --highlights : fichier JSON contenant un tableau de chaînes (optionnel). Seuls les 5 premiers points sont gardés.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +27,6 @@ export function escapeXml(text) {
     .replace(/'/g, '&apos;');
 }
 
-// Au-delà de max caractères (points de code, pour ne pas couper un caractère composé), garde max - 1 caractères et ajoute « … ».
 export function truncate(text, max = MAX_CHARS) {
   const chars = [...text];
   if (chars.length <= max) return text;
@@ -54,8 +50,6 @@ function pickHighlights(highlights) {
   return points.length > 0 ? points : [FALLBACK_HIGHLIGHT];
 }
 
-// font-weight : la police embarquée est variable (axe wght 200-800, défaut 400) et resvg 2.6 n'applique que le poids par défaut.
-// Les graisses restent indiquées pour un rendu renforcé si le moteur gère l'axe ; le rendu actuel est en graisse 400.
 export function buildSvg({ version, date, highlights } = {}) {
   const items = pickHighlights(highlights)
     .map((point, index) => {

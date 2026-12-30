@@ -1,7 +1,3 @@
-/* Écriture des éléments importés sur le profil actif. Avec un compte, chaque écriture attend la réponse du serveur (le moteur
- * ne passe à l'élément suivant qu'une fois l'écriture confirmée, ce qui rend l'import reprenable) ; toutes les routes utilisées
- * sont idempotentes (PUT par titre), une reprise ne crée donc pas de doublon. Sans compte, le stockage local de l'appareil. */
-
 import { isServerMode, auth } from '../auth';
 import { putLibrary, putProgress, putWatched, UserApiError, type MediaKind } from '../userApi';
 import { userStore } from '../userStore';
@@ -9,7 +5,6 @@ import { addListItem, createList, getList, getLists, type ListDetail } from '../
 import { posterUrlOf } from '../serverUserStore';
 import type { EpisodeRef, MigrationList } from './types';
 
-/** Titre résolu sur TMDB, prêt à écrire. */
 export interface ResolvedTitle {
   type: 'movie' | 'tv';
   id: number;
@@ -20,12 +15,9 @@ export interface ResolvedTitle {
 }
 
 export interface MigrationSink {
-  /** Faux si le profil n'a pas de listes (sans compte, ou serveur sans l'API des listes) : les listes vont dans la bibliothèque. */
   readonly hasLists: boolean;
   library(t: ResolvedTitle, addedAt: number): Promise<void>;
-  /** Liste `name` du profil (créée au besoin, réutilisée si elle existe déjà) ; renvoie son identifiant. */
   ensureList(list: MigrationList, name: string, known?: string): Promise<string>;
-  /** Ajoute à la liste ; vrai si le titre y était déjà. */
   listItem(listId: string, t: ResolvedTitle): Promise<boolean>;
   watched(t: ResolvedTitle, episodes: EpisodeRef[] | null): Promise<void>;
   progress(t: ResolvedTitle, ep: Partial<EpisodeRef>, positionSec: number, durationSec: number): Promise<void>;
@@ -33,7 +25,6 @@ export interface MigrationSink {
 
 const kind = (t: 'movie' | 'tv'): MediaKind => (t === 'tv' ? 'series' : 'movie');
 
-/** Titre déjà dans la liste. */
 const listHas = (detail: ListDetail | null, t: ResolvedTitle): boolean =>
   !!detail && Array.isArray(detail.items) && detail.items.some((i) => i.tmdbId === t.id && i.type === kind(t.type));
 
@@ -58,7 +49,7 @@ function serverSink(profileId: string, listsApi: boolean): MigrationSink {
         await addListItem(listId, { type: kind(t.type), tmdbId: t.id, title: t.title || String(t.id), ...(t.poster ? { poster: t.poster } : {}) });
         return false;
       } catch (err) {
-        if (err instanceof UserApiError && err.status === 409) return true; // déjà dans la liste
+        if (err instanceof UserApiError && err.status === 409) return true;
         throw err;
       }
     },
@@ -88,7 +79,6 @@ function localSink(): MigrationSink {
   };
 }
 
-/** Sonde l'API des listes (absente des anciens serveurs, réservée aux profils adultes). */
 async function listsAvailable(): Promise<boolean> {
   if (auth.profile?.isKid) return false;
   try {
@@ -99,7 +89,6 @@ async function listsAvailable(): Promise<boolean> {
   }
 }
 
-/** Écrivain du profil actif. */
 export async function activeSink(): Promise<MigrationSink> {
   if (isServerMode() && auth.profile) return serverSink(auth.profile.id, await listsAvailable());
   return localSink();

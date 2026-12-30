@@ -1,8 +1,3 @@
-//! Position et taille de la fenêtre, gardées entre deux lancements. Même fichier et même schéma que la coque Windows
-//! (`<config>/Laststream/window-state.json` : `show_cmd` 1 normale / 3 agrandie, `normal_position {left,top,right,bottom}`
-//! en pixels physiques), pour retrouver sa fenêtre en passant d'une coque à l'autre. Rien n'est enregistré en plein
-//! écran, en PiP ni fenêtre réduite.
-
 use std::fs;
 use std::path::PathBuf;
 
@@ -43,7 +38,6 @@ fn path() -> Option<PathBuf> {
     )
 }
 
-/// Applique l'état enregistré ; faux s'il n'y en a pas (la fenêtre garde sa taille par défaut, centrée).
 pub fn restore<R: Runtime>(window: &WebviewWindow<R>) -> bool {
     let Some(state) = path()
         .and_then(|p| fs::read_to_string(p).ok())
@@ -56,7 +50,6 @@ pub fn restore<R: Runtime>(window: &WebviewWindow<R>) -> bool {
     if w < 200 || h < 150 {
         return false;
     }
-    // Fenêtre visible sur un des écrans actuels, sinon on laisse la position par défaut.
     let on_screen = window
         .available_monitors()
         .unwrap_or_default()
@@ -88,7 +81,6 @@ pub fn save<R: Runtime>(window: &WebviewWindow<R>) {
         return;
     }
     let maximized = window.is_maximized().unwrap_or(false);
-    // Agrandie : on garde la dernière position normale déjà enregistrée.
     let mut state = path()
         .and_then(|p| fs::read_to_string(p).ok())
         .and_then(|t| serde_json::from_str::<State>(&t).ok())

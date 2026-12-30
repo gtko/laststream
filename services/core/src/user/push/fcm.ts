@@ -1,22 +1,12 @@
 import type { SendResult } from './webpush.js';
 import { toB64url } from './webpush.js';
 
-/**
- * Firebase Cloud Messaging (LAST-1701) : envoi vers l'app Android par l'API HTTP v1. Le serveur s'authentifie avec un compte
- * de service Google (clé JSON, secret FCM_SERVICE_ACCOUNT) : jeton OAuth demandé avec un JWT RS256 signé par WebCrypto,
- * gardé en mémoire de l'isolat jusqu'à 5 min de son expiration.
- *
- * Messages « data » seulement : l'app construit elle-même la notification (titre, texte, adresse à ouvrir), même tuée.
- */
-
-/** Champs utiles de la clé JSON d'un compte de service. */
 export interface ServiceAccount {
   projectId: string;
   clientEmail: string;
   privateKey: string;
 }
 
-/** Lit la clé JSON du compte de service ; undefined si elle est absente ou incomplète. */
 export function parseServiceAccount(raw: string | undefined): ServiceAccount | undefined {
   if (!raw) return undefined;
   try {
@@ -44,7 +34,6 @@ function pemToDer(pem: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-/** JWT d'assertion du compte de service (RS256), valable 1 h. */
 export async function serviceAccountAssertion(account: ServiceAccount, nowSec: number): Promise<string> {
   const header = toB64url(enc.encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' })));
   const claims = toB64url(enc.encode(JSON.stringify({ iss: account.clientEmail, scope: SCOPE, aud: TOKEN_URL, iat: nowSec, exp: nowSec + 3600 })));
@@ -56,7 +45,6 @@ export async function serviceAccountAssertion(account: ServiceAccount, nowSec: n
 
 let cached: { email: string; token: string; until: number } | undefined;
 
-/** Oublie le jeton gardé (tests). */
 export function resetFcmTokenCache(): void {
   cached = undefined;
 }
@@ -82,13 +70,8 @@ async function accessToken(account: ServiceAccount, doFetch: typeof fetch): Prom
   return json.access_token;
 }
 
-/**
- * Codes d'erreur FCM d'un jeton d'appareil qui n'est plus valable (app désinstallée, jeton renouvelé, autre projet).
- * INVALID_ARGUMENT n'en fait pas partie : il peut venir du message lui-même, et effacerait alors tous les abonnements.
- */
 const GONE = new Set(['UNREGISTERED', 'SENDER_ID_MISMATCH']);
 
-/** Envoie un message « data » (valeurs texte) au jeton d'appareil `token`. */
 export async function sendFcm(token: string, data: Record<string, string>, account: ServiceAccount, doFetch: typeof fetch = fetch): Promise<SendResult> {
   const bearer = await accessToken(account, doFetch);
   if (bearer === undefined) return 'error';
@@ -106,7 +89,6 @@ export async function sendFcm(token: string, data: Record<string, string>, accou
     const json = (await res.json()) as { error?: { status?: string; details?: Array<{ errorCode?: string }> } };
     code = json.error?.details?.find((d) => typeof d.errorCode === 'string')?.errorCode ?? json.error?.status ?? '';
   } catch {
-    // corps illisible
   }
   if (res.status === 401) cached = undefined;
   if (res.status === 404 || GONE.has(code)) return 'gone';

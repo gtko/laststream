@@ -1,6 +1,3 @@
-/* Espace Plateforme : sources et addons (santé et test des fournisseurs amont, addons amont), performance (1 h, 24 h, 7 j),
- * caches et stockage (purge, KV, R2, base du Durable Object), tâches planifiées (cron TV, purges avec progression).
- * Les données passent par `loadInto` (view-state.js) ; l'état des tests de fournisseurs vit dans `ctx.S.providerTests`. */
 import * as api from '../../data/adminApi';
 import { fmtAgo, fmtDateTime, fmtInt, fmtMs, fmtPct, groupRows, purgeList, purgeView, serviceStatusLabel, STATUS_KEYS, summarize, toMs, upstreamRows } from '../../data/adminModel';
 import { UserApiError } from '../../data/userApi';
@@ -13,14 +10,10 @@ import { loadInto } from './view-state';
 import { t as tr, intlLocale } from '../../i18n';
 import type { CacheRow, Metrics, ProviderStatus, ProviderTestResult, PurgeJob, Range, StorageReport, TasksReport } from '../../data/adminApi';
 
-/** Donnée d'une section : état de chargement, valeur, erreur. */
 type Slot<T> = { status: string; value: T | null; error: string };
-/** Test d'un fournisseur : file, en cours, ignoré, erreur ou résultat. */
 interface TestRow { state: string; error?: string; result?: Partial<ProviderTestResult> }
-/** Tests de fournisseurs de la session : une ligne par fournisseur, message de série. */
 interface ProviderTests { rows: Record<string, TestRow>; note: string }
 type PurgeRow = TasksReport['purges'][number];
-/** État de la console lu par ces sections (les données n'existent qu'une fois la section chargée). */
 interface PlatformState {
   range: Range; updatedAt?: number | string | null;
   perf?: Slot<Metrics>; srcPerf?: Slot<Metrics>;
@@ -32,19 +25,14 @@ interface PlatformState {
   tasks?: Slot<TasksReport>;
   tv?: Slot<{ lastCron: unknown }>;
 }
-/** Vue lue par le rendu : la console n'a ces réglages qu'une fois la section ouverte. */
 type PlatformView = Omit<PlatformState, 'range' | 'purges'> & { range?: string } & Partial<Pick<PlatformState, 'purges'>>;
-/** Contexte minimal pour charger une donnée et redessiner. */
 interface LoadCtx { S: PlatformState; isCurrent(): boolean; paint(): void }
-/** Contexte de section de la console (shell admin.js). */
 interface PlatformCtx extends LoadCtx {
   refresh(quiet: boolean): void; alive(): boolean; toast(msg: string): void;
   fetch(key: string, fn: () => Promise<unknown>, quiet: boolean): unknown;
 }
-/** loadInto attend un état fait uniquement de données chargées : la console y range aussi des réglages de vue. */
 const loadSlot = (ctx: LoadCtx, key: string, fn: () => unknown, quiet: boolean) => loadInto(ctx as unknown as Parameters<typeof loadInto>[0], key, fn, quiet);
 
-// ---------- Performance ----------
 const RANGES: ReadonlyArray<readonly [string, string, string]> = [['1h', '1 h', tr('1 heure')], ['24h', '24 h', tr('24 heures')], ['7d', '7 j', tr('7 jours')]];
 const rangeLabel = (r: string) => (RANGES.find((x) => x[0] === r) || ['', '', r])[2];
 
@@ -57,7 +45,6 @@ function timeLabels(series: Metrics['series'], range: string) {
 
 const PROVIDER_LABEL = new Map([['tmdb', 'TMDB'], ['tvdb', 'TVDB'], ['openrouter', 'OpenRouter'], ['cinemeta', tr('Cinemeta')], ['mdblist', 'MDBList'], ['fanart', 'Fanart.tv']]);
 
-/** Totaux 30 jours par fournisseur (`providers.totals`) ; carte absente si le serveur ne publie pas `providers`. */
 function providersCard(m: Metrics) {
   if (!m.providers) return '';
   const rows = m.providers.totals || [];
@@ -120,20 +107,16 @@ function bindPerformance(root: ParentNode, ctx: PlatformCtx) {
   }));
 }
 
-// ---------- Sources et addons ----------
 const TEST_CONCURRENCY = 2;
 const TEST_ERROR: Record<string, string> = { rejected: tr('refusé par le fournisseur'), http: tr('erreur HTTP'), timeout: tr('délai dépassé'), network: tr('réseau injoignable') };
-/** Classe de couleur selon l'état d'un fournisseur (les autres états restent neutres). */
 const PROVIDER_KIND: Record<string, string> = { ok: 'ok', degraded: 'warn', down: 'bad' };
 
 const providersOf = (S: PlatformView) => (S.providers && S.providers.status === 'ready' && S.providers.value && S.providers.value.providers) || [];
 const testsOf = (S: PlatformView) => S.providerTests || { rows: {}, note: '' };
 const isBusy = (t: TestRow | undefined) => !!t && (t.state === 'queued' || t.state === 'running');
 
-/** Identifiants testables qui ne sont pas déjà en cours de test. */
 const testableIds = (S: PlatformView) => providersOf(S).filter((p) => p.testable && !isBusy(testsOf(S).rows[p.id])).map((p) => p.id);
 
-/** Tracé d'une courbe 24 h (valeurs de 0 à 1, ou null). Un null coupe le tracé : une heure sans donnée n'est jamais interpolée. */
 export function sparkPath(values: ReadonlyArray<number | null> | null | undefined, width = 100, height = 24) {
   const pts: ReadonlyArray<number | null> = Array.isArray(values) ? values : [];
   const n = pts.length;
@@ -158,7 +141,6 @@ function curveHTML(p: ProviderStatus) {
     '<path class="adm-curve-l" d="' + sparkPath(spark) + '"></path></svg>';
 }
 
-/** Sans clé configurée, « Tester » est désactivé : l'explication est dans le titre et, en texte visible, dans la cellule. */
 const NO_KEY = tr('Clé non configurée');
 
 function testButton(p: ProviderStatus, t: TestRow | undefined) {
@@ -166,7 +148,6 @@ function testButton(p: ProviderStatus, t: TestRow | undefined) {
   return '<button type="button" class="btn btn-ghost btn-sm" data-adm-test="' + id + '" data-adm-focus="test:' + id + '"' + (isBusy(t) ? ' aria-busy="true"' : '') + (p.testable ? '' : ' disabled title="' + NO_KEY + '"') + '>' + tr('Tester') + '</button>';
 }
 
-/** Un fournisseur sans aucune donnée sur 24 h a l'état « Inconnu » : le libellé dit plutôt qu'il n'a pas été appelé. */
 const hasSpark = (p: ProviderStatus) => Array.isArray(p.spark) && p.spark.some((v) => typeof v === 'number' && Number.isFinite(v));
 const providerStateLabel = (p: ProviderStatus) => (p.status === 'unknown' && !Number.isFinite(p.successRate) && !hasSpark(p) ? tr('Aucun appel sur 24 h') : serviceStatusLabel(p.status));
 
@@ -211,10 +192,6 @@ export function sourcesHTML(S: PlatformView) {
     loaded(S.srcPerf, (m) => upstreamsCard(m));
 }
 
-/**
- * Teste des fournisseurs, deux à la fois. Un 429 arrête la série : les tests restants ne sont pas lancés et le message
- * dit de réessayer plus tard. `runner` est `api.testProvider` sauf en test.
- */
 export async function runProviderTests(ctx: LoadCtx, ids: string[], runner: (id: string) => Promise<ProviderTestResult> = api.testProvider) {
   const pt = ctx.S.providerTests || (ctx.S.providerTests = { rows: {}, note: '' });
   const repaint = () => { if (ctx.isCurrent()) ctx.paint(); };
@@ -256,20 +233,17 @@ function bindSources(root: ParentNode, ctx: PlatformCtx) {
   if (all) all.addEventListener('click', async () => {
     const ids = testableIds(ctx.S);
     if (!ids.length) return;
-    // Une seule élévation pour toute la série : le mot de passe est demandé avant le premier test (annulé : rien ne part).
     if (!(await attempt(() => api.ensureElevation(), ctx.toast))) return;
     runProviderTests(ctx, ids);
   });
 }
 
-// ---------- Caches et stockage ----------
-/** Liste des caches, puis reprise du suivi des purges encore en cours (prises en charge par cette vue). */
 async function fetchCaches(ctx: PlatformCtx) {
   const r = await api.getCaches('24h');
   try {
     const jobs = purgeList(await api.getPurges());
     for (const j of jobs) if (j.status === 'running' && !ctx.S.purges[j.prefix]) { ctx.S.purges[j.prefix] = j; pollPurge(ctx, j.prefix, j.id); }
-  } catch (_) { /* progression indisponible : la liste reste utile */ }
+  } catch (_) {}
   return r;
 }
 
@@ -297,7 +271,6 @@ async function purge(ctx: PlatformCtx, prefix: string) {
 
 const UNKNOWN = 'indisponible';
 
-/** Taille lisible (octets, Ko, Mo…) ; « indisponible » quand la valeur manque. */
 export function fmtBytes(n: number | null | undefined) {
   if (n == null || !Number.isFinite(n) || n < 0) return UNKNOWN;
   if (n < 1024) return fmtInt(n) + ' o';
@@ -337,7 +310,6 @@ function doCard(d: StorageReport['do'] | undefined) {
   { desc: tr('Taille de la base SQLite et lignes par table.') });
 }
 
-/** Stockage : KV, R2 et base du Durable Object, avec l'âge de la mesure (le serveur la garde 5 minutes). */
 function storageHTML(d: Slot<StorageReport> | undefined) {
   return '<h3 class="adm-sec-t">' + tr('Stockage') + '</h3>' + loaded(d, (r) => {
     const updated = Number.isFinite(toMs(r.cachedAt)) ? tr('Mis à jour') + ' ' + fmtAgo(r.cachedAt) : tr('Date de mise à jour inconnue');
@@ -365,7 +337,6 @@ function bindCaches(root: ParentNode, ctx: PlatformCtx) {
   root.querySelectorAll<HTMLElement>('[data-adm-purge]').forEach((b) => b.addEventListener('click', () => purge(ctx, b.dataset.admPurge as string)));
 }
 
-// ---------- Tâches planifiées (TV, purges) ----------
 const TASKS_POLL_MS = 5000;
 let tasksTimer: ReturnType<typeof setTimeout> | 0 = 0;
 
@@ -382,7 +353,6 @@ function cronRows(v: unknown): Array<[string, string]> {
   });
 }
 
-/** Avancement d'une purge : pourcentage si la progression est connue (0 à 1), sinon indéterminé (null). */
 export function jobView(job: PurgeRow) {
   if (job.status === 'done') return { kind: 'ok', pct: 100, label: tr('Terminée') };
   if (job.status === 'failed') return { kind: 'bad', pct: null, label: tr('Échec') + (job.error ? ' : ' + job.error : '') };
@@ -392,7 +362,6 @@ export function jobView(job: PurgeRow) {
 
 const hasRunningPurge = (d: Slot<TasksReport> | undefined) => !!d && d.status === 'ready' && !!d.value && (d.value.purges || []).some((j) => j.status === 'running');
 
-/** Rafraîchit les tâches toutes les 5 s tant qu'une purge tourne ; s'arrête dès que la section n'est plus affichée. */
 export function syncTasksPoll(ctx: LoadCtx) {
   if (tasksTimer) { clearTimeout(tasksTimer); tasksTimer = 0; }
   if (!ctx.isCurrent() || !hasRunningPurge(ctx.S.tasks)) return;

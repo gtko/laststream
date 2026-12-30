@@ -1,4 +1,3 @@
-// Ouverture de la session : reprise proposée puis choisie, saisons (canoniques ou TMDB), épisodes chargés et dévoilés, fillers.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const playView = vi.fn();

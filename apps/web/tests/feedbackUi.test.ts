@@ -1,4 +1,3 @@
-// Fenêtre « Envoyer un feedback » (LAST-1654) : entrées du menu et du lecteur, erreur jointe, envoi, confirmation.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

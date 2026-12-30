@@ -79,7 +79,6 @@ describe('limites de débit sur /user (par IP, par catégorie)', () => {
     const third = await request(app, 'POST', '/user/login', { body: { username: 'alice', password: PASSWORD } });
     expect(third.status).toBe(429);
     expect(third.body).toEqual({ error: 'rate_limited' });
-    // Les lectures ne consomment pas le compteur des routes sensibles.
     expect((await request(app, 'GET', '/user/me')).status).toBe(401);
   });
 

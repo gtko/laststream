@@ -1,5 +1,3 @@
-/* Liste des serveurs de médias (localStorage, sur cet appareil seulement) et index de leurs titres (IndexedDB, mémoire à défaut).
- * Rien n'est synchronisé avec le compte : un jeton Plex ou Jellyfin donne accès à toute la médiathèque. */
 import type { IndexedTitle, MediaServer, ServerIndex } from './types';
 
 const SERVERS_KEY = 'ls.mediaServers.v1';
@@ -14,7 +12,6 @@ const kv = (): KV | null => {
   try { return globalThis.localStorage ?? null; } catch { return null; }
 };
 
-/** Tests : stockage des serveurs (null : aucun) et index en mémoire seulement. */
 export function setMediaStorage(s: KV | null | undefined): void {
   storage = s;
   memIndex.clear();
@@ -37,11 +34,11 @@ export function getServers(): MediaServer[] {
 }
 
 function emit(): void {
-  try { globalThis.dispatchEvent?.(new Event(MEDIA_SERVERS_CHANGED)); } catch { /* hors navigateur */ }
+  try { globalThis.dispatchEvent?.(new Event(MEDIA_SERVERS_CHANGED)); } catch {}
 }
 
 function saveServers(list: MediaServer[]): void {
-  try { kv()?.setItem(SERVERS_KEY, JSON.stringify(list)); } catch { /* quota : la liste reste en mémoire jusqu'au rechargement */ }
+  try { kv()?.setItem(SERVERS_KEY, JSON.stringify(list)); } catch {}
   emit();
 }
 
@@ -62,10 +59,6 @@ export function removeServer(id: string): void {
   void dbOp('readwrite', (st) => st.delete(id));
 }
 
-/**
- * Applique l'ordre de la liste unique des Sources : `ids` dans l'ordre voulu (les serveurs absents gardent leur place
- * relative, en fin de liste) et `after` les serveurs rangés sous une extension. N'écrit que si quelque chose change.
- */
 export function setServerOrder(ids: readonly string[], after: readonly string[]): void {
   const list = getServers();
   const rank = (s: MediaServer): number => { const i = ids.indexOf(s.id); return i < 0 ? ids.length : i; };
@@ -76,8 +69,6 @@ export function setServerOrder(ids: readonly string[], after: readonly string[])
   const same = next.every((s: MediaServer, i) => s.id === list[i]?.id && !!s.afterAddons === !!list[i]?.afterAddons);
   if (!same) saveServers(next);
 }
-
-// ---------- Index ----------
 
 const memIndex = new Map<string, ServerIndex>();
 let dbPromise: Promise<IDBDatabase | null> | null = null;
@@ -128,17 +119,13 @@ export async function saveIndex(index: ServerIndex): Promise<void> {
   emit();
 }
 
-/** Index déjà en mémoire (sans lecture d'IndexedDB) : pour l'affichage des réglages. */
 export const cachedIndex = (serverId: string): ServerIndex | null => memIndex.get(serverId) ?? null;
-
-// ---------- Recherche dans l'index ----------
 
 const lookups = new Map<string, Map<string, IndexedTitle>>();
 
 const lookupKeys = (t: Pick<IndexedTitle, 'type' | 'tmdb' | 'imdb' | 'tvdb'>): string[] =>
   [t.tmdb && t.type + ':tmdb:' + t.tmdb, t.imdb && t.type + ':imdb:' + t.imdb, t.tvdb && t.type + ':tvdb:' + t.tvdb].filter((k): k is string => !!k);
 
-/** Fiche du serveur pour un titre (par TMDB, puis IMDb, puis TVDB) ; null si le serveur ne l'a pas. */
 export async function findTitle(serverId: string, q: { type: 'movie' | 'tv'; tmdb?: number; imdb?: string; tvdb?: number }): Promise<IndexedTitle | null> {
   let map = lookups.get(serverId);
   if (!map) {

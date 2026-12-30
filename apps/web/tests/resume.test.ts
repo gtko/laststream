@@ -1,4 +1,3 @@
-// Reprise de lecture : timecode et pourcentage sur les vignettes (épisodes de la fiche, « Reprendre la lecture », films).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -49,7 +48,7 @@ describe('formatResume', () => {
   it('arrondi : pourcentage au plus proche, timecode tronqué', () => {
     expect(formatResume(1, 3)?.label).toBe('00:01 · 33 %');
     expect(formatResume(89.4, 100)?.label).toBe('01:29 · 89 %');
-    expect(formatResume(89.5, 100)).toBeNull(); // affiché 90 % : déjà vu
+    expect(formatResume(89.5, 100)).toBeNull();
   });
 
   it('borne basse : 2 % inclus, 1 % exclu', () => {
@@ -82,7 +81,7 @@ describe('formatResume', () => {
   });
 });
 
-const CHILD = /<\/?[a-z]/i; // garde-fou : le HTML rendu n’est pas vide
+const CHILD = /<\/?[a-z]/i;
 let detailSeason: (m: unknown, n: number, token: number) => Promise<void>;
 let refreshWatched: () => void;
 let userStore: typeof import('../src/data/userStore').userStore;
@@ -95,14 +94,12 @@ const M = { key: 'tv:1399', id: 1399, type: 'tv', name: 'Série test', backdropP
 const showEp = (n: number, e: number, position: number, duration = 3023) =>
   userStore.setProgress({ key: 'tv:1399', type: 'tv', id: 1399, title: 'Série test', poster: '', season: n, episode: e, position, duration });
 const li = (e: number) => document.querySelector<HTMLElement>('#f-eplist .ep[data-ep="1:' + e + '"]')!;
-// `state.model` (fiche ouverte) : accès typé ici.
 const setModel = (m: unknown) => { (stateMod as unknown as Record<string, unknown>).model = m; };
 
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   document.getElementById('detail')!.innerHTML = '<ul id="f-eplist"></ul>';
-  // Les modules touchent au DOM à l’import : on les charge après avoir posé la page.
   ({ userStore } = await import('../src/data/userStore'));
   ({ loadSeason: detailSeason } = await import('../src/ui/ficheSections'));
   ({ refreshWatchedUI: refreshWatched } = await import('../src/ui/watched'));
@@ -120,7 +117,7 @@ beforeEach(() => {
 
 describe('fiche série : cartes d’épisodes avec reprise', () => {
   it('pastille et barre pour un épisode entamé, rien pour un épisode non commencé', async () => {
-    showEp(1, 2, 1421); // 47 %
+    showEp(1, 2, 1421);
     await detailSeason(M, 1, stateMod.token);
 
     const pill = li(2).querySelector('.ep-still .resume-pill');
@@ -134,14 +131,14 @@ describe('fiche série : cartes d’épisodes avec reprise', () => {
   });
 
   it('au-delà de 90 % : aucune pastille, la barre reste vide', async () => {
-    showEp(1, 4, 2900); // 96 %
+    showEp(1, 4, 2900);
     await detailSeason(M, 1, stateMod.token);
     expect(li(4).querySelector('.resume-pill')).toBeNull();
     expect((li(4).querySelector('.ep-bar > span') as HTMLElement).style.width).toBe('0%');
   });
 
   it('épisode vu : l’état « vu » prévaut (barre pleine, pas de reprise annoncée)', async () => {
-    showEp(1, 3, 100); // 3 %, mais marqué vu
+    showEp(1, 3, 100);
     userStore.setWatched('tv:1399', [{ season: 1, episode: 3 }], true);
     await detailSeason(M, 1, stateMod.token);
     expect(li(3).classList.contains('is-seen')).toBe(true);

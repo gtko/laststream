@@ -3,8 +3,6 @@ import type { FriendView, FriendsOverview, SocialProfileView } from '../src/user
 import { type RunningApp, startApp } from './lt-harness.js';
 import { as, befriend, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS, type Persona } from './social-v2-harness.js';
 
-/** Profil social étendu (contrat S1) : écriture et validation, cooldown du tag, expiration du statut, droits. */
-
 const TAG_PATTERN = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const UNKNOWN_PID = 'AAAAAAAAAAAAAAAA';

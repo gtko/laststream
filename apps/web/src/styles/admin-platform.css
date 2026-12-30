@@ -1,7 +1,3 @@
-/* Console d'administration, espaces Plateforme et Système : sources et addons, performance, caches et stockage, tâches, annonces.
- * Couleurs : jetons --adm-* (définis dans admin.css, sur .adm-shell) et jetons globaux de styles.css ; aucune valeur en dur. */
-
-/* ---------- Performance : sélecteur de période en segments ---------- */
 .adm-perf-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
 .adm-perf-bar .adm-live { margin-inline-start: auto; }
 .adm-seg { display: inline-flex; max-width: 100%; padding: 3px; gap: 2px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
@@ -10,12 +6,10 @@
 .adm-seg-b[aria-pressed="true"] { background: var(--line-2); color: var(--text); }
 .adm-seg-b:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 
-/* ---------- Pastilles et états ---------- */
 .adm-badge.is-bad { background: color-mix(in srgb, var(--adm-bad) 16%, transparent); color: var(--adm-bad-text); }
 .adm-sec-t { margin: 10px 0 0; font-family: var(--ff-title); font-size: 17px; font-weight: 700; color: var(--text); }
 .adm-note { margin-top: -4px; color: var(--adm-warn-text); }
 
-/* ---------- Sources : courbe 24 h, tests ---------- */
 .adm-curve { display: block; width: 160px; max-width: 100%; height: 24px; overflow: visible; }
 .adm-curve-l { fill: none; stroke: var(--dim); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .adm-curve.is-ok .adm-curve-l { stroke: var(--adm-ok); }
@@ -31,19 +25,16 @@
 @keyframes adm-spin { to { transform: rotate(360deg); } }
 .adm-table .adm-test-cell .btn[aria-busy="true"] { opacity: 0.7; }
 
-/* ---------- Caches, stockage, purges ---------- */
 .adm-prog-cell { min-width: 160px; }
 .adm-prog-cell .adm-progress { margin-top: 0; }
 .adm-jobs td code { white-space: nowrap; }
 
-/* ---------- Annonces ---------- */
 .adm-ann-t { display: block; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
 .adm-ann-m { display: block; margin-top: 2px; max-width: 52ch; line-height: 1.4; overflow-wrap: anywhere; }
 .adm-row-act { display: flex; flex-wrap: wrap; gap: 6px; }
 .adm-ann-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .adm-ann-form .adm-field > span { font-weight: 700; color: var(--muted); }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 759px) {
   .adm-perf-bar .adm-live { margin-inline-start: 0; width: 100%; }
   .adm-seg { display: flex; }
@@ -53,14 +44,10 @@
 }
 @media (prefers-reduced-motion: reduce) { .adm-spin { animation: none; } }
 
-/* ---------- Clés des services : champ, origine de la clé, effacement ---------- */
 .adm-svc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 100%; }
 .adm-svc-row .set-input { flex: 1 1 260px; min-width: 0; }
 .adm-svc-row > .adm-badge { flex: none; }
-/* « Tester » et « Effacer » restent côte à côte. */
 .adm-svc-acts { display: inline-flex; align-items: center; gap: 10px; flex: none; }
-/* Blocs (bandeau, groupes, enregistrement) espacés : chaque carte respire au-dessus et en dessous. */
 .adm-svc { display: flex; flex-direction: column; gap: 20px; }
 .adm-svc > .set-actions, .adm-svc > .set-msg { margin: 0; }
-/* Résultat du test : sur sa propre ligne, sous le champ. */
 .adm-svc-test { flex: 1 0 100%; margin: 0; }

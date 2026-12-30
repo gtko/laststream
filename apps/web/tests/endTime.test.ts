@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { clockAt, endsAt, isLate, nextMidnight, playerEndPoint, playerEndsAt, seriesPlan } from '../src/data/endTime';
 import { realCreditsStart } from '../src/player/skip';
 
-/** Instant local (fuseau de la machine de test) : les calculs suivent l'heure de l'appareil. */
 const at = (h: number, m = 0, day = 1) => new Date(2026, 11, day, h, m, 0, 0).getTime();
 
 describe('heure de fin (LAST-1703)', () => {
@@ -11,7 +10,6 @@ describe('heure de fin (LAST-1703)', () => {
     expect(clockAt(at(0, 5), 'fr-CA')).toBe('0 h 05');
     expect(clockAt(at(23, 52), 'en-US')).toMatch(/11:52\sPM/);
     expect(clockAt(at(23, 52), 'de')).toBe('23:52');
-    // Arrondi à la minute la plus proche.
     expect(clockAt(at(23, 51) + 40_000, 'fr')).toBe('23 h 52');
   });
 
@@ -43,12 +41,10 @@ describe('heure de fin (LAST-1703)', () => {
 
   it('compte les épisodes avant minuit et la fin de saison', () => {
     const plan = seriesPlan(at(21, 30), [45 * 60, 45 * 60, 45 * 60, 45 * 60]);
-    expect(plan?.beforeMidnight).toBe(3); // 22 h 15, 23 h 00, 23 h 45 ; le 4e finirait à 0 h 30
+    expect(plan?.beforeMidnight).toBe(3);
     expect(plan?.total).toBe(4);
     expect(plan?.seasonEndsAt).toBe(at(0, 30, 2));
-    // Premier épisode entamé : seul le reste compte.
     expect(seriesPlan(at(21, 30), [45 * 60], 30 * 60)?.seasonEndsAt).toBe(at(21, 45));
-    // Durées inconnues ignorées, rien à voir : null.
     expect(seriesPlan(at(21), [0, 0])).toBeNull();
   });
 
@@ -62,7 +58,7 @@ describe('heure de fin (LAST-1703)', () => {
   it('rappelle seulement tard le soir', () => {
     expect(isLate(at(21), at(22))).toBe(false);
     expect(isLate(at(22, 30), at(23, 30))).toBe(false);
-    expect(isLate(at(22, 30), at(0, 15, 2))).toBe(true); // finirait après minuit
+    expect(isLate(at(22, 30), at(0, 15, 2))).toBe(true);
     expect(isLate(at(23), at(23, 45))).toBe(true);
     expect(isLate(at(2, 0, 2), at(2, 45, 2))).toBe(true);
     expect(isLate(at(6, 0, 2), at(6, 45, 2))).toBe(false);

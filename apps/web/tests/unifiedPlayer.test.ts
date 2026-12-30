@@ -1,5 +1,3 @@
-// Lecteur unifié (LAST-1755) : mpv dans l'app Android (même protocole que la coque Windows), AVPlayer en secours du web,
-// gestes tactiles du lecteur.
 import { afterEach, describe, expect, it } from 'vitest';
 import { chooseEngine, detectCaps, shouldRetryOnAv, type EngineInput } from '../src/player/engine';
 import { createAndroidTransport, decodePayload } from '../src/player/androidMpv';

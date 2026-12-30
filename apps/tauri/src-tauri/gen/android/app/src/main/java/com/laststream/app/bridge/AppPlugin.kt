@@ -10,10 +10,6 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 
-/**
- * `@capacitor/app` : bouton retour (`backButton {canGoBack}` dès qu'un écouteur existe, sinon comportement Android),
- * `minimizeApp`, `exitApp`, `getInfo`, `getState`, `getLaunchUrl`, et les évènements `appStateChange`, `pause`, `resume`.
- */
 @CapacitorPlugin(name = "App")
 class AppPlugin : Plugin() {
     private val main = Handler(Looper.getMainLooper())

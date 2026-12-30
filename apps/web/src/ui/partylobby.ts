@@ -1,8 +1,3 @@
-/* Salon d'attente d'une watch party (Social v3, lot F6) : plein écran avant le départ. Bandeau du titre, participants (avatar,
- * état prêt, qualité, recherche de source), tuile « Inviter », réglages de l'hôte, vote du titre, discussion, puis départ avec
- * compte à rebours ; à zéro, chacun lance la lecture avec SA source (voir partyBridge.launchRoom).
- * Possède aussi les points d'entrée partagés `inviteToParty` et `openPartyLobby` (socialHooks.js).
- * Tout texte venu d'un participant passe par esc() ; l'interface est entièrement accessible au clavier. */
 import { auth, isKidProfile, isServerMode, onAuthChange } from '../data/auth';
 import type { Json } from '../data/lt';
 import { onPartyInvite, subscribe as socialSubscribe } from '../data/socialStore';
@@ -43,13 +38,10 @@ import { t as tr } from '../i18n';
 const MAX_PARTICIPANTS_FALLBACK = 20;
 const SEARCH_POLL_MAX = 8;
 const SEARCH_POLL_MS = 2000;
-/** Écart toléré entre l'échéance du compte à rebours et l'instant où `countdown: null` arrive (horloges, réseau). */
 const COUNTDOWN_TOLERANCE_MS = 1000;
-/** Délai avant d'envoyer au salon un choix de source (flèches enchaînées : seul le dernier part). */
 const DECLARE_DELAY_MS = 300;
 
 
-/** Vue du salon d'attente (null : fermé). */
 let root: HTMLElement | null = null;
 let client: Json = null;
 let offs: (() => void)[] = [];
@@ -60,7 +52,6 @@ let linkBusy = false;
 let renderQueued = false;
 let countTimer = 0;
 let launched = false;
-/** Compte à rebours vu dans ce salon : échéance (heure du serveur) tant qu'il court, et drapeau pour retenir la lecture au départ. */
 let countdownDue: number | null = null;
 let countdownSeen = false;
 let declareTimer = 0;
@@ -69,35 +60,25 @@ let lastVoteOptions: Json[] = [];
 let feed: Json[] = [];
 let prep = { phase: 'idle', quality: '' };
 let prepRun = 0;
-/** Sources du participant : liste reçue (progressive), choix explicite (clé stable), source retenue, libellé déjà annoncé au salon et ordre des lignes déjà affichées (elles ne bougent plus). */
 const freshSources = (): Json => ({ views: [], loaded: null, searching: false, explicit: '', selected: null, declared: '', order: [] });
 let src = freshSources();
 let socialOff: (() => void) | null = null;
 let opener: Json = null;
-/** Panneau ouvert à droite : '' (aucun), 'chat', 'friends', 'sources' ou 'settings'. Un seul à la fois, Retour le ferme. */
 let sheet = '';
-/** Filtre du panneau des sources (« 4K », « VF »… ; vide = toutes). */
 let srcFilter = '';
 let releaseSheet: (() => void) | null = null;
-/** Messages des autres arrivés pendant que la discussion est fermée (pastille du bouton Discussion). */
 let unread = 0;
 let bubbleTimer = 0;
-/** Lien d'invitation sans compte affiché en QR code dans « Inviter » (hôte). */
 let qrLink = '';
 let qrTried = false;
-/** Retire le salon d'attente de la pile du bouton retour (voir backStack.js). */
 let releaseBack: (() => void) | null = null;
-/** Ouverture en cours : une seconde ouverture pendant l'attente du serveur rend la première sans effet. */
 let openSeq = 0;
-/** Lien d'invitation que la copie automatique n'a pas pu poser dans le presse-papiers : affiché dans un champ à copier à la main. */
 let manualLink = '';
 
 const isHost = () => !!(client && client.isHost);
 const myName = () => (client && client.you ? client.you.username : '');
 const sNow = () => (client ? client.serverNow() : Date.now());
 
-// ---------- Rendu ----------
-/** Rangée des actions : départ (hôte) ou attente (invité), puis Réglages, Discussion, Changer de titre / Inviter, Quitter. */
 function actionsHTML(sum: Json) {
   const left = countdownLeft(client.countdownAt, sNow());
   const counting = left !== null;
@@ -114,7 +95,6 @@ function actionsHTML(sum: Json) {
     actBtn('data-pl-change aria-haspopup="dialog"', tr('Changer de titre'), tr('Proposer un vote'));
 }
 
-/** Panneau des réglages (hôte) : chaque réglage en gros boutons, ◀ ▶ pour changer. */
 function settingsPaneHTML() {
   if (!isHost()) return '';
   const s = client.settings;
@@ -124,7 +104,6 @@ function settingsPaneHTML() {
     seg('reactions', tr('Réactions à l’écran'), REACTION_OPTIONS, s.reactions) + '</div>';
 }
 
-/** Panneau de droite rendu avec l'écran : sources ou réglages. */
 function paneHTML(id: string, inner: string) {
   if (!inner) return '';
   return '<div class="pl-sheet" role="dialog" aria-modal="true" aria-labelledby="pl-pane-' + id + '" data-pl-pane="' + id + '"' + (sheet === id ? '' : ' hidden') + '>' + inner + '</div>';
@@ -158,14 +137,12 @@ function mainHTML() {
 }
 
 const roomLang = () => (client && client.room ? roomLangOf(client.room.language, '') : null);
-/** Libellé de la version lue par l'hôte (son « prêt » porte la source) ; null pour l'hôte lui-même. */
 const hostLabelOf = () => {
   if (!client || isHost()) return null;
   const h = client.participants.find((p: Json) => p.host);
   return h && h.quality ? h.quality : null;
 };
 
-/** Identifiants opaques des lignes de sources : la clé d'une source peut contenir un lien (jeton de débrideur), le DOM ne reçoit que « s1 », « s2 »… */
 const rowIds = new Map();
 const rowKeys = new Map();
 function rowIdOf(key: string) {
@@ -174,8 +151,6 @@ function rowIdOf(key: string) {
   return id;
 }
 
-/** Fournisseur d'une ligne (« Lumpi ») et doublons regroupés (« +2 fournisseurs », essayés en premier si la source échoue). */
-/** « Ma source » : les sources trouvées (langue, qualité), celle qui sera lancée au départ, et ce qui la rapproche de l'hôte. */
 function sourceRows(): SourceRow[] {
   const ctx = webCompatContext();
   return buildSourceRows(src.views, {
@@ -184,7 +159,6 @@ function sourceRows(): SourceRow[] {
   });
 }
 
-/** « Ta source » : une seule ligne, la source retenue ; ◀ ▶ passe à la voisine, OK ouvre la liste complète. */
 function sourceSummaryHTML() {
   if (prep.phase === 'idle') return '';
   const rows = sourceRows();
@@ -237,7 +211,6 @@ function countdownHTML() {
   return '<div class="pl-count" role="status" aria-live="assertive"><div class="pl-count-n">' + left + '</div><div class="pl-count-t">' + tr('La lecture démarre…') + '</div></div>';
 }
 
-// ---------- Discussion ----------
 function feedHTML() {
   const items = feed.map((it) => (it.kind === 'sys' ? '<div class="pl-sys">' + esc(it.text) + '</div>' : chatItem(it.line, client.participants.find((p: Json) => p.username === it.line.from) || { username: it.line.from }, it.line.from === myName()))).join('');
   return (items || '<p class="pl-empty">' + tr('Aucun message pour l’instant.') + '</p>') + voteHTML(client.vote, { mine: myVote, host: isHost(), hostName: client.room ? client.room.host : tr('L’hôte') });
@@ -247,12 +220,10 @@ function sideBodyHTML() {
   return tab === 'friends' ? friendsListHTML('pl-friend') + inviteExtrasHTML() : feedHTML();
 }
 
-/** « Inviter » de l'hôte : lien à copier (le QR code est sur l'écran principal). */
 function inviteExtrasHTML() {
   return isHost() ? linkBoxHTML(client.participants.filter((p: Json) => p.guest).length, { copied: linkCopied, manual: manualLink }) : '';
 }
 
-/** Bulles des derniers messages au-dessus des avatars (pas quand la discussion est ouverte) ; repeint quand la plus ancienne s'efface. */
 function bubblesNow() {
   clearTimeout(bubbleTimer);
   bubbleTimer = 0;
@@ -269,8 +240,7 @@ function paintSide() {
   const body = root.querySelector('[data-pl-feed]');
   if (!body) return;
   const stick = body.scrollHeight - body.scrollTop - body.clientHeight < 60;
-  body.innerHTML = sideBodyHTML(); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
-  // Seulement si le fil était déjà en bas : remonter dans la discussion ne doit pas être annulé à chaque rafraîchissement.
+  body.innerHTML = sideBodyHTML(); // eslint-disable-line laststream/no-html-sink
   if (stick) body.scrollTop = body.scrollHeight;
   const side = root.querySelector<HTMLElement>('[data-pl-side]');
   if (side) side.hidden = sheet !== 'chat' && sheet !== 'friends';
@@ -286,9 +256,8 @@ function paintMain() {
   if (!main) return;
   const keep = main.contains(document.activeElement) ? focusKey(document.activeElement as HTMLElement) : '';
   const scroll = main.scrollTop;
-  // Le panneau ouvert est repeint avec le reste (compte à rebours, sondage des sources) : il garde son défilement.
   const paneScroll = main.querySelector<HTMLElement>('[data-pl-pane]:not([hidden])')?.scrollTop ?? 0;
-  main.innerHTML = mainHTML(); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  main.innerHTML = mainHTML(); // eslint-disable-line laststream/no-html-sink
   main.scrollTop = scroll;
   const pane = main.querySelector<HTMLElement>('[data-pl-pane]:not([hidden])');
   if (pane) pane.scrollTop = paneScroll;
@@ -298,7 +267,6 @@ function paintMain() {
   if (keep) restoreFocus(main, keep);
 }
 
-/** Repère stable d'un contrôle du salon, pour lui rendre le focus après un nouveau rendu. */
 function focusKey(el: HTMLElement) {
   for (const a of ['plSource', 'plSet', 'plStart', 'plStartNow', 'plCopy', 'plInviteTile', 'plChange', 'plLeave', 'plRetry', 'plSrcSum', 'plOpen', 'plClose', 'plSrcFilter', 'plShare']) {
     if (el.dataset && a in el.dataset) return '[data-' + a.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) + ']' + (a === 'plSet' ? '[data-value="' + el.dataset.value + '"]' : a === 'plSource' ? '[data-key="' + String(el.dataset.key).replace(/["\\]/g, '\\$&') + '"]' : a === 'plOpen' ? '[data-pl-open="' + el.dataset.plOpen + '"]' : a === 'plSrcFilter' ? '[data-pl-src-filter="' + CSS.escape(String(el.dataset.plSrcFilter)) + '"]' : '');
@@ -323,18 +291,12 @@ function renderSoon() {
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run); else setTimeout(run, 16);
 }
 
-// ---------- Fil de discussion ----------
 const pushSys = (text: string) => { feed.push({ kind: 'sys', text, at: Date.now() }); feed = feed.slice(-200); };
 
 function seedFeed() {
   feed = client.chat.map((line: Json) => ({ kind: 'chat', line, at: line.at }));
 }
 
-// ---------- Préparation (recherche de source) ----------
-/**
- * Source retenue : le choix explicite du participant, sinon la version de l'hôte, sinon la meilleure dans la langue du salon (sans
- * source dans cette langue, la meilleure : l'avertissement le dit). Se déclare prêt avec ce libellé dès qu'une source existe.
- */
 function applyChoice(opts: { defer?: boolean } = {}) {
   const c = client;
   if (!c || !c.room) return;
@@ -344,7 +306,6 @@ function applyChoice(opts: { defer?: boolean } = {}) {
   if (!view) return;
   const label = sourceLabel(view).slice(0, 40);
   prep = { phase: 'ready', quality: label };
-  // Un choix explicite de même libellé que la présélection est tout de même annoncé (l'hôte aligne les autres sur sa source).
   if (opts.defer) { declareSoon(); return; }
   if (src.declared === label) return;
   src.declared = label;
@@ -352,7 +313,6 @@ function applyChoice(opts: { defer?: boolean } = {}) {
   c.sendStatus('ready');
 }
 
-/** Sources choisies d'office : celles que le navigateur lit (comme player/session.ts), sans les mémorisées en échec ; toute la liste si rien ne reste. */
 function eligibleViews(views: Json[]) {
   const req = roomRequest();
   const bad = req ? badSources(req.key + ':' + (req.season ?? '') + ':' + (req.episode ?? '')) : new Map();
@@ -363,14 +323,12 @@ function eligibleViews(views: Json[]) {
   return compatible.length ? compatible : views;
 }
 
-/** Choix courant : l'explicite du participant (même hors sources compatibles), sinon la présélection parmi les sources compatibles. */
 function currentChoice() {
   const c = client;
   const explicit = src.explicit ? src.views.find((v: Json) => sourceKeyOf(v) === src.explicit) : null;
   return chooseSource(explicit ? src.views : eligibleViews(src.views), { explicit, fingerprint: c.room.fingerprint, hostLabel: hostLabelOf(), roomLanguage: roomLang() });
 }
 
-/** Annonce au salon le dernier choix, 300 ms après la dernière sélection (une flèche enchaînée ne sature pas la limite de débit). */
 function declareSoon() {
   clearTimeout(declareTimer);
   declareTimer = window.setTimeout(() => {
@@ -381,7 +339,6 @@ function declareSoon() {
   }, DECLARE_DELAY_MS);
 }
 
-/** Choix explicite d'une source : il prime sur la présélection ; l'hôte l'annonce tout de suite pour que les autres s'alignent. */
 function chooseSourceKey(id: string) {
   const key = rowKeys.get(id);
   const view = key ? src.views.find((v: Json) => sourceKeyOf(v) === key) : null;
@@ -391,7 +348,6 @@ function chooseSourceKey(id: string) {
   renderSoon();
 }
 
-/** Cherche les sources du titre et rend la liste au fur et à mesure ; se déclare prêt dès qu'une source est retenue. */
 async function prepare() {
   const run = ++prepRun;
   const c = client;
@@ -415,7 +371,7 @@ async function prepare() {
       if (!alive()) return;
       take(loaded);
     }
-  } catch { /* recherche interrompue : la liste déjà reçue reste */ }
+  } catch {}
   if (!alive()) return;
   src.searching = false;
   if (!src.selected) prep = { phase: 'none', quality: '' };
@@ -429,7 +385,6 @@ function roomRequest(): SourceRequest | null {
   return { type, id: String(room.media.tmdbId), name: room.title, season: type === 'tv' ? room.media.season ?? 1 : null, episode: type === 'tv' ? room.media.episode ?? 1 : null, key: type + ':' + room.media.tmdbId };
 }
 
-// ---------- Départ ----------
 function tickCountdown() {
   if (!root || !client) return;
   const left = countdownLeft(client.countdownAt, sNow());
@@ -445,18 +400,12 @@ function syncCountdownTimer() {
   if (!counting && countTimer) { clearInterval(countTimer); countTimer = 0; }
 }
 
-/**
- * Fin du compte à rebours (ou salon déjà en lecture) : le salon d'attente se ferme et chacun lance sa lecture. `hold` : vrai après un
- * compte à rebours vu dans ce salon (la lecture attend les sources), faux à l'arrivée en cours de film.
- */
 function launch(hold: boolean) {
   if (launched || !client) return;
   launched = true;
   clearTimeout(declareTimer);
   declareTimer = 0;
-  // La source retenue est lancée telle quelle, sans seconde recherche ; sans liste, le départ cherche comme avant.
   let choice = src.selected && src.loaded ? { view: src.selected, loaded: src.loaded } : null;
-  // Sans choix explicite et sans source dans la langue du salon alors que la recherche continue : la recherche reprend, avec son attente.
   if (choice && !src.explicit && (src.searching || src.loaded.pending.length) && currentChoice().motif === 'languageFallback') choice = null;
   closeLobby(true);
   togglePartyPanel(true);
@@ -465,13 +414,11 @@ function launch(hold: boolean) {
   });
 }
 
-// ---------- Liaison avec le salon ----------
 function bind(c: Json) {
   const on = (event: string, fn: (...args: Json[]) => void) => { offs.push(c.on(event, fn)); };
   on('welcome', () => {
     seedFeed();
     if (c.state && c.state.playing) { launch(false); return; }
-    // Reconnexion : un choix existant est conservé et redéclaré, la recherche ne repart pas.
     if (src.selected && src.explicit) { src.declared = ''; applyChoice(); } else void prepare();
     syncCountdownTimer();
     renderSoon();
@@ -483,8 +430,6 @@ function bind(c: Json) {
     if (at === null) {
       const due = countdownDue;
       countdownDue = null;
-      // Le serveur envoie `countdown: null` à l'expiration, puis `state` en lecture : l'un ou l'autre peut manquer (alarme devancée par
-      // le pas de 250 ms, participant qui arrive avant l'alarme). Échéance atteinte : le départ a lieu ; annulé avant : rien ne part.
       if ((c.state && c.state.playing) || (due !== null && sNow() >= due - COUNTDOWN_TOLERANCE_MS)) { launch(true); return; }
       countdownSeen = false;
     }
@@ -513,17 +458,15 @@ function bind(c: Json) {
     renderSoon();
   });
   on('media', ({ media }) => {
-    // Vote clos : le salon change de titre. Le titre vient des options du vote ; la recherche de source repart.
     const won = lastVoteOptions.find((o) => o.tmdbId === media.tmdbId && (o.type === media.type));
     if (c.room && won) c.room = { ...c.room, title: won.title, poster: null };
     pushSys(tr('Le titre est maintenant « {v} »', { v: (won ? won.title : c.room ? c.room.title : '…') }));
-    src = freshSources(); // nouveau titre ou épisode : le choix de source ne vaut plus
+    src = freshSources();
     void prepare();
     renderSoon();
   });
   on('host', () => renderSoon());
   on('status', () => {
-    // Connexion fermée ailleurs (lecteur fermé, autre salon rejoint) : le salon d'attente ne reste pas ouvert sur un salon quitté.
     if (c.status === 'closed' && partyBridge.client !== c) { closeLobby(true); return; }
     renderSoon();
   });
@@ -539,8 +482,6 @@ function unbind() {
   offs = [];
 }
 
-// ---------- Ouverture et fermeture ----------
-/** Ouvre un panneau de droite (discussion, invitations, sources, réglages) ; Retour ou Échap le ferme et rend le focus au bouton. */
 function openSheet(name: string) {
   if (!root) return;
   if (sheet) closeSheet(false);
@@ -553,11 +494,9 @@ function openSheet(name: string) {
   const first = pane && (pane.querySelector<HTMLElement>('[aria-checked="true"]:not(:disabled), [data-pl-quick], [data-pl-friend]:not(:disabled), [data-pl-copy]') ||
     pane.querySelector<HTMLElement>('button:not(:disabled):not([data-pl-close])'));
   if (first) first.focus({ preventScroll: true });
-  // L'entrée glissée ne joue qu'à l'ouverture : un panneau repeint ne doit pas clignoter.
   if (pane) pane.classList.add('is-enter');
 }
 
-/** Ferme le panneau ouvert ; `refocus` : le focus revient au bouton qui l'a ouvert. */
 function closeSheet(refocus: boolean) {
   if (!sheet) return;
   const was = sheet;
@@ -569,7 +508,6 @@ function closeSheet(refocus: boolean) {
   if (back) back.focus({ preventScroll: true });
 }
 
-/** ◀ ▶ sur « Ta source » : passe à la source voisine sans ouvrir la liste. */
 function stepSource(step: 1 | -1) {
   const rows = sourceRows();
   const sel = rows.find((r) => r.selected);
@@ -583,9 +521,8 @@ function mount() {
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-labelledby', 'pl-title');
-  // Visible aussi par-dessus le lecteur ouvert en grand (invitation acceptée pendant une lecture).
   root.setAttribute('data-over-player', '');
-  root.innerHTML = shellHTML(); // eslint-disable-line laststream/no-html-sink -- gabarit échappé par esc()
+  root.innerHTML = shellHTML(); // eslint-disable-line laststream/no-html-sink
   document.body.appendChild(root);
   releaseBack = pushLayer(onBack);
   document.body.classList.add('has-party-lobby');
@@ -595,7 +532,6 @@ function mount() {
   socialOff = socialSubscribe(() => { if (tab === 'friends') paintSide(); });
 }
 
-/** Bouton retour (Android, navigateur) : quitte le salon d'attente, comme « Quitter », au lieu de changer la page du dessous. */
 function onBack() {
   releaseBack = null;
   if (!root) return;
@@ -631,13 +567,11 @@ function closeLobby(keepClient: boolean) {
   opener = null;
 }
 
-/** Une lecture d'un autre titre restée ouverte sous le salon d'attente est mise en pause (son son couvrirait le salon). */
 function pauseOtherPlayback() {
   const a = partyBridge.adapter ? partyBridge.adapter() : null;
-  try { if (a && a.ready && a.engine && !a.engine.state().paused) a.engine.pause(); } catch { /* moteur pas prêt */ }
+  try { if (a && a.ready && a.engine && !a.engine.state().paused) a.engine.pause(); } catch {}
 }
 
-/** Ouvre le salon d'attente d'une watch party (connexion au salon si besoin). Rien pour un profil enfant ou hors compte. */
 export async function openLobby(partyId: string, from?: Json) {
   if (isKidProfile() || !isServerMode()) return;
   const seq = ++openSeq;
@@ -668,15 +602,12 @@ export async function openLobby(partyId: string, from?: Json) {
       return;
     }
   }
-  // Une autre ouverture a pris la suite pendant l'attente (double activation) : elle seule monte le salon d'attente.
   if (seq !== openSeq) return;
   client = partyBridge.client;
   if (!client) { partyBridge.lobby = false; return; }
   mount();
-  // Lecture d'un autre titre restée ouverte dessous (elle n'appartient plus à aucun salon) : en pause.
   if (other) pauseOtherPlayback();
   bind(client);
-  // Une connexion déjà ouverte a reçu sa bienvenue : le salon d'attente démarre sans la réécouter.
   if (client.you) {
     seedFeed();
     if (client.state && client.state.playing && client.countdownAt === null) { launch(false); return; }
@@ -684,16 +615,10 @@ export async function openLobby(partyId: string, from?: Json) {
     syncCountdownTimer();
   }
   render();
-  // Le focus va droit au bouton principal (Lancer chez l'hôte, Discussion chez les invités) : un appui suffit à la télécommande.
   const first = root!.querySelector<HTMLElement>('[data-pl-start]:not(:disabled), [data-pl-start-now], [data-pl-open="chat"]') || root!.querySelector<HTMLElement>('#pl-title');
   if (first) first.focus({ preventScroll: true });
 }
 
-// ---------- Création depuis une fiche ----------
-/**
- * Crée le salon d'attente d'un titre (hôte) puis l'ouvre. `req` : cible de lecture (type, id, name, season, episode) ;
- * `invite` : amis (pid) à inviter tout de suite. Un échec donne un message humain ; profil verrouillé : saisie du PIN puis nouvel essai.
- */
 export async function createLobbyFor(req: Json, poster: string | null, visibility: Parameters<typeof partyBridge.createLobby>[2], from: Json, invite: string[] = []) {
   try {
     const room = await partyBridge.createLobby(req, poster || null, visibility);
@@ -704,7 +629,6 @@ export async function createLobbyFor(req: Json, poster: string | null, visibilit
   }
 }
 
-/** Invite plusieurs amis dans un salon dont on est membre ; un seul message récapitulatif. */
 export async function inviteMany(roomId: string, pids: string[]) {
   if (!pids || !pids.length) return;
   const done = await Promise.all(pids.map((pid: string) => inviteInto(roomId, pid)));
@@ -712,13 +636,9 @@ export async function inviteMany(roomId: string, pids: string[]) {
   if (n) toast(n === 1 ? tr('Invitation envoyée') : tr('{n} invitations envoyées', { n }));
 }
 
-// ---------- Invitation d'un ami ----------
-/** Création de salon lancée par `inviteToParty`, tant qu'elle n'a pas abouti. */
 let creating: Promise<Json> | null = null;
-/** Point d'entrée partagé : invite `pid` dans ma watch party active, ou en crée une sur le titre en cours de lecture. */
 export async function inviteToParty(pid: string) {
   if (isKidProfile() || !isServerMode()) return;
-  // Une création de salon est en cours (plusieurs amis choisis, double clic) : on l'attend au lieu d'en créer un second.
   if (creating) await creating.catch(() => undefined);
   let c = partyBridge.client;
   if (!(c && c.room && partyBridge.isActive())) {
@@ -752,8 +672,6 @@ export async function inviteToParty(pid: string) {
   if (await inviteInto(c.room.id, pid)) toast(tr('Invitation envoyée'));
 }
 
-// ---------- Vote du titre ----------
-/** Sélecteur de titre de l'hôte (partyLobbyPicker.ts) : le vote lancé, la discussion s'ouvre pour le suivre. */
 function openPicker() {
   if (!root || !isHost()) return;
   const room = client.room;
@@ -765,7 +683,6 @@ function openPicker() {
   });
 }
 
-// ---------- Événements ----------
 async function copyInvite() {
   if (linkBusy || !isHost()) return;
   linkBusy = true;
@@ -779,7 +696,6 @@ async function copyInvite() {
       copiedTimer = window.setTimeout(() => { linkCopied = false; renderSoon(); }, 2000);
       toast(tr('Lien d’invitation copié'));
     } else {
-      // Le lien reste affiché dans un champ sélectionnable : un toast ne se copie pas.
       manualLink = url;
       toast(tr('Copie automatique impossible : le lien est affiché, copie-le à la main.'), { ms: 6000 });
     }
@@ -790,7 +706,6 @@ async function copyInvite() {
   renderSoon();
 }
 
-/** Lien d'invitation sans compte de l'hôte (le même à chaque appel), pour le QR code et l'envoi par messagerie ; essayé une fois. */
 async function showQr() {
   if (linkBusy || !isHost()) return;
   linkBusy = true;
@@ -798,12 +713,11 @@ async function showQr() {
   try {
     const inv = await partyBridge.createInvite(false);
     qrLink = joinLinkOf(shareBase(), inv.roomId, inv.token);
-  } catch { /* la carte reste sur « Préparation… » ; Copier le lien réessaie */ }
+  } catch {}
   linkBusy = false;
   renderSoon();
 }
 
-/** Envoi du lien par WhatsApp / Telegram (page de partage), Discord ou « Partager… » du système (copie / feuille native). */
 function shareInvite(app: string) {
   const text = tr('Rejoins-moi pour regarder {title} sur Laststream', { title: client.room ? client.room.title : '' });
   const url = shareUrl(app, qrLink, text);
@@ -812,7 +726,6 @@ function shareInvite(app: string) {
   void copyInvite();
 }
 
-/** Quitter : l'invité part ; l'hôte confirme dans le salon (fermer pour tout le monde). */
 function askLeave() {
   if (isHost()) { openSheet('leave'); return; }
   leaveNow();
@@ -877,9 +790,7 @@ function onSubmit(e: Event) {
   }
 }
 
-/** Flèches dans un groupe de boutons radio (réglages) ou d'onglets ; Échap ferme le sélecteur de titre. */
 function onKey(e: KeyboardEvent) {
-  // Les raccourcis de la page et du lecteur restés dessous (retour, navigation aux flèches, lecture) ne s'appliquent pas ici.
   e.stopPropagation();
   if (e.key === 'Escape' && pickerOpen()) { closePicker(); return; }
   if (e.key === 'Escape' && sheet) { e.preventDefault(); closeSheet(true); return; }
@@ -890,7 +801,6 @@ function onKey(e: KeyboardEvent) {
   groupArrow(e, t, vertical);
 }
 
-// ---------- Invitations reçues ----------
 let inviteOff: (() => void) | null = null;
 function listenInvites() {
   if (inviteOff) return;
@@ -904,7 +814,6 @@ registerSocialHook('inviteToParty', (pid) => { void inviteToParty(pid); });
 registerSocialHook('openPartyLobby', (partyId) => { void openLobby(partyId); });
 listenInvites();
 
-// Changement de profil (adulte vers adulte compris) : le salon d'attente du profil quitté est fermé et sa connexion coupée.
 let lobbyPid = auth.profile ? auth.profile.id : '';
 onAuthChange(() => {
   const pid = auth.profile ? auth.profile.id : '';
@@ -913,5 +822,4 @@ onAuthChange(() => {
   if (root || partyBridge.client) closeLobby(false);
 });
 
-/** Pour les tests : état interne du salon d'attente. */
 export const isLobbyOpen = () => root !== null;

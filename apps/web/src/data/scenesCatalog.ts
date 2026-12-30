@@ -1,30 +1,15 @@
-/*
- * Catalogue des scènes cultes (LAST-1728). Une scène = un film (identifiant IMDb et année, vérifiés à la résolution TMDB),
- * la réplique dans la langue originale du film (`q`, cherchée dans ses sous-titres pour trouver le moment exact) et sa
- * traduction affichée. Rien n'est payant : la réplique est retrouvée par /lt/quote (sous-titres OpenSubtitles), la scène
- * est lue depuis les sources de l'utilisateur. Films seulement : /lt/quote ne place pas encore une réplique dans un épisode.
- */
-
 export type SceneMood = 'rire' | 'frissons' | 'epique' | 'emotion' | 'action';
 
 export interface SceneDef {
-  /** Identifiant stable (mémoire des scènes vues). */
   id: string;
   imdb: string;
-  /** Titre original du film : secours de la résolution TMDB quand l'identifiant IMDb ne mène pas au bon film. */
   t?: string;
-  /** Année de sortie attendue : une résolution TMDB qui ne tombe pas sur cette année (±1) écarte la scène. */
   year: number;
-  /** Réplique dans la langue originale du film. */
   q: string;
-  /** Traduction française (absente : le film est français, `q` s'affiche). */
   fr?: string;
-  /** Traduction anglaise (absente : le film est anglophone, `q` s'affiche). */
   en?: string;
   moods: readonly SceneMood[];
-  /** Scène de fin ou révélation : floutée tant que le film n'a pas été vu, jamais dans les 10 du jour. */
   spoiler?: boolean;
-  /** Secondes montrées avant la réplique (défaut 25) et après (défaut 35). */
   before?: number;
   after?: number;
 }

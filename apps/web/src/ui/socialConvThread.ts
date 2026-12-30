@@ -1,8 +1,3 @@
-/* Discussions Social v3 (lot F3) : contenu d'une discussion (en-tête, messages, saisie), identique dans la fenêtre ancrée
- * (bureau) et dans le plein écran mobile. `createThread` renvoie { el, update, focus, destroy } ; le gestionnaire
- * (socialConv.js) l'alimente avec l'état du store, sans abonnement propre côté contenu. Entrée envoie, Échap ferme (d'abord
- * le panneau ouvert, puis la discussion). Tout texte passe par textContent. */
-// Fenêtres de conversation : styles chargés avec elles (hors démarrage).
 import '../styles/convwin.css';
 import * as store from '../data/socialStore';
 import { createWatchWithHandler, playAt } from '../data/watchWith';
@@ -28,10 +23,8 @@ const LONG_PRESS_MS = 450;
 const TICK_MS = 2000;
 const HEART_COUNT_FROM = 900;
 
-/** Brouillons gardés quand on réduit puis rouvre une discussion (par conversation, en mémoire). */
 const drafts = new Map<string, string>();
 
-/** Entrée d'un menu contextuel. */
 interface MenuItem { label: string; run: () => void }
 interface ThreadOpts {
   conv: string; mode: 'window' | 'sheet'; deps: { launch: (...a: never[]) => unknown; toast: (m: string) => unknown };
@@ -40,13 +33,8 @@ interface ThreadOpts {
 
 const errText = (err: unknown) => sendErrorMessage(err);
 
-/**
- * @param {{ conv: string, mode: 'window'|'sheet', deps: { launch: Function, toast: (m: string) => void },
- *   onClose: () => void, onMinimize?: () => void }} o
- */
 export function createThread(o: ThreadOpts) {
   const { conv, mode, deps } = o;
-  /** Lecture : le lanceur du gestionnaire (socialConv) sert aussi à playAt. */
   const playDeps = deps as unknown as PlaybackDeps;
   const mobile = mode === 'sheet';
   const isGroup = conv.startsWith('g:');
@@ -100,7 +88,6 @@ export function createThread(o: ThreadOpts) {
     else delete status.dataset.tone;
   };
 
-  // ---------- En-tête ----------
   let headSig = '';
   function paintHead() {
     const inf = info();
@@ -108,7 +95,6 @@ export function createThread(o: ThreadOpts) {
     let sub;
     if (!inf) sub = '';
     else if (inf.kind === 'group') sub = inf.members.length + 1 + ' membres';
-    // Ni ami ni foyer : pas de présence connue, donc pas de « Hors ligne » trompeur.
     else sub = watching || (!inf.known ? '' : inf.status === 'offline' ? tr('Hors ligne') : tr('En ligne'));
     const name = inf ? inf.name : tr('Discussion');
     const shownStatus = inf && inf.known ? inf.status : '';
@@ -171,7 +157,6 @@ export function createThread(o: ThreadOpts) {
     acts.push({ label: tr('Créer un sondage'), run: () => openPollDialog() });
     acts.push({ label: tr('Partager un titre'), run: () => openShareDialog({ media: null, conv }) });
     if (inf && inf.kind === 'group') {
-      // Renommer et changer les membres : réservé au propriétaire. Quitter : pour tous.
       if (inf.owner) {
         acts.push({ label: tr('Renommer le groupe'), run: () => openRenameDialog(inf) });
         acts.push({ label: tr('Gérer les membres'), run: () => openMembersDialog(inf) });
@@ -181,7 +166,6 @@ export function createThread(o: ThreadOpts) {
     return acts;
   }
 
-  // ---------- Groupe : renommer, membres, quitter ----------
   const nameOfPid = (pid: string) => personName(pid, store.getState());
   const groupError = (e: unknown) => groupErrorMessage(e, nameOfPid);
 
@@ -189,7 +173,6 @@ export function createThread(o: ThreadOpts) {
     return store.leaveGroup(inf.id).then(() => o.onClose(), (e) => deps.toast(groupError(e)));
   }
 
-  /** Le propriétaire est prévenu : en partant, la propriété passe au plus ancien membre. */
   function openLeaveDialog(inf: GroupConvInfo) {
     openDialog({
       title: tr('Quitter le groupe'), confirmLabel: tr('Quitter le groupe'), opener: plusBtn,
@@ -222,7 +205,6 @@ export function createThread(o: ThreadOpts) {
     });
   }
 
-  /** Cases cochées = membres du groupe : décocher retire, cocher un ami l'ajoute. Les personnes qui ne sont ni amis ni foyer n'ont que leur nom. */
   function openMembersDialog(inf: GroupConvInfo) {
     const s = store.getState();
     const current = new Set(inf.members.map((m) => m.pid));
@@ -261,7 +243,6 @@ export function createThread(o: ThreadOpts) {
     });
   }
 
-  // ---------- Menu contextuel simple ----------
   function closeMenu() {
     if (menu) { menu.remove(); menu = null; }
     plusBtn.setAttribute('aria-expanded', 'false');
@@ -288,7 +269,6 @@ export function createThread(o: ThreadOpts) {
     if (first) first.focus();
   }
 
-  // ---------- Sondage ----------
   function openPollDialog() {
     openDialog({
       title: tr('Nouveau sondage'), confirmLabel: tr('Envoyer le sondage'), opener: plusBtn,
@@ -330,7 +310,6 @@ export function createThread(o: ThreadOpts) {
   }
   let pollData: { q: HTMLInputElement; fields: HTMLInputElement[] } | null = null;
 
-  // ---------- Actions des messages ----------
   const act: MessageCtx['act'] = {
     read(t, opener) {
       if (t.type === 'series') { location.hash = '#/tv/' + t.tmdbId; return; }
@@ -354,7 +333,6 @@ export function createThread(o: ThreadOpts) {
     joinParty(id) { openPartyLobby(id); },
     react(m, emoji) {
       barFor = null;
-      // Refus (409 trop d'emojis, 429, 403 / 404) : l'état affiché reste celui du serveur (aucune réaction fantôme), toast discret.
       store.react(conv, m.id, emoji).catch((e) => {
         deps.toast(reactionErrorMessage(e));
         if (alive) { lastState = store.getState(); repaintLog(true); }
@@ -388,7 +366,6 @@ export function createThread(o: ThreadOpts) {
     replyBar.append(t, iconBtn('cvw-ico', tr('Annuler la réponse'), SVG.close, () => { replyTo = null; paintReply(); input.focus(); }));
   }
 
-  // ---------- Messages ----------
   function seenInfo(list: ConvMessage[], me: string) {
     if (isGroup) return null;
     const last = list[list.length - 1];
@@ -460,7 +437,6 @@ export function createThread(o: ThreadOpts) {
     else if (!force || nearBottom) log.scrollTop = nearBottom ? log.scrollHeight : log.scrollTop;
   }
 
-  /** Appui long (toucher) ou clic droit : barre de réactions. */
   function withLongPress(row: HTMLElement, m: ConvMessage) {
     if (!mobile) return row;
     let timer: number | null = null;
@@ -475,14 +451,12 @@ export function createThread(o: ThreadOpts) {
     return row;
   }
 
-  // ---------- Chargement ----------
   async function loadFirst() {
     loading = true;
     loadFailed = false;
     repaintLog(true);
     try {
       const p = [store.loadThread(conv, { limit: PAGE })];
-      // Cache v2 des messages directs : il reçoit les accusés « lu » en direct (Vu).
       if (!isGroup) p.push(store.loadMessages(conv.slice(3), { limit: PAGE }).catch(() => []));
       const [merged] = await Promise.all(p);
       hasMore = merged.length >= PAGE;
@@ -529,7 +503,6 @@ export function createThread(o: ThreadOpts) {
     return inf ? inf.unread : 0;
   };
 
-  // ---------- Saisie ----------
   function updateForm() {
     const n = Array.from(input.value.trim()).length;
     const over = n > store.MESSAGE_MAX;
@@ -568,7 +541,6 @@ export function createThread(o: ThreadOpts) {
     }
   }
 
-  // ---------- Emojis ----------
   let emojiOpen = false;
   let emojiTab = 'recent';
   function paintEmoji() {
@@ -597,14 +569,13 @@ export function createThread(o: ThreadOpts) {
     const e = input.selectionEnd ?? s;
     input.value = input.value.slice(0, s) + em + input.value.slice(e);
     const pos = s + em.length;
-    try { input.setSelectionRange(pos, pos); } catch { /* champ non sélectionnable */ }
+    try { input.setSelectionRange(pos, pos); } catch {}
     pushRecentEmoji(em);
     updateForm();
     if (emojiTab === 'recent') paintEmoji();
     input.focus();
   }
 
-  // ---------- Suggestions rapides (bureau) ----------
   let suggSig = '';
   function paintSugg() {
     if (mobile) { sugg.hidden = true; return; }
@@ -617,13 +588,13 @@ export function createThread(o: ThreadOpts) {
     if (inf.kind === 'dm') {
       if (inf.watching) {
         const b = h('button', 'cvw-chip', null, { type: 'button' });
-        b.innerHTML = SVG.play; // eslint-disable-line laststream/no-html-sink -- icône SVG constante
+        b.innerHTML = SVG.play; // eslint-disable-line laststream/no-html-sink
         b.append(tr('Regarder avec {name}', { name: inf.name }));
         b.addEventListener('click', watchWith);
         sugg.append(b);
       }
       const p = h('button', 'cvw-chip', null, { type: 'button' });
-      p.innerHTML = SVG.party; // eslint-disable-line laststream/no-html-sink -- icône SVG constante
+      p.innerHTML = SVG.party; // eslint-disable-line laststream/no-html-sink
       p.append(tr('Proposer une watch party'));
       p.addEventListener('click', () => inviteToParty(inf.pid));
       sugg.append(p);
@@ -635,7 +606,6 @@ export function createThread(o: ThreadOpts) {
     sugg.hidden = false;
   }
 
-  // ---------- Événements ----------
   input.addEventListener('input', () => {
     updateForm();
     if (input.value.trim()) store.notifyTyping(conv);
@@ -674,17 +644,15 @@ export function createThread(o: ThreadOpts) {
 
   input.value = drafts.get(conv) || '';
 
-  // ---------- API ----------
   paintHead();
   paintSugg();
   updateForm();
   repaintLog(true);
   void loadFirst();
-  if (visible() === false) { /* monté plus tard par le gestionnaire */ }
+  if (visible() === false) {}
 
   return {
     el, conv,
-    /** Nouvel état du store. */
     update(s: Json) {
       if (!alive) return;
       lastState = s;
@@ -693,7 +661,6 @@ export function createThread(o: ThreadOpts) {
       repaintLog(false);
       if (visible() && unreadNow() > 0) markNow();
     },
-    /** Appelé quand la discussion devient visible : lu tout de suite, focus sur la saisie (bureau). */
     activate() {
       lastState = store.getState();
       markNow();

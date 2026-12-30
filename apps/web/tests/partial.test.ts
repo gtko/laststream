@@ -12,7 +12,6 @@ const stream = (n: number, extra: Record<string, unknown> = {}) => ({
 
 const REQ: SourceRequest = { type: 'movie', id: '1', name: 'Film', key: 'movie:1', imdb: 'tt0000001' };
 
-/** Faux lastAddon : la liste des streams et l'état de la recherche évoluent d'un appel à l'autre. */
 function fakeAddon(steps: Array<{ streams: unknown[]; pending?: string[] }>) {
   let i = 0;
   const calls: string[] = [];

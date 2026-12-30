@@ -1,5 +1,3 @@
-// Accueil personnalisé (data/homeLayout.ts) : ordre, rangées masquées et ajoutées, points de départ, stockage par profil
-// et réglage du compte.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({ putSettings: vi.fn(async () => ({ settings: {} })), getSettings: vi.fn(async () => ({ settings: {} as Record<string, unknown> })) }));

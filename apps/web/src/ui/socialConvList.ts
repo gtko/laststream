@@ -1,7 +1,3 @@
-/* Discussions Social v3 (lot F3) : liste des conversations (onglet Messages de la barre latérale) : recherche, groupes,
- * non-lus, saisie en cours, sondage ouvert sous la conversation, création de groupe. `renderConversationList(el)` renvoie
- * sa fonction de nettoyage (abonnement au store, minuteur). Tout texte passe par textContent. */
-// Fenêtres de conversation : styles chargés avec elles (hors démarrage).
 import '../styles/convwin.css';
 import * as store from '../data/socialStore';
 import { openConversation } from './socialHooks';
@@ -18,7 +14,6 @@ type SocialState = ReturnType<typeof store.getState>;
 type ConvInfo = NonNullable<ReturnType<typeof convInfo>>;
 type Poll = { question: string; options: { label: string; votes: number }[] };
 
-/** Boîte « Nouveau groupe » : nom (≤ 40) et 2 à 19 amis. Ouvre le groupe créé. */
 function openGroupDialog(opener: HTMLElement, toast: ((m: string) => void) | undefined) {
   let nameEl: HTMLInputElement | null = null;
   const picked = new Set<string>();
@@ -64,7 +59,6 @@ function openGroupDialog(opener: HTMLElement, toast: ((m: string) => void) | und
   });
 }
 
-/** Avatar de ligne : un avatar pour un ami, deux avatars superposés pour un groupe. */
 function rowAvatar(inf: ConvInfo) {
   if (inf.kind === 'dm') return avatarEl({ name: inf.name, avatarColor: inf.avatarColor, avatar: inf.avatar }, 42, inf.known ? inf.status : '');
   const wrap = h('span', 'cv-stack is-list', null, { 'aria-hidden': 'true' });
@@ -91,7 +85,6 @@ function miniPoll(poll: Poll) {
   return box;
 }
 
-/** `el` : conteneur de l'onglet. Renvoie la fonction de nettoyage. */
 export function renderConversationList(el: HTMLElement, deps: { toast?: (m: string) => void } = {}): () => void {
   el.textContent = '';
   const wrap = h('div', 'cvl');
@@ -144,7 +137,6 @@ export function renderConversationList(el: HTMLElement, deps: { toast?: (m: stri
     const q = fold(query.trim());
     const all = entries(s);
     const shown = q ? all.filter((i) => fold(i.name).includes(q)) : all;
-    // Recherche : les amis sans discussion proposent d'en commencer une.
     const fresh = q
       ? [...s.friends, ...s.household].filter((f) => !all.some((i) => i.conv === dmConv(f.pid)) && fold(f.nickname || f.handle.name).includes(q))
       : [];
@@ -175,7 +167,6 @@ export function renderConversationList(el: HTMLElement, deps: { toast?: (m: stri
   });
   const unsub = store.subscribe((s) => paint(s));
   const unActive = onActiveConv(() => paint(store.getState()));
-  // La saisie expire sans événement du store : un contrôle léger la retire.
   timer = setInterval(() => paint(store.getState()), 2000);
   paint(store.getState(), true);
 

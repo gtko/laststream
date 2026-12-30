@@ -3,7 +3,6 @@ import { newApp } from '../src/http/app-env.js';
 import { createR2DemoMedia } from '../src/platform/workers/demo-media.js';
 import { registerDemoMediaRoutes } from '../src/routes/demo-media.js';
 
-// Films libres du mode démo (LAST-1751) : /demo/media/<fichier> depuis R2 (clés demo/), plages 206 pour la vidéo.
 const BYTES = new Uint8Array(100).map((_, i) => i);
 
 function fakeBucket(seen: string[]) {
@@ -76,7 +75,6 @@ describe('GET /demo/media/:file', () => {
   });
 });
 
-// Secours : fichier absent de R2, relayé depuis la release GitHub demo-media-v1 (workflow demo-media.yml).
 describe('GET /demo/media/:file, secours release GitHub', () => {
   const calls: { url: string; range: string | null }[] = [];
   const fetcher = (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {

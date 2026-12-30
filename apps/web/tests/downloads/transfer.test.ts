@@ -13,10 +13,8 @@ import type { HttpRequest } from '../../src/sources/debrid/http';
 const URL = 'https://debrid.example/file.mkv?apikey=SECRET';
 const CHUNK = 8;
 
-/** Contenu déterministe d'un fichier distant. */
 const bytesOf = (n: number): Uint8Array => Uint8Array.from({ length: n }, (_, i) => (i * 7 + 3) % 256);
 
-/** Magasin en mémoire : journalise les écritures et les troncatures. */
 function memorySink(initial: Uint8Array = new Uint8Array(0)) {
   let data = initial.slice();
   const writes: Array<{ offset: number; length: number }> = [];
@@ -41,13 +39,10 @@ function memorySink(initial: Uint8Array = new Uint8Array(0)) {
   return { sink, writes, truncates, content: () => data };
 }
 
-/** Serveur distant simulé : `Range` donne 206 (avec l'ETag du fichier), sans `Range` donne 200 avec le corps entier. */
 interface Remote {
   body: Uint8Array;
   etag?: string;
-  /** false : le serveur ignore `Range` et répond 200 avec le corps entier. */
   ranges?: boolean;
-  /** true : `Content-Range` annonce `*` au lieu de la taille totale. */
   hideTotal?: boolean;
 }
 
@@ -85,7 +80,6 @@ function params(http: HttpFn, sink: DownloadSink, extra: Partial<TransferParams>
   return { http, sink, url: URL, chunkSize: CHUNK, signal: new AbortController().signal, onProgress: () => {}, ...extra };
 }
 
-/** Vérifie le code d'une `DownloadError` et qu'aucun fragment du lien ne fuit dans le message. */
 async function expectFailure(run: Promise<unknown>, code: string, retryable: boolean): Promise<void> {
   const err: unknown = await run.then(
     () => new Error('aurait dû échouer'),
@@ -161,7 +155,6 @@ describe('fetchChunks : ETag du lien courant, sans If-Range', () => {
   it('aucune requête n’envoie If-Range : seul Range part, avec un ETag connu comme sans', async () => {
     const body = bytesOf(20);
     const requests: HttpRequest[] = [];
-    // Reprise à l’offset 8 avec un ETag connu (2 requêtes), puis téléchargement neuf avec le même ETag (3 requêtes).
     await fetchChunks(params(remoteHttp({ body, etag: 'v1' }, requests), memorySink(body.slice(0, 8)).sink, { bytesTotal: 20, etag: 'v1' }));
     await fetchChunks(params(remoteHttp({ body, etag: 'v1' }, requests), memorySink().sink, { etag: 'v1' }));
     expect(requests).toHaveLength(5);

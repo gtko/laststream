@@ -1,4 +1,3 @@
-/* Chapitres automatiques : réglage, chargement à la demande du module et touches de scène suivante / précédente. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const chapters = { tick: vi.fn(), clear: vi.fn(), jump: vi.fn(() => true), flush: vi.fn() };

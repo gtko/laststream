@@ -1,6 +1,3 @@
-/* Réglages > Profil et compte : carte « Notifications » (LAST-1701). Abonne CET appareil, pour le profil actif, aux
- * notifications push (récap du mois), reçues même app fermée. Absente si l'appareil n'a pas de voie de push (app de bureau)
- * ou si le serveur n'est pas configuré pour elle. Chargé à la demande par settings.js. */
 import { auth, isKidProfile, isServerMode } from '../data/auth';
 import { disablePush, enablePush, type PushFailure, pushAvailable, pushBlocked, pushStateHere, sendTestPush } from '../data/push';
 import { t as tr } from '../i18n';
@@ -24,7 +21,7 @@ function paint(on: boolean, message = ''): void {
   const desc = blocked
     ? tr('Notifications bloquées pour ce site : autorise-les dans les réglages du navigateur.')
     : tr('Le 1er de chaque mois au soir, sur cet appareil, même app fermée.');
-  // eslint-disable-next-line laststream/no-html-sink -- gabarits de settings-ui.js, textes traduits échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   s.innerHTML = card(tr('Notifications'),
     switchRow(tr('Récap du mois'), desc, on, 'data-set-pref="push-recap"' + (blocked && !on ? ' disabled' : '')) +
     (on ? rowHTML(tr('Notification d’essai'), tr('Vérifie que les notifications arrivent bien ici.'), () => '<button type="button" class="btn btn-ghost btn-sm" data-push-test>' + tr('Envoyer') + '</button>') : '') +
@@ -37,7 +34,6 @@ function say(text: string): void {
   if (m) m.textContent = text;
 }
 
-/** Monte la carte (à rappeler après chaque rendu de la page des réglages). */
 export async function mountPushCard(): Promise<void> {
   if (!isServerMode() || isKidProfile() || !slot()) return;
   const id = pid();
@@ -46,7 +42,6 @@ export async function mountPushCard(): Promise<void> {
   if (pid() === id) paint(on);
 }
 
-/** Interrupteur « Récap du mois » (déjà basculé par la page) : abonne ou désabonne, et revient en arrière si ça échoue. */
 export async function togglePush(on: boolean): Promise<void> {
   const id = pid();
   if (!id) return;

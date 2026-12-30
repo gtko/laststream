@@ -22,23 +22,12 @@ import { scrubUrl, type TorrentCache } from './torrent/fetch-torrent.js';
 import type { ContentRef, RawStream, SourceKind, StremioStream, StreamOrigin } from './types.js';
 import type { AnimeMapper } from './anime/mapping.js';
 
-/**
- * Budget de lecture des .torrent d'une réponse rapide (échéance douce), en ms : un .torrent d'indexeur privé met souvent
- * 1 à 3 s. Les lectures abandonnées sont reprises, avec le budget complet, par le recalcul en arrière-plan.
- */
 const SOFT_TORRENT_BUDGET_MS = 1_200;
-/** Nombre maximal de .torrent lus (flux sans infoHash mais avec downloadUrl), les premiers après fusion. */
 const RESOLVE_TOP_N = 12;
 const TITLE_TIMEOUT_MS = 3_000;
 const META_TIMEOUT_MS = 4_000;
-/** Délai maximal du remappage anime (table Fribb déjà en mémoire, sinon l'épisode est traité sans numéro absolu). */
 const ANIME_TIMEOUT_MS = 1_500;
 
-/**
- * Budgets des étapes, en millisecondes. Une étape qui dépasse son budget est abandonnée : ses résultats partiels
- * sont gardés, et la requête ne reste pas bloquée (sources : collecte bornée ; torrents : lectures terminées ;
- * sonde : candidats déjà sondés).
- */
 interface StageBudgets {
   sources: number;
   torrents: number;
@@ -46,7 +35,6 @@ interface StageBudgets {
 }
 const STAGE_BUDGET_MS: StageBudgets = { sources: COLLECT_BUDGET_MS, torrents: 3_000, probe: 3_000 };
 
-/** Durée de vie du cache des résultats : 5 minutes, 200 entrées. */
 const RESULT_TTL_MS = 5 * 60 * 1_000;
 const RESULT_CACHE_MAX = 200;
 
@@ -55,74 +43,47 @@ const NO_TITLES: TitleVariants = { titles: [] };
 const sharedResultCache = new LruCache<PipelineResult>({ max: RESULT_CACHE_MAX, ttlMs: RESULT_TTL_MS });
 
 export interface PipelineContext {
-  /** Base publique du endpoint de lecture (ex. https://addon.example.com). */
   playBaseUrl: string;
-  /** Segment de configuration tel que reçu, réutilisé dans les URL de lecture. */
   configToken: string;
-  /** Secret de signature des jetons de lecture (deps.secret). Ne jamais journaliser. */
   secret: string;
-  /** fetch injecté pour les sources, Cinemeta, TMDB et les sondes (tests). Par défaut : fetch global. */
   fetch?: typeof fetch;
-  /** Mode client : l'appareil a un débrideur (option avancée) et demande aussi les torrents sans lien. Sinon, aucun n'est livré. */
   deliverTorrents?: boolean;
-  /** Cache partagé des .torrent (octets des torrents privés, par guid). Absent : cache du module fetch-torrent. */
   torrentCache?: TorrentCache;
-  /** Fichiers des packs déjà vus : apprentissage depuis les .torrent lus, et recherche d'un épisode. */
   packStore?: Pick<PackStore, 'learn' | 'findEpisode'> & { warm?: PackStore['warm'] };
-  /** Cache des résultats (LRU, 5 min, 200 entrées). Absent : cache partagé. `false` : désactivé. */
   cache?: LruCache<PipelineResult> | false;
-  /** Sonde média injectable (tests). Défaut : sonde réelle, avec le fetch du contexte. */
   probe?: typeof probeMedia;
-  /** Liste blanche des hôtes sondables (PROBE_HOSTS, lue par la route). Absente ou vide : aucune sonde réseau. */
   probeHosts?: ReadonlySet<string>;
-  /** Durée de chaque étape, en ms (script de vérification live). Absent : aucune mesure, aucun journal. */
   stageTimer?: (stage: string, ms: number) => void;
-  /** Budgets des étapes (tests). Défaut : STAGE_BUDGET_MS. */
   budgetsMs?: Partial<StageBudgets>;
-  /** Remappage anime (numéro absolu d'un épisode de série). Absent : aucun remappage, comportement inchangé. */
   animeMapper?: Pick<AnimeMapper, 'toAbsolute'>;
-  /** Échéance douce des sources, en ms (défaut COLLECT_SOFT_MS) : au-delà, réponse partielle. */
   softMs?: number;
-  /** `full` : attend tous les indexeurs (dans le budget dur) au lieu de répondre à l'échéance douce. */
   wait?: 'soft' | 'full';
-  /** Recalcul en arrière-plan : les indexeurs échoués récemment ne sont pas relancés. Usage interne. */
   reuseFailed?: boolean;
 }
 
 export interface PipelineResult {
   streams: StremioStream[];
-  /** Erreurs isolées des sources : elles ne font jamais échouer la requête. */
   errors: SourceErrorEntry[];
-  /** Vrai si des indexeurs lents n'ont pas encore répondu : le résultat complet remplacera celui-ci dans le cache. */
   partial?: boolean;
-  /** Noms des indexeurs encore en cours (avec `partial`). */
   pending?: string[];
-  /** Addons amont bloqués pour le serveur, à interroger depuis l'appareil (URL /stream, éventuellement avec la clé de débrideur de l'utilisateur). */
   deviceFetch?: DeviceFetchEntry[];
-  /** Film pas encore sorti en numérique ou physique (TMDB) : seules les releases de l'année exacte sont gardées. */
   notYetDigital?: boolean;
-  /** Date de la sortie numérique ou physique annoncée (AAAA-MM-JJ), quand TMDB la donne (avec `notYetDigital`). */
   digitalDate?: string;
 }
 
-/** Calcul d'un résultat, et sa suite en arrière-plan quand il est partiel. */
 interface Computed {
   result: PipelineResult;
-  /** Se résout quand les recherches encore actives (indexeurs lents, compléments) sont terminées. */
   settled?: Promise<void>;
 }
 
-/** Avancement d'une requête, pour les clients qui rechargent un résultat partiel. */
 export interface StreamsStatus {
   pending: string[];
   count: number;
 }
 
-/** Candidat groupé, classé ou non : ses copies suivent le candidat à travers les étapes. */
 type Grouped = GroupedCandidate;
 type Scored = Ranked & { copies: CopyRef[] };
 
-/** Exécute `work` ; en cas d'erreur, renvoie `fallback`. Chaque étape est isolée : jamais d'exception. */
 async function settle<T>(work: () => T | Promise<T>, fallback: T): Promise<T> {
   try {
     return await work();
@@ -131,10 +92,6 @@ async function settle<T>(work: () => T | Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-/**
- * Garde les copies d'un groupe à travers les étapes : rang, sonde et filtre renvoient des copies d'objets
- * (le champ `copies` ajouté par groupCopies est conservé, mais les types TypeScript de ces étapes ne le voient pas).
- */
 function withCopies<T extends Candidate>(items: T[]): (T & { copies: CopyRef[] })[] {
   return items.map((item) => {
     const copies = 'copies' in item && Array.isArray(item.copies) ? (item.copies as CopyRef[]) : [];
@@ -142,17 +99,8 @@ function withCopies<T extends Candidate>(items: T[]): (T & { copies: CopyRef[] }
   });
 }
 
-/** Raison pour laquelle une release est écartée : titre, année, ou portée (épisode), ou undefined si elle est gardée. */
 type Rejection = 'titre' | 'annee' | 'portee';
 
-/**
- * Motif d'écart d'une release de série (saison et épisode demandés), commun à toutes les origines (addons, indexeurs) :
- * titre (correspondance stricte, voir nameMatchesTitles), année (pas antérieure à la première diffusion moins
- * un an), puis portée : épisode exact, pack de la saison, ou intégrale qui la couvre. Une release sans aucun texte, ou un
- * lien direct, n'est pas écartée : rien à vérifier. Une release au nom sans portée reconnue est écartée (« Titre S04E05 »
- * ne passe pas pour S04E04). Films : l'année du nom doit être compatible avec la sortie (movieReleaseFits) ; les liens
- * directs ne sont pas vérifiés.
- */
 function rejectionOf(candidate: Candidate, ref: ContentRef, titles: TitleVariants, absolute?: number): Rejection | undefined {
   const { season, episode } = ref;
   const { raw } = candidate;
@@ -165,46 +113,32 @@ function rejectionOf(candidate: Candidate, ref: ContentRef, titles: TitleVariant
   if (raw.url !== undefined) return undefined;
   const hasText = [raw.filename, raw.title, raw.name, raw.description].some((text) => text !== undefined && text.trim() !== '');
   if (!hasText) return undefined;
-  // Le nom de la release doit commencer par un titre de la série : un pack « S03 » d'une autre série n'est pas le bon.
   const release = raw.filename ?? raw.title;
   if (release !== undefined) {
     if (!nameMatchesTitles(release, [...titles.titles, ...(titles.aliases ?? [])])) return 'titre';
     if (!releaseYearFits(release, titles, ref.type)) return 'annee';
   }
   const scope = candidate.parsed.scope ?? {};
-  // Numéro absolu (anime) sans remappage connu (remappeur absent ou en délai) : la release n'est pas écartée, faute
-  // de moyen de la vérifier. Avec un remappage, la correspondance est exigée.
-  // Flux trouvé par un identifiant d'anime (MAL, Kitsu) : l'addon a déjà choisi l'épisode de cette fiche. Une release
-  // numérotée comme la fiche (« - 05 », ou « S02E05 » pour une fiche qui est la 2e saison) est acceptée.
   if (raw.altEpisode !== undefined && (scope.absolute === raw.altEpisode || scope.episode === raw.altEpisode)) return undefined;
   const absoluteOnly = scope.absolute !== undefined && scope.episode === undefined && scope.pack === undefined;
   if (absoluteOnly && absolute === undefined) return undefined;
   return scopeCovers(scope, season, episode, absolute) ? undefined : 'portee';
 }
 
-/** Sources d'une release qui n'existent qu'après la sortie numérique ou physique (BluRay, WEB). */
 const HOME_VIDEO_SOURCES: ReadonlySet<SourceKind> = new Set<SourceKind>(['REMUX', 'BluRay', 'WEB-DL', 'WEBRip']);
 
-/**
- * Vrai si une release retenue (titre et année du film vérifiés) est un BluRay ou un WEB : la sortie numérique a eu lieu,
- * quoi qu'en dise TMDB (dates manquantes ou en retard). Le film n'est alors pas « pas encore disponible ».
- */
 function hasHomeVideoRelease(candidates: readonly Candidate[]): boolean {
   return candidates.some((candidate) => HOME_VIDEO_SOURCES.has(candidate.parsed.source));
 }
 
-/** Compteurs par étape (débogage), journalisés si LASTADDON_DEBUG=1 : jamais de contenu, seulement des nombres. */
 function debugStage(ref: ContentRef, stage: string, details: Record<string, number | string>): void {
   if (runtimeEnv().get('LASTADDON_DEBUG') !== '1') return;
   console.debug(`[pipeline ${ref.id}] ${stage} ${JSON.stringify(details)}`);
 }
 
-/** Épisodes supposés d'une saison dont le nombre est inconnu (Cinemeta absent ou sans cette saison). */
 const DEFAULT_SEASON_EPISODES = 10;
-/** Épisodes supposés d'une intégrale sans bornes de saisons, quand le nombre de saisons est inconnu. */
 const DEFAULT_COMPLETE_EPISODES = 50;
 
-/** Nombre d'épisodes couverts par un pack : sa saison, ou les saisons de l'intégrale (Cinemeta, sinon valeurs par défaut). */
 function packEpisodeCount(scope: ReleaseScope, counts: ReadonlyMap<number, number>): number {
   if (scope.pack === 'season') {
     return (scope.season === undefined ? undefined : counts.get(scope.season)) ?? DEFAULT_SEASON_EPISODES;
@@ -219,12 +153,6 @@ function packEpisodeCount(scope: ReleaseScope, counts: ReadonlyMap<number, numbe
   return seasons.reduce((sum, season) => sum + (counts.get(season) ?? DEFAULT_SEASON_EPISODES), 0);
 }
 
-/**
- * Pack (saison ou intégrale) d'une série : sa taille est celle de tout le pack, pas de l'épisode demandé. Elle est
- * remplacée par une estimation par épisode (taille du pack / nombre d'épisodes), pour que les filtres de taille et de
- * débit, le classement et l'affichage jugent l'épisode ; la taille du pack est gardée dans `packSizeBytes`. Le fichier
- * exact est choisi à la lecture. Sans taille, sans pack ou hors série : inchangé.
- */
 function withEpisodeSize(candidate: Candidate, ref: ContentRef, counts: ReadonlyMap<number, number>): Candidate {
   const { scope } = candidate.parsed;
   const size = candidate.parsed.sizeBytes ?? candidate.raw.sizeBytes;
@@ -233,7 +161,6 @@ function withEpisodeSize(candidate: Candidate, ref: ContentRef, counts: Readonly
   return { ...candidate, parsed: { ...candidate.parsed, sizeBytes: Math.floor(size / episodes), packSizeBytes: size } };
 }
 
-/** Numéro absolu d'un épisode de série (remappage anime), borné à ANIME_TIMEOUT_MS. Undefined sans remappage. */
 function absoluteOf(ref: ContentRef, mapper: PipelineContext['animeMapper']): Promise<number | undefined> {
   const { season, episode } = ref;
   if (mapper === undefined || ref.type !== 'series' || season === undefined || episode === undefined) {
@@ -246,7 +173,6 @@ function absoluteOf(ref: ContentRef, mapper: PipelineContext['animeMapper']): Pr
   );
 }
 
-/** Titres TMDB, complétés du titre Cinemeta (repli) s'il n'est pas déjà présent. Sans repli : inchangés. */
 function withTitleFallback(variants: TitleVariants, fallback: TitleInfo | undefined): TitleVariants {
   if (fallback === undefined) return variants;
   const known = variants.titles.some((title) => title.toLowerCase() === fallback.title.toLowerCase());
@@ -255,7 +181,6 @@ function withTitleFallback(variants: TitleVariants, fallback: TitleInfo | undefi
   return year === undefined ? { ...variants, titles } : { ...variants, titles, year };
 }
 
-/** Configuration de la première passe : aucune exigence qui dépend de la sonde ou du cache (appliquées après). */
 function firstPassConfig(config: Config): Config {
   return {
     ...config,
@@ -269,11 +194,9 @@ function rankWithCopies(items: Candidate[], config: Config): Scored[] {
   return withCopies(rankCandidates(items, config));
 }
 
-/** Clés de rapprochement des sources : infoHash (en minuscules) et URL directe. */
 const hashKey = (hash: string): string => `hash:${hash.toLowerCase()}`;
 const urlKey = (url: string): string => `url:${url}`;
 
-/** Indexeurs et informations de torrent par source (infoHash ou URL), pour les copies d'un groupe. */
 interface SourceInfo {
   indexers: string[];
   origins: StreamOrigin[];
@@ -281,7 +204,6 @@ interface SourceInfo {
   privateTorrent: boolean;
 }
 
-/** Provenances d'un flux : l'addon amont, ou chacun des indexeurs qu'il cite. */
 function originsOf(raw: RawStream): StreamOrigin[] {
   if (raw.origin !== undefined) {
     return [{ kind: 'addon', name: raw.origin.name, ...(raw.origin.logo === undefined ? {} : { logo: raw.origin.logo }) }];
@@ -289,7 +211,6 @@ function originsOf(raw: RawStream): StreamOrigin[] {
   return (raw.indexers ?? []).map((name) => ({ kind: 'indexer' as const, name }));
 }
 
-/** Ajoute des provenances sans doublon (même type et même nom). */
 function addOrigins(into: StreamOrigin[], more: readonly StreamOrigin[]): void {
   for (const origin of more) {
     if (!into.some((known) => known.kind === origin.kind && known.name === origin.name)) into.push(origin);
@@ -314,15 +235,10 @@ function indexSources(candidates: Candidate[]): Map<string, SourceInfo> {
   return index;
 }
 
-/**
- * Copie jouable : hash (guid seulement pour un torrent privé). Garde-fou : un torrent
- * privé n'est jamais envoyé en magnet public. Sans guid exploitable, la copie est écartée (undefined).
- */
 function playableCopyOf(copy: CopyRef, sources: Map<string, SourceInfo>): PlayableCopy | undefined {
   const out: PlayableCopy = {};
   if (copy.infoHash !== undefined) {
     const info = sources.get(hashKey(copy.infoHash));
-    // Le guid sert de clé de cache serveur : jamais un lien contenant un secret.
     const guid = info?.guid !== undefined && scrubUrl(info.guid) === info.guid ? info.guid : undefined;
     if (info?.privateTorrent === true) {
       if (guid === undefined) return undefined;
@@ -338,17 +254,12 @@ function playableCopyOf(copy: CopyRef, sources: Map<string, SourceInfo>): Playab
   return out;
 }
 
-/** Vrai si le candidat (ou son infoHash) désigne un torrent privé. */
 function isPrivateItem(item: Scored, sources: Map<string, SourceInfo>): boolean {
   if (item.raw.privateTorrent === true) return true;
   const hash = infoHashOf(item);
   return hash !== undefined && sources.get(hashKey(hash))?.privateTorrent === true;
 }
 
-/**
- * Groupe classé → élément de formatage : copies jouables (cachées d'abord), indexeurs de toutes les copies.
- * Undefined si un torrent privé n'a aucune copie jouable : il n'est alors pas livré du tout.
- */
 function toFormatItem(item: Scored, sources: Map<string, SourceInfo>): FormatItem | undefined {
   const copies = item.copies.flatMap((copy) => {
     const playable = playableCopyOf(copy, sources);
@@ -367,7 +278,6 @@ function toFormatItem(item: Scored, sources: Map<string, SourceInfo>): FormatIte
   return { ...item, copies: cachedFirst, indexers: [...indexers], origins };
 }
 
-/** Pack learning : le fichier d'un épisode connu du magasin (torrent déjà lu) remplace celui de la copie. */
 function applyLearnedFiles(items: Scored[], ref: ContentRef, store: PipelineContext['packStore']): Scored[] {
   const { season, episode } = ref;
   if (store === undefined || ref.type !== 'series' || season === undefined || episode === undefined) return items;
@@ -390,41 +300,27 @@ function applyLearnedFiles(items: Scored[], ref: ContentRef, store: PipelineCont
   });
 }
 
-/** Retire le repli de langue posé par une passe précédente : filterCandidates le recalcule. */
 function withoutLanguageFallback(item: Scored): Scored {
   return { ...item, languageFallback: undefined };
 }
 
-/** Clé de cache : hash de la configuration et de l'identifiant (sans config en clair). */
 function resultCacheKey(config: Config, ref: ContentRef, ctx: PipelineContext): string {
   const id = [ref.type, ref.id, ref.season ?? '', ref.episode ?? '', ctx.playBaseUrl, ctx.configToken, ctx.secret, ctx.deliverTorrents === true ? 'torrents' : ''].join('|');
   return hashConfigKey(config, id);
 }
 
-/**
- * Configuration du calcul : seuls les addons Stremio amont sont interrogés (les anciens indexeurs de la configuration
- * sont ignorés). Le serveur n'appelle jamais AllDebrid : « seulement en cache » est appliqué par l'appareil.
- */
 function effectiveConfig(config: Config): Config {
   return { ...config, sources: config.sources.filter((source) => source.type === 'upstream'), onlyCached: false };
 }
 
-/** Calculs en cours par clé de cache : deux requêtes identiques simultanées ne lancent qu'un calcul. */
 const inflight = new Map<string, Promise<PipelineResult>>();
-/** Recalculs complets en arrière-plan (après un résultat partiel), par clé de cache. */
 const refreshing = new Map<string, Promise<PipelineResult>>();
-/** Durée de vie d'un résultat sans flux : un addon peut répondre vide avant la sortie d'un épisode, il ne reste pas en cache. */
 const EMPTY_RESULT_TTL_MS = 60 * 1_000;
 
-/** Stocke un résultat dans le cache ; sans flux, il n'est gardé que 60 s (jamais les 5 minutes du cache). */
 function storeResult(cache: LruCache<PipelineResult>, key: string, result: PipelineResult): void {
   cache.set(key, result, result.streams.length === 0 ? EMPTY_RESULT_TTL_MS : undefined);
 }
 
-/**
- * Quand les indexeurs lents ont répondu, recalcule le résultat complet (leurs réponses sont en mémoire : le recalcul ne
- * refait aucune requête) et remplace l'entrée partielle du cache (stale-while-revalidate).
- */
 function refreshInBackground(
   key: string,
   cache: LruCache<PipelineResult>,
@@ -450,15 +346,6 @@ function refreshInBackground(
   });
 }
 
-/**
- * Agrège les streams de toutes les sources (pipeline v2) : métadonnées et titres, collecte, lecture des .torrent,
- * parsing, filtre, groupement des copies, classement, sonde audio, second
- * filtre, apprentissage des packs, formatage Stremio. Chaque étape est isolée : son échec la désactive, sans exception.
- * Les résultats sans erreur de source sont gardés en cache (LRU, 5 min) quand ctx.cache n'est pas `false`.
- * Indexeurs lents : à l'échéance douce (ctx.softMs), le résultat est partiel (`partial`, `pending`) ; il est gardé en
- * cache, puis remplacé par le résultat complet quand les indexeurs lents ont répondu. `ctx.wait = 'full'` attend ce
- * résultat complet.
- */
 export async function getStreams(config: Config, ref: ContentRef, ctx: PipelineContext): Promise<PipelineResult> {
   const effective: Config = effectiveConfig(config);
   const cache = ctx.cache === false ? undefined : (ctx.cache ?? sharedResultCache);
@@ -474,7 +361,6 @@ export async function getStreams(config: Config, ref: ContentRef, ctx: PipelineC
 
   const work = (async (): Promise<PipelineResult> => {
     const { result, settled } = await computeStreams(effective, ref, ctx);
-    // Recherches encore actives (indexeurs lents, compléments) : le résultat est gardé, puis remplacé par le complet.
     if (settled !== undefined && (result.partial === true || result.errors.length === 0)) {
       storeResult(cache, key, result);
       refreshInBackground(key, cache, effective, ref, ctx, settled, result);
@@ -491,7 +377,6 @@ export async function getStreams(config: Config, ref: ContentRef, ctx: PipelineC
   }
 }
 
-/** Avancement d'une requête : indexeurs encore en cours et nombre de flux disponibles (léger : aucune recherche lancée). */
 export async function getStreamsStatus(config: Config, ref: ContentRef, ctx: PipelineContext): Promise<StreamsStatus> {
   const effective: Config = effectiveConfig(config);
   const cache = ctx.cache === false ? undefined : (ctx.cache ?? sharedResultCache);
@@ -502,7 +387,6 @@ export async function getStreamsStatus(config: Config, ref: ContentRef, ctx: Pip
   return { pending: inflight.has(key) ? ['search'] : [], count: 0 };
 }
 
-/** Chronomètre d'étapes : chaque `lap` signale le temps écoulé depuis le lap précédent (sans effet sans stageTimer). */
 function stageClock(timer: PipelineContext['stageTimer']): (stage: string) => void {
   let last = Date.now();
   return (stage) => {
@@ -513,7 +397,6 @@ function stageClock(timer: PipelineContext['stageTimer']): (stage: string) => vo
   };
 }
 
-/** Résout `work` au plus tard après `ms` millisecondes ; à l'échéance, `fallback`. `work` n'est pas annulée. */
 function within<T>(work: Promise<T>, ms: number, fallback: T): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const expired = new Promise<T>((resolve) => {
@@ -527,8 +410,6 @@ async function computeStreams(config: Config, ref: ContentRef, ctx: PipelineCont
   const tmdbToken = config.services.tmdbToken;
   const budget: StageBudgets = { ...STAGE_BUDGET_MS, ...ctx.budgetsMs };
   const lap = stageClock(ctx.stageTimer);
-  // a) titres d'abord (la recherche en dépend) : TMDB et, en parallèle, Cinemeta en repli (sans jeton ou panne TMDB).
-  // La collecte suit, pendant que la fiche et la durée se chargent (la fiche Cinemeta est déjà en cache).
   const [tmdbTitles, cinemetaTitle, absolute] = await Promise.all([
     settle(() => getTitleVariants(ref, { tmdbToken, fetch: fetchFn, timeoutMs: TITLE_TIMEOUT_MS }), NO_TITLES),
     settle(() => getCinemetaTitle(ref, { fetch: fetchFn, timeoutMs: TITLE_TIMEOUT_MS }), undefined),
@@ -557,7 +438,6 @@ async function computeStreams(config: Config, ref: ContentRef, ctx: PipelineCont
   const meta: ContentMeta = { ...contentMeta };
   if (meta.runtimeSeconds === undefined && runtime !== undefined) meta.runtimeSeconds = runtime;
 
-  // b) lecture des .torrent sans infoHash (budget propre) ; fusion des copies d'indexeurs par infoHash ensuite.
   const read = await settle(
     () =>
       resolveInfoHashes(collected.streams, {
@@ -568,7 +448,6 @@ async function computeStreams(config: Config, ref: ContentRef, ctx: PipelineCont
       }),
     collected.streams,
   );
-  // Lectures abandonnées à l'échéance courte : le recalcul en arrière-plan (budget complet) les reprend.
   const unresolved = ctx.wait === 'full' ? 0 : read.filter((raw) => raw.infoHash === undefined && raw.downloadUrl !== undefined).length;
   lap('c.torrents');
   const streams = mergeIndexerCopies(read);
@@ -580,7 +459,6 @@ async function computeStreams(config: Config, ref: ContentRef, ctx: PipelineCont
     }
   }
 
-  // c) parsing, filtre par épisode (série), premier filtre, groupement des copies.
   const parsedAll: Candidate[] = streams.map((raw) => withEpisodeSize({ raw, parsed: parseRawStream(raw) }, ref, seasonCounts));
   const rejections = parsedAll.map((candidate) => rejectionOf(candidate, ref, titles, absolute));
   const candidates: Candidate[] = parsedAll.filter((_candidate, index) => rejections[index] === undefined);
@@ -606,7 +484,6 @@ async function computeStreams(config: Config, ref: ContentRef, ctx: PipelineCont
   lap('d.filtre1');
   debugStage(ref, 'd.filtre1', { entree: pool.length, apresFiltres: firstPass.length, apresGroupement: groups.length });
 
-  // Classement, limite par résolution, sonde audio des meilleurs (budget propre), second filtre, second classement.
   const ranked = limitPerResolution(rankWithCopies(groups, config), config);
   const probed = withCopies(
     await settle(
@@ -628,8 +505,6 @@ async function computeStreams(config: Config, ref: ContentRef, ctx: PipelineCont
   lap('h.filtre2');
   debugStage(ref, 'h.final', { sonde: probed.length, apresFiltre2: verified.length, final: finalRanked.length });
 
-  // d) pack learning, puis formatage (un torrent privé sans copie jouable n'est pas livré).
-  // Fichiers de packs appris par d'autres instances (cache partagé) avant la recherche d'épisode, synchrone.
   await ctx.packStore?.warm?.(finalRanked.flatMap((item) => [...item.copies.flatMap((copy) => (copy.infoHash === undefined ? [] : [copy.infoHash])), ...(infoHashOf(item) === undefined ? [] : [infoHashOf(item) as string])]));
   const learned = applyLearnedFiles(finalRanked, ref, ctx.packStore);
   const items = learned.flatMap((item) => {
@@ -645,7 +520,6 @@ async function computeStreams(config: Config, ref: ContentRef, ctx: PipelineCont
     certificationFr: typeof meta.certificationFr === 'number' ? meta.certificationFr : undefined,
     releaseDate: meta.releaseDate,
     maxResults: config.maxResults,
-    // Les torrents sans lien ne sont livrés que si l'appareil le demande et a déclaré un débrideur.
     hasDebrid: config.debrid !== undefined && ctx.deliverTorrents === true,
     clientDebrid: ctx.deliverTorrents === true,
     season: ref.season,

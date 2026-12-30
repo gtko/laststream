@@ -1,7 +1,3 @@
-/* Parcours d'accueil « Premiers pas » (ui/onboarding.ts) : carte de l'accueil, fenêtre du guide, mise en lumière.
- * Chargé avec le module, hors du démarrage. Animations coupées sous prefers-reduced-motion et sur TV. */
-
-/* ---------- Carte de l'accueil ---------- */
 #onb-slot { margin-block-end: 8px; }
 .onb-card {
   position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px 28px;
@@ -29,7 +25,6 @@
 }
 .onb-x:hover { background: rgba(var(--ink-rgb), 0.16); color: var(--text); }
 
-/* Anneau d'avancement : conic-gradient piloté par --p (0 à 100). */
 .onb-ring {
   --p: 0; position: relative; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
   background: conic-gradient(var(--accent) calc(var(--p) * 1%), rgba(var(--ink-rgb), 0.1) 0);
@@ -39,7 +34,6 @@
 .onb-ring.is-full span { color: var(--accent); }
 .onb-ring.is-full svg { width: 30px; height: 30px; }
 
-/* Pastilles des étapes (carte et guide). */
 .onb-mark {
   flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
   background: rgba(var(--ink-rgb), 0.12); color: var(--text); font-size: 12px; font-weight: 800;
@@ -47,7 +41,6 @@
 .onb-mark.is-done { background: var(--success); color: var(--shade); animation: onb-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 .onb-mark.is-skipped { color: var(--dim); }
 
-/* Fin du parcours : confettis. */
 .onb-card-done { grid-template-columns: auto minmax(0, 1fr) auto; }
 .onb-confetti { position: absolute; inset: 0; pointer-events: none; }
 .onb-confetti i {
@@ -69,7 +62,6 @@
 .onb-confetti i:nth-child(11) { left: 90%; animation-delay: 0.35s; }
 .onb-confetti i:nth-child(12) { left: 96%; animation-delay: 0.55s; }
 
-/* ---------- Fenêtre du guide ---------- */
 .modal.modal-onb { width: min(1040px, 100%); overflow: hidden; display: flex; }
 .onb { display: grid; grid-template-columns: 300px minmax(0, 1fr); width: 100%; max-height: calc(100vh - 32px); }
 .onb-side {
@@ -107,7 +99,6 @@
   background: rgba(var(--accent-rgb), 0.12); color: var(--success); font-size: 13px; font-weight: 700;
 }
 
-/* Vidéo de démonstration (16:9), ou illustration animée. */
 .onb-media { position: relative; aspect-ratio: 16 / 9; background: var(--shade); overflow: hidden; flex: 0 0 auto; }
 .onb-video { display: block; width: 100%; height: 100%; object-fit: cover; animation: onb-fade 0.4s ease both; }
 .onb-demo {
@@ -127,7 +118,6 @@
 }
 .onb-dev-ok svg { width: 34px; height: 34px; }
 
-/* ---------- Mise en lumière (« Montre-moi où ») ---------- */
 .onb-spot { position: fixed; inset: 0; z-index: 1200; pointer-events: none; }
 .onb-spot-ring {
   position: fixed; left: 0; top: 0; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(var(--shade-rgb), 0.62), 0 0 0 3px var(--accent);
@@ -144,7 +134,6 @@
 }
 .onb-spot-bubble p { margin: 0 0 10px; }
 
-/* ---------- Petits écrans ---------- */
 @media (max-width: 760px) {
   .onb-card { grid-template-columns: auto minmax(0, 1fr); padding: 18px; gap: 14px 16px; }
   .onb-ring { width: 58px; height: 58px; }
@@ -154,14 +143,13 @@
   .onb-card-act .btn { flex: 1 1 auto; }
   .onb { grid-template-columns: minmax(0, 1fr); overflow: auto; }
   .onb-side { padding: 22px 18px 14px; border-inline-end: 0; border-block-end: 1px solid var(--line-2); }
-  .onb-steps { flex-direction: row; overflow-x: auto;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
+  .onb-steps { flex-direction: row; overflow-x: auto; padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
   .onb-step { flex: 0 0 auto; width: auto; }
   .onb-step-s { display: none; }
   .onb-pane { overflow: visible; }
   .onb-pane-txt { padding: 18px; }
 }
 
-/* ---------- Mouvements ---------- */
 @keyframes onb-rise { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
 @keyframes onb-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes onb-pop { from { scale: 0.4; opacity: 0; } to { scale: 1; opacity: 1; } }

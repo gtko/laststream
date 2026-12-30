@@ -5,10 +5,8 @@ import { webDownloadErrorMessage } from '../../src/downloads/webMessages';
 import { WebDownloadStore } from '../../src/downloads/webStore';
 import type { StorageManagerLike } from '../../src/downloads/webStorage';
 
-/** Contenu déterministe d'un segment écrit. */
 const bytesOf = (n: number): Uint8Array<ArrayBuffer> => Uint8Array.from({ length: n }, (_, i) => (i * 5 + 1) % 256);
 
-/** Stockage en mémoire aux mêmes primitives qu'OPFS ou IndexedDB (`SegmentBackend`). */
 function memoryBackend(kind: SegmentBackend['kind'] = 'opfs') {
   const files = new Map<string, Map<number, Uint8Array<ArrayBuffer>>>();
   const backend: SegmentBackend = {
@@ -36,7 +34,6 @@ function memoryBackend(kind: SegmentBackend['kind'] = 'opfs') {
   return { backend, files };
 }
 
-/** Octets d'un Blob, lus comme dans les autres tests (FileReader, sans décodage de texte). */
 const readBytes = (blob: Blob): Promise<Uint8Array> =>
   new Promise<ArrayBuffer>((resolve) => {
     const reader = new FileReader();
@@ -138,7 +135,7 @@ describe('WebDownloadStore : avec un stockage', () => {
 
   it('persistance demandée une seule fois, au premier open, sans attendre sa réponse', async () => {
     const { backend } = memoryBackend();
-    const persist = vi.fn(() => new Promise<boolean>(() => {})); // ne se résout jamais
+    const persist = vi.fn(() => new Promise<boolean>(() => {}));
     const storage: StorageManagerLike = { persisted: async () => false, persist };
     const store = new WebDownloadStore({ detect: async () => backend, storage, userGesture: () => true });
     await store.open('a');
@@ -170,7 +167,6 @@ describe('WebDownloadStore : avec un stockage', () => {
 });
 
 describe('webDownloadErrorMessage : un message par code', () => {
-  // `Record` exige chaque code : un nouveau code sans message ne compile pas.
   const ALL_CODES: Record<DownloadErrorCode, true> = {
     link_expired: true,
     resolve_failed: true,

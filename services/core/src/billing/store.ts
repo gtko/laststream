@@ -3,8 +3,6 @@ import { generateInviteCode } from '../user/social-store.js';
 import type { SqlDb, SqlRow } from '../user/sql.js';
 import { addMonths, type BillingState, EMPTY_BILLING } from './access.js';
 
-/** Accès SQL de l'abonnement (tables billing, referral_rewards, billing_events). Appelé par UserStore. */
-
 function toState(row: SqlRow | undefined): BillingState {
   if (row === undefined) return EMPTY_BILLING;
   const text = (v: unknown): string | null => (typeof v === 'string' ? v : null);
@@ -27,7 +25,6 @@ export function billingOf(db: SqlDb, accountId: string): BillingState {
   return toState(db.prepare('SELECT * FROM billing WHERE account_id = ?').get(accountId));
 }
 
-/** Compte lié à un client Stripe, s'il existe encore. */
 export function accountOfCustomer(db: SqlDb, customerId: string): string | undefined {
   const row = db.prepare('SELECT b.account_id FROM billing b JOIN accounts a ON a.id = b.account_id WHERE b.customer_id = ?').get(customerId);
   return typeof row?.account_id === 'string' ? row.account_id : undefined;
@@ -58,7 +55,6 @@ export function applySubscription(db: SqlDb, accountId: string, sub: Subscriptio
   ).run(sub.customerId, sub.subscriptionId, sub.status, sub.paidUntil, sub.cancelAtPeriodEnd ? 1 : 0, now, accountId);
 }
 
-/** Prolonge l'accès offert de `months` mois, à partir de la plus tardive de `from` et de l'accès offert actuel. */
 export function extendComp(db: SqlDb, accountId: string, months: number, from: string, now: string): string {
   ensureRow(db, accountId, now);
   const current = billingOf(db, accountId).compUntil;
@@ -68,7 +64,6 @@ export function extendComp(db: SqlDb, accountId: string, months: number, from: s
   return until;
 }
 
-/** Parrain d'un compte (lien de parrainage d'un membre, pas une invitation système), ou null. */
 export function inviterOf(db: SqlDb, accountId: string): string | null {
   const row = db
     .prepare('SELECT i.inviter_id FROM invites i JOIN accounts a ON a.id = i.inviter_id WHERE i.used_by = ? AND i.inviter_id IS NOT NULL LIMIT 1')
@@ -76,10 +71,6 @@ export function inviterOf(db: SqlDb, accountId: string): string | null {
   return typeof row?.inviter_id === 'string' ? row.inviter_id : null;
 }
 
-/**
- * Note le premier paiement non nul d'un compte. Au premier seulement, réserve la récompense de son parrain (une par
- * filleul) et renvoie l'id du parrain à récompenser ; sinon null.
- */
 export function recordFirstPayment(db: SqlDb, accountId: string, months: number, now: string): string | null {
   return db.transaction(() => {
     ensureRow(db, accountId, now);
@@ -94,23 +85,18 @@ export function recordFirstPayment(db: SqlDb, accountId: string, months: number,
   });
 }
 
-/** Mois offerts au total à un parrain. */
 export function rewardMonthsOf(db: SqlDb, accountId: string): number {
   const row = db.prepare('SELECT COALESCE(SUM(months), 0) AS m FROM referral_rewards WHERE inviter_id = ?').get(accountId);
   return Number(row?.m ?? 0);
 }
 
-/** Note un événement de webhook ; false s'il a déjà été traité. */
 export function markEvent(db: SqlDb, eventId: string, now: string): boolean {
   return Number(db.prepare('INSERT INTO billing_events (id, received_at) VALUES (?, ?) ON CONFLICT(id) DO NOTHING').run(eventId, now).changes) > 0;
 }
 
-/** Oublie un événement (traitement échoué : Stripe le renverra). */
 export function unmarkEvent(db: SqlDb, eventId: string): void {
   db.prepare('DELETE FROM billing_events WHERE id = ?').run(eventId);
 }
-
-// Abonnement payé avant le compte (paid_signups)
 
 export interface PaidSignupWrite {
   sessionId: string;
@@ -126,7 +112,6 @@ export interface PaidSignup {
   email: string | null;
   emailSentAt: string | null;
   claimed: boolean;
-  /** Vrai si cet appel vient de créer le lien (premier passage : webhook ou retour de Checkout). */
   created: boolean;
 }
 
@@ -146,10 +131,6 @@ export function paidSignupOf(db: SqlDb, sessionId: string): PaidSignup | undefin
   return row === undefined ? undefined : toPaidSignup(row, false);
 }
 
-/**
- * Lien d'inscription d'une session Checkout payée sans compte : créé au premier passage (invitation sans parrain),
- * complété ensuite (client, abonnement, e-mail connus plus tard). Idempotent par session.
- */
 export function ensurePaidSignup(db: SqlDb, write: PaidSignupWrite, now: string): PaidSignup {
   return db.transaction(() => {
     const existing = db.prepare('SELECT * FROM paid_signups WHERE checkout_session_id = ?').get(write.sessionId);
@@ -174,25 +155,18 @@ export function ensurePaidSignup(db: SqlDb, write: PaidSignupWrite, now: string)
   });
 }
 
-/** Note l'envoi de l'e-mail du lien ; false s'il était déjà parti (un seul envoi). */
 export function markPaidSignupEmailed(db: SqlDb, sessionId: string, now: string): boolean {
   return Number(db.prepare('UPDATE paid_signups SET email_sent_at = ? WHERE checkout_session_id = ? AND email_sent_at IS NULL').run(now, sessionId).changes) > 0;
 }
 
-/** Annule la marque d'envoi (échec du service d'e-mail : un prochain passage réessaiera). */
 export function unmarkPaidSignupEmailed(db: SqlDb, sessionId: string): void {
   db.prepare('UPDATE paid_signups SET email_sent_at = NULL WHERE checkout_session_id = ?').run(sessionId);
 }
 
-/** Vrai si ce code d'invitation vient d'un paiement (inscription permise même liens fermés). */
 export function isPaidInvite(db: SqlDb, code: string): boolean {
   return db.prepare('SELECT 1 AS x FROM paid_signups WHERE invite_code = ?').get(code) !== undefined;
 }
 
-/**
- * À l'inscription avec un lien payé (même transaction) : le nouveau compte reprend le client et l'abonnement Stripe.
- * Sans effet pour un autre lien.
- */
 export function claimPaidSignup(db: SqlDb, code: string, accountId: string, now: string): void {
   const done = db.prepare('UPDATE paid_signups SET claimed_by = ?, claimed_at = ? WHERE invite_code = ? AND claimed_at IS NULL').run(accountId, now, code);
   if (Number(done.changes) === 0) return;

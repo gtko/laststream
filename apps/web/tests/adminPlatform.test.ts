@@ -1,5 +1,3 @@
-// Console d'administration, espace Plateforme : tableau des sources (courbe 24 h à trous, tests, 429, « — »), test de plusieurs
-// fournisseurs à la fois, stockage (null, « ≥ »), tâches (progression, rafraîchissement toutes les 5 s pendant une purge).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../src/data/adminApi';
 import type { ProviderStatus, StorageReport } from '../src/data/adminApi';
@@ -232,7 +230,6 @@ describe('tâches planifiées', () => {
       expect(api.getTasks).not.toHaveBeenCalled();
       await vi.advanceTimersByTimeAsync(5000);
       expect(api.getTasks).toHaveBeenCalledTimes(1);
-      // La lecture suivante renvoie la purge terminée : plus de rafraîchissement.
       await vi.advanceTimersByTimeAsync(5000);
       expect(api.getTasks).toHaveBeenCalledTimes(1);
     } finally {

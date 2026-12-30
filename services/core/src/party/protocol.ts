@@ -29,11 +29,6 @@ import type {
   WaitLateMode,
 } from '@laststream/protocol/party';
 
-/**
- * Watch party : le contrat de fil (constantes, messages, objets échangés) vit dans `@laststream/protocol`, partagé avec
- * l'application. Ce module le ré-exporte et garde ce qui est propre au serveur : état persistant du salon, validation
- * des trames client. Le salon ne transporte jamais de lien de lecture ni de donnée debrid.
- */
 export * from '@laststream/protocol/party';
 
 export interface RoomMeta {
@@ -48,11 +43,9 @@ export interface RoomMeta {
   fingerprint: Fingerprint | null;
   maxParticipants: number;
   createdAt: number;
-  /** `profile` : participants identifiés par profil (`<compte>:<profil>`, voir keys.ts) ; absent : par compte (salons anciens). */
   memberKeys?: 'profile';
 }
 
-/** Ligne conservée par le salon : porte aussi l'identifiant du compte (signalements, jamais diffusé). */
 export interface StoredChatLine extends ChatLine {
   fromId: string;
 }
@@ -66,58 +59,37 @@ export interface ReportEntry {
   at: number;
 }
 
-/** État persistant du salon (le reste vit dans les sockets). */
 export interface RoomData {
   meta: RoomMeta;
   state: PlaybackState;
   muted: string[];
   banned: string[];
-  /** Quand l'hôte est parti (ms), pour la promotion différée ; null s'il est présent. */
   hostAbsentSince: number | null;
-  /** Quand le salon est devenu vide (ms) ; null s'il y a du monde. */
   emptySince: number | null;
-  /** Pseudo de chaque invité (clé `guest:<id>`) : une reconnexion avec le même jeton reprend le même pseudo. */
   guestNames?: Record<string, string>;
-  /** Génération du lien d'invitation partagé : « Nouveau lien » l'incrémente, ce qui invalide les liens précédents (absent = 0). */
   inviteEpoch?: number;
-  /** Invités entrés par le lien partagé (clés `guest:<id>`) : leur exclusion renouvelle le lien. Bornée à GUEST_NAMES_MAX. */
   linkGuests?: string[];
-  /** Formes canoniques des pseudos d'invités exclus : refusés à l'entrée et à la connexion. Bornée à GUEST_NAMES_MAX. */
   bannedNames?: string[];
-  /** Participants en tampon (ready=false), par clé de compte, dans l'ordre d'arrivée. Vide ou absent hors attente. */
   waiting?: string[];
-  /** Début de l'attente de tampon (ms serveur), null hors attente. */
   waitSince?: number | null;
-  /** Lecture suspendue par l'attente, à reprendre à sa fin (aussi vrai pour une lecture demandée pendant l'attente). */
   heldByWait?: boolean;
-  /** Retardataires retirés par le délai de l'attente, pas encore prêts : leurs déclarations « pas prêt » ne rouvrent pas l'attente (levée par ready, départ, exclusion ou seek). */
   waitTimedOut?: string[];
-  /** Réglages de l'hôte (absent : défauts DEFAULT_SETTINGS). */
   settings?: PartySettings;
-  /** Préparation déclarée par participant (clé de compte) ; retirée au départ. */
   prep?: Record<string, PrepState>;
-  /** Démarrage programmé (ms serveur) : la lecture reprend à cet instant. Null hors compte à rebours. */
   countdownAt?: number | null;
-  /** Vote du titre en cours ; null hors vote. */
   vote?: VoteState | null;
-  /** Entrées d'invités par le lien partagé : instants (ms) de la fenêtre de débit, conservés avec le salon (survivent à l'éviction du Durable Object). */
   entryHits?: number[];
-  /** Jetons de séance obtenus mais pas encore connectés : clé `guest:<id>` -> instant de réservation (ms). Ils comptent dans les plafonds RESERVATION_MS. */
   guestReserved?: Record<string, number>;
 }
 
 export interface Identity {
-  /** Compte Laststream, ou `guest:<id>` pour un invité sans compte (clé interne, jamais diffusée). */
   accountId: string;
   username: string;
   avatarColor: string;
-  /** Avatar illustré du profil (dicebear:<style>:<graine>), absent s'il n'y en a pas. */
   avatar?: string;
-  /** Invité sans compte (jeton de séance) : absent pour un compte. */
   guest?: true;
 }
 
-/** Vote ouvert : options et choix de chaque compte (clé de compte -> identifiant d'option). */
 export interface VoteState {
   options: VoteOption[];
   choices: Record<string, string>;
@@ -134,7 +106,6 @@ function finiteNumber(value: unknown, min: number, max: number): number | undefi
   return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max ? value : undefined;
 }
 
-/** Empreinte saisie par le client : champs bornés, ou null si rien d'exploitable. */
 export function parseFingerprint(raw: unknown): Fingerprint | null {
   if (!isRecord(raw)) return null;
   const fileName = typeof raw.fileName === 'string' && raw.fileName.trim() !== '' ? stripInvisible(raw.fileName).trim().slice(0, 260) : null;
@@ -144,26 +115,20 @@ export function parseFingerprint(raw: unknown): Fingerprint | null {
   return { fileName, size: size === undefined ? null : Math.trunc(size), hash };
 }
 
-/** Langue de release (`source`) : même format que la création de salon (LANGUAGE dans routes.ts). */
 const SOURCE_LANGUAGE = /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/;
-/** Nom de fichier ressemblant à une URL (`://`, début en `//`, `www.` ou `magnet:`) : refusé dans une empreinte de source. Un simple deux-points (« Dune: Part Two.mkv ») passe. Même motif côté app (fingerprint.ts). */
 const URL_LIKE_NAME = /:\/\/|^\/\/|^www\.|^magnet:/i;
 
-/** Identifiant de connexion (pair WebRTC) : base64url ou UUID, 1 à 64 caractères. */
 const PEER_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
-/** Valeur parmi une liste fermée, ou undefined. */
 function oneOf<T extends string>(value: unknown, options: readonly T[]): T | undefined {
   return typeof value === 'string' && (options as readonly string[]).includes(value) ? (value as T) : undefined;
 }
 
-/** Position optionnelle (s) : null si absente, undefined si invalide. */
 function optionalPos(value: unknown): number | null | undefined {
   if (value === undefined || value === null) return null;
   return finiteNumber(value, 0, MAX_POS);
 }
 
-/** Qualité déclarée : texte nettoyé et borné, null si vide ou absente, undefined si d'un autre type. */
 function parseQuality(value: unknown): string | null | undefined {
   if (value === undefined || value === null) return null;
   if (typeof value !== 'string') return undefined;
@@ -171,7 +136,6 @@ function parseQuality(value: unknown): string | null | undefined {
   return clean === '' ? null : clean;
 }
 
-/** Option de vote : type, identifiant TMDB entier et titre ; undefined si invalide. */
 function parseVoteInput(raw: unknown): VoteInput | undefined {
   if (!isRecord(raw)) return undefined;
   const type = oneOf(raw.type, ['movie', 'series'] as const);
@@ -181,7 +145,6 @@ function parseVoteInput(raw: unknown): VoteInput | undefined {
   return { type, tmdbId, title };
 }
 
-/** Décode un message client : `undefined` si la forme est invalide (jamais d'exception). */
 export function parseClientMessage(text: string): ClientMessage | undefined {
   if (text.length > RTC_MAX_FRAME_CHARS) return undefined;
   let raw: unknown;
@@ -191,7 +154,6 @@ export function parseClientMessage(text: string): ClientMessage | undefined {
     return undefined;
   }
   if (!isRecord(raw)) return undefined;
-  // Signalisation : seule trame autorisée au-delà de MAX_FRAME_BYTES (la taille de `data` est bornée par le salon).
   if (raw.type === 'rtc') {
     if (typeof raw.to !== 'string' || !PEER_ID.test(raw.to) || !isRecord(raw.data)) return undefined;
     const bytes = new TextEncoder().encode(JSON.stringify(raw.data)).length;
@@ -223,7 +185,6 @@ export function parseClientMessage(text: string): ClientMessage | undefined {
       return { t: 'episode', season, episode, fingerprint: parseFingerprint(raw.fingerprint) };
     }
     case 'source': {
-      // Source de l'hôte : empreinte (nom de fichier jamais une URL) et langue facultative (absente ou nulle : inchangée).
       const fingerprint = parseFingerprint(raw.fingerprint);
       if (fingerprint !== null && fingerprint.fileName !== null && URL_LIKE_NAME.test(fingerprint.fileName)) return undefined;
       if (raw.language === undefined || raw.language === null) return { t: 'source', fingerprint };

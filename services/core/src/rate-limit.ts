@@ -1,7 +1,5 @@
-/** Nombre maximal d'entrées gardées avant purge des fenêtres expirées. */
 const RATE_TABLE_PRUNE_SIZE = 10_000;
 
-/** Compteur à fenêtre fixe par clé (en mémoire, par processus). Renvoie allowed = false une fois la limite atteinte. */
 export function createRateLimiter(limit: number, windowMs: number, now: () => number = Date.now) {
   const windows = new Map<string, { count: number; resetAt: number }>();
   return (key: string): { allowed: boolean; retryAfterSec: number } => {

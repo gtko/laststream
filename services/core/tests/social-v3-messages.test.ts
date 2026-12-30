@@ -3,8 +3,6 @@ import type { SocialEvent } from '../src/user/social-v2-events.js';
 import { type RunningApp, startApp } from './lt-harness.js';
 import { as, type Acting, befriend, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS } from './social-v2-harness.js';
 
-/** Messages v3 : conversations `dm:<pid>` (vue de chacun), charges riches, réactions, sondages, frappe, lecture. */
-
 interface ReactionBody {
   emoji: string;
   count: number;
@@ -78,12 +76,10 @@ afterEach(async () => {
   await app.close();
 });
 
-/** Place l'horloge à `ms` après le début du scénario. */
 const at = (ms: number): void => {
   vi.setSystemTime(new Date(START + ms));
 };
 
-/** Conversation avec le profil `pid`, telle que je la vois. */
 const dm = (pid: string): string => `dm:${pid}`;
 
 const sendConv = (who: Acting, conv: string, body: unknown) =>
@@ -99,10 +95,8 @@ const markConvRead = (who: Acting, conv: string) => as<ErrorBodyV2>(app, who, 'P
 const conversationsOf = (who: Acting) =>
   as<{ conversations: ConversationBody[] } & ErrorBodyV2>(app, who, 'GET', '/user/social/conversations');
 
-/** Texte simple, envoyé par `who` à `conv`. */
 const text = (who: Acting, conv: string, body: string) => sendConv(who, conv, { kind: 'text', body });
 
-/** Option `index` d'un sondage (identifiant). */
 const optionId = (poll: PollBody, index: number): string => poll.options[index]?.id ?? '';
 
 describe('compatibilité v2 : les DM sont la conversation dm:<pid>', () => {

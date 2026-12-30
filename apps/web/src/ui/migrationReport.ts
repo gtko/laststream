@@ -1,5 +1,3 @@
-/* Rapport d'import (réussis, ignorés, échoués et pourquoi) et journal de l'import des addons, pour la carte de migration.
- * HTML seulement : les actions (copier, télécharger) sont branchées par migration.js. Aucune adresse d'addon n'est affichée. */
 import { ACTION_LABEL, type MigrationAction } from '../data/migration/types';
 import type { MigrationReport } from '../data/migration/runner';
 import { esc } from './util';
@@ -7,7 +5,6 @@ import { t } from '../i18n';
 
 const n = (v: number, one: string, many: string) => v + ' ' + (v > 1 ? many : one);
 
-/** Résumé chiffré et détail des éléments ignorés ou échoués, regroupés par raison. */
 export function reportHTML(rep: MigrationReport) {
   const parts = Object.entries(rep.byAction).filter(([, v]) => v > 0).map(([k, v]) => esc(ACTION_LABEL[k as MigrationAction]) + ' : ' + v);
   const groups = new Map<string, { status: string; reason: string; titles: string[] }>();
@@ -30,7 +27,6 @@ export function reportHTML(rep: MigrationReport) {
 
 const OUTCOME: Record<string, string> = { added: t('Ajouté'), ignored: t('Ignoré'), failed: t('Échec') };
 
-/** Journal de l'import des addons : une ligne par addon, issue et raison en clair. */
 export function addonLogHTML(log: Array<{ outcome: string; name: string; reason: string }> | null | undefined) {
   if (!log || !log.length) return '';
   const added = log.filter((l) => l.outcome === 'added').length;
@@ -39,7 +35,6 @@ export function addonLogHTML(log: Array<{ outcome: string; name: string; reason:
       '<span class="mg-alog-n">' + esc(l.name) + '</span><span class="mg-alog-r">' + esc(l.reason) + '</span></li>').join('') + '</ul></section>';
 }
 
-/** Addons importés sur cet appareil : affichage à l'accueil et retrait. */
 export function importedAddonsHTML(entries: Array<[string, { name: string; home?: boolean }]>) {
   if (!entries.length) return '';
   return '<section class="mg-imp" aria-labelledby="mg-imp-t"><h4 class="mg-sub" id="mg-imp-t">' + t('Addons importés sur cet appareil') + '</h4><ul class="mg-imp-l">' +

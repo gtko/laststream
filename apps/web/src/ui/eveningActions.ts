@@ -1,6 +1,3 @@
-/* Confirmations des soirées planifiées (LAST-199, lot B) : annuler une soirée, arrêter une série (hôte), quitter une soirée ou une
- * série (invité). Une feuille de confirmation, un seul envoi à la fois, l'erreur du serveur expliquée dans la feuille. Une réponse
- * tardive (feuille fermée, profil changé) n'écrit plus rien. */
 import { auth } from '../data/auth';
 import { eveningErrorText } from '../data/eveningForm';
 import { commitEvening } from '../data/eveningsStore';
@@ -11,7 +8,6 @@ import { esc } from './util';
 import { t } from '../i18n';
 import '../styles/evenings.css';
 
-/** Ce qu'il faut d'une soirée pour la confirmation et l'envoi. */
 interface EveningRef { id: string; title: string; recurrence?: unknown; seriesId?: string | null }
 
 const COPY = {
@@ -23,13 +19,8 @@ const COPY = {
     text: (e: EveningRef) => t('Tu ne viendras pas à « {title} ». L’hôte en sera prévenu.', { title: e.title }) },
 };
 
-/** Types d'action de confirmation. */
 export const CONFIRM_KINDS = Object.keys(COPY);
 
-/**
- * Ouvre la confirmation `kind` (cancel | stop | leave) pour la soirée `ev`. Quitter une soirée récurrente propose « cette soirée
- * seulement » ou « toute la série ».
- */
 export function openEveningAction(kind: string, ev: EveningRef, opener: Element | null) {
   const c = COPY[kind as keyof typeof COPY];
   if (!c) return null;

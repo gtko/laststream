@@ -1,6 +1,3 @@
-// Notes de release : section `## vX.Y.Z – AAAA-MM-JJ` (une puce par PR fusionnée) insérée en tête de CHANGELOG.md.
-//   node scripts/release/changelog.mjs --version 1.0.33 --date 2026-11-07 --prs prs.json --out CHANGELOG.md [--section-out section.md]
-// prs.json : [{"number": 12, "title": "...", "author": "login"}, ...]. Idempotent : une version déjà présente n'est pas réinsérée.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -20,7 +17,6 @@ function checkDate(dateISO) {
   return dateISO;
 }
 
-/** Section de changelog pour une version : titre `## vX.Y.Z – date`, puis une puce par PR (ou Maintenance). */
 export function renderSection(version, dateISO, prs = []) {
   const v = normalizeVersion(version);
   const date = checkDate(dateISO);
@@ -35,16 +31,11 @@ export function renderSection(version, dateISO, prs = []) {
   return `## v${v} – ${date}\n\n${lines.join('\n')}\n`;
 }
 
-/** Vrai si le texte contient déjà le titre exact `## vX.Y.Z` (X.Y.Z entier, pas un préfixe). */
 function hasVersion(text, version) {
   const heading = `## v${version}`;
   return text.split(/\r?\n/).some((line) => line === heading || line.startsWith(`${heading} `));
 }
 
-/**
- * Insère la section juste après l'en-tête de `file` (crée le fichier s'il manque). Retourne false sans rien écrire
- * si la version de la section est déjà présente.
- */
 export function prependToChangelog(file, section) {
   const m = /^## v((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))(?=\s)/m.exec(section);
   if (!m) throw new Error('La section doit commencer par un titre `## vX.Y.Z`');
@@ -69,7 +60,6 @@ export function prependToChangelog(file, section) {
 function argValue(args, flag) {
   const i = args.indexOf(flag);
   const value = i >= 0 ? args[i + 1] : undefined;
-  // Windows PowerShell 5.1 supprime un argument vide : `--prs --out f` ne doit pas lire `--out` comme fichier.
   return value?.startsWith('--') ? undefined : value;
 }
 

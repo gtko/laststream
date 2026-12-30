@@ -1,4 +1,3 @@
-// Bande-annonce à la télécommande (mode TV) : touches, barre posée sous la vidéo, commandes envoyées à YouTube.
 import { afterEach, describe, expect, it } from 'vitest';
 import { attachTrailerRemote, trailerKey, tvTrailerParams } from '../src/ui/trailerRemote';
 
@@ -52,7 +51,6 @@ describe('barre de télécommande', () => {
     const { box, iframe, close, sent, win } = setup();
     const stop = attachTrailerRemote(box, iframe, close);
     expect(iframe.tabIndex).toBe(-1);
-    // YouTube annonce la lecture : 20 s sur 100.
     window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: win as never, data: JSON.stringify({ info: { playerState: 1, currentTime: 20, duration: 100 } }) }));
     expect(box.querySelector('.tr-time')?.textContent).toContain('/ 1:40');
     expect(document.activeElement?.className).toBe('tr-play');

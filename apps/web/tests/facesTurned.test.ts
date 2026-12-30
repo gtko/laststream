@@ -1,8 +1,6 @@
-// Têtes à l'envers : empreinte du visage retourné seulement s'il est plus net retourné que droit.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { upsideDownPrint } from '../src/faces/turned';
 
-/** Contexte 2D factice : retient si l'image a été retournée (jsdom ne dessine pas). */
 const turnedCanvases = new WeakSet<HTMLCanvasElement>();
 function fakeContext(withCtx = true) {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
@@ -14,7 +12,6 @@ afterEach(() => vi.restoreAllMocks());
 
 const face = (score: number, x = 100, y = 100, size = 80) => ({ detection: { score, box: { x, y, width: size, height: size, area: size * size } } });
 const frame = () => Object.assign(document.createElement('canvas'), { width: 640, height: 360 });
-/** Détecteur factice : visages rendus selon que le recadrage est retourné ou droit. */
 function deps(onTurned: ReturnType<typeof face>[], onStraight: ReturnType<typeof face>[]) {
   const print = vi.fn(async (_c: HTMLCanvasElement, _f: ReturnType<typeof face>) => new Float32Array([1, 2, 3]));
   return {

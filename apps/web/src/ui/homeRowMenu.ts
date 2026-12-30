@@ -1,5 +1,3 @@
-/* Menu « ⋯ » du titre d'une rangée de l'accueil : monter, descendre, masquer (avec « Annuler »), retirer une rangée
- * ajoutée, ou ouvrir l'éditeur complet. Le changement est appliqué tout de suite dans la page, sans la redessiner. */
 import '../styles/homeRowMenu.css';
 import { getLayout, removeRow, saveLayout, setHidden, consumeLayoutDirty, fullOrder, type HomeLayout } from '../data/homeLayout';
 import { availableBlocks } from './homeBlocks';
@@ -7,7 +5,6 @@ import { toast } from './dom';
 import { t as tr } from '../i18n';
 
 export interface MenuDeps {
-  /** Redessine tout l'accueil (annulation d'un masquage). */
   rerender: () => void;
   social: boolean;
   channels: boolean;
@@ -18,10 +15,8 @@ const DOTS = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor
 let openMenu: HTMLElement | null = null;
 let opener: HTMLElement | null = null;
 
-/** Blocs affichés de l'accueil, dans l'ordre de la page. */
 const blocksOf = (rows: Element): HTMLElement[] => Array.from(rows.querySelectorAll<HTMLElement>(':scope > .hb[data-hb]'));
 
-/** Pose un bouton « ⋯ » sur le titre de chaque rangée qui en a un et n'en a pas encore. */
 export function decorate(rows: Element): void {
   for (const hb of blocksOf(rows)) {
     const h = hb.querySelector('h2.row-title');
@@ -32,7 +27,7 @@ export function decorate(rows: Element): void {
     b.dataset.hbMore = hb.dataset.hb;
     b.setAttribute('aria-haspopup', 'menu');
     b.setAttribute('aria-label', tr('Options de la rangée {title}', { title: (h.textContent ?? '').trim() }));
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes venus de l’API ou de l’utilisateur échappés par esc()
+    // eslint-disable-next-line laststream/no-html-sink
     b.innerHTML = DOTS;
     h.appendChild(b);
   }
@@ -55,14 +50,13 @@ function menuHTML(id: string, l: HomeLayout): string {
     (custom ? item('remove', tr('Retirer cette rangée')) : '') + '<hr class="hb-sep">' + item('edit', tr('Modifier tout l’accueil…'));
 }
 
-/** Ouvre le menu d'une rangée sous son bouton « ⋯ ». */
 export function openRowMenu(btn: HTMLElement, deps: MenuDeps): void {
   closeRowMenu(false);
   const id = btn.dataset.hbMore ?? '';
   const menu = document.createElement('div');
   menu.className = 'hb-menu';
   menu.setAttribute('role', 'menu');
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes venus de l’API ou de l’utilisateur échappés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   menu.innerHTML = menuHTML(id, getLayout());
   const r = btn.getBoundingClientRect();
   menu.style.top = String(r.bottom + window.scrollY + 6) + 'px';
@@ -80,7 +74,6 @@ export function openRowMenu(btn: HTMLElement, deps: MenuDeps): void {
   menu.scrollIntoView?.({ block: 'nearest' });
 }
 
-/** Flèches haut et bas dans le menu, Échap pour le fermer. */
 function menuKeys(e: KeyboardEvent, menu: HTMLElement): void {
   const items = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'));
   const i = items.indexOf(document.activeElement as HTMLElement);
@@ -92,7 +85,6 @@ function menuKeys(e: KeyboardEvent, menu: HTMLElement): void {
   e.stopPropagation();
 }
 
-/** Échange un bloc avec son voisin affiché (`delta` = -1 ou 1) dans la page. Renvoie l'id du voisin. */
 function swapInPage(hb: HTMLElement, delta: number): string | undefined {
   const list = blocksOf(hb.parentElement as Element);
   const other = list[list.indexOf(hb) + delta];
@@ -103,7 +95,6 @@ function swapInPage(hb: HTMLElement, delta: number): string | undefined {
   return other.dataset.hb;
 }
 
-/** Échange deux rangées dans la disposition : celle que la page montre comme voisine, même si une rangée vide la sépare. */
 function swapIds(l: HomeLayout, avail: readonly string[], a: string, b: string): HomeLayout {
   const all = fullOrder(l, avail);
   const i = all.indexOf(a);
@@ -116,7 +107,7 @@ function swapIds(l: HomeLayout, avail: readonly string[], a: string, b: string):
 
 async function persist(l: HomeLayout): Promise<void> {
   await saveLayout(l);
-  consumeLayoutDirty(); // la page est déjà à jour : pas de nouveau rendu au retour
+  consumeLayoutDirty();
 }
 
 async function runAction(act: string, id: string, btn: HTMLElement, deps: MenuDeps): Promise<void> {
@@ -143,7 +134,6 @@ async function runAction(act: string, id: string, btn: HTMLElement, deps: MenuDe
   });
 }
 
-/** Branche les menus « ⋯ » sur les rangées de l'accueil (rangées remplies plus tard comprises). Renvoie l'arrêt. */
 export function mountRowMenus(rows: Element, deps: MenuDeps): () => void {
   decorate(rows);
   let queued = false;

@@ -10,11 +10,6 @@ import { createR2MetaBlobs } from './meta-blobs.js';
 import { workersQuotaGate } from './metrics.js';
 import { createDurableObjectUserBackend } from './user-backend.js';
 
-/**
- * Cron Trigger : préchauffe les fiches des rangées d'accueil et du Top 10 dans R2 (bucket META, lt/meta-prewarm.ts), avec les
- * clés de service du serveur (secrets du Worker). Le budget quotidien MDBList passe par le Durable Object Metrics quand il
- * est lié. Sans bucket, sans jeton TMDB ou sans secret : rien. Renvoie le bilan du passage, ou undefined si rien n'a été fait.
- */
 export async function prewarmMetaFromEnv(env: WorkerEnv): Promise<PrewarmReport | undefined> {
   const bucket = env.META;
   if (bucket === undefined) return undefined;

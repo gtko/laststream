@@ -1,5 +1,3 @@
-/* Composants de la page Réglages : catégories, lignes, interrupteurs, puces, cartes de groupe.
- * Pur HTML (chaînes) : aucun état, aucun effet de bord. Les comportements sont dans settings.js et homeprefs.js. */
 import { esc } from './util';
 import { t } from '../i18n';
 
@@ -32,10 +30,8 @@ export const SET_ICON = {
   back: svg('<path d="M15 5l-7 7 7 7"/>'),
 };
 
-/** Catégorie des Réglages : `label` sert au menu et au titre du panneau, `sub` résume la catégorie sous son nom dans le menu du téléphone. */
 export interface SetCategory { id: string; label: string; sub: string }
 
-/** Catégories du menu (ordre d'affichage). Un seul panneau est affiché à la fois. */
 export const CATEGORIES: SetCategory[] = [
   { id: 'playback', label: t('Lecture'), sub: t('Intro, épisode suivant, qualité') },
   { id: 'audio', label: t('Langues'), sub: t('Audio, sous-titres, pays') },
@@ -49,10 +45,6 @@ export const CATEGORIES: SetCategory[] = [
 
 const FIND_ICON = svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>');
 
-/**
- * Menu des catégories : champ de recherche puis liste de mots. `badges` : { [idCatégorie]: texte } — pastille d'attention
- * (point ambre) sur les données réelles seulement. `subs` remplace le résumé d'une catégorie par ses valeurs du moment.
- */
 export function navHTML(cats: SetCategory[], active: string | null | undefined, badges?: Record<string, string> | null, subs?: Record<string, string> | null): string {
   const bd: Record<string, string> = badges || {};
   const sb: Record<string, string> = subs || {};
@@ -68,14 +60,12 @@ export function navHTML(cats: SetCategory[], active: string | null | undefined, 
     '<ul class="set-nav-list">' + list + '</ul></nav>';
 }
 
-/** Panneau d'une catégorie : bouton de retour au menu (téléphone), titre, puis le contenu. Masqué tant qu'il n'est pas actif. */
 export function panelHTML(cat: SetCategory, active: boolean, inner: string): string {
   return '<section class="set-panel" id="set-p-' + cat.id + '" data-cat="' + cat.id + '" aria-labelledby="set-h-' + cat.id + '" tabindex="-1"' + (active ? '' : ' hidden') + '>' +
     '<header class="set-panel-h"><button type="button" class="set-back" data-set-menu>' + SET_ICON.back + '<span>' + t('Réglages') + '</span></button>' +
     '<h2 id="set-h-' + cat.id + '">' + esc(cat.label) + '</h2></header>' + inner + '</section>';
 }
 
-/** Groupe de réglages : petit titre, description facultative, action facultative à droite du titre, puis les lignes (sans cadre). */
 export function card(title: string | null | undefined, body: string, opts?: { attrs?: string; desc?: string; aside?: string } | null): string {
   const o = opts || {};
   return '<div class="set-card"' + (o.attrs ? ' ' + o.attrs : '') + '>' +
@@ -86,13 +76,11 @@ export function card(title: string | null | undefined, body: string, opts?: { at
 let uid = 0;
 const nextId = () => 'set-r' + (++uid);
 
-/** Interrupteur : bouton role=switch (la valeur est dans aria-checked). `attrs` : name, data-set-pref… */
 function switchHTML(on: unknown, attrs: string | null | undefined, labelledBy: string) {
   return '<button type="button" class="set-switch" role="switch" data-set-toggle aria-checked="' + (on ? 'true' : 'false') + '"' +
     (labelledBy ? ' aria-labelledby="' + labelledBy + '"' : '') + (attrs ? ' ' + attrs : '') + '><span class="set-switch-k"></span></button>';
 }
 
-/** Ligne de réglage : libellé et description à gauche, contrôle à droite. `stack` : contrôle pleine largeur sous le libellé. */
 export function rowHTML(label: string, desc: string | null | undefined, control: (id: string) => string, opts?: { stack?: boolean } | null): string {
   const o = opts || {};
   const id = nextId();
@@ -100,14 +88,12 @@ export function rowHTML(label: string, desc: string | null | undefined, control:
     (desc ? '<span class="set-row-d" id="' + id + '-d">' + esc(desc) + '</span>' : '') + '</div><div class="set-row-c">' + control(id) + '</div></div>';
 }
 
-/** Ligne avec interrupteur (toute la ligne est cliquable). */
 export function switchRow(label: string, desc: string | null | undefined, on: unknown, attrs?: string | null): string {
   const id = nextId();
   return '<div class="set-row" data-nav data-sw-row><div class="set-row-t"><span class="set-row-l" id="' + id + '">' + esc(label) + '</span>' +
     (desc ? '<span class="set-row-d">' + esc(desc) + '</span>' : '') + '</div><div class="set-row-c">' + switchHTML(on, attrs, id) + '</div></div>';
 }
 
-/** Ligne avec un champ (texte, nombre, mot de passe, liste déroulante). `inner` reçoit l'identifiant du champ. */
 export function fieldRow(label: string, desc: string | null | undefined, inner: (id: string) => string, opts?: { stack?: boolean } | null): string {
   const o = opts || {};
   const id = nextId();
@@ -115,10 +101,6 @@ export function fieldRow(label: string, desc: string | null | undefined, inner: 
     (desc ? '<span class="set-row-d">' + esc(desc) + '</span>' : '') + '</label><div class="set-row-c">' + inner(id) + '</div></div>';
 }
 
-/**
- * Ligne à choix segmenté (2 ou 3 valeurs courtes) : boutons radio côte à côte. `pref` nomme le réglage (data-set-seg),
- * `value` la valeur choisie ; une valeur absente des choix ne coche rien (réglage fin fait ailleurs).
- */
 export function segRow(label: string, desc: string | null | undefined, seg: { pref: string; choices: ReadonlyArray<readonly [string, string]>; value: string }): string {
   const { pref, choices, value } = seg;
   const id = nextId();
@@ -128,12 +110,10 @@ export function segRow(label: string, desc: string | null | undefined, seg: { pr
     '</div></div></div>';
 }
 
-/** Coche le choix `value` d'un segment (aucun si la valeur n'en fait pas partie). */
 export function setSeg(group: Element, value: string): void {
   group.querySelectorAll('[data-val]').forEach((b) => b.setAttribute('aria-checked', String(b.getAttribute('data-val') === value)));
 }
 
-/** « Plus de réglages » : les réglages fins d'une catégorie, repliés par défaut. Vide si `inner` est vide. */
 export function moreHTML(inner: string): string {
   if (!inner) return '';
   const n = (inner.match(/class="set-row[ "]/g) || []).length;
@@ -141,7 +121,6 @@ export function moreHTML(inner: string): string {
     (n ? ' <span class="set-more-n">' + n + '</span>' : '') + '</button></div><div class="set-more-c" hidden>' + inner + '</div></div>';
 }
 
-/** Puce à cocher (bouton role=checkbox) : langues, résolutions, genres. */
 export function chipHTML(label: string, on: unknown, attrs?: string | null): string {
   return '<button type="button" class="set-chip" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '"' + (attrs ? ' ' + attrs : '') + '>' +
     '<span class="set-chip-i" aria-hidden="true"></span><span class="set-chip-l">' + esc(label) + '</span></button>';
@@ -149,14 +128,12 @@ export function chipHTML(label: string, on: unknown, attrs?: string | null): str
 
 export const chipsHTML = (label: string, chips: string): string => '<div class="set-chips" role="group" aria-label="' + esc(label) + '" data-nav>' + chips + '</div>';
 
-/** Lit l'état d'un interrupteur ou d'une puce (bouton à aria-checked) ou d'une case native. */
 export function isOn(el: Element | null | undefined): boolean {
   if (!el) return false;
   if (el instanceof HTMLInputElement && el.type === 'checkbox') return el.checked;
   return el.getAttribute('aria-checked') === 'true';
 }
 
-/** Inverse un interrupteur ou une puce, et renvoie le nouvel état. */
 export function flip(el: Element): boolean {
   const on = !isOn(el);
   el.setAttribute('aria-checked', String(on));

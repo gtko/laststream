@@ -1,24 +1,13 @@
-//! App Android : l'interface est chargée depuis le serveur Laststream, comme dans l'ancienne app Capacitor, et
-//! retrouve l'API Capacitor qu'elle attend (`window.Capacitor`, plugins natifs) par `capacitor.js`, injecté avant ses
-//! scripts. Les plugins Kotlin repris de l'app Capacitor (lecteur libVLC, téléchargements, mise à jour, écran) sont compilés
-//! par le projet Gradle (`gen/android`) et servis par le plugin Tauri `capacitor` (`CapacitorBridgePlugin`).
-//!
-//! Démarrage : `android.html` (dans `splash/`) sonde le serveur puis s'y rend ; hors ligne, elle s'y rend quand même si l'app
-//! a déjà été ouverte (copie gardée par le service worker, accueil hors connexion), sinon elle propose de réessayer.
-
 use tauri::plugin::{Builder as PluginBuilder, PluginHandle, TauriPlugin};
 use tauri::{Manager, Runtime, WebviewUrl, WebviewWindowBuilder};
 use url::Url;
 
-/// Interface Laststream, seule origine à qui l'API native est ouverte (voir `capabilities/mobile.json`).
 const APP_HOST: &str = "app.laststream.app";
 
 const CAPACITOR_JS: &str = include_str!("capacitor.js");
 
-/// Poignée du plugin Kotlin, pour ouvrir un lien externe depuis le Rust.
 struct Bridge<R: Runtime>(PluginHandle<R>);
 
-/// Navigation permise dans la WebView : la page de démarrage locale et l'interface Laststream.
 fn is_inside(url: &Url) -> bool {
     match url.scheme() {
         "https" => url.host_str() == Some(APP_HOST),
@@ -46,12 +35,10 @@ pub fn run() {
             let handle = app.handle().clone();
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("android.html".into()))
                 .initialization_script(CAPACITOR_JS)
-                // Lien hors de l'interface (aide, connexion d'un service…) : ouvert dans le navigateur, comme Capacitor.
                 .on_navigation(move |url| {
                     if is_inside(url) {
                         return true;
                     }
-                    // Hors du fil de la WebView : l'appel au Kotlin attend sa réponse.
                     let handle = handle.clone();
                     let target = url.to_string();
                     std::thread::spawn(move || {

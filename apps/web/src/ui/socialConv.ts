@@ -1,7 +1,3 @@
-/* Discussions Social v3 (lot F3) : gestionnaire des fenêtres. Bureau : une fenêtre ouverte, ancrée à gauche de la barre
- * latérale, et des onglets réduits (avec non-lus) à sa gauche ; l'état ouvert est conservé par profil. Mobile (< 768 px) :
- * plein écran, une seule discussion. Le module enregistre openConversation et renderConversationList dans socialHooks ;
- * main.js appelle configureSocialConv({ launch, toast }) une fois la lecture disponible. */
 import * as store from '../data/socialStore';
 import { auth, onAuthChange } from '../data/auth';
 import { registerSocialHook } from './socialHooks';
@@ -17,7 +13,6 @@ type Deps = { launch: (...a: never[]) => unknown; toast: (m: string) => unknown 
 type ThreadCtrl = ReturnType<typeof createThread> & { mode?: string };
 
 let deps: Deps = { launch: () => undefined, toast: () => undefined };
-/** Conversation ouverte, onglets réduits (du plus récent au plus ancien). */
 let active: string | null = null;
 let min: string[] = [];
 let ctrl: ThreadCtrl | null = null;
@@ -35,7 +30,6 @@ const profileId = () => (auth.profile ? auth.profile.id : '');
 const isMobile = () => (mql ? mql.matches : (typeof window !== 'undefined' && window.innerWidth <= MOBILE_MAX));
 const persist = () => { if (!isMobile()) saveWinState(profileId(), { active, min }); };
 
-/** Distance entre la fenêtre et le bord droit : la largeur de la barre latérale ouverte, plus une marge. */
 function anchor() {
   if (!root) return;
   const sb = document.getElementById('social-sidebar');
@@ -121,7 +115,6 @@ function paintTabs(s = store.getState()) {
 
 function onStore(s: SocialState) {
   if (!socialAvailable()) { closeAll(); return; }
-  // Conversation disparue (groupe quitté, ami retiré) une fois la liste connue.
   if (s.me) {
     const gone = (c: string) => !convInfo(c, s);
     const known = s.conversations.length + s.groups.length + s.friends.length + s.household.length > 0;
@@ -176,7 +169,6 @@ function closeAll() {
   teardownRoot();
 }
 
-/** Hook `openConversation` : « dm:<pid> », « g:<id> » (ou un pid seul, ancien appel de la barre). */
 export function openConversation(arg: unknown) {
   const conv = normalizeConv(arg);
   if (!conv || !socialAvailable()) return;
@@ -185,7 +177,6 @@ export function openConversation(arg: unknown) {
   open(conv);
 }
 
-/** Retour du gestionnaire à l'état initial (tests). */
 export function resetSocialConv() {
   closeAll();
   restored = false;
@@ -197,12 +188,10 @@ export function resetSocialConv() {
 
 function onMql() {
   if (!root) return;
-  // Changement de largeur : la discussion ouverte est reconstruite en fenêtre ou en plein écran (brouillon conservé).
   mountActive();
   paintTabs();
 }
 
-/** Restaure fenêtre et onglets du profil une fois le store chargé (bureau seulement). */
 function restore() {
   if (restored || isMobile()) return;
   const saved = loadWinState(profileId());
@@ -225,7 +214,6 @@ function restore() {
   });
 }
 
-/** Branche la lecture et le message d'erreur ; restaure l'état ouvert. À appeler une fois depuis main.js. */
 export function configureSocialConv(d: Deps) {
   deps = { launch: d.launch, toast: d.toast };
   if (typeof window !== 'undefined' && window.matchMedia && !mql) {
@@ -237,12 +225,11 @@ export function configureSocialConv(d: Deps) {
   if (socialAvailable()) restore();
 }
 
-/** Changement de profil (adulte vers adulte compris) : fenêtres et onglets du profil quitté sont fermés, ceux du nouveau restaurés. */
 function onAuth() {
   const pid = profileId();
   if (pid === authPid) return;
   authPid = pid;
-  closeAll(); // détruit le fil (et son intervalle), désabonne le store, vide fenêtre et onglets
+  closeAll();
   restored = false;
   if (pid && socialAvailable()) restore();
 }

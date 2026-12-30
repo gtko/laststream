@@ -1,9 +1,6 @@
-/* Fonctions pures du suivi de l'algorithme de recommandation (console d'administration) : libellés des traits de goût,
- * libellés des signaux, taux de l'entonnoir (affichage → fiche → lecture → fin) et série par jour. */
 import { t as tr } from '../i18n';
 import type { RecoOverview } from './adminApi';
 
-/** Libellés des types de signaux. */
 export const KIND_LABEL: Record<string, string> = {
   impression: tr('Affiche vue'),
   open: tr('Fiche ouverte'),
@@ -34,13 +31,11 @@ function displayName(type: 'language' | 'region', code: string): string {
   }
 }
 
-/** Contexte appris avec le type de titre (`evening|tv` → « Séries le soir »). */
 function contextLabel(raw: string): string {
   const [ctx = '', type = ''] = raw.split('|');
   return (TYPE[type] || type) + ' ' + (MOMENT[ctx] || DEVICE[ctx] || ctx);
 }
 
-/** Libellé par famille de trait (`raw` : la partie après « : »). */
 const FAMILY_LABEL: Record<string, (raw: string, genres: Readonly<Record<number, string>>) => string> = {
   g: (raw, genres) => genres[Number(raw)] || tr('Genre {raw}', { raw }),
   l: (raw) => tr('Langue : {name}', { name: displayName('language', raw) }),
@@ -52,21 +47,18 @@ const FAMILY_LABEL: Record<string, (raw: string, genres: Readonly<Record<number,
   x: contextLabel,
 };
 
-/** Libellé lisible d'un trait (`g:28` → « Action », `x:evening|tv` → « Séries le soir »). `genres` : noms des genres TMDB. */
 export function featureLabel(key: string, genres: Readonly<Record<number, string>>): string {
   const [family = '', raw = ''] = key.split(/:(.*)/s);
   const label = FAMILY_LABEL[family];
   return label ? label(raw, genres) : key;
 }
 
-/** Taux de l'entonnoir sur 7 jours (null quand le dénominateur est nul). */
 export interface RecoRates {
   openRate: number | null;
   playRate: number | null;
   finishRate: number | null;
   abandonRate: number | null;
   hideRate: number | null;
-  /** Lectures par affichage, titres de l'exploration contre le reste. */
   explorePlay: number | null;
   exploitPlay: number | null;
 }
@@ -89,17 +81,14 @@ export function recoRates(o: RecoOverview): RecoRates {
   };
 }
 
-/** Jours (AAAA-MM-JJ) des `days` derniers jours jusqu'à `today` inclus. */
 export function lastDays(today: string, days: number): string[] {
   const base = Date.parse(today + 'T00:00:00Z');
   return Array.from({ length: days }, (_, i) => new Date(base - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10));
 }
 
-/** Nombre de signaux par jour pour un ou plusieurs types (0 les jours sans signal). */
 export function dailySeries(byDay: RecoOverview['byDay'], days: readonly string[], kinds: readonly string[]): number[] {
   return days.map((day) => byDay.filter((r) => r.day === day && kinds.includes(r.kind)).reduce((sum, r) => sum + r.n, 0));
 }
 
-/** Entrées d'un comptage, de la plus grande à la plus petite. */
 export const sortedCounts = (counts: Readonly<Record<string, number>>): [string, number][] =>
   Object.entries(counts).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));

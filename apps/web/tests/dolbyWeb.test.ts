@@ -6,13 +6,8 @@ import { toSourceViews, withWebPlayback } from '../src/sources/info';
 import { recommend } from '../src/sources/rank';
 import { getLaststream, type Stream } from '../src/data/stream';
 
-/* Dolby (AC-3 / E-AC-3) dans le navigateur : détection native (Edge sous Windows, Safari), pas de repli ni de badge « sans son »
- * quand le navigateur le décode lui-même, et préférence AAC / Opus à résolution proche quand il ne le décode pas. */
-
 const ALL_AUDIO = ['aac', 'mp3', 'opus', 'flac', 'vorbis'];
-/** Navigateur sans Dolby natif (Chrome / Firefox tels que le repli les suppose). */
 const plain = { formats: ['mp4', 'matroska,webm', 'webm'], videoCodecs: ['h264'], audioCodecs: ALL_AUDIO, maxAudioChannels: 6 };
-/** Edge sous Windows / Safari : le Dolby est annoncé et lu. */
 const edge = { ...plain, audioCodecs: [...ALL_AUDIO, 'eac3', 'ac3'], dolbyNative: true };
 
 describe('détection du Dolby natif', () => {
@@ -72,7 +67,6 @@ describe('web sans Dolby natif : source AAC / Opus de résolution proche avant u
   const rank = (list: Stream[], caps: typeof plain, preferAac: boolean, preferred: 'fr' | 'en' = 'fr') =>
     recommend(withWebPlayback(toSourceViews(list), caps, { appAudio: true }), null, preferred, { preferDirect: true, preferAac })!;
 
-  // Dolby 1080p (mkv, décodé par l’app), AAC 1080p (avi, conversion audio : même rang web), AAC 480p (lecture directe).
   const dolby = mk({ resolution: '1080p', height: 1080, score: 90 }, 'Film.1080p.WEB.DDP5.1.mkv');
   const aac1080 = mk({ resolution: '1080p', height: 1080, score: 60 }, 'Film.1080p.WEB.AAC.avi');
 

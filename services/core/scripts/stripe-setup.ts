@@ -1,11 +1,3 @@
-// Configuration du compte Stripe du service en ligne (LAST-1662) : produit, prix annuel, essai payant, coupon filleul,
-// portail client et webhook, puis secrets du Worker. Idempotent : ce qui existe déjà (mêmes identifiants) est repris.
-//
-//   npm run stripe:setup -- --key-ref "op://Coffre/Élément/champ" --account acct_… [--dry-run] [--no-push]
-//
-// La clé secrète est lue dans 1Password (`op read`, comme seed-demo-keys) ou dans STRIPE_SECRET_KEY. Aucune valeur
-// secrète n'est affichée : seuls des identifiants publics (prod_…, price_…, coupon, we_…) sortent. Les secrets du Worker
-// sont envoyés à `wrangler secret put` par l'entrée standard. Voir docs/abonnement.md, « Mise en route ».
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createStripeClient, StripeError, type FormValue, type StripeClient } from '../src/billing/stripe.js';
@@ -43,9 +35,7 @@ export interface SetupResult {
   couponId: string;
   portalConfigurationId: string;
   webhookId: string;
-  /** Secret de signature du webhook : seulement quand le webhook vient d'être créé (Stripe ne le redonne jamais). */
   webhookSecret: string | undefined;
-  /** Ce qui a été créé (le reste existait déjà). */
   created: string[];
 }
 
@@ -74,10 +64,6 @@ async function priceByLookup(stripe: StripeClient, lookup: string): Promise<Pric
   return list.data[0];
 }
 
-/**
- * Crée ce qui manque sur le compte Stripe. `expectedAccount` protège contre une clé d'un autre compte : rien n'est créé
- * si l'identifiant du compte de la clé diffère. `dryRun` : lecture seule, `created` liste ce qui serait créé.
- */
 export async function setupStripe(stripe: StripeClient, expectedAccount: string, opts: { dryRun: boolean; plan?: SetupPlan }): Promise<SetupResult> {
   const plan = opts.plan ?? DEFAULT_PLAN;
   const account = await stripe.get<{ id: string }>('/account');
@@ -118,8 +104,6 @@ export async function setupStripe(stripe: StripeClient, expectedAccount: string,
     throw new Error(`le prix ${TRIAL_LOOKUP} existe avec un autre montant ou est récurrent : corrige-le à la main`);
   }
 
-  // Moitié prix la première année du filleul. « repeating » 12 mois et non « once » : une facture d'essai consommerait
-  // un coupon « once ».
   const coupon =
     (await getOrNull<{ id: string }>(stripe, `/coupons/${COUPON_ID}`)) ??
     (await make('coupon', '/coupons', { id: COUPON_ID, name: 'Parrainage : 1re année à moitié prix', percent_off: 50, duration: 'repeating', duration_in_months: 12 }, { id: COUPON_ID }));
@@ -169,7 +153,6 @@ export async function setupStripe(stripe: StripeClient, expectedAccount: string,
   };
 }
 
-/** Secrets et variables du Worker, dans l'ordre d'envoi. La clé secrète et le secret du webhook ne sont jamais affichés. */
 export function workerSecrets(result: SetupResult, secretKey: string): [string, string][] {
   const out: [string, string][] = [
     ['STRIPE_SECRET_KEY', secretKey],
@@ -235,7 +218,6 @@ async function main(): Promise<void> {
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
   main().catch((err: unknown) => {
-    // Jamais la valeur d'une clé : StripeError ne porte qu'un code, et les erreurs d'op ne sont pas reprises.
     const message = err instanceof StripeError ? `Stripe a refusé (${err.status} ${err.code})` : err instanceof Error ? err.message : 'erreur inconnue';
     console.error(`Configuration Stripe interrompue : ${message}`);
     process.exit(1);

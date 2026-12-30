@@ -1,4 +1,3 @@
-// Navigation à la télécommande en mode TV : choix de l'élément (fonctions pures), centrage, prise des flèches, bascule du mode.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { centeredScroll, pageScroll, pickEntry, pickNext, rememberInRow, revealCentered, spatialMove, REMOTE_SKIP } from '../src/remote/spatial';
 import { onTvArrow, startTvNav } from '../src/ui/tvNav';
@@ -27,7 +26,6 @@ describe('choix de la cible', () => {
 
   it('bas : la rangée la plus proche d’abord, même si une rangée plus loin est mieux alignée', () => {
     const from = box(0, 0, 400, 200);
-    // Pastilles juste dessous mais décalées à droite, rangée d'affiches bien alignée mais plus bas.
     const pills = box(520, 260, 80, 40);
     const farRow = box(0, 700, 300, 300);
     expect(pickNext(from, [farRow, pills], 'down')).toBe(1);
@@ -35,8 +33,8 @@ describe('choix de la cible', () => {
 
   it('haut : une ligne de pastilles ne s’étend pas à la rangée de dessus, même proche et mieux alignée', () => {
     const from = box(1000, 290, 180, 270);
-    const pills = box(300, 190, 340, 42); // filtres « Sorties de la semaine », à gauche
-    const tiles = box(900, -20, 420, 155); // rangée du dessus, 155 px plus haut, bien alignée
+    const pills = box(300, 190, 340, 42);
+    const tiles = box(900, -20, 420, 155);
     expect(pickNext(from, [tiles, pills], 'up')).toBe(1);
   });
 
@@ -48,11 +46,11 @@ describe('choix de la cible', () => {
 
   it('entrée dans une rangée : l’affiche entière la plus proche de la colonne d’où l’on vient, jamais de dérive', () => {
     const items = [box(-200, 0), box(260, 0), box(40, 0), box(1400, 0)];
-    expect(pickEntry(items, { left: 0, right: 1280 }, 90)).toBe(2); // juste dessous
+    expect(pickEntry(items, { left: 0, right: 1280 }, 90)).toBe(2);
     expect(pickEntry(items, { left: 0, right: 1280 }, 300)).toBe(1);
-    expect(pickEntry(items, { left: 0, right: 1280 }, 1300)).toBe(1); // l'affiche coupée à droite ne compte qu'en dernier
-    expect(pickEntry([box(0, 0), box(200, 0)], { left: 0, right: 1280 }, 150)).toBe(0); // à égalité : la plus à gauche
-    expect(pickEntry([box(1400, 0), box(1600, 0)], { left: 0, right: 1280 }, 0)).toBe(0); // rien d'entier : la plus proche
+    expect(pickEntry(items, { left: 0, right: 1280 }, 1300)).toBe(1);
+    expect(pickEntry([box(0, 0), box(200, 0)], { left: 0, right: 1280 }, 150)).toBe(0);
+    expect(pickEntry([box(1400, 0), box(1600, 0)], { left: 0, right: 1280 }, 0)).toBe(0);
     expect(pickEntry([], { left: 0, right: 1280 }, 0)).toBe(-1);
   });
 });
@@ -65,7 +63,6 @@ describe('centrage', () => {
   });
 
   it('tient compte de la barre du haut fixe', () => {
-    // Zone visible de 80 à 720 : centre à 400.
     expect(centeredScroll({ scroll: 1000, start: 600, size: 200, view: 720, max: 9000, inset: 80 })).toBe(1300);
   });
 
@@ -136,11 +133,9 @@ describe('flèches en mode TV', () => {
     document.documentElement.dataset.device = 'tv';
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     vi.spyOn(window, 'scrollBy').mockImplementation(() => undefined);
-    // Bas : rien dessous, la flèche est quand même prise et la page défile pour lire la suite.
     const e = arrow('ArrowDown');
     onTvArrow(e);
     expect(e.defaultPrevented).toBe(true);
-    // Touche maintenue : pas plus d'un pas toutes les 110 ms.
     const r1 = arrow('ArrowRight', { repeat: true });
     const r2 = arrow('ArrowRight', { repeat: true });
     onTvArrow(r1);
@@ -178,17 +173,17 @@ describe('flèches en mode TV', () => {
       onTvArrow(e);
       return e.defaultPrevented;
     };
-    expect(press('ArrowLeft', 1)).toBe(false); // le curseur recule
+    expect(press('ArrowLeft', 1)).toBe(false);
     expect(press('ArrowRight', 1)).toBe(false);
-    expect(press('ArrowLeft', 0)).toBe(true); // début du texte : on passe au voisin
-    expect(press('ArrowRight', 3)).toBe(true); // fin du texte
-    input.setSelectionRange(0, 2); // sélection : le champ garde la touche
+    expect(press('ArrowLeft', 0)).toBe(true);
+    expect(press('ArrowRight', 3)).toBe(true);
+    input.setSelectionRange(0, 2);
     const e = new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true });
     Object.defineProperty(e, 'target', { value: input });
     onTvArrow(e);
     expect(e.defaultPrevented).toBe(false);
     const num = document.createElement('input');
-    num.type = 'number'; // pas de curseur lisible : la flèche passe au voisin
+    num.type = 'number';
     document.body.append(num);
     const n = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
     Object.defineProperty(n, 'target', { value: num });
@@ -210,7 +205,7 @@ describe('flèches en mode TV', () => {
       onTvArrow(e);
       return e.defaultPrevented;
     };
-    expect(press('ArrowRight')).toBe(false); // la note change, la navigation ne touche à rien
+    expect(press('ArrowRight')).toBe(false);
     expect(document.activeElement).toBe(stars);
     expect(press('ArrowDown')).toBe(true);
     expect(document.activeElement).toBe(below);
@@ -240,7 +235,7 @@ describe('flèches en mode TV', () => {
     h1.tabIndex = -1;
     document.body.append(h1);
     h1.focus();
-    const b = at(document.body, 0, 200); // rangées arrivées plus tard
+    const b = at(document.body, 0, 200);
     keepFocus();
     await new Promise((r) => requestAnimationFrame(() => r(undefined)));
     expect(document.activeElement).toBe(b);
@@ -256,7 +251,7 @@ describe('flèches en mode TV', () => {
     keepFocus();
     await new Promise((r) => requestAnimationFrame(() => r(undefined)));
     expect(document.activeElement).toBe(document.body);
-    const card = at(document.body, 0, 300); // contenu arrivé
+    const card = at(document.body, 0, 300);
     keepFocus();
     await new Promise((r) => requestAnimationFrame(() => r(undefined)));
     expect(document.activeElement).toBe(card);
@@ -267,7 +262,7 @@ describe('flèches en mode TV', () => {
     const { keepFocus } = await import('../src/ui/tvNav');
     const b = at(document.body, 0, 100);
     keepFocus();
-    keepFocus(); // une seule fois par image
+    keepFocus();
     await new Promise((r) => requestAnimationFrame(() => r(undefined)));
     expect(document.activeElement).toBe(b);
     b.blur();
@@ -311,7 +306,7 @@ describe('flèches en mode TV', () => {
 
   it('écrans d’avant l’app (« Qui regarde ? ») : navigation sans menu ; ensuite le menu, jamais ouvert par-dessus une fenêtre', async () => {
     document.documentElement.dataset.device = 'tv';
-    vi.resetModules(); // module neuf : ni navigation ni menu installés
+    vi.resetModules();
     const { startTvNav, onTvArrow } = await import('../src/ui/tvNav');
     const { mountTvRail, openTvRail } = await import('../src/ui/tvRail');
     startTvNav(false);
@@ -329,7 +324,7 @@ describe('flèches en mode TV', () => {
     startTvNav();
     expect(mountTvRail).toHaveBeenCalledTimes(1);
     onTvArrow(arrow('ArrowLeft'));
-    expect(openTvRail).not.toHaveBeenCalled(); // fenêtre ouverte
+    expect(openTvRail).not.toHaveBeenCalled();
     dlg.remove();
     const page = at(document.body, 0, 100);
     page.focus();
@@ -357,13 +352,12 @@ describe('flèches en mode TV', () => {
     b.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 3000, width: 100, height: 100 });
     document.body.append(b);
     b.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-    expect(glideTo).toHaveBeenCalledWith(document.documentElement, 'top', expect.any(Number)); // glissement doux (remote/glide.ts)
+    expect(glideTo).toHaveBeenCalledWith(document.documentElement, 'top', expect.any(Number));
     expect(scroll).not.toHaveBeenCalled();
     delete (document.documentElement as unknown as { scrollHeight?: number }).scrollHeight;
   });
 });
 
-/** Bouton posé à (x, y) en coordonnées d'écran. */
 function at(parent: HTMLElement, x: number, y: number, cls = ''): HTMLButtonElement {
   const b = document.createElement('button');
   b.className = cls;
@@ -373,7 +367,6 @@ function at(parent: HTMLElement, x: number, y: number, cls = ''): HTMLButtonElem
   return b;
 }
 
-/** Rangée qui défile de côté (overflow-x) posée sur la ligne y. */
 function row(y: number, xs: number[], cls: string[] = []): { el: HTMLElement; items: HTMLButtonElement[] } {
   const el = document.createElement('div');
   el.style.overflowX = 'auto';
@@ -388,13 +381,13 @@ describe('rangées et pages', () => {
     const a = row(100, [0, 200, 400]);
     const b = row(300, [0, 200, 400]);
     a.items[2]!.focus();
-    rememberInRow(a.items[2]!); // en vrai : le focusin de tvNav
+    rememberInRow(a.items[2]!);
     expect(spatialMove('down')).toBe(true);
-    expect(document.activeElement).toBe(b.items[2]); // juste dessous
+    expect(document.activeElement).toBe(b.items[2]);
     spatialMove('left');
     expect(document.activeElement).toBe(b.items[1]);
     spatialMove('up');
-    expect(document.activeElement).toBe(a.items[1]); // pas l'affiche choisie la dernière fois (à droite)
+    expect(document.activeElement).toBe(a.items[1]);
     spatialMove('left');
     spatialMove('down');
     expect(document.activeElement).toBe(b.items[0]);
@@ -416,7 +409,7 @@ describe('rangées et pages', () => {
     expect(document.activeElement).toBe(key);
     key.remove();
     first.focus();
-    expect(spatialMove('left')).toBe(false); // rien à côté : tvNav ouvre le menu
+    expect(spatialMove('left')).toBe(false);
   });
 
   it('haut / bas : la rangée où l’on entre ne glisse pas de côté si l’affiche y est entière (les rangées n’avancent plus seules)', () => {
@@ -433,7 +426,7 @@ describe('rangées et pages', () => {
     expect(document.activeElement).toBe(b.items[2]);
     expect(vi.mocked(glideTo).mock.calls.some(([box, axis]) => box === b.el && axis === 'left')).toBe(false);
     vi.mocked(glideTo).mockClear();
-    spatialMove('left'); // de côté : la rangée suit l'affiche choisie (centrée) comme avant
+    spatialMove('left');
     expect(vi.mocked(glideTo).mock.calls.some(([box, axis]) => box === b.el && axis === 'left')).toBe(true);
   });
 
@@ -467,7 +460,6 @@ describe('rangées et pages', () => {
     const again = at(document.body, 300, 100);
     const further = at(document.body, 600, 100);
     expect(document.activeElement).toBe(document.body);
-    // La touche redonne d'abord le focus à l'élément revenu à la même place, sans encore bouger.
     spatialMove('right');
     expect(document.activeElement).toBe(again);
     spatialMove('right');
@@ -488,7 +480,7 @@ describe('rangées et pages', () => {
     c1.focus();
     spatialMove('down');
     expect(document.activeElement).toBe(c2);
-    expect(spatialMove('down')).toBe(false); // bas du contenu : on ne saute pas dans le menu (m2 est plus bas)
+    expect(spatialMove('down')).toBe(false);
     m1.focus();
     spatialMove('down');
     expect(document.activeElement).toBe(m2);
@@ -581,7 +573,7 @@ describe('rangées et pages', () => {
     sum.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 200, width: 300, height: 30 });
     d.append(sum);
     document.body.append(d);
-    const inside = at(d, 0, 120); // Chrome garde une boîte au contenu replié
+    const inside = at(d, 0, 120);
     const after = at(document.body, 0, 400);
     top.focus();
     spatialMove('down');
@@ -600,7 +592,7 @@ describe('rangées et pages', () => {
     title.tabIndex = -1;
     title.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 100, width: 300, height: 40 });
     document.body.append(title);
-    rememberInRow(title); // focus donné au titre par la vue, puis perdu au rendu suivant
+    rememberInRow(title);
     title.remove();
     at(document.body, 0, 100);
     const cur = at(document.body, 0, 200);
@@ -623,7 +615,6 @@ describe('rangées et pages', () => {
     revealCentered(far, 'auto');
     delete (document.documentElement as unknown as { scrollTop?: number }).scrollTop;
     expect(scroll).not.toHaveBeenCalled();
-    // Centre de la zone visible : 80 + (innerHeight - 80) / 2.
     expect(top).toBe(Math.round(2000 + 40 - (80 + (innerHeight - 80) / 2)));
     delete (document.documentElement as unknown as { scrollHeight?: number }).scrollHeight;
   });
@@ -658,7 +649,7 @@ describe('bascule du mode TV', () => {
 
   it('Ctrl+Alt+T bascule le mode TV', async () => {
     const { applyDeviceMode, isTvDevice } = await import('../src/ui/device');
-    vi.spyOn(console, 'error').mockImplementation(() => undefined); // location.reload absent de jsdom
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     applyDeviceMode();
     expect(isTvDevice()).toBe(false);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 't', code: 'KeyT', ctrlKey: true, altKey: true, bubbles: true, cancelable: true }));

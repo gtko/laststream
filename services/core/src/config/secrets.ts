@@ -1,7 +1,6 @@
 import { isRecord } from '../sources/http.js';
 import type { Config } from './schema.js';
 
-/** Champs de `services` considérés comme secrets. `openrouterModel` est un nom de modèle, il n'est pas secret. */
 const SERVICE_SECRET_FIELDS = [
   'tmdbToken',
   'tmdbApiKey',
@@ -15,16 +14,13 @@ const SERVICE_SECRET_FIELDS = [
   'animeskipClientId',
 ] as const;
 
-/** Longueur minimale d'un secret pour que le masque en montre les quatre derniers caractères. */
 const LAST4_MIN_LENGTH = 12;
 
-/** Masque renvoyé à la place d'un secret : sa présence, et ses quatre derniers caractères si la clé est assez longue. */
 interface SecretMask {
   set: true;
   last4?: string;
 }
 
-/** Libellé des quatre derniers caractères, ou undefined si la clé est trop courte pour en montrer une partie. */
 export function last4Label(value: string): string | undefined {
   return value.length >= LAST4_MIN_LENGTH ? `…${value.slice(-4)}` : undefined;
 }
@@ -34,10 +30,6 @@ function maskSecret(value: string): SecretMask {
   return last4 === undefined ? { set: true } : { set: true, last4 };
 }
 
-/**
- * Configuration pour l'affichage (configurateur) : mêmes champs, secrets remplacés par leur masque. Aucune valeur
- * secrète n'est présente dans le résultat.
- */
 export function maskConfig(config: Config): Record<string, unknown> {
   const services: Record<string, unknown> = { ...config.services };
   for (const field of SERVICE_SECRET_FIELDS) {
@@ -50,31 +42,18 @@ export function maskConfig(config: Config): Record<string, unknown> {
   return masked;
 }
 
-/**
- * Vrai si une valeur saisie signifie « garder la valeur précédente » : vide, absente, masque renvoyé tel quel, ou
- * libellé des quatre derniers caractères de la valeur précédente.
- */
 function keepsPrevious(value: unknown, previous: string | undefined): boolean {
   if (value === undefined || (typeof value === 'string' && value.trim() === '')) return true;
   if (isRecord(value)) return value.set === true;
   return typeof value === 'string' && previous !== undefined && value === last4Label(previous);
 }
 
-/**
- * Garde le secret précédent. Sans précédente, une valeur vide disparaît ; un masque reste une erreur : il est remplacé
- * par un objet que la validation refuse (jamais une valeur inventée ni silencieusement perdue).
- */
 function keepSecret(target: Record<string, unknown>, key: string, value: unknown, before: string | undefined): void {
   if (before !== undefined) target[key] = before;
   else if (value === undefined || (typeof value === 'string' && value.trim() === '')) delete target[key];
   else target[key] = { set: true };
 }
 
-/**
- * Fusionne une modification du configurateur avec la configuration précédente (déjà déchiffrée) : pour chaque secret
- * vide, absent ou masqué, la valeur précédente est gardée. Une section `services` absente garde donc tous ses secrets.
- * Un objet `debrid` absent signifie « sans debrid » (le retirer reste possible). Les sources sont appariées par type et nom.
- */
 export function mergeSecrets(patch: Record<string, unknown>, previous: Config | undefined): Record<string, unknown> {
   const merged: Record<string, unknown> = { ...patch };
 

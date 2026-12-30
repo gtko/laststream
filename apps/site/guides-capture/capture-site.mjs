@@ -1,11 +1,3 @@
-// Captures de l'app pour la page d'accueil du site (public/assets/shots), en mode démo (`?demo=1&clean=1`), sans compte.
-// Catalogue factice (mock-catalog.mjs : titres inventés, jaquettes et fonds générés par IA) : aucune affiche réelle,
-// aucun appel TMDB ni serveur Laststream. Toute requête vers un autre hôte que localhost est servie par le mock ou bloquée.
-//
-// Usage : app Vite lancée (npx vite --port 8093 --strictPort dans apps/web), puis
-//   CAPTURE_APP_URL=http://localhost:8093 node capture-site.mjs
-// Produit dans out/site/ : <nom>.webp (2400x1500 ou 1170x2532), <nom>-1200.webp et <nom>-600.webp.
-// Copie ensuite à la main dans public/assets/shots/ après relecture.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -23,10 +15,8 @@ const MOBILE = { width: 390, height: 844 };
 const MAX_BYTES = { full: 420 * 1024, 1200: 200 * 1024, 600: 80 * 1024 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Polices de l'app (Google Fonts) : seul hôte externe autorisé, pour un rendu identique à l'app publiée.
 const FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com']);
 
-/** Sans bande-annonce : le lecteur YouTube (bloqué ici) laisserait un cadre vide sur la fiche et l'accueil mobile. */
 function withoutTrailers(body) {
   if (!body || typeof body !== 'object') return body;
   if (body.videos) return { ...body, videos: { results: [] } };
@@ -41,7 +31,6 @@ function runFfmpeg(args) {
   if (r.status !== 0) throw new Error(`ffmpeg a échoué : ${(r.stderr || '').trim().slice(0, 400)}`);
 }
 
-/** PNG → WebP à la largeur voulue ; qualité décroissante jusqu'à passer sous le plafond. */
 function toWebp(png, dest, width, max) {
   let last = null;
   for (const q of [82, 76, 70, 64]) {
@@ -52,7 +41,6 @@ function toWebp(png, dest, width, max) {
   return last;
 }
 
-// L'accueil enfant ne met en avant qu'un titre avec bande-annonce : on la garde pour lui seulement.
 const opts = { trailers: false };
 
 async function newContext(browser, { mobile }) {
@@ -69,7 +57,6 @@ async function newContext(browser, { mobile }) {
     }
     const json = (status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(body) });
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST' } });
-    // Mode démo : config publique factice (aucun appel au vrai serveur).
     if (/\/config\/encode$/.test(url.pathname)) return json(200, { config: 'demo' });
     const mock = catalogResponse(url.pathname, url.searchParams);
     if (mock) return json(mock.status, opts.trailers ? mock.body : withoutTrailers(mock.body));
@@ -84,8 +71,6 @@ async function newContext(browser, { mobile }) {
 async function waitHome(page) {
   await page.locator('.row-title').first().waitFor({ state: 'visible', timeout: 30_000 });
   await sleep(2500);
-  // La reprise de démonstration n'a pas d'image dans le catalogue factice (vignette vide) et la carte des badges
-  // prend la place des affiches : la capture montre directement les rangées, révélées par un aller-retour de défilement.
   await page.addStyleTag({ content: '.hb:has(#cont-slot), .feat-home { display: none !important; }' });
   for (const top of [500, 1000, 0]) {
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);

@@ -1,5 +1,3 @@
-// Sous-titres de l'hôte côté invité (src/ui/guestsubs.js) : pistes du salon, menu, cue active selon la position,
-// échappement du texte, langue mémorisée, stockage indisponible. Le VTT passe par parseCues (src/player/subs.ts).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanTracks, createGuestSubs, SUBS_KEY } from '../src/ui/guestsubs';
 import { createGuestControls } from '../src/ui/guestplayer';
@@ -194,7 +192,6 @@ describe('menu', () => {
 });
 
 describe('Échap', () => {
-  /** Écouteur de bulle sur document, comme le gestionnaire global de la page (events.js) qui quitte la page. */
   function globalKeydown() {
     const fn = vi.fn();
     document.addEventListener('keydown', fn);

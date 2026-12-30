@@ -1,13 +1,3 @@
-//! Services locaux (mode `{"server":"local"}` de shell.json, ou `--webui-url`) : mêmes règles que l'ancienne
-//! coque Windows (`lastaddon.rs` et `laststream_server/`, retirés du dépôt).
-//!
-//! - lastAddon : un service déjà actif sur `http://127.0.0.1:7000` (`/health` → `{"ok":true}`) est réutilisé tel quel ;
-//!   sinon Node lance `lastaddon/lastaddon.cjs` (ressources de l'app) sur le premier port libre à partir de 7000,
-//!   prêt quand il écrit `LASTADDON_READY … port=<n>` (20 s au plus) ; relancé une fois s'il s'arrête ensuite.
-//! - Serveur de streaming : Node lance `server.js`, prêt sur `EngineFS server started at <url locale>` (30 s au plus).
-//!
-//! Les processus enfants sont arrêtés quand la coque se ferme (`stop_all`).
-
 use std::collections::VecDeque;
 use std::env;
 use std::fs;
@@ -34,7 +24,6 @@ const PORT_CANDIDATES: u16 = 100;
 const SERVICE_URL: &str = "http://127.0.0.1:7000";
 const POLL: Duration = Duration::from_millis(50);
 
-/// Processus enfants vivants, arrêtés à la fermeture de la coque.
 static CHILDREN: Mutex<Vec<Child>> = Mutex::new(Vec::new());
 
 pub fn stop_all() {
@@ -49,7 +38,6 @@ const EXE: &str = ".exe";
 #[cfg(not(windows))]
 const EXE: &str = "";
 
-/// Dossier des ressources embarquées (macOS : Contents/Resources ; Windows : dossier d'installation).
 pub fn resources<R: Runtime>(app: &AppHandle<R>) -> PathBuf {
     app.path().resource_dir().unwrap_or_else(|_| {
         let mut dir = env::current_exe().unwrap_or_default();
@@ -62,13 +50,12 @@ fn no_window(command: &mut Command) {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        command.creation_flags(0x0800_0000);
     }
     #[cfg(not(windows))]
     let _ = command;
 }
 
-/// Lignes de sortie gardées pour le message d'erreur (les dernières `SRV_LOG_SIZE`).
 type Logs = Arc<Mutex<VecDeque<String>>>;
 
 fn with_logs(error: String, logs: &Logs) -> String {
@@ -107,14 +94,11 @@ fn read_lines(
     });
 }
 
-/// Issue d'un lancement.
 pub enum Outcome {
-    /// Prêt sur cette URL ; `crashed` reçoit un message si le service s'arrête ensuite.
     Ready(String, flume::Receiver<String>),
     Failed(String),
 }
 
-/// Lance `command`, attend la ligne « prêt » (`parse`) au plus `timeout`, puis surveille le processus.
 fn launch(
     mut command: Command,
     parse: fn(&str) -> Option<String>,
@@ -137,7 +121,6 @@ fn launch(
         read_lines(out, Arc::clone(&logs), ready_tx.clone(), parse);
     }
     if let Some(err) = child.stderr.take() {
-        // Seule la sortie standard annonce « prêt ».
         read_lines(err, Arc::clone(&logs), ready_tx, |_| None);
     }
     let started = Instant::now();
@@ -192,8 +175,6 @@ fn launch(
     }
 }
 
-// ---------- lastAddon ----------
-
 fn parse_addon_ready(line: &str) -> Option<String> {
     let fields = line.trim().strip_prefix(ADDON_READY_PREFIX)?;
     let port = fields
@@ -209,7 +190,6 @@ fn is_free(port: u16) -> bool {
         && TcpListener::bind(address).is_ok()
 }
 
-/// lastAddon permanent déjà actif sur le port 7000 (3 essais, 800 ms, 900 ms d'écart, sans proxy).
 fn existing_addon() -> bool {
     let Ok(client) = reqwest::blocking::Client::builder()
         .timeout(Duration::from_millis(800))
@@ -250,7 +230,6 @@ fn addon_command(resources: &Path, data_dir: &Path, port: u16) -> Command {
     command
 }
 
-/// Démarre (ou réutilise) lastAddon. `Ready(url, crash)` ; `crash` ne reçoit rien pour un service permanent réutilisé.
 pub fn start_addon<R: Runtime>(app: &AppHandle<R>) -> Outcome {
     if existing_addon() {
         return Outcome::Ready(format!("{SERVICE_URL}/"), flume::bounded(0).1);
@@ -275,9 +254,6 @@ pub fn start_addon<R: Runtime>(app: &AppHandle<R>) -> Outcome {
     )
 }
 
-// ---------- Serveur de streaming ----------
-
-/// `EngineFS server started at <url>` : URL http locale (loopback), port explicite non nul, chemin `/`, sans plus.
 fn parse_server_ready(line: &str) -> Option<String> {
     let rest = line.strip_prefix(SERVER_READY_PREFIX)?.trim();
     let url = Url::parse(rest).ok()?;
@@ -304,7 +280,6 @@ pub fn start_streaming_server<R: Runtime>(app: &AppHandle<R>) -> Outcome {
             "Le serveur de streaming n'est pas installé avec cette version.".into(),
         );
     }
-    // Même Node que lastAddon (la coque Windows utilise un runtime Node 18 à part).
     let mut command = Command::new(resources.join("lastaddon").join(format!("node{EXE}")));
     command.arg(script);
     launch(

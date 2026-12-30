@@ -1,9 +1,3 @@
-/*
- * Test de santé des flux de la TV en direct contre les sources réelles (voir src/lt/tv-health.ts) : construit le
- * catalogue public puis lit, pour chaque chaîne, le manifeste HLS et un morceau du premier segment.
- * Aucune clé requise ; le test part de cette machine (IP locale), donc sans le géoblocage vu depuis Cloudflare.
- * Usage : npm run tv:health [-- --countries=FR,BE --limit=200 --list]
- */
 import { buildCatalogStreaming, DEFAULT_TV_COUNTRIES } from '../src/lt/tv-build.js';
 import { checkStream, type StreamVerdict } from '../src/lt/tv-health.js';
 

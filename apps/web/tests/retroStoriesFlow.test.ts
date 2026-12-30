@@ -1,5 +1,3 @@
-// Rétrospective (#/retro) : page de synthèse, écrans « stories » (clavier, clics, appui long, onglet masqué), récap mensuel,
-// année vide, panne de l'historique, image à partager (canevas simulé) et carte de l'accueil.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -39,7 +37,6 @@ vi.mock('../src/data/userStore', async (orig) => {
 });
 vi.mock('../src/ui/dom', async (orig) => ({ ...(await orig<typeof import('../src/ui/dom')>()), toast: (t: string) => { h.toasts.push(t); } }));
 
-/** Contexte 2D factice : toute méthode existe ; measureText donne une largeur. */
 function fakeCtx(): CanvasRenderingContext2D {
   const grad = { addColorStop: () => undefined };
   const store: Record<string | symbol, unknown> = { letterSpacing: '0px' };
@@ -91,14 +88,12 @@ describe('rétrospective : écrans et page', () => {
     expect(current()).toBe(1);
     key('ArrowLeft');
     expect(current()).toBe(0);
-    // Espace : pause puis reprise.
     key(' ');
     key(' ');
     stories()!.querySelector<HTMLElement>('[data-rs-next]')!.click();
     expect(current()).toBe(1);
     stories()!.querySelector<HTMLElement>('[data-rs-prev]')!.click();
     expect(current()).toBe(0);
-    // Appui long : pause, puis le relâchement reprend et le clic qui suit est ignoré.
     const stage = stories()!.querySelector<HTMLElement>('.rs-stage')!;
     stage.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     await settle(300);
@@ -107,19 +102,16 @@ describe('rétrospective : écrans et page', () => {
     expect(current()).toBe(0);
     stage.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 900 }));
     expect(current()).toBe(1);
-    // Onglet masqué puis visible.
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
     document.dispatchEvent(new Event('visibilitychange'));
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
     document.dispatchEvent(new Event('visibilitychange'));
-    // Tous les écrans : le dernier propose le partage.
     const count = stories()!.querySelectorAll('.rs-progress > span').length;
     while (current() < count - 1) key('ArrowRight');
     expect(stories()?.textContent ?? '').toContain('Partager l’image');
     key('Escape');
     expect(stories()).toBeNull();
     expect(document.activeElement).toBe(document.querySelector('[data-retro-play]'));
-    // Revoir puis fermer par le bouton.
     document.querySelector<HTMLElement>('[data-retro-play]')!.click();
     stories()!.querySelector<HTMLElement>('[data-rs-close]')!.click();
     expect(stories()).toBeNull();

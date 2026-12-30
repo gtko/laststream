@@ -1,7 +1,3 @@
-/* Résolution d'un titre importé en titre TMDB (identifiant, titre, affiche), et liste des épisodes Stremio d'une série.
- * TMDB passe par lastAddon (route `find`, comme l'import serveur) ; la fiche Cinemeta (addon officiel de Stremio, métadonnées
- * seulement) est lue depuis l'appareil pour décoder le champ « watched ». Résultats gardés en mémoire pour la durée de l'import. */
-
 import { appFetch } from '../crossFetch';
 import { tmdb } from '../lt';
 import type { ResolvedTitle } from './sink';
@@ -11,7 +7,6 @@ import { t } from '../../i18n';
 
 export const CINEMETA = 'https://v3-cinemeta.strem.io/meta/series/';
 
-/** Titre introuvable (l'absence est établie) : le rapport l'indique, l'import continue. */
 export class NotFound extends Error {
   constructor(message: string) {
     super(message);
@@ -28,13 +23,11 @@ const fromTmdb = (type: 'movie' | 'tv', r: any, fallbackTitle: string, imdb?: st
 
 export type Resolver = (item: MigrationItem) => Promise<ResolvedTitle>;
 
-/** Résolveur avec mémoire : un titre présent plusieurs fois (bibliothèque, vus, progression) n'est cherché qu'une fois. */
 export function createResolver(tmdbFn: (path: string, params?: Record<string, string>) => Promise<any> = tmdb): Resolver {
   const memo = new Map<string, Promise<ResolvedTitle>>();
   const find = async (item: MigrationItem): Promise<ResolvedTitle> => {
     const { ref, type, title } = item;
     if (ref.tmdb) {
-      // Identifiant TMDB fourni : on garde le titre de la source, l'affiche sera complétée par l'interface.
       return { type, id: ref.tmdb, title, poster: '', ...(item.year ? { year: item.year } : {}), ...(ref.imdb ? { imdb: ref.imdb } : {}) };
     }
     const tries: Array<[string, string]> = [];
@@ -56,7 +49,7 @@ export function createResolver(tmdbFn: (path: string, params?: Record<string, st
     if (!p) {
       p = find(item);
       memo.set(key, p);
-      p.catch(() => memo.delete(key)); // un échec réseau sera retenté à la reprise
+      p.catch(() => memo.delete(key));
     }
     return p;
   };
@@ -64,7 +57,6 @@ export function createResolver(tmdbFn: (path: string, params?: Record<string, st
 
 export type VideoLister = (imdb: string) => Promise<BitfieldVideo[]>;
 
-/** Épisodes d'une série selon Cinemeta, dans le format attendu par le décodage du champ « watched ». */
 export function createVideoLister(fetchFn: (url: string) => Promise<Response> = (u) => appFetch(u)): VideoLister {
   const memo = new Map<string, Promise<BitfieldVideo[]>>();
   return (imdb) => {

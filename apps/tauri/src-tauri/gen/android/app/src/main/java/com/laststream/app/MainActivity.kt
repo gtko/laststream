@@ -17,11 +17,6 @@ import com.laststream.app.bridge.MemoryTrim
 import com.laststream.app.bridge.TvKeyLogic
 import com.laststream.app.mpv.MpvHost
 
-/**
- * Activité principale (WebView Tauri) : bord à bord, page arrêtée aux barres système ; en paysage, barres masquées ;
- * lecteur unifié mpv averti du cycle de vie ; filtrage des répétitions D-pad et relais des touches multimédia sur TV ;
- * délestage mémoire (`onTrimMemory` / `onLowMemory`) sur box 2 Go.
- */
 class MainActivity : TauriActivity() {
     private var immersive = false
     private var isTv = false
@@ -29,17 +24,14 @@ class MainActivity : TauriActivity() {
     private var lastMediaRepeatAtMs = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Écran de démarrage Android 12+ (thème AppTheme.NoActionBarLaunch), puis thème de l'app.
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        // APK de test de la CI : page inspectable depuis un PC (recette sur TV). Faux dans toute release.
         if (BuildConfig.LS_WEB_DEBUG) android.webkit.WebView.setWebContentsDebuggingEnabled(true)
         isTv = packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
             (resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val content = findViewById<View>(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
-            // Plein écran (paysage) : les barres apparues d'un glissement passent par-dessus, sans décaler la page.
             var types = WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
             if (!immersive) types = types or WindowInsetsCompat.Type.systemBars()
             val bars = insets.getInsets(types)
@@ -68,7 +60,6 @@ class MainActivity : TauriActivity() {
         applySystemBars(requestInsets = true)
     }
 
-    // Retour d'une boîte de dialogue ou d'une autre application : le système a pu réafficher les barres.
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) applySystemBars(requestInsets = false)
@@ -109,7 +100,6 @@ class MainActivity : TauriActivity() {
         )
     }
 
-    // Lecteur unifié (mpv sous la page) : la lecture en cours passe en image dans l'image.
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         MpvHost.onUserLeaveHint()
@@ -118,7 +108,6 @@ class MainActivity : TauriActivity() {
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         MpvHost.onPipChanged(isInPictureInPictureMode)
-        // Fenêtre d'image dans l'image fermée (croix) : l'activité ne revient pas au premier plan, la lecture se met en pause.
         if (!isInPictureInPictureMode) window.decorView.postDelayed({ if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) MpvHost.onHostStopped() }, 400)
     }
 

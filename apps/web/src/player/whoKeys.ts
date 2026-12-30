@@ -1,6 +1,3 @@
-/* « Qui est à l'écran ? » : touches de la filmographie dans le panneau (hors de whoView, qui ne doit plus grossir). */
-
-/** Droite : du titre vers son bouton « plus tard » ; gauche : retour au titre. Faux : la flèche change de visage. */
 export function worksSideways(k: string): boolean {
   const a = document.activeElement as HTMLElement;
   const row = a.closest('.lp-who-work-row');

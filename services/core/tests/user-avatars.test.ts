@@ -10,7 +10,6 @@ interface ProfileBody {
   avatar: string | null;
 }
 
-// Collections des fichiers générés (src/user/avatar-collections.ts) : adulte seulement, et publiée aux enfants.
 const ADULT_COLLECTION_AVATAR = 'col:marvel-heros:iron-man';
 const KID_COLLECTION_AVATAR = 'col:pokemon-officiel:pikachu';
 
