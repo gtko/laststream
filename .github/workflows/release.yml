@@ -522,9 +522,11 @@ jobs:
   # App native Kotlin (apps/native), « Laststream Natif » : APK et installeur Windows joints à la release, à côté des apps
   # Tauri qui restent celles du site et de Google Play. native-latest.json est le flux de sa mise à jour intégrée
   # (core/data/RealAppUpdates.kt). N'empêche jamais la release : en échec, elle sort sans l'app native.
+  # ARCHIVÉE le 30/12/2026 : ces deux jobs sont sautés, sauf si la variable de dépôt NATIVE_APP_RELEASE vaut « true »
+  # (apps/native/README.md).
   native-android:
     needs: prepare
-    if: ${{ needs.prepare.outputs.skip != 'true' }}
+    if: ${{ vars.NATIVE_APP_RELEASE == 'true' && needs.prepare.outputs.skip != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -576,7 +578,7 @@ jobs:
 
   native-windows:
     needs: prepare
-    if: ${{ needs.prepare.outputs.skip != 'true' }}
+    if: ${{ vars.NATIVE_APP_RELEASE == 'true' && needs.prepare.outputs.skip != 'true' }}
     runs-on: windows-2025
     timeout-minutes: 45
     permissions:
