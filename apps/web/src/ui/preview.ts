@@ -25,6 +25,7 @@ export interface Preview {
   ro: ResizeObserver | null;
   unfade: (() => void) | null;
   unglide: (() => void) | null;
+  unpair?: () => void;
   unend: (() => void) | null;
   unguard: (() => void) | null;
 }
@@ -297,6 +298,7 @@ export function stopPreview() {
   if (p.ro) p.ro.disconnect();
   if (p.unfade) p.unfade();
   if (p.unglide) p.unglide();
+  p.unpair?.();
   if (p.unend) p.unend();
   if (p.unguard) p.unguard();
   p.wrap.remove();
@@ -308,6 +310,11 @@ export function stopPreview() {
  * (ui/tvPeek.ts, qui a sa propre bande-annonce : celle du bandeau ne démarre pas dessous).
  */
 const previewBlocked = () => state.inDetail || !trailersAllowed() || document.documentElement.classList.contains('tv-peek-on');
+
+function pairHero(p: Preview) {
+  const slide = p.media.closest('.hero-slide');
+  if (slide) import('./heroPair').then((m) => { if (state.preview === p) p.unpair = m.heroPair(slide); }, () => {});
+}
 
 export async function startPreview(media: MediaEl) {
   if (REDUCE || STILL || !media.isConnected || !ambientOn() || (isTvLite() && !peekVideoOn()) || previewBlocked()) return;
@@ -352,6 +359,7 @@ export async function startPreview(media: MediaEl) {
   p.iframe = iframe;
   noCaptions(iframe);
   state.preview = p;
+  pairHero(p);
   const ro = new ResizeObserver(() => fitPreview(p));
   p.ro = ro;
   ro.observe(media);
