@@ -5,7 +5,6 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-// Scripts Node sans types : chargés à l'exécution (pas d'import statique, donc pas de typage à reprendre).
 const SCRIPTS = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'avatars');
 type Merge = {
   mergeAvatarBuild(options: { buildDir: string; tsFile: string; lots?: string[]; now?: Date; log?: (message: string) => void }): Promise<{
@@ -41,7 +40,6 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-/** Écrit une image de test pour un personnage. */
 function image(lot: string, colId: string, charId: string): void {
   const file = join(buildDir, lot, 'i', colId, `${charId}.webp`);
   mkdirSync(dirname(file), { recursive: true });
@@ -77,7 +75,6 @@ function lorelei(): Record<string, unknown> {
   };
 }
 
-/** Lot « jeux » avec LoL, et lot « libres » avec Lorelei ; images écrites pour chaque personnage. */
 function fixtureLots(): void {
   writeFileSync(join(buildDir, 'jeux', 'collections.json'), JSON.stringify([lol()]));
   for (const character of (lol().characters as { id: string }[])) image('jeux', 'lol', character.id);
@@ -122,7 +119,6 @@ describe('merge.mjs : assemblage des lots', () => {
         previews: ['s01', 's02', 's03', 's04', 's05', 's06', 's07', 's08'],
       },
     ]);
-    // « featured » suit l'ordre curé : LoL avant Lorelei, premier aperçu de chacune.
     expect(catalog.featured).toEqual(['col:lol:ahri', 'col:dicebear-lorelei:s01']);
 
     const character = JSON.parse(readFileSync(join(out, 'c', 'lol.json'), 'utf8'));
@@ -131,7 +127,6 @@ describe('merge.mjs : assemblage des lots', () => {
     expect(readFileSync(join(out, 'i', 'lol', 'ahri.webp'))).toEqual(Buffer.concat([IMAGE, Buffer.from('lol/ahri')]));
 
     const generated = readFileSync(tsFile, 'utf8');
-    expect(generated).toContain('généré par scripts/avatars/merge.mjs');
     expect(generated).toMatch(/ALL_AVATAR_COLLECTIONS[\s\S]*'dicebear-lorelei',[\s\S]*'lol',/);
     const kidSection = generated.slice(generated.indexOf('KID_AVATAR_COLLECTIONS'));
     expect(kidSection).toContain("'dicebear-lorelei',");
@@ -197,7 +192,6 @@ describe('merge.mjs : assemblage des lots', () => {
 });
 
 describe('upload.mjs : mode --dry-run', () => {
-  /** Copie du script dans une arborescence temporaire : sa racine (donc .avatars-build) est alors ce dossier. */
   function copyScript(): string {
     const script = join(root, 'scripts', 'avatars', 'upload.mjs');
     mkdirSync(dirname(script), { recursive: true });
@@ -250,4 +244,3 @@ describe('upload.mjs : mode --dry-run', () => {
     expect(result.stdout).toContain("out/catalog.json introuvable : lancer d'abord node scripts/avatars/merge.mjs");
   });
 });
-

@@ -1,9 +1,3 @@
-// Tableau de bord des 10 concepts : chaque concept est vérifié par des gardes (scripts/arch/concept-*.test.mjs et
-// les scripts de CI) ; ce rapport affiche la dette encore gelée dans baselines.json et les planchers atteints.
-// Deuxième tableau : l'app native Kotlin (apps/native), gardes dans apps/native/arch (Konsist, detekt, Kover, Pitest, TLC),
-// dette gelée dans apps/native/config/baselines.json.
-// Usage : node scripts/arch/concepts-report.mjs [--native]   (en CI, le tableau est aussi écrit dans le résumé du job ;
-//         --native : seulement le tableau de l'app native)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +23,6 @@ const rows = [
   ['10. Preuve formelle', 'modèles TLA+ vérifiés par TLC + test de conformité du code', `${f['formal-models'] ?? 0} modèle(s), ${f['formal-invariants'] ?? 0} invariants prouvés`],
 ];
 
-// ---------- app native (Kotlin) ----------
 const nb = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'apps/native/config/baselines.json'), 'utf8'));
 const nn = (key) => (Array.isArray(nb[key]) ? nb[key].length : Object.keys(nb[key] ?? {}).length);
 const nsum = (key) => Object.values(nb[key] ?? {}).reduce((a, v) => a + v, 0);

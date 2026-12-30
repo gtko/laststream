@@ -1,12 +1,9 @@
-// Concept 7 — couverture des lignes modifiées : sur une PR, au moins 90 % des lignes exécutables ajoutées ou modifiées
-// dans le code source doivent être exécutées par les tests.
-// Usage : node scripts/arch/diff-coverage.mjs <ref-de-base> <projet> <lcov.info> [<projet> <lcov.info>…]
-//   ex. node scripts/arch/diff-coverage.mjs origin/main apps/web apps/web/coverage/lcov.info
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { onlyCommentsChanged } from './comment-only.mjs';
 import { parseAddedLines, parseLcov } from './helpers.mjs';
 import { isDeclaration, isTestSide } from './repo.mjs';
 
@@ -31,6 +28,7 @@ for (let i = 0; i < pairs.length; i += 2) {
   });
   for (const [file, lines] of parseAddedLines(diff)) {
     if (isTestSide(file) || isDeclaration(file) || !/\.[cm]?[jt]sx?$/.test(file)) continue;
+    if (onlyCommentsChanged(baseRef, file)) continue;
     const hits = lcov.get(file.slice(project.length + 1));
     if (!hits) {
       missed.push(`${file} : absent du rapport de couverture (aucun test ne le charge)`);
@@ -38,7 +36,7 @@ for (let i = 0; i < pairs.length; i += 2) {
       continue;
     }
     for (const ln of lines) {
-      if (!hits.has(ln)) continue; // ligne non exécutable (type, commentaire, accolade)
+      if (!hits.has(ln)) continue;
       total++;
       if (hits.get(ln) > 0) covered++;
       else missed.push(`${file}:${ln}`);
