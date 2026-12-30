@@ -12,11 +12,12 @@ class FakeCache {
   async match(r: string | Request) { const hit = this.store.get(this.key(r)); return hit ? hit.clone() : undefined; }
   async put(r: string | Request, res: Response) { this.store.set(this.key(r), res.clone()); }
   async add(r: string | Request) { const res = await env.fetch(typeof r === 'string' ? r : r.url); if (!res.ok) throw new Error('add'); await this.put(r, res); }
-  async keys() { return [...this.store.keys()]; }
+  async keys() { return [...this.store.keys()].map((p) => ({ url: ORIGIN + p })); }
+  paths = () => [...this.store.keys()];
 }
 let env: { fetch: (u: string | Request) => Promise<Response> };
 
-function boot(net: { online: boolean; html: string }) {
+function boot(net: { online: boolean; html: string; status?: number; slow?: boolean }, page?: { active: boolean; navigated: string[] }) {
   const named = new Map<string, FakeCache>();
   const caches = {
     open: async (n: string) => { if (!named.has(n)) named.set(n, new FakeCache()); return named.get(n)!; },
@@ -33,7 +34,8 @@ function boot(net: { online: boolean; html: string }) {
       const url = new URL(typeof u === 'string' ? u : u.url, ORIGIN);
       fetched.push(url.pathname);
       if (!net.online) throw new TypeError('Failed to fetch');
-      if (url.pathname === '/' || url.pathname === '/offline.html') return new Response(url.pathname === '/' ? net.html : 'offline', { headers: { 'content-type': 'text/html' } });
+      if (net.slow && url.pathname === '/') return new Promise<Response>(() => undefined);
+      if (url.pathname === '/' || url.pathname === '/offline.html') return new Response(url.pathname === '/' ? net.html : 'offline', { status: url.pathname === '/' ? net.status ?? 200 : 200, headers: { 'content-type': 'text/html' } });
       return new Response('js:' + url.pathname, { headers: { 'content-type': 'text/javascript' } });
     },
   };
@@ -42,8 +44,11 @@ function boot(net: { online: boolean; html: string }) {
     location: { origin: ORIGIN },
     addEventListener: (t: string, fn: (e: unknown) => void) => { handlers[t] = fn; },
     skipWaiting: async () => undefined,
-    clients: { claim: async () => undefined },
-    registration: {},
+    clients: {
+      claim: async () => undefined,
+      matchAll: async () => [{ url: ORIGIN + '/#/movie/1', navigate: (u: string) => { page?.navigated.push(u); return new Promise(() => undefined); } }],
+    },
+    registration: { active: page?.active ? {} : null },
   };
   const SwRequest = function (u: string) { return { url: new URL(u, ORIGIN).href }; };
   vm.runInNewContext(SRC, { self, caches, fetch: (u: string | Request) => env.fetch(u), Response, Request: SwRequest, URL, setTimeout, clearTimeout, console });
@@ -70,7 +75,7 @@ describe('service worker : app ouvrable hors ligne', () => {
     const sw = boot(net);
     await sw.lifecycle('install');
     await sw.lifecycle('activate');
-    expect(await sw.named.get('ls-assets-v1')!.keys()).toEqual(['/assets/index-a1.js', '/assets/i18n-b2.js', '/assets/index-c3.css']);
+    expect(sw.named.get('ls-assets-v1')!.paths()).toEqual(['/assets/index-a1.js', '/assets/i18n-b2.js', '/assets/index-c3.css']);
     net.online = false;
     expect(await (await sw.request('/', 'navigate'))!.text()).toBe(HTML);
     expect(await (await sw.request('/assets/index-a1.js'))!.text()).toBe('js:/assets/index-a1.js');
@@ -93,12 +98,56 @@ describe('service worker : app ouvrable hors ligne', () => {
     await sw.request('/assets/lazy-old.js');
     net.html = '<script type="module" src="/assets/index-z9.js"></script>';
     await sw.request('/', 'navigate');
-    expect(await sw.named.get('ls-assets-v1')!.keys()).toEqual(['/assets/index-z9.js']);
+    expect(sw.named.get('ls-assets-v1')!.paths()).toEqual(['/assets/index-z9.js']);
   });
 
   it('fichiers signalés par la page (chargés avant le service worker) : copiés, sauf lourds ou d’une autre origine', async () => {
     const sw = boot({ online: true, html: HTML });
     await sw.message({ type: 'ls-keep-assets', urls: [ORIGIN + '/assets/main-1.js', ORIGIN + '/assets/m.wasm', 'https://cdn.example/assets/x.js', ORIGIN + '/lt/x'] });
-    expect(await sw.named.get('ls-assets-v1')!.keys()).toEqual(['/assets/main-1.js']);
+    expect(sw.named.get('ls-assets-v1')!.paths()).toEqual(['/assets/main-1.js']);
+  });
+
+  const NEXT = '<script type="module" src="/assets/index-z9.js"></script>';
+
+  it('après une mise en ligne : la nouvelle page est servie tout de suite, jamais l’ancienne sans ses fichiers', async () => {
+    const net = { online: true, html: HTML };
+    const sw = boot(net);
+    await sw.lifecycle('install');
+    net.html = NEXT;
+    expect(await (await sw.request('/', 'navigate'))!.text()).toBe(NEXT);
+  });
+
+  it('serveur en erreur ou muet : la page gardée est servie et ses fichiers restent', async () => {
+    const net = { online: true, html: HTML, status: 200, slow: false };
+    const sw = boot(net);
+    await sw.lifecycle('install');
+    net.html = NEXT;
+    net.status = 503;
+    expect(await (await sw.request('/', 'navigate'))!.text()).toBe(HTML);
+    net.status = 200;
+    net.slow = true;
+    expect(await (await sw.request('/', 'navigate'))!.text()).toBe(HTML);
+    expect(sw.named.get('ls-assets-v1')!.paths()).toContain('/assets/index-a1.js');
+  });
+
+  it('remplacement du service worker : une page restée vide est rouverte, une page démarrée est laissée', async () => {
+    const blank = { active: true, navigated: [] as string[] };
+    const a = boot({ online: true, html: HTML }, blank);
+    await a.lifecycle('install');
+    await a.lifecycle('activate');
+    expect(blank.navigated).toEqual([ORIGIN + '/#/movie/1']);
+
+    const started = { active: true, navigated: [] as string[] };
+    const b = boot({ online: true, html: HTML }, started);
+    await b.request('/assets/main-x1.js');
+    await b.lifecycle('install');
+    await b.lifecycle('activate');
+    expect(started.navigated).toEqual([]);
+
+    const first = { active: false, navigated: [] as string[] };
+    const c = boot({ online: true, html: HTML }, first);
+    await c.lifecycle('install');
+    await c.lifecycle('activate');
+    expect(first.navigated).toEqual([]);
   });
 });

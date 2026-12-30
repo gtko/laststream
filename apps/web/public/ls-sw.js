@@ -4,7 +4,9 @@ const ASSETS = 'ls-assets-v1';
 const KEEP = [OFFLINE, SHELL, ASSETS];
 const PAGE = '/';
 const HEAVY = /\.(onnx|bin|wasm|mp4|webm|m4a)$/i;
-const NAV_TIMEOUT_MS = 6000;
+const NAV_TIMEOUT_MS = 3000;
+const APP_SCRIPT = /\/assets\/main-[^/]+\.js$/;
+let replacing = false;
 
 function assetsOf(html) {
   const out = new Set();
@@ -26,6 +28,13 @@ async function keepPage(res) {
   await Promise.all(assetsOf(html).map((u) => assets.match(u, { ignoreVary: true }).then((hit) => hit || assets.add(u)).catch(() => undefined)));
 }
 
+async function reopenBlankPages() {
+  const assets = await caches.open(ASSETS);
+  if ((await assets.keys()).some((r) => APP_SCRIPT.test(new URL(r.url).pathname))) return;
+  const pages = await self.clients.matchAll({ type: 'window' });
+  for (const c of pages) if (isAppPage(new URL(c.url))) c.navigate(c.url).catch(() => undefined);
+}
+
 function withTimeout(promise, ms) {
   return new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error('timeout')), ms);
@@ -34,6 +43,7 @@ function withTimeout(promise, ms) {
 }
 
 self.addEventListener('install', (event) => {
+  replacing = !!self.registration.active;
   event.waitUntil((async () => {
     const c = await caches.open(OFFLINE);
     await c.add(new Request('/offline.html', { cache: 'reload' }));
@@ -46,6 +56,7 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => !KEEP.includes(k)).map((k) => caches.delete(k)));
     await self.clients.claim();
+    if (replacing) await reopenBlankPages();
   })());
 });
 
@@ -54,22 +65,13 @@ const isAppPage = (url) => url.origin === self.location.origin && (url.pathname 
 async function onNavigate(event) {
   const app = isAppPage(new URL(event.request.url));
   const kept = app ? await caches.match(PAGE, { cacheName: SHELL }) : undefined;
-  if (kept) {
-    event.waitUntil(
-      withTimeout(fetch(event.request), NAV_TIMEOUT_MS)
-        .then((res) => {
-          if (res.ok && (res.headers.get('content-type') || '').includes('text/html')) return keepPage(res);
-        })
-        .catch(() => undefined),
-    );
-    return kept;
-  }
   try {
-    const res = await fetch(event.request);
+    const res = await (kept ? withTimeout(fetch(event.request), NAV_TIMEOUT_MS) : fetch(event.request));
+    if (kept && res.status >= 500) return kept;
     if (app && res.ok && (res.headers.get('content-type') || '').includes('text/html')) event.waitUntil(keepPage(res).catch(() => undefined));
     return res;
   } catch (_) {
-    return (await caches.match('/offline.html')) || Response.error();
+    return kept || (await caches.match('/offline.html')) || Response.error();
   }
 }
 
