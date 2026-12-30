@@ -7,7 +7,7 @@ interface MotionHooks {
   returnView(el: HTMLElement): void;
   /** Chargement d'une page : renvoie la fonction qui le termine. */
   navProgress(): () => void;
-  /** Changement d'adresse : transition partagée affiche → fiche (ui/viewMorph.js). */
+  /** Changement d'adresse : zoom affiche → fiche et retour (ui/ficheZoom.ts). */
   nav(route: () => void): void;
   /** Onglets du bas à remettre à jour (ui/shell.ts, branché par main.ts). */
   shell(): void;
