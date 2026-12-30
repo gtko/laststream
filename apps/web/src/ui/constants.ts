@@ -30,7 +30,6 @@ export const DWELL_MS = 4000; // accueil : aperçu après 4 s sur la mise en ava
 export const FICHE_IDLE_MS = 3000; // fiche : bande-annonce après 3 s
 export const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 export const STILL = new URLSearchParams(location.search).has('still');
-/** Économie de données demandée par l'appareil, ou réseau 2G : rien n'est chargé d'avance. */
 export const dataSaver = (): boolean => {
   const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   return !!(c && (c.saveData || /2g/.test(c.effectiveType || '')));

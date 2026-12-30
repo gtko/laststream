@@ -82,10 +82,6 @@ export function playDirect(request: Best[0], opener: Best[1], extra: Best[2] = {
 
 export const closeVideo = closePlayer;
 
-// Lancement anticipé (player/prelaunch.ts) : sur une vraie intention, sources, choix et lien sont préparés avant le clic.
-// Intention = focus maintenu sur « Lecture » (fiche, épisode) ou sur une carte « Reprendre la lecture », souris posée 0,8 s
-// dessus, ou fiche ouverte (ui/fichePrelaunch.ts).
-// Une seule préparation active à la fois (prelaunch.ts annule la précédente).
 export const PREFETCH_FOCUS_MS = 1000;
 export const PREFETCH_FICHE_MS = 400;
 export const PREFETCH_RESUME_MS = 900;

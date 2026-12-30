@@ -398,7 +398,6 @@ function ficheRequest(m: M) {
   return { type: m.type as 'movie' | 'tv', id: String(m.id), name: m.name, season, episode, key: m.key };
 }
 
-/** Prépare la lecture de la fiche ouverte (sources, choix, lien) si elle propose « Lecture ». */
 function preparePlay(m: M) {
   armFichePrelaunch(() => (state.model === m && detailEl.querySelector('#f-actions > [data-play]') ? { ...ficheRequest(m), model: m } : null));
 }

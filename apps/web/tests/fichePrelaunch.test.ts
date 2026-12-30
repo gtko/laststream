@@ -1,4 +1,3 @@
-// Fiche ouverte : la lecture se prépare toute seule, sans survol ni sélection du bouton « Lecture » (ui/fichePrelaunch).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,7 +22,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
-  vi.stubGlobal('IntersectionObserver', class { observe() { /* rien */ } unobserve() { /* rien */ } disconnect() { /* rien */ } });
+  vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
   fiche = await import('../src/ui/fiche');
   delay = (await import('../src/ui/fichePrelaunch')).FICHE_PRELAUNCH_MS;
 });
