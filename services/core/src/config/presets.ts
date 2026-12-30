@@ -1,19 +1,14 @@
 import type { ConfigInput, Preset } from './schema.js';
 
-// Import de types uniquement : presets.ts ne charge pas schema.ts à l'exécution (pas de cycle).
-
-/** Valeurs partielles d'une configuration, au format d'entrée brut (avant validation). */
 export type PresetValues = Partial<Omit<ConfigInput, 'preset'>>;
 
 export interface PresetDefinition {
   readonly label: string;
   readonly description: string;
   readonly values: PresetValues;
-  /** Valeurs ajoutées seulement si un debrid est configuré. */
   readonly withDebrid?: PresetValues;
 }
 
-/** Préréglages proposés par le configurateur. Ordre d'affichage : ordre des clés. */
 export const PRESETS: Record<Preset, PresetDefinition> = {
   essentiel: {
     label: 'Essentiel',
@@ -67,24 +62,18 @@ export const PRESETS: Record<Preset, PresetDefinition> = {
   },
 };
 
-/** Clés refusées lors de la fusion : évite toute pollution du prototype. */
 const UNSAFE_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Copie profonde des données JSON (objets et tableaux). Les valeurs de PRESETS ne sont jamais partagées. */
 function copy(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(copy);
   if (isPlainObject(value)) return mergeInto({}, value);
   return value;
 }
 
-/**
- * Fusionne `source` dans `target` (qui doit être une copie fraîche). Les objets sont fusionnés en profondeur,
- * les tableaux et valeurs scalaires de `source` remplacent ceux de `target`, les `undefined` sont ignorés.
- */
 function mergeInto(target: Record<string, unknown>, source: Record<string, unknown>): Record<string, unknown> {
   for (const key of Object.keys(source)) {
     if (UNSAFE_KEYS.has(key)) continue;
@@ -96,11 +85,6 @@ function mergeInto(target: Record<string, unknown>, source: Record<string, unkno
   return target;
 }
 
-/**
- * Applique le préréglage nommé par `input.preset` : valeurs du préréglage, puis (si un debrid est configuré)
- * ses valeurs debrid, puis les valeurs explicites de l'utilisateur, qui l'emportent. Renvoie `input` tel quel
- * sans préréglage reconnu : un préréglage inconnu reste une erreur de validation.
- */
 export function applyPreset(input: unknown): unknown {
   if (!isPlainObject(input) || typeof input.preset !== 'string' || !Object.hasOwn(PRESETS, input.preset)) {
     return input;
@@ -113,7 +97,6 @@ export function applyPreset(input: unknown): unknown {
   return mergeInto(merged, input);
 }
 
-/** Liste des préréglages pour GET /config/schema. */
 export function presetCatalog(): { id: Preset; label: string; description: string; values: PresetValues }[] {
   return (Object.keys(PRESETS) as Preset[]).map((id) => {
     const { label, description, values } = PRESETS[id];

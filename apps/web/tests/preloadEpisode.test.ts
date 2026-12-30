@@ -1,5 +1,3 @@
-// Préchargement de l'épisode à regarder (ODY-260) : un seul à la fois, aucun doublon avec la feuille « Télécharger », aucune
-// rafale. La recherche d'addons (fetchStreamsResult) et la résolution IMDb sont simulées ; le temps l'est aussi (fake timers).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,7 +24,6 @@ vi.mock('../src/data/imdbResolve', async (importOriginal) => {
 
 let preloadNextEpisode: typeof import('../src/ui/ficheSections').preloadNextEpisode;
 
-// Le module de fiche lit le DOM à l'import : la page (index.html) doit exister avant de le charger.
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
@@ -42,7 +39,6 @@ const eps = (airDate = '2001-01-01') => [
 ];
 const TODAY = '2026-10-23';
 
-/** Fait tourner le temps simulé : la recherche simulée (5 ms) et les promesses qui en découlent se terminent. */
 const settle = () => vi.advanceTimersByTimeAsync(50);
 
 beforeEach(() => {
@@ -104,7 +100,7 @@ describe('préchargement de l’épisode à regarder (ODY-260)', () => {
   it('déjà en cache : un nouveau préchargement du même épisode ne relance pas la recherche', async () => {
     preloadSources(req(2));
     await settle();
-    expect(preloadSources(req(3))).toBe(true); // le premier est fini, son résultat est en cache
+    expect(preloadSources(req(3))).toBe(true);
     await settle();
     expect(preloadSources(req(2))).toBe(false);
     await settle();

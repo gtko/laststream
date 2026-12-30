@@ -1,6 +1,3 @@
-/* Vidéo YouTube (#/video/yt/<id>) dans le lecteur officiel (API IFrame, publicités comprises), habillée comme le lecteur
- * des films : retour et titre en haut, barre de lecture et boutons en bas (classes lp-*), sous-titres YouTube en bas de
- * l'image. La position est gardée pour « Reprendre la lecture » (data/videoResume). */
 import { getLaterVideos, isLaterVideo, removeLaterVideo } from '../../data/channels';
 import { removeVideoResume, saveVideoResume, videoResumeAt } from '../../data/videoResume';
 import { SEEN_RATIO, setVideoSeen } from '../../data/videoSeen';
@@ -10,7 +7,6 @@ import { ICON } from '../icons';
 import { esc } from '../util';
 import { CC_ICON, clock, idleBars, lpBtn, type IdleBars } from './watchChrome';
 
-/** Partie de l'API IFrame de YouTube utilisée ici. */
 export interface YtPlayer {
   getCurrentTime(): number;
   getDuration(): number;
@@ -38,7 +34,6 @@ export interface PlayerOpts {
 }
 
 export interface WatchDeps {
-  /** Crée le lecteur dans `host` (null si l'API n'a pas pu charger : lecteur intégré simple). */
   create: (host: HTMLElement, id: string, opts: PlayerOpts) => Promise<YtPlayer | null>;
   back: () => void;
 }
@@ -71,7 +66,6 @@ function bottomHTML(): string {
     lpBtn('full', LI.full, tr('Plein écran (F)'), { extra: ' data-role="full"' }) + '</div></div></div>';
 }
 
-/** Page du lecteur : cadre de l'iframe, zone de clic, barres du haut et du bas. */
 export function watchHTML(id: string, meta: { t: string; c: string }): string {
   return '<div class="lp ch-lp ch-yt is-ui" role="dialog" aria-modal="true" aria-label="YouTube"><div class="ch-frame" data-ch-frame></div>' +
     '<div class="ch-catch" data-yt="toggle" aria-hidden="true"></div>' + topHTML(id, meta) +
@@ -82,7 +76,6 @@ export function watchHTML(id: string, meta: { t: string; c: string }): string {
 const isTyping = (t: EventTarget | null): boolean =>
   t instanceof HTMLElement && (t.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !t.matches('.lp-vslider')));
 
-/** Lecteur affiché : état, peinture de la barre, actions des boutons et du clavier. */
 class YtWatch {
   player: YtPlayer | null = null;
   playing = false;
@@ -108,7 +101,6 @@ class YtWatch {
     if (!(dur > 0)) return;
     const pos = p.getCurrentTime() || 0;
     saveVideoResume({ id: this.id, t: this.meta.t, c: this.meta.c, pos, dur });
-    // Regardée à 90 % (écran de fin et générique compris) : cochée « Vu » sur toutes les cartes et les autres appareils.
     if (pos / dur >= SEEN_RATIO) void setVideoSeen(this.id, true).catch(() => undefined);
   }
 
@@ -136,7 +128,7 @@ class YtWatch {
     this.playing = on;
     this.root.classList.toggle('is-paused', !on);
     this.root.querySelectorAll('[data-yt="toggle"] svg').forEach((svg) => {
-      // eslint-disable-next-line laststream/no-html-sink -- icônes fixes (player/icons.ts)
+      // eslint-disable-next-line laststream/no-html-sink
       svg.outerHTML = on ? LI.pause : LI.play;
     });
     if (!on) { this.bars.wake(); this.save(); }
@@ -170,7 +162,7 @@ class YtWatch {
     if (!p) return;
     const muted = p.isMuted();
     const b = this.q('[data-yt="mute"]');
-    // eslint-disable-next-line laststream/no-html-sink -- icônes fixes (player/icons.ts)
+    // eslint-disable-next-line laststream/no-html-sink
     if (b) b.innerHTML = muted ? LI.mute : LI.vol;
     const sl = this.q<HTMLInputElement>('.lp-vslider');
     if (sl) sl.value = String(muted ? 0 : p.getVolume());
@@ -192,11 +184,11 @@ class YtWatch {
   }
 
   setCc(on: boolean): void {
-    try { localStorage.setItem(CC_KEY, on ? '1' : '0'); } catch { /* réglage gardé pour cette vidéo */ }
+    try { localStorage.setItem(CC_KEY, on ? '1' : '0'); } catch {}
     const b = this.q('[data-yt="cc"]');
     b?.setAttribute('aria-pressed', String(on));
     b?.classList.toggle('is-active', on);
-    try { if (on) this.player?.loadModule('captions'); else this.player?.unloadModule('captions'); } catch { /* sous-titres indisponibles */ }
+    try { if (on) this.player?.loadModule('captions'); else this.player?.unloadModule('captions'); } catch {}
   }
 
   fullscreen(): void {
@@ -204,7 +196,6 @@ class YtWatch {
     else void this.root.requestFullscreen?.()?.catch(() => undefined);
   }
 
-  /** Titre et chaîne lus dans le lecteur (plus fiables que ceux gardés avec « À regarder plus tard »). */
   ready(p: YtPlayer): void {
     if (!this.alive) return;
     this.player = p;
@@ -229,7 +220,6 @@ class YtWatch {
   }
 
   ended(): void {
-    // Une vidéo vue en entier quitte « À regarder plus tard » et « Reprendre la lecture », comme un film.
     void removeLaterVideo(this.id).catch(() => undefined);
     void setVideoSeen(this.id, true).catch(() => undefined);
     removeVideoResume(this.id);
@@ -274,7 +264,6 @@ class YtWatch {
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); else this.deps.back();
       return;
     }
-    // Espace sur un bouton : le bouton s'en charge.
     if (e.key === ' ' && e.target instanceof Element && e.target.closest('button,a')) return;
     const run = this.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (run) { e.preventDefault(); run(); }
@@ -287,14 +276,13 @@ class YtWatch {
     this.bars.stop();
     document.removeEventListener('keydown', this.onKey);
     if (document.fullscreenElement === this.root) void document.exitFullscreen().catch(() => undefined);
-    try { this.player?.destroy(); } catch { /* lecteur déjà parti */ }
+    try { this.player?.destroy(); } catch {}
   }
 }
 
-/** Monte le lecteur de la vidéo `id` dans `host` ; renvoie la fonction de nettoyage. */
 export function mountYoutubeWatch(host: HTMLElement, id: string, deps: WatchDeps): () => void {
   const known = getLaterVideos().find((x) => x.id === id);
-  // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   host.innerHTML = watchHTML(id, { t: known?.t ?? '', c: known?.c ?? '' });
   const root = host.querySelector<HTMLElement>('.ch-lp');
   const frame = host.querySelector<HTMLElement>('[data-ch-frame]');
@@ -306,12 +294,11 @@ export function mountYoutubeWatch(host: HTMLElement, id: string, deps: WatchDeps
     onState: (st) => w.state(st),
     onEnd: () => w.ended(),
   }).then((p) => {
-    if (!w.alive) { try { p?.destroy(); } catch { /* déjà parti */ } } else if (p) w.player = p; else root.classList.add('is-fallback');
+    if (!w.alive) { try { p?.destroy(); } catch {} } else if (p) w.player = p; else root.classList.add('is-fallback');
   });
   document.addEventListener('keydown', w.onKey);
   root.addEventListener('click', w.onClick);
   root.addEventListener('input', w.onInput);
-  // TV : la télécommande arrive sur Lecture / pause (OK met en pause, gauche / droite avancent) ; ailleurs sur Retour.
   const tv = document.documentElement.dataset.device === 'tv';
   root.querySelector<HTMLElement>(tv ? '[data-role="play"]' : '[data-yt="back"]')?.focus({ preventScroll: true });
   return () => w.destroy();

@@ -1,4 +1,3 @@
-// Partages WebDAV (LAST-1677) : adresse du dossier selon la variante, lecture du multistatus, parcours du partage.
 import { afterEach, describe, expect, it } from 'vitest';
 import { davBase, davStreamUrl, parseMultistatus, scanDav, setDavHttp } from '../src/mediaServers/webdav';
 import type { HttpRequest } from '../src/sources/debrid/http';

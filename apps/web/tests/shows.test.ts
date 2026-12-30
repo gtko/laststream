@@ -1,24 +1,18 @@
-// Émissions TV : rapprochement titres/guide (unitaire), puis page, fiche, rangées d'accueil et calendrier (jsdom, fetch simulé).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { airingsFor, dayLabel, hhmm, isShowCategory, localDate, matchKnown, primeTime, programKeys, SEED_SHOWS, showKey, showName, titleKey, titleMatches, type EpgProgram, type GuideChannel } from '../src/data/shows';
 import { guideShows, type Guide, resetShowsCache, resolveSeed } from '../src/data/showsApi';
 import { clearCache } from '../src/data/transport';
-// lastAddon se lit une fois, à l'import de config.ts : réglé avant les imports, comme au premier chargement de l'application.
 vi.hoisted(() => localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: 'http://localhost:7000', config: 'CFG_sh-1' })));
 import { playBest } from '../src/player/sessionLoader';
 import { state } from '../src/ui/state';
-// Lecture d'un épisode : on vérifie l'appel (sources, auto-lecture) sans lancer de vrai lecteur. Stubs complets (pas de
-// importOriginal) : le vrai module tire les rangées et la fiche dans un cycle d'imports qui garde le vrai playBest.
 vi.mock('../src/player/sessionLoader', () => ({
   playBest: vi.fn(async () => undefined),
   closePlayer: () => undefined,
   isPlayerOpen: () => false,
 }));
 
-// Vérification « une extension en a une copie » (data/showsAvail.ts, testée à part) : ici, toutes les émissions TMDB sont
-// disponibles sauf celles de `absentShows` ; les émissions du guide sans fiche sont retirées, comme dans la vraie.
 const absentShows = vi.hoisted(() => new Set<number>());
 const lastAvail = vi.hoisted(() => ({ current: null as null | { onChange: () => void } }));
 vi.mock('../src/data/showsAvail', () => ({
@@ -39,11 +33,11 @@ vi.mock('hls.js', () => {
     static isSupported = () => true;
     static Events = { FRAG_LOADED: 'f', ERROR: 'e', MANIFEST_PARSED: 'm' };
     static ErrorTypes = { NETWORK_ERROR: 'n', MEDIA_ERROR: 'd' };
-    on() { /* ignoré */ }
+    on() {}
     loadSource(u: string) { hlsLoads.push(u); }
-    attachMedia() { /* ignoré */ }
-    startLoad() { /* ignoré */ }
-    destroy() { /* ignoré */ }
+    attachMedia() {}
+    startLoad() {}
+    destroy() {}
   }
   return { default: FakeHls };
 });
@@ -63,9 +57,9 @@ describe('rapprochement des titres du guide', () => {
     expect(titleMatches('Quotidien', 'Quotidien')).toBe(true);
     expect(titleMatches('Questions pour un champion', 'Questions pour un champion')).toBe(true);
     expect(titleMatches('Incroyable talent', 'La France a un incroyable talent', ['Incroyable talent'])).toBe(true);
-    expect(titleMatches('Top Cher', 'Top Chef')).toBe(false); // trop court pour la tolérance aux coquilles
+    expect(titleMatches('Top Cher', 'Top Chef')).toBe(false);
     expect(titleMatches('Fort Boyard : la finale', 'Fort Boyard')).toBe(true);
-    expect(titleMatches('Slam story', 'Slam')).toBe(false); // nom court : égalité stricte
+    expect(titleMatches('Slam story', 'Slam')).toBe(false);
     expect(titleMatches('Le Journal du soir', 'Quotidien')).toBe(false);
   });
 
@@ -77,7 +71,7 @@ describe('rapprochement des titres du guide', () => {
     const progs: EpgProgram[] = [
       { channelId: 'fr:M6.fr', start: now + 7200, stop: now + 10000, title: 'Top Chef' },
       { channelId: 'fr:TF1.fr', start: now - 600, stop: now + 1200, title: 'Top Chef - Saison 15 Episode 2' },
-      { channelId: 'fr:TF1.fr', start: now - 9000, stop: now - 6000, title: 'Top Chef' }, // terminé
+      { channelId: 'fr:TF1.fr', start: now - 9000, stop: now - 6000, title: 'Top Chef' },
       { channelId: 'fr:TF1.fr', start: now + 50, stop: now + 100, title: 'Météo' },
     ];
     const out = airingsFor({ name: 'Top Chef' }, progs, (p) => by.get(p.channelId), now);
@@ -107,8 +101,6 @@ describe('rapprochement des titres du guide', () => {
   });
 });
 
-// ---- Interface ----
-/** Horloge figée de la suite « émissions TV (interface) » : midi local, 20 octobre 2026 (jour des diffusions de `primeAt`). */
 const FROZEN_AT = new Date(2026, 9, 20, 12);
 const now = Math.floor(FROZEN_AT.getTime() / 1000);
 const fra = [{ code: 'fra', name: 'français' }];
@@ -117,12 +109,9 @@ const ch = (id: string, name: string) => ({
   country: 'FR', languages: fra, categories: [{ id: 'generaliste', label: 'Généraliste' }], reliability: 'high', alternatives: [], sig: 'SIG_' + id.replace(/\W/g, ''),
 });
 const CHANNELS = [ch('fr:France3.fr', 'France 3'), ch('fr:M6.fr', 'M6'), ch('fr:TF1.fr', 'TF1')];
-/** Programmes ajoutés au guide par un test (dernier test du fichier : le guide est rechargé avec `resetShowsCache`). */
 type EpgRow = { channelId: string; start: number; stop: number; title: string; desc: string; icon: string; category: string };
 const extraEpg: EpgRow[] = [];
-/** Porte des pages « Voir plus » (null : pas de retenue). */
 let moreGate: Promise<void> | null = null;
-/** Réponse de recherche TMDB, identique pour toute requête (comme une recherche approximative) : seuls les noms qui correspondent sont retenus. */
 const SEARCH_HITS = [
   { id: 1003, name: 'Top Chef', poster_path: '/tc.jpg', backdrop_path: '/tcb.jpg', popularity: 30, origin_country: ['FR'], overview: 'Cuisine.', genre_ids: [10764] },
   { id: 3001, name: 'Le Grand Quiz du Dimanche', poster_path: '/gq.jpg', backdrop_path: '/gqb.jpg', popularity: 5, origin_country: ['FR'], overview: 'Quiz.', genre_ids: [] },
@@ -158,9 +147,7 @@ function mockFetch(url: string): Response {
   if (p.endsWith('/lt/tmdb/discover/tv')) {
     const LF = { id: 1001, name: 'La France a un incroyable talent', poster_path: '/lf.jpg', backdrop_path: '/lfb.jpg', popularity: 80, overview: 'Le télécrochet.', genre_ids: [10764] };
     const LOL = { id: 1002, name: 'LOL : qui rit, sort !', poster_path: '/lol.jpg', backdrop_path: '/lolb.jpg', popularity: 60, overview: 'Qui rit sort.', genre_ids: [35] };
-    // Requête par genres (sans type) : une seule page, déjà connue.
     if (!u.searchParams.has('with_type')) return json({ page: 1, total_pages: 1, results: [LF, LOL] });
-    // Source par type : sept pages (trois au premier chargement, puis deux à chaque « Voir plus »). 2003 sans affiche : exclu.
     const show = (id: number, name: string, popularity: number, genres: number[], extra: Record<string, unknown> = {}) => ({
       id, name, poster_path: '/p' + id + '.jpg', backdrop_path: null, popularity, overview: 'Émission.', genre_ids: genres, ...extra,
     });
@@ -189,7 +176,6 @@ function mockFetch(url: string): Response {
     const next = tvd[1] === '1002' ? { air_date: new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10), season_number: 3, episode_number: 1, name: 'Nouvelle saison' } : null;
     const last = tvd[1] === '1002' ? { air_date: '2026-09-08', season_number: 1, episode_number: 2, name: 'Auditions 2', runtime: 52 } : null;
     const genres = { 1001: [{ id: 10764, name: 'Téléréalité' }], 1002: [{ id: 35, name: 'Divertissement' }] }[tvd[1]!] || [];
-    // Animateur en premier (rôle d'hôte) : « Présenté par » ; la seconde n'a pas de photo : initiales.
     const credits = tvd[1] === '1001' ? { cast: [
       { id: 11, name: 'Animateur Test', character: 'Himself - Host', profile_path: '/a.jpg' },
       { id: 12, name: 'Chroniqueuse Test', character: 'Himself - Jury', profile_path: null },
@@ -266,7 +252,7 @@ describe('émissions du guide sans fiche TMDB', () => {
       id: 'epg:jeu-test', epg: true, poster: '', backdrop: '', popularity: 0, genres: [], platform: '', next: null,
       category: 'Jeu', icon: 'https://i.example/jt.png', overview: 'Une description plus longue.',
     });
-    expect(jt.airings.map((a) => a.start)).toEqual([T + 600, T + 3600, T + 9000]); // triées par début
+    expect(jt.airings.map((a) => a.start)).toEqual([T + 600, T + 3600, T + 9000]);
     expect(jt.airings[0]!.channel.name).toBe('M6');
     expect(out.find((s) => s.name === 'Documentaire Nature')!.id).toBe('epg:documentaire-nature');
   });
@@ -290,15 +276,12 @@ describe('émissions du guide sans fiche TMDB', () => {
 
 describe('émissions TV (interface)', () => {
   beforeAll(async () => {
-    // Seule Date est figée (settle() attend par setTimeout) : sans cela, le direct de TF1 (now - 20 min) tombe la veille
-    // entre 00 h et 00 h 20 et n'apparaît pas au calendrier du jour.
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(FROZEN_AT);
     const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
     document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
     localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: 'http://localhost:7000', config: 'CFG_sh-1' }));
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-      // « Voir plus » (pages 4 et suivantes) : la requête est notée, la réponse retenue tant que le test tient la porte.
       const res = mockFetch(String(url));
       if (moreGate && /with_type=1%7C3%7C5%7C0/.test(String(url)) && Number(new URL(String(url)).searchParams.get('page')) >= 4) await moreGate;
       return res;
@@ -312,13 +295,13 @@ describe('émissions TV (interface)', () => {
 
   it('requêtes de découverte : source par type (pays, popularité, pages 1 à 3) et requête par genres', () => {
     const disc = calls.filter((c) => c.includes('/lt/tmdb/discover/tv')).map((c) => new URL(c).searchParams);
-    const typed = disc.filter((q) => q.get('with_type') === '1|3|5|0'); // les autres rangées de l'accueil n'ont pas ce type
+    const typed = disc.filter((q) => q.get('with_type') === '1|3|5|0');
     expect(typed.map((q) => q.get('page'))).toEqual(['1', '2', '3']);
     typed.forEach((q) => {
-      expect(q.get('with_type')).toBe('1|3|5|0'); // actualités, téléréalité, talk-shows, documentaires
+      expect(q.get('with_type')).toBe('1|3|5|0');
       expect(q.get('with_origin_country')).toBe('FR');
       expect(q.get('sort_by')).toBe('popularity.desc');
-      expect(q.has('vote_count.gte')).toBe(false); // plus de seuil de votes
+      expect(q.has('vote_count.gte')).toBe(false);
       expect(q.has('with_original_language')).toBe(false);
     });
     const byGenre = disc.filter((q) => q.get('with_genres') === '10764|10767|10763');
@@ -328,7 +311,7 @@ describe('émissions TV (interface)', () => {
 
   it('accueil : entrée de menu TV, « Ce soir à la TV » et « Émissions du moment »', () => {
     const app = document.getElementById('app')!;
-    expect(app.querySelector('.nav a[href="#/tele"]')).not.toBeNull(); // les émissions sont dans l'espace TV
+    expect(app.querySelector('.nav a[href="#/tele"]')).not.toBeNull();
     const rowCards = Array.from(app.querySelectorAll('#emissions .show-card'));
     const byId = (id: string) => rowCards.find((c) => c.getAttribute('data-showopen') === id)!;
     expect(byId('1001').querySelector('.card-meta')!.textContent).toBe('En direct · TF1');
@@ -336,19 +319,16 @@ describe('émissions TV (interface)', () => {
     expect(byId('1002').querySelector('.card-meta')!.textContent).toMatch(/^Prime Video · épisode le /);
     const tonight = Array.from(app.querySelectorAll('#ce-soir .show-card'));
     expect(tonight.length).toBeGreaterThanOrEqual(3);
-    // Top Chef (M6) retrouvé sur TMDB : fond paysage (backdrop) et lien vers l'émission ; les autres restent liés à la chaîne.
     const topChef = tonight.find((c) => c.getAttribute('data-showopen') === '1003')!;
     expect(topChef).toBeTruthy();
     expect(topChef.querySelector('img')!.getAttribute('src')).toContain('/tcb.jpg');
     expect(tonight.find((c) => c.getAttribute('data-showwatch') === 'fr:TF1.fr')).toBeTruthy();
     const nums = Array.from(app.querySelectorAll('#ce-soir .ch-num')).map((n) => Number(n.textContent));
-    // Ordre officiel des chaînes ; France 2 (2), absente du catalogue de test, n'a aucun flux lisible : pas au guide.
     expect(nums.slice(0, 3)).toEqual([1, 3, 6]);
     expect(nums).not.toContain(2);
-    // Les émissions suivies d'office sont cherchées sur TMDB même sans diffusion au guide (« Quotidien » n'est pas au guide).
     const searched = calls.filter((c) => c.includes('/lt/tmdb/search/tv')).map((c) => new URL(c).searchParams.get('query'));
     expect(searched).toContain('Quotidien');
-    expect(searched.length).toBeLessThanOrEqual(SEED_SHOWS.length); // une recherche par titre suivi, sauf ceux déjà connus
+    expect(searched.length).toBeLessThanOrEqual(SEED_SHOWS.length);
   });
 
   it('recherche d’une émission suivie : sans nom correspondant, aucune fiche (le premier résultat n’est pas pris au hasard)', async () => {
@@ -374,22 +354,19 @@ describe('émissions TV (interface)', () => {
     const grids = page.querySelectorAll('.lib-grid');
     expect(Array.from(grids[0]!.querySelectorAll('.show-card')).map((c) => c.getAttribute('data-showopen'))).toEqual(expect.arrayContaining(['1001', '1003']));
     expect(grids[1]!.querySelector('[data-showopen="1002"]')).not.toBeNull();
-    // Héros : une des émissions connues avec fond (selon l'heure, la soirée ou la plus populaire) ; son titre reçoit le focus.
     const hero = page.querySelector('.sv-hero')!;
     expect(hero.querySelector('.sv-kicker')).not.toBeNull();
     expect(['La France a un incroyable talent', 'Top Chef']).toContain(hero.querySelector('#svc-title')!.textContent);
     expect(hero.querySelector('[data-showopen]')).not.toBeNull();
-    expect(page.querySelector('.sv-top [data-showopen="1001"]')).not.toBeNull(); // Top 10 : sections 3 à 5 présentes
-    // Section « Toutes les émissions » (sans diffusion annoncée) : titre, compte discret, bouton « Voir plus » (TMDB a des pages suivantes).
+    expect(page.querySelector('.sv-top [data-showopen="1001"]')).not.toBeNull();
     expect(page.querySelector('#sv-h-stream')!.textContent).toContain('Toutes les émissions');
     expect(page.querySelector('#sv-stream-count')!.textContent).toBe('2 émissions');
     expect(Array.from(page.querySelectorAll('#sv-stream-grid .show-card')).map((c) => c.getAttribute('data-showopen')).sort()).toEqual(['1002', '2002']);
     expect(page.querySelector('#sv-more')!.textContent).toBe('Voir plus d’émissions');
-    // Replay et émissions : le clic ouvre la fiche de l'émission (#/tv/{id}), où ses épisodes se lancent.
     (page.querySelector('[data-showopen="1001"]') as HTMLElement).click();
     await settle(100);
     expect(location.hash).toBe('#/tv/1001');
-    location.hash = '#/emission/1001'; // test suivant : fiche « émission » (diffusions), ouverte depuis l'accueil ou le calendrier
+    location.hash = '#/emission/1001';
   });
 
   it('page Replay et émissions : une émission qu’aucune extension ne propose n’est pas affichée', async () => {
@@ -397,14 +374,12 @@ describe('émissions TV (interface)', () => {
     await settle(500);
     const page = document.querySelector('#detail .shows-page')!;
     expect(page.querySelector('[data-showopen="2002"]')).not.toBeNull();
-    // Trouvée absente après l'affichage : la zone est redessinée sans elle, le focus reste sur la carte tenue.
     (page.querySelector('#sv-stream-grid [data-showopen="1002"]') as HTMLElement).focus();
     absentShows.add(2002);
     lastAvail.current!.onChange();
     expect(page.querySelector('[data-showopen="2002"]')).toBeNull();
     expect(page.querySelector('#sv-stream-count')!.textContent).toBe('1 émission');
     expect((document.activeElement as HTMLElement).dataset.showopen).toBe('1002');
-    // Aucune émission disponible : un seul message, pas de sections vides.
     [1001, 1002, 1003, 2001, 2002, 3001].forEach((id) => absentShows.add(id));
     lastAvail.current!.onChange();
     expect(page.querySelector('#sv-zone')!.textContent).toBe('Aucune émission n’est proposée par tes extensions pour le moment.');
@@ -427,10 +402,9 @@ describe('émissions TV (interface)', () => {
     expect(air.textContent).toContain('TF1');
     expect(air.textContent).toContain('En direct');
     expect(air.querySelector('.progress')).not.toBeNull();
-    expect(d.querySelector('.sf-past .sf-ep')!.textContent).toContain('Auditions 2'); // le plus récent d'abord
+    expect(d.querySelector('.sf-past .sf-ep')!.textContent).toContain('Auditions 2');
     expect(d.querySelector('#show-past')!.textContent).not.toContain('Futur');
     expect(d.querySelector('[data-follow="tv:1001"]')).not.toBeNull();
-    // Bouton principal de la fiche en direct : « Regarder en direct » (data-showwatch), pas de « Revoir ».
     const main = d.querySelector('.sf-hero [data-showwatch]') as HTMLElement;
     expect(main.textContent).toContain('Regarder en direct');
     expect(main.dataset.showwatch).toBe('fr:TF1.fr');
@@ -455,7 +429,6 @@ describe('émissions TV (interface)', () => {
     expect(d.querySelector('#show-where')!.textContent).toContain('Disponible sur');
     expect(d.querySelector('.sf-air')).toBeNull();
     expect(d.querySelector('.sf-airs .row-msg')!.textContent).toContain('Aucune diffusion annoncée');
-    // Pas de direct : le bouton principal reprend le dernier épisode diffusé (sources de cet épisode).
     expect(d.querySelector('.sf-hero [data-showwatch]')).toBeNull();
     expect(d.querySelector('.sf-hero [data-showep="1:2"]')!.textContent).toContain('Revoir le dernier épisode');
     expect(d.querySelector('.sf-hero [data-follow="tv:1002"]')).not.toBeNull();
@@ -466,7 +439,7 @@ describe('émissions TV (interface)', () => {
     const card = d.querySelector('#show-past [data-showep="1:2"]') as HTMLElement;
     expect(card.tagName).toBe('BUTTON');
     expect(card.textContent).toContain('S1 · É2');
-    expect(card.textContent).toContain('52 min'); // durée du 2e épisode
+    expect(card.textContent).toContain('52 min');
     expect(card.querySelector('img')!.getAttribute('src')).toContain('/s2.jpg');
     card.click();
     await settle(20);
@@ -474,8 +447,7 @@ describe('émissions TV (interface)', () => {
     const [req, opener] = vi.mocked(playBest).mock.calls[0]!;
     expect(req).toMatchObject({ type: 'tv', id: '1002', season: 1, episode: 2, key: 'tv:1002', name: 'LOL : qui rit, sort !' });
     expect(opener).toBe(card);
-    expect(location.hash).toBe('#/emission/1002'); // la fiche reste ouverte
-    // Un survol réécrit state.ficheName : le nom transmis doit venir de la fiche (data-name), pas de ce champ global.
+    expect(location.hash).toBe('#/emission/1002');
     Object.assign(state, { ficheName: 'Nom écrasé par un survol' });
     (d.querySelector('.sf-hero [data-showep="1:2"]') as HTMLElement).click();
     await settle(20);
@@ -486,7 +458,7 @@ describe('émissions TV (interface)', () => {
   it('présentation : avatars (photo ou initiales) et présentateur de la fiche', async () => {
     location.hash = '#/emission/1002';
     await settle(700);
-    expect(document.querySelector('#detail .show-fiche #sf-h-cast')).toBeNull(); // aucun casting pour cette émission
+    expect(document.querySelector('#detail .show-fiche #sf-h-cast')).toBeNull();
     location.hash = '#/emission/1001';
     await settle(700);
     const page = document.querySelector('#detail .show-fiche')!;
@@ -507,7 +479,7 @@ describe('émissions TV (interface)', () => {
     expect(card.textContent).toContain('TF1 · canal');
     expect(card.textContent).toContain('En direct jusqu’à ' + hhmm(now + 2400));
     expect(card.querySelector('.sf-bar > span')).not.toBeNull();
-    expect(card.textContent).not.toContain('Streaming sur'); // TMDB ne donne aucun fournisseur pour cette émission
+    expect(card.textContent).not.toContain('Streaming sur');
   });
 
   it('calendrier : diffusions TV des émissions suivies avec puce « TV »', async () => {
@@ -536,21 +508,21 @@ describe('émissions TV (interface)', () => {
     const zoneIds = () => Array.from(document.querySelectorAll('#detail #sv-zone [data-showopen]')).map((c) => c.getAttribute('data-showopen'));
     expect(zoneIds()).toEqual(expect.arrayContaining(['1001', '1002', '1003']));
     const before = calls.length;
-    tabs[1]!.click(); // Téléréalité : LOL (divertissement) disparaît des sections, les deux autres restent
+    tabs[1]!.click();
     await settle(50);
     expect(tabs[1]!.getAttribute('aria-pressed')).toBe('true');
     expect(tabs[0]!.getAttribute('aria-pressed')).toBe('false');
     expect(zoneIds()).toEqual(expect.arrayContaining(['1001', '1003']));
     expect(zoneIds()).not.toContain('1002');
     expect(calls.length).toBe(before);
-    tabs[2]!.click(); // Divertissement : seulement LOL
+    tabs[2]!.click();
     await settle(50);
     expect(zoneIds().length).toBeGreaterThan(0);
     expect(zoneIds().every((id) => id === '1002')).toBe(true);
     tabs[0]!.click();
     await settle(50);
     expect(zoneIds()).toEqual(expect.arrayContaining(['1001', '1002', '1003']));
-    expect(document.querySelector('#detail .sv-hero #svc-title')).not.toBeNull(); // le héros ne change pas avec le filtre
+    expect(document.querySelector('#detail .sv-hero #svc-title')).not.toBeNull();
   });
 
   it('page Émissions TV : « Voir plus » ajoute les pages suivantes sans doublon, en suivant le genre actif', async () => {
@@ -567,12 +539,11 @@ describe('émissions TV (interface)', () => {
     expect(page.querySelector('#sv-more')).not.toBeNull();
     (page.querySelector('#sv-more') as HTMLElement).click();
     await settle(200);
-    expect(typedPages().slice(first)).toEqual(['4', '5']); // deux pages suivantes, sans nouveau premier chargement
-    expect(ids()).toHaveLength(5); // 2004 figure sur les pages 4 et 5 : une seule carte
+    expect(typedPages().slice(first)).toEqual(['4', '5']);
+    expect(ids()).toHaveLength(5);
     expect(ids()).toEqual(expect.arrayContaining(['1002', '2002', '2001', '2004', '2005']));
     expect(count()).toBe('5 émissions');
-    expect(page.querySelector('#sv-more')).not.toBeNull(); // pages 6 et 7 restent à charger
-    // Téléréalité : seule l'émission de ce genre reste ; « Voir plus » ajoute la page 7 (2007), pas la 6 (divertissement).
+    expect(page.querySelector('#sv-more')).not.toBeNull();
     tab('Téléréalité').click();
     await settle(50);
     expect(ids()).toEqual(['2005']);
@@ -582,11 +553,11 @@ describe('émissions TV (interface)', () => {
     expect(ids()).toEqual(expect.arrayContaining(['2005', '2007']));
     expect(ids()).not.toContain('2006');
     expect(count()).toBe('2 émissions');
-    expect(page.querySelector('#sv-more')).toBeNull(); // plus de page chez TMDB : bouton masqué
+    expect(page.querySelector('#sv-more')).toBeNull();
     expect(page.querySelector('.shows-more')).toBeNull();
     tab('Tout').click();
     await settle(50);
-    expect(ids()).toHaveLength(7); // la liste complète reflète toutes les pages chargées
+    expect(ids()).toHaveLength(7);
     expect(count()).toBe('7 émissions');
     expect(typedPages().slice(first)).toEqual(['4', '5', '6', '7']);
   });
@@ -599,7 +570,7 @@ describe('émissions TV (interface)', () => {
       { channelId: 'fr:TF1.fr', start: now + 4 * 3600, stop: now + 5 * 3600, title: 'Un Film Quelconque', desc: '', icon: '', category: 'Film' },
       { channelId: 'fr:M6.fr', start: now - 2 * 3600, stop: now - 3600, title: 'Émission terminée', desc: '', icon: '', category: 'Divertissement' },
     );
-    clearCache(); // le guide est en cache client par URL, expiré selon Date : l'horloge figée ne l'expire pas, il faut repartir sur le réseau
+    clearCache();
     resetShowsCache();
     location.hash = '#/';
     await settle(100);
@@ -607,32 +578,29 @@ describe('émissions TV (interface)', () => {
     await settle(600);
     const page = document.querySelector('#detail .shows-page')!;
     const tv = page.querySelector('#sv-tv-grid')!;
-    // Émission du guide sans fiche TMDB : rien à vérifier dans les extensions, donc pas sur la page Replay et émissions.
     expect(tv.querySelector('[data-showopen^="epg:"]')).toBeNull();
-    // Le Grand Quiz porte le nom d'une émission TMDB : fiche TMDB. Film et programme terminé : absents.
     expect(tv.querySelector('[data-showopen="3001"] .card-title')!.textContent).toBe('Le Grand Quiz du Dimanche');
     expect(page.textContent).not.toContain('Un Film Quelconque');
     expect(page.textContent).not.toContain('Émission terminée');
-    // Onglets : seulement les genres des émissions affichées (le magazine du guide, retiré, n'en ajoute pas).
     expect(Array.from(page.querySelectorAll('.sv-tab')).map((t) => t.textContent)).toEqual(['Tout', 'Téléréalité', 'Divertissement']);
     const searched = calls.filter((c) => c.includes('/lt/tmdb/search/tv')).map((c) => new URL(c).searchParams.get('query'));
     expect(searched).toEqual(expect.arrayContaining(['Le Grand Quiz du Dimanche', 'Les Enquêtes du soir']));
     expect(searched).not.toContain('Un Film Quelconque');
-    location.hash = '#/emission/epg:enquetes-du-soir'; // sa fiche reste ouverte depuis le guide et « Ce soir »
+    location.hash = '#/emission/epg:enquetes-du-soir';
     await settle(500);
     const f = document.querySelector('#detail .show-fiche')!;
     expect(f.querySelector('#f-title')!.textContent).toBe('Les Enquêtes du soir');
     expect(f.querySelector('.sf-kicker')!.textContent).toBe('Émission TV · Magazine d’information');
-    expect(f.querySelector('.sf-syn')!.textContent).toBe('Une <i>enquête</i>.'); // texte du guide échappé
+    expect(f.querySelector('.sf-syn')!.textContent).toBe('Une <i>enquête</i>.');
     expect(f.querySelector('.sf-syn i')).toBeNull();
     expect(f.querySelector('.f-bg img')!.getAttribute('src')).toBe('https://img.example/enq.jpg');
     expect(f.querySelector('#show-next')!.hasAttribute('hidden')).toBe(false);
     expect(f.querySelector('#show-next')!.textContent).toContain('Prochaine diffusion');
     expect(f.querySelectorAll('.sf-airs-list .sf-air')).toHaveLength(2);
-    expect(f.querySelector('#show-past')).toBeNull(); // pas d'épisodes ni de casting ni de fournisseurs sans fiche TMDB
+    expect(f.querySelector('#show-past')).toBeNull();
     expect(f.querySelector('#sf-h-cast')).toBeNull();
     expect(f.querySelector('#show-where')).toBeNull();
-    expect(f.querySelector('.sf-actions [data-showwatch]')).toBeNull(); // pas de direct en cours
+    expect(f.querySelector('.sf-actions [data-showwatch]')).toBeNull();
     location.hash = '#/emission/epg:nexiste-pas';
     await settle(300);
     expect(document.querySelector('#detail')!.textContent).toContain('Cette émission n’est plus au programme.');
@@ -647,27 +615,27 @@ describe('émissions TV (interface)', () => {
     const zone = document.querySelector('#detail #sv-zone')!;
     const typedPages = () => calls.filter((c) => c.includes('with_type=1%7C3%7C5%7C0')).map((c) => new URL(c).searchParams.get('page'));
     const before = typedPages().length;
-    clearCache(); // les pages 4 et 5 sont dans le cache client depuis le test « Voir plus » : elles doivent repartir sur le réseau
+    clearCache();
     let release: () => void = () => undefined;
     moreGate = new Promise<void>((resolve) => { release = () => resolve(); });
     (zone.querySelector('#sv-more') as HTMLElement).click();
     await settle(50);
-    expect(typedPages().slice(before)).toEqual(['4', '5']); // chargement en cours
+    expect(typedPages().slice(before)).toEqual(['4', '5']);
     const tab = Array.from(document.querySelectorAll<HTMLElement>('#detail .sv-tab')).find((t) => t.textContent === 'Téléréalité')!;
-    tab.click(); // la zone est redessinée pendant le chargement
+    tab.click();
     await settle(50);
     const busy = zone.querySelector<HTMLButtonElement>('#sv-more')!;
     expect(busy).not.toBeNull();
     expect(busy.disabled).toBe(true);
     expect(busy.textContent).toBe('Chargement…');
-    busy.click(); // ignoré : aucun second chargement
+    busy.click();
     await settle(50);
     release();
     moreGate = null;
     await settle(300);
     expect(typedPages().slice(before)).toEqual(['4', '5']);
     const ids = Array.from(zone.querySelectorAll('#sv-stream-grid .show-card')).map((c) => c.getAttribute('data-showopen'));
-    expect(ids).toEqual(['2005']); // Téléréalité seulement, une seule fois
+    expect(ids).toEqual(['2005']);
     expect(new Set(ids).size).toBe(ids.length);
     const more = zone.querySelector<HTMLButtonElement>('#sv-more')!;
     expect(more.disabled).toBe(false);

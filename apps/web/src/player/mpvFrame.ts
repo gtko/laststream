@@ -1,18 +1,9 @@
-/*
- * Copie de l'image affichée par mpv (« Qui est à l'écran ? », LAST-1692) : `{ width, height, rgba }` (pixels RGBA),
- * réduite par la coque à `maxWidth` au plus. Rien n'est gardé côté coque. Refusée si mpv n'a pas d'image ou ne répond pas.
- * La coque Windows envoie les pixels RGBA en base64 (`data`) ; l'application Android une image JPEG en base64 (`jpeg`, LAST-1755).
- * Hors de engines.ts pour rester dans le code chargé avec le lecteur, pas au démarrage.
- */
-/** Image de la coque : RGBA brut en base64 (`data`, Windows) ou JPEG en base64 (`jpeg`, Android). */
 interface FrameReply { id?: number; error?: string; data?: string; jpeg?: string; width?: number; height?: number }
 export interface MpvFrame { width: number; height: number; rgba: Uint8ClampedArray<ArrayBuffer> }
-/** Moteur mpv : seul son canal avec la coque sert ici. */
 interface MpvIpcEngine { ipc: { on(ev: string, fn: (a: unknown) => void): void; send(ev: string, a: unknown): void } }
 interface FrameRequest { resolve(f: MpvFrame): void; reject(e: unknown): void; timer: ReturnType<typeof setTimeout> }
 const pending = new WeakMap<object, { seq: number; requests: Map<number, FrameRequest> }>();
 
-// atob plutôt qu'un fetch de data: (la politique de contenu de la coque peut le refuser).
 function bytesOf(b64: string): Uint8ClampedArray<ArrayBuffer> {
   const bin = atob(b64);
   const out = new Uint8ClampedArray(bin.length);
@@ -20,7 +11,6 @@ function bytesOf(b64: string): Uint8ClampedArray<ArrayBuffer> {
   return out;
 }
 
-/** Pixels RGBA d'une image de la coque : RGBA brut (Windows) ou JPEG (Android), redessiné dans un canevas. */
 async function decodeFrame(a: FrameReply & { width: number; height: number }): Promise<MpvFrame> {
   if (a.data) return { width: a.width, height: a.height, rgba: bytesOf(a.data) };
   const bmp = await createImageBitmap(new Blob([bytesOf(a.jpeg ?? '')], { type: 'image/jpeg' }));

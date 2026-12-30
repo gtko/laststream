@@ -10,10 +10,8 @@ const SAMSUNG = 'https://i.mjh.nz/SamsungTVPlus/.channels.json';
 const EPG_TNT = 'https://xmltvfr.fr/xmltv/xmltv_tnt.xml.gz';
 
 const now = Math.floor(Date.now() / 1000);
-/** Horodatage XMLTV (AAAAMMJJHHMMSS +0000) pour un instant Unix. */
 const xmltv = (seconds: number): string => new Date(seconds * 1000).toISOString().replace(/[-:T]/g, '').slice(0, 14) + ' +0000';
 
-/** Playlist Free-TV : TF1 (même identifiant EPG qu'iptv-org), chaînes géo-bloquées, adulte, chaîne sans iptv-org. */
 const FREETV_BODY = [
   '#EXTM3U x-tvg-url="https://epg.example/x.xml.gz"',
   '#EXTINF:-1 tvg-id="TF1.fr" tvg-logo="https://logo.freetv.example/tf1.png" tvg-country="FR" group-title="France",TF1 Ⓢ',
@@ -63,7 +61,6 @@ const EPG_XML = `<?xml version="1.0"?><tv>
   </programme>
 </tv>`;
 
-/** Upstream simulé. `freetvStatus` permet de simuler une panne de la playlist Free-TV. */
 function upstreamWith(freetvStatus = 200): MockUpstream {
   return mockUpstream({
     [FREETV]: () => (freetvStatus === 200 ? text(FREETV_BODY, 200, 'audio/x-mpegurl') : text('erreur', freetvStatus)),
@@ -145,7 +142,6 @@ afterAll(async () => {
 
 const get = (path: string): Promise<Response> => fetch(`${app.baseUrl}/${token}/lt/${path}`);
 const signer = createUrlSigner(SECRET);
-/** Requête du proxy HLS signée pour la configuration de test. */
 const hlsPath = (url: string, sig: string | null = signer.sign(token, url)): string =>
   `tv/hls?u=${encodeURIComponent(url)}${sig === null ? '' : `&s=${sig}`}`;
 

@@ -1,6 +1,3 @@
-// Requêtes de reprise des données sociales vers les profils, utilisées par la migration du social par profil (migrations.ts).
-
-/** Début de requête commun : profil principal de chaque compte (premier profil non enfant créé, pid déjà attribué). */
 const PRINCIPAL_CTE = `
   WITH principal AS (
     SELECT a.id AS account_id,
@@ -8,11 +5,6 @@ const PRINCIPAL_CTE = `
     FROM accounts a
   )`;
 
-/**
- * Reprise des données sociales vers les profils (après l'attribution des identités) : les amitiés compte↔compte
- * deviennent des amitiés entre profils principaux, la présence existante est rattachée au profil principal. Les
- * anciennes tables restent en place pour les routes de compatibilité. Horodatages : ms epoch (ISO 8601 UTC → julianday).
- */
 export const PROFILE_SOCIAL_BACKFILL_SQL = `
   ${PRINCIPAL_CTE}
   INSERT INTO profile_friendships (low_pid, high_pid, requested_by, status, created_at)

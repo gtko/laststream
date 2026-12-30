@@ -1,5 +1,3 @@
-// Menu contextuel partout (ODY-180) : affiches, bannières et fiches ouvrent le menu de l'app ;
-// le menu natif du navigateur ne s'affiche plus sur un visuel, et reste disponible hors des éléments de l'app.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -37,7 +35,6 @@ afterEach(() => {
   (stateMod.state as any).kind = '';
 });
 
-/** Monte un fragment dans le corps de page et renvoie son premier élément. */
 function mount(html: string): HTMLElement {
   document.getElementById('probe')?.remove();
   const host = document.createElement('div');
@@ -47,12 +44,10 @@ function mount(html: string): HTMLElement {
   return host.firstElementChild as HTMLElement;
 }
 
-/** Premier élément correspondant à `sel` dans le fragment monté (l'élément monté compris). */
 const pick = (sel: string) => document.querySelector('#probe ' + sel) as HTMLElement;
 const menu = () => document.querySelector('.ctxmenu') as HTMLElement | null;
 const labels = () => Array.from(menu()?.querySelectorAll('button') ?? []).map((b) => b.textContent);
 
-/** Clic droit : renvoie l'événement pour lire `defaultPrevented`. */
 function rightClick(el: Element): MouseEvent {
   const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 50 });
   el.dispatchEvent(ev);
@@ -191,7 +186,6 @@ describe('entrées « Partager » et « Proposer une watch party »', () => {
     mount('<div class="f-bg"><img src="/bg.jpg" alt=""></div>');
     rightClick(pick('.f-bg img'));
     (menu()!.querySelector('[data-ctx="party"]') as HTMLElement).click();
-    // Boîte chargée au premier usage (hors démarrage) : elle arrive un instant après le clic.
     await vi.waitFor(() => expect(document.querySelector('.pld-name')?.textContent).toBe('Sherlock'));
   });
 

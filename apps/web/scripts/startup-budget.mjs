@@ -1,14 +1,4 @@
 #!/usr/bin/env node
-/* Budget du premier chargement : chunks JS/CSS que le navigateur charge au démarrage, calculés depuis le manifeste
- * de Vite (dist/.vite/manifest.json, build.manifest) = fermeture des imports statiques de l'entrée (src/boot.ts) et de src/main.ts qu'elle importe aussitôt,
- * CSS compris. Les imports dynamiques ne comptent pas : ils ne sont chargés qu'à la demande.
- *
- *   node scripts/startup-budget.mjs [--dist dist] [--max-kb 500] [--max-total-gzip-kb 350] [--strict-gzip]
- *
- * Échoue (code 1) si un chunk du démarrage dépasse --max-kb (défaut 500) en octets bruts. Ko = 1000 octets, comme la
- * sortie de `vite build`. --max-total-gzip-kb borne le total gzip (niveau 9) du démarrage : simple avertissement, sauf avec
- * --strict-gzip (échec). Sans l'option, le gzip reste indicatif.
- * Lance `npm run build` avant. */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -40,8 +30,7 @@ if (!existsSync(manifestPath)) {
 }
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 
-// Fermeture des imports statiques depuis les entrées ; `imports` pointe vers des clés du manifeste.
-const startup = new Map(); // fichier -> { file, css }
+const startup = new Map();
 const visit = (key) => {
   const chunk = manifest[key];
   if (!chunk || startup.has(chunk.file)) return;
@@ -55,8 +44,6 @@ if (entries.length === 0) {
   process.exit(2);
 }
 for (const [key] of entries) visit(key);
-// src/boot.ts (entrée) charge la langue puis importe dynamiquement src/main.ts : l'application fait partie du démarrage.
-// Introuvable = échec : le passage de main.js à main.ts avait rendu ce budget aveugle (il ne mesurait plus que 7 Ko).
 const appKey = ['src/main.ts', 'src/main.js'].find((k) => manifest[k]);
 if (!appKey) {
   console.error("Module de l'application (src/main.ts) absent du manifeste : budget impossible à mesurer.");

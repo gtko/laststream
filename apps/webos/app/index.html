@@ -4,9 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=1920, height=1080">
 <title>Laststream</title>
-<!-- App LG webOS (LAST-1643) : page de démarrage locale, comme splash/android.html de l'app Android. Elle vérifie que la TV
-     est assez récente, sonde le serveur Laststream puis s'y rend ; hors ligne, elle reste ici et propose de réessayer.
-     L'interface (apps/web) reconnaît webOS à son agent utilisateur : mode TV, touche Retour et touches média. -->
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -38,10 +35,7 @@
   <p class="status" id="status" role="status">Connexion…</p>
 </main>
 <script>
-  // Adresse du serveur Laststream : la même que PUBLIC_BASE (apps/web/src/data/config.ts) et splash/android.html.
   var SERVER = 'https://app.laststream.app/';
-  // Navigateur minimal de l'interface : Chromium 94 (webOS 23). En dessous, la page resterait blanche (await de premier niveau,
-  // Object.hasOwn…) : on l'explique plutôt.
   var MIN_CHROME = 94;
   var offline = document.getElementById('offline');
   var btn = document.getElementById('retry');
@@ -51,11 +45,10 @@
     var m = /Chrome\/(\d+)/.exec(navigator.userAgent || '');
     return m ? parseInt(m[1], 10) : 0;
   }
-  // Retour (461) sur cette page : on rend la main à la TV (disableBackHistoryAPI dans appinfo.json).
   function exitApp() {
     var apis = [window.webOS, window.PalmSystem];
     for (var i = 0; i < apis.length; i++) {
-      try { if (apis[i] && typeof apis[i].platformBack === 'function') { apis[i].platformBack(); return; } } catch (e) { /* suivante */ }
+      try { if (apis[i] && typeof apis[i].platformBack === 'function') { apis[i].platformBack(); return; } } catch (e) {}
     }
     window.close();
   }

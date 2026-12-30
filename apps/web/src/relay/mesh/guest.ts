@@ -1,13 +1,3 @@
-/* Côté invité : maillage de morceaux avec les autres invités.
- *  - Les morceaux reçus (1 Mio) sont gardés dans un cache LRU borné (256 Mio par défaut) et servis aux autres invités par un
- *    RangeServer branché sur ce cache ; les morceaux détenus sont annoncés (HAVE : intervalles, au plus un envoi par 500 ms).
- *  - Pour un morceau : cache, sinon un pair qui l'annonce (au plus 2 essais), sinon l'hôte. Le pair est abandonné s'il est
- *    absent, lent (délai d'expiration), en erreur ou s'il renvoie des octets dont le SHA-256 diffère de celui de l'hôte :
- *    dans ce dernier cas il est banni pour la séance.
- *  - Le hachage d'un morceau vient de l'hôte (LOCATE). Sans hachage connu, aucun pair n'est utilisé : le morceau est lu chez l'hôte.
- *  - Aucune URL ni lien de débrideur ne circule ici : seulement des octets de fichier et l'identifiant opaque donné par l'hôte.
- *  - Un hôte qui ne répond pas à MESH? (version ancienne) laisse `negotiate` rendre null : l'appelant garde le relais direct. */
-
 import { RangeClient } from '../guest';
 import { DEFAULT_UPLOAD_MBPS, RangeServer, UploadBudget, mbpsToBytesPerSec, type RangeSource } from '../host';
 import {
@@ -18,34 +8,25 @@ import { PIECE_BYTES, PIECE_SHIFT, DEFAULT_CACHE_BYTES, PieceCache, fromInterval
 import type { PeerConnector } from './rtc';
 
 export interface MeshGuestOptions {
-  /** Canal « ranges » vers l'hôte (MESH?, LOCATE, HAVE). */
   hostChannel: ChannelLike;
-  /** Client de plages de l'hôte : repli, taille du fichier. */
   host: RangeClient;
   connector: PeerConnector;
-  /** Autres invités du salon, par ordre de préférence (les plus anciens d'abord) ; soi-même exclu par l'appelant. */
   guests: () => readonly string[];
   cacheBytes?: number;
   maxPeers?: number;
-  /** Inactivité tolérée d'un pair avant de se replier (ms), et durée maximale d'un morceau chez un pair (ms). */
   peerTimeoutMs?: number;
   peerDeadlineMs?: number;
   locateTimeoutMs?: number;
-  /** Intervalle minimal entre deux annonces HAVE (ms). */
   haveEveryMs?: number;
-  /** Plafond de débit montant vers les pairs (Mb/s). */
   serveMbps?: number;
-  /** Attente entre deux LOCATE quand un autre invité reçoit le morceau de l'hôte (ms), et nombre d'attentes. */
   pendingWaitMs?: number;
   pendingWaits?: number;
 }
 
 export interface MeshStats {
-  /** Pairs prêts (liaison ouverte, même fichier). */
   peers: number;
   bytesFromHost: number;
   bytesFromPeers: number;
-  /** Octets servis aux autres invités. */
   bytesServed: number;
   banned: number;
 }
@@ -57,7 +38,6 @@ interface Peer {
   server: RangeServer;
   have: Set<number>;
   ready: boolean;
-  /** Requêtes en cours chez ce pair (les suivantes font la queue plutôt que de retomber sur l'hôte). */
   active: number;
   gate: Gate;
 }
@@ -68,7 +48,6 @@ interface Located {
   pending: boolean;
 }
 
-/** Identifiants de requête du maillage vers l'hôte : bit haut posé, disjoints de ceux de RangeClient. */
 const MESH_REQ_BASE = 0x80000000;
 const COOL_MS = 15_000;
 const BUSY_COOL_MS = 2000;
@@ -82,7 +61,6 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** Sémaphore minimal : au plus `n` tâches à la fois. */
 class Gate {
   private free: number;
   private readonly queue: Array<() => void> = [];
@@ -138,10 +116,6 @@ export class MeshGuest {
     this.offIncoming = o.connector.onIncoming((id, channel) => this.adopt(id, channel));
   }
 
-  /**
-   * Négocie le maillage avec l'hôte (MESH?) pendant que la taille du fichier est demandée. Rend null si l'hôte ne le propose
-   * pas (version ancienne), si la taille des morceaux diffère, ou en cas d'échec : le relais direct continue de marcher.
-   */
   static async negotiate(o: MeshGuestOptions): Promise<MeshGuest | null> {
     const mesh = new MeshGuest(o);
     try {
@@ -152,17 +126,14 @@ export class MeshGuest {
     }
   }
 
-  /** Identifiant opaque du fichier (donné par l'hôte). */
   get id(): string | null {
     return this.fileId;
   }
 
-  /** Un pair peut-il être admis (non banni, place restante) ? Sert à la liste d'admission du connecteur. */
   admits(id: string): boolean {
     return !this.closed && !this.banned.has(id) && (this.peers.has(id) || this.peers.size + this.connecting.size < this.maxPeers);
   }
 
-  /** Lecteur par plages d'octets, à donner au lecteur invité à la place du RangeClient. Compte les octets de l'hôte et des pairs. */
   reader(): RangeReader {
     return {
       size: () => this.o.host.size(),
@@ -181,7 +152,6 @@ export class MeshGuest {
     return { peers: ready, bytesFromHost: this.fromHost, bytesFromPeers: this.fromPeers, bytesServed: served, banned: this.banned.size };
   }
 
-  /** Les invités du salon ont changé : ouvre les liaisons manquantes (jusqu'à `maxPeers`), ferme celles d'invités partis. */
   refresh(): void {
     if (this.closed || this.fileId === null) return;
     const wanted = this.o.guests().filter((id) => !this.banned.has(id));
@@ -228,8 +198,6 @@ export class MeshGuest {
     this.cache.clear();
   }
 
-  // ---- Négociation avec l'hôte ----
-
   private async handshake(): Promise<boolean> {
     let reply: { fileId: string; shift: number } | null = null;
     this.onMessage = (ev) => {
@@ -241,8 +209,6 @@ export class MeshGuest {
     };
     this.o.hostChannel.addEventListener('message', this.onMessage);
     this.o.hostChannel.send(encodeMeshReq(this.nextReq++));
-    // Le canal est ordonné et l'hôte répond à MESH? tout de suite, avant la réponse (asynchrone) à INFO : si INFO est arrivée
-    // sans MESH, l'hôte ne connaît pas le maillage. Cet appel doit donc précéder toute autre demande de taille.
     this.size = await this.o.host.size();
     const got = reply as { fileId: string; shift: number } | null;
     if (!got || got.shift !== PIECE_SHIFT || this.size <= 0) return false;
@@ -250,8 +216,6 @@ export class MeshGuest {
     this.count = pieceCount(this.size);
     return true;
   }
-
-  // ---- Lecture ----
 
   private async read(start: number, end: number): Promise<Uint8Array> {
     if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start) throw new RelayError('bad_request');
@@ -274,7 +238,6 @@ export class MeshGuest {
         }),
       ),
     );
-    // Lecture en avant : le morceau suivant, pour que la lecture continue sans attendre.
     if (last + 1 < this.count && !this.cache.has(last + 1)) this.piece(last + 1).catch(() => undefined);
     return out;
   }
@@ -307,7 +270,6 @@ export class MeshGuest {
         }
       }
       if (!pending || waits >= (this.o.pendingWaits ?? 4)) break;
-      // Un autre invité reçoit ce morceau de l'hôte : on attend qu'il l'ait, plutôt que de le redemander à l'hôte.
       await sleep(this.o.pendingWaitMs ?? 500);
       const loc = await this.locate(index);
       if (!loc) break;
@@ -326,7 +288,6 @@ export class MeshGuest {
     return { hash, advised: loc.holders, pending: loc.pending };
   }
 
-  /** Pairs utilisables pour ce morceau : annoncés par eux (HAVE) ou désignés par l'hôte, non bannis, ni en pause, peu chargés. */
   private candidates(index: number, advised: readonly string[]): Peer[] {
     const t = Date.now();
     const out: Peer[] = [];
@@ -348,7 +309,6 @@ export class MeshGuest {
   }
 
   private async askPeer(peer: Peer, index: number, start: number, end: number, hash: Uint8Array): Promise<Uint8Array | null> {
-    // Le pair a pu être coupé, banni ou mis en pause pendant l'attente de sa file.
     if (this.closed || this.peers.get(peer.id) !== peer || (this.cooling.get(peer.id) ?? 0) > Date.now()) return null;
     const cached = this.cache.get(index);
     if (cached) return cached;
@@ -372,7 +332,6 @@ export class MeshGuest {
     return bytes;
   }
 
-  /** Pair fautif (octets qui ne correspondent pas au hachage de l'hôte) : coupé et banni pour la séance. */
   private ban(id: string): void {
     this.banned.add(id);
     const p = this.peers.get(id);
@@ -398,8 +357,6 @@ export class MeshGuest {
       }
     });
   }
-
-  // ---- Pairs ----
 
   private adopt(id: string, channel: ChannelLike): void {
     if (this.closed || this.fileId === null || this.banned.has(id) || this.peers.has(id) || this.peers.size >= this.maxPeers) {
@@ -466,12 +423,10 @@ export class MeshGuest {
     try {
       p.channel.close();
     } catch {
-      /* déjà fermé */
     }
     if (!this.closed) this.scheduleRefresh(RETRY_PEER_MS);
   }
 
-  /** Octets [start, end) servis à un pair, pris dans les morceaux en cache (sinon `out_of_range`). */
   private serveRange(start: number, end: number): Promise<Uint8Array> {
     const first = Math.floor(start / PIECE_BYTES);
     const last = Math.floor((end - 1) / PIECE_BYTES);
@@ -492,8 +447,6 @@ export class MeshGuest {
     return Promise.resolve(out);
   }
 
-  // ---- Annonces ----
-
   private scheduleHave(): void {
     if (this.closed || this.haveTimer !== null || this.fileId === null) return;
     this.haveTimer = setTimeout(() => {
@@ -502,7 +455,6 @@ export class MeshGuest {
     }, this.o.haveEveryMs ?? 500);
   }
 
-  /** Annonce les morceaux détenus à l'hôte et aux pairs prêts (ou à un seul canal, à son ouverture). */
   private sendHave(only: ChannelLike | null, force: boolean): void {
     const ranges = toIntervals(this.cache.indexes());
     const key = JSON.stringify(ranges);
@@ -514,7 +466,6 @@ export class MeshGuest {
       try {
         if (ch.readyState === 'open') ch.send(frame);
       } catch {
-        /* canal fermé : retiré par son événement close */
       }
     }
   }

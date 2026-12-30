@@ -1,5 +1,3 @@
-/* Émissions TV : guide des chaînes principales (EPG), émissions TMDB, rapprochement. Tout est mis en cache (le guide 10 min,
- * les identifiants TMDB des émissions suivies d'office 30 jours) pour garder un débit de requêtes raisonnable. */
 import { tmdb, tvChannels, tvEpg, type Json, type TvChannel } from './lt';
 import { getRegion, getVideoLang } from './prefs';
 import {
@@ -9,7 +7,6 @@ import { NATIONAL, langCode3, rankChannels } from './tvRank';
 
 const GUIDE_TTL_MS = 10 * 60 * 1000;
 const SEED_TTL_MS = 30 * 24 * 3600 * 1000;
-/** v2 : les entrées de la v1 pouvaient venir du repli « premier résultat » ; elles sont ignorées et réinterrogées. */
 const SEED_KEY = 'laststream.shows.seeds.v2';
 const GUIDE_HOURS = 40;
 const SLICE_SEC = 8 * 3600;
@@ -19,7 +16,6 @@ export interface Guide {
   channels: GuideChannel[];
   programs: EpgProgram[];
   channelOf: (p: EpgProgram) => GuideChannel | undefined;
-  /** Chaînes du catalogue par identifiant (lecture en direct). */
   catalog: Map<string, TvChannel>;
   at: number;
 }
@@ -33,17 +29,12 @@ async function fetchCatalog(country: string, language: string): Promise<LocalCh[
     res = await tvChannels(q);
   } catch (e) {
     if ((e as { status?: number }).status !== 400) throw e;
-    res = await tvChannels({ country, page: 1, limit: 500 }); // filtre de langue refusé : liste du pays
+    res = await tvChannels({ country, page: 1, limit: 500 });
   }
   const raw: LocalCh[] = Array.isArray(res) ? res : res?.channels ?? res?.items ?? [];
   return raw.map((c) => ({ ...c, lowRel: c.reliability === 'low' || (c.reliability == null && !!c.flaky) }));
 }
 
-/**
- * Chaînes principales : TNT numérotée (ou, pays sans table, les mieux classées), présentes dans le catalogue seulement. Une
- * chaîne absente du catalogue (flux retiré par le test de santé du serveur) n'apparaît ni dans le guide ni dans les rangées :
- * rien ne pourrait la lire.
- */
 export function mainChannels(catalog: LocalCh[], country: string): GuideChannel[] {
   const ranked = rankChannels(catalog, country);
   if (!NATIONAL[country.toUpperCase()]) {
@@ -55,7 +46,6 @@ export function mainChannels(catalog: LocalCh[], country: string): GuideChannel[
 
 let guideCache: { at: number; p: Promise<Guide> } | null = null;
 
-/** Guide des chaînes principales pour les prochaines 40 h ; un seul chargement partagé, rafraîchi toutes les 10 minutes. */
 export function loadGuide(force = false): Promise<Guide> {
   if (!force && guideCache && Date.now() - guideCache.at < GUIDE_TTL_MS) return guideCache.p;
   const p = (async (): Promise<Guide> => {
@@ -64,7 +54,6 @@ export function loadGuide(force = false): Promise<Guide> {
     const channels = mainChannels(catalog, country);
     const now = Math.floor(Date.now() / 1000);
     const ids = channels.map((c) => c.epgId);
-    // Le serveur limite chaque requête de guide à 8 h : la fenêtre est découpée en tranches, les programmes dédoublonnés.
     const jobs: Array<Promise<unknown>> = [];
     for (let t = now - 3600; t < now + GUIDE_HOURS * 3600; t += SLICE_SEC) {
       for (let i = 0; i < ids.length; i += 40) jobs.push(tvEpg(ids.slice(i, i + 40), t, Math.min(t + SLICE_SEC, now + GUIDE_HOURS * 3600)));
@@ -92,7 +81,6 @@ export function resetShowsCache(): void {
   showsCache = null;
 }
 
-// ---- TMDB ----
 export interface TmdbShow {
   id: number;
   name: string;
@@ -101,7 +89,6 @@ export interface TmdbShow {
   overview: string;
   popularity: number;
   firstAir: string;
-  /** Identifiants de genres TMDB (`genre_ids` des résultats discover/search) ; `[]` si absents. */
   genres: number[];
 }
 
@@ -111,22 +98,17 @@ const toShow = (r: Json): TmdbShow => ({
   genres: Array.isArray(r.genre_ids) ? r.genre_ids.map(Number) : [],
 });
 
-/** Types de programme TMDB (`with_type` de discover/tv) : 1 actualités, 3 téléréalité, 5 talk-shows, 0 documentaires. */
 const SHOW_TYPES = '1|3|5|0';
-/** Genres TMDB des émissions classées autrement (téléréalité, talk-show, actualités) : une requête complémentaire. */
 const SHOW_GENRES = '10764|10767|10763';
-/** Pages de la source par type au premier chargement (20 titres par page), puis MORE_PAGES pages à chaque « Voir plus ». */
 const FIRST_PAGES = 3;
 const MORE_PAGES = 2;
 
-/** Pagination de la source par type : page suivante à charger et nombre de pages annoncé par TMDB. */
 interface DiscoverCursor { next: number; totalPages: number }
 
 const typeQuery = (country: string, page: number): Promise<Json> => tmdb('discover/tv', {
   with_type: SHOW_TYPES, with_origin_country: country, sort_by: 'popularity.desc', page: String(page),
 });
 
-/** Titres d'une réponse discover, sans affiche (exclus) ni doublon (`seen`, complété au passage). */
 function takeNew(results: Json[], seen: Set<number | string>): TmdbShow[] {
   const out: TmdbShow[] = [];
   results.forEach((x) => {
@@ -137,10 +119,6 @@ function takeNew(results: Json[], seen: Set<number | string>): TmdbShow[] {
   return out;
 }
 
-/**
- * Émissions TMDB du pays (région réglée, France par défaut) : les premières pages de la source par type (actualités,
- * téléréalité, talk-shows, documentaires, par popularité) et une requête par genres. `cursor` indique la page suivante.
- */
 async function discoverShows(): Promise<{ shows: TmdbShow[]; cursor: DiscoverCursor }> {
   const country = getRegion().code;
   const pages = Array.from({ length: FIRST_PAGES }, (_, i) => typeQuery(country, i + 1));
@@ -159,16 +137,14 @@ async function discoverShows(): Promise<{ shows: TmdbShow[]; cursor: DiscoverCur
 
 type SeedCache = Record<string, { at: number; show: TmdbShow | null }>;
 const readSeeds = (): SeedCache => { try { return JSON.parse(globalThis.localStorage?.getItem(SEED_KEY) || '{}') as SeedCache; } catch { return {}; } };
-const writeSeeds = (c: SeedCache): void => { try { globalThis.localStorage?.setItem(SEED_KEY, JSON.stringify(c)); } catch { /* stockage indisponible */ } };
+const writeSeeds = (c: SeedCache): void => { try { globalThis.localStorage?.setItem(SEED_KEY, JSON.stringify(c)); } catch {} };
 
-/** Mémorise le résultat d'une recherche (relu avant écriture : plusieurs recherches tournent en parallèle). */
 function rememberShow(key: string, show: TmdbShow | null): void {
   const cache = readSeeds();
   cache[key] = { at: Date.now(), show };
   writeSeeds(cache);
 }
 
-/** Émission TMDB d'un titre (recherche), mémorisée 30 jours ; préfère une émission du pays. Sans résultat au même nom : null. */
 export async function resolveSeed(seed: SeedShow): Promise<TmdbShow | null> {
   const cache = readSeeds();
   const hit = cache[seed.name];
@@ -177,7 +153,6 @@ export async function resolveSeed(seed: SeedShow): Promise<TmdbShow | null> {
   const key = titleKey(seed.name);
   const region = getRegion().code;
   const results: Json[] = (j?.results ?? []).filter((r: Json) => r.poster_path);
-  // Un premier résultat sans rapport serait une autre émission : seuls les noms qui correspondent sont retenus.
   const named = results.filter((r) => titleMatches(r.name || '', seed.name, seed.aliases) || titleKey(r.name).startsWith(key));
   const best = named.find((r) => Array.isArray(r.origin_country) && r.origin_country.includes(region)) ?? named[0];
   const show = best ? toShow(best) : null;
@@ -185,7 +160,6 @@ export async function resolveSeed(seed: SeedShow): Promise<TmdbShow | null> {
   return show;
 }
 
-/** Émission TMDB d'un titre du guide sans fiche (recherche, mémorisée 30 jours) ; seul un résultat au même nom (name ou original_name) est retenu. */
 async function resolveGuideShow(title: string): Promise<TmdbShow | null> {
   const key = 'guide:' + titleKey(title);
   const hit = readSeeds()[key];
@@ -206,11 +180,9 @@ export interface ShowEpisode {
   name: string;
   date: string;
   still: string;
-  /** Durée en minutes (0 si inconnue). */
   runtime: number;
   overview: string;
 }
-/** Membre de la distribution (la première place du casting d'une émission est souvent son présentateur). */
 interface ShowCast { id: number; name: string; role: string; photo: string }
 export interface ShowDetail {
   id: number;
@@ -220,9 +192,7 @@ export interface ShowDetail {
   backdrop: string;
   status: string;
   networks: string[];
-  /** Noms des genres TMDB, dans la langue de la requête. */
   genres: string[];
-  /** Huit premiers acteurs au plus (`credits`) ; `photo` est le chemin TMDB, à passer à IMG. */
   cast: ShowCast[];
   next: ShowEpisode | null;
   last: ShowEpisode | null;
@@ -244,7 +214,6 @@ export async function showDetail(id: number | string): Promise<ShowDetail> {
   };
 }
 
-/** Derniers épisodes diffusés (du plus récent au plus ancien) d'après la dernière saison commencée. */
 export async function pastEpisodes(detail: ShowDetail, today: string, max = 12): Promise<ShowEpisode[]> {
   const started = detail.seasons.filter((s) => s.air && s.air <= today).sort((a, b) => b.number - a.number);
   const out: ShowEpisode[] = [];
@@ -252,32 +221,23 @@ export async function pastEpisodes(detail: ShowDetail, today: string, max = 12):
     try {
       const j = await tmdb('tv/' + detail.id + '/season/' + s.number);
       (j?.episodes ?? []).forEach((e: Json) => { const x = ep(e, s.number); if (x && x.date && x.date <= today) out.push(x); });
-    } catch { /* saison indisponible */ }
+    } catch {}
     if (out.length >= max) break;
   }
   return out.sort((a, b) => b.date.localeCompare(a.date) || b.episode - a.episode).slice(0, max);
 }
 
-// ---- Liste des émissions du moment ----
 export interface ShowEntry extends Omit<TmdbShow, 'id'> {
-  /** Identifiant TMDB ; `epg:<clé>` pour une émission du guide sans fiche TMDB (voir `epg`). */
   id: number | string;
   aliases: string[];
   airings: Airing[];
-  /** Plateforme connue pour une émission de streaming. */
   platform: string;
-  /** Prochain épisode annoncé par TMDB (émissions sans diffusion au guide). */
   next: ShowEpisode | null;
-  /** Émission du guide sans fiche TMDB : `icon` (image du guide) et `category` (genre au guide) la décrivent. */
   epg?: boolean;
   icon?: string;
   category?: string;
 }
 
-/**
- * Émissions du guide sans fiche TMDB : programmes d'émission (voir isShowCategory) non terminés, diffusés sur une chaîne du
- * guide, qui ne correspondent à aucune émission de `known`. Regroupés par titre (saison et épisode ignorés) ; `id` = `epg:<clé>`.
- */
 export function guideShows(guide: Guide, known: readonly { name: string; aliases?: readonly string[] }[], now: number): ShowEntry[] {
   interface Group { names: Map<string, number>; cats: Map<string, number>; icon: string; overview: string; airings: Airing[]; key: string }
   const groups = new Map<string, Group>();
@@ -308,16 +268,13 @@ export function guideShows(guide: Guide, known: readonly { name: string; aliases
   });
 }
 
-/** Liste des émissions du moment, avec le guide et la pagination de la source par type (« Voir plus »). */
 export interface ShowsData {
   shows: ShowEntry[];
   guide: Guide;
   cursor: DiscoverCursor;
-  /** Une page suivante de la source par type peut-elle être chargée ? */
   hasMore: boolean;
 }
 
-/** Rang d'affichage : en direct, puis diffusions à venir, puis prochain épisode TMDB, puis le reste par popularité. */
 const rankShow = (s: ShowEntry, now: number, today: string): number => {
   const live = s.airings.find((a) => a.start <= now && now < a.stop);
   if (live) return 0;
@@ -333,7 +290,6 @@ const sortShows = (shows: ShowEntry[], now: number): void => {
 
 let showsCache: { at: number; p: Promise<ShowsData> } | null = null;
 
-/** `fn` sur chaque élément, `n` à la fois ; résultats dans l'ordre des éléments, chacun avec son élément. */
 async function mapLimit<T, R>(items: readonly T[], n: number, fn: (x: T) => Promise<R>): Promise<Array<{ item: T; result: PromiseSettledResult<R> }>> {
   const queue = items.map((item, k) => ({ item, k }));
   const out: Array<{ item: T; result: PromiseSettledResult<R> }> = [];
@@ -347,10 +303,6 @@ async function mapLimit<T, R>(items: readonly T[], n: number, fn: (x: T) => Prom
   return out;
 }
 
-/**
- * Émissions du moment : émissions TMDB populaires + liste d'émissions suivies d'office, chacune avec ses prochaines
- * diffusions trouvées au guide ; les émissions de streaming reçoivent leur prochain épisode TMDB.
- */
 export function loadShows(force = false): Promise<ShowsData> {
   if (!force && showsCache && Date.now() - showsCache.at < GUIDE_TTL_MS) return showsCache.p;
   const p = (async (): Promise<ShowsData> => {
@@ -368,11 +320,9 @@ export function loadShows(force = false): Promise<ShowsData> {
       return e;
     };
     discovered.forEach((s) => add(s, []));
-    // Émissions suivies d'office : rapprochées d'une émission déjà connue, sinon cherchées sur TMDB (toujours ; résultat mis en cache 30 jours).
     const pending: SeedShow[] = [];
     SEED_SHOWS.forEach((seed) => {
       const known = [...byId.values()].find((e) => titleMatches(e.name, seed.name, seed.aliases));
-      // Entrée déjà ajoutée depuis TMDB : son identifiant est numérique.
       if (known) { add(known as ShowEntry & TmdbShow, [seed.name, ...(seed.aliases ?? [])], seed.streaming ?? ''); return; }
       pending.push(seed);
     });
@@ -380,7 +330,6 @@ export function loadShows(force = false): Promise<ShowsData> {
     resolved.forEach(({ item: seed, result: r }) => {
       if (r.status === 'fulfilled' && r.value) add(r.value, [seed.name, ...(seed.aliases ?? [])], seed.streaming ?? '');
     });
-    // Émissions du guide sans fiche : les 25 plus diffusées sont cherchées sur TMDB ; celles dont le nom correspond prennent sa fiche.
     const guideOnly = guideShows(guide, [...byId.values()], now);
     const toSearch = [...guideOnly].sort((a, b) => b.airings.length - a.airings.length).slice(0, 25);
     const found = await mapLimit(toSearch, 4, (g) => resolveGuideShow(g.name));
@@ -390,7 +339,6 @@ export function loadShows(force = false): Promise<ShowsData> {
     });
     const shows = [...byId.values()];
     shows.forEach((s) => { s.airings = airingsFor({ name: s.name, aliases: s.aliases }, guide.programs, guide.channelOf, now); });
-    // Sans diffusion au guide : prochain épisode TMDB (émissions de streaming), pour les plus populaires seulement.
     const streaming = shows.filter((s) => !s.airings.length).sort((a, b) => Number(!!b.platform) - Number(!!a.platform) || b.popularity - a.popularity).slice(0, 8);
     const details = await mapLimit(streaming, 4, (s) => showDetail(s.id));
     details.forEach(({ item: s, result: r }) => { if (r.status === 'fulfilled') s.next = r.value.next; });
@@ -403,27 +351,19 @@ export function loadShows(force = false): Promise<ShowsData> {
   return p;
 }
 
-/** Résultat de « Voir plus » : émissions ajoutées à la liste (ordre de popularité TMDB) et page suivante disponible. */
 export interface MoreShows { added: ShowEntry[]; hasMore: boolean }
 
 let moreP: Promise<MoreShows> | null = null;
 
-/**
- * « Voir plus » : charge les deux pages suivantes de la source par type, les ajoute à la liste en cours (sans doublon,
- * puis triée comme le reste) et renvoie les nouvelles entrées. Un seul chargement à la fois. `hasMore` est faux quand TMDB
- * n'annonce plus de page. En cas d'échec, rien n'est ajouté et la même page sera retentée au prochain appel.
- */
 export function loadMoreShows(): Promise<MoreShows> {
   if (moreP) return moreP;
   const p = (async (): Promise<MoreShows> => {
-    // Liste en cours, même si son cache a expiré pendant l'affichage : la pagination reprend là où elle s'est arrêtée.
     const data = await (showsCache ? showsCache.p : loadShows());
     const { cursor, guide } = data;
     const count = Math.min(MORE_PAGES, cursor.totalPages - cursor.next + 1);
     if (count <= 0) { data.hasMore = false; return { added: [], hasMore: false }; }
     const country = getRegion().code;
     const settled = await Promise.allSettled(Array.from({ length: count }, (_, i) => typeQuery(country, cursor.next + i)));
-    // Pages prises dans l'ordre, jusqu'à la première en échec.
     const seen = new Set(data.shows.map((s) => s.id));
     const fresh: TmdbShow[] = [];
     let done = 0;
@@ -449,14 +389,12 @@ export function loadMoreShows(): Promise<MoreShows> {
   return p;
 }
 
-// ---- Calendrier ----
 export interface AiringEvent {
   date: string;
   kind: 'airing';
   key: string;
   title: string;
   poster: string;
-  /** « 20:10 · TF1 ». */
   label: string;
   start: number;
   channelId: string | null;

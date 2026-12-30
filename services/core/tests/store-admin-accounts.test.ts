@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { openUserDb } from '../src/platform/node/user-db.js';
 import { AdminStore } from '../src/user/admin-store.js';
 
-// Tests Node seulement : base node:sqlite (openUserDb). Hors de la config Workers, qui inclut tests/admin-*.test.ts.
 describe('AdminStore : export plafonné et présence sans rig', () => {
   const ACCOUNT_SQL = 'INSERT INTO accounts (id, username, password_hash, is_owner, created_at) VALUES (?, ?, ?, ?, ?)';
 
@@ -19,7 +18,6 @@ describe('AdminStore : export plafonné et présence sans rig', () => {
     const whole = store.exportAccounts({ filter: 'all' }, 3);
     expect(whole.truncated).toBe(false);
     expect(whole.accounts).toHaveLength(3);
-    // Trois comptes sans activité depuis 2026-01 : tous inactifs, aucun en ligne.
     expect(store.listAccounts({ order: 'newest', limit: 25, filter: 'all' }).counts).toEqual({ all: 3, online: 0, inactive30: 3, suspended: 0, noInvites: 0 });
     db.close();
   });

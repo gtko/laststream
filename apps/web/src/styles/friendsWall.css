@@ -1,5 +1,3 @@
-/* Page Amis en mur de tuiles (friendsWall.ts) : bureau, téléphone et TV, mêmes tuiles 16:9 ; colonne « Inviter / Sur ce compte » à
- * droite au bureau, dessous sur téléphone. Couleurs : jetons du thème seulement. */
 .fw-add { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 26px; }
 .fw-add-in { flex: 1 1 260px; max-width: 420px; height: 46px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1px solid var(--input-border); background: var(--surface); color: var(--text); font: inherit; font-size: 15px; }
 .fw-add-in:focus-visible { outline: var(--focus-ring-field); outline-offset: 2px; }
@@ -66,7 +64,6 @@
   .fw-live { left: 8px; top: 8px; height: 20px; font-size: 10px; padding: 0 7px; }
   .fw-join { align-self: stretch; min-width: 0; padding-inline: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; justify-content: center; }
 }
-/* TV : tuiles plus grandes, lisibles à 3 m ; le focus grossit la carte (×1,05) et porte l'anneau, l'écart évite qu'elle touche ses voisines. */
 :root[data-device="tv"] .fw-body { grid-template-columns: minmax(0, 1fr) 380px; }
 :root[data-device="tv"] .fw-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 26px; }
 :root[data-device="tv"] .fw-card:focus-visible, :root[data-device="tv"] .fw-card:focus { transform: scale(1.05); outline: 4px solid var(--text-hi); outline-offset: 4px; }

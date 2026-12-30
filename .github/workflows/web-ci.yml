@@ -1,7 +1,5 @@
 name: Web CI
 
-# Interface web (apps/web). Se declenche aussi quand le protocole partage (packages/protocol) change.
-
 on:
   push:
     branches: [main]
@@ -17,18 +15,15 @@ defaults:
   run:
     working-directory: apps/web
 
-# PR : un nouveau push annule le run en cours. main : le run en cours va au bout, seul le plus récent en attente est conservé.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Runners hébergés par GitHub (ubuntu-latest) : machine neuve à chaque job, cache npm de setup-node.
 jobs:
   static:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      # fetch-depth 0 : historique complet disponible pour les étapes qui comparent à origin/main.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
@@ -46,32 +41,24 @@ jobs:
         working-directory: .
         run: bun install --frozen-lockfile --ignore-scripts
 
-      # Incrémental : le cache tsc est écrit dans node_modules/.cache.
       - name: Typecheck
         run: npm run typecheck -- --incremental --tsBuildInfoFile node_modules/.cache/tsc.tsbuildinfo
 
       - name: Lint
         run: npm run lint -- --cache --cache-location node_modules/.cache/eslint/
 
-      # Traductions (LAST-1658) : la liste des textes (src/i18n/messages.json) doit être à jour, et chaque catalogue
-      # cohérent ({paramètres}, balises) ; l'anglais doit être complet (REQUIRED dans scripts/i18n.mjs).
       - name: Traductions
         run: |
           npm run i18n:extract
           git diff --exit-code -- src/i18n/messages.json || { echo "::error::src/i18n/messages.json n'est pas à jour : lance npm run i18n:extract"; exit 1; }
           npm run i18n:check
 
-      # Build et budget sur toutes les PR : un build cassé ou un budget dépassé bloque avant merge.
       - name: Build
         run: npm run build:ci
 
-      # Budget du premier chargement (chunks du démarrage, manifeste Vite, LAST-129) : aucun chunk au-dessus de 500 Ko brut,
-      # et total gzip plafonné à 500 Ko (bloquant ; relevé de 452 à 462 Ko par LAST-1658 : moteur de traduction et appels t() ≈ 9 Ko ; à 464 Ko par LAST-1667 : chargement à la demande des serveurs de médias, le pont HTTP natif devient un chunk partagé ≈ 1 Ko ; à 466 Ko par LAST-1683 : mode nuit du lecteur, réglage et moteurs ≈ 1,1 Ko, la partie Web Audio se charge à la demande ; à 500 Ko le 2026-12-03 par décision de gregoire (LAST-1726), main dépassait déjà 466 Ko ; ratchet : ~419 Ko aujourd'hui ; un lecteur rechargé au démarrage le pousse à ~637 Ko ; 2026-12-14 : le script ne mesurait plus rien depuis main.js → main.ts (7 Ko comptés pour 536 réels), réparé, démarrage ramené à ~461 Ko, plafond abaissé à 470 Ko ; puis styles page par page : ~448 Ko, plafond 455 Ko).
-      # Objectif web : 350 Ko gzip, à atteindre en abaissant ce plafond.
       - name: Budget du premier chargement
         run: npm run budget -- --max-kb 500 --max-total-gzip-kb 455 --strict-gzip
 
-      # knip : version exacte épinglée en devDependencies, exécutée depuis node_modules par npm run knip.
       - name: Code mort (knip)
         run: npm run knip
 
@@ -96,16 +83,12 @@ jobs:
         working-directory: .
         run: bun install --frozen-lockfile --ignore-scripts
 
-      # Tests média réels (ffmpeg avec chromaprint) : exigés, jamais ignorés. ubuntu-latest ne fournit plus ffmpeg.
       - name: Installer ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
 
-      # Suite complète et e2e sur chaque PR comme sur main (≈ 3-4 min) : une PR ne peut pas fusionner
-      # en ne testant que les fichiers qu'elle touche, puisque main part en release chaque matin.
       - name: Tests (avec couverture)
         run: npm test -- --coverage
 
-      # Concept 7 : au moins 90 % des lignes modifiées par la PR sont exécutées par les tests.
       - name: Couverture des lignes modifiées
         if: github.event_name == 'pull_request'
         working-directory: .
@@ -113,33 +96,21 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/arch/diff-coverage.mjs "origin/$BASE_REF" apps/web apps/web/coverage/lcov.info
 
-      # Le smoke lit dist/ ; dist/ n'est pas partagé entre jobs, on le reconstruit ici.
       - name: Build pour l'e2e
         run: npm run build:ci
 
-      # Chromium de Playwright, headless, avec ses bibliothèques système (runner Linux neuf).
       - name: Navigateur de test e2e
         run: npx playwright install --with-deps chromium
 
       - name: Test de fumée e2e
         run: npm run smoke:e2e
 
-      # Concept 8 : parcours clés contre le vrai serveur (services/core en Node + SQLite) : premier compte, profil,
-      # accueil hors ligne, déconnexion, mauvais mot de passe, reconnexion.
       - name: Parcours e2e
         run: npm run e2e:journeys
 
-  # Tests visuels bloquants (apps/web/scripts/visual) : build de production en mode démo, catalogue et réseau factices,
-  # chaque écran clé en bureau, mobile et TV. Échoue sur : erreur JS ou console, CSS non chargé, bloc sans style (classe
-  # sans règle CSS), textes ou boutons collés, chevauchement, débordement, accessibilité (axe-core), ou capture différente
-  # de sa référence (tests/visual/). Captures, références et différences : artefact « captures-visuelles » (index.html).
-  # Changement d'interface voulu : en échec, les captures du run sont poussées sur la branche visual-refs/<branche de la PR> ;
-  # node apps/web/scripts/visual/accept.mjs --branch <branche> les installe comme références, puis commiter tests/visual/
-  # (GitHub montre alors avant/après de chaque image dans la PR).
   visual:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # contents: write seulement pour publier les captures proposées sur visual-refs/<branche> (choix de gregoire, 2026-12-09).
     permissions:
       contents: write
     steps:
@@ -159,7 +130,6 @@ jobs:
         working-directory: .
         run: bun install --frozen-lockfile --ignore-scripts
 
-      # ffmpeg : petit clip vidéo des films libres de la démo (aucune vidéo lourde dans le dépôt).
       - name: Installer ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
 
@@ -169,18 +139,12 @@ jobs:
       - name: Navigateur de test
         run: npx playwright install --with-deps chromium
 
-      # Le détecteur doit voir la panne de production du 2026-12-08 (CSS des Réglages absent) par le rendu lui-même :
-      # s'il ne la voit plus, c'est le contrôle qui est cassé, et la CI échoue.
       - name: Autotest du détecteur (Réglages sans CSS)
         run: npm run visual -- --self-test --only reglages-appearance,reglages-account
 
       - name: Tests visuels
         run: npm run visual
 
-      # Parcours à la télécommande (apps/web/scripts/tvnav) : chaque écran en mode TV parcouru aux flèches comme sur une
-      # vraie TV (bas jusqu'au bout, haut jusqu'en haut, droite le long des rangées). Échoue si le focus saute dans un menu
-      # ou la barre du haut, reste bloqué alors qu'il reste des éléments, se pose sur un élément masqué ou hors écran.
-      # Lancé même si les tests visuels échouent (souvent une simple référence à accepter).
       - name: Parcours télécommande (mode TV)
         if: success() || failure()
         run: npm run tvnav
@@ -201,8 +165,6 @@ jobs:
           path: apps/web/visual-out
           retention-days: 30
 
-      # Captures de ce run proposées comme références : branche à part (visual-refs/<branche>, un seul commit écrasé à
-      # chaque run), jamais la branche de la PR. Les références viennent ainsi toujours de la machine de CI.
       - name: Proposer les captures comme références
         if: failure() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         working-directory: apps/web/visual-out

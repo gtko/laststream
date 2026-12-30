@@ -1,5 +1,3 @@
-/* Page « Découvrir » (#/discover) : les sélections du catalogue (Nouveaux films, Films tendances, Pour vous…) puis des
- * filtres libres (type, genre, décennie, pays d'origine, note minimale, service) qui construisent une requête discover. */
 import { discoverFolders, loadCatalog } from '../data/collections/catalog';
 import { buildDiscoverFolder } from '../data/collections/engine';
 import { folderTile, pillsHTML, SORTS, startFolderGrid } from './collections';
@@ -13,12 +11,10 @@ import { t as tr } from '../i18n';
 import type { DiscoverSel } from '../data/collections/engine';
 import type { StreamingService } from './services';
 
-/** Choix de l'interface (valeurs des listes). */
 type Sel = { media: string; genre: string; decade: string; country: string; rating: string; provider: string; sort: string };
 type Option = [value: string | number, label: string];
 const root = detailEl as HTMLElement;
 
-/** [libellé, id film, id série] (null : le genre n'existe pas pour ce type). */
 const DISCOVER_GENRES: Array<[string, number, number | null]> = [
   [tr('Action'), 28, 10759], [tr('Aventure'), 12, 10759], [tr('Animation'), 16, 16], [tr('Comédie'), 35, 35], [tr('Crime'), 80, 80],
   [tr('Documentaire'), 99, 99], [tr('Drame'), 18, 18], [tr('Famille'), 10751, 10751], [tr('Fantastique'), 14, 10765], [tr('Guerre'), 10752, 10768],
@@ -35,7 +31,6 @@ const select = (id: string, label: string, options: Option[], value: string) =>
   '<label class="dc-field" for="' + id + '"><span>' + esc(label) + '</span><select id="' + id + '" data-dc="' + id + '">' +
   options.map(([v, l]) => '<option value="' + esc(v) + '"' + (String(v) === String(value) ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select></label>';
 
-/** Sélection de l'interface -> paramètres du moteur (pur, testable). */
 function selectionToQuery(sel: Sel): DiscoverSel {
   const genre = DISCOVER_GENRES.find(([, m, t]) => String(sel.media === 'tv' ? t : m) === String(sel.genre));
   return {
@@ -53,15 +48,15 @@ export async function showDiscover() {
   const token = state.token;
   state.kind = 'discover';
   document.title = tr('Découvrir · Laststream');
-  root.innerHTML = topBar(false) + '<article class="svc-page ct-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head svc-head-plain"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes dynamiques échappés par esc
+  root.innerHTML = topBar(false) + '<article class="svc-page ct-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head svc-head-plain"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink
   let cat;
   try { cat = await loadCatalog(); } catch (_) {
-    if (token === state.token) root.innerHTML = svcError(tr('Les collections n’ont pas pu être chargées.')); // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes dynamiques échappés par esc
+    if (token === state.token) root.innerHTML = svcError(tr('Les collections n’ont pas pu être chargées.')); // eslint-disable-line laststream/no-html-sink
     return;
   }
   const services = await loadServices().catch(() => []);
   if (token !== state.token) return;
-  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes dynamiques échappés par esc
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink
     '<article class="svc-page ct-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t">' +
     '<p class="svc-eyebrow">' + tr('Sélections et filtres') + '</p><h1 class="svc-title" id="svc-title" tabindex="-1">' + tr('Découvrir') + '</h1>' +
     '<div class="f-actions" data-nav><a href="#/choisir" data-go class="btn btn-primary btn-sm">' + tr('Pas d’idée ? Choisir pour moi') + '</a></div></div></header>' +
@@ -73,10 +68,6 @@ export async function showDiscover() {
   mountFreeExplore(root.querySelector('#dc-free-slot') as HTMLElement, services);
 }
 
-/**
- * Section « Explorer à ta façon » (type, genre, décennie, pays, note, service, tri) et sa grille de résultats, posée dans
- * `slot` : page Découvrir. `services` : services de streaming (loadServices).
- */
 function mountFreeExplore(slot: HTMLElement, services: StreamingService[]) {
   const sel: Sel = { media: 'movie', genre: '', decade: '', country: '', rating: '', provider: '', sort: 'popularity' };
   slot.innerHTML = '<section class="ct-sec" aria-labelledby="dc-free"><h2 class="row-title" id="dc-free">' + tr('Explorer à ta façon') + '</h2>' +
@@ -87,10 +78,9 @@ function mountFreeExplore(slot: HTMLElement, services: StreamingService[]) {
   const count = slot.querySelector('#dc-count') as HTMLElement;
   const paint = () => {
     const genres = ([['', tr('Tous')]] as Option[]).concat(DISCOVER_GENRES.filter(([, m, t]) => (sel.media === 'tv' ? t : m) != null).map(([l, m, t]): Option => [String(sel.media === 'tv' ? t : m), l]));
-    // Deux libellés peuvent partager un identifiant série (Action / Aventure) : on n'en garde qu'un.
     const seen = new Set<string | number>();
     const uniq = genres.filter(([v]) => (seen.has(v) ? false : (seen.add(v), true)));
-    form.innerHTML = pillsHTML('dcmedia', [['movie', tr('Films')], ['tv', tr('Séries')]], sel.media, tr('Type de titre')) + // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes dynamiques échappés par esc
+    form.innerHTML = pillsHTML('dcmedia', [['movie', tr('Films')], ['tv', tr('Séries')]], sel.media, tr('Type de titre')) + // eslint-disable-line laststream/no-html-sink
       '<div class="dc-fields">' +
       select('dc-genre', tr('Genre'), uniq, sel.genre) + select('dc-decade', tr('Décennie'), DISCOVER_DECADES, sel.decade) +
       select('dc-country', tr('Pays d’origine'), DISCOVER_COUNTRIES, sel.country) + select('dc-rating', tr('Note minimale'), DISCOVER_RATINGS, sel.rating) +

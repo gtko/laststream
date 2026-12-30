@@ -15,7 +15,6 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-/** Appelle le lookup épinglé pour un hôte fictif et renvoie le résultat du callback. */
 function lookupCall(
   resolver: HostLookup,
   options: { all?: boolean } = {},
@@ -50,7 +49,7 @@ describe('pinnedLookup : une résolution, contrôle de toutes les adresses', () 
     async (privateAddress) => {
       const result = await lookupCall(async () => ['93.184.216.34', privateAddress]);
       expect(result.err).toBeInstanceOf(UnsafeTargetError);
-      expect(result.address).toBe(''); // aucune adresse exploitable, même partielle
+      expect(result.address).toBe('');
     },
   );
 

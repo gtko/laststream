@@ -10,7 +10,6 @@ afterEach(async () => {
   rig = undefined;
 });
 
-/** Fiches partagées simulées : chaque suppression est consignée ; `deleted` est le nombre de couches annoncé. */
 function fakeMetaAdmin(deleted = 3): MetaAdmin & { calls: { kind: MetaKind; tmdbId: number }[] } {
   const calls: { kind: MetaKind; tmdbId: number }[] = [];
   return {
@@ -23,10 +22,8 @@ function fakeMetaAdmin(deleted = 3): MetaAdmin & { calls: { kind: MetaKind; tmdb
 }
 
 describe('DELETE /admin/meta/:type/:id', () => {
-  // La plateforme décide de la présence de R2 : sous Node elle n'en fournit pas (501), sous Workers elle lie META (200).
   const platformHasMeta = platformInstalled() && platform().metaAdmin !== undefined;
 
-  // Même fichier sous Node et sous Workers (vitest.suites.ts) : chaque environnement vérifie le comportement de sa plateforme.
   it(`sans fiches injectées : ${platformHasMeta ? '200 et nombre de couches supprimées (R2 META de Workers)' : '501 meta_admin_unavailable (Node, pas de R2)'}`, async () => {
     rig = await startAdmin();
     const res = await rig.call<{ deleted?: number; error?: string }>('DELETE', '/admin/meta/movie/7', { elevation: await rig.elevate() });

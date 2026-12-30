@@ -1,10 +1,3 @@
-// Service worker de Laststream : rend l'app installable et la garde ouvrable SANS connexion.
-// - Pages (navigations) : stale-while-revalidate (copie locale servie instantanément, rafraîchie en arrière-plan) ;
-//   hors ligne, la dernière page reçue est resservie (accueil hors connexion : téléchargements, médiathèque). Sans copie : écran hors ligne.
-// - Fichiers de l'app (/assets/*, noms à empreinte, donc immuables) : copie d'abord, sinon réseau puis copie. Les modèles
-//   lourds (.onnx, .bin, .wasm, vidéos) ne sont pas copiés. Une nouvelle version de l'app (page différente) repart d'un cache vide.
-// - Tout le reste (API, TMDB, flux) n'est jamais touché.
-// (L'ancien service-worker.js reste le coupe-circuit qui nettoie l'ancienne app.)
 const OFFLINE = 'ls-offline-v1';
 const SHELL = 'ls-shell-v1';
 const ASSETS = 'ls-assets-v1';
@@ -13,7 +6,6 @@ const PAGE = '/';
 const HEAVY = /\.(onnx|bin|wasm|mp4|webm|m4a)$/i;
 const NAV_TIMEOUT_MS = 6000;
 
-/** Fichiers de l'app cités par la page (script d'entrée, préchargements, feuilles de style). */
 function assetsOf(html) {
   const out = new Set();
   const re = /(?:src|href)="(\/assets\/[^"]+)"/g;
@@ -22,7 +14,6 @@ function assetsOf(html) {
   return [...out];
 }
 
-/** Page reçue : gardée pour le hors ligne ; nouvelle version : les anciens fichiers sont oubliés, ceux de la page copiés. */
 async function keepPage(res) {
   const html = await res.clone().text();
   const shell = await caches.open(SHELL);
@@ -46,8 +37,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const c = await caches.open(OFFLINE);
     await c.add(new Request('/offline.html', { cache: 'reload' }));
-    // Première installation : la page et ses fichiers tout de suite, pour un démarrage hors ligne dès la prochaine ouverture.
-    try { const res = await fetch(PAGE, { cache: 'no-store' }); if (res.ok) await keepPage(res); } catch (_) { /* hors ligne */ }
+    try { const res = await fetch(PAGE, { cache: 'no-store' }); if (res.ok) await keepPage(res); } catch (_) {}
     await self.skipWaiting();
   })());
 });
@@ -65,7 +55,6 @@ async function onNavigate(event) {
   const app = isAppPage(new URL(event.request.url));
   const kept = app ? await caches.match(PAGE, { cacheName: SHELL }) : undefined;
   if (kept) {
-    // Stale-while-revalidate : démarre instantanément depuis le cache et met à jour la coque en arrière-plan.
     event.waitUntil(
       withTimeout(fetch(event.request), NAV_TIMEOUT_MS)
         .then((res) => {
@@ -93,8 +82,6 @@ async function onAsset(req) {
   return res;
 }
 
-// La page signale les fichiers de l'app qu'elle a chargés avant que ce service worker ne la contrôle (premier lancement) :
-// copiés eux aussi, sinon l'app ne pourrait pas démarrer hors ligne.
 self.addEventListener('message', (event) => {
   const msg = event.data;
   if (!msg || msg.type !== 'ls-keep-assets' || !Array.isArray(msg.urls)) return;
@@ -106,7 +93,7 @@ self.addEventListener('message', (event) => {
         if (url.origin !== self.location.origin || !url.pathname.startsWith('/assets/') || HEAVY.test(url.pathname)) return;
         if (await c.match(url.pathname, { ignoreVary: true })) return;
         await c.add(url.pathname);
-      } catch (_) { /* fichier introuvable ou hors ligne */ }
+      } catch (_) {}
     }));
   })());
 });
@@ -120,8 +107,6 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(onAsset(req));
 });
 
-// Notifications push (LAST-1701) : message chiffré du serveur Laststream { title, body, url, tag }, affiché même si aucun
-// onglet n'est ouvert. Un clic ramène un onglet existant de l'app (ou en ouvre un) sur la route du message.
 self.addEventListener('push', (event) => {
   let msg = {};
   try { msg = event.data ? event.data.json() : {}; } catch (_) { msg = {}; }
@@ -144,8 +129,7 @@ self.addEventListener('notificationclick', (event) => {
     const win = wins.find((w) => new URL(w.url).origin === self.location.origin);
     if (win) {
       await win.focus();
-      // Même document, autre ancre : l'app change de page sans se recharger.
-      try { await win.navigate(target); } catch (_) { /* onglet d'une autre version : il reste au premier plan */ }
+      try { await win.navigate(target); } catch (_) {}
       return;
     }
     await self.clients.openWindow(target);

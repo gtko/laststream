@@ -1,4 +1,3 @@
-/* Actions de l'utilisateur : transport, plein écran, épisodes, panneau des sources, boutons, touches et données des panneaux. */
 import { isConfigured } from '../data/config';
 import { postLt } from '../data/lt';
 import { pushPrefs } from '../data/auth';
@@ -60,25 +59,16 @@ import type { PictureChoice } from './picture';
 import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
 import { unlockFeature } from '../data/features';
 
-/** Interface du lecteur : posée à l'ouverture, avant toute action de l'utilisateur. */
 const ui = (): PlayerUI => S.ui as PlayerUI;
-/** Moteur de la session (posé : les appelants ont vérifié la source en cours). */
 const eng = (p: PlayerSession): PlayerEngine => p.engine as PlayerEngine;
-/** Session en cours (posée : les appelants l'ont vérifiée). */
 const cur = (): PlayerSession => S.P as PlayerSession;
-/** Surveillance des blocages : posée avec le moteur. */
 const watchOf = (p: PlayerSession) => p.watch as NonNullable<PlayerSession['watch']>;
-/** Données d'un bouton du lecteur (attributs data-*) : chaque action ne lit que les siennes. */
 interface ActionFields { id: string; by: string; open: string; key: string; val: string; season: string; episode: string; q: string; seen: string; rate: string }
 export type ActionData = Partial<ActionFields>;
 
 
-// ---------- Actions ----------
-
-/** Actions qui changent ce qui est lu : elles mettent fin à la diffusion Chromecast. */
 const CAST_ENDS = new Set(['choose-myself', 'stream', 'next', 'episode', 'retry', 'force-hls', 'audio', 'resume', 'restart']);
 
-/** Salon : seul l'hôte change d'épisode ; un invité qui essaie est prévenu. La lecture (pause, reprise, saut) est partagée. */
 function guestBlocked() {
   if (!partyBridge.guestLocked()) return false;
   ui().toast(tr('Seul l’hôte du salon change d’épisode'), 1800);
@@ -94,7 +84,7 @@ export function seekTo(t: number): void {
 
 function seekBy(d: number): void {
   if (!S.P || !S.P.view || !S.P.engine) return;
-  if (isCasting()) { castSeekBy(d); return; } // diffusion : le saut se fait sur le téléviseur
+  if (isCasting()) { castSeekBy(d); return; }
   const st = S.P.engine.state();
   const to = Math.min(st.duration || Infinity, Math.max(0, st.time + d));
   seekTo(to);
@@ -104,16 +94,13 @@ function seekBy(d: number): void {
 
 export function togglePlay() {
   if (!S.P || !S.P.view || !S.P.engine) return;
-  if (isCasting()) { castTogglePlay(); return; } // diffusion : lecture / pause sur le téléviseur
+  if (isCasting()) { castTogglePlay(); return; }
   const st = S.P.engine.state();
   if (st.paused) S.P.engine.play(); else { S.P.engine.pause(); saveProgress(true); }
 }
 
 async function toggleFullscreen() {
-  // Dans la coque, c'est la fenêtre qui passe en plein écran (mpv est dessous), pas un élément de la page.
   if (S.shell) { S.shellFullscreen = !S.shellFullscreen; setShellFullscreen(S.shell, S.shellFullscreen); refreshUI(); return; }
-  // iPhone : pas d'API plein écran pour un élément. <video> passe au plein écran natif d'iOS ; AVPlayer (canvas) occupe déjà toute la
-  // fenêtre : seul Safari garde ses barres, que l'app installée sur l'écran d'accueil n'a pas (conseil donné une fois).
   if (typeof ui().root.requestFullscreen !== 'function') { iosFullscreen(); return; }
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -126,7 +113,7 @@ function iosFullscreen() {
   const p = S.P;
   const v = ui().video;
   if (p && p.engine && p.engine.kind === 'html' && v && typeof v.webkitEnterFullscreen === 'function') {
-    try { v.webkitEnterFullscreen(); return; } catch (_) { /* repli ci-dessous */ }
+    try { v.webkitEnterFullscreen(); return; } catch (_) {}
   }
   const standalone = (globalThis.navigator && (globalThis.navigator as Navigator & { standalone?: boolean }).standalone === true) || (globalThis.matchMedia && globalThis.matchMedia('(display-mode: standalone)').matches);
   if (!standalone && !standaloneHint) {
@@ -136,18 +123,16 @@ function iosFullscreen() {
 }
 
 async function togglePip() {
-  // Coque Windows : mpv est sous la page, donc c'est la fenêtre entière qui devient une petite fenêtre au premier plan.
   if (S.shell && S.P && eng(S.P).kind === 'mpv') { setShellPip(S.shell, !S.shellPip); return; }
   if (!S.P || !S.P.view || !eng(S.P).supportsPip()) { ui().toast(tr('Image dans l’image indisponible ici')); return; }
   try { await eng(S.P).togglePip(); } catch (_) { ui().toast(tr('Image dans l’image refusée par le navigateur')); }
 }
 
-/** Sélecteur de sources dans un panneau du lecteur : recherche initiale sans résultat, lecture automatique désactivée, changement de source. */
 export function showSourcesPanel(reasons: string[] = []) {
   const p = S.P;
   if (!p) return;
-  if (S.nativeEng && p.engine === S.nativeEng) S.nativeEng.closeNow(); // le panneau web passe par-dessus : l'activité native se ferme
-  if (p.addon && !p.views.length) { ui().toast(tr('Aucune source trouvée pour ce titre'), 3500); closePlayer(); return; } // le sélecteur chercherait via IMDb
+  if (S.nativeEng && p.engine === S.nativeEng) S.nativeEng.closeNow();
+  if (p.addon && !p.views.length) { ui().toast(tr('Aucune source trouvée pour ce titre'), 3500); closePlayer(); return; }
   expandPlayer();
   ui().setLoading(null);
   ui().root.classList.remove('is-searching');
@@ -156,17 +141,14 @@ export function showSourcesPanel(reasons: string[] = []) {
     host, views: p.views, pending: p.pending || [], imdb: p.imdb, currentIndex: p.view && !p.failing ? p.view.index : null, notice: reasons, originalLang: originalLangOf(p), lp: langPrefsOf(p),
     onPick: (view, views) => {
       if (!S.P || S.P.token !== p.token) return;
-      // Choix manuel : la bascule salon et son filtre de repli ne s'appliquent plus, ni la bascule d'office vers une source
-      // au son lisible (voir autoSwitch dans sessionPlay.ts).
       p.fallbackFilter = null;
       p.manualPick = true;
       ui().closePanel(true);
       p.views = views;
       p.ranked = [...views];
       if (!p.view) { p.req.imdb = p.req.imdb || p.imdb; continueWith(view, { resume: p.resumeMode || 'ask' }); return; }
-      // Même source : rien à changer si elle joue ; après un échec (« Lecture impossible »), la choisir la relance.
       if (view.index === p.view.index && !p.failing) { ui().focusFirst(); return; }
-      if (p.casting) endCasting(p, 'pause'); // la nouvelle source part de la position du téléviseur
+      if (p.casting) endCasting(p, 'pause');
       const st = eng(p).state();
       p.attempts = 0;
       p.tried = new Set();
@@ -177,22 +159,15 @@ export function showSourcesPanel(reasons: string[] = []) {
   });
 }
 
-/** Lecteur natif en attente d'un « suivant » refusé (le toast est caché sous l'activité) : il reprend la lecture. */
 function resumeNative(p: PlayerSession | null): void {
   if (p && p.engine && p.engine.kind === 'native') p.engine.play();
 }
 
-/** Épisode d'une série : même ouverture immédiate que « Lecture », sans reprise proposée. */
-/**
- * Épisode suivant avec le lecteur natif : la vignette reste (en pause), le plein écran se ferme pour découvrir la recherche.
- * `S.nativeMini` peut être périmé (évènement manqué) : l'état réel du natif tranche quand la page croit la vignette affichée.
- */
 function leaveNativeForNext(engine: NativeEngine): void {
   if (!S.nativeMini) { engine.closeNow(); return; }
   engine.pause();
   const loadId = engine.loadId;
   engine.isMini().then((mini: boolean) => {
-    // Un épisode déjà relancé entre-temps (nouveau chargement) ne doit pas être fermé.
     if (mini || engine !== S.nativeEng || engine.loadId !== loadId) return;
     S.nativeMini = false;
     engine.closeNow();
@@ -204,31 +179,21 @@ export function playEpisode(season: number, episode: number) {
   if (!p) return Promise.resolve();
   if (guestBlocked()) { resumeNative(p); return Promise.resolve(); }
   ui().closePanel(true);
-  ui().closeMark(false); // le segment en cours de marquage appartient à l'épisode qu'on quitte
-  // Lecteur natif Android : son activité couvre la page. Laissée ouverte, l'épisode quitté continuerait par-dessus la recherche
-  // du suivant ; la vignette flottante, elle, ne cache rien et reste en place (en pause) pour être réutilisée.
+  ui().closeMark(false);
   if (p.engine && p.engine.kind === 'native') leaveNativeForNext(p.engine as NativeEngine);
   if (p.addon) {
-    // Titre d'addon : l'identifiant de flux de l'épisode est celui de la fiche de l'addon (`videos[].id`), sans TMDB.
     const video = addonVideoOf(p.addon.videos, season, episode);
     return playBest({ ...p.req, season, episode, streamId: video ? video.id : null }, p.opener, { resume: 'none' });
   }
   const info = (p.episodes.get(season) || []).find((e) => e.episode === episode);
-  // Identifiant de flux de la structure canonique : même numérotation que l'épisode affiché (progression « vu » inchangée).
   const streamId = (info && info.streamId) || null;
   return playBest({ ...p.req, season, episode, imdb: p.imdb, streamId }, p.opener, { resume: 'none', notYetAired: info && !info.aired ? info.airDate : '' });
 }
 
-/** Message quand un épisode pas encore diffusé n'a aucune source (la recherche décide de la lecture). */
 export const notYetAiredMessage = (iso: string) => tr('Pas encore disponible — diffusion le {v}', { v: new Date(iso + 'T12:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long', year: 'numeric' }) });
 
-/** Le marquage d'un segment demande un épisode identifié (IMDb) et un lastAddon configuré. */
 export const markAllowed = (p: PlayerSession) => !!p.imdb && isConfigured();
 
-/**
- * Saison et épisode de l'épisode en cours dans la numérotation IMDb (celle des sources et des segments de saut) : résolus
- * au chargement (`p.streamEp`), sinon ceux de l'affichage. Film : 0, 0.
- */
 export function streamEpisode(p: PlayerSession): { season: number; episode: number } {
   if (p.req.type !== 'tv') return { season: 0, episode: 0 };
   const season = p.cur?.season ?? p.req.season ?? 1;
@@ -256,7 +221,6 @@ export async function sendSegment(kind: MarkKind, start: number, end: number, ne
       ui().setSkip(null);
       ui().toast(tr('Merci, signalé : ce segment ne sera plus proposé'));
     } else {
-      // Gardé sur l'appareil : il prime au prochain visionnage, même si une base externe dit autre chose.
       setOwnSegments(p, saveOwnMark(key, kind, body.start, body.end));
       ui().toast(tr('Merci, segment envoyé et utilisable tout de suite'));
     }
@@ -268,16 +232,14 @@ export async function sendSegment(kind: MarkKind, start: number, end: number, ne
 }
 
 
-/** Série dont les langues retenues s'appliquent : le choix vaut pour les épisodes suivants, on le dit. */
 function keptNote() {
   return S.P && S.P.req.type === 'tv' && activeLangPrefs().useMemory !== false ? ' · ' + tr('gardé pour les prochains épisodes') : '';
 }
 
 export function onAction(act: string, data?: ActionData): void {
   if (!S.P) return;
-  const d = data as ActionFields; // lu seulement par les actions qui en portent
+  const d = data as ActionFields;
   if (act === 'close') { closePlayer(); return; }
-  // Diffusion en cours : changer de source ou d'épisode ramène d'abord la lecture ici, à la position du téléviseur.
   if (isCasting() && CAST_ENDS.has(act)) endCasting(S.P, 'pause');
   if (act === 'minimize') { if (!minimizePlayer()) closePlayer(); return; }
   if (act === 'leave') { leavePlayer(); return; }
@@ -294,14 +256,13 @@ export function onAction(act: string, data?: ActionData): void {
   if (act === 'source') { toggleOpen(() => ui().panel === 'sources', () => { if (isOfflineView(cur().view)) streamInstead({ picker: true }); else showSourcesPanel(); }, () => ui().closePanel()); return; }
   if (act === 'choose-myself') {
     if (S.P.race) { S.P.race.cancel(); S.P.race = null; }
-    S.P.pickMine = true; // arrête l'attente de lancement (playBest)
+    S.P.pickMine = true;
     S.P.view = null;
     showSourcesPanel();
     return;
   }
   if (act.startsWith('ext-')) { externalAction(act); return; }
   if (act === 'cast' || act.startsWith('cast-')) { castAction(act); return; }
-  // Recherche en cours : seuls « Annuler » et le choix de source sont possibles. Lecteur externe : pas de moteur, pas de commande de lecture.
   if (!S.P.view || !S.P.engine) return;
   const st = S.P.engine.state();
   const s = S.P.subs;
@@ -348,9 +309,7 @@ export function onAction(act: string, data?: ActionData): void {
     case 'sub': {
       const t = d.id ? allSubtitleTracks().find((x) => x.id === d.id) : null;
       remember(S.P.req.key, { sub: t ? t.lang || 'off' : 'off' });
-      // Mode apprentissage : le second sous-titre (langue principale) reste, sauf si l'on choisit « off » ou la langue principale.
       const plan = manualSubPlan(allSubtitleTracks(), activeLangPrefs(), d.id || null, trackContext().canSecondary, !!s.secondaryId);
-      // Pas encore de piste dans la langue principale (sous-titres externes en route) : posée dès qu'elle arrive.
       S.P.applier.manualSub(d.id || null, !!plan.secondaryId, !!activeLangPrefs().learn && !!t && !plan.toast);
       clearSecondary();
       selectSubtitle(d.id || null);
@@ -424,7 +383,6 @@ export function onAction(act: string, data?: ActionData): void {
       const skipFillers = getSkipPref('filler');
       const from = firstUnseen(S.P.seasons, S.P.episodes, start, seen, skipFillers);
       if (!from) {
-        // Réglage filler actif : il peut rester des épisodes non vus, mais seulement des fillers ou des récaps.
         const onlyFillers = skipFillers && !!firstUnseen(S.P.seasons, S.P.episodes, start, seen);
         ui().toast(onlyFillers ? tr('Il ne reste que des épisodes filler') : tr('Tous les épisodes diffusés sont vus'));
         break;
@@ -444,18 +402,10 @@ function updateStyle(patch: Partial<SubtitleStyle>): void {
   const next = normalizeSubStyle({ ...p.subs.style, ...patch });
   p.subs.style = next;
   writeSubStyle(next);
-  // « Par défaut : Auto / Toujours / Jamais » : « Jamais » coupe les sous-titres automatiques du profil (réglage Audio et sous-titres).
   if (patch.mode !== undefined) { setLangPrefs({ subsOn: next.mode !== 'off' }); pushPrefs(); }
   ui().refreshPanel();
 }
 
-// ---------- Panneaux ----------
-
-
-/**
- * Synchro automatique des sous-titres : pourquoi elle est impossible ici ('' si possible). Web : écoute de la lecture ou son lu par
- * plages. mpv (Windows, Android) : son lu par plages depuis le lien de la source (LAST-1755) ; pas pour une piste que mpv dessine.
- */
 function autoSyncBlock(p: PlayerSession, sup: ProbeSupport): string {
   if (eng(p).kind === 'html') return sup.ok ? '' : sup.reason || tr('Indisponible pour ce flux.');
   if (eng(p).kind !== 'mpv') return tr('Indisponible avec ce lecteur.');
@@ -467,7 +417,6 @@ export function panelData(name: string) {
   const p = S.P;
   if (!p || !p.view) return {};
   if (name === 'tracks') {
-    // Lecteur externe (VLC…) : aucun moteur dans la page, donc aucune piste à lister.
     if (!p.engine) return {};
     const tracks = p.engine.audioTracks();
     const hasApi = p.engine.kind !== 'html' || !!ui().video.audioTracks || !!(p.engine as { hls?: unknown }).hls;
@@ -548,7 +497,6 @@ export function panelData(name: string) {
     if (v.releaseGroup) rows.push([tr('Release'), v.releaseGroup]);
     if (p.probeTracks.height) rows.push([tr('Vidéo'), p.probeTracks.width + '×' + p.probeTracks.height + ' · ' + (p.probeTracks.videoCodec || '').toUpperCase()]);
     if (p.choice) rows.push([tr('Pourquoi ce moteur'), p.choice.reason]);
-    // Le serveur de streaming ne sert plus qu'à la conversion HLS (web) : sinon, lecture directe du lien débridé.
     if (p.debridVia) rows.push([tr('Débridé par'), p.debridVia]);
     rows.push([tr('Serveur de streaming'), p.choice && p.choice.viaServer ? serverBase() : isOfflineView(p.view) ? tr('Non utilisé · fichier téléchargé') : tr('Non utilisé · lecture directe du lien débridé')]);
     const m = p.model as { vote?: number | string } | null | undefined;
@@ -560,61 +508,43 @@ export function panelData(name: string) {
   return {};
 }
 
-// ---------- Clavier ----------
-
 export function onKey(e: KeyboardEvent): void {
   if (!S.P || ui().root.hidden) return;
-  // Saisie d'une réaction ou d'une réponse dans une bulle : aucun raccourci du lecteur (Échap est géré par chaque champ).
   if (e.target instanceof Element && (e.target.closest('.lp-react') || e.target.closest('.lp-notemenu') || e.target.closest('.lp-bubble') || e.target.closest('.lp-mk') || e.target.closest('.lp-mk-h'))) return;
-  // Fenêtre par-dessus le lecteur (feedback…) : elle garde le clavier (Espace et flèches dans le champ de saisie).
   if (document.querySelector('.sh-veil')) return;
   const modal = document.getElementById('modal');
-  if (modal && !modal.hidden) return; // une fenêtre de l'application (note, etc.) gère ses propres touches
-  // Salon d'attente ouvert par-dessus le lecteur : aucun raccourci de lecture.
+  if (modal && !modal.hidden) return;
   if (document.body.classList.contains('has-party-lobby')) return;
   const t = e.target instanceof Element ? e.target : null;
-  // Panneau et bandeau du salon : Échap y replie d'abord leur menu (ou rend le focus), et leurs cases et boutons radio gardent
-  // Espace et les flèches. Sans cela, Échap quittait le lecteur, donc le salon.
   if (t && t.closest('.lp-party, .ps-band') && (e.key === 'Escape' || t.closest('input:not([type="text"]), select'))) return;
-  // Comparer avant / après : Échap le referme sans quitter le lecteur.
   if (e.key === 'Escape' && isComparing()) { e.preventDefault(); e.stopImmediatePropagation(); closeCompare(); return; }
-  // Recherche d'épisode : Échap referme le champ (et vide le filtre) sans fermer le panneau (ODY-202).
   if (e.key === 'Escape' && t && t.closest('.lp-search')) { e.preventDefault(); e.stopImmediatePropagation(); onAction('ep-search', {}); return; }
-  // Mini-lecteur : aucun raccourci global, sauf « I » pour agrandir (jamais pendant une saisie).
   if (miniState.mini) {
     const field = !!(t && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
     if ((e.key === 'i' || e.key === 'I') && !field && !e.ctrlKey && !e.altKey && !e.metaKey && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); expandPlayer(); }
     return;
   }
-  // Panneau de clip (LAST-1725) : il garde ses touches ; Échap le referme avant de quitter quoi que ce soit.
   if (clipOpen()) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeClip(); return; }
     if (t && t.closest('.lp-clip')) return;
   }
-  // Échap referme d'abord le marquage de segment (poignées sur la barre).
-  // Échap referme le calque « Qui est à l'écran ? » avant de quitter quoi que ce soit.
   if (e.key === 'Escape' && isWhoOpen()) { e.preventDefault(); e.stopImmediatePropagation(); if (!whoKey(e)) closeWho(); return; }
-  // Flèches, OK et Retour pilotent le calque (visages, panneau) au lieu de la lecture.
   if (isWhoOpen() && !(t && t.closest('input, textarea, select')) && whoKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (e.key === 'Escape' && ui().isMarkOpen()) { e.preventDefault(); e.stopImmediatePropagation(); ui().closeMark(true); return; }
   const typing = !!(t && t.closest('input[type="text"], textarea, select'));
-  // Recherche dans les dialogues : le panneau gère haut et bas entre le champ et les résultats.
   if (ui().panel === 'dialog' && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && t && t.closest('.lp-dlg')) return;
-  // Le sélecteur de sources (dans un panneau) gère lui-même ses flèches ; Échap le ferme.
   if (ui().panel === 'sources' && e.key !== 'Escape' && e.key !== 'Backspace' && /^(Arrow|Home$|End$)/.test(e.key)) return;
   if (isTvMode() && !typing && !e.ctrlKey && !e.altKey && !e.metaKey && (ui().panel ? tvPanelKey(e) : tvKey(e))) return;
   const action = keyToAction(e.key, { panelOpen: !!ui().panel, typing }, { ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey, shift: e.shiftKey });
-  // Retour ne réaffiche pas les commandes : en mode TV, il les masque d'abord (voir playerBack).
   if (!action || action.type !== 'back') ui().wake();
   if (!action) return;
   if (action.type === 'wake') return;
   if (action.type === 'nav') { e.preventDefault(); e.stopImmediatePropagation(); ui().navPanel(action.dir); return; }
   e.preventDefault();
   e.stopImmediatePropagation();
-  // Lecteur externe (view sans engine) : seule la fermeture (back) est traitée.
   if ((!S.P.view || !S.P.engine) && action.type !== 'back') return;
   const st = S.P.view && S.P.engine ? S.P.engine.state() : null;
-  const live = st as NonNullable<typeof st>; // posé pour toute action sauf « back »
+  const live = st as NonNullable<typeof st>;
   switch (action.type) {
     case 'toggle-play': togglePlay(); break;
     case 'play': if (!st || st.paused) togglePlay(); break;
@@ -635,14 +565,9 @@ export function onKey(e: KeyboardEvent): void {
   }
 }
 
-/**
- * Retour (Échap, touche Retour de la télécommande ou d'Android) : referme d'abord ce qui est ouvert. En mode TV : panneau,
- * puis commandes affichées, puis le lecteur (jamais d'étape « plein écran », sans objet sur une TV).
- */
 export function playerBack(opts: { system?: boolean } = {}): void {
   if (!S.P) return;
-  if (whoBack()) return; // « Qui est à l'écran ? » affiché : Retour y recule d'un cran
-  // Bouton Retour d'Android (téléphone) : le panneau ouvert, sinon on quitte (pas d'étape plein écran, comme avant).
+  if (whoBack()) return;
   if (opts.system && !isTvMode()) { if (ui().panel) ui().closePanel(); else leavePlayer(); return; }
   if (isTvMode()) { tvBack(); return; }
   switch (backStep({ panelOpen: !!ui().panel, shellFullscreen: !!S.shell && S.shellFullscreen, docFullscreen: !!document.fullscreenElement, shellPip: !!S.shell && S.shellPip })) {
@@ -654,7 +579,6 @@ export function playerBack(opts: { system?: boolean } = {}): void {
   }
 }
 
-/** Retour en mode TV : panneau, puis commandes affichées, puis le lecteur (jamais d'étape « plein écran »). */
 function tvBack(): void {
   switch (tvBackStep({ panelOpen: !!ui().panel, uiShown: ui().root.classList.contains('is-ui') })) {
     case 'panel': ui().closePanel(); return;
@@ -663,8 +587,6 @@ function tvBack(): void {
   }
 }
 
-/** Télécommande (mode TV, sans panneau) : vrai si la touche a été traitée ici (voir ui/playerRemote.ts). */
-/** Panneau ouvert en mode TV : le panneau Épisodes a sa propre navigation en rangées (panelRemote.ts). */
 function tvPanelKey(e: KeyboardEvent): boolean {
   const panel = ui().panel === 'episodes' ? ui().root.querySelector<HTMLElement>('.lp-panel') : null;
   if (!panel || !tvEpisodesKey(panel, e.key)) return false;
@@ -684,18 +606,12 @@ function tvKey(e: KeyboardEvent): boolean {
   return true;
 }
 
-// ---------- Recherche dans les dialogues (LAST-1723) ----------
-
-/** Panneau « Chercher une réplique » : module chargé au premier usage (hors démarrage). */
 function openDialogPanel() {
   if (!S.P || !S.P.view || !S.P.engine) return;
   if (S.P.engine.kind === 'native') { ui().toast(tr('Recherche dans les dialogues indisponible avec ce lecteur')); return; }
   void import('./sessionDialog').then((m) => m.toggleDialog()).catch(() => ui().toast(tr('Recherche dans les dialogues indisponible')));
 }
 
-// ---------- Feedback (LAST-1654) ----------
-
-/** Ouvre la fenêtre de feedback par-dessus le lecteur, lecture en pause. `fromError` : joint l'erreur affichée. */
 function openPlayerFeedback(fromError: boolean): void {
   if (!S.P) return;
   const opener = document.activeElement;
@@ -703,10 +619,6 @@ function openPlayerFeedback(fromError: boolean): void {
   void import('../ui/feedback').then((m) => m.openFeedback({ player: true, error: fromError ? recentError() : undefined, opener }));
 }
 
-/**
- * État du lecteur joint au feedback (Sentry seulement) : titre, épisode, position, moteur, source (qualité, langues, taille,
- * fichier), pistes et tampon. Jamais l'adresse du flux ni la configuration d'un addon.
- */
 export function playerFeedbackContext() {
   const p = S.P;
   if (!p) return null;

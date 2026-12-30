@@ -1,4 +1,3 @@
-// Panneau Audio et sous-titres : pistes groupées, sous-titres, traduction dessous et synchronisation.
 import { describe, expect, it } from 'vitest';
 import { tracksHtml, type TracksPanel } from '../src/player/panels';
 import { DEFAULT_SUB_STYLE } from '../src/player/subs';

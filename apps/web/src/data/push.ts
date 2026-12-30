@@ -1,13 +1,8 @@
-/* Notifications push (LAST-1701) : reçues même app fermée. Navigateur : Web Push par le service worker /ls-sw.js (clé
- * VAPID du serveur) ; app Android : FCM par le plugin natif LaststreamPush. L'abonnement est propre à l'appareil ET au
- * profil (une tablette du foyer peut être abonnée pour plusieurs profils). Module chargé à la demande (réglages, récap).
- * Sujets : seul « recap » (récap mensuel) existe ; le serveur en ajoutera d'autres. */
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { getLocale } from '../i18n';
 import { call } from './userApi';
 
 export type PushTopic = 'recap';
-/** Voie de l'appareil : navigateur (Web Push), app Android (FCM), ou aucune (coque de bureau, navigateur trop ancien). */
 type PushChannel = 'web' | 'android' | null;
 
 interface ServerPush {
@@ -21,9 +16,7 @@ interface NativePush {
 }
 const NativePush = registerPlugin<NativePush>('LaststreamPush');
 
-/** Abonné sur cet appareil pour ce profil (repère local : évite un appel serveur à chaque accueil). */
 const FLAG = 'ls.push.on.';
-/** Dernier renvoi de l'abonnement au serveur (jeton renouvelé, réinstallation du navigateur…). */
 const REFRESHED = 'ls.push.refreshed.';
 const REFRESH_MS = 24 * 3600 * 1000;
 
@@ -41,24 +34,21 @@ const write = (k: string, v: string | null): void => {
   try {
     if (v === null) ls()?.removeItem(k);
     else ls()?.setItem(k, v);
-  } catch { /* stockage indisponible */ }
+  } catch {}
 };
 
 function pushChannel(): PushChannel {
   try {
     if (Capacitor.isNativePlatform()) return Capacitor.isPluginAvailable('LaststreamPush') ? 'android' : null;
-  } catch { /* pas de pont natif */ }
-  // Coques de bureau (Tauri, WebView2) : pas de service de push ; l'app de la zone de notification notifie déjà localement.
+  } catch {}
   if ('__TAURI_INTERNALS__' in globalThis) return null;
   const w = globalThis as unknown as { chrome?: { webview?: unknown } };
   if (w.chrome?.webview) return null;
   return 'serviceWorker' in navigator && 'PushManager' in globalThis && typeof globalThis.Notification === 'function' ? 'web' : null;
 }
 
-/** Notifications coupées par l'utilisateur dans le navigateur : rien à proposer. */
 export const pushBlocked = (): boolean => pushChannel() === 'web' && globalThis.Notification.permission === 'denied';
 
-/** Abonné (repère local) sur cet appareil pour ce profil. */
 export const pushOnHere = (profileId: string): boolean => read(FLAG + profileId) === '1';
 
 const base = (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/push`;
@@ -74,7 +64,6 @@ function toKey(b64url: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }
 
-/** Appareil courant tel que le serveur le connaît (adresse Web Push ou jeton FCM), sans rien demander à l'utilisateur. */
 async function currentDevice(): Promise<{ kind: 'web'; sub: PushSubscription } | { kind: 'fcm'; token: string } | null> {
   const channel = pushChannel();
   if (channel === 'android') {
@@ -101,7 +90,6 @@ async function save(profileId: string, device: { kind: 'web'; sub: PushSubscript
 }
 
 let available: Promise<boolean> | undefined;
-/** Cet appareil peut s'abonner : voie présente ici et configurée sur le serveur (une seule question par session). */
 export function pushAvailable(profileId: string): Promise<boolean> {
   const channel = pushChannel();
   if (channel === null) return Promise.resolve(false);
@@ -115,13 +103,8 @@ export function pushAvailable(profileId: string): Promise<boolean> {
   return available;
 }
 
-/** Échec d'activation, pour un message à l'utilisateur. */
 export type PushFailure = 'unsupported' | 'unavailable' | 'denied' | 'error';
 
-/**
- * Active les notifications sur cet appareil pour ce profil. Demande la permission du système si besoin.
- * `unavailable` : le serveur n'a pas (encore) de clés pour cette voie.
- */
 export async function enablePush(profileId: string, topics: PushTopic[] = ['recap']): Promise<true | PushFailure> {
   const channel = pushChannel();
   if (channel === null) return 'unsupported';
@@ -153,7 +136,6 @@ async function enableWeb(profileId: string, server: ServerPush, topics: PushTopi
   const reg = await registration();
   if (!reg) return 'unsupported';
   let sub = await reg.pushManager.getSubscription();
-  // Abonnement fait avec une autre clé (serveur changé) : on le refait.
   const key = sub?.options.applicationServerKey;
   if (sub && key && toB64url(new Uint8Array(key)) !== server.web.publicKey) {
     await sub.unsubscribe().catch(() => false);
@@ -166,14 +148,12 @@ async function enableWeb(profileId: string, server: ServerPush, topics: PushTopi
 
 const toB64url = (bytes: Uint8Array): string => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
-/** Échec du plugin natif (`unavailable` : APK sans Firebase) ou du navigateur (permission refusée en cours de route). */
 function failureOf(err: unknown): PushFailure {
   if ((err as { code?: string } | null)?.code === 'unavailable') return 'unsupported';
   if ((err as { name?: string } | null)?.name === 'NotAllowedError') return 'denied';
   return 'error';
 }
 
-/** Coupe les notifications de ce profil sur cet appareil (l'abonnement du navigateur reste pour les autres profils). */
 export async function disablePush(profileId: string): Promise<void> {
   const device = await currentDevice().catch(() => null);
   if (device) {
@@ -183,7 +163,6 @@ export async function disablePush(profileId: string): Promise<void> {
   write(FLAG + profileId, null);
 }
 
-/** Notification d'essai envoyée par le serveur à cet appareil. */
 export async function sendTestPush(profileId: string): Promise<'ok' | 'gone' | 'error'> {
   const device = await currentDevice().catch(() => null);
   if (!device) return 'gone';
@@ -197,9 +176,6 @@ export async function sendTestPush(profileId: string): Promise<'ok' | 'gone' | '
   }
 }
 
-/**
- * État réel pour les réglages : abonné ou non selon le serveur (le repère local suit). Hors ligne : le repère local.
- */
 export async function pushStateHere(profileId: string): Promise<boolean> {
   try {
     const device = await currentDevice();
@@ -216,10 +192,6 @@ export async function pushStateHere(profileId: string): Promise<boolean> {
   }
 }
 
-/**
- * Une fois par jour, renvoie l'abonnement de cet appareil (jeton FCM renouvelé, abonnement du navigateur recréé, langue
- * changée). Sans effet si l'appareil n'est pas abonné pour ce profil.
- */
 export async function refreshPush(profileId: string): Promise<void> {
   if (!pushOnHere(profileId)) return;
   if (Date.now() - Number(read(REFRESHED + profileId) || 0) < REFRESH_MS) return;
@@ -230,5 +202,5 @@ export async function refreshPush(profileId: string): Promise<void> {
       return;
     }
     await save(profileId, device, ['recap']);
-  } catch { /* hors ligne : on réessaiera */ }
+  } catch {}
 }

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { env, exports as workerExports } from 'cloudflare:workers';
 import { runInDurableObject } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
@@ -7,11 +7,6 @@ import { STATS_MAX_PAGES, createKvCacheAdmin, createRemoteMetrics } from '../src
 import { BUCKET_MS, DAY_MS, FLUSH_INTERVAL_MS, MetricsAccumulator, RETENTION_MS, bucketOf, dayOf, type MetricsBatch } from '../src/metrics/core.js';
 import { recordProviderEvent } from '../src/metrics/index.js';
 import type { WorkerEnv } from '../src/platform/workers/env.js';
-
-/**
- * Durable Object Metrics (agrégation SQLite, rétention, purge par alarme) et administration de bout en bout contre le
- * vrai Worker : requêtes publiques, session du propriétaire, /admin/metrics.
- */
 
 const workerEnv = env as unknown as WorkerEnv;
 const worker = (workerExports as unknown as { default: { fetch(input: string, init?: RequestInit): Promise<Response> } }).default;
@@ -43,7 +38,6 @@ describe('Durable Object Metrics', () => {
         }, now),
       );
     }
-    // Une tranche précédente.
     await stub.ingest(batchOf((acc) => acc.request('user', 404, 10), now - BUCKET_MS));
     const report = await stub.report('1h');
     expect(report.groups.stream.requests).toBe(99);
@@ -130,7 +124,6 @@ describe('envoi groupé des métriques', () => {
       now += 50;
     }
     await Promise.all(pending);
-    // Premier envoi immédiat (instance neuve), puis plus rien tant que 10 s ne se sont pas écoulées.
     expect(batches).toHaveLength(1);
     now += FLUSH_INTERVAL_MS;
     service.flushIfDue?.();
@@ -240,7 +233,6 @@ describe('statistiques KV', () => {
   });
 });
 
-/** Profil administrateur de chaque jeton propriétaire : l'administration exige X-Profile-Id. */
 const adminProfiles = new Map<string, string>();
 let ipCounter = 0;
 async function api<T = any>(method: string, path: string, options: { token?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<{ status: number; body: T }> {
@@ -260,7 +252,6 @@ describe('administration contre le vrai Worker', () => {
     }
     expect((await api('POST', '/admin/elevate', { body: { password: PASSWORD } })).status).toBe(401);
 
-    // Premier compte = propriétaire.
     expect((await api('POST', '/user/register', { body: { username: 'proprio', password: PASSWORD } })).status).toBe(201);
     const login = await api<{ token: string }>('POST', '/user/login', { body: { username: 'proprio', password: PASSWORD } });
     const token = login.body.token;
@@ -273,7 +264,6 @@ describe('administration contre le vrai Worker', () => {
     for (let i = 0; i < 4; i += 1) await api('GET', '/health');
     await api('GET', '/manifest.json');
     await api('GET', '/abc/stream/movie/tt0133093.json');
-    // Compteur par fournisseur écrit par l'instance, lu par le propriétaire via le Durable Object.
     recordProviderEvent('tvdb', 'call');
     const report = await api<any>('GET', '/admin/metrics?range=1h', { token });
     expect(report.status).toBe(200);
@@ -289,7 +279,6 @@ describe('administration contre le vrai Worker', () => {
     expect(caches.status).toBe(200);
     expect(caches.body.caches.map((c: any) => c.prefix)).toEqual([...CACHE_PREFIXES]);
 
-    // Maintenance de bout en bout : active, puis rouverte par le propriétaire.
     const elevation = (await api<{ token: string }>('POST', '/admin/elevate', { token, body: { password: PASSWORD } })).body.token;
     expect((await api('PUT', '/admin/settings', { token, headers: { 'x-admin-elevation': elevation }, body: { maintenance: { enabled: true, message: 'Mise à jour' } } })).status).toBe(200);
     const down = await api<any>('GET', '/manifest.json');

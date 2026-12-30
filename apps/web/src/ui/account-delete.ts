@@ -1,6 +1,3 @@
-/* Suppression du compte par son titulaire (Réglages, carte « Compte et profils ») : confirmation par le mot de passe, puis
- * DELETE /user/account (profils, bibliothèque, amis, messages et abonnement de soutien arrêtés), déconnexion et retour à
- * l'accueil. Chargé à la demande : la carte des réglages fait partie du démarrage, dont le budget est plein. */
 import { deleteAccount, UserApiError } from '../data/userApi';
 import { signOut } from '../data/auth';
 import { esc } from './util';
@@ -23,12 +20,11 @@ function errText(err: unknown) {
   return tr('Une erreur est survenue. Réessaie dans un instant.');
 }
 
-/** Ouvre la confirmation sous le bouton « Supprimer le compte » (`host` : la ligne des réglages). */
 export function openAccountDelete(host: Element | null) {
   if (!host || host.querySelector('[data-del-form]')) return;
   const box = document.createElement('div');
   const paint = (msg: string) => {
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes échappés par esc
+    // eslint-disable-next-line laststream/no-html-sink
     box.innerHTML = formHTML(msg);
     box.querySelector<HTMLElement>('[data-del-pw]')?.focus();
   };
@@ -50,7 +46,6 @@ export function openAccountDelete(host: Element | null) {
       paint(errText(err));
       return;
     }
-    // Compte supprimé : la session n'existe plus côté serveur, on nettoie l'appareil sans appeler /logout.
     await signOut(true).catch(() => undefined);
     location.hash = '#/';
     location.reload();

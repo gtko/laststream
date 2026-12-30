@@ -1,6 +1,3 @@
-// Panneau de l’hôte (watch party) : participants à l’initiale colorée avec pastille d’état, ligne de débit compacte,
-// bandeau de compatibilité discret, retour « Copié » sur le lien d’invitation, zones réservées aux lots suivants.
-// Le lien d’invitation n’est jamais journalisé.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,7 +11,6 @@ const rowOf = (name: string) => [...panelOf().querySelectorAll<HTMLElement>('.wp
 
 type Participant = { username: string; host?: boolean; guest?: boolean; muted?: boolean; avatarColor?: string; state?: string };
 
-/** Client de salon minimal : les propriétés lues par le panneau et le pont. */
 const fakeClient = (isHost: boolean, participants: Participant[]) => ({
   status: 'open',
   room: { id: 'r1', visibility: 'private', title: 'Severance' } as { id: string; visibility: string; title: string } | null,
@@ -80,8 +76,8 @@ describe('participants : avatar et pastille d’état', () => {
     partyBridge.client = fakeClient(true, hostParticipants()) as any;
     panel.togglePartyPanel(true);
     expect(rowOf('bob').querySelector('.wp-av-ini')!.textContent).toBe('B');
-    expect(rowOf('bob').querySelector('.wp-av')!.classList.contains('is-light')).toBe(true); // #ffffff
-    expect(rowOf('carl').querySelector('.wp-av')!.classList.contains('is-light')).toBe(false); // #1e3a8a
+    expect(rowOf('bob').querySelector('.wp-av')!.classList.contains('is-light')).toBe(true);
+    expect(rowOf('carl').querySelector('.wp-av')!.classList.contains('is-light')).toBe(false);
     expect(rowOf('carl').querySelector('.wp-av')!.getAttribute('style')).toContain('#1e3a8a');
   });
 
@@ -266,7 +262,6 @@ describe('création du salon', () => {
   });
 });
 
-/** Client de salon avec bus d’événements : les écouteurs du panneau reçoivent ce que `emit` envoie, comme le vrai client. */
 const busClient = (isHost: boolean, participants: Participant[]): any => {
   const handlers = new Map<string, Array<(p?: unknown) => void>>();
   return {
@@ -356,7 +351,7 @@ describe('chat : rendu, échappement, envoi, limite', () => {
     panel.togglePartyPanel(true);
     const chat = panelOf().querySelector('.wp-chat') as HTMLElement;
     expect(chat.querySelector('img')).toBeNull();
-    expect(chat.querySelectorAll('b')).toHaveLength(1); // seul le <b> du pseudo, jamais celui du texte
+    expect(chat.querySelectorAll('b')).toHaveLength(1);
     expect(chat.textContent).toContain('<img src=x onerror="alert(1)">');
     const d = new Date(Date.UTC(2026, 0, 1, 9, 5));
     expect(chat.querySelector('.wp-time')!.textContent).toBe(pad(d.getHours()) + ':' + pad(d.getMinutes()));
@@ -407,7 +402,7 @@ describe('chat : rendu, échappement, envoi, limite', () => {
   });
 
   it('chat replié : badge « N nouveaux messages » pour ceux des autres ; ni historique ni mes messages ; ouvrir remet à zéro', async () => {
-    const c = busClient(false, hostParticipants()); // je suis bob
+    const c = busClient(false, hostParticipants());
     partyBridge.client = c;
     panel.togglePartyPanel(true);
     const toggle = () => panelOf().querySelector('[data-wp-chat-toggle]') as HTMLElement;
@@ -416,7 +411,6 @@ describe('chat : rendu, échappement, envoi, limite', () => {
     await tick();
     expect((panelOf().querySelector('[data-wp-chat-body]') as HTMLElement).hidden).toBe(true);
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
-    // Reconnexion : l’historique arrive après « welcome », il ne compte pas.
     c.emit('welcome', {});
     c.chat = [line('h1', 'carl', 'ancien'), line('h2', 'dana', 'ancien aussi')];
     for (const l of c.chat) c.emit('chat', l);
@@ -426,7 +420,7 @@ describe('chat : rendu, échappement, envoi, limite', () => {
     c.emit('chat', line('n1', 'carl', 'salut'));
     await tick();
     expect(badge()!.textContent).toBe('1 nouveau message');
-    c.emit('chat', line('n2', 'bob', 'moi')); // mon propre message ne compte pas
+    c.emit('chat', line('n2', 'bob', 'moi'));
     c.emit('chat', line('n3', 'dana', 'coucou'));
     await tick();
     expect(badge()!.textContent).toBe('2 nouveaux messages');
@@ -455,7 +449,6 @@ describe('chat : rendu, échappement, envoi, limite', () => {
   });
 
   it('une réaction de la barre part via sendReact', () => {
-    // Créneau d'une réaction par seconde partagé avec les tests précédents : remis à zéro (sinon le résultat dépend de leur durée).
     partyReactLimit.sent(Number.NEGATIVE_INFINITY);
     const c = busClient(false, hostParticipants());
     partyBridge.client = c;

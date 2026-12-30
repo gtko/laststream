@@ -19,7 +19,7 @@ class DownloadLogicTest {
     @Test fun severalJobsShowCountAndAggregatedPercent() {
         val n = DownloadLogic.notification(listOf(job("A", 50, 100), job("B", 0, 100), job("C", 100, 200)))
         assertEquals("3 téléchargements", n.title)
-        assertEquals(37, n.percent) // 150 / 400
+        assertEquals(37, n.percent)
     }
 
     @Test fun unknownSizeIsIndeterminate() {
@@ -79,7 +79,6 @@ class DownloadLogicTest {
         assertFalse(DownloadLogic.isUrlAllowed(u("ftp://h.example/f"), true))
         assertFalse(DownloadLogic.isUrlAllowed("https", "", -1, null, false))
         assertTrue(DownloadLogic.isRedirectAllowed(u("https://a.example/"), u("https://b.example/x"), false))
-        // jamais de rétrogradation, même quand http est toléré (tests)
         assertFalse(DownloadLogic.isRedirectAllowed(u("https://a.example/"), u("http://b.example/"), true))
         assertFalse(DownloadLogic.isRedirectAllowed(u("https://a.example/"), u("http://b.example/"), false))
         assertFalse(DownloadLogic.isRedirectAllowed(u("http://a.example/"), u("http://b.example/"), false))

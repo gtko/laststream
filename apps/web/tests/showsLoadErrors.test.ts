@@ -1,4 +1,3 @@
-// Pages des émissions quand le chargement échoue : message d'erreur à la place de la page, sans plantage.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

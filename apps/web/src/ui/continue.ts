@@ -1,4 +1,3 @@
-/* « Reprendre la lecture » : cartes paysage 16:9 montrant où tu en es (épisode en cours, logo, temps restant, progression). */
 import { nextSeasonNumber, seasonEpisodes } from './seasons';
 import { fallbackHTML } from './typo';
 import { userStore } from '../data/userStore';
@@ -14,7 +13,6 @@ import { esc, fmtMin } from './util';
 import { t as tr } from '../i18n';
 import { dubName, vfFoundFor, VF_CHANGED } from './vfWatch';
 
-/** Progression (userStore) ou vidéo YouTube commencée, telle que la carte la lit. */
 interface ContinueEntry {
   key: string; id: string | number; kind?: string; type?: string; title: string; channel?: string;
   position: number; duration: number; updatedAt?: number; finished?: boolean; suggested?: boolean;
@@ -23,20 +21,13 @@ interface ContinueEntry {
 
 const placeholder = (t: string | null | undefined) => !t || /^\s*(é|e)pisode\s*\d+\s*$/i.test(t);
 
-/**
- * Empreinte de ce qui s'affiche sur une carte : une carte inchangée est gardée telle quelle lors d'un rafraîchissement.
- */
 export function continueSig(p: ContinueEntry): string {
   return [p.key, p.position, p.duration, p.updatedAt, p.finished ? 1 : 0, p.suggested ? 1 : 0, p.season, p.episode, p.title, p.poster, p.backdrop].join('|');
 }
 
-/** Séries dont la carte a été retirée (plus d'épisode suivant) : tant que leur progression ne change pas, elle reste absente. */
 const endedSigs = new Set<string>();
 export const isSeriesEnded = (p: ContinueEntry): boolean => endedSigs.has(continueSig(p));
 
-/**
- * Vidéo YouTube commencée (espace Streaming) : miniature, chaîne, temps restant ; s'ouvre dans le lecteur YouTube.
- */
 function videoContinueHTML(p: ContinueEntry) {
   const pct = Math.max(0, Math.min(100, Math.round((p.position / p.duration) * 100)));
   const left = Math.max(1, Math.round((p.duration - p.position) / 60));
@@ -61,7 +52,7 @@ export function continueCardHTML(p: ContinueEntry): string {
   const next = p.suggested ? 'self' : p.finished ? 'after' : '';
   const pct = next || !p.duration ? 0 : Math.max(0, Math.min(100, Math.round((p.position / p.duration) * 100)));
   const left = !next && p.duration ? Math.max(1, Math.round((p.duration - p.position) / 60)) : 0;
-  const rs = next ? null : progressResume(p); // timecode + pourcentage, absents hors de la plage affichée
+  const rs = next ? null : progressResume(p);
   const restTxt = left ? 'reste ' + (left >= 60 ? fmtMin(left) : tr('{left} min', { left })) : '';
   const code = p.type === 'tv' && p.season != null ? 'S' + p.season + ' · É' + p.episode : '';
   const src = IMG('w780', p.backdrop) || IMG('w500', p.poster);
@@ -98,12 +89,11 @@ async function hydrateCard(card: HTMLElement) {
   const [type, id] = key.split(':');
   const it = (await import('./state')).state.byKey.get(key);
   const media = card.querySelector('.card-media');
-  // Logo de la série ou du film (sinon son nom reste affiché).
   if (it) {
     getDetail(it).then((d: { logo?: string } | null) => {
       if (!d || !d.logo || !card.isConnected) return;
       const name = card.querySelector('.cont-name');
-      if (name) name.outerHTML = '<img class="logo-img cont-logo" src="' + esc(d.logo) + '" alt="' + esc(it.name) + '" data-logo="' + esc(it.name) + '">'; // eslint-disable-line laststream/no-html-sink -- valeurs échappées par esc()
+      if (name) name.outerHTML = '<img class="logo-img cont-logo" src="' + esc(d.logo) + '" alt="' + esc(it.name) + '" data-logo="' + esc(it.name) + '">'; // eslint-disable-line laststream/no-html-sink
     });
   }
   if (type !== 'tv' || card.dataset.season === '') return;
@@ -113,7 +103,7 @@ async function hydrateCard(card: HTMLElement) {
     let ep;
     if (card.dataset.next === 'after') {
       const nx = await episodeAfter(id, season, episode);
-      if (!nx) { removeCard(card); return; } // série terminée
+      if (!nx) { removeCard(card); return; }
       season = nx.season;
       ep = nx.e;
       episode = ep.episode_number;
@@ -122,10 +112,9 @@ async function hydrateCard(card: HTMLElement) {
     } else {
       const s = await seasonEpisodes(id, season);
       ep = (s.episodes || []).find((x) => x.episode_number === episode);
-      // Épisode suggéré par le serveur (dernier vu + 1) au-delà de la fin de saison : premier épisode de la saison suivante.
       if (!ep && card.dataset.next === 'self' && episode > 1 && (s.episodes || []).length) {
         const nx = await episodeAfter(id, season, episode - 1);
-        if (!nx) { removeCard(card); return; } // série terminée
+        if (!nx) { removeCard(card); return; }
         season = nx.season;
         ep = nx.e;
         episode = ep.episode_number;
@@ -137,7 +126,6 @@ async function hydrateCard(card: HTMLElement) {
     if (!ep || !card.isConnected) return;
     const code = 'S' + season + ' · É' + episode + (placeholder(ep.name) ? '' : ' · ' + ep.name);
     (card.querySelector('.cont-code') as HTMLElement).textContent = card.dataset.next ? tr('À suivre : {code}', { code }) : code;
-    // Épisode diffusé dans les 14 prochains jours : lisible, la lecture lance la recherche de sources (data-air).
     if (card.dataset.next && isSoonPlayable(ep.air_date)) {
       card.dataset.air = ep.air_date;
       const left = card.querySelector<HTMLElement>('.cont-left');
@@ -146,18 +134,14 @@ async function hydrateCard(card: HTMLElement) {
     if (ep.still_path) {
       const img = card.querySelector<HTMLImageElement>('.cont-img');
       if (img) img.src = IMG('w780', ep.still_path);
-      else if (media) { media.insertAdjacentHTML('afterbegin', '<img class="cont-img" src="' + IMG('w780', ep.still_path) + '" alt="" decoding="async">'); media.classList.remove('no-img'); } // eslint-disable-line laststream/no-html-sink -- adresse TMDB construite par IMG()
+      else if (media) { media.insertAdjacentHTML('afterbegin', '<img class="cont-img" src="' + IMG('w780', ep.still_path) + '" alt="" decoding="async">'); media.classList.remove('no-img'); } // eslint-disable-line laststream/no-html-sink
     }
     const age = ep.air_date ? -dayDiff(ep.air_date) : NaN;
     const fresh = card.querySelector<HTMLElement>('.cont-new');
     if (fresh && card.dataset.next && age >= 0 && age <= 7) fresh.hidden = false;
-  } catch (_) { /* la carte reste telle quelle */ }
+  } catch (_) {}
 }
 
-/**
- * Doublage trouvé pour l'épisode de la carte : bandeau « VF disponible » en tête du bloc de texte et liseré de la carte,
- * pour qu'il se voie dans la rangée (le message de la découverte, lui, ne dure que quelques secondes).
- */
 export function paintVf(card: HTMLElement): void {
   const key = card.dataset.resume || '';
   const season = card.dataset.season === '' ? NaN : Number(card.dataset.season);
@@ -186,7 +170,6 @@ function removeCard(card: HTMLElement) {
   if (sec && !sec.querySelector('.cont-card')) sec.remove();
 }
 
-/** Complète les cartes affichées : épisode en cours, visuel, logo, « Nouveau ». */
 export function hydrateContinue(root: ParentNode | null): void {
   if (!root) return;
   root.querySelectorAll<HTMLElement>('.cont-card:not(.cont-yt)').forEach((c) => { paintVf(c); if (!c.dataset.hyd) { c.dataset.hyd = '1'; hydrateCard(c); } });
@@ -198,7 +181,6 @@ if (typeof document !== 'undefined') {
   });
 }
 
-/** Reprend la lecture à la position enregistrée, sans passer par le tiroir de sources quand une source convient. */
 export async function resumeCard(card: HTMLElement): Promise<void> {
   const key = card.dataset.resume as string;
   const [type, id] = key.split(':') as [string, string];

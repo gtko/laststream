@@ -1,13 +1,3 @@
-// Test e2e headless du maillage entre invités : UN hôte et DEUX invités (trois contextes Chromium) contre le vrai salon
-// lastaddon (PartyRoom, lancé en local par `wrangler dev` depuis un worktree lastaddon), avec un vrai WebRTC en loopback et
-// un vrai clip H.264 lu en HTTP par l'hôte. Le 2e invité doit recevoir une partie de ses octets du 1er (DataChannel « mesh »),
-// et la lecture doit avancer chez les deux.
-//
-// Usage : LASTADDON_DIR=<worktree lastaddon> node scripts/relay-e2e/mesh.mjs
-//   MESH_E2E_CLIP=<url>     clip lu par l'hôte (défaut : https://gtko.github.io/laststream-test-addon/media/test-720p.mp4)
-//   MESH_E2E_WARMUP_MS=<ms> lecture du 1er invité avant l'arrivée du 2e (défaut 7000)
-// Les secrets de `.dev.vars` sont aléatoires et le fichier est supprimé à la fin. Seuls les processus lancés ici sont arrêtés.
-// Headless uniquement : aucune fenêtre visible.
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -190,7 +180,6 @@ try {
       { timeout: 90000 },
     );
 
-  // Invité 1 : seul avec l'hôte, il lit le clip et remplit son cache.
   const g1 = await open('invité 1', `${ORIGIN}/guest.html?${new URLSearchParams({ ws: await guestWs(room, 'Ana') })}`);
   await readyOrDead(g1);
   const v1 = await g1.evaluate(() => window.__guest.view());
@@ -201,7 +190,6 @@ try {
   const w1 = await g1.evaluate(() => ({ view: window.__guest.view(), ch: window.__guest.channels() }));
   check('invité 1 : lecture en cours, octets reçus de l’hôte', w1.view.position > 2 && w1.view.bytesReceived > 1_000_000, `position ${w1.view.position.toFixed(1)} s, ${w1.view.bytesReceived} o de l’hôte`);
 
-  // Invité 2 : arrive après ; ses morceaux doivent venir en partie de l'invité 1.
   const g2 = await open('invité 2', `${ORIGIN}/guest.html?${new URLSearchParams({ ws: await guestWs(room, 'Bob') })}`);
   await readyOrDead(g2);
   const v2 = await g2.evaluate(() => window.__guest.view());

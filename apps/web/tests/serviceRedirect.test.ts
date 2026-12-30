@@ -1,5 +1,3 @@
-// Ancienne page « Nouveautés et genres » d'un service (#/service/{slug}) : redirigée vers la page du service dans le
-// catalogue (dernières sorties, genres, tris), pour ne pas faire doublon. Sans dossier ou sans catalogue : ancienne page.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,7 +24,7 @@ describe('page service fusionnée dans la page du catalogue', () => {
     const f = serviceGenreFolder(cat.byId.get('cr')!, 'sf')!;
     expect(f.id).toBe('cr');
     expect(f.sources.map((s) => [s.media, s.filters?.withGenres, s.filters?.withWatchProviders])).toEqual([['movie', '878', '283'], ['tv', '10765', '283']]);
-    expect(serviceGenreFolder(cat.byId.get('cr')!, 'horreur')!.sources).toHaveLength(1); // pas de genre horreur côté séries
+    expect(serviceGenreFolder(cat.byId.get('cr')!, 'horreur')!.sources).toHaveLength(1);
     expect(serviceGenreFolder(cat.byId.get('cr')!, 'inconnu')).toBeNull();
     expect(serviceGenreFolder({ id: 'x', title: 'X', sources: [{ kind: 'LIST', media: 'movie', id: 1 }] }, 'sf')).toBeNull();
   });

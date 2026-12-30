@@ -31,7 +31,6 @@ describe('générateur de héros : rendu', () => {
         expect(root.getAttribute('viewBox')).toBe('0 0 128 128');
         expect(svg).not.toMatch(/<script|<image|<foreignObject|(?:href|src)=/);
         expect(svg).not.toMatch(/NaN|undefined|Infinity/);
-        // Identifiants uniques (plusieurs avatars peuvent cohabiter dans une même page) et toutes les références résolues.
         const ids = Array.from(svg.matchAll(/ id="([^"]+)"/g)).map((m) => m[1]);
         expect(new Set(ids).size).toBe(ids.length);
         for (const ref of svg.matchAll(/url\(#([^)]+)\)/g)) expect(ids, ref[1]).toContain(ref[1]);
@@ -93,7 +92,6 @@ describe('format stocké hero:<famille>:<graine>', () => {
     expect(parseHero(formatHero('fantasy', 'Rune'))).toEqual({ family: 'fantasy', seed: 'Rune' });
     expect(parseHero('dicebear:lorelei:abc')).toBeNull();
     expect(parseHero(null)).toBeNull();
-    // Les deux formats sont distincts : un Héros n'est pas un style DiceBear.
     expect(AVATAR_PATTERN.test('hero:heros:Aegis')).toBe(false);
     expect(parseAvatar('hero:heros:Aegis')).toBeNull();
     expect(isValidAvatar('hero:heros:Aegis')).toBe(true);

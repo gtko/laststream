@@ -8,17 +8,6 @@ import { scopeOf } from '../user/session.js';
 import { parseWith, UserApiError } from '../user/validation.js';
 import { PICK_MAX_DECK, pickMatches, type PickState } from './store.js';
 
-/**
- * Choisir à plusieurs (LAST-1693), sous /user/profiles/:id/pick : une séance de « swipe » partagée par les profils du
- * compte (les téléphones du foyer). Pas de temps réel : chaque appareil relit l'état toutes les quelques secondes.
- *
- * - GET    /pick              → séance ouverte du compte ({ session: null } sinon)
- * - POST   /pick              → ouvre une séance avec sa pile (ferme la précédente)
- * - POST   /pick/:sid/join    → rejoint la séance
- * - POST   /pick/:sid/votes   → garder (1) ou passer (0), par lot
- * - DELETE /pick/:sid         → ferme la séance
- */
-
 const KEY = z.string().regex(/^(movie|tv):\d{1,9}$/);
 const IMG_PATH = z.string().regex(/^\/[A-Za-z0-9_-]{1,80}\.(jpg|png|webp)$/);
 const cardSchema = z.object({
@@ -42,7 +31,6 @@ const SID = z.string().regex(/^[A-Za-z0-9-]{8,64}$/);
 export function registerPickRoutes(router: App, deps: AppDeps, backend: UserBackend): void {
   const users = () => backend.users();
 
-  /** Vue d'une séance pour un profil : participants (nom, avatar, nombre de votes), matchs, votes du profil. */
   async function view(state: PickState | undefined, accountId: string, profileId: string) {
     if (state === undefined) return { session: null };
     const profiles = await users().listProfiles(accountId);
@@ -73,7 +61,6 @@ export function registerPickRoutes(router: App, deps: AppDeps, backend: UserBack
     };
   }
 
-  /** Séance ouverte demandée (`:sid`) ; 404 si elle est fermée, expirée ou d'un autre compte. */
   async function stateOf(c: Ctx, accountId: string): Promise<PickState> {
     const sid = parseWith(SID, c.req.param('sid'));
     const state = await users().pickState(accountId, Date.now(), sid);
@@ -107,7 +94,6 @@ export function registerPickRoutes(router: App, deps: AppDeps, backend: UserBack
     const body = parseWith(votesSchema, c.get('body'));
     const state = await stateOf(c, account.id);
     const now = Date.now();
-    // Voter fait participer : un appareil qui reprend une séance après un rechargement n'a pas à la rejoindre à nouveau.
     if (!state.members.includes(profile.id) && !(await users().joinPickSession(state.session.id, profile.id, now))) {
       throw new UserApiError(409, 'pick_full');
     }

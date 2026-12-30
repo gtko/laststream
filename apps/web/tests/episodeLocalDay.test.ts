@@ -4,11 +4,6 @@ import { clearCache } from '../src/data/transport';
 import { autoNextEpisode, localDay, normalizeCanonical, type EpisodeInfo } from '../src/player/episodes';
 import { clearSourceCache, loadSources } from '../src/sources/load';
 
-/*
- * « Aujourd'hui » est le jour civil de l'appareil, pas le jour UTC. À 01 h 03 le 19 octobre à Paris (23 h 03 UTC le 18),
- * l'épisode diffusé le 19 est diffusé : il ne doit ni être marqué « pas encore diffusé », ni bloquer l'enchaînement.
- * Le fuseau est fixé ici pour que le test vaille quelle que soit la machine qui l'exécute.
- */
 const savedTz = process.env.TZ;
 
 beforeAll(() => {
@@ -86,7 +81,6 @@ describe('recherche de sources de l’épisode du jour : identifiant envoyé et 
       imdb: 'tt29694831', season: 3, episode: 206, streamId: 'tt29694831:3:206',
     });
 
-    // La structure de la série est lue avant (identifiants d'anime) ; une seule recherche de sources part.
     const streams = calls.filter((url) => url.includes('/stream/'));
     expect(streams).toHaveLength(1);
     expect(streams[0]).toContain('/stream/series/tt29694831:3:206.json');

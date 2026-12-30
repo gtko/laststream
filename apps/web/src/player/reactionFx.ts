@@ -1,13 +1,8 @@
-/* File d'attente des emojis flottants du lecteur (LAST-1614) : au plus `maxVisible` à l'écran, un nouveau toutes les
- * `gapMs`, jamais plus de `maxPending` en attente (les plus anciens sont abandonnés : une rafale de 50 ne bloque rien). */
-
 export interface FxItem { emoji: string; name: string }
 export interface QueueOptions {
   maxVisible?: number;
   maxPending?: number;
-  /** Délai minimal entre deux apparitions (ms). */
   gapMs?: number;
-  /** Durée de vie d'un emoji à l'écran (ms) ; doit suivre l'animation CSS. */
   lifeMs?: number;
 }
 

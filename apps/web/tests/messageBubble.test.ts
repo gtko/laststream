@@ -1,5 +1,3 @@
-// Bulle de message entrant du lecteur (Social v2, lot 4b) : décision (dnd, moi, nouveauté), troncature, rendu DOM sans
-// injection, clic vers la discussion, réponse rapide (R, Entrée, Échap), file d'attente d'une place, erreurs d'envoi.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BUBBLE_MS, BUBBLE_TEXT_MAX, createMessageBubble, knownMessages, senderOf, shouldShowBubble, truncateText, type BubbleDeps,
@@ -61,7 +59,6 @@ describe('décision', () => {
   });
 });
 
-// ---- Rendu et interactions ----
 let state: SocialState;
 let listener: ((s: SocialState) => void) | null;
 let host: HTMLElement;
@@ -83,7 +80,6 @@ function makeDeps(over: Partial<BubbleDeps> = {}): BubbleDeps & { send: ReturnTy
     ...over,
   } as BubbleDeps & { send: ReturnType<typeof vi.fn>; openConversation: ReturnType<typeof vi.fn> };
 }
-/** Un message de l'amie arrive : conversation et messages mis à jour comme le store les réduit. */
 const incoming = (m: Message): Partial<SocialState> => ({
   conversations: [{ conv: 'dm:amy', pid: 'amy', handle: AMY.handle, avatarColor: AMY.avatarColor, last: m, unread: 1 }],
   messages: { amy: [m] },
@@ -379,7 +375,7 @@ describe('bulle Social v3', () => {
     const input = $<HTMLInputElement>('.lp-bubble-in')!;
     expect(document.activeElement).toBe(input);
     vi.advanceTimersByTime(BUBBLE_MS * 2);
-    expect($('.lp-bubble')!.hidden).toBe(false); // retenue tant que le champ a le focus
+    expect($('.lp-bubble')!.hidden).toBe(false);
     input.blur();
     expect($<HTMLFormElement>('.lp-bubble-form')!.hidden).toBe(true);
     vi.advanceTimersByTime(BUBBLE_MS);

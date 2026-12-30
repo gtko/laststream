@@ -7,7 +7,6 @@ import type { SqlDb } from '../src/user/sql.js';
 const tables = (db: SqlDb): string[] =>
   (db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((row) => row.name);
 
-/** Versions présentes : 1 à 39, contiguës (social v2 en 14 à 17, social v3 en 18 à 23, administration en 24 à 26, invitations du foyer en 27, billets de parrainage en 28, marquage « vu » manuel en 29, session TV du compte en 30, fin d'extrait des liens publics en 31, services du serveur en 32, coups de cœur des amis en 33, soirées planifiées en 34, clés OpenRouter du serveur en 35, abonnement de soutien en 36, forum communautaire en 37, feedbacks de l’app en 38, sections réservées du forum en 39). */
 const EXPECTED_VERSIONS = Array.from({ length: 49 }, (_, i) => i + 1);
 
 describe('migrations : v13 de main (title_starts) puis social v2 (14 à 17), social v3 (18 à 23), administration (24 à 26)', () => {

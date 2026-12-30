@@ -5,8 +5,6 @@ import { type RunningApp, startApp } from './lt-harness.js';
 import { addKidProfile, bootstrapOwner, inviteAndRegister, type Member } from './social-harness.js';
 import { createProfileVia, PASSWORD, request } from './user-harness.js';
 
-/** Abonnement de soutien : contrôle d'accès, Stripe Checkout, webhook, parrainage (moitié prix du filleul, 6 mois au parrain). */
-
 const WHSEC = 'whsec_test_secret';
 const YEAR = 365 * 24 * 3600;
 
@@ -27,7 +25,6 @@ interface Call {
   version: string | undefined;
 }
 
-/** Faux Stripe : enregistre les appels, sert prix, sessions et abonnements. */
 function fakeStripe() {
   const calls: Call[] = [];
   const subs = new Map<string, FakeSub>();
@@ -100,7 +97,6 @@ async function accountId(member: Member): Promise<string> {
   return (await request<{ account: { id: string } }>(app, 'GET', '/user/me', { token: member.token })).body.account.id;
 }
 
-/** Abonnement actif pour `member` : session Checkout terminée puis facture payée. */
 async function subscribe(member: Member, n: number, amountPaid = 2400) {
   const id = await accountId(member);
   stripe.subs.set(`sub_${n}`, {
@@ -312,10 +308,8 @@ describe('essai payant (48 h à 0,50 €)', () => {
     });
     await sendEvent({ id: 'evt_co_t', type: 'checkout.session.completed', data: { object: { client_reference_id: id, customer: 'cus_2', subscription: 'sub_2' } } });
     await sendEvent({ id: 'evt_inv_t', type: 'invoice.paid', data: { object: { customer: 'cus_2', subscription: 'sub_2', amount_paid: 25, billing_reason: 'subscription_create' } } });
-    // Pendant l'essai : la filleule a accès, le parrain n'a encore rien gagné.
     expect((await request(app, 'GET', '/user/invites', { token: carol.token })).status).toBe(200);
     expect((await request(app, 'GET', '/user/invites', { token: bob.token, headers: { 'x-profile-id': bob.profile } })).status).toBe(402);
-    // Fin de l'essai : premier prélèvement annuel.
     stripe.subs.set('sub_2', { ...stripe.subs.get('sub_2')!, status: 'active', current_period_end: Math.floor(Date.now() / 1000) + YEAR });
     await sendEvent({ id: 'evt_inv_t2', type: 'invoice.paid', data: { object: { customer: 'cus_2', subscription: 'sub_2', amount_paid: 1200, billing_reason: 'subscription_cycle' } } });
     expect((await request(app, 'GET', '/user/invites', { token: bob.token, headers: { 'x-profile-id': bob.profile } })).status).toBe(200);
@@ -334,7 +328,6 @@ describe('parrainage', () => {
     expect(days).toBeLessThan(185);
     const update = stripe.calls.find((c) => c.method === 'POST' && c.path === '/v1/subscriptions/sub_1');
     expect(update?.form.get('proration_behavior')).toBe('none');
-    // Deuxième facture du filleul : pas de nouvelle récompense.
     await sendEvent({ id: 'evt_inv_2b', type: 'invoice.paid', data: { object: { customer: 'cus_2', subscription: 'sub_2', amount_paid: 2400 } } });
     expect(stripe.calls.filter((c) => c.method === 'POST' && c.path === '/v1/subscriptions/sub_1')).toHaveLength(1);
     const billing = await request<{ referral: { earnedMonths: number } }>(app, 'GET', '/user/billing', { token: bob.token, headers: { 'x-profile-id': bob.profile } });
@@ -348,7 +341,6 @@ describe('parrainage', () => {
     const billing = await request<{ reason: string; compUntil: string; referral: { discount: boolean } }>(app, 'GET', '/user/billing', { token: bob.token, headers: { 'x-profile-id': bob.profile } });
     expect(billing.body.reason).toBe('comp');
     expect(Date.parse(billing.body.compUntil) - Date.now()).toBeGreaterThan(180 * 86400_000);
-    // Le compte de bob a été invité par le propriétaire : remise de filleul aussi.
     expect(billing.body.referral.discount).toBe(true);
   });
 
@@ -403,7 +395,6 @@ describe('résiliation depuis l app', () => {
 });
 
 describe('titulaire du compte seulement (LAST-1661)', () => {
-  /** Lien du foyer sur `profile` (compte de `member`) consommé : session verrouillée sur ce profil. */
   async function lockedSession(member: Member, profile: string, login: string): Promise<string> {
     const link = await request<{ token: string }>(app, 'POST', `/user/profiles/${profile}/household-invite`, {
       token: member.token,
@@ -485,7 +476,6 @@ describe('payer d abord, sans compte (lien d inscription, LAST-1666)', () => {
   const SESSION = 'cs_test_paidsignup0001';
   let sent: { to: string; subject: string; text: string }[];
 
-  /** Application avec un faux service d'e-mail (le beforeEach commun n'en a pas). */
   async function withMailer() {
     await app.close();
     sent = [];
@@ -493,7 +483,6 @@ describe('payer d abord, sans compte (lien d inscription, LAST-1666)', () => {
     owner = await bootstrapOwner(app, 'alice');
   }
 
-  /** Paiement terminé chez Stripe : abonnement en essai sans compte, session Checkout complète. */
   function paidAtStripe() {
     stripe.subs.set('sub_9', {
       id: 'sub_9',
@@ -550,7 +539,6 @@ describe('payer d abord, sans compte (lien d inscription, LAST-1666)', () => {
     expect(billing.body).toMatchObject({ access: true, subscribed: true, status: 'trialing' });
     expect(stripe.subs.get('sub_9')?.metadata.account_id).toBeDefined();
 
-    // Lien déjà utilisé : le retour de Checkout mène à la connexion, et le lien ne sert plus.
     expect((await raw(`/user/billing/paid?session=${SESSION}`)).headers.get('location')).toBe('https://app.example/');
     expect((await request(app, 'POST', '/user/register', { body: { username: 'autre', password: PASSWORD, invite: code } })).status).toBe(403);
   });
@@ -563,7 +551,6 @@ describe('payer d abord, sans compte (lien d inscription, LAST-1666)', () => {
     expect(back.status).toBe(303);
     expect(back.headers.get('location')).toMatch(/^https:\/\/app\.example\/\?invite=/);
     expect(sent).toHaveLength(1);
-    // Le webhook qui arrive ensuite ne renvoie pas d'e-mail.
     await sendEvent({ id: 'evt_signup_late', type: 'checkout.session.completed', data: { object: stripe.sessions.get(SESSION) ?? {} } });
     expect(sent).toHaveLength(1);
 
@@ -575,7 +562,6 @@ describe('payer d abord, sans compte (lien d inscription, LAST-1666)', () => {
 
   it('page de paiement du site : session ui_mode custom, secret client et montants ; sans clé publiable, Checkout hébergé', async () => {
     enableBilling({ STRIPE_TRIAL_PRICE_ID: 'price_trial' });
-    // Sans clé publiable : la page du site reçoit l'adresse de Checkout hébergé.
     const hosted = await request<{ url: string }>(app, 'POST', '/user/billing/signup-checkout', { body: { ui: 'elements' } });
     expect(hosted.body.url).toBe('https://checkout.stripe.com/c/pay/test');
 
@@ -605,7 +591,6 @@ describe('payer d abord, sans compte (lien d inscription, LAST-1666)', () => {
     expect(call?.form.get('subscription_data[trial_period_days]')).toBe('2');
     expect(call?.form.get('allow_promotion_codes')).toBe('true');
 
-    // Tarif de base ; montant trop bas refusé ; clé publiable mal formée ignorée.
     const standard = await request<{ yearly: number }>(app, 'POST', '/user/billing/signup-checkout', { body: { ui: 'elements' } });
     expect(standard.body.yearly).toBe(2400);
     expect((await request(app, 'POST', '/user/billing/signup-checkout', { body: { ui: 'elements', amount: 1000 } })).status).toBe(400);

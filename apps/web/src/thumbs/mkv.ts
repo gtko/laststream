@@ -1,7 +1,3 @@
-/* Matroska / WebM (EBML) : lit SeekHead, Info (TimecodeScale, Duration), Tracks (piste vidéo + CodecPrivate) et Cues pour obtenir
- * les images clés. Sans Cues (ou Cues inexploitables), recherche par dichotomie des Clusters. Le bloc de l'image clé se lit
- * ensuite par une plage (SimpleBlock ou BlockGroup ; lacing Xiph, EBML et fixe : première trame). */
-
 import { ByteSource, Cursor } from './bytes';
 import { codecStringFor, type VideoCodec } from './codec';
 import { nearest } from './mp4';
@@ -21,19 +17,17 @@ const CODECS: Record<string, VideoCodec> = { 'V_MPEG4/ISO/AVC': 'h264', 'V_MPEGH
 const MAX_BODY = 16 * 1024 * 1024;
 const CLUSTER_ID_BYTES = [0x1f, 0x43, 0xb6, 0x75];
 
-/** Identifiant d'élément (marqueur conservé) à `p`, ou null. */
 export function readId(b: Uint8Array, p: number): { id: number; len: number } | null {
   if (p >= b.length) return null;
   const first = v(b, p);
   if (first === 0) return null;
-  const len = Math.clz32(first) - 23; // 1..4 pour first ≥ 0x10
+  const len = Math.clz32(first) - 23;
   if (len < 1 || len > 4 || p + len > b.length) return null;
   let id = 0;
   for (let i = 0; i < len; i += 1) id = id * 256 + v(b, p + i);
   return { id, len };
 }
 
-/** Taille d'élément à `p` : valeur sans marqueur ; -1 si « inconnue » (tous les bits à 1). */
 export function readSize(b: Uint8Array, p: number): { value: number; len: number } | null {
   if (p >= b.length) return null;
   const first = v(b, p);
@@ -62,7 +56,6 @@ function float(b: Uint8Array, s: number, e: number): number {
 
 export interface El { id: number; start: number; data: number; end: number }
 
-/** Éléments enfants dans [start, end) d'un tampon ; une taille inconnue court jusqu'à `end`. */
 export function* elements(b: Uint8Array, start: number, end: number): Generator<El> {
   let p = start;
   while (p < end) {
@@ -105,7 +98,7 @@ function parseTracks(b: Uint8Array): TrackInfo | null {
   return null;
 }
 
-interface CueKey { time: number; /** début du Cluster (absolu) */ offset: number; /** CueRelativePosition */ rel: number | null }
+interface CueKey { time: number; offset: number; rel: number | null }
 
 function parseCues(b: Uint8Array, track: number, scaleNs: number, segmentData: number): CueKey[] {
   const out: CueKey[] = [];
@@ -138,7 +131,6 @@ function parseCues(b: Uint8Array, track: number, scaleNs: number, segmentData: n
 
 interface Block { track: number; timecode: number; keyframe: boolean | null; data: Uint8Array }
 
-/** Contenu d'un (Simple)Block : piste, décalage de temps, drapeau d'image clé (SimpleBlock) et première trame. */
 function parseBlock(body: Uint8Array, simple: boolean): Block | null {
   const t = readSize(body, 0);
   if (t === null || t.value < 0 || body.length < t.len + 3) return null;
@@ -201,7 +193,6 @@ export async function openMkv(src: ByteSource, signal?: AbortSignal): Promise<Vi
   let cuesAt: { start: number; size: number } | null = null;
   let firstCluster = -1;
 
-  /** En-tête d'élément à `at` : id, début des données, taille (-1 inconnue). */
   const header = async (at: number): Promise<{ id: number; data: number; size: number } | null> => {
     const h = await cursor.bytes(at, 12, signal);
     const id = readId(h, 0);
@@ -213,13 +204,11 @@ export async function openMkv(src: ByteSource, signal?: AbortSignal): Promise<Vi
     const data = await cursor.bytes(h.data, h.size, signal);
     return data.length === h.size ? data : null;
   };
-  /** Élément entier (en-tête compris) : `elements()` attend l'élément lui-même. */
   const whole = async (h: { data: number; size: number }, start: number): Promise<Uint8Array | null> => {
     if (h.size < 0 || h.size > MAX_BODY) return null;
     const data = await cursor.bytes(start, h.data - start + h.size, signal);
     return data.length === h.data - start + h.size ? data : null;
   };
-  /** Éléments utiles à la position `at` (SeekHead, Info, Tracks, Cues), pour les trouver via SeekHead. */
   const take = async (h: { id: number; data: number; size: number }, start: number): Promise<void> => {
     if (h.id === ID.SeekHead) {
       const b = await body(h);
@@ -247,7 +236,6 @@ export async function openMkv(src: ByteSource, signal?: AbortSignal): Promise<Vi
     await take(h, off);
     off = h.data + h.size;
   }
-  // Éléments placés après les premiers Clusters : on les retrouve par le SeekHead.
   for (const [wanted, set] of [[ID.Info, () => infoBody], [ID.Tracks, () => tracksBody], [ID.Cues, () => cuesAt]] as const) {
     const at = seek.get(wanted);
     if (set() !== null || at === undefined) continue;
@@ -289,7 +277,6 @@ export async function openMkv(src: ByteSource, signal?: AbortSignal): Promise<Vi
   }
   const timescaleMs = scaleNs;
 
-  /** Bloc à `at` (SimpleBlock ou BlockGroup) → trame, instant, indicateur d'image clé. */
   const readBlockAt = async (at: number): Promise<{ data: Uint8Array; keyframe: boolean | null; timecode: number; size: number } | null> => {
     const h = await header(at);
     if (h === null || h.size < 0) return null;
@@ -311,7 +298,6 @@ export async function openMkv(src: ByteSource, signal?: AbortSignal): Promise<Vi
     return null;
   };
 
-  /** Premier bloc vidéo clé d'un Cluster (repli sans position relative) : parcourt ses enfants. */
   const firstKeyBlock = async (clusterAt: number): Promise<{ data: Uint8Array; time: number } | null> => {
     const ch = await header(clusterAt);
     if (ch === null || ch.id !== ID.Cluster) return null;
@@ -333,9 +319,7 @@ export async function openMkv(src: ByteSource, signal?: AbortSignal): Promise<Vi
     return null;
   };
 
-  // --- Sans Cues : dichotomie sur les Clusters ---
   const known: { offset: number; time: number }[] = [];
-  /** Premier Cluster commençant dans [from, limit) : fenêtres croissantes ; null s'il n'y en a pas. */
   const clusterNear = async (from: number, limit: number): Promise<{ offset: number; time: number } | null> => {
     for (const win of [256 * 1024, 1024 * 1024, 4 * 1024 * 1024]) {
       const to = Math.min(limit, from + win);
@@ -346,7 +330,6 @@ export async function openMkv(src: ByteSource, signal?: AbortSignal): Promise<Vi
         const sz = readSize(buf, i + 4);
         if (sz === null) continue;
         let q = i + 4 + sz.len;
-        // Le premier enfant d'un Cluster est son Timecode (éventuellement précédé d'un CRC-32 ou d'un Void).
         for (let skip = 0; skip < 2 && q + 2 < buf.length && (buf[q] === 0xbf || buf[q] === 0xec); skip += 1) {
           const s2 = readSize(buf, q + 1);
           if (s2 === null || s2.value < 0) { q = -1; break; }
@@ -390,7 +373,6 @@ export async function openMkv(src: ByteSource, signal?: AbortSignal): Promise<Vi
       if (cues.length > 0) {
         const k = nearest(cues, time);
         if (k === null) return null;
-        // Position du bloc : début des données du cluster + position relative, sinon début du cluster (parcours à la lecture).
         if (k.rel !== null) {
           const ch = await header(k.offset);
           if (ch === null || ch.id !== ID.Cluster) return null;

@@ -1,4 +1,3 @@
-// Réglages > Sources > « TV et chaînes » : box trouvées sur le réseau, chaînes gratuites, champ IPTV unique.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -66,7 +65,6 @@ describe('TV et chaînes dans Sources', () => {
     expect(list.channels).toHaveLength(2);
     expect(list.guideUrl).toBe('http://epg.example/g.xml');
     expect(input.value).toBe('');
-    // Désactiver puis retirer.
     click('[data-box-toggle="' + list.id + '"]');
     expect(getLists().find((l) => l.id === list.id)!.enabled).toBe(false);
     click('[data-box-remove="' + list.id + '"]');

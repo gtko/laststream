@@ -1,6 +1,3 @@
-//! Mises à jour de Windows : flux `latest.json` signé (ed25519), installeur vérifié par SHA-256 avant et juste
-//! avant son lancement. Voir `scripts/sign-update.mjs` pour la signature côté release.
-
 use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::time::Duration;
@@ -17,8 +14,6 @@ use super::constants::{
     AUTOUPDATER_ALLOWED_HOSTS, AUTOUPDATER_PUBLIC_KEY_HEX, DEFAULT_AUTOUPDATER_ENDPOINT,
 };
 
-/// Endpoint the updater polls: the explicit one if given, else the default Laststream feed,
-/// and `None` (no thread, no network call) when the updater is disabled.
 pub fn resolve_endpoint(explicit: Option<Url>, disabled: bool) -> Option<Url> {
     if disabled {
         return None;
@@ -28,22 +23,14 @@ pub fn resolve_endpoint(explicit: Option<Url>, disabled: bool) -> Option<Url> {
     }))
 }
 
-/// File name of the downloaded installer, fixed so a stale one is overwritten, never accumulated.
 const INSTALLER_FILE_NAME: &str = "Laststream-update.exe";
 
-/// Time allowed to open a connection, for every request.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
-/// Time allowed for a whole feed / descriptor / signature request (they are a few KiB).
 const METADATA_TIMEOUT: Duration = Duration::from_secs(30);
-/// Time allowed for the whole installer download (a stalled read ends the request at this deadline).
 const INSTALLER_TIMEOUT: Duration = Duration::from_secs(30 * 60);
-/// A feed, descriptor or signature larger than this is refused.
 const METADATA_MAX_BYTES: u64 = 1024 * 1024;
-/// Redirect hops followed at most; each one is checked like the original URL.
 const MAX_REDIRECTS: usize = 3;
 
-/// Only `https` is accepted: the SHA-256 comes from the descriptor, so a plain-http descriptor
-/// would let a network attacker serve both the installer and its hash. Tests may use 127.0.0.1.
 fn require_https(url: &Url, what: &str) -> Result<(), anyhow::Error> {
     if url.scheme() == "https" {
         return Ok(());
@@ -55,7 +42,6 @@ fn require_https(url: &Url, what: &str) -> Result<(), anyhow::Error> {
     Err(anyhow!("Refusing non-HTTPS {what} URL: {url}"))
 }
 
-/// A URL the updater may fetch: HTTPS and a host from the allow-list (exact, case-insensitive).
 fn check_url(url: &Url, what: &str, allowed_hosts: &[String]) -> Result<(), anyhow::Error> {
     require_https(url, what)?;
     let host = url.host_str().unwrap_or_default();
@@ -67,9 +53,6 @@ fn check_url(url: &Url, what: &str, allowed_hosts: &[String]) -> Result<(), anyh
     ))
 }
 
-/// Client whose redirects (3 at most) are followed only while every hop passes `check_url`,
-/// so a redirect can neither downgrade to http nor leave the allowed hosts. Connect timeout set;
-/// each request sets its own total timeout.
 fn updater_client(allowed_hosts: &[String]) -> Result<reqwest::blocking::Client, anyhow::Error> {
     let allowed_hosts = allowed_hosts.to_vec();
     let policy = reqwest::redirect::Policy::custom(move |attempt| {
@@ -88,7 +71,6 @@ fn updater_client(allowed_hosts: &[String]) -> Result<reqwest::blocking::Client,
         .build()?)
 }
 
-/// Parses the embedded (or injected) ed25519 public key: 32 bytes as 64 hex characters.
 fn parse_public_key(hex: &str) -> Result<VerifyingKey, anyhow::Error> {
     let hex = hex.trim();
     if hex.len() != 64 || !hex.is_ascii() {
@@ -102,7 +84,6 @@ fn parse_public_key(hex: &str) -> Result<VerifyingKey, anyhow::Error> {
     VerifyingKey::from_bytes(&bytes).map_err(|_| anyhow!("Malformed update public key"))
 }
 
-/// `<url>.sig`: same host and path with `.sig` appended (query and fragment dropped).
 fn signature_url(url: &Url) -> Url {
     let mut sig = url.clone();
     sig.set_query(None);
@@ -134,8 +115,6 @@ fn fetch_limited(
     Ok(body)
 }
 
-/// Fetches `url` and its detached `.sig`, and returns the exact bytes only if the signature
-/// (base64 ed25519 over those bytes) is valid for `key`. Nothing is parsed before this succeeds.
 fn fetch_signed(
     client: &reqwest::blocking::Client,
     url: &Url,
@@ -168,20 +147,14 @@ fn file_sha256(path: &std::path::Path) -> std::io::Result<String> {
     Ok(format!("{:x}", hasher.finalize()))
 }
 
-/// Installeur téléchargé et vérifié, prêt à être lancé.
 #[derive(Debug, Clone)]
 pub struct Update {
-    /// Version que l'installeur apporte.
     pub version: Version,
     pub file: PathBuf,
-    /// SHA-256 (hex) attendu, tiré de la description signée : revérifié juste avant le lancement.
     pub sha256: String,
 }
 
 impl Update {
-    /// Re-hashes the installer right before it is run: the file sits in a user-writable
-    /// temp folder, possibly for hours after the download check (TOCTOU). On mismatch (or if it
-    /// is no longer a regular file) the file is deleted and an error is returned, never the path.
     pub fn verify_before_run(&self) -> Result<&std::path::Path, anyhow::Error> {
         let is_regular = std::fs::symlink_metadata(&self.file)
             .map(|meta| meta.is_file())
@@ -202,9 +175,6 @@ impl Update {
     }
 }
 
-/// Takes the update waiting in `slot` and returns the installer path to run, only if it still
-/// passes `verify_before_run`. On refusal the slot is emptied and `None` is returned: the caller
-/// just skips the launch (it must not leave its own loop).
 pub fn verified_installer_to_run(slot: &std::sync::Mutex<Option<Update>>) -> Option<PathBuf> {
     let update = slot.lock().unwrap().clone()?;
     match update.verify_before_run() {
@@ -217,7 +187,6 @@ pub fn verified_installer_to_run(slot: &std::sync::Mutex<Option<Update>>) -> Opt
     }
 }
 
-/// Flux `latest.json` : dernière version publiée et adresse de sa description.
 #[derive(Deserialize)]
 struct Feed {
     version: String,
@@ -225,7 +194,6 @@ struct Feed {
     description: Url,
 }
 
-/// Description d'une version : un installeur par système.
 #[derive(Deserialize)]
 struct Release {
     version: String,
@@ -236,27 +204,18 @@ struct Release {
 struct Installer {
     os: String,
     url: Url,
-    /// SHA-256 (hex) du fichier.
     checksum: String,
 }
 
-/// Recherche et téléchargement des mises à jour signées (Windows).
 #[derive(Debug)]
 pub struct Updater {
     pub current: Version,
     pub endpoint: Url,
-    /// Réinstalle même une version qui n'est pas plus récente (`--force-update`).
     pub force_update: bool,
-    /// Where the installer is downloaded.
     pub download_dir: PathBuf,
-    /// Pause before the download starts.
     pub settle_delay: Duration,
-    /// Version whose verified installer is already waiting to be run: not downloaded again.
     pub ready_version: Option<Version>,
-    /// ed25519 public key (hex) the feed and descriptor signatures are checked with.
-    /// The real key by default; only tests replace it.
     pub public_key_hex: String,
-    /// Hosts the feed, descriptor, installer and redirects may point to.
     pub allowed_hosts: Vec<String>,
 }
 
@@ -277,9 +236,6 @@ impl Updater {
         }
     }
 
-    /// `Ok(Some)` : un installeur vérifié attend d'être lancé ; `Ok(None)` : il attendait déjà. Le flux et la
-    /// description ne sont lus qu'une fois leur signature ed25519 vérifiée, ce qui authentifie le SHA-256 de
-    /// l'installeur. Un échec ne laisse ni installeur ni fichier `.part`.
     pub fn autoupdate(&self) -> Result<Option<Update>, anyhow::Error> {
         println!(
             "Updater: v{} installée, flux {}",
@@ -289,7 +245,6 @@ impl Updater {
             .inspect_err(|error| eprintln!("Updater: update refused or failed: {error:#}"))
     }
 
-    /// Version proposée, si elle doit être installée.
     fn wanted(&self, version: &str) -> Result<Version, anyhow::Error> {
         let version = Version::parse(version).context("Invalid update version")?;
         if version > self.current || self.force_update {
@@ -310,7 +265,6 @@ impl Updater {
         let feed_bytes = fetch_signed(&client, &self.endpoint, "update feed", hosts, &key)?;
         let feed: Feed = serde_json::from_slice(&feed_bytes).context("Invalid update feed")?;
         check_url(&feed.description, "update descriptor", hosts)?;
-        // Le flux sert en général aussi de description : un seul téléchargement dans ce cas.
         let release_bytes = if feed.description == self.endpoint {
             feed_bytes
         } else {
@@ -342,7 +296,6 @@ impl Updater {
             file: dest.clone(),
             sha256: expected.clone(),
         };
-        // Déjà sur le disque et toujours conforme à la description signée : pas de second téléchargement.
         let on_disk = dest.is_file()
             && file_sha256(&dest).is_ok_and(|hash| hash.eq_ignore_ascii_case(&expected));
         if on_disk {
@@ -352,8 +305,6 @@ impl Updater {
             );
             return Ok((self.ready_version.as_ref() != Some(&ready.version)).then_some(ready));
         }
-        // Téléchargé à côté puis renommé une fois vérifié : `dest` n'est jamais partiel ni douteux (un installeur
-        // vérifié plus tôt peut encore y attendre).
         let partial = dest.with_extension("exe.part");
         std::thread::sleep(self.settle_delay);
         if let Err(error) = download_verified(&client, &installer, &partial, &dest) {
@@ -370,8 +321,6 @@ impl Updater {
     }
 }
 
-/// Downloads the installer to `partial`, checks its SHA-256 against the (signed) descriptor and
-/// renames it to `dest`. On `Err` the caller deletes `partial`.
 fn download_verified(
     client: &reqwest::blocking::Client,
     installer: &Installer,
@@ -384,7 +333,6 @@ fn download_verified(
         .send()?
         .error_for_status()?;
     println!("Updater: {} -> {}", installer.url, partial.display());
-    // Le hachage est calculé pendant l'écriture : le fichier n'est pas relu.
     let mut writer = HashingWriter {
         file: std::fs::File::create(partial)?,
         hasher: Sha256::new(),
@@ -403,7 +351,6 @@ fn download_verified(
     Ok(())
 }
 
-/// Écrit dans le fichier et met à jour le SHA-256 au passage.
 struct HashingWriter {
     file: std::fs::File,
     hasher: Sha256,
@@ -439,7 +386,6 @@ mod tests {
         format!("{:x}", Sha256::digest(bytes))
     }
 
-    /// Key pair generated on the fly (random seed from the OS), never stored anywhere.
     fn new_signing_key() -> SigningKey {
         let mut seed = [0u8; 32];
         seed[..16].copy_from_slice(uuid::Uuid::new_v4().as_bytes());
@@ -457,24 +403,17 @@ mod tests {
 
     #[derive(Clone, Copy, PartialEq)]
     enum Sig {
-        /// `.sig` made by the trusted key over the exact served bytes.
         Valid,
-        /// No `.sig` published (404).
         Missing,
-        /// `.sig` made by another key.
         OtherKey,
-        /// `.sig` valid for the original file, but the served file has one more byte.
         Tampered,
-        /// `.sig` that is not base64.
         NotBase64,
-        /// `.sig` that is base64 but not 64 bytes.
         WrongLength,
     }
 
     #[derive(Clone, Copy, PartialEq)]
     enum Body {
         Normal,
-        /// Announces more bytes than it sends, then closes the connection.
         Truncated,
     }
 
@@ -483,9 +422,7 @@ mod tests {
         checksum: String,
         sig: Sig,
         body: Body,
-        /// Descriptor is a different file (`/desc.json`, with its own `.sig`) than the feed.
         separate_descriptor: bool,
-        /// Installer URL base written in the signed feed (default: the local server).
         installer_base: Option<&'static str>,
     }
 
@@ -512,8 +449,6 @@ mod tests {
         serve_with(Setup::new(feed_version, checksum))
     }
 
-    /// Serves `latest.json` (feed and descriptor at once, like `upload.ps1` publishes it),
-    /// its `.sig` and the installer on 127.0.0.1; counts the requests received.
     fn serve_with(setup: Setup) -> Served {
         let trusted = new_signing_key();
         let other = new_signing_key();
@@ -617,7 +552,6 @@ mod tests {
         }
     }
 
-    /// Test folders live under the worktree (`target/test-tmp`), not in the system temp folder.
     fn updater_for(served: &Served, current: &str, name: &str) -> (Updater, PathBuf) {
         updater_at(&served.endpoint, &served.public_key_hex, current, name)
     }
@@ -757,7 +691,6 @@ mod tests {
         setup.body = Body::Truncated;
         let served = serve_with(setup);
         let (updater, dir) = updater_for(&served, "1.0.17", "truncated");
-        // A stale .part from an earlier crash must not survive either.
         std::fs::write(dir.join("Laststream-update.exe.part"), b"stale").unwrap();
         assert!(updater.autoupdate().is_err());
         assert_nothing_left(&dir);
@@ -965,8 +898,6 @@ mod tests {
         assert!(updater.autoupdate().unwrap().is_some());
         std::fs::remove_dir_all(dir).ok();
     }
-
-    // --- LAST-88: signature, host list ---
 
     #[test]
     fn descriptor_modified_by_one_byte_is_refused() {

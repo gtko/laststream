@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeLookup, json, mockUpstream, type MockUpstream, postJson, type RunningApp, startApp, tokenFor, type UpstreamCall } from './lt-harness.js';
 
-/** Clé factice : jamais renvoyée par les routes, jamais dans les journaux. */
 const SKIPDB_KEY = 'skdb_test_0123456789abcdef';
 
 const SKIPDB = 'https://api.skipdb.tv/api/segments';
@@ -9,26 +8,16 @@ const INTRODB = 'https://api.introdb.app/segments';
 const ARM = 'https://arm.haglund.dev/api/v2/imdb';
 const ANISKIP = 'https://api.aniskip.com/v2/skip-times';
 
-/** Stargate Universe (live-action, sans donnée SkipDB : réponses réelles observées sans clé). */
 const SGU = 'tt1286039';
-/** Jujutsu Kaisen (anime, MAL 40748) : réponses SkipDB réelles observées avec durée de 1440 s. */
 const JJK = 'tt12343534';
-/** Série live avec segments IntroDB trustés et SkipDB qui concordent (même intro). */
 const ACCORD = 'tt0000041';
-/** Série live : SkipDB en panne (500) pendant que IntroDB répond. */
 const SKIPDB_DOWN_PARTIAL = 'tt0000042';
-/** Série live : SkipDB en panne et IntroDB sans donnée : 503. */
 const SKIPDB_DOWN_ALONE = 'tt0000043';
-/** Série d'animation (MAL 40750) : le générique SkipDB tombe avant 50 % de l'épisode. */
 const ANIME_EARLY_CREDITS = 'tt0000044';
-/** Film : SkipDB sans saison ni épisode. */
 const MOVIE = 'tt0000045';
-/** Série live pour la cible de soumission en échec côté SkipDB. */
 const SUBMIT_FAILS = 'tt0000046';
-/** Série live : exemple de la documentation SkipDB (Breaking Bad S01E01). */
 const BREAKING_BAD = 'tt0903747';
 
-/** Forme réelle SkipDB, sans donnée (Stargate Universe S01E03 et S01E05, sans clé). */
 const emptySkipDb = (imdb: string | null, season: string | null, episode: string | null): unknown => ({
   imdb_id: imdb,
   season: season === null ? undefined : Number(season),
@@ -37,7 +26,6 @@ const emptySkipDb = (imdb: string | null, season: string | null, episode: string
   intro_length_estimate_ms: null,
 });
 
-/** Réponse réelle SkipDB pour Jujutsu Kaisen S1E1, avec duration=1440 (intro agnostique, générique décalé). */
 const JJK_WITH_DURATION = {
   imdb_id: JJK,
   season: 1,
@@ -51,7 +39,6 @@ const JJK_WITH_DURATION = {
   intro_length_estimate_ms: 90000,
 };
 
-/** Exemple de réponse SkipDB dans la documentation (intro, générique, aperçu hors repère). */
 const BREAKING_BAD_SEGMENTS = {
   intro: { start_ms: 61000, end_ms: 91000, adjusted: false, offset_ms: 0, match: 'agnostic', confidence: 0.93 },
   recap: null,
@@ -59,7 +46,6 @@ const BREAKING_BAD_SEGMENTS = {
   preview: { start_ms: 2700000, end_ms: 2760000, adjusted: false, offset_ms: 0, match: 'out-of-range', confidence: 0.4 },
 };
 
-/** Réponse à POST /api/segments (forme réelle de la documentation). */
 const SUBMIT_ACCEPTED = {
   id: 42,
   status: 'approved',

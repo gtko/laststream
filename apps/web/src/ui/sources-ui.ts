@@ -1,4 +1,3 @@
-/* « Lecture » : branche les boutons de l'interface sur le sélecteur de sources (src/sources) et le lecteur (src/player). */
 import { getAutoplay } from '../data/prefs';
 import { canonAiredOn } from '../data/series';
 import { closePlayer, playBest, prelaunch } from '../player/sessionLoader';
@@ -10,8 +9,6 @@ import type { Json } from '../data/lt';
 
 type Best = Parameters<typeof playBest>;
 
-/** Cible de lecture d'après le bouton « Lecture » (fiche, épisode, aperçu au survol) ; null si le titre est inconnu. */
-/** `model` : titre donné (menu contextuel d'une affiche) ; sans lui, le titre est celui de la fiche ouverte. */
 export function requestFrom(btn: Element, model: Json = null) {
   const hc = !model && btn.closest('#hovercard, #tv-peek');
   let type; let id; let name; let season = null; let episode = null;
@@ -43,23 +40,15 @@ export function playFrom(btn: Element, model: Json = null) {
   if (!model && (btn as HTMLElement).dataset.playKey) return playAiringEpisode(btn as HTMLElement);
   const request = requestFrom(btn, model);
   if (!request) return;
-  // Le lecteur s'ouvre tout de suite ; la meilleure source est choisie dedans (ou le sélecteur, réglage désactivé).
-  // Épisode diffusé dans les 14 prochains jours (data-air) : lisible, et « Pas encore disponible » si aucune source.
   const air = model ? undefined : btn.closest<HTMLElement>('.ep')?.dataset.air;
   void Promise.resolve(playBest(request, btn, air ? { notYetAired: air } : {})).catch(() => undefined);
 }
 
-/**
- * Carte ou ligne d'un épisode bientôt diffusé (calendrier, suivis, fiche) : data-play-key = clé du titre,
- * data-play-season / data-play-episode, data-name, data-air (date de diffusion). Lance la recherche de sources de cet épisode.
- */
 async function playAiringEpisode(btn: HTMLElement) {
   const key = btn.dataset.playKey as string;
   const [type, id] = key.split(':');
   const it = state.byKey.get(key);
   const air = btn.dataset.air || '';
-  // Numérotation de la structure canonique (TVDB ou groupe TMDB, comme la liste des épisodes) : l'épisode diffusé ce
-  // jour-là fixe la saison, l'épisode et l'identifiant de flux. Sans correspondance, les numéros du bouton sont gardés.
   const canon = type === 'tv' && air ? await canonAiredOn(id, air).catch(() => null) : null;
   const request = {
     type, id: String(id), name: btn.dataset.name || (it && it.name) || '', key,
@@ -70,12 +59,10 @@ async function playAiringEpisode(btn: HTMLElement) {
   void Promise.resolve(playBest(request, btn, air ? { notYetAired: air } : {})).catch(() => undefined);
 }
 
-/** Sélecteur de sources, ouvert dans le lecteur : choisir une source lance la lecture. */
 export function openSources(request: Best[0], opener: Best[1]) {
   return playBest(request, opener, { picker: true });
 }
 
-/** Reprise directe (carte « Reprendre la lecture ») : meilleure source, position enregistrée. `extra` : options de playBest. */
 export function playDirect(request: Best[0], opener: Best[1], extra: Best[2] = {}) {
   return playBest(request, opener, { resume: 'auto', ...extra });
 }
@@ -133,7 +120,6 @@ document.addEventListener('focusout', (e) => { if (playBtn(e.target) || resumeCa
 document.addEventListener('pointerover', armHover);
 document.addEventListener('pointerout', (e) => { if (playBtn(e.target) && !playBtn(e.relatedTarget)) clearTimeout(hoverTimer); });
 
-// Badge « Prêt » (ui/prelaunchBadge.ts) : clé de demande d'un bouton, même forme que requestKey (sources/load.ts).
 setReadyKeyOf((btn) => {
   const r = requestFrom(btn);
   return r ? [r.type, r.id, r.season ?? '', r.episode ?? ''].join(':') : null;

@@ -29,7 +29,6 @@ class DownloadFilesTest {
     private fun names() = File(root, "downloads").list()!!.sorted()
 
     @Test fun hashIsStableSha256Hex() {
-        // SHA-256("abc")
         assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", DownloadFiles.hash("abc"))
         assertEquals(DownloadFiles.hash(id), DownloadFiles.hash(id))
         assertEquals(64, DownloadFiles.hash(id).length)
@@ -48,7 +47,7 @@ class DownloadFilesTest {
         files.write(id, 0, byteArrayOf(1, 2, 3))
         files.write(id, 3, byteArrayOf(4, 5))
         assertEquals(5L, files.size(id))
-        files.write(id, 1, byteArrayOf(9)) // réécriture au milieu : taille inchangée
+        files.write(id, 1, byteArrayOf(9))
         assertEquals(5L, files.size(id))
         try { files.write(id, 7, byteArrayOf(1)); fail("trou") } catch (_: IOException) { }
         try { files.write(id, -1, byteArrayOf(1)); fail("négatif") } catch (_: IOException) { }
@@ -91,7 +90,7 @@ class DownloadFilesTest {
         assertEquals(listOf(DownloadFiles.hash(id) + ".part"), names())
         files.finalize(id)
         assertEquals(listOf(DownloadFiles.hash(id) + ".bin"), names())
-        files.finalize(id) // deuxième appel : rien à faire
+        files.finalize(id)
         assertEquals(3L, files.size(id))
         assertArrayEquals(byteArrayOf(1, 2, 3), files.finalPath(id)!!.readBytes())
     }
@@ -111,13 +110,13 @@ class DownloadFilesTest {
     @Test fun removeDeletesBothFilesAndFreesSpace() {
         files.write(id, 0, ByteArray(100))
         files.finalize(id)
-        files.write(id, 0, ByteArray(40)) // un nouveau .part à côté du .bin
+        files.write(id, 0, ByteArray(40))
         assertEquals(140L, files.usage().used)
         files.remove(id)
         assertEquals(emptyList<String>(), names())
         assertEquals(0L, files.usage().used)
         assertNull(files.finalPath(id))
-        files.remove(id) // idempotent
+        files.remove(id)
     }
 
     @Test fun usageSumsAllFilesAndReportsFreeSpace() {

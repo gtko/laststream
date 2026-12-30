@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import * as party from '../src/party.js';
 import type { ClientMessage, ServerMessage } from '../src/party.js';
 
-/** Contrat du salon : toute modification de ces valeurs change le protocole des deux côtés (bumper la version du paquet). */
 const CONTRACT: Record<string, unknown> = {
   REACTIONS: ['👍', '❤️', '😂', '😮', '😢', '👏', '🔥', '🎉', '😱', '🤯', '😭', '🥹', '😍', '🙌', '💀', '🍿'],
   CHAT_MAX_CHARS: 500,
@@ -38,7 +37,6 @@ describe('contrat du salon', () => {
   });
 });
 
-/** Les dix premiers emojis : ils ne bougent ni ne se réordonnent (les nouveaux s'ajoutent à la fin). */
 const REACTIONS_HISTORIQUES = ['👍', '❤️', '😂', '😮', '😢', '👏', '🔥', '🎉', '😱', '🤯'];
 
 describe('réactions', () => {
@@ -47,7 +45,6 @@ describe('réactions', () => {
   });
 
   it("ajoute 😭 🥹 😍 🙌 💀 🍿 à la fin, sous la forme du sélecteur de l'app", () => {
-    // Points de code explicites, sans sélecteur de variation U+FE0F : même forme que QUICK_EMOJIS et MORE_EMOJIS dans app-last-1615.
     const nouveaux = ['\u{1F62D}', '\u{1F979}', '\u{1F60D}', '\u{1F64C}', '\u{1F480}', '\u{1F37F}'];
     expect(party.REACTIONS.slice(REACTIONS_HISTORIQUES.length)).toEqual(nouveaux);
   });
@@ -64,9 +61,9 @@ describe('message source', () => {
   });
 
   it('client : refusé sans empreinte, ou avec une langue qui n’est pas une chaîne', () => {
-    // @ts-expect-error fingerprint est obligatoire (null accepté, absence refusée)
+    // @ts-expect-error
     const sansEmpreinte: ClientMessage = { t: 'source' };
-    // @ts-expect-error language doit être une chaîne
+    // @ts-expect-error
     const langueInvalide: ClientMessage = { t: 'source', fingerprint: null, language: 42 };
     expect([sansEmpreinte.t, langueInvalide.t]).toEqual(['source', 'source']);
   });
@@ -77,7 +74,7 @@ describe('message source', () => {
   });
 
   it('serveur : refusé sans langue ni auteur', () => {
-    // @ts-expect-error language et by sont requis côté serveur
+    // @ts-expect-error
     const incomplet: ServerMessage = { t: 'source', fingerprint: null };
     expect(incomplet.t).toBe('source');
   });

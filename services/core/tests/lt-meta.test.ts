@@ -8,10 +8,8 @@ const TMDB = 'https://api.themoviedb.org/3';
 const MDB = 'https://api.mdblist.com';
 const DAY = 24 * 3600e3;
 const HOUR = 3600e3;
-/** Clés des trois couches d'un film (langue française par défaut). */
 const MATRIX_KEYS = { base: baseKey('movie', 603), l10n: l10nKey('movie', 603, 'fr-FR'), ratings: ratingsKey('movie', 603) };
 
-/** Stockage R2 simulé : mêmes règles que le binding (clé → corps, empreinte, échéance). Compte les écritures. */
 class MemoryBlobs implements MetaBlobStore {
   readonly items = new Map<string, MetaBlob>();
   puts = 0;
@@ -25,11 +23,8 @@ class MemoryBlobs implements MetaBlobStore {
   }
 }
 
-/** Titre renvoyé par TMDB : modifiable par un test pour simuler une fiche dont le contenu a changé. */
 let movieTitle = 'Matrix';
-/** Vrai : TMDB répond 503 pour le film 604 (panne simulée). */
 let tmdbDown = false;
-/** Barrière de la réponse TMDB pour le film 605 : le test la lève pour tenir une construction en vol. */
 let gate605: Promise<void> = Promise.resolve();
 let gate604: Promise<void> = Promise.resolve();
 
@@ -74,10 +69,8 @@ const seriesDetails = (next: string | null, status: string) => ({
 const MATRIX_ID = `${TMDB}/movie/603`;
 const GOT_ID = `${TMDB}/tv/1399`;
 
-/** Compte le trafic vers les sources (TMDB et MDBList). */
 const sourceCalls = (upstream: MockUpstream): number => upstream.calls.length;
 
-/** Attend qu'une condition devienne vraie (travail d'arrière-plan). */
 async function until(check: () => boolean, label: string, timeoutMs = 3000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   while (!check()) {
@@ -86,7 +79,6 @@ async function until(check: () => boolean, label: string, timeoutMs = 3000): Pro
   }
 }
 
-/** Compte A : jeton TMDB et MDBList ; compte B : autre jeton TMDB (même fiche partagée). */
 const accountA = () => tokenFor({ tmdbToken: KEYS.tmdbToken, mdblistApiKey: KEYS.mdblistApiKey });
 const accountB = () => tokenFor({ tmdbToken: 'autre-jeton-tmdb-789', mdblistApiKey: KEYS.mdblistApiKey });
 
@@ -103,7 +95,6 @@ beforeAll(async () => {
       await gate604;
       return tmdbDown ? new Response('panne', { status: 503 }) : json({ ...movieDetails(), id: 604, title: 'Film 604', imdb_id: null });
     },
-    // Film 605 : jeton TMDB refusé (401) pour tout autre jeton que celui du compte A.
     [`${TMDB}/movie/605`]: async (call) => {
       await gate605;
       return call.headers.authorization === `Bearer ${KEYS.tmdbToken}`
@@ -133,9 +124,7 @@ afterAll(async () => {
 const meta = (type: string, id: string, token: string, headers: Record<string, string> = {}, query = ''): Promise<Response> =>
   fetch(`${app.baseUrl}/${token}/lt/meta/${type}/${id}${query}`, { headers });
 
-/** Objet JSON stocké sous une clé. */
 const layerOf = (key: string): Record<string, unknown> => JSON.parse((blobs.items.get(key) as MetaBlob).body) as Record<string, unknown>;
-/** Fait expirer un objet (échéance dépassée de `ago` ms) sans toucher à son contenu. */
 const expire = (key: string, ago = 1): void => {
   blobs.items.set(key, { ...(blobs.items.get(key) as MetaBlob), expiresAt: Date.now() - ago });
 };
@@ -167,22 +156,17 @@ describe('fiche partagée : construction et stockage', () => {
     expect(JSON.stringify(fiche)).not.toContain('autre-jeton');
     expect(JSON.stringify(fiche)).not.toContain(KEYS.tmdbToken);
 
-    // Trois couches, une seule fois chacune ; aucune ancienne clé n'est écrite.
     expect([...blobs.items.keys()].sort()).toEqual([MATRIX_KEYS.base, MATRIX_KEYS.l10n, MATRIX_KEYS.ratings].sort());
     expect(blobs.puts).toBe(3);
-    // Base : chemins d'images seulement (jamais d'URL), le choix de la taille se fait à l'assemblage.
     const base = blobs.items.get(MATRIX_KEYS.base) as MetaBlob;
     expect(JSON.parse(base.body)).toMatchObject({ schema: 2, type: 'movie', imdbId: 'tt0133093', cast: [{ id: 6384, profilePath: '/k.jpg' }] });
     expect(base.body).not.toContain('image.tmdb.org');
     expect(layerOf(MATRIX_KEYS.l10n)).toMatchObject({ schema: 2, lang: 'fr-FR', title: 'Matrix', posterPath: '/m.jpg', backdropPath: '/b.jpg', genres: ['Science-Fiction'] });
     expect(layerOf(MATRIX_KEYS.ratings)).toMatchObject({ schema: 2, partial: false, ratings: { ratings: { imdb: 8.7 } } });
-    // Film sorti en 1999 : base et traduction 180 jours, notes 30 jours (meta-policy ; notes calées à la milliseconde
-    // près sur l'échéance du cache commun de la route mdblist), ttl enregistré avec l'objet.
     const layers = [MATRIX_KEYS.base, MATRIX_KEYS.l10n, MATRIX_KEYS.ratings].map((key) => blobs.items.get(key) as MetaBlob);
     expect(layers.slice(0, 2).map((blob) => blob.ttl)).toEqual([180 * DAY, 180 * DAY]);
     expect(Math.abs(layers[2]!.ttl - 30 * DAY)).toBeLessThan(5e3);
     for (const blob of layers) expect(Math.abs(blob.expiresAt - Date.now() - blob.ttl)).toBeLessThan(60e3);
-    // Un seul appel TMDB : aucun champ vide, donc pas de repli en-US.
     expect(upstream.callsTo(MATRIX_ID)).toHaveLength(1);
     const tmdbCall = upstream.callsTo(MATRIX_ID)[0]?.url.searchParams;
     expect(tmdbCall?.get('language')).toBe('fr-FR');
@@ -202,7 +186,6 @@ describe('fiche partagée : construction et stockage', () => {
     expect(await second.text()).toBe(body);
     expect(second.headers.get('etag')).toBe(etag);
     expect(sourceCalls(upstream)).toBe(callsAfterFirst);
-    // Fiche inchangée et non expirée : aucun put de plus.
     expect(blobs.puts).toBe(3);
   });
 
@@ -214,7 +197,6 @@ describe('fiche partagée : construction et stockage', () => {
     expect(res.headers.get('etag')).toBe(etag);
     expect(res.headers.get('cache-control')).toBe('private, max-age=300');
     expect(await res.text()).toBe('');
-    // Empreinte différente ou liste contenant la bonne : 200 ou 304 selon le cas.
     expect((await meta('movie', '603', accountB(), { 'if-none-match': '"autre"' })).status).toBe(200);
     expect((await meta('movie', '603', accountB(), { 'if-none-match': `"x", W/${etag}` })).status).toBe(304);
   });
@@ -225,13 +207,11 @@ describe('fiche partagée : construction et stockage', () => {
     const fiche = (await res.json()) as { type: string; status: string; nextAirDate: string; imdbId: string; tvdbId: number; episodes: unknown; partial: boolean };
     expect(fiche).toMatchObject({ type: 'series', status: 'Returning Series', nextAirDate: '2026-10-21', imdbId: 'tt0944947', tvdbId: 121361, partial: true });
     expect(fiche.episodes).not.toBeNull();
-    // Base et traduction : une heure ; les notes (clé MDBList présente, fiche sans date de sortie complète) suivent leur propre durée.
     for (const key of [baseKey('tv', 1399), l10nKey('tv', 1399, 'fr-FR')]) {
       const remaining = (blobs.items.get(key)?.expiresAt ?? 0) - Date.now();
       expect(remaining).toBeGreaterThanOrEqual(HOUR - 60e3);
       expect(remaining).toBeLessThanOrEqual(HOUR + 60e3);
     }
-    // Les épisodes sont répartis : structure dans la base, textes dans la traduction.
     expect(layerOf(baseKey('tv', 1399)).episodes).not.toBeNull();
     expect(layerOf(l10nKey('tv', 1399, 'fr-FR'))).toMatchObject({ lang: 'fr-FR', title: 'Game of Thrones' });
   });
@@ -240,7 +220,6 @@ describe('fiche partagée : construction et stockage', () => {
     const res = await meta('movie', '603', tokenFor({ tmdbToken: KEYS.tmdbToken }));
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ title: 'Matrix', ratings: null, partial: true });
-    // Seule la couche des notes est courte : base et traduction restent à leur durée normale.
     expect(layerOf(MATRIX_KEYS.ratings)).toMatchObject({ ratings: null, partial: true });
     expect((blobs.items.get(MATRIX_KEYS.ratings)?.expiresAt ?? 0) - Date.now()).toBeLessThanOrEqual(DAY + 60e3);
     expect(blobs.items.get(MATRIX_KEYS.base)?.ttl).toBe(180 * DAY);
@@ -267,7 +246,6 @@ describe('fiche partagée : construction et stockage', () => {
     });
     const refused = meta('movie', '605', tokenFor({ tmdbToken: 'jeton-refuse-000', mdblistApiKey: KEYS.mdblistApiKey }));
     await until(() => upstream.callsTo(`${TMDB}/movie/605`).length > 0, 'construction en vol');
-    // Le compte A rejoint la construction en vol (bloquée) ; le lâcher n'arrive qu'après son arrivée.
     const accepted = meta('movie', '605', accountA());
     await new Promise((resolve) => setTimeout(resolve, 100));
     release();
@@ -297,7 +275,6 @@ describe('fiche partagée : construction et stockage', () => {
 
   it('index en panne : la fiche reste stockée et servie, et l échec est signalé comme un échec d index', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    // Seul `upsert` échoue : le dépôt réel répond pour le reste (le proxy de dépôt n'accepte pas de spy direct).
     const real = backend.meta();
     const metaSpy = vi.spyOn(backend, 'meta').mockReturnValue(
       new Proxy(real, { get: (target, prop, receiver) => (prop === 'upsert' ? () => Promise.reject(new Error('index indisponible')) : Reflect.get(target, prop, receiver)) }),
@@ -330,14 +307,12 @@ describe('fiche partagée : construction et stockage', () => {
   });
 
   it('traduction périmée : servie aussitôt (no-cache), reconstruite seule en arrière-plan, nouvelle empreinte et index à jour', async () => {
-    // L'horloge avance de 13 h : au-delà de la fenêtre périmée du cache TMDB (6 h + 6 h), la reconstruction relit TMDB.
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
       const first = await meta('movie', '603', accountA());
       const oldEtag = first.headers.get('etag');
       const oldBody = await first.text();
       vi.setSystemTime(Date.now() + 13 * HOUR);
-      // Échéance dépassée, et TMDB annonce désormais un autre titre.
       expire(MATRIX_KEYS.l10n);
       const baseBefore = blobs.items.get(MATRIX_KEYS.base);
       const ratingsBefore = blobs.items.get(MATRIX_KEYS.ratings);
@@ -356,7 +331,6 @@ describe('fiche partagée : construction et stockage', () => {
       expect(JSON.parse(rebuilt.body)).toMatchObject({ title: 'Matrix Reloaded' });
       expect(rebuilt.expiresAt).toBeGreaterThan(Date.now() + DAY);
       expect(await backend.meta().find('movie', 603)).toMatchObject({ title: 'Matrix Reloaded' });
-      // Seule la traduction est réécrite : base et notes saines gardent leur objet.
       expect(blobs.puts).toBe(puts + 1);
       expect(blobs.items.get(MATRIX_KEYS.base)).toBe(baseBefore);
       expect(blobs.items.get(MATRIX_KEYS.ratings)).toBe(ratingsBefore);
@@ -391,7 +365,6 @@ describe('fiche partagée : construction et stockage', () => {
     const dueBefore = (JSON.parse(await first.text()) as { ratingsDueAt: number }).ratingsDueAt;
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
-      // Notes communes (KV de la route mdblist, 30 jours pour Matrix) et couche des notes échues ensemble.
       vi.setSystemTime(Date.now() + 31 * DAY);
       const puts = blobs.puts;
       await (await meta('movie', '603', accountB())).text();
@@ -434,7 +407,6 @@ describe('fiche partagée : construction et stockage', () => {
     try {
       await (await meta('movie', '603', accountA())).text();
       vi.setSystemTime(Date.now() + 13 * HOUR);
-      // Échue depuis plus de 30 jours : au-delà de la fenêtre de service périmé.
       expire(MATRIX_KEYS.l10n, 31 * DAY);
       movieTitle = 'Matrix Revolutions';
       const res = await meta('movie', '603', accountB());
@@ -477,11 +449,9 @@ describe('fiche partagée : langue et reprise des anciennes fiches', () => {
     const en = upstream.callsTo(MATRIX_ID).at(-1)?.url.searchParams;
     expect(en?.get('language')).toBe('en-US');
     expect(en?.has('include_image_language')).toBe(false);
-    // Une seule couche de plus (en-US) ; la base saine n'est pas réécrite.
     expect(blobs.puts).toBe(puts + 1);
     expect(layerOf(l10nKey('movie', 603, 'en-US'))).toMatchObject({ lang: 'en-US' });
     expect(blobs.items.get(MATRIX_KEYS.base)).toBe(base);
-    // L'empreinte suit le contenu servi : une demande rejouée dans la même langue garde son ETag.
     const fr = await meta('movie', '603', accountA());
     const en2 = await meta('movie', '603', accountA(), {}, '?language=EN-us');
     expect(en2.headers.get('etag')).toBe(english.headers.get('etag'));
@@ -517,7 +487,6 @@ describe('fiche partagée : langue et reprise des anciennes fiches', () => {
       await running.close();
     }
 
-    // Titre vide aussi en en-US : le titre original.
     const bare = mockUpstream({ [`${TMDB}/movie/607`]: () => json({ ...movieDetails(), id: 607, title: '', original_title: 'Titre original', overview: 'Synopsis' }) });
     const running2 = await startApp({ fetch: bare.fetch, lookupHost: fakeLookup(), extra: { userBackend: createNodeUserBackend({ path: ':memory:' }) } });
     try {
@@ -539,7 +508,6 @@ describe('fiche partagée : langue et reprise des anciennes fiches', () => {
     expect(blobs.items.size).toBe(4);
     const stored = blobs.items.get(MATRIX_KEYS.ratings) as MetaBlob;
     expect(JSON.parse(stored.body)).toMatchObject({ schema: 2, partial: false, ratings: { score: 70 } });
-    // Échéance courte : relues dans la journée.
     expect(stored.expiresAt - Date.now()).toBeLessThanOrEqual(DAY + 60e3);
     expect(stored.ttl).toBe(DAY);
   });
@@ -591,7 +559,6 @@ describe('fiche partagée : entrées et repli', () => {
       const first = await meta('movie', '604', accountA());
       expect(first.status).toBe(200);
       const body = await first.text();
-      // Horloge +13 h : le cache TMDB ne sert plus rien, la reconstruction interroge TMDB (panne).
       vi.setSystemTime(Date.now() + 13 * HOUR);
       expire(l10nKey('movie', 604, 'fr-FR'));
       tmdbDown = true;
@@ -600,7 +567,6 @@ describe('fiche partagée : entrées et repli', () => {
       await until(() => sourceCalls(upstream) > callsBefore, 'tentative de reconstruction');
       await new Promise((resolve) => setTimeout(resolve, 50));
       const attempted = sourceCalls(upstream);
-      // Les demandes suivantes servent la fiche périmée sans relancer les sources pendant le délai.
       for (let i = 0; i < 3; i++) expect(await (await meta('movie', '604', accountB())).text()).toBe(body);
       await new Promise((resolve) => setTimeout(resolve, 50));
       expect(sourceCalls(upstream)).toBe(attempted);
@@ -619,7 +585,6 @@ describe('fiche partagée : entrées et repli', () => {
       expect(etag).toMatch(/^"[0-9a-f]{32}"$/);
       expect(blobs.items.size).toBe(0);
       const again = await fetch(`${plain.baseUrl}/${accountB()}/lt/meta/movie/603`, { headers: { 'if-none-match': etag as string } });
-      // Sans R2 l'échéance des notes vient du cache commun (KV de la route mdblist) : contenu identique, donc 304.
       expect(again.status).toBe(304);
     } finally {
       await plain.close();

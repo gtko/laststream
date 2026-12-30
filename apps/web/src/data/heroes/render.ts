@@ -1,9 +1,3 @@
-/*
- * Générateur maison « laststream-heroes » : portraits de héros originaux en SVG vectoriel (viewBox 0 0 128 128), composés
- * par calques (fond, cape, buste, armure, emblème, tête, masque, yeux, coiffure, casque, accessoires) à partir d'une
- * graine. Déterministe : famille + graine donnent toujours le même dessin. Aucune ressource externe, aucun réseau.
- * Tout est original : emblèmes abstraits, aucun personnage ni logo de franchise.
- */
 import {
   ALIEN_SKINS, ANDROID_SKINS, COSTUMES, FANCY_HAIRS, HAIRS, IRISES, NEONS, SKINS, VILLAIN_NEONS, type HeroFamily,
 } from './palettes';
@@ -33,7 +27,6 @@ const ALL_ARMOR: readonly ArmorId[] = ['plain', 'pauldrons', 'spikes', 'plate', 
 const ALL_EMBLEM: readonly EmblemId[] = ['bolt', 'star', 'flame', 'wave', 'diamond', 'rings', 'triangle', 'hexagon', 'crescent', 'sparkle', 'chevrons', 'orbit', 'blades'];
 const HEADS: readonly HeadId[] = ['oval', 'square', 'round', 'pointed'];
 
-/** Hasard : 40 tirages consommés dans un ordre fixe, pour que chaque trait reste stable quand un autre change. */
 function draws(fam: HeroFamily, seed: string): number[] {
   const r = mulberry32(hashStr(fam + ':' + seed));
   return Array.from({ length: 40 }, () => r());
@@ -48,7 +41,6 @@ export function buildHero(fam: HeroFamily, seed: string): Ctx {
     : fam === 'fantasy' ? at(['knight', 'mage', 'archer', 'paladin'], u[20] as number)
       : fam === 'vilains' ? 'villain' : 'hero';
 
-  // Fantasy : palette alignée sur le rôle (acier rouge/bleu pour les chevaliers, violet/vert pour les mages...).
   if (fam === 'fantasy') {
     const roles: Record<string, number[]> = { knight: [0, 1, 6], mage: [2, 3, 7], archer: [4, 5, 3], paladin: [6, 0, 1] };
     const idx = at(roles[kit] as number[], u[0] as number);
@@ -71,7 +63,6 @@ export function buildHero(fam: HeroFamily, seed: string): Ctx {
 
   const head = at(HEADS, u[6] as number);
 
-  // ---- traits par famille
   let mask: MaskId = 'none';
   let headgear: HeadgearId = 'none';
   let hairStyle: HairId = at(ALL_HAIR, u[5] as number);
@@ -162,7 +153,6 @@ export function buildHero(fam: HeroFamily, seed: string): Ctx {
     accessory = (u[12] as number) < 0.2 ? 'scar' : 'none';
   }
 
-  // Cohérence : pas de lunettes sous un masque, pas de coiffure sous un casque qui la cache.
   if (mask !== 'none' && (accessory === 'glasses' || accessory === 'shades')) accessory = 'none';
   if (headgear === 'astro' && hairStyle === 'afro') hairStyle = 'crop';
   if (headgear === 'wizhat' && (hairStyle === 'bun' || hairStyle === 'afro')) hairStyle = 'long';
@@ -197,8 +187,6 @@ export function buildHero(fam: HeroFamily, seed: string): Ctx {
     covered: headgear === 'greathelm',
   };
 }
-
-// ---------------------------------------------------------------- fond
 
 function backgroundSvg(c: Ctx, u: number[]): string {
   const base = [c.main, c.sec, c.acc].reduce((a, b) => (vividness(b) > vividness(a) ? b : a));
@@ -249,7 +237,6 @@ function defsSvg(c: Ctx): string {
 const HAIR_HIDING_FRONT: ReadonlySet<HeadgearId> = new Set<HeadgearId>(['crest', 'hood', 'archerhood', 'openhelm', 'wizhat', 'greathelm']);
 const HAIR_HIDING_BACK: ReadonlySet<HeadgearId> = new Set<HeadgearId>(['hood', 'archerhood', 'greathelm']);
 
-/** SVG complet (chaîne) d'un avatar de la famille donnée pour la graine donnée. */
 export function renderHero(fam: HeroFamily, seed: string): string {
   const c = buildHero(fam, seed);
   const u = draws(fam, seed);
@@ -269,6 +256,5 @@ export function renderHero(fam: HeroFamily, seed: string): string {
     '</svg>';
 }
 
-/** URI data: du SVG, prête pour un `background-image`. */
 export const heroDataUri = (fam: HeroFamily, seed: string): string =>
   'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(renderHero(fam, seed));

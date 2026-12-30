@@ -1,4 +1,3 @@
-// Légende des touches en bas de l'écran (variante 1, 2026-12-12) : ce que font les touches sur l'élément choisi.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -89,7 +88,7 @@ describe('légende au clavier, sur ordinateur', () => {
     expect(labels(t, 'desk')).toEqual(['Entrée Ouvrir', 'Maj+F10 Plus d’actions', 'Tab Suivant']);
     expect(labels(add('<input>'), 'desk')).toEqual([]);
     const more = add('<div class="card" role="button" tabindex="0" data-tile="movie:7"><button class="t-more">…</button></div>').firstElementChild;
-    expect(labels(more, 'desk')).toEqual(['Entrée Valider', 'Tab Suivant']); // « … » : un bouton, pas la carte
+    expect(labels(more, 'desk')).toEqual(['Entrée Valider', 'Tab Suivant']);
   });
 });
 
@@ -103,12 +102,12 @@ describe('affichage', () => {
     const t = add<HTMLElement>('<button data-person="3">Actrice</button>');
     t.focus();
     expect(bar.classList.contains('is-on')).toBe(false);
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' })); // non réelle : ignorée
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     expect(bar.classList.contains('is-on')).toBe(false);
     lg.onLegendKey(new KeyboardEvent('keydown', { key: 'ArrowRight' }), true);
     expect(bar.classList.contains('is-on')).toBe(true);
     expect(bar.textContent).toContain('Voir la fiche');
-    document.body.classList.add('modal-open'); // lecture ou fenêtre : rien
+    document.body.classList.add('modal-open');
     t.blur();
     t.focus();
     expect(bar.classList.contains('is-on')).toBe(false);

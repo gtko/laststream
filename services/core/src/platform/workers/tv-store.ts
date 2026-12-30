@@ -6,7 +6,6 @@ import { reportWarning } from '../../observability/report.js';
 import type { WorkerEnv } from './env.js';
 import { workersScheduler } from './scheduler.js';
 
-/** Stockage du catalogue TV et de l'EPG dans R2 (JSON texte). */
 export function createR2TvBlobs(bucket: R2Bucket): TvBlobStore {
   return {
     async get(key) {
@@ -19,13 +18,11 @@ export function createR2TvBlobs(bucket: R2Bucket): TvBlobStore {
   };
 }
 
-/** Clé R2 de la trace du dernier passage du cron (lue par l'administration, voir createWorkersTvAdmin). */
 export const TV_CRON_KEY = 'cron-state.json';
 
 type StoredCron = TvCronState & { v: 1 };
 
 const LOCK_KEY = 'tv:refresh-lock';
-/** Durée du verrou (s) : une construction complète dure quelques minutes au plus. */
 const LOCK_TTL_S = 900;
 
 function countriesOf(env: WorkerEnv): string[] {
@@ -34,13 +31,6 @@ function countriesOf(env: WorkerEnv): string[] {
   return list.length > 0 ? list : [...DEFAULT_TV_COUNTRIES];
 }
 
-/**
- * Lance une construction et en garde la trace dans R2 (`TV_CRON_KEY`) : début, fin, durée, succès, nombre de chaînes
- * et de programmes, EPG reconstruit, code d'erreur. Quand la construction remplit la trace (`build` la reçoit), la trace
- * porte aussi l'état de chaque source, les sondes et les sondages restants ; un journal JSON décrit le passage, et une
- * source qui échoue deux passages de suite déclenche une alerte. Une erreur de construction n'est pas relancée (le
- * résultat est undefined) ; l'échec d'écriture de la trace non plus, car la trace est une aide et non une condition du service.
- */
 export async function recordTvRun(
   blobs: TvBlobStore,
   build: (trace: TvPassTrace) => Promise<RefreshResult>,
@@ -61,8 +51,6 @@ export async function recordTvRun(
   const finishedMs = now();
   const finishedAt = new Date(finishedMs).toISOString();
   const durationMs = Math.max(0, finishedMs - startedMs);
-  // Une reprise qui ne fait que finir les sondages n'exécute aucune source : la trace porte alors les sondes seules.
-  // Sans source tracée (construction levée avant), l'état précédent est reporté : sources et sondages restants restent dus.
   const previous = await readTvCron(blobs).catch(() => null);
   const traced = Object.keys(trace.sources).length > 0 || trace.probes !== undefined;
   const sources = traced || previous?.sources !== undefined ? applyOutcomes(previous?.sources, trace.sources, finishedAt) : undefined;
@@ -103,7 +91,6 @@ export async function recordTvRun(
   return result;
 }
 
-/** Dernier passage enregistré, ou null (absent, illisible ou d'une autre version). */
 export async function readTvCron(blobs: TvBlobStore): Promise<TvCronState | null> {
   const text = await blobs.get(TV_CRON_KEY);
   if (text === undefined) return null;
@@ -133,22 +120,15 @@ export async function readTvCron(blobs: TvBlobStore): Promise<TvCronState | null
   };
 }
 
-/** Options d'une passe du Cron TV. `resume` : ne relancer que les sources en échec et les sondages restants. */
 export interface TvPassOptions {
   countries: readonly string[];
-  /** Sondages des flux (passe complète). */
   probe: boolean;
   resume?: boolean;
-  /** Plafond de sondages par passe (défaut : 800). */
   maxProbes?: number;
   fetch?: typeof fetch;
   now?: () => number;
 }
 
-/**
- * Une passe du Cron TV : complète, ou reprise d'après la trace du passage précédent. Rend undefined si la reprise n'a
- * rien à faire (toutes les sources sont à jour, aucun sondage en attente, ou aucun état encore).
- */
 export async function runTvPass(blobs: TvBlobStore, options: TvPassOptions): Promise<RefreshResult | undefined> {
   let plan: PassPlan | undefined = fullPlan(options.probe);
   if (options.resume === true) {
@@ -168,11 +148,6 @@ export async function runTvPass(blobs: TvBlobStore, options: TvPassOptions): Pro
   );
 }
 
-/**
- * Construit le catalogue et l'EPG dans R2 (Cron Trigger, ou première demande quand R2 est vide). Un verrou KV évite deux
- * constructions simultanées. `probe` : sonde aussi les flux (CORS) ; la construction lancée par une requête s'en dispense.
- * `resume` : passe de reprise (Cron de 30 min), voir runTvPass.
- */
 export async function refreshTvFromEnv(env: WorkerEnv, options: { probe: boolean; resume?: boolean }): Promise<RefreshResult | undefined> {
   const bucket = env.TV;
   if (bucket === undefined) return undefined;
@@ -188,10 +163,6 @@ export async function refreshTvFromEnv(env: WorkerEnv, options: { probe: boolean
   }
 }
 
-/**
- * Administration TV sous Workers : dernier passage (trace R2) et relance en arrière-plan. Absente sans bucket TV
- * (les routes /admin/tv répondent alors 501).
- */
 export function createWorkersTvAdmin(env: WorkerEnv): TvAdmin | undefined {
   const bucket = env.TV;
   if (bucket === undefined) return undefined;

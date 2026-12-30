@@ -22,7 +22,6 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
-/** Faux fetch : une réponse par URL exacte. Toute URL non prévue répond 500 pour être repérée. */
 function routes(table: Record<string, Handler>) {
   return vi.fn(async (input: Parameters<typeof fetch>[0], _init?: RequestInit) => {
     const handler = table[String(input)];
@@ -30,7 +29,6 @@ function routes(table: Record<string, Handler>) {
   });
 }
 
-/** Réponses TMDB du film « Matrix » (id 603) : runtime 136 min, sortie FR -12 et tous publics. */
 function matrixTable(details: Record<string, unknown> = {}): Record<string, Handler> {
   return {
     [MOVIE_FIND]: () => json({ movie_results: [{ id: 603 }], tv_results: [] }),
@@ -49,7 +47,6 @@ function matrixTable(details: Record<string, unknown> = {}): Record<string, Hand
   };
 }
 
-/** Réponses TMDB de « Breaking Bad » (id 1396), épisode 1x04 : 47 min, diffusé le 2008-02-10, classé -18 en FR. */
 function seriesTable(): Record<string, Handler> {
   return {
     [SERIES_FIND]: () => json({ movie_results: [], tv_results: [{ id: 1396 }] }),
@@ -252,7 +249,7 @@ describe('getContentMeta : cache', () => {
     await getContentMeta(MOVIE, options);
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
-    clock += 2; // périmé : valeur servie tout de suite, rafraîchie en arrière-plan
+    clock += 2;
     await getContentMeta(MOVIE, options);
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
   });

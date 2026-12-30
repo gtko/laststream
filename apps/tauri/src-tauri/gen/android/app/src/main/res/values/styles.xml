@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Thème sombre unique (l'interface web est sombre), barres système transparentes : bord à bord. -->
     <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
@@ -15,7 +14,6 @@
     <style name="AppTheme.NoActionBar" parent="AppTheme">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <!-- Supprime le remplissage plein écran 1080p redondant derrière la WebView après le splash. -->
         <item name="android:windowBackground">@null</item>
         <item name="android:background">@null</item>
     </style>

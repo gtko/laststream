@@ -5,20 +5,12 @@ import { isFinished } from './progress.js';
 import type { MediaType } from './store.js';
 import type { UserRepo } from './repo.js';
 
-/**
- * Import de la bibliothèque et de la progression depuis un compte Stremio. Les identifiants Stremio servent une
- * seule fois, pour obtenir l'authKey ; ni l'un ni l'autre n'est stocké ni journalisé.
- */
-
 const STREMIO_API = 'https://api.strem.io/api';
 const STREMIO_TIMEOUT_MS = 20_000;
 const TMDB_CONCURRENCY = 5;
 const IMDB_ID = /^tt\d{1,10}$/;
-/** video_id Stremio d'un épisode : « tt0944947:1:3 ». */
 const SERIES_VIDEO_ID = /^(tt\d{1,10}):(\d{1,4}):(\d{1,4})$/;
-/** Nombre maximal d'entrées traitées par import ; au-delà, les entrées sont ignorées et signalées (truncated). */
 const MAX_IMPORT_ITEMS = 5000;
-/** Statuts amont qui signifient des identifiants refusés (et non un service indisponible). */
 const AUTH_REJECTED_CODES: ReadonlySet<string> = new Set(['upstream_400', 'upstream_401', 'upstream_403']);
 
 export class StremioImportError extends Error {
@@ -52,7 +44,6 @@ interface MappedProgressEntry {
 interface MappedStremioItems {
   library: MappedLibraryEntry[];
   progress: MappedProgressEntry[];
-  /** Entrées ignorées : supprimées, types non pris en charge, identifiants illisibles. */
   skipped: number;
 }
 
@@ -61,7 +52,6 @@ export interface StremioImportResult {
   progress: number;
   skipped: number;
   tmdbResolved: number;
-  /** Vrai si la bibliothèque dépassait MAX_IMPORT_ITEMS (les entrées en trop sont comptées dans skipped). */
   truncated: boolean;
 }
 
@@ -74,7 +64,6 @@ async function stremioCall(ctx: LtContext, method: string, payload: Record<strin
   );
 }
 
-/** Connexion Stremio puis lecture de la bibliothèque. Les erreurs n'exposent ni le corps ni les identifiants. */
 async function fetchStremioLibrary(ctx: LtContext, email: string, password: string): Promise<unknown[]> {
   let login: unknown;
   try {
@@ -116,10 +105,6 @@ function posterOrNull(value: unknown): string | null {
   }
 }
 
-/**
- * Transforme les entrées libraryItem Stremio en bibliothèque et progression. Les temps Stremio sont en millisecondes.
- * Une série n'a de progression que si son video_id désigne un épisode de la même série.
- */
 function mapStremioLibrary(items: readonly unknown[], now: string): MappedStremioItems {
   const library: MappedLibraryEntry[] = [];
   const progress: MappedProgressEntry[] = [];
@@ -177,7 +162,6 @@ async function findTmdbId(ctx: LtContext, token: string, type: MediaType, imdbId
     const id = isRecord(first) ? first.id : undefined;
     return typeof id === 'number' && Number.isInteger(id) && id > 0 ? id : undefined;
   } catch {
-    // Résolution best effort : sans identifiant TMDB, le titre reste référencé par son identifiant IMDb.
     return undefined;
   }
 }
@@ -194,7 +178,6 @@ async function mapLimit<T>(items: readonly T[], limit: number, work: (item: T) =
   await Promise.all(runners);
 }
 
-/** Identifiants TMDB des titres (clé `type:imdb`), quand un jeton TMDB est disponible. */
 async function resolveTmdbIds(
   ctx: LtContext,
   token: string,
@@ -220,7 +203,6 @@ export interface StremioImportInput {
   now: string;
 }
 
-/** Import complet : connexion, lecture, résolution TMDB (si possible), puis écriture en une transaction. */
 export async function importStremioLibrary(input: StremioImportInput): Promise<StremioImportResult> {
   const received = await fetchStremioLibrary(input.ctx, input.email, input.password);
   const truncated = received.length > MAX_IMPORT_ITEMS;

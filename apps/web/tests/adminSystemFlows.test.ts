@@ -1,5 +1,3 @@
-// Console d'administration, espace Système : enregistrement des réglages, clés bêta, annonces (création, activation,
-// suppression), journal d'audit (filtre, pagination) et chargement des sections. API et confirmations simulées.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { api, confirm } = vi.hoisted(() => ({

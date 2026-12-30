@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { addKidProfile, inviteAndRegister, PASSWORD, request, startAdmin, type AdminRig } from './admin-harness.js';
 
@@ -44,7 +44,6 @@ describe('/admin : réglages globaux', () => {
     const closed = await request<{ error: string }>(rig.app, 'POST', '/user/register', { body: { username: 'zoe', password: PASSWORD, invite: code } });
     expect(closed.status).toBe(403);
     expect(closed.body.error).toBe('invites_closed');
-    // Le lien n'est pas consommé.
     await rig.call('PUT', '/admin/settings', { body: { invitesOpen: true } });
     expect((await request(rig.app, 'POST', '/user/register', { body: { username: 'zoe', password: PASSWORD, invite: code } })).status).toBe(201);
   });
@@ -92,13 +91,11 @@ describe('/admin : mode maintenance', () => {
       expect((await request(rig.app, method, path, { token: member.token })).status, `${method} ${path}`).toBe(503);
     }
 
-    // Exceptions : /health, /admin (propriétaire), connexion du propriétaire.
     expect((await request(rig.app, 'GET', '/health')).status).toBe(200);
     expect((await rig.call('GET', '/admin/settings')).status).toBe(200);
     const ownerLogin = await request<{ token: string }>(rig.app, 'POST', '/user/login', { body: { username: 'alice', password: PASSWORD } });
     expect(ownerLogin.status).toBe(200);
     expect((await request(rig.app, 'GET', '/admin/me', { token: ownerLogin.body.token, headers: { 'x-profile-id': rig.owner.profile } })).status).toBe(200);
-    // /admin reste protégé en maintenance.
     expect((await request(rig.app, 'GET', '/admin/settings', { token: member.token })).status).toBe(403);
     expect((await request(rig.app, 'GET', '/admin/settings')).status).toBe(401);
   });

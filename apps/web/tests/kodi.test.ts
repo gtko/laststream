@@ -1,4 +1,3 @@
-// Bibliothèque Kodi (LAST-1677) : films, séries et épisodes lus par JSON-RPC avec leurs identifiants, lecture relayée par l'app.
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkKodi, kodiStreamUrl, scanKodi } from '../src/mediaServers/kodi';
 import { setMediaHttp } from '../src/mediaServers/http';

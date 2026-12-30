@@ -1,5 +1,3 @@
-// « Garder ou passer » : pile seule (votes clavier, glisser, bande-annonce, fin de pile, duel), erreur puis réessai,
-// séance du foyer (rejoindre, match, sondage, séance fermée, nouvelle pile).
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -91,16 +89,13 @@ describe('swipe seul', () => {
     opts.onExhausted();
     expect(q('[data-pk-vid] iframe')).toBeNull();
 
-    // OK sur la carte : la fiche.
     await key('Enter');
     expect(location.hash).toContain('1');
-    // ▶ garder, ◀ passer.
     await key('ArrowRight');
     expect(h.signal).toHaveBeenCalledWith('swipe_yes', 'movie:1');
     expect(q('#pk-kept')!.textContent).toContain('Film 1');
     await key('ArrowLeft');
     expect(h.signal).toHaveBeenCalledWith('swipe_no', 'movie:2');
-    // Glisser à droite : gardé ; un petit glisser revient en place.
     const c = q('[data-pk-card]')!;
     c.setPointerCapture = vi.fn();
     pointer(c, 'pointerdown', 100);
@@ -116,12 +111,10 @@ describe('swipe seul', () => {
     expect(q('#pk-kept')!.textContent).toContain('Film 3');
     expect(q('[data-pk-duel]')).toBeTruthy();
     await click('[data-pk-vote="0"]');
-    // Fin de pile : deux gardés, on les départage.
     expect(q('.pk-end h2')!.textContent).toContain('2');
     expect(q('#pk-acts')!.hidden).toBe(true);
     await click('.pk-end [data-pk-duel]');
     expect(location.hash).toBe('#/choisir/duel');
-    // Retour sur l'écran : la partie est gardée, puis une nouvelle pile.
     sw.teardownSwipe();
     await sw.showSwipe(false);
     expect(h.buildDeck).toHaveBeenCalledTimes(1);
@@ -143,7 +136,6 @@ describe('swipe seul', () => {
     await click('[data-pk-vote="0"]');
     await click('[data-pk-vote="0"]');
     expect(q('.pk-end h2')!.textContent).toBe('Rien ne t’a plu ?');
-    // Touches ignorées en fin de pile ou avec un modificateur.
     await key('ArrowRight', q('.pk-end button')!);
     detail.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', ctrlKey: true }));
   });
@@ -186,12 +178,10 @@ describe('à plusieurs', () => {
     expect(q('#pk-kept')!.textContent).toContain('Vos matchs');
     await key('Escape', q('#pk-match a')!);
     expect(q('#pk-match')!.hidden).toBe(true);
-    // Sondage : un « presque », puis un nouveau match fermé au bouton.
     h.getPick.mockResolvedValueOnce(session({ members: [member('p1', 1), member('p2', 2)], matches: ['movie:1', 'movie:2'], near: ['movie:3'] }));
     await vi.advanceTimersByTimeAsync(3000);
     expect(q('#pk-kept')!.textContent).toContain('Presque');
     await click('[data-pk-match-close]');
-    // Vote refusé : la séance n'existe plus.
     h.votePick.mockRejectedValueOnce(Object.assign(new Error('gone'), { status: 404 }));
     await click('[data-pk-vote="0"]');
     expect(q('.pk-end h2')!.textContent).toBe('La séance est terminée');
@@ -209,7 +199,6 @@ describe('à plusieurs', () => {
     h.votePick.mockResolvedValueOnce(session({ deck: [card(1)], members: [member('p1', 1), member('p2', 0)], mine: { 'movie:1': 0 } }));
     await click('[data-pk-vote="0"]');
     expect(q('.pk-end p')!.textContent).toContain('au fur et à mesure');
-    // Sondage : quelqu'un a ouvert une autre séance.
     h.getPick.mockResolvedValueOnce(session({ id: 's2' }));
     await vi.advanceTimersByTimeAsync(3000);
     expect(q('.pk-end h2')!.textContent).toBe('La séance est terminée');

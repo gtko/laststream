@@ -1,8 +1,3 @@
-/* Moteur d'import : écrit les éléments choisis un par un et tient un journal par profil sur l'appareil. Une coupure réseau
- * (ou un serveur momentanément indisponible) met l'import en pause ; la reprise repart du premier élément non confirmé.
- * Comme chaque écriture est idempotente et que les éléments confirmés sont sautés, une reprise ne crée pas de doublon.
- * Le journal donne aussi le rapport final : réussis, ignorés, échoués, et la raison de chacun. */
-
 import { LastAddonError } from '../errors';
 import { UserApiError } from '../userApi';
 import { rememberWatchDate, tagAnime } from './profileMarks';
@@ -27,16 +22,12 @@ export interface MigrationJob {
   startedAt: number;
   finishedAt?: number;
   status: JobStatus;
-  /** Raison de la pause, en langage clair. */
   pausedReason?: string;
   items: MigrationItem[];
-  /** Résultat par `uid` : statut et raison. Absent : pas encore traité. */
   results: Record<string, { s: ItemStatus; r?: string }>;
-  /** Listes créées (ou retrouvées) pour cet import. */
   lists: Partial<Record<MigrationList, string>>;
 }
 
-/** Ordre d'écriture : bibliothèque et listes, puis vus, puis progression (« Reprendre » reflète le dernier état). */
 const ORDER: Record<MigrationAction, number> = { library: 0, list: 1, watched: 2, progress: 3 };
 
 export function createJob(bundle: Pick<MigrationBundle, 'source' | 'items'>, profileId: string, now = Date.now()): MigrationJob {
@@ -45,8 +36,6 @@ export function createJob(bundle: Pick<MigrationBundle, 'source' | 'items'>, pro
   items.sort((a, b) => ORDER[a.action] - ORDER[b.action]);
   return { v: 1, source: bundle.source, profileId, startedAt: now, status: 'running', items, results: {}, lists: {} };
 }
-
-// ---------- Journal ----------
 
 export function loadJob(profileId: string): MigrationJob | null {
   try {
@@ -60,14 +49,12 @@ export function loadJob(profileId: string): MigrationJob | null {
 }
 
 export function saveJob(job: MigrationJob): void {
-  try { globalThis.localStorage?.setItem(JOB_PREFIX + job.profileId, JSON.stringify(job)); } catch { /* stockage plein : la reprise repartira du début, sans doublon */ }
+  try { globalThis.localStorage?.setItem(JOB_PREFIX + job.profileId, JSON.stringify(job)); } catch {}
 }
 
 export function clearJob(profileId: string): void {
-  try { globalThis.localStorage?.removeItem(JOB_PREFIX + profileId); } catch { /* rien à faire */ }
+  try { globalThis.localStorage?.removeItem(JOB_PREFIX + profileId); } catch {}
 }
-
-// ---------- Rapport ----------
 
 export interface MigrationReport {
   source: MigrationSource;
@@ -76,9 +63,7 @@ export interface MigrationReport {
   ok: number;
   skipped: number;
   failed: number;
-  /** Comptes par action (réussis seulement). */
   byAction: Record<MigrationAction, number>;
-  /** Éléments ignorés ou échoués, avec leur raison, dans l'ordre de traitement. */
   problems: ItemResult[];
 }
 
@@ -99,7 +84,6 @@ export function reportOf(job: MigrationJob): MigrationReport {
   return { source: job.source, total: job.items.length, done: ok + skipped + failed, ok, skipped, failed, byAction, problems };
 }
 
-/** Rapport en texte brut (à copier ou à télécharger). */
 export function reportText(rep: MigrationReport, at = Date.now()): string {
   const lines = [
     tr('Import {v} vers Laststream, {v2}', { v: SOURCE_LABEL[rep.source], v2: new Date(at).toLocaleString(intlLocale()) }),
@@ -110,9 +94,6 @@ export function reportText(rep: MigrationReport, at = Date.now()): string {
   return lines.join('\n');
 }
 
-// ---------- Exécution ----------
-
-/** Coupure réseau ou serveur momentanément indisponible : l'import se met en pause au lieu d'échouer. */
 export function isTransient(err: unknown): boolean {
   if (err instanceof UserApiError) return err.status === 0 || err.status === 429 || err.status >= 500;
   if (err instanceof LastAddonError) return err.kind === 'network' || (err.status ?? 0) >= 500 || err.status === 429;
@@ -120,7 +101,6 @@ export function isTransient(err: unknown): boolean {
   return typeof navigator !== 'undefined' && navigator.onLine === false;
 }
 
-/** Raison d'un échec définitif, en langage clair. */
 function reasonOf(err: unknown): string {
   if (err instanceof NotFound) return err.message;
   if (err instanceof UserApiError) {
@@ -138,13 +118,10 @@ export interface RunDeps {
   resolve: Resolver;
   videos: VideoLister;
   inflate?: Inflate;
-  /** Appelé après chaque élément. */
   onProgress?: (job: MigrationJob) => void;
-  /** Arrêt demandé (navigation, déconnexion) : l'import se met en pause. */
   signal?: AbortSignal;
 }
 
-/** Écrit un élément ; renvoie le résultat définitif, ou lève une erreur transitoire. */
 async function applyItem(job: MigrationJob, it: MigrationItem, deps: RunDeps): Promise<{ s: ItemStatus; r?: string }> {
   if (it.skipReason) return { s: 'skipped', r: it.skipReason };
   let t: ResolvedTitle;
@@ -163,7 +140,6 @@ async function applyItem(job: MigrationJob, it: MigrationItem, deps: RunDeps): P
     case 'list': {
       const list = it.list ?? 'watchlist';
       if (!deps.sink.hasLists) {
-        // Sans listes (sans compte, ou serveur ancien) : le titre rejoint la bibliothèque, rien n'est perdu.
         await deps.sink.library(t, it.at ?? 0);
         return { s: 'ok', r: tr('Ajouté à la bibliothèque (listes indisponibles sur ce profil)') };
       }
@@ -206,10 +182,6 @@ async function applyItem(job: MigrationJob, it: MigrationItem, deps: RunDeps): P
   }
 }
 
-/**
- * Exécute (ou reprend) un import. Renvoie le journal à jour : `done`, ou `paused` avec la raison si le réseau ou le serveur a
- * manqué. Le journal est enregistré régulièrement et à chaque changement d'état.
- */
 export async function runJob(job: MigrationJob, deps: RunDeps): Promise<MigrationJob> {
   job.status = 'running';
   delete job.pausedReason;

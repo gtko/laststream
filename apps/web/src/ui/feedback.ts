@@ -1,7 +1,3 @@
-/* Fenêtre « Envoyer un feedback » (LAST-1654), commune aux trois entrées : menu du profil, bouton du lecteur, lien
- * « Signaler » d'une erreur interceptée. Feuille basse sur mobile, modale centrée sur ordinateur, panneau à droite dans le
- * lecteur. Ouverte depuis une erreur : type « Bug », erreur et contexte déjà remplis. Le détail technique part vers Sentry
- * (privé) ; le forum (service en ligne) reçoit un sujet public regroupé par empreinte d'erreur. */
 import { feedbackAvailable, forumAvailable, recentError, sentryActive } from '../data/feedback';
 import { collectContext, contextRows, sendFeedback } from '../data/feedbackSend';
 import '../styles/feedback.css';
@@ -11,10 +7,8 @@ import { t as tr } from '../i18n';
 import type { FeedbackError, FeedbackKind } from '../data/feedback';
 import type { FeedbackResult } from '../data/feedbackSend';
 
-/** Options d'ouverture de la fenêtre de feedback. */
 export interface FeedbackOpts { error?: FeedbackError | null; kind?: FeedbackKind; player?: boolean; opener?: Element | null; onClose?: () => void }
 
-/** Motifs proposés en un geste dans le lecteur. */
 export const PLAYER_REASONS = [tr('Pas de son'), tr('Sous-titres décalés'), tr('Image saccadée'), tr('Mauvaise langue'), tr('Coupures'), tr('Autre')];
 
 const KINDS = [['bug', tr('Bug')], ['idea', tr('Idée')], ['other', tr('Autre')]];
@@ -29,10 +23,6 @@ const FORUM_ERRORS: Record<string, string> = {
   forum_banned: tr('Ton profil ne peut plus écrire sur le forum : ton message est parti à l’équipe seulement.'),
 };
 
-/**
- * `error: undefined` : la dernière erreur interceptée (moins de 10 min),
- *   `null` : aucune. `player` : ouvert depuis le lecteur (motifs en un geste, panneau à droite).
- */
 export function openFeedback(o: FeedbackOpts = {}) {
   if (!feedbackAvailable()) return null;
   const error = o.error === undefined ? (o.player ? recentPlayerError() : null) : o.error;
@@ -106,7 +96,6 @@ export function openFeedback(o: FeedbackOpts = {}) {
       for (const b of box.querySelectorAll('.fb-reason')) b.setAttribute('aria-pressed', String(b.getAttribute('data-reason') === reason));
     }
   });
-  // Flèches dans le groupe Bug / Idée / Autre (radiogroup).
   box.addEventListener('keydown', (e) => {
     const t = e.target instanceof Element ? e.target.closest('.fb-kind') : null;
     if (!t || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
@@ -156,12 +145,11 @@ export function openFeedback(o: FeedbackOpts = {}) {
     lines.push('<div class="fb-actions">' +
       (res.forum ? '<a class="btn btn-ghost" href="#/forum/t/' + encodeURIComponent(res.forum.topicId) + '" data-sheet-close data-fb-topic>' + tr('Voir le sujet') + '</a>' : '') +
       '<button type="button" class="btn btn-primary" data-sheet-close>' + tr('Fermer') + '</button></div>');
-    // eslint-disable-next-line laststream/no-html-sink -- gabarit fixe, textes dynamiques échappés par esc
+    // eslint-disable-next-line laststream/no-html-sink
     form.innerHTML = lines.join('');
     const sub = box.querySelector(':scope > .fb-sub');
     if (sub) sub.remove();
     const topic = form.querySelector('[data-fb-topic]');
-    // Le lien quitte le lecteur : la fenêtre se ferme d'abord, puis la page change (le lecteur se replie en mini).
     if (topic) topic.addEventListener('click', () => { if (o.player && document.fullscreenElement) void document.exitFullscreen().catch(() => {}); });
     const close = form.querySelector('.btn-primary');
     if (close instanceof HTMLElement) close.focus({ preventScroll: true });
@@ -169,7 +157,6 @@ export function openFeedback(o: FeedbackOpts = {}) {
   return sheet;
 }
 
-/** Dernière erreur interceptée, seulement si elle vient du lecteur (le bouton du lecteur n'y joint rien d'autre). */
 function recentPlayerError() {
   const e = recentError();
   return e && e.where === 'player' ? e : null;

@@ -1,6 +1,3 @@
-/* Discussions Social v3 (lot F3) : fabriques DOM partagées (icônes, avatar, boutons) et rendu d'un message (bulle, carte
- * « titre », carte « moment », invitation, sondage, réactions, citation). Tout texte passe par textContent. */
-// Fenêtres de conversation : styles chargés avec elles (hors démarrage).
 import '../styles/convwin.css';
 import { safeTmdbImage } from './safeImg';
 import { resolveArt } from './socialArt';
@@ -14,7 +11,6 @@ import { t as tr } from '../i18n';
 type TitleRef = NonNullable<ConvMessage['title']>;
 type MomentRef = NonNullable<ConvMessage['moment']>;
 type PlayRef = Pick<MomentRef, 'type' | 'tmdbId' | 'title' | 'pos'> & Partial<MomentRef>;
-/** Actions d'un message, fournies par le contrôleur de la conversation. */
 interface MessageActs {
   read(t: TitleRef, btn: HTMLElement): void;
   addToList(t: TitleRef, btn: HTMLElement): void;
@@ -26,7 +22,6 @@ interface MessageActs {
   reply(m: ConvMessage): void;
   toggleBar(m: ConvMessage): void;
 }
-/** Contexte de rendu d'un message : `{ me, info, s, byId, act, barFor, mobile }`. */
 export interface MessageCtx {
   me: string;
   info: ConvInfo | null;
@@ -52,7 +47,6 @@ export const SVG = {
   reply: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/></svg>',
 };
 
-/** Élément avec classe, texte (textContent) et attributs facultatifs. */
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string | null, text?: unknown, attrs?: Record<string, unknown> | null): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -61,15 +55,13 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string | 
   return e;
 }
 
-/** Bouton icône (le SVG est une constante du module, jamais un texte serveur). */
 export function iconBtn(cls: string, label: string, svg: string, onClick?: ((e: MouseEvent) => void) | null): HTMLButtonElement {
   const b = h('button', cls, null, { type: 'button', 'aria-label': label, title: label });
-  b.innerHTML = svg; // eslint-disable-line laststream/no-html-sink -- SVG constant du module
+  b.innerHTML = svg; // eslint-disable-line laststream/no-html-sink
   if (onClick) b.addEventListener('click', onClick);
   return b;
 }
 
-/** Avatar : initiale sur la couleur du profil ; l'illustration (data-avatar) est posée par avatar-art.js. */
 export function avatarEl(p: { name?: string | null; avatarColor?: string | null; avatar?: string | null }, size: number, dotStatus?: string | null): HTMLSpanElement {
   const a = h('span', 'cv-av', initialOf(p.name), { 'aria-hidden': 'true' });
   a.style.width = a.style.height = size + 'px';
@@ -84,7 +76,6 @@ export function avatarEl(p: { name?: string | null; avatarColor?: string | null;
   return a;
 }
 
-/** URL d'affiche : https telle quelle, chemin TMDB converti ; sinon ''. */
 export function posterSrc(p: unknown): string {
   return safeTmdbImage(p, 'w342') || '';
 }
@@ -92,7 +83,6 @@ export function stillSrc(p: unknown): string {
   return safeTmdbImage(p, 'w500') || '';
 }
 
-/** Pose une image dans `box` (avant le reste du contenu) ; `onError` quand elle ne charge pas. */
 function putImage(box: HTMLElement, url: string, onError?: (() => void) | null) {
   const img = h('img', null, null, { alt: '', loading: 'lazy' });
   img.src = url;
@@ -101,12 +91,6 @@ function putImage(box: HTMLElement, url: string, onError?: (() => void) | null) 
   return img;
 }
 
-/**
- * Affiche (image) ou, sans image, tuile du titre. Sans image valable, l'affiche est retrouvée par l'identifiant du titre
- * (ODY-244) ; la tuile du titre reste le repli.
- * @param {string|undefined} src affiche du message
- * @param {{ type?: string, tmdbId?: number }} [ref] titre, pour retrouver l'affiche
- */
 function posterEl(src: string | undefined, title: string, size: [number, number], ref?: { type?: string; tmdbId?: number }) {
   const [w, hgt] = size;
   const wrap = h('div', 'cvm-poster');
@@ -136,10 +120,6 @@ const btn = (cls: string, text: string, onClick?: (e: MouseEvent) => void) => {
   return b;
 };
 
-/**
- * Carte « titre » : affiche, « Léa te recommande », titre, année · ★ note de Léa, Lire et + Ma liste.
- * ctx.act.read(titleRef, button), ctx.act.addToList(titleRef, button) et ctx.act.inList(titleRef) viennent du contrôleur.
- */
 function titleCard(m: ConvMessage, mine: boolean, ctx: MessageCtx) {
   const t = m.title as TitleRef;
   const card = h('div', 'cvm-card cvm-title');
@@ -163,13 +143,10 @@ function titleCard(m: ConvMessage, mine: boolean, ctx: MessageCtx) {
   return card;
 }
 
-/** Carte « moment » : image de la scène, pastille ▶ position, légende, lien « Titre · ouvrir à 1:12:34 ». */
 function momentCard(m: ConvMessage, ctx: MessageCtx) {
   const mo = m.moment as MomentRef;
   const card = h('div', 'cvm-card cvm-moment');
   const shot = h('div', 'cvm-shot');
-  // Repli : dégradé et titre (jamais un fond uni), remplacé par l'image dès qu'on en a une. Sans `still` dans le message
-  // (anciens messages, envoi sans visuel), le fond du titre est retrouvé par son identifiant (ODY-244).
   const empty = h('span', 'cvm-shot-empty', mo.title);
   shot.classList.add('is-empty');
   shot.append(empty);
@@ -188,7 +165,7 @@ function momentCard(m: ConvMessage, ctx: MessageCtx) {
     resolved('');
   }
   const chip = h('span', 'cvm-chip');
-  chip.innerHTML = SVG.play; // eslint-disable-line laststream/no-html-sink -- SVG constant du module
+  chip.innerHTML = SVG.play; // eslint-disable-line laststream/no-html-sink
   chip.append(posLabel(mo.pos));
   shot.append(chip);
   card.append(shot);
@@ -215,7 +192,6 @@ function partyCard(m: ConvMessage, ctx: MessageCtx) {
   return card;
 }
 
-/** Sondage : question, options en barres (part des votes), vote au clic, total. */
 function pollCard(m: ConvMessage, ctx: MessageCtx) {
   const p = m.poll as NonNullable<ConvMessage['poll']>;
   const card = h('div', 'cvm-card cvm-poll');
@@ -237,7 +213,6 @@ function pollCard(m: ConvMessage, ctx: MessageCtx) {
   return card;
 }
 
-/** Bloc cité au-dessus d'un message qui répond à un autre. */
 function quoteEl(m: ConvMessage, ctx: MessageCtx) {
   const q = ctx.byId(m.replyTo as string);
   const box = h('div', 'cvm-quote');
@@ -249,7 +224,6 @@ function quoteEl(m: ConvMessage, ctx: MessageCtx) {
   return box;
 }
 
-/** Pastilles de réaction (clic = bascule). */
 function reactionsEl(m: ConvMessage, ctx: MessageCtx) {
   const row = h('div', 'cvm-rxs');
   for (const r of m.reactions) {
@@ -263,7 +237,6 @@ function reactionsEl(m: ConvMessage, ctx: MessageCtx) {
   return row.childElementCount ? row : null;
 }
 
-/** Barre de réactions (appui long ou survol) : emojis rapides, ↩ répondre, plus d'emojis. */
 function reactionBar(m: ConvMessage, ctx: MessageCtx) {
   const bar = h('div', 'cvm-bar', null, { role: 'toolbar', 'aria-label': tr('Réagir au message') });
   for (const r of QUICK_REACTIONS) {
@@ -278,7 +251,6 @@ function reactionBar(m: ConvMessage, ctx: MessageCtx) {
   return bar;
 }
 
-/** Une ligne de message complète. `ctx` : { me, info, s, byId, act, barFor, mobile }. */
 export function messageRow(m: ConvMessage, ctx: MessageCtx): HTMLElement {
   const mine = m.from === ctx.me;
   const row = h('div', 'cvm-row ' + (mine ? 'is-mine' : 'is-theirs'), null, { 'data-id': m.id });
@@ -303,7 +275,6 @@ export function messageRow(m: ConvMessage, ctx: MessageCtx): HTMLElement {
     }
   }
   wrap.append(content);
-  // Actions au survol / focus (bureau) ; sur mobile, l'appui long ouvre la barre.
   if (!ctx.mobile) {
     const acts = h('div', 'cvm-acts');
     acts.append(

@@ -12,9 +12,8 @@ import {
   setWorkerOrigin,
 } from '../src/observability/scrub.js';
 
-// Valeurs factices : aucune n'est un vrai identifiant, une vraie configuration ni un vrai lien débridé.
 const HOST = 'https://addon.example.test';
-const CONFIG = 'Zm9vYmFyYmF6'.repeat(6); // 72 caractères base64url : forme d'une configuration d'addon chiffrée
+const CONFIG = 'Zm9vYmFyYmF6'.repeat(6);
 const SECRET = 'SECRET-FAKE-123';
 const DEBRID = 'https://api.alldebrid.example.test/v4/magnet/upload?apikey=' + SECRET;
 const MAGNET = 'magnet:?xt=urn:btih:0000000000000000000000000000000000000000&dn=film';
@@ -25,7 +24,6 @@ function expectNoLeak(serialized: string): void {
   }
 }
 
-// Le Worker est servi depuis HOST dans ces tests : ses propres URL gardent leur chemin épuré, les autres sont réduites.
 beforeEach(() => setWorkerOrigin(HOST));
 afterEach(() => setWorkerOrigin(undefined));
 
@@ -112,7 +110,7 @@ describe('scrubUrl : hôtes hors du Worker', () => {
   });
 
   it('segment de plus de 40 caractères masqué quel que soit son charset', () => {
-    const odd = 'x,'.repeat(25); // 50 caractères avec des virgules : hors du jeu base64url
+    const odd = 'x,'.repeat(25);
     expect(scrubUrl(`${HOST}/${odd}/manifest.json`)).toBe(`${HOST}/[config]/manifest.json`);
     expect(scrubText(`GET /${odd}/y`)).toBe('GET /[config]/y');
   });

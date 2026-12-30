@@ -1,5 +1,3 @@
-/* Rail latéral de la TV et du bureau (ui/tvRail.ts, maquette « A · Rail latéral ») : colonne d'icônes fixe à gauche, qui s'élargit avec
- * les libellés quand elle a le focus. Hauteurs en vh : tout tient sur une TV en 540 px. */
 :root { --tv-rail-w: 96px; --tv-rail-open: 320px; }
 
 .tv-rail {
@@ -9,7 +7,6 @@
 }
 .tv-rail[hidden] { display: none; }
 .tv-rail.is-open { pointer-events: auto; }
-/* Voile d'assombrissement et panneau du rail composés 100 % GPU (opacity + translate3d, sans animation de width ni box-shadow 100vmax). */
 .tv-rail::before {
   content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background: rgba(var(--shade-rgb), 0.55); opacity: 0; transition: opacity 0.22s ease;
@@ -49,12 +46,10 @@
 .tvr-online { color: var(--success); }
 .tvr-dot { position: absolute; top: 22%; right: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--success); border: 2px solid var(--bg); }
 
-/* Page affichée : icône pleine et point orange ; « Ce soir ? » garde la couleur de l'accent. */
 .tvr-i[aria-current="page"] { color: var(--text-hi); font-weight: 700; }
 .tvr-i[aria-current="page"] .tvr-ico::after { content: ""; position: absolute; bottom: 8%; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent); }
 .tvr-i[data-tvr-accent] { color: var(--accent-hover); }
 
-/* Choix à la télécommande : pastille blanche, comme les boutons de l'interface TV. */
 .tvr-i:focus-visible, .tvr-i:focus { outline: none; background: var(--text-hi); color: var(--bg); }
 .tv-rail.is-open .tvr-i:focus-visible, .tv-rail.is-open .tvr-i:focus { box-shadow: 0 8px 24px rgba(var(--shade-rgb), 0.45); }
 [data-tv-lite] .tv-rail.is-open .tvr-i:focus-visible, [data-tv-lite] .tv-rail.is-open .tvr-i:focus { box-shadow: none; }
@@ -67,7 +62,6 @@ button.tvr-me { cursor: pointer; }
 .tvr-sub { font-size: min(14px, 2.6vh); font-weight: 500; color: var(--dim); }
 .tvr-i:focus .tvr-who, .tvr-i:focus .tvr-sub { color: var(--bg); }
 
-/* La page laisse la place au rail ; en TV le rail d'amis de droite disparaît (la rangée « Avec tes amis » et Ensemble le remplacent), au bureau il reste. */
 .has-tv-rail #app, .has-tv-rail #detail { padding-inline-start: var(--tv-rail-w); box-sizing: border-box; }
 :root[data-device="tv"].has-tv-rail .friend-rail, :root[data-device="tv"].has-tv-rail .friend-strip { display: none; }
 :root[data-device="tv"].has-tv-rail .page-a.has-rail { padding-inline-end: 0; }
@@ -76,24 +70,18 @@ button.tvr-me { cursor: pointer; }
 .has-tv-rail .topbar, .has-tv-rail .f-top { left: var(--tv-rail-w); }
 .has-tv-rail .topbar > .brand, .has-tv-rail .topbar > .nav, .has-tv-rail .f-top .f-home { display: none; }
 
-/* Bureau et TV, même écran : plus de barre du haut (hors champ de recherche). « Ce soir ? », la recherche, les téléchargements,
- * Ensemble et le menu du profil sont dans le rail. */
 .has-tv-rail .topbar:not(.search-topbar) { display: none; }
 .has-tv-rail .search-topbar .nav-tonight, .has-tv-rail .search-topbar .icon-btn, .has-tv-rail .search-topbar .nav-drop-profile { display: none; }
-/* TV seulement : la fiche n'a ni retour ni partage (touche Retour) ; à la souris ils restent. */
 :root[data-device="tv"].has-tv-rail .f-top-l, :root[data-device="tv"].has-tv-rail .f-top-r { display: none; }
 
-/* Entrées masquées (liste pendant le menu du profil, et inversement) ; pastille des téléchargements en cours. */
 .tv-rail [hidden] { display: none; }
 .tvr-badge.dl-badge { position: absolute; top: 4%; right: 4px; }
-/* Menu du profil : il remplace la liste, l'avatar en tête sert de retour. */
 .tvr-pmenu { display: flex; flex-direction: column; gap: max(6px, 0.6vh); flex: 1 1 auto; min-height: 0; }
 .tvr-plist { display: flex; flex-direction: column; gap: max(6px, 0.6vh); padding-top: 1vh; border-top: 1px solid var(--line); }
 .tvr-pback { height: min(60px, 7vh); }
 
 .tvr-ico .soc-badge { top: 0; right: 4px; }
 
-/* Bureau : rail plus étroit (largeurs dans adaptive.css), ouvert au survol par-dessus la page. */
 :root:not([data-device="tv"]) .tv-rail { padding-inline: 12px; }
 :root:not([data-device="tv"]) .tv-rail:not(.is-open) > * { max-width: calc(var(--tv-rail-w) - 24px); }
 :root:not([data-device="tv"]) .tv-rail.is-hover::before { opacity: 0.6; }

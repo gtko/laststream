@@ -1,7 +1,3 @@
-/* Page « Titres masqués » (#/hidden, ui/hidden.ts) : en-tête façon « Ma liste » (aligné sur la gouttière), barre d'outils
- * (recherche + type + tri) sur une ligne, grille d'affiches 2:3, barre de sélection flottante en bas.
- * TV (:root[data-device="tv"]) : affiches plus grandes, focus agrandi, cases toujours visibles, barre de sélection
- * au-dessus de la grille (atteinte par la flèche haut), bouton « Réafficher » du survol masqué. */
 .hid-page { padding-bottom: 120px; }
 
 .hid-head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: var(--page-top) var(--gutter) 0; }
@@ -25,7 +21,6 @@
 .hid-empty strong { font-size: 15px; color: var(--soft); }
 .hid-empty span { font-size: 13px; line-height: 1.45; color: var(--dim); }
 
-/* Tuile */
 .hid-tile { position: relative; min-width: 0; }
 .hid-card { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .hid-card:focus-visible { outline: none; }
@@ -39,22 +34,18 @@
 .hid-t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--text); }
 .hid-meta { display: block; font-size: 12px; font-weight: 600; color: var(--dim); }
 
-/* Case de sélection : au survol, au focus ou dès qu'une sélection est en cours. */
 .hid-check { position: absolute; top: 10px; left: 10px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--shade-rgb), 0.55); border: 2px solid rgba(var(--ink-rgb), 0.85); color: transparent; opacity: 0; transition: opacity 0.15s, background-color 0.15s; }
 .hid-check svg { width: 15px; height: 15px; }
 .hid-tile:hover .hid-check, .hid-card:focus-visible .hid-check, .is-selecting .hid-check { opacity: 1; }
 .hid-tile.is-sel .hid-check { opacity: 1; background: var(--accent); border-color: var(--accent); color: var(--text-hi); }
 
-/* « Réafficher » d'un seul titre : pastille en bas de l'affiche, au survol. */
-.hid-x { position: absolute; left: 10px; right: 10px; top: 0; margin-top: calc(150% - 44px); /* marge en % = largeur : bas de l'affiche 2:3 */ display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; background: rgba(var(--bg-rgb), 0.9); border: 1px solid var(--line-2); color: var(--text); font-size: 13px; font-weight: 700; opacity: 0; transform: translateY(4px); transition: opacity 0.15s, transform 0.15s, background-color 0.15s; }
+.hid-x { position: absolute; left: 10px; right: 10px; top: 0; margin-top: calc(150% - 44px); display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; background: rgba(var(--bg-rgb), 0.9); border: 1px solid var(--line-2); color: var(--text); font-size: 13px; font-weight: 700; opacity: 0; transform: translateY(4px); transition: opacity 0.15s, transform 0.15s, background-color 0.15s; }
 .hid-x svg { flex: none; width: 16px; height: 16px; }
 .hid-tile:hover .hid-x, .hid-x:focus-visible { opacity: 1; transform: none; }
 .hid-x:hover, .hid-x:focus-visible { background: var(--accent); border-color: var(--accent); color: var(--text-hi); outline: none; }
 .is-selecting .hid-x { display: none; }
-/* Écran tactile : on coche (cases visibles), « Réafficher » passe par la barre de sélection. */
 @media (hover: none) { .hid-x { display: none; } .hid-check { opacity: 1; } }
 
-/* Barre de sélection : flottante en bas de l'écran. */
 .hid-bar { position: fixed; left: 50%; bottom: 24px; z-index: 30; display: flex; flex-wrap: nowrap; white-space: nowrap; align-items: center; gap: 10px; max-width: calc(100vw - 32px); padding: 10px 12px 10px 20px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 16px 40px rgba(var(--shade-rgb), 0.55); transform: translateX(-50%); }
 .hid-bar[hidden], .hid-bar [hidden] { display: none; }
 .hid-bar-n { margin-inline-end: 6px; font-size: 14px; font-weight: 700; color: var(--text-hi); }
@@ -63,20 +54,19 @@
   .hid-tools { padding-top: 18px; gap: 10px; }
   .hid-search { max-width: none; flex-basis: 100%; }
   .hid-sorts { margin-inline-start: 0; }
-  .hid-pills { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none;  /* anneau de focus entier : --ring-room (scripts/arch/focus-ring-room.test.mjs) */ padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
+  .hid-pills { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; padding-block: var(--ring-room) var(--ring-room); margin-block: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); padding-inline: var(--ring-room) var(--ring-room); margin-inline: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)); scroll-padding-inline: var(--ring-room); }
   .hid-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 18px 12px; padding-top: 18px; }
   .hid-bar { left: 12px; right: 12px; bottom: 12px; flex-wrap: wrap; gap: 8px; transform: none; border-radius: 18px; padding: 10px 12px; }
   .hid-bar-n { flex-basis: 100%; margin: 0; font-size: 13px; }
   .hid-bar .btn { flex: 1 1 auto; padding-inline: 10px; }
 }
 
-/* ---------- TV ---------- */
 :root[data-device="tv"] .hid-head { padding-top: 56px; }
 :root[data-device="tv"] .hid-intro { font-size: 18px; max-width: 960px; }
 :root[data-device="tv"] .hid-tools { padding-top: 22px; }
 :root[data-device="tv"] .hid-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 34px 24px; padding-top: 24px; }
 :root[data-device="tv"] .hid-t { font-size: 16px; }
-:root[data-device="tv"] .hid-t, :root[data-device="tv"] .hid-meta { position: relative; } /* au-dessus de l'ombre de l'affiche agrandie */
+:root[data-device="tv"] .hid-t, :root[data-device="tv"] .hid-meta { position: relative; }
 :root[data-device="tv"] .hid-meta { font-size: 14px; }
 :root[data-device="tv"] .hid-check { opacity: 1; width: 32px; height: 32px; }
 :root[data-device="tv"] .hid-card:focus-visible .hid-media { transform: scale(1.03); box-shadow: 0 0 0 4px var(--text-hi), 0 18px 40px rgba(var(--shade-rgb), 0.55); }
@@ -85,9 +75,9 @@
 :root[data-device="tv"] .hid-bar { position: static; transform: none; margin: 22px var(--gutter) 0; max-width: none; width: fit-content; border-radius: 18px; padding: 10px 12px 10px 20px; box-shadow: none; }
 :root[data-device="tv"] .hid-bar-n { font-size: 16px; font-weight: 600; color: var(--soft); }
 :root[data-device="tv"] .hid-sorts { margin-inline-start: 0; }
-:root[data-device="tv"] .hid-pills { gap: 14px; } /* pastilles agrandies au focus : elles ne touchent pas leurs voisines */
+:root[data-device="tv"] .hid-pills { gap: 14px; }
 :root[data-device="tv"] .hid-search { flex: 0 1 240px; }
-:root[data-device="tv"] .hid-tools { column-gap: 16px; } /* largeur fixe : type et tri restent sur la même ligne */
+:root[data-device="tv"] .hid-tools { column-gap: 16px; }
 
 @media (prefers-reduced-motion: reduce) {
   .hid-media, .hid-x, .hid-check { transition: none; }

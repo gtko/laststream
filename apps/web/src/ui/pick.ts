@@ -1,5 +1,3 @@
-/* « Choisir pour moi » (#/choisir, LAST-1693) : humeur, durée, puis swipe (seul ou à plusieurs) ou duel.
- * Page chargée à la demande. Sous-vues : #/choisir (réglages), #/choisir/swipe, #/choisir/ensemble, #/choisir/duel. */
 import '../styles/pick.css';
 import { filtersLabel, getPick, LENGTHS, MOODS } from '../data/pick';
 import { detailEl } from './dom';
@@ -25,7 +23,6 @@ const ICONS = {
 };
 
 let token = 0;
-/** Proposition « Ce soir ? » de la page affichée. */
 let tonight: Tonight | null = null;
 
 export function teardownPick() {
@@ -35,9 +32,6 @@ export function teardownPick() {
   teardownDuel();
 }
 
-/**
- * Point d'entrée du routeur. `view` : '' (réglages), 'swipe', 'ensemble', 'duel' ; `mood` : humeur choisie sur l'accueil.
- */
 export function showPick(view: string, mood?: string) {
   teardownPick();
   if (mood && MOODS.some((m) => m.id === mood)) sel.mood = mood;
@@ -59,7 +53,7 @@ function paintHub() {
   if (!host) return;
   const lengths = [['', t('Selon l’heure')]].concat(LENGTHS.map((l) => [l.id, l[sel.media === 'tv' ? 'tv' : 'movie'].label]));
   const moods = [['', t('Surprends-moi')]].concat(MOODS.map((m) => [m.id, m.label]));
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+  // eslint-disable-next-line laststream/no-html-sink
   host.innerHTML =
     '<div class="pk-frow"><h2 class="pk-flabel" id="pk-h-mood">' + t('Ton humeur') + '</h2>' + pillsHTML('pkmood', moods, sel.mood, t('Ton humeur')) + '</div>' +
     '<div class="pk-frow"><h2 class="pk-flabel" id="pk-h-media">' + t('Format') + '</h2>' +
@@ -68,7 +62,6 @@ function paintHub() {
     '<p class="pk-note" role="status">' + esc(tonightNote(filters(), new Date())) + '</p>';
 }
 
-/** Les autres façons de choisir, sous la proposition. */
 function modesHTML() {
   return '<section class="pk-sec" aria-labelledby="pk-h-mode"><h2 class="pk-h" id="pk-h-mode">' + t('Ou choisis autrement') + '</h2><div class="pk-modes" data-nav>' +
     modeCard('#/choisir/swipe', 'swipe', t('Garder ou passer'), t('Une carte à la fois, avec la bande-annonce. Ce que tu gardes, tu le départages ensuite.')) +
@@ -77,7 +70,6 @@ function modesHTML() {
     '</div></section>';
 }
 
-/** Bandeau « séance en cours » : un autre profil du foyer a lancé un swipe à plusieurs. */
 async function paintSession(my: number) {
   const slot = root.querySelector<HTMLElement>('#pk-live');
   const pid = profileId();
@@ -89,7 +81,7 @@ async function paintSession(my: number) {
   const by = s.members.find((m) => m.id === createdBy);
   const label = filtersLabel(s.filters);
   const who = s.createdBy === pid ? t('Tu as lancé une séance à plusieurs') : t('{name} a lancé une séance à plusieurs', { name: by ? by.name : '?' });
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+  // eslint-disable-next-line laststream/no-html-sink
   slot.innerHTML = '<div class="pk-live" role="status"><span class="pk-live-dot" aria-hidden="true"></span><div class="pk-live-t"><strong>' + esc(who) + '</strong>' +
     '<span>' + esc((label ? label + ' · ' : '') + tn(s.members.length, '{n} participant', '{n} participants')) + '</span></div>' +
     '<a href="#/choisir/ensemble" data-go class="btn btn-primary btn-sm">' + (s.joined ? t('Reprendre') : t('Rejoindre')) + '</a></div>';
@@ -98,7 +90,7 @@ async function paintSession(my: number) {
 
 function showHub() {
   const my = token;
-  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
+  // eslint-disable-next-line laststream/no-html-sink
   root.innerHTML = topBar(false) +
     '<article class="svc-page pk-page" aria-labelledby="svc-title"><h1 class="sr-only" id="svc-title" tabindex="-1">' + t('Qu’est-ce qu’on regarde ?') + '</h1>' +
     '<div class="pk-tn-host" id="pk-tn"></div><div id="pk-live" data-nav hidden></div><div id="pk-form" class="pk-filters"></div><div id="pk-modes">' + modesHTML() + '</div></article>';
@@ -111,7 +103,6 @@ function showHub() {
 
 root.addEventListener('click', (e) => {
   if (state.kind !== 'pick' || !(e.target instanceof Element)) return;
-  // Un mode choisi depuis les réglages repart de zéro (la partie en cours se reprend seulement au retour d'une fiche).
   const mode = e.target.closest<HTMLAnchorElement>('a.pk-mode');
   if (mode) { if (mode.hash === '#/choisir/swipe') resetSwipe(); else if (mode.hash === '#/choisir/duel') resetDuel(); return; }
   const b = e.target.closest<HTMLElement>('[data-pkmedia], [data-pkmood], [data-pklen]');

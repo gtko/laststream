@@ -70,10 +70,6 @@ function formatDate(ms: number | undefined, locale: string): string | null {
   return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date(ms));
 }
 
-/**
- * E-mail de la clé bêta : la clé en clair, le lien vers l'écran « Rejoindre » de l'app et la limite d'activation (72 h ;
- * une fois activée, l'accès dure 1 an). Français, ou anglais pour toute autre langue.
- */
 export function betaKeyEmail(to: string, code: string, link: string, lang: string, expiresAt?: number): MailMessage {
   const w = lang === 'fr' ? FR : EN;
   const date = formatDate(expiresAt, w.locale);

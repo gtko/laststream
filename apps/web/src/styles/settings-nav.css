@@ -1,7 +1,3 @@
-/* Menu des Réglages : champ de recherche puis une liste de mots (bureau, TV) ; sur téléphone, la liste occupe l'écran et
- * chaque catégorie porte son résumé. Markup : navHTML() dans ui/settings-ui.ts ; comportements : ui/settings-nav.ts,
- * ui/settingsSearch.ts. */
-
 .set-nav { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .set-nav-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .set-nav-list[hidden] { display: none; }
@@ -24,13 +20,11 @@
 .set-nav-i:focus-visible, .set-find-o:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .set-nav-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
 
-/* Résultats de recherche : le réglage, puis sa catégorie */
 .set-find-o { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 52px; padding: 6px 14px; color: var(--text); }
 .set-find-o .set-nav-t { flex: none; max-width: 100%; }
 .set-find-o .set-nav-s { display: block; font-size: 12.5px; font-weight: 500; color: var(--dim); }
 .set-find-o:hover { background: var(--surface-2); }
 
-/* Téléphone : grande liste, résumé sous chaque catégorie */
 @media (max-width: 640px) {
   .set-find { min-height: 48px; border-radius: 14px; }
   .set-find-i { height: 48px; font-size: 16px; }
@@ -45,7 +39,6 @@
   .set-nav-dot { display: none; }
 }
 
-/* TV */
 [data-device="tv"] .set-nav-i { min-height: 52px; font-size: 19px; }
 [data-device="tv"] .set-nav-i:focus-visible { background: var(--text); color: var(--bg); outline: none; }
 [data-device="tv"] .set-find { display: none; }

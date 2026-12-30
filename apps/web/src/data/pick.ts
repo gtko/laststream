@@ -1,5 +1,3 @@
-/* Choisir plus vite (LAST-1693) : humeurs et durées traduites en requête TMDB discover, pile de titres à swiper,
- * moteur du duel (deux titres côte à côte, 5 tours qui affinent) et séances partagées du foyer (API /user/.../pick). */
 import { isKidProfile } from './auth';
 import { keepVisible } from './homeFilters';
 import { kidGenreOk } from './kid';
@@ -10,7 +8,6 @@ import { swap } from './arrays';
 
 type PickMedia = 'movie' | 'tv';
 
-/** Humeur : genres TMDB voulus (« | » = l'un ou l'autre) et exclus, pour les films et pour les séries. */
 interface Mood {
   id: string;
   label: string;
@@ -29,7 +26,6 @@ export const MOODS: readonly Mood[] = [
   { id: 'enigme', label: tr('Énigme'), hint: tr('Enquêtes et mystères'), movie: { with: '9648|80' }, tv: { with: '9648|80' } },
 ];
 
-/** Durée : bornes de `with_runtime` (minutes) ; pour une série, la durée d'un épisode. */
 interface Length {
   id: string;
   movie: { label: string; gte?: number; lte?: number };
@@ -51,18 +47,12 @@ export interface PickFilters {
 const moodOf = (id: string | undefined): Mood | undefined => MOODS.find((m) => m.id === id);
 const lengthOf = (id: string | undefined): Length | undefined => LENGTHS.find((l) => l.id === id);
 
-/** Résumé lisible des filtres (« Léger · Moins d'1 h 30 »), vide sans filtre. */
 export function filtersLabel(f: PickFilters): string {
   const mood = moodOf(f.mood);
   const len = lengthOf(f.length);
   return [mood?.label, len?.[f.media].label].filter(Boolean).join(' · ');
 }
 
-/**
- * Durée choisie d'après l'heure (« Ce soir ? ») quand on n'en a pas imposé : le soir, un film doit finir vers minuit.
- * Entre 18 h et minuit : moins d'1 h 30 s'il reste moins de 1 h 50, moins de 2 h s'il reste moins de 2 h 20 ; après
- * minuit (jusqu'à 5 h) : court. Le reste de la journée et pour une série : aucune contrainte. Pur, testable.
- */
 export function autoLength(media: PickMedia, now: Date = new Date()): string {
   if (media === 'tv') return '';
   const h = now.getHours();
@@ -74,10 +64,6 @@ export function autoLength(media: PickMedia, now: Date = new Date()): string {
 
 const iso = (d: Date): string => d.toISOString().slice(0, 10);
 
-/**
- * Paramètres TMDB discover d'une sélection (pur, testable). Des titres connus et bien notés, déjà sortis (un film depuis
- * au moins 45 jours : sorti du cinéma), triés par popularité.
- */
 export function discoverParams(f: PickFilters, page: number, today: Date = new Date()): Record<string, string> {
   const tv = f.media === 'tv';
   const p: Record<string, string> = {
@@ -98,7 +84,6 @@ export function discoverParams(f: PickFilters, page: number, today: Date = new D
   return p;
 }
 
-/** Titre réduit pour le swipe et le duel. */
 export interface PickTitle {
   key: string;
   type: PickMedia;
@@ -130,7 +115,6 @@ export function toPickTitle(raw: any, media: PickMedia): PickTitle | null {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-/** Mélange déterministe si `rand` est fourni (tests), sinon Math.random. */
 function shuffle<T>(list: readonly T[], rand: () => number = Math.random): T[] {
   const out = list.slice();
   for (let i = out.length - 1; i > 0; i--) {
@@ -140,11 +124,6 @@ function shuffle<T>(list: readonly T[], rand: () => number = Math.random): T[] {
   return out;
 }
 
-/**
- * Pile de titres pour une sélection : une page de tête (les plus populaires) et deux pages tirées plus loin, pour ne pas
- * revoir les mêmes titres à chaque fois. Vus, masqués et genres bannis sont retirés (filtres de l'accueil) ; profil
- * enfant : seulement les genres autorisés. Sans affiche, un titre ne se présente pas : retiré aussi.
- */
 export async function buildDeck(f: PickFilters, size = 40): Promise<PickTitle[]> {
   const first = await tmdb<{ results?: unknown[]; total_pages?: number }>('discover/' + f.media, discoverParams(f, 1));
   const pages = Math.min(Number(first?.total_pages) || 1, 12);
@@ -162,15 +141,11 @@ export async function buildDeck(f: PickFilters, size = 40): Promise<PickTitle[]>
   }
   let kept = keepVisible(all);
   if (isKidProfile()) kept = kept.filter((x) => kidGenreOk(x.genreIds));
-  // Les plus populaires d'abord, mais pas toujours dans le même ordre : mélange par tranches de 8.
   const out: PickTitle[] = [];
   for (let i = 0; i < kept.length; i += 8) out.push(...shuffle(kept.slice(i, i + 8)));
   return out.slice(0, size);
 }
 
-// ---------- Duel ----------
-
-/** Un duel : deux titres, un tour. `rounds` tours en tout ; le gagnant reste et affronte un nouveau challenger. */
 export interface DuelState {
   pool: PickTitle[];
   left: PickTitle;
@@ -184,10 +159,6 @@ export interface DuelState {
 const used = (s: Pick<DuelState, 'winners' | 'losers'>, extra: PickTitle[] = []): Set<string> =>
   new Set([...s.winners, ...s.losers, ...extra].map((x) => x.key));
 
-/**
- * Score d'affinité d'un candidat : +2 par genre partagé avec un titre préféré, -1,5 par genre partagé avec un titre
- * écarté, petit bonus de note. Le challenger suivant est le meilleur score : le duel resserre vers ce qui plaît.
- */
 export function affinity(cand: PickTitle, winners: readonly PickTitle[], losers: readonly PickTitle[]): number {
   let s = 0;
   for (const w of winners) for (const g of cand.genreIds) if (w.genreIds.includes(g)) s += 2;
@@ -195,7 +166,6 @@ export function affinity(cand: PickTitle, winners: readonly PickTitle[], losers:
   return s + cand.vote / 10;
 }
 
-/** Premier tour : deux titres populaires de genres différents (pour que le choix dise quelque chose). */
 export function startDuel(pool: readonly PickTitle[], rounds = 5): DuelState | null {
   const [left, second] = pool;
   if (!left || !second) return null;
@@ -203,7 +173,6 @@ export function startDuel(pool: readonly PickTitle[], rounds = 5): DuelState | n
   return { pool: pool.slice(), left, right, round: 1, rounds: Math.min(rounds, pool.length - 1), winners: [], losers: [] };
 }
 
-/** Choix d'un côté : le gagnant reste, le perdant sort, le challenger suivant est le plus proche des choix. null : fini. */
 export function chooseDuel(s: DuelState, side: 'left' | 'right'): DuelState | null {
   const winner = side === 'left' ? s.left : s.right;
   const loser = side === 'left' ? s.right : s.left;
@@ -219,11 +188,9 @@ export function chooseDuel(s: DuelState, side: 'left' | 'right'): DuelState | nu
     const sc = affinity(c, winners, losers);
     if (sc > bestScore) { best = c; bestScore = sc; }
   }
-  // Le challenger prend la place du perdant : le gagnant ne change pas de côté.
   return { ...s, winners, losers, round: s.round + 1, left: side === 'left' ? winner : best, right: side === 'left' ? best : winner };
 }
 
-/** Fin du duel : le titre retenu et trois autres « dans la même veine » parmi ceux qui n'ont pas été montrés. */
 export function duelResult(s: DuelState, side: 'left' | 'right'): { winner: PickTitle; also: PickTitle[]; genres: number[] } {
   const winner = side === 'left' ? s.left : s.right;
   const loser = side === 'left' ? s.right : s.left;
@@ -236,14 +203,11 @@ export function duelResult(s: DuelState, side: 'left' | 'right'): { winner: Pick
     .sort((a, b) => b.sc - a.sc)
     .slice(0, 3)
     .map((e) => e.x);
-  // Genres les plus présents parmi les titres préférés (pour dire ce qui a guidé le choix).
   const count = new Map<number, number>();
   for (const w of winners) for (const g of w.genreIds) count.set(g, (count.get(g) ?? 0) + 1);
   const genres = [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([g]) => g);
   return { winner, also, genres };
 }
-
-// ---------- Séance partagée du foyer (serveur) ----------
 
 export interface PickCard {
   k: string;
@@ -287,7 +251,6 @@ export const toCard = (it: PickTitle): PickCard => ({
   ...(/^\d{4}$/.test(it.year) ? { y: it.year } : {}),
 });
 
-/** Titre minimal reconstruit depuis une carte de séance (genres et résumé arrivent avec le détail). */
 export function fromCard(c: PickCard): PickTitle {
   const [type, id] = c.k.split(':');
   return { key: c.k, type: type === 'tv' ? 'tv' : 'movie', id: Number(id), name: c.n, posterPath: c.p ?? '', backdropPath: c.b ?? '', year: c.y ?? '', overview: '', genreIds: [], vote: 0 };

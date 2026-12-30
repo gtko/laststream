@@ -4,15 +4,12 @@ import { TICKET_TTL_MS } from '../src/party/protocol.js';
 import { type RunningApp, SECRET, startApp } from './lt-harness.js';
 import { as, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS } from './social-v2-harness.js';
 
-/** Ticket du flux temps réel social : 60 s, lié au profil, finalité distincte des salons ; route POST /user/social/live-ticket. */
-
 const T0 = Date.parse('2026-05-01T10:00:00.000Z');
 const PID = 'ABCDEFGHIJKLMNOP';
 const OTHER_PID = 'QRSTUVWXYZ234567';
 const ROOM = 'room-0123456789abcdef';
 const identity = { accountId: 'compte-1', username: 'alice', avatarColor: '#aa5500' };
 
-/** Corps (charge utile) d'un ticket : premier segment avant le point. */
 const bodyOf = (ticket: string): string => ticket.slice(0, ticket.indexOf('.'));
 
 describe('ticket du flux social (verifyLiveTicket)', () => {

@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-/* Carte choisie au clavier dans une rangée (ui/rowFocus.ts) : classes à la place des sélecteurs :has, qui faisaient
-   recalculer le style de toute la page à chaque pas de télécommande. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { markFocus, pushes, rowChildOf } from '../src/ui/rowFocus';
 
@@ -10,7 +8,6 @@ const html = '<div class="row"><a class="card" id="a"></a><a class="card" id="b"
 const $ = (id: string) => document.getElementById(id)!;
 const rows = (): Element[] => Array.from(document.querySelectorAll('.row, .ch-row'));
 const row = (i: number): Element => rows()[i]!;
-// jsdom ne connaît pas :focus-visible : on fait comme si le focus venait du clavier.
 const proto = Element.prototype.matches;
 const fake = (visible: boolean) => function (this: Element, sel: string): boolean { return sel === ':focus-visible' ? visible : proto.call(this, sel); } as typeof proto;
 

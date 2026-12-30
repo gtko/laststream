@@ -1,5 +1,3 @@
-// Lecteur natif Android réduit en vignette : le lecteur web est masqué, le panneau watch party passe sur la page (is-docked)
-// et revient dans le lecteur ensuite. Ses écouteurs (portés par le panneau) restent actifs.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';

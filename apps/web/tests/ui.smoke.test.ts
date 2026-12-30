@@ -1,14 +1,9 @@
-// Test de fumée de l'interface portée : rend l'accueil, une fiche, la bibliothèque et les réglages dans jsdom,
-// avec un lastAddon simulé (fetch). Aucun navigateur réel.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-// jsdom n'annonce aucun codec : on se fait passer pour Chromium (H.264 lu), sans quoi toute source AVC est jugée illisible (ODY-189).
 vi.stubGlobal('chrome', {});
 
-// Jour calendaire local (AAAA-MM-JJ), `days` jours d'aujourd'hui, comme l'application (todayStr) : ni UTC (il décale d'un jour
-// entre minuit et deux heures à Paris), ni 24 h en absolu (un jour de changement d'heure dure 23 ou 25 h). LAST-170.
 const dayIn = (days: number): string => {
   const d = new Date();
   d.setDate(d.getDate() + days);
@@ -47,7 +42,7 @@ function mockFetch(url: string, init?: RequestInit): Response {
   }
   const canon = /\/lt\/series\/(\d+)\/episodes$/.exec(u.pathname);
   if (canon) {
-    if (canon[1] !== '102') return json({ error: 'not_found' }, 404); // les autres séries : repli sur les saisons TMDB
+    if (canon[1] !== '102') return json({ error: 'not_found' }, 404);
     const future = dayIn;
     return json({ source: 'tvdb-aired', seasons: [
       { number: 1, name: 'Saison 1', episodes: [
@@ -73,7 +68,6 @@ function mockFetch(url: string, init?: RequestInit): Response {
     ] });
   }
   if (u.pathname.includes('/lt/top10/')) {
-    // Top 10 servi par lastAddon (jour : films et séries mêlés ; semaine : films ou séries), une page de dix titres.
     const page = Number(u.searchParams.get('page') ?? '1');
     const results = page === 1 ? ITEMS.slice(0, 10) : [];
     return json({ page, raw: results.length, results });
@@ -114,15 +108,11 @@ async function settle(ms = 60): Promise<void> {
 
 let presence: typeof import('../src/mediaServers/presence');
 beforeAll(async () => {
-  // Horloge fixée (LAST-170) avant l'import de l'app : les dates de l'interface et des fixtures ne dépendent pas de l'heure réelle.
-  // Elle avance avec le temps réel (sans quoi la lecture ne s'ouvre pas : un garde sur Date.now() reste bloqué à l'horloge gelée).
   vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true });
   vi.setSystemTime(new Date('2026-10-25T23:30:00+01:00'));
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: 'http://localhost:7000', config: 'CFG_abc-123' }));
-  // Une extension active (déjà relue) : « Lecture » et « Télécharger » restent visibles sur les fiches.
-  // Importé après la config : data/config lit ses réglages à l'import.
   presence = await import('../src/mediaServers/presence');
   localStorage.setItem('laststream.sourcePresence', JSON.stringify({ sig: presence.configSig('CFG_abc-123'), n: 1 }));
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => mockFetch(String(url), init)));
@@ -140,7 +130,6 @@ describe('interface portée', () => {
     expect(app.querySelectorAll('.row-section').length).toBeGreaterThan(3);
     expect(calls.some((c) => c.startsWith('http://localhost:7000/CFG_abc-123/lt/top10/all') && c.includes('window=day'))).toBe(true);
     expect(calls.every((c) => !c.includes('/api/'))).toBe(true);
-    // Aucun signal (ni bibliothèque ni progression) : « Pour bien commencer », sans appel IA.
     expect(app.querySelector('#commencer')).not.toBeNull();
     expect(app.querySelector('#ai')).toBeNull();
     expect(recCalls).toHaveLength(0);
@@ -152,13 +141,12 @@ describe('interface portée', () => {
     const slides = hero.querySelectorAll('.hero-slide');
     expect(slides.length).toBeGreaterThanOrEqual(6);
     expect(slides.length).toBeLessThanOrEqual(8);
-    // Films et séries en alternance, rang propre à chaque classement.
     expect(slides[0]!.querySelector('.eyebrow')!.textContent).toBe('Tendance n°1 · Film');
     expect(slides[1]!.querySelector('.eyebrow')!.textContent).toBe('Tendance n°1 · Série');
     expect(slides[2]!.querySelector('.eyebrow')!.textContent).toBe('Tendance n°2 · Film');
     expect(slides[1]!.querySelector('.hero-note')!.textContent).toMatch(/^Nouvel épisode le /);
     expect(slides[0]!.querySelector('[data-heroplay]')).not.toBeNull();
-    expect(slides[0]!.querySelectorAll('.hero-actions .btn-ghost').length).toBeGreaterThanOrEqual(2); // Bande-annonce et Plus d’infos
+    expect(slides[0]!.querySelectorAll('.hero-actions .btn-ghost').length).toBeGreaterThanOrEqual(2);
     expect(hero.querySelectorAll('.hero-slide.is-current')).toHaveLength(1);
     expect(slides[1]!.hasAttribute('inert')).toBe(true);
     (hero.querySelector('[data-hero-go="2"]') as HTMLElement).click();
@@ -193,8 +181,7 @@ describe('interface portée', () => {
     expect(document.querySelector('.ctxmenu')).toBeNull();
     const plain = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
     (document.querySelector('#app .foot p') as HTMLElement).dispatchEvent(plain);
-    expect(plain.defaultPrevented).toBe(false); // menu natif conservé hors des éléments
-    // Ajout à la bibliothèque depuis le menu.
+    expect(plain.defaultPrevented).toBe(false);
     tile.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 }));
     (document.querySelector('.ctxmenu [data-ctx="lib"]') as HTMLElement).click();
     expect(document.querySelector('.ctxmenu')).toBeNull();
@@ -211,7 +198,7 @@ describe('interface portée', () => {
     more.click();
     expect(document.querySelector('.ctxmenu')).not.toBeNull();
     expect(more.classList.contains('is-open')).toBe(true);
-    more.click(); // le même « … » : referme, ne rouvre pas aussitôt
+    more.click();
     expect(document.querySelector('.ctxmenu')).toBeNull();
     expect(more.classList.contains('is-open')).toBe(false);
     more.click();
@@ -232,15 +219,13 @@ describe('interface portée', () => {
     expect(body.count).toBe(50);
     expect(body.exclude).toEqual(expect.arrayContaining([expect.objectContaining({ tmdbId: expect.any(Number) })]));
     expect(state.ai.items.length).toBeGreaterThanOrEqual(50);
-    expect(document.querySelectorAll('#ai [data-tile]').length).toBe(20); // la rangée en montre ~20
+    expect(document.querySelectorAll('#ai [data-tile]').length).toBe(20);
     expect(document.querySelector('#ai [data-browse="ai"]')).not.toBeNull();
-    // Même jour : aucun nouvel appel, même après un changement de bibliothèque.
     localStorage.setItem('laststream.library', '[]');
     state.ai = { status: 'idle', items: [] };
     await loadAI();
     expect(recCalls).toHaveLength(1);
     expect(state.ai.items.length).toBeGreaterThanOrEqual(50);
-    // Le lendemain : nouvel appel.
     const key = Object.keys(localStorage).find((k) => k.startsWith('laststream.aiRecs.'))!;
     const rec = JSON.parse(localStorage.getItem(key)!);
     rec.date = '2000-01-01';
@@ -249,11 +234,10 @@ describe('interface portée', () => {
     state.ai = { status: 'idle', items: [] };
     await loadAI();
     expect(recCalls).toHaveLength(2);
-    // Page « Tout voir ».
     location.hash = '#/browse/ai';
     await settle(200);
     expect(document.querySelectorAll('#detail #ai-grid [data-tile]').length).toBeGreaterThanOrEqual(50);
-    expect(document.querySelector('#detail #ai-grid .card-reason')).toBeNull(); // la raison n'est montrée qu'au survol
+    expect(document.querySelector('#detail #ai-grid .card-reason')).toBeNull();
     (document.querySelector('#detail [data-aif="tv"]') as HTMLElement).click();
     expect(document.querySelectorAll('#detail #ai-grid [data-tile]').length).toBeLessThan(55);
     location.hash = '#/';
@@ -279,10 +263,8 @@ describe('interface portée', () => {
     location.hash = '#/movie/100';
     await settle(300);
     const detail = document.getElementById('detail')!;
-    // Plus de bloc IA « Pourquoi tu vas aimer » : ni encart, ni appel de génération à l'ouverture de la fiche.
     expect(detail.querySelector('#f-why')).toBeNull();
     expect(calls.some((url) => url.includes('/lt/why'))).toBe(false);
-    // Suivre et Marquer comme vu sont rangés dans le menu « … » de la fiche.
     const menuItem = (id: string) => {
       (detail.querySelector('[data-fiche-more]') as HTMLElement).click();
       return document.querySelector('.ctxmenu [data-ctx="' + id + '"]') as HTMLElement;
@@ -294,7 +276,6 @@ describe('interface portée', () => {
     expect(menuItem('follow').textContent).toBe('Ne plus suivre');
     document.body.click();
     expect(JSON.parse(localStorage.getItem('laststream.follows')!)[0]).toMatchObject({ id: 100, type: 'movie' });
-    // Pas encore vu : la note est désactivée.
     expect(detail.querySelector('#f-rate .stars.is-locked')).not.toBeNull();
     expect(detail.querySelector('#f-rate [data-rate]')).toBeNull();
     menuItem('seen').click();
@@ -302,7 +283,7 @@ describe('interface portée', () => {
     expect(menuItem('seen').textContent).toBe('Marquer comme non vu');
     document.body.click();
     expect(detail.querySelector('#f-rate .stars:not(.is-locked)')).not.toBeNull();
-    expect(document.querySelector('.rate-pop')).not.toBeNull(); // « Tu as aimé ? »
+    expect(document.querySelector('.rate-pop')).not.toBeNull();
     (detail.querySelector('#f-rate [data-rate="4.5"]') as HTMLElement).click();
     expect(JSON.parse(localStorage.getItem('laststream.ratings')!)[0]).toMatchObject({ id: 100, rating: 4.5 });
     expect(detail.querySelectorAll('#f-rate .star.is-full').length).toBe(4);
@@ -334,14 +315,12 @@ describe('interface portée', () => {
   it('fiche série : carte « Bientôt » pour les épisodes à venir', async () => {
     location.hash = '#/tv/101';
     await settle(500);
-    // Diffusé dans 6 jours : lisible (bouton actif, « déjà en ligne ? »), sans carte à compte à rebours.
     const near = document.querySelector('#detail .ep[data-ep="1:4"]') as HTMLElement;
     expect(near.classList.contains('is-soon')).toBe(false);
     expect(near.querySelector('[data-play]')).not.toBeNull();
     expect(near.querySelector('.ep-meta')!.textContent).toMatch(/ · déjà en ligne \?$/);
     expect(near.getAttribute('data-air')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(near.querySelector('.ep-seen')).toBeNull();
-    // Diffusé dans 20 jours : au-delà de la fenêtre, carte « Bientôt » inchangée.
     const soon = Array.from(document.querySelectorAll('#detail .ep.is-soon')) as HTMLElement[];
     expect(soon).toHaveLength(1);
     const [a] = soon;
@@ -351,18 +330,16 @@ describe('interface portée', () => {
     expect(a!.querySelector('.soon-code')!.textContent).toBe('S1 · É5');
     expect(a!.querySelector('.soon-title')!.textContent).toBe('Le grand retour');
     expect(a!.querySelector('.ep-meta')!.textContent).toMatch(/^Le .+ · Bientôt$/);
-    expect(a!.querySelector('.soon-bg img')!.getAttribute('src')).toContain('/w500/s5.jpg'); // visuel de l'épisode
-    expect(a!.querySelector('.soon.is-blur')).toBeNull(); // le flou n'est que le dernier repli
-    expect(a!.querySelector('.soon-poster')!.getAttribute('src')).toContain('/w342/'); // affiche de la série en vignette
-    expect(a!.querySelector('.soon-series')!.textContent!.length).toBeGreaterThan(0); // nom de la série au-dessus de S1 · É5
+    expect(a!.querySelector('.soon-bg img')!.getAttribute('src')).toContain('/w500/s5.jpg');
+    expect(a!.querySelector('.soon.is-blur')).toBeNull();
+    expect(a!.querySelector('.soon-poster')!.getAttribute('src')).toContain('/w342/');
+    expect(a!.querySelector('.soon-series')!.textContent!.length).toBeGreaterThan(0);
     expect(a!.classList.contains('is-seen')).toBe(false);
     expect(a!.querySelector('.soon-bell')).not.toBeNull();
     expect(a!.querySelector('.ep-seen')).toBeNull();
-    // « Me prévenir » suit la série.
     (a!.querySelector('.soon-bell') as HTMLElement).click();
     expect(JSON.parse(localStorage.getItem('laststream.follows')!).some((f: { id: number }) => f.id === 101)).toBe(true);
     expect(a!.querySelector('.soon-bell')!.textContent).toBe('Suivi');
-    // L'épisode déjà sorti reste une carte normale.
     expect(document.querySelector('#detail .ep[data-ep="1:1"] .ep-seen')).not.toBeNull();
     location.hash = '#/';
     await settle(50);
@@ -378,13 +355,12 @@ describe('interface portée', () => {
       const card = a.querySelector('.ep-main') as HTMLElement;
       expect(card.getAttribute('tabindex')).toBe('0');
       const { REMOTE_SKIP } = await import('../src/remote/spatial');
-      expect(a.querySelector('.soon-bell')!.matches(REMOTE_SKIP)).toBe(true); // plus d'arrêt sur la petite cloche
+      expect(a.querySelector('.soon-bell')!.matches(REMOTE_SKIP)).toBe(true);
       card.focus();
       card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       expect(JSON.parse(localStorage.getItem('laststream.follows')!).some((f: { id: number }) => f.id === 101)).toBe(true);
       expect(a.querySelector('.soon-bell')!.textContent).toBe('Suivi');
-      expect(document.activeElement).toBe(card); // le focus reste sur la carte
-      // Un clic ailleurs dans la carte (résumé) ne fait rien.
+      expect(document.activeElement).toBe(card);
       a.querySelector('.ep-title')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       expect(a.querySelector('.soon-bell')!.textContent).toBe('Suivi');
     } finally {
@@ -400,18 +376,15 @@ describe('interface portée', () => {
     await settle(500);
     const d = document.getElementById('detail')!;
     const pills = Array.from(d.querySelectorAll('[data-season]')).map((b) => b.textContent);
-    expect(pills).toEqual(['Saison 1', 'Saison 2']); // et non les saisons TMDB
+    expect(pills).toEqual(['Saison 1', 'Saison 2']);
     const eps = Array.from(d.querySelectorAll('#f-eplist .ep')) as HTMLElement[];
-    expect(eps.map((e) => e.dataset.ep)).toEqual(['1:1', '1:2', '1:3']); // épisodes canoniques de la saison 1
-    expect(eps[0]!.querySelector('.ep-still img')!.getAttribute('src')).toBe('https://img.example/s1e1.jpg'); // visuel rattaché par le serveur
+    expect(eps.map((e) => e.dataset.ep)).toEqual(['1:1', '1:2', '1:3']);
+    expect(eps[0]!.querySelector('.ep-still img')!.getAttribute('src')).toBe('https://img.example/s1e1.jpg');
     expect(eps[0]!.querySelector('.ep-title')!.textContent).toBe('É1 · Début');
-    expect(eps[1]!.querySelector('.ep-title')!.textContent).toBe('É2'); // titre générique non répété
-    // Prochain épisode : le premier épisode à paraître de la numérotation canonique.
+    expect(eps[1]!.querySelector('.ep-title')!.textContent).toBe('É2');
     expect(d.querySelector('#f-next')!.textContent).toMatch(/S2 · É2/);
-    // Compteur : 4 épisodes diffusés, aucun vu -> 0 ; marquer S1 É1 comme vu -> 3 nouveaux.
     (d.querySelector('[data-season="2"]') as HTMLElement).click();
     await settle(300);
-    // Diffusé dans 9 jours : lisible, « déjà en ligne ? » (pas de carte « Bientôt »).
     const soon = d.querySelector('#f-eplist .ep[data-ep="2:2"]') as HTMLElement;
     expect(soon.classList.contains('is-soon')).toBe(false);
     expect(soon.querySelector('.ep-meta')!.textContent).toMatch(/déjà en ligne \?$/);
@@ -420,7 +393,6 @@ describe('interface portée', () => {
     (d.querySelector('#f-eplist .ep[data-ep="1:1"] .ep-seen') as HTMLElement).click();
     await settle(50);
     expect(d.querySelector('#f-newcount')!.textContent).toBe('3 nouveaux épisodes');
-    // « Lecture » vise le prochain épisode non vu, en numérotation canonique (identifiant de flux tt:saison:épisode).
     expect(d.querySelector('.f-actions [data-play] .f-play-label')!.textContent).toBe('Reprendre · S1 É2');
     location.hash = '#/';
     await settle(50);
@@ -457,7 +429,6 @@ describe('interface portée', () => {
     expect(later.getAttribute('aria-pressed')).toBe('true');
     expect(JSON.parse(localStorage.getItem('laststream.watchlater')!).map((e: { id: number }) => e.id)).toEqual([100]);
     expect(JSON.parse(localStorage.getItem('laststream.library') || '[]').some((e: { id: number }) => e.id === 100)).toBe(false);
-    // Touche L sur la fiche : retire de la liste.
     document.body.focus();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', bubbles: true }));
     expect(later.getAttribute('aria-pressed')).toBe('false');
@@ -485,18 +456,15 @@ describe('interface portée', () => {
     expect(cards).toHaveLength(3);
     const by = (k: string) => cards.find((c) => c.dataset.resume === k)!;
     expect(by('tv:101').querySelector('.cont-code')!.textContent).toBe('S1 · É4');
-    expect(by('tv:101').querySelector('.cont-left')!.textContent).toBe('10:00 · 25 % · reste 30 min'); // timecode et pourcentage, puis temps restant
+    expect(by('tv:101').querySelector('.cont-left')!.textContent).toBe('10:00 · 25 % · reste 30 min');
     expect(by('tv:101').querySelector('.progress span')!.getAttribute('style')).toContain('25%');
     expect(by('movie:100').querySelector('.cont-left')!.textContent).toBe('16:40 · 17 % · reste 1 h 23');
     expect(by('movie:100').querySelector('.cont-img')!.getAttribute('src')).toContain('/w780/b100.jpg');
-    // Épisode terminé : le suivant est proposé.
     expect(by('tv:103').querySelector('.cont-code')!.textContent).toMatch(/^À suivre : S\d+ · É\d+/);
     expect(by('tv:103').querySelector('.progress span')!.getAttribute('style')).toContain('0%');
     expect(by('movie:100').querySelector('.t-remove')).not.toBeNull();
-    // Un clic reprend la lecture directement (source choisie automatiquement), à la position enregistrée.
     by('movie:100').click();
     try {
-      // Le lecteur est chargé à la demande (import()) puis la source est résolue : on attend la condition, pas un délai (CI plus lente).
       await vi.waitFor(() => {
         const el = document.getElementById('lsplayer') as HTMLElement | null;
         expect(el?.hidden).toBe(false);
@@ -506,7 +474,6 @@ describe('interface portée', () => {
       (player.querySelector('[data-act="close"]') as HTMLElement).click();
       await vi.waitFor(() => expect(player.hidden).toBe(true), { timeout: 15000 });
     } finally {
-      // Nettoyage même si l'attente échoue : sinon les tests suivants héritent de l'état (#reprendre).
       localStorage.clear();
       localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: 'http://localhost:7000', config: 'CFG_abc-123' }));
       renderContinue();
@@ -519,13 +486,11 @@ describe('interface portée', () => {
     const tiles = Array.from(document.querySelectorAll('#app #cinema [data-tile]')) as HTMLElement[];
     expect(tiles.length).toBeGreaterThanOrEqual(6);
     expect(tiles.every((t) => t.querySelector('.t-cinema'))).toBe(true);
-    // Les films « Au cinéma » ne sont pas dans les rangées normales.
     expect(document.querySelectorAll('#app #films [data-tile^="movie:5"]')).toHaveLength(0);
     const streamCallsBefore = calls.filter((c) => c.includes('/stream/')).length;
     location.hash = '#/movie/505';
     await settle(400);
     const d = document.getElementById('detail')!;
-    // À l'ouverture, les sources sont interrogées une fois : une copie existe, « Lecture » passe devant « Me prévenir ».
     const streamCallsAfterOpen = calls.filter((c) => c.includes('/stream/')).length;
     expect(streamCallsAfterOpen).toBeGreaterThan(streamCallsBefore);
     expect(d.querySelector('.f-actions > [data-play]')).not.toBeNull();
@@ -535,10 +500,8 @@ describe('interface portée', () => {
     expect(document.querySelector('.ctxmenu [data-ctx="follow"]')).toBeNull();
     document.body.click();
     expect(calls.filter((c) => c.includes('/stream/')).length).toBe(streamCallsAfterOpen);
-    // Le « Suivre » est la pastille principale : pas de cloche en double.
     expect(d.querySelectorAll('.f-actions [data-follow="movie:505"]')).toHaveLength(1);
     expect(d.querySelector('.f-actions .btn-pill.is-cinema')).not.toBeNull();
-    // Au cinéma : ni bouton de téléchargement ni note (LAST-500).
     expect(d.querySelector('.f-actions .dl-wrap')).toBeNull();
     expect(d.querySelector('#f-rate')).toBeNull();
     expect(d.querySelector('.f-release')!.textContent).toMatch(/Au cinéma depuis le/);
@@ -558,14 +521,13 @@ describe('interface portée', () => {
     const { renderLibrary } = await import('../src/ui/library');
     renderLibrary();
     const media = (id: number) => document.querySelector('#lib-slot [data-tile="movie:' + id + '"] .card-media') as HTMLElement;
-    // Avant la réponse : jamais une boîte vide, l'affiche générée est déjà là.
     expect(media(801).classList.contains('no-img')).toBe(true);
     expect(media(801).querySelector('.tp-title')!.textContent).toBe('Sabaya');
     await settle(400);
-    expect(media(801).querySelector('img')!.getAttribute('src')).toContain('/found.jpg'); // trouvée via /images
+    expect(media(801).querySelector('img')!.getAttribute('src')).toContain('/found.jpg');
     expect(media(801).classList.contains('no-img')).toBe(false);
     expect(media(802).querySelector('img')).toBeNull();
-    expect(media(802).classList.contains('no-img')).toBe(true); // rien nulle part : affiche typographique
+    expect(media(802).classList.contains('no-img')).toBe(true);
     expect(media(802).querySelector('.tp-title')!.textContent).toBe('Don’t Forget Me Tomorrow');
     expect(media(802).querySelector('.tp-mono')!.textContent).toBe('DF');
     expect(media(802).querySelector('.tp-icon svg')).not.toBeNull();
@@ -574,7 +536,7 @@ describe('interface portée', () => {
   });
 
   it('utilise la région France par défaut', () => {
-    expect(calls.some((c) => c.includes('/lt/tmdb/discover/movie') && c.includes('primary_release_date.lte='))).toBe(true); // seuls les titres déjà sortis
+    expect(calls.some((c) => c.includes('/lt/tmdb/discover/movie') && c.includes('primary_release_date.lte='))).toBe(true);
     expect(calls.some((c) => c.includes('region=FR'))).toBe(true);
   });
 
@@ -603,13 +565,11 @@ describe('interface portée', () => {
       localStorage.setItem('laststream.sourcePresence', memo);
       window.dispatchEvent(new Event(presence.SOURCE_PRESENCE_CHANGED));
     }
-    // Une extension revient : « Lecture » reprend sa place sans rouvrir la fiche.
     expect(document.querySelector('#detail .f-actions [data-play]')).not.toBeNull();
   });
 
   it('Lecture ouvre le lecteur et lance la meilleure source ; lecture automatique désactivée : sélecteur dans le lecteur', async () => {
     (document.querySelector('#detail [data-play]') as HTMLElement).click();
-    // Le lecteur est chargé à la demande (import()) puis la source est résolue : on attend la condition, pas un délai (CI plus lente).
     await vi.waitFor(() => {
       const el = document.getElementById('lsplayer') as HTMLElement | null;
       expect(el?.hidden).toBe(false);
@@ -617,15 +577,11 @@ describe('interface portée', () => {
     }, { timeout: 15000 });
     const player = document.getElementById('lsplayer') as HTMLElement;
     (player.querySelector('[data-act="close"]') as HTMLElement).click();
-    // Fondu de fermeture (CLOSE_MS, 260 ms) : on attend la condition, pas un délai fixe. settle(50) ne passait que sous Windows,
-    // où chaque minuterie est arrondie à ~15 ms (20 × 15 ms > 260 ms) ; sous Linux il rend la main avant la fin du fondu.
     await vi.waitFor(() => expect(player.hidden).toBe(true), { timeout: 5000 });
     localStorage.setItem('laststream.autoplay', '0');
-    // Anti-multi-clic (ODY-237) : un second clic sur le même bouton Lecture est ignoré pendant PLAY_COOLDOWN_MS.
     const { PLAY_COOLDOWN_MS } = await import('../src/ui/busy');
     await settle(PLAY_COOLDOWN_MS + 100);
     (document.querySelector('#detail [data-play]') as HTMLElement).click();
-    // Le lecteur est ouvert et le sélecteur détaillé est un panneau du lecteur, pas un tiroir de la fiche.
     await vi.waitFor(() => {
       expect(player.hidden).toBe(false);
       expect(player.querySelector('.lp-panel .src2')).not.toBeNull();
@@ -635,19 +591,17 @@ describe('interface portée', () => {
     expect(item.querySelector('.q')!.textContent).toBe('1080p');
     expect(item.textContent).toContain('WEB-DL');
     expect(player.querySelector('.lp-panel .s-chip[data-chip="res:1080p"]')).not.toBeNull();
-    (player.querySelector('[data-act="panel-close"]') as HTMLElement).click(); // fermer sans choisir : retour à la fiche
-    await vi.waitFor(() => expect(player.hidden).toBe(true), { timeout: 5000 }); // même fondu de fermeture que ci-dessus
+    (player.querySelector('[data-act="panel-close"]') as HTMLElement).click();
+    await vi.waitFor(() => expect(player.hidden).toBe(true), { timeout: 5000 });
     localStorage.removeItem('laststream.autoplay');
   });
 
   it('affiche les réglages lastAddon', async () => {
     document.getElementById('modal-close')!.click();
     location.hash = '#/settings';
-    // Attendre la page plutôt qu'un délai fixe : sous couverture, la CI peut mettre plus de 300 ms à l'afficher.
     await vi.waitFor(() => expect(document.querySelector('#detail .set-page')).not.toBeNull(), { timeout: 5000 });
     const page = document.querySelector('#detail .set-page')!;
     expect(page.querySelector('input[name="base"]')).not.toBeNull();
-    // Les clés des services se règlent dans l'administration : plus aucun champ de clé dans les réglages.
     expect(page.querySelector('input[name^="svc."]')).toBeNull();
     expect(page.querySelector('[data-set-theme="teal"]')).not.toBeNull();
     expect((page.querySelector('select[data-set-pref="region"]') as HTMLSelectElement).value).toBe('FR');
@@ -670,7 +624,7 @@ describe('interface portée', () => {
     expect((form.elements.namedItem('reliable') as HTMLInputElement).checked).toBe(true);
     expect(calls.some((c) => c.includes('/lt/tv/channels?') && c.includes('country=FR') && c.includes('language=fr'))).toBe(true);
     const names = Array.from(page.querySelectorAll('.epg-name')).map((n) => n.textContent);
-    expect(names).toEqual(['Chaîne A']); // B peu fiable et C allemande sont masquées
+    expect(names).toEqual(['Chaîne A']);
     expect(page.querySelector('[data-tvcat="news"]')).not.toBeNull();
   });
 
@@ -684,7 +638,7 @@ describe('interface portée', () => {
     failover(c, 7);
     await settle(100);
     expect(tv.attempt).toBe(1);
-    expect(perrEl!.hidden).toBe(false); // les deux flux ont échoué (jsdom ne lit pas de HLS)
+    expect(perrEl!.hidden).toBe(false);
     const solo = { id: 'y', url: 'https://x/y.m3u8', sig: 's', alternatives: [] };
     tv.attempt = 0;
     perrEl!.hidden = true;

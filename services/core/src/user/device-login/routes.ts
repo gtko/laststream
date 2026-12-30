@@ -11,35 +11,22 @@ import { deviceLabel } from '../session-device.js';
 import { parseWith, UserApiError } from '../validation.js';
 import { codeFromBytes, CODE_LENGTH, deviceName, formatCode, normalizeCode, POLL_INTERVAL_SEC, REQUEST_TTL_MS, stateOf } from './core.js';
 
-/** Secret d'interrogation de l'appareil : même forme qu'un jeton de session (43 caractères base64url). */
 const POLL = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 const CODE = z.string().min(CODE_LENGTH).max(20);
 const startSchema = z.object({ name: z.string().max(60).optional() });
 const pollSchema = z.object({ poll: POLL });
 const codeSchema = z.object({ code: CODE });
 
-/** Essais par minute et par IP sur les routes qui touchent un code. */
 const SENSITIVE_PER_MINUTE = 10;
 
 const iso = (ms: number): string => new Date(ms).toISOString();
 
-/** Code lu dans une requête, ramené à sa forme canonique ; 404 s'il ne peut pas exister. */
 function canonical(raw: string): string {
   const code = normalizeCode(raw);
   if (code === null) throw new UserApiError(404, 'code_invalid');
   return code;
 }
 
-/**
- * Connexion d'un appareil par QR code, façon Steam (montée sous /user par routes.ts) :
- * - POST /device-login (sans compte) : l'appareil ouvre une demande ; il reçoit le code à afficher et son secret ;
- * - GET /device-login/code/:code, POST /device-login/approve, POST /device-login/deny (session) : le téléphone voit
- *   quel appareil demande, puis valide ou refuse ;
- * - POST /device-login/poll (sans compte) : l'appareil interroge avec son secret ; une fois validée, il reçoit sa propre
- *   session (verrouillée sur le même profil invité que le téléphone, le cas échéant) ;
- * - POST /device-login/cancel (sans compte) : l'appareil abandonne sa demande.
- * Création, lecture du code, validation et refus : 10 par minute et par IP (un code se devine par essais).
- */
 export function registerDeviceLoginRoutes(router: App, deps: AppDeps, backend: UserBackend): void {
   const store = () => backend.deviceLogin();
   const limiter = createSharedLimiter(deps.sharedLimits, 'userSensitive', SENSITIVE_PER_MINUTE, 60_000);

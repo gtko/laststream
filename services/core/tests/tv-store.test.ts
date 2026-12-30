@@ -4,8 +4,6 @@ import { type CatalogSnapshot, type EpgSnapshot, TV_KEYS, type TvBlobStore } fro
 import { buildCatalog } from '../src/lt/tv-catalog.js';
 import { fullToken, startApp, type RunningApp } from './lt-harness.js';
 
-/** Routes /lt/tv/* d'une plateforme à stockage TV (Workers : R2 alimenté par le Cron), avec un R2 simulé en mémoire. */
-
 const now = Math.floor(Date.now() / 1000);
 
 const catalog = buildCatalog({

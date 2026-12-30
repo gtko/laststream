@@ -6,8 +6,6 @@ import { type RunningApp, startApp } from './lt-harness.js';
 import { bootstrapOwner, inviteAndRegister, type Member } from './social-harness.js';
 import { type AccountBody, type ErrorBody, createProfileVia, loginAs, PASSWORD, request } from './user-harness.js';
 
-/** Billets de parrainage (contrat invitations v3, partie B) : migration v28, message et coups de cœur, échéance, numéro, vérification, amitié automatique. */
-
 interface Pick {
   id: string;
   type: string;
@@ -72,7 +70,6 @@ afterEach(async () => {
   await app.close();
 });
 
-/** Avance l'horloge (Date seule est simulée). */
 const travel = (ms: number): void => {
   vi.setSystemTime(Date.now() + ms);
 };
@@ -151,7 +148,6 @@ describe('PUT /user/invites/:id : message et coups de cœur', () => {
     expect((await putTicket(ticket.id, { picks: four })).status).toBe(400);
     expect((await putTicket(ticket.id, { picks: [{ ...PICK, poster: 'http://image.tmdb.org/t/p/w500/a.jpg' }] })).status).toBe(400);
     expect((await putTicket(ticket.id, { picks: [{ ...PICK, background: 'javascript:alert(1)' }] })).status).toBe(400);
-    // Hôte d'image non autorisé et chemin relatif : refusés (l'app n'a pas de proxy d'images).
     expect((await putTicket(ticket.id, { picks: [{ ...PICK, poster: 'https://img.example.com/a.jpg' }] })).status).toBe(400);
     expect((await putTicket(ticket.id, { picks: [{ ...PICK, background: '/t/p/w500/a.jpg' }] })).status).toBe(400);
     expect((await putTicket(ticket.id, { picks: [{ ...PICK, name: '   ' }] })).status).toBe(400);
@@ -240,7 +236,6 @@ describe('billet envoyé : échéance de 14 jours et libération', () => {
     expect((refused.body as ErrorBody).error).toBe('invite_expired');
     expect((await list()).body.invites.filter((invite) => invite.state === 'used')).toHaveLength(0);
 
-    // La consultation du propriétaire libère le billet : nouveau code, échéance, message et coups de cœur effacés.
     const released = await ticketOf(ticket.id);
     expect(released).toMatchObject({ state: 'free', sentAt: null, expiresAt: null, message: null, picks: [], number: ticket.number });
     expect(released?.code).not.toBe(oldCode);
@@ -323,14 +318,11 @@ describe('inscription : amitié automatique (autoFriend)', () => {
     const bobToken = await loginAs(app, 'bob');
     const bobProfile = (await createProfileVia<{ id: string }>(app, bobToken, { name: 'Bob' })).body.id;
 
-    // Amitié de compte (table legacy) : elle n'apparaît côté v2 qu'une fois convertie en amitié de profil, à la création du
-    // premier profil adulte. La vue v2 par profil couvre donc les deux niveaux.
     const profileFriends = (token: string, profile: string) =>
       request<{ friends: unknown[] }>(app, 'GET', '/user/social/friends', { token, headers: { 'x-profile-id': profile } });
     expect((await profileFriends(alice.token, alice.profile)).body.friends).toEqual([]);
     expect((await profileFriends(bobToken, bobProfile)).body.friends).toEqual([]);
 
-    // Témoin : avec le comportement par défaut, le filleul devient ami du parrain (profils).
     expect((await registerWith('carol', avecAmitie?.code ?? '')).status).toBe(201);
     const carolToken = await loginAs(app, 'carol');
     await createProfileVia(app, carolToken, { name: 'Carol' });

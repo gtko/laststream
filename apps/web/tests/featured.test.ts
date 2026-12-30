@@ -1,5 +1,3 @@
-// « En vedette » en collections : génération TMDB simulée (fetch injecté, aucun réseau), tirage quotidien, historique par tuile,
-// genres bannis, cache du jour, dossiers du moteur (generatedFolder) et traduction moteur de with_cast / with_crew.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/data/lt', () => ({
@@ -32,7 +30,6 @@ const WATCHED: WatchedTitle[] = [
   { key: 'tv:1399', type: 'tv', id: 1399, watched: 3, lastWatchedAt: 2 },
 ];
 
-/** Film TMDB simulé, avec fond et date passée. */
 const film = (id: number, extra: Record<string, unknown> = {}): Record<string, unknown> => ({
   id,
   title: `Film ${id}`,
@@ -44,7 +41,6 @@ const film = (id: number, extra: Record<string, unknown> = {}): Record<string, u
   adult: false,
   ...extra,
 });
-/** Film d'épouvante (genre 27) au fond reconnaissable, très populaire pour apparaître dans les fonds. */
 const horror = (id: number): Record<string, unknown> => film(id, { genre_ids: [27], backdrop_path: '/horror.jpg', popularity: 500 });
 
 const hash = (s: string): number => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 100000, 7);
@@ -54,7 +50,6 @@ function discoverFilms(params: Record<string, string>): Record<string, unknown>[
   return [film(base), film(base + 1), film(base + 2), film(base + 3, { popularity: 1 }), horror(base + 9)];
 }
 
-/** Fiche de personne simulée : films joués, et réalisés (job Director) pour les réalisateurs. */
 function personDetails(id: number): Record<string, unknown> {
   const p = [...ACTORS, ...DIRECTORS].find((x) => x.id === id);
   if (!p) return {};
@@ -76,7 +71,6 @@ const personRow = (p: { id: number; gender: number }, dept: string): Record<stri
   known_for_department: dept,
 });
 
-/** TMDB simulé : crédits, tendances, personnes, mieux notés et discover. `fail` fait échouer les chemins voulus. */
 function fakeTmdb(calls: Call[], fail: (path: string) => boolean = () => false): Fetch {
   return async (path, params) => {
     calls.push({ path, params });
@@ -102,7 +96,6 @@ function fakeTmdb(calls: Call[], fail: (path: string) => boolean = () => false):
 const ids = (tiles: readonly GenTile[]): string[] => tiles.map((t) => t.id);
 const iso = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-/** Sélection sans état lu dans le stockage (cache, historique et genres injectés). */
 function run(now: Date, extra: FeaturedCollectionsOptions = {}) {
   return featuredCollections({
     now,
@@ -117,7 +110,6 @@ function run(now: Date, extra: FeaturedCollectionsOptions = {}) {
   });
 }
 
-/** Première source d'un dossier généré (erreur si le dossier n'existe pas). */
 async function sourceOf(id: string): Promise<Source> {
   const folder = await generatedFolder(id, fakeTmdb([]));
   if (!folder) throw new Error(`dossier attendu pour ${id}`);

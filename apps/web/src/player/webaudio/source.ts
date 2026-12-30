@@ -5,33 +5,23 @@ import { PREFETCH_TARGET_S } from './timing';
 import { PrefetchReader, type PrefetchStats } from './reader';
 import { t } from '../../i18n';
 
-/* Piste audio d'un fichier distant lue par plages (mediabunny) et décodée : AudioDecoder natif, ou @mediabunny/ac3 pour
- * AC-3 / E-AC-3. Rend des segments PCM horodatés (AudioBuffer) prêts pour WebAudio. */
-
 export interface PcmChunk {
-  /** Début du segment dans le média (s). */
   timestamp: number;
   duration: number;
   buffer: AudioBuffer;
-  /** Taille mémoire approximative (octets), pour borner le tampon. */
   bytes: number;
 }
 
 export interface AudioSource {
-  /** Segments PCM à partir de `startSec` (le premier peut commencer un peu avant). La boucle s'arrête avec `return()`. */
   chunks(startSec: number): AsyncGenerator<PcmChunk, void, unknown>;
   prefetchStats(): PrefetchStats;
-  /** Octets par seconde de média (taille / durée), ou 0 si inconnu. */
   bytesPerSecond: number;
   close(): void;
 }
 
 export interface InspectedAudio {
-  /** Null : aucune piste audio. */
   info: { codec: string; container: string; sampleRate: number; channels: number; duration: number } | null;
-  /** L'app sait décoder la piste (décodeur AC-3 chargé si besoin). */
   canDecode: boolean;
-  /** Source de segments PCM (mêmes plages, même cache). */
   createSource(): AudioSource;
   close(): void;
 }
@@ -41,7 +31,6 @@ export interface InspectOptions {
   prefetch?: { maxBytes?: number; blockSize?: number };
 }
 
-/** Ouvre le fichier (en-tête seulement) et décrit sa piste audio principale. */
 export async function inspectAudio(reader: RangeReader, opts: InspectOptions = {}): Promise<InspectedAudio> {
   const cache = new PrefetchReader(reader, { aheadBytes: 0, ...opts.prefetch });
   const input = new Input({ source: new CustomSource({ getSize: () => cache.size(), read: (s, e) => cache.read(s, e), prefetchProfile: 'network' }), formats: ALL_FORMATS });
@@ -52,7 +41,7 @@ export async function inspectAudio(reader: RangeReader, opts: InspectOptions = {
     if (!track) return { info: null, canDecode: false, createSource: () => { throw new Error(t('aucune piste audio')); }, close };
     const codec = track.codec ?? '';
     if (isAc3Codec(codec)) {
-      try { await (opts.loadAc3 ?? loadAc3Decoder)(); } catch { /* décodeur indisponible : canDecode dira non */ }
+      try { await (opts.loadAc3 ?? loadAc3Decoder)(); } catch {}
     }
     const canDecode = await track.canDecode().catch(() => false);
     let duration = 0;
@@ -64,7 +53,6 @@ export async function inspectAudio(reader: RangeReader, opts: InspectOptions = {
       canDecode,
       close,
       createSource: () => {
-        // 30 s de fichier d'avance (entrelacé avec la vidéo), dans la limite de la mémoire du cache.
         cache.setAheadBytes(bytesPerSecond > 0 ? bytesPerSecond * PREFETCH_TARGET_S : 24 * 1024 * 1024);
         const sink = new AudioSampleSink(track);
         return {

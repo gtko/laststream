@@ -1,7 +1,3 @@
-/* Fiche et sources d'un titre dont l'identifiant est propre à un addon Stremio (ex. `fk:123`, ODY-252).
- * Tout vient de l'addon lui-même (routes `meta` puis `stream`), lues depuis l'appareil : ni TMDB, ni IMDb, ni serveur Laststream,
- * donc jamais d'erreur `no-imdb`. Aucune des deux fonctions ne lève : l'échec donne `error` (fiche) ou une liste vide (sources). */
-
 import {
   addonBaseOf, CATALOG_MAX_BODY_BYTES, CATALOG_TIMEOUT_MS, metaUrl, streamUrl,
   type AddonCatalogEntry, type CatalogError, type Meta,
@@ -15,7 +11,6 @@ import { debrid } from './debridClient';
 import { playableStreams, toSourceViews, withWebPlayback, type SourceView } from './info';
 import { annotateClientViews } from './load';
 
-/** Épisode d'une série dans la fiche de l'addon. `id` est l'identifiant à passer à la route `stream`. */
 export interface AddonVideo {
   id: string;
   title?: string;
@@ -25,7 +20,6 @@ export interface AddonVideo {
   thumbnail?: string;
 }
 
-/** Fiche complète d'un titre (route `meta`). Les autres champs de l'addon sont conservés tels quels. */
 export interface AddonMeta extends Meta {
   background?: string;
   logo?: string;
@@ -67,7 +61,6 @@ function videosOf(raw: unknown): AddonVideo[] {
   return out;
 }
 
-/** Fiche normalisée : `id` et `name` obligatoires, genres et épisodes nettoyés, le reste conservé. */
 function metaOf(raw: unknown, fallbackId: string): AddonMeta | undefined {
   if (!isObject(raw)) return undefined;
   const name = str(raw.name);
@@ -78,10 +71,6 @@ function metaOf(raw: unknown, fallbackId: string): AddonMeta | undefined {
   return meta;
 }
 
-/**
- * Fiche d'un titre d'addon (route `meta`). Ne rejette jamais. Addon sans ressource `meta` : pas d'appel, `{}` (la fiche se
- * contente de ce que le catalogue a donné). Échec réseau, CORS, HTTP, corps trop gros ou illisible : `error`, sans fiche.
- */
 export async function fetchAddonMeta(entry: AddonRef, type: string, id: string, http?: HttpFn): Promise<{ meta?: AddonMeta; error?: CatalogError }> {
   if (entry.resources?.meta === false) return {};
   const base = addonBaseOf(entry.manifestUrl);
@@ -116,18 +105,12 @@ export async function fetchAddonMeta(entry: AddonRef, type: string, id: string, 
   }
 }
 
-/**
- * Sources d'un titre ou d'un épisode d'addon (route `stream` de l'addon, interrogée depuis l'appareil), triées et mises en fiches
- * comme `sources/load.ts` (même étape finale). `id` est celui de la fiche, ou celui de l'épisode (`videos[].id`) pour une série.
- * Addon injoignable, 500, CORS, corps trop gros ou illisible : liste vide, sans exception.
- */
 export async function loadAddonSources(entry: Pick<AddonCatalogEntry, 'manifestUrl' | 'name'>, type: string, id: string, http?: HttpFn): Promise<SourceView[]> {
   try {
     const base = addonBaseOf(entry.manifestUrl);
     if (!base) return [];
     let all: Stream[] = [];
     await fetchDeviceStreams([{ addonId: entry.name, url: streamUrl(base, type, id) }], { http, onAddon: (_t, streams) => { all = streams; } });
-    // Torrents sans lien : lus seulement si l'appareil a un débrideur (clé locale, jamais le serveur).
     const clientOk = debrid().hasAny();
     const streams = sortStreams(playableStreams(all, clientOk));
     const views = withWebPlayback(toSourceViews(streams), inShell() ? null : browserCaps(), { appAudio: false });

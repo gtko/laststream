@@ -1,4 +1,3 @@
-// « Qui est à l'écran ? » : portraits qui défilent pendant la recherche, visée sur les visages, puis révélation (LAST-1715).
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {} }));
@@ -32,13 +31,10 @@ describe('animation de recherche et de révélation', () => {
     const source = { grab: async () => canvas, surface: () => ({ left: 0, top: 0, width: 640, height: 360, fit: 'contain' as const }), watch: () => () => {} };
     openWho(root, source, [alice, bob], { person: vi.fn(), cast: vi.fn(), closed: vi.fn() });
     await flush();
-    // Les portraits du casting défilent (deux fois la liste, pour boucler).
     expect(root.querySelectorAll('.lp-who-reel-img')).toHaveLength(4);
-    // Plus de masque en pointillés sur les visages repérés (il se posait aussi sur les faux visages des scènes sombres).
     hooks!.spotted([{ box, points }]);
     expect(root.querySelector('.lp-who-dots')).toBeNull();
     expect(root.querySelector('.lp-who-trace')).toBeNull();
-    // Le même visage, retrouvé avec son empreinte, n'a pas de cadre de visée en plus de son tracé.
     hooks!.found([{ box }]);
     expect(root.querySelectorAll('.lp-who-aim')).toHaveLength(0);
     hooks!.progress('cast', 1, 2, bob);
@@ -48,11 +44,10 @@ describe('animation de recherche et de révélation', () => {
     expect(root.querySelector('.lp-who-scan')).toBeNull();
     expect(root.querySelector('.lp-who-face.is-lock')).not.toBeNull();
     expect(root.querySelector('.lp-who-card.is-reveal')).not.toBeNull();
-    // Plus de morphing (LAST-1740) : aucun portrait posé sur le visage, le cadre se verrouille tout de suite.
     expect(root.querySelector('.lp-who-ghost')).toBeNull();
     expect(parseInt(root.querySelector<HTMLElement>('.lp-who-face')!.style.animationDelay || '0', 10)).toBeLessThan(500);
     const conf = root.querySelector('.lp-who-conf')!;
-    expect(conf.textContent).not.toBe('Ressemblance 100 %'); // monte encore
+    expect(conf.textContent).not.toBe('Ressemblance 100 %');
     await vi.waitFor(() => expect(conf.textContent).toBe('Ressemblance 100 %'), { timeout: 3000 });
   });
 });

@@ -1,14 +1,3 @@
-//! Robustesse du shell (LAST-132) : erreurs journalisées au lieu de paniques, fils de service suivis et arrêtés
-//! proprement, budget de relance (mpv).
-//!
-//! Journal : stderr (visible en débogage) et `%APPDATA%\Laststream\shell-errors.log` (borné), car en version finale
-//! le shell est une application fenêtrée sans console.
-//!
-//! Sentry (LAST-172) : `report_error` envoie aussi chaque erreur (`sentry::capture_message`, sans effet si Sentry n'est
-//! pas initialisé), une seule fois par ligne et au plus `SEND_CAP` fois par session. Les paniques partent par
-//! l'intégration panique de Sentry, chaînée au hook de `install_panic_hook`. Tout texte est passé par `scrub` avant
-//! écriture ou envoi : chemins d'utilisateur, URL réduites à leur hôte, jetons masqués, bornage à 200 caractères.
-
 use std::{
     any::Any,
     collections::{hash_map::DefaultHasher, HashSet, VecDeque},
@@ -28,30 +17,19 @@ use std::{
 
 #[cfg(not(test))]
 const LOG_FILE: &str = "shell-errors.log";
-/// Au-delà, le journal repart de zéro.
 const LOG_MAX_BYTES: u64 = 256 * 1024;
-/// Pas d'attente des boucles qui surveillent l'arrêt.
 const POLL: Duration = Duration::from_millis(200);
-/// Longueur maximale d'un texte journalisé ou envoyé, hors marque de troncature.
 pub const MAX_REPORT_CHARS: usize = 200;
-/// Remplacement des valeurs sensibles.
 const MASK: &str = "[masqué]";
-/// Envois Sentry autorisés par session, toutes erreurs confondues. Le journal local n'est pas limité.
 const SEND_CAP: usize = 50;
-/// Mots sensibles : une clé qui se termine par l'un d'eux (sans distinction de casse) voit sa valeur masquée partout.
-/// `refresh_token`, `id_token`, `client_secret`, `x-api-key` sont couverts par `token`, `secret`, `api-key`.
 const SECRET_KEYS: [&str; 6] = [
     "token", "secret", "password", "apikey", "api_key", "api-key",
 ];
-/// Caractères qui terminent une URL dans un texte (guillemets, parenthèses, crochets, virgule).
 const URL_END: &[char] = &['"', '\'', '<', '>', ')', ']', '}', ','];
-/// Caractères qui terminent une valeur `clé=valeur` ou JSON (paramètre suivant, fin de chaîne, fermeture).
 const VALUE_END: &[char] = &['&', ';', '"', '\'', ',', '}', ']', ')', '<', '>'];
-/// Caractères qui terminent le nom d'utilisateur dans un chemin `\Users\<nom>\`.
 const SEGMENT_END: &[char] = &[
     '\\', '/', '"', '\'', '<', '>', '|', '*', '?', ')', ']', '}', ',', ';', '\n', '\r', '\t',
 ];
-/// Parties de chemin qui précèdent le nom du dossier utilisateur (minuscules).
 const USER_DIR_MARKERS: [&str; 2] = ["\\users\\", "/users/"];
 
 #[cfg(not(test))]
@@ -59,7 +37,6 @@ fn log_path() -> Option<PathBuf> {
     Some(
         std::env::var_os("APPDATA")
             .map(PathBuf::from)
-            // Coque Tauri (macOS) : dossier de configuration du système (~/Library/Application Support).
             .or_else(dirs::config_dir)
             .unwrap_or_else(std::env::temp_dir)
             .join("Laststream")
@@ -67,7 +44,6 @@ fn log_path() -> Option<PathBuf> {
     )
 }
 
-/// En test, le journal va au fichier choisi par le test, jamais à `%APPDATA%`.
 #[cfg(test)]
 static TEST_LOG_PATH: Mutex<Option<PathBuf>> = Mutex::new(None);
 
@@ -91,13 +67,11 @@ fn append_to_log(line: &str) {
     }
 }
 
-/// Écrit une ligne déjà masquée dans stderr et le journal, sans envoi.
 fn journal(line: &str) {
     eprintln!("[laststream] {line}");
     append_to_log(line);
 }
 
-/// Décide quelles lignes partent à Sentry : chaque ligne une seule fois, et au plus `SEND_CAP` envois par session.
 #[derive(Default)]
 struct SendLimiter {
     fingerprints: HashSet<u64>,
@@ -105,7 +79,6 @@ struct SendLimiter {
 }
 
 impl SendLimiter {
-    /// `true` si `line` doit partir à Sentry ; la décision est alors enregistrée.
     fn admit(&mut self, line: &str) -> bool {
         if self.sent >= SEND_CAP {
             return false;
@@ -120,20 +93,16 @@ impl SendLimiter {
     }
 }
 
-/// Décisions d'envoi de la session, partagées par tous les fils.
 static SENT_LINES: OnceLock<Mutex<SendLimiter>> = OnceLock::new();
 
 fn admit_send(line: &str) -> bool {
     let state = SENT_LINES.get_or_init(|| Mutex::new(SendLimiter::default()));
-    // Pas de `lock` ici : sa reprise sur verrou empoisonné appelle `report_error`, qui reviendrait ici.
     let mut limiter = state
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     limiter.admit(line)
 }
 
-/// Journalise une erreur de production (contexte court, sans donnée de l'utilisateur) et l'envoie à Sentry si actif.
-/// L'envoi est limité (`SendLimiter`) ; le journal local reçoit toujours la ligne.
 pub fn report_error(context: &str, error: &dyn Display) {
     let line = scrub(&format!("{context}: {error}"));
     journal(&line);
@@ -142,8 +111,6 @@ pub fn report_error(context: &str, error: &dyn Display) {
     }
 }
 
-/// Installe le hook de panique (une seule fois) : la panique est journalisée avec son lieu et son message masqué,
-/// puis passe au hook précédent, qui inclut l'intégration panique de Sentry si elle est active.
 pub fn install_panic_hook() {
     static INSTALLED: Once = Once::new();
     INSTALLED.call_once(|| {
@@ -164,13 +131,10 @@ pub fn install_panic_hook() {
     });
 }
 
-/// Prépare un texte d'erreur ou de panique pour le journal et Sentry : dossier utilisateur, URL, jetons masqués, borné.
 pub fn scrub(text: &str) -> String {
     truncate_chars(&mask_secrets(&mask_user_dirs(text)), MAX_REPORT_CHARS)
 }
 
-/// Masque les valeurs de chaque mot (espaces conservés) : URL réduite à son hôte, `clé=valeur` sensible, valeur qui suit
-/// `Bearer` ou une clé sensible suivie de `:` (`x-api-key: …`, `"apikey": "…"`).
 fn mask_secrets(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut mask_next = false;
@@ -193,7 +157,6 @@ fn mask_secrets(text: &str) -> String {
     out
 }
 
-/// Le mot annonce que le mot suivant est une valeur à masquer : `Bearer`, ou une clé sensible suivie de `:`.
 fn announces_value(word: &str) -> bool {
     if word
         .trim_end_matches([':', ','])
@@ -207,7 +170,6 @@ fn announces_value(word: &str) -> bool {
     })
 }
 
-/// Masque un mot entier (valeur qui suit une clé), en gardant les guillemets et la ponctuation qui l'entourent.
 fn mask_whole_value(word: &str) -> String {
     let start = word
         .find(|ch: char| ch != '"' && ch != '\'')
@@ -220,14 +182,11 @@ fn mask_whole_value(word: &str) -> String {
     format!("{}{MASK}{}", &word[..start], &core[core_len..])
 }
 
-/// Début d'une URL dans un mot : position de la partie après le schéma, et s'il s'agit d'un `magnet:`.
 struct UrlStart {
     body_at: usize,
     magnet: bool,
 }
 
-/// Garde le schéma et l'hôte de chaque URL (`https://hôte/[masqué]`) : chemin, requête et fragment sont masqués.
-/// Un lien `magnet:` devient `magnet:[masqué]`. Une URL sans chemin reste inchangée. Le délimiteur qui suit reste.
 fn mask_urls(word: &str) -> String {
     let lower = word.to_ascii_lowercase();
     let mut out = String::with_capacity(word.len());
@@ -243,7 +202,6 @@ fn mask_urls(word: &str) -> String {
             let host_end = word[url.body_at..end]
                 .find(['/', '?', '#'])
                 .map_or(end, |offset| url.body_at + offset);
-            // Un éventuel `utilisateur:mot_de_passe@` avant l'hôte n'est pas gardé.
             let host = word[url.body_at..host_end]
                 .rsplit('@')
                 .next()
@@ -263,7 +221,6 @@ fn mask_urls(word: &str) -> String {
     out
 }
 
-/// Premier `schéma://` ou `magnet:` de `lower` (le mot en minuscules ASCII) à partir de `from`.
 fn find_url(lower: &str, from: usize) -> Option<UrlStart> {
     let bytes = lower.as_bytes();
     for at in from..bytes.len() {
@@ -293,8 +250,6 @@ fn is_scheme_byte(byte: u8) -> bool {
     byte.is_ascii_alphanumeric() || matches!(byte, b'+' | b'-' | b'.')
 }
 
-/// Remplace la valeur de chaque clé sensible par `[masqué]` : `clé=valeur` (jusqu'à `&`, `;` ou un délimiteur) et
-/// `"clé":"valeur"`. Le nom peut avoir un préfixe (`refresh_token=`, `x-api-key:`), sans frontière sur `_` ou `-`.
 fn mask_key_values(word: &str) -> String {
     let lower = word.to_ascii_lowercase();
     let mut out = String::with_capacity(word.len());
@@ -315,8 +270,6 @@ fn mask_key_values(word: &str) -> String {
     out
 }
 
-/// Si une clé sensible se termine en `at`, suivie de `=` ou `:` (guillemet de clé JSON toléré), puis d'une valeur non
-/// vide : renvoie les bornes de cette valeur (sans son guillemet d'ouverture).
 fn secret_value(word: &str, lower: &str, at: usize) -> Option<(usize, usize)> {
     let key = SECRET_KEYS
         .iter()
@@ -339,8 +292,6 @@ fn secret_value(word: &str, lower: &str, at: usize) -> Option<(usize, usize)> {
     (value_end > pos).then_some((pos, value_end))
 }
 
-/// Masque le nom du dossier utilisateur après `\Users\` ou `/Users/` (sans distinction de casse) ; le séparateur reste.
-/// Les séparateurs supplémentaires (`\\Users\\nom`, forme `{:?}` ou JSON échappée) sont sautés avant de lire le nom.
 fn mask_user_dirs(text: &str) -> String {
     let lower = text.to_ascii_lowercase();
     let mut out = String::with_capacity(text.len());
@@ -373,7 +324,6 @@ fn mask_user_dirs(text: &str) -> String {
     out
 }
 
-/// Tronque à `max` caractères (et non octets), avec une marque `…`.
 fn truncate_chars(text: &str, max: usize) -> String {
     match text.char_indices().nth(max) {
         None => text.to_owned(),
@@ -381,7 +331,6 @@ fn truncate_chars(text: &str, max: usize) -> String {
     }
 }
 
-/// Verrouille un mutex même empoisonné par une panique d'un autre fil : la valeur est reprise et l'incident journalisé.
 pub fn lock<'a, T>(mutex: &'a Mutex<T>, what: &str) -> MutexGuard<'a, T> {
     mutex.lock().unwrap_or_else(|poisoned| {
         report_error(what, &"verrou empoisonné, valeur reprise");
@@ -389,7 +338,6 @@ pub fn lock<'a, T>(mutex: &'a Mutex<T>, what: &str) -> MutexGuard<'a, T> {
     })
 }
 
-/// `result.or_report("contexte")?` : journalise l'erreur puis la laisse remonter.
 pub trait OrReport<T, E> {
     fn or_report(self, context: &str) -> Result<T, E>;
 }
@@ -403,7 +351,6 @@ impl<T, E: Display> OrReport<T, E> for Result<T, E> {
     }
 }
 
-/// Texte d'une charge de panique.
 pub fn panic_message(payload: &(dyn Any + Send)) -> String {
     payload
         .downcast_ref::<&str>()
@@ -412,7 +359,6 @@ pub fn panic_message(payload: &(dyn Any + Send)) -> String {
         .unwrap_or_else(|| "panique sans message".to_owned())
 }
 
-/// Attend la fin d'un fil au plus `timeout`. `true` si le fil s'est terminé (et a été joint).
 pub fn join_with_timeout(handle: JoinHandle<()>, timeout: Duration) -> bool {
     let deadline = Instant::now() + timeout;
     while !handle.is_finished() {
@@ -425,7 +371,6 @@ pub fn join_with_timeout(handle: JoinHandle<()>, timeout: Duration) -> bool {
     true
 }
 
-/// Fils de service d'une instance : drapeau d'arrêt partagé et liste des fils à joindre à la fermeture.
 pub struct Services {
     shutdown: AtomicBool,
     threads: Mutex<Vec<(String, JoinHandle<()>)>>,
@@ -443,7 +388,6 @@ impl Services {
         self.shutdown.load(Ordering::SeqCst)
     }
 
-    /// Lance un fil suivi : une panique est attrapée et journalisée, le fil est joint par `shutdown`.
     pub fn spawn<F: FnOnce() + Send + 'static>(&self, name: &str, body: F) {
         let thread_name = name.to_owned();
         let spawned = thread::Builder::new().name(name.to_owned()).spawn(move || {
@@ -464,7 +408,6 @@ impl Services {
         }
     }
 
-    /// Attend un message en surveillant l'arrêt. `None` : canal fermé ou arrêt demandé.
     pub fn recv<T>(&self, receiver: &flume::Receiver<T>) -> Option<T> {
         loop {
             if self.is_shutdown() {
@@ -478,7 +421,6 @@ impl Services {
         }
     }
 
-    /// Dort `duration` par tranches ; `false` si l'arrêt a été demandé entre-temps.
     pub fn sleep(&self, duration: Duration) -> bool {
         let deadline = Instant::now() + duration;
         while !self.is_shutdown() {
@@ -491,12 +433,10 @@ impl Services {
         false
     }
 
-    /// Demande l'arrêt : les boucles de `recv` et `sleep` rendent la main.
     pub fn request_shutdown(&self) {
         self.shutdown.store(true, Ordering::SeqCst);
     }
 
-    /// Joint les fils pendant `timeout` au total. Renvoie le nombre de fils encore actifs.
     pub fn join_all(&self, timeout: Duration) -> usize {
         let threads = std::mem::take(&mut *lock(&self.threads, "registre des fils"));
         let deadline = Instant::now() + timeout;
@@ -512,10 +452,8 @@ impl Services {
     }
 }
 
-/// Fils de service du shell.
 pub static SERVICES: Services = Services::new();
 
-/// Budget de relance : au plus `max_attempts` relances sur une fenêtre glissante, avec attente exponentielle.
 pub struct RestartPolicy {
     max_attempts: usize,
     window: Duration,
@@ -533,7 +471,6 @@ impl RestartPolicy {
         }
     }
 
-    /// Enregistre un arrêt inattendu à `now`. `Some(attente)` avant de relancer, `None` si le budget est épuisé.
     pub fn on_failure(&mut self, now: Instant) -> Option<Duration> {
         while self
             .failures
@@ -579,7 +516,6 @@ mod tests {
         assert!(policy.on_failure(start).is_some());
         assert!(policy.on_failure(start + Duration::from_secs(1)).is_some());
         assert!(policy.on_failure(start + Duration::from_secs(2)).is_none());
-        // La première panne sort de la fenêtre : une relance redevient possible, avec l'attente initiale.
         assert_eq!(
             policy.on_failure(start + Duration::from_secs(61)),
             Some(Duration::from_millis(200))
@@ -608,7 +544,6 @@ mod tests {
         let services = Arc::new(services);
         let waiter = Arc::clone(&services);
         services.spawn("attente", move || {
-            // Sort quand l'arrêt est demandé, sans qu'aucun message n'arrive.
             assert_eq!(waiter.recv(&rx), None);
         });
         services.request_shutdown();
@@ -818,8 +753,6 @@ mod tests {
         });
         let journal = fs::read_to_string(&file).unwrap();
         assert!(journal.contains("panic"), "{}", journal);
-        // La ligne est bornée à MAX_REPORT_CHARS : avec un chemin de fichier long (coque Tauri, module inclus par
-        // `#[path]`), l'URL peut être coupée avant sa partie masquée. Le secret, lui, ne doit jamais apparaître.
         assert!(
             journal.contains("/[masqué]") || journal.contains('…'),
             "{}",

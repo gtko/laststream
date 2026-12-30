@@ -14,13 +14,6 @@ import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
 import com.google.firebase.messaging.FirebaseMessaging
 
-/**
- * Notifications push de l'app Android (LAST-1701), par FCM.
- * - `register({ projectId, appId, apiKey, senderId })` : initialise Firebase avec ces identifiants (gardés pour les
- *   démarrages suivants), demande la permission de notifier (API 33+), renvoie `{ token, granted }`.
- * - `token()` : `{ token, granted }` si Firebase est déjà configuré, sinon `{ token: null }`.
- * - évènement `open { url }` : une notification touchée (gardé jusqu'au premier écouteur : l'app a pu démarrer pour elle).
- */
 @CapacitorPlugin(
     name = "LaststreamPush",
     permissions = [Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "notifications")],
@@ -91,7 +84,6 @@ class PushPlugin : Plugin() {
                 if (task.isSuccessful && !task.result.isNullOrEmpty()) {
                     call.resolve(JSObject().put("token", task.result).put("granted", granted()))
                 } else {
-                    // Sans services Google Play (certaines box TV, téléphones sans Google) : pas de FCM.
                     call.reject("Jeton indisponible", "unavailable")
                 }
             }

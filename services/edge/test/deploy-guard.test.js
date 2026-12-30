@@ -15,8 +15,6 @@ import {
   wranglerKv,
 } from '../scripts/lib/deploy-guard.mjs';
 
-// Aucun appel réel à git ni à wrangler : git est simulé par une table commande → résultat, KV par une Map.
-
 const SHA = 'a'.repeat(40);
 const OTHER = 'b'.repeat(40);
 const ok = (stdout = '') => ({ status: 0, stdout, stderr: '' });
@@ -252,7 +250,6 @@ describe('planRelease (git simulé)', () => {
 });
 
 describe('mono-repo : tags préfixés par service (edge-v…)', () => {
-  // Plusieurs services peuvent étiqueter le même commit : seul le tag du service compte.
   function monoGit(onHead, listed = [], calls = []) {
     return (args) => {
       calls.push(args);
@@ -262,7 +259,6 @@ describe('mono-repo : tags préfixés par service (edge-v…)', () => {
       if (line === 'rev-parse HEAD' || line.startsWith('rev-parse origin/')) return ok(`${SHA}\n`);
       if (line === 'rev-parse --abbrev-ref HEAD') return ok('main\n');
       if (line === 'tag --points-at HEAD') return ok(onHead.join('\n'));
-      // Sur origin : les tags déjà posés (HEAD ou liste), pas celui que la release va créer.
       if (args[0] === 'ls-remote') return ok([...onHead, ...listed].includes(args[3].replace('refs/tags/', '')) ? `${SHA}\t${args[3]}\n` : '');
       if (args[0] === 'tag' && args[1] === '--list') return ok(listed.join('\n'));
       if (args[0] === 'log') return ok('LAST-9 : neuf');

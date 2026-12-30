@@ -1,4 +1,3 @@
-/* Accueil hors connexion (offlineHome.ts) : bandeau, puis rangées Téléchargés / Sur ta médiathèque. */
 .page-offline { padding-bottom: 48px; }
 .page-offline .rows { margin-top: 24px; }
 .off-banner {

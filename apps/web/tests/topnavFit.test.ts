@@ -1,4 +1,3 @@
-// Barre du haut qui s'adapte à la largeur réelle : les liens qui ne tiennent pas passent dans « Explorer ».
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fitTopbar, foldCount } from '../src/ui/topnavFit';
 
@@ -7,7 +6,7 @@ describe('foldCount', () => {
     expect(foldCount([60, 50, 80], 20, 0)).toBe(0);
   });
   it('replie depuis la fin jusqu’à regagner la place', () => {
-    expect(foldCount([60, 50, 80], 20, 90)).toBe(1); // 80 + 20 = 100 ≥ 90
+    expect(foldCount([60, 50, 80], 20, 90)).toBe(1);
     expect(foldCount([60, 50, 80], 20, 101)).toBe(2);
   });
   it('ne replie jamais plus que les liens présents', () => {
@@ -15,7 +14,6 @@ describe('foldCount', () => {
   });
 });
 
-/** Barre factice : chaque lien mesure 100 px, écart 20 px ; le menu a `room` pixels et contient les liens + Explorer (80 px). */
 function mountBar(room: number): HTMLElement {
   document.body.innerHTML = '<header class="topbar"><nav class="nav">' +
     ['series', 'films', 'tv'].map((id) => '<a class="nav-wide" data-nav-id="' + id + '">' + id + '</a>').join('') +
@@ -28,7 +26,7 @@ function mountBar(room: number): HTMLElement {
     if (this === nav) return rect(0, room);
     if (this.matches('.nav-wide')) return rect(0, 100);
     const shown = nav.querySelectorAll('.nav-wide:not(.is-folded)').length;
-    return rect(shown * 120, 80); // Explorer, après les liens visibles
+    return rect(shown * 120, 80);
   });
   const style = window.getComputedStyle;
   vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element) => {
@@ -52,7 +50,7 @@ describe('fitTopbar', () => {
   });
 
   it('manque de place : les derniers liens passent dans Explorer, dans l’ordre', () => {
-    const bar = mountBar(330); // 3 × 120 + 80 = 440 → 110 px de trop
+    const bar = mountBar(330);
     fitTopbar(bar);
     expect(folded()).toEqual(['tv']);
     expect(inExplore()).toEqual(['tv']);
@@ -63,7 +61,7 @@ describe('fitTopbar', () => {
     const bar = mountBar(100);
     fitTopbar(bar);
     expect(folded()).toEqual(['series', 'films', 'tv']);
-    expect(bar.classList.contains('nav-tight')).toBe(false); // Explorer seul (80 px) tient dans 100 px
+    expect(bar.classList.contains('nav-tight')).toBe(false);
     vi.restoreAllMocks();
     mountBar(2000);
     const again = document.querySelector('.topbar') as HTMLElement;

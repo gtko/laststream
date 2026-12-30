@@ -1,4 +1,3 @@
-// Connexion par QR code, côté appareil à connecter (ui/qrLogin.ts) et client de l'API (data/deviceLoginApi.ts).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UserApiError } from '../src/data/userApi';
 
@@ -53,7 +52,6 @@ describe('connexion par QR code (appareil)', () => {
     await flush();
     expect(signIn).toHaveBeenCalledWith({ status: 'approved', token: 't', expiresAt: 'x', profileId: null });
     expect(done).toHaveBeenCalledWith('ready');
-    // Plus d'interrogation après la connexion.
     await vi.advanceTimersByTimeAsync(10_000);
     expect(api.pollDeviceLogin).toHaveBeenCalledTimes(2);
   });

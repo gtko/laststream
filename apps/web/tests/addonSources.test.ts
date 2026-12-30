@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HttpFn, HttpRequest, HttpResponse } from '../src/sources/debrid/http';
 
-// TMDB / IMDb / serveur ne doivent jamais être appelés pour un titre d'addon : on espionne les portes d'entrée.
 vi.mock('../src/data/sources', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/data/sources')>();
   return { ...actual, fetchStreamsResult: vi.fn(async () => { throw new Error('serveur appelé'); }) };
@@ -47,7 +46,6 @@ describe('loadAddonSources', () => {
     const views = await loadAddonSources(ENTRY, 'anime', 'fk:a/b', h.fn);
     expect(h.calls).toEqual(['https://addon.test/cfg/stream/anime/fk%3Aa%2Fb.json']);
     expect(views.some((v) => v.stream.url === 'https://cdn.test/a.mp4')).toBe(true);
-    // Sans débrideur sur l'appareil, le torrent sans lien n'est pas proposé.
     expect(views.some((v) => v.stream.infoHash)).toBe(false);
     noTmdb();
   });

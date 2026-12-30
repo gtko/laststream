@@ -1,8 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type AdminRig, request, startAdmin } from './admin-harness.js';
 
-// Molotov TV est retiré (LAST-184, code supprimé par LAST-1673 : il reste dans l'historique git).
-// Ses routes ne sont pas montées dans src/user/routes.ts. Ces routes doivent donc répondre 404 not_found, même pour un compte connecté.
 describe('Molotov mis de côté (LAST-184)', () => {
   let rig: AdminRig;
 

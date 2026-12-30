@@ -1,4 +1,3 @@
-// LAST-507 : réouverture de la connexion mpv quand un lien débrideur ralentit (éligibilité, paliers, compteur, fin de réouverture).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +6,6 @@ import type { PlayerSession } from '../src/player/sessionTypes';
 const { playView } = vi.hoisted(() => ({ playView: vi.fn(async () => undefined) }));
 vi.mock('../src/player/sessionPlay', () => ({ playView }));
 
-// Les modules de lecture lisent le DOM de l'interface au chargement : on monte le même squelette que les autres tests.
 const indexHtml = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 document.body.innerHTML = indexHtml.slice(indexHtml.indexOf('<body>') + 6, indexHtml.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
 const { reopenEligible, reopenLink, reopenTick, reopenTracksEvent } = await import('../src/player/sessionReopen');
@@ -17,7 +15,6 @@ const MIN = 60_000;
 const T0 = Date.parse('2026-10-27T10:00:00Z');
 const LINK = 'https://debrid.test/f.mkv';
 
-/** Moteur mpv factice : position figée à `time`, deux pistes audio (la 2 est choisie), appels de chargement et de sélection. */
 function fakeMpv(time = 100) {
   return {
     kind: 'mpv',
@@ -32,7 +29,6 @@ function fakeMpv(time = 100) {
   };
 }
 
-/** Session factice : les champs lus par sessionReopen.ts, surchargés au besoin. */
 function session(over: Record<string, unknown> = {}) {
   const base = {
     engine: fakeMpv(),
@@ -47,7 +43,6 @@ function session(over: Record<string, unknown> = {}) {
   return Object.assign(base, over) as unknown as typeof base & PlayerSession;
 }
 
-/** Relevé du moteur à la position `time`, lecture en cours. */
 const tickState = (time: number) => ({ time, paused: false, ended: false, seeking: false, buffering: false, cacheTime: 5 });
 
 beforeEach(() => {
@@ -159,13 +154,13 @@ describe('réouverture et salon (LAST-507)', () => {
     const client = { state: { playing: true, pos: 100, at: T0, rev: 1 }, status: 'open', isHost: true, control: vi.fn(() => true), serverNow: () => now };
     const ctl = new PartyController(client as never, () => now);
     const tick = () => ctl.tick(playerOf(partyAdapter(p as never)) as never);
-    tick(); // mesure avant la réouverture
+    tick();
     now = T0 + 250;
     await reopenLink(p, now);
-    media.t = 0; // mpv repart de zéro au rechargement
+    media.t = 0;
     now = T0 + 500;
     tick();
-    media.t = 98; // puis reprend deux secondes avant la position
+    media.t = 98;
     now = T0 + 750;
     tick();
     expect(client.control).not.toHaveBeenCalled();
@@ -173,7 +168,6 @@ describe('réouverture et salon (LAST-507)', () => {
 });
 
 describe('pistes après une réouverture (LAST-507)', () => {
-  /** Moteur qui choisit ses pistes par défaut au rechargement : avant, audio 2 et sous-titre 5 (choix de l'utilisateur) ; après, audio 1 et sous-titre 7. */
   const reloaded = () => {
     const engine = fakeMpv();
     let loaded = false;

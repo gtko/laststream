@@ -1,7 +1,3 @@
-/* Page « Statistiques » (#/stats) : chiffres du profil actif, rythme sur 12 mois, genres, décennies, acteurs et réalisateurs,
- * repères. Calcul côté client : l'historique « vu » (userStore) et, pour au plus DETAIL_LIMIT titres (les plus récents et les
- * plus vus), la fiche TMDB avec crédits, gardée dans le navigateur. Le rendu part du cache puis se complète ; le reste est estimé.
- * Profil enfant : page absente (le routeur refuse la route). */
 import '../styles/stats.css';
 import { isKidProfile } from '../data/auth';
 import { onDataEvent } from '../data/events';
@@ -41,14 +37,13 @@ const fmtDuration = (minutes: number) => fmtMin(minutes) || tr('0 min');
 
 let runId = 0;
 
-/** Ouvre la page (#/stats) du profil actif et calcule ses statistiques. */
 export function showStats() {
   if (isKidProfile()) return undefined;
   teardownFiche();
   state.kind = 'stats';
   document.title = tr('Statistiques · Laststream');
   const who = userStore.currentProfile().name || '';
-  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes dynamiques échappés par esc
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink
     '<article class="svc-page stats-page" aria-labelledby="stats-title">' +
     '<header class="stats-head"><p class="svc-eyebrow">' + esc(who ? tr('Profil · {who}', { who }) : tr('Profil')) + '</p>' +
     '<h1 class="stats-title" id="stats-title" tabindex="-1">' + tr('Statistiques') + '</h1>' +
@@ -58,7 +53,6 @@ export function showStats() {
   return refresh();
 }
 
-/** Affiche tout de suite ce que le cache permet, puis complète avec les fiches TMDB manquantes (au plus DETAIL_LIMIT appels). */
 async function refresh() {
   const mine = ++runId;
   const titles = userStore.watchedTitles().filter((t) => t.watched > 0);
@@ -84,7 +78,6 @@ async function refresh() {
   paint(titles, metas, ratings, false);
 }
 
-/** Fiches TMDB avec crédits ; un échec laisse le titre estimé (il sera retenté à la prochaine ouverture). */
 async function fetchMetas(targets: WatchedTitle[]) {
   const out = new Map<string, MetaEntry>();
   await Promise.all(targets.map((t) => tmdb(t.type + '/' + t.id, { append_to_response: 'credits' })
@@ -96,7 +89,7 @@ async function fetchMetas(targets: WatchedTitle[]) {
 function paint(titles: WatchedTitle[], metas: Map<string, TitleMeta>, ratings: number, loading: boolean) {
   const body = root.querySelector('#stats-body');
   if (!body || state.kind !== 'stats') return;
-  body.innerHTML = renderStats(computeStats({ titles, metas, ratings, now: Date.now() }), loading); // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes dynamiques échappés par esc
+  body.innerHTML = renderStats(computeStats({ titles, metas, ratings, now: Date.now() }), loading); // eslint-disable-line laststream/no-html-sink
 }
 
 const card = (k: string, v: string, s = '') => '<div class="stat-card"><span class="stat-k">' + esc(k) + '</span><strong class="stat-v">' + v + '</strong>' +
@@ -110,7 +103,6 @@ function emptyState() {
     '<a class="btn btn-ghost" href="#/" data-go>' + tr('Retour à l’accueil') + '</a></div>';
 }
 
-/** Explication d'un panneau sans données : fiches TMDB en cours de chargement, indisponibles, ou simplement vides. */
 function detailNote(s: StatsResult, loading: boolean) {
   if (loading) return tr('Chargement des fiches TMDB…');
   if (s.totals.detailed === 0) return tr('Fiches TMDB indisponibles pour l’instant : genres, décennies et personnes ne peuvent pas être calculés.');
@@ -135,17 +127,12 @@ function renderStats(s: StatsResult, loading: boolean) {
     '</div>' + footnote(s);
 }
 
-/** Raccourcis en tête de page : rétrospective et récap (retroLinks), puis carte du goût (sortie du menu du profil). */
 function profileLinks() {
   return '<nav class="stats-links" aria-label="' + esc(tr('Aller plus loin')) + '">' + retroLinks() +
     '<a class="stats-retro is-taste" href="#/gout" data-go><strong>' + tr('Carte du goût') + '</strong>' +
     '<span>' + tr('Tes genres aimés, évités et ceux à explorer →') + '</span></a></nav>';
 }
 
-/**
- * Liens vers la rétrospective de l'année (LAST-1691), en décembre et janvier, et vers le récap du mois précédent
- * (LAST-1699), toute l'année.
- */
 function retroLinks() {
   const now = Date.now();
   const { year: ry, month } = recapMonthFor(now);
@@ -222,7 +209,6 @@ function footnote(s: StatsResult) {
   return '<p class="stats-foot">' + esc(parts.join(' ')) + '</p>';
 }
 
-// Les changements de « vu » et les relectures du compte mettent la page à jour sans la recharger.
 onDataEvent((e) => {
   if ((e.kind === 'watched' || e.kind === 'remote') && state.kind === 'stats' && root.querySelector('#stats-body')) void refresh();
 });

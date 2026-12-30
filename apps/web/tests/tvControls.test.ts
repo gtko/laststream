@@ -1,5 +1,3 @@
-// Commandes du lecteur TV (logique pure) : masquage automatique, raccourcis, badge DIRECT, options de pistes et de
-// qualité (hls.js, balise vidéo, mpv, plugin natif simulés), codecs et contenu du panneau « Infos ».
 import { describe, expect, it } from 'vitest';
 import {
   IdleUi, NONE, UI_IDLE_MS, audioCodecLabel, hlsAudioOptions, hlsLevelOptions, hlsSubtitleOptions, hlsTech, htmlAudioOptions,
@@ -13,7 +11,7 @@ describe('masquage automatique de l’interface', () => {
   it('reste visible 3 s après la dernière activité, puis se masque', () => {
     expect(UI_IDLE_MS).toBe(3000);
     const ui = new IdleUi();
-    expect(ui.visible(0)).toBe(false); // avant toute activité
+    expect(ui.visible(0)).toBe(false);
     ui.wake(1000);
     expect(ui.visible(1000)).toBe(true);
     expect(ui.visible(1000 + UI_IDLE_MS - 1)).toBe(true);

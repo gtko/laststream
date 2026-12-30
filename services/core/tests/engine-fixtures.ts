@@ -6,7 +6,6 @@ import type { ParsedRelease, RawStream } from '../src/types.js';
 export const MB = 1024 ** 2;
 export const GB = 1024 ** 3;
 
-/** Fixture de ParsedRelease construite à la main (le moteur ne parse rien). */
 export function parsed(overrides: Partial<ParsedRelease> = {}): ParsedRelease {
   return {
     resolution: '1080p',
@@ -53,12 +52,10 @@ export function ranked(candidate: Candidate, score = 0): Ranked {
   return { ...candidate, score, tier: RESOLUTION_RANK[candidate.parsed.resolution] };
 }
 
-/** Configuration validée par le schéma (applique les défauts). */
 export function cfg(input: Record<string, unknown> = {}): Config {
   return parseConfig(input);
 }
 
-/** Titres des candidats, pratique pour vérifier l'ordre et le contenu. */
 export function titles(cands: readonly Candidate[]): (string | undefined)[] {
   return cands.map((c) => c.raw.title);
 }

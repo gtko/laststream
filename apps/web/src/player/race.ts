@@ -1,6 +1,3 @@
-/* Course entre candidats pour la préparation d'une lecture (lien, sonde, session HLS) : délai doux, délai dur, plafond total.
- * Logique pure (minuteries injectées par setTimeout), testée avec des fausses horloges. */
-
 import { t } from '../i18n';
 const SOFT_MS = 6_000;
 const HARD_MS = 12_000;
@@ -20,9 +17,7 @@ export interface Failure<C> {
 export interface RaceWin<C, T> {
   candidate: C;
   value: T;
-  /** Candidats abandonnés parce qu'un autre a été prêt avant eux (lents, à éviter la prochaine fois). */
   lost: Failure<C>[];
-  /** Échecs avant la victoire. */
   failures: Failure<C>[];
 }
 
@@ -34,7 +29,6 @@ export class RaceFailure<C> extends Error {
 
 export interface RaceConfig<C, T> {
   first: C;
-  /** Prochain candidat à essayer (null : plus aucun). `tried` : tous ceux déjà lancés. */
   next(tried: readonly C[]): C | null;
   run(candidate: C, signal: AbortSignal): Promise<T>;
   softMs?: number;
@@ -43,7 +37,6 @@ export interface RaceConfig<C, T> {
   maxFailures?: number;
   maxAttempts?: number;
   maxParallel?: number;
-  /** `slow` : le délai doux est passé, on essaie autre chose. `attempt` / `max` : « essai d'une autre source (2/5) ». */
   onProgress?(p: { attempt: number; max: number; slow: boolean; candidate: C }): void;
 }
 
@@ -106,7 +99,6 @@ export function raceCandidates<C, T>(cfg: RaceConfig<C, T>): { promise: Promise<
     );
   };
 
-  /** `required` : plus rien ne tourne, il faut absolument un candidat ; sinon (délai doux) on en ajoute un en parallèle. */
   function startNext(required: boolean): void {
     if (done) return;
     if (!required) {
@@ -140,13 +132,8 @@ export function raceCandidates<C, T>(cfg: RaceConfig<C, T>): { promise: Promise<
   };
 }
 
-/** Délai maximal du chargement de la source préparée dans le moteur (lecteur natif, mpv, hls.js). */
 export const ENGINE_LOAD_MS = 20_000;
 
-/**
- * `work` borné à `ms` : passé ce délai, la promesse échoue avec `message` (la session passe alors à la source suivante). Le travail
- * lui-même n'est pas interrompu ; son résultat tardif est ignoré.
- */
 export function withDeadline<T>(work: Promise<T>, ms: number, message: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); });

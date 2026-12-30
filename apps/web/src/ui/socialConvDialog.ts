@@ -1,13 +1,9 @@
-/* Discussions Social v3 (lot F3) : petite boîte de dialogue modale (création de groupe, de sondage). Échap annule, Tab reste
- * dans la boîte, le focus revient au déclencheur. `build(body, ctl)` remplit la boîte et appelle ctl.setValid(bool). */
 import { h } from './socialConvDom';
 import { t } from '../i18n';
 
 let seq = 0;
 
-/** Contrôle donné à `build` : bouton de confirmation actif ou non, message d'erreur. */
 interface DialogCtl { setValid(v: boolean): void; setError(msg: string): void }
-/** Options de la boîte de dialogue. */
 interface DialogOpts { title: string; confirmLabel: string; build(body: HTMLElement, ctl: DialogCtl): void; onConfirm(): Promise<unknown>; opener?: HTMLElement | null }
 
 export function openDialog(o: DialogOpts): { close(): void; el: HTMLElement } {

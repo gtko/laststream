@@ -1,7 +1,3 @@
-/* Algorithme de recommandation : récolte des signaux et classement, calculés sur le serveur (/user/profiles/:id/reco).
- * Chaque signal part avec le profil actif au moment où il est noté (un changement de profil ne mélange pas les goûts), le
- * contexte (appareil, heure locale, endroit de l'app) et les traits du titre (genres, langue, année, pays) fournis par
- * l'interface. Envoi par lots : toutes les quelques secondes, à 50 signaux, ou quand la page passe en arrière-plan. */
 import { auth, isServerMode } from './auth';
 import { call } from './userApi';
 
@@ -10,7 +6,6 @@ export type RecoKind =
   | 'hide' | 'swipe_yes' | 'swipe_no' | 'search';
 export type RecoDevice = 'tv' | 'mobile' | 'desktop';
 
-/** Traits d'un titre (bornés comme sur le serveur). */
 export interface RecoFeatures {
   g?: number[];
   l?: string;
@@ -29,7 +24,6 @@ interface RecoEvent {
   f?: RecoFeatures;
 }
 
-/** Proposition classée par le serveur. */
 export interface RankedItem {
   item: string;
   score: number;
@@ -37,12 +31,10 @@ export interface RankedItem {
   why: { kind: string; key?: string } | null;
 }
 
-/** Signaux par lot (MAX_EVENTS du serveur), délai avant envoi. */
 export const BATCH = 50;
 const FLUSH_MS = 8000;
 const KEY = /^(movie|tv):\d{1,9}$/;
 
-/** Branchements de l'interface : traits d'un titre, appareil, endroit de l'app. */
 interface RecoHooks {
   features(key: string): RecoFeatures | undefined;
   device(): RecoDevice;
@@ -54,14 +46,12 @@ export function setRecoHooks(next: Partial<RecoHooks>): void {
   Object.assign(hooks, next);
 }
 
-/** Titres proposés par l'exploration : leurs signaux sont marqués pour mesurer ce que l'exploration rapporte. */
 const explored = new Set<string>();
 export const markExplored = (keys: readonly string[]): void => keys.forEach((k) => explored.add(k));
 
 const queue: Array<{ profileId: string; event: RecoEvent }> = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
 
-/** Traits nettoyés : rien de ce que le serveur refuserait (un lot refusé perdrait tous ses signaux). */
 export function cleanFeatures(f: RecoFeatures | undefined): RecoFeatures | undefined {
   if (!f) return undefined;
   const out: RecoFeatures = {};
@@ -74,7 +64,6 @@ export function cleanFeatures(f: RecoFeatures | undefined): RecoFeatures | undef
   return Object.keys(out).length ? out : undefined;
 }
 
-/** Note un signal pour le profil actif (sans compte ou clé invalide : rien). `value` : part regardée ou note. */
 export function recoSignal(kind: RecoKind, key: string, o: { value?: number; surface?: string } = {}): void {
   const profileId = auth.profile?.id;
   if (!isServerMode() || !profileId || !KEY.test(key)) return;
@@ -88,7 +77,6 @@ export function recoSignal(kind: RecoKind, key: string, o: { value?: number; sur
   else if (!timer) timer = setTimeout(() => { void flushReco(); }, FLUSH_MS);
 }
 
-/** Envoie les signaux en attente, par profil et par lots. Un échec les abandonne (pas de relance en boucle). */
 export async function flushReco(): Promise<void> {
   if (timer) { clearTimeout(timer); timer = null; }
   const pending = queue.splice(0, queue.length);
@@ -98,15 +86,13 @@ export async function flushReco(): Promise<void> {
     for (let i = 0; i < events.length; i += BATCH) {
       try {
         await call('/profiles/' + encodeURIComponent(profileId) + '/reco/events', { method: 'POST', profileId, body: { events: events.slice(i, i + BATCH) } });
-      } catch { /* signaux perdus : sans gravité */ }
+      } catch {}
     }
   }
 }
 
-/** Signaux en attente (tests, administration). */
 export const pendingReco = (): number => queue.length;
 
-/** Classe des titres pour le profil actif ; null sans compte ou si le serveur ne répond pas. */
 export async function rankReco(keys: readonly string[], timeoutMs = 2500): Promise<RankedItem[] | null> {
   const profileId = auth.profile?.id;
   if (!isServerMode() || !profileId) return null;

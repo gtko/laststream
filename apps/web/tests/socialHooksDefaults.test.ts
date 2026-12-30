@@ -1,5 +1,3 @@
-// Points d'entrée du Social avant l'enregistrement des lots : appels sans effet, nettoyage de liste neutre,
-// et file d'attente rejouée quand le Social se charge à la demande.
 import { describe, expect, it, vi } from 'vitest';
 import * as hooks from '../src/ui/socialHooks';
 

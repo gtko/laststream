@@ -6,18 +6,11 @@ import { isNonPublicAddress } from '../../sources/ip.js';
 import { SourceError, UnsafeTargetError } from '../../sources/http.js';
 import type { HostLookup, HttpClient, RawResponse, StreamRequestOptions } from '../types.js';
 
-/** Résolution DNS réelle d'un hôte : toutes les adresses renvoyées. */
 async function resolveHost(hostname: string): Promise<string[]> {
   const records = await lookup(hostname, { all: true, verbatim: true });
   return records.map((record) => record.address);
 }
 
-/**
- * Lookup épinglé pour la connexion (connect.lookup de l'agent). L'hôte est résolu une seule fois, au moment de la
- * connexion ; si une seule adresse n'est pas publique, la connexion échoue (UnsafeTargetError) ; sinon seules les
- * adresses vérifiées sont renvoyées. Le contrôle et la connexion portent donc sur la même réponse DNS : un
- * rebinding entre les deux est impossible, et chaque saut de redirection est revérifié.
- */
 export function pinnedLookup(resolve: HostLookup = resolveHost): LookupFunction {
   return (hostname, options, callback) => {
     resolve(hostname).then(
@@ -39,7 +32,6 @@ export function pinnedLookup(resolve: HostLookup = resolveHost): LookupFunction 
   };
 }
 
-/** Agent undici dont la résolution DNS est épinglée à la connexion (voir pinnedLookup). */
 export function createPinnedAgent(resolve: HostLookup = resolveHost): Agent {
   return new Agent({ connect: { lookup: pinnedLookup(resolve) } });
 }
@@ -64,7 +56,6 @@ async function streamRequest(url: URL, options: StreamRequestOptions): Promise<R
   };
 }
 
-/** Client HTTP Node : fetch global (undici), DNS épinglé par agent undici, relais en flux par undici.request. */
 export const nodeHttpClient: HttpClient = {
   fetch: (...args) => globalThis.fetch(...args),
   resolveHost,

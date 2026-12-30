@@ -17,30 +17,16 @@ import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
-/**
- * Service de premier plan (`dataSync`) qui garde les téléchargements en vie écran éteint : une notification agrégée avec barre de
- * progression, un WakeLock partiel et un WifiLock tant que des jobs tournent. Quand le runner se vide, le service reste 120 s
- * (délai de grâce, locks tenus) : le gestionnaire JS peut lancer le job suivant ou reprendre après une attente sans qu'il faille
- * rappeler `startForegroundService` depuis l'arrière-plan (interdit depuis l'API 31). Puis il s'arrête.
- * Les liens n'existent qu'en mémoire : si Android coupe le service (limite de 6 h sur API 35, arrêt de la tâche), les jobs sont
- * annulés (les `.part` restent, le gestionnaire JS reprend avec un nouveau lien).
- * Tout l'arrêt et toutes les mises à jour de notification se font sur le thread principal.
- */
 class DownloadService : Service() {
     companion object {
         private const val NOTIFICATION_ID = 4120
         private const val UPDATE_INTERVAL_MS = 1_000L
         const val GRACE_MS = 120_000L
-        /** 6 h (limite `dataSync`) plus la grâce : le WakeLock couvre toute la vie possible du service. */
         private const val WAKE_TIMEOUT_MS = 6L * 60 * 60 * 1000 + 10 * 60 * 1000
         private val startLock = Any()
         private var started = false
         private var current: DownloadService? = null
 
-        /**
-         * Démarre le service s'il ne tourne pas (un seul `startForegroundService` tant qu'il vit). Retourne faux si Android
-         * refuse (`ForegroundServiceStartNotAllowedException` ou autre) : le job échoue alors avec `network`.
-         */
         fun ensureStarted(context: Context): Boolean = synchronized(startLock) {
             if (started) return true
             try {
@@ -61,7 +47,6 @@ class DownloadService : Service() {
     private var lastUpdate = 0L
     private var lastCount = -1
     @Volatile private var lastStartId = 0
-    /** Arrêt décidé : protégé par `startLock`. */
     private var stopping = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -70,7 +55,6 @@ class DownloadService : Service() {
         super.onCreate()
         createChannel()
         synchronized(startLock) { current = this }
-        // Appelé depuis les threads des jobs : tout passe par le thread principal.
         DownloadRunner.shared.setListener { jobs -> main.post { handleState(jobs) } }
     }
 
@@ -81,7 +65,6 @@ class DownloadService : Service() {
             if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIFICATION_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
             else startForeground(NOTIFICATION_ID, notif)
         } catch (_: Exception) {
-            // Android refuse le premier plan : les jobs échouent avec un code transitoire, le gestionnaire JS réessaiera.
             synchronized(startLock) { stopping = true; started = false }
             DownloadRunner.shared.cancelAll(DownloadCode.NETWORK)
             stopSelf()
@@ -91,14 +74,13 @@ class DownloadService : Service() {
         return START_NOT_STICKY
     }
 
-    /** Thread principal. Jobs en cours : notification (au plus 1 par seconde), locks, grâce annulée. Aucun job : grâce armée. */
     private fun handleState(jobs: List<JobSnapshot>) {
         if (synchronized(startLock) { stopping }) return
         if (jobs.isEmpty()) {
             if (!graceArmed) {
                 graceArmed = true
                 main.postDelayed(graceStop, GRACE_MS)
-                notify(jobs) // « en attente » plutôt qu'un pourcentage périmé
+                notify(jobs)
             }
             return
         }
@@ -115,10 +97,6 @@ class DownloadService : Service() {
         try { getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, build(jobs)) } catch (_: Exception) { }
     }
 
-    /**
-     * Fin de la grâce (thread principal). `stopSelfResult(dernier startId)` ne s'arrête que si aucun démarrage plus récent n'est
-     * arrivé ; sous `startLock`, un job qui arrive en même temps voit `started` faux et redémarre le service proprement.
-     */
     private fun stopIfIdle() {
         graceArmed = false
         val stop = synchronized(startLock) {
@@ -131,7 +109,6 @@ class DownloadService : Service() {
         }
     }
 
-    /** API 35 : limite de 6 h pour `dataSync` ; il faut s'arrêter tout de suite. */
     override fun onTimeout(startId: Int, fgsType: Int) {
         synchronized(startLock) { stopping = true; started = false }
         DownloadRunner.shared.cancelAll()
@@ -140,7 +117,6 @@ class DownloadService : Service() {
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
-        // Arrêt inattendu (le système tue le service) : seulement si aucun arrêt n'était décidé et si un nouveau service ne l'a pas remplacé.
         val unexpected = synchronized(startLock) {
             val mine = current === this
             if (mine) current = null

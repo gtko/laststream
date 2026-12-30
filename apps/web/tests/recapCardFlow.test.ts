@@ -1,5 +1,3 @@
-// Récap mensuel sur l'accueil : carte posée en tête (fenêtre du récap), écartée par la croix, offre de notification, récap
-// vide ou en échec (pas de carte), notification quand l'app est en arrière-plan (un clic ouvre le récap).
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const ctl = vi.hoisted(() => ({ month: 1, empty: false, fail: false, hidden: false }));

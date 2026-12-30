@@ -1,11 +1,5 @@
 import { call } from './userApi';
 
-/* Connexion d'un appareil par QR code, façon Steam (routes /user/device-login du serveur) : l'appareil à connecter (TV,
- * ordinateur…) ouvre une demande et affiche son code ; un téléphone déjà connecté le valide ; l'appareil interroge le
- * serveur avec son secret et reçoit sa propre session. Les erreurs sont des `UserApiError` (`code_invalid`,
- * `code_expired`, `code_used`…). */
-
-/** Demande ouverte par l'appareil : code à afficher (« ABCD-EFGH »), secret d'interrogation, échéance, intervalle (s). */
 export interface DeviceLoginStart {
   code: string;
   poll: string;
@@ -15,7 +9,6 @@ export interface DeviceLoginStart {
 
 export type DeviceLoginPoll = { status: 'pending' } | { status: 'approved'; token: string; expiresAt: string; profileId: string | null };
 
-/** Demande vue par le téléphone avant de valider. */
 export interface DeviceLoginInfo {
   device: string;
   state: 'pending' | 'approved';

@@ -1,5 +1,3 @@
-// Notes de la timeline du lecteur (Social v2, lot 4a) : franchissement, retour en arrière, regroupement sur la barre,
-// validation des corps de note, et rendu DOM (texte échappé, marqueurs, popover « Réagir ici »).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   MAX_JUMP, NOTE_MAX, QUICK_EMOJIS, clusterNotes, crossing, isEmoji, markerPct, mediaKey, noteBody, rearmed, safeColor, uniqueNotes, upsertNotes,
@@ -72,7 +70,7 @@ describe('rearmed : retour en arrière', () => {
     };
     expect(step(9.8, 10)).toEqual(['a']);
     expect(step(10, 10.1)).toEqual([]);
-    expect(step(10.1, 0)).toEqual([]); // retour au début : la note est relâchée
+    expect(step(10.1, 0)).toEqual([]);
     expect(step(9.8, 10)).toEqual(['a']);
   });
 });
@@ -270,7 +268,6 @@ describe('rendu DOM', () => {
   });
 });
 
-/** Notes de l'utilisateur courant (auteur `me`), pour le marquage « mes réactions ». */
 const MINE = { pid: 'me', handle: { name: 'Moi', tag: 'AAAA', full: 'Moi#AAAA' }, avatarColor: '#7b5bf5' };
 const mineNote = (id: string, pos: number): Note => note(id, pos, { author: MINE });
 const ownNotes = (onMenu: OwnNotes['onMenu']): OwnNotes => ({ mine: (n) => n.author.pid === 'me', onMenu });
@@ -363,7 +360,6 @@ describe('menu de ses réactions : modifier et supprimer', () => {
     }
   });
 
-  /** Monte le menu dans le document, ouvert sur `notes`, avec des gestionnaires espions. */
   function mount(notes: Note[]) {
     const onEdit = vi.fn();
     const onDelete = vi.fn();
@@ -379,7 +375,6 @@ describe('menu de ses réactions : modifier et supprimer', () => {
     return { menu, onEdit, onDelete, onClose };
   }
 
-  /** Bouton du menu dont le texte est exactement `text`. */
   const btn = (root: HTMLElement, text: string): HTMLButtonElement => {
     const found = Array.from(root.querySelectorAll('button')).find((b) => b.textContent === text);
     if (!found) throw new Error('bouton absent : ' + text);

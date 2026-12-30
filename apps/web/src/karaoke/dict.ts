@@ -1,16 +1,8 @@
-/*
- * Mot touché dans un sous-titre : sens tirés du Wiktionnaire, gratuit et sans clé (LAST-1729).
- * Interface en français : fr.wiktionary (texte source de la page, section de la langue du mot), où les sens d'un mot
- * étranger sont donnés en français, donc servent de traduction. Autres langues d'interface : en.wiktionary (API REST
- * « definition », sens en anglais). Réponses gardées en mémoire et dans le stockage local (30 jours).
- */
 import { plainWord } from './ctc';
 import { netFetch } from '../ml/net';
 
 export interface WordSense {
-  /** Nature du mot (« Nom commun », « Verb »…), vide si inconnue. */
   pos: string;
-  /** Sens, texte brut, du plus courant au moins courant. */
   senses: string[];
 }
 
@@ -18,7 +10,6 @@ export interface WordEntry {
   word: string;
   lang: string;
   groups: WordSense[];
-  /** Page à ouvrir pour en savoir plus. */
   url: string;
 }
 
@@ -26,15 +17,12 @@ const CACHE_KEY = 'laststream.dict.v1';
 const TTL = 30 * 24 * 3600e3;
 const MAX_SENSES = 4;
 
-/** Forme cherchée : le mot sans la ponctuation qui l'entoure (apostrophes et tirets internes gardés). */
 export function lookupForm(raw: string): string {
   return raw.normalize('NFC').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 }
 
-/** Retire les modèles, liens et mises en forme d'une ligne de wikitexte. Pur. */
 export function stripWikitext(s: string): string {
   let out = s;
-  // Modèles imbriqués : on retire de l'intérieur vers l'extérieur, en gardant le texte des quelques modèles qui en portent.
   for (let i = 0; i < 6 && /\{\{/.test(out); i++) {
     out = out.replace(/\{\{([^{}]*)\}\}/g, (_, body: string) => {
       const parts = body.split('|');
@@ -54,7 +42,6 @@ export function stripWikitext(s: string): string {
     .trim();
 }
 
-/** Sens d'un mot dans le wikitexte d'une page du Wiktionnaire français, pour la langue `lang` (code ISO 639-1). Pur. */
 export function parseFrWiktionary(wikitext: string, lang: string): WordSense[] {
   const lines = wikitext.split('\n');
   const groups: WordSense[] = [];
@@ -67,14 +54,12 @@ export function parseFrWiktionary(wikitext: string, lang: string): WordSense[] {
     const l3 = /^===\s*\{\{S\|([^}|]+)(?:\|[^}]*)?\}\}\s*===\s*$/.exec(line);
     if (l3) {
       const pos = (l3[1] ?? '').trim();
-      // Sections de sens seulement (pas « étymologie », « traductions », « prononciation »…).
       cur = /^(nom|verbe|adjectif|adverbe|pronom|préposition|conjonction|interjection|article|locution|nom propre|prénom|particule)/i.test(pos)
         ? { pos: pos.charAt(0).toUpperCase() + pos.slice(1), senses: [] }
         : null;
       if (cur) groups.push(cur);
       continue;
     }
-    // Autre titre : « ==== Traductions ==== » et suivants ferment la section de sens, « == … == » ferme la langue.
     if (line.startsWith('==')) { cur = null; if (/^==[^=]/.test(line)) inLang = false; continue; }
     if (cur && /^#(?![*:#])/.test(line) && cur.senses.length < MAX_SENSES) {
       const text = stripWikitext(line.replace(/^#\s*/, ''));
@@ -87,7 +72,6 @@ export function parseFrWiktionary(wikitext: string, lang: string): WordSense[] {
 interface RestDefinition { definition?: string }
 interface RestGroup { partOfSpeech?: string; definitions?: RestDefinition[] }
 
-/** Sens donnés par l'API REST du Wiktionnaire anglais (`/page/definition/{mot}`) pour la langue `lang`. Pur. */
 export function parseEnRest(json: unknown, lang: string): WordSense[] {
   const byLang = (json && typeof json === 'object' ? (json as Record<string, RestGroup[]>)[lang] : undefined) ?? [];
   const out: WordSense[] = [];
@@ -117,10 +101,9 @@ function writeCache(key: string, e: WordEntry | null): void {
     const c = readCache();
     c[key] = { at: Date.now(), e };
     const keys = Object.keys(c);
-    // 400 mots au plus : les plus anciens partent.
     if (keys.length > 400) keys.sort((a, b) => (c[a]?.at ?? 0) - (c[b]?.at ?? 0)).slice(0, keys.length - 400).forEach((k) => delete c[k]);
     globalThis.localStorage?.setItem(CACHE_KEY, JSON.stringify(c));
-  } catch { /* stockage plein : on redemandera */ }
+  } catch {}
 }
 
 async function fetchFr(word: string, lang: string, signal?: AbortSignal): Promise<WordSense[] | null> {
@@ -137,10 +120,6 @@ async function fetchEn(word: string, lang: string, signal?: AbortSignal): Promis
   return parseEnRest(await r.json(), lang);
 }
 
-/**
- * Sens du mot `raw` (langue `lang`, ISO 639-1) expliqués dans la langue d'interface `ui`. Essaie le mot tel quel, puis en
- * minuscules. null si le Wiktionnaire ne le connaît pas.
- */
 export function lookupWord(raw: string, lang: string, ui: string, signal?: AbortSignal): Promise<WordEntry | null> {
   const word = lookupForm(raw);
   if (!word || !plainWord(word)) return Promise.resolve(null);
@@ -164,11 +143,10 @@ export function lookupWord(raw: string, lang: string, ui: string, signal?: Abort
     return null;
   })();
   memory.set(key, p);
-  p.catch(() => memory.delete(key)); // panne réseau : pas gardée
+  p.catch(() => memory.delete(key));
   return p;
 }
 
-/** Sens à montrer (bulle, carnet) : deux par nature de mot, quatre au plus. Pur. */
 export function sensesLines(e: WordEntry | null): string[] {
   if (!e) return [];
   return e.groups.flatMap((g) => g.senses.slice(0, 2).map((s) => (g.pos ? `${g.pos} · ${s}` : s))).slice(0, 4);

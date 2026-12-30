@@ -1,8 +1,6 @@
 import type { Probe, ProbeStream } from './server';
 import { t as tx } from '../i18n';
 
-/* Pistes audio et sous-titres : normalisation des langues, libellés, choix par défaut. Fonctions pures, testées. */
-
 const LANG_ALIASES: Record<string, string> = {
   fre: 'fr', fra: 'fr', french: 'fr', francais: 'fr', 'français': 'fr',
   eng: 'en', english: 'en', ger: 'de', deu: 'de', german: 'de', spa: 'es', spanish: 'es', ita: 'it', italian: 'it',
@@ -16,7 +14,6 @@ const LANG_NAMES: Record<string, string> = {
   zh: tx('Chinois'), ru: tx('Russe'), ar: tx('Arabe'), nl: tx('Néerlandais'), pl: tx('Polonais'), tr: tx('Turc'), sv: tx('Suédois'),
 };
 
-/** Code de langue à deux lettres (fre, fra, fr-FR, French → fr) ; vide si inconnu. */
 export function normalizeLang(raw: string | undefined | null): string {
   const t = (raw ?? '').trim().toLowerCase();
   if (!t) return '';
@@ -30,7 +27,6 @@ export function normalizeLang(raw: string | undefined | null): string {
 
 const stripAccents = (t: string): string => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-/** Langue déduite d'un titre de piste (« Français VFF », « English 5.1 », « VOSTFR »…). */
 const TITLE_LANGS: Array<[RegExp, string]> = [
   [/\b(vff|vfq|vfi|vf|vostfr|truefrench|french|francais|fre|fra)\b/, 'fr'],
   [/\b(english|anglais|eng|vo)\b/, 'en'],
@@ -46,7 +42,6 @@ export function langFromTitle(title: string | undefined | null): string {
   return '';
 }
 
-/** Langue d'une piste : balise de langue, sinon indice dans le titre. */
 export function trackLang(lang: string | undefined | null, title?: string | null): string {
   return normalizeLang(lang) || langFromTitle(title);
 }
@@ -73,7 +68,6 @@ function channelsLabel(n: number | undefined): string {
 
 export interface AudioTrack {
   id: string;
-  /** Titre brut de la piste dans le fichier (« Français VFF »). */
   title?: string;
   lang: string;
   label: string;
@@ -89,19 +83,14 @@ export interface SubtitleTrack {
   label: string;
   codec: string;
   forced: boolean;
-  /** `embedded` : dans le fichier ; `external` : addon / OpenSubtitles. */
   origin: 'embedded' | 'external';
-  /** Texte rendu par le lecteur (SRT, VTT, ASS) ; PGS / VobSub (image) ne le sont pas. */
   renderable: boolean;
   url?: string;
-  /** Fournisseur d'une piste externe (lastAddon, OpenSubtitles). */
   source?: string;
-  /** Nom de release annoncé par le fournisseur, et correspondance par empreinte du fichier (OpenSubtitles). */
   release?: string;
   hashMatch?: boolean;
   downloads?: number;
   rating?: number;
-  /** Pour les pistes `embedded` lues par le moteur (hls.js, mpv). */
   engineId?: string | number;
   selected: boolean;
 }
@@ -109,7 +98,6 @@ export interface SubtitleTrack {
 export function audioTrackLabel(t: { lang: string; title?: string; codec?: string; channels?: number }): string {
   const ln = t.lang ? langName(t.lang) : '';
   const title = (t.title ?? '').trim();
-  // Le titre du fichier (« Français VFF ») est plus précis que le nom de langue seul.
   const base = title && ln ? (stripAccents(title).includes(stripAccents(ln)) ? title : ln + ' (' + title + ')') : ln || title || tx('Piste audio');
   const tech = [codecLabel(t.codec), channelsLabel(t.channels)].filter(Boolean).join(' ');
   return tech ? base + ' · ' + tech : base;
@@ -122,15 +110,12 @@ export interface ProbeTracks {
   subtitles: SubtitleTrack[];
   videoCodec: string;
   durationSec: number | null;
-  /** Heure du premier paquet du fichier (s) : les sous-titres extraits par le serveur gardent cette origine. */
   startTime: number;
-  /** Images par seconde de la vidéo. */
   fps: number | null;
   width: number | null;
   height: number | null;
 }
 
-/** Pistes d'un fichier d'après le probe du serveur (identifiants `a<n>` / `s<n>` = indice dans le fichier). */
 export function parseProbe(probe: Probe | null): ProbeTracks {
   const empty: ProbeTracks = { audio: [], subtitles: [], videoCodec: '', durationSec: null, startTime: 0, fps: null, width: null, height: null };
   if (!probe) return empty;
@@ -155,14 +140,12 @@ export function parseProbe(probe: Probe | null): ProbeTracks {
   return { audio, subtitles, videoCodec: (video?.codec ?? '').toLowerCase(), durationSec: typeof d === 'number' && d > 0 ? d : null, startTime, fps, width: video?.width ?? null, height: video?.height ?? null };
 }
 
-/** Piste audio par défaut : langue préférée, sinon langue d'origine annoncée par le fichier, sinon la première. Index, ou -1 si vide. */
 export function pickDefaultAudio(tracks: readonly AudioTrack[], preferred: readonly string[]): number {
   if (!tracks.length) return -1;
   for (const p of preferred) {
     const lang = normalizeLang(p);
     const matches = tracks.map((t, i) => ({ t, i })).filter(({ t }) => t.lang === lang);
     if (matches.length) {
-      // À langue égale, la piste la plus riche (canaux) que le navigateur peut décoder, la première en cas d'égalité.
       return matches.sort((a, b) => b.t.channels - a.t.channels || a.i - b.i)[0]?.i ?? -1;
     }
   }
@@ -171,10 +154,6 @@ export function pickDefaultAudio(tracks: readonly AudioTrack[], preferred: reado
 
 export type SubtitleMode = 'auto' | 'always' | 'off';
 
-/**
- * Sous-titres par défaut. `auto` : aucun si l'audio est dans la langue préférée (sauf pistes « forcés »), sinon la
- * langue préférée ; `always` : toujours la langue préférée ; `off` : aucun. Index ou -1.
- */
 export function pickDefaultSubtitle(tracks: readonly SubtitleTrack[], preferredLang: string, audioLang: string, mode: SubtitleMode): number {
   const pref = normalizeLang(preferredLang);
   const usable = tracks.map((t, i) => ({ t, i })).filter(({ t }) => t.renderable);
@@ -185,12 +164,10 @@ export function pickDefaultSubtitle(tracks: readonly SubtitleTrack[], preferredL
     const forced = mine.find(({ t }) => t.forced);
     return forced ? forced.i : -1;
   }
-  // Hors « forcés » d'abord : une piste complète vaut mieux qu'une piste qui ne traduit que les passages étrangers.
   const full = mine.find(({ t }) => !t.forced);
   return (full ?? mine[0])?.i ?? -1;
 }
 
-/** Sous-titres mémorisés pour le titre : `off`, ou première piste complète dans la langue mémorisée (-1 si absente). */
 export function pickRememberedSubtitle(tracks: readonly SubtitleTrack[], code: string): number {
   if (code === 'off') return -1;
   const lang = normalizeLang(code);

@@ -1,7 +1,3 @@
-/* Page « Carte du goût » (#/gout, LAST-1695) : genres aimés du profil actif, genres évités, et genres voisins à explorer
- * pour sortir de sa bulle, avec une rangée de titres bien notés du genre choisi. Module chargé à la demande.
- * Calcul local (data/taste.ts) : notes, titres vus et « Ma liste » ; genres TMDB de chaque titre gardés 30 jours.
- * Profil enfant : page absente (le routeur refuse la route). */
 import '../styles/taste.css';
 import { isKidProfile } from '../data/auth';
 import { tmdb, type Json } from '../data/lt';
@@ -17,23 +13,18 @@ import { esc } from './util';
 import { t } from '../i18n';
 import type { TasteMap } from '../data/taste';
 
-/** Genres TMDB gardés par titre (clé `type:id`), avec la date de lecture. */
 type CachedGenres = Record<string, { at: number; g: number[] }>;
-/** Titre qui dit quelque chose du goût, avec son poids. */
 interface TasteTitle { key: string; type: string; id: number; weight: number }
-/** Position en % du carré de la carte. */
 type Pos = { x: number; y: number };
 type Tile = Parameters<typeof posterCard>[0];
 const root = detailEl as HTMLElement;
 
 const CACHE_KEY = 'laststream.taste.genres';
 const CACHE_TTL = 30 * 24 * 3600e3;
-/** Titres dont on lit les genres (les plus marquants d'abord), et appels TMDB simultanés. */
 const MAX_TITLES = 80;
 const CONCURRENCY = 6;
 
 let runId = 0;
-/** Genre choisi pour la rangée « À explorer ». */
 let picked = '';
 let lastMap: TasteMap | null = null;
 
@@ -50,10 +41,9 @@ function readCache(): CachedGenres {
 }
 
 function writeCache(cache: CachedGenres) {
-  try { storage()?.setItem(CACHE_KEY, JSON.stringify(cache)); } catch { /* stockage plein : relu au prochain passage */ }
+  try { storage()?.setItem(CACHE_KEY, JSON.stringify(cache)); } catch {}
 }
 
-/** Titres qui disent quelque chose du goût, avec leur poids : notes, titres vus (les plus récents), « Ma liste ». */
 function collectTitles() {
   const byKey = new Map<string, TasteTitle>();
   const add = (type: string, id: unknown, weight: number) => {
@@ -70,7 +60,6 @@ function collectTitles() {
   return [...byKey.values()].sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight)).slice(0, MAX_TITLES);
 }
 
-/** Genres TMDB des titres absents du cache (au plus CONCURRENCY appels à la fois). Un échec laisse le titre de côté. */
 async function fetchGenres(missing: TasteTitle[], cache: CachedGenres) {
   let next = 0;
   const worker = async () => {
@@ -79,13 +68,12 @@ async function fetchGenres(missing: TasteTitle[], cache: CachedGenres) {
       try {
         const raw = await tmdb(it.type + '/' + it.id);
         cache[it.key] = { at: Date.now(), g: (raw.genres || []).map((g: { id: number }) => g.id).filter((n: number) => Number.isInteger(n)) };
-      } catch { /* titre ignoré cette fois */ }
+      } catch {}
     }
   };
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, missing.length) }, worker));
 }
 
-/** Ouvre la carte du goût du profil actif. */
 export function showTaste() {
   if (isKidProfile()) return undefined;
   teardownFiche();
@@ -94,7 +82,7 @@ export function showTaste() {
   lastMap = null;
   document.title = t('Carte du goût · Laststream');
   const who = userStore.currentProfile().name || '';
-  // eslint-disable-next-line laststream/no-html-sink -- nom du profil passé par esc(), le reste est littéral
+  // eslint-disable-next-line laststream/no-html-sink
   root.innerHTML = topBar(false) +
     '<article class="svc-page taste-page" aria-labelledby="taste-title">' +
     '<header class="taste-head"><p class="svc-eyebrow">' + esc(who ? t('Profil · {who}', { who }) : t('Profil')) + '</p>' +
@@ -132,13 +120,12 @@ function paint() {
       '<a class="btn btn-ghost" href="#/" data-go>' + t('Retour à l’accueil') + '</a></div>';
     return;
   }
-  // eslint-disable-next-line laststream/no-html-sink -- libellés de genres fixes et nombres, passés par esc() dans mapHTML et sideHTML
+  // eslint-disable-next-line laststream/no-html-sink
   body.innerHTML = '<div class="taste-layout">' + mapHTML(map) + sideHTML(map) + '</div>' +
     '<section class="row-section taste-explore" id="taste-explore" aria-labelledby="taste-explore-h"></section>';
   void renderExplore();
 }
 
-/** Position (en % du carré) d'un point à l'angle `a` (radians, 0 = en haut) et au rayon `r` (% de la demi-largeur). */
 const at = (a: number, r: number): Pos => ({ x: 50 + Math.sin(a) * r, y: 50 - Math.cos(a) * r });
 const pct = (n: number) => n.toFixed(2) + '%';
 
@@ -151,7 +138,7 @@ function mapHTML(map: TasteMap) {
     const a = (i / n) * Math.PI * 2;
     angleOf.set(e.key, a);
     const p = at(a, 27);
-    const size = 15 + Math.round(Math.sqrt(e.share) * 22); // 15 à ~37 % de la largeur
+    const size = 15 + Math.round(Math.sqrt(e.share) * 22);
     lines.push('<line x1="50" y1="50" x2="' + p.x.toFixed(2) + '" y2="' + p.y.toFixed(2) + '" class="tl-like" style="stroke-width:' + (0.3 + e.share * 2.2).toFixed(2) + '"/>');
     nodes.push(bubble(e.key, e.label, p, size, 'is-liked', t('{genre}, {share} % de ton goût', { genre: e.label, share: Math.round(e.share * 100) }), Math.round(e.share * 100) + ' %'));
   });
@@ -190,7 +177,6 @@ function sideHTML(map: TasteMap) {
     '<p class="taste-foot">' + esc(t('D’après {n} titres notés, vus ou dans ta liste.', { n: map.titles })) + '</p></div>';
 }
 
-/** Titres déjà connus du profil (notés, vus, en liste) : jamais proposés dans « À explorer ». */
 function knownKeys() {
   const out = new Set<string>();
   userStore.getRatings().forEach((r) => out.add(r.type + ':' + r.id));
@@ -199,7 +185,6 @@ function knownKeys() {
   return out;
 }
 
-/** Rangée de titres bien notés du genre choisi (films, puis séries quand TMDB a ce genre), à la demande. */
 async function renderExplore() {
   const box = root.querySelector<HTMLElement>('#taste-explore');
   const g = genreOf(picked);
@@ -207,7 +192,7 @@ async function renderExplore() {
   const mine = runId;
   const near = lastMap && lastMap.nearby.find((nb) => nb.key === g.key);
   const why = near ? t('Voisin de {from}, que tu aimes', { from: genreOf(near.from)?.label || near.from }) : t('Un de tes genres préférés');
-  // eslint-disable-next-line laststream/no-html-sink -- libellés de genres passés par esc()
+  // eslint-disable-next-line laststream/no-html-sink
   box.innerHTML = '<h2 class="row-title" id="taste-explore-h">' + esc(t('À explorer : {genre}', { genre: g.label })) + '</h2>' +
     '<p class="taste-note">' + esc(why) + '</p><div class="row"><span class="sk sk-card"></span><span class="sk sk-card"></span><span class="sk sk-card"></span></div>';
   const ask = (type: string, id: number | null): Promise<Tile[]> => (id === null ? Promise.resolve([]) : tmdb('discover/' + type, {
@@ -223,7 +208,7 @@ async function renderExplore() {
   const list = box.querySelector<HTMLElement>('.row');
   if (!list) return;
   if (!items.length) { list.outerHTML = '<p class="row-msg">' + t('Aucun titre à proposer pour ce genre pour le moment.') + '</p>'; return; }
-  // eslint-disable-next-line laststream/no-html-sink -- posterCard échappe les données TMDB
+  // eslint-disable-next-line laststream/no-html-sink
   list.innerHTML = items.map((it) => posterCard(it, { why })).join('');
   observeTiles(list);
 }

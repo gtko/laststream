@@ -1,7 +1,3 @@
-/* Catalogue des sources proposées dans « Que veux-tu ajouter ? » (Réglages > Sources > Ma médiathèque, LAST-1677).
- * Une seule grille, rangée par catégories, avec le vrai logo de chaque service. Chaque entrée dit ce qu'elle fait sur
- * cette plateforme : `ready` (on peut l'ajouter), `soon` (prévue, avec ce qu'elle fera et où), `off` (impossible ici,
- * avec la raison). Rien n'est caché sans explication : une source indisponible reste visible, grisée, avec son motif. */
 import { BRAND_LOGOS } from './brandLogos';
 import { detectPlatform } from '../player/external';
 import { t as tr } from '../i18n';
@@ -9,7 +5,6 @@ import { channelsOn } from '../data/flags';
 
 const svg = (d: string) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 
-/** Pictogrammes génériques (pas de marque) : dossier, partage réseau, lien, TV, nuage (OneDrive, voir brandLogos.js). */
 const GENERIC: Record<string, string> = {
   folder: svg('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
   share: svg('<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/>'),
@@ -20,7 +15,6 @@ const GENERIC: Record<string, string> = {
   twitch: svg('<path d="M5 3.5h15v10l-4 4h-4l-3 3v-3H5z"/><path d="M11 8v4M15.5 8v4"/>'),
 };
 
-/** Logo d'une source : celui de la marque, sinon le pictogramme générique. */
 export function logoOf(id: string) {
   return (BRAND_LOGOS as Record<string, string>)[id] || GENERIC[id] || GENERIC.folder;
 }
@@ -28,18 +22,12 @@ export function logoOf(id: string) {
 const isDesktop = (p: string) => p === 'shell';
 const isBrowser = (p: string) => p === 'web' || p === 'web-android' || p === 'ios';
 
-/** WebDAV (partage, Nextcloud, pCloud) : lu et relayé par l'app ordinateur, qui garde le mot de passe hors des adresses. */
 const davStatus = (p: string) => (isDesktop(p) ? { state: 'ready', note: '' }
   : { state: 'off', note: tr('Dans l’app ordinateur pour l’instant : ici, une vidéo protégée par un mot de passe ne peut pas être lue.') });
 
-/** Bibliothèque d'un débrideur. Real-Debrid et TorBox ferment leur API aux pages web (CORS) : apps ordinateur et Android. */
 const debridStatus = (needsApp: boolean) => (p: string) => (!needsApp || !isBrowser(p) ? { state: 'ready', note: '' }
   : { state: 'off', note: tr('Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.') });
 
-/**
- * Les catégories et leurs sources. `status(p)` renvoie { state, note } pour la plateforme `p` (voir detectPlatform) :
- * `note` est la phrase affichée sous le nom quand elle remplace la description (indisponible) ou la complète (bientôt).
- */
 function catalog() {
   const ready = () => ({ state: 'ready', note: '' });
   const soon = (note = '') => () => ({ state: 'soon', note });
@@ -101,12 +89,10 @@ function catalog() {
   ];
 }
 
-/** Catalogue résolu pour la plateforme courante (ou celle donnée, pour les tests). */
 export function sourceCatalog(platform: string = detectPlatform()) {
   return catalog().map((cat) => ({ ...cat, items: cat.items.map(({ status, ...it }) => ({ ...it, ...status(platform) })) }));
 }
 
-/** Ce que fera une source « bientôt », affiché quand on la touche (une phrase, plus où elle marchera). */
 export function soonDetail(id: string) {
   const where: Record<string, string> = {
     gdrive: tr('Connexion par la page Google, sans saisir ton mot de passe ici. Les vidéos restent dans ton Drive.'),

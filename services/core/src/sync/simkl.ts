@@ -1,17 +1,3 @@
-/**
- * Client de l'API Simkl (https://api.simkl.org), connexion OAuth 2.0 « V2 » par code appareil : un code court à saisir
- * sur simkl.com/pin, adapté à la TV. Jetons d'accès de 7 jours, rafraîchis par le serveur (jeton de rafraîchissement de
- * 180 jours, glissant). Le secret client n'existe que pour une application Simkl de type « Server apps » : sans lui, la
- * connexion marche aussi (application de type « TV, devices & command line »).
- *
- * Correspondances avec Laststream :
- * - « Plan to Watch » ↔ « Ma liste » ; les titres rangés ailleurs sur Simkl (en cours, en pause, terminés, abandonnés)
- *   ne sont ni importés dans « Ma liste » ni renvoyés en « Plan to Watch » (leur statut Simkl ne bouge pas) ;
- * - films « completed » et épisodes vus ↔ vus ; les animes vont avec les séries (ou les films pour un film d'animation) ;
- * - retirer de « Plan to Watch » passe par /sync/history/remove, qui efface aussi l'historique du titre : on ne l'envoie
- *   que pour un titre en « Plan to Watch » sans aucun visionnage chez Simkl.
- */
-
 import type { MediaType } from '../user/store.js';
 import type { RemoteData, RemotePush } from './merge.js';
 import {
@@ -36,13 +22,11 @@ const APP_VERSION = '1.0';
 const USER_AGENT = `Laststream/${APP_VERSION}`;
 const TIMEOUT_MS = 30_000;
 const SCOPE = 'media:read media:write';
-/** Simkl limite les écritures à une par seconde. */
 const POST_GAP_MS = 1100;
 const CHUNK = 100;
 
 export interface SimklApp {
   clientId: string;
-  /** Vide pour une application sans secret (type « TV, devices & command line »). */
   clientSecret: string;
 }
 
@@ -86,7 +70,6 @@ interface TokenResponse {
 
 const IMDB = /^tt\d{1,12}$/;
 
-/** Simkl renvoie parfois les identifiants TMDB en texte : nombres entiers positifs seulement. */
 function idsOf(raw: SimklIds | undefined): { tmdb?: number; imdb?: string } {
   const tmdbN = typeof raw?.tmdb === 'number' ? raw.tmdb : typeof raw?.tmdb === 'string' && /^\d{1,10}$/.test(raw.tmdb) ? Number(raw.tmdb) : 0;
   const imdb = typeof raw?.imdb === 'string' && IMDB.test(raw.imdb) ? raw.imdb : undefined;
@@ -102,7 +85,6 @@ function tokensOf(r: TokenResponse, previousRefresh?: string): SyncTokens {
   return { access: r.access_token, ...(refresh ? { refresh } : {}), expiresAt: expiresIn ? Date.now() + expiresIn * 1000 : 0 };
 }
 
-/** Même titre (TMDB ou IMDb en commun) ? */
 const sameTitle = (a: { tmdb?: number | null; imdb?: string | null }, b: { tmdb?: number | null; imdb?: string | null }): boolean =>
   (!!a.tmdb && a.tmdb === b.tmdb) || (!!a.imdb && a.imdb === b.imdb);
 
@@ -113,8 +95,6 @@ export class SimklClient implements SyncProvider {
     private readonly app: SimklApp,
     private readonly fetchFn: FetchFn,
   ) {}
-
-  // ---------- HTTP ----------
 
   private async send(path: string, init: { method?: string; token?: string; body?: unknown } = {}): Promise<Response> {
     const sep = path.includes('?') ? '&' : '?';
@@ -151,7 +131,6 @@ export class SimklClient implements SyncProvider {
     }
   }
 
-  /** Points /oauth2/* : formulaire, avec le secret pour une application « Server apps ». */
   private async oauth(path: string, fields: Record<string, string>): Promise<Response> {
     const form = new URLSearchParams({ client_id: this.app.clientId, ...fields });
     if (this.app.clientSecret) form.set('client_secret', this.app.clientSecret);
@@ -166,8 +145,6 @@ export class SimklClient implements SyncProvider {
       throw new ServiceError(0, 'network');
     }
   }
-
-  // ---------- Connexion ----------
 
   async deviceCode(): Promise<DeviceStart> {
     const res = await this.oauth('/oauth2/device', { scope: SCOPE });
@@ -224,8 +201,6 @@ export class SimklClient implements SyncProvider {
     return typeof s?.user?.name === 'string' && s.user.name ? s.user.name : null;
   }
 
-  // ---------- Lecture ----------
-
   async activity(token: string): Promise<string> {
     return JSON.stringify(await this.json<unknown>('/sync/activities', { token }));
   }
@@ -233,7 +208,6 @@ export class SimklClient implements SyncProvider {
   async read(token: string, want: ReadWant): Promise<RemoteData> {
     const data: RemoteData = { watchedMovies: [], watchedShows: [], list: [], playback: [], locked: [] };
     if (want.history || want.watchlist) {
-      // Toute la bibliothèque en une lecture : le statut de chaque titre sert aux vus comme à la liste.
       const all = await this.json<Record<string, SimklEntry[] | null> | null>('/sync/all-items/?extended=full&episode_watched_at=yes', { token });
       for (const group of ['movies', 'shows', 'anime'] as const) {
         const entries = all?.[group];
@@ -281,14 +255,11 @@ export class SimklClient implements SyncProvider {
     }
     const episodes: { season: number; episode: number; at?: string }[] = [];
     for (const s of e.seasons ?? []) {
-      // Animes sans saison chez Simkl : saison 1.
       const season = typeof s.number === 'number' ? s.number : 1;
       for (const ep of s.episodes ?? []) if (typeof ep.number === 'number') episodes.push({ season, episode: ep.number, ...at(ep.watched_at) });
     }
     if (episodes.length) data.watchedShows.push({ ids, title, episodes });
   }
-
-  // ---------- Écriture ----------
 
   async push(token: string, push: RemotePush, remote: RemoteData, sleep: (ms: number) => Promise<void>): Promise<void> {
     const calls: (() => Promise<void>)[] = [];
@@ -306,7 +277,6 @@ export class SimklClient implements SyncProvider {
       shows: items.filter((i) => i.type === 'series').map(map),
     });
     for (const part of chunks(push.listAdd, CHUNK)) calls.push(post('/sync/add-to-list', split(part, (i) => ({ to: 'plantowatch', ids: pushIds(i.ids) }))));
-    // Retrait de « Plan to Watch » : seulement un titre qui y est encore et n'a aucun visionnage chez Simkl.
     const watched = [...remote.watchedMovies.map((m) => m.ids), ...remote.watchedShows.map((s) => s.ids)];
     const removable = push.listRemove.filter((i) => remote.list.some((l) => l.type === i.type && sameTitle(l.ids, i.ids)) && !watched.some((w) => sameTitle(w, i.ids)));
     for (const part of chunks(removable, CHUNK)) calls.push(post('/sync/history/remove', split(part, (i) => ({ ids: pushIds(i.ids) }))));
@@ -320,7 +290,6 @@ export class SimklClient implements SyncProvider {
         : { progress, show: { ids: target.show }, episode: { season: target.season, number: target.episode } };
     const res = await this.send(`/scrobble/${action}`, { method: 'POST', token, body });
     await res.body?.cancel().catch(() => {});
-    // 409 : déjà enregistré ; 400 : verrou de 20 s par utilisateur chez Simkl. Ni l'un ni l'autre n'est une panne.
     if (!res.ok && res.status !== 409 && res.status !== 400) throw new ServiceError(res.status, res.status === 401 ? 'unauthorized' : `http_${res.status}`);
   }
 }

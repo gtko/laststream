@@ -79,7 +79,7 @@ describe('NativeEngine', () => {
 
   it('ouvre le lecteur, relaie l’état et signale « ready »', async () => {
     const { plugin, fire } = fakePlugin();
-    const e = new NativeEngine(plugin as never, () => 0); // horloge figée : la position n'est pas interpolée entre les évènements
+    const e = new NativeEngine(plugin as never, () => 0);
     const ready = vi.fn();
     e.on('ready', ready);
     await e.load({ url: 'http://x/a.mkv', startAt: 42, open: { title: 'T' } });
@@ -96,7 +96,6 @@ describe('NativeEngine', () => {
     const first = e.loadId;
     fire('state', { position: 2400, duration: 3000, paused: false, buffering: false, loadId: first });
     expect(e.state().time).toBe(2400);
-    // Épisode suivant : l'ancien média émet encore le temps que le natif bascule.
     const ready = vi.fn();
     const ended = vi.fn();
     e.on('ready', ready);
@@ -207,7 +206,6 @@ describe('panneaux Sources et Épisodes du lecteur natif', () => {
     ];
     const out = toNativeSources(views, 1, (v) => 'src' + v.index, () => 'AllDebrid');
     expect(out).toHaveLength(2);
-    // Contrat historique (libellé, détail, courant, groupe) ; les champs structurés s'y ajoutent.
     expect(out[0]).toMatchObject({ id: '0', label: 'src0', detail: '40 Go · 60 Mb/s · AllDebrid', current: false, group: '4K' });
     expect(out[1]).toMatchObject({ id: '1', detail: 'AllDebrid', current: true, group: '1080p' });
   });
@@ -228,7 +226,6 @@ describe('panneaux Sources et Épisodes du lecteur natif', () => {
       origins: ['Torrentio', 'Comet'], copies: 2,
     });
     expect(s!.langs).toEqual([{ label: 'VF', verified: true }, { label: 'VO', verified: false }]);
-    // Sans détail, la source part dans la forme historique : aucun champ vide ni `undefined` sur le fil (JSON).
     const [plain] = toNativeSources([{ index: 1, group: 'other', playable: true, sizeLabel: '', bitrateLabel: '' }], null, () => 'x', () => '');
     expect(JSON.parse(JSON.stringify(plain))).toStrictEqual({ id: '1', label: 'x', detail: '', current: false, group: 'Autres' });
   });

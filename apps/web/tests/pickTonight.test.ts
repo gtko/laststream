@@ -1,5 +1,3 @@
-// « Ce soir ? » (#/choisir) : durée déduite de l'heure, carte du titre proposé, « Un autre », Lire, carte de l'accueil
-// et page complète (humeur venue de l'accueil). Aucun réseau : tmdb() et la pile sont simulés.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,7 +38,6 @@ describe('autoLength : durée selon l’heure', () => {
     expect(tonightFilters({ media: 'movie' }, at(15, 0))).toEqual({ media: 'movie' });
     expect(tonightNote({ media: 'movie' }, at(21, 50))).toContain('un film de moins de 2 h, pour finir avant minuit');
     expect(tonightNote({ media: 'movie' }, at(22, 15))).toContain('1 h 30 au plus, pour finir avant minuit');
-    // 23 h 31 : plus question de promettre minuit.
     expect(tonightNote({ media: 'movie' }, at(23, 31))).toContain('un film court, pour ne pas finir trop tard');
     expect(tonightNote({ media: 'movie' }, at(23, 31))).not.toContain('minuit');
     expect(tonightNote({ media: 'movie' }, at(1, 0))).toContain('un film court');
@@ -64,7 +61,6 @@ describe('carte du titre proposé', () => {
     expect(Array.from(host.querySelectorAll<HTMLElement>('[data-tn-go]')).map((b) => b.dataset.tnGo)).toEqual(['3', '4']);
     expect(host.querySelector('[data-tn-go="3"] .pk-tn-alt-t')!.textContent).toBe('Film 4');
     expect(host.querySelector('.pk-tn-title')!.textContent).toBe('<b>Film</b>');
-    // Titre en texte simple : pas de lien qui prendrait le focus à la télécommande.
     expect(host.querySelector('.pk-tn-title a')).toBeNull();
     expect(host.querySelector('.pk-tn-media')!.getAttribute('href')).toBe('#/movie/3');
     expect(host.querySelector('img')!.getAttribute('src')).toContain('/b3.jpg');

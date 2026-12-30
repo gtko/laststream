@@ -1,6 +1,3 @@
-// Texte des guides du site, en français et en anglais (lu par build-guides.mjs).
-// Chaque étape peut montrer une capture annotée de capture-guides.mjs (`shot` = nom de l'image, sans extension).
-// Les libellés entre guillemets sont ceux de l'app ; en anglais, ceux de l'interface traduite des captures (i18n-en.mjs).
 const q = (s) => `«&nbsp;${s}&nbsp;»`;
 const e = (s) => `“${s}”`;
 

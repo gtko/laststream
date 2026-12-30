@@ -1,22 +1,13 @@
-/**
- * Import de palette depuis le thème d'un autre media center, sur l'appareil, sans serveur :
- *  - feuille CSS de thème Jellyfin ou Emby (variables CSS et couleurs écrites dans les règles) ;
- *  - fichier de couleurs d'un skin Kodi (colors/defaults.xml : <color name="…">AARRGGBB</color>).
- * Seules des valeurs de couleur sont gardées (une couleur n'est pas protégée) ; le fichier d'origine, ses noms et son
- * code ne sont ni conservés ni réutilisés. Le résultat est une proposition que l'utilisateur ajuste dans l'éditeur.
- */
 import { contrastRatio, mix } from './palettes';
 
 export interface FoundColor {
   hex: string;
-  /** Nom de la variable CSS ou de la couleur Kodi, s'il y en a un (sert au rôle, jamais conservé). */
   name: string;
   count: number;
 }
 
 export interface PaletteGuess {
   colors: { bg: string; surface: string; text: string; accent: string };
-  /** Nombre de couleurs différentes trouvées dans le fichier. */
   found: number;
   source: 'css' | 'kodi';
 }
@@ -24,7 +15,6 @@ export interface PaletteGuess {
 const toHex = (r: number, g: number, b: number): string =>
   '#' + [r, g, b].map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('');
 
-/** #rgb, #rgba, #rrggbb, #rrggbbaa, rgb()/rgba() à valeurs numériques → #rrggbb (transparence ignorée). */
 export function parseCssColor(raw: string): string | null {
   const v = raw.trim().toLowerCase();
   let m = /^#([0-9a-f]{3,4})$/.exec(v);
@@ -38,7 +28,6 @@ export function parseCssColor(raw: string): string | null {
 
 const COLOR_IN_CSS = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi;
 
-/** Couleurs d'une feuille CSS, avec le nom de la variable quand la couleur est la valeur d'une propriété personnalisée. */
 export function colorsFromCss(css: string): FoundColor[] {
   const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const byKey = new Map<string, FoundColor>();
@@ -60,7 +49,6 @@ export function colorsFromCss(css: string): FoundColor[] {
   return [...byKey.values()];
 }
 
-/** Couleurs d'un fichier de couleurs de skin Kodi (AARRGGBB, ou nom d'une autre couleur du fichier). */
 export function colorsFromKodi(xml: string): FoundColor[] {
   const out: FoundColor[] = [];
   for (const [, name, value] of xml.matchAll(/<color\s+name\s*=\s*"([^"]{1,60})"\s*>\s*([0-9a-fA-F]{8}|[0-9a-fA-F]{6})\s*<\/color>/g)) {
@@ -83,17 +71,11 @@ const sat = (hex: string): number => {
   return Math.max(r, g, b) - Math.min(r, g, b);
 };
 
-/** Couleur la plus fréquente parmi celles dont le nom évoque le rôle. */
 function byName(colors: FoundColor[], role: keyof PaletteGuess['colors']): string | null {
   const hit = colors.filter((c) => c.name && ROLE_HINTS[role].test(c.name)).sort((a, b) => b.count - a.count);
   return hit[0]?.hex ?? null;
 }
 
-/**
- * Propose fond, surface, texte et accent. D'abord par le nom (variables, couleurs Kodi), puis par la forme :
- * fond = couleur fréquente la plus sombre (ou la plus claire si le texte est sombre), texte = la plus contrastée
- * avec le fond, accent = la plus saturée, surface = voisine du fond. Moins de 2 couleurs : null.
- */
 function guessPalette(colors: FoundColor[], source: PaletteGuess['source']): PaletteGuess | null {
   const distinct = new Map<string, number>();
   for (const c of colors) distinct.set(c.hex, (distinct.get(c.hex) ?? 0) + c.count);
@@ -109,7 +91,6 @@ function guessPalette(colors: FoundColor[], source: PaletteGuess['source']): Pal
   return { colors: { bg, surface, text, accent }, found: distinct.size, source };
 }
 
-/** Fichier quelconque (CSS ou XML de Kodi) → proposition de palette, ou null si rien d'exploitable. */
 export function guessFromFile(text: string): PaletteGuess | null {
   if (/<colors?\b/i.test(text) && /<color\s+name=/i.test(text)) return guessPalette(colorsFromKodi(text), 'kodi');
   return guessPalette(colorsFromCss(text), 'css');

@@ -5,7 +5,6 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { locateTools, type MediaTools } from '../src/platform/node/media/detect/tools.js';
 
-/** Générateur pseudo-aléatoire déterministe (mulberry32). */
 export function rng(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -17,7 +16,6 @@ export function rng(seed: number): () => number {
   };
 }
 
-/** Musique synthétique : notes pentatoniques aléatoires (harmoniques, enveloppe) ; une graine = une mélodie. */
 export function melody(seed: number, seconds: number, rate: number): Float32Array {
   const random = rng(seed);
   const out = new Float32Array(Math.round(seconds * rate));
@@ -43,7 +41,6 @@ export function melody(seed: number, seconds: number, rate: number): Float32Arra
 
 export type Part = { theme: number; seconds: number } | { content: number; seconds: number } | { silence: number };
 
-/** Épisode : suite de parties (thème partagé par graine, contenu propre, silence), bruit léger et gain propre. */
 export function episodeAudio(parts: readonly Part[], rate: number, gain = 1, noiseSeed = 99): Float32Array {
   const chunks = parts.map((part) =>
     'silence' in part ? new Float32Array(Math.round(part.silence * rate)) : melody('theme' in part ? part.theme : part.content, part.seconds, rate),
@@ -64,7 +61,6 @@ export function toPcm16(samples: Float32Array): Int16Array {
   return Int16Array.from(samples, (v) => Math.max(-32768, Math.min(32767, Math.round(v * 32767))));
 }
 
-/** Fichier WAV mono 16 bits. */
 export function writeWav(path: string, samples: Float32Array, rate: number): void {
   const pcm = toPcm16(samples);
   const header = Buffer.alloc(44);
@@ -83,7 +79,6 @@ export function writeWav(path: string, samples: Float32Array, rate: number): voi
   writeFileSync(path, Buffer.concat([header, Buffer.from(pcm.buffer)]));
 }
 
-/** Exécute ffmpeg (échoue bruyamment) ; retourne vrai si le binaire est disponible. */
 export function ffmpegSync(ffmpeg: string, args: string[]): void {
   const result = spawnSync(ffmpeg, ['-hide_banner', '-v', 'error', '-y', ...args], { encoding: 'utf8' });
   if (result.status !== 0) throw new Error(`ffmpeg a échoué : ${result.stderr}`);
@@ -95,7 +90,6 @@ export interface ChapterSpec {
   end: number;
 }
 
-/** Fichier ffmetadata décrivant des chapitres. */
 export function writeChapters(path: string, chapters: readonly ChapterSpec[]): void {
   const lines = [';FFMETADATA1'];
   for (const chapter of chapters) {
@@ -106,12 +100,10 @@ export function writeChapters(path: string, chapters: readonly ChapterSpec[]): v
 
 export interface FileServer {
   base: string;
-  /** Octets servis au total (requêtes Range comprises). */
   served: () => number;
   close: () => Promise<void>;
 }
 
-/** Serveur HTTP local de fichiers avec Range (sert un dossier de fixtures). */
 export async function serveDir(dir: string): Promise<FileServer> {
   let served = 0;
   const server: Server = createServer((req, res) => {
@@ -172,10 +164,6 @@ export async function serveDir(dir: string): Promise<FileServer> {
   };
 }
 
-/**
- * ffmpeg (avec le muxer chromaprint) et ffprobe, exigés par les tests d'intégration média : jamais ignorés en silence.
- * CI : installés par la CI (apt-get install ffmpeg) ; en local, installer ffmpeg.
- */
 export async function requiredMediaTools(): Promise<MediaTools> {
   const tools = await locateTools();
   if (tools === undefined) throw new Error('ffmpeg et ffprobe sont requis pour les tests média : installer ffmpeg.');

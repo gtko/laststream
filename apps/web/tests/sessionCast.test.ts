@@ -1,4 +1,3 @@
-/* Chromecast depuis le lecteur : bouton selon les appareils, envoi à la bonne position, écran de diffusion, retour ici. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const cast = vi.hoisted(() => ({

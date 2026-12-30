@@ -1,5 +1,3 @@
-// Éditeur du statut personnalisé (ODY-174) : pré-remplissage du statut actuel, enregistrement, effacement, échéances, erreurs,
-// clavier. Le store est remplacé par un faux ; l'éditeur est monté dans un conteneur de test.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({

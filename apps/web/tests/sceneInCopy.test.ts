@@ -1,5 +1,3 @@
-// Scène culte introuvable dans les sous-titres en ligne : réplique cherchée dans les sous-titres calés sur la copie
-// disponible (empreinte et nom du fichier), sur l'appareil. Réseau simulé.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { copyDeps, copyLangs, sceneInCopy } from '../src/player/sceneInCopy';
 import { fetchSubtitleText } from '../src/data/subtitleText';

@@ -1,14 +1,7 @@
-// Adresse publique fixe de Laststream : relaie toutes les routes vers le Worker « lastaddon-core » (Service Binding CORE).
-// Si core est injoignable, la page d'attente (503) est servie. Hors rapports Sentry, le Worker ne contacte que core.
-// Exceptions non gérées : journal et Sentry (egress-guard.js). Le Worker n'appelle aucun débrideur.
-
 import { DebridEgressBlockedError, guardedFetch, reportUnhandledError } from './egress-guard.js';
 
-// Le relais TV HLS de lastAddon (/:config/lt/tv/hls) ne doit pas faire transiter la vidéo par Cloudflare.
 const BLOCKED_PATH = /(^|\/)lt\/tv\/hls(\/|$)/;
 
-// Seuls ces chemins acceptent une connexion WebSocket relayée vers lastaddon-core : salons de watch party, direct social et
-// téléphone télécommande (LAST-1690).
 const WEBSOCKET_PARTY_PATH = /^\/party\/[^/]+\/ws$/;
 const WEBSOCKET_REMOTE_PATH = /^\/remote\/[A-Za-z0-9_-]{22}\/ws$/;
 const WEBSOCKET_EXACT_PATHS = new Set(['/user/social/live']);
@@ -24,7 +17,6 @@ const json = (status, body, extra = {}) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra },
   });
 
-/** Chemin normalisé pour le contrôle d'accès : décodé, en minuscules, sans doubles barres ni segments « . ». */
 export function normalizePath(pathname) {
   let decoded = pathname;
   for (let i = 0; i < 3; i += 1) {
@@ -50,10 +42,8 @@ export function isBlockedPath(pathname) {
   return normalized === null || BLOCKED_PATH.test(normalized);
 }
 
-/** Identifiant de requête pour les journaux : cf-ray (tronqué) ou UUID aléatoire. */
 const requestIdOf = (request) => (request.headers.get('cf-ray') ?? '').slice(0, 64) || crypto.randomUUID();
 
-/** Appel sortant protégé par la garde de sortie (refus avant envoi, redirections suivies saut par saut). */
 function egressFetch(target, init, { trigger, request, env, ctx }) {
   return guardedFetch(fetch, target, { init, trigger, env, ctx, requestId: requestIdOf(request) });
 }
@@ -67,12 +57,9 @@ function upstreamHeaders(request, publicHost, env) {
     if (lower === 'x-real-ip' || lower === 'forwarded') continue;
     headers.set(name, value);
   }
-  // Le lastAddon ne croit ces en-têtes que si le secret du relais est valide (LASTADDON_EDGE_SECRET).
   if (env.EDGE_SECRET) headers.set('x-laststream-edge', env.EDGE_SECRET);
   const clientIp = request.headers.get('cf-connecting-ip');
   if (clientIp) headers.set('x-laststream-client-ip', clientIp);
-  // Opérateur et pays du client (page des clés bêta : refus des VPN, de Tor et des hébergeurs) : lus dans request.cf,
-  // crus par lastAddon seulement avec le secret du relais. Le nom de l'opérateur est encodé (en-tête ASCII).
   const cf = request.cf;
   if (cf && typeof cf.asn === 'number') headers.set('x-laststream-client-asn', String(cf.asn));
   if (cf && typeof cf.asOrganization === 'string') headers.set('x-laststream-client-asorg', encodeURIComponent(cf.asOrganization.slice(0, 200)));
@@ -97,7 +84,6 @@ h1{font-size:1.4rem;margin:0 0 .5rem}p{margin:0;color:#9aa0a6}</style></head>
 <body><main><h1>Laststream redémarre…</h1><p>Nouvel essai automatique dans quelques secondes.</p></main>
 <script>setTimeout(function(){location.reload()},5000)</script></body></html>`;
 
-/** Erreur 503 : page HTML FR à rechargement automatique pour un navigateur, JSON pour les appels API. */
 function unavailable(request, body, retryAfter) {
   const accept = request.headers.get('accept') ?? '';
   if (accept.includes('text/html')) {
@@ -117,10 +103,6 @@ function passthrough(upstream) {
   return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers });
 }
 
-/**
- * Envoie la requête à core via `send`, avec réessais : erreurs réseau, puis 502/503/504 si la requête est idempotente.
- * Renvoie { response } (réponse à restituer, 5xx réel compris) ou { response: null, detail } si core n'a pas répondu.
- */
 async function forward(send, { retries, idempotent, env }) {
   let detail = 'inconnu';
   for (let attempt = 0; attempt <= retries; attempt += 1) {
@@ -146,7 +128,6 @@ async function relay(request, env) {
 
   const headers = upstreamHeaders(request, url.host, env);
 
-  // Watch party et direct social : la connexion WebSocket passe telle quelle vers lastaddon-core (pas de réessai).
   if ((request.headers.get('upgrade') || '').toLowerCase() === 'websocket') {
     const allowed = WEBSOCKET_PARTY_PATH.test(url.pathname) || WEBSOCKET_REMOTE_PATH.test(url.pathname) || WEBSOCKET_EXACT_PATHS.has(url.pathname);
     if (!allowed || env.CORE === undefined) {
@@ -159,8 +140,6 @@ async function relay(request, env) {
   const hasBody = request.body !== null && request.method !== 'GET' && request.method !== 'HEAD';
   const idempotent = !hasBody;
 
-  // GET/HEAD/corps vide : 2 réessais. Corps non vide : tamponné s'il est petit pour pouvoir être renvoyé, 1 réessai ; sinon aucun
-  // réessai (le flux est consommé par le premier envoi).
   let body;
   let retries = MAX_RETRIES;
   if (hasBody) {
@@ -173,7 +152,6 @@ async function relay(request, env) {
     }
   }
 
-  // lastaddon-core (Worker, Service Binding) : toutes les routes. Sa réponse est restituée telle quelle, 5xx réel compris.
   const core =
     env.CORE === undefined
       ? { response: null, detail: 'liaison CORE absente' }
@@ -184,11 +162,9 @@ async function relay(request, env) {
         });
   if (core.response !== null) return passthrough(core.response);
 
-  // core injoignable : page d'attente pour un navigateur, JSON 503 sinon.
   return unavailable(request, { error: 'upstream_unreachable', message: 'Le serveur est injoignable pour le moment.', detail: core.detail }, '15');
 }
 
-/** Fichiers publiés dans R2 : chemin public strict -> clé, type, nom de téléchargement. */
 function appFile(pathname) {
   const name = pathname.split('/').pop();
   if (/^\/app\/android\/laststream-\d{10}\.apk$/.test(pathname)) {
@@ -197,33 +173,24 @@ function appFile(pathname) {
   if (/^\/app\/windows\/Laststream-Setup-\d+\.\d+\.\d+\.exe$/.test(pathname)) {
     return { key: 'windows/' + name, type: 'application/vnd.microsoft.portable-executable', attachment: true, name };
   }
-  // Flux de version Windows : dernière release GitHub (windowsFeed), R2 (upload.ps1) en repli ; cache court.
   if (pathname === '/app/windows/latest.json') {
     return { key: 'windows/latest.json', type: 'application/json', cache: 'public, max-age=300', feed: 'json' };
   }
-  // Signature ed25519 du flux : l'updater natif la télécharge à côté de latest.json et refuse la mise à jour sans elle.
   if (pathname === '/app/windows/latest.json.sig') {
     return { key: 'windows/latest.json.sig', type: 'text/plain; charset=utf-8', cache: 'public, max-age=300', feed: 'sig' };
   }
   return null;
 }
 
-/** Flux de version Android joint à chaque release GitHub (workflow Release) ; `latest` suit toujours la dernière release. */
 const ANDROID_FEED_URL = 'https://github.com/gtko/laststream/releases/latest/download/android-latest.json';
-/** Seuls les APK des releases de ce dépôt sont annoncés. */
 const ANDROID_APK_PREFIX = 'https://github.com/gtko/laststream/releases/download/';
 
-/** Flux Android valide : versionCode entier positif, APK d'une release du dépôt, SHA-256 hexadécimal. */
 function isAndroidFeed(j) {
   return !!j && Number.isInteger(j.versionCode) && j.versionCode > 0
     && typeof j.url === 'string' && j.url.startsWith(ANDROID_APK_PREFIX) && j.url.endsWith('.apk') && !j.url.includes('..')
     && typeof j.sha256 === 'string' && /^[0-9a-f]{64}$/.test(j.sha256);
 }
 
-/**
- * /app/android/latest.json : relu depuis la dernière release GitHub (côté serveur : pas de CORS pour l'app ni le site),
- * cache de 5 minutes. Flux absent, illisible ou invalide : la requête suit le relais habituel (ancien flux servi avec l'app).
- */
 async function androidFeed(request, env, ctx) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'method_not_allowed' });
   try {
@@ -237,22 +204,16 @@ async function androidFeed(request, env, ctx) {
     }
   } catch (error) {
     if (error instanceof DebridEgressBlockedError) throw error;
-    // GitHub injoignable ou réponse illisible : repli ci-dessous.
   }
   return relay(request, env);
 }
 
-/** Flux de version Windows signé, joint à chaque release GitHub (workflow Release) ; `latest` suit la dernière release. */
 const WINDOWS_FEED_URL = 'https://github.com/gtko/laststream/releases/latest/download/latest.json';
-/** Fichiers d'une release du dépôt (signature du flux, installeur), par tag. */
 const RELEASE_DOWNLOAD = 'https://github.com/gtko/laststream/releases/download/';
-/** Fichiers de la dernière release du dépôt. */
 const RELEASE_LATEST = 'https://github.com/gtko/laststream/releases/latest/download/';
-/** Adresse publique de l'installeur annoncée par le flux : celle que ce Worker sert. */
 const WINDOWS_PUBLIC = 'https://app.laststream.app/app/windows/';
 const FEED_MAX_CHARS = 16384;
 
-/** Version X.Y.Z d'un flux Windows valide (installeur à l'adresse publique attendue, SHA-256 hexadécimal), sinon null. */
 function windowsFeedVersion(text) {
   let j;
   try { j = JSON.parse(text); } catch { return null; }
@@ -261,11 +222,6 @@ function windowsFeedVersion(text) {
   return typeof j.sha256 === 'string' && /^[0-9a-f]{64}$/.test(j.sha256) ? j.version : null;
 }
 
-/**
- * /app/windows/latest.json et latest.json.sig : relus depuis la dernière release GitHub, comme le flux Android. Le flux est
- * rendu octet pour octet (sa signature ed25519 porte sur ces octets) et la signature est celle du tag qu'il annonce.
- * Null si GitHub est injoignable ou le flux invalide : l'appelant sert alors la copie de R2 (téléversement manuel).
- */
 async function windowsFeed(request, env, ctx, sig) {
   try {
     const r = await egressFetch(env.WINDOWS_FEED_URL || WINDOWS_FEED_URL, { redirect: 'follow', cf: { cacheTtl: 300, cacheEverything: true } }, { trigger: 'windows_feed', request, env, ctx });
@@ -286,10 +242,6 @@ async function windowsFeed(request, env, ctx, sig) {
   }
 }
 
-/**
- * Installeur Windows absent de R2 : relayé en flux depuis la release GitHub du même numéro (plages comprises). Pas de
- * redirection : l'updater natif refuse tout hôte hors de sa liste, et le lien du site reste sur ce domaine.
- */
 async function githubInstaller(request, env, ctx, file) {
   const version = file.version ?? /^Laststream-Setup-(\d+\.\d+\.\d+)\.exe$/.exec(file.name)?.[1];
   if (!version) return json(404, { error: 'not_found' });
@@ -322,17 +274,7 @@ async function githubInstaller(request, env, ctx, file) {
   return new Response(r.body, { status: r.status, headers });
 }
 
-/**
- * App desktop Tauri (macOS, Windows) : flux de mise à jour signé et fichiers, relus depuis les releases GitHub (aucune
- * copie dans R2). Une plateforme = système et architecture ; les fichiers d'une version portent son numéro :
- *  - /app/tauri/<plateforme>/latest.json (+ .sig) : `tauri-<plateforme>-latest.json` de la dernière release, rendu
- *    octet pour octet (signé ed25519), la signature étant celle du tag annoncé ;
- *  - /app/tauri/<plateforme>/Laststream-<X.Y.Z>-<plateforme>.<ext> (app.tar.gz, dmg, setup.exe, AppImage, deb) : relayé
- *    depuis la release vX.Y.Z (plages comprises),
- *    sans redirection (l'updater n'accepte que app.laststream.app).
- */
 const TAURI_PLATFORMS = { 'macos-aarch64': ['app.tar.gz', 'dmg'], 'macos-x86_64': ['app.tar.gz', 'dmg'], 'windows-x86_64': ['setup.exe'], 'linux-x86_64': ['AppImage', 'deb'] };
-/** Fichier de mise à jour annoncé par le flux de chaque système. */
 const TAURI_UPDATE_EXT = { macos: 'app.tar.gz', windows: 'setup.exe', linux: 'AppImage' };
 const TAURI_PUBLIC = 'https://app.laststream.app/app/tauri/';
 const TAURI_TYPES = { 'app.tar.gz': 'application/gzip', dmg: 'application/x-apple-diskimage', 'setup.exe': 'application/vnd.microsoft.portable-executable', AppImage: 'application/vnd.appimage', deb: 'application/vnd.debian.binary-package' };
@@ -351,7 +293,6 @@ function tauriRequest(pathname) {
   return null;
 }
 
-/** Version d'un flux Tauri valide pour `platform` (fichier à l'adresse publique attendue, SHA-256 hexadécimal), sinon null. */
 export function tauriFeedVersion(text, platform) {
   let j;
   try { j = JSON.parse(text); } catch { return null; }
@@ -386,11 +327,6 @@ async function tauriRoute(request, env, ctx, req) {
   return githubInstaller(request, env, ctx, { name: req.file, type: req.type, version: req.version });
 }
 
-/**
- * Modèles chargés à la demande par l'app (LAST-1736) : /models/<famille>/<fichier>, relayés depuis la release GitHub
- * `models-<famille>-v<N>` (pièces jointes publiées par le workflow models.yml), avec CORS pour l'app web. Noms stricts.
- * Le .gz est servi tel quel (pas de content-encoding) : l'app le décompresse elle-même en comptant les octets.
- */
 const MODEL_FILES = {
   'sensitive/tinyclip40-vision-int8.onnx.gz': { tag: 'models-sensitive-v1', type: 'application/gzip' },
 };
@@ -400,7 +336,6 @@ export function modelRequest(pathname) {
   return m && Object.hasOwn(MODEL_FILES, m[1]) ? { key: m[1], ...MODEL_FILES[m[1]] } : null;
 }
 
-/** Durée de cache des modèles côté Cloudflare, par statut : 200 un jour, erreurs jamais. */
 export const MODEL_CACHE_TTL = { '200-299': 86400, '300-599': 0 };
 
 const MODEL_CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, HEAD, OPTIONS', 'access-control-expose-headers': 'content-length, content-range' };
@@ -411,8 +346,6 @@ async function modelRoute(request, env, ctx, model) {
   const name = model.key.split('/')[1];
   let r;
   try {
-    // Seules les réponses 200 sont gardées un jour : un 404 mis en cache (release pas encore publiée) bloquait le
-    // modèle 24 h après sa publication.
     r = await egressFetch(`${RELEASE_DOWNLOAD}${model.tag}/${name}`, { redirect: 'follow', cf: { cacheTtlByStatus: MODEL_CACHE_TTL, cacheEverything: true } }, { trigger: 'model_download', request, env, ctx });
   } catch (error) {
     if (error instanceof DebridEgressBlockedError) throw error;
@@ -432,7 +365,6 @@ async function modelRoute(request, env, ctx, model) {
   return new Response(r.body, { status: 200, headers });
 }
 
-/** Exception non gérée : journal et envoi Sentry (si SENTRY_DSN), puis 500 JSON sans détail. */
 function internalError(error, request, env, ctx) {
   reportUnhandledError(error, env, ctx, requestIdOf(request));
   return json(500, { error: 'internal' });
@@ -440,7 +372,6 @@ function internalError(error, request, env, ctx) {
 
 async function route(request, env, ctx) {
   const { pathname } = new URL(request.url);
-  // Fichiers d'application (trop gros pour les Workers Assets) : servis depuis R2, nom strict, en lecture seule.
   if (pathname === '/app/android/latest.json') return androidFeed(request, env, ctx);
   const tauri = tauriRequest(pathname);
   if (tauri) return tauriRoute(request, env, ctx, tauri);
@@ -449,7 +380,6 @@ async function route(request, env, ctx) {
   const file = env.APP_FILES && appFile(pathname);
   if (file) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'method_not_allowed' });
-    // Flux Windows : la dernière release GitHub d'abord ; R2 (téléversement manuel) seulement en repli.
     if (file.feed) {
       const fresh = await windowsFeed(request, env, ctx, file.feed === 'sig');
       if (fresh) return fresh;

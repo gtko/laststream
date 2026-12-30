@@ -1,19 +1,4 @@
 #!/usr/bin/env node
-/*
- * Traductions du site vitrine (LAST-1658) : les pages anglaises (public/en/) servent de source, chaque langue de l'app
- * (apps/web/src/i18n/locales.ts) qui a un catalogue i18n/<code>.json obtient sa copie sous public/<code>/.
- * Le français (public/) et l'anglais (public/en/) restent écrits à la main.
- *
- *   node scripts/i18n-site.mjs extract   relève les textes des pages anglaises → i18n/messages.json
- *   node scripts/i18n-site.mjs build     écrit public/<code>/ pour chaque catalogue, met à jour le sélecteur de langue,
- *                                        les liens hreflang de toutes les pages et sitemap.xml
- *   node scripts/i18n-site.mjs check     catalogues : textes manquants, balises ou entités différentes
- *
- * Un texte (« segment ») est une suite de texte et de balises en ligne (a, strong, em, code…) entre deux balises de bloc,
- * sans les balises qui l'entourent entièrement. Les attributs alt, title, aria-label, placeholder, data-open, data-close et
- * le contenu des balises meta de description et de partage sont des segments à part. Scripts, styles, SVG et
- * commentaires ne sont pas traduits. Un texte absent du catalogue reste en anglais.
- */
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -24,7 +9,6 @@ const I18N = join(SITE, 'i18n');
 const ORIGIN = 'https://laststream.app';
 const LOCALES_TS = join(SITE, '..', 'web', 'src', 'i18n', 'locales.ts');
 
-/** Textes de public/app.js (téléchargements, visionneuse) : repris tels quels de son dictionnaire anglais. */
 const APP_STRINGS = {
   mb: 'MB',
   others: 'The other platforms are just below.',
@@ -41,7 +25,6 @@ const APP_STRINGS = {
   badge: 'For your device',
 };
 
-/** Langues de l'app (même liste que l'interface). Le site ne prend que celles qui ont leur propre catalogue. */
 function locales() {
   const src = readFileSync(LOCALES_TS, 'utf8');
   return [...src.matchAll(/\{ code: '([^']+)', name: '([^']+)'([^}]*)\}/g)].map((m) => ({
@@ -53,22 +36,16 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const p = join(dir, f);
   return statSync(p).isDirectory() ? walk(p) : f === 'index.html' ? [p] : [];
 });
-/** Pages anglaises, chemin public (« /en/guides/add-a-source/ »). */
 const enPages = () => walk(join(PUB, 'en')).map((f) => '/' + relative(PUB, dirname(f)).split('\\').join('/') + '/');
 const fileOf = (path) => join(PUB, path, 'index.html');
 
-/* ---------- Découpage ---------- */
-
-/** Jamais traduits : commentaires, scripts, styles, SVG, blocs préformatés et le sélecteur de langue. */
 const PROTECTED = /<!--[\s\S]*?-->|<(script|style|svg|pre|template)\b[\s\S]*?<\/\1\s*>|<nav class="lang"[\s\S]*?<\/nav>/gi;
-/** Noms de langue (liens vers les autres versions) : gardés tels quels. */
 const SKIP = new Set(['Français', 'English']);
 const INLINE = new Set(['a', 'strong', 'em', 'b', 'i', 'span', 'code', 'br', 'small', 'kbd', 'abbr', 'sup', 'sub', 'mark', 'time', 'img', 'wbr', 's', 'u', 'q', 'cite', 'bdi']);
 const VOID = new Set(['br', 'img', 'wbr', 'meta', 'link', 'input', 'source', 'hr', 'area', 'base', 'col', 'embed', 'track']);
 const TRANSLATED_ATTRS = new Set(['alt', 'title', 'aria-label', 'placeholder', 'data-open', 'data-close']);
 const META_KEYS = /^(description|og:title|og:description|og:image:alt|twitter:title|twitter:description|twitter:image:alt)$/;
 
-/** Jetons : { kind: 'text'|'tag'|'raw', s, start, end, name?, close? }. */
 function tokenize(html) {
   const out = [];
   let i = 0;
@@ -100,13 +77,11 @@ const hasWords = (s) => !SKIP.has(s) && hasLetters(s);
 const hasLetters = (s) => /\p{L}{2,}/u.test(s.replace(/<[^>]+>/g, '').replace(/&[a-z]+;|&#\d+;/gi, ''));
 const isInline = (t) => t.kind === 'tag' && INLINE.has(t.name);
 
-/** Segments de texte d'une page : [{ start, end, key }] (positions dans le HTML source). */
 function segments(html) {
   const toks = tokenize(html);
   const out = [];
   let run = [];
   const blank = (t) => (t.kind === 'text' && !t.s.trim()) || (t.kind === 'tag' && t.name === 'br');
-  /** Segment run[a, b) : rogné, sans balise englobante ; coupé aux balises orphelines ; éclaté s'il n'a que des éléments. */
   const emit = (a, b) => {
     for (;;) {
       while (a < b && blank(run[a])) a++;
@@ -125,7 +100,6 @@ function segments(html) {
       emit(s, b);
       return;
     }
-    // Plusieurs liens côte à côte sans texte entre eux (boutons, précédent/suivant) : un segment chacun.
     const tops = [];
     let depth = 0;
     let textTop = false;
@@ -156,7 +130,6 @@ function segments(html) {
   return out;
 }
 
-/** La balise ouvrante run[a] se ferme-t-elle en run[b] (et pas avant) ? */
 function matches(run, a, b) {
   let depth = 0;
   for (let k = a; k <= b; k++) {
@@ -168,7 +141,6 @@ function matches(run, a, b) {
   return false;
 }
 
-/** Indices des balises en ligne sans partenaire dans run[a, b). */
 function unmatched(run, a, b) {
   const stack = [];
   const bad = new Set();
@@ -185,7 +157,6 @@ function unmatched(run, a, b) {
   return bad;
 }
 
-/** Attributs traduisibles d'une balise : [{ start, end, key }] (positions de la valeur). */
 function attrSegments(html) {
   const out = [];
   for (const t of tokenize(html)) {
@@ -202,8 +173,6 @@ function attrSegments(html) {
   }
   return out;
 }
-
-/* ---------- Commandes ---------- */
 
 const readJson = (p, d) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : d);
 const appKeys = () => {
@@ -252,12 +221,10 @@ function check() {
   if (failed) process.exit(1);
 }
 
-/** Langues du site en plus du français et de l'anglais : celles qui ont un catalogue i18n/<code>.json. */
 function siteLocales() {
   return locales().filter((l) => l.code !== 'fr' && l.code !== 'en' && existsSync(join(I18N, l.code + '.json')));
 }
 
-/** Correspondance des pages : chemin anglais → chemin français (lien hreflang="fr" de la page anglaise). */
 function pageGroups() {
   return enPages().map((en) => {
     const html = readFileSync(fileOf(en), 'utf8');
@@ -269,7 +236,6 @@ function pageGroups() {
 const ogLocale = (code) => (code.includes('-') ? code.replace('-', '_') : code);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** Liens hreflang de la page d'un groupe (en tête de page). */
 function alternates(group, langs) {
   const lines = [];
   if (group.fr) lines.push('<link rel="alternate" hreflang="fr" href="' + ORIGIN + group.fr + '">');
@@ -280,7 +246,6 @@ function alternates(group, langs) {
 }
 const localized = (enPath, code) => '/' + code + enPath.slice(3);
 
-/** Menu des autres langues, inséré dans le sélecteur FR/EN de chaque page. */
 function langMenu(group, langs, current, all) {
   if (!langs.length) return '';
   const items = langs.map((l) => '<li><a href="' + localized(group.en, l.code) + '" hreflang="' + l.code + '" lang="' + l.code + '"' +
@@ -290,11 +255,6 @@ function langMenu(group, langs, current, all) {
     '><span aria-hidden="true">' + esc(label) + '</span><span class="sr-only">Languages</span></summary><ul>' + items + '</ul></details><!-- langues:fin -->';
 }
 
-/**
- * Langue du navigateur par défaut. Sur une page française, redirige vers la même page dans la langue préférée du
- * visiteur : son dernier choix dans le sélecteur (mémorisé), sinon la première langue de navigator.languages qui a
- * une version du site, sinon l'anglais. Les robots d'indexation restent sur la page demandée.
- */
 function langScript(group, langs, current) {
   const codes = ['en', ...langs.map((l) => l.code)];
   const js = "(function(){var K='ls-lang',C=" + JSON.stringify(current) + ',L=' + JSON.stringify(codes) + ',R=' + JSON.stringify(group.en.slice(3)) + ';' +
@@ -321,7 +281,6 @@ function applyShared(html, group, langs, current, all) {
   return orderLangNav(html, current);
 }
 
-/** La langue de la page (donc celle du navigateur, après la redirection) passe en tête du sélecteur. */
 function orderLangNav(html, current) {
   return html.replace(/(<nav class="lang"[^>]*>)([\s\S]*?)(\s*<\/nav>)/, (m, open, body, close) => {
     const ws = '\n' + (body.match(/^\s*?([ \t]*)\S/) || ['', ''])[1];
@@ -329,7 +288,7 @@ function orderLangNav(html, current) {
     const fr = pick(/<a [^>]*hreflang="fr"[^>]*>[\s\S]*?<\/a>/);
     const en = pick(/<a [^>]*hreflang="en"[^>]*>[\s\S]*?<\/a>/);
     const more = pick(/<!-- langues:début[\s\S]*?<!-- langues:fin -->/);
-    if (body.trim()) return m; // structure inattendue : on ne touche à rien
+    if (body.trim()) return m;
     const parts = current === 'fr' || !current ? [fr, en, more] : current === 'en' ? [en, fr, more] : [more, fr, en];
     return open + ws + parts.filter(Boolean).join(ws) + close.replace(/^\s*\n/, '\n');
   });
@@ -339,7 +298,6 @@ function build() {
   const all = locales();
   const langs = siteLocales();
   const groups = pageGroups();
-  // Pages générées par un build précédent pour une langue qui n'a plus de catalogue : retirées.
   const keep = new Set(['en', 'fr', ...langs.map((l) => l.code)]);
   const known = new Set(all.map((l) => l.code));
   for (const d of readdirSync(PUB)) if (known.has(d) && !keep.has(d)) rmSync(join(PUB, d), { recursive: true });
@@ -359,15 +317,12 @@ function build() {
       html = html.replace(/<html lang="en"[^>]*>/, '<html lang="' + l.code + '"' + (l.rtl ? ' dir="rtl"' : '') + '>');
       html = html.replace(/<meta property="og:locale" content="[^"]*">/, '<meta property="og:locale" content="' + ogLocale(l.code) + '">');
       html = html.replace(/<meta property="og:locale:alternate" content="[^"]*">\n?/g, '');
-      // Liens internes vers la même langue (le sélecteur garde ses liens vers le français et l'anglais).
       const navs = [];
       html = html.replace(/<nav class="lang"[\s\S]*?<\/nav>/g, (m) => { navs.push(m); return '\u0000nav' + (navs.length - 1) + '\u0000'; });
       html = html.split(ORIGIN + '/en/').join(ORIGIN + '/' + l.code + '/').replace(/(href|src|action)="\/en\//g, '$1="/' + l.code + '/');
-      // oxlint-disable-next-line no-control-regex -- sentinelle NUL interne pour préserver la nav
+      // oxlint-disable-next-line no-control-regex
       html = html.replace(/\u0000nav(\d+)\u0000/g, (m, i) => navs[Number(i)]);
-      // Ressources relatives des guides (captures, extrait vidéo) : celles de la page anglaise.
       html = html.replace(/(src|href|poster)="\.\/([^"]+)"/g, (m, a, p) => a + '="' + g.en + p + '"');
-      // Le sélecteur FR/EN n'indique plus l'anglais comme page courante.
       html = html.replace(/(<nav class="lang"[\s\S]*?)<\/nav>/, (m) => m.replace(/ aria-current="page"/g, ''));
       html = html.replace('</body>', '<script type="application/json" id="ls-i18n">' + appJson(cat) + '</script>\n</body>');
       html = applyShared(html, g, langs, l.code, all);
@@ -390,14 +345,12 @@ function writeSitemap(groups, langs) {
   const p = join(PUB, 'sitemap.xml');
   const old = readFileSync(p, 'utf8');
   const lastmod = new Map([...old.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]));
-  // Pages hors groupes (sans version anglaise) : gardées telles quelles.
   const grouped = new Set(groups.flatMap((g) => [g.en, g.fr].filter(Boolean).map((x) => ORIGIN + x)));
   const kept = [...old.matchAll(/ {2}<url>[\s\S]*?<\/url>\n/g)].map((m) => m[0]).filter((u) => {
     const loc = (u.match(/<loc>([^<]+)<\/loc>/) || [])[1] || '';
     return !grouped.has(loc) && !langs.some((l) => loc.startsWith(ORIGIN + '/' + l.code + '/'));
   });
   const urls = [];
-  // Ordre du sitemap existant (pages nouvelles à la fin).
   const pos = (g) => { const i = old.indexOf('<loc>' + ORIGIN + (g.fr || g.en) + '</loc>'); return i < 0 ? Infinity : i; };
   for (const g of [...groups].sort((a, b) => pos(a) - pos(b))) {
     const alts = [];

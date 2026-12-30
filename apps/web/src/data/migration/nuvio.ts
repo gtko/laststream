@@ -1,12 +1,3 @@
-/* Lecture d'une sauvegarde Nuvio (fichier JSON, lu en mémoire). Formats reconnus, à n'importe quel niveau du fichier :
- * - bibliothèque : `LibraryItem` (`id`, `type`, `name`, `savedAtEpochMs`, `imdbId`, `tmdbId`, `mediaCategory`, `listKeys`) ;
- * - progression : `WatchProgressEntry` (`parentMetaId`, `videoId`, `seasonNumber`, `episodeNumber`, `lastPositionMs`,
- *   `durationMs`, `lastUpdatedEpochMs`, `isCompleted`) ;
- * - vus : groupes `{ id, type, entries: [{ season, episode, markedAtEpochMs }] }` ou éléments `{ id, type, markedAtEpochMs }` ;
- * - ancienne app (React Native) : objet `watchProgress` `{ "<type>:<id>[:<épisode>]": { currentTime, duration, lastUpdated } }` ;
- * - addons : objets portant `transportUrl`.
- * La progression est reprise à la seconde près quand le fichier la contient (positions en ms ou en s selon le format). */
-
 import { addonOfDescriptor } from './stremio';
 import {
   hasRef, isObject, num, posInt, refOfMediaId, str, timeOf, typeOf,
@@ -14,7 +5,6 @@ import {
 } from './types';
 import { t as tr } from '../../i18n';
 
-/** Au-delà de ce taux, Nuvio compte l'épisode ou le film comme vu (WatchProgressCompletionPercentThreshold). */
 const COMPLETED_RATIO = 0.9;
 
 const refOf = (o: Record<string, unknown>, id: string): TitleRef => {
@@ -41,7 +31,6 @@ function libraryItem(o: Record<string, unknown>): MigrationItem[] {
   return out;
 }
 
-/** Épisode d'un `videoId` (`tt123:1:2`), à défaut des champs numérotés. */
 function episodeOf(o: Record<string, unknown>, sKey: string, eKey: string): EpisodeRef | null {
   const season = num(o[sKey]);
   const episode = num(o[eKey]);
@@ -86,7 +75,6 @@ function watchedGroup(o: Record<string, unknown>): MigrationItem[] {
   return episodes.length ? [{ uid: 'nuvio:' + id + ':watched:' + episodes.length, action: 'watched', type, ref, title, at, episodes }] : [];
 }
 
-/** Ancienne app : `{ "series:tt1:tt1:1:2": { currentTime, duration, lastUpdated } }` (secondes). */
 function legacyProgress(map: Record<string, unknown>): MigrationItem[] {
   const out: MigrationItem[] = [];
   for (const [rawKey, v] of Object.entries(map)) {
@@ -115,7 +103,6 @@ function walk(v: unknown, depth: number, visit: (o: Record<string, unknown>, key
   for (const [k, w] of Object.entries(v)) if (typeof w === 'object' && w !== null) walk(w, depth + 1, visit, k);
 }
 
-/** Lit une sauvegarde Nuvio. Rien n'est envoyé : le fichier est lu en mémoire. */
 export function parseNuvioBackup(json: unknown): MigrationBundle {
   const items: MigrationItem[] = [];
   const addons: MigrationAddon[] = [];
@@ -128,7 +115,6 @@ export function parseNuvioBackup(json: unknown): MigrationBundle {
     else if (typeof o.id === 'string' && typeof o.type === 'string' && typeof o.name === 'string' && ('savedAtEpochMs' in o || 'listKeys' in o)) items.push(...libraryItem(o));
     else if (/progress/i.test(key) && Object.values(o).some((x) => isObject(x) && 'currentTime' in x)) items.push(...legacyProgress(o));
   });
-  // Une même progression peut figurer deux fois (copie locale et copie synchronisée) : la plus récente l'emporte.
   const byUid = new Map<string, MigrationItem>();
   for (const it of items) {
     const prev = byUid.get(it.uid);

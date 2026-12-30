@@ -1,9 +1,7 @@
-// LAST-120 : un contenu externe (pseudo, annonce, nom, saison…) ne devient jamais du HTML actif dans les rendus innerHTML.
 import { describe, expect, it } from 'vitest';
 
 const PAYLOAD = '<img src=x onerror=alert(1)>';
 
-// `dom.js` et `player.js` lisent la page à l'import : on pose le squelette minimal avant de charger les modules.
 document.body.innerHTML = '<div id="app"></div><div id="player"></div><div id="detail" hidden></div><div id="modal" hidden><div class="modal"><div id="modal-body"></div></div><button id="modal-close"></button></div><div id="toast"></div>';
 
 const NOW_ISO = '2026-10-19T00:00:00.000Z';

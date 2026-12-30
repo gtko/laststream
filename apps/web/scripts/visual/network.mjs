@@ -1,10 +1,3 @@
-// Réseau des tests visuels : tout ce qui sort de l'app est servi en local ou coupé, pour un rendu identique d'un run à
-// l'autre et sans dépendre d'internet ni d'un serveur Laststream.
-//  - catalogue factice (apps/site/guides-capture/mock-catalog.mjs : titres inventés, jaquettes générées) ;
-//  - polices de l'app (Host Grotesk) servies depuis apps/site/public/assets/fonts au lieu de Google Fonts ;
-//  - films libres de la démo : petit clip généré par ffmpeg (aucun fichier lourd dans le dépôt) ;
-//  - interrupteurs (/flags) : espaces derrière un flag allumés, pour les capturer aussi ;
-//  - tout autre hôte : coupé (et compté, pour le rapport).
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -14,7 +7,6 @@ const FONTS = resolve(import.meta.dirname, '..', '..', '..', 'site', 'public', '
 const FONT_CSS_HOST = 'fonts.googleapis.com';
 const FONT_FILE_HOST = 'fonts.local.test';
 
-/** Polices de l'app en local : chaque graisse demandée pointe sur le fichier le plus proche disponible. */
 const FONT_FACES = [
   ['Host Grotesk', 400, 'host-latin-var.woff2'],
   ['Host Grotesk', 500, 'host-latin-var.woff2'],
@@ -26,7 +18,6 @@ const FONT_CSS = FONT_FACES.map(([family, weight, file]) =>
   `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:block;src:url(https://${FONT_FILE_HOST}/${file}) format('woff2')}`,
 ).join('\n');
 
-/** Films libres de la démo (data/demoMedia.ts) : fiche minimale, le catalogue factice ne les connaît pas. */
 const DEMO_FILMS = {
   133701: { title: 'Tears of Steel', runtime: 12, date: '2012-09-26', overview: 'Court métrage libre du Blender Studio.' },
   891761: { title: 'Sprite Fright', runtime: 10, date: '2021-10-29', overview: 'Court métrage libre du Blender Studio.' },
@@ -44,7 +35,6 @@ function demoFilmDetail(id) {
   };
 }
 
-/** Sans bande-annonce : le lecteur YouTube (coupé ici) laisserait un cadre qui change d'un run à l'autre. */
 function withoutTrailers(body) {
   if (!body || typeof body !== 'object') return body;
   if (body.videos) return { ...body, videos: { results: [] } };
@@ -52,7 +42,6 @@ function withoutTrailers(body) {
   return body;
 }
 
-/** Clip de 20 s (VP9/Opus, lisible par le Chromium de Playwright) généré une fois ; null sans ffmpeg. */
 export function makeDemoClip(dir) {
   const out = join(dir, 'demo-clip.webm');
   if (existsSync(out)) return out;
@@ -63,10 +52,6 @@ export function makeDemoClip(dir) {
   return r.status === 0 ? out : null;
 }
 
-/**
- * TV factice : les chaînes de la TNT (noms seulement, sans logo ni flux, pour que le classement de src/data/tvRank.ts les
- * retienne) et un programme inventé par tranches de 30 min.
- */
 const TV_NAMES = ['TF1', 'France 2', 'France 3', 'Canal+', 'France 5', 'M6', 'Arte', 'C8'];
 const TV_CATS = ['Généraliste', 'Info', 'Cinéma', 'Jeunesse', 'Documentaire', 'Sport', 'Musique', 'Info'];
 const TV_CHANNELS = TV_NAMES.map((name, i) => ({
@@ -98,12 +83,6 @@ function tvResponse(pathname, searchParams) {
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,HEAD' };
 
-/**
- * Branche le réseau factice sur un contexte Playwright. `base` : origine de l'app servie (build de production).
- * `breakCss` : expression des feuilles de l'app à refuser (autotest). Renvoie l'ensemble des hôtes coupés (rapport).
- * `serverLt` : l'app est servie par un vrai serveur Laststream (vidéos des premiers pas) ; seul son catalogue (/lt/) est
- * factice. `extra(route, url)` : réponses propres à l'appelant (vrai si la requête est traitée).
- */
 export async function installNetwork(context, { base, clip, breakCss = null, serverLt = false, extra = null }) {
   const blocked = new Set();
   const clipBytes = clip ? readFileSync(clip) : null;
@@ -111,7 +90,6 @@ export async function installNetwork(context, { base, clip, breakCss = null, ser
     const req = route.request();
     const url = new URL(req.url());
     if (url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
-    // Autotest du détecteur : feuille de l'app volontairement absente (panne vue en production le 2026-12-08).
     if (url.origin === base && breakCss && breakCss.test(url.pathname)) return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
     if (extra && extra(route, url)) return undefined;
     if (url.origin === base && !(serverLt && /\/lt\/|^\/flags$|^\/demo\//.test(url.pathname))) return route.continue();

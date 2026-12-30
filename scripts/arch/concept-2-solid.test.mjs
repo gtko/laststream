@@ -1,4 +1,3 @@
-// Concept 2 — SOLID (responsabilité unique) : des fichiers et des fonctions courts.
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import test from 'node:test';
@@ -13,8 +12,6 @@ test(`concept 2 (SOLID): source files stay under ${MAX_FILE_LINES} lines (legacy
   ceilingRatchet('file-size-ceilings', 'Taille des fichiers', sizes, { max: MAX_FILE_LINES, hint: 'découper le fichier' });
 });
 
-// Fonctions : 80 lignes, 4 paramètres, 4 niveaux d'imbrication, complexité cyclomatique 15, 4 callbacks imbriqués
-// (règles dans solid.oxlintrc.json). Plafond par fichier = nombre de fonctions hors limites aujourd'hui.
 test('concept 2 (SOLID): function size and complexity limits (legacy files may not get worse)', () => {
   const bin = nodeBin(REPO_ROOT, 'oxlint');
   const out = spawnSync(bin, ['-c', 'scripts/arch/solid.oxlintrc.json', '--format', 'json', ...SOURCE_ROOTS], {

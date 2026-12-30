@@ -2,22 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { openUserDb } from '../src/platform/node/user-db.js';
 import { SocialV2Store } from '../src/user/social-v2-store.js';
 
-/**
- * Coups de cœur de l'accueil au niveau du store (LAST-191, lot 2) : un ami enfant n'apparaît jamais, le plafond de 200 amis
- * examinés s'applique, et la migration 33 crée la table, sa clé et son index, avec suppression en cascade avec le profil.
- */
-
 const NOW = Date.parse('2026-05-01T10:00:00.000Z');
 const ALICE = 'ALICEPID000AAAA';
 const BOB = 'BOBPIDAAAAAAAAAA';
 const KID = 'KIDPIDAAAAAAAAAA';
-/** Amis de la boucle du plafond : `friend000` à `friend200`, soit 201 profils adultes. */
 const FRIENDS = 201;
 
 const code = (n: number): string => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[n % 26] ?? 'A';
-/** Pid de test (16 caractères) dérivé de l'index : unique pour chaque ami. */
 const pidOf = (i: number): string => `${'C'.repeat(13)}${code(Math.floor(i / 676))}${code(Math.floor(i / 26))}${code(i)}`;
-/** Noms triés : `friend000` (premier) à `friend200` (dernier). */
 const handleOf = (i: number): string => `friend${String(i).padStart(3, '0')}`;
 
 function seeded() {

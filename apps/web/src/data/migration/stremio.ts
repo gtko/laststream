@@ -1,8 +1,3 @@
-/* Lecture de la bibliothèque Stremio, depuis un fichier d'export ou depuis le compte. Le compte est lu depuis l'appareil
- * (api.strem.io, comme l'app Stremio) : l'e-mail et le mot de passe ne passent ni par Laststream ni par lastAddon, ne sont
- * pas conservés, et la session ouverte pour la lecture est fermée aussitôt. Aucune écriture sur le compte Stremio :
- * seules les routes de lecture (`datastoreGet`, `addonCollectionGet`) sont appelées. */
-
 import { appFetch } from '../crossFetch';
 import {
   hasRef, isObject, num, refOfMediaId, str, timeOf, typeOf,
@@ -13,7 +8,6 @@ import { t } from '../../i18n';
 export const STREMIO_API = 'https://api.strem.io/api/';
 const TIMEOUT_MS = 30_000;
 
-/** Échec de lecture du compte : identifiants refusés, réseau, ou réponse inattendue. */
 export class StremioError extends Error {
   constructor(public kind: 'credentials' | 'network' | 'other', message: string) {
     super(message);
@@ -21,11 +15,8 @@ export class StremioError extends Error {
   }
 }
 
-// ---------- Bibliothèque ----------
-
 const isLibraryItem = (v: unknown): v is Record<string, unknown> => isObject(v) && typeof v._id === 'string' && typeof v.type === 'string' && (isObject(v.state) || 'removed' in v);
 
-/** Épisode désigné par un `video_id` Stremio (`tt123:1:2`). */
 function episodeOf(videoId: string): { season: number; episode: number } | null {
   const p = videoId.split(':');
   if (p.length < 3) return null;
@@ -34,7 +25,6 @@ function episodeOf(videoId: string): { season: number; episode: number } | null 
   return Number.isInteger(season) && Number.isInteger(episode) && episode > 0 ? { season, episode } : null;
 }
 
-/** Éléments à importer pour un titre de la bibliothèque Stremio (format `LibraryItem` de stremio-core). */
 export function itemsOfLibraryItem(raw: Record<string, unknown>): MigrationItem[] {
   const id = str(raw._id);
   const title = str(raw.name) || id;
@@ -44,7 +34,6 @@ export function itemsOfLibraryItem(raw: Record<string, unknown>): MigrationItem[
   const ref = refOfMediaId(id);
   const base = { type: type ?? 'movie', ref, title, at } as const;
   if (!type) {
-    // Chaînes TV, vidéos d'addons : rien d'équivalent dans Laststream. Seuls les titres de la bibliothèque sont signalés.
     if (raw.removed === true) return [];
     return [{ ...base, uid: 'stremio:' + id + ':library', action: 'library', skipReason: str(raw.type) === 'tv' || str(raw.type) === 'channel' ? t('Chaîne TV : pas de correspondance dans la bibliothèque') : t('Type « {type} » non pris en charge', { type: str(raw.type) }) }];
   }
@@ -75,7 +64,6 @@ export function itemsOfLibraryItem(raw: Record<string, unknown>): MigrationItem[
   return out;
 }
 
-/** Titres aimés d'un export (`likes`, `liked` ou `loved`) : identifiants seuls ou objets `{ id | mediaId, type | mediaType, name }`. */
 function likedItems(root: Record<string, unknown>): MigrationItem[] {
   const raw = ['likes', 'liked', 'loved'].map((k) => root[k]).find(Array.isArray) as unknown[] | undefined;
   if (!raw) return [];
@@ -90,11 +78,8 @@ function likedItems(root: Record<string, unknown>): MigrationItem[] {
   return out;
 }
 
-// ---------- Addons ----------
-
 const OFFICIAL_HOSTS = /(^|\.)strem\.io$|(^|\.)stremio\.com$|^127\.0\.0\.1$|^localhost$/;
 
-/** Addon d'une collection Stremio (`{ transportUrl, manifest, flags }`). */
 export function addonOfDescriptor(d: unknown): MigrationAddon | null {
   if (!isObject(d)) return null;
   const url = str(d.transportUrl) || str(d.transport_url) || str(d.manifestUrl);
@@ -102,13 +87,10 @@ export function addonOfDescriptor(d: unknown): MigrationAddon | null {
   const manifest = isObject(d.manifest) ? d.manifest : {};
   const flags = isObject(d.flags) ? d.flags : {};
   let host = '';
-  try { host = new URL(url).hostname; } catch { /* adresse illisible : signalée par le journal des addons */ }
+  try { host = new URL(url).hostname; } catch {}
   return { manifestUrl: url, name: str(manifest.name) || str(d.name) || host || t('Addon'), official: flags.official === true || flags.protected === true || OFFICIAL_HOSTS.test(host) };
 }
 
-// ---------- Fichier d'export ----------
-
-/** Tableaux d'objets d'un export, à la racine ou un niveau plus bas (`result`, `library`, `addons.addons`…). */
 function arraysOf(root: unknown): unknown[][] {
   if (Array.isArray(root)) return [root];
   if (!isObject(root)) return [];
@@ -117,14 +99,12 @@ function arraysOf(root: unknown): unknown[][] {
     if (Array.isArray(v)) out.push(v);
     else if (isObject(v)) {
       for (const w of Object.values(v)) if (Array.isArray(w)) out.push(w);
-      // Datastore exporté sous forme d'objet { id: item }.
       if (Object.values(v).some(isLibraryItem)) out.push(Object.values(v));
     }
   }
   return out;
 }
 
-/** Lit un export Stremio (bibliothèque et addons). Rien n'est envoyé : le fichier est lu en mémoire. */
 export function parseStremioExport(json: unknown, source: MigrationSource = 'stremio-file'): MigrationBundle {
   const items: MigrationItem[] = [];
   const addons: MigrationAddon[] = [];
@@ -146,8 +126,6 @@ export function parseStremioExport(json: unknown, source: MigrationSource = 'str
   if (!seen.size && !addons.length) notes.push(t('Aucune bibliothèque ni addon Stremio reconnu dans ce fichier.'));
   return { source, items, addons, notes };
 }
-
-// ---------- Compte (depuis l'appareil) ----------
 
 type FetchFn = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -174,17 +152,11 @@ async function apiCall<T>(method: string, body: Record<string, unknown>, fetchFn
 }
 
 export interface StremioAccountOptions {
-  /** Lire aussi la liste des addons (étape séparée, désactivée par défaut). */
   addons?: boolean;
   fetchFn?: FetchFn;
-  /** Étape en cours, pour l'affichage. */
   onStep?: (step: 'login' | 'library' | 'addons') => void;
 }
 
-/**
- * Lit la bibliothèque (et, si demandé, les addons) du compte Stremio depuis l'appareil. Les identifiants ne sont utilisés
- * que pour ouvrir une session de lecture, fermée à la fin même en cas d'échec.
- */
 export async function readStremioAccount(email: string, password: string, opts: StremioAccountOptions = {}): Promise<MigrationBundle> {
   const fetchFn = opts.fetchFn ?? ((u, i) => appFetch(u, i));
   opts.onStep?.('login');
@@ -204,7 +176,6 @@ export async function readStremioAccount(email: string, password: string, opts: 
     }
     return bundle;
   } finally {
-    // Session de lecture seulement : fermée tout de suite (sans effet sur les autres appareils du compte).
     void apiCall('logout', { type: 'Logout', authKey }, fetchFn).catch(() => undefined);
   }
 }

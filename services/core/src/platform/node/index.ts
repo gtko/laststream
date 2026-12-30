@@ -16,7 +16,6 @@ export { createNodeAvatarAssets } from './avatar-assets.js';
 export { createMemoryKvCache } from './kv-cache.js';
 export { nodeScheduler } from './scheduler.js';
 
-/** Plateforme Node : process.env, undici, timers, mémoire, fichiers. */
 export function createNodePlatform(): Platform {
   const metrics = createMemoryMetrics();
   return {

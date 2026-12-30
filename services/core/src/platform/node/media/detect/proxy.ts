@@ -6,7 +6,6 @@ import { type EnvLike, platform, runtimeEnv } from '../../../index.js';
 import { isLiteralSafe } from '../../../../lt/guard.js';
 import type { LocalUrlPolicy } from '../../../../lt/detect/media-url.js';
 
-/** Plafond d'octets téléchargés par job : 400 Mo par défaut (audio entrelacé avec la vidéo), LASTADDON_SKIP_DETECT_MAX_MB le règle. */
 const DEFAULT_JOB_MB = 400;
 
 export function jobByteBudget(env: EnvLike = runtimeEnv().all()): number {
@@ -15,7 +14,6 @@ export function jobByteBudget(env: EnvLike = runtimeEnv().all()): number {
 }
 const MAX_HOPS = 4;
 
-/** Compteur d'octets partagé par toutes les sources d'un job. */
 export class ByteBudget {
   used = 0;
   exceeded = false;
@@ -26,7 +24,6 @@ export class ByteBudget {
 }
 
 export interface SourceProxy {
-  /** URL locale à donner à ffmpeg/ffprobe : l'URL réelle (et son jeton) ne figure jamais dans leurs arguments. */
   url: string;
   close(): Promise<void>;
 }
@@ -51,7 +48,6 @@ async function serve(
   if (range !== undefined) headers.range = range;
   let url = target;
   for (let hop = 0; hop <= MAX_HOPS; hop += 1) {
-    // Chaque saut est revérifié (littéral ici, DNS à la connexion par l'agent épinglé).
     if (!allowLocal(url) && !isLiteralSafe(url)) {
       res.writeHead(403).end();
       return;
@@ -102,10 +98,6 @@ async function serve(
   res.writeHead(502).end();
 }
 
-/**
- * Relais local qui compte les octets lus : ffmpeg lit http://127.0.0.1:port/ (Range transmis), le relais suit les
- * redirections avec contrôle d'adresse et coupe la lecture quand le budget du job est épuisé.
- */
 export async function openSource(target: URL, budget: ByteBudget, allowLocal: LocalUrlPolicy): Promise<SourceProxy> {
   const server: Server = createServer((req, res) => {
     serve(target, budget, allowLocal, req, res).catch(() => {

@@ -1,5 +1,3 @@
-// Présence v2 du lecteur (Social v2, lot 4b) : construction du relevé, politique d'émission, saut de lecture, et contrôleur
-// (titre au démarrage, pause et saut après le délai minimal, battement de 25 s, invisible, profil enfant, erreurs silencieuses).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { setStatus } from '../src/data/socialStore';
@@ -85,7 +83,6 @@ describe('politique d’émission', () => {
   });
 });
 
-// ---- Contrôleur ----
 type Put = (w: unknown) => Promise<unknown>;
 
 describe('contrôleur de présence', () => {
@@ -114,7 +111,7 @@ describe('contrôleur de présence', () => {
     expect(put).toHaveBeenLastCalledWith(null);
 
     setPresenceMedia(MOVIE);
-    expect(put).toHaveBeenCalledTimes(1); // attend le premier relevé
+    expect(put).toHaveBeenCalledTimes(1);
     presenceTick({ time: 100, duration: 7200, paused: false });
     expect(put).toHaveBeenCalledTimes(2);
     expect(put.mock.calls[1]![0]).toMatchObject({ type: 'movie', tmdbId: 603, title: 'Matrix', pos: 100, duration: 7200, paused: false });
@@ -130,22 +127,22 @@ describe('contrôleur de présence', () => {
   it('pause envoyée après le délai minimal, saut fusionné dans une rafale', () => {
     startPresenceV2(false);
     setPresenceMedia(MOVIE);
-    presenceTick({ time: 100, paused: false }); // t=0 : titre
+    presenceTick({ time: 100, paused: false });
     expect(put).toHaveBeenCalledTimes(2);
 
     vi.advanceTimersByTime(100);
-    presenceTick({ time: 100.1, paused: false }); // lecture normale
+    presenceTick({ time: 100.1, paused: false });
     vi.advanceTimersByTime(100);
-    presenceTick({ time: 500, paused: false }); // saut de 400 s en 100 ms : en attente (délai minimal)
+    presenceTick({ time: 500, paused: false });
     expect(put).toHaveBeenCalledTimes(2);
 
     vi.advanceTimersByTime(800);
-    presenceTick({ time: 500.8, paused: false }); // t=1000 : le saut part, position à jour
+    presenceTick({ time: 500.8, paused: false });
     expect(put).toHaveBeenCalledTimes(3);
     expect(put.mock.calls[2]![0]).toMatchObject({ pos: 500.8, paused: false });
 
     vi.advanceTimersByTime(200);
-    presenceTick({ time: 501, paused: true }); // pause : après 1 s depuis le dernier envoi seulement
+    presenceTick({ time: 501, paused: true });
     expect(put).toHaveBeenCalledTimes(3);
     vi.advanceTimersByTime(DEBOUNCE_MS);
     presenceTick({ time: 501, paused: true });
@@ -211,7 +208,6 @@ describe('contrôleur de présence', () => {
   });
 });
 
-// ---- Bascule vers « invisible » (statut lu dans le store) ----
 describe('passage en invisible : DELETE immédiat', () => {
   let put: ReturnType<typeof vi.fn>;
   let del: ReturnType<typeof vi.fn>;
@@ -222,8 +218,7 @@ describe('passage en invisible : DELETE immédiat', () => {
     put = vi.fn(async () => undefined);
     del = vi.fn(async () => undefined);
     setPresenceSender({ put: put as unknown as Put, del: del as unknown as () => Promise<unknown> });
-    setPresenceStatusSource(null); // statut lu dans le store social
-    // Réponse du serveur à PUT /social/status : le statut demandé est renvoyé.
+    setPresenceStatusSource(null);
     vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
       if (String(url).endsWith('/social/status')) {
         return new Response(JSON.stringify({ status: JSON.parse(String(init?.body)).status }), { status: 200 });
@@ -249,7 +244,6 @@ describe('passage en invisible : DELETE immédiat', () => {
     await setStatus('invisible');
     expect(del).toHaveBeenCalledTimes(1);
 
-    // Rien de plus pendant l'invisibilité : ni titre, ni battement, et la fermeture ne redemande pas de DELETE.
     presenceTick({ time: 11, paused: false });
     expect(put).toHaveBeenCalledTimes(2);
     stopPresenceV2();

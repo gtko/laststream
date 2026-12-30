@@ -1,6 +1,3 @@
-// Tests visuels (apps/web/scripts/visual) : chaque route du routeur web a au moins un écran capturé, et chaque écran a
-// sa capture de référence versionnée pour chacun de ses formats. Une nouvelle route sans capture fait échouer la CI ;
-// les routes pas encore couvertes sont gelées dans baselines.json (visual-uncovered-routes) et ne peuvent que disparaître.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +10,6 @@ const ROUTER = 'apps/web/src/ui/router.ts';
 const REFS = 'apps/web/tests/visual';
 const { SCREENS, expectedShots } = await import(pathToFileURL(path.join(REPO_ROOT, 'apps/web/scripts/visual/screens.mjs')).href);
 
-/** `kind` des routes reconnues par parseRouteRaw (src/ui/router.ts), plus l'accueil (`home`, hors routeur). */
 export function routeKinds(routerSource) {
   const start = routerSource.indexOf('function parseRouteRaw');
   assert.ok(start >= 0, `${ROUTER} : parseRouteRaw introuvable (adapter scripts/arch/visual-coverage.test.mjs)`);

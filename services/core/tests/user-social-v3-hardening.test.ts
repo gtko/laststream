@@ -7,15 +7,9 @@ import { SocialV3Store } from '../src/user/social-v3-store.js';
 import type { SqlDb } from '../src/user/sql.js';
 import { UserStore } from '../src/user/store.js';
 
-/**
- * Durcissement social v3 testé contre SQLite Node directement (hors runtime Workers) : identité retirée sans résidu, migration
- * 23, limites persistantes, expiration des liens publics. Les cas HTTP sont dans social-v3-hardening.test.ts.
- */
-
 const START = Date.parse('2026-05-01T10:00:00.000Z');
 const DAY = 24 * 3_600_000;
 
-/** Base Node avec deux ou trois profils adultes (pid PID1…), sans passer par HTTP. */
 function seeded(count = 3): SqlDb {
   const db = openUserDb(':memory:');
   for (let n = 1; n <= count; n += 1) {
@@ -41,7 +35,6 @@ describe('1. identité retirée : tables et groupes (base directe)', () => {
     expect(list.result).toBe('ok');
     if (list.result !== 'ok') return;
     expect(v3.addItem('PID1AAAAAAAAAAAA', list.list.id, { type: 'movie', tmdbId: 1, title: 'A' }, START).result).toBe('ok');
-    // Un élément ajouté par ce profil dans la liste d'un autre.
     db.exec("INSERT INTO shared_lists (id, owner_pid, name, created_at) VALUES ('other', 'PID2AAAAAAAAAAAA', 'L2', 1)");
     db.exec("INSERT INTO shared_list_members (list_id, pid) VALUES ('other', 'PID2AAAAAAAAAAAA'), ('other', 'PID1AAAAAAAAAAAA')");
     db.exec("INSERT INTO shared_list_items (list_id, type, tmdb_id, title, added_by, added_at) VALUES ('other', 'movie', 2, 'B', 'PID1AAAAAAAAAAAA', 1)");
@@ -96,7 +89,6 @@ describe('5. limites de débit persistantes (base directe)', () => {
     for (let n = 0; n < 60; n += 1) expect(first.consumePublicRead('203.0.113.9', START)).toBeUndefined();
     expect(second.consumePublicRead('203.0.113.9', START)).toBeGreaterThan(0);
     expect(second.consumePublicRead('203.0.113.10', START)).toBeUndefined();
-    // Seul un condensat de l'adresse est conservé.
     const keys = db.prepare('SELECT DISTINCT key FROM rate_hits').all().map((row) => String(row.key));
     expect(keys.every((key) => !key.includes('203.0.113'))).toBe(true);
   });

@@ -1,4 +1,3 @@
-// « Demander à l'IA » en pause (LAST-1733) : image envoyée au modèle de vision, réponse enrichie par TMDB, cache et limites.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { fakeLookup, json, mockUpstream, type MockUpstream, postJson, startApp, type RunningApp, fullToken } from './lt-harness.js';
 
@@ -57,7 +56,6 @@ describe('lt/who-ai', () => {
     expect(user[0]?.text).toContain('7 : John Candy, Gus Polinski');
     expect(user[0]?.text).toContain('John Candy (53 %)');
     expect(user[1]?.image_url?.url).toBe(IMAGE);
-    // Mois du compte (plafond de 2 € par an), jour du compte, puis budget global du jour.
     expect(quotaTakes.map((q) => [q.budget, q.period])).toEqual([[25, 'month'], [5, 'day'], [1000, 'day']]);
     expect(quotaTakes[0]?.provider).toBe(quotaTakes[1]?.provider);
   });

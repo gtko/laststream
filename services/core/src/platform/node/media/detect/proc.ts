@@ -2,25 +2,20 @@ import { spawn } from 'node:child_process';
 
 export interface RunOptions {
   timeoutMs: number;
-  /** Octets maximaux lus sur stdout ; au-delà, le processus est tué. */
   maxStdout?: number;
-  /** Données écrites sur stdin. */
   stdin?: Uint8Array;
 }
 
 export interface RunResult {
   code: number | null;
   stdout: Buffer;
-  /** Fin de stderr (au plus 256 Ko). */
   stderr: string;
-  /** Vrai si le processus a été tué (délai dépassé ou sortie trop grande). */
   killed: boolean;
 }
 
 const STDERR_TAIL = 256 * 1024;
 const NO_LIMIT = Number.MAX_SAFE_INTEGER;
 
-/** Lance un processus sans shell, le tue au délai ou au plafond de sortie. N'écrit rien dans les journaux. */
 export function runProcess(command: string, args: readonly string[], options: RunOptions): Promise<RunResult> {
   return new Promise((resolve) => {
     const child = spawn(command, [...args], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });

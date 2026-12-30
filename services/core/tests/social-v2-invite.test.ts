@@ -4,8 +4,6 @@ import { type RunningApp, startApp } from './lt-harness.js';
 import { as, HOOK_TIMEOUT_MS, type Acting, personaOf, registerWithoutProfile } from './social-v2-harness.js';
 import { createProfileVia } from './user-harness.js';
 
-/** Parrainage en v2 : l'invitation crée une amitié entre profils principaux (voir linkInvitedPrincipals). */
-
 interface FriendsBody {
   friends: { pid: string; handle: { full: string } }[];
 }
@@ -50,7 +48,6 @@ describe('inscription par lien d’invitation (v2)', () => {
     const h = await personaOf(app, hub.token, created.body.id, 'hub');
     const a = await personaOf(app, alice.token, alice.profile, 'alice');
     expect(await friendPids(b)).toEqual([h.pid]);
-    // Le compte hub a aussi été invité par alice : les deux liens se posent au même moment.
     expect(await friendPids(h)).toEqual([a.pid, b.pid].sort());
   });
 

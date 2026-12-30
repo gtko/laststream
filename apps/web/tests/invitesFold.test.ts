@@ -1,6 +1,3 @@
-// Billets de parrainage, carte repliable (ODY-150) : repliée par défaut, ouverture mémorisée, résumé calculé, aucun billet
-// présélectionné, composeur seulement après le choix d'un billet disponible, états lisibles (texte et icône), billet révoqué
-// inactif, clavier (flèches, Début/Fin, Échap), points de position du carrousel, feuille du bas sur mobile.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { userStore } from '../src/data/userStore';
@@ -44,11 +41,9 @@ async function mount(): Promise<void> {
 beforeAll(async () => {
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'x' }));
   reloadSettings();
-  // dom.js attend ces éléments à l'import (détail, modale, toast).
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="modal"><div class="modal"></div></div>' +
     '<div id="modal-body"></div><button id="modal-close"></button><div id="toast"></div>';
   userStore.addToLibrary({ id: 550, type: 'movie', title: 'Fight Club', poster: '/fc.jpg' } as never);
-  // Écran étroit simulé : la feuille du bas ne s'ouvre que si `mobile` est vrai.
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
     value: (q: string) => ({ matches: q.includes('max-width: 640px') ? mobile : false, media: q, addEventListener() {}, removeEventListener() {} }),
@@ -108,7 +103,6 @@ describe('carte repliable', () => {
     expect(region().hidden).toBe(false);
     expect(document.activeElement).toBe(fold());
     expect(localStorage.getItem(OPEN_KEY)).toBe('1');
-    // Nouvelle ouverture des réglages : la carte revient ouverte.
     await mount();
     expect(fold().getAttribute('aria-expanded')).toBe('true');
     expect(region().hidden).toBe(false);
@@ -144,7 +138,6 @@ describe('rangée de billets et panneau', () => {
     expect($('.tk-compose')!.textContent).toContain('Valable 14 jours après l’envoi · révocable · le billet revient si personne ne l’utilise');
     expect($('.tk-picks-t')!.textContent).toContain('Tes 3 coups de cœur');
     expect($('.tk-picks-n')!.textContent).toBe('0 / 3');
-    // Bureau : panneau sous la rangée, pas de fenêtre modale.
     expect($('.tk-compose')!.getAttribute('role')).toBeNull();
     tickets()[0]!.click();
     expect($('#tk-msg')).toBeNull();

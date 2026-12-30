@@ -4,17 +4,10 @@ import { type RunningApp, startApp } from './lt-harness.js';
 import { as, type Acting, befriend, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS } from './social-v2-harness.js';
 import { request } from './user-harness.js';
 
-/**
- * Accueil social (LAST-191) : « Ce que regardent tes amis » (GET /user/social/home/watching) et progression des amis sur les
- * titres de « Reprendre » (GET /user/social/home/progress). Un seul garde-fou (friendGate) : chaque règle a une assertion
- * « absent » et un témoin « présent », vérifiés sur les deux routes.
- */
-
 const NOW_MS = Date.parse('2026-05-01T10:00:00.000Z');
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
-/** Titres interrogés par la route de progression : films 603 et 680, série 1399. */
 const TITLES = 'movie:603,movie:680,series:1399';
 
 let app: RunningApp;
@@ -33,10 +26,6 @@ afterEach(async () => {
   await app.close();
 });
 
-/**
- * Écrit une progression pour `who` à l'instant `ms` (PUT /user/profiles/:id/progress), puis remet l'horloge à NOW : les lectures
- * qui suivent se font toujours à NOW, sauf indication contraire.
- */
 async function playAt(who: Acting, ms: number, body: Record<string, unknown>): Promise<void> {
   vi.setSystemTime(ms);
   const res = await request(app, 'PUT', `/user/profiles/${who.profile}/progress`, { token: who.token, body });
@@ -58,7 +47,6 @@ const watchingOf = (who: Acting, query = '') => as<HomeWatchingResponse & ErrorB
 const progressOf = (who: Acting, titles = TITLES) =>
   as<HomeProgressResponse & ErrorBodyV2>(app, who, 'GET', `/user/social/home/progress?titles=${titles}`);
 
-/** Pids vus par `who` sur chacune des deux routes (pour les titres TITLES). Les deux réponses doivent être 200. */
 async function seenBy(who: Acting): Promise<{ watching: string[]; progress: string[] }> {
   const watching = await watchingOf(who);
   const progress = await progressOf(who);

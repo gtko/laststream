@@ -1,4 +1,3 @@
-// Rangée d'accueil « Tes chaînes favorites » : programme en cours de chaque favori, à défaut le suivant proche.
 import { describe, expect, it } from 'vitest';
 import { favAirings, FAV_ROW_MAX } from '../src/data/tvFavRow';
 import type { EpgProgram, GuideChannel } from '../src/data/shows';

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, describe, expect, it } from 'vitest';
 import { type AdminRig, inviteAndRegister, type Member, request, startAdmin } from './admin-harness.js';
 
@@ -68,7 +68,7 @@ describe('annonces : gestion par le propriétaire', () => {
     expect((await post({ ...base, message: 'm'.repeat(501) })).status).toBe(400);
     expect((await post({ ...base, level: 'error' })).status).toBe(400);
     expect((await post({ ...base, startsAt: 'bientot' })).status).toBe(400);
-    expect((await post({ ...base, startsAt: '2026-10-20T10:00:00' })).status).toBe(400); // fuseau obligatoire avec l’heure
+    expect((await post({ ...base, startsAt: '2026-10-20T10:00:00' })).status).toBe(400);
     expect((await post({ ...base, id: 'forgé' })).status).toBe(400);
     expect((await post({ ...base, startsAt: '2026-10-20T10:00:00Z', endsAt: '2026-10-20T09:00:00Z' })).status).toBe(400);
     expect((await post(undefined)).status).toBe(400);
@@ -76,7 +76,6 @@ describe('annonces : gestion par le propriétaire', () => {
     const made = await post({ ...base, title: 'Fenêtre', startsAt: '2026-10-20T10:00:00Z' });
     expect(made.status).toBe(201);
     const id: string = made.body.id;
-    // La fin ne peut pas rejoindre ou dépasser le début déjà enregistré.
     expect((await r.call('PUT', `/admin/announcements/${id}`, { elevation, body: { endsAt: '2026-10-20T10:00:00Z' } })).status).toBe(400);
     expect((await r.call('PUT', `/admin/announcements/${id}`, { elevation, body: {} })).status).toBe(400);
     expect((await r.call('PUT', `/admin/announcements/${crypto.randomUUID()}`, { elevation, body: { active: true } })).status).toBe(404);

@@ -1,5 +1,3 @@
-// LAST-1200 : retour à l'accueil en un clic depuis une page profonde (lien Accueil de la barre du haut).
-// LAST-488 : sur les pages hub et recherche, l'onglet Accueil de la barre du bas reste un lien vers #/.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,19 +11,16 @@ const ADULT = { id: 'p1', name: 'Greg', avatarColor: '', isKid: false, kidMaxAge
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 
-/** Fragment posé hors de #detail (remplacé à chaque appel). */
 function scratch(html: string): void {
   document.getElementById('scratch')?.remove();
   document.body.insertAdjacentHTML('beforeend', '<div id="scratch">' + html + '</div>');
 }
 
-/** Session simulée : profil actif ; sans profil, mode local (barre du bas d'origine). */
 function setAccount(profile: typeof ADULT | null): void {
   auth.status = profile ? 'ready' : 'local';
   auth.profile = profile as unknown as typeof auth.profile;
 }
 
-/** L'onglet Accueil de la barre du bas (ou d'un conteneur donné) doit être un vrai lien, pas un élément inerte. */
 function expectAccueilCliquable(root: ParentNode = document): void {
   const accueil = root.querySelector<HTMLAnchorElement>('.tabbar a[href="#/"]');
   expect(accueil, 'onglet Accueil').not.toBeNull();
@@ -41,7 +36,6 @@ beforeAll(async () => {
   ({ topBar } = await import('../src/ui/fragments'));
   ({ tabbar } = await import('../src/ui/home'));
   (await import('../src/ui/motionHooks')).motionHooks.pageBar = (await import('../src/ui/pageBar')).pageBar;
-  // Enregistre le délégué de clics (events.js) : le lien Accueil passe par go().
   await import('../src/ui/events');
 });
 
@@ -91,7 +85,6 @@ describe('LAST-1200 : lien Accueil dans la barre du haut', () => {
   });
 });
 
-// Les pages n'embarquent plus leur barre d'onglets : une seule, commune (tests/appShell.test.ts).
 describe('LAST-488 : onglet Accueil de la barre du bas hors de l’accueil', () => {
   it('compte connecté : Accueil reste un lien sur un hub et sur la recherche', () => {
     scratch(tabbar('hub'));

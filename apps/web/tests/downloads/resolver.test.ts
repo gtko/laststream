@@ -1,5 +1,4 @@
 // @vitest-environment node
-// Résolveur de lien : pont vers le gestionnaire de débrideurs (simulé ici) ; seuls les appels et la forme du résultat sont vérifiés.
 import { describe, expect, it, vi } from 'vitest';
 import { debridLinkResolver } from '../../src/downloads/resolver';
 import type { DownloadSource } from '../../src/downloads/types';
@@ -9,7 +8,6 @@ import type { DebridManager } from '../../src/sources/debridClient';
 const copies = [{ infoHash: 'a'.repeat(40), fileIdx: 2, filename: 'film.mkv', size: 42 }];
 const SRC: DownloadSource = { copies, episode: { season: 1, episode: 3 } };
 
-/** Gestionnaire de débrideurs simulé : seule la méthode `resolve` est utilisée. */
 function fakeDm(impl: () => Promise<unknown>) {
   const resolve = vi.fn(impl);
   return { resolve } as unknown as Pick<DebridManager, 'resolve'> & { resolve: typeof resolve };

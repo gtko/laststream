@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Relance une commande de build Android quand elle échoue sur une erreur réseau de Gradle (portail de plugins,
-# Maven Central, Google Maven) : le portail de plugins Gradle refuse ou coupe parfois les téléchargements depuis les
-# runners GitHub (« Plugin [id: 'org.gradle.kotlin.kotlin-dsl'] was not found », « Could not GET », délai dépassé).
-# Une erreur de compilation ou de test n'est pas relancée : elle échoue tout de suite.
-#
-# Usage : retry-network.sh <commande> [arguments...]
-# Variables : RETRY_ATTEMPTS (3 par défaut), RETRY_DELAY (30 s, doublé à chaque essai).
 set -uo pipefail
 
 attempts="${RETRY_ATTEMPTS:-3}"

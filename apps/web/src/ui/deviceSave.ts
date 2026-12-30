@@ -1,6 +1,3 @@
-/* Téléchargement web « Sur cet appareil » (LAST-498) : dossier choisi (Chrome/Edge bureau) ou téléchargement du navigateur.
- * Ce qui demande un geste de l'utilisateur (permission du dossier, ouverture de l'onglet) est fait AVANT d'attendre le lien :
- * un navigateur bloque un onglet ouvert après une attente réseau. Aucun lien n'est affiché ni journalisé. */
 import { resolveDeviceLink, type DownloadTarget, type SourceChoice } from '../downloads/service';
 import type { DownloadErrorCode, ResolvedFile } from '../downloads/types';
 import { errorMessage } from '../downloads/viewModel';
@@ -8,7 +5,6 @@ import { type BrowserTab, browserDownload, CorsBlockedError, folderPickerSupport
 import { toast } from './dom';
 import { t as tr } from '../i18n';
 
-/** Dernier segment du chemin du lien, s'il ressemble à un nom de fichier (extension courte). */
 type Progress = (text: string | null) => void;
 const errCode = (err: unknown, dflt: DownloadErrorCode): DownloadErrorCode => ((err as { code?: DownloadErrorCode } | null)?.code) || dflt;
 
@@ -21,10 +17,8 @@ function nameFromUrl(url: string) {
   }
 }
 
-/** Nom du fichier enregistré : celui de la source, sinon celui du lien, sinon le titre. */
 const fileNameOf = (file: ResolvedFile, label: string): string => safeFileName(file.filename || nameFromUrl(file.url), label + '.mkv');
 
-/** Dossier choisi et accessible, ou null (pas de dossier, navigateur sans File System Access, permission refusée). */
 async function writableFolder() {
   if (!folderPickerSupported()) return null;
   const folder = await getSaveFolder();
@@ -34,7 +28,6 @@ async function writableFolder() {
   return null;
 }
 
-/** Confie le lien au navigateur : onglet d'attente s'il est ouvert, sinon onglet ouvert maintenant, sinon un bouton à cliquer. */
 function handToBrowser(tab: BrowserTab | null, file: ResolvedFile, name: string, label: string) {
   const open = tab || openBrowserTab();
   if (open) {
@@ -45,12 +38,7 @@ function handToBrowser(tab: BrowserTab | null, file: ResolvedFile, name: string,
   toast(tr('Le navigateur a bloqué l’ouverture du téléchargement.'), { action: { label: tr('Télécharger'), run: () => browserDownload(file.url, name) }, ms: 15000 });
 }
 
-/**
- * Enregistre la source choisie sur l'appareil. À appeler directement depuis le clic de choix (pas d'attente avant).
- * `onProgress(texte)` : avancement à afficher sur le contrôle (null à la fin). Ne lève jamais : les erreurs deviennent des toasts.
- */
 export async function saveToDevice(t: DownloadTarget, choice: SourceChoice, label: string, onProgress: Progress = () => undefined): Promise<boolean> {
-  // Sans File System Access, l'onglet s'ouvre tout de suite (pendant le clic).
   let tab = folderPickerSupported() ? null : openBrowserTab();
   const folder = tab ? null : await writableFolder();
   if (!folder && !tab) tab = openBrowserTab();
@@ -75,7 +63,6 @@ export async function saveToDevice(t: DownloadTarget, choice: SourceChoice, labe
     return true;
   } catch (err) {
     if (err instanceof CorsBlockedError) {
-      // L'hébergeur interdit la lecture par la page (AllDebrid) : seul le navigateur peut l'enregistrer, dans son propre dossier.
       toast(tr('L’hébergeur de ce fichier interdit l’écriture directe dans ton dossier : il passe par les téléchargements du navigateur.'), { ms: 6000 });
       handToBrowser(null, file, name, label);
       return true;
@@ -87,10 +74,6 @@ export async function saveToDevice(t: DownloadTarget, choice: SourceChoice, labe
   }
 }
 
-/**
- * Saison « Sur cet appareil » : dans le dossier choisi, un épisode après l'autre. Sans dossier, le navigateur bloquerait les onglets
- * ouverts en série : on propose de choisir un dossier ou de télécharger épisode par épisode.
- */
 export async function saveSeasonToDevice(plan: { entries: { target: DownloadTarget; choice: SourceChoice }[] }, onProgress: Progress = () => undefined): Promise<void> {
   const folder = await writableFolder();
   if (!folder) {
@@ -115,7 +98,7 @@ export async function saveSeasonToDevice(plan: { entries: { target: DownloadTarg
         saved++;
       } catch (err) {
         if (err instanceof CorsBlockedError) { blocked++; continue; }
-        if (errCode(err, 'resolve_failed') === 'network') break; // plus de connexion : inutile d'enchaîner les échecs
+        if (errCode(err, 'resolve_failed') === 'network') break;
       }
     }
   } finally {

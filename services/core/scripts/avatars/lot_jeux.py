@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Lot "jeux" du catalogue d'avatars Laststream (contrat CONTRAT.md, sections 1, 2, 4, 5).
 
 Pour chaque collection : recupere les personnages dans la source, telecharge leurs images
@@ -43,7 +42,7 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
 WORKERS = 12
 TRIES = 3
-MAX_CHARS = 400      # plafond par collection (Pokemon : toutes les especes, pas de plafond)
+MAX_CHARS = 400
 THUMB = 128
 WEBP_QUALITY = 78
 N_PREVIEWS = 8
@@ -57,7 +56,6 @@ LIC_POKE = "propriétaire The Pokémon Company / Nintendo"
 POKE_ALIASES = ["pokemon", "pokémon", "pocket monsters"]
 
 
-# ---------------------------------------------------------------- reseau et cache
 def safe_url(url):
     parts = urllib.parse.urlsplit(url)
     path = urllib.parse.quote(parts.path, safe="/%:@!$&'()*+,;=-._~")
@@ -87,7 +85,7 @@ def get(url, referer=None, timeout=60):
             last = exc
             if exc.code in (400, 404, 410):
                 break
-        except Exception as exc:  # noqa: BLE001 - on reessaie
+        except Exception as exc:  # noqa: BLE001
             last = exc
         time.sleep(1.5 * attempt)
     raise last
@@ -101,14 +99,13 @@ def get_json(url):
             with open(path, "rb") as fh:
                 return json.loads(fh.read().decode("utf-8"))
         except ValueError:
-            os.remove(path)  # cache corrompu : on retelecharge
+            os.remove(path)
     data = get(url)
-    value = json.loads(data.decode("utf-8"))  # refuse une reponse non JSON avant de la cacher
+    value = json.loads(data.decode("utf-8"))
     write_atomic(path, data)
     return value
 
 
-# ---------------------------------------------------------------- identifiants
 def slugify(label):
     s = unicodedata.normalize("NFKD", label).encode("ascii", "ignore").decode("ascii").lower()
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:40].rstrip("-")
@@ -175,8 +172,6 @@ def dedupe(cands):
     return out
 
 
-# ---------------------------------------------------------------- metadonnees des collections
-# kid : contrat section 4. group/style : collections d'un meme univers (selecteur de style).
 META = {
     "lol": {"name": "League of Legends", "kid": False, "aliases": ["league of legends", "lol"]},
     "dota2": {"name": "Dota 2", "kid": False, "aliases": ["dota 2", "dota2", "dota"]},
@@ -239,7 +234,6 @@ def spec(cid, source, licence, total, cands, cap=MAX_CHARS):
             "style": m.get("style"), "cap": cap, "cands": dedupe(cands)}
 
 
-# ---------------------------------------------------------------- preferences (ordre d'affichage)
 LOL_PREF = ["Ahri", "Yasuo", "Jinx", "Lux", "Garen", "Teemo", "Ezreal", "Thresh", "Zed",
             "Ashe", "Katarina", "Lee Sin"]
 DOTA_PREF = ["Anti-Mage", "Pudge", "Invoker", "Juggernaut", "Axe", "Lina", "Crystal Maiden",
@@ -290,7 +284,7 @@ SMASH = [("mario", "Mario"), ("link", "Link"), ("pikachu", "Pikachu"), ("kirby",
          ("samus", "Samus"), ("donkey_kong", "Donkey Kong"), ("fox", "Fox"), ("yoshi", "Yoshi"),
          ("sonic", "Sonic"), ("pac_man", "Pac-Man")]
 MC = ["Steve", "Alex", "Notch", "jeb_", "Dream", "Technoblade", "CaptainSparklez", "DanTDM"]
-AMIIBO = [  # (colId, serie interrogee dans AmiiboAPI)
+AMIIBO = [
     ("amiibo-mario", "Super Mario Bros."),
     ("amiibo-zelda", "Legend Of Zelda"),
     ("amiibo-animal-crossing", "Animal Crossing"),
@@ -300,7 +294,6 @@ AMIIBO = [  # (colId, serie interrogee dans AmiiboAPI)
 ]
 
 
-# ---------------------------------------------------------------- constructeurs de collections
 def b_lol():
     champs = list(get_json("https://ddragon.leagueoflegends.com/cdn/16.20.1/data/en_US/champion.json")["data"].values())
     base = "https://ddragon.leagueoflegends.com/cdn/16.20.1/img/champion/"
@@ -418,7 +411,7 @@ def pokemon_table():
 def poke_fr(pid):
     try:
         sp = get_json("https://pokeapi.co/api/v2/pokemon-species/%d" % pid)
-    except Exception:  # noqa: BLE001 - repli sur le nom anglais, signale dans le recap
+    except Exception:  # noqa: BLE001
         return None
     return next((n["name"] for n in sp.get("names", [])
                  if n.get("language", {}).get("name") == "fr"), None)
@@ -431,7 +424,7 @@ def b_poke(cid, sprite_path, source, showdown=False):
     cands = []
     for pid in order_ids:
         eng, fr = names[pid]
-        if showdown:  # nom Showdown = nom anglais sans caracteres speciaux (nidoran-f -> nidoranf)
+        if showdown:
             url = SHOWDOWN_ANI + re.sub(r"[^a-z0-9]", "", eng) + ".gif"
         else:
             url = POKE_BASE + sprite_path + "/%d.png" % pid
@@ -470,8 +463,6 @@ def b_digimon():
 
 
 def b_yugioh():
-    # Une seule requete : toute la base (~14 600 cartes). Preferees d'abord, puis les monstres
-    # dans l'ordre source (les cartes Spell/Trap/Token ne sont pas des personnages).
     data = get_json("https://db.ygoprodeck.com/api/v7/cardinfo.php")["data"]
     by_name = {}
     for c in data:
@@ -545,7 +536,6 @@ BUILDERS = [
 ]
 
 
-# ---------------------------------------------------------------- vignettes et telechargement
 def thumbnail(data):
     """Vignette carree 128x128 WebP q78, alpha conserve. Portrait : haut de l'image (tete)."""
     with Image.open(io.BytesIO(data)) as im:
@@ -566,7 +556,7 @@ def thumbnail(data):
 
 def fetch_thumb(task):
     cid, chid, url, ref, dst = task
-    if os.path.exists(dst):  # reprise : vignette deja produite lors d'un lancement precedent
+    if os.path.exists(dst):
         return cid, chid, True, "present"
     try:
         write_atomic(dst, thumbnail(get(url, referer=ref)))
@@ -575,7 +565,6 @@ def fetch_thumb(task):
         return cid, chid, False, "%s: %s" % (type(exc).__name__, str(exc)[:160])
 
 
-# ---------------------------------------------------------------- principal
 def main():
     t0 = time.time()
     os.makedirs(CACHE_DIR, exist_ok=True)

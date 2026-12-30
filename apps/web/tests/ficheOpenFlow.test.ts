@@ -1,5 +1,3 @@
-// Ouverture d'une fiche (ui/fiche) : fiche introuvable (message et Réessayer), titre jouable avec bande-annonce
-// enchaînée sur la lecture (cible de lecture du film), barre d'action fixe qui apparaît une fois les boutons passés.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -39,9 +37,9 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   vi.stubGlobal('IntersectionObserver', class {
     constructor(cb: typeof ioCb) { if (!ioCb) ioCb = cb; }
-    observe() { /* rien */ }
-    unobserve() { /* rien */ }
-    disconnect() { /* rien */ }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
   });
   fiche = await import('../src/ui/fiche');
 });

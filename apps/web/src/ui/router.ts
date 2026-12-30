@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import { listIdFrom, shareCodeFrom } from './shareModel';
 import { joinRouteOf } from '../party/join';
 import { canAdmin, hasCommunity, isForumVisitor, isKidProfile, kidSection } from '../data/auth';
@@ -30,13 +29,10 @@ import { motionHooks } from './motionHooks';
 import { reloadIfNewBuild } from './staleBuild';
 import type { Json } from '../data/lt';
 
-/** Vue chargée à la demande : chargeur qui retient le module, `ok` une fois chargé. */
 type Lazy<M> = (() => Promise<M>) & { ok?: number };
-/** Route reconnue (adresse #/…) : objet de parseRoute, champs selon `kind`. */
 type Route = Json;
 
-// Vues chargées à la première ouverture (import dynamique) : hors du premier chargement de l'application (LAST-129).
-const loaded: Record<string, Json> = {}; // modules déjà chargés : leurs fonctions de démontage ne s'appellent que s'ils le sont
+const loaded: Record<string, Json> = {};
 const lazyView = <M>(name: string, loader: () => Promise<M>): Lazy<M> => { const f: Lazy<M> = () => loader().then((m) => { loaded[name] = m; f.ok = 1; return m; }); return f; };
 const lazy = {
   library: lazyView('library', () => import('./libraryPage')),
@@ -73,33 +69,26 @@ const lazy = {
   device: lazyView('device', () => import('./deviceApprove')),
   features: lazyView('features', () => import('./featuresPage')),
 };
-/** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */
 let navToken = 0;
-/** Abandonne la vue chargée à la demande encore en route (navigation ailleurs ou retour à l'accueil). */
 function cancelPendingView() { navToken++; }
-/** Page qui n'a pas pu être chargée (réseau, module introuvable) : menu du haut, message, Réessayer et Retour à l'accueil. */
 function showLoadError() {
   const el = detailEl;
   if (!el) return;
-  // eslint-disable-next-line laststream/no-html-sink -- HTML fixe (barre du haut + textes traduits)
+  // eslint-disable-next-line laststream/no-html-sink
   el.innerHTML = topBar(false) + '<div class="load-error" role="alert"><p>' + tr('Impossible de charger cette page.') + '</p><div class="load-error-actions"><button type="button" class="btn" data-load-retry>' + tr('Réessayer') + '</button><button type="button" class="btn btn-ghost" data-load-home>' + tr('Retour à l’accueil') + '</button></div></div>';
   const b = el.querySelector('button[data-load-retry]');
   if (b) { b.addEventListener('click', () => { void retryLoad(); }); (b as HTMLButtonElement).focus({ preventScroll: true }); }
   el.querySelector('[data-load-home]')?.addEventListener('click', () => { location.hash = '#/'; });
 }
-/** « Réessayer » : nouvelle version en ligne → rechargement dessus ; sinon, en ligne, rechargement complet (le navigateur garde
- * en mémoire l'échec d'un import, le redemander tel quel échouerait encore) ; hors ligne, nouvel essai de la route. */
 async function retryLoad() {
   if (await reloadIfNewBuild()) return;
   if (navigator.onLine !== false) location.reload(); else route();
 }
-/** Charge la vue puis l'ouvre, sauf si l'utilisateur a navigué ailleurs entre-temps ; un échec de chargement s'affiche. */
 function open<M>(load: Lazy<M>, run: (m: M) => void) {
   cancelPendingView();
   const token = navToken;
-  const done = motionHooks.navProgress(); // barre fine en haut si le module tarde (réseau lent)
-  // Première ouverture : squelette animé tout de suite, jamais d'écran vide ni de la page précédente pendant le chargement.
-  // eslint-disable-next-line laststream/no-html-sink -- HTML fixe
+  const done = motionHooks.navProgress();
+  // eslint-disable-next-line laststream/no-html-sink
   if (!load.ok) detailEl.innerHTML = topBar(false) + '<div class="sk-view" aria-busy="true"><span class="sk sk-title"></span><span class="sk sk-line"></span><div class="row">' + '<span class="sk sk-card"></span>'.repeat(5) + '</div></div>';
   load().then((m) => { done(); if (token === navToken && m) run(m); }, () => { done(); if (token === navToken) { showLoadError(); void reloadIfNewBuild(); } });
 }
@@ -114,10 +103,8 @@ const teardownWords = () => loaded.words?.teardownWords();
 const teardownTvHub = () => loaded.tvHub?.teardownTvHub();
 const teardownFeatures = () => loaded.features?.teardownFeatures();
 
-/** Page d'addon ouverte (catalogue ou fiche) : son `destroy()` est appelé en la quittant (voir teardownAddonView). */
 let addonView: { destroy(): void } | null = null;
 
-/** Page d'addon quittée : arrêt de son défilement ou de ses chargements, puis remise à zéro de l'état de fiche. */
 function teardownAddonView() {
   if (!addonView) return;
   addonView.destroy();
@@ -128,7 +115,7 @@ function teardownAddonView() {
 export function go(url: string, opener?: Element | null) {
   closeHover();
   if (state.inDetail) {
-    if (state.kind === 'fiche' && /^#\/(movie|tv)\//.test(url)) location.replace(url); // fiche -> fiche : ne pas empiler l'historique
+    if (state.kind === 'fiche' && /^#\/(movie|tv)\//.test(url)) location.replace(url);
     else { state.depth = Math.max(state.depth, 1); location.hash = url; }
   } else {
     state.lastFocus = opener || document.activeElement;
@@ -138,7 +125,7 @@ export function go(url: string, opener?: Element | null) {
 }
 
 export function showView(r: Route) {
-  cancelPendingView(); // une vue chargée à la demande encore en route est abandonnée
+  cancelPendingView();
   if (r.kind === 'service') showService(r.slug);
   else if (r.kind === 'services') showServices();
   else if (r.kind === 'collections') showCollections(r.cat);
@@ -190,20 +177,14 @@ export function applyRestore() {
 }
 export function parseRoute() {
   const r = parseRouteRaw();
-  // Console d'administration : propriétaire, session serveur, profil non enfant. Sinon la route n'existe pas (retour à l'accueil).
   if (r && r.kind === 'admin' && !canAdmin()) {
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) { /* adresse inchangée */ }
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
     return null;
   }
-  // Profil enfant : ni réglages ni TV en direct, ni amis ni salons publics (un salon privé s'ouvre par son lien).
   if (r && isKidProfile() && (r.kind === 'settings' || r.kind === 'hidden' || r.kind === 'homeedit' || r.kind === 'stats' || r.kind === 'taste' || r.kind === 'retro' || r.kind === 'friends' || r.kind === 'friend' || r.kind === 'socialprofile' || r.kind === 'list' || r.kind === 'ensemble' || r.kind === 'forum' || (r.kind === 'tvlive' && !kidSection('tv')) || r.kind === 'calendar' || r.kind === 'shows' || r.kind === 'show' || r.kind === 'tele' || r.kind === 'collections' || r.kind === 'collection' || r.kind === 'discover' || r.kind === 'scenes' || r.kind === 'downloads' || r.kind === 'hub' || r.kind === 'device')) return null;
-  // Chaînes YouTube et Twitch (flag « youtube-twitch ») : ni profil enfant, ni flag coupé.
   if (r && r.kind === 'ch' && (isKidProfile() || !channelsOn())) return null;
-  // Forum : service en ligne seulement (serveur auto-hébergé : désactivé).
-  // Visiteur du forum (sans compte ou sans abonnement) : lecture seule, avant la connexion.
   if (r && r.kind === 'forum' && !hasCommunity() && !isForumVisitor()) return null;
   if (r && r.kind === 'browse' && !(r.id === 'ai' ? !isKidProfile() : browseAllowed(r.id as string))) return null;
-  // Pages d'addon (catalogue, fiche) : refusées sur le profil enfant, comme le navigateur.
   if (r && (r.kind === 'addonCatalog' || r.kind === 'addonFiche') && isKidProfile()) return null;
   return r;
 }
@@ -212,7 +193,6 @@ function parseRouteRaw() {
   const h = location.hash || '';
   const fiche = parseFicheHash(h);
   if (fiche) return { kind: 'fiche', ...fiche };
-  // Adresse d'un addon (#/addon/<slug>/…) : le slug donne la clé du registre, null si l'addon n'est plus activé (la page le dit).
   const addon = parseAddonHash(h);
   if (addon) {
     const addonKey = resolveAddonSlug(addon.addonSlug);
@@ -240,7 +220,6 @@ function parseRouteRaw() {
   if (h === '#/stats') return { kind: 'stats' };
   if (h === '#/gout') return { kind: 'taste' };
   if (h === '#/mots') return { kind: 'words' };
-  // Connexion d'un appareil par QR code : #/appareil (saisie du code) ou #/appareil/<code> (lien du QR code).
   r = /^#\/appareil(?:\/([A-Za-z0-9-]{1,12}))?$/.exec(h);
   if (r) return { kind: 'device', code: r[1] || '' };
   if (h === '#/fonctions') return { kind: 'features' };
@@ -252,24 +231,19 @@ function parseRouteRaw() {
   if (h === '#/social/profile') return { kind: 'socialprofile' };
   const listId = listIdFrom(h);
   if (listId) return { kind: 'list', id: listId };
-  // Lien public d'un titre recommandé : #/t/<code> (ou /t/<code> servi par le Worker), sans session.
   const shareCode = shareCodeFrom(h, '');
   if (shareCode) return { kind: 'sharelink', code: shareCode };
-  // Ensemble : #/ensemble[/<onglet>]. L'ancienne adresse #/parties y mène (route() la remplace dans la barre d'adresse).
   if (h === '#/parties') return { kind: 'ensemble', tab: 'maintenant', redirect: '#/ensemble' };
   r = /^#\/ensemble(?:\/([a-z-]{1,20}))?$/.exec(h);
   if (r && (!r[1] || ensembleTabOf(r[1]))) return { kind: 'ensemble', tab: r[1] || 'maintenant' };
   r = /^#\/party\/([A-Za-z0-9_-]{1,64})$/.exec(h);
   if (r) return { kind: 'party', id: r[1] };
-  // Invitation d'un invité (sans compte) : #/party/join/<id>?t=<jeton>.
   const join = joinRouteOf(h);
   if (join) return { kind: 'partyjoin', id: join.roomId, token: join.token };
-  // Réglages : #/settings[/<catégorie>] (la catégorie est vérifiée par la page ; inconnue, elle ouvre la première).
   r = /^#\/settings(?:\/([a-z]{1,20}))?$/.exec(h);
   if (r) return { kind: 'settings', cat: r[1] || '' };
   if (h === '#/downloads') return { kind: 'downloads' };
   if (h === '#/admin') return { kind: 'admin' };
-  // Forum communautaire (LAST-1651) : accueil, catégorie, sujet, nouveau sujet, modération.
   if (h === '#/forum') return { kind: 'forum', view: 'home', id: '' };
   if (h === '#/forum/mod') return { kind: 'forum', view: 'mod', id: '' };
   r = /^#\/forum\/(c|t|new)(?:\/([A-Za-z0-9_-]{1,40}))?$/.exec(h);
@@ -278,10 +252,7 @@ function parseRouteRaw() {
   if (r) return { kind: 'browse', id: r[1] };
   if (h === '#/search') return { kind: 'search' };
   if (h === '#/calendar') return { kind: 'calendar' };
-  // Chaînes YouTube et Twitch : #/chaines(/yt|/tw|/tv), #/video/yt/<id>, #/live/tw/<login>, espace Streaming
-  // #/streaming(/live|/videos|/plus-tard) (détail dans channels/page.ts).
   if (/^#\/(chaines(\/(yt|tw|tv))?|video\/yt\/[\w-]{11}|live\/tw\/[a-z0-9_]{3,25}|streaming(\/(live|videos|plus-tard))?)$/.test(h)) return { kind: 'ch', h };
-  // Espace TV : #/tele (en direct), #/tele/soir (soirée), #/tele/chaines (guide ouvert sur les favoris, sans onglet à part).
   if (h === '#/tele/chaines') return { kind: 'tvlive', fav: true };
   r = /^#\/tele(?:\/(soir))?$/.exec(h);
   if (r) return { kind: 'tele', view: r[1] || '' };
@@ -293,7 +264,6 @@ function parseRouteRaw() {
   return h === '#/tv-live' ? { kind: 'tvlive' } : null;
 }
 
-/** Routes de parcours mises en cache LRU (2 max) pour un retour instantané (0 ms, focus et défilement conservés). */
 const CACHEABLE_BROWSE = new Set(['#/films', '#/series', '#/documentaires', '#/search']);
 const VIEW_CACHE_MAX = 2;
 interface CachedView { nodes: Node[]; scrollY: number; focus: HTMLElement | null; title: string; kind: string }
@@ -361,11 +331,11 @@ function syncDirtyHomeRows(): void {
 }
 
 function returnToHome(prevHash: string): void {
-  cancelPendingView(); // retour à l'accueil : une vue encore en chargement ne doit pas s'afficher dessus
+  cancelPendingView();
   closeModal(true);
   if (!state.inDetail) return;
   saveBrowseCache(prevHash);
-  startHomeLive(); // accueil de nouveau affiché : resynchronisation et écouteurs repris
+  startHomeLive();
   teardownFiche();
   state.inDetail = false;
   state.depth = 0;
@@ -373,7 +343,7 @@ function returnToHome(prevHash: string): void {
   detailEl.replaceChildren();
   app.hidden = false;
   document.title = 'Laststream';
-  if (consumeLayoutDirty() && state.status === 'ready') renderHome(); // accueil réorganisé pendant l'absence : redessiné
+  if (consumeLayoutDirty() && state.status === 'ready') renderHome();
   window.scrollTo(0, state.homeScroll);
   setupPreviews();
   syncDirtyHomeRows();
@@ -393,26 +363,25 @@ export function route() {
   state.curHash = location.hash || '';
   state.restoreY = pop && state.scrolls.has(state.curHash) ? state.scrolls.get(state.curHash) : null;
   const r = parseRoute();
-  unlockRoute(r); // tableau des fonctions : Ce soir ?, Calendrier, Scènes cultes… comptent dès la page ouverte
-  // #/parties est devenue #/ensemble : l'adresse est remplacée (pas d'entrée d'historique en plus) puis la route rejouée.
+  unlockRoute(r);
   if (r && r.redirect) {
     location.replace(r.redirect);
     return;
   }
   if (!r || r.kind !== 'partyjoin') teardownPartyJoin();
-  teardownDownloads(); // téléchargements : abonnement de la vue quittée libéré (la vue suivante se réabonne)
-  teardownAddonView(); // page d'addon quittée : défilement et chargements arrêtés
-  teardownForum(); // forum quitté : un chargement en cours n'affiche plus rien
-  teardownPick(); // choisir pour moi : relève des séances et bande-annonce arrêtées
-  teardownScenes(); // scènes cultes : carrousel arrêté, fenêtre de scène fermée
-  teardownRetro(); // rétrospective quittée : écrans plein écran fermés
-  teardownChannels(); // chaînes YouTube et Twitch : lecteurs officiels et écouteurs arrêtés
-  teardownWords(); // carnet de mots quitté : extrait sonore arrêté
-  teardownTvHub(); // espace TV quitté : plus de mise à jour des barres de progression
-  teardownFeatures(); // tableau des fonctions quitté : plus de mise à jour aux déblocages
+  teardownDownloads();
+  teardownAddonView();
+  teardownForum();
+  teardownPick();
+  teardownScenes();
+  teardownRetro();
+  teardownChannels();
+  teardownWords();
+  teardownTvHub();
+  teardownFeatures();
   if (r) {
     if (prevHash && prevHash !== state.curHash) saveBrowseCache(prevHash);
-    stopHomeLive(); // accueil masqué par la vue ouverte : pas de resynchronisation ni d'écouteurs d'accueil pendant ce temps
+    stopHomeLive();
     if (!state.inDetail) {
       state.homeScroll = window.scrollY;
       state.inDetail = true;
@@ -432,7 +401,6 @@ export function route() {
   }
 }
 
-/** Ouvre la fiche d'un titre ; `ep` ({ season, episode }) : série ouverte sur cet épisode. */
 export function openItem(key: string, opener?: Element | null, ep?: Parameters<typeof ficheHash>[2]) {
   const it = state.byKey.get(key);
   if (!it) return;

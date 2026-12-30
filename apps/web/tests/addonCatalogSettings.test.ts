@@ -1,14 +1,12 @@
-// Réglages > Sources : catalogues d'un addon (ODY-252). Interrupteur « Afficher les catalogues de cet addon » (OFF par défaut),
-// case « Rangée à l’accueil », avertissement permanent, registre local (src/data/addonCatalog.ts) mis à jour et nettoyé à l'enregistrement.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setDemoFlags } from '../src/data/demo';
 import { ADDON_CATALOGS_KEY, addonKeyOf, readAddonCatalogs, setAddonCatalog, type AddonCatalogEntry } from '../src/data/addonCatalog';
 
-const WITH = 'https://catalog.example/cfg-abc/manifest.json'; // manifest avec un catalogue affichable
-const WITHOUT = 'https://nocatalog.example/manifest.json'; // manifest sans catalogue
-const HIDDEN = 'https://hidden.example/manifest.json'; // seul catalogue : paramètre requis masquant
+const WITH = 'https://catalog.example/cfg-abc/manifest.json';
+const WITHOUT = 'https://nocatalog.example/manifest.json';
+const HIDDEN = 'https://hidden.example/manifest.json';
 const KEY = addonKeyOf(WITH);
 const WARNING = 'N’ajoute jamais ta clé de débrideur dans l’adresse d’un addon : elle serait appelée depuis cet appareil.';
 
@@ -25,7 +23,7 @@ const CATALOG_MANIFEST = {
 function mockFetch(url: string): Response {
   const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
   const u = new URL(url);
-  if (u.pathname.includes('/stream/')) return json({ error: 'not_found' }, 404); // diagnostic « torrents seulement » : sans verdict
+  if (u.pathname.includes('/stream/')) return json({ error: 'not_found' }, 404);
   if (u.hostname === 'catalog.example') return json(CATALOG_MANIFEST);
   if (u.hostname === 'nocatalog.example') return json({ name: 'Sans catalogue', version: '1.0.0', resources: ['stream'], types: ['movie'] });
   if (u.hostname === 'hidden.example') {
@@ -56,7 +54,6 @@ beforeEach(() => {
   setDemoFlags({ on: false, clean: false, profile: '' });
 });
 
-// Ouverture de la page avec ces sources : relit les manifests (comme à l'ouverture réelle), puis rend la liste.
 const openPage = async (sources: Array<Record<string, unknown>>): Promise<void> => {
   const { initSources, sourcesHTML } = await import('../src/ui/settings-sources');
   initSources(sources);
@@ -129,12 +126,10 @@ describe('catalogues d’un addon : registre', () => {
     expect(entry!.catalogs.map((c) => c.id)).toEqual(['top']);
     expect(switchOf(card!)!.getAttribute('aria-checked')).toBe('true');
     expect(homeRowOf(card!).hidden).toBe(false);
-    // La case « Rangée à l’accueil » écrit home dans l'entrée.
     const home = card!.querySelector('[data-addon-cat-home]') as HTMLInputElement;
     home.checked = true;
     home.dispatchEvent(new Event('change', { bubbles: true }));
     expect(readAddonCatalogs()[KEY]!.home).toBe(true);
-    // Désactiver : entrée retirée, case masquée.
     switchOf(card!)!.click();
     expect(readAddonCatalogs()[KEY]).toBeUndefined();
     expect(switchOf(card!)!.getAttribute('aria-checked')).toBe('false');
@@ -153,11 +148,10 @@ describe('catalogues d’un addon : registre', () => {
     const { pruneCatalogsFor } = await import('../src/ui/addonCatalogSettings');
     setAddonCatalog(KEY, entryOf());
     setAddonCatalog('https://gone.example', entryOf({ manifestUrl: 'https://gone.example/manifest.json' }));
-    pruneCatalogsFor(undefined); // sources inconnues : rien n'est retiré
+    pruneCatalogsFor(undefined);
     expect(Object.keys(readAddonCatalogs()).sort()).toEqual([KEY, 'https://gone.example'].sort());
     pruneCatalogsFor([{ type: 'upstream', url: WITH }, { type: 'torznab', baseUrl: 'https://x.example/api' }]);
     expect(Object.keys(readAddonCatalogs())).toEqual([KEY]);
-    // Adresse changée (autre clé de configuration) : l'entrée de l'ancienne adresse est retirée.
     pruneCatalogsFor([{ type: 'upstream', url: 'https://catalog.example/cfg-new/manifest.json' }]);
     expect(readAddonCatalogs()).toEqual({});
   });
@@ -165,7 +159,7 @@ describe('catalogues d’un addon : registre', () => {
   it('relecture du manifest : l’entrée reprend ses catalogues et garde « Rangée à l’accueil » ; sans catalogue affichable elle est retirée ; échec de lecture sans effet', async () => {
     const { refreshCatalogs } = await import('../src/ui/addonCatalogSettings');
     setAddonCatalog(KEY, entryOf({ home: true, catalogs: [] }));
-    refreshCatalogs(WITH, undefined); // pas de manifest lu (échec) : rien ne change
+    refreshCatalogs(WITH, undefined);
     expect(readAddonCatalogs()[KEY]!.home).toBe(true);
     refreshCatalogs(WITH, { name: 'Nouveau nom', logo: '', manifestCatalogs: { catalogs: [{ type: 'movie', id: 'top', name: 'Top', extra: [] }], idPrefixes: [], types: ['movie'], resources: { meta: true, stream: true } } });
     expect(readAddonCatalogs()[KEY]).toMatchObject({ name: 'Nouveau nom', home: true });

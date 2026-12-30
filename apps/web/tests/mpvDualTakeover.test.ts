@@ -1,5 +1,3 @@
-// Mode apprentissage sur mpv : quand le texte des sous-titres arrive après le choix du second, la page prend le relais
-// (traduction en petit sous la langue apprise) au lieu de laisser mpv l'afficher en haut de l'image.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';

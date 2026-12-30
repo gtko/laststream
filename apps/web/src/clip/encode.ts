@@ -1,7 +1,3 @@
-/* Clip à partager (LAST-1725) : fabrique la vidéo (MP4) ou le GIF d'un passage, sur l'appareil. Module chargé à la demande
- * (mediabunny + gifenc ne pèsent rien au démarrage). Les octets sont lus par plages chez la source de la lecture (ByteSource,
- * comme les miniatures), décodés et réencodés par WebCodecs ; les sous-titres sont dessinés sur chaque image. */
-
 import {
   ALL_FORMATS, BufferTarget, CanvasSink, Conversion, CustomSource, Input, Mp4OutputFormat, Output, Quality,
   getFirstEncodableAudioCodec, getFirstEncodableVideoCodec,
@@ -14,13 +10,10 @@ export interface ClipJob {
   fetchRange: FetchRange;
   range: Range;
   format: ClipFormat;
-  /** Texte du sous-titre à l'instant `t` (secondes du titre), null sans sous-titre. */
   subtitleAt?: (t: number) => string | null;
-  /** Langue audio écoutée (deux lettres) : la piste gardée dans la vidéo. */
   audioLang?: string;
   signal: AbortSignal;
   onProgress?: (fraction: number) => void;
-  /** Décodeur AC-3 / E-AC-3 (wasm), chargé seulement si la piste choisie en a besoin. */
   loadAc3?: () => Promise<void>;
 }
 
@@ -28,11 +21,9 @@ export interface ClipResult {
   blob: Blob;
   width: number;
   height: number;
-  /** Vidéo sans le son : format audio que l'appareil ne sait pas décoder. */
   muted: boolean;
 }
 
-/** Débits visés : environ 5 Mo pour 15 s en 720p, sous les limites d'envoi des messageries. */
 const VIDEO_BITRATE = 2_500_000;
 const AUDIO_BITRATE = 128_000;
 
@@ -47,7 +38,6 @@ function makeCanvas(width: number, height: number): { canvas: HTMLCanvasElement 
   return { canvas, ctx };
 }
 
-/** Sous-titre en bas de l'image, blanc cerné de noir (lisible sur toute image, comme à la télé), et la signature discrète. */
 function drawOverlay(ctx: Ctx, width: number, height: number, text: string | null): void {
   const fs = Math.max(13, Math.round(height * 0.058));
   if (text) {
@@ -107,7 +97,6 @@ async function videoTrackOf(input: Input): Promise<InputVideoTrack> {
 
 const isAc3 = (t: InputAudioTrack) => t.codec === 'ac3' || t.codec === 'eac3';
 
-/** Fabrique le clip. Lève Error('clip_<code>') (voir clipErrorCode) ; l'annulation passe par `signal`. */
 export async function makeClip(job: ClipJob): Promise<ClipResult> {
   if (typeof VideoDecoder === 'undefined' || typeof VideoEncoder === 'undefined') throw fail('no_webcodecs');
   const input = await openInput(job.fetchRange, job.signal);
@@ -135,7 +124,6 @@ async function makeMp4(job: ClipJob, input: Input, vtrack: InputVideoTrack): Pro
   const { canvas, ctx } = makeCanvas(width, height);
   const start = job.range.start;
   const process = (sample: VideoSample) => {
-    // Les instants de `process` partent de 0 (début du clip) : on retrouve l'instant du titre pour le sous-titre.
     sample.draw(ctx, 0, 0, width, height);
     drawOverlay(ctx, width, height, job.subtitleAt ? job.subtitleAt(start + sample.timestamp) : null);
     return canvas;
@@ -166,7 +154,6 @@ async function makeMp4(job: ClipJob, input: Input, vtrack: InputVideoTrack): Pro
   return { blob: new Blob([buf], { type: 'video/mp4' }), width, height, muted };
 }
 
-/** Laisse respirer l'interface entre deux images (quantification du GIF sur le fil principal). */
 const breathe = () => new Promise<void>((r) => setTimeout(r, 0));
 
 async function makeGif(job: ClipJob, vtrack: InputVideoTrack): Promise<ClipResult> {

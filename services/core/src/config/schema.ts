@@ -2,12 +2,7 @@ import { z } from 'zod';
 import type { Lang, Resolution, SourceKind } from '../types.js';
 import { applyPreset } from './presets.js';
 
-// Valeurs autorisées pour les langues et résolutions configurables.
 const LangSchema = z.enum(['fr', 'en', 'es', 'de', 'it', 'multi', 'original'] as const satisfies readonly Lang[]);
-/**
- * Les configurations enregistrées avant l'ajout du 1440p listent leurs résolutions sans lui, alors que leurs releases 1440p
- * passaient en `unknown` (donc gardées). Une liste qui autorise 2160p et 1080p sans 1440p reçoit donc le 1440p.
- */
 function withLegacy1440p(allowed: Resolution[]): Resolution[] {
   if (allowed.includes('1440p') || !allowed.includes('2160p') || !allowed.includes('1080p')) return allowed;
   const at = allowed.indexOf('2160p') + 1;
@@ -25,13 +20,9 @@ const SizeRangeSchema = z
     message: 'minGb must be <= maxGb',
   });
 
-/* ---------- Préréglage, filtres, audio, tri, affichage, lecture ---------- */
-
-/** Préréglages nommés proposés par le configurateur. */
 export const PRESET_VALUES = ['essentiel', 'zen', 'cinephile', 'nomade'] as const;
 export type Preset = (typeof PRESET_VALUES)[number];
 
-/** Qualités de source configurables (valeurs de SourceKind). */
 export const QUALITY_VALUES = [
   'REMUX',
   'BluRay',
@@ -46,7 +37,6 @@ export const QUALITY_VALUES = [
 ] as const satisfies readonly SourceKind[];
 export type Quality = (typeof QUALITY_VALUES)[number];
 
-/** Qualités autorisées par défaut : tout sauf CAM, TS et SCR. */
 export const DEFAULT_QUALITIES = [
   'REMUX',
   'BluRay',
@@ -57,7 +47,6 @@ export const DEFAULT_QUALITIES = [
   'unknown',
 ] as const satisfies readonly Quality[];
 
-// Garde-fou à la compilation : toute nouvelle valeur de SourceKind doit être ajoutée à QUALITY_VALUES.
 type MissingQuality = Exclude<SourceKind, Quality>;
 const _qualitiesCoverSourceKinds: [MissingQuality] extends [never] ? true : never = true;
 
@@ -215,7 +204,6 @@ const PlaySchema = z
 
 const HttpUrlSchema = z.url({ protocol: /^https?$/ });
 
-/** Source activée (défaut). Une source désactivée n'est jamais interrogée, et POST /config/test la rapporte. */
 const EnabledSchema = z.boolean().default(true).meta({
   title: 'Activée',
   description: 'Désactiver une source la retire de la recherche sans la supprimer de la configuration.',
@@ -237,7 +225,6 @@ const TorznabSourceSchema = z.object({
   categories: z.array(z.number().int().positive()).optional(),
 });
 
-/** Prowlarr : un point d'entrée, plusieurs indexeurs. `indexerIds` vide ou absent : tous les indexeurs torrent activés. */
 const ProwlarrSourceSchema = z.object({
   enabled: EnabledSchema,
   type: z.literal('prowlarr'),
@@ -248,10 +235,8 @@ const ProwlarrSourceSchema = z.object({
   categories: z.array(z.number().int().positive()).optional(),
 });
 
-/** Identifiant d'indexeur Jackett : lettres, chiffres, point, tiret, souligné. */
 const JackettIndexerIdSchema = z.string().trim().regex(/^[A-Za-z0-9_.-]{1,100}$/);
 
-/** Jackett : `indexers` vaut 'all' (agrégation Jackett) ou la liste des identifiants à interroger. */
 const JackettSourceSchema = z.object({
   enabled: EnabledSchema,
   type: z.literal('jackett'),
@@ -261,14 +246,9 @@ const JackettSourceSchema = z.object({
   indexers: z.union([z.literal('all'), z.array(JackettIndexerIdSchema).max(200)]).default('all'),
 });
 
-/** Clé de service facultative : libellé et description affichés dans /config/schema. */
 const serviceKey = (title: string, description: string) =>
   z.string().trim().min(1).max(500).meta({ title, description }).optional();
 
-/**
- * Clés des services de données (TMDB, MDBList, TVDB, OpenRouter, Fanart.tv). Toutes facultatives :
- * une route qui en a besoin répond 404 `service_not_configured` si sa clé manque.
- */
 const ServicesSchema = z
   .object({
     tmdbToken: serviceKey(
@@ -398,7 +378,6 @@ const ConfigSchema = z.object({
 export type Config = z.output<typeof ConfigSchema>;
 export type ConfigInput = z.input<typeof ConfigSchema>;
 
-/** Erreur de validation de configuration. Ne contient que les chemins et messages, jamais les valeurs saisies. */
 export class ConfigValidationError extends Error {
   readonly issues: readonly string[];
 
@@ -409,7 +388,6 @@ export class ConfigValidationError extends Error {
   }
 }
 
-/** Valide une configuration brute et renvoie l'objet avec les défauts appliqués (préréglage inclus). */
 export function parseConfig(input: unknown): Config {
   const result = ConfigSchema.safeParse(applyPreset(input));
   if (!result.success) {
@@ -422,7 +400,6 @@ export function parseConfig(input: unknown): Config {
   return result.data;
 }
 
-/** JSON Schema de la configuration (entrée : les champs avec défaut sont optionnels). */
 export function configJsonSchema(): Record<string, unknown> {
   return z.toJSONSchema(ConfigSchema, { io: 'input' }) as Record<string, unknown>;
 }

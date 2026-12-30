@@ -1,4 +1,3 @@
-// Garde de la route #/admin : un membre ou un profil enfant est renvoyé à l'accueil, le propriétaire sur profil adulte y accède.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

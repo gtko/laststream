@@ -1,11 +1,3 @@
-/*
- * Page des clés bêta (LAST-1712). Le stock et les demandes passent par l'app (app.laststream.app/user/beta/keys) :
- *   GET  → { open, total, remaining, ttlDays, siteKey }
- *   POST { email, lang, token?, website, device, fp } → { sent, remaining }, ou { waitlisted: true } quand le stock est vide
- * La clé n'apparaît jamais ici : elle part par e-mail. Les textes viennent de la page (#bk-msgs), donc de sa traduction.
- * Une clé par personne (LAST-1745) : un identifiant d'appareil (cookie + localStorage) et une empreinte du navigateur
- * accompagnent la demande ; le serveur ne garde que leur condensé chiffré. L'adresse déjà servie sur cet appareil est retenue.
- */
 (function () {
   'use strict';
   var root = document.querySelector('[data-beta]');
@@ -45,11 +37,10 @@
 
   var state = { total: null, remaining: null, open: null, siteKey: null, sent: false, waiting: false, token: '', widget: null };
 
-  /* ---------- Une clé par personne : appareil, empreinte, demande déjà faite ---------- */
   var DEVICE_KEY = 'ls-beta-device';
   var SENT_KEY = 'ls-beta-sent';
   function store(key, value) {
-    try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (_e) { /* stockage bloqué */ }
+    try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (_e) {}
     return null;
   }
   function cookie(name, value) {
@@ -59,10 +50,9 @@
         return m ? decodeURIComponent(m[1]) : null;
       }
       document.cookie = name + '=' + encodeURIComponent(value) + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
-    } catch (_e) { /* cookies bloqués */ }
+    } catch (_e) {}
     return null;
   }
-  /** Identifiant d'appareil tiré au hasard, gardé à la fois en cookie et en localStorage (l'un restaure l'autre). */
   function deviceId() {
     var id = store(DEVICE_KEY) || cookie('ls_beta_dev');
     if (!id || !/^[A-Za-z0-9_-]{16,64}$/.test(id)) {
@@ -74,7 +64,6 @@
     cookie('ls_beta_dev', id);
     return id;
   }
-  /** Adresse déjà servie sur cet appareil (localStorage, sinon cookie), ou null. */
   function sentBefore() {
     return store(SENT_KEY) || cookie('ls_beta_sent');
   }
@@ -82,13 +71,12 @@
     store(SENT_KEY, address);
     cookie('ls_beta_sent', address);
   }
-  /** Empreinte du navigateur : écran, système, langue, fuseau, rendu graphique et polices, hachés en SHA-256. */
   function fingerprint() {
     var parts = [
       screen.width + 'x' + screen.height + 'x' + screen.colorDepth, window.devicePixelRatio, navigator.platform, navigator.hardwareConcurrency,
       navigator.deviceMemory, navigator.maxTouchPoints, (navigator.languages || []).join(','), new Date().getTimezoneOffset(),
     ];
-    try { parts.push(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (_e) { /* ignoré */ }
+    try { parts.push(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (_e) {}
     try {
       var c = document.createElement('canvas');
       c.width = 240; c.height = 60;
@@ -97,12 +85,12 @@
       x.fillStyle = '#069'; x.fillText('Laststream, une clé 🔑 ∑', 2, 15);
       x.fillStyle = 'rgba(102,204,0,0.7)'; x.fillText('Laststream, une clé 🔑 ∑', 4, 17);
       parts.push(c.toDataURL());
-    } catch (_e) { /* ignoré */ }
+    } catch (_e) {}
     try {
       var gl = document.createElement('canvas').getContext('webgl');
       var dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
       if (dbg) parts.push(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL), gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL));
-    } catch (_e) { /* ignoré */ }
+    } catch (_e) {}
     try {
       var span = document.createElement('span');
       span.style.cssText = 'position:absolute;left:-9999px;font-size:72px;visibility:hidden';
@@ -111,7 +99,7 @@
       var fonts = ['Arial', 'Calibri', 'Cambria', 'Consolas', 'Courier New', 'Georgia', 'Helvetica Neue', 'Menlo', 'Roboto', 'Segoe UI', 'SF Pro Text', 'Tahoma', 'Ubuntu', 'Verdana', 'Noto Sans', 'Comic Sans MS'];
       fonts.forEach(function (f) { span.style.fontFamily = '"' + f + '",monospace'; parts.push(f + ':' + span.offsetWidth); });
       document.body.removeChild(span);
-    } catch (_e) { /* ignoré */ }
+    } catch (_e) {}
     if (!window.crypto || !crypto.subtle) return Promise.resolve('');
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.join('|')))
       .then(function (buf) { return [].map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').slice(0, 32); })
@@ -122,7 +110,6 @@
   var previous = sentBefore();
   if (previous) email.value = previous;
 
-  /* ---------- Compteur à rouleaux ---------- */
   function odoBuild(digits) {
     odo.textContent = '';
     for (var i = 0; i < digits; i++) {
@@ -145,7 +132,6 @@
     odo.setAttribute('aria-label', String(value));
   }
 
-  /* ---------- Une case par clé ---------- */
   function cellsBuild(total) {
     cells.textContent = '';
     cells.classList.toggle('is-bar', total > MAX_CELLS);
@@ -153,7 +139,6 @@
     cells.style.setProperty('--cols', String(total <= 60 ? 10 : total <= 160 ? 20 : 30));
     for (var i = 0; i < total; i++) cells.appendChild(document.createElement('i'));
   }
-  /** Les `taken` premières cases sont éteintes ; la suivante (la prochaine clé) bat. `fresh` : première peinture, en vague. */
   function cellsPaint(total, remaining, fresh) {
     if (cells.classList.contains('is-bar')) { cells.firstChild.style.setProperty('--pct', (total ? (remaining / total) * 100 : 0) + '%'); return; }
     var taken = total - remaining;
@@ -170,14 +155,12 @@
         cell.classList.toggle('is-next', i === taken && remaining > 0);
       };
       if (fresh && !reduce) {
-        // D'abord toutes les cases s'allument en vague, puis celles déjà parties s'éteignent une à une.
         setTimeout(function () { cell.classList.add('is-on'); }, 250 + i * 9);
         setTimeout(apply, 900 + total * 9 + (i < taken ? i * 22 : 0));
       } else apply();
     });
   }
 
-  /* ---------- La clé qui se cherche ---------- */
   var KEY_SHAPE = 'LS-XXXX-XXXX-XXXX';
   var keyChars = KEY_SHAPE.split('');
   var shuffle = null;
@@ -201,7 +184,6 @@
     if (mask) { keyChars = KEY_SHAPE.split('').map(function (c) { return c === 'X' ? '•' : c; }); keyDraw(); }
   }
 
-  /* ---------- Carte qui suit le pointeur ---------- */
   var stage = $('.bk-stage');
   if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     stage.addEventListener('pointermove', function (e) {
@@ -221,7 +203,6 @@
     });
   }
 
-  /* ---------- État ---------- */
   function show(id) {
     ['bk-form', 'bk-done', 'bk-wait', 'bk-sold', 'bk-closed'].forEach(function (name) {
       var el = document.getElementById(name);
@@ -253,7 +234,6 @@
       serial.textContent = left > 0 ? pad(total - left + 1, digits) + ' / ' + total : '— / ' + total;
       card.classList.toggle('is-empty', !data.open || left === 0);
       if (data.open && left > 0) keyStart(); else keyStop(true);
-      // Stock vide : le formulaire reste, en liste d'attente (la clé partira à la prochaine ouverture).
       var waiting = data.open && left === 0;
       if (waiting !== state.waiting) {
         state.waiting = waiting;
@@ -267,7 +247,7 @@
   }
 
   function closed() {
-    if (state.total !== null) return; // une lecture a déjà réussi : on garde le dernier état connu
+    if (state.total !== null) return;
     live.classList.add('is-off');
     liveText.textContent = msg('live-closed');
     card.classList.add('is-empty');
@@ -288,7 +268,6 @@
       .catch(closed);
   }
 
-  /* ---------- Captcha Turnstile (seulement si le serveur en publie la clé) ---------- */
   function captcha() {
     window.__bkTurnstile = function () {
       state.widget = window.turnstile.render('#bk-captcha', {
@@ -308,7 +287,6 @@
     state.token = '';
     if (state.widget !== null && window.turnstile) window.turnstile.reset(state.widget);
   }
-  /** Jeton du captcha, attendu quelques secondes s'il n'est pas encore prêt. Sans captcha : chaîne vide tout de suite. */
   function tokenReady() {
     if (!state.siteKey || state.token) return Promise.resolve(state.token);
     say(msg('checking'), true);
@@ -320,7 +298,6 @@
     });
   }
 
-  /* ---------- Demande ---------- */
   function say(text, info) {
     out.textContent = text || '';
     out.classList.toggle('is-info', !!info);
@@ -366,7 +343,6 @@
     if (submit.disabled) return;
     var address = email.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(address)) { fail(msg('e-email'), true); return; }
-    // Une clé par appareil : seule l'adresse déjà servie ici peut redemander l'envoi de la sienne.
     var before = sentBefore();
     if (before && before.toLowerCase() !== address.toLowerCase()) { email.value = before; fail(msg('e-mine'), true); return; }
     busy(true);
@@ -401,7 +377,6 @@
     }).catch(function () { busy(false); captchaReset(); fail(msg('e-any')); });
   });
 
-  /* ---------- Départ ---------- */
   keyStart();
   load(true);
   setInterval(function () { if (!document.hidden) load(false); }, POLL_MS);

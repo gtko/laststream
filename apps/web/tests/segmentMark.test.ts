@@ -66,7 +66,7 @@ describe('marquage sur la barre', () => {
     const h = m.handle('e');
     h.setPointerCapture = vi.fn();
     h.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 0 }));
-    h.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 150 })); // 150/1000 de 2600 s = 390 s
+    h.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 150 }));
     expect(m.q('.lp-mk-range').textContent).toBe('3:20 → 6:30');
     expect(m.opts.onScrub).toHaveBeenLastCalledWith(390);
     h.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));

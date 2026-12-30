@@ -3,17 +3,11 @@ import { openUserDb } from '../src/platform/node/user-db.js';
 import { SocialV2Store } from '../src/user/social-v2-store.js';
 import { type ProgressWrite, UserStore } from '../src/user/store.js';
 
-/**
- * « Marqué vu » à la main (ODY-207) : une ligne de progression écrite par un marquage manuel (colonne `manual`) reste
- * dans « vus » du profil, mais n'entre ni dans l'historique récent ni dans le flux des amis.
- */
-
 const ALICE = 'ALICEPID000AAAA';
 const BOB = 'BOBPID0000000BBB';
 const T0 = '2026-05-01T10:00:00.000Z';
 const T1 = '2026-05-01T11:00:00.000Z';
 
-/** Deux comptes, un profil principal chacun (p1 = Alice, p2 = Bob), amis acceptés. Base SQLite en mémoire. */
 function seeded() {
   const db = openUserDb(':memory:');
   db.exec(
@@ -31,7 +25,6 @@ function seeded() {
   return { db, users: new UserStore(db), social: new SocialV2Store(db) };
 }
 
-/** Historique récent que Bob voit d'Alice. Échoue si le lien d'amitié n'est pas reconnu. */
 function historyOfAlice(social: SocialV2Store) {
   const outcome = social.friendHistory(BOB, ALICE, 50);
   if (outcome.result !== 'ok') throw new Error(`historique ${outcome.result}`);

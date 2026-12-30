@@ -1,5 +1,3 @@
-// « Regarder avec lui » (Social v2, lot 3a) : position estimée (resumePosition), cible de lecture, handler branché sur la
-// fiche d’ami. La lecture est un faux : aucun lecteur n’est chargé.
 import { describe, expect, it, vi } from 'vitest';
 import type { FriendView, Watching } from '../src/data/socialV2Api';
 import {
@@ -17,7 +15,6 @@ const friend = (over: Partial<FriendView> = {}): FriendView => ({
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-/** Lecture factice : accepte les arguments (request, opener, opts) pour que `mock.calls` reste indexable. */
 const fakeLaunch = () => vi.fn((..._args: unknown[]): Promise<void> => Promise.resolve());
 
 describe('resumePosition', () => {
@@ -170,7 +167,6 @@ describe('createWatchWithHandler', () => {
     const f = friend({ watching: watching({ pos: 100, paused: false, at: 1_000_000 }) });
     createWatchWithHandler({ launch, toast: vi.fn() })(f);
     const { startAt } = launch.mock.calls[0]![2] as { startAt: WatchPoint };
-    // Quarante secondes de chargement après le clic : la position estimée est celle du démarrage.
     expect(resumePosition(startAt, 1_040_000)).toBeCloseTo(140, 5);
     expect(resumePosition(startAt, 1_000_000)).toBeCloseTo(100, 5);
   });

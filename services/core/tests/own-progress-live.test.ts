@@ -6,8 +6,6 @@ import { type RunningApp, startApp } from './lt-harness.js';
 import { type Acting, type Cast, castOf, HOOK_TIMEOUT_MS } from './social-v2-harness.js';
 import { request } from './user-harness.js';
 
-/** Reprise synchronisée : une progression écrite sur un appareil part en direct vers les autres appareils du même profil. */
-
 const emitted: Array<{ pids: string[]; event: SocialEvent }> = [];
 let app: RunningApp;
 let cast: Cast;

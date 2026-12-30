@@ -1,5 +1,3 @@
-// Mini-lecteur : géométrie, aimantation, marges mpv, découpe de la page et cycle réduire → naviguer → agrandir → fermer.
-// jsdom uniquement : aucune fenêtre ni navigateur réels.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BAR_HEIGHT, CORNER_KEY, MINI_MARGIN, MiniState, ZERO_MARGINS, clampBox, holeClipFor, holeClipPath, isBarLayout, marginProps, miniLayout,
@@ -18,10 +16,10 @@ function setWindow(width: number, height: number) {
 
 describe('géométrie du mini-lecteur', () => {
   it('largeur : 22 vw entre 280 et 480 px', () => {
-    expect(miniWidth(1000)).toBe(280); // 220 -> plancher
+    expect(miniWidth(1000)).toBe(280);
     expect(miniWidth(1600)).toBe(352);
     expect(miniWidth(1920)).toBe(422);
-    expect(miniWidth(3000)).toBe(480); // 660 -> plafond
+    expect(miniWidth(3000)).toBe(480);
   });
 
   it('vignette 16:9 en bas à droite, marge de 24 px', () => {
@@ -56,7 +54,7 @@ describe('aimantation aux coins', () => {
     expect(snapCorner({ x: 1800, y: 100 }, WIN)).toBe('tr');
     expect(snapCorner({ x: 100, y: 1000 }, WIN)).toBe('bl');
     expect(snapCorner({ x: 1800, y: 1000 }, WIN)).toBe('br');
-    expect(snapCorner({ x: 960, y: 540 }, WIN)).toBe('br'); // pile au milieu : bas droite
+    expect(snapCorner({ x: 960, y: 540 }, WIN)).toBe('br');
   });
 
   it('un glissement hors de la fenêtre est ramené dedans', () => {
@@ -73,7 +71,6 @@ describe('marges mpv', () => {
     expect(m.right).toBeCloseTo(24 / 1920, 6);
     expect(m.top).toBeCloseTo((1080 - 24 - 237) / 1080, 6);
     expect(m.bottom).toBeCloseTo(24 / 1080, 6);
-    // l'image reste de la taille de la vignette
     expect((1 - m.left - m.right) * 1920).toBeCloseTo(422, 1);
     expect((1 - m.top - m.bottom) * 1080).toBeCloseTo(237, 1);
   });
@@ -102,13 +99,12 @@ describe('clip-path', () => {
     const c = holeClipPath({ width: 1920, height: 1080 }, { left: 1474, top: 819, width: 422, height: 237 }, 12);
     expect(c.startsWith("path(evenodd, 'M0 0H1920V1080H0Z ")).toBe(true);
     expect(c.endsWith("Z')")).toBe(true);
-    expect(c).toContain('A12 12 0 0 1'); // coins arrondis
-    expect(c.match(/Z/g)).toHaveLength(2); // deux sous-chemins
+    expect(c).toContain('A12 12 0 0 1');
+    expect(c.match(/Z/g)).toHaveLength(2);
   });
 
   it('le trou est exprimé dans le repère de l’élément', () => {
     const c = holeClipFor({ left: 0, top: -300, width: 1920, height: 2000 }, { left: 1474, top: 819, width: 422, height: 237 }, 0);
-    // top du trou = 819 - (-300) = 1119
     expect(c).toContain('M1474 1119H1896V1356H1474Z');
   });
 
@@ -194,7 +190,7 @@ describe('perçage de la page avec mpv', () => {
   });
   const engines: MpvEngine[] = [];
   afterEach(() => {
-    engines.splice(0).forEach((e) => e.setTransparent(false)); // débranche les écouteurs de la page
+    engines.splice(0).forEach((e) => e.setTransparent(false));
     document.body.innerHTML = ''; document.body.removeAttribute('style'); document.documentElement.removeAttribute('style');
   });
 
@@ -226,7 +222,7 @@ describe('perçage de la page avec mpv', () => {
     expect(app.style.background).toBe('var(--bg)');
     expect(document.documentElement.style.background).toBe('transparent');
     expect(document.body.style.background).toBe('transparent');
-    expect(document.getElementById('detail')!.style.clipPath).toBe(''); // caché : laissé tranquille
+    expect(document.getElementById('detail')!.style.clipPath).toBe('');
     expect(document.getElementById('toast')!.style.clipPath).toBe('');
     expect(document.getElementById('lsplayer')!.style.clipPath).toBe('');
     const m = Object.fromEntries(margins().map(([, a]) => [a[0], a[1]]));
@@ -247,7 +243,7 @@ describe('perçage de la page avec mpv', () => {
     expect(margins().length).toBe(n + 4);
     const got = margins().slice(-4).map(([, a]) => a[1] as number);
     [24 / 1920, 1 - (24 + 422) / 1920, 24 / 1080, 1 - (24 + 237) / 1080].forEach((want, i) => expect(got[i]).toBeCloseTo(want, 5));
-    expect(document.getElementById('app')!.style.clipPath).toContain('M36 24'); // coin arrondi : left + rayon
+    expect(document.getElementById('app')!.style.clipPath).toContain('M36 24');
   });
 
   it('retour au plein lecteur : marges à 0, clip retiré, aucun instantané visibility', () => {
@@ -295,7 +291,6 @@ describe('cycle réduire → naviguer → agrandir → fermer', () => {
     const app = document.getElementById('app')!;
     app.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1920, height: 3000, right: 1920, bottom: 3000, x: 0, y: 0, toJSON() { return {}; } });
     const root = document.getElementById('lsplayer')!;
-    // jsdom ne fait pas de mise en page : la boîte du lecteur est celle que miniview a posée en ligne.
     root.getBoundingClientRect = () => {
       const px = (v: string) => parseFloat(v) || 0;
       return { left: px(root.style.left), top: px(root.style.top), width: px(root.style.width), height: px(root.style.height), right: 0, bottom: 0, x: 0, y: 0, toJSON() { return {}; } };
@@ -314,7 +309,7 @@ describe('cycle réduire → naviguer → agrandir → fermer', () => {
     const ipc = { send: (n: string, a: unknown) => { sent.push([n, a as unknown[]]); }, on: () => ipc };
     const mpv = new MpvEngine(ipc, root);
     engines.push(mpv);
-    mpv.p['time-pos'] = 1234; // position de lecture
+    mpv.p['time-pos'] = 1234;
     mpv.setTransparent(true);
     const actions: string[] = [];
     const view = createMiniView(root, { state, action: (a: string) => actions.push(a), layout: (video: never) => mpv.setMini(video) });
@@ -334,7 +329,6 @@ describe('cycle réduire → naviguer → agrandir → fermer', () => {
     expect(root.style.width).toBe('422px');
     expect(lastMargins()[0]).toBeCloseTo((1920 - 24 - 422) / 1920, 5);
 
-    // Glisser vers le coin haut gauche : aimantation à 24 px des bords.
     pointer('pointerdown', 1600, 900);
     pointer('pointermove', 200, 150);
     expect(view.dragging).toBe(true);
@@ -344,7 +338,6 @@ describe('cycle réduire → naviguer → agrandir → fermer', () => {
     expect(root.style.top).toBe('24px');
     expect(lastMargins()).toEqual([24 / 1920, 1 - (24 + 422) / 1920, 24 / 1080, 1 - (24 + 237) / 1080].map((v) => Math.round(v * 1e6) / 1e6));
 
-    // Navigation pendant la réduction : la page change, la vignette reste et la lecture n'est pas touchée.
     location.hash = '#/movie/42';
     window.dispatchEvent(new Event('hashchange'));
     await new Promise((r) => setTimeout(r, 30));
@@ -352,7 +345,6 @@ describe('cycle réduire → naviguer → agrandir → fermer', () => {
     expect(mpv.p['time-pos']).toBe(1234);
     expect(document.getElementById('app')!.style.clipPath).toContain('evenodd');
 
-    // Agrandir : plein lecteur, marges à 0, boîte rendue au CSS.
     state.expand();
     expect(root.classList.contains('is-mini')).toBe(false);
     expect(root.getAttribute('role')).toBe('dialog');
@@ -362,20 +354,18 @@ describe('cycle réduire → naviguer → agrandir → fermer', () => {
     expect(document.getElementById('app')!.style.visibility).toBe('');
     expect(mpv.p['time-pos']).toBe(1234);
 
-    // Réduire à nouveau : le coin choisi est retrouvé.
     state.minimize();
     expect(state.corner).toBe('tl');
     expect(root.style.left).toBe('24px');
     expect(root.style.top).toBe('24px');
 
-    // Fermer (fin de session) : plein lecteur, puis le moteur rend la page.
     state.reset();
     mpv.destroy();
     expect(root.classList.contains('is-mini')).toBe(false);
     expect(document.getElementById('app')!.style.clipPath).toBe('');
     expect(document.getElementById('app')!.style.visibility).toBe('');
     expect(lastMargins()).toEqual([0, 0, 0, 0]);
-    expect(state.corner).toBe('tl'); // le coin reste mémorisé pour la prochaine fois
+    expect(state.corner).toBe('tl');
   });
 
   it('un simple clic n’est pas un glissement ; un glissement ne déclenche pas « agrandir »', () => {
@@ -392,7 +382,7 @@ describe('cycle réduire → naviguer → agrandir → fermer', () => {
     const spy = vi.fn();
     root.addEventListener('click', spy);
     root.dispatchEvent(click);
-    expect(spy).not.toHaveBeenCalled(); // avalé par la garde anti-clic de fin de glissement
+    expect(spy).not.toHaveBeenCalled();
   });
 
   it('fenêtre étroite : barre mobile, pas de glissement', () => {

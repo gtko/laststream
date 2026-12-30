@@ -1,15 +1,5 @@
 name: Release retry
 
-# Relance une release restée en brouillon parce qu'un job n'a jamais obtenu de machine GitHub (LAST-1754).
-# Cas typique : « The job was not acquired by Runner of type hosted even after multiple attempts » (vu sur macOS arm64, retiré depuis)
-# (capacité limitée chez GitHub) : le job est annulé sans aucune étape, publish est sauté et la release reste en brouillon.
-# Règles :
-#  - seulement si un job du run a fini annulé ou en échec SANS AUCUNE ÉTAPE (machine jamais obtenue) : un vrai échec de
-#    build n'est jamais relancé ;
-#  - au plus 2 relances (run_attempt < 3) ;
-#  - pas de relance si une release plus récente est en cours ou publiée : publish marque la release « latest », relancer
-#    l'ancienne la ferait passer devant.
-# La relance reprend les jobs annulés ou en échec et ceux qui en dépendent (publish), sur le même tag.
 on:
   workflow_run:
     workflows: [Release]

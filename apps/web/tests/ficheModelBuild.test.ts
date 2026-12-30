@@ -1,5 +1,3 @@
-// Modèle de fiche (ui/ficheModel) construit à partir d'une réponse TMDB complète : équipe, pays, langues, sociétés,
-// date de sortie locale, statut traduit.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';

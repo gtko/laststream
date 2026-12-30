@@ -1,9 +1,3 @@
-// Addon d'exemple du guide « Ajouter une source » de Laststream : un mini serveur Stremio (http natif, CORS ouvert).
-// Sert exactement l'addon décrit dans le guide : /manifest.json, /logo.svg et /stream/{type}/{id}.json (même réponse
-// pour tout identifiant). Port 7101 par défaut (variable EXAMPLE_ADDON_PORT). Écoute sur toutes les interfaces
-// (IPv4 et IPv6) pour que « localhost » réponde quel que soit l'ordre de résolution.
-//
-// Usage : node example-addon/server.mjs   (ou importé : startExampleAddon() renvoie le serveur http).
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 
@@ -22,7 +16,6 @@ const MANIFEST = {
   logo: `${ORIGIN}/logo.svg`,
 };
 
-// Logo local : un disque sombre avec une flèche de lecture (SVG simple, sans ressource externe).
 const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <rect width="128" height="128" rx="28" fill="#1b1830"/>
   <circle cx="64" cy="64" r="44" fill="none" stroke="#f5b942" stroke-width="10"/>
@@ -56,7 +49,6 @@ function handle(req, res) {
   return send(res, 404, 'application/json; charset=utf-8', JSON.stringify({ error: 'not found' }));
 }
 
-/** Démarre le serveur d'exemple et renvoie l'instance http (écoute sur PORT). */
 export function startExampleAddon(port = PORT) {
   const server = createServer(handle);
   return new Promise((resolve, reject) => {

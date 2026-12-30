@@ -13,15 +13,10 @@ const COPIES: PlayCopy[] = [
   { infoHash: HASH_B },
 ];
 
-/** Remplace le premier caractère par un autre caractère base64url valide. */
 function swapFirstChar(token: string): string {
   return (token[0] === 'A' ? 'B' : 'A') + token.slice(1);
 }
 
-/**
- * Scelle un corps JSON brut comme encodeCopiesToken (même contexte HKDF, même tronquage à 16 octets).
- * Sert à fabriquer des jetons « anciens » ou mal formés, que l'encodeur actuel ne produirait pas.
- */
 function sealRaw(body: unknown, secret: string): string {
   const key = Buffer.from(hkdfSync('sha256', Buffer.from(secret, 'utf8'), Buffer.alloc(0), 'lastaddon/play/copies/v1', 32));
   const payload = Buffer.from(JSON.stringify(body), 'utf8').toString('base64url');
@@ -31,7 +26,6 @@ function sealRaw(body: unknown, secret: string): string {
 
 const GUID = 'release-guid-42';
 const HOSTER_URL = 'https://1fichier.example/x7Qa';
-/** Copies étendues : torrent privé (guid, p) et lien d'hébergeur (kind hoster). */
 const EXTENDED: PlayCopy[] = [
   { infoHash: HASH_A, fileIdx: 3, guid: GUID, privateTorrent: true, filename: 'Show.S01E05.1080p.mkv', size: 1_500_000_000 },
   { url: HOSTER_URL, kind: 'hoster', filename: 'Show.S01E05.720p.mkv', size: 900_000_000 },
@@ -59,7 +53,6 @@ describe('encodeCopiesToken / decodeCopiesToken', () => {
     const token = encodeCopiesToken(COPIES, { secret: SECRET, season: 1, episode: 5 });
     expect(decodeCopiesToken(swapFirstChar(token), SECRET)).toBeNull();
 
-    // Premier caractère de la signature : ses 6 bits sont des données (le dernier contient du remplissage).
     const dot = token.indexOf('.');
     expect(token.length - dot - 1).toBe(22);
     const firstSigChar = token[dot + 1] === 'A' ? 'B' : 'A';

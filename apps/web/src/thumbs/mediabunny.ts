@@ -1,28 +1,20 @@
-/* Repli de démultiplexage (mediabunny) pour les conteneurs que les parseurs maison ne lisent pas : MP4 fragmenté, WebM, QuickTime…
- * Même contrat que mp4.ts et mkv.ts (VideoIndex). Les octets passent par ByteSource : plages ≤ 4 Mo, comptées, annulables.
- * Pas d'index d'images clés à l'ouverture (keyframeCount = 0) : chaque demande interroge le démultiplexeur à l'instant voulu. */
-
 import { ALL_FORMATS, CustomSource, EncodedPacketSink, Input, type EncodedPacket } from 'mediabunny';
 import { ByteSource, type ByteSourceOptions, type FetchRange } from './bytes';
 import { codecStringFor, type VideoCodec } from './codec';
 import type { KeyframeRef, VideoIndex, VideoInfo } from './types';
 
-/** Codecs de mediabunny pris en charge (les autres : pas de miniatures). */
 const CODECS: Record<string, VideoCodec> = { avc: 'h264', hevc: 'hevc', av1: 'av1' };
-/** Types MIME ramenés aux deux conteneurs de VideoInfo (WebM est du Matroska pour le décodeur). */
 const CONTAINERS: Record<string, VideoInfo['container']> = {
   'video/mp4': 'mp4',
   'video/quicktime': 'mp4',
   'video/x-matroska': 'mkv',
   'video/webm': 'mkv',
 };
-/** Recherche sans charger les octets : l'instant et la taille suffisent jusqu'à readSample. */
 const META = { metadataOnly: true } as const;
 
 const toBytes = (data: AllowSharedBufferSource): Uint8Array =>
   ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : new Uint8Array(data);
 
-/** Image clé la plus proche de `time` ; égalité : la plus ancienne. */
 function nearestOf(before: EncodedPacket | null, after: EncodedPacket | null, time: number): EncodedPacket | null {
   if (before === null || after === null) return before ?? after;
   return time - before.timestamp <= after.timestamp - time ? before : after;
@@ -37,17 +29,12 @@ async function durationOf(input: Input): Promise<number> {
   }
 }
 
-/**
- * Ouvre le fichier déjà entamé par `source` (en-tête lu, taille connue). Rejette si le conteneur, la piste primaire
- * ou le codec ne sont pas gérés, ou si la taille est inconnue (mediabunny ne peut pas lire sans elle).
- */
 export async function openMediabunnySource(source: ByteSource, signal?: AbortSignal): Promise<VideoIndex> {
   const size = source.size;
   if (size === null) throw new Error('mediabunny_size_unknown');
   const input = new Input({
     source: new CustomSource({
       getSize: () => size,
-      // mediabunny demande [start, end) (end exclu) ; ByteSource prend une longueur et découpe en plages ≤ 4 Mo.
       read: async (start, end) => {
         signal?.throwIfAborted();
         return source.read(start, end - start, signal);
@@ -84,7 +71,6 @@ export async function openMediabunnySource(source: ByteSource, signal?: AbortSig
         s?.throwIfAborted();
         const after = before === null ? await sink.getFirstKeyPacket(META) : await sink.getNextKeyPacket(before, META);
         const pick = nearestOf(before, after, time);
-        // mediabunny ne donne pas la position de l'échantillon dans le fichier : offset -1 = inconnu.
         return pick === null ? null : { offset: -1, size: pick.byteLength > 0 ? pick.byteLength : null, timestamp: pick.timestamp };
       },
       readSample: async (ref, s): Promise<Uint8Array | null> => {
@@ -102,7 +88,6 @@ export async function openMediabunnySource(source: ByteSource, signal?: AbortSig
   }
 }
 
-/** Ouvre le fichier par plages d'octets avec mediabunny. Rejette si rien n'en est lisible. */
 export async function openMediabunnyIndex(fetchRange: FetchRange, options: ByteSourceOptions = {}, signal?: AbortSignal): Promise<VideoIndex> {
   const source = new ByteSource(fetchRange, options);
   await source.open(signal);

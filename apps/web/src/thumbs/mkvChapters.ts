@@ -1,6 +1,3 @@
-/* Chapitres d'un Matroska (MKV / WebM) lus par plages d'octets : l'en-tête du Segment, puis l'élément Chapters (trouvé avant
- * le premier Cluster ou par le SeekHead). Sert aux boutons « Passer l'intro / le générique » quand le fichier nomme ses chapitres. */
-
 import { type ByteSource, Cursor } from './bytes';
 import { elements, readId, readSize, uint } from './mkv';
 
@@ -11,21 +8,17 @@ const ID = {
   ChapterFlagEnabled: 0x4598, ChapterDisplay: 0x80, ChapString: 0x85,
 } as const;
 
-/** Les chapitres tiennent en quelques Ko ; au-delà, le fichier est ignoré. */
 const MAX_CHAPTERS_BYTES = 1024 * 1024;
 const MAX_SEEKHEAD_BYTES = 64 * 1024;
 
 export interface FileChapter {
-  /** Secondes depuis le début du fichier. */
   start: number;
-  /** Fin en secondes, ou null si le fichier ne la donne pas (le chapitre court jusqu'au suivant). */
   end: number | null;
   title: string;
 }
 
 const utf8 = (b: Uint8Array): string => new TextDecoder('utf-8', { fatal: false }).decode(b).replace(/\0+$/, '');
 
-/** Chapitres de l'édition par défaut (sinon la première visible) ; les éditions ordonnées (montage virtuel) sont ignorées. */
 function parseChapters(b: Uint8Array): FileChapter[] {
   const editions: Array<{ isDefault: boolean; chapters: FileChapter[] }> = [];
   for (const root of elements(b, 0, b.length)) {
@@ -58,11 +51,9 @@ function parseChapters(b: Uint8Array): FileChapter[] {
   const pick = editions.find((e) => e.isDefault) ?? editions[0];
   if (!pick) return [];
   const list = [...pick.chapters].sort((x, y) => x.start - y.start);
-  // Fin absente : début du chapitre suivant.
   return list.map((c, i) => ({ ...c, end: c.end ?? list[i + 1]?.start ?? null }));
 }
 
-/** Chapitres d'un MKV / WebM ; [] si le fichier n'en a pas ou n'est pas un Matroska. */
 export async function readMkvChapters(src: ByteSource, signal?: AbortSignal): Promise<FileChapter[]> {
   const cursor = new Cursor(src, 64 * 1024);
   const head = await cursor.bytes(0, 64, signal);
@@ -85,7 +76,6 @@ export async function readMkvChapters(src: ByteSource, signal?: AbortSignal): Pr
     const sz = id === null ? null : readSize(h, id.len);
     return id === null || sz === null ? null : { id: id.id, data: at + id.len + sz.len, size: sz.value };
   };
-  /** Élément entier (en-tête compris), ou null s'il est trop gros ou tronqué. */
   const whole = async (at: number, h: { data: number; size: number }, max: number): Promise<Uint8Array | null> => {
     if (h.size < 0 || h.size > max) return null;
     const len = h.data - at + h.size;

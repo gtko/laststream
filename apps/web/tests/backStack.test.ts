@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-/* Retour du téléphone (LAST-499) : couches posées dans l'historique, entrées périmées sautées, bouton retour Android. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/ui/router', () => ({ goBack: vi.fn() }));
@@ -9,11 +8,9 @@ vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => false, leave
 const { handlePopState, hasLayers, pushLayer, resetBackStack } = await import('../src/ui/backStack');
 const { androidBackAction } = await import('../src/ui/androidBack');
 
-/** Retours consommés (true) ou laissés au routeur (false), dans l'ordre des `popstate`. */
 let pops: boolean[] = [];
 const onPop = () => { pops.push(handlePopState()); };
 
-/** Laisse passer les `popstate` en file (retour demandé, puis saut éventuel d'une entrée périmée). */
 async function settle() {
   for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
 }
@@ -81,11 +78,11 @@ describe('pile des couches', () => {
 
   it('lien suivi depuis un menu : le retour revient à la page du menu, puis à la précédente', async () => {
     const release = pushLayer(vi.fn());
-    release(); // le menu se ferme, puis le lien navigue
+    release();
     await nav('#/c');
     await back();
     expect(location.hash).toBe('#/b');
-    expect(pops[0]).toBe(false); // la page du menu est rejouée par le routeur
+    expect(pops[0]).toBe(false);
     await back();
     expect(location.hash).toBe('#/a');
   });

@@ -1,11 +1,3 @@
-// Concept 9 (app native) — tests de mutation (Pitest) sur la logique pure de core (commun + bureau) et du lecteur bureau.
-// Usage :
-//   node scripts/arch/native-mutation-pr.mjs <ref-de-base>   PR : mute seulement les fichiers du cœur modifiés ; chaque
-//                                                            fichier garde au moins son score (nouveau fichier : 80 %).
-//   node scripts/arch/native-mutation-pr.mjs --all [--update] mute tout le cœur ; --update remonte les planchers
-//                                                            (jamais à la baisse).
-// Planchers : apps/native/config/baselines.json, clé « mutation-score-floors » (ne peut que monter, voir
-// ratchet-shrink-only.mjs). Tâches Gradle : :core:pitest et :player:pitest (apps/native/build.gradle.kts).
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,7 +12,6 @@ const KEY = 'mutation-score-floors';
 const NEW_FILE_MIN = 80;
 const C = 'apps/native/core/src/commonMain/kotlin/app/laststream/core/';
 const P = 'apps/native/player/src/desktopMain/kotlin/app/laststream/player/mpv/';
-// Mêmes zones que les classes visées par défaut dans apps/native/build.gradle.kts (pitestDefaults).
 const ZONES = [`${C}tmdb/`, `${C}sources/`, `${C}api/JsonExt.kt`, `${C}data/ProfileMapper.kt`, `${P}MpvOptions.kt`, `${P}TrackSelection.kt`, `${P}MpvState.kt`];
 const MODULE_RE = /^apps\/native\/(core|player)\/src\/(commonMain|desktopMain)\/kotlin\/(.+)$/;
 
@@ -37,7 +28,6 @@ const baselines = JSON.parse(fs.readFileSync(BASELINES, 'utf8'));
 const floors = baselines[KEY] ?? {};
 const inZone = (f) => MODULE_RE.test(f) && f.endsWith('.kt') && (f in floors || ZONES.some((z) => (z.endsWith('/') ? f.startsWith(z) : f === z)));
 
-/** Classes JVM d'un fichier Kotlin : déclarations de premier niveau et classe de fichier (<Nom>Kt). */
 function classesOf(file) {
   const src = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
   const pkg = /^package\s+([\w.]+)/m.exec(src)?.[1] ?? '';
@@ -46,7 +36,7 @@ function classesOf(file) {
   return [...new Set([...names, fileClass])].map((n) => `${pkg}.${n}*`);
 }
 
-let targets; // module -> classes visées (null = défaut de la tâche Gradle)
+let targets;
 if (all) {
   targets = new Map([
     ['core', null],
@@ -68,7 +58,6 @@ if (all) {
   }
 }
 
-/** Chemin du dépôt d'un fichier du rapport (paquet/Fichier.kt) dans un module. */
 function repoPathOf(module, key) {
   for (const set of ['commonMain', 'desktopMain']) {
     const rel = `apps/native/${module}/src/${set}/kotlin/${key}`;

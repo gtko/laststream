@@ -1,5 +1,3 @@
-// Accueil après enregistrement des réglages : la carte « lastAddon n’est pas configuré » ne reste pas jusqu'au rechargement.
-// Jsdom, aucun réseau réel : le catalogue répond 404, on vérifie seulement que l'accueil se recharge et se redessine.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,12 +38,10 @@ describe('accueil après enregistrement des réglages', () => {
     home.renderHome();
     expect(app().textContent).toContain(NOT_CONFIGURED);
 
-    // Adresse seule : toujours non configuré (il manque la configuration chiffrée), rien ne se recharge.
     config.saveSettings({ base: 'http://localhost:7000' });
     expect(calls).toHaveLength(0);
     expect(app().textContent).toContain(NOT_CONFIGURED);
 
-    // Configuration enregistrée (comme « Enregistrer » dans les réglages) : l'accueil repart du catalogue, sans rechargement.
     config.saveSettings({ config: 'CFG' });
     expect(app().textContent).not.toContain(NOT_CONFIGURED);
     await vi.waitFor(() => expect(calls.some((u) => u.includes('/CFG/lt/'))).toBe(true));

@@ -1,4 +1,3 @@
-/* Clip à partager depuis le lecteur : quand le proposer, ce que reçoit le panneau, lecture des plages avec repli et aperçu. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const casting = vi.hoisted(() => ({ on: false }));

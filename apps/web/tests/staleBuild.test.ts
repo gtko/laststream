@@ -15,9 +15,9 @@ describe('reloadIfNewBuild', () => {
     const apply = vi.fn();
     const deps = { fetchImpl: fetchBuild('b2'), storage, current: 'b1', online: true, demo: false, apply };
     expect(await reloadIfNewBuild(deps)).toBe(true);
-    expect(await reloadIfNewBuild(deps)).toBe(false); // même version : pas de boucle
+    expect(await reloadIfNewBuild(deps)).toBe(false);
     expect(apply).toHaveBeenCalledTimes(1);
-    expect(await reloadIfNewBuild({ ...deps, fetchImpl: fetchBuild('b3') })).toBe(true); // version encore plus récente
+    expect(await reloadIfNewBuild({ ...deps, fetchImpl: fetchBuild('b3') })).toBe(true);
     expect(apply).toHaveBeenCalledTimes(2);
   });
 

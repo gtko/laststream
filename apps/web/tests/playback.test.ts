@@ -1,6 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// dom.js lit le squelette de l'application à l'import : on le pose avant de charger les modules.
 let textFade: typeof import('../src/ui/playback').textFade;
 let watchPlayback: typeof import('../src/ui/playback').watchPlayback;
 let ambientSrc: typeof import('../src/ui/preview').ambientSrc;
@@ -11,13 +10,11 @@ beforeAll(async () => {
   ({ ambientSrc } = await import('../src/ui/preview'));
 });
 
-/** Iframe factice : seul `contentWindow.postMessage` sert ici. */
 function fakeIframe() {
   const win = { postMessage: vi.fn() };
   return { iframe: { contentWindow: win } as unknown as HTMLIFrameElement, win };
 }
 
-/** Message infoDelivery de l'API IFrame, émis par `source` (la fenêtre de l'iframe, sauf mention contraire). */
 function emit(info: Record<string, unknown>, source: unknown) {
   const ev = new MessageEvent('message', { data: JSON.stringify({ event: 'infoDelivery', info }), origin: 'https://www.youtube-nocookie.com' });
   Object.defineProperty(ev, 'source', { value: source });

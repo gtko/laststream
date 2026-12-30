@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 
-/** Bouton Retour d'Android pendant la lecture : le lecteur décide (panneau, commandes en mode TV, puis sortie). */
-
 const h = vi.hoisted(() => ({ back: undefined as undefined | ((e: unknown) => void), playerBack: vi.fn() }));
 vi.mock('@capacitor/core', () => ({
   Capacitor: { isNativePlatform: () => true, isPluginAvailable: (name: string) => name === 'App' },

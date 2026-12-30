@@ -1,5 +1,3 @@
-/* Page #/settings[/<catégorie>] : un menu de catégories et un seul panneau affiché à la fois (Lecture, Langues, Apparence,
- * Accueil, Famille, Sources, Cet appareil, Compte). Peu de réglages par panneau, le reste sous « Plus de réglages ». */
 import { rememberDecoded, rememberSources } from '../mediaServers/presence';
 import { applyTestResults, boardSummaryHTML, initSources, serializeSources, setSourcesAutosave, sourcesHTML } from './settings-sources';
 import { pruneCatalogsFor } from './addonCatalogSettings';
@@ -42,18 +40,11 @@ import { intlLocale, t as tr, setLocaleSetting } from '../i18n';
 import type { Json } from '../data/lt';
 
 
-/**
- * État de la page : configuration en cours d'édition (secrets masqués) et configuration chiffrée de départ. Les clés des
- * services ne se règlent plus ici mais dans l'administration (Plateforme > Clés des services) ; celles déjà enregistrées
- * dans le compte restent dans la configuration (le serveur s'en sert en dernier recours).
- */
 const ed: { cfg: Json | null; loaded: boolean; error: string; loading: boolean; token: number; srvMode?: ServerMode } = { cfg: null, loaded: false, error: '', loading: false, token: 0 };
 
 const stackInput = (label: string, desc: string, attrs: string) => fieldRow(label, desc, (id) => '<input class="set-input" id="' + id + '" ' + attrs + '>', { stack: true });
 const actions = (inner: string) => '<div class="set-actions">' + inner + '</div>';
 
-/** Propriétaire sur un profil adulte : accès à la console #/admin. */
-/** Profil principal, un profil enfant existe mais aucun code parental : invitation à en définir un. */
 const parentalCard = () => (isServerMode() && isMainProfile() && !isKidProfile() && parentalCodeMissing()
   ? card(tr('Définis un code parental'),
     '<form id="set-parental" class="set-form" autocomplete="off"><p class="set-hint">' + tr('Un profil enfant existe, mais rien n’empêche de le quitter. Choisis un code à 4 chiffres : il sera demandé pour sortir d’un profil enfant, changer de profil ou ouvrir les réglages.') + '</p>' +
@@ -70,7 +61,6 @@ function accountPanel() {
       actions('<button type="button" class="btn btn-primary" data-set-login>' + tr('Se connecter ou créer un compte') + '</button>')) + migrationCard();
   }
   const pr = auth.profile!;
-  // Billets, invitations du foyer, import et changement de profil : réservés au profil principal (ni profil du foyer, ni session verrouillée).
   const owner = isMainProfile() && !isProfileLocked();
   return card(tr('Compte et profils'),
     rowHTML(tr('Connecté en tant que'), '', () => '<span class="set-val">' + esc(auth.username) + '</span>') +
@@ -78,31 +68,26 @@ function accountPanel() {
       (owner ? '<button type="button" class="btn btn-ghost btn-sm" data-set-switch>' + tr('Changer de profil') + '</button>' : '')) +
     rowHTML(tr('Session'), '', () => '<button type="button" class="btn btn-ghost btn-sm" data-set-logout>' + tr('Se déconnecter') + '</button>') +
     (owner && !auth.isOwner ? rowHTML(tr('Supprimer le compte'), '', () => '<button type="button" class="btn btn-ghost btn-sm sub-danger" data-set-delete>' + tr('Supprimer') + '</button>') : '')) + '<div data-bill-slot></div>' + adminCard() +
-    // Trakt (LAST-1684) : propre à chaque profil, y compris les profils du foyer.
     '<div data-sync-slot></div>' +
-    // Notifications push de cet appareil (LAST-1701), carte chargée à la demande (settings-push.ts).
     '<div data-push-slot></div>' +
     (owner ? invitesCard() + householdInvitesCard() : '') +
     (owner ? migrationCard() : '');
 }
 
-/** Après un changement de lecteur : la carte du lecteur externe préféré apparaît ou disparaît. Le select principal n'est pas reconstruit (focus conservé). */
 function syncPreferredPlayer() {
   const anchor = detailEl.querySelector('[data-player-card]');
   const pref = detailEl.querySelector('[data-player-pref]');
   if (!anchor) return;
   if (!showPreferredPlayer(detectPlatform())) { if (pref) pref.remove(); return; }
   if (pref) return;
-  // eslint-disable-next-line laststream/no-html-sink -- HTML fixe : libellés constants, aucune donnée saisie
+  // eslint-disable-next-line laststream/no-html-sink
   anchor.insertAdjacentHTML('afterend', preferredCardHTML());
 }
 
-/** Famille : code parental à définir, puis le floutage des scènes sensibles. */
 function familyPanel() {
   return parentalCard() + sensitiveCard();
 }
 
-/** Choix du serveur (Android et pages servies par lastAddon) : Laststream par défaut, ou un serveur perso. */
 function serverChoiceHTML() {
   const mode = ed.srvMode || getMode() || 'public';
   const laststream = laststreamBase();
@@ -149,19 +134,16 @@ function sourcesPanelInner() {
       serverPanelInner());
 }
 
-/** Sources : la liste et l'adresse du serveur partagent un formulaire (la configuration chiffrée les contient toutes deux). */
 function sourcesFormHTML() {
   const status = ed.loading ? tr('Chargement de la configuration…') : ed.error ? ed.error : ed.loaded ? '' : isConfigured() ? '' : tr('Aucune configuration enregistrée : renseigne l’adresse du serveur (Plus de réglages) puis enregistre.');
   return '<form id="set-la" class="set-form" autocomplete="off">' + msgP('set-la-msg', status) + sourcesPanelInner() + '</form>';
 }
 
 function categories() {
-  // Session verrouillée (profil invité au foyer) : pas d'extensions ni de serveur (Sources).
   const main = isMainProfile() && !isKidProfile() && !isProfileLocked();
   return CATEGORIES.filter((c) => (c.id !== 'home' || !isKidProfile()) && (main || c.id !== 'sources'));
 }
 
-/** Pastilles du menu : uniquement des états réels (serveur injoignable ou non configuré). */
 function navBadges() {
   return ed.error || !isConfigured() ? { sources: ed.error ? tr('serveur injoignable') : tr('configuration manquante') } : {};
 }
@@ -188,7 +170,6 @@ function pageHTML() {
     '<p class="set-foot">' + creditsLinkHTML() + '</p></article>';
 }
 
-/** Après chaque rendu : l'adresse du serveur est dépliée tant qu'elle pose problème, et la télécommande retrouve ses boutons. */
 function afterRender() {
   const srv = detailEl.querySelector('#set-p-sources [data-set-more][aria-expanded="false"]');
   if (srv && (ed.error || !isConfigured())) toggleMore(srv);
@@ -198,21 +179,15 @@ function afterRender() {
 function rerender() {
   const scroll = window.scrollY;
   const opened = openedMore();
-  detailEl.innerHTML = pageHTML(); // eslint-disable-line laststream/no-html-sink -- HTML de la page : libellés traduits, valeurs échappées par esc
+  detailEl.innerHTML = pageHTML(); // eslint-disable-line laststream/no-html-sink
   reopenMore(opened);
   afterRender();
   mountLazyCards();
   window.scrollTo(0, scroll);
 }
 
-/** Module de la carte « Ma médiathèque », une fois chargé : la carte est alors posée dès le rendu de la page. */
 let mediaCards: typeof import('./settings-media') | null = null;
 
-/**
- * Cartes chargées à la demande (hors budget de démarrage) : « Abonnement de soutien » et « Ma médiathèque ».
- * À rappeler après CHAQUE rendu de la page : `rerender()` remplace tout le contenu, emplacements compris. Sans cela,
- * la carte des serveurs de médias disparaissait dès que la configuration du serveur finissait de charger (LAST-1675).
- */
 function mountLazyCards() {
   if (isServerMode()) void import('./subscribe-ui').then((m) => m.refreshBillingCard()).catch(() => undefined);
   if (isServerMode()) void import('./syncTrakt').then((m) => m.mountSyncCard()).catch(() => undefined);
@@ -221,7 +196,6 @@ function mountLazyCards() {
   void import('./settings-media').then((m) => { mediaCards = m; m.mountMediaServers(); }).catch(() => undefined);
 }
 
-/** Efface la clé de débrideur résiduelle de la configuration serveur (jamais affichée), sans toucher au reste. */
 async function dropServerDebridKey(decoded: Json, enc: string, base: string) {
   try {
     const clean = { ...decoded };
@@ -232,11 +206,11 @@ async function dropServerDebridKey(decoded: Json, enc: string, base: string) {
     pushConfig(config);
     clearCache();
     ed.cfg = rememberDecoded(config, (await decodeConfig(config, base)) || clean);
-  } catch (_) { /* repli : elle sera retirée au prochain enregistrement */ }
+  } catch (_) {}
 }
 
 async function loadConfig() {
-  if (!detailEl.querySelector('#set-la')) return; // profil secondaire ou enfant : ni sources ni clés
+  if (!detailEl.querySelector('#set-la')) return;
   const token = ++ed.token;
   ed.loading = true;
   ed.error = '';
@@ -261,10 +235,6 @@ async function loadConfig() {
   if (state.kind === 'settings') rerender();
 }
 
-/**
- * `cat` : catégorie de l'adresse (#/settings/<cat>) ; sans elle, la première catégorie (sur téléphone : le menu seul).
- * `soft` (routeur) : déjà sur la page, on change seulement de panneau, sans tout recharger (clic du menu, Retour du téléphone).
- */
 export async function showSettings(cat?: string | null, soft = false) {
   const known = !!cat && categories().some((c) => c.id === cat);
   if (soft && state.kind === 'settings' && detailEl.querySelector('.set-page')) {
@@ -281,7 +251,7 @@ export async function showSettings(cat?: string | null, soft = false) {
   ed.cfg = null;
   initSources([]);
   resetHouseholdList();
-  detailEl.innerHTML = pageHTML(); // eslint-disable-line laststream/no-html-sink -- HTML de la page : libellés traduits, valeurs échappées par esc
+  detailEl.innerHTML = pageHTML(); // eslint-disable-line laststream/no-html-sink
   afterRender();
   const h1 = detailEl.querySelector('#svc-title');
   if (h1) (h1 as HTMLElement).focus({ preventScroll: true });
@@ -293,16 +263,12 @@ export async function showSettings(cat?: string | null, soft = false) {
   loadConfig();
 }
 
-// ---------- Lecture du formulaire ----------
 function buildConfig(form: HTMLFormElement) {
   const cfg = JSON.parse(JSON.stringify(ed.cfg || {}));
   const f = form.elements as Json;
-  // Langues : dérivées de la langue audio principale (« Audio et sous-titres »). VF/MULTI d'abord si le français est choisi,
-  // VOSTFR accepté si les sous-titres sont activés, les autres langues toujours en dernier recours.
   const lp = getLangPrefs();
   const main = ['fr', 'en', 'es', 'de', 'it'].includes(lp.audio) ? lp.audio : 'original';
   cfg.languages = { preferred: [main, 'multi'], acceptVostfr: !!lp.subsOn, fallbackToOthers: true };
-  // Résolution maximale seule réglable ; tailles et nombre de résultats : valeurs par défaut du serveur.
   cfg.resolutions = cfg.resolutions || {};
   delete cfg.resolutions.allowed;
   if (f.resMax && f.resMax.value) cfg.resolutions.max = f.resMax.value; else delete cfg.resolutions.max;
@@ -310,9 +276,7 @@ function buildConfig(form: HTMLFormElement) {
   delete cfg.maxResults;
   cfg.sources = serializeSources();
   cfg.onlyCached = isOn(f.onlyCached);
-  // Les clés des débrideurs restent sur l'appareil (réglages ci-dessus) : la configuration serveur ne reçoit plus de clé.
   if (f.debridClear && isOn(f.debridClear)) delete cfg.debrid;
-  // Plus de débrideur dans Laststream : les addons débrident eux-mêmes.
   delete cfg.onlyCached;
   delete cfg.debrid;
   return cfg;
@@ -330,7 +294,7 @@ async function encodeFromForm(form: HTMLFormElement) {
 function showTests(kind: string, results: Json[]) {
   const box = detailEl.querySelector('#set-tests-' + kind);
   if (!box) return;
-  box.innerHTML = results.length // eslint-disable-line laststream/no-html-sink -- résultats échappés par esc
+  box.innerHTML = results.length // eslint-disable-line laststream/no-html-sink
     ? results.map((r: Json) => '<p class="set-test ' + (r.ok ? 'is-ok' : 'is-ko') + '"><strong>' + (r.ok ? '✓' : '✕') + '</strong> ' + esc(r.name) +
       (r.ok ? (r.note ? ' <em>' + esc(r.note) + '</em>' : '') : ' : ' + esc(r.error || tr('échec'))) + '</p>').join('')
     : '<p class="set-hint">' + tr('Rien à tester.') + '</p>';
@@ -349,20 +313,18 @@ async function runTest(kind: string, btn: HTMLButtonElement) {
     showTests('sources', src);
     applyTestResults(src);
   } catch (err) {
-    if (box) box.innerHTML = '<p class="set-test is-ko">' + esc(issuesText(err) || tr('Test impossible : vérifie l’adresse et la configuration.')) + '</p>'; // eslint-disable-line laststream/no-html-sink -- message échappé par esc
+    if (box) box.innerHTML = '<p class="set-test is-ko">' + esc(issuesText(err) || tr('Test impossible : vérifie l’adresse et la configuration.')) + '</p>'; // eslint-disable-line laststream/no-html-sink
   } finally {
     btn.disabled = false;
   }
 }
 
-/** « Serveur Laststream » s'applique tout de suite (l'application redémarre si le serveur change) ; « Mon propre serveur » attend « Enregistrer ». */
 function chooseServerMode(mode: string) {
   if (mode === 'custom') { ed.srvMode = 'custom'; rerender(); return; }
   ed.srvMode = 'public';
   if (!switchServer({ mode: 'public' })) rerender();
 }
 
-/** Test d'un serveur perso : /health, message OK ou erreur. */
 async function pingMessage(raw: string) {
   let base = '';
   try { base = normalizeBase(raw); } catch (err) { return (err as Error).message; }
@@ -372,8 +334,6 @@ async function pingMessage(raw: string) {
     : tr('Erreur : serveur injoignable, ou ce n’est pas lastAddon. Vérifie l’adresse et que lastAddon tourne.');
 }
 
-/** Enregistrement automatique de la liste des sources (et de la qualité maximale) : même configuration chiffrée que
- * « Enregistrer », sans redessiner la page. Rien tant que la configuration enregistrée n'a pas été relue. */
 async function autosaveSources() {
   const root = detailEl;
   const form = root.querySelector<HTMLFormElement>('#set-la');
@@ -412,7 +372,6 @@ async function save(form: HTMLFormElement) {
     if (choice === 'custom' && !(form.elements as Json).base.value.trim()) throw new Error(tr('Saisis l’adresse de ton serveur.'));
     const { base, config } = await encodeFromForm(form);
     if (choice) {
-      // Serveur changé : l'application redémarre avec la config chiffrée de ce serveur.
       if (switchServer({ mode: choice, custom: choice === 'custom' ? base : undefined }, config)) return;
     } else {
       saveSettings({ base, config });
@@ -433,7 +392,6 @@ async function save(form: HTMLFormElement) {
   }
 }
 
-/** Après tout changement : aperçus à jour, mention « Enregistré », boutons de la télécommande resynchronisés. */
 function afterChange() {
   refreshPreviews(detailEl);
   const saved = detailEl.querySelector('.set-saved');
@@ -441,7 +399,6 @@ function afterChange() {
   if (isTvDevice()) syncSteps(detailEl);
 }
 
-/** Choix segmenté : « Quand j'appuie sur Lire » (meilleure source d'office ou liste) et préréglage de qualité (plafond de résolution). */
 function applySeg(group: HTMLElement, value: string) {
   const pref = group.dataset.setSeg;
   const desc = detailEl.querySelector('[data-seg-desc="' + pref + '"]');
@@ -453,7 +410,6 @@ function applySeg(group: HTMLElement, value: string) {
     if (!(TV_WIDTHS as readonly string[]).includes(value)) return;
     setTvUiWidth(value as TvWidth);
   } else if (pref === 'perf') {
-    // Propre à l'appareil, appliqué tout de suite (data-lite) ; les images déjà affichées gardent leur taille.
     setPerfMode(value as PerfMode);
     if (desc) desc.textContent = perfDesc();
   } else if (pref === 'quality') {
@@ -466,7 +422,6 @@ function applySeg(group: HTMLElement, value: string) {
   afterChange();
 }
 
-/** Le préréglage de qualité, sa légende et la liste « Résolution maximale » montrent le même plafond. */
 function syncQuality() {
   const cap = getResolutionCap();
   const group = detailEl.querySelector('[data-set-seg="quality"]');
@@ -479,16 +434,14 @@ function syncQuality() {
   if (msg) msg.textContent = capStatus(cap);
 }
 
-/** Effet d'un interrupteur de lecture : même écriture qu'avant (préférences locales), puis synchronisation du compte. */
 function applyToggle(pref: string, on: boolean) {
-  // Mises à jour de l'interface : réglages propres à l'appareil, jamais envoyés au compte.
   if (pref === 'uiupdate-notify') { setUiUpdateNotify(on); return; }
-  if (pref === 'tv-ui') { setTvMode(on); return; } // interface TV : propre à l'appareil, la page se recharge
+  if (pref === 'tv-ui') { setTvMode(on); return; }
   if (pref === 'owned-only') { void import('../mediaServers/owned').then((m) => m.setOwnedOnly(on)).catch(() => undefined); return; }
   if (pref === 'uiupdate-auto') { setUiUpdateAuto(on); return; }
   if (pref === 'push-recap') { void import('./settings-push').then((m) => m.togglePush(on)).catch(() => undefined); return; }
-  if (pref === 'original-titles') { setOriginalTitles(on); location.reload(); return; } // titres déjà en cache : la page se recharge
-  if (pref === 'ambient') { try { localStorage.setItem('laststream.ambient', on ? '1' : '0'); } catch (_) { /* stockage indisponible */ } return; }
+  if (pref === 'original-titles') { setOriginalTitles(on); location.reload(); return; }
+  if (pref === 'ambient') { try { localStorage.setItem('laststream.ambient', on ? '1' : '0'); } catch (_) {} return; }
   if (pref === 'peek-video') { setPeekVideoOn(on); return; }
   setTimeout(pushPrefs, 0);
   if (pref === 'autoplay') setAutoplay(on);
@@ -502,8 +455,6 @@ function applyToggle(pref: string, on: boolean) {
     const cat = pref.slice('sensitive-'.length) as Json;
     const sp = getSensitive();
     setSensitive({ ...sp, categories: on ? [...sp.categories, cat] : sp.categories.filter((c) => c !== cat) });
-    // Première catégorie choisie : le modèle se télécharge tout de suite (sauf s'il est livré avec l'app), la première
-    // lecture n'attend pas.
     if (on && !sp.categories.length) void import('../sensitive/bundled').then((m) => m.prefetchSensitiveModel()).catch(() => undefined);
   }
   else if (pref === 'trailer-autoplay') setTrailerAutoplay(on);
@@ -514,7 +465,6 @@ function applyToggle(pref: string, on: boolean) {
   } else langRulesToggle(pref, on);
 }
 
-/** Les listes de langue des sous-titres et de la langue apprise se grisent avec leur interrupteur. */
 function syncLangRows() {
   const lp = getLangPrefs();
   const subs = detailEl.querySelector<HTMLSelectElement>('[data-set-pref="lang-subtitles"]');
@@ -523,7 +473,6 @@ function syncLangRows() {
   if (learn) learn.disabled = !lp.learn;
 }
 
-// ---------- Événements (délégués, limités à la page) ----------
 detailEl.addEventListener('click', async (e) => {
   const t = e.target;
   if (!(t instanceof Element) || !t.closest('.set-page')) return;
@@ -566,7 +515,6 @@ detailEl.addEventListener('click', async (e) => {
   }
   const srvMode = t.closest<HTMLElement>('[data-set-srvmode]');
   if (srvMode) { e.preventDefault(); chooseServerMode(srvMode.dataset.setSrvmode as string); return; }
-  // « Enregistrer » des Sources : tout s'enregistre déjà tout seul ; le bouton force l'enregistrement tout de suite et le confirme.
   const saveBtn = t.closest<HTMLButtonElement>('[data-src-save]');
   if (saveBtn) {
     e.preventDefault();
@@ -615,7 +563,7 @@ detailEl.addEventListener('change', (e) => {
   else if (p === 'lang-audio2') setLangPrefs({ audio2: t.value });
   else if (p === 'lang-subtitles') setLangPrefs({ subs: t.value });
   else if (p === 'lang-learnlang') setLangPrefs({ learnLang: t.value });
-  else if (langRulesChange(t)) { /* règles de langue par genre */ }
+  else if (langRulesChange(t)) {}
   else if (p === 'buffer-level') setBufferLevel(t.value as Json);
   else if (p === 'sensitive-mode') setSensitive({ ...getSensitive(), mode: t.value === 'hide' ? 'hide' : 'blur' });
   else if (p === 'bandwidth') setBandwidthSetting(t.value === 'auto' ? 'auto' : Number(t.value));
@@ -642,7 +590,7 @@ detailEl.addEventListener('change', (e) => {
     setTimeout(() => location.reload(), 600);
   } else if (p === 'region') {
     setRegion(t.value);
-    try { localStorage.removeItem('laststream.tvFilters'); } catch (_) { /* ignoré */ }
+    try { localStorage.removeItem('laststream.tvFilters'); } catch (_) {}
     clearCache();
     toast(tr('Région mise à jour : rechargement…'));
     setTimeout(() => location.reload(), 600);

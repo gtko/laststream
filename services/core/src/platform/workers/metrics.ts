@@ -12,10 +12,8 @@ import type { ProviderHourRow } from '../../metrics/providers.js';
 import { type QuotaGate, quotaPeriodKey } from '../../lt/quota.js';
 import type { Metrics } from './metrics-do.js';
 
-/** Nom du Durable Object global des métriques. */
 const METRICS_NAME = 'metrics';
 
-/** Surface RPC du Durable Object utilisée ici (types simples, indépendants du typage RPC générique). */
 interface MetricsRpc {
   ingest(batch: MetricsBatch): Promise<void>;
   report(range: MetricsRange, endAt?: number): Promise<MetricsReport>;
@@ -28,10 +26,6 @@ interface MetricsRpc {
 
 const rpc = (namespace: DurableObjectNamespace<Metrics>): MetricsRpc => namespace.getByName(METRICS_NAME) as unknown as MetricsRpc;
 
-/**
- * Budget global (Workers) : compteur par fournisseur et par jour (ou mois) UTC dans le Durable Object global, donc partagé
- * par toutes les instances. Échec fermé : si le Durable Object ne répond pas, l'appel est refusé (jamais un appel non compté).
- */
 export function workersQuotaGate(namespace: DurableObjectNamespace<Metrics>, now: () => number = Date.now): QuotaGate {
   return {
     async take(provider, budget, period = 'day') {
@@ -44,11 +38,6 @@ export function workersQuotaGate(namespace: DurableObjectNamespace<Metrics>, now
   };
 }
 
-/**
- * Métriques d'un isolat Workers : les mesures s'additionnent en mémoire et partent en un seul lot vers le Durable Object
- * au plus toutes les ~10 s (jamais une requête DO par requête HTTP), via `background` (ctx.waitUntil). Un envoi en échec
- * est remis dans l'accumulateur. Un isolat qui s'arrête avant le prochain envoi perd au plus 10 s de mesures.
- */
 export function createRemoteMetrics(
   namespace: DurableObjectNamespace<Metrics>,
   background: (work: Promise<unknown>) => void,
@@ -83,10 +72,8 @@ export function createRemoteMetrics(
   };
 }
 
-/** Pages de 1000 clés lues au plus par préfixe : au-delà, le nombre est un minimum (`exact: false`). */
 export const STATS_MAX_PAGES = 10;
 
-/** Statistiques par préfixe (liste KV paginée et bornée) et purges asynchrones (Durable Object Metrics). */
 export function createKvCacheAdmin(kv: KVNamespace, namespace: DurableObjectNamespace<Metrics>): CacheAdmin {
   const countPrefix = async (prefix: string): Promise<CacheStat> => {
     let keys = 0;

@@ -6,8 +6,6 @@ import { HANDLE_TAG_ALPHABET, PID_ALPHABET, type RandomBytes, syncProfileIdentit
 import type { SqlDb } from '../src/user/sql.js';
 import { type ProfileEditableFields, type ProfileFields, UserStore } from '../src/user/store.js';
 
-// Node uniquement (node:sqlite) : la logique de handle est couverte côté Workers par social-handles.test.ts.
-
 const NOW = '2026-05-01T10:00:00.000Z';
 const TAG_PATTERN = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/;
 const PID_PATTERN = /^[A-Z2-7]{16}$/;
@@ -48,14 +46,12 @@ function setup(): { db: SqlDb; store: UserStore } {
   return { db, store: new UserStore(db) };
 }
 
-/** Insertion brute d'un profil adulte (sans passer par le store, donc sans identité). */
 function rawAdult(db: SqlDb, id: string, accountId: string, name: string): void {
   db.prepare(
     "INSERT INTO profiles (id, account_id, name, avatar_color, is_kid, allowed_catalogs, created_at) VALUES (?, ?, ?, '#000000', 0, '[]', ?)",
   ).run(id, accountId, name, NOW);
 }
 
-/** Générateur scripté : un octet par appel, dans l'ordre. Épuisé, il échoue au lieu de boucler. */
 function scripted(values: number[]): RandomBytes {
   const queue = [...values];
   return (bytes) => {
@@ -100,7 +96,6 @@ describe('identité sociale des profils', () => {
     syncProfileIdentity(db, 'a1', 'p1', 'Greg', false, scripted([...pidBytes('AAAAAAAAAAAAAAAA'), ...tagBytes('A7K2')]));
     rawAdult(db, 'p2', 'a2', 'Greg');
     const taken = String(identityOf(db, 'p1').handle_tag);
-    // Premier tirage : même tag que p1 (collision) ; second tirage : BCDE.
     syncProfileIdentity(db, 'a2', 'p2', 'Greg', false, scripted([...pidBytes('BBBBBBBBBBBBBBBB'), ...tagBytes(taken), ...tagBytes('BCDE')]));
     expect(identityOf(db, 'p1').handle_tag).toBe('A7K2');
     expect(identityOf(db, 'p2').handle_tag).toBe('BCDE');
@@ -133,7 +128,6 @@ describe('identité sociale des profils', () => {
     const { db, store } = setup();
     store.insertProfile('a1', 'p1', adult('Greg'), NOW);
     const tagOfGreg = String(identityOf(db, 'p1').handle_tag);
-    // Un autre profil porte « Lou » avec le tag de p1 (nom différent, donc pas de collision à sa création).
     rawAdult(db, 'p2', 'a2', 'Lou');
     syncProfileIdentity(db, 'a2', 'p2', 'Lou', false, scripted([...pidBytes('BBBBBBBBBBBBBBBB'), ...tagBytes(tagOfGreg)]));
     const pidOfGreg = identityOf(db, 'p1').pid;
@@ -180,7 +174,6 @@ describe('identité sociale des profils', () => {
       pidGreg,
     );
     db.prepare("INSERT INTO profile_presence (profile_pid, status, watching, updated_at) VALUES (?, 'dnd', NULL, 1)").run(pidAna);
-    // Une amitié entre deux pid inconnus est refusée (clés étrangères).
     expect(() =>
       db
         .prepare("INSERT INTO profile_friendships (low_pid, high_pid, requested_by, status, created_at) VALUES ('AAAAAAAAAAAAAAAA', 'ZZZZZZZZZZZZZZZZ', 'AAAAAAAAAAAAAAAA', 'pending', 1)")
@@ -205,12 +198,10 @@ describe('migration v14 : données sociales reprises sur les profils principaux'
         "INSERT INTO profiles (id, account_id, name, avatar_color, is_kid, kid_max_age, allowed_catalogs, created_at) VALUES (?, ?, ?, '#000000', ?, ?, '[]', ?)",
       ).run(id, accountId, name, isKid ? 1 : 0, isKid ? 12 : null, createdAt);
     };
-    // a1 : un enfant (le plus ancien), puis le principal « Greg », puis un second adulte.
     insertProfile('k1', 'a1', 'Petit', true, '2026-01-01T00:00:00.000Z');
     insertProfile('p1', 'a1', 'Greg', false, '2026-01-02T10:00:00.000Z');
     insertProfile('p1b', 'a1', 'Greg Two', false, '2026-01-03T10:00:00.000Z');
     insertProfile('p2', 'a2', 'Ana', false, '2026-01-05T08:00:00.000Z');
-    // a3 : seulement un enfant, donc aucun profil principal.
     insertProfile('k3', 'a3', 'Lilou', true, '2026-01-06T08:00:00.000Z');
     db.prepare("INSERT INTO friendships (low_id, high_id, requested_by, status, created_at) VALUES ('a1', 'a2', 'a2', 'accepted', '2026-02-01T12:00:00.123Z')").run();
     db.prepare("INSERT INTO friendships (low_id, high_id, requested_by, status, created_at) VALUES ('a1', 'a3', 'a1', 'pending', '2026-02-02T09:00:00.000Z')").run();
@@ -228,13 +219,11 @@ describe('migration v14 : données sociales reprises sur les profils principaux'
     expect(pidOf('p1b')).toMatch(PID_PATTERN);
     expect(identityOf(db, 'p1b').handle_name).toBe('Greg Two');
 
-    // Une seule amitié migrée : celle entre les principaux de a1 (Greg) et a2 (Ana). Celle de a3 n’a pas de principal.
     const [low, high] = [pidOf('p1'), pidOf('p2')].sort();
     expect(db.prepare('SELECT low_pid, high_pid, requested_by, status, created_at FROM profile_friendships').all()).toEqual([
       { low_pid: low, high_pid: high, requested_by: pidOf('p2'), status: 'accepted', created_at: Date.parse('2026-02-01T12:00:00.123Z') },
     ]);
 
-    // Présence : rattachée au principal ; le statut invisible vient de l’ancien drapeau ; aucune pour a3.
     const presence = db.prepare('SELECT profile_pid, status, watching, updated_at FROM profile_presence').all();
     expect(presence).toHaveLength(2);
     expect(presence).toEqual(
@@ -244,7 +233,6 @@ describe('migration v14 : données sociales reprises sur les profils principaux'
       ]),
     );
 
-    // Anciennes tables conservées pour les routes de compatibilité.
     expect(db.prepare('SELECT COUNT(*) AS n FROM friendships').get()?.n).toBe(2);
     expect(db.prepare('SELECT COUNT(*) AS n FROM presence').get()?.n).toBe(3);
   });

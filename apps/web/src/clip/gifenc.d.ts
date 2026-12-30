@@ -1,4 +1,3 @@
-/* Types minimaux de gifenc (MIT, sans types publiés) : seules les fonctions utilisées par le clip GIF. */
 declare module 'gifenc' {
   export type Palette = number[][];
   export type GifFormat = 'rgb565' | 'rgb444' | 'rgba4444';

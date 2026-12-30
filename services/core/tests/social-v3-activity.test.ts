@@ -4,8 +4,6 @@ import { type RunningApp, startApp } from './lt-harness.js';
 import { as, type Acting, befriend, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS } from './social-v2-harness.js';
 import { request } from './user-harness.js';
 
-/** Réconciliations S5 : activité branchée sur S2 (préférences, masquage, sourdine, friendStarts), S1 (favoris), S3b (listes), meta_index. */
-
 interface ActivityBody {
   pid: string;
   kind: string;
@@ -45,7 +43,6 @@ afterEach(async () => {
   await app.close();
 });
 
-/** Chaque appel avance l'horloge d'une minute : un titre neuf par test évite le dédoublonnage du jour. */
 const startTitle = (who: Acting, tmdbId: number) => {
   tick += 1;
   vi.setSystemTime(new Date(START + tick * 60_000));
@@ -65,7 +62,6 @@ describe('flux d’activité : préférences et relations de S2', () => {
     await setPrefs(cast.alice, { activityVisibility: 'nobody' });
     await startTitle(cast.alice, 102);
     expect(await tmdbIds(cast.bob)).toEqual([]);
-    // Le foyer d'alice (autre profil du même compte) voit toujours tout.
     expect(await tmdbIds(cast.alice2)).toEqual([101, 102]);
 
     await setPrefs(cast.alice, { activityVisibility: 'favorites' });
@@ -80,7 +76,6 @@ describe('flux d’activité : préférences et relations de S2', () => {
     expect(await tmdbIds(cast.alice)).toEqual([201]);
     await relation(cast.alice, cast.bob.pid, { hideActivity: true });
     expect(await tmdbIds(cast.alice)).toEqual([]);
-    // Le sens inverse n’est pas touché : bob voit toujours alice, et carol aussi.
     await startTitle(cast.alice, 202);
     expect(await tmdbIds(cast.bob)).toEqual([202]);
     expect(await tmdbIds(cast.carol)).toEqual([202]);
@@ -117,7 +112,6 @@ describe('temps réel {t:"activity"} : favoris et notify.friendStarts', () => {
     await startTitle(cast.alice, 401);
     expect(activityEvents()).toHaveLength(0);
 
-    // Bob : favori mais friendStarts faux ; carol : friendStarts vrai mais pas favori.
     await relation(cast.bob, cast.alice.pid, { favorite: true });
     await setPrefs(cast.carol, { notify: { friendStarts: true } });
     await startTitle(cast.alice, 402);
@@ -138,7 +132,6 @@ describe('temps réel {t:"activity"} : favoris et notify.friendStarts', () => {
     await setPrefs(cast.alice, { activityVisibility: 'nobody' });
     await startTitle(cast.alice, 411);
     await setPrefs(cast.alice, { activityVisibility: 'friends' });
-    // Bob masque l’activité d’alice : il ne reçoit plus son début de titre en direct.
     await relation(cast.bob, cast.alice.pid, { hideActivity: true });
     await startTitle(cast.alice, 412);
     await relation(cast.bob, cast.alice.pid, { hideActivity: false });
@@ -169,7 +162,6 @@ describe('favoris du profil et listes partagées alimentent l’activité', () =
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ kind: 'favorited', pid: cast.alice.pid, media: { type: 'movie', tmdbId: 603, title: 'Matrix', poster: '/matrix.jpg' } });
 
-    // Même liste (réordonnée avec un nouveau titre) : seul le nouveau favori compte.
     tick += 1;
     vi.setSystemTime(new Date(START + 86_400_000 * 2));
     await as(app, cast.alice, 'PUT', '/user/social/profile', { body: { favorites: [favorite, { tmdbId: 604, type: 'movie', title: 'Reloaded' }] } });

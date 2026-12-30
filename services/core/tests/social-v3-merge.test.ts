@@ -3,8 +3,6 @@ import type { SocialEvent } from '../src/user/social-v2-events.js';
 import { type RunningApp, startApp } from './lt-harness.js';
 import { as, type Acting, befriend, type Cast, castOf, type ErrorBodyV2, HOOK_TIMEOUT_MS } from './social-v2-harness.js';
 
-/** Réconciliations S1 / S2 / S3a / S3b : partage = vrais messages v3, accès (blocage, messagesFrom) et historique masqué. */
-
 interface Msg {
   id: string;
   conv: string;
@@ -91,7 +89,6 @@ describe('partage : de vrais messages v3', () => {
     const inGroup = await convMessages(cast.carol, `g:${id}`);
     expect(inGroup.body.messages).toHaveLength(1);
     expect(inGroup.body.messages[0]).toMatchObject({ kind: 'moment', moment: { tmdbId: 603, pos: 754 } });
-    // Bob reçoit un message dans le DM et un dans le groupe ; carol un seul (groupe).
     const messageEvents = (pid: string) => emitted.filter((e) => e.pids.includes(pid) && e.event.t === 'message').length;
     expect(messageEvents(cast.bob.pid)).toBe(2);
     expect(messageEvents(cast.carol.pid)).toBe(1);
@@ -112,11 +109,9 @@ describe('accès : /conv/* et /share respectent messagesFrom et le blocage', () 
     const titled = await share(cast.alice, { to: [{ pid: cast.carol.pid }, { pid: cast.bob.pid }], kind: 'title', title: MATRIX });
     expect(titled.status).toBe(403);
     expect(titled.body.error).toBe('not_allowed');
-    // Tout ou rien : carol n'a rien reçu non plus.
     expect((await convMessages(cast.carol, `dm:${cast.alice.pid}`)).body.messages).toHaveLength(0);
     expect((await convMessages(cast.alice, `dm:${cast.bob.pid}`)).body.messages).toHaveLength(0);
 
-    // Bob met alice en favori : le message passe.
     expect((await as(app, cast.bob, 'PUT', `/user/social/friends/${cast.alice.pid}/relation`, { body: { favorite: true } })).status).toBe(200);
     expect((await convSend(cast.alice, `dm:${cast.bob.pid}`, { kind: 'text', body: 'salut' })).status).toBe(201);
     expect((await share(cast.alice, { to: [{ pid: cast.bob.pid }], kind: 'title', title: MATRIX })).status).toBe(201);
@@ -143,7 +138,6 @@ describe('profil d un ami : historyVisible', () => {
     await setPrefs(cast.bob, { historyVisible: false });
     const hidden = await as<{ stats: Record<string, number> }>(app, cast.alice, 'GET', `/user/social/friends/${cast.bob.pid}/profile`);
     expect(hidden.body.stats).toEqual({ friends: 1 });
-    // Son propre profil reste complet.
     const mine = await as<{ stats: Record<string, number> }>(app, cast.bob, 'GET', '/user/social/profile');
     expect(mine.body.stats).toEqual({ hoursWatched: 0, notes: 0, friends: 1 });
   });

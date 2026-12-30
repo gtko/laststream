@@ -2,18 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { discoverParams, hasExcludedTvGenre, isLongRunner, movieAvailable, movieFresh, seriesAired, seriesFresh, shiftDays, sourcesOf, todayOf } from '../src/lt/top10.js';
 import { fakeLookup, type Handler, json, KEYS, mockUpstream, type MockUpstream, type RunningApp, startApp, tokenFor } from './lt-harness.js';
 
-/** Top 10 de l'accueil (lt/top10.ts) : disponibilité et fraîcheur des films et séries, découverte régionale, remplissage sur plusieurs pages, route. */
-
 const TMDB = 'https://api.themoviedb.org/3';
-/** Dates fixes, loin du jour courant : les tests unitaires ne dépendent pas de l'horloge. */
 const TODAY = '2026-10-19';
 const PAST = '2020-02-01T00:00:00.000Z';
 const FUTURE = '2099-07-17';
 
-/**
- * Les tests de route lisent l'horloge (Date.now) : leurs dates « récentes » sont calculées à partir du jour réel.
- * Un film sorti il y a 30 jours est frais ; une série dont la première diffusion remonte à 200 jours l'est aussi.
- */
 const NOW_DAY = todayOf(Date.now());
 const RECENT = shiftDays(NOW_DAY, -30);
 const RECENT_SERIES = shiftDays(NOW_DAY, -200);
@@ -217,16 +210,11 @@ describe('Top 10 : découverte régionale et ordre des sources', () => {
   });
 });
 
-/** Liste TMDB simulée : `pages[n - 1]` est la page n ; au-delà, page vide (fin de la source). */
 const listing =
   (pages: unknown[][]): Handler =>
   (call) =>
     json({ results: pages[Number(call.url.searchParams.get('page') ?? '1') - 1] ?? [] });
 
-/**
- * TMDB simulé : tendances de la semaine, découverte régionale et populaires (pages par type), détails par titre.
- * Une source absente des paramètres renvoie une liste vide.
- */
 function tmdbTop(
   trendingMovies: unknown[][],
   trendingTv: unknown[][],
@@ -248,15 +236,9 @@ function tmdbTop(
   return mockUpstream(handlers);
 }
 
-/** Entrée de liste TMDB (tendances, découverte ou populaires) d'un film. */
 const movieEntry = (id: number) => ({ id, title: `Film ${id}`, release_date: '2020-01-01', poster_path: '/p.jpg', vote_count: 900 });
-/** Entrée de liste TMDB d'une série. */
 const tvEntry = (id: number) => ({ id, name: `Série ${id}`, first_air_date: '2020-01-01', poster_path: '/p.jpg', vote_count: 500 });
 
-/**
- * Détail TMDB d'un film : date de sortie (récente par défaut), dates de sortie FR et fournisseurs FR
- * (au plus une clé de fournisseur par appel).
- */
 const movieDetail = (id: number, dates: Array<{ type: number; release_date: string }>, providers: Record<string, unknown[]> = {}, releaseDate = RECENT) => ({
   [`movie/${id}`]: {
     id,
@@ -266,11 +248,9 @@ const movieDetail = (id: number, dates: Array<{ type: number; release_date: stri
   },
 });
 
-/** Film disponible (sortie numérique passée) ou non (sortie numérique future, pas de fournisseur). */
 const available = (id: number) => movieDetail(id, [{ type: 4, release_date: PAST }]);
 const unavailable = (id: number) => movieDetail(id, [{ type: 4, release_date: FUTURE }]);
 
-/** Détail TMDB d'une série : diffusée récemment par défaut, huit épisodes, drame, sans saison. */
 const tvDetail = (id: number, fields: Record<string, unknown> = {}) => ({
   [`tv/${id}`]: { id, first_air_date: RECENT_SERIES, number_of_episodes: 8, genres: [{ id: 18, name: 'Drame' }], seasons: [], ...fields },
 });
@@ -489,10 +469,6 @@ describe('Top 10 : route /lt/top10/:type', () => {
   });
 });
 
-/**
- * TMDB simulé pour la rangée du jour : `trending/all/day` (films et séries mêlés), puis `trending/all/week` (repli),
- * détails par titre (`movie/…`, `tv/…`).
- */
 function tmdbDay(pages: unknown[][], details: Record<string, unknown>, weekPages: unknown[][] = []): MockUpstream {
   const handlers: Record<string, Handler> = {
     [`${TMDB}/trending/all/day`]: listing(pages),
@@ -502,11 +478,9 @@ function tmdbDay(pages: unknown[][], details: Record<string, unknown>, weekPages
   return mockUpstream(handlers);
 }
 
-/** Entrées de la tendance du jour : `media_type` donne le type, comme dans TMDB. */
 const dayMovie = (id: number) => ({ id, media_type: 'movie', title: `Film ${id}`, release_date: '2020-01-01', poster_path: '/p.jpg', vote_count: 900 });
 const dayTv = (id: number) => ({ id, media_type: 'tv', name: `Série ${id}`, first_air_date: '2020-01-01', poster_path: '/p.jpg', vote_count: 500 });
 
-/** Détail d'une série diffusée récemment, ou pas encore diffusée. */
 const tvAired = (id: number) => tvDetail(id);
 const tvFuture = (id: number) => tvDetail(id, { first_air_date: FUTURE });
 
@@ -522,7 +496,6 @@ describe('Top 10 : rangée du jour, route /lt/top10/all?window=day', () => {
     const body = (await res.json()) as { page: number; raw: number; results: Array<{ id: number; media_type: string }> };
     expect(body.results.map((r) => `${r.media_type}:${r.id}`)).toEqual(['movie:8001', 'tv:8002']);
     expect(body).toMatchObject({ page: 1, raw: 5 });
-    // Moins de dix titres : la page 2 (vide) est lue aussi, puis la source est épuisée et les tendances de la semaine prennent le relais.
     expect(upstream.callsTo(`${TMDB}/trending/all/day`)).toHaveLength(2);
     expect(upstream.callsTo(`${TMDB}/trending/all/week`)).toHaveLength(1);
     expect(upstream.callsTo(`${TMDB}/movie/8003`)).toHaveLength(0);

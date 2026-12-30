@@ -20,7 +20,6 @@ beforeEach(async () => {
   writeFileSync(join(dir, 'c', 'lol.json'), '{"id":"lol","characters":[{"id":"ahri","name":"Ahri"}]}');
   writeFileSync(join(dir, 'i', 'lol', 'ahri.webp'), IMAGE);
   writeFileSync(join(dir, 'secret.json'), '{"secret":true}');
-  // Mode Node avec dossier : la route lit LASTADDON_AVATARS_DIR à chaque requête (process.env, voir vi.stubEnv).
   vi.stubEnv('LASTADDON_AVATARS_DIR', dir);
   app = await startApp({});
 });
@@ -79,7 +78,6 @@ describe('GET /avatars/* en mode Node (LASTADDON_AVATARS_DIR)', () => {
 });
 
 describe('avatars en mode Node : relais vers LASTADDON_PUBLIC_URL', () => {
-  /** Environnement de test : seules ces variables existent. */
   const envWith = (values: Record<string, string>): RuntimeEnv => ({
     get: (name) => values[name],
     all: () => values,

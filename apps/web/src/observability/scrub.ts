@@ -1,23 +1,9 @@
-/* Confidentialité des événements Sentry. Tout passe par ce filtre : beforeSend (événements) et beforeBreadcrumb (fils
- * d'Ariane). Fonctions pures, testées : rien de ce qui identifie un compte, un addon, une clé de débrideur ou un flux
- * ne doit sortir de l'appareil.
- *  - URL : query string retirée ; segment de chemin de plus de 40 caractères (config d'addon en base64/JSON) remplacé
- *    par [config] ; hors de l'application, seul l'hôte est gardé s'il est autorisé, sinon [host] (adresse littérale :
- *    [ip]) ; stremio: traité comme une URL ; débrideurs, magnet: et flux complets (.m3u8, .mkv, .mp4) supprimés ;
- *    jeton de réinitialisation (#/reset/…) masqué.
- *  - Texte libre : URL réécrites comme ci-dessus, magnets retirés, clés de débrideur et apikey / token / password…
- *    masqués, segments de chemin de plus de 40 caractères remplacés.
- *  - Fil d'Ariane fetch/xhr vers un hôte tiers : seulement l'hôte et le statut. Clics, saisies et console écartés.
- *  - Écartés : bruit du navigateur (ResizeObserver), annulations (AbortError), lecture média attendue (source absente,
- *    lecture interrompue ou bloquée par le navigateur), erreurs venant d'extensions navigateur. */
 import { reduceHost, scrubPath, scrubText as scrubTextWith, tryScrubUrl, type ScrubOptions } from '@laststream/protocol/scrub';
 import type { Breadcrumb, ErrorEvent, Exception } from '@sentry/browser';
 
 const EXTENSION = /^(?:chrome|moz|safari|safari-web|ms-browser|edge)-extension:\/\//i;
-/** Catégories de fil d'Ariane écartées : clics, saisies et console. */
 const NO_BREADCRUMB: ReadonlySet<string> = new Set(['ui.click', 'ui.input', 'console']);
 
-/** Erreurs à ne pas envoyer (vérifiées sur le message et les types d'exception). */
 const NOISE: readonly RegExp[] = [
   /ResizeObserver loop (?:limit exceeded|completed with undelivered notifications)/i,
   /\bAbortError\b|The user aborted a request|signal is aborted without reason|The operation was aborted/i,
@@ -30,7 +16,6 @@ const URL_REMOVED = '[url retirée]';
 
 const currentOrigin = (): string => (typeof location === 'undefined' ? '' : location.origin);
 
-/** Fragment (routes #/…) : jeton de réinitialisation et pseudo d'ami masqués, paramètres après « ? » retirés. */
 function scrubHash(hash: string): string {
   if (!hash) return '';
   if (/^#\/reset\/.+/.test(hash)) return '#/reset/[jeton]';
@@ -38,7 +23,6 @@ function scrubHash(hash: string): string {
   return scrubPath(hash.replace(/\?.*$/, ''));
 }
 
-/** Réglages du nettoyage partagé (@laststream/protocol/scrub) : l'application, ses routes #/… et ses libellés français. */
 const options = (appOrigin: string): ScrubOptions => ({
   origin: appOrigin,
   resolveRelative: true,
@@ -52,17 +36,14 @@ const options = (appOrigin: string): ScrubOptions => ({
   },
 });
 
-/** Adresse absolue ou relative à l'application → forme sûre ; null si elle ne doit jamais être envoyée. */
 export function scrubUrl(raw: string, appOrigin: string = currentOrigin()): string | null {
   return tryScrubUrl(raw, options(appOrigin));
 }
 
-/** Texte libre (message, valeur de donnée) : URL réécrites, magnets retirés, clés secrètes et de débrideur masquées. */
 export function scrubText(text: string, appOrigin: string = currentOrigin()): string {
   return scrubTextWith(text, options(appOrigin));
 }
 
-/** Applique `fn` à chaque chaîne d'une structure, en place. Au-delà de la profondeur maximale, rien n'est gardé. */
 function mapStrings(value: unknown, fn: (s: string) => string, depth = 0, seen = new WeakSet<object>()): unknown {
   if (typeof value === 'string') return fn(value);
   if (value === null || typeof value !== 'object') return value;
@@ -76,7 +57,6 @@ function mapStrings(value: unknown, fn: (s: string) => string, depth = 0, seen =
   return value;
 }
 
-/** Erreur de bruit, attendue ou venant d'une extension navigateur (cadre le plus récent). */
 export function isNoise(event: ErrorEvent): boolean {
   const values: Exception[] = event.exception?.values ?? [];
   const texts = [event.message, ...values.flatMap((v) => [v.type, v.value])];
@@ -88,7 +68,6 @@ export function isNoise(event: ErrorEvent): boolean {
   });
 }
 
-/** Événement à envoyer, nettoyé en place ; null s'il doit être écarté. */
 export function scrubEvent(event: ErrorEvent, appOrigin: string = currentOrigin()): ErrorEvent | null {
   if (isNoise(event)) return null;
   mapStrings(event, (s) => scrubText(s, appOrigin));
@@ -96,7 +75,6 @@ export function scrubEvent(event: ErrorEvent, appOrigin: string = currentOrigin(
     delete event.request.cookies;
     delete event.request.query_string;
   }
-  // Compte : identifiant seulement (jamais pseudo, e-mail ou adresse IP).
   if (event.user) {
     if (event.user.id) event.user = { id: event.user.id };
     else delete event.user;
@@ -104,9 +82,7 @@ export function scrubEvent(event: ErrorEvent, appOrigin: string = currentOrigin(
   return event;
 }
 
-/** Fil d'Ariane nettoyé en place ; null s'il doit être écarté. */
 export function scrubBreadcrumb(crumb: Breadcrumb, appOrigin: string = currentOrigin()): Breadcrumb | null {
-  // Clics, saisies et console : écartés (breadcrumbs désactivés côté client, voir sentry.ts).
   if (NO_BREADCRUMB.has(crumb.category ?? '')) return null;
   const scrub = (s: string): string => scrubText(s, appOrigin);
   const data = crumb.data ?? {};
@@ -118,7 +94,6 @@ export function scrubBreadcrumb(crumb: Breadcrumb, appOrigin: string = currentOr
     } catch (_) {
       return null;
     }
-    // Hôte tiers : seulement l'hôte (ou [host]) et le statut de la réponse. Sinon : URL réduite, le reste gardé.
     crumb.data = url.origin !== appOrigin
       ? { host: reduceHost(url), status_code: data.status_code }
       : { ...data, url: scrubUrl(url.href, appOrigin) ?? URL_REMOVED };

@@ -1,4 +1,3 @@
-// Calendrier : au plus CAL_CONCURRENCY suivis en vol, et route groupée optionnelle (fetchCalendarBatch) avec repli.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,7 +5,6 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 const BASE = 'http://localhost:7000';
 const CFG = 'CFG_calendar-test';
 const batchCalls: string[] = [];
-/** Statut de `POST lt/calendar/batch` côté faux serveur : 404 tant que la route n'existe pas. */
 let batchStatus = 404;
 
 function json(body: unknown, status = 200): Response {

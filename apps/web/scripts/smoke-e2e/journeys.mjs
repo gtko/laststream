@@ -1,9 +1,3 @@
-// e2e des parcours clés (concept 8, pyramide de tests) : vrai serveur lastAddon (services/core, Node + SQLite en mémoire
-// sur disque temporaire) qui sert le build de production (dist/), piloté dans Chromium headless.
-// Parcours : premier compte du serveur → profil → accueil → déconnexion → reconnexion → mauvais mot de passe refusé.
-// Aucun réseau externe : seule l'origine du serveur local est autorisée.
-//
-// Usage : npm run build:ci && npm run e2e:journeys
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -72,7 +66,6 @@ try {
     await page.getByRole('button', { name: /Camille/ }).first().waitFor();
   });
 
-  // Hors réseau, le catalogue (TMDB) est injoignable : l'accueil doit afficher un état d'erreur propre, pas planter.
   await check('ouverture du profil : accueil atteint, catalogue hors ligne géré', async () => {
     await page.getByRole('button', { name: /Camille/ }).first().click();
     await page.getByRole('button', { name: 'Réessayer', exact: true }).waitFor();
@@ -80,7 +73,6 @@ try {
 
   await check('réglages, puis déconnexion', async () => {
     await page.getByRole('button', { name: 'Réglages', exact: true }).click();
-    // Un panneau à la fois : la déconnexion est dans « Compte ».
     await page.locator('.set-nav-list [data-set-cat="account"]').click();
     await page.locator('#set-p-account:not([hidden])').waitFor();
     await page.getByRole('button', { name: 'Se déconnecter', exact: true }).last().click();
@@ -106,7 +98,6 @@ try {
     if (pageErrors.length > 0) throw new Error(pageErrors.join(' | '));
   });
 } catch (err) {
-  // Échec d'une étape : déjà journalisé par check(). Sinon (serveur, navigateur) : on le journalise ici.
   if (failures.length === 0) {
     console.log(`FAIL démarrage : ${err.message}`);
     failures.push('démarrage');

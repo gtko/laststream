@@ -26,17 +26,13 @@ export { PartyRoom } from './party-room.js';
 export { RemoteRoom } from './remote-room.js';
 export { Metrics } from './metrics-do.js';
 
-/** Sous Workers : ni ffmpeg, ni détection de segments, ni proxy HLS. */
 const workersCapabilities: Capabilities = { thumbs: false, skipDetect: false, tvHls: false, sharedState: true };
 
-/** Installe la plateforme Workers si aucune requête ne l'a encore fait (Cron Trigger d'un isolat neuf). */
 export function ensureWorkersPlatform(env: WorkerEnv): void {
   if (!platformInstalled()) setPlatform(createWorkersPlatform(env));
 }
 
-/** Plateforme Workers : liaisons `env`, fetch, ctx.waitUntil, KV, Durable Object SQLite, Workers Assets. */
 export function createWorkersPlatform(env: WorkerEnv): Platform {
-  // Métriques agrégées dans le Durable Object `Metrics` ; sans cette liaison, mémoire de l'isolat (développement, tests).
   const metrics = env.METRICS === undefined ? createMemoryMetrics() : createRemoteMetrics(env.METRICS, (work) => workersScheduler.background(work));
   return {
     env: workersRuntimeEnv(env),

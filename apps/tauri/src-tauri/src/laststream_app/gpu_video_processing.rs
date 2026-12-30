@@ -1,19 +1,10 @@
-//! Choix du profil vidéo de mpv selon la carte graphique. Le traitement GPU de NVIDIA (RTX VSR / True HDR) n'est pas
-//! proposé par cette coque : la poignée de main annonce `gpuVideoProcessing=false`.
-//!
-//! Sous Windows, une puce graphique intégrée (mémoire partagée avec le processeur) reçoit le profil mpv « fast » :
-//! on la reconnaît à la mémoire vidéo dédiée de l'adaptateur principal, lue par DXGI.
-
-/// Le traitement GPU de NVIDIA n'est jamais proposé par cette coque.
 pub fn gpu_video_processing_supported() -> bool {
     false
 }
 
-/// En dessous de ce seuil de mémoire vidéo dédiée, l'adaptateur est traité comme une puce intégrée.
 #[cfg_attr(not(windows), allow(dead_code))]
 const INTEGRATED_DEDICATED_MEMORY_MAX: u64 = 512 * 1024 * 1024;
 
-/// Vrai si la mémoire dédiée annoncée est celle d'une puce intégrée.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn looks_integrated(dedicated_video_memory: u64) -> bool {
     dedicated_video_memory <= INTEGRATED_DEDICATED_MEMORY_MAX
@@ -40,7 +31,6 @@ mod dxgi {
     use winapi::shared::winerror::SUCCEEDED;
     use winapi::Interface;
 
-    /// Mémoire vidéo dédiée (octets) du premier adaptateur matériel, ou `None` si DXGI ne répond pas.
     pub fn primary_adapter_dedicated_memory() -> Option<u64> {
         unsafe {
             let mut factory: *mut IDXGIFactory1 = ptr::null_mut();
@@ -59,7 +49,6 @@ mod dxgi {
                 let mut desc: DXGI_ADAPTER_DESC1 = std::mem::zeroed();
                 let described = SUCCEEDED((*adapter).GetDesc1(&mut desc));
                 (*adapter).Release();
-                // L'adaptateur logiciel (Microsoft Basic Render Driver) ne compte pas.
                 if described && desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE == 0 {
                     result = Some(desc.DedicatedVideoMemory as u64);
                     break;

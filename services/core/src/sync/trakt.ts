@@ -1,8 +1,3 @@
-/**
- * Client de l'API Trakt (https://trakt.docs.apiary.io). Connexion par code appareil (adaptée à la TV : un code court à
- * saisir sur trakt.tv/activate), jetons rafraîchis par le serveur. Les erreurs ne recopient jamais un jeton ni un corps.
- */
-
 import type { MediaType } from '../user/store.js';
 import type { RemoteData, RemotePush } from './merge.js';
 import {
@@ -23,7 +18,6 @@ import type { SyncTokens } from './types.js';
 
 const TRAKT_API = 'https://api.trakt.tv';
 const TIMEOUT_MS = 20_000;
-/** Taille d'une page pour les listes paginées (watchlist). */
 const PAGE_LIMIT = 500;
 const MAX_PAGES = 40;
 
@@ -32,7 +26,6 @@ export interface TraktApp {
   clientSecret: string;
 }
 
-/** Trakt limite les écritures à une par seconde et par utilisateur. */
 const POST_GAP_MS = 1100;
 const HISTORY_CHUNK = 250;
 const LIST_CHUNK = 250;
@@ -157,8 +150,6 @@ export class TraktClient implements SyncProvider {
     }
   }
 
-  // ---------- Connexion ----------
-
   async deviceCode(): Promise<DeviceStart> {
     const c = await this.json<DeviceCode>('/oauth/device/code', { method: 'POST', body: { client_id: this.app.clientId } });
     return { deviceCode: c.device_code, userCode: c.user_code, verificationUrl: c.verification_url, expiresIn: c.expires_in, interval: c.interval };
@@ -212,9 +203,6 @@ export class TraktClient implements SyncProvider {
     return s.user?.username ?? s.user?.ids?.slug ?? null;
   }
 
-  // ---------- Lecture ----------
-
-  /** Dernières activités utiles (vus, liste), en une chaîne comparable. */
   async activity(token: string): Promise<string> {
     const a = await this.json<Record<string, unknown>>('/sync/last_activities', { token });
     return JSON.stringify({ m: a.movies, e: a.episodes, s: a.shows, w: a.watchlist });
@@ -228,7 +216,6 @@ export class TraktClient implements SyncProvider {
     return this.json<TraktWatchedShow[]>('/sync/watched/shows', { token });
   }
 
-  /** Watchlist complète (films et séries), page par page. */
   private async watchlist(token: string): Promise<TraktListItem[]> {
     return [...(await this.watchlistOf(token, 'movies')), ...(await this.watchlistOf(token, 'shows'))];
   }
@@ -253,8 +240,6 @@ export class TraktClient implements SyncProvider {
   private playback(token: string): Promise<TraktPlayback[]> {
     return this.json<TraktPlayback[]>('/sync/playback?extended=full', { token });
   }
-
-  // ---------- Écriture ----------
 
   private async addHistory(token: string, push: HistoryPush): Promise<void> {
     await this.json('/sync/history', { method: 'POST', token, body: push });
@@ -303,7 +288,6 @@ export class TraktClient implements SyncProvider {
     return data;
   }
 
-  /** Envois par paquets, une écriture par seconde. */
   async push(token: string, push: RemotePush, _remote: RemoteData, sleep: (ms: number) => Promise<void>): Promise<void> {
     const calls: (() => Promise<void>)[] = [];
     for (const movies of chunks(push.history.movies, HISTORY_CHUNK)) {
@@ -330,7 +314,6 @@ export class TraktClient implements SyncProvider {
         : { show: { ids: target.show }, episode: { season: target.season, number: target.episode }, progress };
     const res = await this.raw(`/scrobble/${action}`, { method: 'POST', token, body });
     await res.body?.cancel().catch(() => {});
-    // 409 : déjà scrobblé il y a peu (Trakt ignore le doublon) ; ce n'est pas une erreur.
     if (!res.ok && res.status !== 409) throw new ServiceError(res.status, res.status === 401 ? 'unauthorized' : `http_${res.status}`);
   }
 }

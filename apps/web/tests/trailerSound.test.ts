@@ -1,6 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-// dom.js lit le squelette de l'application à l'import : on le pose avant de charger le module.
 let ambientSrc: typeof import('../src/ui/preview').ambientSrc;
 let paintSound: typeof import('../src/ui/preview').paintSound;
 let setPreviewSound: typeof import('../src/ui/preview').setPreviewSound;
@@ -13,7 +12,6 @@ beforeAll(async () => {
   ({ ICON } = await import('../src/ui/icons'));
 });
 
-/** Sérialisation DOM d'une icône (le navigateur écrit `<path></path>` là où le modèle écrit `<path/>`). */
 const dom = (html: string) => {
   const d = document.createElement('div');
   d.innerHTML = html;
@@ -47,7 +45,6 @@ describe('aperçu muet : jamais de sous-titres à l’arrivée', () => {
   });
 });
 
-/** Iframe factice : `postMessage` reçoit les commandes IFrame API, décodées ici. */
 function fakeFrame() {
   const posted: Array<{ func: string; args: unknown[] }> = [];
   const postMessage = vi.fn((msg: string) => posted.push(JSON.parse(msg)));
@@ -73,7 +70,7 @@ describe('son de l’aperçu : jamais de sous-titres (LAST-1716)', () => {
     const win = (iframe as HTMLIFrameElement).contentWindow;
     const send = (data: unknown) => window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: win, data: JSON.stringify(data) }));
     noCaptions(iframe);
-    expect(posted.filter((c) => c.func).length).toBe(0); // l'abonnement « listening » n'est pas une commande
+    expect(posted.filter((c) => c.func).length).toBe(0);
     send({ event: 'infoDelivery', info: { playerState: 1 } });
     send({ event: 'infoDelivery', info: { playerState: 2 } });
     send({ event: 'infoDelivery', info: { playerState: 1 } });

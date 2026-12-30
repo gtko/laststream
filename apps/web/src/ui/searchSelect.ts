@@ -1,7 +1,3 @@
-/* Liste déroulante avec recherche (pays et langue des chaînes TV) : un bouton comme un <select>, qui ouvre une fenêtre
- * avec un champ de recherche (sans accents) et la liste filtrée. La valeur vit dans un champ caché `name`, qui émet
- * `change` (bulle) au choix : les formulaires existants le lisent comme un <select>. Bouton fermé : navigation à la
- * télécommande inchangée (data-nav) ; ouvert : flèches, Début/Fin, Entrée, Échap. Événements délégués une seule fois. */
 import { esc } from './util';
 import { t as tr } from '../i18n';
 import '../styles/search-select.css';
@@ -12,10 +8,8 @@ type Root = HTMLElement;
 const CHEV = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>';
 const CHECK = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
 
-/** Texte comparable : minuscules, sans accents ni ponctuation superflue. */
 export const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
-/** Options qui contiennent chaque mot tapé (libellé ou code) ; celles qui commencent par la recherche d'abord. */
 export function filterOptions(list: SsOption[], query: string): SsOption[] {
   const q = fold(query);
   if (!q) return list;
@@ -27,14 +21,9 @@ export function filterOptions(list: SsOption[], query: string): SsOption[] {
 
 const optText = (o: SsOption) => o.label + (o.count ? ' (' + o.count + ')' : '');
 
-/** État par racine : options, ouverture, filtre et option active. */
 type SsState = { options: SsOption[]; allLabel: string; open: boolean; shown: SsOption[]; active: number };
 const states = new WeakMap<Root, SsState>();
 
-/**
- * Champ complet. `name` : nom du champ caché, `label` : libellé visible, `options` sans l'entrée « tous » (`allLabel`,
- * valeur vide), `value` : valeur actuelle, `same` : comparaison des valeurs (insensible à la casse par défaut).
- */
 export function searchSelectHTML(...[name, label, options, value, allLabel, same]: [
   name: string, label: string, options: SsOption[], value: string, allLabel: string, same?: (a: string, b: string) => boolean,
 ]) {
@@ -72,7 +61,7 @@ function paintList(root: Root) {
   if (s.active >= s.shown.length) s.active = 0;
   const cur = el<HTMLInputElement>(root, '[data-sel-value]').value;
   const lb = el(root, '.sel-list');
-  lb.innerHTML = s.shown.map((o, i) => { // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
+  lb.innerHTML = s.shown.map((o, i) => { // eslint-disable-line laststream/no-html-sink
     const sel = o.id.toLowerCase() === cur.toLowerCase();
     return '<li class="sel-opt' + (sel ? ' is-cur' : '') + '" id="' + lb.id + '-o' + i + '" role="option" aria-selected="' + sel + '" data-sel-opt="' + i + '">' +
       '<span class="sel-check" aria-hidden="true">' + (sel ? CHECK : '') + '</span><span class="sel-name">' + esc(o.label) + '</span>' +
@@ -149,13 +138,11 @@ document.addEventListener('click', (e) => {
 document.addEventListener('input', (e) => {
   const root = rootOf(e.target);
   if (!root || !(e.target instanceof HTMLInputElement) || e.target.dataset.selQ === undefined) return;
-  // La recherche ne doit pas déclencher le filtre « Recherche » du formulaire parent.
   e.stopPropagation();
   st(root).active = 0;
   paintList(root);
 }, true);
 
-/** Touches avec la liste ouverte : flèches, Début/Fin (recherche vide), Entrée, Échap et Tab. */
 function openKey(root: Root, e: KeyboardEvent) {
   const s = st(root);
   const n = s.shown.length;
@@ -180,7 +167,6 @@ document.addEventListener('keydown', (e) => {
   const root = rootOf(e.target);
   if (!root) return;
   if (st(root).open) { openKey(root, e); return; }
-  // Bouton fermé : Entrée/Espace font le clic (natif) ; Alt+Bas ouvre aussi la liste, comme un <select>.
   if (e.key === 'ArrowDown' && e.altKey) { e.preventDefault(); openSelect(root); }
 }, true);
 
@@ -190,7 +176,6 @@ document.addEventListener('pointerdown', (e) => {
   });
 }, true);
 
-// Garde le focus dans la recherche pendant un clic dans la liste.
 document.addEventListener('mousedown', (e) => {
   if (e.target instanceof Element && e.target.closest('.sel-list')) e.preventDefault();
 });

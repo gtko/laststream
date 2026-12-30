@@ -1,4 +1,3 @@
-// Interface du lecteur : rappels branchés sur createPlayerUI, événements de la coque Windows et réduction en miniature.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 let hooks: Record<string, (...a: unknown[]) => unknown> = {};

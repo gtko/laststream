@@ -29,7 +29,6 @@ interface Emitted {
 const NOW = '2026-05-01T10:00:00.000Z';
 const START = Date.parse(NOW);
 
-/** Événements émis pendant le test (gestionnaire injecté dans l'application). */
 const emitted: Emitted[] = [];
 
 let app: RunningApp;
@@ -56,7 +55,6 @@ afterEach(async () => {
   await app.close();
 });
 
-/** Place l'horloge à `ms` après le début du scénario. */
 const at = (ms: number): void => {
   vi.setSystemTime(new Date(START + ms));
 };
@@ -199,7 +197,6 @@ describe('fil (GET /user/social/messages/:pid)', () => {
   });
 
   it('pagination : 50 au plus, ?before= pour la page précédente, ?limit= borné', async () => {
-    // 30 messages d'alice puis 30 de bob, une seconde d'écart : chaque expéditeur reste sous son quota.
     for (let i = 1; i <= 30; i++) {
       at(i * 1_000);
       expect((await send(cast.alice, cast.bob.pid, { body: `a${i}` })).status).toBe(201);

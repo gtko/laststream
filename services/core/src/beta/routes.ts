@@ -12,16 +12,6 @@ import { betaSignals, checkMailDomain, checkNetwork } from './guard.js';
 import { BETA_ACCESS_MONTHS, BETA_KEY_TTL_HOURS, normalizeEmail } from './keys.js';
 import { betaKeyEmail } from './mail.js';
 
-/**
- * Routes publiques des clés bêta (LAST-1712), appelées par la page laststream.app/beta/ :
- *   GET  /user/beta/keys  → { open, total, remaining, ttlHours, accessMonths, siteKey }
- *   POST /user/beta/keys  { email, lang?, token?, device?, fp? } → { sent: true, remaining }, ou { sent: false, waitlisted: true,
- *     remaining: 0 } quand le stock est vide : l'adresse entre en liste d'attente et sa clé part à la prochaine ouverture.
- * Une clé par personne (LAST-1745) : adresse ramenée à sa boîte réelle, domaines jetables et relais d'alias refusés, VPN,
- * Tor et hébergeurs refusés, une seule adresse par connexion, par appareil et par empreinte de navigateur (voir guard.ts).
- * La clé n'est jamais renvoyée dans la réponse : elle part par e-mail, ce qui prouve que l'adresse existe.
- */
-
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 function env(name: string): string | undefined {
@@ -29,13 +19,11 @@ function env(name: string): string | undefined {
   return raw ? raw : undefined;
 }
 
-/** Stock par défaut (LASTADDON_BETA_KEYS), utilisé tant que l'administration n'a rien réglé. Absent : 0, page fermée. */
 export function defaultBetaKeyStock(): number {
   const n = Number(env('LASTADDON_BETA_KEYS'));
   return Number.isInteger(n) && n >= 0 && n <= MAX_BETA_KEY_STOCK ? n : 0;
 }
 
-/** Captcha Turnstile : actif seulement si le secret est posé. La clé de site est publique. */
 function turnstile(): { siteKey: string; secret: string } | undefined {
   const siteKey = env('TURNSTILE_SITE_KEY');
   const secret = env('TURNSTILE_SECRET_KEY');
@@ -56,16 +44,11 @@ async function verifyTurnstile(fetchImpl: typeof fetch, secret: string, token: u
   }
 }
 
-/**
- * Garde-fous « une clé par personne » : actifs par défaut. LASTADDON_BETA_GUARDS=off les coupe (tests manuels de
- * l'administrateur, serveur auto-hébergé) ; restent alors la règle d'une clé par adresse, la limite de débit et le captcha.
- */
 function guardsOn(): boolean {
   return env('LASTADDON_BETA_GUARDS') !== 'off';
 }
 
 let localSecret: string | undefined;
-/** Clé des HMAC : le secret du serveur ; à défaut (développement), un secret tiré au démarrage. */
 function guardSecret(): string {
   const secret = env(SECRET_KEY);
   if (secret !== undefined) return `beta-guard|${secret}`;
@@ -73,15 +56,10 @@ function guardSecret(): string {
   return localSecret;
 }
 
-/** E-mails envoyés au plus par passage (une réouverture de 100 clés se vide en quelques passages). */
 const DRAIN_BATCH = 20;
 
 const publicBase = (fallback: string): string => (env('LASTADDON_PUBLIC_URL') ?? fallback).replace(/\/+$/, '');
 
-/**
- * Sert la liste d'attente : tant qu'il reste des clés, les adresses en attente reçoivent la leur par e-mail, dans l'ordre
- * d'arrivée. Appelé après un changement du stock dans l'administration et à chaque lecture du compteur. Ne lève jamais.
- */
 export async function drainBetaWaitlist(deps: AppDeps, users: UserRepo, origin: string): Promise<void> {
   const mailer = deps.mailer;
   if (mailer === undefined) return;
@@ -102,7 +80,6 @@ export async function drainBetaWaitlist(deps: AppDeps, users: UserRepo, origin: 
   }
 }
 
-/** Tâche à finir après la réponse : waitUntil sous Workers, promesse détachée sous Node. */
 export function afterBetaResponse(c: { executionCtx: { waitUntil(p: Promise<unknown>): void } }, task: Promise<void>): void {
   const safe = task.catch(() => undefined);
   try {
@@ -119,7 +96,6 @@ export function registerBetaKeyRoutes(router: App, deps: AppDeps, backend: UserB
   router.get('/beta/keys', async (c) => {
     const users = db();
     const stock = await users.betaStock(await total(users), nowIso());
-    // Sans service d'e-mail, aucune clé ne peut être remise : la page reste fermée.
     const open = stock.total > 0 && deps.mailer !== undefined;
     if (open && stock.pending) afterBetaResponse(c, drainBetaWaitlist(deps, users, new URL(c.req.url).origin));
     return sendJson(c, { open, total: stock.total, remaining: open ? stock.remaining : 0, ttlHours: BETA_KEY_TTL_HOURS, accessMonths: BETA_ACCESS_MONTHS, siteKey: turnstile()?.siteKey ?? null });
@@ -133,7 +109,6 @@ export function registerBetaKeyRoutes(router: App, deps: AppDeps, backend: UserB
     if (stockTotal <= 0 || deps.mailer === undefined) throw new UserApiError(404, 'beta_closed');
     const email = normalizeEmail(body.email);
     if (email === undefined) throw new UserApiError(400, 'invalid_email');
-    // Champ piège (invisible sur la page) : un robot qui le remplit reçoit la même réponse qu'une demande acceptée.
     if (typeof body.website === 'string' && body.website !== '') {
       return sendJson(c, { sent: true, remaining: (await users.betaStock(stockTotal, nowIso())).remaining });
     }
@@ -144,10 +119,8 @@ export function registerBetaKeyRoutes(router: App, deps: AppDeps, backend: UserB
     const fetchImpl = deps.fetch ?? fetch;
     const guards = guardsOn();
     if (guards) {
-      // Réseau qui masque la personne (VPN, Tor, relais privé, hébergeur) : une clé par personne ne se contrôle pas derrière.
       const network = await checkNetwork(fetchImpl, { ...c.get('net'), ip: c.get('ip') });
       if (network !== undefined) throw new UserApiError(403, network === 'tor' ? 'beta_tor' : 'beta_vpn');
-      // Domaine sans boîte aux lettres, ou posé sur un service d'adresses jetables.
       const domain = await checkMailDomain(fetchImpl, email.email.slice(email.email.lastIndexOf('@') + 1));
       if (domain !== 'ok') throw new UserApiError(400, 'invalid_email');
     }

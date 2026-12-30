@@ -1,5 +1,3 @@
-// Page hôte du test de maillage : vrai salon (lastaddon, wrangler dev), vraie source HTTP (clip H.264 d'un serveur de test),
-// HostRelaySession avec maillage. Expose window.__host.
 import { PartyClient, type SocketLike } from '../../../src/party/client';
 import { HostRelaySession } from '../../../src/relay/session';
 import { urlRangeSource } from '../../../src/relay/sources';
@@ -17,7 +15,6 @@ const handle = {
   state: () => handle.client?.state ?? null,
   stats: () => handle.session?.stats() ?? { guests: 0, links: 0, bytesSent: 0, rateBps: 0 },
   status: () => handle.client?.status ?? 'idle',
-  /** Octets reçus et envoyés sur les DataChannel de la page, par libellé. */
   channels: () => channelBytes,
 };
 (window as unknown as { __host: typeof handle }).__host = handle;

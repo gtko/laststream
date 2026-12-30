@@ -9,8 +9,8 @@ describe('aperçu mpv : tranches de 30 s', () => {
     expect(sliceIndex(44.9, 3600)).toBe(1);
     expect(sliceIndex(45, 3600)).toBe(2);
     expect(sliceIndex(-5, 3600)).toBe(0);
-    expect(sliceIndex(3599, 3600)).toBe(120); // dernière tranche : floor(3600/30)
-    expect(sliceIndex(110, 110)).toBe(3); // 110/30 arrondi = 4, borné à floor(110/30) = 3
+    expect(sliceIndex(3599, 3600)).toBe(120);
+    expect(sliceIndex(110, 110)).toBe(3);
   });
 
   it('précharge autour du curseur : courante, puis avant/arrière, dans les bornes', () => {
@@ -66,7 +66,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 describe('aperçu mpv : chargement des images', () => {
   it('demande la tranche arrondie et ses voisines, au plus MAX_PARALLEL à la fois', async () => {
     const h = harness();
-    expect(h.feed.request(44, 3600)).toBeNull(); // rien d'affiché tant que l'image n'est pas prête
+    expect(h.feed.request(44, 3600)).toBeNull();
     await tick();
     expect(h.calls.map((c) => c.index)).toEqual([1, 2, 0].slice(0, MAX_PARALLEL));
     expect(h.registrations()).toBe(1);
@@ -108,7 +108,7 @@ describe('aperçu mpv : chargement des images', () => {
     expect(retries).toHaveLength(2);
     retries[1]!.resolve(404, { error: 'not_found' });
     await tick();
-    expect(h.calls.filter((c) => c.index === 0)).toHaveLength(2); // pas de nouvel essai
+    expect(h.calls.filter((c) => c.index === 0)).toHaveLength(2);
     expect(h.feed.dead).toBe(false);
   });
 

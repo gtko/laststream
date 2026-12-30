@@ -3,12 +3,6 @@ import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import type { WorkerEnv } from '../src/platform/workers/env.js';
 
-/**
- * Alarme des soirées planifiées (LAST-198, lot L3) dans un vrai Durable Object : une écriture pose l'alarme au prochain réveil
- * utile, l'alarme marque le rappel T-15 min une seule fois (un réveil rejoué n'en émet pas un second) et se repose ensuite.
- * Les profils sont insérés en SQL brut (le store des soirées ne crée ni comptes ni amitiés).
- */
-
 const workerEnv = env as unknown as WorkerEnv;
 const MIN = 60_000;
 
@@ -17,11 +11,9 @@ const GUEST = 'GUESTPIDAAAAAAAA';
 
 interface Fresh {
   stub: ReturnType<WorkerEnv['USER_STORE']['getByName']>;
-  /** Appelle une méthode d'EveningStore par la voie RPC du Worker. */
   call: (method: string, ...args: unknown[]) => Promise<unknown>;
 }
 
-/** Durable Object neuf avec deux amis adultes de comptes différents. */
 async function seeded(): Promise<Fresh> {
   const stub = workerEnv.USER_STORE.getByName(`evenings-${crypto.randomUUID()}`);
   await stub.healthPing();
@@ -74,8 +66,6 @@ describe('alarme des soirées (Durable Object)', () => {
 
   it('l alarme marque le rappel une seule fois : un réveil rejoué ne le répète pas, et l alarme est reposée', async () => {
     const { stub, call } = await seeded();
-    // Début dans 15 min + 2 s : l'alarme future tombe dans ~2 s. Un rappel déjà dû poserait l'alarme à l'instant même, et workerd
-    // la jouerait seul avant le test (runDurableObjectAlarm renverrait false) : on attend donc l'alarme naturelle.
     const startsAt = Date.now() + 15 * MIN + 2000;
     await call('create', HOST, { title: 'Bientôt', startsAt, tz: 'Europe/Paris', guests: [GUEST] }, Date.now());
     expect(await remindedAt(stub)).toEqual([null]);
@@ -85,10 +75,8 @@ describe('alarme des soirées (Durable Object)', () => {
       [first] = await remindedAt(stub);
     }
     expect(first).toEqual(expect.any(Number));
-    // Réveil rejoué de force : le rappel n'est pas marqué une seconde fois.
     expect(await runDurableObjectAlarm(stub)).toBe(true);
     expect(await remindedAt(stub)).toEqual([first]);
-    // Prochain réveil : le début de la soirée (renouvellement de la fenêtre des séries).
     expect(await alarmOf(stub)).toBe(startsAt);
   });
 

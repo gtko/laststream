@@ -1,18 +1,8 @@
-//! Données de la page (connexion, réglages, localStorage) reprises de la coque Windows historique, une seule fois.
-//!
-//! La coque Windows garde le profil WebView2 à côté de son exécutable : `%LOCALAPPDATA%\Programs\Laststream\
-//! laststream.exe.WebView2`. Cette coque utilise son propre dossier, fixe : `%LOCALAPPDATA%\app.laststream.desktop\WebView2`. Au premier
-//! lancement (dossier absent), l'ancien profil est copié s'il existe : l'utilisateur garde sa session. Une copie échouée
-//! (profil en cours d'utilisation par l'ancienne app) est abandonnée proprement : la page repart d'un profil vierge.
-//! macOS : aucune ancienne coque, rien à reprendre (WKWebView garde ses données dans le conteneur de l'app).
-
 use std::path::PathBuf;
 
-/// Dossier de données de la WebView (Windows) ; `None` ailleurs (emplacement par défaut).
 pub fn webview_data_dir() -> Option<PathBuf> {
     #[cfg(windows)]
     {
-        // Hors du dossier d’installation (%LOCALAPPDATA%\Laststream pour l’installeur NSIS) : jamais effacé par une mise à jour.
         let dir = dirs::data_local_dir()?
             .join("app.laststream.desktop")
             .join("WebView2");

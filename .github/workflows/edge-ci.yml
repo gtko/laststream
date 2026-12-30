@@ -1,7 +1,5 @@
 name: Edge CI
 
-# Relais laststream-edge (services/edge).
-
 on:
   push:
     branches: [main]
@@ -17,7 +15,6 @@ defaults:
   run:
     working-directory: services/edge
 
-# PR : un nouveau push annule le run en cours. main : le run en cours va au bout, seul le plus récent en attente est conservé.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -33,7 +30,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # Node 22, comme la CI de lastaddon (le code de production tourne sur workerd).
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
@@ -47,8 +43,6 @@ jobs:
 
       - run: npm test
 
-      # Compilation à blanc : --dry-run ne téléverse rien vers Cloudflare (aucun déploiement dans ce workflow).
-      # Version épinglée en devDependencies (bun.lock racine) ; pas de secret nécessaire.
       - run: npx --no-install wrangler deploy --dry-run --outdir dist-dryrun
         env:
           WRANGLER_SEND_METRICS: "false"

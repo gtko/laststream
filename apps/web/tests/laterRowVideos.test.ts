@@ -1,5 +1,3 @@
-// Ma liste > « À regarder plus tard » : rangée des vidéos YouTube mises de côté (vide sans vidéo, tenue à jour, abonnement
-// coupé quand la rangée a quitté la page).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const ch = vi.hoisted(() => ({ list: [] as { id: string }[], listeners: [] as (() => void)[], unsubs: 0 }));
@@ -35,7 +33,6 @@ describe('rangée « Vidéos » de Ma liste', () => {
     const host = document.createElement('div');
     mountLaterVideos(host);
     const before = ch.unsubs;
-    // Second montage : l'abonnement précédent est remplacé.
     mountLaterVideos(host);
     expect(ch.unsubs).toBe(before + 1);
     await tick();

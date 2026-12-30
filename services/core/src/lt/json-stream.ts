@@ -1,30 +1,16 @@
-/**
- * Lecture en flux de gros JSON, pour les Workers (128 Mo de mémoire) : jamais le fichier entier en mémoire, seulement le
- * fragment courant (un élément à la fois) et le bloc de réception.
- */
-
 interface Frame {
   isObject: boolean;
-  /** Clé de la valeur en cours dans cet objet. */
   key: string;
   expectKey: boolean;
 }
 
-/** Éléments d'un conteneur (tableau ou objet) trouvé au chemin de clés `path`, un par un, sous forme de texte JSON. */
 export interface ScanOptions {
-  /** Plafond d'un élément (octets de texte) : au-delà il est ignoré, la mémoire reste bornée. */
   maxItemChars?: number;
-  /** Plafond du texte lu au total : au-delà la lecture s'arrête (flux annulé). */
   maxTotalChars?: number;
 }
 
 const DEFAULT_MAX_ITEM_CHARS = 256 * 1024;
 
-/**
- * Parcourt un flux JSON et appelle `onItem` avec le texte de chaque élément du conteneur situé à `path`
- * (`[]` : la racine). Pour un objet, l'élément est `"clé":valeur`. Le flux est annulé dès que le conteneur est refermé.
- * Retourne le nombre d'éléments produits.
- */
 export async function scanJson(
   stream: ReadableStream<Uint8Array>,
   path: readonly string[],
@@ -64,7 +50,7 @@ export async function scanJson(
   };
 
   const process = (text: string): void => {
-    let start = 0; // début du fragment à ajouter au segment courant
+    let start = 0;
     const append = (end: number): void => {
       if (!inTarget || end <= start) return;
       const piece = text.slice(start, end);
@@ -101,17 +87,15 @@ export async function scanJson(
         continue;
       }
       if (c === 123 || c === 91) {
-        // { ou [
         stack.push({ isObject: c === 123, key: '', expectKey: c === 123 });
         if (stack.length === targetDepth && !inTarget && matchesPath(stack, path)) {
           inTarget = true;
           targetIsObject = c === 123;
-          start = i + 1; // le crochet de la cible n'est pas un élément
+          start = i + 1;
         }
         continue;
       }
       if (c === 125 || c === 93) {
-        // } ou ]
         if (inTarget && stack.length === targetDepth) {
           append(i);
           flush();
@@ -124,7 +108,6 @@ export async function scanJson(
         continue;
       }
       if (c === 44) {
-        // virgule
         const frame = stack[stack.length - 1];
         if (inTarget && stack.length === targetDepth) {
           append(i);
@@ -148,7 +131,6 @@ export async function scanJson(
     }
     if (!done) process(decoder.decode());
   } finally {
-    // Flux non terminé (cible refermée ou erreur) : on l'annule pour libérer la connexion.
     await reader.cancel().catch(() => undefined);
   }
   return produced;
@@ -162,7 +144,6 @@ function matchesPath(stack: readonly Frame[], path: readonly string[]): boolean 
   return true;
 }
 
-/** Éléments objets JSON d'un tableau racine, déjà analysés (un élément illisible est ignoré). */
 export function scanJsonArray(
   stream: ReadableStream<Uint8Array>,
   onRecord: (record: Record<string, unknown>) => void,
@@ -176,14 +157,12 @@ export function scanJsonArray(
         const value = JSON.parse(text) as unknown;
         if (typeof value === 'object' && value !== null && !Array.isArray(value)) onRecord(value as Record<string, unknown>);
       } catch {
-        // élément illisible : ignoré
       }
     },
     options,
   );
 }
 
-/** Lignes d'un flux texte, une à la fois (ligne plus longue que `maxLineChars` : ignorée). */
 export async function scanLines(
   stream: ReadableStream<Uint8Array>,
   onLine: (line: string) => void,

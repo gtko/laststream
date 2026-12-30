@@ -1,4 +1,3 @@
-// LAST-504 : relance libVLC (mode auto) de la session, avec un `S.P` simulé : une fois par source, sans consommer d'essai.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const playView = vi.fn();
@@ -75,7 +74,6 @@ describe('retryOnLibvlc (session simulée)', () => {
   });
 
   it('la relance ne consomme pas un essai de MAX_ATTEMPTS', () => {
-    // playView compte une tentative (+1) : la relance rend la sienne, le compteur reste inchangé au final.
     const { p, engine } = session(X, { attempts: MAX_ATTEMPTS });
     playView.mockImplementation(() => { p.attempts += 1; });
     expect(retryOnLibvlc(p, engine)).toBe(true);

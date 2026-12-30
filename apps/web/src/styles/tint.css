@@ -1,5 +1,3 @@
-/* Couleurs qui suivent le film (ui/tint.js). --bg et --ls-glow sont posées sur <html> par le script ; déclarées comme
- * couleurs, elles passent d'une teinte à l'autre en douceur. Sans teinte, tout reste exactement comme avant. */
 @property --bg { syntax: '<color>'; inherits: true; initial-value: #0b0b0c; }
 @property --ls-glow { syntax: '<color>'; inherits: true; initial-value: rgba(0, 0, 0, 0); }
 
@@ -7,7 +5,6 @@
 html[data-tv-lite] { transition: none; }
 @media (prefers-reduced-motion: reduce) { :root { transition: none; } }
 
-/* Box Android TV : 2 calques d'ambiance alternés composés par le GPU (opacity 0 → 1 uniquement, zéro recalcul :root ni mask-image). */
 .ls-tint-host { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .ls-tint-layer {
   position: absolute; inset: 0; pointer-events: none; opacity: 0;
@@ -19,8 +16,6 @@ html[data-tv-lite] .is-tinted .s-a .hero::after,
 html[data-tv-lite] .is-tinted .f-scrim::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .ls-tint-layer { transition: none; } }
 
-/* Fiche : les dégradés qui fondent l'image dans la page prennent la teinte, et un halo coloré monte du bas à gauche,
-   derrière le titre et les boutons. */
 .is-tinted .f-scrim::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(110% 75% at 0% 100%, var(--ls-glow), rgba(var(--shade-rgb), 0) 62%);
@@ -33,11 +28,9 @@ html[data-tv-lite] .is-tinted .f-scrim::after { display: none; }
   }
 }
 
-/* Accueil : halo de la teinte de la diapositive courante, sous le texte de la mise en avant. */
 .is-tinted .s-a .hero::after {
   content: ''; position: absolute; inset: auto 0 0 0; height: 55%; pointer-events: none;
   background: radial-gradient(70% 100% at 22% 72%, var(--ls-glow), rgba(var(--shade-rgb), 0) 70%);
-  /* Le halo s'efface avant le bas du bandeau : sinon sa couleur s'arrêtait net sur le fond de page (LAST-1713). */
   -webkit-mask-image: linear-gradient(0deg, transparent 0%, rgba(var(--shade-rgb), 0.35) 18%, var(--shade) 50%);
   mask-image: linear-gradient(0deg, transparent 0%, rgba(var(--shade-rgb), 0.35) 18%, var(--shade) 50%);
 }

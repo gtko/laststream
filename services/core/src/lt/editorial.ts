@@ -6,29 +6,14 @@ import { cachedInBlobs } from './blob-cache.js';
 import { LtError, type LtContext, serviceKey } from './context.js';
 import { tmdbGet } from './providers.js';
 
-/*
- * Collections éditoriales de l'accueil (LAST-1694) : chaque semaine, le modèle invente quelques collections avec une vraie
- * accroche (« Les pépites de 2026 que personne n'a vues », « Un film, un pays »…) et une recette de recherche TMDB
- * (genres, période, pays, langue, ton, durée, mots-clés). Le serveur ne garde que des recettes valides, traduites en
- * paramètres `discover` de la liste blanche, et vérifie que chacune trouve assez de titres. Le résultat est partagé par
- * tous les comptes (une génération par langue et par semaine, gardée dans R2) : aucune donnée personnelle n'entre dans
- * le prompt. Le client y ajoute la région, la disponibilité et ses filtres (déjà vus, masqués).
- */
-
-/** Collections servies au plus, et demandées au modèle (des recettes seront écartées). */
 const EDITORIAL_MAX = 6;
 const EDITORIAL_ASK = 9;
-/** Une génération par semaine ; l'objet reste lisible un peu plus longtemps (repli si la génération suivante échoue). */
 const EDITORIAL_TTL_MS = 8 * 24 * 3600e3;
-/** Après un échec du modèle, pas de nouvel essai pendant ce délai (sinon chaque ouverture d'accueil relancerait l'appel). */
 const FAILURE_PAUSE_MS = 10 * 60e3;
-/** Titres trouvés par TMDB pour qu'une recette soit gardée (avant les filtres de région et de disponibilité du client). */
 const MIN_RESULTS = 40;
-/** Code de langue BCP 47 simple, par exemple fr ou fr-FR. */
 const LANGUAGE = /^[a-z]{2,3}(-(?:[A-Z]{2}|\d{3}))?$/;
 const DEFAULT_LANGUAGE = 'fr-FR';
 
-/** Genres proposés au modèle, et leur identifiant TMDB par type (absent : genre sans équivalent, ignoré). */
 const GENRES: Record<string, { movie?: number; tv?: number }> = {
   action: { movie: 28, tv: 10759 },
   adventure: { movie: 12, tv: 10759 },
@@ -50,7 +35,6 @@ const GENRES: Record<string, { movie?: number; tv?: number }> = {
   western: { movie: 37, tv: 37 },
 };
 
-/** Tons : tri et seuils de votes. `gem` = pépites peu vues, `cult` = cultes, `acclaimed` = acclamés, `popular` = populaires. */
 const MOODS: Record<string, (type: 'movie' | 'tv') => Record<string, string>> = {
   gem: (type) => ({ sort_by: 'vote_average.desc', 'vote_average.gte': '7', 'vote_count.gte': type === 'tv' ? '30' : '60', 'vote_count.lte': type === 'tv' ? '600' : '1500' }),
   cult: (type) => ({ sort_by: 'vote_count.desc', 'vote_average.gte': '7', 'vote_count.gte': type === 'tv' ? '1500' : '4000' }),
@@ -58,10 +42,8 @@ const MOODS: Record<string, (type: 'movie' | 'tv') => Record<string, string>> = 
   popular: (type) => ({ sort_by: 'popularity.desc', 'vote_count.gte': type === 'tv' ? '100' : '200' }),
 };
 
-/** Genres « bruit » des séries (actualités, téléréalité, talk-shows) : jamais dans une collection. */
 const TV_NOISE = '10763,10764,10767';
 
-/** Collection servie : textes du modèle (nettoyés) et paramètres `discover` prêts à l'emploi. */
 interface EditorialCollection {
   id: string;
   title: string;
@@ -75,7 +57,6 @@ export interface EditorialBody {
   collections: EditorialCollection[];
 }
 
-/** Semaine ISO (AAAA-Www) d'une date, en UTC : la clé de renouvellement. */
 export function isoWeek(now: number): string {
   const d = new Date(now);
   const day = d.getUTCDay() || 7;
@@ -93,7 +74,6 @@ const yearOf = (value: unknown, now: number): number | null => {
 };
 const textOf = (value: unknown, max: number): string => (typeof value === 'string' ? plainText(value.replace(/[*_#`]/g, '')).slice(0, max) : '');
 
-/** Recette brute du modèle, validée. Les champs hors vocabulaire sont ignorés ; sans titre ni critère : null. */
 interface Recipe {
   title: string;
   pitch: string;
@@ -132,12 +112,10 @@ export function recipeOf(raw: unknown, now: number): Recipe | null {
     ? raw.kw.slice(0, 3).map((k) => textOf(k, 40).toLowerCase()).filter((k) => /^[a-z0-9 '-]{2,40}$/.test(k))
     : [];
   if (title === '' || pitch === '') return null;
-  // Une recette sans aucun critère serait une rangée « populaires » de plus : écartée.
   if (!genres.length && from === null && to === null && !country && !language && !keywords.length && mood === 'popular' && maxRuntime === null) return null;
   return { title, pitch, type, genres, without, from, to, country, language, mood, maxRuntime, keywords };
 }
 
-/** Paramètres `discover` d'une recette (mots-clés déjà résolus en identifiants TMDB). */
 export function discoverParams(r: Recipe, keywordIds: number[]): Record<string, string> {
   const dateKey = r.type === 'tv' ? 'first_air_date' : 'primary_release_date';
   const p: Record<string, string> = { include_adult: 'false', ...MOODS[r.mood](r.type) };
@@ -149,7 +127,7 @@ export function discoverParams(r: Recipe, keywordIds: number[]): Record<string, 
   if (r.country) p.with_origin_country = r.country;
   if (r.language) p.with_original_language = r.language;
   if (r.maxRuntime !== null) p['with_runtime.lte'] = String(r.maxRuntime);
-  if (r.type === 'movie') p['with_runtime.gte'] = '60'; // pas de courts métrages
+  if (r.type === 'movie') p['with_runtime.gte'] = '60';
   if (keywordIds.length) p.with_keywords = keywordIds.join('|');
   return p;
 }
@@ -167,7 +145,6 @@ const SYSTEM =
   'm : gem = pépites peu connues mais très bien notées, cult = cultes, acclaimed = acclamés par la critique, popular = populaires. ' +
   'Chaque collection doit être assez large pour contenir au moins 40 titres réels.';
 
-/** Demande les recettes au modèle. Réponse illisible : 502 ai_bad_format. */
 async function askRecipes(ctx: LtContext, config: Config, uiLang: string, now: number, avoid: string[]): Promise<Recipe[]> {
   const date = new Date(now).toISOString().slice(0, 10);
   const text = await complete(ctx, aiSettings(config), {
@@ -198,7 +175,6 @@ async function askRecipes(ctx: LtContext, config: Config, uiLang: string, now: n
   return recipes;
 }
 
-/** Identifiants TMDB des mots-clés (premier résultat exact, sinon le premier). Introuvables : ignorés. */
 async function keywordIds(ctx: LtContext, token: string, words: string[]): Promise<number[]> {
   const found = await Promise.all(
     words.map(async (word) => {
@@ -211,10 +187,8 @@ async function keywordIds(ctx: LtContext, token: string, words: string[]): Promi
   return found.filter((id): id is number => id !== null);
 }
 
-/** Recette résolue et vérifiée : assez de titres chez TMDB, sinon null. */
 async function resolveRecipe(ctx: LtContext, token: string, r: Recipe, week: string): Promise<EditorialCollection | null> {
   const ids = r.keywords.length ? await keywordIds(ctx, token, r.keywords) : [];
-  // Mots-clés tous introuvables et aucun autre critère : la recette ne veut plus rien dire.
   if (r.keywords.length && !ids.length && !r.genres.length && !r.country && !r.language && r.from === null && r.to === null) return null;
   const params = discoverParams(r, ids);
   const json = await tmdbGet(ctx, token, `discover/${r.type}`, params).catch(() => null);
@@ -224,7 +198,6 @@ async function resolveRecipe(ctx: LtContext, token: string, r: Recipe, week: str
   return { id, title: r.title, pitch: r.pitch, type: r.type, params };
 }
 
-/** Titres de la semaine précédente (même langue), s'ils sont dans le stockage : le modèle ne doit pas les répéter. */
 async function previousTitles(ctx: LtContext, lang: string, now: number): Promise<string[]> {
   if (!ctx.blobs) return [];
   try {
@@ -252,13 +225,8 @@ async function generate(ctx: LtContext, config: Config, lang: string, now: numbe
   return { week, collections: collections.slice(0, EDITORIAL_MAX) };
 }
 
-/** Dernier échec par clé : pas de nouvel appel au modèle avant FAILURE_PAUSE_MS. */
 const failures = new Map<string, number>();
 
-/**
- * Collections de la semaine pour la langue `lang` (query `lang`, fr-FR par défaut). Clé OpenRouter et TMDB de la
- * configuration ; absentes : 404 service_not_configured.
- */
 export async function editorial(ctx: LtContext, config: Config, query: Record<string, string>, now = Date.now()): Promise<EditorialBody> {
   const lang = query.lang ?? DEFAULT_LANGUAGE;
   if (!LANGUAGE.test(lang)) throw new LtError(400, 'bad_request');

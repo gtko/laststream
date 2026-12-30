@@ -1,5 +1,3 @@
-// Bibliothèque d'un débrideur comme source de « Ma médiathèque » (LAST-1677) : liste des torrents terminés, chemins lisibles,
-// références de fichier gardées après la reconnaissance, lien débloqué à la demande.
 import { afterEach, describe, expect, it } from 'vitest';
 import { clearDebridLinks, debridLink, scanDebrid, setDebridLibDeps, withDebridRefs } from '../src/mediaServers/debridLibrary';
 import type { HttpRequest, HttpResponse } from '../src/sources/debrid/http';
@@ -46,10 +44,8 @@ describe('bibliothèque Real-Debrid', () => {
       { p: 'The.Bear.S02.1080p/The.Bear.S02E01.mkv', ref: 'https://real-debrid.com/d/B1', s: 5 },
       { p: 'The.Bear.S02.1080p/The.Bear.S02E02.mkv', ref: 'https://real-debrid.com/d/B2', s: 6 },
     ]);
-    // Torrent en cours : jamais ouvert. Clé : en-tête seulement, jamais dans l'adresse.
     expect(calls.some((c) => c.url.includes('/info/C'))).toBe(false);
     expect(calls.every((c) => c.headers?.Authorization === 'Bearer KEY' && !c.url.includes('KEY'))).toBe(true);
-    // Lecture seule : aucun ajout ni suppression au compte.
     expect(calls.every((c) => c.method === 'GET')).toBe(true);
   });
 

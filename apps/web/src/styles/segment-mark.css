@@ -1,6 +1,3 @@
-/* ---------- Marquage d'un segment sur la barre de progression (ODY-190) ----------
- * Plage et poignées dans une couche sœur de .lp-seek ; popover (type, début / fin = ici, Envoyer) au-dessus de la barre. */
-/* Enveloppe de la barre : la couche des poignées la recouvre sans être dans le slider. */
 .lp-seekwrap { position: relative; }
 .lp-mk-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .lp-mk-layer[hidden] { display: none; }

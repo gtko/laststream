@@ -9,9 +9,6 @@ import { clearSourceCache, loadSources, type SourceRequest } from '../src/source
 import { recommend } from '../src/sources/rank';
 import type { Stream } from '../src/data/stream';
 
-/* Politique « tout passe par un débrideur » : aucune lecture ne passe par le moteur torrent (P2P). Une source n'est lisible
- * que par un lien HTTP(S) (débridé par lastAddon via AllDebrid, ou lien direct d'un addon). */
-
 const HASH = 'ab'.repeat(20);
 const info = (extra: Record<string, unknown> = {}) => ({
   resolution: '1080p', height: 1080, source: 'WEB-DL', codec: 'AVC', hdr: [], languages: ['fr'], cached: false, score: 50, estBitrateKbps: 5000, ...extra,

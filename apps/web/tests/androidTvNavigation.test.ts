@@ -1,11 +1,3 @@
-/* Tests déterministes de navigation TV Android (Chromecast Google TV 4K) :
- * - 0 getComputedStyle et <= 1 revealCentered par pas dans les rangées ;
- * - rails horizontaux GPU translate3d (zéro scrollLeft) ;
- * - mémoïsation keyLegend (zéro replaceChildren / zéro getBoundingClientRect dans une rangée) ;
- * - écartement borné aux ±4 voisines (.is-shift-l / .is-shift-r) ;
- * - virtualisation verticale fenêtrée + data-vsrc + purge ls-trim-memory ;
- * - activation immédiate 0 ms sur les boutons non-holdable dans tvHold ;
- * - bus focusSettle (isFastScrolling + onFocusSettle) et cache LRU du routeur. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -301,12 +293,10 @@ describe('router : cache LRU de retour instantané sur les vues de parcours', ()
     stateMod.state.curHash = '#/films';
     marker.focus();
 
-    // Navigation vers l'accueil : #/films est mis en cache LRU.
     location.hash = '#/';
     routerMod.route();
     expect(detail.childNodes.length).toBe(0);
 
-    // Retour sur #/films : DOM restauré à l'identique (même instance de nœud) et focus rétabli.
     location.hash = '#/films';
     routerMod.route();
     const restored = document.getElementById('cached-film-card');

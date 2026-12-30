@@ -1,8 +1,3 @@
-/* Fournisseur TorBox (https://api.torbox.app/v1/api), appelé depuis l'appareil par le pont natif (CORS réservé à torbox.app).
- * Cache : POST torrents/checkcached (lecture seule, aucun ajout au compte). Résolution : torrents/createtorrent (magnet),
- * torrents/mylist?id (fichiers), torrents/requestdl (lien HTTPS). Jeton : en-tête Authorization (et paramètre `token` de requestdl,
- * exigé par l'API) ; jamais journalisé. */
-
 import { pickFile, type FlatFile } from './files';
 import { jsonOf, type HttpFn, type HttpResponse } from './http';
 import { DebridError, normalizeHash, type AccountState, type DebridProvider, type FileHint, type ProviderStatus, type ResolvedLink } from './types';
@@ -16,7 +11,6 @@ const DAY = 24 * 3600_000;
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** Réponse en erreur (HTTP ou `success:false`) → erreur typée. */
 function classifyTorbox(status: number, body: unknown, now: number, retryAfter?: string): DebridError {
   const code = isRec(body) && typeof body.error === 'string' ? body.error : isRec(body) && typeof body.detail === 'string' ? 'detail' : 'unknown';
   const text = JSON.stringify(isRec(body) ? { e: body.error, d: body.detail } : '').toUpperCase();

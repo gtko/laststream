@@ -48,7 +48,6 @@ describe('consensus des voisins (intro)', () => {
 
 describe('générique déduit (par rapport à la fin)', () => {
   it('reporté sur la durée de la cible', () => {
-    // Voisins : générique à 120 s de la fin, 10 s avant la fin (durée 2400 s).
     const spans: Span[] = [
       { episode: 2, a: 120, b: 10 },
       { episode: 3, a: 118, b: 8 },

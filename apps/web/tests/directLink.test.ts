@@ -1,4 +1,3 @@
-// Lien direct (LAST-1677) : adresse http(s) ou magnet, lu tout de suite ; un magnet passe par le débrideur de la médiathèque.
 import { afterEach, describe, expect, it } from 'vitest';
 import { directStream, linkKey, parseDirectLink } from '../src/mediaServers/directLink';
 

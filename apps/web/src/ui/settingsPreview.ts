@@ -1,26 +1,20 @@
-/* Aperçus en direct des Réglages : en tête de « Lecture » (ce qui est sauté dans un épisode, qualité) et de « Langues »
- * (piste audio et sous-titres), plus les résumés affichés sous chaque catégorie du menu sur téléphone.
- * HTML pur, calculé depuis les préférences du moment ; `refreshPreviews` les redessine après chaque changement. */
 import { getAutoplay, getResolutionCap, getSkipPref, type ResolutionCap } from '../data/prefs';
 import { getLangPrefs, LANG_CHOICES, LANG_MAIN, LANG_NONE, LANG_VO, type LangPrefs } from '../data/langPrefs';
 import { capHeightOf, capLabel, screenShortSide } from '../sources/resolutionCap';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 
-/** Épisode d'exemple (minutes) : récap, intro, épisode, générique de fin. */
 const EPISODE = { recap: 1, intro: 1.5, body: 37.5, credits: 2 };
 const TOTAL = EPISODE.recap + EPISODE.intro + EPISODE.body + EPISODE.credits;
 
 interface SkipState { intro: boolean; recap: boolean; next: boolean }
 
-/** Minutes réellement regardées de l'épisode d'exemple selon ce qui est sauté. */
 export function watchedMinutes(s: SkipState): number {
   return TOTAL - (s.recap ? EPISODE.recap : 0) - (s.intro ? EPISODE.intro : 0) - (s.next ? EPISODE.credits : 0);
 }
 
 const minutes = (m: number) => String(m).replace('.', ',');
 
-/** Préréglage de qualité correspondant au plafond de résolution (null : plafond réglé finement). */
 const QUALITY_PRESETS: ReadonlyArray<readonly [string, ResolutionCap]> = [['eco', '720p'], ['balanced', 'auto'], ['best', '2160p']];
 export function qualityPresetOf(cap: ResolutionCap): string {
   return QUALITY_PRESETS.find(([, c]) => c === cap)?.[0] ?? '';
@@ -29,7 +23,6 @@ export function capOfPreset(preset: string): ResolutionCap | null {
   return QUALITY_PRESETS.find(([p]) => p === preset)?.[1] ?? null;
 }
 
-/** « Jusqu'en 1080p » : le plafond en vigueur, en clair. */
 export function qualityLine(cap: ResolutionCap, screenPx: number | null): string {
   const h = capHeightOf(cap, screenPx);
   if (h === null) return tr('Meilleure qualité disponible');
@@ -38,7 +31,6 @@ export function qualityLine(cap: ResolutionCap, screenPx: number | null): string
 
 const seg = (flex: number, skipped: boolean) => '<i style="flex:' + flex + '"' + (skipped ? ' class="is-skip"' : '') + '></i>';
 
-/** Aperçu de « Lecture » : frise de l'épisode (parties sautées estompées), durée regardée, qualité. */
 export function playbackPreviewHTML(): string {
   const s: SkipState = { intro: getSkipPref('intro'), recap: getSkipPref('recap'), next: getSkipPref('nextEpisode') };
   const parts = [s.recap ? tr('récap passé') : '', s.intro ? tr('intro passée') : '', s.next ? tr('générique de fin coupé') : ''].filter(Boolean);
@@ -56,13 +48,11 @@ const langName = (code: string, lp: LangPrefs): string => {
   return LANG_NAMES.get(code) ?? code;
 };
 
-/** Résumé de l'audio : « Français, sinon Version originale ». */
 export function audioSummary(lp: LangPrefs): string {
   const main = langName(lp.audio, lp);
   return lp.audio2 === LANG_NONE || lp.audio2 === lp.audio ? main : tr('{main}, sinon {second}', { main, second: langName(lp.audio2, lp) });
 }
 
-/** Aperçu de « Langues » : une image avec la piste audio en haut et le sous-titre tel qu'il sera affiché. */
 export function langPreviewHTML(): string {
   const lp = getLangPrefs();
   const sub = lp.subsOn ? tr('Sous-titres : {lang}, quand l’audio est dans une autre langue', { lang: langName(lp.subs, lp) }) : '';
@@ -73,16 +63,14 @@ export function langPreviewHTML(): string {
 
 const PREVIEWS: Record<string, () => string> = { playback: playbackPreviewHTML, audio: langPreviewHTML };
 
-/** Redessine les aperçus présents sous `root` (après un changement de réglage). */
 export function refreshPreviews(root: ParentNode): void {
   root.querySelectorAll<HTMLElement>('[data-set-preview]').forEach((el) => {
     const html = PREVIEWS[el.dataset.setPreview ?? ''];
-    // eslint-disable-next-line laststream/no-html-sink -- aperçu construit ici, chaque texte passe par esc()
+    // eslint-disable-next-line laststream/no-html-sink
     if (html) el.outerHTML = html();
   });
 }
 
-/** Résumés du menu (téléphone) qui reflètent les valeurs du moment. */
 export function navSubs(): Record<string, string> {
   const intro = getSkipPref('intro');
   const next = getSkipPref('nextEpisode');

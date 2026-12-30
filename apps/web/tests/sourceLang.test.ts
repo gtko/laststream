@@ -12,7 +12,6 @@ const mk = (over: Record<string, unknown> = {}): Stream => ({
   },
 });
 
-/** Mode apprentissage : langue apprise `learnLang`, audio principal `audio`. */
 const learn = (learnLang: string, audio = 'fr'): LangPrefs => ({ ...DEFAULT_LANG_PREFS, audio, learn: true, learnLang });
 
 describe('langue de classement des sources (sourceLangFor)', () => {
@@ -75,7 +74,6 @@ describe('langues audio visées sur les pistes (audioLangsFor)', () => {
 describe('recommandation : la langue d\'origine du titre est transmise au classement', () => {
   afterEach(() => localStorage.clear());
 
-  // Le mode apprentissage n'est plus lu depuis le stockage (LAST-184) : le moteur reçoit ses réglages explicitement.
   it('langue apprise non gérée : la source en VO est visée si le titre est dans cette langue, sinon le multi-audio', () => {
     const views = toSourceViews([mk({ languages: ['multi'] })]);
     expect(recommendFor(views, null, 'ko', undefined, learn('ko'))!.reason).toMatch(/^Meilleure VO/);

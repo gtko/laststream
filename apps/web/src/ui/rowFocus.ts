@@ -1,10 +1,3 @@
-// Carte choisie au clavier / à la télécommande dans une rangée : marquée par des classes posées ici, au lieu de
-// sélecteurs CSS `:has(:focus-visible)` / `:has(~ …)`. Ces sélecteurs obligeaient le navigateur à recalculer le style
-// de toute la page à chaque déplacement du focus (×3 sur une box Android TV). Classes :
-// - `.is-kf` sur l'enfant direct de la rangée qui contient le focus clavier (passe devant ses voisines) ;
-// - `.kf-push` sur la rangée quand cet enfant est une carte (ou enveloppe une carte) qui grossit : les voisines
-//   s'écartent (styles.css) ; `.kf-last` en plus quand c'est la dernière de la rangée.
-
 const ROWS = '.row, .f-posters, .wk-track, .ch-row, .tvh-zap';
 const PUSH_ROWS = '.row, .f-posters, .wk-track';
 
@@ -17,7 +10,6 @@ function clear(): void {
   marked = null;
 }
 
-/** Enfant direct de la rangée la plus proche qui contient `t` (null hors rangée). */
 export function rowChildOf(t: Element): { child: Element; row: Element } | null {
   for (let c: Element | null = t; c && c.parentElement; c = c.parentElement) {
     if (c.parentElement.matches(ROWS)) return { child: c, row: c.parentElement };
@@ -25,7 +17,6 @@ export function rowChildOf(t: Element): { child: Element; row: Element } | null 
   return null;
 }
 
-/** La carte focalisée grossit-elle (règles d'écartement de styles.css) ? */
 export function pushes(t: Element, child: Element, row: Element): boolean {
   if (!row.matches(PUSH_ROWS)) return false;
   if (t === child) return t.matches('.card, .wk-card');

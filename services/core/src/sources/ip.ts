@@ -1,11 +1,5 @@
 import { isIPv4, isIPv6 } from 'node:net';
 
-/**
- * Indique si une adresse IP (v4 ou v6, crochets et zone id tolérés) n'est PAS publique :
- * non spécifiée, boucle locale, privée (RFC 1918, ULA fc00::/7), lien local, CGNAT (100.64/10),
- * benchmark, documentation, multicast, réservée. IPv4 embarquée (mappée, NAT64) : évaluée en IPv4.
- * Une chaîne qui n'est pas une adresse IP est refusée par défaut.
- */
 export function isNonPublicAddress(address: string): boolean {
   const ip = address.replace(/^\[|\]$/g, '').split('%')[0] ?? '';
   if (isIPv4(ip)) return isNonPublicIPv4(ip);
@@ -17,35 +11,34 @@ export function isNonPublicAddress(address: string): boolean {
 
 function isNonPublicIPv4(ip: string): boolean {
   const [a = -1, b = -1, c = -1] = ip.split('.').map(Number);
-  if (a === 0 || a === 10 || a === 127) return true; // 0/8, 10/8, 127/8
-  if (a === 100 && (b & 0xc0) === 64) return true; // 100.64/10 (CGNAT)
-  if (a === 169 && b === 254) return true; // lien local
-  if (a === 172 && (b & 0xf0) === 16) return true; // 172.16/12
-  if (a === 192 && b === 168) return true; // 192.168/16
-  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true; // 192.0.0/24, 192.0.2/24
-  if (a === 198 && (b & 0xfe) === 18) return true; // 198.18/15 (benchmark)
-  if (a === 198 && b === 51 && c === 100) return true; // 198.51.100/24
-  if (a === 203 && b === 0 && c === 113) return true; // 203.0.113/24
-  return a >= 224; // multicast et réservé
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 100 && (b & 0xc0) === 64) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && (b & 0xf0) === 16) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true;
+  if (a === 198 && (b & 0xfe) === 18) return true;
+  if (a === 198 && b === 51 && c === 100) return true;
+  if (a === 203 && b === 0 && c === 113) return true;
+  return a >= 224;
 }
 
 function isNonPublicIPv6(bytes: readonly number[]): boolean {
   const allZero = (from: number, to: number): boolean => bytes.slice(from, to).every((byte) => byte === 0);
   const last4 = (): string => bytes.slice(12, 16).join('.');
-  if (allZero(0, 12)) return true; // ::/96 (compatibilité IPv4 obsolète, ::1 et ::)
-  if (allZero(0, 10) && bytes[10] === 0xff && bytes[11] === 0xff) return isNonPublicIPv4(last4()); // ::ffff:0:0/96
+  if (allZero(0, 12)) return true;
+  if (allZero(0, 10) && bytes[10] === 0xff && bytes[11] === 0xff) return isNonPublicIPv4(last4());
   const nat64 = bytes[0] === 0x00 && bytes[1] === 0x64 && bytes[2] === 0xff && bytes[3] === 0x9b;
-  if (nat64 && allZero(4, 12)) return isNonPublicIPv4(last4()); // 64:ff9b::/96
+  if (nat64 && allZero(4, 12)) return isNonPublicIPv4(last4());
   const first = bytes[0] ?? 0;
   const second = bytes[1] ?? 0;
-  if ((first & 0xfe) === 0xfc) return true; // fc00::/7 (ULA)
-  if (first === 0xfe && (second & 0xc0) === 0x80) return true; // fe80::/10 (lien local)
-  if (first === 0xfe && (second & 0xc0) === 0xc0) return true; // fec0::/10 (site local obsolète)
-  if (first === 0xff) return true; // ff00::/8 (multicast)
-  return first === 0x20 && second === 0x01 && bytes[2] === 0x0d && bytes[3] === 0xb8; // 2001:db8::/32
+  if ((first & 0xfe) === 0xfc) return true;
+  if (first === 0xfe && (second & 0xc0) === 0x80) return true;
+  if (first === 0xfe && (second & 0xc0) === 0xc0) return true;
+  if (first === 0xff) return true;
+  return first === 0x20 && second === 0x01 && bytes[2] === 0x0d && bytes[3] === 0xb8;
 }
 
-/** Convertit une IPv6 textuelle (forme abrégée, IPv4 finale tolérée) en 16 octets. */
 function ipv6Bytes(ip: string): number[] | undefined {
   let text = ip.toLowerCase();
   const lastColon = text.lastIndexOf(':');

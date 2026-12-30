@@ -19,10 +19,8 @@ const readFixture = (name: string): unknown =>
 const LIST_FIXTURE = readFixture('anime-list-mini.json');
 const TMDB_FIXTURE = readFixture('tmdb-episode-group.json') as { groups: unknown };
 
-/** Table explicite issue du groupe absolu TMDB (ordre 0-based, doublons et entrées invalides exclus). */
 const explicitEpisodes = fromTmdbEpisodeGroups(TMDB_FIXTURE.groups);
 
-/** Horloge de test : le temps n'avance que par advance(). */
 const clock = (start = 1_700_000_000_000) => {
   let t = start;
   return {
@@ -33,7 +31,6 @@ const clock = (start = 1_700_000_000_000) => {
   };
 };
 
-/** Fetch factice : enregistre les URL appelées, répond via `respond`. Aucun réseau. */
 function fetchStub(respond: () => Response | Promise<Response>): { fetch: typeof fetch; calls: string[] } {
   const calls: string[] = [];
   const stub = async (input: string | URL | Request): Promise<Response> => {

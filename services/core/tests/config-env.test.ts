@@ -30,7 +30,6 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-/** Requête minimale pour publicBaseUrl. */
 function fakeRequest(headers: Record<string, string>, protocol = 'http'): RequestLike {
   const lower = Object.fromEntries(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v]));
   return { url: `${protocol}://${lower.host ?? 'localhost'}/x`, header: (name: string) => lower[name.toLowerCase()] };

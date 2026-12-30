@@ -1,7 +1,3 @@
-/* Widget « À découvrir » de l'accueil : tant qu'il reste des fonctions jamais essayées, trois d'entre elles (d'autres
- * chaque jour) avec comment s'en servir et « Essayer », plus l'avancement des badges et un lien vers le tableau
- * (#/fonctions). Disparaît quand tout est débloqué ; une croix le masque une semaine. Jamais pour un profil enfant.
- * Affichage et essais relayés à PostHog. Module chargé à la demande par l'accueil (ui/home.js). */
 import '../styles/featureHome.css';
 import { isKidProfile } from '../data/auth';
 import { onFeatureUnlocked, trackFeature } from '../data/features';
@@ -13,21 +9,17 @@ import { ICON } from './icons';
 import { esc } from './util';
 
 const SLOT = 'feat-home-slot';
-/** Fonctions proposées à la fois. */
 export const SUGGESTED = 3;
-/** Jours pendant lesquels la croix masque le widget. */
 export const HIDE_DAYS = 7;
 const DAY_MS = 86_400_000;
 let subscribed = false;
 
-/** Vrai si la croix a été touchée il y a moins de HIDE_DAYS jours. */
 export function hiddenNow(hiddenDay: string | null, now: number): boolean {
   if (!hiddenDay) return false;
   const t = Date.parse(hiddenDay + 'T00:00:00Z');
   return Number.isFinite(t) && now - t < HIDE_DAYS * DAY_MS;
 }
 
-/** Carte d'une fonction proposée : badge verrouillé, nom, comment s'en servir. */
 function itemHTML(id: FeatureId): string {
   const f = featureInfo(id);
   const inner = '<span class="feat-home-badge" aria-hidden="true">' + f.icon + '<span class="feat-home-lock">' + ICON.lock + '</span></span>' +
@@ -37,7 +29,6 @@ function itemHTML(id: FeatureId): string {
     '<span class="feat-home-try">' + tr('Essayer') + ICON.chev + '</span></a></li>';
 }
 
-/** Widget complet, ou '' quand il n'y a plus rien à découvrir. */
 export function widgetHTML(b: Badges, now: number): string {
   const ids = FEATURE_IDS.filter(featureAvailable);
   const picks = suggestFeatures(b, ids, SUGGESTED, Math.floor(now / DAY_MS));
@@ -64,7 +55,6 @@ function onClick(e: Event): void {
   if (isFeatureId(id)) void trackFeature('fonction_widget_essayee', id);
 }
 
-/** Pose, redessine ou retire le widget sous « Reprendre » sur l'accueil. */
 export function mountFeatureHome(now = Date.now()): void {
   const old = document.getElementById(SLOT);
   const html = isKidProfile() || hiddenNow(readBadgesHidden(), now) ? '' : widgetHTML(readBadges(), now);
@@ -72,9 +62,8 @@ export function mountFeatureHome(now = Date.now()): void {
   if (!html || !anchor) { old?.remove(); return; }
   const slot = old ?? document.createElement('div');
   slot.id = SLOT;
-  // Élément choisi au clavier ou à la télécommande : il garde le focus (même rang) après le nouveau rendu.
   const focusAt = Array.from(slot.querySelectorAll('a, button')).indexOf(document.activeElement as Element);
-  // eslint-disable-next-line laststream/no-html-sink -- gabarits de ce module, textes échappés par esc
+  // eslint-disable-next-line laststream/no-html-sink
   slot.innerHTML = html;
   if (focusAt >= 0) slot.querySelectorAll<HTMLElement>('a, button')[focusAt]?.focus();
   if (!old) {
@@ -84,7 +73,6 @@ export function mountFeatureHome(now = Date.now()): void {
   }
   if (!subscribed) {
     subscribed = true;
-    // Badge gagné pendant que l'accueil est affiché : le widget se met à jour (ou disparaît).
     onFeatureUnlocked(() => { if (document.getElementById(SLOT)) mountFeatureHome(); });
   }
 }

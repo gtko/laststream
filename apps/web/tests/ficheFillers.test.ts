@@ -1,4 +1,3 @@
-// Fiche série : pastille « Filler » / « Récap » sur les épisodes d'anime (données lastAddon, LAST-506).
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

@@ -1,31 +1,14 @@
-/*
- * Dessin du karaoké sur le sous-titre affiché : chaque mot de la réplique devient un <span class="kw">, et une boucle
- * d'animation (60 i/s, seulement quand une réplique calée est à l'écran) marque le mot prononcé (« kw-now », avec sa
- * progression dans --kp, lissée entre deux heures de lecture), les mots passés (« kw-past ») et ceux à venir. Styles
- * (classe k-sweep, k-glow ou k-pill sur le sous-titre) : le mot se remplit de couleur sans changer de taille, ou une pastille
- * glisse d'un mot à l'autre. Couleur de chaque mot dans --kc (une par personnage). Le HTML du sous-titre reste celui du
- * lecteur : on ne fait que découper ses nœuds de texte, il n'y a donc rien à échapper.
- */
 import type { CueTimes } from './engine';
 import { val as v } from './num';
 
 export interface KaraokeViewSource {
-  /** Élément du sous-titre principal (la ligne en haut en double sous-titre), null si rien n'est affiché. */
   line(): HTMLElement | null;
-  /** Réplique affichée et ses mots calés (null : rien à animer) ; `colors` : couleur de chaque mot (personnage), sinon défaut. */
   current(): { index: number; times: CueTimes; colors?: readonly string[] | null } | null;
-  /** Heure de lecture (s). */
   time(): number;
-  /** Lecture en cours (l'heure avance entre deux valeurs du lecteur). */
   playing?(): boolean;
-  /** Style : 'sweep' (défaut), 'glow' ou 'pill'. */
   style?(): string;
 }
 
-/**
- * Heure lissée : le lecteur ne donne pas toujours une heure neuve à chaque image ; entre deux valeurs on avance au rythme
- * réel (0,5 s au plus), sans revenir en arrière de moins de 0,3 s (même règle que KaraokeClock sur Android). Pur à l'appel.
- */
 export function createSmoothClock(): (raw: number, playing: boolean, nowMs: number) => number {
   let last = NaN;
   let at = 0;
@@ -38,7 +21,6 @@ export function createSmoothClock(): (raw: number, playing: boolean, nowMs: numb
   };
 }
 
-/** Découpe les nœuds de texte de `el` en mots ; renvoie les <span> créés, dans l'ordre. */
 export function wrapWords(el: HTMLElement): HTMLElement[] {
   const spans: HTMLElement[] = [];
   const walker = el.ownerDocument.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -63,14 +45,12 @@ export function wrapWords(el: HTMLElement): HTMLElement[] {
   return spans;
 }
 
-/** État de chaque mot à l'instant `t` : -1 passé, 0 à venir, sinon progression ]0, 1] du mot en cours. Pur. */
 export function wordStates(times: CueTimes, t: number): number[] {
   const n = times.length / 2;
   const out: number[] = [];
   for (let i = 0; i < n; i++) {
     const a = v(times, 2 * i);
     const end = v(times, 2 * i + 1);
-    // Un mot reste « en cours » jusqu'au début du suivant (pas de trou entre deux mots).
     const b = i + 1 < n ? Math.max(end, Math.min(v(times, 2 * i + 2), end + 0.6)) : end;
     out.push(t >= b ? -1 : t >= a ? Math.max(0.001, Math.min(1, (t - a) / Math.max(0.05, b - a))) : 0);
   }
@@ -78,7 +58,6 @@ export function wordStates(times: CueTimes, t: number): number[] {
 }
 
 export interface KaraokeView {
-  /** Relance la boucle (nouvelle réplique, mots arrivés, reprise de la lecture). */
   wake(): void;
   stop(): void;
 }
@@ -138,7 +117,6 @@ export function createKaraokeView(src: KaraokeViewSource): KaraokeView {
     raf = requestAnimationFrame(frame);
   }
 
-  /** Pastille : glisse vers le mot dit (rattrapage exponentiel, pas de saut), cachée sans mot en cours. */
   function movePill(line: HTMLElement, word: HTMLElement | null, dt: number): void {
     if (!word) { if (pill) pill.style.opacity = '0'; return; }
     if (!pill || pill.parentElement !== line) {

@@ -56,7 +56,6 @@ describe('titres masqués (table par profil)', () => {
     expect(calls).toBe(10);
     expect(seen).toHaveLength(5000);
     expect(new Set(seen).size).toBe(5000);
-    // Ordre décroissant des dates d'ajout (id croissant = date croissante).
     expect(seen[0]).toBe('tv:5000');
     expect(seen[4999]).toBe('movie:1');
   }, 120_000);
@@ -101,10 +100,8 @@ describe('titres masqués (table par profil)', () => {
     const res = await page('?limit=500');
     expect(res.body.total).toBe(85);
     expect(res.body.items.some((i) => i.key === 'movie:1')).toBe(true);
-    // Les anciens morceaux sont supprimés des réglages (les autres réglages restent).
     const settings = await request<{ settings: Record<string, unknown> }>(app, 'GET', `/user/profiles/${alice.profile}/settings`, { token: alice.token });
     expect(Object.keys(settings.body.settings)).toEqual(['homeGenres']);
-    // Un morceau réécrit plus tard n'est pas réimporté : la table fait foi.
     await request(app, 'PUT', `/user/profiles/${alice.profile}/settings`, { token: alice.token, body: { homeHidden0: chunk(500) } });
     expect((await page()).body.total).toBe(85);
   });

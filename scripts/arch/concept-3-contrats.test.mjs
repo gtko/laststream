@@ -1,4 +1,3 @@
-// Concept 3 — Design by Contract : tout le code est typé ; les types sont les contrats vérifiés par le compilateur.
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import test from 'node:test';
@@ -10,9 +9,6 @@ test('concept 3 (contrats): no new JavaScript source file in apps/web/src (write
   listRatchet('web-js-files', 'Fichiers JavaScript dans apps/web/src (écrire en .ts)', jsFiles);
 });
 
-// Typage durci (tsconfig.strict.json : noUncheckedIndexedAccess, noImplicitReturns, noFallthroughCasesInSwitch,
-// noImplicitOverride, et checkJs pour les .js du web). Plafond d'erreurs par fichier = nombre d'erreurs aujourd'hui ;
-// un nouveau fichier doit compiler sans aucune erreur en mode durci.
 const STRICT_PROJECTS = ['apps/web', 'services/core', 'packages/protocol'];
 
 test('concept 3 (contrats): hardened TypeScript errors per file may only go down', () => {

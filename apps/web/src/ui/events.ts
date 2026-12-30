@@ -1,4 +1,3 @@
-/* Port du prototype (voir tools/port-prototype.mjs). */
 import type { Json } from '../data/lt';
 import { toggleEpisode } from './watched';
 import { isKidProfile } from '../data/auth';
@@ -29,7 +28,6 @@ import { esc, store } from './util';
 import { handlePopState } from './backStack';
 import { t as tx } from '../i18n';
 
-/** Un seul déclenchement par bouton : un clic répété pendant l'action (ou juste après, pour une bascule) est ignoré (ODY-237). */
 type OnceOpts = Parameters<typeof runOnce>[2];
 const once = (kind: string, el: object, fn: () => unknown, opts: OnceOpts = {}) => runOnce(elKey(kind, el), fn, opts);
 const toggleOnce = (kind: string, el: object, fn: () => unknown) => once(kind, el, fn, { cooldown: TOGGLE_COOLDOWN_MS });
@@ -56,7 +54,7 @@ document.addEventListener('click', (e) => {
   }
   if (t.closest<HTMLElement>('[data-noop]')) {
     e.preventDefault();
-    if (state.inDetail && (t.closest('[data-noop]') as HTMLElement).classList.contains('brand')) location.hash = '#/'; // le logo ramène toujours à l’accueil, quelle que soit la profondeur
+    if (state.inDetail && (t.closest('[data-noop]') as HTMLElement).classList.contains('brand')) location.hash = '#/';
     return;
   }
   if (t.closest<HTMLElement>('[data-retry]')) {
@@ -71,7 +69,6 @@ document.addEventListener('click', (e) => {
     const last = snapChannel(store('ls_tv_last')) as Json;
     const c = allChannels().find((x) => x.id === id) || (tv.favHome as Json[]).find((x) => x.id === id) || (last && last.id === id ? last : null);
     if (!c) return;
-    // Chaîne d'une playlist illisible ici (navigateur, ou box hors du réseau local) : on explique pourquoi.
     if (boxLocked(c)) { toast(boxStatus(c).note); return; }
     const list = tp.dataset.tvctx === 'home' ? tv.homeList : tp.dataset.tvctx === 'favs' ? tv.favHome : tp.closest<HTMLElement>('.tv-page') ? tv.list : [c];
     openPlayer(c, list, tp);
@@ -83,7 +80,7 @@ document.addEventListener('click', (e) => {
     toggleOnce('tvfav', tfav, () => {
       const on = toggleFav(tfav.dataset.tvfav);
       tfav.setAttribute('aria-pressed', String(on));
-      tfav.innerHTML = on ? ICON.starOn : ICON.star; // eslint-disable-line laststream/no-html-sink -- icônes SVG constantes et libellés traduits
+      tfav.innerHTML = on ? ICON.starOn : ICON.star; // eslint-disable-line laststream/no-html-sink
       refreshCats();
       if (tv.cat === 'Favoris') renderEpgGrid();
     });
@@ -101,7 +98,7 @@ document.addEventListener('click', (e) => {
   if (t.closest<HTMLElement>('[data-tvtest]')) { e.preventDefault(); tvTest(false); return; }
   if (t.closest<HTMLElement>('[data-tvclear]')) {
     e.preventDefault();
-    try { localStorage.removeItem('laststream.tvPlaylist'); } catch (_) { /* ignoré */ }
+    try { localStorage.removeItem('laststream.tvPlaylist'); } catch (_) {}
     tv.user = [];
     const msg = detailEl.querySelector<HTMLElement>('#tv-form-msg');
     if (msg) msg.textContent = tx('Playlist retirée.');
@@ -113,7 +110,6 @@ document.addEventListener('click', (e) => {
   if (tprog) {
     e.preventDefault();
     const [cid, st] = (tprog.dataset.tvprog as string).split('|');
-    // TV : le détail suit déjà le focus (tvGuideRemote.ts), OK (le clic) lance la chaîne.
     if (document.documentElement.dataset.device === 'tv') playProg(cid as string, tprog); else showProg(cid, st);
     return;
   }
@@ -181,7 +177,7 @@ document.addEventListener('click', (e) => {
       const on = i < 0;
       detailEl.querySelectorAll('[data-remind]').forEach((b) => {
         b.setAttribute('aria-pressed', String(on));
-        b.innerHTML = (on ? ICON.check : ICON.bell) + '<span class="f-play-label">' + (on ? tx('Rappel activé') : tx('Me rappeler')) + '</span>'; // eslint-disable-line laststream/no-html-sink -- icônes SVG constantes et libellés traduits
+        b.innerHTML = (on ? ICON.check : ICON.bell) + '<span class="f-play-label">' + (on ? tx('Rappel activé') : tx('Me rappeler')) + '</span>'; // eslint-disable-line laststream/no-html-sink
       });
       toast(on ? tx('On te rappellera la sortie') : tx('Rappel retiré'));
     });
@@ -227,7 +223,7 @@ document.addEventListener('click', (e) => {
       store('ls_remind', list);
       const on = i < 0;
       rk.setAttribute('aria-pressed', String(on));
-      rk.innerHTML = on ? ICON.check : ICON.bell; // eslint-disable-line laststream/no-html-sink -- icônes SVG constantes et libellés traduits
+      rk.innerHTML = on ? ICON.check : ICON.bell; // eslint-disable-line laststream/no-html-sink
       rk.dataset.tip = on ? tx('Rappel activé') : tx('Me rappeler');
       toast(on ? tx('On te rappellera la sortie') : tx('Rappel retiré'));
     });
@@ -236,7 +232,7 @@ document.addEventListener('click', (e) => {
   if (state.ctxMenu) closeCtx();
   const goT = t.closest<HTMLElement>('[data-go]');
   if (goT && goT.getAttribute('href')) {
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return; // nouvel onglet / fenêtre : laisse le navigateur faire
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault(); go(goT.getAttribute('href') as string, goT);
     return;
   }
@@ -271,7 +267,6 @@ document.addEventListener('click', (e) => {
   const sh = t.closest<HTMLElement>('[data-share]');
   if (sh) {
     e.preventDefault();
-    // Fiche d'un titre, compte connecté : fenêtre « Partager » (amis, groupes, lien public, listes partagées).
     const fm = state.kind === 'fiche' ? state.model : null;
     if (fm && socialAvailable()) {
       openShareDialog({ media: { type: fm.type === 'tv' ? 'series' : 'movie', tmdbId: Number(fm.id), title: fm.name, poster: fm.posterPath || undefined } });
@@ -326,7 +321,6 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// Arrêt de l'aperçu quand il sort de l'écran ou quand l'onglet est masqué.
 window.addEventListener('scroll', () => {
   if (state.inDetail) detailEl.classList.toggle('is-scrolled', window.scrollY > window.innerHeight * 0.5);
   const p = state.preview;
@@ -343,11 +337,10 @@ document.addEventListener('visibilitychange', () => {
   heroVideoSync();
 });
 
-// Logo ou image en échec : repli sur le titre texte, puis sur l'image de repli, puis sur le fond de couleur.
 document.addEventListener('error', (e) => {
   const img = e.target;
   if (!(img instanceof HTMLImageElement)) return;
-  if (img.closest<HTMLElement>('.ct')) return; // tuiles de collections : repli géré dans collections.js
+  if (img.closest<HTMLElement>('.ct')) return;
   if (img.classList.contains('logo-img')) {
     const span = document.createElement('span');
     span.className = 'title-text';
@@ -355,7 +348,6 @@ document.addEventListener('error', (e) => {
     img.replaceWith(span);
     return;
   }
-  // Image en échec : même adresse une fois (erreur passagère), puis une autre taille, puis l'image de repli, puis le titre.
   const tries = Number(img.dataset.tries || 0);
   img.dataset.tries = String(tries + 1);
   const src = img.currentSrc || img.src;
@@ -374,8 +366,6 @@ document.addEventListener('error', (e) => {
   if (img.parentElement) img.parentElement.classList.add('no-img');
 }, true);
 
-// Navigation spatiale simple (télécommande / clavier) dans la fiche.
-// Les ••• et ✕ des cartes ne sont pas des cibles de navigation : la carte (role=button) reste l'unique cible.
 export const NAV_SEL = 'button:not([disabled]):not([tabindex="-1"]):not(.t-more):not(.t-remove), a[href]:not([tabindex="-1"]), [tabindex="0"]';
 export const navItems = (g: ParentNode) => Array.from(g.querySelectorAll<HTMLElement>(NAV_SEL)).filter((el) => el.getClientRects().length > 0);
 export const cx = (el: Element) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
@@ -385,7 +375,6 @@ export function onNavKey(e: KeyboardEvent) {
   const horiz = key === 'ArrowLeft' || key === 'ArrowRight';
   const vert = key === 'ArrowUp' || key === 'ArrowDown';
   if (!horiz && !vert) return false;
-  // Mode TV : la navigation spatiale commune (ui/tvNav.ts) gère toutes les pages, fiche comprise.
   if (document.documentElement.dataset.device === 'tv') return false;
   const t = document.activeElement;
   if (!t || !detailEl.contains(t)) {
@@ -405,7 +394,6 @@ export function onNavKey(e: KeyboardEvent) {
   }
   const groups = Array.from(detailEl.querySelectorAll('[data-nav]')).filter((g) => navItems(g).length);
   const target = groups[groups.indexOf(group) + (key === 'ArrowDown' ? 1 : -1)];
-  // Plus de groupe dans ce sens (notes, infos, casting sous les boutons…) : la navigation spatiale prend le relais (ui/tvNav.ts).
   if (!target) return false;
   const x = cx(t);
   const items = navItems(target);
@@ -415,13 +403,11 @@ export function onNavKey(e: KeyboardEvent) {
   return true;
 }
 
-/** « Avec qui ? » de la fiche : feuille des amis classés pour ce titre ; sans elle (pas de soirées), la boîte « Watch party ». */
 function openFicheWith(btn: HTMLElement) {
   const party = () => import('./partylaunch').then((p) => p.openPartyDialog(btn), () => undefined);
   import('./watchWith').then((w) => { if (!w.openWatchWith(btn, state.model)) void party(); }, () => { void party(); });
 }
 
-/** Titre visé par « À regarder plus tard » : la fiche ouverte, sinon une affiche connue (film ou série). */
 function laterTarget(key: string) {
   const m = state.kind === 'fiche' ? state.model : null;
   if (m && m.key === key) return { type: m.type, id: Number(m.id), name: m.name, posterPath: m.posterPath };
@@ -429,10 +415,6 @@ function laterTarget(key: string) {
   return hit && (hit.type === 'movie' || hit.type === 'tv') ? { type: hit.type, id: hit.id, name: hit.name, posterPath: hit.posterPath } : null;
 }
 
-/**
- * Raccourci « À regarder plus tard » : touche L au clavier, touche jaune de la télécommande (LG : keyCode 405). Sur l'affiche
- * qui a le focus (ou survolée), sinon sur la fiche ouverte. Hors champ de saisie et fenêtre.
- */
 function watchLaterKey(e: KeyboardEvent) {
   if (e.ctrlKey || e.metaKey || e.altKey || !modal.hidden || state.ctxMenu) return false;
   if (!(e.key === 'l' || e.key === 'L' || e.key === 'ColorF2Yellow' || e.keyCode === 405)) return false;
@@ -447,7 +429,6 @@ function watchLaterKey(e: KeyboardEvent) {
 }
 
 document.addEventListener('keydown', (e) => {
-  // Salon d'attente d'une watch party (plein écran, modal) : la page du dessous ne réagit pas au clavier.
   if (document.body.classList.contains('has-party-lobby')) return;
   if (playerKey(e)) { e.preventDefault(); return; }
   if (!(playerEl as HTMLElement).hidden) return;
@@ -468,7 +449,6 @@ document.addEventListener('keydown', (e) => {
       e.preventDefault();
       closeModal();
     } else if (state.inDetail && !e.defaultPrevented && !(e.target instanceof Element && e.target.closest<HTMLElement>('select'))) {
-      // defaultPrevented : un menu ouvert de la barre du haut (topnav.js) s'est déjà fermé avec Échap.
       e.preventDefault();
       goBack();
     }
@@ -489,7 +469,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-/** Lance la chaîne d'une case du guide. */
 function playProg(cid: string, from: HTMLElement): void {
   const c = allChannels().find((x) => x.id === cid);
   if (c) openPlayer(c, tv.list, from);
@@ -510,8 +489,7 @@ document.addEventListener('submit', (e) => {
 });
 modalClose.addEventListener('click', () => closeModal());
 modal.addEventListener('click', (e) => {
-  if (e.target === modal && !modal.querySelector<HTMLElement>('.addon-cfg')) closeModal(); // pas de fermeture par clic sur le fond pendant la configuration d'un addon
+  if (e.target === modal && !modal.querySelector<HTMLElement>('.addon-cfg')) closeModal();
 });
-// Retour avec une modale, une feuille ou un menu ouvert : la couche se ferme, la page reste (LAST-499).
 window.addEventListener('popstate', () => { if (!handlePopState()) state.popping = true; });
 window.addEventListener('hashchange', () => motionHooks.nav(route));

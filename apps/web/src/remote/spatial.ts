@@ -1,39 +1,17 @@
-/* Navigation spatiale de la télécommande : flèches du clavier ou de la télécommande en mode TV (ui/tvNav.ts) et flèches du
- * téléphone (LAST-1690, voir screen.ts).
- * Voies rapides O(1) :
- * - Gauche / droite dans une rangée (.row, .cast-row, .vid-row, .f-posters, .wk-track…) : voisin DOM direct (zéro
- *   querySelectorAll, zéro getComputedStyle, zéro getBoundingClientRect).
- * - Haut / bas entre sections de rangées (.hb / .row-section) : section voisine directe par indice de colonne.
- * - Repli spatial sur la géométrie (boîtes de dialogue, réglages, grilles libres) avec caches par coup. */
-
 import { glideTo } from './glide';
 
 export type Dir = 'up' | 'down' | 'left' | 'right';
 
-/** Cibles possibles. Les ••• et ✕ des cartes ne le sont pas (comme NAV_SEL d'events.js) : la carte reste l'unique cible. */
 const FOCUSABLE = 'button:not([disabled]), a[href], details > summary, input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-/**
- * Commandes pensées pour la souris, sautées à la télécommande : options des cartes, flèches et points du bandeau,
- * flèches de défilement des rangées, liens « Tout voir » des titres de rangée, menu ••• des rangées, croix des badges,
- * petites commandes de Sources et d'épisodes ; elles restent cliquables à la souris.
- */
 export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep.is-soon > .soon-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a, .sc-seg, .stars[role="slider"] .half, .auth-brand a, .sc-ctl .sc-arrow, .hid-x, .epg-fav, .epg-cell:is([data-past], [data-tiny]), .src-card :is(.src-handle, .src-cfg, .src-more, .ep-menu button, .set-switch, .ms-ctrl .btn)';
 
-/** Conteneurs à défilement horizontal reconnus sans getComputedStyle. */
 const FAST_ROW = '.row, .cast-row, .vid-row, .f-posters, .wk-track, .ch-row, .tvh-zap, [data-hscroll]';
-/** Rangées TV glissées par GPU translate3d (ancrage fixe à gauche). */
 const TV_GPU_RAIL = '.row, .cast-row, .vid-row, .f-posters, .wk-track';
-/** Conteneurs fixes connus sans getComputedStyle. */
 const FAST_PINNED = '.topbar, #modal, #tv-rail, #tv-peek, [data-pinned]';
-/** Zones de contenu défilant jamais fixes ni colonnes latérales. */
 const FAST_CONTENT = '#main > .rows, .row-section, .hb';
-/** Colonnes latérales collées connues sans getComputedStyle. */
 const FAST_SIDE_COL = '[data-side-col], .set-nav';
-/** Conteneurs exclus de la navigation. */
 const HIDDEN_ANCESTOR = '[hidden], [inert], [aria-hidden="true"]';
-/** Rail latéral du mode TV (ui/tvRail.ts) : il gère ses propres flèches. */
 const IN_RAIL = '#tv-rail';
-/** Élément « choisi » d'un groupe : saison affichée, onglet ou filtre actif. */
 const SELECTED = '.pill[aria-pressed="true"], [role="tab"][aria-selected="true"]';
 
 export interface Box { left: number; top: number; width: number; height: number }
@@ -42,10 +20,8 @@ export interface ScrollArea { scroll: number; start: number; size: number; view:
 const LINE_SLACK = 100;
 const lineSlack = (h: number) => Math.min(LINE_SLACK, Math.max(24, h));
 
-/** Vrai en mode TV (<html data-device="tv">). */
 const isTv = (): boolean => document.documentElement.dataset.device === 'tv';
 
-/** Garde contre la double exécution (spatialMove appelle focus() qui émet focusin synchroniquement). */
 let moving = false;
 export const isSpatialMoving = (): boolean => moving;
 
@@ -60,9 +36,6 @@ function scoreCandidate(from: Box, b: Box, dir: Dir): { along: number; across: n
   return by >= cy - 1 || b.top + b.height > cy ? null : { along: Math.max(0, from.top - (b.top + b.height)), across: Math.abs(bx - cx) };
 }
 
-/**
- * Indice du meilleur candidat depuis `from` dans la direction `dir`, ou -1. Fonction pure, testée.
- */
 export function pickNext(from: Box, candidates: readonly Box[], dir: Dir): number {
   const vertical = dir === 'up' || dir === 'down';
   const scored: Array<{ i: number; along: number; across: number }> = [];
@@ -88,7 +61,6 @@ export function pickNext(from: Box, candidates: readonly Box[], dir: Dir): numbe
   return best.i;
 }
 
-/** Entrée dans une rangée par Haut / Bas : l'élément entièrement à l'écran le plus proche de la colonne `cx`. */
 export function pickEntry(items: readonly Box[], view: { left: number; right: number }, cx: number): number {
   let best = -1;
   let bestScore = Infinity;
@@ -100,20 +72,17 @@ export function pickEntry(items: readonly Box[], view: { left: number; right: nu
   return best;
 }
 
-/** Défilement qui centre un élément dans la partie visible d'une zone, borné à [0, max]. Fonction pure, testée. */
 export function centeredScroll(a: ScrollArea): number {
   const inset = a.inset ?? 0;
   const want = a.scroll + a.start + a.size / 2 - (inset + (a.view - inset) / 2);
   return Math.round(Math.min(Math.max(0, want), Math.max(0, a.max)));
 }
 
-/** Défilement de la page : centré, sauf dans le premier écran (bandeau entier). Fonction pure, testée. */
 export function pageScroll(a: ScrollArea): number {
   if (a.scroll + a.start + a.size <= a.view * 0.92) return 0;
   return centeredScroll(a);
 }
 
-/** Couche posée sur la page : fenêtre modale, fenêtre plein écran ou écran « Qui regarde ? », sinon null. */
 export function topLayer(): HTMLElement | null {
   const modal = document.getElementById('modal');
   if (modal && !modal.hidden) return modal;
@@ -138,7 +107,6 @@ const visible = (el: Element): boolean => {
   return r.width > 0 && r.height > 0 && !el.closest(HIDDEN_ANCESTOR) && !folded(el);
 };
 
-// ---------- Helpers O(1) + caches par coup (évitent les tempêtes getComputedStyle) ----------
 let pinCache: WeakMap<Element, boolean> | null = null;
 let sideCache: WeakMap<Element, Element | null> | null = null;
 
@@ -193,7 +161,6 @@ function sideColumnOf(el: Element): Element | null {
   return null;
 }
 
-// Cache de la hauteur de barre fixe (.topbar), invalidé au redimensionnement ou changement de nœud.
 let cachedTopBar: Element | null = null;
 let cachedTopW = -1;
 let cachedTopInset = 0;
@@ -234,8 +201,6 @@ function rowOf(el: Element): HTMLElement | null {
   return null;
 }
 
-// ---------- Voies rapides O(1) dans les rangées et sections ----------
-
 function slotOf(el: Element, row: HTMLElement): HTMLElement | null {
   let n: Element | null = el;
   while (n && n.parentElement !== row) n = n.parentElement;
@@ -269,7 +234,6 @@ function indexInRow(cur: HTMLElement, row: HTMLElement): number {
   return i;
 }
 
-/** Gauche / droite O(1) dans une rangée connue : voisin DOM direct, zéro scan du document. */
 function fastRowStep(cur: HTMLElement, row: HTMLElement, dir: 'left' | 'right'): HTMLElement | null | undefined {
   const slot = slotOf(cur, row);
   if (!slot) return undefined;
@@ -279,7 +243,6 @@ function fastRowStep(cur: HTMLElement, row: HTMLElement, dir: 'left' | 'right'):
     if (f) return f;
     next = dir === 'right' ? next.nextElementSibling : next.previousElementSibling;
   }
-  // Bout d'une rangée plein cadre (accueil, hubs) : rien à côté, on évite le scan complet du document.
   if (row.closest('.row-section, .hb') && !row.closest('.tvs')) return null;
   return undefined;
 }
@@ -288,7 +251,6 @@ function hydrateIfVirt(block: HTMLElement): void {
   if (block.dataset.virt === '1') block.dispatchEvent(new CustomEvent('ls-hydrate-block', { bubbles: true }));
 }
 
-/** Élément de la rangée le plus proche de la colonne `cx` (centre horizontal) : une seule rangée lue, pas le document. */
 export function nearestToColumn(items: readonly HTMLElement[], cx: number): HTMLElement | null {
   let best: HTMLElement | null = null;
   let bestD = Infinity;
@@ -308,8 +270,6 @@ function firstFocusableInSection(sec: HTMLElement, cx: number): HTMLElement | nu
     if (!items.length) return null;
     const chosen = items.find((el) => el.matches(SELECTED));
     if (chosen) return chosen;
-    // On entre par l'élément le plus proche de la colonne (règle tvnav : haut/bas ne dérive pas de côté). Un indice de
-    // colonne retenu par rangée dérivait dès que les tuiles n'ont pas la même largeur ou que la rangée a défilé.
     return nearestToColumn(items, cx);
   }
   const btn = sec.querySelector<HTMLElement>(FOCUSABLE);
@@ -327,7 +287,6 @@ function adjacentSection(section: HTMLElement, dir: 'up' | 'down'): HTMLElement 
   return null;
 }
 
-/** Haut / bas O(1) entre sections de rangées (.hb / .row-section) par indice de colonne. */
 function fastSectionStep(cur: HTMLElement, dir: 'up' | 'down'): HTMLElement | undefined {
   if (topLayer()) return undefined;
   const sec = cur.closest<HTMLElement>('.hb') ?? cur.closest<HTMLElement>('.row-section');
@@ -340,7 +299,6 @@ function fastSectionStep(cur: HTMLElement, dir: 'up' | 'down'): HTMLElement | un
     if (target) return target;
     nextSec = adjacentSection(nextSec, dir);
   }
-  // Au-dessus de la première rangée d'accueil : bouton principal du bandeau (si visible).
   if (dir === 'up' && sec.parentElement.classList.contains('rows')) {
     const heroBtn = document.querySelector<HTMLElement>('.hero-slide.is-current .hero-actions :is(button, a[href]):not([disabled])');
     if (heroBtn && !heroBtn.closest(HIDDEN_ANCESTOR)) return heroBtn;
@@ -348,10 +306,8 @@ function fastSectionStep(cur: HTMLElement, dir: 'up' | 'down'): HTMLElement | un
   return undefined;
 }
 
-// ---------- Mémoire de position & repli spatial ----------
 let last: { box: Box | null; page: string; row?: HTMLElement | null; col?: number } | null = null;
 
-/** Retient la place sur la page de `el`, dernier élément choisi. */
 export function rememberInRow(el: Element): void {
   if (el instanceof HTMLElement && el.tabIndex < 0) { last = null; return; }
   const fastRow = el.closest<HTMLElement>(FAST_ROW);
@@ -443,21 +399,17 @@ function firstOnScreen(all: HTMLElement[], auto = false): HTMLElement | undefine
   return (onScreen.length ? onScreen : all).sort((a, b) => { const ra = a.getBoundingClientRect(); const rb = b.getBoundingClientRect(); return ra.top - rb.top || ra.left - rb.left; })[0];
 }
 
-// ---------- Centrage & défilement GPU ----------
 let holdX = false;
 type Mover = (box: Element, axis: 'left' | 'top', v: number) => void;
 
 function tvRailAnchorTarget(el: Element, p: HTMLElement): { target: number; whole: boolean } {
   const curX = Number(p.dataset.railX) || 0;
   const viewW = p.parentElement?.clientWidth || p.clientWidth || innerWidth;
-  // + marge intérieure de fin (glide.ts) : sans elle, la dernière carte finissait collée au bord, anneau coupé.
   const max = Math.max(0, p.scrollWidth + (Number(p.dataset.railPadEnd) || 0) - viewW);
   const slot = slotOf(el, p);
   if (slot && slot.offsetWidth > 0) {
     const first = p.firstElementChild as HTMLElement | null;
     const pad = first ? first.offsetLeft : 0;
-    // Carte agrandie au focus depuis son centre (TV : scale 1.08, motion.css) : 4 % de sa largeur dépasse à gauche ;
-    // l'ancrage laisse cette place, sinon la rangée rognait l'anneau de focus (règle visuelle « anneau rogné »).
     const grow = Math.ceil(slot.offsetWidth * 0.04);
     const start = Math.max(0, slot.offsetLeft - pad - grow);
     const whole = start >= curX - 1 && start + slot.offsetWidth <= curX + viewW + 1;
@@ -486,7 +438,6 @@ function centerIn(el: Element, p: HTMLElement, move: Mover): void {
   if (y) move(p, 'top', centeredScroll({ scroll: p.scrollTop, start: r.top - pr.top - p.clientTop, size: r.height, view: p.clientHeight, max: p.scrollHeight - p.clientHeight }));
 }
 
-/** Centre `el` dans chaque zone qui défile autour de lui, puis dans la page, avec un défilement doux. */
 export function revealCentered(el: Element, behavior: ScrollBehavior = 'smooth'): void {
   const move: Mover = (box, axis, v) => {
     if (behavior === 'smooth') glideTo(box, axis, v);
@@ -519,7 +470,6 @@ function applyFocus(target: HTMLElement): void {
   revealCentered(target);
 }
 
-/** Donne le focus au bouton principal de l'écran ; vrai si un élément l'a reçu. */
 export function focusFirstOnScreen(auto = false): boolean {
   return withMoveCaches(() => {
     const all = candidates();
@@ -538,7 +488,6 @@ function resolveFastMove(cur: HTMLElement, dir: Dir): HTMLElement | null | undef
   return fastSectionStep(cur, dir);
 }
 
-/** Déplace le focus ; vrai si un élément l'a reçu. */
 export function spatialMove(dir: Dir): boolean {
   const active = document.activeElement;
   if (active instanceof HTMLElement && active !== document.body && active.isConnected) {

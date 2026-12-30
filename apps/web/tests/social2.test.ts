@@ -1,4 +1,3 @@
-// Bibliothèques partagées, bibliothèque d'un ami, salons publics et panneau de la watch party.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,8 +14,8 @@ class FakeWebSocket {
   static instances: FakeWebSocket[] = [];
   onopen: (() => void) | null = null; onmessage: unknown = null; onclose: unknown = null; onerror: unknown = null;
   constructor(public url: string) { FakeWebSocket.instances.push(this); }
-  send() { /* ignoré */ }
-  close() { /* ignoré */ }
+  send() {}
+  close() {}
 }
 
 beforeAll(async () => {
@@ -112,7 +111,7 @@ describe('bibliothèque d’un ami', () => {
     await tick(120);
     expect(calls.find((c) => c.path.startsWith('/user/social/friends/AMYPID/library'))!.path).toContain('limit=100');
     const keys = Array.from(detail().querySelectorAll('[data-fr-key]')).map((e) => (e as HTMLElement).dataset.frKey);
-    expect(keys).toEqual(['movie:603', 'tv:95396']); // sans identifiant TMDB : ignoré
+    expect(keys).toEqual(['movie:603', 'tv:95396']);
     expect(detail().querySelector('[data-fr-play="movie:603"]')).not.toBeNull();
     expect(userStore.inLibrary('movie:603')).toBe(false);
     (detail().querySelector('[data-fr-save="movie:603"]') as HTMLElement).click();
@@ -187,7 +186,6 @@ describe('salons publics', () => {
     expect(calls.find((c) => c.path === '/party/r1/join')!.body).toEqual({ profileId: expect.any(String) });
     expect(FakeWebSocket.instances).toHaveLength(1);
     expect(FakeWebSocket.instances[0]!.url).toBe('ws://localhost:7000/party/r1/ws?ticket=T');
-    // La lecture est lancée avec la cible du salon et le choix « version de l'hôte ».
     expect(launcher).toHaveBeenCalledTimes(1);
     const [req, opts] = launcher.mock.calls[0] as any[];
     expect(req).toMatchObject({ type: 'tv', id: '95396', season: 1, episode: 2 });
@@ -231,7 +229,6 @@ describe('page Watch parties (refonte)', () => {
     await tick(120);
     return p;
   };
-  // Les filtres survivent à la navigation : on les remet à zéro entre les tests.
   afterEach(() => {
     (detail().querySelector('[data-wp-kind=""]') as HTMLButtonElement | null)?.click();
     (detail().querySelector('[data-wp-lang=""]') as HTMLButtonElement | null)?.click();
@@ -314,8 +311,8 @@ describe('panneau de la watch party', () => {
     expect(asHost).toContain('data-wp-kick="bob"');
     expect(asHost).toContain('data-wp-mute="carl"');
     expect(asHost).toContain('data-wp-host="carl"');
-    expect(asHost).not.toContain('data-wp-kick="alice"'); // pas d'outils sur soi-même
-    expect(asHost).toContain('Rétablir'); // bob est muet
+    expect(asHost).not.toContain('data-wp-kick="alice"');
+    expect(asHost).toContain('Rétablir');
     expect(asHost).toContain('Hôte</em>');
     const asGuest = participantsHTML(users, { username: 'carl', host: false, muted: false }, false);
     expect(asGuest).not.toContain('data-wp-kick');
@@ -383,7 +380,7 @@ describe('pont salon <-> lecteur', () => {
     expect(partyBridge.guestLocked()).toBe(false);
     partyBridge.viewReady(adapter(1, 2));
     expect(sentOf(ws).filter((m) => m.t === 'episode')).toEqual([{ t: 'episode', season: 1, episode: 2, fingerprint: { fileName: 'E02.mkv', size: 102, hash: null } }]);
-    partyBridge.viewReady(adapter(1, 2)); // pas de doublon
+    partyBridge.viewReady(adapter(1, 2));
     expect(sentOf(ws).filter((m) => m.t === 'episode')).toHaveLength(1);
     partyBridge.leave();
   });
@@ -399,7 +396,6 @@ describe('pont salon <-> lecteur', () => {
     expect(req).toMatchObject({ type: 'tv', id: '95396', season: 1, episode: 3 });
     const views = [{ filename: 'E03.720p.mkv', sizeBytes: 5, playable: true }, { filename: 'E03.WEB-DL.mkv', sizeBytes: 6, playable: true }];
     expect(opts.prefer(views)).toBe(views[1]);
-    // Rien d'envoyé par l'invité pour la lecture.
     expect(sentOf(ws).filter((m) => m.t === 'ctl' || m.t === 'episode')).toEqual([]);
     partyBridge.leave();
   });

@@ -60,7 +60,7 @@ describe('suivre et mettre de côté (hors compte : sur l appareil)', () => {
     expect(getChannels().map((c) => c.id)).toEqual([CH, 'zerator']);
     await unfollowChannel('yt', CH);
     resetChannelsForTests();
-    expect(getChannels().map((c) => c.id)).toEqual(['zerator']); // relu depuis l'appareil
+    expect(getChannels().map((c) => c.id)).toEqual(['zerator']);
   });
 
   it('refuse au-delà du maximum', async () => {

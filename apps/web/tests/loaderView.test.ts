@@ -1,4 +1,3 @@
-// Chargeur du lecteur (loaderView.ts) : gabarit, barre de segments, bloc à lire et échappement.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loaderHTML, renderLoadContext, renderLoading } from '../src/player/loaderView';
 

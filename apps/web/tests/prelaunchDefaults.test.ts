@@ -1,4 +1,3 @@
-// Lancement anticipé, dépendances réelles : choix comme la lecture automatique (sources en échec écartées), débridage sur l'appareil.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({

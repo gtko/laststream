@@ -1,4 +1,3 @@
-// Rangée « Recommandé pour toi par l'IA » : complétée par les tendances quand il reste peu de titres visibles (moins de vide).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -24,6 +23,6 @@ describe('rangée IA de l’accueil', () => {
     expect(keys).toHaveLength(8);
     expect(keys[0]).toBe('movie:1');
     expect(new Set(keys).size).toBe(8);
-    expect(document.querySelectorAll('#ai .card-why')).toHaveLength(1); // seule la vraie reco porte une raison
+    expect(document.querySelectorAll('#ai .card-why')).toHaveLength(1);
   });
 });

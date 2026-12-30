@@ -8,12 +8,8 @@ import { requireFfmpeg } from './ffmpeg';
 import { ByteSource, MAX_CHUNK, openMp4, openVideoIndex, type FetchRange } from '../src/thumbs';
 import { openMediabunnyIndex } from '../src/thumbs/mediabunny';
 
-/* MP4 fragmenté H.264 généré par ffmpeg local dans un dossier temporaire (rien de binaire commité).
- * ffmpeg est exigé (tests/ffmpeg.ts). mediabunny réel : pas de simulation ici. */
-
 requireFfmpeg();
 
-/** Fichier servi par plages, journalise (début, fin incluse). */
 function served(file: Uint8Array): { fetchRange: FetchRange; log: [number, number][] } {
   const log: [number, number][] = [];
   const fetchRange: FetchRange = async (start, end) => {
@@ -24,7 +20,6 @@ function served(file: Uint8Array): { fetchRange: FetchRange; log: [number, numbe
   return { fetchRange, log };
 }
 
-/** Un NAL de type IDR (5) figure-t-il dans l'échantillon (longueurs préfixées sur 4 octets) ? */
 function hasIdr(sample: Uint8Array): boolean {
   let p = 0;
   while (p + 4 <= sample.length) {

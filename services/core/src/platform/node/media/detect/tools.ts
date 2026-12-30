@@ -7,9 +7,7 @@ import { runProcess } from './proc.js';
 export interface MediaTools {
   ffmpeg: string;
   ffprobe: string;
-  /** Vrai si ffmpeg a le muxer chromaprint (empreinte native) ; sinon empreinte spectrale interne. */
   chromaprint: boolean;
-  /** D'où viennent les binaires : variable d'environnement, PATH ou dossier de l'application. */
   origin: 'env' | 'path' | 'bundled';
 }
 
@@ -25,7 +23,6 @@ async function hasChromaprint(ffmpeg: string): Promise<boolean> {
   return result.code === 0 && /\bchromaprint\b/.test(result.stdout.toString('latin1'));
 }
 
-/** Premier fichier existant du nom donné dans une liste de dossiers. */
 function findIn(directories: readonly string[], name: string): string | undefined {
   for (const directory of directories) {
     const candidate = join(directory, name + EXE);
@@ -34,10 +31,6 @@ function findIn(directories: readonly string[], name: string): string | undefine
   return undefined;
 }
 
-/**
- * Localise ffmpeg et ffprobe : LASTADDON_FFMPEG / LASTADDON_FFPROBE, puis le PATH, puis le dossier de l'application
- * (bin/ à la racine, ou à côté). Retourne undefined si aucun couple n'est utilisable.
- */
 export async function locateTools(env: EnvLike = runtimeEnv().all()): Promise<MediaTools | undefined> {
   const root = projectRoot();
   const bundledDirs = [join(root, 'bin'), root, join(root, '..')];
@@ -49,7 +42,6 @@ export async function locateTools(env: EnvLike = runtimeEnv().all()): Promise<Me
   ];
   for (const { ffmpeg, ffprobe, origin } of attempts) {
     if (ffmpeg === undefined) continue;
-    // ffprobe voisin de ffmpeg à défaut de variable dédiée.
     const probe = ffprobe ?? ffmpeg.replace(/ffmpeg(\.exe)?$/i, (_m, ext: string | undefined) => `ffprobe${ext ?? ''}`);
     if (!(await works(ffmpeg)) || !(await works(probe))) continue;
     return { ffmpeg, ffprobe: probe, chromaprint: await hasChromaprint(ffmpeg), origin };

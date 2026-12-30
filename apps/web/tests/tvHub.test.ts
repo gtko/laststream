@@ -1,4 +1,3 @@
-// Espace TV (#/tele) : programme en cours de chaque chaîne, programme mis en avant, deuxième partie de soirée.
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';

@@ -1,6 +1,4 @@
-/** Unités de taille : `K`, `M`, `G`, `T` suivis de `B`, `iB` ou `o`/`O` (Ko, Mo, Go...). Sensible à la casse. */
 const SIZE_PATTERN = /(\d+(?:[.,]\d+)?)\s*([KMGT])(?:iB|B|o|O)(?![A-Za-z])/g;
-/** Taille brute en octets : nombre seul, éventuellement précédé de l'icône 💾 ou de `size:`. */
 const RAW_BYTES = /^(?:\u{1F4BE}\s*|size\s*[:=]?\s*)?(\d+)$/iu;
 const RAW_BYTES_MIN = 1000;
 
@@ -19,10 +17,6 @@ function unitFactor(letter: string): number {
   }
 }
 
-/**
- * Extrait une taille en octets. Base 1024 pour toutes les unités (GB = GiB = Go).
- * Un nombre seul (ex. "123456789") est lu comme des octets s'il vaut au moins 1000 et que le texte ne contient que lui.
- */
 export function parseSize(text: string): number | undefined {
   const trimmed = text.trim();
   const raw = RAW_BYTES.exec(trimmed);
@@ -38,7 +32,6 @@ export function parseSize(text: string): number | undefined {
   return undefined;
 }
 
-/** Motifs de seeders, par ordre de priorité. Le groupe capturé est le nombre. */
 const SEEDER_PATTERNS: RegExp[] = [
   /\u{1F464}️?\s*(\d+)/u,
   /\u{1F465}️?\s*(\d+)/u,
@@ -46,7 +39,6 @@ const SEEDER_PATTERNS: RegExp[] = [
   /(?<![A-Za-z])S\s*:\s*(\d+)/,
 ];
 
-/** Extrait le nombre de seeders (👤 12, 👥 8, "Seeders: 45", "seeds 7", "S: 12"). */
 export function parseSeeders(text: string): number | undefined {
   for (const pattern of SEEDER_PATTERNS) {
     const match = pattern.exec(text);
@@ -60,7 +52,6 @@ const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const BASE32_HASH = /^[a-z2-7]{32}$/i;
 const HEX_40 = /^[0-9a-f]{40}$/i;
 
-/** Convertit 32 caractères base32 (160 bits) en 40 caractères hexadécimaux. */
 function base32ToHex(value: string): string {
   let bits = 0;
   let buffer = 0;
@@ -76,10 +67,6 @@ function base32ToHex(value: string): string {
   return hex;
 }
 
-/**
- * Extrait l'info-hash en hexadécimal minuscule (40 car.).
- * Cherche d'abord `btih:` (magnet, hex ou base32), puis un hash hexadécimal isolé.
- */
 export function extractInfoHash(text: string): string | undefined {
   const magnet = /btih:([a-z0-9]+)/i.exec(text);
   if (magnet) {
@@ -103,10 +90,6 @@ function episodeInfo(season: string | undefined, episode: string | undefined): E
   return info;
 }
 
-/**
- * Extrait saison et épisode : S01E02, 1x02, "Saison 1 Episode 2" / "Season 1 Episode 2",
- * puis formes partielles (épisode seul, saison seule : "Episode 7", "S03").
- */
 export function parseEpisode(text: string): EpisodeInfo {
   const sxe = /(?<![A-Za-z0-9])S(\d{1,3})[ ._-]?E(\d{1,4})(?!\d)/i.exec(text);
   if (sxe) return episodeInfo(sxe[1], sxe[2]);

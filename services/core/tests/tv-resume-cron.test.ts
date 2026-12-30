@@ -1,8 +1,6 @@
 import type { ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
 import { describe, expect, it, vi } from 'vitest';
 
-/** Cron Trigger (src/worker.ts, scheduled) : la reprise de 30 min ne relance que la TV ; la passe de 6 h garde tout. */
-
 const mocks = vi.hoisted(() => ({
   refreshTv: vi.fn((): Promise<undefined> => Promise.resolve(undefined)),
   refreshRows: vi.fn((): Promise<undefined> => Promise.resolve(undefined)),
@@ -77,7 +75,6 @@ describe('scheduled : reprise TV toutes les 30 min, passe complète toutes les 6
     worker.scheduled(schedule('*/30 * * * *', Date.UTC(2026, 9, 25, 6, 0)), {} as never, ctx);
     await Promise.allSettled(pending);
 
-    // Le wrapper Sentry pousse son propre flush dans waitUntil : seul le travail TV compte ici.
     expect(mocks.refreshTv).not.toHaveBeenCalled();
     expect(mocks.refreshRows).not.toHaveBeenCalled();
   });

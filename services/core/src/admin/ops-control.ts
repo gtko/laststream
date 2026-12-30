@@ -14,40 +14,28 @@ import { providerEntries } from './ops-platform.js';
 import { nextTvRun, tvOverdue } from './ops-stats.js';
 import { metricsQuery } from './validation.js';
 
-/**
- * Centre de contrôle (/admin/status, /admin/inbox, /admin/live, /admin/overview-series) : lectures d'exploitation pour le
- * propriétaire. Les calculs sont des fonctions pures (testées directement) ; les routes ne font que lire les sources. Un
- * sous-calcul qui échoue ne fait jamais échouer la route : son service vaut « unknown », son élément est omis.
- * Aucune donnée sensible : ni message de salon, ni détail d'audit, ni jeton, ni clé.
- */
-
 type Health = 'ok' | 'degraded' | 'down' | 'unknown';
 type Severity = 'info' | 'warn' | 'critical';
 
-/** Seuils du centre de contrôle (à ajuster d'après l'usage réel). */
 const API_5XX_DEGRADED = 0.01;
 const API_5XX_DOWN = 0.1;
 const API_P95_DEGRADED_MS = 2500;
 const ACCOUNTS_LATENCY_DEGRADED_MS = 1000;
 const KV_HIT_DEGRADED = 0.5;
 const KV_HIT_DOWN = 0.2;
-/** Erreurs 5xx sur la dernière heure : au-delà du premier seuil, un élément « pic 5xx » ; au-delà du second, critique. */
 const ERRORS_5XX_HOUR_WARN = 20;
 const ERRORS_5XX_HOUR_CRITICAL = 100;
 
-/** Bornes de lecture : signalements, comptes à scruter, salons vérifiés (les plus récents), fil d'événements. */
 const INBOX_LIMIT = 200;
 const QUOTA_SCAN_LIMIT = 500;
 const PARTY_CHECK_MAX = 50;
 const PARTY_PARALLEL = 10;
 const FEED_SIZE = 30;
-/** Durée de vie (ms, par instance) de la lecture `info()` d'un salon pour /live : même principe que le cache de /storage. */
 const PARTY_INFO_TTL_MS = 15_000;
 
 const RANK: Record<Health, number> = { unknown: -1, ok: 0, degraded: 1, down: 2 };
 const SEVERITY_RANK: Record<Severity, number> = { critical: 0, warn: 1, info: 2 };
 
-/** Pire état d'une liste, « unknown » ignoré ; « unknown » si rien n'est connu. */
 function worst(statuses: readonly Health[]): Health {
   return statuses.reduce<Health>((acc, status) => (RANK[status] > RANK[acc] ? status : acc), 'unknown');
 }
@@ -56,7 +44,6 @@ const percent = (rate: number): string => `${(rate * 100).toFixed(1).replace('.'
 const isoOf = (ms: number): string | null => (Number.isFinite(ms) ? new Date(ms).toISOString() : null);
 const timeOf = (at: string | null): number => (at === null ? 0 : Date.parse(at) || 0);
 
-/** Lecture qui échoue : undefined (le sous-calcul est alors indisponible). */
 async function attempt<T>(read: () => Promise<T>): Promise<T | undefined> {
   try {
     return await read();
@@ -64,8 +51,6 @@ async function attempt<T>(read: () => Promise<T>): Promise<T | undefined> {
     return undefined;
   }
 }
-
-// Statut global et services
 
 export interface ProviderState {
   id: string;
@@ -82,7 +67,6 @@ export interface ServiceState {
   detail?: string;
 }
 
-/** Lecture du cron TV : dernier passage (null : aucun) et retard calculé par tvOverdue. */
 interface CronReading {
   state: TvCronState | null;
   overdue: boolean;
@@ -90,7 +74,6 @@ interface CronReading {
 
 export interface StatusInput {
   now: number;
-  /** Rapport de la dernière heure (API, caches). */
   report: MetricsReport | undefined;
   accounts: ServiceState;
   providers: readonly ProviderState[];
@@ -147,7 +130,6 @@ function cronService(cron: CronReading | undefined, now: number): ServiceState {
   return { ...base, status: 'ok', value: `dernier passage ${state.startedAt}`, detail: next };
 }
 
-/** Service « comptes » : la base répond-elle, et en combien de temps (lecture des réglages). */
 async function accountsService(admin: () => AdminRepo): Promise<ServiceState> {
   const base = { id: 'accounts' as const, label: 'Comptes' };
   const started = Date.now();
@@ -160,7 +142,6 @@ async function accountsService(admin: () => AdminRepo): Promise<ServiceState> {
   }
 }
 
-/** Statut global (pire service connu ; « ok » si aucun service n'est connu) et détail des services. */
 export function statusOf(input: StatusInput): { status: 'ok' | 'degraded' | 'down'; services: ServiceState[] } {
   const services = [
     apiService(input.report),
@@ -172,8 +153,6 @@ export function statusOf(input: StatusInput): { status: 'ok' | 'degraded' | 'dow
   const top = worst(services.map((service) => service.status));
   return { status: top === 'unknown' ? 'ok' : top, services };
 }
-
-// Boîte de contrôle
 
 export interface InboxItem {
   key: string;
@@ -187,16 +166,12 @@ export interface InboxItem {
 
 export interface InboxInput {
   now: number;
-  /** Signalements de salons en attente. */
   reports: readonly PartyReportRecord[];
   providers: readonly ProviderState[];
-  /** Points de la dernière heure (une tranche de 5 minutes par point). */
   series: readonly { t: string; errors5xx: number }[];
-  /** Comptes candidats au quota épuisé (le filtre exact est appliqué ici). */
   quotaAccounts: readonly AdminAccount[];
   cron: CronReading | undefined;
   purges: readonly PurgeJob[];
-  /** Clés écartées : leurs éléments ne figurent pas dans la boîte. */
   dismissed: readonly string[];
 }
 
@@ -224,7 +199,6 @@ const providerItems = (providers: readonly ProviderState[]): InboxItem[] =>
       action: { label: 'Voir les sources', route: '#/admin/sources' },
     }));
 
-/** Pic 5xx de l'heure en cours : clé par heure (« 5xx:<yyyy-mm-ddThh> »), donc un nouveau pic redevient visible. */
 function errorItems(series: InboxInput['series'], now: number): InboxItem[] {
   const total = series.reduce((sum, point) => sum + point.errors5xx, 0);
   if (total < ERRORS_5XX_HOUR_WARN || series.length === 0) return [];
@@ -243,7 +217,6 @@ function errorItems(series: InboxInput['series'], now: number): InboxItem[] {
   ];
 }
 
-/** Quota épuisé : un quota positif entièrement consommé (les comptes sans quota ne sont pas signalés). */
 const quotaItems = (accounts: readonly AdminAccount[]): InboxItem[] =>
   accounts
     .filter((account) => account.inviteQuota > 0 && account.invitesUsed >= account.inviteQuota)
@@ -285,7 +258,6 @@ const purgeItems = (purges: readonly PurgeJob[]): InboxItem[] =>
       action: { label: 'Voir les tâches', route: '#/admin/tasks' },
     }));
 
-/** Éléments de la boîte : agrégés, écartés retirés, triés par sévérité puis par date (récent d'abord). */
 export function inboxOf(input: InboxInput): { items: InboxItem[]; total: number } {
   const hidden = new Set(input.dismissed);
   const items = [
@@ -301,8 +273,6 @@ export function inboxOf(input: InboxInput): { items: InboxItem[]; total: number 
   return { items, total: items.length };
 }
 
-// Activité en direct
-
 export interface FeedEvent {
   at: string;
   kind: 'audit' | 'signup' | 'party';
@@ -310,7 +280,6 @@ export interface FeedEvent {
   target?: string;
 }
 
-/** Libellés français des actions journalisées ; une action inconnue garde son code. */
 const AUDIT_LABELS = new Map<string, string>([
   ['account.bulk', 'Action groupée sur des comptes'],
   ['account.delete', 'Compte supprimé'],
@@ -341,7 +310,6 @@ const AUDIT_LABELS = new Map<string, string>([
   ['tv.rerun', 'Relance de la TV'],
 ]);
 
-/** Fil des 30 derniers événements (journal d'audit, inscriptions, salons créés), récent d'abord. Aucun détail d'audit. */
 export function feedOf(
   audit: readonly AuditEntry[],
   signups: readonly Pick<AdminAccount, 'username' | 'createdAt'>[],
@@ -355,13 +323,8 @@ export function feedOf(
   return events.sort((a, b) => timeOf(b.at) - timeOf(a.at)).slice(0, FEED_SIZE);
 }
 
-/** Lecture `info()` d'un salon mise en cache (horodatage et résultat), propre à une instance. */
 type PartyInfoCache = Map<string, { at: number; alive: boolean }>;
 
-/**
- * Salons vivants parmi ceux de l'annuaire (un salon dont la lecture échoue n'est pas compté). Le résultat de `info()` est
- * gardé PARTY_INFO_TTL_MS par salon : une lecture répétée de /live n'interroge pas à nouveau chaque salon.
- */
 async function liveParties(party: PartyBackend | undefined, rooms: readonly RegisteredRoom[], cache: PartyInfoCache, now: number): Promise<number> {
   if (party === undefined) return 0;
   for (const [id, entry] of cache) if (now - entry.at >= PARTY_INFO_TTL_MS) cache.delete(id);
@@ -385,8 +348,6 @@ async function liveParties(party: PartyBackend | undefined, rooms: readonly Regi
   return live;
 }
 
-// Courbes et deltas
-
 export interface OverviewPoint {
   t: string;
   requests: number;
@@ -400,13 +361,11 @@ export interface OverviewDeltas {
   p95: number | null;
 }
 
-/** Variation en % (une décimale) par rapport à la base ; null sans base (absente ou nulle). */
 export function deltaPercent(current: number | null | undefined, base: number | null | undefined): number | null {
   if (current === null || current === undefined || base === null || base === undefined || base === 0) return null;
   return Math.round(((current - base) / base) * 1000) / 10;
 }
 
-/** Points de la période et variations par rapport à la période précédente (même durée, juste avant). */
 export function overviewOf(current: MetricsReport | undefined, previous: MetricsReport | undefined): { points: OverviewPoint[]; deltas: OverviewDeltas } {
   return {
     points: (current?.series ?? []).map((point) => ({ t: point.t, requests: point.requests, errors5xx: point.errors5xx, p95: point.p95 })),
@@ -418,9 +377,6 @@ export function overviewOf(current: MetricsReport | undefined, previous: Metrics
   };
 }
 
-// Routes
-
-/** Dépendances fournies par api.ts : gardes d'accès (propriétaire), dépôt, métriques, caches et salons. */
 export interface ControlRouteContext {
   deps: AppDeps;
   owner(c: Ctx): Promise<Session>;
@@ -428,17 +384,14 @@ export interface ControlRouteContext {
   metrics(): MetricsService | undefined;
   caches(): CacheAdmin | undefined;
   party: PartyBackend | undefined;
-  /** Clés serveur effectives (base de l'administration, puis variables d'exécution). */
   serverKeys(): Promise<ServerServices>;
 }
 
-/** Fournisseurs avec leur santé mesurée sur les appels sortants : même construction que GET /admin/providers. */
 async function providersOf(ctx: ControlRouteContext, now: number): Promise<ProviderState[]> {
   const [rows, keys] = await Promise.all([attempt(async () => ctx.metrics()?.providerHours?.()), ctx.serverKeys()]);
   return providerEntries(keys, buildProviderHealth(rows ?? [], now));
 }
 
-/** Lecture du cron TV, ou undefined si l'API TV est absente ou en échec. */
 async function cronReading(deps: AppDeps, now: number): Promise<CronReading | undefined> {
   const tv = deps.tvAdmin;
   if (tv === undefined) return undefined;
@@ -446,13 +399,10 @@ async function cronReading(deps: AppDeps, now: number): Promise<CronReading | un
   return state === undefined ? undefined : { state, overdue: tvOverdue(state, now) };
 }
 
-/** Routes du centre de contrôle, réservées au propriétaire (gardes de api.ts). */
 export function registerControlRoutes(router: App, ctx: ControlRouteContext): void {
   const { deps, owner, admin, metrics, caches, party } = ctx;
-  /** Lectures `info()` des salons pour /live, gardées PARTY_INFO_TTL_MS par instance. */
   const partyInfo: PartyInfoCache = new Map();
 
-  /** État des services (API, comptes, caches, fournisseurs, cron TV) et statut global. */
   router.get('/status', async (c) => {
     await owner(c);
     const now = Date.now();
@@ -465,7 +415,6 @@ export function registerControlRoutes(router: App, ctx: ControlRouteContext): vo
     return sendJson(c, statusOf({ now, report, accounts, providers, cron }));
   });
 
-  /** Éléments à traiter : signalements, fournisseurs, pic 5xx, quotas épuisés, cron TV en retard, purges échouées. */
   router.get('/inbox', async (c) => {
     await owner(c);
     const now = Date.now();
@@ -493,7 +442,6 @@ export function registerControlRoutes(router: App, ctx: ControlRouteContext): vo
     );
   });
 
-  /** Présence, lectures en cours, salons vivants et fil des 30 derniers événements. Aucune donnée sensible. */
   router.get('/live', async (c) => {
     await owner(c);
     const [online, audit, rooms, signups] = await Promise.all([
@@ -512,7 +460,6 @@ export function registerControlRoutes(router: App, ctx: ControlRouteContext): vo
     });
   });
 
-  /** Courbes de la période (requêtes, 5xx, p95) et variations en % par rapport à la période précédente de même durée. */
   router.get('/overview-series', async (c) => {
     await owner(c);
     const service = metrics();

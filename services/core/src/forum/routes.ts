@@ -29,32 +29,18 @@ import {
   topicsQuery,
 } from './validation.js';
 
-/**
- * Routes du forum communautaire (`/user/forum`, LAST-1651). La lecture est libre : sans jeton (ou sans profil), le lecteur
- * est un visiteur (`guest`). Écrire demande une session et un profil non enfant (X-Profile-Id, comme le social), avec ou
- * sans abonnement (le forum est exempté du 402, voir billing/access.ts). Les sections réservées (watch parties) suivent
- * l'abonnement de soutien : sujets floutés dans les listes, 403 `paid_only` sur leur contenu et leurs écritures. Le forum
- * est réservé au service en ligne (Stripe configuré, ou LASTADDON_COMMUNITY=1) : sur un serveur auto-hébergé, il est désactivé (404 `forum_unavailable`). Les
- * routes `/forum/mod/*` et les actions de modération demandent le rôle `owner` ou `mod`.
- */
 export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBackend): void {
   const forum = () => backend.forum();
 
-  /**
-   * Profil agissant, son rôle et son éventuelle exclusion. Le forum n'existe que sur le service en ligne (abonnement de
-   * soutien configuré, ou LASTADDON_COMMUNITY=1) : un serveur auto-hébergé répond 404 `forum_unavailable` à toutes les routes.
-   */
   const meOf = async (c: Ctx): Promise<ForumMe> => {
     if (!communityEnabled()) throw new UserApiError(404, 'forum_unavailable');
     const config = billingConfig();
     const session = await sessionOf(backend.users(), c);
     const actor = await actorOf(c, backend.users(), backend.socialV2(), deps.secret, session);
     const now = Date.now();
-    // Sans abonnement configuré (LASTADDON_COMMUNITY seul), tout compte connecté a accès aux sections réservées.
     const paid = config === undefined || accessReason(config, session.account.isOwner, { ...EMPTY_BILLING, ...session.access }, now) !== null;
     return forum().me(actor.accountId, actor.pid, actor.lockedProfileId !== null, paid, now);
   };
-  /** Lecteur : visiteur sans jeton ni profil (connexion ou choix du profil pas encore faits), sinon comme `meOf`. */
   const viewerOf = async (c: Ctx): Promise<ForumMe> => {
     if (!communityEnabled()) throw new UserApiError(404, 'forum_unavailable');
     if ((c.req.header('authorization') ?? '') === '' || (c.req.header('x-profile-id') ?? '') === '') return FORUM_GUEST;
@@ -66,7 +52,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return me;
   };
 
-  /** Traduit un refus du store en erreur HTTP ; rend le résultat sinon. */
   function ok<T extends object>(outcome: ForumWrite<T>, notFound = 'not_found'): T {
     switch (outcome.result) {
       case 'ok':
@@ -82,7 +67,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
       case 'staff_only':
         throw new UserApiError(403, 'staff_only');
       case 'paid_only':
-        // 403 et non 402 : l'app réserve 402 à l'abonnement expiré (écran d'abonnement global).
         throw new UserApiError(403, 'paid_only');
       case 'invalid_event':
         throw new UserApiError(400, 'invalid_body', ['startsAt:invalid']);
@@ -99,10 +83,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return cleaned;
   };
 
-  /**
-   * Accueil du forum : profil (rôle, exclusion), catégories, activité (`pulse` : chiffres, dernières discussions, sujets en
-   * vue, membres actifs, prochaines watch parties), et pour l'équipe le nombre de messages signalés.
-   */
   router.get('/forum', async (c) => {
     const me = await viewerOf(c);
     const body: Record<string, unknown> = {
@@ -114,7 +94,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendJson(c, body);
   });
 
-  /** Sujets d'une catégorie : `{ topics, more }` (épinglés en tête de la première page ; `?before=` lastPostAt). */
   router.get('/forum/categories/:id/topics', async (c) => {
     const me = await viewerOf(c);
     const query = parseWith(topicsQuery, queryParams(c));
@@ -123,14 +102,12 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendJson(c, page);
   });
 
-  /** Recherche (titres et messages) : `{ topics }`. */
   router.get('/forum/search', async (c) => {
     const me = await viewerOf(c);
     const query = parseWith(searchQuery, queryParams(c));
     return sendJson(c, { topics: await forum().search(query.q, me) });
   });
 
-  /** Ouvre un sujet. 201 `{ topic }`. */
   router.post('/forum/topics', async (c) => {
     const me = await meOf(c);
     const input = parseWith(topicCreateSchema, c.get('body'));
@@ -141,12 +118,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendJson(c, { topic: outcome.topic }, 201);
   });
 
-  /**
-   * Feedback envoyé depuis l'app (LAST-1654) : bug ou idée publié au nom du profil. Un bug de même empreinte (`code`) qu'un
-   * sujet ouvert y est ajouté en réponse (« Moi aussi ») ; sinon un sujet est ouvert. Le détail technique est dans Sentry :
-   * le forum ne montre que le titre de l'erreur, le message, la version et le type d'appareil. 201 `{ topic, grouped,
-   * reporters }`.
-   */
   router.post('/forum/feedback', async (c) => {
     const me = await meOf(c);
     const input = parseWith(feedbackSchema, c.get('body'));
@@ -175,7 +146,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendJson(c, { topic: outcome.topic, grouped: outcome.grouped, reporters: outcome.reporters }, 201);
   });
 
-  /** S'inscrit à la séance d'une watch party (`on`), ou se désinscrit. `{ event }`. */
   router.put('/forum/topics/:id/rsvp', async (c) => {
     const me = await meOf(c);
     const input = parseWith(rsvpSchema, c.get('body'));
@@ -183,12 +153,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendJson(c, { event: outcome.event });
   });
 
-  /**
-   * Ouvre le salon de visionnage d'une séance (auteur du sujet ou équipe), de 15 min avant le début à 3 h après : salon
-   * public au titre du sujet, sans titre imposé (chacun lance ce qu'annonce le sujet), rattaché au sujet. Idempotent tant
-   * que le salon vit ; un salon terminé est remplacé. `{ roomId }`. 403 `forbidden`, 409 `event_not_open`,
-   * 429 `too_many_rooms`, 501 `party_unavailable` sans salons (serveur Node).
-   */
   router.post('/forum/topics/:id/open', async (c) => {
     const me = await meOf(c);
     const id = String(c.req.param('id'));
@@ -199,7 +163,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     if (opening.roomId !== null) {
       if ((await party.room(opening.roomId).info()) !== null) return sendJson(c, { roomId: opening.roomId });
       await forum().detachRoom(id, opening.roomId);
-      // Salon terminé : la fenêtre d'ouverture s'applique de nouveau.
       ok(await forum().eventOpening(me, id, now), 'event_not_found');
     }
     const session = await sessionOf(backend.users(), c);
@@ -221,7 +184,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     );
     const effective = await forum().attachRoom(id, created.id);
     if (effective !== created.id) {
-      // Ouverture concurrente : le premier salon rattaché gagne, celui-ci est fermé.
       await party
         .room(created.id)
         .close(session.account.id)
@@ -232,7 +194,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendJson(c, { roomId: effective });
   });
 
-  /** Sujet et une page de messages (`?after=` createdAt du dernier message reçu). 403 `paid_only` : section réservée. */
   router.get('/forum/topics/:id', async (c) => {
     const me = await viewerOf(c);
     const query = parseWith(topicQuery, queryParams(c));
@@ -242,7 +203,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendJson(c, { topic });
   });
 
-  /** Répond dans un sujet. 201 `{ post, topic }`. */
   router.post('/forum/topics/:id/posts', async (c) => {
     const me = await meOf(c);
     const input = parseWith(postSchema, c.get('body'));
@@ -250,7 +210,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendJson(c, { post: outcome.post, topic: outcome.topic }, 201);
   });
 
-  /** Modération d'un sujet : épingler, verrouiller, masquer, déplacer, renommer. `{ topic }`. */
   router.patch('/forum/topics/:id', async (c) => {
     await staffOf(c);
     const input = parseWith(topicModSchema, c.get('body'));
@@ -262,7 +221,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendJson(c, { topic: outcome.topic });
   });
 
-  /** Modifie un message (auteur ou équipe). `{ post }`. */
   router.patch('/forum/posts/:id', async (c) => {
     const me = await meOf(c);
     const input = parseWith(postSchema, c.get('body'));
@@ -270,14 +228,12 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendJson(c, { post: outcome.post });
   });
 
-  /** Supprime un message (auteur ou équipe). `{ topicRemoved }` : vrai si le sujet, sans réponse, part avec lui. */
   router.delete('/forum/posts/:id', async (c) => {
     const me = await meOf(c);
     const outcome = ok(await forum().deletePost(me, String(c.req.param('id'))), 'post_not_found');
     return sendJson(c, { topicRemoved: outcome.topicRemoved });
   });
 
-  /** Ajoute ou retire une réaction. `{ reactions }`. */
   router.put('/forum/posts/:id/reactions', async (c) => {
     const me = await meOf(c);
     const input = parseWith(reactionSchema, c.get('body'));
@@ -285,7 +241,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendJson(c, { reactions: outcome.reactions });
   });
 
-  /** Signale un message. 204. Les exclus peuvent encore signaler. */
   router.post('/forum/posts/:id/report', async (c) => {
     const me = await meOf(c);
     const input = parseWith(reportSchema, c.get('body'));
@@ -293,7 +248,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendEmpty(c, 204);
   });
 
-  /** Masque ou rétablit un message (équipe). 204. */
   router.post('/forum/posts/:id/moderate', async (c) => {
     await staffOf(c);
     const input = parseWith(moderatePostSchema, c.get('body'));
@@ -301,28 +255,22 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendEmpty(c, 204);
   });
 
-  // ---- Équipe de modération ----
-
-  /** File des messages signalés : `{ reports }`. */
   router.get('/forum/mod/reports', async (c) => {
     await staffOf(c);
     return sendJson(c, { reports: await forum().reports() });
   });
 
-  /** Classe les signalements d'un message sans suite (le message reste, rétabli s'il avait été masqué automatiquement). */
   router.post('/forum/mod/reports/:postId/dismiss', async (c) => {
     await staffOf(c);
     ok(await forum().dismissReports(String(c.req.param('postId'))), 'post_not_found');
     return sendEmpty(c, 204);
   });
 
-  /** Exclusions en cours : `{ bans }`. */
   router.get('/forum/mod/bans', async (c) => {
     await staffOf(c);
     return sendJson(c, { bans: await forum().bans(Date.now()) });
   });
 
-  /** Exclut un profil (`days` : 1 à 365, ou null sans fin). `{ until }`. */
   router.put('/forum/mod/bans/:pid', async (c) => {
     const me = await staffOf(c);
     const pid = pidParam(String(c.req.param('pid')), 'profile_not_found');
@@ -338,7 +286,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
     return sendEmpty(c, 204);
   });
 
-  /** Modérateurs nommés : `{ moderators }` (lecture pour l'équipe ; nomination et retrait par le propriétaire seul). */
   router.get('/forum/mod/moderators', async (c) => {
     await staffOf(c);
     return sendJson(c, { moderators: await forum().moderators() });
@@ -365,7 +312,6 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
 
 const PLATFORM_LABEL = { web: 'navigateur', windows: 'Windows', macos: 'macOS', linux: 'Linux', android: 'Android', tv: 'TV' } as const;
 
-/** Pied d'un feedback : origine, version et type d'appareil (rien d'autre n'est public). */
 function feedbackFooter(version: string | undefined, platform: keyof typeof PLATFORM_LABEL | undefined): string {
   const parts = ['Envoyé depuis l’app'];
   if (version !== undefined) parts.push(`version ${version}`);
@@ -373,7 +319,6 @@ function feedbackFooter(version: string | undefined, platform: keyof typeof PLAT
   return `_${parts.join(' · ')}_`;
 }
 
-/** Titre d'un nouveau sujet : titre de l'erreur, sinon début du message (première ligne, 100 caractères), sinon un titre neutre. */
 function feedbackTitle(kind: 'bug' | 'idea', errorTitle: string, message: string): string {
   if (kind === 'bug' && errorTitle !== '') return [...errorTitle].slice(0, 120).join('');
   const line = (message.split('\n')[0] ?? '').trim();

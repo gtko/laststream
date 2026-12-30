@@ -1,9 +1,3 @@
-//! Messages de la coque vers la page : chaînes JSON déjà formées par `ipc::RPCResponse` (mêmes enveloppes que la coque
-//! Windows), remises dans l'ordre par `window.__lsShell.deliver(...)` (polyfill `bridge.js`).
-//!
-//! Les modules partagés (téléchargements, ponts HTTP, lecteur) écrivent dans un `flume::Sender<String>` ; un fil unique
-//! vide ce canal vers la WebView. Tant que la fenêtre n'existe pas, les messages attendent (rien n'est perdu).
-
 use std::thread;
 use std::time::Duration;
 
@@ -11,8 +5,6 @@ use tauri::{AppHandle, Manager, Runtime};
 
 pub const MAIN: &str = "main";
 
-/// Expression JS qui remet `json` à la page. `json` devient un littéral de chaîne JS (échappement serde_json, plus
-/// U+2028/U+2029 et `</` pour qu'aucun contenu ne puisse fermer la chaîne ni un `<script>`).
 pub fn deliver_script(json: &str) -> String {
     let literal = serde_json::to_string(json)
         .unwrap_or_else(|_| "\"\"".to_owned())
@@ -22,7 +14,6 @@ pub fn deliver_script(json: &str) -> String {
     format!("window.__lsShell&&window.__lsShell.deliver({literal})")
 }
 
-/// Démarre le fil d'envoi et renvoie l'émetteur à donner aux modules.
 pub fn start<R: Runtime>(app: AppHandle<R>) -> flume::Sender<String> {
     let (tx, rx) = flume::unbounded::<String>();
     thread::Builder::new()

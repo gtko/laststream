@@ -146,7 +146,6 @@ describe('lecture directe ou conversion dans le navigateur', () => {
     const views = withWebPlayback(toSourceViews(list), caps);
     expect(views.map((v) => v.web)).toEqual(['convert', 'direct', 'convert']);
     expect(recommend(views, 100_000, 'fr', { preferDirect: true })!.view.index).toBe(1);
-    // Coque (mpv lit tout) : le REMUX 4K à 50 Mb/s n'est plus choisi d'office, la meilleure source équilibrée l'emporte.
     expect(recommend(toSourceViews(list), 100_000, 'fr')!.view.index).toBe(2);
     const vo = withWebPlayback(toSourceViews([
       mk({ resolution: '1080p', score: 90, codec: 'AVC', audio: ['AAC'], languages: ['en'] }, { behaviorHints: { filename: 'a.mp4' } }),
