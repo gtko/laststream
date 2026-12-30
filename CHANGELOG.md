@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.263 – 2026-12-30
+
+- App web et Tauri : même ossature sur mobile, tablette, bureau et TV (#446) — @gtko
+- Site : vue de téléchargement refaite (#445) — @gtko
+- Site : accueil en motion design qui explique le produit (#444) — @gtko
+- Refonte « Plein cadre » du site, de l'app web et de l'app Kotlin (#443) — @gtko
+
 ## v1.0.262 – 2026-12-24
 
 - App native Kotlin : carte de chaleur, mode cinéma et « un ami regarde aussi » (#442) — @gtko
